@@ -108,3 +108,12 @@ every allowed amount and rejects zero, 101 and both signed extremes at O0
 and O3. A separately authored candidate with a staged zero journal credit
 fails verification and commit. The proof reports the input and staged ledger
 that violate the journal rules.
+
+`llmlang_c_managed_transfer_symbolic(int64_t source, int64_t destination,
+int64_t amount)` applies the same verified transfer to caller-provided
+balances and returns a C `bool`. Its guards require a source of at least
+100, a destination between zero and `INT64_MAX - 100`, and an amount
+from 1 through 100. The proof covers all combinations admitted by those
+guards. The C client exercises their boundaries and the largest
+representable credit. For a wrong journal credit, the server rejects
+commit and reports the concrete input, initial state and staged state.

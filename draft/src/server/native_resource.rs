@@ -1,9 +1,43 @@
 //! Affine resource contracts at exact native acquisition and release boundaries.
 
 use super::{native, native_record, validation, Package, Result};
+use llmlang_spg::{
+    constant::Declaration as Constant,
+    structure::{receiver_type, CopyPolicy, MemberType, ReceiverMode, ResourceProfile},
+};
+use serde_json::Value;
 use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
 pub(super) const F_DUPFD_CLOEXEC: u32 = 1030;
+
+pub(super) fn movable_stdio_result(package: &Package, signature: &Value) -> Result<bool> {
+    let Some([owner, error]) = signature["result"]["result"].as_array().map(Vec::as_slice) else {
+        return Ok(false);
+    };
+    let Some((hash, ReceiverMode::Owned)) = receiver_type(owner) else {
+        return Ok(false);
+    };
+    let Some(error) = error["constant_hash"].as_str() else { return Ok(false) };
+    let is_enum = |hash| {
+        super::native_constant::declaration(package, hash).is_ok_and(|kind| matches!(kind, Constant::Enum { .. }))
+    };
+    let record = native_record::declaration(package, hash)?;
+    Ok(signature["safety"] == "safe"
+        && signature.get("callable_kind").is_none()
+        && signature.get("type_parameters").is_none()
+        && signature["parameters"].as_array().is_some_and(Vec::is_empty)
+        && record.name == "stdlib.File"
+        && record.copy_policy == CopyPolicy::Forbidden
+        && record.parents.is_empty()
+        && record.cleanup.is_some()
+        && record.resource.is_some_and(|resource| resource.profile == ResourceProfile::LinuxFileDescriptor)
+        && record.fields.iter().all(|field| match &field.kind {
+            MemberType::Scalar(kind) => kind == "Bool" || llmlang_spg::scalar_integer_kind(kind).is_some(),
+            MemberType::Constant { constant_hash } => is_enum(constant_hash),
+            MemberType::Structure { .. } => false,
+        })
+        && is_enum(error))
+}
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Operation {

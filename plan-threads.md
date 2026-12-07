@@ -45,6 +45,13 @@ T04 can start independently of frontend work. T06 and T07 can proceed independen
 
 **Acceptance.** Pass disjoint field writes, valid reborrows, a borrow ending before a subsequent mutation, and initialization before use on every path. Reject use after move, use of a possibly uninitialized place, a conflicting borrow, a borrow escaping the owner, and unchecked raw dereference outside unsafe code. Observe exactly-once destruction on early return and ordinary failure. Exercise null and invalid range contracts at safe wrappers with controlled fixtures. Invalid unsafe dereferences are checked by the reference model or diagnostics, where available.
 
+The [hosted thread fixture](draft/build/server/tests/host_threads_target.py)
+executes writes to disjoint tuple fields from the caller and its scoped
+worker. The caller observes both updated fields after join at O0 and O3
+from a freshly imported package. The Rust backend rejects both a second
+exclusive borrow and a concurrent shared access to the field that the
+worker borrows exclusively.
+
 ## T03. Implement `Send`, `Sync`, lifetime transfer, and pinning
 
 **Implement.** Derive transfer and sharing properties from fields and closure captures. Respect explicit affinity and interior mutability, including raw pointers and TLS borrows. Check generic constraints against declaration identity and concrete instantiation. If supporting a trusted unsafe implementation of either property, verify declaration authority and record its contract. Model scope-borrowed inputs separately from independently valid unscoped captures. Use liveness and pending drop obligations at suspension points. Pin address-sensitive frames and distinguish address stability from thread placement.
@@ -152,7 +159,19 @@ checks that a target can settle normally after its observer times out.
 The hosted stackless forced-ready adapter yields once after observing
 readiness and rechecks before delivery. The source fixture distinguishes
 the fast and forced paths and cancels a waiter during the forced yield.
+The timed and untimed fast waits also observe cancellation before reporting
+readiness. The source fixture requests cancellation during the current
+execution interval after a peer has settled. The waiter exits at its next
+wait, and the peer keeps its original outcome.
 General joins remain pending.
+
+The [scoped movable join fixture](draft/build/server/tests/local_tasks_target.py)
+uses a readiness view and an exclusive child handle. It observes terminal
+readiness on a scoped OS thread before starting the first join waiter. The
+first waiter yields on that ready view and a peer cancels it before it can
+take the result. A second waiter takes the original result, and a duplicate
+claim is rejected. This covers the hosted `I64` child profile through fresh
+imports and generated builds at both optimization levels.
 
 The hosted movable scope accepts a monotonic cancellation request through
 one scoped child handle. The handoff fixture checks that a parked child
@@ -503,20 +522,34 @@ fixture uses an intervening Relaxed marker store. Coherence through
 that store orders the two SeqCst operations on the marker cell. The
 result distinguishes the permitted AcqRel execution from the outcome
 excluded by the SeqCst total order. The mixed-width control fails closed.
+Paired acquire and release fences also work with homogeneous I32 and U32
+cells. The fixture checks that a relaxed read of the flag connects the
+two fences only in the proper source order. The signed case reports the
+32-bit flag bits in the witness and sign-extends the observed value when
+computing the I64 result.
+Literal compare-exchange supports homogeneous I32 and U32 cells. Strong
+success, unequal operands, and weak spurious failure share the bounded
+comparison model. The witness records the cell-width bits and the failure
+contributes no write. A worker can use a comparison's success flag to
+choose between already observed values and sums of explicitly widened
+values. Both projections refer to the same event. Result expressions
+with atomic effects, sums widened after the addition, and executions
+with more than six atomic events fail closed.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
 observations against the allowed model results.
 
-**Process-case regression.** Use an ordinary synchronous `main` that
-explicitly drives structured tasks. For a normal case expect exact
-stdout `ok\n`, empty stderr and exit code 0. For a cancellation case,
-request cancellation after observing a readiness barrier, wait for the
-scope to settle, and expect exact stdout `cleanup\n`, empty stderr and
-an application-selected exit code such as 7. The cleanup callback is
-the only writer of the cleanup marker. Add negative cases for a
-`process_case` on a task contract, an output mismatch and a harness
-timeout. The timeout fails the process case without recording task
-cleanup or cancellation. Verify that omitting `run_process_cases`
-leaves the cases pending and that finite process evidence and formal
-status are reported separately. [Process cases](draft/adr/041-entry-point-process-cases.md)
+**Process-case regression.** The
+[task process cases](draft/build/server/tests/task_process_cases_target.py)
+run through the required native concurrency job. An ordinary synchronous
+`main` drives a scoped pair. The normal case produces exactly `ok\n`
+and exits with code 0. The cancelling peer observes readiness, requests
+cancellation and waits for completion. The cancelled frame's cleanup is
+the sole writer of `cleanup\n`, and the program exits with code 7.
+Both cases have empty stderr and are replayed after fresh import at O0
+and O3. Publication rejects a task contract carrying a process case and
+a mismatched output. The harness kills a separately timed-out process
+and records only the timeout status. Omitting `run_process_cases`
+leaves the cases pending. Verification reports finite process evidence
+separately from formal status. [Process cases](draft/adr/041-entry-point-process-cases.md)
