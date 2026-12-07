@@ -459,6 +459,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
          "{\n    builtin__filter(value, other)\n}"),
+        ("eb1fcaee226ef4e3b1b7e286a26324c190e7d5657eb7c37a9e29524b2167d972",
+         "{\n    builtin__sqrt_e4m3fn(value)\n}"),
         ("dce9704af592879e6ce8b4ba4dd047b28f2c8b61a909d145a94cbada33f39cdd",
          "{\n    builtin__sqrt_e5m2(value)\n}"),
         ("7afd1f1895ffe848d6701dd6960705922a4e5f6db499c6a5b511a038204c1883",
@@ -798,6 +800,17 @@ fn rewrite_archived_small_float_widening(implementation: &str, body: String) -> 
     body.replace(call, widening.trim())
 }
 
+fn rewrite_archived_fp8_sqrt(implementation: &str, body: String) -> String {
+    let source = match (implementation, body.as_str()) {
+        ("6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7",
+         "{\n    builtin::sqrt_e5m2(value)\n}") => include_str!("e5m2_sqrt.llm"),
+        ("8ea6462ebc01e5339ce21802e5c07c4f5bc74a5d11a1e202c1d4fcecc29c55d2",
+         "{\n    builtin::sqrt_e4m3fn(value)\n}") => include_str!("e4m3fn_sqrt.llm"),
+        _ => return body,
+    };
+    source.trim().to_owned()
+}
+
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(body: String) -> String {
     let source = body.trim();
@@ -874,13 +887,8 @@ fn convert_functions(
         } else {
             let body = rewrite_archived_argument_echo(&old, body);
             let body = rewrite_archived_balance_transfer(&old, text(&row, "canonical_body")?, body);
-            let body = if old == "6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7"
-                && body == "{\n    builtin::sqrt_e5m2(value)\n}"
-            {
-                include_str!("e5m2_sqrt.llm").trim().to_owned()
-            } else {
-                rewrite_archived_small_float_widening(&old, body)
-            };
+            let body = rewrite_archived_fp8_sqrt(&old, body);
+            let body = rewrite_archived_small_float_widening(&old, body);
             let body = rewrite_archived_errno_message(&program.name, &old, text(&row, "canonical_body")?, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
