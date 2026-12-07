@@ -477,6 +477,12 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__checked_add(value, other)\n}"),
         ("ebe5ad9ddc6d885733db2d0656a0acfc51ed3bdae407469e755f3314421b5099",
          "{\n    builtin__checked_sub(value, other)\n}"),
+        ("13c6b77eb85e79909d55ebfd1b566e402344c5ef4930c1e9c136b66584a0e6fe",
+         "{\n    builtin__to_vec(value)\n}"),
+        ("540a106b089bfe4ed67143d6af225e264480e242afb1c04cb470befdf5f56e7d",
+         "{\n    builtin__extend_from_slice(value, other)\n}"),
+        ("eec594dfcd1f068a4ddd18cb0db56b2c0aa5fe768d4aac56a9e5814aeba32dbe",
+         "{\n    builtin__push(value, other)\n}"),
         ("ce2590d36cff8c32799df7e4693d752b6db1bf873006e26049b58409253047f4",
          "{\n    builtin__sockaddr_in_loopback(port)\n}"),
         ("9e0a7538d1db043ad4d11d8b559cb9659135abdbee18201ee0134e2085e07c52",
@@ -589,6 +595,15 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
         "for (operand, token) in builtin::zip(builtin::iter_mut(operands), [left, right]) {",
         "let mut operand_index: Usize = 0;\n        for token in [left, right] {\n            let operand = &mut operands[operand_index];\n            operand_index = operand_index + 1;",
     ).replace(
+        "builtin::to_vec(b\"\")",
+        "vector::new()",
+    ).replace(
+        "builtin::extend_from_slice(record, &chunk[..end]);",
+        "vector::reserve(&mut record, end);\n                for &byte in &chunk[..end] { vector::push(&mut record, byte); }",
+    ).replace(
+        "builtin::extend_from_slice(record, chunk);",
+        "vector::reserve(&mut record, builtin::len(chunk));\n            for &byte in chunk { vector::push(&mut record, byte); }",
+    ).replace(
         "builtin::unsigned_abs(value)",
         "{ if value < 0 { (-(value + 1i64) as U64) + 1u64 } else { value as U64 } }",
     ).replace(
@@ -607,10 +622,19 @@ fn rewrite_archived_argument_echo(implementation: &str, body: String) -> String 
     if implementation != "278bda7daa722126b683e06c9882acb1d27d4de97955c7096269a02decf34307" {
         return body;
     }
-    // Preserve one contiguous output buffer, including empty arguments.
+    // Keep the entire argument list and newline in one buffer for the
+    // original write call. Empty arguments still participate in separators.
     body.replace(
-        "let mut output = builtin::join(args, &b' ');",
-        "let mut output = builtin::to_vec(b\"\");\n    let mut previous = false;\n    for arg in &args {\n        if previous { builtin::push(output, b' '); }\n        builtin::extend_from_slice(output, &arg[..]);\n        previous = true;\n    }",
+        "let mut output = builtin::join(args, &b' ');\n    builtin::push(output, b'\\n');",
+        r#"let mut output = vector::new();
+    let mut previous = false;
+    for arg in &args {
+        if previous { vector::push(&mut output, b' '); }
+        vector::reserve(&mut output, builtin::len(arg));
+        for &byte in arg { vector::push(&mut output, byte); }
+        previous = true;
+    }
+    vector::push(&mut output, b'\n');"#,
     )
 }
 
@@ -623,6 +647,12 @@ fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> Stri
     body.replace(
         "for (value, token) in builtin::zip(builtin::iter_mut(values), builtin::iter(args)) {",
         "let mut index: Usize = 0;\n        for token in &args {\n            let value = &mut values[index];\n            index = index + 1;",
+    ).replace(
+        "builtin::push(report, ' ');",
+        "builtin::push_str(report, \" \");",
+    ).replace(
+        "builtin::push(report, '\\n');",
+        "builtin::push_str(report, \"\\n\");",
     )
 }
 

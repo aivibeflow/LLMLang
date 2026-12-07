@@ -145,6 +145,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         if ui_era:
             calculator_cases = (
                 (b"20 / 4\n1 / 0\n", 0, b"5\n", b""),
+                (b" " * 4095 + b"20 / 4\n", 0, b"5\n", b""),
+                (b" " * 4096 + b"20 / 4", 0, b"5\n", b""),
                 (b"  20\t\t/ \r4 \t\n", 0, b"5\n", b""),
                 (b" \t \r\n", 1, b"", b"invalid input\n"),
                 (b"20 / 4 junk\n", 1, b"", b"invalid input\n"),
@@ -162,7 +164,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     [before["artifact"]], input=data, capture_output=True, timeout=10,
                 )
                 assert (result.returncode, result.stdout, result.stderr) == (status, expected, diagnostic), result
-        echo_cases = ((), (b"",), (b"", b""), (b"\xff", b"", b"line\nbreak"))
+        echo_cases = ((), (b"",), (b"", b""), (b"\xff", b"", b"line\nbreak"),
+                      (b"a" * 8192, b"", b"b" * 4097))
         if ui_era:
             before = call(client, "build_package", {
                 "snapshot_id": snapshots["0002-echo"], "target": "linux-x86_64",
@@ -251,7 +254,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -14 - len(float_wrappers)
+                        delta = -17 - len(float_wrappers)
                     elif table == "verification_obligations":
                         # The three F32 narrowings still call their F64 counterparts.
                         delta = 3 if name == "builtin" else 0
@@ -262,7 +265,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
-                               "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2")
+                               "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2",
+                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies

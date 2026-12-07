@@ -276,8 +276,14 @@ pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
     collection_operation_is_intrinsic(SLICE_LEN, version, catalog)
 }
 
-pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+fn collection_operation_supported(name: &str, version: &str) -> bool {
     version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || version == llmlang_spg::UNSIGNED_LANGUAGE_VERSION
+            && matches!(name, VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH)
+}
+
+pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+    collection_operation_supported(name, version)
         && name.split_once("::").is_some_and(|(namespace, symbol)| {
             !catalog.values().any(|binding| {
                 binding.pin.name.rsplit_once('.') == Some((namespace, symbol))
@@ -348,6 +354,7 @@ pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
 pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
 pub(super) const VALUE_CLONE: &str = "value::clone";
+const VECTOR_NEW: &str = "vector::new";
 pub(super) const VECTOR_RESERVE: &str = "vector::reserve";
 pub(super) const VECTOR_PUSH: &str = "vector::push";
 
@@ -360,6 +367,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
         ITERATOR_INTO_ITER => Some(("into_iter", 1)),
         VALUE_CLONE => Some(("clone", 1)),
+        VECTOR_NEW => Some(("new", 0)),
         VECTOR_RESERVE => Some(("reserve", 2)),
         VECTOR_PUSH => Some(("push", 2)),
         _ => None,
@@ -2174,7 +2182,7 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some((method, arity)) = collection_operation(&name).filter(|_| {
-            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            collection_operation_supported(&name, self.language_version)
                 && !self.calls.contains_key(&name)
         }) {
             if call.args.len() != arity {
@@ -2196,7 +2204,7 @@ impl VisitMut for Lower<'_> {
             } else if name == VALUE_CLONE {
                 let value = &call.args[0];
                 *expr = parse_quote!(core::clone::Clone::clone(#value));
-            } else if matches!(name.as_str(), VECTOR_RESERVE | VECTOR_PUSH) {
+            } else if matches!(name.as_str(), VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH) {
                 self.requirements.requires_std = true;
                 let operation = format_ident!("{method}");
                 let args = &call.args;
