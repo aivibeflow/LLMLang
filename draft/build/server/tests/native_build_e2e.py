@@ -941,11 +941,6 @@ fn check_f32() {
     assert_eq!(abs_f32(negative_nan).to_bits(), 0x7fc0_1234);
     assert_eq!(copysign_f32(negative_nan, 0.0).to_bits(), 0x7fc0_1234);
     assert_eq!(copysign_f32(0.0, -0.0).to_bits(), (-0.0f32).to_bits());
-    assert_eq!(sqrt_f32(2.0).to_bits(), 0x3fb5_04f3);
-    assert_eq!(sqrt_f32(f32::from_bits(1)).to_bits(), 0x1a35_04f3);
-    assert_eq!(sqrt_f32(-0.0).to_bits(), (-0.0f32).to_bits());
-    assert_eq!(sqrt_f32(f32::INFINITY), f32::INFINITY);
-    assert!(sqrt_f32(-1.0).is_nan() && sqrt_f32(negative_nan).is_nan());
 
     let rounding: [(fn(f32) -> f32, fn(f32) -> f32); 4] = [
         (trunc_f32, f32::trunc), (floor_f32, f32::floor), (ceil_f32, f32::ceil),
@@ -2000,7 +1995,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 7 and not source_exports, (
+                assert len(declared) == 6 and not source_exports, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

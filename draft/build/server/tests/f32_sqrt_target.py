@@ -1,5 +1,7 @@
 """Verify the x86-64 F32 provider and check complete public coverage."""
 
+import json
+
 from fp8_widening_target import declare
 from mcp_e2e import DRAFT, apply_request, local, scope
 
@@ -72,6 +74,25 @@ def f32_sqrt_contracts():
 
     provided = [specializes(domain, math) for domain in finite] + special
     return provided, public_rules
+
+
+def check_published_f32_sqrt():
+    package = DRAFT / "packages/libm"
+    interfaces = {row["name"]: row for row in json.loads((package / "interfaces.json").read_text())}
+    bindings = json.loads((package / "bindings.json").read_text())
+    functions = {row["implHash"]: row for row in json.loads((package / "functions.json").read_text())}
+    root, alias = (interfaces[name] for name in ("libm.sqrt_f32", "libm.sqrtf"))
+    assert root["publicContractHash"] == alias["publicContractHash"]
+    selected = [next(row["implHash"] for row in bindings if row["interfaceHash"] == interface["interfaceHash"])
+                for interface in (root, alias)]
+    assert selected[0] == selected[1], selected
+    function = functions[selected[0]]
+    assert function["canonicalBody"] == (DRAFT / "src/server/upgrade/f32_sqrt.llm").read_text().strip()
+    rules = json.loads((package / "contract_rules.json").read_text())
+    for hash_value, expected in zip((function["providedContractHash"], root["publicContractHash"]),
+                                    f32_sqrt_contracts()):
+        actual = {(row["kind"], row["predicate"]["expression"]) for row in rules if row["contractHash"] == hash_value}
+        assert actual == {(row["kind"], row["predicate"]) for row in expected}, actual
 
 
 def check_f32_sqrt(client):

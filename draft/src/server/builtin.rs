@@ -167,7 +167,6 @@ pub(super) fn lower_core(
             let kind = match name {
                 "sqrt_f80" => "F80",
                 "sqrt_f64" => "f64",
-                "sqrt_f32" => "f32",
                 _ => return None,
             };
             let kind = format_ident!("{kind}");

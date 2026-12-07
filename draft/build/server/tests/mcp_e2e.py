@@ -1727,6 +1727,7 @@ def check_floating_calls(client):
          "record is outside"),
         ("host-function-value", "{ (|value| value)(input) }", "require a direct source name"),
         ("primitive-bypass", "{ builtin__sqrt_f32(input) }", "builtin__sqrt_f32"),
+        ("retired-f32-interface", "{ builtin::sqrt_f32(input) }", "has no interface"),
     ]:
         denied = client.call("apply_change_set", apply_request(workspace_id, 1, key, [
             {"op": "put_function", "id": "bypass", "signature": "(input: F32) -> F32",
@@ -1772,9 +1773,7 @@ def check_floating_calls(client):
     assert report["status"] == "PARTIALLY_VERIFIED", report
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
     roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
-    assert {row["primitive"] for row in roots} == {
-        f"builtin__sqrt_{suffix}" for suffix in ("f64", "f32")
-    }, assumptions
+    assert {row["primitive"] for row in roots} == {"builtin__sqrt_f64"}, assumptions
     assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
         {"kind": "floating_square_root", "parameter": "value"}
     ] for row in roots), assumptions
@@ -1797,6 +1796,9 @@ def check_floating_calls(client):
         proof = next(row for row in checks if row["kind"] == "body_conformance"
                      and row["implementation_hash"] == applied["identities"][function])
         assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
+    proof = next(row for row in checks if row["kind"] == "body_conformance"
+                 and row["implementation_hash"] == callee)
+    assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
     assert any(row["kind"] == "callee_precondition" and row["callee_impl_hash"] == callee
                and row["status"] == "VERIFIED" for row in checks), checks
     committed = client.call("commit_workspace", scope(applied))
@@ -2077,7 +2079,7 @@ def exercise(executable, root):
     from f16_narrowing_target import check_f16_narrowing
     from f16_sqrt_target import check_f16_sqrt
     from f32_sqrt_core_target import check_f32_sqrt_core
-    from f32_sqrt_target import check_f32_sqrt
+    from f32_sqrt_target import check_f32_sqrt, check_published_f32_sqrt
     from f16_widening_target import check_f16_widening
     from f80_integer_option_target import check_f80_integer_option
     from f80_integral_admission_target import check_f80_integral_admission
@@ -2096,6 +2098,7 @@ def exercise(executable, root):
         run_timing.scenario(check_f16_sqrt, client)
         run_timing.scenario(check_f32_sqrt_core, client)
         run_timing.scenario(check_f32_sqrt, client)
+        run_timing.scenario(check_published_f32_sqrt)
         run_timing.scenario(check_e5m2_narrowing, client)
         run_timing.scenario(check_e4m3fn_narrowing, client)
         run_timing.scenario(check_f80_copysign, client)
