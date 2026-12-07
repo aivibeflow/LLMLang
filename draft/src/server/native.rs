@@ -904,6 +904,7 @@ impl VisitMut for SourceCalls<'_> {
                                         | "u16"
                                         | "u32"
                                         | "u64"
+                                        | "U128"
                                         | "Usize"
                                         | "ExitStatus"
                                         | "AbiResult"
@@ -2340,6 +2341,7 @@ impl VisitMut for Lower<'_> {
                     .or_else(|| {
                         let lowered = match spelling.as_str() {
                             "Bool" => Some("bool"),
+                            "U128" => Some("u128"),
                             name => llmlang_spg::float_kind(self.language_version, name),
                         };
                         lowered.map(|target| syn::Ident::new(target, name.span()))

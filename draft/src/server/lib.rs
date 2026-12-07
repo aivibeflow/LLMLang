@@ -2792,7 +2792,11 @@ mod tests {
         assert!(!server.state.snapshots.contains_key(&forged_snapshot));
 
         let builtin = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/builtin");
-        assert_eq!(server.call("import_package", json!({"path": builtin})).unwrap()["version"], "0.4.31");
+        let metadata: PackageMetadata =
+            serde_json::from_slice(&fs::read(builtin.join("package.json")).unwrap()).unwrap();
+        let imported = server.call("import_package", json!({"path": builtin})).unwrap();
+        assert_eq!(imported["version"], json!(metadata.selection.version));
+        assert_eq!(imported["snapshot_id"], json!(metadata.snapshot_id));
     }
 
     #[test]
@@ -2872,24 +2876,24 @@ mod tests {
         assert_ne!(next["snapshot_id"], imported["snapshot_id"]);
     }
 
-    fn builtin_sqrt_consumer(server: &mut Server, version: &str) -> Program {
+    fn dependency_consumer(server: &mut Server, dependency: &str, version: &str, body: &str) -> Program {
         let workspace = server.call("create_package", json!({
-            "name": "sqrt-consumer",
+            "name": "dependency-consumer",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
         })).unwrap();
         let id = workspace["workspace_id"].as_str().unwrap();
         server.call("apply_change_set", json!({
             "workspace_id": id,
             "expected_revision": 0,
-            "idempotency_key": "sqrt-consumer",
+            "idempotency_key": "dependency-consumer",
             "operations": [
                 {"op": "set_version", "version": "1", "expected_version": null},
-                {"op": "pin_dependency", "name": "builtin", "version": version, "expected_version": null},
+                {"op": "pin_dependency", "name": dependency, "version": version, "expected_version": null},
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-                 "canonical_body": "{ let _ = builtin::sqrt_f64(4.0); 0 }",
+                 "canonical_body": body,
                  "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "sqrt-consumer.main",
+                {"op": "put_interface", "id": "entry", "name": "dependency-consumer.main",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
                  "expected_implementation": null},
@@ -2904,33 +2908,37 @@ mod tests {
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
         let draft = server_dir.join("../..");
         let mut server = Server::open(directory.path()).unwrap();
-        let imported = server.import(&draft.join("packages/builtin")).unwrap();
-        let builtin_id = imported["snapshot_id"].as_str().unwrap();
-        let program = builtin_sqrt_consumer(&mut server, imported["version"].as_str().unwrap());
-        let builtin = server.state.snapshots.get_mut(builtin_id).unwrap();
-        let catalog = Server::native_catalog(builtin).unwrap();
-        let square_root = &catalog["builtin.sqrt_f64"];
-        let portable = square_root.implementations[""][""].clone();
-        let mut function = builtin.tables["functions"][&portable].clone();
-        function["canonical_body"] = json!("{ let radicand = value; builtin__sqrt_f64(radicand) }");
+        server.import(&draft.join("packages/builtin")).unwrap();
+        let imported = server.import(&draft.join("packages/libm")).unwrap();
+        let libm_id = imported["snapshot_id"].as_str().unwrap();
+        let program = dependency_consumer(
+            &mut server, "libm", imported["version"].as_str().unwrap(),
+            "{ let _ = libm::abs_f64(4.0); 0 }",
+        );
+        let libm = server.state.snapshots.get_mut(libm_id).unwrap();
+        let catalog = Server::native_catalog(libm).unwrap();
+        let absolute_value = &catalog["libm.abs_f64"];
+        let portable = absolute_value.implementations[""][""].clone();
+        let mut function = libm.tables["functions"][&portable].clone();
+        function["canonical_body"] = json!("{ let magnitude = value; if magnitude < 0.0 { -magnitude } else { magnitude } }");
         let exact =
-            native::implementation_identity(BUILTIN, &builtin.package(), &function, &catalog)
+            native::implementation_identity("libm", &libm.package(), &function, &catalog)
                 .unwrap();
         function["impl_hash"] = json!(exact);
-        builtin
+        libm
             .tables
             .get_mut("functions")
             .unwrap()
             .insert(exact.clone(), function);
-        let portable_key = format!("{}:{}::", square_root.pin.version_hash, square_root.pin.interface_hash);
-        let mut binding = builtin.tables["bindings"][&portable_key].clone();
+        let portable_key = format!("{}:{}::", absolute_value.pin.version_hash, absolute_value.pin.interface_hash);
+        let mut binding = libm.tables["bindings"][&portable_key].clone();
         binding["arch"] = json!(native::LINUX_X86_64.0);
         binding["os"] = json!(native::LINUX_X86_64.1);
         binding["impl_hash"] = json!(exact);
-        builtin.tables.get_mut("bindings").unwrap().insert(
+        libm.tables.get_mut("bindings").unwrap().insert(
             format!(
                 "{}:{}:x86_64:linux",
-                square_root.pin.version_hash, square_root.pin.interface_hash
+                absolute_value.pin.version_hash, absolute_value.pin.interface_hash
             ),
             binding,
         );
@@ -2944,7 +2952,7 @@ mod tests {
             selected.calls[caller].first().unwrap().callee_impl_hash,
             exact
         );
-        assert!(selected.source.contains("let radicand = value"));
+        assert!(selected.source.contains("let magnitude = value"));
         let exact_rows = package.tables["verification_obligations"].clone();
 
         let portable_target = ("aarch64", "linux");
@@ -2956,13 +2964,13 @@ mod tests {
             selected.calls[caller].first().unwrap().callee_impl_hash,
             portable
         );
-        assert!(!selected.source.contains("let radicand = value"));
+        assert!(!selected.source.contains("let magnitude = value"));
         assert_ne!(exact_rows, package.tables["verification_obligations"]);
 
         server
             .state
             .snapshots
-            .get_mut(builtin_id)
+            .get_mut(libm_id)
             .unwrap()
             .tables
             .get_mut("bindings")
@@ -3020,7 +3028,7 @@ mod tests {
             assert_eq!(error.code, "MissingDependency");
         }
 
-        let mut legacy = builtin_sqrt_consumer(&mut server, version);
+        let mut legacy = dependency_consumer(&mut server, "builtin", version, "{ 0 }");
         let expected_functions = legacy.tables["functions"].clone();
         let expected_version = legacy.selection.version.clone();
         legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());

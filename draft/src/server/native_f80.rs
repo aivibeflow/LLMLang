@@ -122,33 +122,6 @@ impl PartialOrd for F80 {
 }
 
 impl F80 {
-    fn sqrt(self) -> Self {
-        let control = 0x037fu16;
-        let mut saved = core::mem::MaybeUninit::<[u8; 108]>::uninit();
-        let mut result = Self([0; 10]);
-        // Preserve the host's x87 registers, control and status words.
-        unsafe {
-            core::arch::asm!(
-                "fnsave [{saved}]",
-                "fldcw [{control}]",
-                "fld tbyte ptr [{operand}]",
-                "fsqrt",
-                "fstp tbyte ptr [{result}]",
-                "frstor [{saved}]",
-                saved = in(reg) saved.as_mut_ptr(),
-                control = in(reg) &control,
-                operand = in(reg) self.0.as_ptr(),
-                result = in(reg) result.0.as_mut_ptr(),
-                options(nostack, preserves_flags),
-            );
-        }
-        if result.is_nan() {
-            Self::from_words(0x7fff, 0xc000_0000_0000_0000)
-        } else {
-            result
-        }
-    }
-
     fn from_f64(value: f64) -> Self {
         Self::widen(value.to_bits(), 11, 52)
     }

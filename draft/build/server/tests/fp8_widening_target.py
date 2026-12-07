@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 
-from mcp_e2e import DRAFT, apply_request, local, scope
+from mcp_e2e import DRAFT, apply_request, local, scope, published_verification_obligations
 from run_timing import step
 
 
@@ -43,33 +43,27 @@ def check_fp8_widening(client, root):
     client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     path = DRAFT / "packages/libm"
     provider = client.call("import_package", {"path": str(path)})
-    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
-    report = client.call("verify_workspace", scope(workspace))["report"]
-    assert report["ok"], report
+    verified = published_verification_obligations(path)
     functions = json.loads((path / "functions.json").read_text())
-    _check_widening(client, root, provider, report, functions, "e5m2", "F8E5M2", E5M2_POSTCONDITION, (
+    _check_widening(client, root, provider, verified, functions, "e5m2", "F8E5M2", E5M2_POSTCONDITION, (
         ("wrong_subnormal", "0x3ef0_0000_0000_0000u64", "0x3f00_0000_0000_0000u64", "bits(value) == 1"),
         ("wrong_nan", "0x7ff8_0000_0000_0000u64", "0x7ff0_0000_0000_0000u64", "bits(value) == 0xfd"),
         ("wrong_normal", "<< 50u32", "<< 49u32", "bits(value) == 0x3d"),
     ))
-    _check_widening(client, root, provider, report, functions, "e4m3fn", "F8E4M3FN", E4M3FN_POSTCONDITION, (
+    _check_widening(client, root, provider, verified, functions, "e4m3fn", "F8E4M3FN", E4M3FN_POSTCONDITION, (
         ("wrong_subnormal", "0x3f60_0000_0000_0000u64", "0x3f70_0000_0000_0000u64", "bits(value) == 1"),
         ("wrong_nan", "0x7ff8_0000_0000_0000u64", "0x7ff0_0000_0000_0000u64", "bits(value) == 0xff"),
         ("wrong_normal", "<< 49u32", "<< 48u32", "bits(value) == 0x7e"),
     ))
 
 
-def _check_widening(client, root, provider, report, functions, suffix, kind, postcondition, cases):
+def _check_widening(client, root, provider, verified, functions, suffix, kind, postcondition, cases):
     edition = "2.5.8.1.1"
     rules = [{"kind": "ensures", "predicate": postcondition}]
     body = read_body(suffix)
     signature = f"(value: {kind}) -> F64"
     implementation, = (row["implHash"] for row in functions if row["canonicalBody"] == body)
-    checks = [row for row in report["report"]["floating_checks"]
-              if row["implementation_hash"] == implementation
-              and row["kind"] in {"body_conformance", "public_refinement"}]
-    assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
-    assert all(row["status"] == "VERIFIED" and not row.get("primitive_assumptions") for row in checks), checks
+    assert {(implementation, kind) for kind in ("body_conformance", "public_refinement")} <= verified
 
     consumer = client.call("create_package", {"name": f"fp8_{suffix}_consumer", "language_version": edition})
     authored = client.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "fp8-compare", [

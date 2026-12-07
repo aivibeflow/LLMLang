@@ -38,11 +38,13 @@ def core_body(parity, round_to_nearest=True):
     return "{\n    " + "\n    ".join(lines) + "\n}"
 
 
-def declarations(name, parity, round_to_nearest=True):
+def declarations(name, parity, round_to_nearest=True, positive_root=True):
+    positive = "result > 0" if positive_root else "result < 0"
+    guard = f"(bits(value) & 0x7f800000) == {(127 + parity) << 23}"
     return declare(name, "(value: F32) -> F32", core_body(parity, round_to_nearest), [
         {"kind": "requires", "predicate": "(bits(value) & 0x80000000) == 0"},
         {"kind": "requires", "predicate": f"(bits(value) & 0x7f800000) == {(127 + parity) << 23}"},
-        {"kind": "ensures", "predicate": "exact(result, sqrt(value))"},
+        {"kind": "ensures", "predicate": f"not ({guard}) or ({positive} and exact(result, sqrt(value)))"},
     ])
 
 
@@ -69,13 +71,17 @@ def check_f32_sqrt_core(client):
 
     invalid = client.call("create_package", {"name": "f32_sqrt_core_invalid", "language_version": edition})
     edited = client.call("apply_change_set", apply_request(invalid["workspace_id"], 0, "reject-f32-root", [
-        version, *declarations("truncate", 0, round_to_nearest=False),
+        version,
+        *declarations("truncate", 0, round_to_nearest=False),
+        *declarations("wrong_sign", 0, positive_root=False),
     ]))
     rejected = client.call("commit_workspace", scope(edited), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
     failures = rejected["verification"]["failures"]
     assert {(row["function"]["impl_hash"], row["kind"]) for row in failures} == {
         (edited["identities"]["truncate"], "body-postcondition"),
+        (edited["identities"]["wrong_sign"], "body-postcondition"),
     }, rejected
-    counterexample = failures[0]["evidence"]["counterexample"]
-    assert int(counterexample["value"]["bits"], 16) & 0xff800000 == 0x3f800000, counterexample
+    for failure in failures:
+        counterexample = failure["evidence"]["counterexample"]
+        assert int(counterexample["value"]["bits"], 16) & 0xff800000 == 0x3f800000, counterexample
