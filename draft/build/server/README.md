@@ -370,8 +370,24 @@ as null for an initial selection or the prior exact type hash when
 changing the selection. A local reference can refer to an operation
 later in the same change set. Verification and commit admit the graph
 and publish its typed rows. Reopening an imported workspace shows the
-selected type in `structure_bindings`. Exact-layout native builds require
-the adopting compiler.
+selected type in `structure_bindings`.
+
+In the Linux x86-64 System V native profile, use
+`Structure<package.Record>` in a target-specific signature and
+`record::package::Record` for source construction. The server pins
+the selected type in both places. The checked leaf profile supports
+copyable records, fixed-width integer and Boolean values, named
+construction, nested reads and scalar stores through an exclusive
+record parameter. It rejects ordinary field references, type
+mismatches, and functions requiring state, cleanup or callable
+proofs. On export, a record borrow uses a C pointer and retains
+the selected layout. Valid C calls must supply live, correctly owned
+storage for the duration of a borrow.
+
+Verification and native lowering check selected layouts and their
+inline dependencies for conflicts. The native MCP fixture rebuilds an
+imported package at O0 and O3 and compares its network-order record
+bytes with an independently compiled C client.
 
 ### Qualified structure operations
 

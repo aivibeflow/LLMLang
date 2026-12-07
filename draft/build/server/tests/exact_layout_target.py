@@ -27,10 +27,10 @@ def select_type(identifier, name, layout_id):
              "chosen_type": local(identifier), "expected_type": None}]
 
 
-def exported(name, signature, body, plain, *, c_symbol=True):
+def exported(name, signature, body, plain, *, c_symbol=True, owner="exact_wire"):
     function = {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
                 "provided_contract": plain, **SCOPE}
-    interface = {"op": "put_interface", "id": f"{name}_api", "name": f"exact_wire.{name}",
+    interface = {"op": "put_interface", "id": f"{name}_api", "name": f"{owner}.{name}",
                  "public_contract": plain}
     operations = [function, interface, {
         "op": "bind", "interface": local(interface["id"]), "implementation": local(name),
@@ -80,6 +80,18 @@ def check_exact_layouts(executable, root):
         ]), succeeds=False)
         assert "references to exact fields require host byte order" in bad["message"], bad
 
+        for label, signature, body in (
+            ("wrong_result", f"(packet: {shared}) -> U16", "{ false }"),
+            ("wrong_store", f"(packet: {exclusive}, port: U32) -> Unit", "{ packet.header.port = port; }"),
+            ("moved_borrow", f"(packet: {exclusive}, port: U16) -> Unit", "{ packet; packet.header.port = port; }"),
+        ):
+            refused = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], label, [
+                *exported(label, signature, body, ids["plain"], c_symbol=False),
+            ]), succeeds=False)
+            diagnostic = ("exact field operations cannot consume a record borrow" if label == "moved_borrow"
+                          else "exact field value has a different type from its use")
+            assert diagnostic in refused["message"], refused
+
         host = '{"borrow":"shared","type":{"type_hash":"' + ids["host_type"] + '"}}'
         conflict = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], "mixed-layout", [
             *exported("host_read", f"(packet: {host}) -> U16", "{ packet.port }",
@@ -92,6 +104,7 @@ def check_exact_layouts(executable, root):
         verified = client.call("verify_workspace", scope(authored))
         assert verified["report"]["ok"], verified
         committed = client.call("commit_workspace", scope(authored))
+        check_transitive_conflict(client, committed, ids, shared, host)
 
     source = root / "exact-layout.c"
     source.write_text(r'''
@@ -137,3 +150,33 @@ int main(void)
                                 source, build["artifact"], "-o", binary], check=True, timeout=30)
             with step("process", f"independent exact-layout C O{level}"):
                 subprocess.run([binary], check=True, timeout=10)
+
+
+def check_transitive_conflict(client, wire, ids, shared, host):
+    alias = client.call("create_package", {"name": "wire_catalog", "language_version": EDITION})
+    aliased = client.call("apply_change_set", apply_request(alias["workspace_id"], 0, "wire-catalog", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "exact_wire", "version": wire["version"], "expected_version": None},
+        {"op": "bind_structure_type", "name": "exact_wire.Header", "target_abi_profile": TARGET,
+         "chosen_type": ids["host_type"], "expected_type": None},
+    ]))
+    catalog = client.call("commit_workspace", scope(aliased))
+    consumer = client.call("create_package", {"name": "wire_consumer", "language_version": EDITION})
+    plain = local("plain")
+    selected = client.call("apply_change_set", apply_request(consumer["workspace_id"], 0, "wire-consumer", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "wire_catalog", "version": catalog["version"], "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        *exported("wire_read", f"(packet: {shared}) -> U16", "{ packet.header.port }",
+                  plain, c_symbol=False, owner="wire_consumer"),
+    ]))
+    conflict = client.call("apply_change_set", apply_request(
+        consumer["workspace_id"], selected["revision"], "mixed-transitive-layouts", [
+        *exported("native_read", f"(packet: {host}) -> U16", "{ packet.port }",
+                  selected["identities"]["plain"], c_symbol=False, owner="wire_consumer"),
+    ]), succeeds=False)
+    assert all(text in conflict["message"] for text in (
+        "conflicting layouts", ids["host_header"], ids["wire_header"], "native_read", "wire_read", "header",
+    )), conflict
+    committed = client.call("commit_workspace", scope(selected))
+    assert committed["version"] == "1", committed

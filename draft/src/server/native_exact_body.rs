@@ -1,14 +1,14 @@
 //! Lower logical fields of admitted exact-layout records.
 
-use super::{native_record, validation, Result};
+use super::{native, native_record, validation, Result};
 use llmlang_spg::{
-    structure::{Declaration, MemberType},
+    structure::{CopyPolicy, Declaration, MemberType},
     structure_layout::{ByteOrder, ExactLayout},
-    Graph, Row,
+    Graph, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
 use quote::format_ident;
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
 use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Member, Pat, Stmt};
 
@@ -22,23 +22,84 @@ struct Record<'a> {
 struct Place<'a> {
     record: Record<'a>,
     writable: bool,
+    borrowed: bool,
+}
+
+#[derive(Clone)]
+enum Kind<'a> {
+    Scalar(String),
+    Record(Place<'a>),
+}
+
+impl Kind<'_> {
+    fn check(&self, expected: &Self) -> Result<()> {
+        let matches = match (self, expected) {
+            (Self::Scalar(actual), Self::Scalar(expected)) => actual == expected,
+            (Self::Record(actual), Self::Record(expected)) => {
+                actual.borrowed == expected.borrowed
+                    && actual.record.layout.layout_hash() == expected.record.layout.layout_hash()
+            }
+            _ => false,
+        };
+        if matches { Ok(()) } else { Err(validation("exact field value has a different type from its use")) }
+    }
 }
 
 struct Lower<'a> {
     graph: &'a Graph,
-    locals: BTreeMap<String, Option<Place<'a>>>,
+    locals: BTreeMap<String, Kind<'a>>,
 }
 
 impl<'a> Lower<'a> {
+    fn kind(&self, value: &Value) -> Result<Kind<'a>> {
+        let borrowed = value.get("borrow");
+        let base = if borrowed.is_some() { &value["type"] } else { value };
+        if let Some(pin) = base.get("type_hash").and_then(Value::as_str) {
+            return Ok(Kind::Record(Place {
+                record: self.record(pin)?,
+                writable: borrowed.is_some_and(|mode| mode == "exclusive"),
+                borrowed: borrowed.is_some(),
+            }));
+        }
+        let scalar = value.as_str().unwrap_or_default();
+        if matches!(scalar, "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "Bool" | "Unit") {
+            Ok(Kind::Scalar(scalar.into()))
+        } else {
+            Err(validation("unsupported exact-layout function type"))
+        }
+    }
+
     fn record(&self, pin: &str) -> Result<Record<'a>> {
         let (structure, layout) = self.graph.exact_structure_type(pin)
             .ok_or_else(|| validation(format!("missing exact record type {pin}")))?;
         let declaration = leaf_declaration(&structure.canonical_declaration)?;
-        Ok(Record { declaration, layout })
+        let record = Record { declaration, layout };
+        let mut pending = vec![record.clone()];
+        let mut visited = BTreeSet::new();
+        while let Some(record) = pending.pop() {
+            if !visited.insert(record.layout.layout_hash()) {
+                continue;
+            }
+            for parent in &record.declaration.parents {
+                native_record::field_ident(&parent.name)?;
+                pending.push(self.nested_record(record.layout, &parent.name)?);
+            }
+            for field in &record.declaration.fields {
+                native_record::field_ident(&field.name)?;
+                match &field.kind {
+                    MemberType::Scalar(kind) => {
+                        native::library_type(EXACT_LAYOUTS_LANGUAGE_VERSION, &Value::String(kind.clone()), true)?;
+                    }
+                    MemberType::Structure { .. } => pending.push(self.nested_record(record.layout, &field.name)?),
+                    MemberType::Constant { .. } => return Err(validation("unsupported exact-layout field type")),
+                }
+            }
+        }
+        Ok(record)
     }
 
-    fn nested_record(&self, place: &Place<'a>, name: &str) -> Result<Record<'a>> {
-        let layout = place.record.layout.nested_layout_hash(name)
+    fn nested_record(&self, containing: &ExactLayout, name: &str) -> Result<Record<'a>> {
+        let layout = containing.nested_layout_hash(name)
             .and_then(|pin| self.graph.exact_structure_layout(pin))
             .ok_or_else(|| validation(format!("missing exact nested layout for field {name}")))?;
         let declaration = self.graph.get("structures", &[layout.declaration_hash()])
@@ -57,21 +118,24 @@ impl<'a> Lower<'a> {
             return Err(validation("exact records require named fields"));
         };
         let (base, place) = self.value(&field.base)?;
-        let place = place.ok_or_else(|| validation("field receiver requires an exact record type"))?;
+        let Kind::Record(place) = place else {
+            return Err(validation("field receiver requires an exact record type"));
+        };
         let name = name.unraw().to_string();
         let kind = native_record::member_type(&place.record.declaration, &name)
             .ok_or_else(|| validation(format!("unknown exact record field {name}")))?;
         Ok((base, place, name, kind))
     }
 
-    fn constructor(&mut self, record: &ExprStruct) -> Result<(Expr, Option<Place<'a>>)> {
+    fn constructor(&mut self, record: &ExprStruct) -> Result<(Expr, Kind<'a>)> {
         if record.qself.is_some() || record.rest.is_some() || !record.attrs.is_empty() {
             return Err(validation("exact record construction requires all named members"));
         }
         let pin = native_record::exact_path(&record.path)
             .ok_or_else(|| validation("constructor requires an exact record type"))?;
         let selected = self.record(&pin)?;
-        let declaration = &selected.declaration;
+        let place = Place { record: selected, writable: true, borrowed: false };
+        let declaration = &place.record.declaration;
         let mut fields = BTreeMap::new();
         for field in &record.fields {
             let Member::Named(name) = &field.member else {
@@ -87,18 +151,30 @@ impl<'a> Lower<'a> {
         {
             let value = fields.remove(name)
                 .ok_or_else(|| validation(format!("missing exact constructor field {name}")))?;
-            values.push(self.value(value)?.0);
+            let (value, actual) = self.value(value)?;
+            let expected = self.member_kind(&place, name)?;
+            actual.check(&expected)?;
+            values.push(value);
         }
         if let Some((name, _)) = fields.first_key_value() {
             return Err(validation(format!("unknown exact constructor field {name}")));
         }
         let symbol = native_record::symbol(&pin);
-        Ok((parse_quote!(#symbol::__llmlang_new(#(#values),*)), Some(Place {
-            record: selected, writable: true,
-        })))
+        Ok((parse_quote!(#symbol::__llmlang_new(#(#values),*)), Kind::Record(place)))
     }
 
-    fn value(&mut self, expression: &Expr) -> Result<(Expr, Option<Place<'a>>)> {
+    fn member_kind(&self, place: &Place<'a>, name: &str) -> Result<Kind<'a>> {
+        match native_record::member_type(&place.record.declaration, name)
+            .ok_or_else(|| validation(format!("unknown exact record field {name}")))? {
+            MemberType::Scalar(kind) => Ok(Kind::Scalar(kind)),
+            MemberType::Structure { .. } => Ok(Kind::Record(Place {
+                record: self.nested_record(place.record.layout, name)?, writable: place.writable, borrowed: false,
+            })),
+            MemberType::Constant { .. } => Err(validation("unsupported exact-layout field type")),
+        }
+    }
+
+    fn value(&mut self, expression: &Expr) -> Result<(Expr, Kind<'a>)> {
         match expression {
             Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() => {
                 let name = path.path.get_ident().ok_or_else(|| validation("expected a local value"))?;
@@ -106,27 +182,21 @@ impl<'a> Lower<'a> {
                     .ok_or_else(|| validation(format!("unknown local value {name}")))?;
                 Ok((expression.clone(), place.clone()))
             }
-            Expr::Lit(literal) if literal.attrs.is_empty()
-                && matches!(literal.lit, syn::Lit::Int(_) | syn::Lit::Bool(_)) =>
-            {
-                Ok((expression.clone(), None))
-            }
+            Expr::Lit(literal) if literal.attrs.is_empty() =>
+                Ok((expression.clone(), Kind::Scalar(literal_kind(&literal.lit)?.into()))),
             Expr::Struct(record) => self.constructor(record),
             Expr::Field(field) if field.attrs.is_empty() => {
                 let (base, place, name, kind) = self.field(field)?;
                 let member = &field.member;
-                match kind {
-                    MemberType::Scalar(_) if place.record.layout.field_byte_order(&name) != ByteOrder::Host => {
-                        let get = format_ident!("__llmlang_get_{name}");
-                        Ok((parse_quote!(#base.#get()), None))
-                    }
-                    MemberType::Scalar(_) => Ok((parse_quote!(#base.#member), None)),
-                    MemberType::Structure { .. } => {
-                        let record = self.nested_record(&place, &name)?;
-                        Ok((parse_quote!(#base.#member), Some(Place { record, writable: place.writable })))
-                    }
-                    MemberType::Constant { .. } => Err(validation("unsupported exact-layout field type")),
-                }
+                let value = if matches!(kind, MemberType::Scalar(_))
+                    && place.record.layout.field_byte_order(&name) != ByteOrder::Host
+                {
+                    let get = format_ident!("__llmlang_get_{name}");
+                    parse_quote!(#base.#get())
+                } else {
+                    parse_quote!(#base.#member)
+                };
+                Ok((value, self.member_kind(&place, &name)?))
             }
             Expr::Paren(group) if group.attrs.is_empty() => {
                 let (value, place) = self.value(&group.expr)?;
@@ -145,7 +215,8 @@ impl<'a> Lower<'a> {
         if !place.writable || !matches!(kind, MemberType::Scalar(_)) {
             return Err(validation("exact field assignment requires an exclusive record and scalar field"));
         }
-        let (value, _) = self.value(&write.right)?;
+        let (value, actual) = self.value(&write.right)?;
+        actual.check(&self.member_kind(&place, &name)?)?;
         if place.record.layout.field_byte_order(&name) == ByteOrder::Host {
             let member = &field.member;
             Ok(parse_quote!(#base.#member = #value))
@@ -161,20 +232,52 @@ fn leaf_declaration(value: &Value) -> Result<Declaration> {
     if declaration.contract_hash.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some() {
         return Err(validation("exact field operations require an admitted state and cleanup model"));
     }
+    if declaration.copy_policy != CopyPolicy::Copyable {
+        return Err(validation("exact field operations require copyable records in this native profile"));
+    }
     Ok(declaration)
+}
+
+fn literal_kind(literal: &syn::Lit) -> Result<&'static str> {
+    let value = match literal {
+        syn::Lit::Bool(_) => return Ok("Bool"),
+        syn::Lit::Int(value) => value,
+        _ => return Err(validation("unsupported exact-layout literal")),
+    };
+    let (kind, maximum) = match value.suffix() {
+        "i8" => ("I8", i8::MAX as u64),
+        "i16" => ("I16", i16::MAX as u64),
+        "i32" => ("I32", i32::MAX as u64),
+        "i64" => ("I64", i64::MAX as u64),
+        "u8" => ("U8", u8::MAX as u64),
+        "u16" => ("U16", u16::MAX as u64),
+        "u32" => ("U32", u32::MAX as u64),
+        "u64" => ("U64", u64::MAX),
+        _ => return Err(validation("exact-layout integer literals require a width suffix")),
+    };
+    if value.base10_parse::<u64>().map_err(validation)? > maximum {
+        return Err(validation("exact-layout integer literal is out of range"));
+    }
+    Ok(kind)
 }
 
 pub(super) fn lower(graph: &Graph, signature: &Value, source: &str) -> Result<Block> {
     let mut lower = Lower { graph, locals: BTreeMap::new() };
     for parameter in signature["parameters"].as_array().expect("canonical parameters") {
-        let kind = &parameter["type"];
-        let pin = kind.get("type_hash").or_else(|| kind["type"].get("type_hash")).and_then(Value::as_str);
-        let place = pin.map(|pin| {
-            lower.record(pin).map(|record| Place { record, writable: kind["borrow"] == "exclusive" })
-        }).transpose()?;
-        lower.locals.insert(parameter["name"].as_str().expect("canonical parameter").into(), place);
+        let name = parameter["name"].as_str().expect("canonical parameter");
+        native_record::field_ident(name)?;
+        if parameter["type"] == "Unit" {
+            return Err(validation("exact field operations cannot take a unit parameter"));
+        }
+        let kind = lower.kind(&parameter["type"])?;
+        lower.locals.insert(name.into(), kind);
+    }
+    let expected = lower.kind(&signature["result"])?;
+    if matches!(&expected, Kind::Record(place) if place.borrowed) {
+        return Err(validation("exact field operations cannot return a borrowed record"));
     }
     let mut block: Block = syn::parse_str(source).map_err(validation)?;
+    let mut result = Kind::Scalar("Unit".into());
     for statement in &mut block.stmts {
         match statement {
             Stmt::Local(local) => {
@@ -187,21 +290,33 @@ pub(super) fn lower(graph: &Graph, signature: &Value, source: &str) -> Result<Bl
                 {
                     return Err(validation("exact-layout locals require a distinct direct binding"));
                 }
-                let (expression, place) = lower.value(&init.expr)?;
+                let (expression, mut kind) = lower.value(&init.expr)?;
                 *init.expr = expression;
-                let place = place.map(|place| Place {
-                    writable: place.writable && binding.mutability.is_some(), ..place
-                });
-                lower.locals.insert(name, place);
+                if let Kind::Record(place) = &mut kind {
+                    if place.borrowed {
+                        return Err(validation("exact field operations require direct record borrows"));
+                    }
+                    place.writable = binding.mutability.is_some();
+                }
+                lower.locals.insert(name, kind);
             }
             Stmt::Expr(Expr::Assign(write), _) if write.attrs.is_empty() => {
                 let assignment = lower.assignment(write)?;
                 let Stmt::Expr(expression, _) = statement else { unreachable!("assignment statement") };
                 *expression = assignment;
             }
-            Stmt::Expr(expression, _) => *expression = lower.value(expression)?.0,
+            Stmt::Expr(expression, semicolon) => {
+                let (value, kind) = lower.value(expression)?;
+                *expression = value;
+                if semicolon.is_none() {
+                    result = kind;
+                } else if matches!(kind, Kind::Record(place) if place.borrowed) {
+                    return Err(validation("exact field operations cannot consume a record borrow"));
+                }
+            }
             _ => return Err(validation("unsupported exact-layout statement")),
         }
     }
+    result.check(&expected)?;
     Ok(block)
 }

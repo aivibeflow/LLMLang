@@ -35,8 +35,13 @@ its layout and type, and selecting the type in a versioned target
 binding. The MCP fixture verifies the selected graph, commits and
 imports it fresh, then selects another layout in a new package version.
 The admitting graph checks nested layout pins and rejects forged
-geometry. Native functions using exact types still require the adopting
-compiler. [Exact structure layouts](draft/build/server/README.md#exact-structure-layouts)
+geometry. Native leaf functions pin exact types in their signatures and
+record constructors. The C ABI test exchanges a nested network-order
+record after fresh import at O0 and O3. A dependency catalog may contain
+another layout, and selecting it alongside the nested layout rejects
+the combined graph with both paths. The current managed balance-transfer
+proof uses its existing v15 profile.
+[Exact structure layouts](draft/build/server/README.md#exact-structure-layouts)
 
 **Implement.** Start in [the SPG record mappings](draft/src/library/record.rs), [graph loader](draft/src/library/graph.rs), [signature parser](draft/src/library/signature.rs), and [language version registry](draft/src/library/language_version.rs). Encode the proposed declaration payload using exactly the ADR's named fields, ordered types and parent pins, copy policy and optional structure contract. Use the target C ABI layout for every structure in this edition. Compute structural identity from shape, type identity from shape and exact member types within the edition, and declaration identity from exact named payload and dependencies. Derive target layout separately. Include structure bindings in the version selection digest.
 

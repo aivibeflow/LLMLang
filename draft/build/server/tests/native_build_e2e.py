@@ -2212,6 +2212,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
+    from exact_layout_target import check_exact_layouts
+    run_timing.scenario(check_exact_layouts, executable, Path(directory))
 
 
 if __name__ == "__main__":
