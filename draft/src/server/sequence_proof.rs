@@ -975,6 +975,199 @@ fn mutable_cursor_conditions(source: &str, input: &str) -> Result<String> {
           (not (and {yielded} (= {tail_start} {next_start}) (<= {next_start} len)))
           (> {next_start} {tail_start})
           (and (<= 0 earlier) (< earlier cursor) (> (+ earlier 1) cursor))))"
+fn split_bound(expr: &mut Expr, marker: Expr) -> Result<(Expr, Expr)> {
+    let Expr::Reference(reference) = expr else {
+        return Err(unsupported());
+    };
+    let Expr::Index(index) = reference.expr.as_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Range(range) = index.index.as_mut() else {
+        return Err(unsupported());
+    };
+    let (Some(left), Some(right)) = (&mut range.start, &mut range.end) else {
+        return Err(unsupported());
+    };
+    Ok((
+        std::mem::replace(left.as_mut(), marker.clone()),
+        std::mem::replace(right.as_mut(), marker),
+    ))
+}
+
+fn split_term(expr: &Expr, terms: &mut Vec<String>) -> Result<String> {
+    let term = if path_is(expr, "start") {
+        "start".into()
+    } else if path_is(expr, "end") {
+        "end".into()
+    } else if path_is(expr, "length") {
+        "len".into()
+    } else {
+        match expr {
+            Expr::Lit(literal) if literal.attrs.is_empty() => {
+                let syn::Lit::Int(value) = &literal.lit else {
+                    return Err(unsupported());
+                };
+                if !matches!(value.suffix(), "" | "usize") {
+                    return Err(unsupported());
+                }
+                value
+                    .base10_parse::<u64>()
+                    .map_err(|_| unsupported())?
+                    .to_string()
+            }
+            Expr::Paren(expr) if expr.attrs.is_empty() => return split_term(&expr.expr, terms),
+            Expr::Binary(bin) if bin.attrs.is_empty() && matches!(bin.op, BinOp::Add(_)) => {
+                format!(
+                    "(+ {} {})",
+                    split_term(&bin.left, terms)?,
+                    split_term(&bin.right, terms)?
+                )
+            }
+            _ => return Err(unsupported()),
+        }
+    };
+    if terms.len() > MAX_SYMBOLIC_STEPS || term.len() > MAX_INDEX_TERM_BYTES {
+        return Err(unsupported());
+    }
+    terms.push(format!("(<= {term} max_usize)"));
+    Ok(term)
+}
+
+/// Check the lazy split loop by induction on the current segment start and
+/// scan position. The one predicate call in its loop body observes that
+/// element, and its Boolean result can depend on all preceding calls.
+fn split_conditions(source: &str, value: &str, predicate: &str) -> Result<String> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    if source.len() > MAX_SOURCE_BYTES
+        || value == predicate
+        || [value, predicate].iter().any(|name| {
+            matches!(
+                *name,
+                "length" | "start" | "end" | "done" | "segment" | "Some" | "None"
+            )
+        })
+    {
+        return Err(unsupported());
+    }
+    let value: syn::Ident = syn::parse_str(value).map_err(|_| unsupported())?;
+    let predicate: syn::Ident = syn::parse_str(predicate).map_err(|_| unsupported())?;
+    let mut body: Block = syn::parse_str(source).map_err(|_| unsupported())?;
+    let [_, _, _, Stmt::Expr(Expr::Call(factory), None)] = body.stmts.as_mut_slice() else {
+        return Err(unsupported());
+    };
+    let Some(Expr::Closure(pull)) = factory.args.first_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Block(pull_body) = pull.body.as_mut() else {
+        return Err(unsupported());
+    };
+    let [_, _, Stmt::Expr(Expr::While(scan), None), Stmt::Expr(Expr::Assign(finish), Some(_)), Stmt::Expr(Expr::Call(tail), None)] =
+        pull_body.block.stmts.as_mut_slice()
+    else {
+        return Err(unsupported());
+    };
+    let [Stmt::Expr(Expr::If(found), None), Stmt::Expr(Expr::Assign(advance), Some(_))] =
+        scan.body.stmts.as_mut_slice()
+    else {
+        return Err(unsupported());
+    };
+    let Expr::Call(call) = found.cond.as_mut() else {
+        return Err(unsupported());
+    };
+    let Some(Expr::Reference(checked)) = call.args.first_mut() else {
+        return Err(unsupported());
+    };
+    let Expr::Index(checked) = checked.expr.as_mut() else {
+        return Err(unsupported());
+    };
+    let [Stmt::Local(segment), Stmt::Expr(Expr::Assign(consume), Some(_)), _] =
+        found.then_branch.stmts.as_mut_slice()
+    else {
+        return Err(unsupported());
+    };
+    let Some(segment) = segment.init.as_mut() else {
+        return Err(unsupported());
+    };
+    let Some(tail) = tail.args.first_mut() else {
+        return Err(unsupported());
+    };
+    let marker: Expr = parse_quote!(__split_term);
+    let callback_index = std::mem::replace(checked.index.as_mut(), marker.clone());
+    let scan_advance = std::mem::replace(advance.right.as_mut(), marker.clone());
+    let consume_advance = std::mem::replace(consume.right.as_mut(), marker.clone());
+    let finish_value = std::mem::replace(finish.right.as_mut(), marker.clone());
+    let (segment_start, segment_end) = split_bound(segment.expr.as_mut(), marker.clone())?;
+    let (tail_start, tail_end) = split_bound(tail, marker)?;
+
+    let expected: Block = parse_quote!({
+        let length = slice::len(#value);
+        let mut start: Usize = 0;
+        let mut done = false;
+        iterator::from_fn(move || {
+            if done { return None; }
+            let mut end: Usize = start;
+            while end < length {
+                if #predicate(&#value[__split_term]) {
+                    let segment = &#value[__split_term..__split_term];
+                    start = __split_term;
+                    return Some(segment);
+                }
+                end = __split_term;
+            }
+            done = __split_term;
+            Some(&#value[__split_term..__split_term])
+        })
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(unsupported());
+    }
+
+    let mut scan = vec![];
+    let element = split_term(&callback_index, &mut scan)?;
+    scan.push(format!("(and (= {element} end) (< {element} len))"));
+    let mut hit = vec![];
+    let first = split_term(&segment_start, &mut hit)?;
+    let last = split_term(&segment_end, &mut hit)?;
+    let resume = split_term(&consume_advance, &mut hit)?;
+    hit.push(format!(
+        "(and (= {first} start) (= {last} end) (= {resume} (+ end 1)) (<= {resume} len))"
+    ));
+    let mut miss = vec![];
+    let next = split_term(&scan_advance, &mut miss)?;
+    miss.push(format!("(and (= {next} (+ end 1)) (<= {next} len))"));
+    let mut exhausted = vec![];
+    let first = split_term(&tail_start, &mut exhausted)?;
+    let last = split_term(&tail_end, &mut exhausted)?;
+    let Expr::Lit(literal) = finish_value else {
+        return Err(unsupported());
+    };
+    let syn::Lit::Bool(finished) = literal.lit else {
+        return Err(unsupported());
+    };
+    if !literal.attrs.is_empty() {
+        return Err(unsupported());
+    }
+    exhausted.push(format!(
+        "(and (= {first} start) (= {last} len) {})",
+        finished.value
+    ));
+    Ok(format!(
+        "(define-fun max_usize () Int 18446744073709551615)
+        (declare-const len Int)
+        (declare-const start Int)
+        (declare-const end Int)
+        (declare-const matched Bool)
+        (assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))
+        (assert (or (and (< end len) (not (and true {})))
+                    (and (< end len) matched (not (and true {})))
+                    (and (< end len) (not matched) (not (and true {})))
+                    (and (= end len) (not (and true {})))))",
+        scan.join(" "),
+        hit.join(" "),
+        miss.join(" "),
+        exhausted.join(" ")
     ))
 }
 
@@ -1206,6 +1399,7 @@ pub(super) fn job(
         Event,
         SharedCursor,
         MutableCursor,
+        Split(&'a str),
         Iterator(&'a str),
         Slice(&'a str),
     }
@@ -1222,6 +1416,16 @@ pub(super) fn job(
             && signature["result"] == format!("Iterator<Exclusive<{element}>>") =>
         {
             Mode::MutableCursor
+        }
+        [_, callback]
+            if signature["result"] == format!("Iterator<Sequence<{element}>>")
+                && input["type"] == format!("Sequence<{element}>")
+                && callback["type"] == format!("CallableMut<Shared<{element}>,Bool>") =>
+        {
+            let Some(name) = callback["name"].as_str() else {
+                return Ok(None);
+            };
+            Mode::Split(name)
         }
         [_, callback] if signature["result"] == "Option<Usize>" => {
             let Some(name) = callback["name"].as_str() else {
@@ -1243,6 +1447,7 @@ pub(super) fn job(
         Mode::Event => format!("first_iterator_event({input_name})"),
         Mode::SharedCursor => format!("enumerates_slice({input_name})"),
         Mode::MutableCursor => format!("enumerates_mut_slice({input_name})"),
+        Mode::Split(callback) => format!("splits_slice({input_name}, {callback})"),
         Mode::Iterator(callback) | Mode::Slice(callback) => {
             format!("first_observation({input_name}, {callback})")
         }
@@ -1332,6 +1537,20 @@ pub(super) fn job(
                 }) =>
         {
             mutable_cursor_conditions(source, input_name).map(|query| (query, None))
+        }
+        Mode::Split(callback)
+            if dependencies.is_none()
+                && catalog.is_some_and(|catalog| {
+                    let version = &package.manifest.language_version;
+                    super::native::slice_len_is_intrinsic(version, catalog)
+                        && super::native::collection_operation_is_intrinsic(
+                            super::native::ITERATOR_FROM_FN,
+                            version,
+                            catalog,
+                        )
+                }) =>
+        {
+            split_conditions(source, input_name, callback).map(|query| (query, None))
         }
         _ => return Ok(None),
     };

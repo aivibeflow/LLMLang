@@ -365,6 +365,26 @@ first and advances the right one only when the left yields. It returns a
 pair in left-to-right order when both steps yield. A pull that encounters
 `None` returns `None`. A later pull still observes the original inputs.
 
+For a shared sequence and a mutable Boolean predicate over its elements,
+a generic function can return `Iterator<Sequence<T>>`. Each yielded
+segment borrows the original sequence. The iterator retains the predicate
+and shares the caller's borrow lifetime for the input and captured values.
+The `splits_slice(value, predicate)` postcondition checks a lazy splitting
+cursor. A step calls the predicate once per scanned element, in input
+order, through the first separator it observes. The checked trace
+records the actual outcomes of normally returning calls. It yields the preceding
+segment, leaving out the separator. Exhaustion produces the final
+segment exactly once, including an empty segment when the input ends
+with a separator or starts empty. Leading and consecutive separators
+likewise produce empty segments.
+
+A package-owned mutable iterator could store its exclusive remaining slice
+and transfer the tail to the next iterator state on every step. Such a
+cursor needs an element parameter and a borrow lifetime shared by its tail
+and each yielded element. An in-place step also needs a way to move the
+exclusive remainder out of the cursor and replace it. A yielded reference
+must remain valid across subsequent steps on the smaller remainder.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

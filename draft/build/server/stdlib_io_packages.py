@@ -113,6 +113,27 @@ ZIP_BODY = """{
 }"""
 
 
+SPLIT_BODY = """{
+    let length = slice::len(value);
+    let mut start: Usize = 0;
+    let mut done = false;
+    iterator::from_fn(move || {
+        if done { return None; }
+        let mut end: Usize = start;
+        while end < length {
+            if predicate(&value[end]) {
+                let segment = &value[start..end];
+                start = end + 1;
+                return Some(segment);
+            }
+            end = end + 1;
+        }
+        done = true;
+        Some(&value[start..length])
+    })
+}"""
+
+
 def zip_declarations(body=ZIP_BODY):
     contract = {"local": "zip_contract"}
     return [
@@ -151,6 +172,17 @@ def filter_declarations(body=FILTER_BODY):
          "canonical_body": body, "provided_contract": contract},
         {"op": "put_interface", "id": "filter_api", "name": "stdlib.filter", "public_contract": contract},
         {"op": "bind", "interface": {"local": "filter_api"}, "implementation": {"local": "filter"},
+def split_declarations(body=SPLIT_BODY):
+    contract = {"local": "split_contract"}
+    return [
+        {"op": "put_contract", "id": "split_contract", "rules": [
+            {"kind": "ensures", "predicate": "splits_slice(value, predicate)"},
+        ]},
+        {"op": "put_function", "id": "split", "signature":
+         "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "split_api", "name": "stdlib.split", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "split_api"}, "implementation": {"local": "split"},
          "expected_implementation": None},
     ]
 

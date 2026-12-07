@@ -21,6 +21,7 @@ from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
     ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
     ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations, zip_declarations,
+    SPLIT_BODY, split_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -237,6 +238,112 @@ def check_library_cases(artifact, body, directory, name):
     )
     assert execute(program) == (0, b"")
 
+
+
+def check_slice_split(client):
+    def author(version, source):
+        workspace = client.call("create_package", {"name": "stdlib", "language_version": "2.5.8.1.1"})
+        operations = [
+            {"op": "set_version", "version": version, "expected_version": None},
+            *next_declarations(),
+            *split_declarations(source),
+        ]
+        return scope(client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], version, operations,
+        )))
+
+    def split_checks(report):
+        return [check for check in report["sequence_checks"]
+                if check["predicate"] == "splits_slice(value, predicate)"]
+
+    accepted = author("split-segments", SPLIT_BODY)
+    report = client.call("verify_workspace", accepted)["report"]
+    assert report["ok"] and report["report"]["status"] == "VERIFIED", report
+    checks = split_checks(report["report"])
+    assert {check["kind"] for check in checks} == {"body_conformance", "public_refinement"}, checks
+    assert all(check["status"] == "VERIFIED" and "primitive_assumptions" not in check for check in checks), checks
+    stdlib = client.call("commit_workspace", accepted)
+
+    for name, incorrect in (
+        ("wrong-element", SPLIT_BODY.replace("predicate(&value[end])", "predicate(&value[end + 1])")),
+        ("skip-scan", SPLIT_BODY.replace("end = end + 1", "end = end + 2")),
+        ("wrong-tail", SPLIT_BODY.replace("value[start..length]", "value[start + 1..length]")),
+        ("repeat-tail", SPLIT_BODY.replace("done = true", "done = false")),
+    ):
+        result = client.call("commit_workspace", author(f"split-{name}", incorrect), succeeds=False)
+        assert result["code"] == "VerificationFailed", result
+        checks = split_checks(result["verification"]["report"]["report"])
+        assert checks and all(check["status"] == "UNKNOWN" and
+                              check["reason"] == "a verification condition has a countermodel" for check in checks), checks
+
+    program = publish_package(client.call, "slicesplicetest", {"stdlib": stdlib}, export(
+        "slicesplicetest.main", "() -> ExitStatus", """{
+    let input = [0u8, 1, 0, 0, 2, 0];
+    let mut trace: U64 = 0;
+    {
+        let mut pieces = stdlib::split(input, |&item| {
+            trace = trace * 10 + item as U64 + 1;
+            item == 0
+        });
+        if stdlib::next(pieces) != Some(&[][..]) { return 1; }
+        if stdlib::next(pieces) != Some(&[1u8][..]) { return 2; }
+        if stdlib::next(pieces) != Some(&[][..]) { return 3; }
+        if stdlib::next(pieces) != Some(&[2u8][..]) { return 4; }
+        if stdlib::next(pieces) != Some(&[][..]) { return 5; }
+        if stdlib::next(pieces) != None || stdlib::next(pieces) != None { return 6; }
+    }
+    if trace != 121131 { return 7; }
+
+    let mut calls: U64 = 0;
+    {
+        let mut pieces = stdlib::split(input, |&item| {
+            calls = calls + 1;
+            item == 0
+        });
+        if stdlib::next(pieces) != Some(&[][..]) { return 8; }
+    }
+    if calls != 1 { return 9; }
+
+    let samples = [7u16, 8, 9];
+    {
+        let mut pieces = stdlib::split(samples, |_| {
+            calls = calls + 1;
+            calls == 3
+        });
+        if stdlib::next(pieces) != Some(&[7u16][..]) { return 10; }
+        if stdlib::next(pieces) != Some(&[9u16][..]) { return 11; }
+        if stdlib::next(pieces) != None { return 12; }
+    }
+    if calls != 4 { return 13; }
+
+    {
+        let mut empty = stdlib::split(&samples[..0], |_| { calls = calls + 1; false });
+        if stdlib::next(empty) != Some(&[][..]) || stdlib::next(empty) != None { return 14; }
+    }
+    if calls != 4 { return 15; }
+    let mut whole = stdlib::split(samples, |_| false);
+    if stdlib::next(whole) == Some(&samples[..]) && stdlib::next(whole) == None { 0 } else { 16 }
+}""",
+    ))
+    executable = client.call("build_package", {
+        "snapshot_id": program["snapshot_id"], "target": "linux-x86_64",
+    })
+    assert execute(executable["artifact"]) == (0, b"")
+
+    escaping = publish_package(client.call, "escapingsplitpredicate", {"stdlib": stdlib}, export(
+        "escapingsplitpredicate.main", "() -> ExitStatus", """{
+    let values = [1u8];
+    let mut pieces = {
+        let mut calls = 0u8;
+        stdlib::split(values, |_| { calls = calls + 1; false })
+    };
+    if stdlib::next(pieces) == Some(&values[..]) { 0 } else { 1 }
+}""",
+    ))
+    result = client.call("build_package", {
+        "snapshot_id": escaping["snapshot_id"], "target": "linux-x86_64",
+    }, succeeds=False)
+    assert result["code"] == "BuildFailed" and "E0597" in result["message"], result
 
 
 def check_shared_slice_cursor(client):
@@ -1955,6 +2062,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)
                 run_timing.scenario(check_zip, client)
+                run_timing.scenario(check_slice_split, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
                 builtin_exports = {name: declared[name] for name in builtin_symbols}

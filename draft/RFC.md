@@ -1154,6 +1154,14 @@ the callable once, including steps after `None`. An explicit
 against its input slice. The verifier establishes its initial state and
 shows that each pull returns the current element and advances one index,
 or returns `None` with an exhausted cursor.
+A generic function with one `Sequence<T>` and one
+`CallableMut<Shared<T>,Bool>` parameter may also return
+`Iterator<Sequence<T>>`. The resulting subviews borrow the input, and the
+captured callback must remain valid while the iterator uses it.
+`splits_slice(value, predicate)` describes an ordered, lazy split that
+scans each observed element once. A positive predicate result ends a
+segment and consumes the separator. The cursor yields the final segment
+once, even when it is empty, then returns `None` on all later steps.
 
 An `Iterator<T>` parameter takes ownership of an iterator. An
 `IntoIterator<T>` parameter takes ownership of an iterable and
