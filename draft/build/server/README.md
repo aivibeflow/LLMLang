@@ -1121,6 +1121,8 @@ the copied catalog and managed packages. For standalone v10 package
 directories, import them with a v10 server in dependency order and place
 copies under `<state-dir>/packages/<name>/<version>/` before migrating the
 offline copy. The command returns the new snapshot IDs as JSON.
+The same command updates older verification run rows in an offline copy
+of a catalog with version-pinned dependencies.
 
 The native backend collects built-in calls while lowering reachable functions.
 A parameterless entry point reaching `builtin__syscall` can use a Linux

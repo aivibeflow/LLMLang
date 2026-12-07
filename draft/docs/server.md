@@ -342,13 +342,12 @@ revision reports remain available through the workspace verification
 resource. A rejected commit leaves its results in the open workspace.
 
 A published package includes the revision's run history in the standard
-table dumps and indexes. Each `evidence_ref` points to a JSON report at
-`verification/<sha256>.json` relative to the package root. The report
-includes the revision, verification input digest, toolchain information,
-and per-obligation outcomes. `checked_at` is a decimal string giving
-nanoseconds since the Unix epoch. Import verifies the report's digest
-and exposes the saved rows through snapshot resources. Proof reuse depends
-on receipts in the server's local proof cache.
+table dumps and indexes. Each run records its obligation, outcome status,
+toolchain digest, and `checked_at`, a decimal string giving nanoseconds since
+the Unix epoch. The obligation's context hash binds the result to the exact
+verification inputs. Import exposes the saved rows through snapshot resources.
+The workspace verification resource retains the detailed report for the
+revision. Proof reuse depends on receipts in the server's local proof cache.
 
 The server type-checks rules for each supported function signature during
 SPG validation. A function without any behavioral obligations appears under

@@ -23,7 +23,7 @@ def exact_write(implementation, contract):
 def check_state_exclusive_call(executable, root):
     state = root / "state-exclusive-call-author"
     with server(executable, state) as client:
-        published = author(client, state)
+        published = author(client)
 
     with server(executable, root / "state-exclusive-call-builder") as client:
         imported = client.call("import_package", {"path": published["package_path"]})
@@ -50,7 +50,7 @@ fn main() {{
                 subprocess.run([executable_probe], check=True, timeout=10)
 
 
-def author(client, state):
+def author(client):
     workspace = client.call("create_package", {"name": PACKAGE, "language_version": "2.5.8.1.1"})
     fields = [{"name": name, "type": "I64"} for name in ("lower", "upper")]
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "bounds", [
@@ -109,16 +109,14 @@ def author(client, state):
     assert outer["writes"] == [["upper"], ["lower"], ["lower"]] and outer["reads"] == transition["reads"]
 
     uri = f"llmlang://workspace/{workspace['workspace_id']}/object"
-    saved_steps = set()
+    saved_obligations = set()
     for run_id in verification["run_ids"]:
         run = read_object(client, f"{uri}/verification_runs/{run_id}")["row"]
         obligation = read_object(client, f"{uri}/verification_obligations/{run['obligation_hash']}")["row"]
         if obligation["kind"] == "structure_contract_check" and obligation["caller_impl_hash"] == advance:
-            blob = json.loads((state / run["evidence_ref"]).read_text())
-            context = blob["outcomes"][run["obligation_hash"]]["context"]
-            if context.get("required_contract_hash") == plain and "callee_step" in context:
-                saved_steps.add(context["callee_step"])
-    assert saved_steps == {1, 2}, saved_steps
+            assert run["status"] == "VERIFIED", run
+            saved_obligations.add(run["obligation_hash"])
+    assert len(saved_obligations) == sum(check["implementation_hash"] == advance for check in checks)
 
     published = client.call("commit_workspace", scope(candidate))
     workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})

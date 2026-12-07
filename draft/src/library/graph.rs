@@ -76,7 +76,7 @@ rows! {
     },
     "verification_runs" => VerificationRun {
         run_id: String, obligation_hash: String, status: String, toolchain_digest: String,
-        evidence_ref: String, checked_at: String,
+        checked_at: String,
     },
 }
 

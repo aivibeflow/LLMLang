@@ -333,7 +333,7 @@ helpers and registered primitive assumptions commits as
 `PARTIALLY_VERIFIED_AND_TESTED`; unsupported or rejected obligations fail
 the gate as described above. The result returns `snapshot_id`,
 `version`, and `package_path`, and the package embeds the revision's
-[verification evidence](example-publishing.md#evidence-lifecycle).
+[verification run history](example-publishing.md#evidence-lifecycle).
 
 Call `build_package` with the returned `snapshot_id` and
 `target: "linux-x86_64"`. The build resolves the entry through the public

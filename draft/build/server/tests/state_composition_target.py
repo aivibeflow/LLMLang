@@ -2,11 +2,10 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 
 from associated_operations_target import EDITION, PLAIN, borrow, function, publish_as, version
-from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_e2e import apply_request, local, published_verification_runs, read_object, scope, server
 import run_timing
 
 
@@ -363,29 +362,10 @@ def check_composed_constructor(executable, root):
                 snapshot = client.call("commit_workspace", scope(authored))
                 published.append((snapshot, name, int(left.removesuffix("i64")), update is not None,
                                   suffix, 2 if sequence else 1, pair))
-                runs = [json.loads(path.read_text())
-                        for path in (Path(snapshot["package_path"]) / "verification").glob("*.json")]
-                receipts = [row for run in runs for row in run["outcomes"].values()
-                            if "component_path" in row["context"]]
-                assert {tuple(row["context"]["component_path"]) for row in receipts} == {
-                    (), left_component, right_component,
-                }, receipts
-                assert all(row["context"]["root_struct_impl_hash"] == ids["outer"] for row in receipts), receipts
-                if update is not None:
-                    mutation_receipts = [row for row in receipts if row["context"]["check_kind"] == "structure_mutation"]
-                    assert {tuple(row["context"]["component_path"]) for row in mutation_receipts} == {
-                        (), left_component, right_component,
-                    }, mutation_receipts
-                    if transition_pair:
-                        transitions = [row for row in mutation_receipts if row["check"].get("rule_kind") == "transition"]
-                        assert {(row["context"]["rule_hash"], row["context"]["check_boundary"], row["context"].get("step"))
-                                for row in transitions} == {(row["rule_hash"], row["check_boundary"], row.get("step"))
-                                                            for row in proved_transitions}, transitions
-                    if pair:
-                        written = [row["context"] for row in mutation_receipts if row["context"]["check_boundary"] == "write"]
-                        assert {(row["step"], tuple(row["writes"][0])) for row in written} == {
-                            (1, tuple(reserve_path)), (2, tuple(left_path)),
-                        }, written
+                runs = [run for run, obligation in published_verification_runs(snapshot["package_path"])
+                        if obligation["kind"] == "structure_contract_check"]
+                assert all(run["status"] == "VERIFIED" for run in runs), runs
+                assert len({run["obligationHash"] for run in runs}) == len(checks) + len(mutation_checks), runs
                 continue
             if status == "UNSUPPORTED":
                 assert verified["failures"] and all(failure["kind"] == "unsupported-state-contract"
@@ -413,18 +393,15 @@ def check_composed_constructor(executable, root):
                     assert any(failure["evidence"]["struct_impl_hash"] == ids["outer"]
                                and failure["evidence"]["contract_hash"] == ids["outer_rules"]
                                for failure in verified["failures"]), verified
-                    receipts = []
+                    unsupported_runs = []
+                    uri = f"llmlang://workspace/{workspace['workspace_id']}/object"
                     for run_id in verified["run_ids"]:
-                        uri = f"llmlang://workspace/{workspace['workspace_id']}/object/verification_runs/{run_id}"
-                        run = read_object(client, uri)["row"]
-                        evidence_file = root / "composed-constructor-author" / run["evidence_ref"]
-                        outcome = json.loads(evidence_file.read_text())["outcomes"][run["obligation_hash"]]
-                        if outcome["check"] == missing_call:
-                            receipts.append(outcome)
-                    receipt, = receipts
-                    assert receipt["status"] == "UNSUPPORTED", receipt
-                    assert receipt["context"]["callee_impl_hash"] == set_one, receipt
-                    assert receipt["context"]["required_contract_hash"] == required, receipt
+                        run = read_object(client, f"{uri}/verification_runs/{run_id}")["row"]
+                        obligation = read_object(client, f"{uri}/verification_obligations/{run['obligation_hash']}")["row"]
+                        if (run["status"] == "UNSUPPORTED" and obligation["kind"] == "structure_contract_check"
+                                and obligation["caller_impl_hash"] == ids["update"]):
+                            unsupported_runs.append(obligation)
+                    assert part in {obligation["struct_impl_hash"] for obligation in unsupported_runs}, unsupported_runs
                 if deep:
                     assert not report["state_mutation_checks"], report
                     assert all(failure["evidence"]["implementation_hash"] == ids["update"]
@@ -769,16 +746,13 @@ def _check_composed_parent_observer(executable, root, chained):
         assert warm["reused_state_checks"] == total_state_checks > report["reused_state_checks"], warm
         with run_timing.step("scenario", "parent observer commit consumer"):
             published = client.call("commit_workspace", scope(candidate))
-        runs = [json.loads(path.read_text())
-                for path in (Path(published["package_path"]) / "verification").glob("*.json")]
-        contexts = [row["context"] for run in runs for row in run["outcomes"].values()
-                    if row["context"].get("callee_impl_hash") == callee and "component_path" in row["context"]]
-        assert {(tuple(row["component_path"]), row["contract_hash"]) for row in contexts} == {
-            (path, contract) for path, _, contract in expected
-        }, contexts
-        assert all(row["check_boundary"] == "observation" and row["required_contract_hash"] == required
-                   and row["root_struct_impl_hash"] == ids["owner"] and row["reads"] == [read_path]
-                   and row["parent_projection"] == projected for row in contexts), contexts
+        saved = [(run, obligation) for run, obligation in published_verification_runs(published["package_path"])
+                 if obligation["kind"] == "structure_contract_check" and obligation["callerImplHash"] == ids["inspect"]]
+        assert all(run["status"] == "VERIFIED" for run, _ in saved), saved
+        assert {obligation["structImplHash"] for _, obligation in saved} == {
+            structure for _, structure, _ in expected
+        }, saved
+        assert len({run["obligationHash"] for run, _ in saved}) == len(checks), saved
 
         if chained:
             unsupported_body = f"{{ {exact_call}&self.left.shadow) }}"
