@@ -11,10 +11,12 @@ of the eight fixed-width integer types. Its precondition is
 `fits_i64(value)`. The precondition requires a finite integral value in
 the inclusive-lower, exclusive-upper integer interval. Its guarantee
 asserts exact numerical equality between the input and result. Both F80
-zeros compare equal to integer zero. If compatibility requires callers
-to write explicit truncation, represent that syntax requirement
-independently of the mathematical precondition. An already integral
-argument can satisfy the mathematical precondition without that syntax.
+zeros compare equal to integer zero. At an admitted conversion call,
+the source argument must be a direct call to `libm::trunc_f80` or
+`libm::truncl`. This check follows the selected conversion contract and
+applies to named calls and exact implementation pins. Parentheses are
+allowed. A local holding the truncation result fails the source
+requirement even if it meets the mathematical range precondition.
 
 ## Admission
 

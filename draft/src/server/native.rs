@@ -441,6 +441,8 @@ struct SourceCalls<'a> {
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
     thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
     direct: BTreeSet<ResolvedCall>,
+    untruncated_direct: BTreeSet<ResolvedCall>,
+    untruncated_names: BTreeSet<String>,
     awaited_names: BTreeSet<String>,
     awaited_direct: BTreeSet<ResolvedCall>,
     closure_names: BTreeSet<String>,
@@ -608,6 +610,15 @@ fn uses_short_circuit(source: &str) -> bool {
     let mut visitor = ShortCircuit::default();
     visitor.visit_block_mut(&mut body);
     visitor.0
+}
+
+const EXPLICIT_F80_TRUNCATION: &str =
+    "F80 to integer conversion requires an explicit libm::trunc_f80(value) or libm::truncl(value) argument";
+
+fn requires_explicit_f80_truncation(package: &Package, callee: &Value, required: &str) -> Result<bool> {
+    let provided = callee["provided_contract_hash"].as_str().expect("provided contract");
+    Ok(super::float_verification::integral_conversion(package, callee, required)?.is_some()
+        || provided != required && super::float_verification::integral_conversion(package, callee, provided)?.is_some())
 }
 
 fn explicit_f80_truncation(expr: &Expr) -> bool {
@@ -1006,9 +1017,7 @@ impl VisitMut for SourceCalls<'_> {
             if name.strip_prefix("builtin::").and_then(f80_integer_direction).is_some()
                 && !call.args.first().is_some_and(explicit_f80_truncation)
             {
-                self.error.get_or_insert_with(|| invalid(
-                    "F80 to integer conversion requires an explicit libm::trunc_f80(value) or libm::truncl(value) argument",
-                ));
+                self.error.get_or_insert_with(|| invalid(EXPLICIT_F80_TRUNCATION));
             }
             if let Some((package, record)) = self.package.zip(native_record::size_query(call)) {
                 if let Err(error) = native_record::size_type_hash(package, &record) {
@@ -1120,6 +1129,9 @@ impl VisitMut for SourceCalls<'_> {
                         } else {
                             self.ordinary_direct.insert(pin.clone());
                         }
+                        if call.args.len() == 3 && !call.args.iter().nth(2).is_some_and(explicit_f80_truncation) {
+                            self.untruncated_direct.insert(pin.clone());
+                        }
                         self.direct.insert(pin);
                     }
                     Err(error) => {
@@ -1219,6 +1231,9 @@ impl VisitMut for SourceCalls<'_> {
                     }
                 } else {
                     self.ordinary_names.insert(name.clone());
+                }
+                if call.args.len() == 1 && !call.args.first().is_some_and(explicit_f80_truncation) {
+                    self.untruncated_names.insert(name.clone());
                 }
                 self.names.insert(name.clone());
             }
@@ -1655,6 +1670,11 @@ fn resolve_source(
         if required["contract_kind"] != "function" {
             return Err(validation("direct call requires a function contract"));
         }
+        if source.untruncated_direct.contains(pin)
+            && requires_explicit_f80_truncation(package, callee, &pin.required_contract_hash)?
+        {
+            return Err(invalid(EXPLICIT_F80_TRUNCATION));
+        }
     }
     for awaited in &source.awaited_names {
         if !source.names.contains(awaited) || awaited.starts_with(builtin::PREFIX) {
@@ -1668,6 +1688,11 @@ fn resolve_source(
         let callee = package.tables["functions"]
             .get(implementation)
             .ok_or_else(|| invalid("unresolved native implementation"))?;
+        if source.untruncated_names.contains(&source_name)
+            && requires_explicit_f80_truncation(package, callee, contract)?
+        {
+            return Err(invalid(EXPLICIT_F80_TRUNCATION));
+        }
         if implicit_resource_cleanup(package, callee)? {
             return Err(validation("resource cleanup is called only by destruction"));
         }

@@ -40,6 +40,51 @@ impl IntegralAdmission<'_> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum IntegralConversion {
+    ProofOnly,
+    Checked,
+}
+
+pub(super) fn integral_conversion(
+    package: &Package, row: &Value, contract: &str,
+) -> Result<Option<IntegralConversion>> {
+    if row["canonical_body"].as_str().is_none_or(super::builtin::uses_source_primitive) {
+        return Ok(None);
+    }
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    let (Some(kind), Some([parameter])) = (
+        signature["result"].as_str().and_then(|kind| super::floating_terms::Kind::parse(kind).ok()),
+        signature["parameters"].as_array().map(Vec::as_slice),
+    ) else {
+        return Ok(None);
+    };
+    if parameter["type"] != "F80" {
+        return Ok(None);
+    }
+    let name = parameter["name"].as_str().expect("typed parameter name");
+    let (boundary, operation, parameters, conversion) = if kind.word() {
+        ("requires", format!("fits_{}", kind.0.to_ascii_lowercase()), vec![name], IntegralConversion::ProofOnly)
+    } else if kind.integer_option_payload().is_some() {
+        ("ensures", "checked_integral_conversion".into(), vec![name, "result"], IntegralConversion::Checked)
+    } else {
+        return Ok(None);
+    };
+    let recognized = package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == contract && rule["kind"] == boundary
+            && rule["check_boundary"].is_null()
+            && rule["predicate"].as_str().is_some_and(|predicate| {
+                let Ok(Expr::Call(call)) = syn::parse_str::<Expr>(predicate) else { return false; };
+                matches!(&*call.func, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(operation.as_str()))
+                    && call.args.len() == parameters.len()
+                    && call.args.iter().zip(&parameters).all(|(item, name)| {
+                        matches!(item, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(*name))
+                    })
+            })
+    });
+    Ok(recognized.then_some(conversion))
+}
+
 /// Require a proof for resolved F80-to-integer contracts with an explicit range
 /// precondition. A provider and a caller can select different contracts, so
 /// either side may trigger admission and the report must cover the exact edge.
@@ -54,34 +99,8 @@ pub(super) fn integral_admission<'a>(
         if let Some(known) = matches.get(&(implementation, contract)) {
             return Ok(*known);
         }
-        let row = &implementations[implementation];
-        // Registered source primitives retain their existing legacy gate.
-        if row["canonical_body"].as_str().is_none_or(super::builtin::uses_source_primitive) {
-            matches.insert((implementation, contract), false);
-            return Ok(false);
-        }
-        let signature = package.function_signature(row).map_err(validation)?.typed;
-        let mut matched = false;
-        if let (Some(kind), Some([parameter])) = (
-            signature["result"].as_str().and_then(|kind| super::floating_terms::Kind::parse(kind).ok()),
-            signature["parameters"].as_array().map(Vec::as_slice),
-        ) {
-            if kind.word() && parameter["type"] == "F80" {
-                let name = parameter["name"].as_str().expect("typed parameter name");
-                let operation = format!("fits_{}", kind.0.to_ascii_lowercase());
-                matched = package.tables["contract_rules"].values().any(|rule| {
-                    rule["contract_hash"] == contract && rule["kind"] == "requires"
-                        && rule["check_boundary"].is_null()
-                        && rule["predicate"].as_str().is_some_and(|predicate| {
-                            let Ok(Expr::Call(call)) = syn::parse_str::<Expr>(predicate) else { return false; };
-                            matches!(&*call.func, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(operation.as_str()))
-                                && call.args.len() == 1
-                                && matches!(call.args.first(), Some(Expr::Path(path)) if
-                                    path.qself.is_none() && path.path.is_ident(name))
-                        })
-                });
-            }
-        }
+        let matched = integral_conversion(package, &implementations[implementation], contract)?
+            == Some(IntegralConversion::ProofOnly);
         matches.insert((implementation, contract), matched);
         Ok(matched)
     };
