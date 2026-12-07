@@ -8,7 +8,7 @@ import subprocess
 from unittest.mock import patch
 
 from associated_operations_target import EDITION, PLAIN, function, package_bytes, publish_as, version
-from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_e2e import apply_request, local, read_object, scope, server, unique_version
 import run_timing
 
 
@@ -26,7 +26,7 @@ def managed_argument(ids, mode, mapping=ROLES):
     }}, sort_keys=True, separators=(",", ":"))
 
 
-def author_reader(client):
+def author_reader(client, key):
     workspace = client.call("create_package", {"name": OWNER, "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
 
@@ -56,7 +56,7 @@ def author_reader(client):
 
     ledger = [{"name": field, "type": {"struct_impl_hash": local("account")}} for field in ("left", "right", "spare")]
     declarations = client.call("apply_change_set", apply_request(workspace_id, 0, "managed-declarations", [
-        version("1"), PLAIN,
+        version(unique_version("1", key)), PLAIN,
         *declare("account", "Account", [{"name": "balance", "type": "I64"}]),
         *declare("record", "Ledger", ledger),
         *declare("similar", "SimilarLedger", ledger),
@@ -206,8 +206,11 @@ def author_consumer(client, provider, ids, variant, forwarder=None):
 
 
 def check_region_package_reads(executable, root):
-    with server(executable, root / "managed-reader-author") as client:
-        provider, ids = author_reader(client)
+    # The author block shares the suite catalog; the reads key keeps its
+    # provider publication distinct from the factory block's publication of
+    # the same package name.
+    with server(executable, root) as client:
+        provider, ids = author_reader(client, key="reads")
         accepted, entry = author_consumer(client, provider, ids, "exact")
         snapshot, pair_entry = author_consumer(client, provider, ids, "snapshot")
         owned, owned_entry = author_consumer(client, provider, ids, "owned")
@@ -235,6 +238,8 @@ def check_region_package_reads(executable, root):
         f'exec {shlex.quote(os.environ.get("RUSTC", "rustc"))} "$@"\n',
     )
     compiler.chmod(0o700)
+    # The generated-source capture requires a daemon that inherited the
+    # wrapped RUSTC, so this block keeps its own catalog and daemon.
     with patch.dict(os.environ, RUSTC=str(compiler)):
         with server(executable, root / "managed-reader-import") as client:
             for package in snapshots:
@@ -333,8 +338,11 @@ def check_region_package_reads(executable, root):
 def check_region_factory(executable, root):
     factory_name = "package_region_factory"
 
-    with server(executable, root / "managed-factory-author") as client:
-        records, ids = author_reader(client)
+    # The author and import blocks share the suite catalog; the factory key
+    # keeps the provider publication distinct from the reads block, and the
+    # factory package name is unique across the suite.
+    with server(executable, root) as client:
+        records, ids = author_reader(client, key="factory")
         workspace = client.call("create_package", {"name": factory_name, "language_version": EDITION})
         own = json.loads(managed_argument(ids, "owned"))
         option = json.dumps({"option": own}, sort_keys=True, separators=(",", ":"))
@@ -405,7 +413,7 @@ def check_region_factory(executable, root):
 
     snapshots = [records, factory, accepted, hidden]
     original = [package_bytes(package) for package in snapshots]
-    with server(executable, root / "managed-factory-import") as client:
+    with server(executable, root) as client:
         with run_timing.step("scenario", "managed factory fresh import"):
             for package in snapshots:
                 imported = client.call("import_package", {"path": package["package_path"]})

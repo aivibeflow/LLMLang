@@ -24,8 +24,13 @@ def check_shared_errno(executable, root):
     migrated["signature"] = "(expected: I32, worker_errno: I32) -> U64"
     migrated["c_import"].pop("signature")
 
-    with server(executable, root / "shared-errno-author") as client:
-        packages = load_libc(client.call, pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
+    # The author and import blocks share the suite catalog: importing the
+    # committed snapshots again is idempotent there, and the publish key keeps
+    # this builtin distinct from the unkeyed runtime publication of the errno
+    # origins block, which selects the same wrapper set.
+    with server(executable, root) as client:
+        packages = load_libc(client.call, key="shared-errno",
+                             pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
         checked_fiber = author_checked_movable_errno(client, packages["builtin"], packages["libc"], workers)
         checked_offload = author_checked_movable_offload(client, packages, archive)
         observer = publish_package(client.call, "errno_observer", {"libc": packages["libc"]}, [

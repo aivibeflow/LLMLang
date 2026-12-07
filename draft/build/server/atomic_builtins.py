@@ -120,7 +120,7 @@ def hosted_thread_wrappers():
            "{ builtin__thread_local_with_i64(initialize, callback) }")
 
 
-def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
+def publish(call, *, key=None, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
             movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
             local_cancel_channel=False, stackful_timer=False, mixed_movable_fiber=False,
             keyed_fiber_local=False):
@@ -178,6 +178,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         version += "-local-condition.2"
     if host_threads:
         version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1-pthread-libc.1"
+    if key:
+        version += f"-{key}"
     # The server accepts package path components of at most 128 bytes.
     version_bytes = version.encode("utf-8")
     if len(version_bytes) > 128:

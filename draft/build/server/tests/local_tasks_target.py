@@ -869,20 +869,24 @@ def reject_moved_channel_control(client, builtin):
 
 
 def check_local_tasks(executable, root):
-    with server(executable, root / "local-tasks") as client:
+    # All local-task blocks share the suite catalog: the author and import
+    # stages reuse one daemon over root, importing the committed snapshots
+    # again is idempotent there, and the publish keys below keep the identical
+    # builtin wrapper selections of the movable-scope blocks from colliding on
+    # the published packages/builtin/<version> directory.
+    with server(executable, root) as client:
         builtin = publish(
             client.call, host_threads=True, libc=True, stackless_handoff=True, local_channel=True,
-            local_mutex=True, local_condition=True, local_cancel_channel=True,
+            local_mutex=True, local_condition=True, local_cancel_channel=True, key="local-tasks",
         )
         libc = publish_scoped_errno(client.call, builtin)
         app = author(client, builtin, libc)
         reject_movable_task_resources(client, builtin)
         reject_condition_predicate_write(client, builtin)
         reject_moved_channel_control(client, builtin)
-    paths = [Path(snapshot["package_path"]) for snapshot in (builtin, libc, app)]
-    originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
-                 for package in paths]
-    with server(executable, root / "local-tasks-fresh") as client:
+        paths = [Path(snapshot["package_path"]) for snapshot in (builtin, libc, app)]
+        originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
+                     for package in paths]
         for path, snapshot in zip(paths, (builtin, libc, app)):
             loaded = client.call("import_package", {"path": str(path)})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
@@ -908,8 +912,12 @@ def check_local_tasks(executable, root):
 
 
 def check_scoped_movable_join_source(executable, root):
-    with server(executable, root / "scoped-join-author") as client:
-        builtin = publish(client.call, host_threads=True, movable_scope=True)
+    # The author and import stages share the suite catalog; the publish key
+    # distinguishes this builtin from the identical movable_scope_unwind
+    # selection below, and the distinct app package names keep their
+    # publications apart.
+    with server(executable, root) as client:
+        builtin = publish(client.call, host_threads=True, movable_scope=True, key="scoped-join")
         app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
             *export("child", "async () -> I64", "{ 41i64 }"),
             *export("join_for", "async (child: MovableChildI64Mut, trace: AtomicRef<I64>) -> I64", """{
@@ -966,7 +974,6 @@ def check_scoped_movable_join_source(executable, root):
                 match result { Some(0i64) => 0, _ => 1 }
             }"""),
         ])
-    with server(executable, root / "scoped-join-fresh") as client:
         for snapshot in (builtin, app):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
@@ -989,8 +996,11 @@ def check_movable_scope_unwind(executable, root):
                 return atomic_fetch_or_explicit(&state, flag, memory_order_seq_cst);
             }
         """)
-    with server(executable, root / "movable-unwind-author") as client:
-        builtin = publish(client.call, host_threads=True, movable_scope=True)
+    # The author and import stages share the suite catalog; the publish key
+    # distinguishes this builtin from the identical scoped_movable_join
+    # selection above.
+    with server(executable, root) as client:
+        builtin = publish(client.call, host_threads=True, movable_scope=True, key="scope-unwind")
         app = publish_package(client.call, "movable_scope_unwind", {"builtin": builtin}, [
             declaration("marker_c", "scope_unwind_marker", archive), *binding("marker_c", target=True),
             *export("marker", "(flag: I32) -> I32", "{ movable_scope_unwind::marker_c(flag) }"),
@@ -1017,7 +1027,6 @@ def check_movable_scope_unwind(executable, root):
                 1
             }"""),
         ])
-    with server(executable, root / "movable-unwind-fresh") as client:
         for snapshot in (builtin, app):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported

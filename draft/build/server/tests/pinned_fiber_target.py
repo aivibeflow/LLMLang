@@ -554,7 +554,6 @@ def check_pinned_fiber(executable, root):
                           stackful_timer=True, mixed_movable_fiber=True)
         libc = publish_scoped_errno(client.call, builtin)
         app = author(client, builtin, libc)
-    with server(executable, root / "pinned-fiber-import") as client:
         for snapshot in (builtin, libc, app):
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]

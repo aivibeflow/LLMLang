@@ -289,13 +289,17 @@ def daemon_log_tail(path, limit=2048):
         return "<no daemon log>"
 
 
-def ensure_daemon(state_dir, server_bin):
+def ensure_daemon(state_dir, server_bin, *, args=()):
     """Ensure a daemon serves the state directory and return its connection data.
 
     Args:
         state_dir: server state directory that holds the endpoint file.
         server_bin: path of the llmlang-server binary used to start a daemon
             when none is running.
+        args: extra server command-line arguments inserted before
+            --state-dir, for example --state-store. They apply only when a
+            daemon must be started; an already live endpoint is reused
+            whatever arguments it was started with.
 
     Returns:
         (url, token): the endpoint URL of a live daemon and its bearer token.
@@ -338,7 +342,7 @@ def ensure_daemon(state_dir, server_bin):
     os.makedirs(state_dir, mode=0o700, exist_ok=True)
     log_path = state_dir / "server.log"
     token = secrets.token_urlsafe(32)
-    command = [str(server_bin), "--daemon", "--listen", "127.0.0.1:0",
+    command = [str(server_bin), "--daemon", "--listen", "127.0.0.1:0", *args,
                "--state-dir", str(state_dir)]
     environment = {**os.environ, "LLMLANG_MCP_TOKEN": token}
     with open(log_path, "ab") as log:

@@ -15,20 +15,23 @@ READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
 
 
 def check_libc_io(executable, root):
-    with server(executable, root / "libc-author") as client:
-        packages = load_libc(client.call)
+    # The author and import blocks share the suite catalog: importing the
+    # committed snapshots again is idempotent there, and the publish key keeps
+    # this builtin distinct from the other blocks that publish their own
+    # wrapper selections on the catalog.
+    with server(executable, root) as client:
+        packages = load_libc(client.call, key="libc-io")
         independent = author_independent(client, packages)
         task_local = author_task_local_errno(client, packages)
         observer = author_shared_observer(client, packages["libc"])
         reject_forged_primitives(client, packages["builtin"])
         renamed, erased = check_export_table(client, packages["libc"])
-    with server(executable, root / "libc-fresh") as fresh:
         for snapshot in (*packages.values(), independent, observer, task_local, renamed, erased):
-            imported = fresh.call("import_package", {"path": snapshot["package_path"]})
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         independent_text = []
         for optimize in (False, True):
-            hosted = fresh.call("build_package", {
+            hosted = client.call("build_package", {
                 "snapshot_id": packages["libc"]["snapshot_id"], "target": "linux-x86_64",
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
@@ -40,7 +43,7 @@ def check_libc_io(executable, root):
             run_atomic_pipe_write(root, hosted, optimize)
             level = "O3" if optimize else "O0"
             with step("scenario", f"build independent libc {level}"):
-                output = fresh.call("build_package", {
+                output = client.call("build_package", {
                     "snapshot_id": independent["snapshot_id"],
                     "target": "linux-x86_64", "optimize": optimize,
                     "runtime_profile": "independent",
@@ -50,16 +53,16 @@ def check_libc_io(executable, root):
             independent_text.append(subprocess.check_output(
                 ["readelf", "--hex-dump=.text", output["artifact"]], text=True,
             ))
-            tasks = fresh.call("build_package", {
+            tasks = client.call("build_package", {
                 "snapshot_id": task_local["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
             subprocess.run([tasks["artifact"]], check=True, timeout=10)
-            shared = fresh.call("build_package", {
+            shared = client.call("build_package", {
                 "snapshot_id": observer["snapshot_id"], "target": "linux-x86_64",
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_shared_observer(root, shared)
-            check_export_artifacts(root, fresh, hosted, renamed, erased, optimize)
+            check_export_artifacts(root, client, hosted, renamed, erased, optimize)
         assert independent_text[0] != independent_text[1], "the independent optimization flag did not affect code"
     check_pthreads(executable, root, packages)
 
