@@ -176,10 +176,10 @@ restore MXCSR. For example, `sqrt_f16(-1)` constructs a quiet NaN without
 signaling invalid, and `sqrt_f16(2)` returns a rounded F16 without publishing
 an inexact flag. The integer fallback likewise supplies the result without
 publishing those flags. The x87 F80 arithmetic and math paths restore the
-caller's x87 state. The F32 and F64 square roots lower to scalar SSE
-instructions, whose hardware status effects are outside the LLMLang
-contract. Packed binary64 horizontal addition has its own fixed local
-environment and MXCSR restoration rule. See [ADR-049](049-simd-through-builtin.md).
+caller's x87 state. The F32 and F64 square roots use verified integer
+implementations in `libm` and preserve the NaN encodings of the former scalar
+SSE implementations on Linux x86-64. Packed binary64 horizontal addition
+has its own fixed local environment and MXCSR restoration rule. See [ADR-049](049-simd-through-builtin.md).
 
 Bitwise agreement with another implementation requires matching the
 format, rounding points and directions, underflow and overflow policy,
