@@ -2459,24 +2459,42 @@ mod tests {
             .unwrap()
     }
 
+    fn builtin_write_consumer(server: &mut Server, version: &str) -> Program {
+        let workspace = server.call("create_package", json!({
+            "name": "write-consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": id,
+            "expected_revision": 0,
+            "idempotency_key": "write-consumer",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "builtin", "version": version, "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": r#"{ match builtin::write(1, "output") { Ok(()) => 0, Err(_) => 1 } }"#,
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "write-consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        server.state.workspaces.remove(id).unwrap().program
+    }
+
     #[test]
     fn native_build_resolves_the_same_caller_for_each_platform() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
         let draft = server_dir.join("../..");
         let mut server = Server::open(directory.path()).unwrap();
-        let builtin_id = server.import(&draft.join("packages/builtin")).unwrap()["snapshot_id"]
-            .as_str()
-            .unwrap()
-            .to_owned();
-        let hello_id = server
-            .import(&draft.join("examples/0001-hello-world"))
-            .unwrap()["snapshot_id"]
-            .as_str()
-            .unwrap()
-            .to_owned();
-        let program = server.state.snapshots[&hello_id].clone();
-        let builtin = server.state.snapshots.get_mut(&builtin_id).unwrap();
+        let imported = server.import(&draft.join("packages/builtin")).unwrap();
+        let builtin_id = imported["snapshot_id"].as_str().unwrap();
+        let program = builtin_write_consumer(&mut server, imported["version"].as_str().unwrap());
+        let builtin = server.state.snapshots.get_mut(builtin_id).unwrap();
         let catalog = Server::native_catalog(builtin).unwrap();
         let write = &catalog["builtin.write"];
         let portable = write.implementations[""][""].clone();
@@ -2541,7 +2559,7 @@ mod tests {
         server
             .state
             .snapshots
-            .get_mut(&builtin_id)
+            .get_mut(builtin_id)
             .unwrap()
             .tables
             .get_mut("bindings")
@@ -2599,9 +2617,7 @@ mod tests {
             assert_eq!(error.code, "MissingDependency");
         }
 
-        let hello = server.import(&draft.join("examples/0001-hello-world")).unwrap();
-        let hello_id = hello["snapshot_id"].as_str().unwrap();
-        let mut legacy = server.state.snapshots.remove(hello_id).unwrap();
+        let mut legacy = builtin_write_consumer(&mut server, version);
         let expected_functions = legacy.tables["functions"].clone();
         let expected_version = legacy.selection.version.clone();
         legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());
