@@ -489,6 +489,9 @@ impl<'a, 'b> Prover<'a, 'b> {
             .unwrap_or_else(|| vec![guarantee]);
         let mut established = vec![domain];
         for guarantee in guarantees {
+            // Keep assertion identities stable whether the faster query succeeds
+            // or the complete query is needed.
+            let assumptions = self.formula.and(&established);
             if !self.body.constraints.is_empty()
                 && self.formula.uses_only_inputs(guarantee, &inputs)
                 && self.prove_without_body(domain, guarantee)?
@@ -496,7 +499,6 @@ impl<'a, 'b> Prover<'a, 'b> {
                 established.push(guarantee);
                 continue;
             }
-            let assumptions = self.formula.and(&established);
             if let Some(failure) = self.prove(
                 assumptions,
                 guarantee,
