@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.30` for LLMLang `2.5.8.1.1`.
-It defines 7 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.31` for LLMLang `2.5.8.1.1`.
+It defines 6 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations).
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
@@ -19,6 +19,9 @@ absolute value.
 
 The bit constructor and extractor interfaces are in
 [libm](../libm/README.md).
+
+`builtin` 0.4.31 moves F32 square root to `libm::sqrt_f32` and its alias
+`libm::sqrtf`.
 
 Function bodies appear as `canonicalBody` in [`functions.json`](functions.json).
 Their signatures are in [`function_signatures.json`](function_signatures.json).
