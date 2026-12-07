@@ -441,6 +441,13 @@ when empty. A live prefix borrow prevents mutation or release of the
 owner. Dropping the owner releases the remaining initialized values
 and the reserved storage.
 
+A generic native parameter `CopySequence<T>` takes a shared slice and
+requires `T: Copy`. A caller may pass an array, a slice, or a vector.
+A generic `Vector<T>` result owns its elements. The ordinary
+`stdlib::to_vec` copies the input elements in order into a newly
+allocated vector while preserving the original sequence. The historical
+`builtin::to_vec` also accepts elements with `Clone` alone.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 

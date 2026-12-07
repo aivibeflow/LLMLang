@@ -1526,6 +1526,7 @@ pub(super) fn buffer_proof_requirements<'a>(
                 && rule["predicate"].as_str().is_some_and(|predicate| {
                     predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_byte_sequences(")
+                        || predicate.starts_with("copies_sequence(")
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1730,6 +1731,108 @@ fn byte_join_job(
     Ok(Some(result))
 }
 
+fn vector_copy_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    let Some([item]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let Some([input]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(item), Some(name)) = (item.as_str(), input["name"].as_str()) else {
+        return Ok(None);
+    };
+    let [rule] = rules else { return Ok(None); };
+    if input["type"] != format!("CopySequence<{item}>")
+        || signature["result"] != format!("Vector<{item}>")
+        || rule["kind"] != "ensures" || rule["predicate"] != format!("copies_sequence({name})")
+        || !rule["check_boundary"].is_null()
+        || source.len() > MAX_SOURCE_BYTES || matches!(name, "output" | "element" | "Err")
+        || !["slice::len", "allocation::values", "allocation::push", "allocation::into_values"]
+            .into_iter().all(|op| super::native::collection_operation_is_intrinsic(
+                op, &package.manifest.language_version, catalog,
+            ))
+    {
+        return Ok(None);
+    }
+    let Some(trap) = boundaries.rows.iter().find(|row| {
+        row["status"] == "ASSUMED" && row["primitive"] == "builtin__trap"
+            && row["primitive_contract"]["requires"] == json!([])
+            && row["primitive_contract"]["outcomes"] == json!([{"kind": "aborts_process"}])
+            && records_call_from(row, implementation)
+    }) else { return Ok(None); };
+    let Some(trap_impl) = trap["implementation_hash"].as_str() else { return Ok(None); };
+    if !boundaries.dependencies.get(implementation).is_some_and(|deps| {
+        deps.len() == 1 && deps.contains(trap_impl)
+    }) {
+        return Ok(None);
+    }
+
+    let input: syn::Ident = syn::parse_str(name).map_err(|_| unsupported())?;
+    let Ok(mut body) = syn::parse_str::<Block>(source) else { return Ok(None); };
+    let [_, Stmt::Expr(Expr::ForLoop(copy), None), _] = body.stmts.as_mut_slice()
+    else { return Ok(None); };
+    let [Stmt::Expr(Expr::If(push), None)] = copy.body.stmts.as_mut_slice()
+    else { return Ok(None); };
+    let Expr::Let(binding) = push.cond.as_mut() else { return Ok(None); };
+    let Expr::Call(call) = binding.expr.as_mut() else { return Ok(None); };
+    let Some(value) = call.args.iter_mut().nth(1) else { return Ok(None); };
+    let value = std::mem::replace(value, parse_quote!(__copied_element));
+    let expected: Block = parse_quote!({
+        let mut output = allocation::values(slice::len(#input));
+        for element in #input {
+            if let Err(_) = allocation::push(&mut output, __copied_element) { builtin::trap(); }
+        }
+        allocation::into_values(output)
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Ok(None);
+    }
+    let spelling = value.to_token_stream().to_string();
+    let element: Expr = parse_quote!(*element);
+    let first: Expr = parse_quote!(#input[0]);
+    let index = if spelling == element.to_token_stream().to_string() {
+        "processed"
+    } else if spelling == first.to_token_stream().to_string() {
+        "0"
+    } else {
+        return Ok(None);
+    };
+    // Model elements as opaque values. Reserving the exact slice length makes
+    // push infallible in each iteration after the hosted reservation succeeds.
+    // The projected output cell checks the append frame for an arbitrary index.
+    let query = format!(
+        "(declare-sort Element 0)
+         (declare-const count Int)
+         (declare-const processed Int)
+         (declare-const probe Int)
+         (declare-fun input (Int) Element)
+         (declare-fun prefix (Int) Element)
+         (define-fun after ((i Int)) Element (ite (= i processed) (input {index}) (prefix i)))
+         (assert (and (<= 0 processed count) (<= count 18446744073709551615)))
+         (assert (=> (and (<= 0 probe) (< probe processed)) (= (prefix probe) (input probe))))
+         (assert (or
+           (and (< processed count)
+             (not (and (<= (+ processed 1) count)
+                       (=> (and (<= 0 probe) (<= probe processed)) (= (after probe) (input probe))))))
+           (and (= processed count) (<= 0 probe) (< probe count) (not (= (prefix probe) (input probe))))))"
+    );
+    let mut job = sequence_job(check, implementation, rule, query, None);
+    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    Ok(Some(job))
+}
+
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
     package: &Package,
@@ -1790,6 +1893,13 @@ pub(super) fn job(
             if let Some(job) = super::filter_proof::job(&signature, source, implementation, check, rules)? {
                 return Ok(Some(job));
             }
+        }
+    }
+    if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
+        if let Some(job) = vector_copy_job(
+            package, implementation, check, rules, &signature, source, boundaries, catalog,
+        )? {
+            return Ok(Some(job));
         }
     }
     if signature.get("type_parameters").is_none() {

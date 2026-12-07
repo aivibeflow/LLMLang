@@ -28,6 +28,7 @@ import run_timing
 from atomic_target import check_atomics
 from byte_echo_target import check_allocated_echo
 from byte_prefix_target import check_byte_prefix
+from to_vec_target import check_to_vec
 from host_threads_target import check_host_threads
 from syscall_file_abi_target import check_syscall_file_abi
 
@@ -2071,6 +2072,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert artifact.suffix == ".rlib" and not generated
                 run_timing.scenario(check_builtin, artifact, build["exports"], directory)
                 run_timing.scenario(check_position, client, imported["version"])
+                run_timing.scenario(check_to_vec, client, imported["version"])
                 run_timing.scenario(check_disjoint_slice_borrows, client)
                 run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)

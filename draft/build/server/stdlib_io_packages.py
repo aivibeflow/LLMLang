@@ -287,6 +287,31 @@ def join_bytes_declarations(body=JOIN_BYTES_BODY):
     ]
 
 
+TO_VEC_SIGNATURE = "<T>(value: CopySequence<T>) -> Vector<T>"
+TO_VEC_BODY = """{
+    let mut output = allocation::values(slice::len(value));
+    for element in value {
+        if let Err(_) = allocation::push(&mut output, *element) { builtin::trap(); }
+    }
+    allocation::into_values(output)
+}"""
+
+
+def to_vec_declarations(body=TO_VEC_BODY):
+    contract = {"local": "to_vec_contract"}
+    return [
+        {"op": "put_contract", "id": "to_vec_contract", "rules": [{
+            "kind": "ensures", "predicate": "copies_sequence(value)",
+        }]},
+        {"op": "put_function", "id": "to_vec", "signature": TO_VEC_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "to_vec_api", "name": "stdlib.to_vec",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "to_vec_api"},
+         "implementation": {"local": "to_vec"}, "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {
@@ -648,6 +673,7 @@ def operations():
         *append_byte_declarations(),
         *copy_bytes_declarations(),
         *join_bytes_declarations(),
+        *to_vec_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]
