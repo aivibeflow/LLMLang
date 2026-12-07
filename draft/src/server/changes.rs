@@ -1006,9 +1006,6 @@ fn put(
             ..
         } => {
             check_edit(baseline, Table::Contracts, previous, expected_hash)?;
-            if catalog.exact_layouts && !rules.is_empty() {
-                return Err(invalid("exact-layout function proof rules require the adopting verifier"));
-            }
             let mut canonical = BTreeMap::new();
             for rule in rules {
                 let content = canonical_rule(rule)?;

@@ -179,7 +179,8 @@ def guarded_transfer_body(domain, ledger, journal_credit, *, symbolic_balances=F
     }}'''
 
 
-def author(call, *, exact=False, inject_guarded_failure=False, inject_symbolic_failure=False):
+def author(call, *, exact=False, inject_guarded_failure=False, inject_symbolic_failure=False,
+           inject_guarded_contract_failure=False):
     edition = EXACT_EDITION if exact else EDITION
     workspace = call("create_package", {"name": PACKAGE, "language_version": edition})
     workspace_id = workspace["workspace_id"]
@@ -189,10 +190,14 @@ def author(call, *, exact=False, inject_guarded_failure=False, inject_symbolic_f
                                          "idempotency_key": key, "operations": operations})
 
     version = "2.0.0" if exact else "1.1.0"
+    expected = 99 if inject_guarded_contract_failure else 100
+    behavior = [{"op": "put_contract", "id": "guarded_behavior", "rules": [
+        {"kind": "ensures", "predicate": f"result == (amount >= 1 and amount <= {expected})"},
+    ]}] if exact else []
     types = apply(workspace["revision"], "managed-transfer-declarations", [
         {"op": "set_version", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
-        *declarations(exact=exact), transfer_contract(), transfer_contract(guarded=True),
+        *behavior, *declarations(exact=exact), transfer_contract(), transfer_contract(guarded=True),
     ])
     ids = types["identities"]
     ledger = ids["ledger_type" if exact else "ledger"]
@@ -200,6 +205,7 @@ def author(call, *, exact=False, inject_guarded_failure=False, inject_symbolic_f
     guarded_credit = "0i64" if inject_guarded_failure else "request"
     symbolic_credit = "0i64" if inject_symbolic_failure else "request"
     target = {"arch": "x86_64", "os": "linux"} if exact else {}
+    guarded_behavior = ids["guarded_behavior" if exact else "plain"]
     body = apply(types["revision"], "managed-transfer", [
         {"op": "put_function", "id": "transfer", "provided_contract": ids["plain"], **target,
          "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
@@ -209,10 +215,10 @@ def author(call, *, exact=False, inject_guarded_failure=False, inject_symbolic_f
          "expected_implementation": None, **target},
         {"op": "put_export", "interface": local("api"),
          "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer"}},
-        {"op": "put_function", "id": "transfer_guarded", "provided_contract": ids["plain"], **target,
+        {"op": "put_function", "id": "transfer_guarded", "provided_contract": guarded_behavior, **target,
          "signature": "(amount: I64) -> Bool",
          "canonical_body": guarded_transfer_body(ids["guarded_domain"], guarded_ledger, guarded_credit)},
-        {"op": "put_interface", "id": "guarded_api", "name": "transfer_guarded", "public_contract": ids["plain"]},
+        {"op": "put_interface", "id": "guarded_api", "name": "transfer_guarded", "public_contract": guarded_behavior},
         {"op": "bind", "interface": local("guarded_api"), "implementation": local("transfer_guarded"),
          "expected_implementation": None, **target},
         {"op": "put_export", "interface": local("guarded_api"),
@@ -256,4 +262,13 @@ def publish(call, *, exact=False):
         if exact and any(row["type_hash"] != ids["guarded_ledger_type"]
                          or row["layout_hash"] != ids["guarded_ledger_layout"] for row in checks):
             raise RuntimeError(f"{function} lacks exact type and layout evidence: {checks}")
+    if exact:
+        evidence = report["report"]
+        body = next((row for row in evidence["checks"]
+                     if evidence["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"]), {})
+        if body.get("body") != "verified" or body.get("refinement") != "verified" or body.get("managed_publication") != {
+            "contract_hash": ids["guarded_domain"], "type_hash": ids["guarded_ledger_type"],
+            "layout_hash": ids["guarded_ledger_layout"], "verified": True,
+        }:
+            raise RuntimeError(f"Guarded transfer lacks the function and domain proofs: {body}")
     return call("commit_workspace", scope), ids["result_type" if exact else "result"]

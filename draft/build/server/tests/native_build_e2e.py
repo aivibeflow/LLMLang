@@ -157,9 +157,31 @@ def check_managed_balance_transfer(executable, root, exact=False):
                                          "journal.entries": 0, "journal.debit": 0, "journal.credit": 0}, row
                 assert row["after"] == {"source.balance": source - amount, "destination.balance": destination + amount,
                                         "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
+            if exact and mode == "guarded":
+                report = rejected["report"]["report"]
+                body, = (row for row in report["checks"]
+                         if report["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"])
+                assert body["body"] == "conditional" and not body["managed_publication"]["verified"], body
             failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
             assert failed_commit["code"] == "VerificationFailed", failed_commit
             assert failed_commit["verification"]["failures"] == failures, failed_commit
+
+    if exact:
+        with server(executable, root / "managed-balance-function-contract-refusal") as author:
+            rejected_scope, ids = fixture["author"](author.call, exact=True, inject_guarded_contract_failure=True)
+            rejected = author.call("verify_workspace", rejected_scope)
+            report = rejected["report"]["report"]
+            assert all(row["status"] == "VERIFIED" for row in report["managed_region_checks"]), report
+            body, = (row for row in report["checks"]
+                     if report["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"])
+            assert body["managed_publication"]["verified"], body
+            failure, = rejected["failures"]
+            assert failure["kind"] == "body-postcondition", failure
+            witness = failure["evidence"]
+            assert witness["arguments"] == {"amount": 100} and witness["observed_outcome"]["value"] is True, witness
+            failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
+            assert failed_commit["code"] == "VerificationFailed", failed_commit
+            assert failed_commit["verification"]["failures"] == rejected["failures"], failed_commit
 
     package = Path(committed["package_path"])
     original = read_package(package)

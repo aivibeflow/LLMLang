@@ -1192,6 +1192,7 @@ impl Server {
         let graph = Graph::from_package(&linked).map_err(validation)?;
         let bindings = self.native_catalogs(program)?;
         let mut calls = BTreeMap::new();
+        let mut guarded_results = BTreeSet::new();
         for (implementation, row) in &program.tables["functions"] {
             let signature = package.function_signature(row).map_err(validation)?;
             let target = llmlang_spg::target_scope(row).map_err(validation)?;
@@ -1203,16 +1204,18 @@ impl Server {
                 return Err(validation("exact field operations require a regular synchronous Linux x86-64 function"));
             }
             let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing provided contract"))?;
-            if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
-                return Err(validation("exact-layout function proof rules require the adopting verifier"));
-            }
             let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing exact-layout function source"))?;
             if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
                 return Err(validation("function source identity mismatch"));
             }
-            if native_region::lower_exact_static(package, &graph, row)?.is_some()
-                || native_region::lower_exact_runtime(package, &graph, row, true)?.is_some()
-            {
+            if native_region::lower_exact_static(package, &graph, row)?.is_some() {
+                guarded_results.insert(implementation.as_str());
+                continue;
+            }
+            if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
+                return Err(validation("exact-layout function proof rules require a supported body"));
+            }
+            if native_region::lower_exact_runtime(package, &graph, row, true)?.is_some() {
                 continue;
             }
             let catalog = bindings.interfaces.get(implementation)
@@ -1228,8 +1231,10 @@ impl Server {
             let interface = binding["interface_hash"].as_str().expect("admitted interface");
             let interface = &program.tables["interfaces"][interface];
             let public = &interface["public_contract_hash"];
-            if package.tables["contract_rules"].values().any(|rule| &rule["contract_hash"] == public) {
-                return Err(validation("exact-layout interface proof rules require the adopting verifier"));
+            if !guarded_results.contains(implementation)
+                && package.tables["contract_rules"].values().any(|rule| &rule["contract_hash"] == public)
+            {
+                return Err(validation("exact-layout interface proof rules require a supported body"));
             }
             let name = interface["name"].as_str().expect("admitted interface name");
             roots.push((name, implementation));

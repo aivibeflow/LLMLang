@@ -104,7 +104,10 @@ Amounts from 1 through 100 enter the transaction. The function returns
 `true` on commit and `false` when the guard or transaction refuses it.
 The server proves admission, both checked balance operations and publication
 for the whole accepted interval before commit. Admission and publication
-also check the contracts at runtime.
+also check the contracts at runtime. In v16, a separate function contract
+requires the boolean result to match the amount guard. Its proof depends
+on admission, arithmetic and publication under the pinned domain and layout.
+A contract that excludes amount 100 fails with that amount as a witness.
 
 The native suite imports the exact committed snapshot into a fresh server.
 A C client built against the generated header calls the guarded export for

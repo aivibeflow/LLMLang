@@ -1042,6 +1042,33 @@ pub(super) fn static_update_job(
     static_update_job_in_graph(package, exact.as_ref(), implementation, row, domain, revision, rules)
 }
 
+/// Project the result of a recognized exact transaction for scalar verification.
+/// The backend must also discharge the admission, arithmetic and publication
+/// obligations. Together they justify replacing the modeled transaction with true.
+pub(super) fn exact_guarded_result(package: &Package, row: &Value) -> Option<String> {
+    if package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
+        return None;
+    }
+    let (domain, revision) = static_admission(package, row).ok()??;
+    let rules = package.tables["contract_rules"].values()
+        .filter(|rule| rule["contract_hash"] == domain)
+        .collect::<Vec<_>>();
+    let implementation = row["impl_hash"].as_str()?;
+    static_update_job(package, implementation, row, &domain, &revision, &rules)?;
+    let body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    let (_, guards) = body.stmts.split_last()?;
+    let mut conditions = Vec::new();
+    for guard in guards {
+        let Stmt::Expr(Expr::If(branch), _) = guard else { return None };
+        let Expr::Binary(range) = branch.cond.as_ref() else { return None };
+        if !matches!(range.op, BinOp::Or(_)) {
+            return None;
+        }
+        conditions.extend([range.left.as_ref(), range.right.as_ref()]);
+    }
+    Some(quote!({ #(if #conditions { return false; })* return true; }).to_string())
+}
+
 fn static_update_job_in_graph(
     package: &Package,
     graph: Option<&Graph>,
