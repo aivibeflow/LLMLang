@@ -491,6 +491,9 @@ impl<'a, 'b> Prover<'a, 'b> {
             if matches!(self.solver.check(&projected, &[], false, deadline)?, Outcome::Unsat(_)) {
                 return Ok(None);
             }
+            if self.solver.stopped() && Instant::now() < self.deadline {
+                resume_solver(self.solver, self.deadline)?;
+            }
         }
         let assertions = self.formula.specialize_assertions(
             self.body
