@@ -561,6 +561,35 @@ before accessing data or applying an element offset. A
 `CMutPtr<CMutPtr<Void>>` represents `void **` for pointer output.
 Pointer fields and pointers to aggregates remain pending.
 
+For a synchronous selector with two parameters and a result of the same
+raw C pointer type, the `ensures` predicate
+`first_pointer_origin(candidate, fallback)` requires the exact candidate
+pointer when non-null and the exact fallback pointer otherwise. The
+checker follows null-test branches and requires each return to forward
+a parameter directly. It checks every input nullness combination and
+reports the two parameter origins when a branch disagrees. Pointer
+validity, access permissions and the lifetime of the selected slot
+remain obligations of the supplying context.
+
+For the synchronous zero-argument `errno_location` provider, the
+`current_errno_origin()` contract verifies the same selection over
+the exact registered task and thread slot acquisition operations.
+The verifier records their two runtime assumptions. The task slot
+can be null outside a task and is valid for the active task interval.
+The fallback is initialized, non-null and valid for the current OS
+thread. A C caller uses the returned pointer within its originating
+live context.
+
+`reads_current_errno()` and `writes_current_errno(value)` verify safe
+scalar access through the exact bound `libc::errno_location()` provider.
+The checked body performs a single load, or stores its `I32` argument
+once, in its synchronous call frame. The proof uses the selected
+location's two runtime assumptions. Builds check the exact body
+evidence before compiling code that reaches these providers, including
+freshly imported snapshots. A movable fiber can call these safe scalar
+interfaces through an exact binding whose provided contract matches
+the public contract.
+
 Use `c_null()` and `c_null_mut()` where the pointee type is known,
 `c_is_null(p)` to test null, and `c_offset(p, elements)` for a signed
 `I64` offset in elements. Cast a borrow when taking the address of an
@@ -630,7 +659,8 @@ pending.
 Import the checked-in [libc package](../../packages/libc/README.md) and
 its dependencies through MCP. The package uses the registered Linux
 x86-64 `syscalls` catalog for kernel I/O and the `builtin` package
-for `errno` and pthread entry points.
+for target slot lookups and pthread entry points. The `libc` package
+selects the current slot and provides ordinary scalar access.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
 `libc::write`, `libc::close`, `libc::dup`, `libc::dup3`,

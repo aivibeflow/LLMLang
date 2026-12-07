@@ -7,10 +7,11 @@ import subprocess
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
 from local_tasks_target import bind, function
+from libc_fixtures import publish_scoped_errno
 import run_timing
 
 
-def author(client, builtin):
+def author(client, builtin, libc):
     live_borrow = """{
         let value = input * 3i64 - 2i64;
         let borrowed = &value;
@@ -21,6 +22,7 @@ def author(client, builtin):
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        {"op": "pin_dependency", "name": "libc", "version": libc["version"], "expected_version": None},
         function("borrow_on_owner", "(input: I64) -> I64 effects(suspends)", live_borrow),
         *bind("borrow_on_owner"),
         function("recurse", "(depth: I64) -> I64 effects(suspends)", """{
@@ -32,16 +34,16 @@ def author(client, builtin):
             }
         }"""), *bind("recurse"),
         function("entry", "() -> I64 effects(suspends)", """{
-            if builtin::libc_errno_get() != 0i32 { return -1i64; }
-            builtin::libc_errno_set(9i32);
+            if libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(9i32);
             let result = pinned_fiber::recurse(3i64);
-            if builtin::libc_errno_get() == 9i32 { result } else { -2i64 }
+            if libc::errno_get() == 9i32 { result } else { -2i64 }
         }"""), *bind("entry"),
         function("peer", "async () -> I64", """{
-            if builtin::libc_errno_get() != 0i32 { return -3i64; }
-            builtin::libc_errno_set(11i32);
+            if libc::errno_get() != 0i32 { return -3i64; }
+            libc::errno_set(11i32);
             builtin::task_yield().await;
-            if builtin::libc_errno_get() == 11i32 { 23i64 } else { -4i64 }
+            if libc::errno_get() == 11i32 { 23i64 } else { -4i64 }
         }"""), *bind("peer"),
         function("optional", "(value: Option<I64>) -> Option<I64> effects(suspends)", """{
             let present = match value { Some(present) => present, None => return None };
@@ -225,10 +227,10 @@ def author(client, builtin):
                 Some(pair) if pair.first == Some(71i64) && pair.second == Some(43i64) => {},
                 _ => return 11,
             }
-            builtin::libc_errno_set(75i32);
+            libc::errno_set(75i32);
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
                 Some(pair) if pair.first == 19i64 && pair.second == 23i64
-                    && builtin::libc_errno_get() == 75i32 => {},
+                    && libc::errno_get() == 75i32 => {},
                 _ => return 1,
             }
             let first = builtin::task_cancel_new();
@@ -236,7 +238,7 @@ def author(client, builtin):
             match builtin::task_run_cancellable_fiber_pair_i64(
                 &first, || pinned_fiber::cancel_entry(), &second, pinned_fiber::cancel_peer(&first)) {
                 Some(pair) => match (pair.first, pair.second) {
-                    (None, Some(29)) if builtin::libc_errno_get() == 75i32 => 0,
+                    (None, Some(29)) if libc::errno_get() == 75i32 => 0,
                     _ => 2,
                 },
                 None => 3,
@@ -294,7 +296,7 @@ def author(client, builtin):
             0i64
         }""", "fiber entry requires a zero-argument closure calling a declared suspending provider"),
         ("movable-calls-errno-pointer", "() -> I64 effects(suspends, movable)",
-         "{ builtin::libc_errno_location(); 0i64 }",
+         "{ libc::errno_location(); 0i64 }",
          "movable fiber requires an explicitly movable direct provider"),
         ("indirect-movable-call", "() -> I64 effects(suspends, movable)", """{
             let entry = pinned_fiber::movable_entry;
@@ -390,9 +392,10 @@ def author(client, builtin):
 def check_pinned_fiber(executable, root):
     with server(executable, root / "pinned-fiber-author") as client:
         builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True)
-        app = author(client, builtin)
+        libc = publish_scoped_errno(client.call, builtin)
+        app = author(client, builtin, libc)
     with server(executable, root / "pinned-fiber-import") as client:
-        for snapshot in (builtin, app):
+        for snapshot in (builtin, libc, app):
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):

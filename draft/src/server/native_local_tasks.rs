@@ -1431,7 +1431,7 @@ mod __llmlang_local_tasks {
 
     pub async fn task_offload_with_errno_i64<R: BlockingValue>(
         entry: impl FnOnce() -> R + Send + 'static,
-        errno_location: fn() -> *mut i32,
+        thread_errno_slot: fn() -> *mut i32,
     ) -> Option<BlockingResultI64> {
         if FOREIGN.get() {
             return None;
@@ -1454,7 +1454,8 @@ mod __llmlang_local_tasks {
             let worker_queue = Arc::downgrade(&queue);
             let job = Box::new(move || {
                 let _foreign = enter_foreign();
-                let slot = errno_location();
+                // The blocking pool enters foreign code on a dedicated OS worker.
+                let slot = thread_errno_slot();
                 let previous = unsafe { slot.replace(0) };
                 let receipt = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     let result = entry();

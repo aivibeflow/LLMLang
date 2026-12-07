@@ -134,6 +134,7 @@ fn project(
         "syscall_checks",
         "concurrency_checks",
         "sequence_checks",
+        "pointer_origin_checks",
     ] {
         for entry in rows(report, section) {
             let (Some(implementation), Some(contract)) = (

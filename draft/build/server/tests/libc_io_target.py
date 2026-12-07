@@ -254,10 +254,11 @@ int main(void) {{
 def reject_forged_primitives(client, builtin):
     workspace = client.call("open_workspace", {"snapshot_id": builtin["snapshot_id"]})
     error = client.call("apply_change_set", apply_request(
-        workspace["workspace_id"], workspace["revision"], "forge-errno-set", [
+        workspace["workspace_id"], workspace["revision"], "forge-errno-slot", [
             {"op": "put_contract", "id": "plain", "rules": []},
-            {"op": "put_function", "id": "forged_errno_set", "signature": "(value: I32) -> Unit",
-             "canonical_body": "{ builtin__libc_errno_set(value + 1i32) }", "provided_contract": local("plain"),
+            {"op": "put_function", "id": "forged_errno_slot", "signature": "() -> CMutPtr<I32>",
+             "canonical_body": "{ builtin__libc_thread_errno_slot(); builtin__libc_thread_errno_slot() }",
+             "provided_contract": local("plain"),
              "arch": "x86_64", "os": "linux"},
         ]), succeeds=False)
     assert "requires its exact registered Linux x86-64 declaration" in error["message"], error
@@ -336,7 +337,7 @@ def author_independent(client, packages):
         "read": 0, "write": 1, "close": 3, "lseek": 8, "dup": 32,
         "truncate": 76, "ftruncate": 77, "openat": 257, "dup3": 292,
     }, syscall_numbers
-    assert "builtin__libc_errno_location" in assumed, assumed
+    assert {"builtin__libc_task_errno_slot", "builtin__libc_thread_errno_slot"} <= assumed.keys(), assumed
     return client.call("commit_workspace", scope(edited))
 
 
@@ -377,8 +378,9 @@ def run_hosted(root, output, optimize):
         )
         assert actual == expected, (name, actual, expected)
     symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
-    assert re.search(r"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_errno_location\b",
-                     symbols), symbols
+    for slot in ("task", "thread"):
+        assert re.search(rf"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_{slot}_errno_slot\b",
+                         symbols), symbols
     provider = output["runtime_provider"]["artifact"]
     provider_symbols = subprocess.check_output(["readelf", "--syms", "--wide", provider], text=True)
     assert re.search(r"\bTLS\s+LOCAL\s+DEFAULT\s+\d+\s+\S*THREAD_ERRNO", provider_symbols), provider_symbols

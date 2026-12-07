@@ -1,8 +1,10 @@
 """Import the libc snapshots and author C ABI integration fixtures."""
 
+from hashlib import sha256
 from pathlib import Path
 
 from atomic_builtins import EDITION, PTHREAD_CREATE, PTHREAD_JOIN, publish as publish_builtins
+from libc_errno_location import access_declarations, location_declarations
 
 
 ABI = "linux-x86_64-sysv"
@@ -42,6 +44,25 @@ def publish_package(call, name, dependencies, declarations):
     updated = call("apply_change_set", {
         "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
         "idempotency_key": FIXTURE_VERSION, "operations": operations,
+    })
+    return call("commit_workspace", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
+    })
+
+
+def publish_scoped_errno(call, builtin):
+    """Provide ordinary libc errno access for a generated runtime fixture."""
+    pin = builtin["version"]
+    version = f"{EDITION}-scoped-errno.{sha256(pin.encode()).hexdigest()[:16]}"
+    workspace = call("create_package", {"name": "libc", "language_version": EDITION})
+    updated = call("apply_change_set", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
+        "idempotency_key": version,
+        "operations": [
+            {"op": "set_version", "version": version, "expected_version": None},
+            {"op": "pin_dependency", "name": "builtin", "version": pin, "expected_version": None},
+            *location_declarations(), *access_declarations(),
+        ],
     })
     return call("commit_workspace", {
         "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],

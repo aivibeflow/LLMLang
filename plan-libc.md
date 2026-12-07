@@ -111,6 +111,34 @@ The [Linux libc I/O profile](draft/build/server/README.md#linux-libc-io-and-errn
 documents the prefixed hosted C API, the LLMLang interfaces and the
 initial-thread independent startup path.
 
+The [pointer-origin fixture](draft/build/server/tests/errno_provenance_target.py)
+proves that an ordinary LLMLang C export forwards the current task's
+pointer when supplied and the thread's pointer otherwise. It rejects a
+reversed selection and exercises the C export with live task slots and
+independently live thread slots. The C fixture owns the supplied
+storage for the duration of each lookup.
+
+The [current-origin fixture](draft/build/server/tests/libc_errno_origins_target.py)
+uses the same ordinary `errno_location` body with the target slot
+providers in hosted artifacts and an independent executable. It checks
+stable, distinct TLS storage, nested installation and restoration of
+task slots, and the original C signature. The proof records the target
+acquisition assumptions for both slots. Preventing pointer escape in
+arbitrary foreign code remains part of the caller's lifetime contract.
+
+The same fixture checks ordinary `errno_get` and `errno_set` bodies
+against the exact location provider. It exercises safe access across a
+movable fiber handoff and concurrent use of independently owned TLS and
+task slots. The checker rejects a store of a constant in place of its
+argument, and a separate build test rejects an unchecked imported
+provider that claims the scoped contract.
+
+Blocking offload captures the error from the dedicated worker's thread
+slot, then restores its prior value. The fixture executes the current
+library and offload path with an interposer that traps calls to the old
+shared selector symbol. A separate C check exercises that symbol for
+independently linked ABI observers.
+
 The [hosted C fixture](draft/build/server/tests/libc_io_target.py)
 checks that writing to a pipe with no readers delivers `SIGPIPE` and
 returns `-1` with `EPIPE`. It runs the generated shared-library export

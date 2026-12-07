@@ -719,8 +719,12 @@ def check_primitive_boundaries(client, snapshot):
         assert row["status"] == "ASSUMED", row
         if row["implementation_hash"] in registry:
             assert row["primitive_contract"]["outcomes"], row
-        elif row["primitive"].startswith("builtin__libc_errno_"):
-            assert row["primitive_contract"]["operation"] == row["primitive"].removeprefix("builtin__"), row
+        elif row["primitive"] in {"builtin__libc_task_errno_slot", "builtin__libc_thread_errno_slot"}:
+            slot = row["primitive_contract"]
+            task_local = row["primitive"] == "builtin__libc_task_errno_slot"
+            assert slot["operation"] == row["primitive"].removeprefix("builtin__"), row
+            assert slot["origin"] == ("task" if task_local else "thread"), row
+            assert slot["nullable"] == task_local, row
         else:
             assert row["primitive"] in {"builtin__thread_pthread_create", "builtin__thread_pthread_join"}, row
             assert row["primitive_contract"]["profile"] == "llmlang.hosted-linux-thread/v1", row
@@ -2082,6 +2086,8 @@ def exercise(executable, root):
         run_timing.scenario(check_native_records, client, executable, root)
         run_timing.scenario(check_c_exports, client, executable, root)
         run_timing.scenario(check_c_aggregate_exports, client, executable, root)
+        from errno_provenance_target import check_errno_provenance
+        run_timing.scenario(check_errno_provenance, client, root)
 
     from state_composition_target import (
         check_composed_constructor,
@@ -2126,6 +2132,10 @@ def exercise(executable, root):
 
     from shared_errno_target import check_shared_errno
     run_timing.scenario(check_shared_errno, executable, root)
+
+    from libc_errno_origins_target import check_libc_errno_origins
+    with server(executable, root / "libc-errno-origins") as client:
+        run_timing.scenario(check_libc_errno_origins, client, root)
 
     from blocking_offload_target import check_blocking_offload
     run_timing.scenario(check_blocking_offload, executable, root)

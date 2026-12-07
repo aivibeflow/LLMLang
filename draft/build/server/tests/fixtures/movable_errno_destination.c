@@ -13,13 +13,13 @@ static atomic_uint finished;
 static _Thread_local int *destination_tls;
 static _Thread_local int saw_task_slot;
 
-int *__llmlang_context_v1_errno_location(void)
+int *__llmlang_context_v1_task_errno_slot(void)
 {
-    int *(*locate)(void) = dlsym(RTLD_NEXT, "__llmlang_context_v1_errno_location");
+    int *(*locate)(void) = dlsym(RTLD_NEXT, "__llmlang_context_v1_task_errno_slot");
     if (locate == NULL)
         abort();
     int *slot = locate();
-    if (destination_tls != NULL && slot != destination_tls)
+    if (destination_tls != NULL && slot != NULL && slot != destination_tls)
         saw_task_slot = 1;
     return slot;
 }

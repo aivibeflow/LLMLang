@@ -28,6 +28,8 @@ def check_blocking_offload(executable, root):
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            {"op": "pin_dependency", "name": "libc", "version": packages["libc"]["version"],
+             "expected_version": None},
             declaration("prepare_c", "owner_prepare", archive), *binding("prepare_c", target=True),
             declaration("block_c", "blocking_failure", archive), *binding("block_c", target=True),
             declaration("release_c", "sibling_release", archive), *binding("release_c", target=True),
@@ -49,7 +51,7 @@ def check_blocking_offload(executable, root):
              "expected_structure": None},
             function("dispose", f"safe (self: {borrow(f'Structure<{frame}>', 'exclusive')}) -> Unit", """{
                 let ignored = blocking_offload::cleanup_c(
-                    self.read_handle, builtin::libc_errno_get() - self.expected_errno);
+                    self.read_handle, libc::errno_get() - self.expected_errno);
             }"""), *publish_as("dispose", f"{frame}.dispose"),
             function("block_libc", "(error: I32) -> I64", "{ blocking_offload::block_libc_c(error) as I64 }"),
             *bind("block_libc"),
@@ -73,12 +75,12 @@ def check_blocking_offload(executable, root):
             }"""), *bind("release_cancelled"),
             function("cleanups", "() -> I32", "{ blocking_offload::cleanups_c(0i32) }"), *bind("cleanups"),
             function("left", "async () -> I64", """{
-                builtin::libc_errno_set(71i32);
+                libc::errno_set(71i32);
                 let error = 11i32;
                 match builtin::task_offload_i64(move || blocking_offload::block(error)).await {
                     Some(receipt) => {
                         if receipt.value != -1i64 || receipt.errno != error
-                            || builtin::libc_errno_get() != 71i32 { return -1i64; }
+                            || libc::errno_get() != 71i32 { return -1i64; }
                     }
                     None => return -2i64,
                 }
@@ -93,23 +95,23 @@ def check_blocking_offload(executable, root):
                         },
                         _ => return -4i64,
                     }
-                    if builtin::libc_errno_get() != 71i32 { return -5i64; }
+                    if libc::errno_get() != 71i32 { return -5i64; }
                     remaining -= 1i32;
                 }
-                builtin::libc_errno_set(delivered);
-                builtin::libc_errno_get() as I64
+                libc::errno_set(delivered);
+                libc::errno_get() as I64
             }"""), *bind("left"),
             function("right", "async () -> I64", """{
-                builtin::libc_errno_set(72i32);
+                libc::errno_set(72i32);
                 let mut status = blocking_offload::release(34i32);
                 while status == 0i32 {
                     builtin::task_yield().await;
                     status = blocking_offload::release(34i32);
                 }
-                if status == 1i32 && builtin::libc_errno_get() == 72i32 { 17i64 } else { -3i64 }
+                if status == 1i32 && libc::errno_get() == 72i32 { 17i64 } else { -3i64 }
             }"""), *bind("right"),
             function("cancelled", "async (read_handle: I32) -> I64", """{
-                builtin::libc_errno_set(81i32);
+                libc::errno_set(81i32);
                 let _frame = record::blocking_offload::OffloadFrame {
                     expected_errno: 81i32, read_handle: read_handle
                 };
@@ -122,7 +124,7 @@ def check_blocking_offload(executable, root):
                 -6i64
             }"""), *bind("cancelled"),
             function("cancel_peer", "async (control: TaskCancelRef, read_handle: I32) -> I64", """{
-                builtin::libc_errno_set(82i32);
+                libc::errno_set(82i32);
                 let completion = match builtin::task_completion(control) {
                     Some(completion) => completion,
                     None => return -1i64,
@@ -138,7 +140,7 @@ def check_blocking_offload(executable, root):
                 if blocking_offload::release_cancelled(read_handle) != 1i32 || !pending { return -3i64; }
                 builtin::task_completion_wait(&completion).await;
                 if !builtin::task_completion_is_ready(&completion) || blocking_offload::cleanups() != 1i32
-                    || builtin::libc_errno_get() != 82i32 { return -4i64; }
+                    || libc::errno_get() != 82i32 { return -4i64; }
                 if read_handle != 0i32 {
                     let handle = blocking_offload::prepare_read(2i32);
                     if handle <= read_handle { return -5i64; }
@@ -148,7 +150,7 @@ def check_blocking_offload(executable, root):
                     if blocking_offload::release_cancelled(handle) != 1i32 { return -6i64; }
                     match builtin::task_offload_libc_i64(move || blocking_offload::block_read(handle)).await {
                         Some(receipt) if receipt.value == 2i64 && receipt.errno == 91i32
-                            && builtin::libc_errno_get() == 82i32 => {},
+                            && libc::errno_get() == 82i32 => {},
                         _ => return -7i64,
                     }
                 }
@@ -174,17 +176,17 @@ def check_blocking_offload(executable, root):
             }"""), *bind("cancelled_offload"),
             function("main", "() -> ExitStatus", """{
                 blocking_offload::prepare_c(34i32);
-                builtin::libc_errno_set(73i32);
+                libc::errno_set(73i32);
                 match builtin::task_run_pair_i64(blocking_offload::left(), blocking_offload::right()) {
                     Some(pair) if pair.first == 9i64 && pair.second == 17i64
-                        && builtin::libc_errno_get() == 73i32 => {},
+                        && libc::errno_get() == 73i32 => {},
                     Some(_) => return 4,
                     None => return 5,
                 }
-                if !blocking_offload::cancelled_offload(false) || builtin::libc_errno_get() != 73i32 {
+                if !blocking_offload::cancelled_offload(false) || libc::errno_get() != 73i32 {
                     return 6;
                 }
-                if !blocking_offload::cancelled_offload(true) || builtin::libc_errno_get() != 73i32 {
+                if !blocking_offload::cancelled_offload(true) || libc::errno_get() != 73i32 {
                     return 7;
                 }
                 0

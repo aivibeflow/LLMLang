@@ -6,6 +6,7 @@ import subprocess
 from atomic_builtins import EDITION, publish
 from c_import_target import binding, declaration, file_digest, make_archive
 from local_tasks_target import bind, function
+from libc_fixtures import publish_scoped_errno
 from mcp_e2e import apply_request, scope, server
 from run_timing import step
 
@@ -16,11 +17,14 @@ def check_stackless_handoff(executable, root):
         archive = make_archive(root, "stackless_handoff", source.read_text(), "-O2")
     with server(executable, root / "handoff-author") as client:
         builtin = publish(client.call, host_threads=True, libc=True, movable_scope=True, fiber_local=True)
+        libc = publish_scoped_errno(client.call, builtin)
         workspace = client.call("create_package", {"name": "handoff", "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "handoff", [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            {"op": "pin_dependency", "name": "libc", "version": libc["version"],
+             "expected_version": None},
             declaration("worker_id_c", "handoff_worker_id", archive), *binding("worker_id_c", target=True),
             declaration("tls_exchange_c", "handoff_tls_exchange", archive), *binding("tls_exchange_c", target=True),
             declaration("completed_c", "handoff_completed_add", archive), *binding("completed_c", target=True),
@@ -43,7 +47,7 @@ def check_stackless_handoff(executable, root):
                 }
             }"""), *bind("read_secondary"),
             function("move_once", "async (source: I32) -> I64", """{
-                if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -1i64; }
+                if handoff::worker_id() != source || libc::errno_get() != 0i32 { return -1i64; }
                 if handoff::tls_exchange(17i32) != 17i32 { return -2i64; }
                 if builtin::task_local_with_i64(|slot| {
                     let before = *slot;
@@ -57,10 +61,10 @@ def check_stackless_handoff(executable, root):
                     if before == 0i64 && handoff::read_secondary() == -1i64
                         && handoff::reenter_task_local() == 0i64 { *slot } else { -1i64 }
                 }) != Ok(271i64) { return -13i64; }
-                builtin::libc_errno_set(91i32);
+                libc::errno_set(91i32);
                 builtin::task_sleep_for(2u32).await;
                 if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32
-                    || builtin::libc_errno_get() != 91i32
+                    || libc::errno_get() != 91i32
                     || builtin::task_local_with_i64(|slot| *slot) != Ok(191i64)
                     || handoff::read_secondary() != 271i64 {
                     return -11i64;
@@ -69,7 +73,7 @@ def check_stackless_handoff(executable, root):
                 let destination = handoff::worker_id();
                 if destination == source || destination <= 0i32 { return -4i64; }
                 if handoff::tls_exchange(44i32) != 0i32 { return -5i64; }
-                if builtin::libc_errno_get() != 91i32 { return -6i64; }
+                if libc::errno_get() != 91i32 { return -6i64; }
                 if builtin::task_local_with_i64(|slot| *slot) != Ok(191i64)
                     || handoff::read_secondary() != 271i64 { return -10i64; }
                 if builtin::task_switch_worker().await { return -7i64; }
@@ -78,7 +82,7 @@ def check_stackless_handoff(executable, root):
                 if handoff::worker_id() != destination || handoff::tls_exchange(44i32) != 44i32 {
                     return -8i64;
                 }
-                if builtin::libc_errno_get() != 91i32
+                if libc::errno_get() != 91i32
                     || builtin::task_local_with_i64(|slot| *slot) != Ok(191i64)
                     || handoff::read_secondary() != 271i64 {
                     return -12i64;
@@ -86,12 +90,12 @@ def check_stackless_handoff(executable, root):
                 91i64
             }"""), *bind("move_once"),
             function("first_in_batch", "async (source: I32, worker: AtomicRef<I64>) -> I64", """{
-                if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -1i64; }
+                if handoff::worker_id() != source || libc::errno_get() != 0i32 { return -1i64; }
                 if handoff::read_secondary() != 0i64 { return -11i64; }
                 if builtin::task_local_with_i64(|slot| { *slot = 161i64; *slot }) != Ok(161i64) {
                     return -9i64;
                 }
-                builtin::libc_errno_set(61i32);
+                libc::errno_set(61i32);
                 if !builtin::task_switch_worker().await { return -2i64; }
                 let destination = handoff::worker_id();
                 if destination == source || handoff::tls_exchange(41i32) != 0i32 { return -3i64; }
@@ -100,19 +104,19 @@ def check_stackless_handoff(executable, root):
                     builtin::task_yield().await;
                 }
                 if builtin::task_local_with_i64(|slot| *slot) != Ok(161i64)
-                    || builtin::libc_errno_get() != 61i32 || handoff::tls_exchange(42i32) != 42i32 {
+                    || libc::errno_get() != 61i32 || handoff::tls_exchange(42i32) != 42i32 {
                     return -4i64;
                 }
                 61i64
             }"""), *bind("first_in_batch"),
             function("second_in_batch", "async (source: I32, worker: AtomicRef<I64>) -> I64", """{
-                if handoff::worker_id() != source || builtin::libc_errno_get() != 0i32 { return -5i64; }
+                if handoff::worker_id() != source || libc::errno_get() != 0i32 { return -5i64; }
                 if builtin::task_local_with_i64(|slot| {
                     let initial = *slot;
                     *slot = 162i64;
                     initial
                 }) != Ok(0i64) { return -10i64; }
-                builtin::libc_errno_set(62i32);
+                libc::errno_set(62i32);
                 let mut destination = builtin::atomic_load_i64(worker, SeqCst);
                 while destination == 0i64 {
                     builtin::task_yield().await;
@@ -124,34 +128,34 @@ def check_stackless_handoff(executable, root):
                     return -6i64;
                 }
                 let independent = handoff::worker_id() as I64 == destination
-                    && handoff::tls_exchange(42i32) == 41i32 && builtin::libc_errno_get() == 62i32
+                    && handoff::tls_exchange(42i32) == 41i32 && libc::errno_get() == 62i32
                     && builtin::task_local_with_i64(|slot| *slot) == Ok(162i64);
                 builtin::atomic_store_i64(worker, -1i64, SeqCst);
                 if independent { 62i64 } else { -7i64 }
             }"""), *bind("second_in_batch"),
             function("dynamic_child", "async (caller: I32, value: I32) -> I64", """{
                 let source = handoff::worker_id();
-                if source == caller || builtin::libc_errno_get() != 0i32 { return -1i64; }
-                builtin::libc_errno_set(value);
+                if source == caller || libc::errno_get() != 0i32 { return -1i64; }
+                libc::errno_set(value);
                 if !builtin::task_switch_worker().await { return -2i64; }
                 let destination = handoff::worker_id();
                 builtin::task_yield().await;
                 if destination == source || destination == caller
-                    || builtin::libc_errno_get() != value { return -3i64; }
+                    || libc::errno_get() != value { return -3i64; }
                 if value == 2i32 {
                     handoff::drain_gate(1i32);
                     while handoff::drain_gate(0i32) != 3i32 {
                         builtin::task_yield().await;
                     }
-                    if builtin::libc_errno_get() != value { return -4i64; }
+                    if libc::errno_get() != value { return -4i64; }
                 }
                 handoff::completed(value) as I64
             }"""), *bind("dynamic_child"),
             function("cancel_child", "async () -> I64", """{
                 let source = handoff::worker_id();
-                builtin::libc_errno_set(64i32);
+                libc::errno_set(64i32);
                 if !builtin::task_switch_worker().await { return -1i64; }
-                if handoff::worker_id() == source || builtin::libc_errno_get() != 64i32 { return -2i64; }
+                if handoff::worker_id() == source || libc::errno_get() != 64i32 { return -2i64; }
                 handoff::drain_gate(4i32);
                 while handoff::drain_gate(0i32) == 7i32 {
                     builtin::task_yield().await;
@@ -159,13 +163,13 @@ def check_stackless_handoff(executable, root):
                 handoff::completed(16i32) as I64
             }"""), *bind("cancel_child"),
             function("receipt_child", "async (stage: I32, release: I32) -> I64", """{
-                builtin::libc_errno_set(41i32);
+                libc::errno_set(41i32);
                 if !builtin::task_switch_worker().await { return -1i64; }
                 handoff::drain_gate(stage);
                 while handoff::drain_gate(0i32) & release == 0i32 {
                     builtin::task_yield().await;
                 }
-                builtin::libc_errno_get() as I64
+                libc::errno_get() as I64
             }"""), *bind("receipt_child"),
             function("observe_receipt", "async (view: TaskCompletion) -> I64", """{
                 handoff::drain_gate(128i32);
@@ -245,7 +249,7 @@ def check_stackless_handoff(executable, root):
                     Ok(_) => return 10,
                 }
                 if handoff::read_secondary() != -1i64 { return 11; }
-                builtin::libc_errno_set(73i32);
+                libc::errno_set(73i32);
                 match builtin::task_run_movable_i64(handoff::move_once(source)) {
                     Some(91i64) => {},
                     Some(_) => return 2,
@@ -403,7 +407,7 @@ def check_stackless_handoff(executable, root):
                 if !handoff::request_case(false, 4096i32, 8192i32)
                     || !handoff::request_case(true, 16384i32, 32768i32) { return 13; }
                 if handoff::worker_id() != source || handoff::tls_exchange(17i32) != 17i32 { return 4; }
-                if builtin::libc_errno_get() != 73i32 { return 5; }
+                if libc::errno_get() != 73i32 { return 5; }
                 0
             }"""), *bind("main"),
         ]))
@@ -550,7 +554,7 @@ def check_stackless_handoff(executable, root):
         assert rejected["code"] == "BuildFailed" and "borrowed data escapes outside of closure" in rejected["message"], rejected
 
     with server(executable, root / "handoff-fresh") as fresh:
-        for snapshot in (builtin, application):
+        for snapshot in (builtin, libc, application):
             imported = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):

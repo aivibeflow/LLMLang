@@ -5,15 +5,27 @@ std::thread_local! {
 }
 
 #[cfg(not(llmlang_shared_context))]
-fn __llmlang_errno_location() -> *mut i32 {
-    __llmlang_task_errno().unwrap_or_else(|| LLMLANG_ERRNO.with(core::cell::UnsafeCell::get))
+fn __llmlang_task_errno_slot() -> *mut i32 {
+    __llmlang_task_errno().unwrap_or(core::ptr::null_mut())
+}
+
+#[cfg(not(llmlang_shared_context))]
+fn __llmlang_thread_errno_slot() -> *mut i32 {
+    LLMLANG_ERRNO.with(core::cell::UnsafeCell::get)
 }
 
 #[cfg(llmlang_shared_context)]
-fn __llmlang_errno_location() -> *mut i32 {
+fn __llmlang_task_errno_slot() -> *mut i32 {
     extern "C" {
-        fn __llmlang_context_v1_errno_location() -> *mut i32;
+        fn __llmlang_context_v1_task_errno_slot() -> *mut i32;
     }
-    // The linked provider owns the current thread's context selector.
-    unsafe { __llmlang_context_v1_errno_location() }
+    unsafe { __llmlang_context_v1_task_errno_slot() }
+}
+
+#[cfg(llmlang_shared_context)]
+fn __llmlang_thread_errno_slot() -> *mut i32 {
+    extern "C" {
+        fn __llmlang_context_v1_thread_errno_slot() -> *mut i32;
+    }
+    unsafe { __llmlang_context_v1_thread_errno_slot() }
 }

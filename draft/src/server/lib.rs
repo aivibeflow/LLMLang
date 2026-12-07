@@ -36,6 +36,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod pointer_origin;
 mod syscall_contracts;
 mod read_prefix;
 mod record_result;
@@ -833,7 +834,7 @@ impl Server {
             let libc_interface = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && program.name == BUILTIN && short_name.starts_with("libc_");
             if (libc_wrapper.is_some() || libc_interface)
-                && (program.name != BUILTIN || libc_wrapper.map(|wrapper| wrapper.name) != Some(short_name))
+                && (program.name != BUILTIN || libc_wrapper.map(|wrapper| wrapper.name()) != Some(short_name))
             {
                 return Err(validation("libc interfaces require the exact matching builtin wrapper"));
             }
@@ -993,6 +994,11 @@ impl Server {
             scalar_source::is_total_source(package, &package.tables["functions"][*hash])
         }).collect::<BTreeSet<_>>();
         let generic_requirements = generic_arithmetic::providers(package, &emitted)?;
+        let current_errno_contracts = pointer_origin::current_errno_contracts(package);
+        let current_errno_requirements = emitted.iter().copied().filter(|hash| {
+            let contract = &package.tables["functions"][*hash]["provided_contract_hash"];
+            contract.as_str().is_some_and(|hash| current_errno_contracts.contains(hash))
+        }).collect::<BTreeSet<_>>();
         let requires_proof = || -> Result<bool> {
             for (hash, calls) in &output.calls {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
@@ -1009,10 +1015,12 @@ impl Server {
             }
             Ok(false)
         };
-        if output.requires_state_verification || !managed_requirements.is_empty()
-            || !total_requirements.is_empty() || !generic_requirements.is_empty() || requires_proof()?
-        {
-            let report = self.backend("verify", program, package, Some(&emitted))?;
+        let needs_existing_proofs = output.requires_state_verification
+            || !managed_requirements.is_empty() || !total_requirements.is_empty()
+            || !generic_requirements.is_empty() || requires_proof()?;
+        if needs_existing_proofs || !current_errno_requirements.is_empty() {
+            let roots = if needs_existing_proofs { &emitted } else { &current_errno_requirements };
+            let report = self.backend("verify", program, package, Some(roots))?;
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
@@ -1036,7 +1044,14 @@ impl Server {
                         && check["implementation_hash"] == *implementation
                 }))
             });
-            if missing_state_evidence || missing_managed_evidence || missing_generic_evidence || missing_total_evidence
+            let missing_errno_evidence = current_errno_requirements.iter().any(|implementation| {
+                !report["report"]["pointer_origin_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                    check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
+                        && check["kind"] == "body_conformance"
+                }))
+            });
+            if missing_state_evidence || missing_managed_evidence || missing_errno_evidence
+                || missing_total_evidence || missing_generic_evidence
                 || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
@@ -1050,6 +1065,8 @@ impl Server {
                     "a total scalar body requires a proof before compilation"
                 } else if !generic_requirements.is_empty() {
                     "generic arithmetic requires a proof for every fixed integer type before compilation"
+                } else if !current_errno_requirements.is_empty() {
+                    "current errno access requires a proof before compilation"
                 } else {
                     "numeric narrowing requires a proof before compilation"
                 };
@@ -1203,12 +1220,14 @@ impl Server {
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut sequence_checks = Vec::new();
+        let mut pointer_origin_checks = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
         let mut boundaries = primitive_contracts::Boundaries::default();
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
         if action == "validate" {
+            let current_errno_contracts = pointer_origin::current_errno_contracts(package);
             for (&hash, checks) in &obligations {
                 if let Some(signature) =
                     float_verification::signature(package, &package.tables["functions"][hash])
@@ -1216,6 +1235,8 @@ impl Server {
                     for check in checks
                         .iter()
                         .filter(|check| float_verification::handles(check))
+                        .filter(|check| !check["contract_hash"].as_str().is_some_and(|contract|
+                            current_errno_contracts.contains(contract)))
                     {
                         floating_jobs.push(float_verification::job(
                             package,
@@ -1536,6 +1557,8 @@ impl Server {
                         .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
+                    } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules, &boundaries)? {
+                        pointer_origin_checks.push(evidence);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
@@ -1652,6 +1675,7 @@ impl Server {
                 };
                 syscalls.attach(&mut reply, syscall_checks);
                 sequence_proof::attach(&mut reply, sequence_checks);
+                pointer_origin::attach(&mut reply, pointer_origin_checks);
                 return Ok(reply);
             }
         }
@@ -1796,6 +1820,7 @@ impl Server {
             reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
             syscalls.attach(&mut reply, syscall_checks);
             sequence_proof::attach(&mut reply, sequence_checks);
+            pointer_origin::attach(&mut reply, pointer_origin_checks);
         }
         Ok(reply)
     }
@@ -2790,6 +2815,54 @@ mod tests {
         assert_eq!(program.tables["functions"], expected_functions);
         assert!(program.tables["verification_runs"].is_empty());
         assert!(reopened.validate(program).is_ok());
+    }
+
+    #[test]
+    fn rejects_unproved_current_errno_import_at_build() {
+        let author_dir = private_state_directory();
+        let mut author = Server::open(author_dir.path()).unwrap();
+        let workspace = author.call("create_package", json!({
+            "name": "unproved_errno", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        author.call("apply_change_set", json!({
+            "workspace_id": id,
+            "expected_revision": 0,
+            "idempotency_key": "unchecked-errno",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "reads", "rules": [
+                    {"kind": "ensures", "predicate": "reads_current_errno()"}
+                ]},
+                {"op": "put_function", "id": "fake_read", "signature": "safe () -> I32",
+                 "canonical_body": "{ unsafe { 0i32 } }", "provided_contract": {"local": "reads"}},
+                {"op": "put_interface", "id": "api", "name": "errno_get",
+                 "public_contract": {"local": "reads"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "fake_read"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+
+        let program = &author.state.workspaces[id].program;
+        let snapshot = snapshot_id(program).unwrap();
+        let path = author_dir.path().join("unchecked");
+        llmlang_spg::save(&path, &program.package(), SaveOptions::default()).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: snapshot.clone(),
+        }).unwrap();
+
+        let build_dir = private_state_directory();
+        let mut fresh = Server::open(build_dir.path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(imported["verification_status"], "unchecked");
+        let failure = fresh.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "VerificationFailed");
+        assert_eq!(failure.message, "current errno access requires a proof before compilation");
+        assert!(fs::read_dir(build_dir.path().join("artifacts")).unwrap().next().is_none());
     }
 
     #[test]

@@ -8,7 +8,7 @@ import subprocess
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
 from c_import_target import binding, declaration, file_digest, make_archive
-from libc_fixtures import export, publish_package
+from libc_fixtures import export, publish_package, publish_scoped_errno
 from run_timing import step
 
 
@@ -28,13 +28,14 @@ def bind(name, *, c_symbol=None):
     return operations
 
 
-def author(client, builtin):
+def author(client, builtin, libc):
     workspace = client.call("create_package", {"name": "local_tasks", "language_version": EDITION})
     common = [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
          "expected_version": None},
+        {"op": "pin_dependency", "name": "libc", "version": libc["version"], "expected_version": None},
     ]
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "local-queue", [
         *common,
@@ -608,7 +609,7 @@ def author(client, builtin):
             }
         }"""), *bind("foreign", c_symbol="llmlang_c_foreign"),
         function("task_errno_slot", "() -> CMutPtr<I32>",
-                 "{ unsafe { builtin::libc_errno_location() } }"),
+                 "{ unsafe { libc::errno_location() } }"),
         *bind("task_errno_slot", c_symbol="llmlang_c_errno_location"),
     ]))
     bad = client.call("apply_change_set", apply_request(workspace["workspace_id"], edited["revision"],
@@ -840,15 +841,16 @@ def check_local_tasks(executable, root):
             client.call, host_threads=True, libc=True, stackless_handoff=True, local_channel=True,
             local_mutex=True, local_condition=True, local_cancel_channel=True,
         )
-        app = author(client, builtin)
+        libc = publish_scoped_errno(client.call, builtin)
+        app = author(client, builtin, libc)
         reject_movable_task_resources(client, builtin)
         reject_condition_predicate_write(client, builtin)
         reject_moved_channel_control(client, builtin)
-    paths = [Path(snapshot["package_path"]) for snapshot in (builtin, app)]
+    paths = [Path(snapshot["package_path"]) for snapshot in (builtin, libc, app)]
     originals = [dict((path.name, path.read_bytes()) for path in package.iterdir() if path.is_file())
                  for package in paths]
     with server(executable, root / "local-tasks-fresh") as client:
-        for path, snapshot in zip(paths, (builtin, app)):
+        for path, snapshot in zip(paths, (builtin, libc, app)):
             loaded = client.call("import_package", {"path": str(path)})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
