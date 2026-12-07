@@ -3692,15 +3692,13 @@ pub(super) fn compile(
     if c_shared {
         compiler.args(["-C", "panic=abort", "-C", "relocation-model=pic"]);
     }
-    if optimize && !output.freestanding {
+    if optimize {
         compiler.args(["-C", "opt-level=3"]);
     }
     if output.freestanding {
         compiler.args([
             "-C",
             "panic=abort",
-            "-C",
-            "opt-level=s",
             "-C",
             "relocation-model=static",
             "-C",
