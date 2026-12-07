@@ -40,17 +40,23 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
+`stdlib::checked_add`, `stdlib::checked_sub`, and `stdlib::checked_mul` accept
+the same fixed-width integer type for both operands and return an option.
+They share a borrowed first operand for the duration of a call. The
+verified contract gives `Some(result)` for a representable result and
+`None` for overflow.
+
 `stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
 The verified `U64` result includes the magnitude of the minimum `I64`.
 
-Version `0.9.11` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.12` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
 [syscalls](../syscalls/README.md) package, and translates raw results to the
 portable types.
-[builtin 0.4.5](../builtin/README.md) ·
-[syscalls v6.12-12](../syscalls/README.md)
+[builtin 0.4.6](../builtin/README.md) ·
+[syscalls v6.12-13](../syscalls/README.md)
 
 ## Sequence search
 

@@ -151,6 +151,15 @@ pub(super) fn behavioral_checks<'a>(
 
 pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> {
     let mut failures = Vec::new();
+    for evidence in report["generic_arithmetic_checks"].as_array().into_iter().flatten() {
+        if evidence["status"] == "REJECTED" {
+            let role = if evidence["kind"] == "public_refinement" { "public" } else { "provided" };
+            failures.push(resolved_failure(
+                package, report, evidence, "generic-arithmetic-specialization",
+                role, field(evidence, "contract_hash")?, evidence,
+            )?);
+        }
+    }
     for evidence in report["state_compatibility_checks"].as_array().into_iter().flatten() {
         let kind = match evidence["status"].as_str() {
             Some("REJECTED") => "incompatible-state-invariants",

@@ -76,6 +76,60 @@ input domain and satisfies the provided contract. Provided and public
 contracts accept success postconditions. The build rechecks the proof
 for each reachable total scalar function, including functions from
 imported packages. Use an ordinary native package binding for calls.
+### Checked arithmetic returning an option
+
+In LLMLang `2.5.8.1.1`, a function returning `Option<I64>` can convert
+checked arithmetic overflow into `None` with this body.
+
+```text
+{
+    return try_arithmetic(left + right);
+}
+```
+
+The same form works with each supported fixed-width signed and unsigned
+integer type. It evaluates integer parameters and literals with `+`, `-`,
+and `*` in expression order. Every operand and the option payload use the
+same integer type. An out-of-range intermediate result returns `None`,
+including when the complete mathematical expression would fit. A successful
+calculation returns `Some(value)`.
+
+Use `ensures` with `result` as the payload for a successful calculation.
+Declare `ArithmeticOverflow` and use its `error_guard` for the `None` case.
+The scalar verifier checks both outcomes. The native package interface
+returns the declared `Option` directly. This source form accepts a complete
+return statement, and scalar callers cannot consume an option.
+
+The generic arithmetic prototype accepts this package function signature
+and body.
+
+```text
+<T>(value: FixedInteger<T>, other: T) -> Option<T>
+{
+    return try_arithmetic(value + other);
+}
+```
+
+A native package call shares the first operand for the duration of the
+call. The accepted receiver shapes are a fixed-width integer or a mutable
+borrow of another accepted shape. The provider reads the integer through
+the shared borrow. The second operand is a value of the same integer type.
+
+The prototype driver checks the selected canonical body independently at
+all eight concrete integer widths and signedness combinations. Its
+aggregate JSON includes the exact generic implementation, specialized
+implementations, contracts, and outcomes. Run
+`draft/build/server/tests/generic_checked_arithmetic.py` with the server
+executable and `--evidence-out` to produce the evidence for the fixture.
+Pass `--provider` to independently check an existing stdlib snapshot.
+
+Generic arithmetic contracts can use `integer_min` and `integer_max`
+for the mathematical bounds of `T`. Verification instantiates the
+provided and public contracts over all eight integer types. The
+portable proof records one body outcome and one refinement outcome
+per interface binding, each with the complete set of type cases.
+Building a reachable provider requires those proofs even when
+the snapshot was imported without verification evidence.
 
 ### Fixed-width integer conversions
 
@@ -300,7 +354,7 @@ the operation requires it. A mutating operation such as
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `to_string` formats a `U64` in decimal. |
+| Integer | `to_string` formats a `U64` in decimal. |
 | Float | Small formats have `to_f64_*` and `from_f64_*`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
 
 For an exact C record type, `size_of::<record::package::Type>()` returns its
@@ -330,6 +384,10 @@ result conversions, and `stdlib::is_empty` and `stdlib::is_ascii_digit`
 for sequence and byte tests. Use `stdlib::unsigned_abs` for the
 unsigned magnitude of any `I64`. It returns a `U64`, including for the
 minimum `I64`.
+
+The ordinary functions `stdlib::checked_add`, `stdlib::checked_sub`, and
+`stdlib::checked_mul` return `Some(result)` when the result fits the operand
+type and `None` on overflow.
 
 Use `libm` for absolute value, float
 classification, integral rounding, sign copying, and square roots.

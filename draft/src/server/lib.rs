@@ -18,6 +18,7 @@ mod floating_body;
 mod floating_native;
 mod floating_predicate;
 mod floating_terms;
+mod generic_arithmetic;
 mod native;
 mod native_record;
 mod native_region;
@@ -990,6 +991,7 @@ impl Server {
         let total_requirements = emitted.iter().copied().filter(|hash| {
             scalar_source::is_total_source(package, &package.tables["functions"][*hash])
         }).collect::<BTreeSet<_>>();
+        let generic_requirements = generic_arithmetic::providers(package, &emitted)?;
         let requires_proof = || -> Result<bool> {
             for (hash, calls) in &output.calls {
                 let body = scalar_source::body(package, &package.tables["functions"][hash])?;
@@ -1007,7 +1009,7 @@ impl Server {
             Ok(false)
         };
         if output.requires_state_verification || !managed_requirements.is_empty()
-            || !total_requirements.is_empty() || requires_proof()?
+            || !total_requirements.is_empty() || !generic_requirements.is_empty() || requires_proof()?
         {
             let report = self.backend("verify", program, package, Some(&emitted))?;
             let missing_state_evidence = output.requires_state_verification
@@ -1027,7 +1029,13 @@ impl Server {
                     })
                 }))
             });
-            if missing_state_evidence || missing_managed_evidence || missing_total_evidence
+            let missing_generic_evidence = generic_requirements.iter().any(|implementation| {
+                !report["report"]["generic_arithmetic_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                    check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                        && check["implementation_hash"] == *implementation
+                }))
+            });
+            if missing_state_evidence || missing_managed_evidence || missing_generic_evidence || missing_total_evidence
                 || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
                 Some("VERIFIED" | "PARTIALLY_VERIFIED")
@@ -1039,6 +1047,8 @@ impl Server {
                     "record state requires a proof before compilation"
                 } else if !total_requirements.is_empty() {
                     "a total scalar body requires a proof before compilation"
+                } else if !generic_requirements.is_empty() {
+                    "generic arithmetic requires a proof for every fixed integer type before compilation"
                 } else {
                     "numeric narrowing requires a proof before compilation"
                 };
@@ -1078,6 +1088,9 @@ impl Server {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 native::check_direct_target(callee)?;
                 let signature = package.function_signature(callee).map_err(validation)?;
+                if native::generic_arithmetic(package, callee, &signature.typed).is_some() {
+                    return Err(validation("generic checked arithmetic calls require a package binding"));
+                }
                 if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
@@ -1179,6 +1192,7 @@ impl Server {
         }
         let reachable = checked.clone();
         let obligations = verification_report::behavioral_checks(package, &checked);
+        let generic_providers = generic_arithmetic::providers(package, &checked)?;
         let mut floating_jobs = Vec::new();
         let mut state_compatibility_jobs = Vec::new();
         let mut state_composition = Value::Null;
@@ -1471,6 +1485,9 @@ impl Server {
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
+                if generic_providers.contains(hash) {
+                    continue;
+                }
                 let row = &package.tables["functions"][hash];
                 let dependencies = boundaries.dependencies.get(hash);
                 if dependencies.is_none() && scalar_source::supported_signature(package, row) {
@@ -1580,6 +1597,7 @@ impl Server {
             }
             no_behavioral_obligations.extend(checked.iter().copied().filter(|hash| {
                 !obligations.contains_key(hash)
+                    && !generic_providers.contains(hash)
                     && !proof_scope.contains(hash)
                     && !state_checks.contains(hash)
                     && !boundaries.dependencies.contains_key(hash)
@@ -1603,7 +1621,7 @@ impl Server {
             if !sequence_checks.is_empty() {
                 self.with_z3_solver(|solver| sequence_proof::solve(&mut sequence_checks, solver))?;
             }
-            if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
+            if checked.is_empty() && generic_providers.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
                 && state_composition.is_null()
                 && state_construction_jobs.is_empty()
                 && record_result_jobs.is_empty()
@@ -1652,11 +1670,11 @@ impl Server {
             if scalar_source::is_total_source(package, row) {
                 view["scalar_total"] = json!(true);
             }
-            view["typed_signature"] = package
-                .function_signature(row)
-                .and_then(llmlang_spg::FunctionSignature::into_scalar)
-                .map_err(validation)?
-                .typed;
+            view["typed_signature"] = scalar_source::proof_signature(package, row)
+                .map_err(validation)?.typed;
+            if scalar_source::is_overflow_option(package, row) {
+                view["scalar_overflow_option"] = json!(true);
+            }
         }
         let function_ids: BTreeSet<_> = tables["functions"].keys().cloned().collect();
         tables.get_mut("bindings").unwrap().retain(|_, row| {
@@ -1687,6 +1705,7 @@ impl Server {
             .entry_point
             .as_deref()
             .filter(|hash| tables["functions"].contains_key(*hash));
+        let generic_projection = generic_arithmetic::specialize(package, &generic_providers, &mut tables)?;
         let mut request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},
@@ -1736,6 +1755,7 @@ impl Server {
             ));
         }
         if action == "verify" {
+            generic_projection.aggregate(&mut reply);
             if reply["ok"] == true && !concurrency_jobs.is_empty()
                 && reply["report"]["concurrency_checks"].as_array().is_none_or(|checks| {
                     checks.len() != concurrency_jobs.len()
@@ -2818,6 +2838,66 @@ mod tests {
         assert_eq!(failure.code, "VerificationFailed");
         let report = &failure.verification.unwrap()["report"]["report"];
         assert_eq!(report["status"], "REJECTED", "{report}");
+        assert!(fs::read_dir(build_dir.path().join("artifacts")).unwrap().next().is_none());
+    }
+
+    #[test]
+    fn rejects_unproved_generic_arithmetic_import_at_build() {
+        let author_dir = private_state_directory();
+        let mut author = Server::open(author_dir.path()).unwrap();
+        let workspace = author.call("create_package", json!({
+            "name": "stdlib",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        author.call("apply_change_set", json!({
+            "workspace_id": id,
+            "expected_revision": 0,
+            "idempotency_key": "unchecked-generic",
+            "operations": [
+                {"op": "set_version", "version": "unchecked-generic", "expected_version": null},
+                {"op": "put_contract", "id": "addition", "rules": [
+                    {"kind": "ensures", "predicate": "result == value + other"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                    {"kind": "error_guard", "error_label": "ArithmeticOverflow",
+                     "predicate": "value + other < integer_min or value + other > integer_max"},
+                ]},
+                {"op": "put_function", "id": "wrong",
+                 "signature": "<T>(value: FixedInteger<T>, other: T) -> Option<T>",
+                 "canonical_body": "{ return try_arithmetic(value - other); }",
+                 "provided_contract": {"local": "addition"}},
+                {"op": "put_interface", "id": "api", "name": "stdlib.checked_add",
+                 "public_contract": {"local": "addition"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "wrong"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+
+        // An imported graph is structurally valid independently of its proof status.
+        let program = &author.state.workspaces[id].program;
+        let snapshot = snapshot_id(program).unwrap();
+        let path = author_dir.path().join("unchecked");
+        llmlang_spg::save(&path, &program.package(), SaveOptions::default()).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name.clone(), selection: program.selection.clone(),
+            snapshot_id: snapshot.clone(),
+        }).unwrap();
+
+        let build_dir = private_state_directory();
+        let mut fresh = Server::open(build_dir.path()).unwrap();
+        let loaded = fresh.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(loaded["verification_status"], "unchecked");
+        let failure = fresh.call("build_package", json!({
+            "snapshot_id": snapshot, "target": "linux-x86_64",
+        })).unwrap_err();
+        assert_eq!(failure.code, "VerificationFailed");
+        let report = &failure.verification.unwrap()["report"]["report"];
+        assert_eq!(report["status"], "REJECTED", "{report}");
+        let wrong = report["generic_arithmetic_checks"].as_array().unwrap().iter()
+            .find(|check| check["kind"] == "body_conformance").unwrap();
+        let cases = wrong["specializations"].as_array().unwrap();
+        assert_eq!(cases.len(), 8);
+        assert!(cases.iter().all(|case| case["status"] == "REJECTED"), "{wrong}");
         assert!(fs::read_dir(build_dir.path().join("artifacts")).unwrap().next().is_none());
     }
 
