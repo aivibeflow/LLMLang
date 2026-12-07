@@ -2,6 +2,7 @@
 
 use super::{native, native_record, validation, Package, Result};
 use llmlang_spg::structure::{receiver_type, CopyPolicy, Declaration, MemberType, ReceiverMode};
+use llmlang_spg::Graph;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{Expr, Lit, Member, Pat, Stmt, UnOp};
@@ -11,6 +12,81 @@ pub(super) type CallPins<'a> = BTreeSet<(&'a str, &'a str)>;
 pub(super) enum Body {
     Construction(Value),
     Mutation(Value),
+}
+
+pub(super) struct ExactConstruction {
+    pub type_hash: String,
+    pub arguments: Vec<Expr>,
+    layout_hash: String,
+    declaration_hash: String,
+    contract_hash: String,
+    construction: Value,
+}
+
+impl ExactConstruction {
+    pub(super) fn job(self, package: &Package, implementation: &str, rules: &[&Value]) -> Value {
+        json!({
+            "implementation_hash": implementation, "struct_impl_hash": self.declaration_hash,
+            "type_hash": self.type_hash, "layout_hash": self.layout_hash,
+            "contract_hash": self.contract_hash, "rules": rules,
+            "signature": package.tables["contracts"][&self.contract_hash]["state_signature"],
+            "construction": self.construction,
+        })
+    }
+
+    pub(super) fn contract_hash(&self) -> &str {
+        &self.contract_hash
+    }
+}
+
+/// Admit the same complete literal for lowering and for its construction proof.
+pub(super) fn exact_construction(
+    graph: &Graph, package: &Package, signature: &Value, block: &syn::Block,
+) -> Result<Option<ExactConstruction>> {
+    let Some(pin) = signature["result"]["type_hash"].as_str() else { return Ok(None) };
+    let Some((record, layout)) = graph.exact_structure_type(pin) else { return Ok(None) };
+    let Some(contract) = record.contract_hash.as_ref() else { return Ok(None) };
+    let declaration: Declaration = serde_json::from_value(record.canonical_declaration.clone())?;
+    if !signature["parameters"].as_array().is_some_and(Vec::is_empty)
+        || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
+        || declaration.copy_policy != CopyPolicy::Copyable || declaration.cleanup.is_some() || declaration.resource.is_some()
+        || !declaration.parents.is_empty() || declaration.variants.is_some()
+        || !declaration.fields.iter().all(|field| matches!(&field.kind, MemberType::Scalar(kind) if supported_scalar(kind)))
+    {
+        return Ok(None);
+    }
+    let mut rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == contract.as_str());
+    if !rules.clone().any(|rule| rule["kind"] == "invariant")
+        || rules.any(|rule| !matches!(rule["check_boundary"].as_str(), Some("write" | "operation_exit")))
+    {
+        return Ok(None);
+    }
+    let [Stmt::Expr(Expr::Struct(source), None)] = block.stmts.as_slice() else { return Ok(None) };
+    if !source.attrs.is_empty() || source.fields.iter().any(|field| {
+        field.colon_token.is_none() || !field.attrs.is_empty() || !exact_literal(&field.expr)
+    }) {
+        return Ok(None);
+    }
+    let Some(construction) = construction(source, pin, &declaration, &[]) else { return Ok(None) };
+    let fields = source.fields.iter().filter_map(|field| {
+        let Member::Named(name) = &field.member else { return None };
+        Some((name.to_string(), &field.expr))
+    }).collect::<BTreeMap<_, _>>();
+    let arguments = declaration.fields.iter().map(|field| (*fields[&field.name]).clone()).collect();
+    Ok(Some(ExactConstruction {
+        type_hash: pin.into(), layout_hash: layout.layout_hash().into(),
+        declaration_hash: layout.declaration_hash().into(), contract_hash: contract.clone(), construction, arguments,
+    }))
+}
+
+fn exact_literal(expression: &Expr) -> bool {
+    match expression {
+        Expr::Lit(atom) => atom.attrs.is_empty(),
+        Expr::Paren(group) => group.attrs.is_empty() && exact_literal(&group.expr),
+        Expr::Unary(negative) => negative.attrs.is_empty() && matches!(negative.op, UnOp::Neg(_))
+            && matches!(negative.expr.as_ref(), Expr::Lit(atom) if atom.attrs.is_empty()),
+        _ => false,
+    }
 }
 
 pub(super) fn extract(

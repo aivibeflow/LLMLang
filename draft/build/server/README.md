@@ -387,11 +387,18 @@ In the Linux x86-64 System V native profile, use
 the selected type in both places. The checked native profile supports
 copyable records, fixed-width integer and Boolean values, named
 construction, nested reads and scalar stores through an exclusive
-record parameter. It rejects ordinary field references, type
-mismatches, and functions requiring state, cleanup or callable
-proofs. On export, a record borrow uses a C pointer and retains
+record parameter. Ordinary field references, type mismatches, and
+functions requiring cleanup or callable proofs are rejected.
+On export, a record borrow uses a C pointer and retains
 the selected layout. Valid C calls must supply live, correctly owned
 storage for the duration of a borrow.
+
+A parameterless factory can return one complete scalar record literal
+with an attached structure invariant. Verification evaluates the literal's
+logical field values at construction and records its exact type and layout.
+The build rechecks this evidence before emission and encodes the fields
+according to the selected layout. Computational initializers, stateful
+receivers, and mutation of contracted fields require additional proof.
 
 Use `call("implementation_hash", "required_contract_hash", ...)` to
 call a synchronous source provider selected by a public Linux x86-64

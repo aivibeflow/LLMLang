@@ -1450,6 +1450,27 @@ impl Server {
                     }));
                 }
             }
+            if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+                && !checked.is_empty() && package.tables["structures"].values().any(|row| row.get("contract_hash").is_some())
+            {
+                let mut linked = package.clone();
+                linked.manifest.dependencies.clear();
+                let graph = Graph::from_package(&linked).map_err(validation)?;
+                for &hash in &checked {
+                    let row = &package.tables["functions"][hash];
+                    let signature = package.function_signature(row).map_err(validation)?;
+                    if signature.typed["result"].get("type_hash").is_none() {
+                        continue;
+                    }
+                    let Some(block) = row["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
+                    else { continue };
+                    if let Some(construction) = state_verification::exact_construction(&graph, package, &signature.typed, &block)? {
+                        let rules = &rules_by_contract[construction.contract_hash()];
+                        state_construction_jobs.push(construction.job(package, hash, rules));
+                        state_checks.insert(hash);
+                    }
+                }
+            }
             if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 // A behavioral proof can depend on cleanup in its callees.
                 let mut cleanup_scope = BTreeSet::new();

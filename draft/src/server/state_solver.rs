@@ -569,6 +569,11 @@ fn evaluate_construction(
         .filter(|rule| rule["kind"] == "invariant")
     {
         let mut result = base_result(job, rule, "structure_construction");
+        for key in ["type_hash", "layout_hash"] {
+            if let Some(pin) = job.get(key) {
+                result[key] = pin.clone();
+            }
+        }
         let scoped = construction.get("component_path");
         if let Some(path) = scoped {
             result["component_path"] = path.clone();

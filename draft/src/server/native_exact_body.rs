@@ -330,6 +330,12 @@ pub(super) fn lower(
     graph: &Graph, package: &Package, catalog: &native::Catalog,
     signature: &Value, source: &str,
 ) -> Result<(Block, BTreeSet<ResolvedCall>)> {
+    let mut block: Block = syn::parse_str(source).map_err(validation)?;
+    if let Some(construction) = super::state_verification::exact_construction(graph, package, signature, &block)? {
+        let symbol = native_record::symbol(&construction.type_hash);
+        let arguments = construction.arguments;
+        return Ok((parse_quote!({ #symbol::__llmlang_new(#(#arguments),*) }), BTreeSet::new()));
+    }
     let mut lower = Lower { graph, package, catalog, locals: BTreeMap::new(), calls: BTreeSet::new() };
     for parameter in signature["parameters"].as_array().expect("canonical parameters") {
         let name = parameter["name"].as_str().expect("canonical parameter");
@@ -344,7 +350,6 @@ pub(super) fn lower(
     if matches!(&expected, Kind::Record(place) if place.borrowed) {
         return Err(validation("exact field operations cannot return a borrowed record"));
     }
-    let mut block: Block = syn::parse_str(source).map_err(validation)?;
     let mut result = Kind::Scalar("Unit".into());
     for statement in &mut block.stmts {
         match statement {
