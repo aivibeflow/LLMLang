@@ -267,6 +267,24 @@ impl Formula {
 
     pub fn specialize_assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
         let terms: Vec<_> = terms.into_iter().collect();
+        let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
+        self.render_assertions(&fixed, terms)
+    }
+
+    pub fn has_fixed_case(&self, guarantee: Symbol) -> bool {
+        let Some(Logic::Or(alternatives)) = self.logic.get(&guarantee) else {
+            return false;
+        };
+        alternatives.iter().any(|term| {
+            let Some(Logic::Not(domain)) = self.logic.get(term) else {
+                return false;
+            };
+            self.fixed_assertion_bits(&[*domain])
+                .is_some_and(|fixed| fixed.values().any(|(mask, _)| *mask != 0))
+        })
+    }
+
+    fn fixed_assertion_bits(&self, terms: &[Symbol]) -> Option<BTreeMap<Symbol, (u128, u128)>> {
         let mut fixed = BTreeMap::<Symbol, (u128, u128)>::new();
         let mut pending: Vec<_> = terms.iter().map(|&term| (term, true)).collect();
         let mut visited = BTreeSet::new();
@@ -306,13 +324,13 @@ impl Formula {
                 }
                 let bits = fixed.entry(input).or_default();
                 if value & !mask != 0 || (value ^ bits.1) & mask & bits.0 != 0 {
-                    return self.assertions(terms);
+                    return None;
                 }
                 bits.0 |= mask;
                 bits.1 |= value;
             }
         }
-        self.render_assertions(&fixed, terms)
+        Some(fixed)
     }
 
     fn render_assertions(
@@ -937,6 +955,13 @@ impl Formula {
             let narrowed = self.integral_word(left, right.kind)?;
             let same = self.equal(narrowed.bits, right.bits);
             return Ok(self.and(&[fits, same]));
+        }
+        if left.kind == right.kind && left.kind.float() {
+            // Every finite encoding in one format denotes a unique magnitude
+            // and sign, including zero. NaNs and infinities are excluded.
+            let finite = self.is_finite(left)?;
+            let same = self.equal(left.bits, right.bits);
+            return Ok(self.and(&[finite, same]));
         }
         let (exponent, significand) = if [left.kind.0, right.kind.0].contains(&"F80") {
             (15, 64)

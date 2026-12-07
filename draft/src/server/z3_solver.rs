@@ -17,6 +17,7 @@ use std::time::{Duration, Instant};
 const RESPONSE_END: &str = "llmlang-response-end";
 const MAX_RESPONSE: usize = 16 * 1024 * 1024;
 const MAX_CHECK: Duration = Duration::from_secs(5);
+const MAX_SPECIALIZED_CHECK: Duration = Duration::from_secs(16);
 
 fn tool_error(message: impl Into<String>) -> ServerError {
     ServerError::new("ToolError", message)
@@ -160,15 +161,48 @@ impl Solver {
         core: bool,
         deadline: Instant,
     ) -> Result<Outcome> {
+        self.check_using(assertions, values, core, deadline, MAX_CHECK, "(check-sat)")
+    }
+
+    pub fn check_bitvectors(
+        &mut self,
+        assertions: &str,
+        values: &[&str],
+        deadline: Instant,
+    ) -> Result<Outcome> {
+        self.check_using(
+            assertions,
+            values,
+            false,
+            deadline,
+            MAX_SPECIALIZED_CHECK,
+            concat!(
+                "(check-sat-using (or-else ",
+                " (try-for (then (using-params simplify :bv_extract_prop true) fpa2bv",
+                " (using-params simplify :bv_extract_prop true) bit-blast aig sat) 5000)",
+                " (then simplify fpa2bv simplify bit-blast aig sat)))",
+            ),
+        )
+    }
+
+    fn check_using(
+        &mut self,
+        assertions: &str,
+        values: &[&str],
+        core: bool,
+        deadline: Instant,
+        max_check: Duration,
+        check: &str,
+    ) -> Result<Outcome> {
         let remaining = deadline
             .saturating_duration_since(Instant::now())
-            .min(MAX_CHECK);
+            .min(max_check);
         if remaining.as_millis() == 0 || self.stopped {
             return Ok(Outcome::Unknown("verification time limit".into()));
         }
         let check_deadline = Instant::now() + remaining;
         let script = format!(
-            "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores {core})\n(set-option :timeout {})\n{assertions}\n(check-sat)",
+            "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores {core})\n(set-option :timeout {})\n{assertions}\n{check}",
             remaining.as_millis()
         );
         let response =

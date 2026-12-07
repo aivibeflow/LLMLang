@@ -17,6 +17,11 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 const FAMILY_TIME: Duration = Duration::from_secs(30);
+const EXTRA_CASE_TIME: Duration = Duration::from_secs(3);
+const MAX_FAMILY_TIME: Duration = Duration::from_secs(240);
+// Wide square-root proofs have more individually small cases than narrower
+// contracts. Keep their scheduling policy separate from existing short jobs.
+const DENSE_CASES: usize = 64;
 
 fn string(value: &Value) -> Result<&str> {
     value
@@ -47,7 +52,7 @@ impl ReceiptCache {
         environment.sort_unstable();
         let manifest = &request["package"]["manifest"];
         let scope = digest(json!([
-            "llmlang-rust-floating-proof/v1",
+            "llmlang-rust-floating-proof/v2",
             settings["server_digest"],
             settings["target"],
             manifest["language_version"],
@@ -55,7 +60,12 @@ impl ReceiptCache {
             std::env::consts::ARCH,
             std::env::consts::OS,
             fingerprint,
-            FAMILY_TIME.as_secs(),
+            [
+                FAMILY_TIME.as_secs(),
+                EXTRA_CASE_TIME.as_secs(),
+                MAX_FAMILY_TIME.as_secs(),
+                DENSE_CASES as u64
+            ],
             environment,
         ]))?;
         Some(Self { directory, scope })
@@ -178,7 +188,21 @@ impl<'a> Job<'a> {
         })
     }
 
+    fn dense_case_count(&self) -> usize {
+        let count = self
+            .provided_guarantees
+            .iter()
+            .filter(|(_, term)| self.formula.has_fixed_case(*term))
+            .count();
+        if self.row["kind"] == "body_conformance" && count >= DENSE_CASES {
+            count
+        } else {
+            0
+        }
+    }
+
     fn verify(mut self, job: &'a Value, solver: &mut Solver, deadline: Instant) -> Result<Value> {
+        let dense_cases = self.dense_case_count() > 0;
         let mut body = Body::new(job, deadline);
         let checks_body = matches!(
             job["kind"].as_str(),
@@ -259,11 +283,20 @@ impl<'a> Job<'a> {
 
         let mut with_result = self.inputs.clone();
         with_result.insert("result".into(), self.output);
-        let mut prover = Prover::new(&mut self.formula, &body, &self.row, solver, deadline)?;
+        let mut prover = Prover::new(
+            &mut self.formula,
+            &body,
+            &self.row,
+            solver,
+            deadline,
+            dense_cases,
+        )?;
         if checks_body {
             for (&path, obligations) in &body.definedness {
                 let assumptions = prover.formula.and(&[self.provided_domain, path]);
-                let guarantee = prover.formula.and(&obligations.iter().copied().collect::<Vec<_>>());
+                let guarantee = prover
+                    .formula
+                    .and(&obligations.iter().copied().collect::<Vec<_>>());
                 if let Some(failure) = prover.prove(
                     assumptions,
                     guarantee,
@@ -374,6 +407,7 @@ struct Prover<'a, 'b> {
     solver: &'a mut Solver,
     deadline: Instant,
     observed: Vec<[Symbol; 4]>,
+    dense_cases: bool,
 }
 
 impl<'a, 'b> Prover<'a, 'b> {
@@ -383,6 +417,7 @@ impl<'a, 'b> Prover<'a, 'b> {
         row: &'a Value,
         solver: &'a mut Solver,
         deadline: Instant,
+        dense_cases: bool,
     ) -> Result<Self> {
         let observed = body
             .observations
@@ -403,6 +438,7 @@ impl<'a, 'b> Prover<'a, 'b> {
             solver,
             deadline,
             observed,
+            dense_cases,
         })
     }
 
@@ -433,13 +469,22 @@ impl<'a, 'b> Prover<'a, 'b> {
         }
         let names = observed.iter().map(ToString::to_string).collect::<Vec<_>>();
         let names = names.iter().map(String::as_str).collect::<Vec<_>>();
-        let outcome = self
-            .solver
-            .check(&assertions, &names, false, self.deadline)?;
+        let outcome = if self.dense_cases && self.formula.has_fixed_case(guarantee) {
+            self.solver
+                .check_bitvectors(&assertions, &names, self.deadline)?
+        } else {
+            self.solver
+                .check(&assertions, &names, false, self.deadline)?
+        };
         let model = match outcome {
             Outcome::Unsat(_) => return Ok(None),
             Outcome::Unknown(reason) => {
-                return Ok(Some(status(self.row.clone(), "UNKNOWN", Some(&reason))))
+                let mut row = status(self.row.clone(), "UNKNOWN", Some(&reason));
+                if let Some(rule) = rule {
+                    row["rule_hash"] = rule["rule_hash"].clone();
+                    row["predicate"] = rule["predicate"].clone();
+                }
+                return Ok(Some(row));
             }
             Outcome::Sat(values) => observed.into_iter().zip(values).collect::<BTreeMap<_, _>>(),
         };
@@ -514,13 +559,15 @@ fn resume_solver(solver: &mut Solver, deadline: Instant) -> Result<()> {
 }
 
 pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Value> {
+    let jobs = list(&request["floating_jobs"])?;
     let cache = solver
         .as_ref()
         .and_then(|solver| ReceiptCache::new(request, solver));
-    let deadline = Instant::now() + FAMILY_TIME;
+    let started = Instant::now();
+    let mut deadline = started + FAMILY_TIME;
     let mut checks = Vec::new();
     let mut restart_failure = None;
-    for job in list(&request["floating_jobs"])? {
+    for job in jobs {
         let key = cache.as_ref().and_then(|cache| cache.key(job));
         if let (Some(cache), Some(key)) = (&cache, &key) {
             if let Some(mut proof) = cache.read(key) {
@@ -541,6 +588,9 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
             ))
         })?;
         if let Some(solver) = solver.as_deref_mut() {
+            let extra_cases = u32::try_from(checked.dense_case_count()).unwrap_or(u32::MAX);
+            deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases))
+                .min(started + MAX_FAMILY_TIME);
             if restart_failure.is_none() && solver.stopped() && Instant::now() < deadline {
                 restart_failure = resume_solver(solver, deadline)
                     .err()
