@@ -8,6 +8,7 @@ ADR-054 is Proposed. This plan assigns implementation work and does not change t
 
 - Take one assignment and use its acceptance cases as tests. Exercise the real feature entry points. A handcrafted SPG, generated Rust fixture, or research oracle can test an isolated component. The corresponding end-to-end gate uses the published MCP interface and server compiler.
 - Keep LLMLang source in `functions.canonical_body` and canonical signatures in `function_signatures`. Store derived call and verification data in the ordinary SPG relations. Exclude standalone `.llmlang` sources and compiler output from the package.
+- Implement class libraries and the managed-region runtime in LLMLang packages wherever existing language facilities can preserve the required checked contracts. Keep record identity, layout, borrow and effect checks, and invariant obligations in the compiler and verifier. [Primitive admission](draft/adr/034-built-in-function-prefix.md)
 - Keep exact identity pins, version selection, ABI derivation, and proof evidence separate. Build in temporary storage. Add logical fields and records only where the ADR specifies them.
 - Record the affected paths, exact test commands, observed results, and any unsupported cases in each task's handoff. When a required behavior cannot be implemented under the published rules, report a minimal conflicting program and the relevant rule. Do not replace a required proof with a best-effort runtime check.
 

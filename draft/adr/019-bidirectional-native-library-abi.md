@@ -23,7 +23,17 @@ LLMLang programs need to call platform APIs exposed by native libraries and reus
 
 A common C ABI surface lets consumers use their own toolchains. Each artifact targets a declared profile. Support for C++ or managed-runtime ABIs, version-to-version ABI guarantees, and runtime loading on platforms with deployment restrictions require separate validation and decisions. The same-version compatibility guarantee in ADR-023 applies to LLMLang builds. This ADR specifies an explicit foreign binary boundary for the profiles and artifacts tested.
 
-Native adapters may require a runtime or wrapper. Publish those dependencies and their initialization and cleanup requirements. Direct emission and generated adapters remain implementation options. [ADR-023](023-immutable-components-and-toolchain-compatibility.md)
+LLMLang declares the C ABI through typed imports and exports. The compiler
+and linker implement the target calling convention, representation, symbols,
+and generated entry code. Project-provided libraries and their C-facing
+adapters have LLMLang bodies in packages. The native implementation uses
+existing language facilities, atomics, and `syscalls` wherever they can
+carry the required checked contract. The toolchain emits target-specific
+lowering for the machine operations that require it. Hosted providers can
+bootstrap incomplete profiles. Explicit foreign imports support external
+libraries and independently built ABI fixtures. Publish each artifact's
+runtime dependencies and their initialization and cleanup requirements.
+[Primitive admission](034-built-in-function-prefix.md) · [ADR-023](023-immutable-components-and-toolchain-compatibility.md)
 
 ## Validation required before claiming support
 

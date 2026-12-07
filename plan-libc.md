@@ -6,6 +6,7 @@ This plan schedules implementation work under the accepted native interoperabili
 
 ## Execution and storage invariants
 
+- Implement libc and its C-facing adapters in LLMLang packages. Declare the C ABI in LLMLang and let the toolchain emit target-specific symbols and calling conventions. Hosted dependencies can bootstrap incomplete profiles. An independent native profile uses the LLMLang package bodies over the kernel interface. [Native ABI](draft/adr/019-bidirectional-native-library-abi.md) · [Primitive admission](draft/adr/034-built-in-function-prefix.md)
 - `syscalls` returns raw kernel results. The libc implementation applies the operation's C contract and sets `errno` when required. A successful `read` or `write` does not clear `errno`.
 - Each OS thread has a TLS fallback slot. Each LLMLang coroutine has a separate FLS slot with a stable address for the lifetime of the coroutine. Migration carries the slot's ownership and address along with the coroutine state.
 - The scheduler sets a thread-local pointer to the active coroutine before executing it and restores the previous pointer when execution returns to the scheduler. The LLMLang accessor and the C export `__errno_location()` both use this selection. A synchronous C call and any synchronous callback see the same active context.
