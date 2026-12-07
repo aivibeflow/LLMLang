@@ -714,7 +714,7 @@ to round to `F64`. The same naming pattern works for `f32`, `f16`,
 `e4m3fn`, and `e5m2`. Narrowing rounds once in the destination format.
 The math package exposes `F80` operations such as `libm::sqrt_f80(x)`
 and its alias `libm::sqrtl(x)`.
-For fixed-width integers, `builtin::from_i32_f80(x)` and its other
+For fixed-width integers, `libm::from_i32_f80(x)` and its other
 integer-width variants widen exactly. To convert in the other direction,
 write the truncation explicitly. For example,
 `builtin::to_i32_f80(libm::trunc_f80(-1.75f80))` produces `-1`.

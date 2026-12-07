@@ -103,9 +103,16 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     })
 }
 
+pub(super) fn retired_f80_integer_widening(name: &str) -> bool {
+    name.strip_prefix("builtin__from_")
+        .and_then(|name| name.strip_suffix("_f80"))
+        .and_then(super::scalar_source::rust_integer)
+        .is_some()
+}
+
 pub(super) fn f80_integer_direction(name: &str) -> Option<&str> {
     let (direction, kind) = name.strip_suffix("_f80")?.rsplit_once('_')?;
-    if matches!(direction, "from" | "to" | "try_to")
+    if matches!(direction, "to" | "try_to")
         && super::scalar_source::rust_integer(kind).is_some()
     {
         Some(direction)

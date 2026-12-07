@@ -94,7 +94,7 @@ for `F64`.
 
 ### Explicit fixed-width integer conversions
 
-The `builtin` interfaces `from_<integer>_f80` convert each signed or
+The `libm` interfaces `from_<integer>_f80` convert each signed or
 unsigned fixed-width integer to `F80` exactly. The suffixes are `i8`,
 `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`. The 64-bit
 significand preserves every value of these types, including `U64`'s

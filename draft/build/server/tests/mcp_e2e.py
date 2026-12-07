@@ -1624,10 +1624,10 @@ def check_f80_integer(client, executable, root, state):
     declare("negative_unsigned", "() -> U32", "builtin::to_u32_f80(libm::trunc_f80(-0.75f80))",
             ensures="result == 0")
     declare("max_unsigned", "() -> U64",
-            "builtin::to_u64_f80(libm::trunc_f80(builtin::from_u64_f80(18446744073709551615u64)))",
+            "builtin::to_u64_f80(libm::trunc_f80(libm::from_u64_f80(18446744073709551615u64)))",
             ensures="result == 18446744073709551615")
     declare("min_signed", "() -> I64",
-            "builtin::to_i64_f80(libm::trunc_f80(builtin::from_i64_f80(-9223372036854775808i64)))",
+            "builtin::to_i64_f80(libm::trunc_f80(libm::from_i64_f80(-9223372036854775808i64)))",
             ensures="result == -9223372036854775808")
     declare("runtime", "(value: F80) -> Option<I32>", "builtin::try_to_i32_f80(libm::trunc_f80(value))")
     declare("one", "() -> F80", "1.75f80")
@@ -2100,8 +2100,9 @@ def exercise(executable, root):
         run_timing.scenario(check_f80, client, root)
         from f80_words_target import check_f80_words
         run_timing.scenario(check_f80_words, client)
-        from f80_integer_widening_target import check_f80_integer_widening
+        from f80_integer_widening_target import check_f80_integer_provider, check_f80_integer_widening
         run_timing.scenario(check_f80_integer_widening, client)
+        run_timing.scenario(check_f80_integer_provider, client)
         integer_state = root / "f80-integer-state"
         with server(executable, integer_state, state_store="json") as integer_client:
             run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)

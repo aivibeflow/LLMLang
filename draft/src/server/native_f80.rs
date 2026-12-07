@@ -311,15 +311,6 @@ impl F80 {
 }
 
 impl F80 {
-    fn from_integer(negative: bool, magnitude: u64) -> Self {
-        if magnitude == 0 {
-            return Self::from_words(0, 0);
-        }
-        let zeros = magnitude.leading_zeros();
-        let exponent = (16383 + 63 - zeros) as u16;
-        Self::from_words(exponent | (u16::from(negative) << 15), magnitude << zeros)
-    }
-
     fn integer_parts(self) -> (bool, i32, u64) {
         let (sign_exponent, significand) = self.words();
         (
@@ -352,13 +343,9 @@ impl F80 {
 }
 
 macro_rules! f80_integer_conversions {
-    ($($kind:ty, $widen:ident, $narrow:ident, $checked:ident);+ $(;)?) => {
+    ($($kind:ty, $narrow:ident, $checked:ident);+ $(;)?) => {
         impl F80 {
             $(
-                fn $widen(value: $kind) -> Self {
-                    let value = i128::from(value);
-                    Self::from_integer(value < 0, value.unsigned_abs() as u64)
-                }
                 fn $narrow(self) -> $kind {
                     self.proven_integer() as $kind
                 }
@@ -371,12 +358,12 @@ macro_rules! f80_integer_conversions {
 }
 
 f80_integer_conversions! {
-    i8, from_i8, to_i8, try_to_i8;
-    i16, from_i16, to_i16, try_to_i16;
-    i32, from_i32, to_i32, try_to_i32;
-    i64, from_i64, to_i64, try_to_i64;
-    u8, from_u8, to_u8, try_to_u8;
-    u16, from_u16, to_u16, try_to_u16;
-    u32, from_u32, to_u32, try_to_u32;
-    u64, from_u64, to_u64, try_to_u64;
+    i8, to_i8, try_to_i8;
+    i16, to_i16, try_to_i16;
+    i32, to_i32, try_to_i32;
+    i64, to_i64, try_to_i64;
+    u8, to_u8, try_to_u8;
+    u16, to_u16, try_to_u16;
+    u32, to_u32, try_to_u32;
+    u64, to_u64, try_to_u64;
 }

@@ -1,5 +1,7 @@
 """Prove exact integer widenings into canonical F80 using ordinary package bodies."""
 
+import json
+
 from fp8_widening_target import declare
 from mcp_e2e import DRAFT, apply_request, scope
 
@@ -51,12 +53,50 @@ def check_f80_integer_widening(client):
         assert all(row["status"] == "VERIFIED" and not row.get("primitive_assumptions")
                    for row in checks), checks
 
-    name, word, body = functions[0]
-    mutated = body.replace("0x403eu16 - shift", "0x403du16 - shift")
-    assert mutated != body
-    bad = author(client, "f80_integer_bad", [(name, word, mutated)])
+    bad_name = "f80_integer_bad"
+    correct = list(implementations(bad_name))
+    mutations = []
+    for name, word, body in correct:
+        if word == "U64":
+            mutated = body.replace("0x403eu16 - shift", "0x403du16 - shift")
+        elif word == "I64":
+            mutated = body.replace(" | 0x8000u16", "")
+        else:
+            wide = word[0] + "64"
+            mutated = body.replace(f"value as {wide}", f"0{wide.lower()}")
+        assert mutated != body
+        mutations.append((f"wrong_{name}", word, mutated))
+    bad = author(client, bad_name, [*correct, *mutations])
     rejected = client.call("commit_workspace", scope(bad), succeeds=False)
     assert rejected["code"] == "VerificationFailed", rejected
-    assert any(row["kind"] == "body-postcondition" and
-               row["function"]["impl_hash"] == bad["identities"][name]
-               for row in rejected["verification"]["failures"]), rejected
+    failures = {row["function"]["impl_hash"] for row in rejected["verification"]["failures"]
+                if row["kind"] == "body-postcondition"}
+    assert failures == {bad["identities"][name] for name, _, _ in mutations}, rejected
+
+
+def check_f80_integer_provider(client, builtin_path=None, libm_path=None):
+    if builtin_path is None:
+        builtin_path = DRAFT / "packages/builtin"
+    if libm_path is None:
+        libm_path = DRAFT / "packages/libm"
+    client.call("import_package", {"path": str(builtin_path)})
+    provider = client.call("import_package", {"path": str(libm_path)})
+    active_builtin = json.loads((builtin_path / "interfaces.json").read_text(encoding="utf-8"))
+    builtin_names = {row["name"] for row in active_builtin}
+    functions = json.loads((libm_path / "functions.json").read_text(encoding="utf-8"))
+    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
+    report = client.call("verify_workspace", scope(workspace))["report"]
+    assert report["ok"], report
+    checked = {(row["implementation_hash"], row["kind"])
+               for row in report["report"]["floating_checks"]
+               if row["status"] == "VERIFIED" and not row.get("primitive_assumptions")}
+    forbidden = client.call("create_package", {"name": "retired_f80_widening", "language_version": "2.5.8.1.1"})
+    for name, word, body in implementations("libm"):
+        assert f"builtin.{name}" not in builtin_names
+        implementation, = (row["implHash"] for row in functions if row["canonicalBody"] == body)
+        assert {(implementation, kind) for kind in ("body_conformance", "public_refinement")} <= checked
+        rejected = client.call("apply_change_set", apply_request(forbidden["workspace_id"], 0, name, [
+            VERSION,
+            *declare(name, f"(value: {word}) -> F80", f"{{ builtin__{name}(value) }}", []),
+        ]), succeeds=False)
+        assert rejected["code"] == "ValidationFailed" and f"Use libm::{name}" in rejected["message"], rejected

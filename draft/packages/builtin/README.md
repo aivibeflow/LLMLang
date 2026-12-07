@@ -55,7 +55,7 @@ For example, `builtin::to_f32_f80(x)` rounds an `F80` directly to `F32`.
 Use `libm::from_f64_f80(x)` and the corresponding `libm` functions to widen.
 
 
-For fixed-width integer formats, `from_<integer>_f80` widens exactly.
+For fixed-width integer formats, `libm::from_<integer>_f80` widens exactly.
 Use `to_<integer>_f80(libm::trunc_f80(value))` for a proven conversion
 or `try_to_<integer>_f80(libm::trunc_f80(value))` for an explicit runtime
 check that returns an option. Suffixes are `i8`, `i16`, `i32`, `i64`,

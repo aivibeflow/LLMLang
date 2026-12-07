@@ -290,7 +290,7 @@ where representable. NaN results use the destination's positive
 canonical NaN. For `F32` and `F64` these are `0x7fc00000` and
 `0x7ff8000000000000`, respectively.
 
-The `builtin::from_<integer>_f80` interfaces widen all eight fixed-width
+The `libm::from_<integer>_f80` interfaces widen all eight fixed-width
 integer types exactly. For the reverse direction, the source argument
 of `builtin::to_<integer>_f80` or `builtin::try_to_<integer>_f80` must be
 an explicit `libm::trunc_f80(x)` or `libm::truncl(x)` call. Truncation

@@ -1003,13 +1003,12 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 return;
             }
-            if let Some(direction) = name.strip_prefix("builtin::").and_then(f80_integer_direction)
+            if name.strip_prefix("builtin::").and_then(f80_integer_direction).is_some()
+                && !call.args.first().is_some_and(explicit_f80_truncation)
             {
-                if direction != "from" && !call.args.first().is_some_and(explicit_f80_truncation) {
-                    self.error.get_or_insert_with(|| invalid(
-                        "F80 to integer conversion requires an explicit libm::trunc_f80(value) or libm::truncl(value) argument",
-                    ));
-                }
+                self.error.get_or_insert_with(|| invalid(
+                    "F80 to integer conversion requires an explicit libm::trunc_f80(value) or libm::truncl(value) argument",
+                ));
             }
             if let Some((package, record)) = self.package.zip(native_record::size_query(call)) {
                 if let Err(error) = native_record::size_type_hash(package, &record) {

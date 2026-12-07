@@ -54,6 +54,8 @@ to copy the sign of any canonical F80 encoding, including signed zeros
 and NaNs. Both names share a verified LLMLang body.
 For floating-point inputs, the `libm::from_<format>_f80` functions widen
 `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2` to `F80` in verified LLMLang.
+Use `libm::from_<integer>_f80` to widen any fixed-width integer exactly,
+including all values of `I64` and `U64`. Integer zero widens to positive zero.
 Use the `builtin` interfaces to narrow, such as
 `builtin::to_f64_f80(libm::sqrtl(9.0f80))`.
 
