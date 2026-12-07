@@ -1,11 +1,11 @@
 # LLMLang math library
 
-`libm` version `0.6.7` is an SPG library for LLMLang `2.5.8.1.1`.
-Import [`builtin` version `0.4.7`](../builtin/README.md) first.
+`libm` version `0.6.8` is an SPG library for LLMLang `2.5.8.1.1`.
+Import [`builtin` version `0.4.8`](../builtin/README.md) first.
 Then import this directory with `import_package` and build the returned
 snapshot with `build_package` for `linux-x86_64`.
 A consuming package uses the same language version and depends on
-release `0.6.7`. In an MCP Change Set, pass the imported package
+release `0.6.8`. In an MCP Change Set, pass the imported package
 version to `pin_dependency`. Native source can call `libm::sqrt_f64(9.0)`
 for `F64` or `libm::sqrt_f32(9.0)` for `F32`.
 
@@ -15,6 +15,12 @@ package functions. Where callers previously imported these names from
 The suffixes are `f64`, `f32`, `f16`, `e4m3fn`, and `e5m2`. Each
 function reinterprets one fixed-width bit pattern with a typed `bitcast`
 and verifies that the output preserves the input bits.
+
+Use `libm::to_f64_e5m2(value)` to widen E5M2 to binary64. The ordinary
+LLMLang function preserves every finite value exactly, including the sign
+of zero, and preserves signed infinity. Each NaN maps to a binary64 quiet
+NaN with the same sign and canonical payload. This interface replaces
+`builtin::to_f64_e5m2`.
 
 The scalar exports below take and return the type in their column. `copysign` takes two
 arguments, magnitude and sign. Each other function takes one argument.

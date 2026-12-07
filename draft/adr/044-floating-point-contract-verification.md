@@ -80,10 +80,14 @@ fragment supports immutable bindings, expressions, `if/else` values,
 and `if condition { return value; }` guards. Model each branch under its
 path condition and respect short-circuit evaluation. Include bit
 reinterpretation, explicit conversion between wide and small formats,
-comparisons and the arithmetic above. Bit reinterpretation, absolute
-value, float classification, and numeric conversions call registered
-builtin interfaces. Library sign copying uses bit operations expressed
-in its body.
+comparisons and the arithmetic above. Typed `bitcast` expressions
+reinterpret the operand's bit vector. Numeric primitives reached through
+registered builtin interfaces use those interfaces' modeled operations.
+Library sign copying uses bit operations expressed in its body.
+The fragment supports widening casts between typed fixed-width words of
+the same signedness. Integer shifts accept nonnegative literal counts
+smaller than the left operand's width. Signed right shifts extend the
+sign bit.
 
 For example, a function taking `x: F64` and returning `F8E4M3FN` can
 establish `ensures is_finite(result)` with this body and no precondition:

@@ -90,8 +90,11 @@ remain open.
 For a destination `F16`, `F8E4M3FN` or `F8E5M2`, use the corresponding `libm::from_f32_*` interface
 or `builtin::from_f64_*` to round directly to that format. Every finite
 value in those three destination formats widens exactly through
-`libm::to_f32_*` and `builtin::to_f64_*`. Widening also retains signed zero
-and infinities where present. Widening NaN guarantees a NaN result.
+`libm::to_f32_*`, `libm::to_f64_e5m2`, `builtin::to_f64_f16`, and
+`builtin::to_f64_e4m3fn`. Widening also retains signed zero and infinities
+where present. Widening NaN guarantees a NaN result. The ordinary E5M2
+widening function preserves the sign of a NaN and emits the binary64
+canonical quiet NaN payload. It uses typed `bitcast` in LLMLang.
 
 | Destination | Overflow boundary for a finite input rounded to nearest | Infinite source or result |
 | --- | --- | --- |

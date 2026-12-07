@@ -211,6 +211,18 @@ impl<'a> Body<'a> {
                     observable: operand.observable,
                 }.into())
             }
+            [tag, kind, child] if tag == "word_widen" => {
+                let kind = Kind::parse(text(kind)?)?;
+                let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
+                Ok(formula.widen_word(kind, child)?.into())
+            }
+            [tag, left_shift, child, count] if tag == "word_shift" => {
+                let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
+                let count = count.as_u64().and_then(|count| u32::try_from(count).ok())
+                    .ok_or_else(|| invalid("expected a nonnegative literal shift count"))?;
+                let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
+                Ok(formula.shift_word(child, left_shift, count)?.into())
+            }
             [tag, kind, child] if tag == "float_cast" => {
                 let kind = Kind::parse(text(kind)?)?;
                 let child = self

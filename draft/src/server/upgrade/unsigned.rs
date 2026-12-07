@@ -445,6 +445,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         return;
     }
     let known = [
+        ("c99d42027740d20d1082390a8e3424db075b6e936afbeca015101e848591f66b",
+         "{\n    builtin__to_f64_e5m2(value)\n}"),
         ("3ae2a849fb0fdd970fc40c8a0bd04a2615ad18691bb52d9438971637e6af3873",
          "{\n    builtin__iter(value)\n}"),
         ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
@@ -560,6 +562,22 @@ fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> Stri
     )
 }
 
+const E5M2_WIDENING: &str = include_str!("e5m2_to_f64.llm");
+
+fn rewrite_archived_e5m2_widening(implementation: &str, body: String) -> String {
+    if matches!(
+        implementation,
+        "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3"
+            | "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708"
+            | "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1"
+            | "a228b59d5c3ebd514fa55a02927e42254d9cf6a403d20609c6ae60220afa9c73"
+    ) {
+        body.replace("builtin::to_f64_e5m2(value)", E5M2_WIDENING.trim())
+    } else {
+        body
+    }
+}
+
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(body: String) -> String {
     let source = body.trim();
@@ -577,6 +595,7 @@ fn rewrite_small_float_conversion(body: String) -> String {
     }
     match direction {
         "from" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
+        "to" if suffix == "e5m2" => format!("{{ ({}) as F32 }}", E5M2_WIDENING.trim()),
         "to" => format!("{{ builtin::to_f64_{suffix}(value) as F32 }}"),
         _ => body,
     }
@@ -629,6 +648,7 @@ fn convert_functions(
             json!(rewrite_small_float_conversion(body))
         } else {
             let body = rewrite_archived_balance_transfer(&old, body);
+            let body = rewrite_archived_e5m2_widening(&old, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.

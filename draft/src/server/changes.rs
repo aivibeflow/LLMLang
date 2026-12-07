@@ -1009,6 +1009,9 @@ fn put(
                 if let Some(name) = super::builtin::find_builtin(source, super::bitcast::retired)? {
                     return Err(crate::validation(format!("{name} has been retired. Use bitcast")));
                 }
+                if super::builtin::find_builtin(source, |name| name == "builtin__to_f64_e5m2")?.is_some() {
+                    return Err(crate::validation("builtin__to_f64_e5m2 has been retired. Use libm::to_f64_e5m2"));
+                }
             }
             let mut body = canonical_body.clone();
             if structure_edition(package) {

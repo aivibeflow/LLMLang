@@ -260,8 +260,12 @@ flips the sign bit and preserves the remaining bits.
 
 For `F16`, `F8E4M3FN`, and `F8E5M2`, the corresponding `libm::from_f32_*` interface and
 `builtin::from_f64_*` round directly to the destination format.
-`libm::to_f32_*` and `builtin::to_f64_*` widen finite values exactly and
-preserve signed zero and infinities. A widened NaN remains a NaN.
+`libm::to_f32_*`, `libm::to_f64_e5m2`, `builtin::to_f64_f16`, and
+`builtin::to_f64_e4m3fn` widen finite values exactly and preserve signed
+zero and infinities where representable. A widened NaN remains a NaN.
+The E5M2-to-binary64 function preserves the sign of a NaN and emits the
+binary64 canonical quiet NaN payload. Its LLMLang body uses typed
+`bitcast` and verifies the finite and non-finite cases.
 
 For `F80`, `builtin::from_<format>_f80` widens and
 `builtin::to_<format>_f80` narrows. The suffixes are `f64`, `f32`,
@@ -1563,7 +1567,10 @@ full `F80` precision when either operand is `F80`.
 The initial body fragment supports immutable locals, value-producing
 `if/else`, early return guards, short-circuit evaluation, bit
 reinterpretation, explicit small-format and `F80` numeric conversions,
-and the supported arithmetic and classification operations. The verifier
+and the supported arithmetic and classification operations. Fixed-width
+integer casts can widen a typed word to a word of the same signedness.
+Integer shifts support nonnegative literal counts smaller than the left
+operand's width. Signed right shifts extend the sign bit. The verifier
 uses each branch condition on its corresponding path. It checks
 that contracts admit inputs, the body meets provided postconditions,
 and the provided contract refines applicable public and pinned

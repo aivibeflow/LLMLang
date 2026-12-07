@@ -3,7 +3,7 @@
 use super::{json, native, scalar_source, validation, Package, Result, Value};
 use std::collections::BTreeMap;
 use syn::spanned::Spanned;
-use syn::{BinOp, Expr, Lit, Pat, Path, PathArguments, Stmt, UnOp};
+use syn::{BinOp, Expr, ExprLit, Lit, Pat, Path, PathArguments, Stmt, UnOp};
 
 type NativeContext<'a> = (
     &'a str,
@@ -287,10 +287,12 @@ fn expression(expr: &Expr) -> Option<Value> {
                 return None;
             }
             let target = target.path.get_ident()?.to_string();
-            if !matches!(target.as_str(), "F32" | "F64") {
-                return None;
-            }
-            Some(json!(["float_cast", target, expression(&cast.expr)?]))
+            let operation = match target.as_str() {
+                "F32" | "F64" => "float_cast",
+                "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => "word_widen",
+                _ => return None,
+            };
+            Some(json!([operation, target, expression(&cast.expr)?]))
         }
         Expr::Call(call) if call.attrs.is_empty() => {
             let Expr::Path(path) = call.func.as_ref() else {
@@ -324,6 +326,19 @@ fn expression(expr: &Expr) -> Option<Value> {
             Some(json!(["call", name, args, {"line": start.line, "column": start.column + 1}]))
         }
         Expr::Binary(binary) if binary.attrs.is_empty() => {
+            if matches!(binary.op, BinOp::Shl(_) | BinOp::Shr(_)) {
+                let Expr::Lit(ExprLit { lit: Lit::Int(count), attrs }) = binary.right.as_ref() else {
+                    return None;
+                };
+                if !attrs.is_empty() || !matches!(count.suffix(), "" | "u8" | "u16" | "u32" | "u64"
+                    | "i8" | "i16" | "i32" | "i64")
+                {
+                    return None;
+                }
+                let left_shift = matches!(binary.op, BinOp::Shl(_));
+                return Some(json!(["word_shift", left_shift, expression(&binary.left)?,
+                                   count.base10_parse::<u32>().ok()?]));
+            }
             let op = match binary.op {
                 BinOp::BitAnd(_) => "&",
                 BinOp::BitOr(_) => "|",
