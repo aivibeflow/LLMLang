@@ -297,6 +297,13 @@ The single-worker local executor test records a pending sleep, a peer
 poll while that timer is armed, and the peer's completion after
 cancellation. A guard around each poll checks that the intervals do
 not overlap.
+The [source fixture](draft/build/server/tests/serialized_executor_target.py)
+drives the local scheduler from an ordinary LLMLang entry point. Its two
+tasks record a six-event trace and check the owner of each marked
+interval. The peer runs while the sleeper is pending on a long timer
+and observes cancellation cleanup. A separate run checks the sleeper's
+normal resumption after a short timer. Both tasks compare Linux thread
+IDs with the driver across their observed intervals.
 
 The local native runtime has a one-slot `I64` channel with a single
 sender and receiver. A blocked send retains its input until the slot

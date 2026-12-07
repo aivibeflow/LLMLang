@@ -906,6 +906,13 @@ a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles and suspending cleanup
 remain pending.
 
+The [serialized execution fixture](tests/serialized_executor_target.py)
+drives the pair from an ordinary LLMLang entry point. It records
+disjoint authored execution intervals, a peer run while a sleeper is
+pending, and either the sleeper's resumption or cleanup after
+cancellation. Each task checks the driver's Linux thread ID through
+`syscalls::gettid`.
+
 ### Local semaphores
 
 Publish the hosted builtin with `--host-threads --local-condition`, then
