@@ -2055,6 +2055,7 @@ def exercise(executable, root):
 
     from e4m3fn_narrowing_target import check_e4m3fn_narrowing
     from f80_copysign_target import check_f80_copysign
+    from f80_narrowing_target import check_f80_narrowing, check_published_f80_narrowing
     from f80_widenings_target import check_f80_widenings
     from e5m2_narrowing_target import check_e5m2_narrowing
     from e5m2_sqrt_target import check_e4m3fn_sqrt, check_e5m2_sqrt
@@ -2069,6 +2070,8 @@ def exercise(executable, root):
         run_timing.scenario(check_e4m3fn_narrowing, client)
         run_timing.scenario(check_f80_copysign, client)
         run_timing.scenario(check_f80_widenings, client)
+        run_timing.scenario(check_f80_narrowing, client)
+        run_timing.scenario(check_published_f80_narrowing, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:

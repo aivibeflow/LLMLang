@@ -1,5 +1,7 @@
 """Verify direct F80 narrowing and reject incorrectly rounded implementations."""
 
+import json
+
 from fp8_widening_target import declare
 from mcp_e2e import DRAFT, apply_request, local, scope
 
@@ -62,6 +64,41 @@ def check_f80_narrowing(client):
     assert observed == expected, (observed, expected)
     assert any(row["function"]["impl_hash"] == mutated["identities"]["unguarded_shift"]
                and row["kind"] == "word-definedness" for row in refused["verification"]["failures"]), refused
+
+
+def check_published_f80_narrowing(client, libm_path=DRAFT / "packages/libm"):
+    client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
+    provider = client.call("import_package", {"path": str(libm_path)})
+    workspace = client.call("create_package", {"name": "f80_narrowing_consumer",
+                                             "language_version": "2.5.8.1.1"})
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "libm", "version": provider["version"], "expected_version": None},
+    ]
+    for suffix, kind, _ in FORMATS:
+        operations.extend(declare(f"explicit_{suffix}", f"(value: F80) -> {kind}",
+                                  f"{{ libm::to_{suffix}_f80(value) }}",
+                                  [{"kind": "ensures", "predicate": "rounds_to(value, result)"}]))
+    consumer = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "prove-public-f80-conversions", operations,
+    ))
+    report = client.call("verify_workspace", scope(consumer))["report"]
+    assert report["ok"], report
+    verified = [row for row in report["report"]["floating_checks"]
+                if row["status"] == "VERIFIED" and not row.get("primitive_assumptions")]
+    checked = {(row["implementation_hash"], row["kind"]) for row in verified}
+    assert {(consumer["identities"][f"explicit_{suffix}"], check) for suffix, *_ in FORMATS
+            for check in ("body_conformance", "public_refinement")} <= checked, report
+    interfaces = {row["interfaceHash"]: row["name"]
+                  for row in json.loads((libm_path / "interfaces.json").read_bytes())}
+    providers = {interfaces[row["interfaceHash"]]: row["implHash"]
+                 for row in json.loads((libm_path / "bindings.json").read_bytes())}
+    calls = {(row["caller_impl_hash"], row["implementation_hash"]) for row in verified
+             if row["kind"] == "call_refinement"}
+    assert {(consumer["identities"][f"explicit_{suffix}"], providers[f"libm.to_{suffix}_f80"])
+            for suffix, *_ in FORMATS} <= calls, calls
+    assert client.call("commit_workspace", scope(consumer))["snapshot_id"]
+
 
 def check_retired_f80_narrowing(client):
     workspace = client.call("create_package", {"name": "builtin", "language_version": "2.5.8.1.1"})
