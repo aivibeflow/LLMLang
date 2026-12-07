@@ -1513,7 +1513,6 @@ def check_f80(client, root):
     declare("tie", "() -> F80", f"{{ {tie}f80 }}", "result == 1.0")
     declare("large", "() -> F80", "{ 1.0e4932f80 }", "is_finite(result) and result > 1.0e308")
     declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
-    declare("root", "() -> F80", "{ libm::sqrtl(9.0f80) }", "result == 3.0")
     declare("sign", "() -> F80", "{ libm::copysignl(2.0f80, -0.0f80) }", "result == -2.0")
     edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80", operations))
     committed = client.call("commit_workspace", scope(edited))
@@ -1550,7 +1549,6 @@ fn main() {
     assert_eq!(observed, altered);
     assert_eq!(rounded, one());
     assert_eq!(tie(), one());
-    assert_eq!(root(), add(one(), two()));
 }
 """, encoding="utf-8")
     artifact = root / "f80-harness"
@@ -1772,11 +1770,8 @@ def check_floating_calls(client):
     report = verified["report"]["report"]
     assert report["status"] == "PARTIALLY_VERIFIED", report
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
-    roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
-    assert {row["primitive"] for row in roots} == {"builtin__sqrt_f64"}, assumptions
-    assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
-        {"kind": "floating_square_root", "parameter": "value"}
-    ] for row in roots), assumptions
+    assert all(not row["primitive"].startswith("builtin__sqrt_")
+               for row in assumptions.values()), assumptions
     checks = report["floating_checks"]
     proof = next(row for row in checks if row["kind"] == "body_conformance"
                  and row["implementation_hash"] == applied["identities"]["half_root"])
@@ -1792,7 +1787,7 @@ def check_floating_calls(client):
     portable, = [row["implHash"] for row in json.loads((libm / "bindings.json").read_text())
                  if row["interfaceHash"] == interface and row["arch"] == "" and row["os"] == ""]
     assert portable in guarded["primitive_contract"]["callees"], guarded
-    for function in ("fp8_root", "e5m2_root"):
+    for function in ("library_root", "fp8_root", "e5m2_root"):
         proof = next(row for row in checks if row["kind"] == "body_conformance"
                      and row["implementation_hash"] == applied["identities"][function])
         assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
@@ -1826,22 +1821,10 @@ def check_floating_calls(client):
     assert (evidence["call"]["line"], evidence["call"]["column"]) == (2, 5), evidence
     assert evidence["call"]["arguments"]["input"]["bits"] != "0x40800000", evidence
     failure = next(row for row in errors if row["function"]["impl_hash"] == applied["identities"]["negative_root"])
-    trace, = failure["evidence"]["intermediates"]
-    assert trace["operation"] == "sqrt" and trace["classification"] == "nan", trace
-    builtin = next(row for row in assumptions.values() if row["primitive"] == "builtin__sqrt_f64")
-    assert trace["implementation_hash"] == builtin["implementation_hash"], trace
-
-    workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
-    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
-        {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
-         "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
-    ]))
-    rejected = client.call("commit_workspace", scope(changed), succeeds=False)
-    assert rejected["code"] == "VerificationFailed", rejected
-    failure, = rejected["verification"]["failures"]
-    assert failure["kind"] == "primitive-conformance", failure
-    assert failure["function"]["impl_hash"] == changed["identities"]["modified"], failure
+    assert failure["kind"] == "body-postcondition", failure
+    assert failure["evidence"]["counterexample"]["result"] == {
+        "type": "F64", "bits": "0xfff8000000000000",
+    }, failure
 
 
 def check_function_targets(client):

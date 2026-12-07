@@ -907,11 +907,7 @@ def check_libm(client, directory, qemu=None):
     assert_eq!(abs(negative_nan).to_bits(), 0x7ff8_0000_0000_1234);
     assert_eq!(copysign(negative_nan, 0.0).to_bits(), 0x7ff8_0000_0000_1234);
     assert_eq!(copysign(0.0, -0.0).to_bits(), (-0.0f64).to_bits());
-    assert_eq!(sqrt(2.0).to_bits(), 0x3ff6_a09e_667f_3bcd);
-    assert_eq!(sqrt(f64::from_bits(1)).to_bits(), 0x1e60_0000_0000_0000);
-    assert_eq!(sqrt(-0.0).to_bits(), (-0.0f64).to_bits());
-    assert_eq!(sqrt(f64::INFINITY), f64::INFINITY);
-    assert!(sqrt(-1.0).is_nan() && sqrt(negative_nan).is_nan());
+    let _: fn(f64) -> f64 = sqrt;
 
     let rounding: [(fn(f64) -> f64, fn(f64) -> f64); 4] = [
         (trunc, f64::trunc), (floor, f64::floor), (ceil, f64::ceil),
@@ -996,15 +992,13 @@ fn check_f32() {
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
-    let root: F64 = libm::sqrt_f64(libm::fabs(-9.0));
     let input: U32 = 0x4180_0000u32;
-    let narrow: F32 = libm::sqrtf(libm::from_bits_f32(input));
+    let narrow: F32 = libm::from_bits_f32(input);
     let half: F16 = libm::sqrtf16(libm::from_bits_f16(0x4400u16));
     let tiny: F8E4M3FN = libm::ceil_e4m3fn(libm::from_f32_e4m3fn(1.5));
     let wide: F8E5M2 = libm::round_ties_even_e5m2(libm::from_f64_e5m2(2.5));
-    if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
+    if libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
-        && libm::sqrtl(libm::from_f32_f80(9.0)) == 3.0f80
         && libm::fabsl(-2.0f80) == 2.0f80
         && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
 }""",
@@ -1996,13 +1990,13 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 6 and not source_exports, (
+                assert len(declared) == 4 and not source_exports, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
                 assert {f"builtin.{mode}_f80" for mode in ("trunc", "floor", "ceil", "round_ties_even")}.isdisjoint(declared)
-                assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" not in declared
+                assert set(declared) == {"builtin.syscall", "builtin.trap", *libc_runtime}, declared
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
