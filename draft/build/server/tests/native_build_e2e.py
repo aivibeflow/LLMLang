@@ -228,9 +228,11 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split", "stdlib.filter",
     "stdlib.append_byte", "stdlib.append_bytes", "stdlib.join",
     "stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value",
+    "stdlib.first_byte", "stdlib.cstring_from_bytes",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
-                      "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
+                      "builtin.file_write", "builtin.file_seek", "builtin.file_close",
+                      "builtin.cstring_from_bytes"}
 
 
 def check_library_cases(artifact, body, directory, name):
@@ -820,7 +822,7 @@ def check_position(client, builtin_version):
 
 def check_builtin(artifact, exports, directory):
     assert {
-        "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
+        "builtin.syscall", "builtin.errno_message",
         "builtin.trap",
     } <= exports.keys(), exports
     assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
@@ -1337,7 +1339,7 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
-def check_stdlib_io_consumers(client, work, stdlib_version, edition):
+def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_types):
     (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
 
     # Exercise calls authored in LLMLang through the ordinary build path.
@@ -1363,7 +1365,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14", "0.9.15", "0.9.16", "0.9.17", "0.9.18", "0.9.19", "0.9.20", "0.9.21"}:
+    if scoped_types:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1396,7 +1398,8 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-22", imported
+    selected_version = json.loads((package / "package.json").read_text())["selection"]["version"]
+    assert imported["version"] == selected_version, imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1542,7 +1545,7 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
     os.mkfifo(fault_work / "fifo")
     subprocess.run([executable], cwd=fault_work, umask=0o027, preexec_fn=limit_file_size,
                    check=True, timeout=10)
-    check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1")
+    check_stdlib_io_consumers(client, work, snapshot["version"], "2.5.8.1.1", scoped_types=package_enums)
     from resource_ownership_target import check_resource_ownership
     syscalls_version = json.loads((package / "manifest.json").read_text())["dependencies"]["syscalls"]
     check_resource_ownership(client, snapshot["version"], syscalls_version, package_enums)
@@ -2093,7 +2096,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 60 and len(source_exports) == 13, (
+                assert len(declared) == 59 and len(source_exports) == 13, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2266,6 +2269,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 finally:
                     os.close(write_end)
             elif package.name == "0005-syscall-copy":
+                assert stdlib_calls == {"stdlib.cstring_from_bytes"}, (package, stdlib_calls)
                 path = Path(directory, "source")
                 path.write_bytes(payload)
                 dest = Path(directory, "destination")

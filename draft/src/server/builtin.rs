@@ -201,7 +201,6 @@ pub(super) fn lower_core(
     let arity = args.len();
     Some(match (name, arity) {
         ("trap", 0) => parse_quote!(std::process::abort()),
-        ("cstring_from_bytes", 1) => parse_quote!(CString::new(#args)),
         ("errno_message", 1) => parse_quote!(errno_message(#args)),
         ("syscall", 7) => {
             let mut args = args.iter();
