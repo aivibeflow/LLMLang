@@ -554,6 +554,69 @@ def check_program_contracts(client, state):
     assert not (state / "packages" / "0010-balance-transfer" / "0.3.0").exists()
 
 
+def check_stdlib_read_prefix(client):
+    stdlib = DRAFT / "packages" / "stdlib"
+    snapshot = json.loads((stdlib / "package.json").read_text())["snapshot_id"]
+    interface, = (row for row in json.loads((stdlib / "interfaces.json").read_text())
+                  if row["name"] == "stdlib.io.read")
+    binding, = (row for row in json.loads((stdlib / "bindings.json").read_text())
+                if row["interfaceHash"] == interface["interfaceHash"] and (row["arch"], row["os"]) == ("x86_64", "linux"))
+    original, = (row for row in json.loads((stdlib / "functions.json").read_text())
+                 if row["implHash"] == binding["implHash"])
+    signature, = (row["functionSignatureContent"]
+                  for row in json.loads((stdlib / "function_signatures.json").read_text())
+                  if row["functionSignatureHash"] == original["functionSignatureHash"])
+    predicate = "read_writes_prefix(dst)"
+    contract_hash = interface["publicContractHash"]
+    assert contract_hash == original["providedContractHash"]
+    rule, = (row for row in json.loads((stdlib / "contract_rules.json").read_text())
+             if row["contractHash"] == contract_hash and row["kind"] == "ensures"
+             and row["predicate"] == {"expression": predicate})
+    proved = {row["obligationHash"] for row in json.loads((stdlib / "verification_runs.json").read_text())
+              if row["status"] == "PROVED_UNDER_ASSUMPTION"}
+    stored = {row["kind"] for row in json.loads((stdlib / "verification_obligations.json").read_text())
+              if row["callerImplHash"] == original["implHash"] and row["obligationHash"] in proved}
+    assert {"body_conformance", "public_refinement"} <= stored, stored
+
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    accepted = client.call("verify_workspace", scope(workspace))["report"]
+    assert accepted["ok"], accepted
+    checks = [row for row in accepted["report"]["syscall_checks"]
+              if row["implementation_hash"] == original["implHash"] and row["predicate"] == predicate]
+    assert {row["kind"] for row in checks} >= {"body_conformance", "public_refinement"}, checks
+    assert all(row["status"] == "PROVED_UNDER_ASSUMPTION" and row["rule_hash"] == rule["ruleHash"]
+               for row in checks), checks
+    assumed_read, = (row for row in accepted["report"]["syscall_boundaries"]
+                     if row["syscall_contract"]["entry"]["syscall"] == "read" and row["status"] == "ASSUMED")
+    assert all(row["syscall_contract_hash"] == assumed_read["syscall_contract_hash"] for row in checks), checks
+
+    body, replacements = re.subn(r"\bOk\s*\(\s*(?:\w+\s*::\s*)+Bytes\s*\(",
+                                 lambda match: "if result < count as I64 { dst[result as Usize] = 90u8; } " + match[0],
+                                 original["canonicalBody"])
+    assert replacements == 1, body
+    workspace_id = workspace["workspace_id"]
+    old_uri = f"llmlang://workspace/{workspace_id}/object/functions/{original['implHash']}"
+    changed = client.call("apply_change_set", apply_request(workspace_id, 0, "write-read-suffix", [
+        {"op": "set_version", "version": "test-read-prefix-violation", "expected_version": workspace["version"]},
+        {"op": "put_function", "id": "bad_read", "signature": signature, "canonical_body": body,
+         "provided_contract": contract_hash, "arch": binding["arch"], "os": binding["os"]},
+        {"op": "bind", "interface": interface["interfaceHash"], "implementation": local("bad_read"),
+         "expected_implementation": original["implHash"], "arch": binding["arch"], "os": binding["os"]},
+        {"op": "remove_object", "table": "functions", "identity": original["implHash"],
+         "expected_hash": read_object(client, old_uri)["content_hash"]},
+    ]))
+    refused = client.call("commit_workspace", scope(changed), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    rejected = refused["verification"]
+    report = rejected["report"]["report"]
+    assert report["status"] == "REJECTED" and not report.get("unsupported"), report
+    assert any(failure["kind"] == "read-writes-outside-prefix"
+               and failure["function"]["impl_hash"] == changed["identities"]["bad_read"]
+               and failure["evidence"]["counterexample"]
+               == {"dst_len": 2, "bytes_read": 1, "index": 1, "value_before": 0, "value_after": 90}
+               for failure in rejected["failures"]), rejected
+
+
 def check_transitive_cleanup_obligation(client):
     stdlib = DRAFT / "packages" / "stdlib"
     version = json.loads((stdlib / "package.json").read_text())["selection"]["version"]
@@ -1530,6 +1593,7 @@ def exercise(executable, root):
     with server(executable, state) as client:
         run_timing.scenario(check_documentation, client)
         run_timing.scenario(check_program_contracts, client, state)
+        run_timing.scenario(check_stdlib_read_prefix, client)
         run_timing.scenario(check_transitive_cleanup_obligation, client)
         run_timing.scenario(check_contract_reuse, client)
         run_timing.scenario(check_source_arithmetic, client)

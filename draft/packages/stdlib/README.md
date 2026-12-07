@@ -40,7 +40,7 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
-Version `0.9.5` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.6` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the

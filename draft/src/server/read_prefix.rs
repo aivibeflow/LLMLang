@@ -1,0 +1,178 @@
+//! Check the source profile that lifts the Linux `read` prefix into stdlib.
+
+use super::{native, native_constant, validation, Package, Result};
+use llmlang_spg::constant::Declaration as Constant;
+use llmlang_spg::structure::{
+    receiver_type, Declaration, MemberType, ReceiverMode, ResourceProfile,
+};
+use quote::ToTokens;
+use serde_json::Value;
+use syn::{parse_quote, Block, Expr, Ident, Lit, Pat, Stmt};
+
+pub(super) enum Proof {
+    Proved,
+    WritesSuffix { value: u8 },
+}
+
+/// The caller checks the exact resolved `len` and Linux syscall premises.
+pub(super) fn check(package: &Package, row: &Value) -> Result<Option<Proof>> {
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    if signature.get("callable_kind").is_some()
+        || signature.get("type_parameters").is_some()
+        || native::requires_unsafe_call(&package.manifest.language_version, &signature, row)
+    {
+        return Ok(None);
+    }
+    Ok(prove(package, &signature, row))
+}
+
+fn prove(package: &Package, signature: &Value, row: &Value) -> Option<Proof> {
+    let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
+        return None;
+    };
+    if file["name"] != "file" || dst["name"] != "dst" || dst["type"] != "&mut [U8]" {
+        return None;
+    }
+    let (record, ReceiverMode::Exclusive) = receiver_type(&file["type"])? else {
+        return None;
+    };
+    let declaration: Declaration = serde_json::from_value(
+        package.tables["structures"].get(record)?["canonical_declaration"].clone(),
+    )
+    .ok()?;
+    if declaration.resource?.profile != ResourceProfile::LinuxFileDescriptor {
+        return None;
+    }
+    let MemberType::Constant {
+        constant_hash: access,
+    } = &declaration
+        .fields
+        .iter()
+        .find(|field| field.name == "access")?
+        .kind
+    else {
+        return None;
+    };
+    let access = enum_symbol(package, access, &[("WriteOnly", &[])])?;
+    let [outcome, error] = signature["result"]["result"].as_array()?.as_slice() else {
+        return None;
+    };
+    let outcome = enum_symbol(
+        package,
+        outcome["constant_hash"].as_str()?,
+        &[("EmptyRequest", &[]), ("Eof", &[]), ("Bytes", &["U64"])],
+    )?;
+    let error = enum_symbol(
+        package,
+        error["constant_hash"].as_str()?,
+        &[("InvalidAccess", &[])],
+    )?;
+    let mut body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+
+    // Permit only a side-effect-free errno mapping. Replace that expression so
+    // the comparison below can check all of the surrounding control flow.
+    let Stmt::Expr(Expr::If(negative), _) = body.stmts.get_mut(4)? else {
+        return None;
+    };
+    let [Stmt::Expr(Expr::Return(ret), _)] = negative.then_branch.stmts.as_mut_slice() else {
+        return None;
+    };
+    let Expr::Call(err) = ret.expr.as_deref_mut()? else {
+        return None;
+    };
+    let mapping = err.args.first_mut()?;
+    let Expr::Match(errors) = mapping else {
+        return None;
+    };
+    if !matches!(errors.expr.as_ref(), Expr::Path(path)
+        if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident("result"))
+        || !errors.attrs.is_empty()
+        || !errors
+            .arms
+            .last()
+            .is_some_and(|arm| matches!(arm.pat, Pat::Wild(_)))
+        || !errors.arms.iter().all(|arm| {
+            arm.attrs.is_empty()
+                && arm.guard.is_none()
+                && is_errno_pattern(&arm.pat)
+                && matches!(arm.body.as_ref(), Expr::Path(path)
+                    if path.attrs.is_empty() && path.qself.is_none()
+                        && path.path.segments.first().is_some_and(|name| name.ident == error)
+                        && native_constant::variant_arity(package, &path.path) == Some(0))
+        })
+    {
+        return None;
+    }
+    *mapping = parse_quote!(errno_mapping);
+
+    let expected: Block = parse_quote!({
+        let count = builtin::len(dst);
+        if count == 0 { return Ok(#outcome::EmptyRequest); }
+        if file.access == #access::WriteOnly { return Err(#error::InvalidAccess); }
+        let result = unsafe { syscalls::read(resource::get(file) as U32, dst, count) } as I64;
+        if result < 0i64 { return Err(errno_mapping); }
+        if result == 0i64 { return Ok(#outcome::Eof); }
+        Ok(#outcome::Bytes(result as U64))
+    });
+    let expected = expected.to_token_stream().to_string();
+    if body.to_token_stream().to_string() == expected {
+        return Some(Proof::Proved);
+    }
+
+    // A one-byte read for a two-byte request reaches a store in the suffix.
+    let value = suffix_store(body.stmts.get(6)?)?;
+    body.stmts.remove(6);
+    (body.to_token_stream().to_string() == expected).then_some(Proof::WritesSuffix { value })
+}
+
+fn suffix_store(statement: &Stmt) -> Option<u8> {
+    let Stmt::Expr(Expr::If(guard), _) = statement else {
+        return None;
+    };
+    let [Stmt::Expr(Expr::Assign(write), Some(_))] = guard.then_branch.stmts.as_slice() else {
+        return None;
+    };
+    let Expr::Lit(literal) = write.right.as_ref() else {
+        return None;
+    };
+    let Lit::Int(value) = &literal.lit else {
+        return None;
+    };
+    if !literal.attrs.is_empty() || !matches!(value.suffix(), "" | "u8") {
+        return None;
+    }
+    let expected: Stmt = parse_quote! {
+        if result < count as I64 { dst[result as Usize] = #value; }
+    };
+    if statement.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return None;
+    }
+    value.base10_parse().ok()
+}
+
+fn enum_symbol(package: &Package, hash: &str, required: &[(&str, &[&str])]) -> Option<Ident> {
+    let Constant::Enum { variants, .. } = serde_json::from_value(
+        package.tables["constants"].get(hash)?["canonical_declaration"].clone(),
+    )
+    .ok()?
+    else {
+        return None;
+    };
+    required
+        .iter()
+        .all(|(name, payload)| {
+            variants
+                .iter()
+                .any(|variant| variant.name == *name && variant.payload == *payload)
+        })
+        .then(|| native_constant::symbol(hash))
+}
+
+fn is_errno_pattern(pattern: &Pat) -> bool {
+    match pattern {
+        Pat::Lit(literal) => matches!(literal.lit, syn::Lit::Int(_)),
+        Pat::Or(patterns) => patterns.cases.iter().all(is_errno_pattern),
+        Pat::Wild(_) => true,
+        _ => false,
+    }
+}

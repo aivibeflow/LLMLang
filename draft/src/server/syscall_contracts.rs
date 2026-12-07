@@ -10,6 +10,7 @@ const TRUSTED_CATALOGS: &[&str] = &[
     "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
 ];
 const RANGE: &str = "abi_result_range(";
+pub(super) const READ_PREFIX: &str = "read_writes_prefix(dst)";
 const ERRNO_WORDS: (i64, i64) = (-4095, -1);
 
 #[derive(Deserialize)]
@@ -676,6 +677,24 @@ fn resolve_with_registry<'a, 'r>(
                         fact["trap_primitive_contract_hash"] =
                             auxiliary["primitive_contract_hash"].clone();
                     }
+                    // The pinned Linux read contract describes stores of the bytes
+                    // transferred. Keep the successful destination frame explicit
+                    // in the assumption used to prove an adapter's postcondition.
+                    if syscall == "read" && *number == 0 {
+                        if let Outcome::ByteCount {
+                            count_parameter, buffer_parameter, buffer_access: Access::Writable, ..
+                        } = outcome {
+                            fact["successful_buffer_effect"] = json!({
+                                "kind": "returned_prefix",
+                                "buffer_parameter": buffer_parameter,
+                                "count_parameter": count_parameter,
+                                "result_min": 0,
+                                "result_max_parameter": count_parameter,
+                                "remaining_bytes": "unchanged",
+                                "sources": fact["entry"]["declaration"]["observable_effects"]["sources"],
+                            });
+                        }
+                    }
                     let identity = format!(
                         "sha256:{}",
                         hash(&(
@@ -894,11 +913,33 @@ impl Outcome {
     }
 }
 
+pub(super) fn records_call_from(boundary: &Value, caller: &str) -> bool {
+    boundary["calls"].as_array().is_some_and(|calls| calls.iter().any(|call| {
+        call["caller_impl_hash"] == caller
+            && call["callee_impl_hash"] == boundary["implementation_hash"]
+            && call["caller_required_contract_hash"] == boundary["contract_hash"]
+    }))
+}
+
 impl Boundaries<'_> {
+    pub(super) fn read_prefix_assumption(&self, caller: &str) -> Option<&Value> {
+        self.rows.iter().find(|row| {
+            row["status"] == "ASSUMED"
+                && row["syscall_contract"]["successful_buffer_effect"]["kind"] == "returned_prefix"
+                && records_call_from(row, caller)
+        })
+    }
+
     pub(super) fn attach(self, reply: &mut Value, checks: Vec<Value>) {
         if checks.iter().any(|check| check["status"] == "REJECTED") {
             reply["ok"] = json!(false);
-            reply["message"] = json!("a syscall outcome domain violates a required contract");
+            reply["message"] = if checks.iter().any(|check| {
+                check["status"] == "REJECTED" && check["predicate"] == READ_PREFIX
+            }) {
+                json!("a read writes outside its returned prefix")
+            } else {
+                json!("a syscall outcome domain violates a required contract")
+            };
             reply["report"]["status"] = json!("REJECTED");
         }
         if !self.rows.is_empty() {
