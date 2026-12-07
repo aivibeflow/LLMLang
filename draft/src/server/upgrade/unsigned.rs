@@ -445,6 +445,10 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         return;
     }
     let known = [
+        ("sha256:f07799f88a86e254d4ae5d4c02583270ff21171fbd7e331f387dc15335c5d5d1",
+         "{\n    builtin__cstring_from_bytes(bytes)\n}"),
+        ("2a57a5508fd4b62f4b5bbf2057230df429f5ef402b21397c8014818b2ea0235f",
+         "{\n    builtin__cstring_from_bytes(bytes)\n}"),
         ("269cf3430c7f07c3bd2196e591b80449a98c08c75d5f5ba9744b096c6150327d",
          "{\n    builtin__join(value, other)\n}"),
         ("4632ee474299e77229f349a695316d2e669e5af4319c0e4aef85d152d9a0673d",
@@ -751,6 +755,10 @@ fn convert_functions(
         let body = edits.rewrite(text(&row, "canonical_body")?, ids);
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(body))
+        } else if let Some(copy) = super::restore_archived_syscall_copy(
+            &old, text(&row, "canonical_body")?,
+        ) {
+            json!(copy)
         } else {
             let body = rewrite_archived_argument_echo(&old, body);
             let body = rewrite_archived_balance_transfer(&old, body);

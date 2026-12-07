@@ -56,6 +56,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     tcp_name = "0008-syscall-tcp-echo"
     tcp_fixture = fixtures / "examples" / tcp_name
     archived_tcp = ui_era or (old_format == 8 and (tcp_fixture / "package.json").is_file())
+    copy_name = "0005-syscall-copy"
+    copy_fixture = fixtures / "examples" / copy_name
+    archived_copy = (old_format == 8 or ui_era) and (copy_fixture / "package.json").is_file()
     with _connect_release([str(old), "--state-dir", str(state)]) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
@@ -73,13 +76,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             snapshots["0003-calculator"] = call(client, "import_package", {
                 "path": str(fixtures / "examples/0003-calculator"),
             })["snapshot_id"]
+        if (archived_tcp or archived_copy) and not ui_era:
+            syscall_fixture = fixtures / "examples/linux.syscalls"
+            snapshots["linux.syscalls"] = call(client, "import_package", {
+                "path": str(syscall_fixture),
+            })["snapshot_id"]
         if archived_tcp:
-            if not ui_era:
-                syscall_fixture = fixtures / "examples/linux.syscalls"
-                snapshots["linux.syscalls"] = call(client, "import_package", {
-                    "path": str(syscall_fixture),
-                })["snapshot_id"]
             snapshots[tcp_name] = call(client, "import_package", {"path": str(tcp_fixture)})["snapshot_id"]
+        if archived_copy:
+            snapshots[copy_name] = call(client, "import_package", {"path": str(copy_fixture)})["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
 
@@ -173,6 +178,12 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             for args in echo_cases:
                 result = subprocess.run([before["artifact"], *args], capture_output=True, timeout=10)
                 assert (result.returncode, result.stdout, result.stderr) == (0, b" ".join(args) + b"\n", b""), result
+        if archived_copy:
+            from archive_c_string_target import exercise_files
+            copy_before = call(client, "build_package", {
+                "snapshot_id": snapshots[copy_name], "target": "linux-x86_64",
+            })
+            copy_before = exercise_files(copy_before["artifact"], directory / "copy-before")
         if archived_tcp:
             tcp_before = call(client, "build_package", {
                 "snapshot_id": snapshots[tcp_name], "target": "linux-x86_64",
@@ -200,7 +211,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         if old_format < 11:
             assert all(old_id != new_id for old_id, new_id in mapped.items())
         executables = {mapped[old_id] for name, old_id in snapshots.items() if name.startswith("000")}
-        smoke_name = "0009-syscall-hello-world" if ui_era else tcp_name if archived_tcp else None
+        if ui_era:
+            smoke_name = "0009-syscall-hello-world"
+        else:
+            smoke_name = min(
+                (name for name in (copy_name, tcp_name) if name in snapshots),
+                key=snapshots.__getitem__, default=None,
+            )
         native_smoke = mapped[snapshots[smoke_name]] if smoke_name is not None else None
         assert operation.get("smoke_snapshot_id") == native_smoke, operation
         backup = Path(operation["backup_path"])
@@ -220,6 +237,22 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         call(client, "build_package", {
             "snapshot_id": mapped[hello], "target": "linux-x86_64",
         }, **retired_write)
+        if archived_copy:
+            assert len(current) == len(catalog["snapshots"])
+            replacement = current[mapped[snapshots[copy_name]]]
+            original = catalog["snapshots"][snapshots[copy_name]]
+            assert replacement["manifest"]["dependencies"] == original["manifest"]["dependencies"]
+            functions = list(replacement["tables"]["functions"].values())
+            assert len(functions) == 1 and functions[0]["canonical_body"].count("allocation::values") == 2
+            assert "builtin::cstring_from_bytes" not in functions[0]["canonical_body"]
+            migrated_builtin = current[mapped[builtin]]
+            assert all(row["name"] != "builtin.cstring_from_bytes"
+                       for row in migrated_builtin["tables"]["interfaces"].values())
+            for optimize in (False, True):
+                result = call(client, "build_package", {
+                    "snapshot_id": mapped[snapshots[copy_name]], "target": "linux-x86_64", "optimize": optimize,
+                })
+                assert exercise_files(result["artifact"], directory / f"copy-after-{optimize}") == copy_before
         if archived_tcp:
             result = call(client, "build_package", {
                 "snapshot_id": mapped[snapshots[tcp_name]], "target": "linux-x86_64",
@@ -250,11 +283,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo"} and table == "verification_obligations":
+                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo", copy_name} and table == "verification_obligations":
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -17 - len(float_wrappers)
+                        delta = -18 - len(float_wrappers)
                     elif table == "verification_obligations":
                         # The three F32 narrowings still call their F64 counterparts.
                         delta = 3 if name == "builtin" else 0
@@ -266,7 +299,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2",
-                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(")
+                               "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -284,7 +317,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
-                if name in {"0001-hello-world", tcp_name}:
+                if name in {"0001-hello-world", tcp_name, copy_name}:
                     continue
                 build = {"snapshot_id": mapped[old_id], "target": "linux-x86_64"}
                 if name == "builtin":

@@ -299,6 +299,14 @@ fn registered_thread_operation(name: &str) -> Option<(&'static str, bool)> {
     }
 }
 
+fn archived_copy_storage(version: &str, source: &str, catalog: &Catalog) -> bool {
+    super::upgrade::archived_syscall_copy_uses_storage(version, source)
+        && ["allocation::values", "allocation::push", "c_string::from_terminated", SLICE_LEN]
+            .into_iter().all(|operation| collection_operation_is_intrinsic(
+                operation, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, catalog,
+            ))
+}
+
 fn hosted_storage_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         "allocation::try_bytes" => Some(("llmlang_allocate_bytes", 1)),
@@ -421,6 +429,7 @@ struct SourceCalls<'a> {
     safe_direct: BTreeSet<ResolvedCall>,
     callable_kind: llmlang_spg::CallableKind,
     error: Option<ServerError>,
+    archived_copy_storage: bool,
     language_version: &'a str,
     package: Option<&'a Package>,
     constant_package: Option<&'a Package>,
@@ -790,7 +799,12 @@ impl VisitMut for SourceCalls<'_> {
             {
                 return;
             }
-            match allocation_type(self.language_version, &spelling) {
+            let storage_version = if self.archived_copy_storage {
+                llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            } else {
+                self.language_version
+            };
+            match allocation_type(storage_version, &spelling) {
                 Ok(Some(_)) => return,
                 Ok(None) => {}
                 Err(error) => {
@@ -1088,6 +1102,8 @@ impl VisitMut for SourceCalls<'_> {
                 .or_else(|| hosted_storage_operation(&name).map(|(_, arity)| arity))
                 .filter(|_| self.catalog.is_some_and(|catalog| {
                     collection_operation_is_intrinsic(&name, self.language_version, catalog)
+                        || self.archived_copy_storage
+                            && (name == SLICE_LEN || hosted_storage_operation(&name).is_some())
                 }))
             {
                 if call.args.len() != arity {
@@ -1345,6 +1361,7 @@ fn source_calls<'a>(owner: &str, package: &'a Package, row: &Value, catalog: &'a
         .ok_or_else(|| invalid("native implementation requires plain source"))?;
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
+        archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
         callable_parameters: callable_parameters(&signature.typed),
         catalog: Some(catalog),
         language_version: &package.manifest.language_version,
@@ -1843,6 +1860,7 @@ struct Lower<'a> {
     calls: &'a BTreeMap<String, Call>,
     used: BTreeSet<String>,
     requirements: &'a mut RuntimeRequirements,
+    archived_copy_storage: bool,
     language_version: &'a str,
     package: &'a Package,
     receiver: Option<syn::Ident>,
@@ -1952,7 +1970,12 @@ impl VisitMut for Lower<'_> {
     fn visit_type_mut(&mut self, kind: &mut Type) {
         if let Type::Path(_) = kind {
             let spelling = kind.to_token_stream().to_string().replace(' ', "");
-            match allocation_type(self.language_version, &spelling) {
+            let storage_version = if self.archived_copy_storage {
+                llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            } else {
+                self.language_version
+            };
+            match allocation_type(storage_version, &spelling) {
                 Ok(Some(allocation)) => {
                     self.requirements.requires_std = true;
                     *kind = allocation;
@@ -2173,7 +2196,7 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some((operation, arity)) = hosted_storage_operation(&name).filter(|_| {
-            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            (self.archived_copy_storage || self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION)
                 && !self.calls.contains_key(&name)
         }) {
             if call.args.len() != arity {
@@ -2187,7 +2210,8 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some((method, arity)) = collection_operation(&name).filter(|_| {
-            collection_operation_supported(&name, self.language_version)
+            (collection_operation_supported(&name, self.language_version)
+                || (self.archived_copy_storage && name == SLICE_LEN))
                 && !self.calls.contains_key(&name)
         }) {
             if call.args.len() != arity {
@@ -2482,10 +2506,13 @@ fn lower_body(
         }), BTreeSet::new()));
     }
     let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
-    let mut body = prepared_body(package, row, &bindings.interfaces[row["impl_hash"].as_str().unwrap()])?;
+    let catalog = &bindings.interfaces[row["impl_hash"].as_str().unwrap()];
+    let mut body = prepared_body(package, row, catalog)?;
+    let source = row["canonical_body"].as_str().expect("native implementation requires plain source");
     let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
         calls: &calls,
+        archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
         used: BTreeSet::new(),
         requirements,
         language_version: &package.manifest.language_version,
@@ -3601,6 +3628,28 @@ mod tests {
                 .as_deref(),
             Some("builtin__trap"),
         );
+    }
+
+    #[test]
+    fn archived_storage_requires_the_exact_body_and_unshadowed_operations() {
+        let version = llmlang_spg::LANGUAGE_VERSION;
+        let source = include_str!("upgrade/syscall_copy.llm").trim_end();
+        let mut catalog = Catalog::new();
+        assert!(archived_copy_storage(version, source, &catalog));
+        assert!(!archived_copy_storage(version, &source.replace("0u8)", "1u8)"), &catalog));
+        assert!(!archived_copy_storage(llmlang_spg::F80_LANGUAGE_VERSION, source, &catalog));
+        catalog.insert("shadowed".into(), InterfaceBinding {
+            associated: false,
+            pin: InterfacePin {
+                name: "allocation.push".into(),
+                version_hash: String::new(),
+                interface_hash: String::new(),
+                required_contract_hash: String::new(),
+            },
+            version: String::new(),
+            implementations: BTreeMap::new(),
+        });
+        assert!(!archived_copy_storage(version, source, &catalog));
     }
 
     #[test]
