@@ -451,6 +451,12 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__next(value)\n}"),
         ("b8789c29388b85dc1527e4fa60c7c68f856ed8218c126007ec6b8a15f8869475",
          "{\n    builtin__unsigned_abs(value)\n}"),
+        ("56faec7a4124910b456fdc7d8530bbd85b7eee5bbc629e582aa3e6eeadcbf6dd",
+         "{\n    builtin__checked_mul(value, other)\n}"),
+        ("791cb6bf44cf6fe5608d4ddd19086ba75f6f8aa9726dea567e197b085880b7f0",
+         "{\n    builtin__checked_add(value, other)\n}"),
+        ("ebe5ad9ddc6d885733db2d0656a0acfc51ed3bdae407469e755f3314421b5099",
+         "{\n    builtin__checked_sub(value, other)\n}"),
         ("ce2590d36cff8c32799df7e4693d752b6db1bf873006e26049b58409253047f4",
          "{\n    builtin__sockaddr_in_loopback(port)\n}"),
         ("9e0a7538d1db043ad4d11d8b559cb9659135abdbee18201ee0134e2085e07c52",
@@ -517,6 +523,8 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     }
     // This snapshot predates the ordinary stdlib search package. Its only
     // position call uses a temporary slice iterator and an equality test.
+    // Its checked arithmetic parses decimal digits between 0 and 9.
+    // Test the range before multiplying the prefix or incorporating the digit.
     body.replace(
         "builtin::position(builtin::iter(chunk), |&byte| byte == b'\\n')",
         "{\n                let mut index: Usize = 0;\n                let length = builtin::len(chunk);\n                while index < length && chunk[index] != b'\\n' {\n                    index = index + 1;\n                }\n                if index < length { Some(index) } else { None }\n            }",
@@ -526,6 +534,15 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     ).replace(
         "builtin::unsigned_abs(value)",
         "{ if value < 0 { (-(value + 1i64) as U64) + 1u64 } else { value as U64 } }",
+    ).replace(
+        "builtin::checked_mul(operand, 10)",
+        "{ let value = *operand; if value >= -922337203685477580i64 && value <= 922337203685477580i64 { Some(value * 10) } else { None } }",
+    ).replace(
+        "builtin::checked_sub(prefix, digit)",
+        "{ if prefix >= -9223372036854775808i64 + digit { Some(prefix - digit) } else { None } }",
+    ).replace(
+        "builtin::checked_add(prefix, digit)",
+        "{ if prefix <= 9223372036854775807i64 - digit { Some(prefix + digit) } else { None } }",
     )
 }
 

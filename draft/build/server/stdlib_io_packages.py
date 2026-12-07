@@ -70,6 +70,27 @@ def next_declarations(body=NEXT_BODY):
     ]
 
 
+def checked_arithmetic_declarations():
+    for operation, operator in (("add", "+"), ("sub", "-"), ("mul", "*")):
+        name = f"checked_{operation}"
+        expression = f"value {operator} other"
+        contract = {"local": name + "_contract"}
+        yield {"op": "put_contract", "id": contract["local"], "rules": [
+            {"kind": "ensures", "predicate": f"result == {expression}"},
+            {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+            {"kind": "error_guard", "error_label": "ArithmeticOverflow",
+             "predicate": f"{expression} < integer_min or {expression} > integer_max"},
+        ]}
+        yield {"op": "put_function", "id": name,
+               "signature": "<T>(value: FixedInteger<T>, other: T) -> Option<T>",
+               "canonical_body": f"{{ return try_arithmetic({expression}); }}",
+               "provided_contract": contract}
+        yield {"op": "put_interface", "id": name + "_api", "name": f"stdlib.{name}",
+               "public_contract": contract}
+        yield {"op": "bind", "interface": {"local": name + "_api"},
+               "implementation": {"local": name}, "expected_implementation": None}
+
+
 def unsigned_abs_declarations():
     contract = {"local": "unsigned_abs_contract"}
     return [
@@ -380,6 +401,7 @@ def operations():
         *position_declarations(),
         *next_declarations(),
         *unsigned_abs_declarations(),
+        *checked_arithmetic_declarations(),
     ]
     for name, body in bodies().items():
         interface = f"{name}_interface"

@@ -215,7 +215,8 @@ def check_executable(artifact, debug, freestanding):
 
 STDLIB_SOURCE_EXPORTS = {
     "stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then",
-    "stdlib.position", "stdlib.position_iter", "stdlib.next",
+    "stdlib.position", "stdlib.position_iter",
+    "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
@@ -1784,7 +1785,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 76 and len(source_exports) == 24, (
+                assert len(declared) == 73 and len(source_exports) == 21, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

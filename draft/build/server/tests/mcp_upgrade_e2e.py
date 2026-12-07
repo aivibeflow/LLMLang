@@ -141,17 +141,21 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
         if ui_era:
             calculator_cases = (
-                (b"20 / 4\n1 / 0\n", b"5\n"),
-                (b"-9223372036854775808 + 0\n", b"-9223372036854775808\n"),
+                (b"20 / 4\n1 / 0\n", 0, b"5\n", b""),
+                (b"-9223372036854775808 + 0\n", 0, b"-9223372036854775808\n", b""),
+                (b"9223372036854775807 + 0\n", 0, b"9223372036854775807\n", b""),
+                (b"-9223372036854775809 + 0\n", 1, b"", b"invalid input\n"),
+                (b"9223372036854775808 + 0\n", 1, b"", b"invalid input\n"),
+                (b"9223372036854775810 + 0\n", 1, b"", b"invalid input\n"),
             )
             before = call(client, "build_package", {
                 "snapshot_id": snapshots["0003-calculator"], "target": "linux-x86_64",
             })
-            for data, expected in calculator_cases:
+            for data, status, expected, diagnostic in calculator_cases:
                 result = subprocess.run(
                     [before["artifact"]], input=data, capture_output=True, timeout=10,
                 )
-                assert (result.returncode, result.stdout, result.stderr) == (0, expected, b""), result
+                assert (result.returncode, result.stdout, result.stderr) == (status, expected, diagnostic), result
         if archived_tcp:
             tcp_before = call(client, "build_package", {
                 "snapshot_id": snapshots[tcp_name], "target": "linux-x86_64",
@@ -224,7 +228,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -5 - len(bitcasts)
+                        delta = -8 - len(bitcasts)
                     elif table == "verification_obligations":
                         delta = 6 if name == "builtin" else 0
                         delta -= sum(row.get("callee_impl_hash") in bitcasts
@@ -233,7 +237,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     retired = ("builtin__position", "builtin__next", "builtin__unsigned_abs",
-                               "builtin__size_of", "builtin__sockaddr_in_loopback")
+                               "builtin__size_of", "builtin__sockaddr_in_loopback",
+                               "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -276,12 +281,12 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     with step("process", "migrated libm bit harness"):
                         subprocess.run([binary], check=True, timeout=10)
                 if name == "0003-calculator":
-                    for data, expected in calculator_cases:
+                    for data, status, expected, diagnostic in calculator_cases:
                         behavior = subprocess.run(
                             [result["artifact"]], input=data, capture_output=True, timeout=10,
                         )
                         assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
-                            0, expected, b"",
+                            status, expected, diagnostic,
                         ), behavior
                 elif mapped[old_id] in executables:
                     behavior = subprocess.run([result["artifact"]], capture_output=True, timeout=10)
