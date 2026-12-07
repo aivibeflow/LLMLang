@@ -1,7 +1,7 @@
 //! Check bit-level floating contracts and retain successful local receipts.
 
 use super::{
-    floating_body::{clauses, list, Body, Environment, Precondition},
+    floating_body::{clauses, list, Body, Environment, Precondition, VerifiedBodies},
     floating_terms::{describe, invalid, Formula, Kind, Symbol},
     run_timing,
     z3_solver::{Outcome, Solver},
@@ -201,9 +201,12 @@ impl<'a> Job<'a> {
         }
     }
 
-    fn verify(mut self, job: &'a Value, solver: &mut Solver, deadline: Instant) -> Result<Value> {
+    fn verify(
+        mut self, job: &'a Value, solver: &mut Solver, deadline: Instant,
+        verified_bodies: &'a VerifiedBodies,
+    ) -> Result<Value> {
         let dense_cases = self.dense_case_count() > 0;
-        let mut body = Body::new(job, deadline);
+        let mut body = Body::new(job, deadline, verified_bodies);
         let checks_body = matches!(
             job["kind"].as_str(),
             Some("body_conformance" | "callee_precondition")
@@ -251,6 +254,9 @@ impl<'a> Job<'a> {
             }
             if !body.primitive_assumptions.is_empty() {
                 self.row["primitive_assumptions"] = json!(body.primitive_assumptions);
+            }
+            if !body.summarized_bodies.is_empty() {
+                self.row["summarized_bodies"] = json!(body.summarized_bodies);
             }
         }
         let mut domains = vec![(
@@ -581,6 +587,36 @@ fn resume_solver(solver: &mut Solver, deadline: Instant) -> Result<()> {
     Ok(())
 }
 
+fn body_job_order(jobs: &[Value]) -> Vec<&Value> {
+    let is_body_job = |job: &Value| job["kind"] == "body_conformance";
+    let mut bodies = jobs.iter().filter(|job| is_body_job(job)).collect::<Vec<_>>();
+    let known = bodies.iter().filter_map(|job| job["implementation_hash"].as_str()).collect::<BTreeSet<_>>();
+    if !bodies.iter().any(|job| {
+        job["functions"].as_object().is_some_and(|functions| functions.keys().any(|hash| {
+            job["implementation_hash"].as_str() != Some(hash.as_str()) && known.contains(hash.as_str())
+        }))
+    }) {
+        return jobs.iter().collect();
+    }
+    // Each job projects the complete resolved call closure. Acyclic
+    // callees have a strictly smaller closure than their callers.
+    bodies.sort_by_key(|job| job["functions"].as_object().map_or(0, Map::len));
+    let mut bodies = bodies.into_iter();
+    jobs.iter().map(|job| if is_body_job(job) { bodies.next().unwrap() } else { job }).collect()
+}
+
+fn remember_verified_body(bodies: &mut VerifiedBodies, row: &Value) {
+    if row["kind"] == "body_conformance" && row["status"] == "VERIFIED"
+        && row.get("primitive_assumptions").is_none()
+    {
+        if let (Some(implementation), Some(provided)) =
+            (row["implementation_hash"].as_str(), row["provided_contract_hash"].as_str())
+        {
+            bodies.insert(implementation.into(), provided.into());
+        }
+    }
+}
+
 pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Value> {
     let jobs = list(&request["floating_jobs"])?;
     let cache = solver
@@ -590,11 +626,13 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
     let mut deadline = started + FAMILY_TIME;
     let mut checks = Vec::new();
     let mut restart_failure = None;
-    for job in jobs {
+    let mut verified_bodies = VerifiedBodies::new();
+    for job in body_job_order(jobs) {
         let key = cache.as_ref().and_then(|cache| cache.key(job));
         if let (Some(cache), Some(key)) = (&cache, &key) {
             if let Some(mut proof) = cache.read(key) {
                 proof["reused"] = json!(true);
+                remember_verified_body(&mut verified_bodies, &proof);
                 checks.push(proof);
                 continue;
             }
@@ -622,13 +660,27 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
             let row = if let Some(reason) = &restart_failure {
                 status(checked.row, "UNKNOWN", Some(reason))
             } else {
-                checked.verify(job, solver, deadline)?
+                let empty = VerifiedBodies::new();
+                let summaries = if job["kind"] == "body_conformance" { &verified_bodies } else { &empty };
+                let proof = checked.verify(job, solver, deadline, summaries)?;
+                if proof["status"] != "VERIFIED"
+                    && proof.get("summarized_bodies").is_some()
+                    && Instant::now() < deadline
+                    && (!solver.stopped() || resume_solver(solver, deadline).is_ok())
+                {
+                    // A proven contract may be too weak for this caller.
+                    // Retry the original exact inline proof when time remains.
+                    Job::prepare(job)?.verify(job, solver, deadline, &empty)?
+                } else {
+                    proof
+                }
             };
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if row["status"] == "VERIFIED" && row.get("primitive_assumptions").is_none() {
                     cache.save(key, &row);
                 }
             }
+            remember_verified_body(&mut verified_bodies, &row);
             checks.push(row);
         }
     }
