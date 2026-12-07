@@ -26,7 +26,12 @@ def check_f80_integral(client):
         ("wrong-tie", "round_ties_even", "whole & unit != 0u64", "whole & unit == 0u64", "body-postcondition"),
         ("lost-zero-sign", "trunc", "f80::from_words(sign, 0u64)", "f80::from_words(0u16, 0u64)", "body-postcondition"),
         ("lost-nan-payload", "floor", "if exponent == 0x7fffu16 { return value; }",
-         "if exponent == 0x7fffu16 { return f80::from_words(0x7fffu16, 0xc000000000000000u64); }",
+         """if exponent == 0x7fffu16 {
+        if significand & 0x7fffffffffffffffu64 != 0u64 {
+            return f80::from_words(head, 0xc000000000000000u64);
+        }
+        return value;
+    }""",
          "body-postcondition"),
         ("unsafe-shift", "ceil", "(0x403eu16 - exponent)", "(0x407eu16 - exponent)", "word-definedness"),
     )
