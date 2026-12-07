@@ -4,18 +4,7 @@ import subprocess
 
 from byte_allocation_target import check_byte_allocation
 from mcp_e2e import apply_request, local, scope
-
-
-BODY = """{
-    let capacity = slice::len(dst);
-    if prefix < capacity {
-        dst[prefix] = byte;
-        prefix + 1
-    } else {
-        prefix
-    }
-}"""
-
+from stdlib_io_packages import APPEND_BYTE_BODY as BODY, APPEND_BYTE_SIGNATURE
 
 def author(client, name, version, signature, body, rules):
     workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
@@ -34,7 +23,7 @@ def author(client, name, version, signature, body, rules):
 
 def check_byte_prefix(client):
     rules = [{"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"}]
-    signature = '(dst: "&mut [U8]", prefix: Usize, byte: U8) -> Usize'
+    signature = APPEND_BYTE_SIGNATURE
     verified = author(client, "byte_storage", "1", signature, BODY, rules)
     report = client.call("verify_workspace", verified)["report"]
     assert report["ok"] and report["report"]["status"] == "VERIFIED", report

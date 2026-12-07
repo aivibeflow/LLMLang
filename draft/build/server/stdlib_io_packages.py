@@ -191,6 +191,33 @@ def split_declarations(body=SPLIT_BODY):
     ]
 
 
+APPEND_BYTE_SIGNATURE = '(dst: "&mut [U8]", prefix: Usize, byte: U8) -> Usize'
+APPEND_BYTE_BODY = """{
+    let capacity = slice::len(dst);
+    if prefix < capacity {
+        dst[prefix] = byte;
+        prefix + 1
+    } else {
+        prefix
+    }
+}"""
+
+
+def append_byte_declarations(body=APPEND_BYTE_BODY):
+    contract = {"local": "append_byte_contract"}
+    return [
+        {"op": "put_contract", "id": "append_byte_contract", "rules": [
+            {"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"},
+        ]},
+        {"op": "put_function", "id": "append_byte", "signature": APPEND_BYTE_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "append_byte_api", "name": "stdlib.append_byte",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "append_byte_api"},
+         "implementation": {"local": "append_byte"}, "expected_implementation": None},
+    ]
+
+
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
 NEXT_BODY = """{
     for item in value {
@@ -549,6 +576,7 @@ def operations():
         *filter_declarations(),
         *split_declarations(),
         *next_declarations(),
+        *append_byte_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

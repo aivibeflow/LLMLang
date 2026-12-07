@@ -26,6 +26,7 @@ from stdlib_io_packages import (
 )
 import run_timing
 from atomic_target import check_atomics
+from byte_echo_target import check_allocated_echo
 from byte_prefix_target import check_byte_prefix
 from host_threads_target import check_host_threads
 from syscall_file_abi_target import check_syscall_file_abi
@@ -2145,6 +2146,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert "stdlib.write_bytes" not in selected_exports(before)
                 run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
+                stdlib_catalog = imported
                 continue
 
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
@@ -2226,6 +2228,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert source_calls == {"builtin.join", "builtin.push"}
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
+                run_timing.scenario(check_allocated_echo, client, imported, before, artifact, stdlib_catalog)
             elif package == calculator:
                 assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
