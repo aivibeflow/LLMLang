@@ -454,7 +454,6 @@ table_records! {
         obligation_hash: (true, "obligationHash"),
         status: (true, "status"),
         toolchain_digest: (true, "toolchainDigest"),
-        evidence_ref: (true, "evidenceRef"),
         checked_at: (true, "checkedAt"),
     },
     "exports" => Export(ExportRecord) [version_hash, interface_hash] {

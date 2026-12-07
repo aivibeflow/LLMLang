@@ -2,7 +2,7 @@
 
 A solution directory under `draft/examples/` is both a package and a
 checked-in artifact: the server must import it unchanged, rebuild it, and
-reproduce its verification evidence. This page is the check-in checklist
+rerun its verification checks. This page is the check-in checklist
 for such a directory. The [example catalog](../examples/README.md) states
 the catalog rules and the
 [native package authoring guide](native-package-authoring.md) shows how the
@@ -32,14 +32,12 @@ rejects the directory when any stored byte disagrees with it.
 | `manifest.json` | Written by the commit: the storage `profile`, the `language_version`, the language component registry digest, and the exact dependency versions. |
 | Table dumps | One binary `<table>.dump` (Protobuf/LZ4 frames), one `<table>.index.json` Content Hash index, and one `<table>.json` debug ProtoJSON file per table — server commits enable the text dump by default. Add `.gitattributes` with `*.dump binary` so Git does not mangle the binary dumps. |
 | Interfaces and bindings | The public interface named `<package>.main` and its binding to the entry implementation, plus any library interfaces. |
-| `verification/` | Required whenever `verification_runs.json` has rows: the evidence reports named `verification/<sha256>.json`, exactly as the commit wrote them. See [evidence lifecycle](#evidence-lifecycle). |
+| Verification tables | Keep the `verification_obligations` and `verification_runs` tables and indexes emitted by commit. See [evidence lifecycle](#evidence-lifecycle). |
 | `README.md` | The requirement-to-code mapping and honest verification status per the catalog rules. |
 
-A package without committed verification rows has no `verification/`
-directory. [Hello World](../examples/0001-hello-world/README.md) shows a
-package with stored process-case evidence. The
-[Calculator](../examples/0003-calculator/README.md) also stores evidence
-for its formal arithmetic contracts.
+[Hello World](../examples/0001-hello-world/README.md) records process-case
+outcomes. The [Calculator](../examples/0003-calculator/README.md) also
+records outcomes for formal arithmetic contracts.
 
 ## Version identity in a shared catalog
 
@@ -66,33 +64,23 @@ directory under a live daemon; see
 
 ## Evidence lifecycle
 
-Every `verify_workspace` call and every `commit_workspace` attempt that
-produces check outcomes writes one evidence report into the server's state
-directory at `verification/<sha256>.json`, where the name is the SHA-256
-digest of the report bytes. A rejected commit keeps its report and evidence
-in the open workspace. Each `verification_runs` row carries the
-`evidence_ref`, the `toolchain_digest`, and the `checked_at` timestamp.
-`commit_workspace` copies every referenced file into the staged package,
-verifying each copy against its digest, and `import_package` reads every
-referenced file again, checks the digest against the file name, and copies
-the evidence into the importing server's state directory.
+A verification or commit attempt records outcomes in the workspace.
+`verification_runs` rows identify the obligation, outcome status,
+toolchain digest, and check time. `commit_workspace` publishes the rows
+with the package tables, and `import_package` exposes the recorded
+outcomes through snapshot resources.
 
 ```mermaid
 flowchart LR
-    V["verify_workspace or commit_workspace records outcomes"] --> E["Evidence JSON in the state directory: verification/&lt;sha256&gt;.json"]
-    E --> R["verification_runs rows carry evidence_ref"]
-    R --> P["commit_workspace copies each referenced file into the package"]
-    P --> I["import_package reads each file and verifies its digest against the name"]
-    I --> S["Evidence registered in the importing server state"]
+    V["Verify workspace or attempt commit"] --> R["Workspace verification runs"]
+    V --> D["Detailed workspace report"]
+    R --> P["Commit publishes run tables"]
+    P --> I["Import exposes snapshot run rows"]
 ```
 
-The consequence for check-ins is strict: a `verification_runs.json` with
-rows but a missing or renamed `verification/` file fails `import_package`
-with an I/O error (`No such file or directory`) — *observed* when the
-experiment checked in its package without the evidence directory and fixed
-by committing the three `verification/<sha256>.json` files. The directory
-is part of the package, not build output: never add it to `.gitignore`,
-never regenerate it by hand.
+The workspace verification resource carries detailed diagnostics.
+After importing a package, open a workspace and verify it to obtain a
+fresh report.
 
 ## Import smoke test
 
@@ -101,8 +89,8 @@ confirm the round trip:
 
 1. `import_package` with the absolute directory path returns the same
    `snapshot_id` the commit produced and `verification_status:
-   "unchecked"`. Import reports that status separately from the stored
-   evidence; open a workspace and call `verify_workspace` to recheck.
+   "unchecked"`. Import reports that status separately from the recorded
+   outcomes; open a workspace and call `verify_workspace` to recheck.
 2. `build_package` with the returned `snapshot_id` and
    `target: "linux-x86_64"` reproduces the artifact, and the executable
    behaves as the README documents.

@@ -120,10 +120,9 @@ Body conformance leaves both comparison-contract fields empty. For each refineme
 | `obligation_hash` | FK to `VERIFICATION_OBLIGATIONS`. Identifies the obligation being checked. |
 | `status` | Result under the verifier profile, such as proved, conditional, disproved, inconclusive, unsupported, or tool error. Keep empirical results distinguishable from proofs. |
 | `toolchain_digest` | Digest of the actual translator and checker identities, versions, and applicable configuration. |
-| `evidence_ref` | Exact report, certificate, proof, or diagnostic artifact reference. An admission claim requires its applicable evidence to be available. |
 | `checked_at` | Time the attempt finished, used for audit and ordering runs. |
 
-Multiple attempts can belong to one obligation. Admission uses a run accepted by the applicable evidence policy. Timestamps alone establish no applicability.
+Multiple attempts can belong to one obligation. Admission requires applicable evidence accepted by the verification policy. The run summaries in the package record outcomes for audit. Timestamps alone establish no applicability.
 
 ## Data resolution and write sequences
 

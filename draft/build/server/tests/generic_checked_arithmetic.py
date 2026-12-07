@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from mcp_e2e import apply_request, local, scope, server
+from mcp_e2e import apply_request, local, read_object, scope, server
 import run_timing
 
 
@@ -219,10 +219,10 @@ def check_generic_checked_arithmetic(client):
     portable = json.loads((package / "verification_runs.json").read_text())
     assert len({row["obligationHash"] for row in portable}) == 6, portable
     assert all(row["status"] == "VERIFIED" for row in portable), portable
-    for run in portable:
-        evidence = json.loads((package / run["evidenceRef"]).read_text())
-        cases = evidence["outcomes"][run["obligationHash"]]["check"]["specializations"]
-        assert [row["integer_type"] for row in cases] == list(INTEGER_TYPES), cases
+    uri = f"llmlang://workspace/{workspace['workspace_id']}/verification/{revision['expected_revision']}"
+    committed_report = read_object(client, uri)
+    assert committed_report["report"]["report"]["generic_arithmetic_checks"] == inline
+    assert set(committed_report["run_ids"]) <= {run["runId"] for run in portable}
 
     evidence = verify_specializations(client, package)
     assert evidence["status"] == "VERIFIED", evidence

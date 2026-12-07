@@ -233,6 +233,14 @@ def read_object(client, uri):
     return json.loads(result["contents"][0]["text"])
 
 
+def published_verification_runs(package):
+    package = Path(package)
+    runs = json.loads((package / "verification_runs.json").read_text())
+    obligations = {row["obligationHash"]: row for row in
+                   json.loads((package / "verification_obligations.json").read_text())}
+    return [(run, obligations[run["obligationHash"]]) for run in runs]
+
+
 def check_scalar_source(client):
     workspace = create(client, "source")
     workspace_id = workspace["workspace_id"]
@@ -820,14 +828,16 @@ def check_committed_library(client, executable, root):
     assert all("profile" not in row and "typedSignature" not in row for row in json.loads((package / "contracts.json").read_text()))
     runs = json.loads((package / "verification_runs.json").read_text())
     obligations = json.loads((package / "verification_obligations.json").read_text())
-    assert len(runs) == 4 and len({run["evidenceRef"] for run in runs}) == 2, runs
+    assert len(runs) == 4 and len({run["checkedAt"] for run in runs}) == 2, runs
+    assert {run["runId"] for run in runs} == set(preview["run_ids"] + final_report["run_ids"]), runs
     assert {row["kind"] for row in obligations} == {"body_conformance", "public_refinement"}
     assert {run["obligationHash"] for run in runs} == {row["obligationHash"] for row in obligations}
     for run in runs:
-        evidence = package / run["evidenceRef"]
-        report = evidence.read_bytes()
-        assert hashlib.sha256(report).hexdigest() == evidence.stem
-        assert json.loads(report)["outcomes"][run["obligationHash"]]["status"] == run["status"]
+        assert set(run) == {"runId", "obligationHash", "status", "toolchainDigest", "checkedAt"}, run
+        assert run["status"] == "VERIFIED" and run["checkedAt"].isdecimal(), run
+        payload = ["llmlang-verification-run/v2", run["obligationHash"], run["status"],
+                   run["toolchainDigest"], run["checkedAt"]]
+        assert run["runId"] == hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
     with server(executable, root / "reloaded") as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]

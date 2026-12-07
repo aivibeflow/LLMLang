@@ -842,7 +842,6 @@ erDiagram
         hash obligation_hash FK
         text status
         hash toolchain_digest
-        text evidence_ref
         timestamp checked_at
     }
     VERSIONS ||--o{ BINDINGS : selects
@@ -1216,6 +1215,23 @@ OS and bindings, while the language definition supplies predicate semantics.
 A target-specific obligation uses the exact target, binding and provider
 selected by the build. Shared checked scalar bodies currently feed both
 proof generation and the Rust emitter.
+
+Express caller requirements in the applicable contracts and check portable
+bodies against the language semantics. Correct compilation under those
+semantics and the selected ABI is part of the toolchain trust boundary.
+A platform-specific check identifies the exact implementation and its
+applicable architecture, OS and ABI.
+
+The package stores verification attempts in `verification_runs`. Each
+row requires a SHA-256 `run_id` as its primary key, a SHA-256
+`obligation_hash` referencing the obligation table, a text `status`, a
+SHA-256 `toolchain_digest`, and `checked_at` as decimal nanoseconds
+since the Unix epoch. New IDs hash the ordered tuple
+`("llmlang-verification-run/v2", obligation_hash, status, toolchain_digest, checked_at)`.
+The obligation hash identifies the verification context. Run rows record
+historical outcomes. Detailed diagnostics are available through verifier
+responses and workspace reports. Import and publication use the package
+tables, and proof reuse uses separately validated server receipts.
 
 The native source boundary admits a closed set of expressions, types
 and constructors. Operations over sequences, iterators, bytes, text,
@@ -2102,5 +2118,6 @@ integration targets mediated logical read bytes.
 - [ADR-066 — Declare package constants and closed enums (proposed)](adr/066-closed-enums.md)
 - [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
+- [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
