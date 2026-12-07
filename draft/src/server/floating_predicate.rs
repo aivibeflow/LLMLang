@@ -190,6 +190,11 @@ impl Parser<'_, '_> {
                 let word = self.formula.typed(word.clone(), Kind(integer))?;
                 Ok(Term::new(Kind(float), word.bits))
             }
+            ("f80_from_words", [head, significand]) => {
+                let head = self.formula.typed(head.clone(), Kind("U16"))?;
+                let significand = self.formula.typed(significand.clone(), Kind("U64"))?;
+                self.formula.f80_words("from_canonical_words", &[head, significand])
+            }
             ("shift_left" | "shift_right", [value, Expr::Literal(count)]) if count.integer => {
                 let count = count
                     .spelling

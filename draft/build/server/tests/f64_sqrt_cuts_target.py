@@ -90,4 +90,3 @@ def check_f64_sqrt_cuts(client):
     assert refused["code"] == "VerificationFailed", refused
     assert any(row["kind"]=="body-postcondition" and row["function"]["impl_hash"]==edited["identities"]["root"]
                for row in refused["verification"]["failures"]), refused
-

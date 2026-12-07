@@ -735,6 +735,10 @@ Preconditions read the parameter names. Postconditions can also read
 | Predicate expression | Meaning |
 | --- | --- |
 | `bits(x)` | The exact unsigned word for `F16`, `F32`, `F64`, or an FP8 value. |
+| `canonical_bits(x)` | `F32` or `F64` bits, with each NaN mapped to the format’s positive canonical quiet NaN. |
+| `f16_from_bits(x)`, `f32_from_bits(x)`, `f64_from_bits(x)` | Interpret the matching unsigned word as a floating-point encoding. |
+| `f80_from_words(exponent, significand)` | Interpret the `U16` sign and exponent word and the `U64` significand as in `f80::from_words`. |
+| `shift_left(x, n)`, `shift_right(x, n)` | Shift a fixed-width word by a nonnegative literal count smaller than the width. |
 | `is_finite(x)`, `is_nan(x)` | Classification according to the operand's format. |
 | `abs(x)` | Clear the sign bit. |
 | `checked_integral_conversion(x, result)` | A fixed-width integer option contains the exact integer when the `F80` input fits. Other inputs produce `None`. |
