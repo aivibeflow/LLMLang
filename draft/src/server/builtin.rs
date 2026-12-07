@@ -1106,6 +1106,11 @@ pub(super) mod host_thread {
                     "() -> Bool effects(suspends, movable)",
                     "return_the_current_movable_fiber_to_its_original_worker_once",
                 ),
+                "task_fiber_offload_libc_i64" => (
+                    "task_fiber_offload_libc_i64", &["entry"],
+                    "(entry: ThreadEntryI64) -> Option<BlockingResultI64> effects(suspends, movable)",
+                    "park_a_migrated_fiber_until_owned_foreign_work_settles_and_collect_libc_errno",
+                ),
                 "task_run_movable_fiber_i64" => (
                     "task_run_movable_fiber_i64", &["entry"],
                     "(entry: FiberEntryI64) -> Option<I64>",
@@ -1465,7 +1470,9 @@ pub(super) mod host_thread {
                         "task condition wait requires a one-argument predicate and consumer",
                     ));
                 }
-                "task_offload_i64" | "task_offload_libc_i64" if arguments[0] != Some((0, true)) => {
+                "task_offload_i64" | "task_offload_libc_i64" | "task_fiber_offload_libc_i64"
+                    if arguments[0] != Some((0, true)) =>
+                {
                     return Err(validation(
                         "task offload requires a zero-argument move closure making one direct call",
                     ));
@@ -1494,7 +1501,7 @@ pub(super) mod host_thread {
         }
 
         pub fn uses_libc_errno(self) -> bool {
-            self.name == "task_offload_libc_i64"
+            matches!(self.name, "task_offload_libc_i64" | "task_fiber_offload_libc_i64")
         }
 
         pub fn lower(self, arguments: &Punctuated<Expr, Token![,]>) -> Expr {
@@ -1507,6 +1514,10 @@ pub(super) mod host_thread {
                     }
                     false
                 })
+            } else if self.name == "task_fiber_offload_libc_i64" {
+                parse_quote!(__llmlang_local_tasks::task_fiber_offload_with_errno_i64(
+                    #(#args),*, crate::__llmlang_thread_errno_slot
+                ))
             } else if self.uses_libc_errno() {
                 parse_quote!(__llmlang_local_tasks::task_offload_with_errno_i64(
                     #(#args),*, crate::__llmlang_thread_errno_slot

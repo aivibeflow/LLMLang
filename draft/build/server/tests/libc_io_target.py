@@ -81,7 +81,7 @@ def run_interrupted_io(root, output, optimize):
     source = Path(__file__).with_name("fixtures") / "posix_interrupt_io.c"
     level = "O3" if optimize else "O0"
     binary = root / f"posix_interrupt_io_{level}"
-    with step("command", f"compile-posix-interrupt-io-{level}"):
+    with step("compiler", f"cc-posix-interrupt-io-{level}"):
         subprocess.run([
             "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
             f"-{level}", "-include", output["header"],
@@ -93,13 +93,16 @@ def run_interrupted_io(root, output, optimize):
 
 def run_atomic_pipe_write(root, output, optimize):
     source = Path(__file__).with_name("fixtures") / "posix_atomic_pipe_write.c"
-    binary = root / "posix_atomic_pipe_write"
-    subprocess.run([
-        "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
-        "-O2" if optimize else "-O0", "-include", output["header"],
-        source, output["artifact"], "-o", binary,
-    ], check=True, timeout=30)
-    subprocess.run([binary], check=True, timeout=10)
+    level = "O3" if optimize else "O0"
+    binary = root / f"posix_atomic_pipe_write_{level}"
+    with step("compiler", f"cc-posix-atomic-pipe-write-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror",
+            f"-{level}", "-include", output["header"],
+            source, output["artifact"], "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-posix-atomic-pipe-write-{level}"):
+        subprocess.run([binary], check=True, timeout=10)
 
 
 def check_export_table(client, libc):
