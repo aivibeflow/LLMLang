@@ -90,8 +90,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
     let (target, receiver, arity, needs_std) = match name {
         "len" => ("<[_]>::len", Slice, 0, false),
         "is_empty" => ("<[_]>::is_empty", Slice, 0, false),
-        "to_vec" => ("<[_]>::to_vec", Slice, 0, true),
-        "extend_from_slice" => ("Vec::extend_from_slice", Mutable, 1, true),
         "push" => ("LlmlangPush::push", Mutable, 1, true),
         "push_str" => ("String::push_str", Mutable, 1, true),
         "to_owned" => ("llmlang_owned_text", Shared, 0, true),

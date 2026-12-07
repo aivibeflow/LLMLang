@@ -1526,6 +1526,14 @@ pub(super) fn buffer_proof_requirements<'a>(
                 && rule["predicate"].as_str().is_some_and(|predicate| {
                     predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_byte_sequences(")
+                        || predicate.starts_with("clones_sequence(")
+                        || predicate.starts_with("copies_sequence(")
+                        || predicate.starts_with("appends_clones_in_order(")
+                        || predicate.starts_with("moves_to_vector_tail(")
+                        || predicate.starts_with("copies_sequence(")
+                        || predicate.starts_with("clones_sequence(")
+                        || predicate.starts_with("appends_clones_in_order(")
+                        || predicate.starts_with("moves_to_vector_tail(")
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
@@ -1730,6 +1738,312 @@ fn byte_join_job(
     Ok(Some(result))
 }
 
+fn vector_copy_job(
+    package: &Package,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    boundaries: &Boundaries<'_>,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    use quote::ToTokens;
+    use syn::parse_quote;
+
+    let Some([item]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let Some([input]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(item), Some(name)) = (item.as_str(), input["name"].as_str()) else {
+        return Ok(None);
+    };
+    let [rule] = rules else { return Ok(None); };
+    let clone_bound = input["type"] == format!("CloneSequence<{item}>");
+    let copy_bound = input["type"] == format!("CopySequence<{item}>");
+    let predicate = if clone_bound { "clones_sequence" } else { "copies_sequence" };
+    if !(clone_bound || copy_bound)
+        || signature["result"] != format!("Vector<{item}>")
+        || rule["kind"] != "ensures" || rule["predicate"] != format!("{predicate}({name})")
+        || !rule["check_boundary"].is_null()
+        || source.len() > MAX_SOURCE_BYTES || matches!(name, "output" | "element" | "Err")
+        || !["slice::len", "allocation::values", "allocation::push", "allocation::into_values"]
+            .into_iter().all(|op| super::native::collection_operation_is_intrinsic(
+                op, &package.manifest.language_version, catalog,
+            ))
+    {
+        return Ok(None);
+    }
+    if clone_bound && !super::native::collection_operation_is_intrinsic(
+        super::native::VALUE_CLONE, &package.manifest.language_version, catalog,
+    ) {
+        return Ok(None);
+    }
+    let Some(trap) = boundaries.rows.iter().find(|row| {
+        row["status"] == "ASSUMED" && row["primitive"] == "builtin__trap"
+            && row["primitive_contract"]["requires"] == json!([])
+            && row["primitive_contract"]["outcomes"] == json!([{"kind": "aborts_process"}])
+            && records_call_from(row, implementation)
+    }) else { return Ok(None); };
+    let Some(trap_impl) = trap["implementation_hash"].as_str() else { return Ok(None); };
+    if !boundaries.dependencies.get(implementation).is_some_and(|deps| {
+        deps.len() == 1 && deps.contains(trap_impl)
+    }) {
+        return Ok(None);
+    }
+
+    let input: syn::Ident = syn::parse_str(name).map_err(|_| unsupported())?;
+    let Ok(mut body) = syn::parse_str::<Block>(source) else { return Ok(None); };
+    let [_, Stmt::Expr(Expr::ForLoop(copy), None), _] = body.stmts.as_mut_slice()
+    else { return Ok(None); };
+    let [Stmt::Expr(Expr::If(push), None)] = copy.body.stmts.as_mut_slice()
+    else { return Ok(None); };
+    let Expr::Let(binding) = push.cond.as_mut() else { return Ok(None); };
+    let Expr::Call(call) = binding.expr.as_mut() else { return Ok(None); };
+    let Some(value) = call.args.iter_mut().nth(1) else { return Ok(None); };
+    let value = std::mem::replace(value, parse_quote!(__copied_element));
+    let expected: Block = parse_quote!({
+        let mut output = allocation::values(slice::len(#input));
+        for element in #input {
+            if let Err(_) = allocation::push(&mut output, __copied_element) { builtin::trap(); }
+        }
+        allocation::into_values(output)
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Ok(None);
+    }
+    let spelling = value.to_token_stream().to_string();
+    let (element, first, model) = if clone_bound {
+        let element: Expr = parse_quote!(value::clone(element));
+        let first: Expr = parse_quote!(value::clone(&#input[0]));
+        (element, first, "(clone_at ordinal (input source_index))")
+    } else {
+        let element: Expr = parse_quote!(*element);
+        let first: Expr = parse_quote!(#input[0]);
+        (element, first, "(input source_index)")
+    };
+    let index = if spelling == element.to_token_stream().to_string() {
+        "processed"
+    } else if spelling == first.to_token_stream().to_string() {
+        "0"
+    } else {
+        return Ok(None);
+    };
+    // Opaque clone returns may depend on the input and the call ordinal.
+    // The source shape admits one clone inside each push, no clones on
+    // reservation failure, and no further calls after an unwinding clone.
+    // Each successful push preserves all earlier cells of both projections.
+    let query = format!(
+        "(declare-sort Element 0)
+         (declare-const count Int)
+         (declare-const processed Int)
+         (declare-const probe Int)
+         (declare-fun input (Int) Element)
+         (declare-fun clone_at (Int Element) Element)
+         (declare-fun prefix (Int) Element)
+         (declare-fun trace (Int) Int)
+         (define-fun model ((ordinal Int) (source_index Int)) Element {model})
+         (define-fun after ((i Int)) Element (ite (= i processed) (model processed {index}) (prefix i)))
+         (define-fun after_trace ((i Int)) Int (ite (= i processed) {index} (trace i)))
+         (assert (and (<= 0 processed count) (<= count 18446744073709551615)))
+         (assert (=> (and (<= 0 probe) (< probe processed))
+           (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))
+         (assert (or
+           (and (< processed count)
+             (not (and (<= (+ processed 1) count)
+                       (=> (and (<= 0 probe) (<= probe processed))
+                           (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))
+           (and (= processed count) (<= 0 probe) (< probe count)
+             (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))"
+    );
+    let mut job = sequence_job(check, implementation, rule, query, None);
+    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    Ok(Some(job))
+}
+
+fn vector_extend_job(
+    version: &str,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    use quote::ToTokens;
+    use super::native::{collection_operation_is_intrinsic, VALUE_CLONE, VECTOR_PUSH, VECTOR_RESERVE};
+    use syn::parse_quote;
+
+    let Some([item]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let Some([output, input]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(item), Some(dst), Some(src)) = (
+        item.as_str(), output["name"].as_str(), input["name"].as_str(),
+    ) else {
+        return Ok(None);
+    };
+    let [rule] = rules else { return Ok(None); };
+    if output["type"] != format!("MutVector<{item}>")
+        || input["type"] != format!("CloneSequence<{item}>") || signature["result"] != "Unit"
+        || rule["kind"] != "ensures" || rule["predicate"] != format!("appends_clones_in_order({dst}, {src})")
+        || !rule["check_boundary"].is_null() || source.len() > MAX_SOURCE_BYTES
+        || dst == src || [dst, src].contains(&"element")
+        || !["slice::len", VECTOR_RESERVE, VECTOR_PUSH, VALUE_CLONE]
+            .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+    {
+        return Ok(None);
+    }
+
+    let dst: syn::Ident = syn::parse_str(dst).map_err(|_| unsupported())?;
+    let src: syn::Ident = syn::parse_str(src).map_err(|_| unsupported())?;
+    let Ok(mut body) = syn::parse_str::<Block>(source) else { return Ok(None); };
+    let [_, Stmt::Expr(Expr::ForLoop(copy), None)] = body.stmts.as_mut_slice()
+    else { return Ok(None); };
+    let [Stmt::Expr(write, Some(_))] = copy.body.stmts.as_mut_slice()
+    else { return Ok(None); };
+    let (value, overwrites_prefix) = match write {
+        Expr::Call(push) => (push.args.iter_mut().nth(1), false),
+        Expr::Assign(write) => (Some(write.right.as_mut()), true),
+        _ => return Ok(None),
+    };
+    let Some(value) = value else { return Ok(None); };
+    let value = std::mem::replace(value, parse_quote!(__cloned_element));
+    let write: Expr = if overwrites_prefix {
+        parse_quote!(#dst[0] = __cloned_element)
+    } else {
+        parse_quote!(vector::push(#dst, __cloned_element))
+    };
+    let expected: Block = parse_quote!({
+        vector::reserve(#dst, slice::len(#src));
+        for element in #src { #write; }
+    });
+    if body.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Ok(None);
+    }
+    let element: Expr = parse_quote!(value::clone(element));
+    let first: Expr = parse_quote!(value::clone(&#src[0]));
+    let spelling = value.to_token_stream().to_string();
+    let input_index = if spelling == element.to_token_stream().to_string() {
+        "processed"
+    } else if spelling == first.to_token_stream().to_string() {
+        "0"
+    } else {
+        return Ok(None);
+    };
+    // A successful reservation preserves all existing elements and makes room
+    // for the whole suffix. Each push moves exactly the one result obtained
+    // from the observed clone, so earlier elements and calls stay unchanged.
+    let (slot, written_length) = if overwrites_prefix { ("0", "used") } else { ("used", "(+ used 1)") };
+    let query = format!(
+        "(declare-sort Element 0)
+         (declare-const initial Int)
+         (declare-const count Int)
+         (declare-const processed Int)
+         (declare-const probe Int)
+         (declare-fun before (Int) Element)
+         (declare-fun input (Int) Element)
+         (declare-fun clone_at (Int Element) Element)
+         (declare-fun contents (Int) Element)
+         (declare-fun trace (Int) Int)
+         (define-fun used () Int (+ initial processed))
+         (define-fun appended ((i Int)) Element (clone_at (- i initial) (input (- i initial))))
+         (define-fun after ((i Int)) Element
+           (ite (= i {slot}) (clone_at processed (input {input_index})) (contents i)))
+         (define-fun after_trace ((i Int)) Int (ite (= i processed) {input_index} (trace i)))
+         (assert (and (<= 0 initial) (<= 0 processed count) (<= (+ initial count) 18446744073709551615)))
+         (assert (=> (and (<= 0 probe) (< probe initial)) (= (contents probe) (before probe))))
+         (assert (=> (and (<= initial probe) (< probe used)) (= (contents probe) (appended probe))))
+         (assert (=> (and (<= 0 probe) (< probe processed)) (= (trace probe) probe)))
+         (assert (or
+           (and (< processed count)
+             (not (and (= {written_length} (+ used 1))
+                       (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe)))
+                       (=> (and (<= initial probe) (<= probe used)) (= (after probe) (appended probe)))
+                       (=> (and (<= 0 probe) (<= probe processed)) (= (after_trace probe) probe)))))
+           (and (= processed count)
+                (not (and (= used (+ initial count))
+                          (=> (and (<= 0 probe) (< probe initial)) (= (contents probe) (before probe)))
+                          (=> (and (<= initial probe) (< probe used)) (= (contents probe) (appended probe)))
+                          (=> (and (<= 0 probe) (< probe count)) (= (trace probe) probe)))))))"
+    );
+    Ok(Some(sequence_job(check, implementation, rule, query, None)))
+}
+
+fn vector_push_job(
+    version: &str,
+    implementation: &str,
+    check: &Value,
+    rules: &[&Value],
+    signature: &Value,
+    source: &str,
+    catalog: &super::native::Catalog,
+) -> Result<Option<Value>> {
+    use quote::ToTokens;
+    use super::native::{collection_operation_is_intrinsic, VECTOR_PUSH, VECTOR_RESERVE};
+    use syn::parse_quote;
+
+    let Some([item]) = signature["type_parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let Some([vector, value]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    let (Some(item), Some(dst), Some(input)) = (
+        item.as_str(), vector["name"].as_str(), value["name"].as_str(),
+    ) else {
+        return Ok(None);
+    };
+    let [rule] = rules else { return Ok(None); };
+    if vector["type"] != format!("MutVector<{item}>")
+        || value["type"] != item || signature["result"] != "Unit"
+        || rule["kind"] != "ensures" || rule["predicate"] != format!("moves_to_vector_tail({dst}, {input})")
+        || !rule["check_boundary"].is_null() || source.len() > MAX_SOURCE_BYTES || dst == input
+        || ![VECTOR_RESERVE, VECTOR_PUSH]
+            .into_iter().all(|op| collection_operation_is_intrinsic(op, version, catalog))
+    {
+        return Ok(None);
+    }
+    let dst: syn::Ident = syn::parse_str(dst).map_err(|_| unsupported())?;
+    let input: syn::Ident = syn::parse_str(input).map_err(|_| unsupported())?;
+    let Ok(body) = syn::parse_str::<Block>(source) else { return Ok(None); };
+    let append: Block = parse_quote!({
+        vector::reserve(#dst, 1);
+        vector::push(#dst, #input);
+    });
+    let overwrite: Block = parse_quote!({
+        vector::reserve(#dst, 1);
+        #dst[0] = #input;
+    });
+    let body = body.to_token_stream().to_string();
+    let (slot, written_length) = if body == append.to_token_stream().to_string() {
+        ("initial", "(+ initial 1)")
+    } else if body == overwrite.to_token_stream().to_string() {
+        ("0", "initial")
+    } else {
+        return Ok(None);
+    };
+    // Reservation itself preserves the old vector. The unchanged value is
+    // consumed once when the checked operation writes to the selected cell.
+    let query = format!(
+        "(declare-sort Element 0)
+         (declare-const initial Int)
+         (declare-const probe Int)
+         (declare-const value Element)
+         (declare-fun before (Int) Element)
+         (define-fun after ((i Int)) Element (ite (= i {slot}) value (before i)))
+         (assert (and (<= 0 initial) (< initial 18446744073709551615)))
+         (assert (not (and (= {written_length} (+ initial 1))
+                           (= (after initial) value)
+                           (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))"
+    );
+    Ok(Some(sequence_job(check, implementation, rule, query, None)))
+}
+
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
     package: &Package,
@@ -1790,6 +2104,25 @@ pub(super) fn job(
             if let Some(job) = super::filter_proof::job(&signature, source, implementation, check, rules)? {
                 return Ok(Some(job));
             }
+        }
+    }
+    if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
+        if !boundaries.dependencies.contains_key(implementation) {
+            if let Some(job) = vector_extend_job(
+                &package.manifest.language_version, implementation, check, rules, &signature, source, catalog,
+            )? {
+                return Ok(Some(job));
+            }
+            if let Some(job) = vector_push_job(
+                &package.manifest.language_version, implementation, check, rules, &signature, source, catalog,
+            )? {
+                return Ok(Some(job));
+            }
+        }
+        if let Some(job) = vector_copy_job(
+            package, implementation, check, rules, &signature, source, boundaries, catalog,
+        )? {
+            return Ok(Some(job));
         }
     }
     if signature.get("type_parameters").is_none() {

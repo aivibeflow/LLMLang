@@ -60,7 +60,7 @@ def echo_allocation_edits(client, workspace, baseline_files, stdlib_version, *, 
     main, = (row for row in functions if row["implHash"] == old)
     assert ("builtin::join(args, &b' ')" in main["canonicalBody"]
             or "stdlib::join(args, b' ')" in main["canonicalBody"])
-    assert "builtin::push" in main["canonicalBody"]
+    assert "builtin::push" in main["canonicalBody"] or "stdlib::push_value" in main["canonicalBody"]
     signature, = (
         row["functionSignatureContent"] for row in json.loads(baseline_files["function_signatures.json"])
         if row["functionSignatureHash"] == main["functionSignatureHash"]

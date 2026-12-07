@@ -276,8 +276,14 @@ pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
     collection_operation_is_intrinsic(SLICE_LEN, version, catalog)
 }
 
-pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+fn collection_operation_supported(name: &str, version: &str) -> bool {
     version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || version == llmlang_spg::UNSIGNED_LANGUAGE_VERSION
+            && matches!(name, VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH)
+}
+
+pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+    collection_operation_supported(name, version)
         && name.split_once("::").is_some_and(|(namespace, symbol)| {
             !catalog.values().any(|binding| {
                 binding.pin.name.rsplit_once('.') == Some((namespace, symbol))
@@ -347,6 +353,10 @@ pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
 pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
 pub(super) const ITERATOR_INTO_ITER: &str = "iterator::into_iter";
+pub(super) const VALUE_CLONE: &str = "value::clone";
+const VECTOR_NEW: &str = "vector::new";
+pub(super) const VECTOR_RESERVE: &str = "vector::reserve";
+pub(super) const VECTOR_PUSH: &str = "vector::push";
 
 fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
@@ -356,6 +366,10 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
         OPTION_TAKE => Some(("take", 1)),
         ITERATOR_FROM_FN => Some(("from_fn", 1)),
         ITERATOR_INTO_ITER => Some(("into_iter", 1)),
+        VALUE_CLONE => Some(("clone", 1)),
+        VECTOR_NEW => Some(("new", 0)),
+        VECTOR_RESERVE => Some(("reserve", 2)),
+        VECTOR_PUSH => Some(("push", 2)),
         _ => None,
     }
 }
@@ -2168,7 +2182,7 @@ impl VisitMut for Lower<'_> {
             return;
         }
         if let Some((method, arity)) = collection_operation(&name).filter(|_| {
-            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            collection_operation_supported(&name, self.language_version)
                 && !self.calls.contains_key(&name)
         }) {
             if call.args.len() != arity {
@@ -2187,6 +2201,14 @@ impl VisitMut for Lower<'_> {
             } else if name == ITERATOR_INTO_ITER {
                 let value = &call.args[0];
                 *expr = parse_quote!(core::iter::IntoIterator::into_iter(#value));
+            } else if name == VALUE_CLONE {
+                let value = &call.args[0];
+                *expr = parse_quote!(core::clone::Clone::clone(#value));
+            } else if matches!(name.as_str(), VECTOR_NEW | VECTOR_RESERVE | VECTOR_PUSH) {
+                self.requirements.requires_std = true;
+                let operation = format_ident!("{method}");
+                let args = &call.args;
+                *expr = parse_quote!(Vec::#operation(#args));
             } else {
                 let method = format_ident!("{method}");
                 let args = &call.args;
@@ -2501,11 +2523,11 @@ fn borrowed_parameters(signature: &Value) -> BTreeMap<usize, ArgumentBorrow> {
     signature["parameters"].as_array().into_iter().flatten().enumerate()
         .filter_map(|(index, parameter)| {
             let kind = parameter["type"].as_str()?;
-            let borrow = if kind.starts_with("Sequence<") {
+            let borrow = if ["Sequence<", "CopySequence<", "CloneSequence<"].into_iter().any(|prefix| kind.starts_with(prefix)) {
                 ArgumentBorrow::Slice
             } else if kind.starts_with("MutSequence<") {
                 ArgumentBorrow::MutableSlice
-            } else if kind.starts_with("MutIterator<") {
+            } else if kind.starts_with("MutIterator<") || kind.starts_with("MutVector<") {
                 ArgumentBorrow::Exclusive
             } else if kind.starts_with("FixedInteger<") {
                 ArgumentBorrow::Shared
@@ -2605,6 +2627,21 @@ fn generic_library_type(
             Ok(parse_quote!((#left, #right)))
         }
         ("Sequence", [element]) if parameter => Ok(parse_quote!(&[#element])),
+        ("CopySequence" | "CloneSequence", [element])
+            if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+        {
+            Ok(parse_quote!(&[#element]))
+        }
+        ("Vector", [element])
+            if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+        {
+            Ok(parse_quote!(Vec<#element>))
+        }
+        ("MutVector", [element])
+            if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+        {
+            Ok(parse_quote!(&mut Vec<#element>))
+        }
         ("MutSequence", [element])
             if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
         {
@@ -3152,14 +3189,29 @@ pub(super) fn lower(
         let variables = generic_variables(&signature)?;
         let slice_item = slice_iterator_item(&signature["result"])
             .and_then(|item| variables.iter().find(|variable| *variable == item));
+        let generic_parameters = variables.iter().map(|variable| {
+            let sequence_requires = |capability| {
+                version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && parameters.iter().any(|parameter| {
+                        parameter["type"] == format!("{capability}Sequence<{variable}>")
+                    })
+            };
+            if sequence_requires("Copy") {
+                quote!(#variable: Copy)
+            } else if sequence_requires("Clone") {
+                quote!(#variable: Clone)
+            } else {
+                quote!(#variable)
+            }
+        });
         let generics = if slice_item.is_some() {
-            Some(quote!(<'slice, #(#variables),*>))
+            Some(quote!(<'slice, #(#generic_parameters),*>))
         } else if let Some(variable) = generic_arithmetic(package, row, &signature) {
             checked_arithmetic = true;
             let name = format_ident!("{variable}");
             Some(quote!(<#name: LlmlangChecked<Integer = #name> + Copy>))
         } else {
-            (!variables.is_empty()).then(|| quote!(<#(#variables),*>))
+            (!variables.is_empty()).then(|| quote!(<#(#generic_parameters),*>))
         };
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
             requirements.managed_regions |= kind.get("managed_region").is_some();

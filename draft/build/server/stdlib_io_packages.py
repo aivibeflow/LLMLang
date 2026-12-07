@@ -9,10 +9,10 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.20"
+VERSION = "0.9.21"
 DEPENDENCIES = {
-    "builtin": "0.4.14",
-    "syscalls": "v6.12-21",
+    "builtin": "0.4.15",
+    "syscalls": "v6.12-22",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -284,6 +284,82 @@ def join_bytes_declarations(body=JOIN_BYTES_BODY):
          "public_contract": contract},
         {"op": "bind", "interface": {"local": "join_bytes_api"},
          "implementation": {"local": "join_bytes"}, "expected_implementation": None},
+    ]
+
+
+TO_VEC_SIGNATURE = "<T>(value: CloneSequence<T>) -> Vector<T>"
+TO_VEC_BODY = """{
+    let mut output = allocation::values(slice::len(value));
+    for element in value {
+        if let Err(_) = allocation::push(&mut output, value::clone(element)) { builtin::trap(); }
+    }
+    allocation::into_values(output)
+}"""
+
+
+def to_vec_declarations(body=TO_VEC_BODY, *, copy_only=False):
+    contract = {"local": "to_vec_contract"}
+    signature = TO_VEC_SIGNATURE
+    predicate = "clones_sequence(value)"
+    if copy_only:
+        signature = signature.replace("CloneSequence", "CopySequence")
+        predicate = "copies_sequence(value)"
+    return [
+        {"op": "put_contract", "id": "to_vec_contract", "rules": [{
+            "kind": "ensures", "predicate": predicate,
+        }]},
+        {"op": "put_function", "id": "to_vec", "signature": signature,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "to_vec_api", "name": "stdlib.to_vec",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "to_vec_api"},
+         "implementation": {"local": "to_vec"}, "expected_implementation": None},
+    ]
+
+
+EXTEND_FROM_SLICE_SIGNATURE = "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"
+EXTEND_FROM_SLICE_BODY = """{
+    vector::reserve(output, slice::len(source));
+    for element in source {
+        vector::push(output, value::clone(element));
+    }
+}"""
+
+
+def extend_from_slice_declarations(body=EXTEND_FROM_SLICE_BODY):
+    contract = {"local": "extend_from_slice_contract"}
+    return [
+        {"op": "put_contract", "id": "extend_from_slice_contract", "rules": [{
+            "kind": "ensures", "predicate": "appends_clones_in_order(output, source)",
+        }]},
+        {"op": "put_function", "id": "extend_from_slice", "signature": EXTEND_FROM_SLICE_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "extend_from_slice_api", "name": "stdlib.extend_from_slice",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "extend_from_slice_api"},
+         "implementation": {"local": "extend_from_slice"}, "expected_implementation": None},
+    ]
+
+
+PUSH_VALUE_SIGNATURE = "<T>(output: MutVector<T>, value: T) -> Unit"
+PUSH_VALUE_BODY = """{
+    vector::reserve(output, 1);
+    vector::push(output, value);
+}"""
+
+
+def push_value_declarations(body=PUSH_VALUE_BODY):
+    contract = {"local": "push_value_contract"}
+    return [
+        {"op": "put_contract", "id": "push_value_contract", "rules": [{
+            "kind": "ensures", "predicate": "moves_to_vector_tail(output, value)",
+        }]},
+        {"op": "put_function", "id": "push_value", "signature": PUSH_VALUE_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "push_value_api", "name": "stdlib.push_value",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "push_value_api"},
+         "implementation": {"local": "push_value"}, "expected_implementation": None},
     ]
 
 
@@ -648,6 +724,9 @@ def operations():
         *append_byte_declarations(),
         *copy_bytes_declarations(),
         *join_bytes_declarations(),
+        *to_vec_declarations(),
+        *extend_from_slice_declarations(),
+        *push_value_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

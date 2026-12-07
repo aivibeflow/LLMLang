@@ -441,6 +441,27 @@ when empty. A live prefix borrow prevents mutation or release of the
 owner. Dropping the owner releases the remaining initialized values
 and the reserved storage.
 
+The generic parameters `CopySequence<T>` and `CloneSequence<T>` take
+shared slices and require `T: Copy` or `T: Clone`, respectively. A
+caller may pass an array, a slice, or a vector. A `Vector<T>` result
+owns its elements. The ordinary `stdlib::to_vec` reserves a fresh
+vector and applies `value::clone` once per input element in order.
+LLMLang derives ordinary cloning for native Copyable records. The
+historical intrinsic uses Rust's slice specialization, which can omit
+calls to a custom Rust `Clone` implementation on a `Copy` type when
+consumed directly from a Rust host.
+
+`stdlib::extend_from_slice` takes an exclusive `MutVector<T>` and a
+shared `CloneSequence<T>`. It reserves room for the entire input before
+calling `Clone` and appends the results in order while preserving
+the existing prefix. Rust's historical slice extension has the same
+specialization caveat as the historical conversion when called directly
+with a custom Rust `Copy` type.
+
+`stdlib::push_value(output, value)` reserves one additional slot and
+moves the supplied value to the tail of the vector. This operation
+works with affine elements and does not require `Clone`.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 
@@ -454,8 +475,8 @@ the operation requires it. A mutating operation such as
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` measures the element count. `to_vec` copies the elements into an owned vector. |
-| Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
+| Array, slice, or vector | `len` measures the element count. |
+| Vector | `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `to_string` formats a `U64` in decimal. |
 | Float | Small formats have `to_f64_*` and `from_f64_*`. FP8 widens through `libm::to_f64_e4m3fn` and `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
