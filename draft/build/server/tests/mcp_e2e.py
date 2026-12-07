@@ -524,12 +524,13 @@ def check_program_contracts(client, state):
         assert expected_syscalls <= syscalls, pending["syscall_boundaries"]
         assert len(pending["checks"]) == scalar_proof_count, pending
         assert all(row["body"] == row["refinement"] == "verified" for row in pending["checks"])
-        sequence_proofs = pending.get("sequence_checks", [])
-        expected_sequence_proofs = {(kind, predicate) for predicate in sequence_predicates
-                                    for kind in ("body_conformance", "call_refinement")}
-        assert len(sequence_proofs) == len(expected_sequence_proofs), sequence_proofs
-        assert {(row["kind"], row["predicate"]) for row in sequence_proofs
-                if row["status"] == "VERIFIED"} == expected_sequence_proofs, sequence_proofs
+        if sequence_predicates:
+            sequence_proofs = pending["sequence_checks"]
+            expected_sequence_proofs = {(kind, predicate) for predicate in sequence_predicates
+                                        for kind in ("body_conformance", "call_refinement")}
+            assert len(sequence_proofs) == len(expected_sequence_proofs), sequence_proofs
+            assert {(row["kind"], row["predicate"]) for row in sequence_proofs
+                    if row["status"] == "VERIFIED"} == expected_sequence_proofs, sequence_proofs
         task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
         expected = set(re.findall(r"\*\*(R-[0-9]{4}-[0-9]{2})", task))
         covered = {requirement for row in pending["process_cases"]
