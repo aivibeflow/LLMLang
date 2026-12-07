@@ -7,7 +7,7 @@ from mcp_client import connect_http
 
 
 PACKAGE = "linux_net"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 EDITION = "2.5.8.1.1"
 TARGET = {"arch": "x86_64", "os": "linux"}
 ADDRESS = f"{PACKAGE}.SockaddrIn"
@@ -44,7 +44,7 @@ def operations(loopback_body=LOOPBACK_BODY, size=16):
         {"op": "put_contract", "id": "loopback", "rules": [{"kind": "ensures", "predicate": LOOPBACK_RESULT}]},
         {"op": "put_contract", "id": "address_size", "rules": [{"kind": "ensures", "predicate": f"result == {size}"}]},
         *export("sockaddr_in_loopback", f"(port: U16) -> Structure<{ADDRESS}>", loopback_body, local("loopback")),
-        *export("sockaddr_in_size", "() -> U64", "{ return size_of::<record::linux_net::SockaddrIn>(); }",
+        *export("sockaddr_in_size", "() -> U64", "{ total_scalar({ return size_of::<record::linux_net::SockaddrIn>(); }) }",
                 local("address_size")),
     ]
 

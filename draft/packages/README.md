@@ -9,7 +9,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | [builtin](builtin/README.md) | `0.4.4` | |
 | [libc](libc/README.md) | `2.5.8.1.1-io.19` | `builtin` `0.4.4`, `syscalls` `v6.12-11` |
 | [libm](libm/README.md) | `0.6.4` | `builtin` `0.4.4` |
-| [linux_net](linux_net/README.md) | `0.1.1` | |
+| [linux_net](linux_net/README.md) | `0.1.2` | |
 | [syscalls](syscalls/README.md) | `v6.12-11` | `builtin` `0.4.4` |
 | [stdlib](stdlib/README.md) | `0.9.10` | `builtin` `0.4.4`, `syscalls` `v6.12-11` |
 
