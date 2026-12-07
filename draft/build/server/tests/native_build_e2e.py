@@ -2094,17 +2094,17 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 builtin_exports = {name: declared[name] for name in builtin_symbols}
                 libc_runtime = {f"builtin.{operation}": declared[f"builtin.{operation}"] for operation in (
                     "libc_task_errno_slot", "libc_thread_errno_slot",
-                    "thread_pthread_create", "thread_pthread_join",
                 )}
                 assert libc_runtime.keys().isdisjoint(builtin_symbols)
                 source_exports = {
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 53 and len(source_exports) == 9, (
+                assert len(declared) == 51 and len(source_exports) == 9, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
+                assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)

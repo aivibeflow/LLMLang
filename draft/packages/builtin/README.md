@@ -1,14 +1,14 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.19` for LLMLang `2.5.8.1.1`.
-It defines 66 interfaces covering Linux x86-64 operations, floating-point
-operations, and [source operations](../../docs/lang.md#native-source-operations)
-for sequences, iterators, bytes, text, and checked integers.
+This SPG package is `builtin` version `0.4.20` for LLMLang `2.5.8.1.1`.
+It defines 51 interfaces covering Linux x86-64 operations, floating-point
+operations, and [source operations](../../docs/lang.md#native-source-operations).
 It is the package allowed to reference compiler primitives whose names start with
 `builtin__`. [ADR-034](../../adr/034-built-in-function-prefix.md)
 
-The Linux x86-64 interfaces include two current-context slot lookups and
-the two pthread entry points used by [libc](../libc/README.md).
+The Linux x86-64 interfaces include two current-context errno slot lookups.
+Use the [libc pthread interfaces](../libc/README.md) for POSIX thread creation
+and joining.
 Use `libc::errno_location`, `libc::errno_get`, and `libc::errno_set`
 for ordinary library access to the selected slot.
 

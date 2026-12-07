@@ -1415,16 +1415,6 @@ pub(super) mod host_thread {
                     "(entry: ScopedThreadEntryI64, parent: ScopedThreadParent) -> Result<I64,ScopedThreadError>",
                     "publish_borrowed_entry_and_join_before_scope_exit",
                 ),
-                "thread_pthread_create" => (
-                    "thread_pthread_create", &["handle", "attributes", "entry", "context"],
-                    "(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, entry: CFunction<CMutPtr<Void>,CMutPtr<Void>>, context: CMutPtr<Void>) -> I32",
-                    "posix_create_and_publish_join_token",
-                ),
-                "thread_pthread_join" => (
-                    "thread_pthread_join", &["handle", "result"],
-                    "(handle: U64, result: CMutPtr<CMutPtr<Void>>) -> I32",
-                    "posix_join_and_publish_result",
-                ),
                 "thread_local_with_i64" => (
                     "thread_local_with_i64", &["initialize", "callback"],
                     "(initialize: ThreadLocalInitI64, callback: ThreadLocalReadI64) -> Result<I64,ThreadLocalError>",
@@ -1446,7 +1436,6 @@ pub(super) mod host_thread {
                 "thread_join_i64"
                     | "task_completion_block_for"
                     | "thread_run_scoped_i64"
-                    | "thread_pthread_join"
                     | "task_run_pair_i64"
                     | "task_run_fiber_pair_i64"
                     | "task_run_cancellable_fiber_pair_i64"
@@ -1543,10 +1532,6 @@ pub(super) mod host_thread {
             Ok(())
         }
 
-        pub fn is_pthread(self) -> bool {
-            matches!(self.name, "thread_pthread_create" | "thread_pthread_join")
-        }
-
         pub fn uses_libc_errno(self) -> bool {
             self.name == "task_offload_libc_i64"
         }
@@ -1572,8 +1557,6 @@ pub(super) mod host_thread {
                 parse_quote!(unsafe { __llmlang_local_tasks::#operation(#(#args),*) })
             } else if self.is_local_task() {
                 parse_quote!(__llmlang_local_tasks::#operation(#(#args),*))
-            } else if self.is_pthread() {
-                parse_quote!(unsafe { __llmlang_pthread::#operation(#(#args),*) })
             } else {
                 parse_quote!(__llmlang_host_thread::#operation(#(#args),*))
             }

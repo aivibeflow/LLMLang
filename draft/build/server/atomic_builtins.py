@@ -105,9 +105,6 @@ def hosted_thread_wrappers():
            "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64)"
            " -> Option<TaskPairOutcomeI64>",
            "{ builtin__task_run_cancellable_pair_i64(first_control, first, second_control, second) }")
-    yield ("thread_pthread_create", PTHREAD_CREATE,
-           "{ builtin__thread_pthread_create(handle, attributes, entry, context) }")
-    yield ("thread_pthread_join", PTHREAD_JOIN, "{ builtin__thread_pthread_join(handle, result) }")
     yield ("thread_spawn_i64", "(entry: ThreadEntryI64) -> Result<Thread<I64>,ThreadSpawnError>",
            "{ builtin__thread_spawn_i64(entry) }")
     yield ("thread_join_i64", "(handle: Thread<I64>) -> Result<I64,ThreadJoinError>",
@@ -162,7 +159,7 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
             raise ValueError("local conditions require hosted threads")
         version += "-local-condition.2"
     if host_threads:
-        version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1"
+        version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1-pthread-libc.1"
     # The server accepts package path components of at most 128 bytes.
     version_bytes = version.encode("utf-8")
     if len(version_bytes) > 128:

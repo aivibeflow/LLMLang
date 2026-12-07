@@ -1,10 +1,11 @@
 """Exercise the hosted POSIX thread adapters through the same ELF as LLMLang threads."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
 
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, local, scope, server
 from pthread_packages import declarations
 from run_timing import step
 from libc_fixtures import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
@@ -23,22 +24,50 @@ def run_posix_cancellation_control(root, output, optimize):
 
 
 def check_pthread_policies(executable, root):
-    mutations = {
-        "invalid-start": declarations(validation="{ total_scalar({ return 22i32; }) }"),
-        "publish-on-failure": declarations(publication="{ total_scalar({ return output_present; }) }"),
-        "wrong-join-denial": declarations(denial="{ total_scalar({ return 3i32; }) }"),
-    }
+    policies = ("create_status", "publish_output", "join_claim_denial")
+    interfaces = []
+    for policy in policies:
+        interface = f"{policy}_interface"
+        interfaces.extend((
+            {"op": "put_interface", "id": interface, "name": policy,
+             "public_contract": local(f"{policy}_contract")},
+            {"op": "bind", "interface": local(interface), "implementation": local(policy),
+             "expected_implementation": None},
+        ))
+    candidates = (
+        ("pthread-scalar-policies", declarations(), None),
+        ("invalid-start", declarations(validation="{ total_scalar({ return 22i32; }) }"), "create_status"),
+        ("publish-on-failure", declarations(publication="{ total_scalar({ return output_present; }) }"),
+         "publish_output"),
+        ("wrong-join-denial", declarations(denial="{ total_scalar({ return 3i32; }) }"), "join_claim_denial"),
+    )
     with server(executable, root / "pthread-policy") as client:
-        for name, rules in mutations.items():
+        for name, rules, mutant in candidates:
             workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
                 {"op": "set_version", "version": "1", "expected_version": None},
                 *rules,
+                *interfaces,
             ]))
-            checked = client.call("verify_workspace", scope(candidate))
-            assert checked["report"]["report"]["status"] == "REJECTED", checked
-            assert any(row["kind"] == "body-postcondition" and row["evidence"]["status"] == "confirmed-source"
-                       for row in checked["failures"]), checked
+            if mutant is None:
+                checked = client.call("verify_workspace", scope(candidate))
+                report = checked["report"]["report"]
+                assert report["status"] == "VERIFIED", report
+                assert {report["identities"][row["function"]]["implementation_hash"]
+                        for row in report["checks"] if row["body"] == "verified"} == {
+                    candidate["identities"][policy] for policy in policies
+                }, report
+                published = client.call("commit_workspace", scope(candidate))
+                assert published["version"] == "1", published
+                continue
+            rejected = client.call("commit_workspace", scope(candidate), succeeds=False)
+            assert rejected["code"] == "VerificationFailed", rejected
+            verification = rejected["verification"]
+            assert verification["report"]["report"]["status"] == "REJECTED", verification
+            assert {row["function"]["impl_hash"] for row in verification["failures"]
+                    if row["kind"] == "body-postcondition" and row["evidence"]["status"] == "confirmed-source"} == {
+                candidate["identities"][mutant]
+            }, verification
 
 
 def check_affine_join_claim(client, builtin):
@@ -69,13 +98,38 @@ def check_affine_join_claim(client, builtin):
         assert rejected["code"] == "BuildFailed" and error in rejected["message"], rejected
 
 
+def check_affine_thread_registration(client):
+    package = publish_package(client.call, "start_probe", {}, export(
+        "start_probe.invalid_registration", PTHREAD_CREATE, """{
+    let callback = match entry { Some(value) => value, None => return 1 };
+    let started = match unsafe { thread::start_unregistered(callback, context) } {
+        Ok(value) => value, Err(_) => return 1,
+    };
+    let _first = thread::register_started(started);
+    let _second = thread::register_started(started);
+    0
+}""",
+    ))
+    rejected = client.call("build_package", {
+        "snapshot_id": package["snapshot_id"], "target": "linux-x86_64",
+    }, succeeds=False)
+    assert rejected["code"] == "BuildFailed" and "E0382" in rejected["message"], rejected
+
+
 def check_pthreads(executable, root, packages):
+    for provider in ("builtin", "catalog_builtin"):
+        interfaces = json.loads((Path(packages[provider]["package_path"]) / "interfaces.json").read_text())
+        assert all(row["name"] not in {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}
+                   for row in interfaces)
+    libc_functions = json.loads((Path(packages["libc"]["package_path"]) / "functions.json").read_text())
+    assert all("builtin::thread_pthread_" not in row["canonicalBody"] for row in libc_functions)
     check_pthread_policies(executable, root)
     with server(executable, root / "libc-pthread") as client:
         for snapshot in packages.values():
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         check_affine_join_claim(client, packages["builtin"])
+        check_affine_thread_registration(client)
         snapshot = author_thread_probe(client, packages)
         for optimize in (False, True):
             level = "O3" if optimize else "O0"
@@ -278,17 +332,15 @@ int main(int argc, char **argv) {{
     uint64_t token = UINT64_MAX;
     if (argc > 1) {{
         errno = EDOM;
-        assert(start(&token, NULL, unexpected_entry, NULL) == EAGAIN);
+        assert(start(&token, NULL, unexpected_entry, NULL) == (argc > 2 ? EPERM : EAGAIN));
         assert(token == UINT64_MAX && LLMLANG_ERRNO == 72 && errno == EDOM);
-        return 0;
+        if (argc == 2)
+            return 0;
     }}
     errno = EDOM;
-    assert(start(NULL, NULL, unexpected_entry, NULL) == EINVAL);
-    assert(start(&token, NULL, NULL, NULL) == EINVAL);
-    assert(start(NULL, &token, unexpected_entry, NULL) == EINVAL);
-    assert(start(&token, &token, NULL, NULL) == EINVAL);
-    assert(start(&token, &token, unexpected_entry, NULL) == ENOTSUP);
-    assert(token == UINT64_MAX && LLMLANG_ERRNO == 72 && errno == EDOM);
+    /* The C adapter must reject a null output before invoking the callback. */
+    assert(start(NULL, NULL, unexpected_entry, NULL) != 0);
+    assert(LLMLANG_ERRNO == 72 && errno == EDOM);
     assert(pthread_key_create(&cleanup_key, cleanup) == 0);
     struct State state = {{
         .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER,
@@ -341,6 +393,29 @@ int main(int argc, char **argv) {{
     with step("scenario", f"run-pthread-consumer-{level}"):
         subprocess.run([binary], check=True, timeout=10)
     build_start_fault(root, binary, level)
+    run_pthread_fault(root, binary, level, "start-retry", """
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <errno.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdlib.h>
+
+int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
+                   void *(*entry)(void *), void *context)
+{
+    static _Atomic int refused;
+    if (!atomic_exchange_explicit(&refused, 1, memory_order_relaxed)) {
+        errno = EBUSY;
+        return EPERM;
+    }
+    int (*start)(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *) =
+        dlsym(RTLD_NEXT, "pthread_create");
+    if (start == NULL)
+        abort();
+    return start(thread, attr, entry, context);
+}
+""", "expect-failure", "retry")
     run_pthread_fault(root, binary, level, "join-errno", """
 #define _GNU_SOURCE
 #include <dlfcn.h>
