@@ -58,6 +58,12 @@ false. It invokes the predicate once per visited element, in slice order,
 and stops immediately after a match. Its checked `first_observation`
 contract records the actual observations of a potentially stateful predicate.
 
+`stdlib::position_iter(iterator, predicate)` advances the supplied
+iterator through the first match or until its first `None` event. The
+predicate receives each yielded element and the returned index is
+relative to the iterator state at the call. Use this interface when
+migrating calls to `builtin::position`.
+
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification
 run, so two publications can have different snapshot identifiers. Superseded

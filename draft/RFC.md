@@ -1101,8 +1101,8 @@ through bound interfaces in `stdlib` and `libm`.
 Ordinary functions can also use exact implementation pins. Raw
 compiler primitives use `builtin__*` only inside `builtin`.
 ChangeSet validation and import reject method calls, host types and
-values, macros, nested items, and unrestricted indirect calls. Generic
-bodies in `builtin` and `stdlib` can invoke unary callable parameters by name.
+values, macros, nested items, and unrestricted indirect calls. Ordinary
+generic bodies can invoke unary callable parameters by name.
 
 Generic builtin signatures quantify distinct, ordered type variables in
 an angle-bracket prefix, for example `<T>(value: Sequence<T>) -> Usize`.
@@ -1110,8 +1110,9 @@ The prefix separates binder names with commas and spaces. Nested type
 arguments use commas without spaces. Preserve the complete canonical
 text in the signature hash and include the ordered binders in the typed
 signature used for implementation identity. Generic implementations in
-the MVP belong to `builtin` or `stdlib`. Both packages can use
-ordinary LLMLang bodies. Primitive wrappers belong to `builtin`. Ordinary signatures support type variables,
+the MVP belong to `builtin` or `stdlib`. Primitive wrappers belong to
+`builtin`, and ordinary general-purpose library bodies belong to `stdlib`.
+Specialized ordinary functions belong to their library package. Ordinary signatures support type variables,
 `Option<T>`, `Result<T,E>`, and native concrete types. A parameter
 can additionally be `Sequence<T>`, a shared slice of an array, slice
 or vector, or `Shared<T>`, a shared borrow of a value. `Callable<T,U>`
@@ -1119,8 +1120,7 @@ is a synchronous unary callable consumed when invoked. `CallableMut<T,U>`
 can be invoked repeatedly and can mutate its captures. Its input can be
 a shared borrow, as in `CallableMut<Shared<T>,Bool>`.
 `MutIterator<T>` exclusively borrows a mutable iterator at a call and
-advances the same iterator when the callee traverses it. `Predicate<T>`
-denotes a reusable callable from `T` to `Bool`.
+advances the same iterator when the callee traverses it.
 
 The `first_observation(value, predicate)` postcondition for a counted slice
 traversal describes the actual callback trace. `Some(i)` requires ordered,

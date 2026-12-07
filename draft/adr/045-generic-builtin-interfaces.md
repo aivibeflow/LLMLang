@@ -51,8 +51,8 @@ part of its input with the canonical body and provided contract. Thus
 the ordered type variables affect both signature and implementation
 identity. Use the same SPG table layout for concrete and generic signatures.
 Generic implementations in this MVP belong to `builtin` or `stdlib`.
-Only `builtin` can wrap source primitives. Both packages can provide
-ordinary LLMLang bodies. These bodies support type variables,
+Use `builtin` for primitive wrappers and `stdlib` for ordinary LLMLang
+bodies. Ordinary generic bodies support type variables,
 `Option<T>`, `Result<T,E>`, and native concrete types. Parameter types
 also support `Sequence<T>`, `Shared<T>`, `Callable<T,U>`, and
 `CallableMut<T,U>`. A sequence parameter
@@ -67,8 +67,7 @@ backend infers types and checks borrows and moves at each use.
 `MutIterator<T>` borrows a mutable iterator for the duration of a call.
 The caller supplies an iterator value or mutable place and the call
 borrows that receiver exclusively. Traversing the iterator advances that
-same receiver. `Predicate<T>` is the existing spelling for a reusable
-callable from `T` to `Bool`.
+same receiver.
 
 ### Resolution and compilation
 

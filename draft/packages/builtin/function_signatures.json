@@ -75,7 +75,6 @@
 {"functionSignatureContent":"(port: U16) -> sockaddr_in","functionSignatureHash":"dbefc8548294f695fb772bfafcfa06d69ab54ee3b77c33aa697e6a22273f7dcc"},
 {"functionSignatureContent":"(magnitude: F80, sign: F80) -> F80","functionSignatureHash":"dcdedd865f6d74f83ca6e78d75ef0732550cd3f76f824ba11c6cd5c569ae8914"},
 {"functionSignatureContent":"(value: F80) -> Option<I8>","functionSignatureHash":"debd7d0f05fe2f93206f3b548ac2d9a06e6102713cfde66bf019a0f7dcc199d2"},
-{"functionSignatureContent":"<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<Usize>","functionSignatureHash":"e3a09e87207719bd4d9e02bfb7821844192b458b7cfb3285020d07c8a5be998a"},
 {"functionSignatureContent":"(value: F16) -> U16","functionSignatureHash":"e525c135e11a39a0246ceb8b96d64d22fa274f1e4fc18ccf8683d4ba69eb1fc7"},
 {"functionSignatureContent":"(value: F80) -> Option<U64>","functionSignatureHash":"eea31467b665c21be8f7e782cec59cf78d5c4f394c505e3009cdc871653f5855"},
 {"functionSignatureContent":"(value: F80) -> I32","functionSignatureHash":"f1fd0577aac0416e97796456b1da3084b6c449500d96bf99980ee0fa122a7e7a"},

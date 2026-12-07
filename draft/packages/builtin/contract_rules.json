@@ -5,7 +5,6 @@
 {"contractHash":"5bb49da7dd76ab6b6e66ee895220b382ef25c51476aef3e0e800602721638c24","kind":"requires","predicate":{"expression":"fits_i8(value)"},"ruleHash":"9d04b11be6728e675b9804a6f39373adc9db6c0fe9267a4119a3b933e45024d4"},
 {"contractHash":"6bfb07700df42479a2eb779ca3a3a5e5d9980c80ee0aaaa6c9a2bfcd77e02e53","kind":"requires","predicate":{"expression":"fits_i64(value)"},"ruleHash":"4da04304b3962c444451386d683248c180184c39b37008ec5b95cf8f5ce84ffa"},
 {"contractHash":"7eabd1d1d34232fb0d82bc30a0bd6e983987c4c8c2ccea61afc93cde54890d19","kind":"requires","predicate":{"expression":"fits_u32(value)"},"ruleHash":"eab221102a0b36db7d244b9096a33a2268b3e5af5e98cadf6404bd9a509ac6d3"},
-{"contractHash":"8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a","kind":"ensures","predicate":{"expression":"first_observation(value, predicate)"},"ruleHash":"ff1b83e186981ec2bd207f0117195ccdcf2f452176f78a94379baef4db59b8b6"},
 {"contractHash":"9088401740d76dc5ba7e1400658f09fbfd8b7f88a013e072bb2fe0dca3f59c86","kind":"requires","predicate":{"expression":"fits_i32(value)"},"ruleHash":"27980b2cbbd7f832726c95ce002f0bd8f4774e53bfaf09c2a2a0a05498d5645f"},
 {"contractHash":"c711ae2f2e2b4222d53d5566dba1ed2f75ff2c48cd0bc4117a0db3c0f6bdf1fc","kind":"requires","predicate":{"expression":"fits_u16(value)"},"ruleHash":"e64194b6fc72651ae801ef29f2b5b6485486b8ce90920366dcc9a317c5b39af2"}
 ]

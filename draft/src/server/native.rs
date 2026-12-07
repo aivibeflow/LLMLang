@@ -2210,7 +2210,7 @@ fn callable_parameters(signature: &Value) -> BTreeSet<String> {
 }
 
 fn mutable_callable_type(kind: &str) -> bool {
-    kind.starts_with("CallableMut<") || kind.starts_with("Predicate<")
+    kind.starts_with("CallableMut<")
 }
 
 #[derive(Clone, Copy)]
@@ -2293,7 +2293,6 @@ fn generic_library_type(
         ("Shared", [value]) if parameter => Ok(parse_quote!(&#value)),
         ("Callable", [input, output]) if parameter => Ok(parse_quote!(impl FnOnce(#input) -> #output)),
         ("CallableMut", [input, output]) if parameter => Ok(parse_quote!(impl FnMut(#input) -> #output)),
-        ("Predicate", [input]) if parameter => Ok(parse_quote!(impl FnMut(#input) -> bool)),
         _ => Err(bad_type()),
     }
 }

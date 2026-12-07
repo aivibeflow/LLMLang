@@ -27,22 +27,38 @@ POSITION_BODY = """{
     }
     None
 }"""
+POSITION_ITER_BODY = """{
+    let mut index: Usize = 0;
+    for item in value {
+        if predicate(item) { return Some(index); }
+        index = index + 1;
+    }
+    None
+}"""
 
 
-def position_declarations(body=POSITION_BODY):
+def position_declarations(body=POSITION_BODY, iterator_body=POSITION_ITER_BODY):
     contract = {"local": "position_contract"}
-    return [
+    declarations = [
         {"op": "put_contract", "id": "position_contract", "rules": [
             {"kind": "ensures", "predicate": "first_observation(value, predicate)"},
         ]},
-        {"op": "put_function", "id": "position",
-         "signature": "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Option<Usize>",
-         "canonical_body": body, "provided_contract": contract},
-        {"op": "put_interface", "id": "position_interface", "name": "stdlib.position",
-         "public_contract": contract},
-        {"op": "bind", "interface": {"local": "position_interface"},
-         "implementation": {"local": "position"}, "expected_implementation": None},
     ]
+    for name, sequence, predicate, source in (
+        ("position", "Sequence<T>", "Shared<T>", body),
+        ("position_iter", "MutIterator<T>", "T", iterator_body),
+    ):
+        interface = f"{name}_interface"
+        signature = f"<T>(value: {sequence}, predicate: CallableMut<{predicate},Bool>) -> Option<Usize>"
+        declarations.extend([
+            {"op": "put_function", "id": name, "signature": signature,
+             "canonical_body": source, "provided_contract": contract},
+            {"op": "put_interface", "id": interface, "name": f"stdlib.{name}",
+             "public_contract": contract},
+            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+             "expected_implementation": None},
+        ])
+    return declarations
 
 # Kernel errors are returned as negative errno values. The common mapping is
 # shared at source generation time to avoid adding public helper interfaces.
