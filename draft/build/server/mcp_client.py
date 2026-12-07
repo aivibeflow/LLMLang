@@ -10,6 +10,7 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
+import threading
 import time
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -18,6 +19,33 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 SUPPORTED_VERSIONS = ("2025-11-25", "2025-06-18")
 DEFAULT_TIMEOUT = 180
+
+# Daemons this process started, keyed by pid. The reaper thread polls each
+# handle so an exited daemon is reaped promptly and stops counting as alive
+# for endpoint checks: a zombie still answers os.kill(pid, 0), and a manager
+# that never spawns another subprocess would otherwise never reap it, making
+# every later ensure_daemon reuse a dead endpoint.
+MANAGED_DAEMONS = {}
+_reaper_lock = threading.Lock()
+
+
+def _reap_managed_daemons():
+    while True:
+        time.sleep(0.5)
+        for pid, child in list(MANAGED_DAEMONS.items()):
+            if child.poll() is not None:
+                MANAGED_DAEMONS.pop(pid, None)
+
+
+def track_daemon(child):
+    """Register a started daemon and keep a reaper thread running for it."""
+    MANAGED_DAEMONS[child.pid] = child
+    with _reaper_lock:
+        for thread in threading.enumerate():
+            if thread.name == "llmlang-daemon-reaper":
+                return
+        threading.Thread(target=_reap_managed_daemons, name="llmlang-daemon-reaper",
+                         daemon=True).start()
 
 
 class RpcError(RuntimeError):
@@ -281,19 +309,28 @@ def ensure_daemon(state_dir, server_bin):
         OSError: the started daemon exited before publishing its endpoint;
             the message ends with the tail of <state-dir>/server.log.
 
-    An already live endpoint is reused as is. A started daemon runs detached
-    in its own session and deliberately outlives this process; its output
-    goes to <state-dir>/server.log. The bearer token is always freshly
-    generated (secrets.token_urlsafe(32)) and passed to the daemon through
-    its environment, so the manager knows the value without trusting an
-    inherited LLMLANG_MCP_TOKEN. The token is never printed.
+    An already live endpoint is reused as is; a daemon this process started
+    is reaped before the liveness check so an exited daemon reads as dead.
+    A started daemon runs detached in its own session and deliberately
+    outlives this process; its output goes to <state-dir>/server.log. A
+    background reaper thread keeps polling the process handles of daemons
+    started here, because a zombie still answers os.kill(pid, 0) and a
+    long-lived manager would otherwise reuse a dead endpoint forever. The
+    bearer token is always freshly generated (secrets.token_urlsafe(32))
+    and passed to the daemon through its environment, so the manager knows
+    the value without trusting an inherited LLMLANG_MCP_TOKEN. The token is
+    never printed.
     """
     try:
         endpoint = read_endpoint(state_dir)
     except (FileNotFoundError, ValueError):
         endpoint = None
-    if endpoint is not None and endpoint_alive(endpoint):
-        return endpoint["url"], endpoint["token"]
+    if endpoint is not None:
+        child = MANAGED_DAEMONS.get(endpoint.get("pid"))
+        if child is not None:
+            child.poll()  # Reap first so a just-exited daemon reads as dead.
+        if endpoint_alive(endpoint):
+            return endpoint["url"], endpoint["token"]
 
     if not server_bin:
         raise ValueError("a daemon must be started, but no server binary is set (--server PATH)")
@@ -307,6 +344,7 @@ def ensure_daemon(state_dir, server_bin):
     with open(log_path, "ab") as log:
         child = subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
                                  stdout=log, stderr=log, env=environment)
+        track_daemon(child)
         deadline = time.monotonic() + 15
         while True:
             try:

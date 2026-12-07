@@ -1,11 +1,19 @@
-"""Upgrade a live MCP session from a real v6 through v10 server and verify rollback."""
+"""Upgrade a daemon-served MCP state directory across releases and verify
+rollback, multi-client coordination, and interruption recovery.
+
+The old release must be daemon-capable: the suite seeds the catalog through
+the bundled daemon manager, the supervisor adopts that daemon, and every
+later release is booted as a daemon by the upgrade dance itself.
+"""
 
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -15,7 +23,8 @@ SERVER = Path(__file__).resolve().parents[1]
 ERRNO_PROGRAMS = ("0004-syscall-echo", "0005-syscall-copy")
 sys.path.insert(0, str(SERVER))
 
-from mcp_supervisor import _connect_release
+from mcp_client import connect_http, connect_state_dir, read_endpoint
+from mcp_supervisor import _connect_release, stop_daemon
 from run_timing import step
 
 
@@ -87,6 +96,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     state = directory / "state"
     builtin_path = fixtures / ("packages/builtin" if old_format >= 9 else "builtin")
     builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
+    seeded_profile = json.loads((builtin_path / "manifest.json").read_text())["profile"]
     snapshots = {}
     tcp_name = "0008-syscall-tcp-echo"
     tcp_fixture = fixtures / "examples" / tcp_name
@@ -99,9 +109,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     archived_balance = (old_format == 8 or ui_era) and (balance / "package.json").is_file()
     archived_errno = archived_tcp and all((fixtures / "examples" / name / "package.json").is_file()
                                           for name in ERRNO_PROGRAMS)
-    with _connect_release([str(old), "--state-dir", str(state)]) as client:
+    with connect_state_dir(state, str(old)) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
+        # A daemon-era hello world depends on stdlib and syscalls; import the
+        # dependency closure whenever the draft provides those packages.
+        for name in ("syscalls", "stdlib"):
+            path = fixtures / "packages" / name
+            if path.is_dir():
+                snapshots[name] = call(client, "import_package", {"path": str(path)})["snapshot_id"]
         if ui_era:
             for name in ("libm", "linux.syscalls", "stdlib"):
                 path = fixtures / "packages" / name
@@ -137,6 +153,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 })["snapshot_id"]
         hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
+        seeded = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
+        hello_behavior = subprocess.run([seeded["artifact"]], capture_output=True, timeout=10)
+        assert hello_behavior.returncode == 0 and hello_behavior.stdout == b"Hello, world!\n", hello_behavior
 
     # Simulate a managed package, including an extra artifact that must survive regeneration.
     managed = state / "packages/builtin" / builtin_version
@@ -145,11 +164,17 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     artifact.write_bytes(b"\x00retained artifact\xff")
     state_file = state / "state.json"
     catalog = json.loads(state_file.read_text())
-    program = catalog["snapshots"].pop(hello)
-    assert snapshot_id(program) == hello
-    program["manifest"]["dependencies"]["builtin"] = builtin
-    hello = snapshot_id(program)
-    catalog["snapshots"][hello] = program
+    if old_format < 11:
+        # Era catalogs carry a legacy snapshot-id dependency pin that the
+        # migration rewrites to the selected version. A daemon-era release
+        # refuses to open such a state (it takes --migrate-v11-copy to
+        # convert), so the daemon-era run seeds version pins and exercises
+        # an identity-preserving normalization instead.
+        program = catalog["snapshots"].pop(hello)
+        assert snapshot_id(program) == hello
+        program["manifest"]["dependencies"]["builtin"] = builtin
+        hello = snapshot_id(program)
+        catalog["snapshots"][hello] = program
     snapshots["0001-hello-world"] = hello
     old_catalog = json.dumps(catalog)
     if ui_era:
@@ -178,6 +203,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             "bad": {"binary": str(failing), "state_format": 12},
             "v12": {"binary": str(new), "state_format": 12},
             "v12-next": {"binary": str(new), "state_format": 12},
+            "v12-next2": {"binary": str(new), "state_format": 12},
         },
     }))
     releases.chmod(0o644)
@@ -193,10 +219,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert bad["status"] == "failed" and bad["version"] == old_release, bad
         assert state_file.read_text() == old_catalog
         assert artifact.read_bytes() == b"\x00retained artifact\xff"
-        assert json.loads((managed / "manifest.json").read_text())["profile"] == f"llmlang.spg.tables.{old_release}"
-        before = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
-        old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
-        assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
+        assert json.loads((managed / "manifest.json").read_text())["profile"] == seeded_profile
+        if old_format < 11:
+            # Era binaries resolve legacy snapshot-id pins, so the edited
+            # hello world still builds before the migration. Daemon-era
+            # binaries resolve version pins only; for them the migration is
+            # what turns the legacy pin back into a version.
+            before = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
+            old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
+            assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
         if ui_era:
             calculator_cases = (
                 (b"20 / 4\n1 / 0\n", 0, b"5\n", b""),
@@ -262,9 +293,15 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert any(item["uri"] == bootstrap for item in client.request("resources/list")["resources"])
         assert client.request("resources/read", uri=bootstrap)["contents"][0]["mimeType"] == "text/markdown"
         mapped = operation["snapshot_ids"]
-        assert set(mapped) == set(snapshots.values()) and mapped[hello] != hello
+        assert set(mapped) == set(snapshots.values())
         if old_format < 11:
+            # A legacy-pin rewrite changes every rewritten snapshot's identity.
             assert all(old_id != new_id for old_id, new_id in mapped.items())
+            assert mapped[hello] != hello
+        else:
+            # A daemon-era catalog is already current-shaped: the migration
+            # normalizes references in place and keeps snapshot identities.
+            assert mapped[hello] == hello
         executables = {mapped[old_id] for name, old_id in snapshots.items() if name.startswith("000")}
         if ui_era:
             smoke_name = "0009-syscall-hello-world"
@@ -275,7 +312,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             )
         if archived_errno:
             smoke_name = ERRNO_PROGRAMS[0]
-        native_smoke = mapped[snapshots[smoke_name]] if smoke_name is not None else None
+        # Without archived programs the only executable is hello world, which
+        # the migration reports as its smoke snapshot.
+        native_smoke = mapped[snapshots[smoke_name]] if smoke_name is not None else mapped[hello]
         assert operation.get("smoke_snapshot_id") == native_smoke, operation
         backup = Path(operation["backup_path"])
         assert (backup / "state.json").read_text() == old_catalog
@@ -291,9 +330,21 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert artifact.read_bytes() == b"\x00retained artifact\xff"
         current = json.loads(state_file.read_text())["snapshots"]
         assert current[mapped[hello]]["manifest"]["dependencies"]["builtin"] == builtin_version
-        call(client, "build_package", {
-            "snapshot_id": mapped[hello], "target": "linux-x86_64",
-        }, **retired_write)
+        if old_format < 11:
+            # Era migrations retire builtin__write_utf8, so the migrated
+            # hello world can no longer build. Daemon-era catalogs keep a
+            # buildable program; its behavior must survive the migration.
+            call(client, "build_package", {
+                "snapshot_id": mapped[hello], "target": "linux-x86_64",
+            }, **retired_write)
+        else:
+            rebuilt = call(client, "build_package", {
+                "snapshot_id": mapped[hello], "target": "linux-x86_64",
+            })
+            behavior = subprocess.run([rebuilt["artifact"]], capture_output=True, timeout=10)
+            assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
+                hello_behavior.returncode, hello_behavior.stdout, hello_behavior.stderr,
+            ), behavior
         if archived_copy:
             assert len(current) == len(catalog["snapshots"])
             replacement = current[mapped[snapshots[copy_name]]]
@@ -503,7 +554,70 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert call(client, "upgrade_server", request) == operation
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
 
+    # Two supervisors share one daemon on the same state directory. A direct
+    # HTTP client bypasses every supervisor; its edited workspace must not
+    # block a same-format dance (the catalog is copied verbatim), the
+    # bystander supervisor must observe UpgradeInProgress while the driver's
+    # dance runs, and both must reconnect to the replacement daemon.
+    with _connect_release(command) as driver, _connect_release(command) as bystander:
+        endpoint = read_endpoint(state)
+        with connect_http(endpoint["url"], token=endpoint["token"]) as foreign:
+            direct = call(foreign, "create_package", {"name": "direct", "language_version": "0.1.0.0.0"})
+            call(foreign, "apply_change_set", {
+                "workspace_id": direct["workspace_id"], "expected_revision": 0,
+                "idempotency_key": "direct-edit", "operations": [
+                    {"op": "set_version", "version": "2", "expected_version": None},
+                ],
+            })
+        assert call(bystander, "inspect_workspace", {"workspace_id": direct["workspace_id"]})["revision"] == 1
+        shared = {"version": "v12-next2", "idempotency_key": "multi-client"}
+        started = call(driver, "upgrade_server", shared)
+        assert started["status"] == "running"
+        bystander_request = {"version": "v12-next2", "idempotency_key": "bystander"}
+        saw_progress = False
+        deadline = time.monotonic() + 180
+        while True:
+            reply = bystander.call_tool("upgrade_server", bystander_request)
+            if not reply.get("isError"):
+                break
+            failure = json.loads(reply["content"][0]["text"])
+            assert failure["code"] == "UpgradeInProgress", failure
+            saw_progress = True
+            assert time.monotonic() < deadline, "the driver's dance never finished"
+            time.sleep(0.05)
+        assert saw_progress, "the bystander never observed the running dance"
+        assert reply["structuredContent"]["status"] == "succeeded"
+        assert reply["structuredContent"]["version"] == "v12-next2"
+        done = call(driver, "upgrade_server", {"operation_id": started["operation_id"]})
+        assert done["status"] == "succeeded" and done["version"] == "v12-next2", done
+        assert all(done["snapshot_ids"][identifier] == identifier
+                   for identifier in mapped.values())
+        # The bystander's session died with the old daemon; its next request
+        # must re-initialize over HTTP and see the migrated catalog.
+        assert call(bystander, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
+        assert call(bystander, "inspect_workspace", {"workspace_id": direct["workspace_id"]})["revision"] == 1
+
+        # When the daemon dies outside an upgrade, a supervisor restarts it
+        # on demand while holding the upgrade lock.
+        endpoint = read_endpoint(state)
+        os.kill(endpoint["pid"], signal.SIGKILL)
+        healed = None
+        deadline = time.monotonic() + 60
+        while healed is None:
+            reply = bystander.call_tool("inspect_workspace", {"workspace_id": direct["workspace_id"]})
+            if not reply.get("isError"):
+                healed = reply["structuredContent"]
+                break
+            failure = json.loads(reply["content"][0]["text"])
+            assert failure["code"] == "ServerUnavailable", failure
+            assert time.monotonic() < deadline, "the daemon was never restarted"
+            time.sleep(0.1)
+        assert healed["revision"] == 1
+
     # Recreate a crash after the old directory was moved and before the new one was activated.
+    # A detached daemon survives supervisor exit, so stop it before the
+    # state directory is moved.
+    stop_daemon(state)
     management = directory / ".state.upgrade"
     journal = management / "journal.json"
     interrupted = "interrupted"
@@ -520,15 +634,64 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     with _connect_release(command) as client:
         recovered = call(client, "upgrade_server", {"operation_id": interrupted})
         assert recovered["status"] == "failed" and recovered["error"]["code"] == "UpgradeInterrupted"
-        call(client, "build_package", {
-            "snapshot_id": mapped[hello], "target": "linux-x86_64",
-        }, **retired_write)
+        if old_format < 11:
+            call(client, "build_package", {
+                "snapshot_id": mapped[hello], "target": "linux-x86_64",
+            }, **retired_write)
+        else:
+            rebuilt = call(client, "build_package", {
+                "snapshot_id": mapped[hello], "target": "linux-x86_64",
+            })
+            assert Path(rebuilt["artifact"]).is_file()
         next_release = call(client, "upgrade_server", {"version": "v12-next", "idempotency_key": "next"})
         next_release = finished(client, next_release)
         assert next_release["status"] == "succeeded" and next_release["version"] == "v12-next"
         assert all(next_release["snapshot_ids"][identifier] == identifier
                    for identifier in mapped.values())
         assert call(client, "inspect_workspace", {"workspace_id": saved_workspace})["revision"] == 1
+    stop_daemon(state)
+
+
+def check_foreign_guard(old, new, fixtures, directory, old_format):
+    """A foreign client's edited workspace must block a migration route.
+
+    The workspace is created through a direct HTTP session that never
+    touches the supervisor; the guard discovers it from the daemon's
+    persisted catalog and refuses the format migration with UnsavedWork
+    before anything stops.
+    """
+    state = directory / "foreign-state"
+    builtin_path = fixtures / ("packages/builtin" if old_format >= 9 else "builtin")
+    with connect_state_dir(state, str(old)) as client:
+        call(client, "import_package", {"path": str(builtin_path)})
+    releases = directory / "foreign-releases.json"
+    releases.write_text(json.dumps({
+        "initial_version": "origin",
+        "releases": {
+            "origin": {"binary": str(old), "state_format": old_format},
+            "v12": {"binary": str(new), "state_format": 12},
+        },
+    }))
+    releases.chmod(0o644)
+    command = [sys.executable, "-B", str(SERVER / "mcp_supervisor.py"),
+               "--state-dir", str(state), "--releases", str(releases)]
+    with _connect_release(command) as client:
+        with connect_state_dir(state, str(old)) as foreign:
+            workspace = call(foreign, "create_package", {"name": "foreign", "language_version": "0.1.0.0.0"})
+            call(foreign, "apply_change_set", {
+                "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+                "idempotency_key": "foreign-edit", "operations": [
+                    {"op": "set_version", "version": "1", "expected_version": None},
+                ],
+            })
+        call(client, "upgrade_server", {"version": "v12", "idempotency_key": "blocked"},
+             error="UnsavedWork")
+        # The guard refused before anything stopped: the daemon still serves
+        # the foreign workspace through the supervisor.
+        assert call(client, "inspect_workspace", {"workspace_id": workspace["workspace_id"]})["revision"] == 1
+        call(client, "upgrade_server", {"version": "v12", "idempotency_key": "blocked"},
+             error="UnsavedWork")
+    stop_daemon(state)
 
 
 def main():
@@ -536,14 +699,20 @@ def main():
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
     parser.add_argument("old_draft", type=Path)
-    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9, 10, 11), default=8)
+    parser.add_argument("--old-format", type=int, choices=(6, 7, 8, 9, 10, 11), default=11)
     parser.add_argument("--ui-era", action="store_true", help="seed the v9 catalog from the UI-spelling era")
     args = parser.parse_args()
     if args.ui_era and args.old_format != 9:
         parser.error("--ui-era requires --old-format 9")
+    # Every daemon in this suite must use the JSON state store: the upgrade
+    # journal and the migration tooling are defined on state.json catalogs.
+    os.environ["LLMLANG_STATE_STORE"] = "json"
+    old = args.old.resolve()
+    new = args.new.resolve()
+    fixtures = args.old_draft.resolve()
     with tempfile.TemporaryDirectory(prefix="llmlang-upgrade-e2e-") as directory:
-        exercise(args.old.resolve(), args.new.resolve(), args.old_draft.resolve(),
-                 Path(directory), args.old_format, ui_era=args.ui_era)
+        exercise(old, new, fixtures, Path(directory), args.old_format, ui_era=args.ui_era)
+        check_foreign_guard(old, new, fixtures, Path(directory), args.old_format)
     print("MCP upgrade, snapshot mapping, rollback, and interruption recovery passed")
 
 

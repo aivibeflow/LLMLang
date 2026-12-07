@@ -1,4 +1,43 @@
-"""Stable stdio MCP endpoint for a locally managed LLMLang server (Linux)."""
+"""Stable stdio MCP endpoint for a shared LLMLang daemon (Linux).
+
+The supervisor is the launcher's stdio MCP endpoint. Its lower leg is the
+HTTP daemon that serves the supervisor's --state-dir through the bundled
+client's daemon manager (ensure_daemon): the daemon is shared and detached,
+so several supervisor processes and direct HTTP bridges work against one
+catalog at the same time. Only the JSON state store is managed: the
+supervisor forces LLMLANG_STATE_STORE=json for every daemon and migration
+it starts, because the upgrade journal and the --migrate-vN-copy tooling
+are defined on JSON catalogs.
+
+upgrade_server coordinates a multi-client upgrade.
+
+1. Inter-process arbitration: an exclusive flock on
+   <control>/upgrade.lock (the control directory sits next to the state
+   directory) serializes dances across supervisors. A second supervisor's
+   upgrade attempt reports UpgradeInProgress while the lock is held, and
+   its regular forwarded traffic reports UpgradeInProgress while the shared
+   journal records a pending operation. Direct HTTP bridges observe the
+   stopped daemon as connection errors surfaced as -32000.
+2. Cross-client UnsavedWork guard: before anything stops, a migration route
+   (a state format change) is refused with UnsavedWork when ANY workspace
+   of the daemon is edited but uncommitted. Workspaces are discovered from
+   the daemon's persisted catalog (state.json lists every live workspace
+   because create, open, apply, verify, and commit persist the full state)
+   and probed live through inspect_workspace, so clients that never passed
+   through this supervisor are covered too. Same-format routes copy the
+   catalog verbatim, so open workspaces survive them by construction and
+   are not refused.
+3. The dance: upgrade flock -> pending journal mark -> graceful daemon stop
+   (SIGTERM to the endpoint pid, waiting for the endpoint file to disappear)
+   -> state directory copy -> optional --migrate-vN-copy on the copy ->
+   smoke check on a candidate daemon -> directory swap -> a fresh daemon
+   through ensure_daemon. Other clients recover through their HTTP
+   transports: a request that arrives after the new daemon is up receives
+   HTTP 404 for the lost session and re-initializes transparently. If a
+   step fails, the previous directory and release are restored and their
+   daemon restarted. A supervisor restart recovers an interrupted dance
+   from the upgrade journal.
+"""
 
 import argparse
 from contextlib import contextmanager
@@ -8,6 +47,7 @@ import os
 from pathlib import Path
 import selectors
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -16,7 +56,15 @@ import threading
 import time
 import uuid
 
-from mcp_client import Client, DEFAULT_TIMEOUT, RpcError, SUPPORTED_VERSIONS, validate_timeout
+from mcp_client import (MANAGED_DAEMONS, Client, DEFAULT_TIMEOUT, RpcError,
+                        SUPPORTED_VERSIONS, connect_http, connect_state_dir,
+                        ensure_daemon, endpoint_alive, read_endpoint,
+                        validate_timeout)
+
+# How long a starting supervisor waits for a foreign upgrade to release the
+# upgrade lock before giving up. A dance includes migration and a smoke
+# build, so the wait must cover a slow build.
+UPGRADE_STARTUP_WAIT = 300
 
 
 class _ReleaseTransport:
@@ -77,7 +125,7 @@ class _ReleaseTransport:
 
 @contextmanager
 def _connect_release(command, *, timeout=DEFAULT_TIMEOUT, env=None):
-    """Launch a legacy release or supervisor over its private stdio connection."""
+    """Launch a supervisor (or a legacy stdio release) over its private stdio connection."""
     validate_timeout(timeout)
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, env=env) as process:
         try:
@@ -184,12 +232,59 @@ def release_command(release, root):
     return [str(binary), "--state-dir", str(root)]
 
 
+def stop_daemon(state_dir, *, timeout=30):
+    """Gracefully stop the daemon serving a state directory.
+
+    Sends SIGTERM to the endpoint process and waits for the endpoint file to
+    disappear (graceful shutdown withdraws it) or the process to die,
+    escalating to SIGKILL after `timeout` seconds. A daemon this process
+    started is reaped through its registered process handle, so a stopped
+    daemon stops counting as alive immediately. A stale endpoint file naming
+    the stopped pid is removed. Raises TimeoutError when the process
+    survives both deadlines.
+    """
+    state_dir = Path(state_dir)
+    try:
+        endpoint = read_endpoint(state_dir)
+    except (FileNotFoundError, ValueError):
+        return
+    pid = endpoint["pid"]
+    if not endpoint_alive(endpoint):
+        return
+    os.kill(pid, signal.SIGTERM)
+    deadline = time.monotonic() + timeout
+    killed = False
+    while True:
+        child = MANAGED_DAEMONS.get(pid)
+        if child is not None:
+            child.poll()  # Reap an exited daemon this process started.
+        if not endpoint_alive(endpoint) or not (state_dir / "endpoint").exists():
+            break
+        if time.monotonic() >= deadline:
+            if killed:
+                raise TimeoutError(f"Daemon {pid} ignored SIGTERM and SIGKILL")
+            os.kill(pid, signal.SIGKILL)
+            killed = True
+            deadline = time.monotonic() + 10
+            continue
+        time.sleep(0.05)
+    try:
+        endpoint = read_endpoint(state_dir)
+    except (FileNotFoundError, ValueError):
+        return
+    if endpoint.get("pid") == pid:
+        # A hard kill cannot withdraw the endpoint file; drop the stale one.
+        (state_dir / "endpoint").unlink(missing_ok=True)
+
+
 class Supervisor:
     def __init__(self, root, config):
         self.root = root
         self.releases = config["releases"]
-        # The supervisor migrates JSON catalogs. Older releases already default to JSON.
-        self.child_env = {**os.environ, "LLMLANG_STATE_STORE": "json"}
+        self.initial_version = config["initial_version"]
+        # The supervisor migrates JSON catalogs; every daemon and migration
+        # it starts must read and write state.json, not the memory store.
+        os.environ["LLMLANG_STATE_STORE"] = "json"
         self.control = root.with_name(f".{root.name}.upgrade")
         self.control.mkdir(mode=0o700, exist_ok=True)
         require_owner(self.control, mode=0o077, kind=stat.S_ISDIR)
@@ -200,51 +295,100 @@ class Supervisor:
         self.worker = None
         self.session = "new"
         self.tools = [UPGRADE_TOOL]
-        self.scalar_snapshots = set()
-        self.scalar_workspaces = set()
-        self.edited_scalar = set()
-        self.session_lock = (self.control / "lock").open("a")
+        self.upgrade_lock = (self.control / "upgrade.lock").open("a")
         try:
-            fcntl.flock(self.session_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            self.journal = (json.loads(self.path.read_text()) if self.path.exists() else
-                            {"version": config["initial_version"], "operations": {}, "pending": None})
-            self.recover()
-            self.start_child(self.journal["version"], self.root)
+            # Serialize startup against a foreign dance: recovering the
+            # journal or starting a daemon behind an in-flight upgrade would
+            # resurrect a state directory that the dance is about to move.
+            self.acquire_upgrade(UPGRADE_STARTUP_WAIT)
+            try:
+                self.journal = self.load_journal()
+                self.recover()
+                self.start_child(self.journal["version"], self.root)
+            finally:
+                self.release_upgrade()
         except BaseException:
-            self.session_lock.close()
+            self.upgrade_lock.close()
             raise
+
+    def load_journal(self):
+        if self.path.exists():
+            return json.loads(self.path.read_text())
+        return {"version": self.initial_version, "operations": {}, "pending": None}
+
+    def acquire_upgrade(self, wait):
+        """Take the cross-process upgrade lock, waiting up to `wait` seconds."""
+        deadline = time.monotonic() + wait
+        while True:
+            try:
+                fcntl.flock(self.upgrade_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return
+            except BlockingIOError:
+                pass
+            if time.monotonic() >= deadline:
+                raise UpgradeError("UpgradeInProgress",
+                                   "Another supervisor is upgrading this state directory")
+            time.sleep(0.05)
+
+    def release_upgrade(self):
+        fcntl.flock(self.upgrade_lock, fcntl.LOCK_UN)
 
     def command(self, version, root):
         return release_command(self.releases[version], root)
 
     def start_child(self, version, root):
-        context = _connect_release(self.command(version, root), env=self.child_env)
-        child = context.__enter__()
+        """Connect the supervisor to the shared daemon through the state dir.
+
+        Reuses a live endpoint when one serves the state directory (the
+        daemon is shared with other supervisors and direct bridges) and
+        starts the release's binary as a detached daemon otherwise.
+        """
+        binary = self.command(version, root)[0]
+        session = connect_state_dir(root, binary, timeout=DEFAULT_TIMEOUT)
         try:
+            child = session.__enter__()
             child.request("ping")
             tools = child.request("tools/list")["tools"]
         except BaseException:
-            context.__exit__(None, None, None)
+            session.__exit__(None, None, None)
             raise
-        self.connection = context
+        self.connection = session
         self.child = child
         self.tools = [*[tool for tool in tools if tool["name"] != UPGRADE_TOOL["name"]], UPGRADE_TOOL]
 
     def stop_child(self):
-        context = self.connection
+        session = self.connection
         self.child = self.connection = None
-        if context is not None:
-            context.__exit__(None, None, None)
+        if session is not None:
+            # Ends this supervisor's HTTP session; the shared daemon keeps
+            # running for other clients.
+            session.__exit__(None, None, None)
 
     def close(self):
         if self.worker is not None:
             self.worker.join()
         self.stop_child()
-        self.session_lock.close()
+        self.upgrade_lock.close()
 
     def save(self, journal):
         write_journal(self.path, journal)
         self.journal = journal
+
+    def current_version(self):
+        if self.worker is not None:
+            return self.journal["version"]
+        journal = self.load_journal()
+        self.journal = journal
+        return journal["version"]
+
+    def pending_now(self):
+        if self.worker is not None:
+            return True
+        try:
+            journal = json.loads(self.path.read_text())
+        except (OSError, ValueError):
+            return False
+        return isinstance(journal, dict) and journal.get("pending") is not None
 
     def operation_dir(self, identifier):
         return self.control / identifier
@@ -275,13 +419,42 @@ class Supervisor:
                                   "version": active, **details}
         self.save({"version": active, "operations": operations, "pending": None})
 
+    def unsaved_workspaces(self):
+        """List workspaces of the shared daemon that are edited but uncommitted.
+
+        Candidate ids come from the daemon's persisted catalog: every
+        create, open, apply, verify, and commit persists the full state, so
+        the file covers every client of the daemon, including direct HTTP
+        bridges that bypass supervisors. Each candidate is probed through
+        the live daemon because inspect_workspace reports the current
+        committed state. A workspace that disappeared from the daemon is
+        skipped. The daemon's MCP API has no workspace enumeration, so ids
+        that never reached the persisted catalog cannot be seen here; such a
+        workspace is at most one in-flight request old, and a format
+        migration still refuses it on its own terms.
+        """
+        try:
+            catalog = json.loads((self.root / "state.json").read_text())
+        except (OSError, ValueError):
+            catalog = {}
+        unsaved = []
+        for identifier in sorted(catalog.get("workspaces", {})):
+            reply = self.child.call_tool("inspect_workspace", {"workspace_id": identifier})
+            if reply.get("isError"):
+                continue
+            value = reply.get("structuredContent", {})
+            if value.get("state") == "open" and value.get("revision"):
+                unsaved.append(identifier)
+        return unsaved
+
     def upgrade(self, args):
         if not isinstance(args, dict):
             raise UpgradeError("InvalidArguments", "Expected an argument object")
         if not all(isinstance(item, str) and 0 < len(item) <= 128 for item in args.values()):
             raise UpgradeError("InvalidArguments", "Invalid upgrade argument value")
         with self.lock:
-            operations = self.journal["operations"]
+            self.journal = journal = self.load_journal()
+            operations = journal["operations"]
             if args.keys() == {"operation_id"}:
                 operation = operations.get(args["operation_id"])
                 if not operation:
@@ -295,33 +468,60 @@ class Supervisor:
                     if operation["requested_version"] != version:
                         raise UpgradeError("Conflict", "Upgrade idempotency key already refers to another release")
                     return self.public_status(operation)
-            if self.journal["pending"] is not None:
+            if journal["pending"] is not None:
                 raise UpgradeError("UpgradeInProgress", "Another upgrade is running")
-            current = self.journal["version"]
-            if version not in self.releases:
-                raise UpgradeError("UnknownRelease", "The release is absent from the approved catalog")
-            route = self.releases[current]["state_format"], self.releases[version]["state_format"]
-            supported_routes = {
-                (6, 7), (7, 7), (6, 8), (7, 8), (8, 8), (6, 9), (7, 9), (8, 9), (9, 9),
-                (6, 10), (7, 10), (8, 10), (9, 10), (10, 10),
-                (6, 11), (7, 11), (8, 11), (9, 11), (10, 11), (11, 11),
-                (6, 12), (7, 12), (8, 12), (9, 12), (10, 12), (11, 12), (12, 12),
-            }
-            if version != current and route not in supported_routes:
-                raise UpgradeError("UnsupportedUpgrade", "Unsupported server state format transition")
-            if version != current and self.edited_scalar:
-                raise UpgradeError("UnsavedWork", "An edited in-memory scalar workspace is still open")
-            identifier = uuid.uuid4().hex
-            record = {"operation_id": identifier, "status": "running", "version": current,
-                      "requested_version": version, "idempotency_key": key}
-            self.save({**self.journal, "pending": identifier,
-                       "operations": {**operations, identifier: record}})
-            if version == current:
-                self.finish(identifier, "succeeded", snapshot_ids={})
-                return self.public_status(self.journal["operations"][identifier])
-            self.worker = threading.Thread(target=self.run_upgrade, args=(identifier, version, route))
-            self.worker.start()
-            return self.public_status(record)
+            self.acquire_upgrade(0)
+            started = False
+            try:
+                # Re-read under the lock: another supervisor may have
+                # completed a dance since the first read.
+                self.journal = journal = self.load_journal()
+                operations = journal["operations"]
+                if journal["pending"] is not None:
+                    raise UpgradeError("UpgradeInProgress", "Another upgrade is running")
+                current = journal["version"]
+                if version not in self.releases:
+                    raise UpgradeError("UnknownRelease", "The release is absent from the approved catalog")
+                route = self.releases[current]["state_format"], self.releases[version]["state_format"]
+                supported_routes = {
+                    (6, 7), (7, 7), (6, 8), (7, 8), (8, 8), (6, 9), (7, 9), (8, 9), (9, 9),
+                    (6, 10), (7, 10), (8, 10), (9, 10), (10, 10),
+                    (6, 11), (7, 11), (8, 11), (9, 11), (10, 11), (11, 11),
+                    (6, 12), (7, 12), (8, 12), (9, 12), (10, 12), (11, 12), (12, 12),
+                }
+                if version != current and route not in supported_routes:
+                    raise UpgradeError("UnsupportedUpgrade", "Unsupported server state format transition")
+                if version == current:
+                    identifier = uuid.uuid4().hex
+                    record = {"operation_id": identifier, "status": "running", "version": current,
+                              "requested_version": version, "idempotency_key": key}
+                    self.save({**journal, "pending": identifier,
+                               "operations": {**operations, identifier: record}})
+                    self.finish(identifier, "succeeded", snapshot_ids={})
+                    return self.public_status(self.journal["operations"][identifier])
+                if route[0] != route[1]:
+                    unsaved = self.unsaved_workspaces()
+                    if unsaved:
+                        raise UpgradeError(
+                            "UnsavedWork",
+                            "Uncommitted workspaces block the upgrade: " + ", ".join(unsaved),
+                        )
+                identifier = uuid.uuid4().hex
+                record = {"operation_id": identifier, "status": "running", "version": current,
+                          "requested_version": version, "idempotency_key": key}
+                self.save({**journal, "pending": identifier,
+                           "operations": {**operations, identifier: record}})
+                worker = threading.Thread(target=self.run_upgrade, args=(identifier, version, route))
+                worker.start()
+                self.worker = worker
+                started = True
+                return self.public_status(record)
+            finally:
+                # A started dance keeps the cross-process lock until its
+                # worker releases it in run_upgrade; every synchronous exit
+                # releases here.
+                if not started:
+                    self.release_upgrade()
 
     @staticmethod
     def public_status(operation):
@@ -334,25 +534,23 @@ class Supervisor:
             work.mkdir(mode=0o700)
             self.stop_child()
             require_owner(self.root, mode=0o077, kind=stat.S_ISDIR)
-            with (self.root / "lock").open("r+b") as state_lock:
-                fcntl.flock(state_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                prepare_copy(self.root, candidate)
-                result = self.prepare_release(version, candidate, route)
-                sync_tree(candidate)
-                self.root.rename(work / "previous")
-                sync_directory(self.root.parent)
-                sync_directory(work)
-                candidate.rename(self.root)
-                sync_directory(self.root.parent)
-                sync_directory(work)
-                self.start_child(version, self.root)
-                with self.lock:
-                    self.finish(identifier, "succeeded", version=version,
-                                snapshot_ids=result["snapshot_ids"],
-                                smoke_snapshot_id=result.get("smoke_snapshot_id"),
-                                backup_path=str(work / "previous"))
-                    self.scalar_snapshots.clear()
-                    self.scalar_workspaces.clear()
+            stop_daemon(self.root)
+            prepare_copy(self.root, candidate)
+            (candidate / "endpoint").unlink(missing_ok=True)
+            result = self.prepare_release(version, candidate, route)
+            sync_tree(candidate)
+            self.root.rename(work / "previous")
+            sync_directory(self.root.parent)
+            sync_directory(work)
+            candidate.rename(self.root)
+            sync_directory(self.root.parent)
+            sync_directory(work)
+            self.start_child(version, self.root)
+            with self.lock:
+                self.finish(identifier, "succeeded", version=version,
+                            snapshot_ids=result["snapshot_ids"],
+                            smoke_snapshot_id=result.get("smoke_snapshot_id"),
+                            backup_path=str(work / "previous"))
         except Exception as error:
             self.stop_child()
             try:
@@ -363,19 +561,22 @@ class Supervisor:
             except Exception as recovery:
                 error = UpgradeError("RecoveryFailed", f"{error}. Previous server unavailable: {recovery}")
                 with self.lock:
-                    operations = self.journal["operations"]
+                    operations = dict(self.journal["operations"])
                     failed = {**operations[identifier], "status": "failed", "error": domain(error)}
                     self.save({**self.journal, "operations": {**operations, identifier: failed}})
                 return
             with self.lock:
                 self.finish(identifier, "failed", error=domain(error))
+        finally:
+            with self.lock:
+                self.worker = None
+            self.release_upgrade()
 
     def prepare_release(self, version, candidate, route):
         command = self.command(version, candidate)
         if route[0] != route[1]:
             migration = subprocess.run([*command, f"--migrate-v{route[0]}-copy"], stdin=subprocess.DEVNULL,
-                                       capture_output=True, text=True, timeout=DEFAULT_TIMEOUT,
-                                       env=self.child_env)
+                                       capture_output=True, text=True, timeout=DEFAULT_TIMEOUT)
             if migration.returncode:
                 raise UpgradeError("MigrationFailed", migration.stderr.strip() or "State conversion failed")
             result = json.loads(migration.stdout)
@@ -383,30 +584,66 @@ class Supervisor:
             state_path = candidate / "state.json"
             state = json.loads(state_path.read_text()) if state_path.exists() else {}
             result = {"snapshot_ids": {key: key for key in state.get("snapshots", {})}}
-        with _connect_release(command, env=self.child_env) as child:
-            child.request("ping")
-            child.request("tools/list")
-            if snapshot := result.get("smoke_snapshot_id"):
-                reply = child.call_tool("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
-                if reply.get("isError"):
-                    raise UpgradeError("SmokeBuildFailed", reply["content"][0]["text"])
-                if not Path(reply["structuredContent"]["artifact"]).is_file():
-                    raise UpgradeError("SmokeBuildFailed", "The smoke build did not create an artifact")
+        # Smoke: boot a daemon on the candidate copy and exercise it over
+        # MCP before the copy replaces the live directory.
+        url, token = ensure_daemon(candidate, command[0])
+        try:
+            with connect_http(url, token=token) as child:
+                child.request("ping")
+                child.request("tools/list")
+                if snapshot := result.get("smoke_snapshot_id"):
+                    reply = child.call_tool("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64"})
+                    if reply.get("isError"):
+                        raise UpgradeError("SmokeBuildFailed", reply["content"][0]["text"])
+                    if not Path(reply["structuredContent"]["artifact"]).is_file():
+                        raise UpgradeError("SmokeBuildFailed", "The smoke build did not create an artifact")
+        finally:
+            stop_daemon(candidate)
         return result
 
-    def track_workspaces(self, method, params, result):
-        if (method != "tools/call" or result.get("isError")
-                or self.releases[self.journal["version"]]["state_format"] >= 9):
-            return
-        name = params.get("name")
-        value = result.get("structuredContent", {})
-        if name == "create_package":
-            self.scalar_snapshots.add(value["base_snapshot"])
-            self.scalar_workspaces.add(value["workspace_id"])
-        if name == "open_workspace" and value["base_snapshot"] in self.scalar_snapshots:
-            self.scalar_workspaces.add(value["workspace_id"])
-        if name == "apply_change_set" and value["workspace_id"] in self.scalar_workspaces:
-            self.edited_scalar.add(value["workspace_id"])
+    def unavailable(self, method, code):
+        error = UpgradeError(code, "The package server is temporarily unavailable")
+        if method == "tools/call":
+            return tool_result(domain(error), is_error=True)
+        raise RpcError({"code": -32000, "message": str(error), "data": domain(error)})
+
+    def heal(self):
+        """Restart the shared daemon after an outage outside an upgrade.
+
+        Takes the upgrade lock so a concurrent dance (or another
+        supervisor's heal) is never racing the restart, then reconnects
+        through ensure_daemon. A failed attempt leaves the connection
+        dropped, so the next request simply retries the heal. Returns False
+        when an upgrade owns the lock, a dance is pending, or the reconnect
+        fails.
+        """
+        try:
+            self.acquire_upgrade(0)
+        except UpgradeError:
+            return False
+        try:
+            journal = self.load_journal()
+            if journal["pending"] is not None:
+                return False
+            self.stop_child()
+            self.start_child(journal["version"], self.root)
+            return True
+        except (OSError, ValueError, KeyError, RpcError):
+            return False
+        finally:
+            self.release_upgrade()
+
+    def forward(self, method, params):
+        """Forward a request to the daemon, healing a lost connection once."""
+        try:
+            return self.child.request(method, **params)
+        except OSError:
+            pass
+        if self.pending_now():
+            return self.unavailable(method, "UpgradeInProgress")
+        if not self.heal():
+            return self.unavailable(method, "ServerUnavailable")
+        return self.child.request(method, **params)
 
     def dispatch(self, method, params):
         if method == "ping":
@@ -416,7 +653,7 @@ class Supervisor:
             requested = params.get("protocolVersion")
             result = {
                 "protocolVersion": requested if requested in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[0],
-                "serverInfo": {"name": "llmlang-supervisor", "version": self.journal["version"]},
+                "serverInfo": {"name": "llmlang-supervisor", "version": self.current_version()},
                 "capabilities": {"tools": {}, "resources": {}},
             }
             if self.child is not None and "instructions" in self.child.server:
@@ -432,17 +669,16 @@ class Supervisor:
             except UpgradeError as error:
                 return tool_result(domain(error), is_error=True)
         with self.lock:
-            pending = self.journal["pending"]
             child = self.child
-        if pending or child is None:
-            error = UpgradeError("UpgradeInProgress" if pending else "ServerUnavailable",
-                                 "The package server is temporarily unavailable")
-            if method == "tools/call":
-                return tool_result(domain(error), is_error=True)
-            raise RpcError({"code": -32000, "message": str(error), "data": domain(error)})
-        result = child.request(method, **params)
-        self.track_workspaces(method, params, result)
-        return result
+        pending = self.pending_now()
+        if pending:
+            return self.unavailable(method, "UpgradeInProgress")
+        if child is None:
+            # A previous heal attempt may have dropped a dead connection;
+            # every request retries the restart until it succeeds.
+            if not self.heal():
+                return self.unavailable(method, "ServerUnavailable")
+        return self.forward(method, params)
 
     def handle(self, line):
         def response(request_id, **fields):
