@@ -328,6 +328,18 @@ an empty slice. The returned views borrow through the original mutable
 input. They can be used together. The original slice cannot be used to
 create an overlapping borrow while those views are live.
 
+A generic function with one `Sequence<T>` argument can return
+`Iterator<Shared<T>>`. The iterator borrows the same sequence and its
+elements can outlive an individual step. `iterator::from_fn(pull)` turns
+a zero-argument mutable callable returning `Option<T>` into an iterator.
+Each step calls `pull` exactly once. A pull callable can retain owned
+state between steps and controls what later steps do after `None`.
+For example, a closure can capture a shared sequence and the index of
+its next element. An explicit `iterator.from_fn` binding keeps resolution priority.
+The `enumerates_slice(value)` postcondition checks this counted cursor.
+It establishes a zero starting index, one sequential element per successful
+step, and repeated `None` with no state change after exhaustion.
+
 A package-owned mutable iterator could store its exclusive remaining slice
 and transfer the tail to the next iterator state on every step. Such a
 cursor needs an element parameter and a borrow lifetime shared by its tail
@@ -348,7 +360,7 @@ the operation requires it. A mutating operation such as
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
-| Array, slice, or vector | `len` measures the element count. `iter` and `iter_mut` visit elements in order by shared or mutable reference. `to_vec` copies the elements into an owned vector. |
+| Array, slice, or vector | `len` measures the element count. `iter_mut` visits elements in order by mutable reference. Use `stdlib::iter` for shared references. `to_vec` copies the elements into an owned vector. |
 | Byte slice | `split` yields slices between bytes matching a predicate. Leading, trailing, and adjacent delimiters yield empty slices. |
 | Iterator | `zip` pairs elements until either iterator ends. `filter` yields matching elements. `next` advances by one element or returns `None`. `position` advances through the first match and returns its relative index, or `None`. |
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |

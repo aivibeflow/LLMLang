@@ -273,21 +273,26 @@ pub(super) fn check_direct_target(callee: &Value) -> Result<()> {
 pub(super) type Catalog = BTreeMap<String, InterfaceBinding>;
 
 pub(super) fn slice_len_is_intrinsic(version: &str, catalog: &Catalog) -> bool {
-    slice_operation_is_intrinsic(SLICE_LEN, version, catalog)
+    collection_operation_is_intrinsic(SLICE_LEN, version, catalog)
 }
 
-fn slice_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
+pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catalog: &Catalog) -> bool {
     version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && name.strip_prefix("slice::").is_some_and(|symbol| {
-            !catalog.values().any(|binding| binding.pin.name.strip_prefix("slice.") == Some(symbol))
+        && name.split_once("::").is_some_and(|(namespace, symbol)| {
+            !catalog.values().any(|binding| {
+                binding.pin.name.rsplit_once('.') == Some((namespace, symbol))
+            })
         })
 }
 
-fn slice_operation(name: &str) -> Option<(&'static str, usize)> {
+pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
+
+fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
     match name {
         SLICE_LEN => Some(("len", 1)),
         "slice::split_at_mut" => Some(("split_at_mut_checked", 2)),
         "slice::split_first_mut" => Some(("split_first_mut", 1)),
+        ITERATOR_FROM_FN => Some(("from_fn", 1)),
         _ => None,
     }
 }
@@ -972,9 +977,9 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else if let Some((_, arity)) = slice_operation(&name).filter(|_| {
+            } else if let Some((_, arity)) = collection_operation(&name).filter(|_| {
                 self.catalog.is_some_and(|catalog| {
-                    slice_operation_is_intrinsic(&name, self.language_version, catalog)
+                    collection_operation_is_intrinsic(&name, self.language_version, catalog)
                 })
             }) {
                 if call.args.len() != arity {
@@ -2018,7 +2023,7 @@ impl VisitMut for Lower<'_> {
             }
         }
         let name = call_spelling(&callee.path);
-        if let Some((method, arity)) = slice_operation(&name).filter(|_| {
+        if let Some((method, arity)) = collection_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)
         }) {
@@ -2029,6 +2034,9 @@ impl VisitMut for Lower<'_> {
             if name == SLICE_LEN {
                 let sequence = &call.args[0];
                 *expr = parse_quote!(<[_]>::len(&(#sequence)[..]));
+            } else if name == ITERATOR_FROM_FN {
+                let pull = &call.args[0];
+                *expr = parse_quote!(core::iter::from_fn(#pull));
             } else {
                 let method = format_ident!("{method}");
                 let args = &call.args;
@@ -2450,11 +2458,22 @@ fn generic_library_type(
     }
 }
 
+fn shared_iterator_item(kind: &Value) -> Option<&str> {
+    kind.as_str()?.strip_prefix("Iterator<Shared<")?.strip_suffix(">>")
+}
+
 fn signature_rust_type(
     version: &str, kind: &Value, parameter: bool, variables: &[syn::Ident],
 ) -> Result<Type> {
     if variables.is_empty() {
         return library_type(version, kind, parameter);
+    }
+    if !parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        if let Some(item) = shared_iterator_item(kind) {
+            let item = variables.iter().find(|variable| *variable == item)
+                .ok_or_else(|| validation("a borrowed iterator requires a bound element type"))?;
+            return Ok(parse_quote!(impl core::iter::Iterator<Item = &#item> + '_));
+        }
     }
     let spelling = kind.as_str().ok_or_else(|| invalid("expected native generic signature type"))?;
     let parsed = syn::parse_str(spelling).map_err(validation)?;
@@ -2484,6 +2503,12 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
         signature_rust_type(version, &parameter["type"], true, &variables)?;
     }
     signature_rust_type(version, &signature["result"], false, &variables)?;
+    if let Some(element) = shared_iterator_item(&signature["result"]) {
+        let parameters = signature["parameters"].as_array().expect("typed generic signature");
+        if !matches!(parameters.as_slice(), [value] if value["type"] == format!("Sequence<{element}>")) {
+            return Err(validation("a borrowed iterator result requires one Sequence parameter with the same element type"));
+        }
+    }
     Ok(())
 }
 

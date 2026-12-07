@@ -9,10 +9,10 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.12"
+VERSION = "0.9.13"
 DEPENDENCIES = {
-    "builtin": "0.4.6",
-    "syscalls": "v6.12-13",
+    "builtin": "0.4.7",
+    "syscalls": "v6.12-14",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -45,6 +45,32 @@ POSITION_ITER_BODY = """{
     }
     None
 }"""
+
+
+ITER_BODY = """{
+    let mut index: Usize = 0;
+    let length = slice::len(value);
+    iterator::from_fn(move || {
+        if index == length { return None; }
+        let item = &value[index];
+        index = index + 1;
+        Some(item)
+    })
+}"""
+
+
+def iter_declarations(body=ITER_BODY):
+    contract = {"local": "cursor_contract"}
+    return [
+        {"op": "put_contract", "id": "cursor_contract", "rules": [
+            {"kind": "ensures", "predicate": "enumerates_slice(value)"},
+        ]},
+        {"op": "put_function", "id": "cursor", "signature": "<T>(value: Sequence<T>) -> Iterator<Shared<T>>",
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "cursor_api", "name": "stdlib.iter", "public_contract": contract},
+        {"op": "bind", "interface": {"local": "cursor_api"}, "implementation": {"local": "cursor"},
+         "expected_implementation": None},
+    ]
 
 
 NEXT_SIGNATURE = "<T>(value: MutIterator<T>) -> Option<T>"
@@ -399,6 +425,7 @@ def operations():
          "expected_structure": None, **TARGET},
         *value_declarations(),
         *position_declarations(),
+        *iter_declarations(),
         *next_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),

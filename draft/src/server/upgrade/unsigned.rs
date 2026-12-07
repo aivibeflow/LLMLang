@@ -445,6 +445,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
         return;
     }
     let known = [
+        ("3ae2a849fb0fdd970fc40c8a0bd04a2615ad18691bb52d9438971637e6af3873",
+         "{\n    builtin__iter(value)\n}"),
         ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
          "{\n    builtin__position(value, other)\n}"),
         ("e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
@@ -546,6 +548,18 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     )
 }
 
+fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> String {
+    if implementation != "ef192c18df51a6172fdeeb54e74a282c4a813f29063b268523758a4f8ec137a1" {
+        return body;
+    }
+    // This archived parser checks that both inputs have three elements
+    // before visiting the argument bytes and assigning the parsed values.
+    body.replace(
+        "for (value, token) in builtin::zip(builtin::iter_mut(values), builtin::iter(args)) {",
+        "let mut index: Usize = 0;\n        for token in &args {\n            let value = &mut values[index];\n            index = index + 1;",
+    )
+}
+
 // The v9 catalog can contain the retired F32 conversion wrappers.
 fn rewrite_small_float_conversion(body: String) -> String {
     let source = body.trim();
@@ -614,6 +628,7 @@ fn convert_functions(
         row["canonical_body"] = if program.name == BUILTIN {
             json!(rewrite_small_float_conversion(body))
         } else {
+            let body = rewrite_archived_balance_transfer(&old, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.
