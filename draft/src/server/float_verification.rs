@@ -390,7 +390,7 @@ fn expression(expr: &Expr) -> Option<Value> {
                 value.suffix().to_uppercase(),
                 value.base10_digits()
             ])),
-            Lit::Int(value) if matches!(value.suffix(), "" | "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64") => {
+            Lit::Int(value) if matches!(value.suffix(), "" | "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64" | "u128") => {
                 Some(json!([
                     "integer",
                     value.suffix().to_uppercase(),
@@ -407,7 +407,7 @@ fn expression(expr: &Expr) -> Option<Value> {
             let target = target.path.get_ident()?.to_string();
             let operation = match target.as_str() {
                 "F32" | "F64" => "float_cast",
-                "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => "word_cast",
+                "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "U128" => "word_cast",
                 _ => return None,
             };
             Some(json!([operation, target, expression(&cast.expr)?]))

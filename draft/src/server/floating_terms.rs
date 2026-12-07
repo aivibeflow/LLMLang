@@ -62,6 +62,7 @@ impl Kind {
             "U16" => "U16",
             "U32" => "U32",
             "U64" => "U64",
+            "U128" => "U128",
             "F16" => "F16",
             "F32" => "F32",
             "F64" => "F64",
@@ -480,6 +481,11 @@ impl Formula {
         let width = kind.width()?;
         if !kind.word() {
             return Err(invalid("expected a fixed-width word"));
+        }
+        if kind == Kind("U128") {
+            let number = value.parse::<u128>()
+                .map_err(|_| invalid(format!("literal {value} is outside {}", kind.0)))?;
+            return Ok(Term::new(kind, self.bv(width, number)));
         }
         let limit = 1_i128 << (width - u32::from(kind.signed()));
         let min = if kind.signed() { -limit } else { 0 };
