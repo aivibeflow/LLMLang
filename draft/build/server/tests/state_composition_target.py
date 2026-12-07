@@ -154,7 +154,7 @@ def check_composed_constructor(executable, root):
         apex = edited["identities"]["apex"]
         set_one = edited["identities"]["set_one"]
         required = edited["identities"]["plain"]
-        parent_call = f'call("{set_one}", "{required}", &mut self.left)'
+        parent_call = f'let part = &mut self.left; call("{set_one}", "{required}", part)'
         published = []
 
         for variant, left, right, update, status, expected_path in (

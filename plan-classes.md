@@ -177,13 +177,17 @@ keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
 pass. Other call shapes remain outside this proof fragment.
 
-The composed fixture verifies a direct literal write through a named parent
-at O0 and O3. Calling the parent's independently verified operation through
-that projected receiver still requires call-boundary modeling. An exact
-call pin is retained in the graph. Verification refuses publication with
-the missing proof for the parent contract. The failure and its stored
-verification outcome include the exact callee implementation and required
-function contract.
+The [projected exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
+checks a sole exact call through mutable parent and embedded projections to
+an independently verified assignment-only operation. The call establishes the
+entry observation, applies each literal `I64` write at its exact path, and
+checks enclosing and component exit rules over the common entry and exit
+states. The fixture checks the exact callee and required contract, the
+declaration pin for each projection segment, and the callee write ordinal.
+It rejects a caller invariant failure with the intermediate state and
+executes accepted code after fresh import at O0 and O3. Projected calls
+through a local exclusive alias still require proof, and the composed fixture
+checks that the exact call pins survive refusal.
 
 The [exact exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 replays one direct whole-receiver reborrow into a synchronous assignment-only
