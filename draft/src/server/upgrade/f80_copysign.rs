@@ -87,10 +87,20 @@ pub(super) fn convert_v11(program: &mut Program) -> Result<()> {
     if let Some(new) = program.selection.entry_point.as_ref().and_then(|id| replacements.get(id)) {
         program.selection.entry_point = Some(new.clone());
     }
-    program.tables.get_mut("verification_obligations").unwrap().retain(|_, row| {
-        !row["caller_impl_hash"].as_str().is_some_and(|id| {
-            replacements.contains_key(id) || retired.contains(id)
-        })
+    let mut invalidated = BTreeSet::new();
+    program.tables.get_mut("verification_obligations").unwrap().retain(|id, row| {
+        let changed = ["caller_impl_hash", "callee_impl_hash"].iter().any(|field| {
+            row[*field].as_str().is_some_and(|implementation| {
+                replacements.contains_key(implementation) || retired.contains(implementation)
+            })
+        });
+        if changed {
+            invalidated.insert(id.clone());
+        }
+        !changed
+    });
+    program.tables.get_mut("verification_runs").unwrap().retain(|_, row| {
+        !row["obligation_hash"].as_str().is_some_and(|id| invalidated.contains(id))
     });
     let mut package = program.package();
     changes::rebuild_selection(&mut package, &program.selection)?;
