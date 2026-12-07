@@ -67,6 +67,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             snapshots["0009-syscall-hello-world"] = call(client, "import_package", {
                 "path": str(fixtures / "examples/0009-syscall-hello-world"),
             })["snapshot_id"]
+            snapshots["0002-echo"] = call(client, "import_package", {
+                "path": str(fixtures / "examples/0002-echo"),
+            })["snapshot_id"]
             snapshots["0003-calculator"] = call(client, "import_package", {
                 "path": str(fixtures / "examples/0003-calculator"),
             })["snapshot_id"]
@@ -159,6 +162,14 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     [before["artifact"]], input=data, capture_output=True, timeout=10,
                 )
                 assert (result.returncode, result.stdout, result.stderr) == (status, expected, diagnostic), result
+        echo_cases = ((), (b"",), (b"", b""), (b"\xff", b"", b"line\nbreak"))
+        if ui_era:
+            before = call(client, "build_package", {
+                "snapshot_id": snapshots["0002-echo"], "target": "linux-x86_64",
+            })
+            for args in echo_cases:
+                result = subprocess.run([before["artifact"], *args], capture_output=True, timeout=10)
+                assert (result.returncode, result.stdout, result.stderr) == (0, b" ".join(args) + b"\n", b""), result
         if archived_tcp:
             tcp_before = call(client, "build_package", {
                 "snapshot_id": snapshots[tcp_name], "target": "linux-x86_64",
@@ -233,11 +244,11 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 old_tables = catalog["snapshots"][old_id]["tables"]
                 for table in ("function_signatures", "functions", "contracts", "contract_rules",
                               "interfaces", "bindings", "verification_obligations"):
-                    if name in {"0003-calculator", "0008-syscall-tcp-echo"} and table == "verification_obligations":
+                    if name in {"0002-echo", "0003-calculator", "0008-syscall-tcp-echo"} and table == "verification_obligations":
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -13 - len(float_wrappers)
+                        delta = -14 - len(float_wrappers)
                     elif table == "verification_obligations":
                         # The three F32 narrowings still call their F64 counterparts.
                         delta = 3 if name == "builtin" else 0
@@ -246,7 +257,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
-                    retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__unsigned_abs",
+                    retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
@@ -305,7 +316,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                                        check=True, timeout=30)
                     with step("process", "migrated libm bit harness"):
                         subprocess.run([binary], check=True, timeout=10)
-                if name == "0003-calculator":
+                if name == "0002-echo":
+                    for args in echo_cases:
+                        behavior = subprocess.run([result["artifact"], *args], capture_output=True, timeout=10)
+                        assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
+                            0, b" ".join(args) + b"\n", b"",
+                        ), behavior
+                elif name == "0003-calculator":
                     for data, status, expected, diagnostic in calculator_cases:
                         behavior = subprocess.run(
                             [result["artifact"]], input=data, capture_output=True, timeout=10,

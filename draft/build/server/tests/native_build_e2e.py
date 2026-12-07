@@ -26,6 +26,8 @@ from stdlib_io_packages import (
 )
 import run_timing
 from atomic_target import check_atomics
+from byte_echo_target import check_allocated_echo
+from byte_prefix_target import check_byte_prefix
 from host_threads_target import check_host_threads
 from syscall_file_abi_target import check_syscall_file_abi
 
@@ -223,6 +225,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
     "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split", "stdlib.filter",
+    "stdlib.append_byte", "stdlib.append_bytes", "stdlib.join",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -1356,7 +1359,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14", "0.9.15", "0.9.16", "0.9.17", "0.9.18"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10", "0.9.11", "0.9.12", "0.9.13", "0.9.14", "0.9.15", "0.9.16", "0.9.17", "0.9.18", "0.9.19"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1389,7 +1392,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-19", imported
+    assert imported["version"] == "v6.12-20", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -2085,7 +2088,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 64 and len(source_exports) == 16, (
+                assert len(declared) == 63 and len(source_exports) == 15, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2144,6 +2147,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert "stdlib.write_bytes" not in selected_exports(before)
                 run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
+                stdlib_catalog = imported
                 continue
 
             functions = {row["implHash"]: row for row in json.loads(before["functions.json"])}
@@ -2203,6 +2207,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 reachable_linux = stdlib_io_syscalls[package]
             assert generated == reachable_linux, (package, generated, reachable_linux)
             expected_builtin = builtin_calls | ({"builtin.syscall"} if reachable_linux else set())
+            if "stdlib.join" in stdlib_calls:
+                expected_builtin.add("builtin.trap")
             assert reachable_builtin == expected_builtin, (package, reachable_builtin, expected_builtin)
             payload = bytes(range(256)) * 83 + b"\x00\xff"
             if package == hello:
@@ -2222,9 +2228,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 finally:
                     os.close(write_end)
             elif package == echo_args:
-                assert source_calls == {"builtin.join", "builtin.push"}
+                assert source_calls == {"builtin.push"} and "stdlib.join" in stdlib_calls
                 assert execute(artifact) == (0, b"\n")
                 assert execute(artifact, b"\xff", b"", "two words") == (0, b"\xff  two words\n")
+                run_timing.scenario(check_allocated_echo, client, imported, before, artifact, stdlib_catalog)
             elif package == calculator:
                 assert "stdlib.iter_mut" in stdlib_calls
                 assert {"stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stderr", "stdlib.next"} <= stdlib_calls
@@ -2275,6 +2282,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 assert execute(artifact) == (0, b"LLMLang TCP echo\x00\xff\n")
             else:
                 assert execute(artifact) == (0, b"")
+        run_timing.scenario(check_byte_prefix, client)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
         if suite == "all":

@@ -285,6 +285,56 @@ pub(super) fn collection_operation_is_intrinsic(name: &str, version: &str, catal
         })
 }
 
+fn allocation_operation(name: &str) -> Option<(&'static str, usize)> {
+    match name {
+        "allocation::try_bytes" => Some(("llmlang_allocate_bytes", 1)),
+        "allocation::bytes_mut" => Some(("llmlang_allocation_bytes_mut", 1)),
+        "allocation::try_values" => Some(("llmlang_allocate_values", 1)),
+        "allocation::values" => Some(("llmlang_allocate_values_or_abort", 1)),
+        "allocation::push" => Some(("llmlang_allocation_push", 2)),
+        "allocation::pop" => Some(("llmlang_allocation_pop", 1)),
+        "allocation::len" => Some(("llmlang_allocation_len", 1)),
+        "allocation::capacity" => Some(("llmlang_allocation_capacity", 1)),
+        "allocation::prefix" => Some(("llmlang_allocation_prefix", 1)),
+        "allocation::into_values" => Some(("llmlang_allocation_into_values", 1)),
+        _ => None,
+    }
+}
+
+fn uses_allocation_type(spelling: &str) -> bool {
+    spelling
+        .split(|character: char| !character.is_ascii_alphanumeric() && character != '_')
+        .any(|identifier| matches!(identifier, "Allocation" | "ByteAllocation"))
+}
+
+fn allocation_type(version: &str, spelling: &str) -> Result<Option<Type>> {
+    if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return Ok(None);
+    }
+    if let Some(inner) = spelling.strip_prefix("&mut ") {
+        let inner = allocation_type(version, inner)?;
+        return Ok(inner.map(|kind| parse_quote!(&mut #kind)));
+    }
+    if spelling == "ByteAllocation" {
+        return Ok(Some(parse_quote!(ByteAllocation)));
+    }
+    if let Some(element) = spelling
+        .strip_prefix("Allocation<")
+        .and_then(|kind| kind.strip_suffix('>'))
+    {
+        let kind = library_type(version, &json!(element), false)?;
+        return Ok(Some(parse_quote!(Allocation<#kind>)));
+    }
+    if let Some(inner) = spelling
+        .strip_prefix("Option<")
+        .and_then(|kind| kind.strip_suffix('>'))
+    {
+        let inner = allocation_type(version, inner)?;
+        return Ok(inner.map(|kind| parse_quote!(Option<#kind>)));
+    }
+    Ok(None)
+}
+
 pub(super) const ITERATOR_FROM_FN: &str = "iterator::from_fn";
 pub(super) const SLICE_SPLIT_FIRST_MUT: &str = "slice::split_first_mut";
 pub(super) const OPTION_TAKE: &str = "option::take";
@@ -715,6 +765,14 @@ impl VisitMut for SourceCalls<'_> {
             {
                 return;
             }
+            match allocation_type(self.language_version, &spelling) {
+                Ok(Some(_)) => return,
+                Ok(None) => {}
+                Err(error) => {
+                    self.error.get_or_insert(error);
+                    return;
+                }
+            }
         }
         let supported = match kind {
             Type::Path(path) if path.qself.is_none() && path.path.leading_colon.is_none() => {
@@ -982,11 +1040,12 @@ impl VisitMut for SourceCalls<'_> {
                         self.error.get_or_insert(error);
                     }
                 }
-            } else if let Some((_, arity)) = collection_operation(&name).filter(|_| {
-                self.catalog.is_some_and(|catalog| {
+            } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
+                .or_else(|| allocation_operation(&name).map(|(_, arity)| arity))
+                .filter(|_| self.catalog.is_some_and(|catalog| {
                     collection_operation_is_intrinsic(&name, self.language_version, catalog)
-                })
-            }) {
+                }))
+            {
                 if call.args.len() != arity {
                     self.error.get_or_insert_with(|| validation(format!(
                         "{name} requires {arity} operand(s)"
@@ -1847,6 +1906,18 @@ impl VisitMut for Lower<'_> {
     fn visit_type_mut(&mut self, kind: &mut Type) {
         if let Type::Path(_) = kind {
             let spelling = kind.to_token_stream().to_string().replace(' ', "");
+            match allocation_type(self.language_version, &spelling) {
+                Ok(Some(allocation)) => {
+                    self.requirements.requires_std = true;
+                    *kind = allocation;
+                    return;
+                }
+                Ok(None) => {}
+                Err(error) => {
+                    self.error.get_or_insert(error);
+                    return;
+                }
+            }
             if let Some(pointer) = c_pointer_rust_type(self.language_version, &spelling) {
                 *kind = pointer;
                 return;
@@ -2030,6 +2101,20 @@ impl VisitMut for Lower<'_> {
             }
         }
         let name = call_spelling(&callee.path);
+        if let Some((operation, arity)) = allocation_operation(&name).filter(|_| {
+            self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && !self.calls.contains_key(&name)
+        }) {
+            if call.args.len() != arity {
+                self.reject(format!("{name} requires {arity} operand(s)"));
+                return;
+            }
+            self.requirements.requires_std = true;
+            let operation = format_ident!("{operation}");
+            let arguments = &call.args;
+            *expr = parse_quote!(#operation(#arguments));
+            return;
+        }
         if let Some((method, arity)) = collection_operation(&name).filter(|_| {
             self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && !self.calls.contains_key(&name)
@@ -2460,6 +2545,9 @@ fn generic_library_type(
         .collect::<Result<Vec<_>>>()?;
     match (segment.ident.to_string().as_str(), args.as_slice()) {
         ("Option", [value]) => Ok(parse_quote!(Option<#value>)),
+        ("Allocation", [element]) if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
+            Ok(parse_quote!(Allocation<#element>))
+        }
         ("Result", [value, error]) => Ok(parse_quote!(Result<#value, #error>)),
         ("Pair", [left, right]) if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
             Ok(parse_quote!((#left, #right)))
@@ -2500,6 +2588,13 @@ fn signature_rust_type(
     version: &str, kind: &Value, parameter: bool, variables: &[syn::Ident],
 ) -> Result<Type> {
     if variables.is_empty() {
+        if parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && kind.as_str().is_some_and(|kind| kind.starts_with("Sequence<"))
+        {
+            let kind = syn::parse_str(kind.as_str().expect("concrete sequence spelling"))
+                .map_err(validation)?;
+            return generic_library_type(version, &kind, variables, true);
+        }
         return library_type(version, kind, parameter);
     }
     if !parameter && version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
@@ -2647,6 +2742,11 @@ pub(super) fn library_type(version: &str, kind: &Value, parameter: bool) -> Resu
     }
     if kind == "I32" {
         return Ok(parse_quote!(I32));
+    }
+    if let Some(spelling) = kind.as_str() {
+        if let Some(allocation) = allocation_type(version, spelling)? {
+            return Ok(allocation);
+        }
     }
     if let Some(integer) = kind
         .as_str()
@@ -3011,6 +3111,7 @@ pub(super) fn lower(
         };
         for kind in parameters.iter().map(|parameter| &parameter["type"]).chain([&signature["result"]]) {
             requirements.managed_regions |= kind.get("managed_region").is_some();
+            requirements.requires_std |= kind.as_str().is_some_and(uses_allocation_type);
         }
         requirements.requires_std |= requirements.managed_regions;
         let parameters = parameters

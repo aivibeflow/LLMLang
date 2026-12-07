@@ -9,10 +9,10 @@ from mcp_client import connect_http
 
 DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
-VERSION = "0.9.18"
+VERSION = "0.9.19"
 DEPENDENCIES = {
-    "builtin": "0.4.12",
-    "syscalls": "v6.12-19",
+    "builtin": "0.4.13",
+    "syscalls": "v6.12-20",
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -188,6 +188,102 @@ def split_declarations(body=SPLIT_BODY):
         {"op": "put_interface", "id": "split_api", "name": "stdlib.split", "public_contract": contract},
         {"op": "bind", "interface": {"local": "split_api"}, "implementation": {"local": "split"},
          "expected_implementation": None},
+    ]
+
+
+APPEND_BYTE_SIGNATURE = '(dst: "&mut [U8]", prefix: Usize, byte: U8) -> Usize'
+APPEND_BYTE_BODY = """{
+    let capacity = slice::len(dst);
+    if prefix < capacity {
+        dst[prefix] = byte;
+        prefix + 1
+    } else {
+        prefix
+    }
+}"""
+
+
+def append_byte_declarations(body=APPEND_BYTE_BODY):
+    contract = {"local": "append_byte_contract"}
+    return [
+        {"op": "put_contract", "id": "append_byte_contract", "rules": [
+            {"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"},
+        ]},
+        {"op": "put_function", "id": "append_byte", "signature": APPEND_BYTE_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "append_byte_api", "name": "stdlib.append_byte",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "append_byte_api"},
+         "implementation": {"local": "append_byte"}, "expected_implementation": None},
+    ]
+
+
+COPY_BYTES_BODY = """{
+    let room = allocation::capacity(output) - allocation::len(output);
+    if slice::len(input) > room { return false; }
+    for byte in input {
+        if let Err(_) = allocation::push(output, *byte) { return false; }
+    }
+    true
+}"""
+
+
+def copy_bytes_declarations(body=COPY_BYTES_BODY):
+    contract = {"local": "copy_bytes_contract"}
+    return [
+        {"op": "put_contract", "id": "copy_bytes_contract", "rules": [{
+            "kind": "ensures", "predicate": "appends_bytes_within_capacity(output, input)",
+        }]},
+        {"op": "put_function", "id": "copy_bytes",
+         "signature": '(output: "&mut Allocation<U8>", input: Sequence<U8>) -> Bool',
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "copy_bytes_api", "name": "stdlib.append_bytes",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "copy_bytes_api"},
+         "implementation": {"local": "copy_bytes"}, "expected_implementation": None},
+    ]
+
+
+JOIN_BYTES_SIGNATURE = "(values: Sequence<ByteVec>, separator: U8) -> ByteVec"
+JOIN_BYTES_BODY = """{
+    let maximum: Usize = !0usize;
+    let mut capacity: Usize = 0;
+    let mut has_previous = false;
+    for value in values {
+        if has_previous {
+            if capacity == maximum { builtin::trap(); }
+            capacity = capacity + 1;
+        }
+        let count = slice::len(value);
+        if count > maximum - capacity { builtin::trap(); }
+        capacity = capacity + count;
+        has_previous = true;
+    }
+    let mut output: Allocation<U8> = allocation::values(capacity);
+    has_previous = false;
+    for value in values {
+        if has_previous {
+            if let Err(_) = allocation::push(&mut output, separator) { builtin::trap(); }
+        }
+        if !stdlib::append_bytes(&mut output, value) { builtin::trap(); }
+        has_previous = true;
+    }
+    allocation::into_values(output)
+}"""
+
+
+def join_bytes_declarations(body=JOIN_BYTES_BODY):
+    contract = {"local": "join_bytes_contract"}
+    return [
+        {"op": "put_contract", "id": "join_bytes_contract", "rules": [{
+            "kind": "ensures", "predicate": "joins_byte_sequences(values, separator)",
+        }]},
+        {"op": "put_function", "id": "join_bytes", "signature": JOIN_BYTES_SIGNATURE,
+         "canonical_body": body, "provided_contract": contract},
+        {"op": "put_interface", "id": "join_bytes_api", "name": "stdlib.join",
+         "public_contract": contract},
+        {"op": "bind", "interface": {"local": "join_bytes_api"},
+         "implementation": {"local": "join_bytes"}, "expected_implementation": None},
     ]
 
 
@@ -549,6 +645,9 @@ def operations():
         *filter_declarations(),
         *split_declarations(),
         *next_declarations(),
+        *append_byte_declarations(),
+        *copy_bytes_declarations(),
+        *join_bytes_declarations(),
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]

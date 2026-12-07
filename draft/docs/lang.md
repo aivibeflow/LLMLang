@@ -340,6 +340,22 @@ The `enumerates_slice(value)` postcondition checks this counted cursor.
 It establishes a zero starting index, one sequential element per successful
 step, and repeated `None` with no state change after exhaustion.
 
+The `appends_bytes_within_capacity(output, input)` postcondition
+verifies a copy into an exclusive `Allocation<U8>` from a shared
+`Sequence<U8>`. The function returns `false` before changing the
+allocation if the complete input would exceed its remaining capacity.
+If the input fits, it appends exactly the input bytes in order, preserves
+the initialized prefix, and returns `true`. The proof checks an arbitrary
+prefix index and the exact operand of every push. It uses the hosted
+allocation primitives' initialized-prefix semantics.
+
+The `joins_byte_sequences(values, separator)` postcondition verifies
+that an owned byte result preserves input order and inserts a separator
+between successive segments. Empty segments still count when placing
+separators. The provider checks the total size before allocating. The
+hosted `allocation::values(capacity)` operation reserves storage or
+follows the target's allocation failure behavior.
+
 A generic function with one `MutSequence<T>` argument can return
 `Iterator<Exclusive<T>>`. The argument exclusively borrows the slice
 of an array, slice, or vector for the lifetime of the cursor and yielded
@@ -386,6 +402,45 @@ once on each candidate, and yields the first accepted item. A pull
 returns `None` if its input stops before any acceptance. The next pull
 can resume from the retained input position.
 
+For an ordinary function with signature
+`(dst: "&mut [U8]", prefix: Usize, byte: U8) -> Usize`, the sequence
+verifier recognizes the postcondition `append_initialized_byte(dst, prefix, byte)`.
+If `prefix < slice::len(dst)`, a conforming body writes `byte` at
+`dst[prefix]`, preserves every other byte, and returns `prefix + 1`.
+For a full or invalid prefix, the body leaves the slice unchanged and
+returns the input prefix. This profile checks source branches with
+one optional indexed assignment and a return expression per branch.
+It models an initialized prefix in an existing writable slice.
+Allocating storage and tracking which bytes may safely be read through
+a future owned buffer require separate contracts.
+
+In the hosted byte allocation profile, `allocation::try_bytes(capacity)`
+returns `Some(ByteAllocation)` with exactly that many zeroed bytes, or
+`None` if the capacity is unrepresentable or the host allocator refuses
+it. `allocation::bytes_mut(&mut owner)` borrows the entire fixed-length
+storage as a mutable byte slice. Use `slice::len` to read its length.
+The owner cannot be copied or used after it is moved. Its storage is
+released when the owner leaves scope, including on an ordinary error exit.
+A package can expose a consuming release function to end the lifetime
+explicitly. Release is rejected while a borrow of the owner remains live.
+The package can track a logical prefix with `append_initialized_byte`.
+The hosted owner exposes physically initialized bytes and obtains them
+from the process allocator.
+
+The hosted profile also supports an affine `Allocation<T>`. Use
+`allocation::try_values(capacity)` where the result type is known to
+obtain an empty owner. It returns `None` if reservation fails.
+`allocation::capacity(&owner)` reports the fixed element limit.
+`allocation::len(&owner)` and `allocation::prefix(&owner)` expose the
+length and shared slice of initialized elements.
+`allocation::push(&mut owner, value)` moves the value into the next slot
+and returns `Ok(())`. At capacity it returns `Err(value)` to return
+ownership to the caller. `allocation::pop(&mut owner)` moves the last
+initialized value out and returns it as `Some(value)` or returns `None`
+when empty. A live prefix borrow prevents mutation or release of the
+owner. Dropping the owner releases the remaining initialized values
+and the reserved storage.
+
 The native source fragment
 evaluates `&&` and `||` with short-circuit semantics.
 
@@ -400,7 +455,6 @@ the operation requires it. A mutating operation such as
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
 | Array, slice, or vector | `len` measures the element count. `to_vec` copies the elements into an owned vector. |
-| Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `to_string` formats a `U64` in decimal. |
