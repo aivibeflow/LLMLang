@@ -200,6 +200,19 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             "evidence": evidence,
         }));
     }
+    for evidence in report["record_result_checks"].as_array().into_iter().flatten() {
+        if evidence["status"] == "REJECTED" {
+            let role = match field(evidence, "kind")? {
+                "public_refinement" => "public",
+                "call_refinement" => "required",
+                _ => "provided",
+            };
+            failures.push(resolved_failure(
+                package, report, evidence, "record-result-postcondition", role,
+                field(evidence, "contract_hash")?, evidence,
+            )?);
+        }
+    }
     for evidence in report["syscall_checks"].as_array().into_iter().flatten() {
         if evidence["status"] == "REJECTED" {
             let role = match field(evidence, "kind")? {

@@ -84,6 +84,7 @@ fn authoring_paths(
     impl VisitMut for Paths<'_> {
         fn visit_path_mut(&mut self, path: &mut Path) {
             self.resolve_variant(path);
+            visit_mut::visit_path_mut(self, path);
         }
 
         fn visit_expr_struct_mut(&mut self, record: &mut ExprStruct) {
@@ -143,6 +144,36 @@ pub(super) fn canonicalize(
 pub(super) fn exact_path(path: &Path) -> Option<String> {
     let ident = path.get_ident()?.to_string();
     llmlang_spg::structure::source_record_pin(&ident).map(str::to_owned)
+}
+
+/// `size_of` takes one explicit, exact C record type and no value operands.
+pub(super) fn size_query(call: &syn::ExprCall) -> Option<String> {
+    let syn::Expr::Path(callee) = call.func.as_ref() else { return None };
+    if callee.qself.is_some() || !callee.attrs.is_empty() || !call.attrs.is_empty()
+        || callee.path.leading_colon.is_some() || callee.path.segments.len() != 1
+        || !call.args.is_empty()
+    {
+        return None;
+    }
+    let segment = callee.path.segments.first()?;
+    let syn::PathArguments::AngleBracketed(arguments) = &segment.arguments else { return None };
+    if segment.ident != "size_of" || arguments.colon2_token.is_none() || arguments.args.len() != 1 {
+        return None;
+    }
+    let syn::GenericArgument::Type(Type::Path(record)) = arguments.args.first()? else { return None };
+    if record.qself.is_some() {
+        return None;
+    }
+    exact_path(&record.path)
+}
+
+pub(super) fn size_type_hash<'a>(package: &'a Package, record: &str) -> Result<&'a str> {
+    if declaration(package, record)?.variants.is_some() {
+        return Err(validation("size_of requires a C record layout"));
+    }
+    package.tables["structures"][record]["type_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing record type for size_of"))
 }
 
 pub(super) fn uses_source(version: &str, source: &str) -> bool {

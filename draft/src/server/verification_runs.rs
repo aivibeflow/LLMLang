@@ -129,6 +129,7 @@ fn project(
         "syscall_boundaries",
         "unsupported",
         "floating_checks",
+        "record_result_checks",
         "syscall_checks",
         "concurrency_checks",
         "sequence_checks",

@@ -494,6 +494,7 @@ pub(super) fn handle(
     for name in [
         "state_compatibility_jobs",
         "state_construction_jobs",
+        "record_result_jobs",
         "state_mutation_jobs",
         "managed_region_jobs",
     ] {
@@ -595,6 +596,10 @@ pub(super) fn handle(
             (
                 "state_construction_checks",
                 "record construction violates a state invariant",
+            ),
+            (
+                "record_result_checks",
+                "record result violates its function postcondition",
             ),
             (
                 "state_mutation_checks",

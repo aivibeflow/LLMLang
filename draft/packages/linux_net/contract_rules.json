@@ -1,0 +1,4 @@
+[
+{"contractHash":"c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7","kind":"ensures","predicate":{"expression":"record_result(family = 2, port = (port - (port / 256) * 256) * 256 + port / 256, address = 127 + 256 * 256 * 256, padding_first = 0, padding_second = 0)"},"ruleHash":"6a73ed6c209e2cd70ba1c5e5e8cf6022216da254e56c0d9aa483866fdbce7d2e"},
+{"contractHash":"c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04","kind":"ensures","predicate":{"expression":"result == 16"},"ruleHash":"a92bb0e13edcbe2c141d932e38c5279dcb9a7669dad8f4e598d9b70866eb4e36"}
+]

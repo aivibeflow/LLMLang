@@ -67,7 +67,8 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     }
     if row["canonical_body"].as_str().is_some_and(|source| {
         super::builtin::uses_source_primitive(source) || super::native::uses_native_operation(source, &package.manifest.language_version)
-            || super::native_record::uses_source(&package.manifest.language_version, source)
+            || (super::native_record::uses_source(&package.manifest.language_version, source)
+                && (!source.contains("size_of") || lower(source, &package.manifest.language_version).is_err()))
     }) {
         return false;
     }
@@ -83,9 +84,40 @@ pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Valu
         let text = source
             .as_str()
             .ok_or_else(|| validation("expected function source"))?;
-        return lower(text, &package.manifest.language_version).map(Cow::Owned);
+        let mut body = lower(text, &package.manifest.language_version)?;
+        if super::native_record::uses_source(&package.manifest.language_version, text) {
+            let mut combined = package.clone();
+            combined.manifest.dependencies.clear();
+            let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+            resolve_layout_sizes(&mut body, package, &graph)?;
+        }
+        return Ok(Cow::Owned(body));
     }
     Ok(Cow::Borrowed(source))
+}
+
+fn resolve_layout_sizes(body: &mut Value, package: &Package, graph: &llmlang_spg::Graph) -> Result<()> {
+    if let Some(record) = body.get("exact_layout_size").and_then(Value::as_str) {
+        let kind = super::native_record::size_type_hash(package, record)?;
+        let layout = graph.c_structure_layout(kind)
+            .ok_or_else(|| validation("missing target layout for size_of"))?;
+        *body = json!(["u64", layout.size]);
+    } else {
+        match body {
+            Value::Array(values) => {
+                for value in values {
+                    resolve_layout_sizes(value, package, graph)?;
+                }
+            }
+            Value::Object(values) => {
+                for value in values.values_mut() {
+                    resolve_layout_sizes(value, package, graph)?;
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Normalize the structured Change Set shorthand to the source stored in SPG.
@@ -470,6 +502,9 @@ fn expression(expr: &Expr) -> Result<Value> {
                 expression(&binary.left)?,
                 expression(&binary.right)?
             ]))
+        }
+        Expr::Call(call) if super::native_record::size_query(call).is_some() => {
+            Ok(json!({"exact_layout_size": super::native_record::size_query(call)}))
         }
         Expr::Call(call)
             if call.attrs.is_empty()

@@ -287,6 +287,27 @@ the operation requires it. A mutating operation such as
 | Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `to_string` formats a `U64` in decimal. |
 | Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f64_*` and `from_f64_*`. Their `to_f32_*` and `from_f32_*` operations are in `libm`. |
 
+For an exact C record type, `size_of::<record::package::Type>()` returns its
+size in bytes as `U64` on Linux x86-64. The compiler and verifier use the
+record revision's target layout, including internal and trailing padding.
+Native code asserts the emitted type's size, alignment, and member offsets
+against that layout.
+
+A synchronous function returning a flat C record can use a `record_result`
+postcondition. Set the sole `ensures` predicate to a string such as
+`record_result(first = input + 1, second = 0)`. Each field name maps to a
+mathematical integer expression. Expressions can use integer literals,
+named inputs, parentheses, `+`, `-`, `*`, and `/`. Division truncates toward
+zero and returns zero for a zero denominator in the postcondition.
+
+The checked fragment takes unsigned fixed-width integer inputs and returns
+one exact record literal whose fields have unsigned fixed-width integer
+types. The verifier checks the equality for each field and the range and
+nonzero divisor conditions for each program arithmetic expression. The
+record's representation and later operations on it have their own rules.
+Public and required contracts in this fragment must use the exact provided
+contract.
+
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
 `Err(error)`. Use `stdlib::and_then` and `stdlib::ok` for option and
 result conversions, and `stdlib::is_empty` and `stdlib::is_ascii_digit`

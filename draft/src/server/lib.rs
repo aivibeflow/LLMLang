@@ -35,6 +35,7 @@ mod scalar_source;
 mod sequence_proof;
 mod syscall_contracts;
 mod read_prefix;
+mod record_result;
 mod upgrade;
 mod verification_report;
 mod state_solver;
@@ -1181,6 +1182,7 @@ impl Server {
         let mut state_compatibility_jobs = Vec::new();
         let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
+        let mut record_result_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
@@ -1511,6 +1513,10 @@ impl Server {
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
+                    } else if let Some(job) = (dependencies.is_none())
+                        .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
+                    {
+                        record_result_jobs.push(job);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
@@ -1599,6 +1605,7 @@ impl Server {
             if checked.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
                 && state_composition.is_null()
                 && state_construction_jobs.is_empty()
+                && record_result_jobs.is_empty()
                 && state_mutation_jobs.is_empty()
                 && managed_region_jobs.is_empty()
                 && concurrency_jobs.is_empty()
@@ -1688,6 +1695,7 @@ impl Server {
             "state_compatibility_jobs": state_compatibility_jobs,
             "state_composition": state_composition,
             "state_construction_jobs": state_construction_jobs,
+            "record_result_jobs": record_result_jobs,
             "state_mutation_jobs": state_mutation_jobs,
             "managed_region_jobs": managed_region_jobs,
             "concurrency_jobs": concurrency_jobs,
@@ -1734,6 +1742,14 @@ impl Server {
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required concurrency proofs"));
+            }
+            if reply["ok"] == true && !record_result_jobs.is_empty()
+                && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
+                    checks.len() != record_result_jobs.len()
+                        || checks.iter().any(|check| check["status"] != "VERIFIED")
+                })
+            {
+                return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));
             }
             if reply["ok"] == true && managed_region_jobs.iter().any(|job| {
                 !reply["report"]["managed_region_checks"].as_array().is_some_and(|checks| {

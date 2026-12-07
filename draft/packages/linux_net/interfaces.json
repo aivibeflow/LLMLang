@@ -1,0 +1,4 @@
+[
+{"interfaceHash":"382541a91ec89cb4179b6a83a384564a88d55758d5146d2703ad8532947de9d9","name":"sockaddr_in_size","publicContractHash":"c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04"},
+{"interfaceHash":"5e0c46e07372587141bc7692fbf8853e67c421ceec50ab76bd60a97abf0ec982","name":"sockaddr_in_loopback","publicContractHash":"c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7"}
+]

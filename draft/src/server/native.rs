@@ -823,6 +823,12 @@ impl VisitMut for SourceCalls<'_> {
                     ));
                 }
             }
+            if let Some((package, record)) = self.package.zip(native_record::size_query(call)) {
+                if let Err(error) = native_record::size_type_hash(package, &record) {
+                    self.error.get_or_insert(error);
+                }
+                return;
+            }
             if path.qself.is_some()
                 || path.path.leading_colon.is_some()
                 || (name != "builtin__size_of"
@@ -1952,6 +1958,13 @@ impl VisitMut for Lower<'_> {
             self.reject("native source requires direct calls");
             return;
         };
+        if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            if let Some(record) = native_record::size_query(call) {
+                let kind = native_record::symbol(&record);
+                *expr = parse_quote!(core::mem::size_of::<#kind>() as u64);
+                return;
+            }
+        }
         let name = call_spelling(&callee.path);
         if name == SLICE_LEN && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
             && !self.calls.contains_key(&name)
