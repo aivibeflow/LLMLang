@@ -21,7 +21,7 @@ from libc_fixtures import export, publish_package
 from stdlib_io_packages import (
     ITER_BODY, NEXT_BODY, POSITION_BODY, POSITION_ITER_BODY,
     ITER_MUT_BODY, iter_declarations, iter_mut_declarations, next_declarations, position_declarations, zip_declarations,
-    SPLIT_BODY, split_declarations,
+    SPLIT_BODY, split_declarations, filter_declarations,
 )
 import run_timing
 from atomic_target import check_atomics
@@ -221,7 +221,7 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.position", "stdlib.position_iter",
     "stdlib.checked_add", "stdlib.checked_sub", "stdlib.checked_mul", "stdlib.next",
     "stdlib.unsigned_abs",
-    "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split",
+    "stdlib.iter", "stdlib.iter_mut", "stdlib.zip", "stdlib.split", "stdlib.filter",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -652,7 +652,7 @@ def check_next(client, builtin, stdlib):
     let right = [0u8];
     let mut trace = 0u32;
     {
-        let filtered = builtin::filter(stdlib::iter(left), |&&byte| {
+        let filtered = stdlib::filter(stdlib::iter(left), |&&byte| {
             trace = trace * 10 + byte as U32;
             true
         });
@@ -686,6 +686,7 @@ def check_position(client, builtin_version):
             *iter_declarations(),
             *position_declarations(body, iterator_body),
             *zip_declarations(),
+            *filter_declarations(),
         ]
         return scope(client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, version, operations,
@@ -770,7 +771,7 @@ def check_position(client, builtin_version):
     let mut left_trace = 0u32;
     let mut predicate_calls = 0u32;
     {
-        let filtered = builtin::filter(stdlib::iter(left), |&&byte| {
+        let filtered = stdlib::filter(stdlib::iter(left), |&&byte| {
             left_trace = left_trace * 10 + byte as U32;
             true
         });
@@ -2075,7 +2076,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 68 and len(source_exports) == 17, (
+                assert len(declared) == 67 and len(source_exports) == 16, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared

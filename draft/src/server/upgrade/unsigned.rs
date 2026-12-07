@@ -447,6 +447,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
     let known = [
         ("4632ee474299e77229f349a695316d2e669e5af4319c0e4aef85d152d9a0673d",
          "{\n    builtin__zip(value, other)\n}"),
+        ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
+         "{\n    builtin__filter(value, other)\n}"),
         ("c99d42027740d20d1082390a8e3424db075b6e936afbeca015101e848591f66b",
          "{\n    builtin__to_f64_e5m2(value)\n}"),
         ("3ae2a849fb0fdd970fc40c8a0bd04a2615ad18691bb52d9438971637e6af3873",
