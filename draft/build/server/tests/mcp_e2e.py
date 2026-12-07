@@ -2085,11 +2085,13 @@ def exercise(executable, root):
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
 
+    from e5m2_sqrt_target import check_e5m2_sqrt
     from f16_widening_target import check_f16_widening
     from fp8_widening_target import check_fp8_widening
-    with server(executable, root / "small-float-widening-state") as client:
+    with server(executable, root / "small-float-state") as client:
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
+        run_timing.scenario(check_e5m2_sqrt, client, root)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
