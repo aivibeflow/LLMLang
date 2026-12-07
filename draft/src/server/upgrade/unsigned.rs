@@ -433,22 +433,28 @@ fn convert_contracts(program: &mut Program, ids: &mut BTreeMap<String, String>) 
     Ok(())
 }
 
-fn retire_archived_builtin(program: &mut Program, wrapper: &str, body: &str) {
-    if program.name != BUILTIN || program.tables["functions"].get(wrapper)
-        .is_none_or(|row| row["canonical_body"] != body)
-    {
+fn retire_archived_builtin_wrappers(program: &mut Program) {
+    if program.name != BUILTIN {
         return;
     }
+    let retired: BTreeSet<_> = [
+        ("103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
+         "{\n    builtin__position(value, other)\n}"),
+        ("b8789c29388b85dc1527e4fa60c7c68f856ed8218c126007ec6b8a15f8869475",
+         "{\n    builtin__unsigned_abs(value)\n}"),
+    ].into_iter().filter_map(|(id, body)| {
+        (program.tables["functions"].get(id)?.get("canonical_body")? == body).then_some(id)
+    }).collect();
     let mut interfaces = BTreeSet::new();
     program.tables.get_mut("bindings").unwrap().retain(|_, row| {
-        if row["impl_hash"] != wrapper {
+        if row["impl_hash"].as_str().is_none_or(|id| !retired.contains(id)) {
             return true;
         }
         interfaces.insert(row["interface_hash"].as_str().expect("validated binding").to_owned());
         false
     });
     program.tables.get_mut("interfaces").unwrap().retain(|id, _| !interfaces.contains(id));
-    program.tables.get_mut("functions").unwrap().remove(wrapper);
+    program.tables.get_mut("functions").unwrap().retain(|id, _| !retired.contains(id.as_str()));
 }
 
 fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
@@ -463,6 +469,9 @@ fn rewrite_archived_calculator(implementation: &str, body: String) -> String {
     ).replace(
         "builtin::next(tokens)",
         "'next_token: { for item in &mut tokens { break 'next_token Some(item); } None }",
+    ).replace(
+        "builtin::unsigned_abs(value)",
+        "{ if value < 0 { (-(value + 1i64) as U64) + 1u64 } else { value as U64 } }",
     )
 }
 
@@ -494,16 +503,7 @@ fn convert_functions(
     update_fp8: bool,
     ids: &mut Identities,
 ) -> Result<()> {
-    retire_archived_builtin(
-        program,
-        "103621709e64c45018bcfbfc9ee657e303674c24783801cc561fa607b5065df0",
-        "{\n    builtin__position(value, other)\n}",
-    );
-    retire_archived_builtin(
-        program,
-        "e9c5ac3aa6100cb08e54ebcd0c32322935eff01493817844c2ea2d1a29e4ff0d",
-        "{\n    builtin__next(value)\n}",
-    );
+    retire_archived_builtin_wrappers(program);
     let combined = server.combined_package(program)?;
     let catalogs = server.native_catalogs(program)?;
     let functions = program.tables.get_mut("functions").unwrap();

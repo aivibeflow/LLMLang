@@ -129,14 +129,18 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         old_behavior = subprocess.run([before["artifact"]], capture_output=True, timeout=10)
         assert old_behavior.returncode == 0 and old_behavior.stdout == b"Hello, world!\n", old_behavior
         if ui_era:
-            calculator_input = b"20 / 4\n1 / 0\n"
+            calculator_cases = (
+                (b"20 / 4\n1 / 0\n", b"5\n"),
+                (b"-9223372036854775808 + 0\n", b"-9223372036854775808\n"),
+            )
             before = call(client, "build_package", {
                 "snapshot_id": snapshots["0003-calculator"], "target": "linux-x86_64",
             })
-            calculator_before = subprocess.run(
-                [before["artifact"]], input=calculator_input, capture_output=True, timeout=10,
-            )
-            assert calculator_before.returncode == 0 and calculator_before.stdout == b"5\n", calculator_before
+            for data, expected in calculator_cases:
+                result = subprocess.run(
+                    [before["artifact"]], input=data, capture_output=True, timeout=10,
+                )
+                assert (result.returncode, result.stdout, result.stderr) == (0, expected, b""), result
 
         request = {"version": "v12", "idempotency_key": "v12"}
         operation = call(client, "upgrade_server", request)
@@ -187,13 +191,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         continue
                     delta = 0
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
-                        delta = -2
+                        delta = -3
                     elif name == "builtin" and table == "verification_obligations":
                         delta = 6
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
                 if name == "builtin":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
-                    assert all(all(name not in body for name in ("builtin__position", "builtin__next"))
+                    assert all(all(name not in body for name in ("builtin__position", "builtin__next", "builtin__unsigned_abs"))
                                for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -211,12 +215,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 assert Path(result["artifact"]).is_file()
                 print(f"{name} built {mapped[old_id]}")
                 if name == "0003-calculator":
-                    behavior = subprocess.run(
-                        [result["artifact"]], input=calculator_input, capture_output=True, timeout=10,
-                    )
-                    assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
-                        calculator_before.returncode, calculator_before.stdout, calculator_before.stderr,
-                    ), behavior
+                    for data, expected in calculator_cases:
+                        behavior = subprocess.run(
+                            [result["artifact"]], input=data, capture_output=True, timeout=10,
+                        )
+                        assert (behavior.returncode, behavior.stdout, behavior.stderr) == (
+                            0, expected, b"",
+                        ), behavior
                 elif mapped[old_id] in executables:
                     behavior = subprocess.run([result["artifact"]], capture_output=True, timeout=10)
                     assert (behavior.returncode, behavior.stdout, behavior.stderr) == (0, b"Hello, world!\n", b"")

@@ -454,6 +454,39 @@ def check_documentation(client):
             raise AssertionError(f"Unavailable document was returned: {path}")
 
 
+def check_unsigned_abs_contract(client, package, snapshot):
+    interfaces = json.loads((package / "interfaces.json").read_text())
+    interface = next(row for row in interfaces if row["name"] == "stdlib.unsigned_abs")
+    bindings = json.loads((package / "bindings.json").read_text())
+    implementation = next(row["implHash"] for row in bindings
+                          if row["interfaceHash"] == interface["interfaceHash"])
+    functions = json.loads((package / "functions.json").read_text())
+    source = next(row["canonicalBody"] for row in functions if row["implHash"] == implementation)
+    mutant_source = source.replace("one_less + 1u64", "one_less")
+    assert mutant_source != source
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    report = client.call("verify_workspace", scope(workspace))["report"]["report"]
+    proof, = (row for row in report["checks"]
+              if report["identities"][row["function"]]["implementation_hash"] == implementation)
+    assert proof["body"] == proof["refinement"] == "verified", proof
+
+    mutant = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "unsigned-abs-off-by-one", [
+            {"op": "set_version", "version": "test-unsigned-abs", "expected_version": workspace["version"]},
+            {"op": "put_function", "id": "mutant", "signature": "(value: I64) -> U64",
+             "canonical_body": mutant_source, "provided_contract": interface["publicContractHash"]},
+            {"op": "bind", "interface": interface["interfaceHash"], "implementation": local("mutant"),
+             "expected_implementation": implementation},
+        ]))
+    rejected = client.call("commit_workspace", scope(mutant), succeeds=False)
+    assert rejected["code"] == "VerificationFailed", rejected
+    failure, = rejected["verification"]["failures"]
+    assert failure["kind"] == "body-postcondition", failure
+    counterexample = failure["evidence"]
+    assert counterexample["status"] == "confirmed-source", counterexample
+    assert counterexample["arguments"]["value"] < 0, counterexample
+
+
 def check_program_contracts(client, state):
     for name in ("builtin", "syscalls", "stdlib"):
         package = DRAFT / "packages" / name
@@ -462,10 +495,12 @@ def check_program_contracts(client, state):
         assert imported["snapshot_id"] == expected["snapshot_id"], imported
         if name == "builtin":
             check_primitive_boundaries(client, imported["snapshot_id"])
+        if name == "stdlib":
+            check_unsigned_abs_contract(client, package, imported["snapshot_id"])
     workspaces = {}
     for name, proof_count in (
         ("0001-hello-world", 0), ("0002-echo", 0),
-        ("0003-calculator", 4), ("0010-balance-transfer", 4),
+        ("0003-calculator", 5), ("0010-balance-transfer", 4),
     ):
         package = DRAFT / "examples" / name
         imported = client.call("import_package", {"path": str(package)})

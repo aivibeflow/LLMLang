@@ -284,13 +284,17 @@ the operation requires it. A mutating operation such as
 | Launch arguments | `join` concatenates byte arguments with a byte separator between each pair. |
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `unsigned_abs` returns the magnitude of an `I64` as `U64`. `to_string` formats a `U64` in decimal. |
+| Integer | `checked_add`, `checked_sub`, and `checked_mul` yield `Some(result)` if it fits, or `None`. `to_string` formats a `U64` in decimal. |
 | Float | `from_bits_*` and `to_bits_*` reinterpret the bit word. Small formats have `to_f64_*` and `from_f64_*`. Their `to_f32_*` and `from_f32_*` operations are in `libm`. |
 
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
 `Err(error)`. Use `stdlib::and_then` and `stdlib::ok` for option and
 result conversions, and `stdlib::is_empty` and `stdlib::is_ascii_digit`
-for sequence and byte tests. Use `libm` for absolute value, float
+for sequence and byte tests. Use `stdlib::unsigned_abs` for the
+unsigned magnitude of any `I64`. It returns a `U64`, including for the
+minimum `I64`.
+
+Use `libm` for absolute value, float
 classification, integral rounding, sign copying, and square roots.
 
 ### Small floating-point formats

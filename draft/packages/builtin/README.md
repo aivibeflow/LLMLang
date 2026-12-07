@@ -1,7 +1,7 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.3` for LLMLang `2.5.8.1.1`.
-It defines 90 interfaces covering Linux x86-64 operations, floating-point
+This SPG package is `builtin` version `0.4.4` for LLMLang `2.5.8.1.1`.
+It defines 89 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
 It is the package allowed to reference compiler primitives whose names start with
@@ -23,6 +23,9 @@ and reports their conformance as scoped assumptions.
 See [libm](../libm/README.md) for floating-point classification and
 absolute value, and [stdlib](../stdlib/README.md) for the ASCII, sequence,
 option, and result helpers.
+
+`builtin` 0.4.4 moves unsigned magnitude to
+[`stdlib::unsigned_abs`](../stdlib/README.md).
 
 `builtin` 0.4.2 removes `builtin::position`. Iterator consumers use
 [`stdlib::position_iter`](../stdlib/README.md#sequence-search).

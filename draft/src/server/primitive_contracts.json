@@ -1058,18 +1058,6 @@
       ],
       "effects": []
     },
-    "4c1635a82f3c4bd0d74747c94c23bc15be229b8ee7c3c859f9acd610f871e948": {
-      "primitive": "builtin__unsigned_abs",
-      "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "unsigned_abs"
-        }
-      ],
-      "effects": []
-    },
     "4d941cd30876aaeccc827f074b7172c853db9b1fca244fad1210463c796b0378": {
       "primitive": "builtin__is_finite_f64",
       "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
@@ -3026,18 +3014,6 @@
       ],
       "effects": []
     },
-    "dd6b64fb399b08eac002dc72f9842dec5608aa07c84b4d84686265eb54c427f5": {
-      "primitive": "builtin__unsigned_abs",
-      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "unsigned_abs"
-        }
-      ],
-      "effects": []
-    },
     "dea03f748b0d4159bc2b4e81faa564a3853f9c7e56338e0b0d8e75af20c21546": {
       "primitive": "builtin__syscall",
       "provided_contract_hash": "8280ce74480af273a95e032b574dc439a5468f6a6854e5f2da79641e135e6fb5",
@@ -3406,18 +3382,6 @@
       "effects": [
         "allocate"
       ]
-    },
-    "f7c5da6b69679d96708d08202b389a68ce65e59331734e238d26cb81729d00a1": {
-      "primitive": "builtin__unsigned_abs",
-      "provided_contract_hash": "728dcba091d9735ac7f90b9f4d8eba2b3bbe7adf4f771d7b5daa220d004765c4",
-      "requires": [],
-      "outcomes": [
-        {
-          "kind": "source_operation",
-          "operation": "unsigned_abs"
-        }
-      ],
-      "effects": []
     },
     "fa106b8fa54b584d994d3204549115d3acd4a1a899b401d9068a59f5f555e9cb": {
       "primitive": "builtin__from_bits_f32",

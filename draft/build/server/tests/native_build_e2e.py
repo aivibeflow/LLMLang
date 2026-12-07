@@ -216,6 +216,7 @@ def check_executable(artifact, debug, freestanding):
 STDLIB_SOURCE_EXPORTS = {
     "stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then",
     "stdlib.position", "stdlib.position_iter", "stdlib.next",
+    "stdlib.unsigned_abs",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
@@ -495,6 +496,11 @@ def check_stdlib_source(artifact, exports, directory):
     use llmlang_native::{exports['stdlib.is_empty']} as is_empty;
     use llmlang_native::{exports['stdlib.ok']} as ok;
     use llmlang_native::{exports['stdlib.and_then']} as and_then;
+    use llmlang_native::{exports['stdlib.unsigned_abs']} as unsigned_abs;
+    for value in [i64::MIN, -1, 0, 1, i64::MAX] {{
+        let magnitude: u64 = unsigned_abs(value);
+        assert_eq!(magnitude, value.unsigned_abs());
+    }}
     for value in 0..=u8::MAX {{
         assert_eq!(is_ascii_digit(value), value.is_ascii_digit());
     }}
@@ -971,7 +977,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7", "0.9.8", "0.9.9", "0.9.10"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -1004,7 +1010,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-10", imported
+    assert imported["version"] == "v6.12-11", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},

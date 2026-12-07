@@ -104,7 +104,6 @@ pub(super) fn source_operation(name: &str) -> Option<SourceOperation> {
         "to_owned" => ("llmlang_owned_text", Shared, 0, true),
         "to_string" => ("llmlang_decimal", Value, 0, true),
         "is_ascii_digit" => ("u8::is_ascii_digit", Shared, 0, false),
-        "unsigned_abs" => ("i64::unsigned_abs", Value, 0, false),
         "checked_add" => ("LlmlangChecked::checked_add", Shared, 1, false),
         "checked_sub" => ("LlmlangChecked::checked_sub", Shared, 1, false),
         "checked_mul" => ("LlmlangChecked::checked_mul", Shared, 1, false),
