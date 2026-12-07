@@ -2096,12 +2096,12 @@ def exercise(executable, root):
     from wide_sqrt_target import check_wide_sqrt
     with server(executable, root / "wide-sqrt-state", timeout=300) as client:
         run_timing.scenario(check_wide_sqrt, client)
+        run_timing.scenario(check_floating_calls, client)
 
     floating_state = root / "floating-state"
     with server(executable, floating_state) as client:
         run_timing.scenario(check_float_bitcasts, client)
         run_timing.scenario(check_floating_contracts, client, floating_state)
-        run_timing.scenario(check_floating_calls, client)
         from floating_call_summaries_target import check_floating_call_summaries
         run_timing.scenario(check_floating_call_summaries, client)
         run_timing.scenario(check_f80, client, root)
