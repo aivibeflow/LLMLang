@@ -1,0 +1,31 @@
+{
+    let source = bitcast::<F8E5M2, U8>(value);
+    let result = if source & 0x7fu8 == 0u8 {
+        source
+    } else if source > 0x7cu8 {
+        0x7eu8
+    } else if source == 0x7cu8 {
+        0x7cu8
+    } else if source < 4u8 {
+        if source == 1u8 { 0x1cu8 } else if source == 2u8 { 0x1eu8 } else { 0x1fu8 }
+    } else {
+        // For a positive normal input, the rounded encoding is (source >> 1) + 30.
+        // Subtract two by clearing the first set exponent bit and filling the lower ones.
+        let half = source >> 1u32;
+        let borrow = if half & 2u8 != 0u8 {
+            2u8
+        } else if half & 4u8 != 0u8 {
+            6u8
+        } else if half & 8u8 != 0u8 {
+            14u8
+        } else if half & 16u8 != 0u8 {
+            30u8
+        } else {
+            62u8
+        };
+        let reduced = half ^ borrow;
+        let bias = if reduced < 32u8 { 32u8 } else { 64u8 };
+        bias | (reduced & 31u8)
+    };
+    bitcast::<U8, F8E5M2>(result)
+}

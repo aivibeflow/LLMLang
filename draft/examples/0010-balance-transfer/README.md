@@ -4,7 +4,7 @@ This SPG package implements [Task 0010](../../../examples/0010-balance-transfer.
 in LLMLang `2.5.8.1.1`.
 The program body is stored as `canonicalBody` in [functions.json](functions.json).
 The package exports `main(args: LaunchArgs) -> ExitStatus`. It uses
-`stdlib` version `0.9.19` for input validation, option handling, and writing
+`stdlib` version `0.9.20` for input validation, option handling, and writing
 reports and diagnostics through `stdlib::io`.
 
 ## Build and run

@@ -217,7 +217,6 @@ pub(super) fn lower_core(
                 "sqrt_f32" => "f32",
                 "sqrt_f16" => "F16",
                 "sqrt_e4m3fn" => "F8E4M3FN",
-                "sqrt_e5m2" => "F8E5M2",
                 _ => return None,
             };
             let kind = format_ident!("{kind}");

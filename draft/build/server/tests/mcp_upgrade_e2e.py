@@ -236,7 +236,10 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                             f"{{\n    builtin__to_f64_{suffix}(value)\n}}" for suffix in ("f16", "e4m3fn", "e5m2")
                         }}
             assert len(widening) == 3, widening
-            float_wrappers = bitcasts | widening
+            sqrt = {implementation for implementation, row in old_builtins.items()
+                    if row["canonical_body"] == "{\n    builtin__sqrt_e5m2(value)\n}"}
+            assert len(sqrt) == 1, sqrt
+            float_wrappers = bitcasts | widening | sqrt
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
                 assert snapshot_id(migrated) == mapped[old_id]
@@ -259,7 +262,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
-                               "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul")
+                               "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul", "builtin__sqrt_e5m2")
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
@@ -270,6 +273,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 if name == "libm":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     assert any("bitcast::<" in body for body in bodies)
+                    assert not any("builtin::sqrt_e5m2(" in body for body in bodies)
                     assert not any(f"builtin::to_f64_{suffix}" in body for body in bodies
                                    for suffix in ("f16", "e4m3fn", "e5m2"))
                     assert not any(re.search(r"builtin\s*::\s*(?:from|to)_bits_", body) for body in bodies)
@@ -302,6 +306,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         lines.extend([f"for bits in 0{word}..={word}::MAX {{",
                                       f"let input = native::{kind}::from_bits(bits);",
                                       "let wide = input.to_f64();"])
+                        if suffix == "e5m2":
+                            function = result["exports"]["libm.sqrt_e5m2"]
+                            lines.append(f"assert_eq!(native::{function}(input).to_bits(), input.sqrt().to_bits());")
                         for name in ("trunc", "floor", "ceil", "round_ties_even"):
                             function = result["exports"][f"libm.{name}_{suffix}"]
                             lines.append(f"let expected = if wide.is_finite() {{ native::{kind}::from_f64(wide.{name}()) }}"

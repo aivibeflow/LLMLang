@@ -451,6 +451,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
          "{\n    builtin__filter(value, other)\n}"),
+        ("dce9704af592879e6ce8b4ba4dd047b28f2c8b61a909d145a94cbada33f39cdd",
+         "{\n    builtin__sqrt_e5m2(value)\n}"),
         ("7afd1f1895ffe848d6701dd6960705922a4e5f6db499c6a5b511a038204c1883",
          "{\n    builtin__to_f64_f16(value)\n}"),
         ("e81a78554a3d381a73d1029d83abea4d74a2895e13f800907238acb182a59819",
@@ -722,7 +724,13 @@ fn convert_functions(
         } else {
             let body = rewrite_archived_argument_echo(&old, body);
             let body = rewrite_archived_balance_transfer(&old, body);
-            let body = rewrite_archived_small_float_widening(&old, body);
+            let body = if old == "6e9d712991a3f876381c6900012fbe073da6080286398f4dfca564524e38ffa7"
+                && body == "{\n    builtin::sqrt_e5m2(value)\n}"
+            {
+                include_str!("e5m2_sqrt.llm").trim().to_owned()
+            } else {
+                rewrite_archived_small_float_widening(&old, body)
+            };
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.

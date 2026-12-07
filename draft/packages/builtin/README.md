@@ -1,6 +1,6 @@
 # Built-in library
 
-This SPG package is `builtin` version `0.4.13` for LLMLang `2.5.8.1.1`.
+This SPG package is `builtin` version `0.4.14` for LLMLang `2.5.8.1.1`.
 It defines 66 interfaces covering Linux x86-64 operations, floating-point
 operations, and [source operations](../../docs/lang.md#native-source-operations)
 for sequences, iterators, bytes, text, and checked integers.
