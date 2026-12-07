@@ -32,6 +32,12 @@ def check_f80_integral(client):
         version, *declarations(package),
     ]))
     report = client.call("verify_workspace", scope(edited))["report"]
+    if report["report"]["status"] == "UNKNOWN":
+        unresolved = [row for row in report["report"]["floating_checks"] if row["status"] != "VERIFIED"]
+        assert unresolved and all(row["status"] == "UNKNOWN" and row.get("diagnostic") == "verification time limit"
+                                  for row in unresolved), report
+        # The unchanged request can reuse the completed proof receipts.
+        report = client.call("verify_workspace", scope(edited))["report"]
     assert report["ok"], report
     checks = report["report"]["floating_checks"]
     for mode in MODES:
