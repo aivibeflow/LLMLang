@@ -4,7 +4,23 @@ mod __llmlang_host_thread {
     use std::cell::Cell;
     use std::thread::{self, Builder, JoinHandle};
 
-    pub struct ThreadI64(JoinHandle<i64>);
+    pub struct HostedThread<T>(JoinHandle<T>);
+
+    pub type ThreadI64 = HostedThread<i64>;
+
+    impl<T> HostedThread<T> {
+        pub(super) fn is_current(&self) -> bool {
+            self.0.thread().id() == thread::current().id()
+        }
+
+        pub(super) fn wait(self) -> Result<T, ThreadJoinError> {
+            if self.is_current() {
+                return Err(ThreadJoinError::SelfJoin);
+            }
+            // Joining observes the result only after hosted thread exit and TLS cleanup.
+            self.0.join().map_err(|_| ThreadJoinError::Panicked)
+        }
+    }
 
     #[derive(Debug, Eq, PartialEq)]
     pub struct ThreadSpawnError {
@@ -39,25 +55,18 @@ mod __llmlang_host_thread {
 
     pub(super) fn spawn<T: Send + 'static>(
         entry: impl FnOnce() -> T + Send + 'static,
-    ) -> Result<JoinHandle<T>, ThreadSpawnError> {
-        Builder::new().spawn(entry).map_err(ThreadSpawnError::from)
-    }
-
-    pub(super) fn is_current<T>(handle: &JoinHandle<T>) -> bool {
-        handle.thread().id() == thread::current().id()
+    ) -> Result<HostedThread<T>, ThreadSpawnError> {
+        Builder::new().spawn(entry).map(HostedThread).map_err(ThreadSpawnError::from)
     }
 
     pub fn thread_spawn_i64(
         entry: impl FnOnce() -> i64 + Send + 'static,
     ) -> Result<ThreadI64, ThreadSpawnError> {
-        spawn(entry).map(ThreadI64)
+        spawn(entry)
     }
 
     pub fn thread_join_i64(handle: ThreadI64) -> Result<i64, ThreadJoinError> {
-        if is_current(&handle.0) {
-            return Err(ThreadJoinError::SelfJoin);
-        }
-        handle.0.join().map_err(|_| ThreadJoinError::Panicked)
+        handle.wait()
     }
 
     pub fn thread_run_scoped_i64(
