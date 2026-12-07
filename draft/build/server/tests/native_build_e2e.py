@@ -818,9 +818,10 @@ def check_libm(client, directory, qemu=None):
     conversions.update(("to_f64_f16", "to_f64_e5m2", "to_f64_e4m3fn", "from_f64_e5m2", "from_f64_e4m3fn"))
     conversions.update(f"{direction}_{kind}_f80" for direction in ("from", "to")
                        for kind in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
-    integer_widenings = {f"from_{family}{width}_f80"
-                         for family in ("i", "u") for width in (8, 16, 32, 64)}
-    names.update(classification | conversions | integer_widenings)
+    integer_conversions = {f"{direction}_{family}{width}_f80"
+                           for direction in ("from", "to", "try_to")
+                           for family in ("i", "u") for width in (8, 16, 32, 64)}
+    names.update(classification | conversions | integer_conversions)
     exports = built["exports"]
     simd = {f"simd_{operation}_{shape}" for shape in ("u8x16", "i16x8", "i32x4")
             for operation in ("splat", "load", "store", "add_wrap")}
@@ -834,7 +835,7 @@ def check_libm(client, directory, qemu=None):
         assert exports[f"libm.{alias}"] == exports[f"libm.{operation}"]
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
     moved = classification | conversions | bitcasts | {"sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
-    moved.update(integer_widenings)
+    moved.update(integer_conversions)
     moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
@@ -1999,7 +2000,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 25 and len(source_exports) == 8, (
+                assert len(declared) == 9 and not source_exports, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
