@@ -25,11 +25,13 @@ Modes:
   identity mapping;
 - ``--check``: verify the installed ``draft/packages/syscalls`` on a fresh
   server (import, snapshot verification, and a pinned consumer workspace).
+- ``--clone-x86-64``: publish the fixed native clone ABI in a new selection.
 """
 
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 
 from mcp_client import connect_http
@@ -39,9 +41,33 @@ DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
 NAME = "syscalls"
 VERSION = "v6.12-6"
+CLONE_X86_64_VERSION = "v6.12-39-clone-x86-64"
 LEGACY_WRAPPERS = DRAFT / "packages" / "linux.syscalls"
 LEGACY_CONSTANTS = DRAFT / "packages" / "linux.syscalls.constants"
 TARGET = {"arch": "x86_64", "os": "linux"}
+
+CLONE_SIGNATURE = (
+    "(clone_flags: U64, newsp: U64, parent_tidptr: MutPtr<I32>, "
+    "child_tidptr: MutPtr<I32>, tls: U64) -> AbiResult"
+)
+CLONE_BODY = """{
+    builtin::syscall(56, clone_flags, newsp, parent_tidptr, child_tidptr, tls)
+}"""
+CLONE_CONDITIONS = (
+    "The native x86-64 arguments are flags, newsp, parent_tidptr, child_tidptr and tls in that order. "
+    "The low signal byte selects the child’s exit signal. Sharing flags select VM, file table, filesystem, "
+    "signal handlers and thread group. Namespace flags require permitted combinations and authority. "
+    "Optional PIDFD, TID and TLS settings use the corresponding declared arguments. "
+    "The generic compiled caller profile is limited to inherited private stack and unchanged TLS."
+)
+CLONE_QUALIFICATION = {
+    "text": "Linux v6.12 selects CONFIG_CLONE_BACKWARDS only for X86_32. "
+            "The x86-64 native entry uses the default signature with child_tidptr in r10 and tls in r8.",
+    "sources": [
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/Kconfig#L3-L16",
+        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/kernel/fork.c#L2895-L2927",
+    ],
+}
 
 README = """\
 # Linux syscalls SPG package
@@ -125,8 +151,24 @@ and [liburing 2.8](https://github.com/axboe/liburing/tree/80272cbeb42bcd0b39a756
 The accepted upstream declaration for `process_mrelease` is in its
 [introduction commit](https://github.com/torvalds/linux/commit/884a7e5964e06ed93c7771c0d7cf19c09a8946f1#:~:text=DESCRIPTION).
 The registry records source discrepancies, including the
-`io_cancel` completion path, `brk` interruption, native `clone`
-argument order and `move_mount` automount flags.
+`io_cancel` completion path, `brk` interruption, and `move_mount`
+automount flags. The historical clone declaration retained the
+32-bit x86 ordering for the last two words. Publish the corrected
+`v6.12-39-clone-x86-64` selection through MCP when using the native x86-64
+clone declaration.
+
+```sh
+python -B draft/build/server/syscalls_package.py --url http://127.0.0.1:8765/mcp --clone-x86-64
+```
+
+Pin the returned version for new callers. The corrected declaration takes
+`child_tidptr` before `tls`. Native Linux x86-64 passes those words in
+`r10` and `r8` respectively. The historical selection is still
+importable, and its private inherited-stack calls with unchanged TLS
+remain valid when neither optional argument is used. Managed worker
+startup with a new stack and TLS still requires a dedicated continuation.
+[Linux v6.12 x86 configuration](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/Kconfig#L3-L16) ·
+[Linux v6.12 clone entry](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/kernel/fork.c#L2895-L2927)
 
 Check the current package and registry with:
 
@@ -159,6 +201,73 @@ The package is authored through MCP.
 
 def read_rows(package: Path, table: str):
     return json.loads((package / f"{table}.json").read_text())
+
+
+def clone_x86_64_fact(package, original_impl, corrected_impl):
+    """Translate the existing clone rule from ProtoJSON to the MCP representation."""
+    def logical(value):
+        if isinstance(value, dict):
+            return {re.sub(r"(?<!^)(?=[A-Z])", "_", key).lower(): logical(item)
+                    for key, item in value.items()}
+        if isinstance(value, list):
+            return [logical(item) for item in value]
+        return value
+
+    original, = [
+        row["predicate"]["syscallBoundary"]
+        for row in read_rows(package, "contract_rules")
+        if row["kind"] == "syscall_boundary"
+        and row["predicate"]["syscallBoundary"]["implementationHash"] == original_impl
+    ]
+    fact = logical(original)
+    entry = fact["entry"]["recorded"]
+    entry["state"] = "recorded"
+    entry["declaration"]["conditions"]["text"] = CLONE_CONDITIONS
+    entry["declaration"]["qualifications"] = [CLONE_QUALIFICATION]
+    return {**fact, "implementation_hash": corrected_impl, "entry": entry}
+
+
+def apply_clone_x86_64_binding(call, baseline, package=DRAFT / "packages" / NAME):
+    workspace = call("open_workspace", {"snapshot_id": baseline["snapshot_id"]})
+    interface, = [row for row in read_rows(package, "interfaces") if row["name"] == "syscalls.clone"]
+    prior, = [row["implHash"] for row in read_rows(package, "bindings")
+              if row["interfaceHash"] == interface["interfaceHash"]
+              and all(row[name] == value for name, value in TARGET.items())]
+    applied = call("apply_change_set", {
+        "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
+        "idempotency_key": "clone-x86-64-abi",
+        "operations": [
+            {"op": "set_version", "version": CLONE_X86_64_VERSION, "expected_version": baseline["version"]},
+            {"op": "put_function", "id": "clone_x86_64", "signature": CLONE_SIGNATURE,
+             "canonical_body": CLONE_BODY, "provided_contract": interface["publicContractHash"], **TARGET},
+            {"op": "bind", "interface": interface["interfaceHash"], "implementation": {"local": "clone_x86_64"},
+             "expected_implementation": prior, **TARGET},
+        ],
+    })
+    return applied, prior
+
+
+def publish_clone_x86_64(call, baseline, package=DRAFT / "packages" / NAME):
+    """Publish the corrected binding while retaining the historical snapshot."""
+    applied, prior = apply_clone_x86_64_binding(call, baseline, package)
+    corrected = applied["identities"]["clone_x86_64"]
+    fact = clone_x86_64_fact(package, prior, corrected)
+    edited = call("apply_change_set", {
+        "workspace_id": applied["workspace_id"], "expected_revision": applied["revision"],
+        "idempotency_key": "clone-x86-64-boundary",
+        "operations": [
+            {"op": "put_contract", "id": "clone_x86_64_boundary", "rules": [
+                {"kind": "syscall_boundary", "predicate": {"syscall_boundary": fact}},
+            ]},
+        ],
+    })
+    scope = {"workspace_id": edited["workspace_id"], "expected_revision": edited["revision"]}
+    verified = call("verify_workspace", scope)["report"]
+    assert verified["ok"], verified
+    boundary, = [row for row in verified["report"]["syscall_boundaries"]
+                 if row["implementation_hash"] == corrected]
+    assert boundary["status"] == "ASSUMED" and boundary["syscall_contract"]["entry"] == fact["entry"], boundary
+    return call("commit_workspace", scope)
 
 
 def literal(constant):
@@ -451,10 +560,13 @@ def dump_mapping(client, destination: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
-    parser.add_argument("--check", action="store_true",
-                        help="verify the published draft/packages/syscalls on a fresh server")
-    parser.add_argument("--dump-mapping", type=Path,
-                        help="author only, then write the registry re-key mapping to FILE")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--check", action="store_true",
+                       help="verify the published draft/packages/syscalls on a fresh server")
+    modes.add_argument("--dump-mapping", type=Path,
+                       help="author only, then write the registry re-key mapping to FILE")
+    modes.add_argument("--clone-x86-64", action="store_true",
+                       help="publish the corrected raw clone order beside the historical selection")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
     with connect_http(args.url, timeout=args.timeout) as client:
@@ -462,6 +574,12 @@ def main():
             smoke(client, DRAFT / "packages")
         elif args.dump_mapping:
             dump_mapping(client, args.dump_mapping)
+        elif args.clone_x86_64:
+            packages = DRAFT / "packages"
+            call(client, "import_package", {"path": str(packages / "builtin")})
+            previous = call(client, "import_package", {"path": str(packages / NAME)})
+            print(json.dumps(publish_clone_x86_64(lambda method, arguments: call(client, method, arguments), previous),
+                             indent=2))
         else:
             publish(client)
 

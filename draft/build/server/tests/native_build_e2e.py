@@ -34,6 +34,7 @@ from host_threads_target import check_host_threads
 from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
 from syscall_file_abi_target import check_syscall_file_abi
+from syscalls_package import CLONE_X86_64_VERSION, publish_clone_x86_64
 from errno_message_target import check_errno_message
 
 DRAFT = Path(__file__).resolve().parents[3]
@@ -1216,6 +1217,71 @@ def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, expo
     assert check["syscall_contract_hash"] == boundary["syscall_contract_hash"]
 
 
+def check_clone_x86_64_abi(client, executable, directory, syscall_snapshot):
+    baseline_path = PACKAGES / "syscalls"
+    before = read_package(baseline_path)
+    baseline = {
+        "snapshot_id": syscall_snapshot,
+        "version": json.loads(before["package.json"])["selection"]["version"],
+        "package_path": str(baseline_path),
+    }
+    revised = publish_clone_x86_64(client.call, baseline)
+    assert revised["version"] == CLONE_X86_64_VERSION
+    before_bindings = selected_exports(before)
+    after_bindings = selected_exports(read_package(Path(revised["package_path"])))
+    assert before_bindings.keys() == after_bindings.keys()
+    assert {name for name in before_bindings if before_bindings[name] != after_bindings[name]} == {"syscalls.clone"}
+    assert read_package(baseline_path) == before
+
+    consumers = []
+    for label, dependency, invoke, child_check in (
+        ("historical", baseline,
+         "syscalls::clone(17u64, 0u64, &mut parent_tid, 0u64, &mut child_tid)",
+         "child_tid == -1i32"),
+        ("x86_64", revised,
+         "syscalls::clone(0x01000011u64, 0u64, &mut parent_tid, &mut child_tid, 0u64)",
+         "child_tid == syscalls::gettid() as I32"),
+    ):
+        # SIGCHLD with no shared VM, unchanged stack and unchanged TLS. The
+        # corrected call also requests CLONE_CHILD_SETTID into the child's
+        # private address space, which observes the fourth raw ABI word.
+        consumer = publish_package(client.call, f"private_clone_{label}", {"syscalls": dependency},
+            export("main", "() -> ExitStatus", f"""{{
+                let mut parent_tid = -1i32;
+                let mut child_tid = -1i32;
+                unsafe {{
+                    let child = {invoke} as I64;
+                    if child == 0i64 {{ return if {child_check} {{ 0 }} else {{ 10 }}; }}
+                    if child < 0i64 {{ return 1; }}
+                    let mut status = -1i32;
+                    loop {{
+                        let joined = syscalls::wait4(child as I32, &mut status, 0i32, null) as I64;
+                        if joined == -4i64 {{ continue; }}
+                        if joined != child || status != 0i32 {{ return 2; }}
+                        if child_tid != -1i32 || parent_tid != -1i32 {{ return 3; }}
+                        return 0;
+                    }}
+                }}
+            }}"""))
+        consumers.append((label, consumer))
+    with server(executable, Path(directory) / "clone-abi-fresh") as fresh:
+        fresh.call("import_package", {"path": str(PACKAGES / "builtin")})
+        for package in (baseline, revised, *(consumer for _, consumer in consumers)):
+            loaded = fresh.call("import_package", {"path": package["package_path"]})
+            assert loaded["snapshot_id"] == package["snapshot_id"]
+        for label, consumer in consumers:
+            for optimize in (False, True):
+                artifact = fresh.call("build_package", {
+                    "snapshot_id": consumer["snapshot_id"], "target": "linux-x86_64",
+                    "optimize": optimize,
+                })
+                level = "O3" if optimize else "O0"
+                with run_timing.step("command", f"inspect-clone-abi-{label}-{level}"):
+                    check_executable(Path(artifact["artifact"]), Path(artifact["debug_artifact"]), freestanding=True)
+                with run_timing.step("command", f"run-clone-abi-{label}-{level}"):
+                    subprocess.run([artifact["artifact"]], check=True, timeout=10)
+
+
 def check_syscall_words(artifact, exports, directory):
     source = Path(directory, "syscall-words.rs")
     source.write_text(f"""
@@ -2151,6 +2217,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
             elif package == syscall_hello:
                 assert callee_pins == {linux_exports["syscalls.write"]}
                 run_timing.scenario(check_syscall_contracts, client, syscall_snapshot, imported["snapshot_id"], main, linux_exports)
+                run_timing.scenario(check_clone_x86_64_abi, client, executable, directory, syscall_snapshot)
             if package in (hello, syscall_hello):
                 assert execute(artifact) == (0, b"Hello, world!\n")
                 assert execute(artifact, "ignored", data=b"ignored") == (0, b"Hello, world!\n")

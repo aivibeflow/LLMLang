@@ -8,6 +8,8 @@ use std::sync::Arc;
 const SCHEMA: &str = "llmlang-linux-syscall-contracts/v3";
 const TRUSTED_CATALOGS: &[&str] = &[
     "83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
+    // v6.12-39-clone-x86-64 adds the corrected native clone wrapper and its boundary.
+    "bbcd8f55db79a1bcfe9d238969f7ffac1be3c322f526218b94191713ef217de6",
 ];
 const RANGE: &str = "abi_result_range(";
 pub(super) const READ_PREFIX: &str = "read_writes_prefix(dst)";

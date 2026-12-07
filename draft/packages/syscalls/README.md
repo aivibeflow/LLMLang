@@ -81,8 +81,24 @@ and [liburing 2.8](https://github.com/axboe/liburing/tree/80272cbeb42bcd0b39a756
 The accepted upstream declaration for `process_mrelease` is in its
 [introduction commit](https://github.com/torvalds/linux/commit/884a7e5964e06ed93c7771c0d7cf19c09a8946f1#:~:text=DESCRIPTION).
 The registry records source discrepancies, including the
-`io_cancel` completion path, `brk` interruption, native `clone`
-argument order and `move_mount` automount flags.
+`io_cancel` completion path, `brk` interruption, and `move_mount`
+automount flags. The historical `v6.12-38` clone declaration retained the
+32-bit x86 ordering for the last two words. Publish the corrected
+`v6.12-39-clone-x86-64` selection through MCP when using the native x86-64
+clone declaration.
+
+```sh
+python -B draft/build/server/syscalls_package.py --url http://127.0.0.1:8765/mcp --clone-x86-64
+```
+
+Pin the returned version for new callers. The corrected declaration takes
+`child_tidptr` before `tls`. Native Linux x86-64 passes those words in
+`r10` and `r8` respectively. The historical selection is still
+importable, and its private inherited-stack calls with unchanged TLS
+remain valid when neither optional argument is used. Managed worker
+startup with a new stack and TLS still requires a dedicated continuation.
+[Linux v6.12 x86 configuration](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/Kconfig#L3-L16) ·
+[Linux v6.12 clone entry](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/kernel/fork.c#L2895-L2927)
 
 Check the current package and registry with:
 
