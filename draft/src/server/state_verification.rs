@@ -2,7 +2,7 @@
 
 use super::{native, native_record, obligations::ResolvedCall, validation, Package, Result};
 use llmlang_spg::structure::{receiver_type, CopyPolicy, Declaration, MemberType, ReceiverMode};
-use llmlang_spg::Graph;
+use llmlang_spg::{structure_layout::ExactLayout, Graph};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{Expr, Lit, Member, Pat, Stmt, UnOp};
@@ -15,27 +15,16 @@ pub(super) enum Body {
 }
 
 pub(super) struct ExactConstruction {
-    pub type_hash: String,
-    pub arguments: Vec<Expr>,
-    layout_hash: String,
-    declaration_hash: String,
-    contract_hash: String,
-    construction: Value,
+    pub expression: Expr,
+    jobs: Vec<Value>,
 }
 
 impl ExactConstruction {
-    pub(super) fn job(self, package: &Package, implementation: &str, rules: &[&Value]) -> Value {
-        json!({
-            "implementation_hash": implementation, "struct_impl_hash": self.declaration_hash,
-            "type_hash": self.type_hash, "layout_hash": self.layout_hash,
-            "contract_hash": self.contract_hash, "rules": rules,
-            "signature": package.tables["contracts"][&self.contract_hash]["state_signature"],
-            "construction": self.construction,
-        })
-    }
-
-    pub(super) fn contract_hash(&self) -> &str {
-        &self.contract_hash
+    pub(super) fn jobs(mut self, implementation: &str) -> Vec<Value> {
+        for job in &mut self.jobs {
+            job["implementation_hash"] = json!(implementation);
+        }
+        self.jobs
     }
 }
 
@@ -44,39 +33,102 @@ pub(super) fn exact_construction(
     graph: &Graph, package: &Package, signature: &Value, block: &syn::Block,
 ) -> Result<Option<ExactConstruction>> {
     let Some(pin) = signature["result"]["type_hash"].as_str() else { return Ok(None) };
-    let Some((record, layout)) = graph.exact_structure_type(pin) else { return Ok(None) };
-    let Some(contract) = record.contract_hash.as_ref() else { return Ok(None) };
-    let declaration: Declaration = serde_json::from_value(record.canonical_declaration.clone())?;
     if !signature["parameters"].as_array().is_some_and(Vec::is_empty)
         || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
-        || declaration.copy_policy != CopyPolicy::Copyable || declaration.cleanup.is_some() || declaration.resource.is_some()
-        || !declaration.parents.is_empty() || declaration.variants.is_some()
-        || !declaration.fields.iter().all(|field| matches!(&field.kind, MemberType::Scalar(kind) if supported_scalar(kind)))
-    {
-        return Ok(None);
-    }
-    let mut rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == contract.as_str());
-    if !rules.clone().any(|rule| rule["kind"] == "invariant")
-        || rules.any(|rule| !matches!(rule["check_boundary"].as_str(), Some("write" | "operation_exit")))
     {
         return Ok(None);
     }
     let [Stmt::Expr(Expr::Struct(source), None)] = block.stmts.as_slice() else { return Ok(None) };
-    if !source.attrs.is_empty() || source.fields.iter().any(|field| {
-        field.colon_token.is_none() || !field.attrs.is_empty() || !exact_literal(&field.expr)
-    }) {
-        return Ok(None);
+    let Some((_, root_layout)) = graph.exact_structure_type(pin) else { return Ok(None) };
+    let mut model = ExactLiteralModel { graph, package, root: root_layout, root_type_hash: pin, jobs: Vec::new() };
+    let Some((expression, _)) = model.record(pin, source, &[])? else { return Ok(None) };
+    Ok((!model.jobs.is_empty()).then_some(ExactConstruction { expression, jobs: model.jobs }))
+}
+
+type LiteralFields = BTreeMap<String, Value>;
+
+struct ExactLiteralModel<'a> {
+    graph: &'a Graph,
+    package: &'a Package,
+    root: &'a ExactLayout,
+    root_type_hash: &'a str,
+    jobs: Vec<Value>,
+}
+
+impl ExactLiteralModel<'_> {
+    fn record(&mut self, pin: &str, source: &syn::ExprStruct, path: &[String]) -> Result<Option<(Expr, LiteralFields)>> {
+        if source.qself.is_some() || source.rest.is_some() || !source.attrs.is_empty()
+            || native_record::exact_path(&source.path).as_deref() != Some(pin)
+        {
+            return Ok(None);
+        }
+        let graph = self.graph;
+        let Some((record, layout)) = graph.exact_structure_type(pin) else { return Ok(None) };
+        let declaration: Declaration = serde_json::from_value(record.canonical_declaration.clone())?;
+        if declaration.copy_policy != CopyPolicy::Copyable || declaration.cleanup.is_some()
+            || declaration.resource.is_some() || declaration.variants.is_some()
+        {
+            return Ok(None);
+        }
+        let mut initializers = BTreeMap::new();
+        for field in &source.fields {
+            let Member::Named(name) = &field.member else { return Ok(None) };
+            if field.colon_token.is_none() || !field.attrs.is_empty()
+                || initializers.insert(name.to_string(), &field.expr).is_some()
+            {
+                return Ok(None);
+            }
+        }
+        let members = declaration.parents.iter().map(|parent| {
+            (&parent.name, MemberType::Structure { struct_impl_hash: parent.struct_impl_hash.clone() })
+        }).chain(declaration.fields.iter().map(|field| (&field.name, field.kind.clone())));
+        let mut values = Vec::new();
+        let mut fields = BTreeMap::new();
+        for (name, kind) in members {
+            let Some(expression) = initializers.remove(name) else { return Ok(None) };
+            match kind {
+                MemberType::Scalar(kind) if supported_scalar(&kind) && exact_literal(expression) => {
+                    let Some(value) = literal(&kind, expression) else { return Ok(None) };
+                    fields.insert(name.clone(), value);
+                    values.push(expression.clone());
+                }
+                MemberType::Structure { .. } => {
+                    let Expr::Struct(child) = expression else { return Ok(None) };
+                    let Some(nested) = layout.nested_layout_hash(name)
+                        .and_then(|pin| graph.exact_structure_layout(pin)) else { return Ok(None) };
+                    let mut child_path = path.to_vec();
+                    child_path.push(name.clone());
+                    let Some((value, nested_fields)) = self.record(&nested.type_hash().map_err(validation)?, child, &child_path)?
+                    else { return Ok(None) };
+                    values.push(value);
+                    fields.extend(nested_fields.into_iter().map(|(field, value)| (format!("{name}.{field}"), value)));
+                }
+                _ => return Ok(None),
+            }
+        }
+        if !initializers.is_empty() {
+            return Ok(None);
+        }
+        if let Some(contract) = &record.contract_hash {
+            let rules = self.package.tables["contract_rules"].values()
+                .filter(|rule| rule["contract_hash"] == contract.as_str()).collect::<Vec<_>>();
+            if !rules.iter().any(|rule| rule["kind"] == "invariant")
+                || rules.iter().any(|rule| !matches!(rule["check_boundary"].as_str(), Some("write" | "operation_exit")))
+            {
+                return Ok(None);
+            }
+            self.jobs.push(json!({
+                "struct_impl_hash": layout.declaration_hash(), "type_hash": pin, "layout_hash": layout.layout_hash(),
+                "root_type_hash": self.root_type_hash, "root_layout_hash": self.root.layout_hash(),
+                "contract_hash": contract, "rules": rules,
+                "signature": self.package.tables["contracts"][contract]["state_signature"],
+                "construction": {"fields": fields, "field_arguments": {}, "parameters": {},
+                                 "component_path": path, "root_struct_impl_hash": self.root.declaration_hash()},
+            }));
+        }
+        let symbol = native_record::symbol(pin);
+        Ok(Some((syn::parse_quote!(#symbol::__llmlang_new(#(#values),*)), fields)))
     }
-    let Some(construction) = construction(source, pin, &declaration, &[]) else { return Ok(None) };
-    let fields = source.fields.iter().filter_map(|field| {
-        let Member::Named(name) = &field.member else { return None };
-        Some((name.to_string(), &field.expr))
-    }).collect::<BTreeMap<_, _>>();
-    let arguments = declaration.fields.iter().map(|field| (*fields[&field.name]).clone()).collect();
-    Ok(Some(ExactConstruction {
-        type_hash: pin.into(), layout_hash: layout.layout_hash().into(),
-        declaration_hash: layout.declaration_hash().into(), contract_hash: contract.clone(), construction, arguments,
-    }))
 }
 
 fn exact_literal(expression: &Expr) -> bool {

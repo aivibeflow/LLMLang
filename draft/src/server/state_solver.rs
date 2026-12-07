@@ -569,7 +569,7 @@ fn evaluate_construction(
         .filter(|rule| rule["kind"] == "invariant")
     {
         let mut result = base_result(job, rule, "structure_construction");
-        for key in ["type_hash", "layout_hash"] {
+        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }

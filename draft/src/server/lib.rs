@@ -1465,8 +1465,7 @@ impl Server {
                     let Some(block) = row["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
                     else { continue };
                     if let Some(construction) = state_verification::exact_construction(&graph, package, &signature.typed, &block)? {
-                        let rules = &rules_by_contract[construction.contract_hash()];
-                        state_construction_jobs.push(construction.job(package, hash, rules));
+                        state_construction_jobs.extend(construction.jobs(hash));
                         state_checks.insert(hash);
                     }
                 }

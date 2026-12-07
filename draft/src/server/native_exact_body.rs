@@ -388,9 +388,8 @@ pub(super) fn lower(
 ) -> Result<(Block, BTreeSet<ResolvedCall>)> {
     let mut block: Block = syn::parse_str(source).map_err(validation)?;
     if let Some(construction) = super::state_verification::exact_construction(graph, package, signature, &block)? {
-        let symbol = native_record::symbol(&construction.type_hash);
-        let arguments = construction.arguments;
-        return Ok((parse_quote!({ #symbol::__llmlang_new(#(#arguments),*) }), BTreeSet::new()));
+        let expression = construction.expression;
+        return Ok((parse_quote!({ #expression }), BTreeSet::new()));
     }
     let mut lower = Lower {
         graph, package, catalog, locals: BTreeMap::new(), calls: BTreeSet::new(),

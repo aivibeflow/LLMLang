@@ -393,9 +393,11 @@ On export, a record borrow uses a C pointer and retains
 the selected layout. Valid C calls must supply live, correctly owned
 storage for the duration of a borrow.
 
-A parameterless factory can return one complete scalar record literal
-with an attached structure invariant. Verification evaluates the literal's
-logical field values at construction and records its exact type and layout.
+A parameterless factory can return one complete record literal with
+attached structure invariants. Complete inline record literals supply the
+logical values for each component and the enclosing record. Verification
+checks each invariant at construction, recording the containing and
+component type and layout pins at the exact component path.
 The build rechecks this evidence before emission and encodes the fields
 according to the selected layout. Computational initializers, stateful
 receivers, and mutation of contracted fields require additional proof.
