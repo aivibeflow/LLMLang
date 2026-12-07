@@ -51,13 +51,18 @@ def check_floating_call_summaries(client):
     helpers, edit = author(client, "float_summary")
     report = client.call("verify_workspace", scope(edit))["report"]
     assert report["ok"], report
-    checked = {row["implementation_hash"]: row for row in report["report"]["floating_checks"]
+    floating = report["report"]["floating_checks"]
+    checked = {row["implementation_hash"]: row for row in floating
                if row["kind"] == "body_conformance"}
+    assert all(row["kind"] == "body_conformance" for row in floating[:len(checked)]), floating
     identity = helpers["identities"]["identity"]
     provided = helpers["identities"]["identity_contract"]
     for name in ("summarized", "named_summary"):
         caller = checked[edit["identities"][name]]
         assert caller["status"] == "VERIFIED" and caller["summarized_bodies"] == {identity: provided}, caller
+        call_check, = [row for row in floating if row["kind"] == "callee_precondition"
+                       and row["implementation_hash"] == edit["identities"][name]]
+        assert call_check["status"] == "VERIFIED" and call_check["summarized_bodies"] == {identity: provided}, call_check
     fallback = checked[edit["identities"]["inline_fallback"]]
     assert fallback["status"] == "VERIFIED" and "summarized_bodies" not in fallback, fallback
     committed = client.call("commit_workspace", scope(edit))
