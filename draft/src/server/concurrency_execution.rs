@@ -394,42 +394,27 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
             if op.name.is_empty() || op.name.starts_with("init:") || !names.insert(&op.name) {
                 return Err("event names must be distinct and cannot use the init: prefix".into());
             }
-            if unsigned {
+            if narrow_cells {
+                let cell_type = if unsigned { "U32" } else { "I32" };
+                let fits = |value| {
+                    if unsigned { u32::try_from(value).is_ok() } else { i32::try_from(value).is_ok() }
+                };
                 match &op.kind {
                     Access::Load | Access::Fence => {}
                     Access::Store {
                         value: StoreOperand::Literal(value),
                     } => {
-                        if u32::try_from(*value).is_err() {
-                            return Err(format!("U32 store literal out of range: {}", op.name));
+                        if !fits(*value) {
+                            return Err(format!("{cell_type} store literal out of range: {}", op.name));
                         }
                     }
                     Access::FetchAdd { value } => {
-                        if u32::try_from(*value).is_err() {
-                            return Err(format!("U32 fetch-add delta out of range: {}", op.name));
+                        if !fits(*value) {
+                            return Err(format!("{cell_type} fetch-add delta out of range: {}", op.name));
                         }
                     }
                     _ => {
-                        return Err("U32 profile admits only named loads, literal stores, literal fetch-add, and fences".into());
-                    }
-                }
-            } else if narrow_cells {
-                match &op.kind {
-                    Access::Load => {}
-                    Access::Store {
-                        value: StoreOperand::Literal(value),
-                    } => {
-                        if i32::try_from(*value).is_err() {
-                            return Err(format!("I32 store literal out of range: {}", op.name));
-                        }
-                    }
-                    Access::FetchAdd { value } => {
-                        if i32::try_from(*value).is_err() {
-                            return Err(format!("I32 fetch-add delta out of range: {}", op.name));
-                        }
-                    }
-                    _ => {
-                        return Err("I32 profile admits only named loads, literal stores, and literal fetch-add".into())
+                        return Err(format!("{cell_type} profile admits only named loads, literal stores, literal fetch-add, and fences"));
                     }
                 }
             }

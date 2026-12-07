@@ -286,7 +286,10 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     u32_release_snapshots = check_u32_release_fetch_add(client, author)
     u32_acqrel_snapshots = check_u32_acqrel_fetch_add(client, author)
     u32_seq_cst_snapshots = check_u32_seq_cst_fetch_add(client, author)
-    u32_fence_snapshots = check_u32_fence_publication(client, author)
+    narrow_fence_snapshots = [
+        *check_narrow_fence_publication(client, author, unsigned=False),
+        *check_narrow_fence_publication(client, author, unsigned=True),
+    ]
     with server(executable, directory / "atomic-publication-import") as fresh:
         loaded = fresh.call("import_package", {"path": primitives["package_path"]})
         assert loaded["snapshot_id"] == primitives["snapshot_id"], loaded
@@ -314,7 +317,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *u32_release_snapshots,
             *u32_acqrel_snapshots,
             *u32_seq_cst_snapshots,
-            *u32_fence_snapshots,
+            *narrow_fence_snapshots,
         ):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
@@ -1072,7 +1075,9 @@ def check_u32_relaxed_fetch_add(client, author):
     return snapshots
 
 
-def check_u32_fence_publication(client, author):
+def check_narrow_fence_publication(client, author, *, unsigned):
+    lane = "u32" if unsigned else "i32"
+    published = (1 << 32) - 1 if unsigned else -(1 << 31)
     source = """{
         let payload = builtin::atomic_new_u32(0u32);
         let flag = builtin::atomic_new_u32(0u32);
@@ -1087,23 +1092,25 @@ def check_u32_fence_publication(client, author):
             Ok(value) => value,
             Err(_) => -1i64,
         }
-    }"""
-    ready = "let ready = builtin::atomic_load_u32(&flag, Relaxed);"
+    }""".replace("u32", lane)
+    ready = f"let ready = builtin::atomic_load_{lane}(&flag, Relaxed);"
     acquire = "builtin::atomic_fence(Acquire);"
-    publish = "builtin::atomic_store_u32(&flag, 4294967295u32, Relaxed);"
+    publish = f"builtin::atomic_store_{lane}(&flag, {published}{lane}, Relaxed);"
     release = "builtin::atomic_fence(Release);"
     linked = source.replace("WORKER_OBSERVE", f"{ready} {acquire}").replace("PARENT_PUBLISH", f"{release} {publish}")
     late_release = linked.replace(f"{release} {publish}", f"{publish} {release}")
     early_acquire = linked.replace(f"{ready} {acquire}", f"{acquire} {ready}")
-    maximum = (1 << 32) - 1
     snapshots = []
     for case, body, publisher, release_name, acquire_name, synchronized in (
         ("linked", linked, "parent:2", "parent:1", "worker:1", True),
         ("release_late", late_release, "parent:1", "parent:2", "worker:1", False),
         ("acquire_early", early_acquire, "parent:2", "parent:1", "worker:0", False),
     ):
-        label = f"concurrent_u32_fences_{case}"
-        outcomes = [-1, 0, 1, maximum + 1] if synchronized else [-1, 0, 1, maximum, maximum + 1]
+        label = f"concurrent_{lane}_fences_{case}"
+        outcomes = [-1, 0, 1, published + 1]
+        if not synchronized:
+            outcomes.append(published)
+        outcomes.sort()
         workspace = author(label, body, " or ".join(f"result == {value}" for value in outcomes))
         verification = client.call("verify_workspace", scope(workspace))["report"]
         assert verification["ok"], verification
@@ -1111,7 +1118,7 @@ def check_u32_fence_publication(client, author):
         assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
         for row in checks:
             execution = row["execution"]
-            assert execution["cell_bits"] == 32 and execution["cell_unsigned"] is True, row
+            assert execution["cell_bits"] == 32 and execution.get("cell_unsigned", False) is unsigned, row
             assert row["possible_results"] == outcomes, row
             fences = [event for thread in execution["threads"] for event in thread if event["kind"] == "fence"]
             assert fences == [
@@ -1124,7 +1131,7 @@ def check_u32_fence_publication(client, author):
         assert repeat["reused_concurrency_checks"] == len(checks) and repeat["concurrency_checks"] == checks, repeat
         snapshots.append((client.call("commit_workspace", scope(workspace)), f"{label}.probe", outcomes))
 
-        excluded = maximum + 1 if synchronized else maximum
+        excluded = published + 1 if synchronized else published
         refused = client.call("commit_workspace", scope(author(f"{label}_witness", body, f"result != {excluded}")),
                               succeeds=False)
         failures = refused["verification"]["failures"]
@@ -1134,15 +1141,15 @@ def check_u32_fence_publication(client, author):
         witness = evidence["witness"]
         payload_source = "parent:0" if synchronized else "init:payload"
         assert witness["rf"] == [["worker:ready", publisher], ["worker:data", payload_source]], witness
-        assert witness["observations"] == [["worker:ready", maximum], ["worker:data", int(synchronized)]], witness
+        bits = published & 0xFFFF_FFFF
+        assert witness["observations"] == [["worker:ready", bits], ["worker:data", int(synchronized)]], witness
         assert witness["sw"] == ([[release_name, acquire_name]] if synchronized else []), witness
         assert (["parent:0", "worker:data"] in witness["hb"]) == synchronized, witness
 
-    signed = linked.replace("4294967295u32", "4u32").replace("u32", "i32")
-    outside = [("signed", signed), ("acqrel", linked.replace(release, "builtin::atomic_fence(AcqRel);")),
+    outside = [("acqrel", linked.replace(release, "builtin::atomic_fence(AcqRel);")),
                ("seqcst", linked.replace(release, "builtin::atomic_fence(SeqCst);"))]
     for label, body in outside:
-        refused = client.call("commit_workspace", scope(author(f"concurrent_u32_fences_unsupported_{label}",
+        refused = client.call("commit_workspace", scope(author(f"concurrent_{lane}_fences_unsupported_{label}",
                                                                 body, "result >= -1")), succeeds=False)
         assert refused["code"] == "VerificationFailed", refused
         report = refused["verification"]["report"]["report"]
@@ -1653,6 +1660,7 @@ def check_narrow_seq_cst_fetch_add(client, author, *, unsigned):
 
 def check_native_atomic_outcomes(client, directory, compiler, fault_library, snapshot, export, outcomes):
     for optimized in (False, True):
+        level = 3 if optimized else 0
         output = client.call("build_package", {
             "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
         })
@@ -1669,11 +1677,13 @@ def check_native_atomic_outcomes(client, directory, compiler, fault_library, sna
 }}
 """)
         binary = directory / "atomic-publication-driver"
-        subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
-                        source, "-o", binary], check=True, timeout=30)
-        subprocess.run([binary], check=True, timeout=10)
-        subprocess.run([binary, "expect-failure"], check=True, timeout=10,
-                       env={**os.environ, "LD_PRELOAD": str(fault_library)})
+        with run_timing.step("compiler", f"compile atomic publication driver for O{level}"):
+            subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
+                            source, "-o", binary], check=True, timeout=30)
+        with run_timing.step("process", f"run atomic publication driver for O{level}"):
+            subprocess.run([binary], check=True, timeout=10)
+            subprocess.run([binary, "expect-failure"], check=True, timeout=10,
+                           env={**os.environ, "LD_PRELOAD": str(fault_library)})
 
 
 def build_start_fault(directory):

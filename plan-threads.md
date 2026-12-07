@@ -503,6 +503,11 @@ fixture uses an intervening Relaxed marker store. Coherence through
 that store orders the two SeqCst operations on the marker cell. The
 result distinguishes the permitted AcqRel execution from the outcome
 excluded by the SeqCst total order. The mixed-width control fails closed.
+Paired acquire and release fences also work with homogeneous I32 and U32
+cells. The fixture checks that a relaxed read of the flag connects the
+two fences only in the proper source order. The signed case reports the
+32-bit flag bits in the witness and sign-extends the observed value when
+computing the I64 result.
 Persisted evidence pins the model profile, target, language edition, and exact
 primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the

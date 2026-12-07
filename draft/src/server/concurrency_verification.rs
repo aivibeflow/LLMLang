@@ -451,7 +451,7 @@ fn thread_narrow(
                 return None;
             };
             let event_name = format!("{thread}:{index}");
-            if let (NarrowCell::U32, Some(call)) = (cell, builtin(expression, "atomic_fence")) {
+            if let Some(call) = builtin(expression, "atomic_fence") {
                 fence(call, event_name, required)?
             } else {
                 let call = builtin(expression, store)?;
