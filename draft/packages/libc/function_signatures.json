@@ -12,6 +12,7 @@
 {"functionSignatureContent":"(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, entry: CFunction<CMutPtr<Void>,CMutPtr<Void>>, context: CMutPtr<Void>) -> I32","functionSignatureHash":"7e53366a62da9e9b04dd48552b222e5ca10f62e8711c05da71df569b9e204ad2"},
 {"functionSignatureContent":"(oldfd: I32, newfd: I32, flags: I32) -> I32","functionSignatureHash":"8b9d517fd3467f8b43652f8ad55f84c18af23c38d76b713d5a5978fcbbdf81be"},
 {"functionSignatureContent":"(value: I32) -> Unit","functionSignatureHash":"a11931197b807faaa03208e5e4e98f8f78e07e474266e81d7c580a9e75ce38ed"},
+{"functionSignatureContent":"(self_join: Bool) -> I32","functionSignatureHash":"b0dd69ba8b2d5b2ccf06880df1d32810e8a0c3e1a82cb4384be6d552bc2930b4"},
 {"functionSignatureContent":"(handle_present: Bool, entry_present: Bool, has_attributes: Bool) -> I32","functionSignatureHash":"c15cf117ab403e4d1fe20723002622445813cf31d76eb8bd27b4f290af101f9f"},
 {"functionSignatureContent":"(status: I32, output_present: Bool) -> Bool","functionSignatureHash":"cc399c39b2ecd08960da4a7abe34d0a2cd8ca6ceebce79c59b51438c7925812f"},
 {"functionSignatureContent":"() -> CMutPtr<I32>","functionSignatureHash":"d3a93c7eaa60ab4d8a7dc267a18b262dea74e5ca70e7ad7c3fd6c7aad085b543"},

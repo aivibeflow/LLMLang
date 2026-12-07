@@ -1,4 +1,5 @@
 [
+{"contractHash":"1970e582b51666af6e4e523a12c677a6fe67443d9b8bed875fa80bcca2655fd8","kind":"ensures","predicate":{"expression":"(self_join and result == 35) or (not self_join and result == 3)"},"ruleHash":"5efd6067c704a619e09aac388e39c70d2c554b3d64a87e1b8d2d773cb63c6a9e"},
 {"contractHash":"49c248a72ff77b4ba03f3145f657e98c7b3c4768e1be590860212c031848725b","kind":"ensures","predicate":{"expression":"result == (status == 0 and output_present)"},"ruleHash":"26f7b65ab6471b5f9d74e54b4936675386781d5345732727ef12713eedf0732f"},
 {"contractHash":"af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083","kind":"ensures","predicate":{"expression":"writes_current_errno(value)"},"ruleHash":"14bfc89294d0375f9778f93c45c1ae64b280c02b4284f94afcffc73644fca9df"},
 {"contractHash":"dd68274c677e97feefb24002279d701fffdfd5bbd332e4ba5076973980cc3017","kind":"ensures","predicate":{"expression":"((not handle_present or not entry_present) and result == 22) or (handle_present and entry_present and ((has_attributes and result == 95) or (not has_attributes and result == 0)))"},"ruleHash":"a316d87d1fd120ceab9b052e586a0ebf18aa960bda856924e86231ba43911fdc"},
