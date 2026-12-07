@@ -956,6 +956,27 @@ impl Formula {
             }
             ("is_finite", [value]) => self.is_finite(*value)?,
             ("is_nan", [value]) => self.is_nan(*value)?,
+            ("rounds_to", [value, result])
+                if (matches!(value.kind.0, "F32" | "F64")
+                    && matches!(result.kind.0, "F16" | "F8E4M3FN" | "F8E5M2"))
+                    || (value.kind == Kind("F80")
+                        && matches!(result.kind.0, "F64" | "F32" | "F16" | "F8E4M3FN" | "F8E5M2")) =>
+            {
+                if !result.observable {
+                    return Err(invalid("rounds_to requires an observable destination encoding"));
+                }
+                let nan = match result.kind.0 {
+                    "F32" => Some(self.bv(32, 0x7fc0_0000)),
+                    "F64" => Some(self.bv(64, 0x7ff8_0000_0000_0000)),
+                    _ => None,
+                };
+                let number = self.as_float(*value)?;
+                let expected = self.encode(result.kind, number, nan)?;
+                self.equal(result.bits, expected.bits)
+            }
+            ("rounds_to", _) => {
+                return Err(invalid("rounds_to requires F32 or F64 to F16 or FP8, or F80 to a narrower floating format"));
+            }
             ("exact", [left, right]) => self.exact(*left, *right)?,
             (name, [value]) if name.starts_with("fits_") => {
                 self.fits(*value, Kind::parse(&name[5..].to_ascii_uppercase())?)?
