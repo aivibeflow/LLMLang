@@ -260,12 +260,12 @@ flips the sign bit and preserves the remaining bits.
 
 For `F16`, `F8E4M3FN`, and `F8E5M2`, the corresponding `libm::from_f32_*` interface and
 `builtin::from_f64_*` round directly to the destination format.
-`libm::to_f32_*`, `libm::to_f64_e5m2`, `builtin::to_f64_f16`, and
-`builtin::to_f64_e4m3fn` widen finite values exactly and preserve signed
+`libm::to_f32_*`, `libm::to_f64_e5m2`, `libm::to_f64_e4m3fn`, and
+`builtin::to_f64_f16` widen finite values exactly and preserve signed
 zero and infinities where representable. A widened NaN remains a NaN.
-The E5M2-to-binary64 function preserves the sign of a NaN and emits the
-binary64 canonical quiet NaN payload. Its LLMLang body uses typed
-`bitcast` and verifies the finite and non-finite cases.
+The FP8-to-binary64 functions preserve the sign of a NaN and emit the
+binary64 canonical quiet NaN payload. Their LLMLang bodies use typed
+`bitcast` and verify the finite and non-finite cases.
 
 For `F80`, `builtin::from_<format>_f80` widens and
 `builtin::to_<format>_f80` narrows. The suffixes are `f64`, `f32`,

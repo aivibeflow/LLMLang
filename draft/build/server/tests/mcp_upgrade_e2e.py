@@ -221,8 +221,10 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                                         row["canonical_body"])}
             assert len(bitcasts) == 10, bitcasts
             widening = {implementation for implementation, row in old_builtins.items()
-                        if row["canonical_body"] == "{\n    builtin__to_f64_e5m2(value)\n}"}
-            assert len(widening) == 1, widening
+                        if row["canonical_body"] in {
+                            f"{{\n    builtin__to_f64_{suffix}(value)\n}}" for suffix in ("e4m3fn", "e5m2")
+                        }}
+            assert len(widening) == 2, widening
             float_wrappers = bitcasts | widening
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
@@ -237,7 +239,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     if name == "builtin" and table in {"functions", "interfaces", "bindings"}:
                         delta = -13 - len(float_wrappers)
                     elif table == "verification_obligations":
-                        delta = 5 if name == "builtin" else 0
+                        delta = 4 if name == "builtin" else 0
                         delta -= sum(row.get("callee_impl_hash") in float_wrappers
                                      for row in old_tables[table].values())
                     assert len(migrated["tables"][table]) == len(old_tables[table]) + delta, (name, table)
@@ -249,8 +251,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     assert all(all(primitive not in body for primitive in retired) for body in bodies)
                     for suffix in ("f16", "e4m3fn", "e5m2"):
                         assert f"{{ builtin::from_f64_{suffix}(value as F64) }}" in bodies
-                        if suffix == "e5m2":
-                            widening_source = SERVER.parents[1] / "src/server/upgrade/e5m2_to_f64.llm"
+                        if suffix in ("e4m3fn", "e5m2"):
+                            widening_source = SERVER.parents[1] / "src/server/upgrade" / f"{suffix}_to_f64.llm"
                             assert f"{{ ({widening_source.read_text().strip()}) as F32 }}" in bodies
                         else:
                             assert f"{{ builtin::to_f64_{suffix}(value) as F32 }}" in bodies
@@ -258,7 +260,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 if name == "libm":
                     bodies = {row["canonical_body"] for row in migrated["tables"]["functions"].values()}
                     assert any("bitcast::<" in body for body in bodies)
-                    assert not any("builtin::to_f64_e5m2" in body for body in bodies)
+                    assert not any(f"builtin::to_f64_{suffix}" in body for body in bodies
+                                   for suffix in ("e4m3fn", "e5m2"))
                     assert not any(re.search(r"builtin\s*::\s*(?:from|to)_bits_", body) for body in bodies)
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
@@ -284,15 +287,17 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                         for magnitude in (0, 1, sign - 1):
                             lines.append(f"assert_eq!(native::{function}({kind}::from_bits("
                                          f"{magnitude | sign:#x})).to_bits(), {magnitude:#x});")
-                    lines.extend(["for bits in 0u8..=u8::MAX {",
-                                  "let input = native::F8E5M2::from_bits(bits);",
-                                  "let wide = input.to_f64();"])
-                    for name in ("trunc", "floor", "ceil", "round_ties_even"):
-                        function = result["exports"][f"libm.{name}_e5m2"]
-                        lines.append(f"let expected = if wide.is_finite() {{ native::F8E5M2::from_f64(wide.{name}()) }}"
-                                     " else { input };")
-                        lines.append(f"assert_eq!(native::{function}(input).to_bits(), expected.to_bits());")
-                    source.write_text("\n".join([*lines, "}", "}"]), encoding="utf-8")
+                    for suffix, kind in (("e4m3fn", "F8E4M3FN"), ("e5m2", "F8E5M2")):
+                        lines.extend(["for bits in 0u8..=u8::MAX {",
+                                      f"let input = native::{kind}::from_bits(bits);",
+                                      "let wide = input.to_f64();"])
+                        for name in ("trunc", "floor", "ceil", "round_ties_even"):
+                            function = result["exports"][f"libm.{name}_{suffix}"]
+                            lines.append(f"let expected = if wide.is_finite() {{ native::{kind}::from_f64(wide.{name}()) }}"
+                                         " else { input };")
+                            lines.append(f"assert_eq!(native::{function}(input).to_bits(), expected.to_bits());")
+                        lines.append("}")
+                    source.write_text("\n".join([*lines, "}"]), encoding="utf-8")
                     binary = directory / "migrated-libm-bits"
                     with step("compiler", "rustc migrated libm bit harness"):
                         subprocess.run(["rustc", "--edition=2021", "--extern",

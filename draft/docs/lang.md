@@ -404,7 +404,7 @@ the operation requires it. A mutating operation such as
 | Vector | `extend_from_slice` appends copies of elements. `push` appends a byte to a byte vector. |
 | UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
 | Integer | `to_string` formats a `U64` in decimal. |
-| Float | Small formats have `to_f64_*` and `from_f64_*`. E5M2 widens through `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
+| Float | Small formats have `to_f64_*` and `from_f64_*`. FP8 widens through `libm::to_f64_e4m3fn` and `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
 
 For an exact C record type, `size_of::<record::package::Type>()` returns its
 size in bytes as `U64` on Linux x86-64. The compiler and verifier use the

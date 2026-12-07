@@ -449,6 +449,8 @@ pub(super) fn retire_archived_builtin_wrappers(program: &mut Program) {
          "{\n    builtin__zip(value, other)\n}"),
         ("cacea7c20aac6013085fc9b272274701427bc01bd3b8e50cefb381aefe8de7ad",
          "{\n    builtin__filter(value, other)\n}"),
+        ("e81a78554a3d381a73d1029d83abea4d74a2895e13f800907238acb182a59819",
+         "{\n    builtin__to_f64_e4m3fn(value)\n}"),
         ("c99d42027740d20d1082390a8e3424db075b6e936afbeca015101e848591f66b",
          "{\n    builtin__to_f64_e5m2(value)\n}"),
         ("3ae2a849fb0fdd970fc40c8a0bd04a2615ad18691bb52d9438971637e6af3873",
@@ -608,19 +610,23 @@ fn rewrite_archived_balance_transfer(implementation: &str, body: String) -> Stri
 }
 
 const E5M2_WIDENING: &str = include_str!("e5m2_to_f64.llm");
+const E4M3FN_WIDENING: &str = include_str!("e4m3fn_to_f64.llm");
 
-fn rewrite_archived_e5m2_widening(implementation: &str, body: String) -> String {
-    if matches!(
-        implementation,
+fn rewrite_archived_fp8_widening(implementation: &str, body: String) -> String {
+    let (call, widening) = match implementation {
         "000aa874c017495c4daa20d7251ab5533e97a17abf4f7304e7c6b278b0ae10d3"
-            | "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708"
-            | "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1"
-            | "a228b59d5c3ebd514fa55a02927e42254d9cf6a403d20609c6ae60220afa9c73"
-    ) {
-        body.replace("builtin::to_f64_e5m2(value)", E5M2_WIDENING.trim())
-    } else {
-        body
-    }
+        | "3580155303b82473462ae2b26440c27a3ab290db911ea3e2ae7bef1f0fac1708"
+        | "686178dffec792a0b7bd0fe61b40694e5aafa371491abefdd9c34ff6f0f714e1"
+        | "a228b59d5c3ebd514fa55a02927e42254d9cf6a403d20609c6ae60220afa9c73" =>
+            ("builtin::to_f64_e5m2(value)", E5M2_WIDENING),
+        "600aa5f6417fccf3a500d3ed1797dadf69439e57199abd9eef266e7138834020"
+        | "6153ea96b94d5bb75e92d669dab8b09eb2c5a201217b2025746877a4cd2cd067"
+        | "9240cf70400278613446205c27560d9d8977b86e1231c3fd37fd171807206b53"
+        | "9537d1af51d101cb4147f586745af7d9023447eef75192d803463a19b7e58ef5" =>
+            ("builtin::to_f64_e4m3fn(value)", E4M3FN_WIDENING),
+        _ => return body,
+    };
+    body.replace(call, widening.trim())
 }
 
 // The v9 catalog can contain the retired F32 conversion wrappers.
@@ -641,6 +647,7 @@ fn rewrite_small_float_conversion(body: String) -> String {
     match direction {
         "from" => format!("{{ builtin::from_f64_{suffix}(value as F64) }}"),
         "to" if suffix == "e5m2" => format!("{{ ({}) as F32 }}", E5M2_WIDENING.trim()),
+        "to" if suffix == "e4m3fn" => format!("{{ ({}) as F32 }}", E4M3FN_WIDENING.trim()),
         "to" => format!("{{ builtin::to_f64_{suffix}(value) as F32 }}"),
         _ => body,
     }
@@ -693,7 +700,7 @@ fn convert_functions(
             json!(rewrite_small_float_conversion(body))
         } else {
             let body = rewrite_archived_balance_transfer(&old, body);
-            let body = rewrite_archived_e5m2_widening(&old, body);
+            let body = rewrite_archived_fp8_widening(&old, body);
             json!(rewrite_archived_tcp_echo(&old, rewrite_archived_calculator(&old, body)))
         };
         // V9 linked source identities use a sha256: prefix. Authored identities are bare.

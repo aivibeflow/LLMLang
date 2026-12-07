@@ -12,6 +12,7 @@
 {"interfaceHash":"1f830aa64a592d0f3d8a53b7ae5e0c7752d309bb5a16ffb88d8f5d2dc1798457","name":"libm.floor_f64","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"2005f9b19ad97d790c8d77cd3ec155200253a69f4e5a1e3dd4987290640bfe6c","name":"libm.simd_store_i16x8","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"20d9d24228f9f94c9b73bf4816b37ca863c19133e4e021366ece4ca0ff6bc08f","name":"libm.round_ties_even_f16","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"21331a6a5c32804235e604f7444de0c6657b08f012a42d2adba05b10480418f5","name":"libm.to_f64_e4m3fn","publicContractHash":"4eab03e5add1d7fb98ddd11734733c62a4aecb14054c760b5e372fd5ded21737"},
 {"interfaceHash":"21dfbf5e62dae6da44acf3491d8e616d7a890ce865d2e5f3ac4ac1315e3f6738","name":"libm.copysign_f64","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"21eed70b29c8179c5fd529b089544ef4a7fe3de2f8d5b451e8ab8aded9d95b11","name":"libm.floor_f32","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"22cd80740f8ea6b1ff05f3eaad0228a3b40e63c803bf73d0f25a24d3be5d3757","name":"libm.simd_crc32c_u32","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
