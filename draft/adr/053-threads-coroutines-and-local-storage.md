@@ -35,8 +35,13 @@ The canonical signature forms are exemplified by `async (input: I64) -> I64` and
 | --- | --- |
 | Language and frontend | Check callable kinds, effects, captures, ownership, lifetimes, cross-thread transfer and boundaries with C. Define `async`, `await`, and valid suspension contexts. |
 | Compiler and backend | Lower stackless frames, suspension and drop paths. Generate checked stackful park points and validate target stack-switch support. Keep diagnostics and verification evidence scoped to the accepted primitive boundary. |
-| Trusted runtime | Start and join OS threads, manage stack and local storage, switch contexts, publish runnable handoffs, and establish the synchronization used by task and thread completion. Expose typed primitives for these operations. |
-| Libraries | Implement task scopes, local executors and pools, completion objects, channels, timers, blocking offload, and synchronization on the typed primitives. Supply scheduling policies as composable adapters. |
+| Target runtime boundary | Provide the typed machine operations required for entry on a new stack with initialized TLS, access to target TLS, and switching stackful contexts. Record their effects and target assumptions. |
+| LLMLang packages | Implement thread and task lifecycles, stack ownership, join, runnable handoff, task scopes, executors, pools, completion, channels, timers, blocking offload, and synchronization. Implement TLS and FLS value lifetimes and `errno` selection using the target storage boundary. Use existing atomics and `syscalls` for publication, blocking, and wakeup. |
+
+Use the primitive admission rule for any additional machine operation.
+The project-provided C adapters and language thread API use the same
+LLMLang package implementation of thread lifecycle.
+[Primitive admission](034-built-in-function-prefix.md) · [Native ABI](019-bidirectional-native-library-abi.md)
 
 The stackful backend preserves the target ABI's required register and floating-point control state, stack alignment, and unwinding rules for supported LLMLang exits. Each live fiber owns a nonrelocating stack with a guard page. Stack-growth checks or probes prevent large frame allocations from skipping the guard. Release a terminating fiber's stack only after execution has left it. The backend must diagnose an unsupported facility combination, including target hardening or instrumentation that would make a context switch invalid. Process abort and asynchronous OS termination fall outside task cleanup guarantees.
 

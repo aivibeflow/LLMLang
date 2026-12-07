@@ -3,7 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-27
 - **Date** — 2026-11-27
-- **Scope** — Names and package visibility of LLMLang built-in functions
+- **Scope** — Admission, naming, and package visibility of LLMLang built-in functions
 
 ## Context
 
@@ -16,6 +16,14 @@ Every LLMLang built-in function name starts with `builtin__`, spelled with two u
 Only code in the package named `builtin` may reference or call a built-in function directly. The toolchain checks the owning package of each implementation, including implementations reached through dependencies and unbound bodies. This restriction applies to scalar error statements that represent `builtin__fail` and to native source references.
 
 The `builtin` library exposes typed interfaces for the primitives it wraps. A call such as `builtin::syscall` is an ordinary call through an interface pinned to an implementation and its required contract. Consumers call the `builtin` interfaces directly. The standard library may depend on them when implementing higher-level operations.
+
+Implement an operation as an ordinary LLMLang package function when
+existing types, atomics, and `syscalls` can express it with its required
+checked contract. Admit a new primitive only for a language-semantic or
+target operation whose required behavior and contract cannot be expressed
+through those facilities. Record the effects, target assumptions, and
+exact implementation identity at that boundary. Extend verification for
+expressible package bodies where the proof machinery needs support.
 
 The native source validator admits calls through bindings and exact
 implementation pins, calls to raw primitives inside `builtin`, and
