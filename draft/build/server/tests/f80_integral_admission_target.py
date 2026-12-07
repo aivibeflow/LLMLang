@@ -50,7 +50,7 @@ def check_f80_integral_admission(client):
     built = client.call("build_package", {"snapshot_id": published["snapshot_id"], "target": "linux-x86_64"})
     assert "f80_word_gate.call_conversion" in built["exports"], built
 
-    bad = author("f80_word_bad", "18446744073709551616.0f80")
+    bad = author("f80_word_bad", "1.5f80")
     failure = client.call("commit_workspace", scope(bad), succeeds=False)
     assert failure["code"] == "VerificationFailed", failure
     assert any(row["kind"] == "callee-precondition"
