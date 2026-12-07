@@ -21,10 +21,15 @@ def author(client, package, libm, *, mutate):
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "libm", "version": libm["version"], "expected_version": None},
     ]
-    for suffix, kind, provider, guarantee, mutation, _, _ in CASES:
+    for suffix, kind, provider, guarantee, mutation, input_bits, _ in CASES:
         body = f"{{ let root = {provider}(value); {mutation if mutate else 'root'} }}"
+        if kind == "F80":
+            head, significand = input_bits[:6], "0x" + input_bits[6:]
+            domain = f"sign_exponent(value) == {head} and significand(value) == {significand}"
+        else:
+            domain = f"bits(value) == {input_bits}"
         operations.extend(declare(f"sqrt_{suffix}", f"(value: {kind}) -> {kind}", body, [
-            {"kind": "requires", "predicate": "value == 4.0"},
+            {"kind": "requires", "predicate": domain},
             {"kind": "ensures", "predicate": guarantee},
         ]))
     return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, package, operations))
