@@ -40,8 +40,17 @@ def check_host_threads(client, directory, executable):
         let increment = &input;
         let mut parent_ran = false;
         let scoped = builtin::thread_run_scoped_i64(|| *increment + 4i64, || { parent_ran = true; });
-        match (parent, parent_again, result, scoped) {
-            (Ok(41), Ok(41), Ok(19), Ok(30)) => parent_ran,
+        let mut counters = (5i64, 7i64);
+        let disjoint = builtin::thread_run_scoped_i64(|| {
+            let first = &mut counters.0;
+            *first = *first + 7i64;
+            *first
+        }, || {
+            let second = &mut counters.1;
+            *second = *second + 16i64;
+        });
+        match (parent, parent_again, result, scoped, disjoint) {
+            (Ok(41), Ok(41), Ok(19), Ok(30), Ok(12)) => parent_ran && counters == (12i64, 23i64),
             _ => false,
         }
     }"""
@@ -103,6 +112,7 @@ def check_host_threads(client, directory, executable):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         for optimized in (False, True):
+            level = 3 if optimized else 0
             output = fresh.call("build_package", {
                 "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
             })
@@ -114,9 +124,11 @@ def check_host_threads(client, directory, executable):
 }}
 """)
             binary = directory / "thread-driver"
-            subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
-                            source, "-o", binary], check=True, timeout=30)
-            subprocess.run([binary], check=True, timeout=10)
+            with run_timing.step("compiler", f"compile hosted thread driver for O{level}"):
+                subprocess.run([compiler, "--edition=2021", "--extern", f"llmlang_native={output['artifact']}",
+                                source, "-o", binary], check=True, timeout=30)
+            with run_timing.step("process", f"run hosted thread driver for O{level}"):
+                subprocess.run([binary], check=True, timeout=10)
         fault_library = build_start_fault(directory)
         subprocess.run([binary, "expect-failure"], check=True, timeout=10,
                        env={**os.environ, "LD_PRELOAD": str(fault_library)})
@@ -1981,6 +1993,30 @@ def check_borrow_rejections(client, builtin_version):
             }, || {});
             true
         }""", "cannot be shared between threads safely"),
+        ("thread_overlapping_exclusive_places", """{
+            let mut counters = (5i64, 7i64);
+            builtin::thread_run_scoped_i64(|| {
+                let first = &mut counters.0;
+                *first = 12i64;
+                *first
+            }, || {
+                let first = &mut counters.0;
+                *first = 23i64;
+            });
+            true
+        }""", "cannot borrow `counters.0` as mutable more than once at a time"),
+        ("thread_overlapping_exclusive_and_shared_places", """{
+            let mut counters = (5i64, 7i64);
+            let mut observed = 0i64;
+            builtin::thread_run_scoped_i64(|| {
+                let first = &mut counters.0;
+                *first = 12i64;
+                *first
+            }, || {
+                observed = counters.0;
+            });
+            observed >= 0i64
+        }""", "cannot borrow `counters.0` as immutable because it is also borrowed as mutable"),
         ("thread_callback_escape", """{
             builtin::thread_local_with_i64(|| 1i64, |shared| shared);
             true

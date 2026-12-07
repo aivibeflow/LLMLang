@@ -45,6 +45,13 @@ T04 can start independently of frontend work. T06 and T07 can proceed independen
 
 **Acceptance.** Pass disjoint field writes, valid reborrows, a borrow ending before a subsequent mutation, and initialization before use on every path. Reject use after move, use of a possibly uninitialized place, a conflicting borrow, a borrow escaping the owner, and unchecked raw dereference outside unsafe code. Observe exactly-once destruction on early return and ordinary failure. Exercise null and invalid range contracts at safe wrappers with controlled fixtures. Invalid unsafe dereferences are checked by the reference model or diagnostics, where available.
 
+The [hosted thread fixture](draft/build/server/tests/host_threads_target.py)
+executes writes to disjoint tuple fields from the caller and its scoped
+worker. The caller observes both updated fields after join at O0 and O3
+from a freshly imported package. The Rust backend rejects both a second
+exclusive borrow and a concurrent shared access to the field that the
+worker borrows exclusively.
+
 ## T03. Implement `Send`, `Sync`, lifetime transfer, and pinning
 
 **Implement.** Derive transfer and sharing properties from fields and closure captures. Respect explicit affinity and interior mutability, including raw pointers and TLS borrows. Check generic constraints against declaration identity and concrete instantiation. If supporting a trusted unsafe implementation of either property, verify declaration authority and record its contract. Model scope-borrowed inputs separately from independently valid unscoped captures. Use liveness and pending drop obligations at suspension points. Pin address-sensitive frames and distinguish address stability from thread placement.
