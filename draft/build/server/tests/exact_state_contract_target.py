@@ -87,9 +87,11 @@ def check_exact_state_contracts(executable, root):
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "read", "signature": "(account: Structure<exact_state.Account>) -> I64",
              "canonical_body": "{ account.balance }", "provided_contract": local("plain"), **SCOPE},
+            {"op": "put_interface", "id": "public_reader", "name": "read", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("public_reader"), "implementation": local("read"),
+             "expected_implementation": None, **SCOPE},
         ]), succeeds=False)
-        assert ("admitted state and cleanup model" in native["message"]
-                or "adopting entry-point and contract model" in native["message"]), native
+        assert "exact state observers require a private implementation" in native["message"], native
 
         verified = client.call("verify_workspace", scope(authored))
         assert verified["report"]["ok"] and not verified["failures"], verified
