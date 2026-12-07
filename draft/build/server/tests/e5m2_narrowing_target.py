@@ -32,7 +32,7 @@ def midpoint_bits():
     return midpoints
 
 
-def oracle_predicate(midpoints):
+def signed_rounding_intervals(boundaries):
     magnitude = f"(bits(value) & {SOURCE_SIGN - 1:#x})"
     result = f"(bits(result) & {TARGET_SIGN - 1:#x})"
     same_sign = (
@@ -41,28 +41,32 @@ def oracle_predicate(midpoints):
     )
     cases = []
     lower = 0
-    for output, boundary in enumerate((*midpoints, SOURCE_INFINITY)):
+    for output, boundary in enumerate(boundaries):
         upper = boundary - (output & 1)
         cases.append(f"({magnitude} >= {lower:#x} and {magnitude} <= {upper:#x} and {result} == {output:#x})")
         lower = upper + 1
-    return (
-        f"({same_sign} and ({' or '.join(cases)}))"
-        f" or ({magnitude} > {SOURCE_INFINITY:#x} and bits(result) == {TARGET_NAN:#x})"
-    )
+    return f"({same_sign} and ({' or '.join(cases)}))"
 
 
-def check_e5m2_narrowing(client):
-    midpoints = midpoint_bits()
-    rules = [{"kind": "ensures", "predicate": oracle_predicate(midpoints)}]
-    signature = "(value: F64) -> F8E5M2"
-    body = SOURCE.read_text(encoding="utf-8").strip()
+def oracle_predicate(midpoints):
+    signed = signed_rounding_intervals((*midpoints, SOURCE_INFINITY))
+    return f"{signed} or ((bits(value) & {SOURCE_SIGN - 1:#x}) > {SOURCE_INFINITY:#x} and bits(result) == {TARGET_NAN:#x})"
+
+
+def check_narrowing(client, suffix, kind, source, predicate, cases, *, retired=False):
+    rules = [{"kind": "ensures", "predicate": predicate}]
+    signature = f"(value: F64) -> {kind}"
+    body = source.read_text(encoding="utf-8").strip()
     version = {"op": "set_version", "version": "1", "expected_version": None}
-    workspace = client.call("create_package", {"name": "e5m2_narrowing", "language_version": "2.5.8.1.1"})
-    rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "e5m2-narrowing-retired", [
-        version, *declare("narrow", signature, "{ builtin__from_f64_e5m2(value) }", rules),
-    ]), succeeds=False)
-    assert "Use libm::from_f64_e5m2" in rejected["message"], rejected
-    authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "e5m2-narrowing", [
+    package = f"{suffix}_narrowing"
+    edition = "2.5.8.1.1"
+    workspace = client.call("create_package", {"name": package, "language_version": edition})
+    if retired:
+        rejected = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, f"{suffix}-narrowing-retired", [
+            version, *declare("narrow", signature, f"{{ builtin__from_f64_{suffix}(value) }}", rules),
+        ]), succeeds=False)
+        assert f"Use libm::from_f64_{suffix}" in rejected["message"], rejected
+    authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, f"{suffix}-narrowing", [
         version, *declare("narrow", signature, body, rules),
     ]))
     report = client.call("verify_workspace", scope(authored))["report"]
@@ -77,7 +81,25 @@ def check_e5m2_narrowing(client):
     assert all(row["status"] == "VERIFIED" and not row.get("primitive_assumptions") for row in checks), checks
     client.call("commit_workspace", scope(authored))
 
-    invalid = client.call("create_package", {"name": "e5m2_narrowing_invalid", "language_version": "2.5.8.1.1"})
+    invalid = client.call("create_package", {"name": f"{package}_invalid", "language_version": edition})
+    operations = [version]
+    for name, old, new, encoding in cases:
+        assert body.count(old) == 1, old
+        operations.extend(declare(name, signature, body.replace(old, new),
+                                  [{"kind": "requires", "predicate": f"bits(value) == {encoding:#x}"}, *rules]))
+    edited = client.call("apply_change_set", apply_request(
+        invalid["workspace_id"], 0, f"{suffix}-narrowing-negative-controls", operations,
+    ))
+    rejection = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert rejection["code"] == "VerificationFailed", rejection
+    failed = {row["function"]["impl_hash"] for row in rejection["verification"]["failures"]
+              if row["kind"] == "body-postcondition"}
+    expected_failures = {edited["identities"][name]: name for name, *_ in cases}
+    assert failed == set(expected_failures), (failed, expected_failures)
+
+
+def check_e5m2_narrowing(client):
+    midpoints = midpoint_bits()
     cases = (
         ("wrong_nan", "        0x7eu8\n", "        0xfeu8\n", SOURCE_SIGN | SOURCE_INFINITY | 1),
         ("wrong_zero_sign", "else { 0x80u8 };", "else { 0u8 };", SOURCE_SIGN),
@@ -86,17 +108,4 @@ def check_e5m2_narrowing(client):
         ("wrong_exponent_tie", "fraction < 0x000e", "fraction <= 0x000e", exact_bits(Fraction(15, 8))),
         ("wrong_overflow_tie", "        0x7cu8\n", "        0x7bu8\n", midpoints[-1]),
     )
-    operations = [version]
-    for name, old, new, encoding in cases:
-        assert body.count(old) == 1, old
-        operations.extend(declare(name, signature, body.replace(old, new),
-                                  [{"kind": "requires", "predicate": f"bits(value) == {encoding:#x}"}, *rules]))
-    edited = client.call("apply_change_set", apply_request(
-        invalid["workspace_id"], 0, "e5m2-narrowing-negative-controls", operations,
-    ))
-    rejection = client.call("commit_workspace", scope(edited), succeeds=False)
-    assert rejection["code"] == "VerificationFailed", rejection
-    failed = {row["function"]["impl_hash"] for row in rejection["verification"]["failures"]
-              if row["kind"] == "body-postcondition"}
-    expected_failures = {edited["identities"][name]: name for name, *_ in cases}
-    assert failed == set(expected_failures), (failed, expected_failures)
+    check_narrowing(client, "e5m2", "F8E5M2", SOURCE, oracle_predicate(midpoints), cases, retired=True)
