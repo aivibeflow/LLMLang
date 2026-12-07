@@ -8,7 +8,7 @@ import re
 import subprocess
 import tempfile
 
-from decimal_package import WRITE_CONTRACT, author
+from decimal_package import WRITE_CONTRACT, stdlib_decimal_declarations
 from libc_errno_message import ERRNO_MESSAGE_BODY, errno_message_declarations
 from mcp_e2e import apply_request, read_object, scope, server
 from run_timing import run, scenario
@@ -17,22 +17,45 @@ from run_timing import run, scenario
 DRAFT = Path(__file__).resolve().parents[3]
 
 
+def stdlib_with_decimal_proofs(client, stdlib):
+    package = DRAFT / "packages" / "stdlib"
+    interfaces = {row["name"]: row["interfaceHash"]
+                  for row in json.loads((package / "interfaces.json").read_text())}
+    workspace = client.call("open_workspace", {"snapshot_id": stdlib["snapshot_id"]})
+    names = ("decimal_digits", "write_decimal_digits")
+    if all(f"stdlib.{name}" in interfaces for name in names):
+        bindings = {row["interfaceHash"]: row["implHash"]
+                    for row in json.loads((package / "bindings.json").read_text())}
+        digits, suffix = (bindings[interfaces[f"stdlib.{name}"]] for name in names)
+    else:
+        workspace = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "errno-stdlib-decimal", [
+            {"op": "set_version", "version": "errno-stdlib-decimal", "expected_version": stdlib["version"]},
+            *stdlib_decimal_declarations(),
+        ]))
+        digits, suffix = (workspace["identities"][name] for name in ("digits", "write_digits"))
+    verified = client.call("verify_workspace", scope(workspace))["report"]
+    assert verified["ok"], verified
+    report = verified["report"]
+    checks = (
+        [row for row in report["record_result_checks"] if row["implementation_hash"] == digits],
+        [row for row in report["sequence_checks"]
+         if row["implementation_hash"] == suffix and row["predicate"] == WRITE_CONTRACT],
+    )
+    for rows in checks:
+        assert {"body_conformance", "public_refinement"} <= {row["kind"] for row in rows}, rows
+        assert all(row["status"] == "VERIFIED" for row in rows), rows
+    if "identities" in workspace:
+        stdlib = client.call("commit_workspace", scope(workspace))
+    return stdlib, {digits, suffix}
+
+
 def check_errno_message(client, root):
     packages = {}
     for name in ("builtin", "syscalls", "stdlib", "libc"):
         packages[name] = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
-    decimal_workspace = author(client.call)
-    decimal = client.call("verify_workspace", decimal_workspace)["report"]
-    assert decimal["ok"], decimal
-    report = decimal["report"]
-    assert report["record_result_checks"] and all(
-        row["status"] == "VERIFIED" for row in report["record_result_checks"]
-    ), report
-    suffix = [row for row in report["sequence_checks"] if row["predicate"] == WRITE_CONTRACT]
-    assert {"body_conformance", "public_refinement"} <= {row["kind"] for row in suffix}, suffix
-    assert all(row["status"] == "VERIFIED" for row in suffix), suffix
-    packages["decimal"] = client.call("commit_workspace", decimal_workspace)
+    stdlib, providers = stdlib_with_decimal_proofs(client, packages["stdlib"])
     libc = packages["libc"]
+    manifest = json.loads((DRAFT / "packages/libc/manifest.json").read_text())
     workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
     for version, body, expected in (
         ("errno-message", ERRNO_MESSAGE_BODY, 0),
@@ -40,8 +63,8 @@ def check_errno_message(client, root):
     ):
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, [
             {"op": "set_version", "version": version, "expected_version": libc["version"]},
-            *({"op": "pin_dependency", "name": name, "version": packages[name]["version"],
-               "expected_version": None} for name in ("stdlib", "decimal")),
+            {"op": "pin_dependency", "name": "stdlib", "version": stdlib["version"],
+             "expected_version": manifest["dependencies"].get("stdlib")},
             *errno_message_declarations(body),
         ]))
         library = client.call("commit_workspace", scope(edited))
@@ -50,7 +73,12 @@ def check_errno_message(client, root):
         })
         check_native(root, built, version, expected)
         if expected == 0:
-            check_callers(client, root, library, edited["identities"]["errno_message"])
+            formatter = edited["identities"]["errno_message"]
+            uri = f"llmlang://snapshot/{library['snapshot_id']}/object/functions/{formatter}"
+            calls = read_object(client, uri)["outgoing"]
+            assert providers <= {edge["uri"].rsplit("/", 1)[-1] for edge in calls
+                                 if edge["relation"] == "Callee"}, calls
+            check_callers(client, root, library, formatter)
             workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
 
 
