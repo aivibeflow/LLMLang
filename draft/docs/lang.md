@@ -540,15 +540,12 @@ interface binding. Pass the value that the operation acts on as its
 first argument. Sequence and iterator operations are generic. For
 example, the canonical signature of `builtin.len` is
 `<T>(value: Sequence<T>) -> Usize`. The backend borrows the value when
-the operation requires it. A mutating operation such as
-`builtin::push(output, byte)` requires a mutable receiver.
+the operation requires it. Ordinary package operations such as
+`stdlib::push_value(output, byte)` take a mutable reference.
 
 | Receiver | Builtin interfaces and behavior |
 | --- | --- |
 | Array, slice, or vector | `len` measures the element count. |
-| Vector | `push` appends a byte to a byte vector. |
-| UTF-8 text | `to_owned` copies text into an owned string. `push` and `push_str` append a Unicode scalar or text. |
-| Integer | `to_string` formats a `U64` in decimal. |
 | Float | Small formats have `to_f64_*` and `from_f64_*`. FP8 widens through `libm::to_f64_e4m3fn` and `libm::to_f64_e5m2`. The bit reinterpretation interfaces and the `to_f32_*` and `from_f32_*` conversions are in `libm`. |
 
 For an exact C record type, `size_of::<record::package::Type>()` returns its

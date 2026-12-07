@@ -12,12 +12,13 @@ from decimal_package import stdlib_decimal_declarations
 from stdlib_io_packages import APPEND_TEXT_BODY, OWN_TEXT_BODY, PUSH_CHAR_BODY, copy_bytes_declarations, text_declarations
 
 
-def check_owned_text(client, root):
+def check_owned_text(client, root, stdlib=None):
     builtin_path = Path(__file__).resolve().parents[3] / "packages" / "builtin"
     builtin = client.call("import_package", {"path": str(builtin_path)})
-    stdlib = publish_package(client.call, "stdlib", {"builtin": builtin}, [
-        *copy_bytes_declarations(), *text_declarations(), *stdlib_decimal_declarations(),
-    ])
+    if stdlib is None:
+        stdlib = publish_package(client.call, "stdlib", {"builtin": builtin}, [
+            *copy_bytes_declarations(), *text_declarations(), *stdlib_decimal_declarations(),
+        ])
     for name, predicate, overrides in (
         ("empty-copy", "owns_utf8_copy", {"owned": OWN_TEXT_BODY.replace("text::bytes(value)", 'text::bytes("")')}),
         ("empty-append", "appends_utf8", {"appended": APPEND_TEXT_BODY.replace("text::bytes(other)", 'text::bytes("")')}),

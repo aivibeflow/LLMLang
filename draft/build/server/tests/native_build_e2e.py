@@ -31,6 +31,7 @@ from byte_prefix_target import check_byte_prefix
 from to_vec_target import check_to_vec
 from decimal_target import check_decimal
 from host_threads_target import check_host_threads
+from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
 from syscall_file_abi_target import check_syscall_file_abi
 
@@ -231,10 +232,13 @@ STDLIB_SOURCE_EXPORTS = {
     "stdlib.append_byte", "stdlib.append_bytes", "stdlib.join",
     "stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value",
     "stdlib.first_byte", "stdlib.cstring_from_bytes",
+    "stdlib.to_owned", "stdlib.push_str", "stdlib.push_char", "stdlib.to_string",
+    "stdlib.decimal_digits", "stdlib.write_decimal_digits", "stdlib.write_decimal",
 }
 RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
                       "builtin.file_write", "builtin.file_seek", "builtin.file_close",
-                      "builtin.cstring_from_bytes"}
+                      "builtin.cstring_from_bytes", "builtin.push", "builtin.push_str",
+                      "builtin.to_owned", "builtin.to_string"}
 
 
 def check_library_cases(artifact, body, directory, name):
@@ -2098,7 +2102,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 59 and len(source_exports) == 13, (
+                assert len(declared) == 55 and len(source_exports) == 13, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
@@ -2296,6 +2300,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_byte_prefix, client)
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
+        run_timing.scenario(check_owned_text, client, directory, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_simd, client, directory, capture, qemu)
         if suite == "all":
