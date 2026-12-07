@@ -4,7 +4,8 @@ import os
 from pathlib import Path
 import subprocess
 
-from mcp_e2e import server
+from mcp_e2e import apply_request, scope, server
+from pthread_packages import declarations
 from run_timing import step
 from libc_fixtures import ERRNO, PTHREAD_CREATE, PTHREAD_JOIN, export, publish_package
 
@@ -21,7 +22,26 @@ def run_posix_cancellation_control(root, output, optimize):
     subprocess.run([binary], check=True, timeout=10)
 
 
+def check_pthread_policies(executable, root):
+    mutations = {
+        "invalid-start": declarations(validation="{ total_scalar({ return 22i32; }) }"),
+        "publish-on-failure": declarations(publication="{ total_scalar({ return output_present; }) }"),
+    }
+    with server(executable, root / "pthread-policy") as client:
+        for name, rules in mutations.items():
+            workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+            candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                *rules,
+            ]))
+            checked = client.call("verify_workspace", scope(candidate))
+            assert checked["report"]["report"]["status"] == "REJECTED", checked
+            assert any(row["kind"] == "body-postcondition" and row["evidence"]["status"] == "confirmed-source"
+                       for row in checked["failures"]), checked
+
+
 def check_pthreads(executable, root, packages):
+    check_pthread_policies(executable, root)
     with server(executable, root / "libc-pthread") as client:
         for snapshot in packages.values():
             loaded = client.call("import_package", {"path": snapshot["package_path"]})
@@ -232,10 +252,13 @@ int main(int argc, char **argv) {{
         assert(token == UINT64_MAX && LLMLANG_ERRNO == 72 && errno == EDOM);
         return 0;
     }}
+    errno = EDOM;
     assert(start(NULL, NULL, unexpected_entry, NULL) == EINVAL);
     assert(start(&token, NULL, NULL, NULL) == EINVAL);
+    assert(start(NULL, &token, unexpected_entry, NULL) == EINVAL);
+    assert(start(&token, &token, NULL, NULL) == EINVAL);
     assert(start(&token, &token, unexpected_entry, NULL) == ENOTSUP);
-    assert(token == UINT64_MAX && LLMLANG_ERRNO == 72);
+    assert(token == UINT64_MAX && LLMLANG_ERRNO == 72 && errno == EDOM);
     assert(pthread_key_create(&cleanup_key, cleanup) == 0);
     struct State state = {{
         .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER,
@@ -282,10 +305,10 @@ int main(int argc, char **argv) {{
 """)
     level = "O3" if optimize else "O0"
     binary = root / f"pthread_consumer_{level}"
-    with step("command", f"compile-pthread-consumer-{level}"):
+    with step("compiler", f"compile-pthread-consumer-{level}"):
         subprocess.run(["cc", "-std=c17", f"-{level}", "-Wall", "-Wextra", "-Werror", "-pthread",
                         "-I", header.parent, source, library, "-o", binary], check=True, timeout=30)
-    with step("command", f"run-pthread-consumer-{level}"):
+    with step("scenario", f"run-pthread-consumer-{level}"):
         subprocess.run([binary], check=True, timeout=10)
     build_start_fault(root, binary, level)
     run_pthread_fault(root, binary, level, "join-errno", """
@@ -327,9 +350,9 @@ def run_pthread_fault(root, binary, level, name, source, *arguments):
     injector = root / f"pthread_{name}_fault.c"
     injector.write_text(source)
     library = root / f"libpthread_{name}_fault_{level}.so"
-    with step("command", f"compile-pthread-{name}-fault-{level}"):
+    with step("compiler", f"compile-pthread-{name}-fault-{level}"):
         subprocess.run(["cc", f"-{level}", "-shared", "-fPIC", injector, "-ldl", "-o", library],
                        check=True, timeout=30)
-    with step("command", f"run-pthread-{name}-fault-{level}"):
+    with step("scenario", f"run-pthread-{name}-fault-{level}"):
         subprocess.run([binary, *arguments], check=True, timeout=10,
                        env={**os.environ, "LD_PRELOAD": str(library)})
