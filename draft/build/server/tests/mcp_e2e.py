@@ -210,6 +210,21 @@ def check_scalar_builtin_access(client):
             assert current["revision"] == workspace["revision"], current
 
 
+def check_retired_io_primitives(client):
+    workspace = client.call("create_package", {"name": "builtin", "language_version": "2.5.8.1.1"})
+    workspace_id = workspace["workspace_id"]
+    for primitive in ("file_open", "file_read", "file_write", "file_seek", "file_close", "write_utf8"):
+        name = f"builtin__{primitive}"
+        result = client.call("apply_change_set", apply_request(workspace_id, 0, name, [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "retired", "signature": "() -> Unit",
+             "canonical_body": f"{{ {name}(); }}", "provided_contract": local("plain")},
+        ]), succeeds=False)
+        assert result["code"] == "ValidationFailed", result
+        assert result["message"] == f"{name} has been retired. Use stdlib.io", result
+    assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == 0
+
+
 def read_object(client, uri):
     result = client.request("resources/read", uri=uri)
     assert result["contents"][0]["uri"] == uri, result
@@ -1610,6 +1625,7 @@ def exercise(executable, root):
             assert tool["inputSchema"]["type"] == "object", tool
             assert tool["outputSchema"]["type"] == "object", tool
         run_timing.scenario(check_scalar_builtin_access, client)
+        run_timing.scenario(check_retired_io_primitives, client)
         workspace = create(client, "demo")
         args = apply_request(workspace["workspace_id"], workspace["revision"], "first", first_operations())
         applied = client.call("apply_change_set", args)

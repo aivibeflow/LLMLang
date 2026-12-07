@@ -40,14 +40,14 @@ Construct options with `record::stdlib::OpenOptions { ... }`.
 
 ### Available backend
 
-Version `0.9.6` includes the synchronous file and standard-stream backend for hosted
+Version `0.9.7` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
 [syscalls](../syscalls/README.md) package, and translates raw results to the
 portable types.
-[builtin 0.4.0](../builtin/README.md) ·
-[syscalls v6.12-7](../syscalls/README.md)
+[builtin 0.4.1](../builtin/README.md) ·
+[syscalls v6.12-8](../syscalls/README.md)
 
 The [source publisher](../../build/server/stdlib_io_packages.py) authors
 the package through MCP. Publication metadata records the actual verification

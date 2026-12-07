@@ -17,10 +17,14 @@ sys.path.insert(0, str(SERVER))
 from mcp_client import connect
 
 
-def call(client, name, args, *, error=None):
+def call(client, name, args, *, error=None, message=None):
     reply = client.call_tool(name, args)
     if error:
-        assert reply["isError"] and json.loads(reply["content"][0]["text"])["code"] == error, reply
+        assert reply["isError"], reply
+        failure = json.loads(reply["content"][0]["text"])
+        assert failure["code"] == error, failure
+        if message is not None:
+            assert message in failure["message"], failure
         return
     assert not reply["isError"], reply
     return reply["structuredContent"]
@@ -43,6 +47,7 @@ def snapshot_id(program):
 
 def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     old_release = f"v{old_format}"
+    retired_write = {"error": "MissingImplementation", "message": "builtin__write_utf8 has been retired"}
     state = directory / "state"
     builtin_path = fixtures / ("packages/builtin" if old_format >= 9 else "builtin")
     builtin_version = json.loads((builtin_path / "package.json").read_text())["selection"]["version"]
@@ -139,7 +144,8 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         if old_format < 11:
             assert all(old_id != new_id for old_id, new_id in mapped.items())
         executables = {mapped[old_id] for name, old_id in snapshots.items() if name.startswith("000")}
-        assert operation["smoke_snapshot_id"] in executables, operation
+        native_smoke = mapped[snapshots["0009-syscall-hello-world"]] if ui_era else None
+        assert operation.get("smoke_snapshot_id") == native_smoke, operation
         backup = Path(operation["backup_path"])
         assert (backup / "state.json").read_text() == old_catalog
         assert json.loads((managed / "manifest.json").read_text())["profile"] == "llmlang.spg.tables.v15"
@@ -154,11 +160,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
         assert artifact.read_bytes() == b"\x00retained artifact\xff"
         current = json.loads(state_file.read_text())["snapshots"]
         assert current[mapped[hello]]["manifest"]["dependencies"]["builtin"] == builtin_version
-        output = call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
-        new_behavior = subprocess.run([output["artifact"]], capture_output=True, timeout=10)
-        assert (new_behavior.returncode, new_behavior.stdout, new_behavior.stderr) == (
-            old_behavior.returncode, old_behavior.stdout, old_behavior.stderr,
-        ), (old_behavior, new_behavior)
+        call(client, "build_package", {
+            "snapshot_id": mapped[hello], "target": "linux-x86_64",
+        }, **retired_write)
         if ui_era:
             for name, old_id in snapshots.items():
                 migrated = current[mapped[old_id]]
@@ -177,9 +181,13 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                 for row in migrated["tables"]["function_signatures"].values():
                     assert not any(f"UI{width}" in row["function_signature_content"]
                                    for width in (8, 16, 32, 64))
-                result = call(client, "build_package", {
-                    "snapshot_id": mapped[old_id], "target": "linux-x86_64",
-                })
+                if name == "0001-hello-world":
+                    continue
+                build = {"snapshot_id": mapped[old_id], "target": "linux-x86_64"}
+                if name == "builtin":
+                    call(client, "build_package", build, **retired_write)
+                    continue
+                result = call(client, "build_package", build)
                 assert Path(result["artifact"]).is_file()
                 print(f"{name} built {mapped[old_id]}")
                 if mapped[old_id] in executables:
@@ -219,7 +227,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
     with connect(command) as client:
         recovered = call(client, "upgrade_server", {"operation_id": interrupted})
         assert recovered["status"] == "failed" and recovered["error"]["code"] == "UpgradeInterrupted"
-        call(client, "build_package", {"snapshot_id": mapped[hello], "target": "linux-x86_64"})
+        call(client, "build_package", {
+            "snapshot_id": mapped[hello], "target": "linux-x86_64",
+        }, **retired_write)
         next_release = call(client, "upgrade_server", {"version": "v12-next", "idempotency_key": "next"})
         next_release = finished(client, next_release)
         assert next_release["status"] == "succeeded" and next_release["version"] == "v12-next"

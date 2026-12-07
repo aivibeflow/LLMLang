@@ -211,6 +211,8 @@ def check_executable(artifact, debug, freestanding):
 
 
 STDLIB_SOURCE_EXPORTS = {"stdlib.is_ascii_digit", "stdlib.is_empty", "stdlib.ok", "stdlib.and_then"}
+RETIRED_IO_EXPORTS = {"builtin.write", "builtin.file_open", "builtin.file_read",
+                      "builtin.file_write", "builtin.file_seek", "builtin.file_close"}
 
 
 def check_library_cases(artifact, body, directory, name):
@@ -227,9 +229,10 @@ def check_library_cases(artifact, body, directory, name):
 
 def check_builtin(artifact, exports, directory):
     assert {
-        "builtin.write", "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
+        "builtin.syscall", "builtin.errno_message", "builtin.cstring_from_bytes",
         "builtin.trap", "builtin.sockaddr_in_loopback", "builtin.sockaddr_in_size",
     } <= exports.keys(), exports
+    assert RETIRED_IO_EXPORTS.isdisjoint(exports), exports
     formats = (
         ("f16", "F16", "u16", 0x7e00), ("e4m3fn", "F8E4M3FN", "u8", 0x7f),
         ("e5m2", "F8E5M2", "u8", 0x7e),
@@ -255,29 +258,15 @@ def check_builtin(artifact, exports, directory):
         assert_eq!(llmlang_native::{narrow}(llmlang_native::{widen}(input)).to_bits(), input.to_bits());
     }}
 """
-    output = Path(directory, "utf8-output")
-    harness = Path(directory, "builtin-test.rs")
-    harness.write_text(
-        "use std::{fs::File, os::fd::AsRawFd};\n"
-        "fn main() {\n"
-        "    let output = File::create(std::env::args_os().nth(1).unwrap()).unwrap();\n"
-        f"    use llmlang_native::{exports['builtin.write']} as write;\n"
+    check_library_cases(
+        artifact,
         f"    use llmlang_native::{exports['builtin.syscall']} as syscall;\n"
-        '    assert_eq!(write(output.as_raw_fd(), "Привет!\\n"), Ok(()));\n'
-        '    assert_eq!(write(-1, "error"), Err(9));\n'
         "    assert_eq!(unsafe { syscall(39, 0, 0, 0, 0, 0, 0) }, std::process::id() as isize);\n"
         "    assert_eq!(unsafe { syscall(15, 0, 0, 0, 0, 0, 0) }, -38);\n"
-        + conversions + "}\n",
-        encoding="utf-8",
+        + conversions,
+        directory,
+        "builtin-test",
     )
-    program = Path(directory, "builtin-test")
-    subprocess.run(
-        [os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--crate-name", "builtin_test",
-         "--extern", f"llmlang_native={artifact}", "-o", program, harness],
-        check=True, timeout=30,
-    )
-    assert execute(program, output) == (0, b"")
-    assert output.read_bytes() == "Привет!\n".encode()
 
 
 def check_stdlib_source(artifact, exports, directory):
@@ -763,7 +752,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
         ("Ok(()) => 0, Err(_) => { stdlib::io::close(file); 3 },", False),
     ]
     name = "io-check-source" if edition == "2.5.8.1.1" else "io-check"
-    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6"}:
+    if stdlib_version in {"0.9.0", "0.9.1", "0.9.2", "0.9.3", "0.9.4", "0.9.5", "0.9.6", "0.9.7"}:
         name = "io-check-source-enums"
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
@@ -796,7 +785,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition):
 def check_linux_io_constants(client):
     package = PACKAGES / "syscalls"
     imported = client.call("import_package", {"path": str(package)})
-    assert imported["version"] == "v6.12-7", imported
+    assert imported["version"] == "v6.12-8", imported
     expected_literals = {
         "LINUX_AT_FDCWD": {"type": "I32", "signedValue": "-100"},
         "LINUX_O_CLOEXEC": {"type": "I32", "signedValue": str(0o2000000)},
@@ -1434,7 +1423,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
-        # Stdlib 0.9.6 resolves its Linux backend through the merged syscalls
+        # Stdlib resolves its Linux backend through the merged syscalls
         # package, which the import loop below registers right before stdlib.
         for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello,
                         balance_transfer, *programs]:
@@ -1483,17 +1472,16 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 97 and len(source_exports) == 32, (
+                assert len(declared) == 91 and len(source_exports) == 27, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
+                assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" in source_exports
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
-                hosted_io = {source_exports[f"builtin.file_{operation}"]
-                             for operation in ("open", "read", "write", "seek", "close")}
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
                         if (row["arch"], row["os"]) == ("x86_64", "linux")
-                        } == {syscall_impl} | hosted_io | set(libc_runtime.values())
+                        } == {syscall_impl} | set(libc_runtime.values())
                 functions = {row["implHash"]: row["canonicalBody"]
                              for row in json.loads(before["functions.json"])}
                 ordinary = {name for name, impl in declared.items() if "builtin__" not in functions[impl]}
@@ -1532,7 +1520,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
 
             if package == stdlib:
                 assert artifact.suffix == ".rlib"
-                # Stdlib 0.9.6 carries real LLMLang sources: its rlib compiles
+                # Stdlib carries real LLMLang sources: its rlib compiles
                 # the io wrappers and reaches builtin helpers, unlike the
                 # retired 0.6.4 passthrough archive. The deep generated-source,
                 # fault-injection, and consumer checks run in

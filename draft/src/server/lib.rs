@@ -1045,7 +1045,7 @@ impl Server {
                 if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
                     return Err(validation("checked scalar calls require a synchronous function"));
                 }
-                if primitive_contracts::operation(package, callee, native::LINUX_X86_64)?.is_some() {
+                if primitive_contracts::operation(callee, native::LINUX_X86_64)?.is_some() {
                     return Err(validation("source builtins require an interface binding"));
                 }
             }
@@ -2521,24 +2521,24 @@ mod tests {
             .unwrap()
     }
 
-    fn builtin_write_consumer(server: &mut Server, version: &str) -> Program {
+    fn builtin_diagnostic_consumer(server: &mut Server, version: &str) -> Program {
         let workspace = server.call("create_package", json!({
-            "name": "write-consumer",
+            "name": "diagnostic-consumer",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
         })).unwrap();
         let id = workspace["workspace_id"].as_str().unwrap();
         server.call("apply_change_set", json!({
             "workspace_id": id,
             "expected_revision": 0,
-            "idempotency_key": "write-consumer",
+            "idempotency_key": "diagnostic-consumer",
             "operations": [
                 {"op": "set_version", "version": "1", "expected_version": null},
                 {"op": "pin_dependency", "name": "builtin", "version": version, "expected_version": null},
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-                 "canonical_body": r#"{ match builtin::write(1, "output") { Ok(()) => 0, Err(_) => 1 } }"#,
+                 "canonical_body": "{ let _ = builtin::errno_message(5); 0 }",
                  "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "write-consumer.main",
+                {"op": "put_interface", "id": "entry", "name": "diagnostic-consumer.main",
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
                  "expected_implementation": null},
@@ -2555,17 +2555,17 @@ mod tests {
         let mut server = Server::open(directory.path()).unwrap();
         let imported = server.import(&draft.join("packages/builtin")).unwrap();
         let builtin_id = imported["snapshot_id"].as_str().unwrap();
-        let program = builtin_write_consumer(&mut server, imported["version"].as_str().unwrap());
+        let program = builtin_diagnostic_consumer(&mut server, imported["version"].as_str().unwrap());
         let builtin = server.state.snapshots.get_mut(builtin_id).unwrap();
         let catalog = Server::native_catalog(builtin).unwrap();
-        let write = &catalog["builtin.write"];
-        let portable = write.implementations[""][""].clone();
+        let diagnostic = &catalog["builtin.errno_message"];
+        let portable = diagnostic.implementations[""][""].clone();
         let mut function = builtin.tables["functions"][&portable].clone();
-        function["canonical_body"] = json!("{ builtin__write_utf8(-1, utf8) }");
+        function["canonical_body"] = json!("{ builtin__errno_message(0) }");
         let mut builtin_package = builtin.package();
         let signature = llmlang_spg::parse_function_signature(
             &builtin.manifest,
-            "(fd: I64, utf8: Utf8) -> IoResult",
+            "(errno: I64) -> ByteVec",
         )
         .unwrap();
         function["function_signature_hash"] = json!(builtin_package
@@ -2581,7 +2581,7 @@ mod tests {
             .get_mut("functions")
             .unwrap()
             .insert(exact.clone(), function);
-        let portable_key = format!("{}:{}::", write.pin.version_hash, write.pin.interface_hash);
+        let portable_key = format!("{}:{}::", diagnostic.pin.version_hash, diagnostic.pin.interface_hash);
         let mut binding = builtin.tables["bindings"][&portable_key].clone();
         binding["arch"] = json!(native::LINUX_X86_64.0);
         binding["os"] = json!(native::LINUX_X86_64.1);
@@ -2589,7 +2589,7 @@ mod tests {
         builtin.tables.get_mut("bindings").unwrap().insert(
             format!(
                 "{}:{}:x86_64:linux",
-                write.pin.version_hash, write.pin.interface_hash
+                diagnostic.pin.version_hash, diagnostic.pin.interface_hash
             ),
             binding,
         );
@@ -2603,7 +2603,7 @@ mod tests {
             selected.calls[caller].first().unwrap().callee_impl_hash,
             exact
         );
-        assert!(selected.source.contains("fd : i64"));
+        assert!(selected.source.contains("errno : i64"));
         let exact_rows = package.tables["verification_obligations"].clone();
 
         let portable_target = ("aarch64", "linux");
@@ -2615,7 +2615,7 @@ mod tests {
             selected.calls[caller].first().unwrap().callee_impl_hash,
             portable
         );
-        assert!(selected.source.contains("fd : I32"));
+        assert!(selected.source.contains("errno : AbiResult"));
         assert_ne!(exact_rows, package.tables["verification_obligations"]);
 
         server
@@ -2679,7 +2679,7 @@ mod tests {
             assert_eq!(error.code, "MissingDependency");
         }
 
-        let mut legacy = builtin_write_consumer(&mut server, version);
+        let mut legacy = builtin_diagnostic_consumer(&mut server, version);
         let expected_functions = legacy.tables["functions"].clone();
         let expected_version = legacy.selection.version.clone();
         legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());
