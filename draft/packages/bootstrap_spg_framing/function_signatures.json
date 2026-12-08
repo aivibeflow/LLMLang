@@ -1,4 +1,5 @@
 [
-{"functionSignatureContent":"(header: ByteSlice) -> Usize","functionSignatureHash":"02a9666d10f094d49ce43b063a3cd68a010ae41cf366f77ed304af566c19ebb1"},
+{"functionSignatureContent":"(header: ByteSlice) -> U64","functionSignatureHash":"32b990d9d8f95572d1a17bc17686b462508f3890408a0465037edaf1aafaa6dc"},
+{"functionSignatureContent":"(block: ByteSlice, output: \"&mut [U8]\") -> Bool","functionSignatureHash":"4e701ae582a859276d2f99cc1126e3db222d3568ed6fa0fc06858efa72c824f0"},
 {"functionSignatureContent":"() -> ExitStatus","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c"}
 ]
