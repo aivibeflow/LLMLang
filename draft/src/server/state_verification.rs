@@ -383,24 +383,40 @@ pub(super) fn composed_mutation(
         }
         return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract, surrounding);
     }
-    let Some(assignments) = composed_assignments(&body.stmts) else { return Ok(None) };
+    let (assignments, disjoint_parent_writes) = if let Some(assignments) = disjoint_parent_assignments(&body.stmts) {
+        (Vec::from(assignments), true)
+    } else if let Some(assignments) = composed_assignments(&body.stmts) {
+        (assignments, false)
+    } else {
+        return Ok(None);
+    };
     let mut writes = Vec::new();
-    let mut write_path = Vec::new();
+    let mut paths: Vec<Vec<String>> = Vec::new();
     for (place, rhs) in assignments {
-        let Some(path) = composed_write_path(package, root, place)? else { return Ok(None) };
-        if write_path.is_empty() {
-            write_path = path.clone();
-        } else if path[..path.len() - 1] != write_path[..write_path.len() - 1] {
-            return Ok(None);
+        let Some(path) = composed_write_path(package, root, place, disjoint_parent_writes)? else { return Ok(None) };
+        if let Some(first) = paths.first() {
+            let compatible = if disjoint_parent_writes {
+                first[0] != path[0]
+            } else {
+                first[..first.len() - 1] == path[..path.len() - 1]
+            };
+            if !compatible {
+                return Ok(None);
+            }
         }
         let Some(value) = literal("I64", rhs) else { return Ok(None) };
         writes.push(json!({"path": path, "value": value}));
+        paths.push(path);
     }
-    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&write_path))? else { return Ok(None) };
+    let paths = paths.iter().map(Vec::as_slice).collect::<Vec<_>>();
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, &paths)? else { return Ok(None) };
+    let mut mutation = json!({"scopes": scopes, "writes": writes});
+    if disjoint_parent_writes {
+        mutation["disjoint_parent_writes"] = json!(true);
+    }
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
-        "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "writes": writes},
+        "signature": {"roles": []}, "composed_mutation": mutation,
     })))
 }
 
@@ -429,7 +445,7 @@ fn composed_exclusive_call(
         let mut writes = Vec::new();
         for statement in statements {
             let Stmt::Expr(Expr::Assign(write), _) = statement else { return Ok(None) };
-            let Some(write_path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
+            let Some(write_path) = composed_write_path(package, root, &write.left, false)? else { return Ok(None) };
             let Some(value) = literal("I64", &write.right) else { return Ok(None) };
             if write_path[..write_path.len() - 1] != path {
                 return Ok(None);
@@ -454,7 +470,7 @@ fn composed_exclusive_call(
     let end = writes.len();
     let Some(after) = staged_writes(after)? else { return Ok(None) };
     writes.extend(after);
-    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&path))? else { return Ok(None) };
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, &[&path])? else { return Ok(None) };
     if !static_scopes(package, &scopes) {
         return Ok(None);
     }
@@ -505,7 +521,7 @@ pub(super) fn composed_observation(
     else { return Ok(None) };
     let Some((call, place)) = composed_observer_call(&body.stmts) else { return Ok(None) };
     let Some((_, observation)) = projected_observation(package, root, call, place, pins)? else { return Ok(None) };
-    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, None)? else { return Ok(None) };
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, &[])? else { return Ok(None) };
     if !static_scopes(package, &scopes) {
         return Ok(None);
     }
@@ -536,7 +552,7 @@ fn composed_staged_observations(
             Stmt::Expr(Expr::Assign(write), Some(_))
                 if write.attrs.is_empty() && exact_literal(&write.right) =>
             {
-                let Some(path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
+                let Some(path) = composed_write_path(package, root, &write.left, false)? else { return Ok(None) };
                 let members = &path[..path.len() - 1];
                 if component.get_or_insert_with(|| members.to_vec()).as_slice() != members {
                     return Ok(None);
@@ -561,7 +577,7 @@ fn composed_staged_observations(
         }
     }
     let Some(component) = component.filter(|_| !observations.is_empty()) else { return Ok(None) };
-    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&component))?
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, &[&component])?
     else { return Ok(None) };
     if !static_scopes(package, &scopes) {
         return Ok(None);
@@ -676,7 +692,7 @@ fn composed_invariant_scopes(
     package: &Package,
     root: &str,
     rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
-    write_path: Option<&[String]>,
+    write_paths: &[&[String]],
 ) -> Result<Option<Vec<Value>>> {
     let mut scopes = Vec::new();
     let mut pending = vec![(Vec::<String>::new(), root.to_owned())];
@@ -687,7 +703,7 @@ fn composed_invariant_scopes(
         }
         if let Some(contract) = declaration.contract_hash.as_deref() {
             let Some(rules) = rules_by_contract.get(contract) else { return Ok(None) };
-            if write_path.is_some_and(|write_path| !write_path.starts_with(&path))
+            if !write_paths.is_empty() && !write_paths.iter().any(|write_path| write_path.starts_with(&path))
                 && rules.iter().any(|rule| rule["kind"] == "transition")
             {
                 return Ok(None);
@@ -710,18 +726,9 @@ fn composed_assignments(statements: &[Stmt]) -> Option<Vec<(&Expr, &Expr)>> {
     if !(1..=2).contains(&assignments.len()) {
         return None;
     }
-    let borrowed = if let Some(local) = loan {
-        let Pat::Ident(binding) = &local.pat else { return None };
-        let initializer = local.init.as_ref()?;
-        let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
-        if binding.ident == "self" || binding.by_ref.is_some() || binding.mutability.is_some()
-            || binding.subpat.is_some() || initializer.diverge.is_some() || reference.mutability.is_none()
-        {
-            return None;
-        }
-        Some((binding.ident.to_string(), reference.expr.as_ref()))
-    } else {
-        None
+    let borrowed = match loan {
+        Some(local) => Some(composed_scalar_loan(local)?),
+        None => None,
     };
     assignments.iter().map(|statement| {
         let Stmt::Expr(Expr::Assign(write), _) = statement else { return None };
@@ -734,7 +741,43 @@ fn composed_assignments(statements: &[Stmt]) -> Option<Vec<(&Expr, &Expr)>> {
     }).collect()
 }
 
-fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Result<Option<Vec<String>>> {
+fn composed_scalar_loan(local: &syn::Local) -> Option<(String, &Expr)> {
+    let Pat::Ident(binding) = &local.pat else { return None };
+    let initializer = local.init.as_ref()?;
+    let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
+    if !local.attrs.is_empty() || !binding.attrs.is_empty() || !reference.attrs.is_empty()
+        || binding.ident == "self" || binding.by_ref.is_some() || binding.mutability.is_some()
+        || binding.subpat.is_some() || initializer.diverge.is_some() || reference.mutability.is_none()
+    {
+        return None;
+    }
+    Some((binding.ident.to_string(), reference.expr.as_ref()))
+}
+
+/// Both scalar loans are live before either write. Each must be used once.
+fn disjoint_parent_assignments(statements: &[Stmt]) -> Option<[(&Expr, &Expr); 2]> {
+    let [Stmt::Local(one), Stmt::Local(two), Stmt::Expr(Expr::Assign(first), _),
+         Stmt::Expr(Expr::Assign(second), _)] = statements else { return None };
+    let (one, one_place) = composed_scalar_loan(one)?;
+    let (two, two_place) = composed_scalar_loan(two)?;
+    let first_alias = dereference(&first.left)?;
+    let second_alias = dereference(&second.left)?;
+    if one == two || !first.attrs.is_empty() || !second.attrs.is_empty() {
+        return None;
+    }
+    let (first_place, second_place) = if first_alias == one && second_alias == two {
+        (one_place, two_place)
+    } else if first_alias == two && second_alias == one {
+        (two_place, one_place)
+    } else {
+        return None;
+    };
+    Some([(first_place, &first.right), (second_place, &second.right)])
+}
+
+fn composed_write_path(package: &Package, root: &str, expression: &Expr, parents_only: bool)
+    -> Result<Option<Vec<String>>>
+{
     let Some(path) = receiver_path(expression) else { return Ok(None) };
     if path.len() < 2 {
         return Ok(None);
@@ -742,6 +785,9 @@ fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Resu
     let (field, components) = path.split_last().expect("field path length checked");
     let mut declaration = native_record::declaration(package, root)?;
     for component in components {
+        if parents_only && !declaration.parents.iter().any(|parent| &parent.name == component) {
+            return Ok(None);
+        }
         let Some(MemberType::Structure { struct_impl_hash }) = native_record::member_type(&declaration, component) else {
             return Ok(None);
         };

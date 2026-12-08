@@ -1074,6 +1074,10 @@ Rust and observations must match across the two compilers. This mode
 assumes the separate bootstrap proof has already established the two
 compilers' lineage.
 
+Use the [clean-checkout inventory](clean-checkout.md) to verify the pinned
+case inputs independently and identify the remaining admission and lineage
+requirements.
+
 ### Verify the v23 active checker and rewriter
 
 Fetch `cb4cebb62c554adf10fca660d560b7694b5a69b8` and prepare its

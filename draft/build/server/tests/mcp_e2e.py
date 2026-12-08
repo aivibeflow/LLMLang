@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
 CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
@@ -2398,6 +2399,7 @@ def exercise_numeric(executable, root):
         run_timing.scenario(check_callable_effects, client, executable, root)
         run_timing.scenario(check_structure_declarations, client, executable, root)
         run_timing.scenario(check_state_contracts, client, executable, root)
+        run_timing.scenario(check_unknown_state_compatibility, executable, root)
         from state_composition_target import check_state_composition
         run_timing.scenario(check_state_composition, client)
         from state_mutation_target import check_state_mutations
@@ -2415,10 +2417,12 @@ def exercise_numeric(executable, root):
 def exercise_abi(executable, root):
     from state_composition_target import (
         check_composed_constructor,
+        check_disjoint_parent_writes,
         check_composed_parent_observer,
         check_parent_path_proof_reuse,
     )
     run_timing.scenario(check_composed_constructor, executable, root)
+    run_timing.scenario(check_disjoint_parent_writes, executable, root)
     run_timing.scenario(check_parent_path_proof_reuse, executable, root)
     run_timing.scenario(check_composed_parent_observer, executable, root)
 
@@ -2834,6 +2838,96 @@ def check_structure_declarations(client, executable, root):
     assert read_object(client, f"{uri}/structures/{new_pin}")["row"]["struct_impl_hash"] == new_pin
     still_selected, = json.loads((package1 / "structure_bindings.json").read_text())
     assert still_selected["structImplHash"] == ids["pair"]
+
+
+def check_unknown_state_compatibility(executable, root):
+    from exact_layout_target import EDITION, TARGET
+
+    name = "unknown_compatibility"
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_state_contract", "id": "contract", "kind": "structure",
+         "state_signature": {"compatibility": "static", "roles": [{"name": "self",
+             "shape": {"fields": [{"path": ["balance"], "type": "I64"}]}}]},
+         "rules": [{"kind": "invariant", "check_boundary": "operation_exit",
+             "predicate": {"op": "binary", "operator": "ge",
+                 "left": {"op": "field", "role": "self", "state": "current", "path": ["balance"]},
+                 "right": {"op": "int", "value": 0}}}]},
+        {"op": "put_structure", "id": "account", "name": f"{name}.Account",
+         "fields": [{"name": "balance", "type": "I64"}], "parents": [],
+         "copy_policy": "copyable", "contract_hash": local("contract")},
+        {"op": "put_structure_layout", "id": "layout", "structure": local("account"),
+         "target_abi_profile": TARGET, "fields": []},
+        {"op": "put_structure_type", "id": "type", "layout": local("layout")},
+        {"op": "bind_structure_type", "name": f"{name}.Account", "target_abi_profile": TARGET,
+         "chosen_type": local("type"), "expected_type": None},
+    ]
+
+    def author(client):
+        workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+        return client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], 0, "static-compatibility", operations,
+        ))
+
+    with server(executable, root / "compatibility-sat") as client:
+        valid = author(client)
+        verification = client.call("verify_workspace", scope(valid))
+        assert verification["report"]["ok"], verification
+        proven, = verification["report"]["report"]["state_compatibility_checks"]
+        assert proven["status"] == "VERIFIED" and proven["mode"] == "static", proven
+        assert proven["contract_hash"] == valid["identities"]["contract"], proven
+        witness, = proven["witness"]
+        assert witness["role"] == "self" and witness["path"] == ["balance"], witness
+        assert int(witness["value"]) >= 0, witness
+        assert client.call("commit_workspace", scope(valid))["snapshot_id"]
+
+    # This catalog has a single static query and no function proofs. Give it a
+    # deterministic SMT-LIB unknown response without relying on a timeout.
+    reason = "fixture cannot decide state compatibility"
+    solver = root / "compatibility-unknown-z3"
+    solver.write_text(f"""#!{sys.executable}
+import sys
+
+for line in sys.stdin:
+    command = line.strip()
+    if command == "(get-info :version)":
+        print('(:version "compatibility-fixture")', flush=True)
+    elif command == "(check-sat)":
+        print("unknown", flush=True)
+    elif command == "(get-info :reason-unknown)":
+        print('(:reason-unknown "{reason}")', flush=True)
+    elif command.startswith('(echo "'):
+        print(command.split('"')[1], flush=True)
+""")
+    solver.chmod(0o700)
+
+    state = root / "compatibility-unknown"
+    with patch.dict(os.environ, {"Z3": str(solver)}), server(executable, state) as client:
+        candidate = author(client)
+        assert candidate["identities"] == valid["identities"], candidate
+        workspace = {"workspace_id": candidate["workspace_id"]}
+        before = client.call("inspect_workspace", workspace)
+        assert before["state"] == "open" and before["revision"] == candidate["revision"], before
+
+        def check_refusal(verification):
+            assert verification["workspace_id"] == candidate["workspace_id"], verification
+            assert verification["revision"] == candidate["revision"], verification
+            report = verification["report"]
+            assert not report["ok"], verification
+            check, = report["report"]["state_compatibility_checks"]
+            expected = {key: proven[key] for key in ("kind", "contract_hash", "mode", "rule_hashes")}
+            assert check == {**expected, "status": "UNKNOWN", "reason": reason}, check
+            failure, = verification["failures"]
+            assert failure["kind"] == "unknown-state-invariant-compatibility", failure
+            assert failure["evidence"] == check, failure
+
+        check_refusal(client.call("verify_workspace", scope(candidate)))
+        refused = client.call("commit_workspace", scope(candidate), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        check_refusal(refused["verification"])
+        after = client.call("inspect_workspace", workspace)
+        assert after["state"] == before["state"] and after["revision"] == before["revision"], after
+        assert not (state / "packages" / name / "1").exists()
 
 
 def check_state_contracts(client, executable, root):
