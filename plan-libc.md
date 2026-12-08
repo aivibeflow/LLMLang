@@ -115,6 +115,14 @@ both descriptors retain their shared offset. It compares the generated
 libc and host C results and errno slots on success, `EINVAL`, `EBADF`,
 and `ESPIPE` at `O0` and `O3`.
 
+The Linux x86-64 `pwrite` adapter uses the existing `pwrite64` syscall.
+The [C fixture](draft/build/server/tests/fixtures/libc_pwrite.c) checks
+sparse writes above 4 GiB, a short count and `EFBIG` at the file-size limit,
+and Linux append placement. It also checks the shared offset and both
+errno slots, including `EINVAL`, `EBADF`, and `ESPIPE`, with both C
+providers at `O0` and `O3`.
+[Linux pread and pwrite semantics](https://man7.org/linux/man-pages/man2/pread.2.html)
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.

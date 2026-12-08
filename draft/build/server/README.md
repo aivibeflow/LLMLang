@@ -966,7 +966,7 @@ for target slot lookups and pthread entry points. The `libc` package
 selects the current slot and provides ordinary scalar access.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
-`libc::write`, `libc::close`, `libc::dup`, `libc::dup3`,
+`libc::write`, `libc::pread`, `libc::pwrite`, `libc::close`, `libc::dup`, `libc::dup3`,
 `libc::lseek`, `libc::ftruncate`, `libc::truncate`, or
 `libc::errno_location` from an unsafe block. `syscalls` returns the raw kernel value. The libc bodies
 convert an encoded error to positive `errno` and return `-1`. Success,
@@ -983,7 +983,12 @@ The Linux `pread` adapter reads at a signed 64-bit offset through the
 writable buffer for the requested count. The call preserves the shared
 file offset and returns the byte count, including zero at EOF. Success
 preserves `errno`. Failure returns `-1` and sets the selected slot.
-[Linux pread semantics](https://man7.org/linux/man-pages/man2/pread.2.html)
+The corresponding `pwrite` adapter uses `pwrite64`. The C header
+exposes `llmlang_c_pwrite(int, const void *, size_t, off_t)`.
+The call consumes a readable buffer and returns the number of bytes
+written, including any short count, without advancing the shared file
+offset. An `O_APPEND` descriptor writes at EOF under Linux.
+[Linux pread and pwrite semantics](https://man7.org/linux/man-pages/man2/pread.2.html)
 
 The Linux `ftruncate` adapter resizes a writable regular file with a
 signed 64-bit length and preserves the open file offset. The C header
@@ -1025,7 +1030,7 @@ slot. All three accessors select the same storage. A raw pointer from
 
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
-`llmlang_c_write`, `llmlang_c_pread`, `llmlang_c_close`, `llmlang_c_lseek`,
+`llmlang_c_write`, `llmlang_c_pread`, `llmlang_c_pwrite`, `llmlang_c_close`, `llmlang_c_lseek`,
 `llmlang_c_ftruncate`, `llmlang_c_truncate`, `llmlang_c_dup`, and
 `llmlang_c_dup3`.
 It also provides `llmlang_c_errno_location` and the

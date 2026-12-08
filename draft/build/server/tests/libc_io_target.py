@@ -35,7 +35,7 @@ def check_libc_io(executable, root):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted, optimize)
-            for operation in ("seek", "openat", "truncate", "dup", "fchmod", "pread"):
+            for operation in ("seek", "openat", "truncate", "dup", "fchmod", "pread", "pwrite"):
                 run_file_fixture(root, hosted, optimize, operation)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
@@ -388,6 +388,11 @@ def author_independent(client, packages):
             if syscalls::pread64(-1i32 as U32, first, 4u64 as Usize, 0i64) as I64 != -9i64
                 || *slot != 34i32 { return 41; }
             if libc::pread(-1i32, first, 4u64, 0i64) != -1i64 || *slot != 9i32 { return 42; }
+            *slot = 34i32;
+            let source = first as CConstPtr<U8>;
+            if syscalls::pwrite64(-1i32 as U32, source, 4u64 as Usize, 0i64) as I64 != -9i64
+                || *slot != 34i32 { return 43; }
+            if libc::pwrite(-1i32, source, 4u64, 0i64) != -1i64 || *slot != 9i32 { return 44; }
         }
         0
     }"""
@@ -411,7 +416,7 @@ def author_independent(client, packages):
         for row in report["syscall_boundaries"] if row["status"] == "ASSUMED"
     }
     assert syscall_numbers == {
-        "read": 0, "write": 1, "close": 3, "lseek": 8, "pread64": 17, "dup": 32,
+        "read": 0, "write": 1, "close": 3, "lseek": 8, "pread64": 17, "pwrite64": 18, "dup": 32,
         "truncate": 76, "ftruncate": 77, "fchmod": 91, "openat": 257, "dup3": 292,
     }, syscall_numbers
     assert {"builtin__libc_task_errno_slot", "builtin__libc_thread_errno_slot"} <= assumed.keys(), assumed
@@ -442,6 +447,7 @@ def run_hosted(root, output, optimize):
         "read": ("fd", "buf", "count"),
         "pread": ("fd", "buf", "count", "offset"),
         "write": ("fd", "buf", "count"),
+        "pwrite": ("fd", "buf", "count", "offset"),
         "close": ("fd",),
         "errno_location": (),
         "lseek": ("fd", "offset", "whence"),

@@ -8,6 +8,7 @@
 {"functionSignatureContent":"(fd: I32, buffer: CConstPtr<U8>, count: U64) -> I64","functionSignatureHash":"58ec2a038c121c064c540e3e7189af67a154891ef3a76423b2400dfb3686cff2"},
 {"functionSignatureContent":"(fd: I32) -> I32","functionSignatureHash":"6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3"},
 {"functionSignatureContent":"(dirfd: I32, path: CConstPtr<U8>, flags: I32, mode: U32) -> I32","functionSignatureHash":"7089694bf55d1fdf5fadc0a4eee6bec23fb35022579f7c09f239bc621a6dc380"},
+{"functionSignatureContent":"(fd: I32, buffer: CConstPtr<U8>, count: U64, offset: I64) -> I64","functionSignatureHash":"73f5438a92d4947f119b456c817c42796ac595336510ebeb0cb713ff686b49e4"},
 {"functionSignatureContent":"(path: CConstPtr<U8>, length: I64) -> I32","functionSignatureHash":"74b35a1bed4ea864dbb5590d6bbf1cfeda75cbc8d116fa71dbfb5cf04177f730"},
 {"functionSignatureContent":"(fd: I32, offset: I64, whence: I32) -> I64","functionSignatureHash":"771e60412e507f7f06ab51d488aac98e0ca84041622e4cb38a625f86ff29d3d9"},
 {"functionSignatureContent":"(handle: CMutPtr<U64>, attributes: CConstPtr<Void>, entry: CFunction<CMutPtr<Void>,CMutPtr<Void>>, context: CMutPtr<Void>) -> I32","functionSignatureHash":"7e53366a62da9e9b04dd48552b222e5ca10f62e8711c05da71df569b9e204ad2"},
