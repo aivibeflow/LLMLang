@@ -60,11 +60,18 @@ pub enum Declaration {
     },
 }
 
+/// Build a logical constant row independently of repository and edition admission.
 pub fn row(name: &str, declaration: &Declaration) -> Result<Value> {
     if !name.contains('.') || !name.split('.').all(structure::identifier) {
         return Err(invalid("constant name must be qualified"));
     }
     match declaration {
+        Declaration::Literal { kind, value } if kind == "Utf8" => {
+            // A JSON string already holds the exact decoded Unicode scalar sequence.
+            if !value.is_string() {
+                return Err(invalid("Utf8 constant requires a string value"));
+            }
+        }
         Declaration::Literal { kind, value } => validate_literal(kind, value)?,
         Declaration::Enum { variants, .. } => structure::validate_variants(variants)?,
     }
@@ -90,6 +97,7 @@ pub fn validate_row(hash: &str, name: &str, declaration: &Value) -> Result<()> {
     Ok(())
 }
 
+/// Validate literals supported by the current wire codecs and native lowering.
 pub fn validate_literal(kind: &str, value: &Value) -> Result<()> {
     fn canonical<T: std::str::FromStr + ToString>(text: &str) -> bool {
         text.parse::<T>().is_ok_and(|number| number.to_string() == text)
@@ -125,6 +133,9 @@ pub fn validate_literal(kind: &str, value: &Value) -> Result<()> {
 
 impl Package {
     pub fn stage_constant(&mut self, name: &str, declaration: &Declaration) -> Result<String> {
+        if matches!(declaration, Declaration::Literal { kind, .. } if kind == "Utf8") {
+            return Err(invalid("Utf8 constants require an adopting repository profile"));
+        }
         let row = row(name, declaration)?;
         let hash = row["constant_hash"].as_str().expect("canonical hash").to_owned();
         let table = self.tables.entry("constants".into()).or_default();

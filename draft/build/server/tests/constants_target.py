@@ -53,6 +53,10 @@ def author_provider(client, edition):
             version("1"), literal("overflow", "OVERFLOW", kind, value),
         ]), succeeds=False)
         assert kind in rejected["message"] or "out of range" in rejected["message"], rejected
+    rejected = client.call("apply_change_set", apply_request(workspace, 0, "utf8-profile", [
+        version("1"), literal("text", "TEXT", "Utf8", "é\0"),
+    ]), succeeds=False)
+    assert "Utf8 constants require an adopting repository profile" in rejected["message"], rejected
     operations = [
         version(unique_version("1", edition)), PLAIN,
         literal("wide", "WIDE", "U64", "18446744073709551615"),
