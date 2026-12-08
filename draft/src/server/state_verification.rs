@@ -379,7 +379,7 @@ pub(super) fn composed_mutation(
         }
         let surrounding = (&body.stmts[..index], &body.stmts[index + 1..]);
         if matches!(call.args.iter().nth(2), Some(Expr::Reference(argument)) if argument.mutability.is_none()) {
-            return composed_staged_observation(package, implementation, root, call, pins, rules_by_contract, surrounding);
+            return composed_staged_observations(package, implementation, root, &body.stmts, pins, rules_by_contract);
         }
         return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract, surrounding);
     }
@@ -519,46 +519,60 @@ pub(super) fn composed_observation(
     })))
 }
 
-/// Check one direct shared read between two literal writes to the observed component.
-fn composed_staged_observation(
+/// Model direct shared reads interleaved with literal writes to one nested component.
+fn composed_staged_observations(
     package: &Package,
     implementation: &str,
     root: &str,
-    call: &syn::ExprCall,
+    statements: &[Stmt],
     pins: &CallPins<'_>,
     rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
-    (before, after): (&[Stmt], &[Stmt]),
 ) -> Result<Option<Value>> {
-    let ([Stmt::Expr(Expr::Assign(first), Some(_))], [Stmt::Expr(Expr::Assign(last), Some(_))]) =
-        (before, after) else { return Ok(None) };
-    let Some(Expr::Reference(argument)) = call.args.iter().nth(2) else { return Ok(None) };
-    if !call.attrs.is_empty() || !argument.attrs.is_empty() {
+    if !matches!(statements.last(), Some(Stmt::Expr(Expr::Assign(_), Some(_)))) {
         return Ok(None);
     }
-    let Some((component, mut observation)) =
-        projected_observation(package, root, call, &argument.expr, pins)? else { return Ok(None) };
+    let mut component = None;
     let mut writes = Vec::new();
-    for write in [first, last] {
-        if !write.attrs.is_empty() || !exact_literal(&write.right) {
-            return Ok(None);
+    let mut observations = Vec::new();
+    for statement in statements {
+        match statement {
+            Stmt::Expr(Expr::Assign(write), Some(_))
+                if write.attrs.is_empty() && exact_literal(&write.right) =>
+            {
+                let Some(path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
+                let members = &path[..path.len() - 1];
+                if component.get_or_insert_with(|| members.to_vec()).as_slice() != members {
+                    return Ok(None);
+                }
+                let Some(value) = literal("I64", &write.right) else { return Ok(None) };
+                writes.push(json!({"path": path, "value": value}));
+            }
+            Stmt::Expr(Expr::Call(call), Some(_)) if call.attrs.is_empty() => {
+                let Some(Expr::Reference(argument)) = call.args.iter().nth(2) else { return Ok(None) };
+                if argument.mutability.is_some() || !argument.attrs.is_empty() {
+                    return Ok(None);
+                }
+                let Some((path, mut observation)) =
+                    projected_observation(package, root, call, &argument.expr, pins)? else { return Ok(None) };
+                if component.as_ref() != Some(&path) {
+                    return Ok(None);
+                }
+                observation["after_write"] = json!(writes.len());
+                observations.push(observation);
+            }
+            _ => return Ok(None),
         }
-        let Some(path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
-        if path[..path.len() - 1] != component {
-            return Ok(None);
-        }
-        let Some(value) = literal("I64", &write.right) else { return Ok(None) };
-        writes.push(json!({"path": path, "value": value}));
     }
+    let Some(component) = component.filter(|_| !observations.is_empty()) else { return Ok(None) };
     let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&component))?
     else { return Ok(None) };
     if !static_scopes(package, &scopes) {
         return Ok(None);
     }
-    observation["after_write"] = json!(1);
     Ok(Some(json!({
         "implementation_hash": implementation, "struct_impl_hash": root,
         "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "writes": writes, "observe": observation},
+        "composed_mutation": {"scopes": scopes, "writes": writes, "observations": observations},
     })))
 }
 

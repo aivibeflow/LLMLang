@@ -1692,7 +1692,9 @@ impl Server {
                         };
                         if let Some(job) = composed {
                             let mutation = &job["composed_mutation"];
-                            if let Some(call) = mutation.get("observe").or_else(|| mutation.get("exclusive_call")) {
+                            let calls = mutation.get("observe").or_else(|| mutation.get("exclusive_call"))
+                                .into_iter().chain(mutation["observations"].as_array().into_iter().flatten());
+                            for call in calls {
                                 let callee = call["callee_impl_hash"].as_str().expect("exact callee pin");
                                 let required = call["required_contract_hash"].as_str().expect("exact contract pin");
                                 modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));

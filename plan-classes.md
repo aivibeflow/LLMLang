@@ -192,15 +192,17 @@ checks a whole-receiver shared reborrow at an exact synchronous call in a flat
 exclusive update. The callee projects a scalar field directly. The verifier
 keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
-pass. The same fixture checks a synchronous v15 exclusive update with one
-direct literal `I64` write before and one after an exact shared read of
-the same nested component. Both the component and its enclosing invariants
-are checked at the call. The fixture verifies and commits the upper-first
-order, rejects an enclosing invariant at the lower-first midpoint
-`[1,0]` despite valid exit rules, and executes the accepted update at O0 and
-O3 after reimport. Evidence carries the call and projection pins, the read
-path, and the write positions. Multiple calls and borrowed write paths
-remain outside this staged observation profile.
+pass. The same fixture checks a synchronous v15 exclusive update with
+direct literal `I64` writes and one or more exact shared reads of the
+same nested component. The sequence starts and ends with a write.
+Each call checks the component and enclosing invariants at its source
+position. Even consecutive calls with identical pins have separate
+proof evidence. The fixture verifies and commits the upper-first order
+and executes it at O0 and O3 after reimport. The lower-first order reports
+the enclosing invariant failure at the first observation `[1,0]`, while
+the later observations and exit rules pass. Evidence identifies each
+call, its projection and read path, and the write positions. Unmodeled
+callees and borrowed write paths remain outside this profile.
 
 The [projected exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 checks a sole exact call through mutable parent and embedded projections to
