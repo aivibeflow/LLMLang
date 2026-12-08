@@ -27,13 +27,36 @@ records opaque while authenticating their exact bytes.
 
 | Checked-in operation group | Current boundary |
 | --- | --- |
-| Open stdin, read in 4,096-byte chunks, retry interruption, collect through the first LF or EOF | Requires authored entry lowering and its stdin runtime path |
-| Split on space, tab and CR, require three tokens, parse optional sign and ASCII digits with checked accumulation | Requires authored entry lowering |
+| Open stdin, read in 4,096-byte chunks, retry interruption, collect through the first LF or EOF | Project the source read loop onto the Linux stdin primitives |
+| Split on space, tab and CR, require three tokens, parse optional sign and ASCII digits with checked accumulation | Translate source operations and preserve the source control flow |
 | Call the exact four pinned binary `I64` implementations | `arithmetic-rust` parses each authenticated arithmetic body, derives its checked Rust operation, and distinguishes zero division from overflow |
-| Format signed decimal plus LF using an unsigned magnitude, including minimum `I64` | Requires authored entry lowering |
-| Select stdout for success and stderr for diagnostics, write all bytes, return the specified status | Requires authored entry lowering and the stream runtime path |
+| Format signed decimal plus LF using an unsigned magnitude, including minimum `I64` | Translate source operations and preserve the source control flow |
+| Select stdout for success and stderr for diagnostics, write all bytes, return the specified status | Project the source stream selection and write to the Linux stdout/stderr primitives |
 
 The arithmetic proof executes the emitted leaves at O0 and O3 and
 compares 81 operand pairs per operation with an independent `I128`
 oracle. Full Calculator process contracts remain a subsequent
 two-stage check.
+
+## Project the Calculator entry
+
+Use `bootstrap.calculator_projector` after generating the authenticated
+reader receipt and its adjacent O0/O3 executables. The dedicated
+projector takes `project-calculator-entry`, the Calculator snapshot,
+entry implementation, contract and signature, then the pinned
+`builtin`, `syscalls`, and `stdlib` snapshots. Pipe the reader's
+5,525-byte `closure-fields` output into its stdin. The first 4,157 bytes
+are the separately checked entry pair.
+
+The projector lowers the canonical entry's operations and keeps its
+control flow and literals. It resolves each call from the implementation
+and contract fields of the four arithmetic rows. The emitted Rust
+links Linux file-descriptor primitives for stdin, stdout, and stderr.
+The process cases exercise record boundaries, tokenization, arithmetic
+errors, and routing as separately named observations.
+
+The proof compares all 27 checked-in cases at O0 and O3 against the
+hash-pinned native receipt. Supply `--native-elf` with the original
+pinned executable to replay those native observations. The dedicated
+projector is produced by Stage 0. Integration into the measured
+authored compilers and their runtime comparison remain separate.
