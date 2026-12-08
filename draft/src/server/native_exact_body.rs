@@ -7,7 +7,7 @@ use llmlang_spg::{
     structure_layout::{ByteOrder, ExactLayout},
     Graph, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
-use quote::format_ident;
+use quote::{format_ident, quote};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
@@ -571,6 +571,37 @@ fn staged_alias<'a>(graph: &Graph, package: &Package, input: &str, owner: &syn::
     Ok((place.order == ByteOrder::Host).then_some((&binding.ident, place, &*write.right)))
 }
 
+/// Resolve a one-write loan through a directly named parent of the owned literal.
+fn staged_parent_write(graph: &Graph, package: &Package, input: &str, owner: &syn::Ident,
+                       alias: &syn::Local, write: &syn::ExprAssign) -> Result<Option<Vec<String>>> {
+    let (Pat::Ident(binding), Some(init), Expr::Field(target)) = (&alias.pat, &alias.init, &*write.left)
+    else { return Ok(None) };
+    let (Expr::Reference(reference), Member::Named(field), Expr::Path(through)) =
+        (&*init.expr, &target.member, &*target.base)
+    else { return Ok(None) };
+    let Expr::Field(parent) = &*reference.expr else { return Ok(None) };
+    let (Member::Named(parent_name), Expr::Path(root)) = (&parent.member, &*parent.base)
+    else { return Ok(None) };
+    if !alias.attrs.is_empty() || !binding.attrs.is_empty() || binding.ident.unraw() == owner.unraw()
+        || binding.by_ref.is_some() || binding.mutability.is_some() || binding.subpat.is_some()
+        || init.diverge.is_some() || !reference.attrs.is_empty() || reference.mutability.is_none()
+        || !write.attrs.is_empty() || !target.attrs.is_empty() || !parent.attrs.is_empty()
+        || through.qself.is_some() || !through.attrs.is_empty() || !through.path.is_ident(&binding.ident)
+        || root.qself.is_some() || !root.attrs.is_empty() || !root.path.is_ident(owner)
+    {
+        return Ok(None);
+    }
+    let Some((_, layout)) = graph.exact_structure_type(input) else { return Ok(None) };
+    let declaration = native_record::declaration(package, layout.declaration_hash())?;
+    if !declaration.parents.iter().any(|parent| parent.name == parent_name.unraw().to_string()) {
+        return Ok(None);
+    }
+    let projected = parse_quote!(#parent.#field);
+    let Some(place) = exact_scalar_projection(graph, package, layout, &owner.to_string(), "I64", &projected)?
+    else { return Ok(None) };
+    Ok((place.order == ByteOrder::Host).then_some(place.path))
+}
+
 pub(super) struct ClosedObservation {
     pub body: Block,
     pub call: ResolvedCall,
@@ -624,14 +655,20 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     let binding = &binding.ident;
     let symbol = native::source_symbol(&pin.callee_impl_hash);
     let body = if let Some((alias, write)) = staged {
-        let Some((alias, place, assigned)) = staged_alias(graph, package, &observer.input, binding, alias, write)?
-        else { return Ok(None) };
-        if !construction.observe_after_i64_write(&pin, &observer.read, &place.path, assigned) {
+        let (path, assigned, edit) =
+            if let Some((alias, place, assigned)) = staged_alias(graph, package, &observer.input, binding, alias, write)? {
+                let field = &place.expression;
+                (place.path, assigned, quote!(let #alias: &mut i64 = &mut #field; *#alias = #assigned;))
+            } else if let Some(path) = staged_parent_write(graph, package, &observer.input, binding, alias, write)? {
+                (path, &*write.right, quote!(#alias #write;))
+            } else {
+                return Ok(None);
+            };
+        if !construction.observe_after_i64_write(&pin, &observer.read, &path, assigned) {
             return Ok(None);
         }
         let value = &construction.expression;
-        let place = place.expression;
-        parse_quote!({ let mut #binding = #value; let #alias: &mut i64 = &mut #place; *#alias = #assigned; #symbol(#binding) })
+        parse_quote!({ let mut #binding = #value; #edit #symbol(#binding) })
     } else {
         construction.observe(&pin, &observer.read);
         let value = &construction.expression;

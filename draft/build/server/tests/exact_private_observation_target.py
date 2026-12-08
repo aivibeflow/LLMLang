@@ -243,9 +243,120 @@ int main(void)
                 subprocess.run([probe], check=True, timeout=10)
 
 
+def check_exact_parent_observation(executable, root):
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    bases = record("parent", "Parent", [("balance", "I64")], attached=local("parent_rules"))
+    parents = ("left", "right")
+    owner = record("owner", "ParentOwner", [], [(name, local("parent_layout")) for name in parents],
+                   attached=local("owner_rules"))
+    owner[0]["parents"] = [{"name": name, "struct_impl_hash": local("parent")} for name in parents]
+
+    def at(name, state="current"):
+        return {**field("balance", state), "path": [name, "balance"]}
+
+    def call_body(observer, required, next_balance, mutable=True):
+        borrow = "&mut" if mutable else "&"
+        return f"""{{ let mut value = record::{PACKAGE}::ParentOwner {{
+            left: record::{PACKAGE}::Parent {{ balance: 42i64 }},
+            right: record::{PACKAGE}::Parent {{ balance: 60i64 }},
+        }};
+        let parent = {borrow} value.left;
+        parent.balance = {next_balance}i64;
+        call("{observer}", "{required}", value) }}"""
+
+    with server(executable, root / "exact-parent-observation-author") as client:
+        workspace = client.call("create_package", {"name": PACKAGE, "language_version": EDITION})
+        declared = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "parent-observer", [
+            {"op": "set_version", "version": "1", "expected_version": None}, plain,
+            contract("parent_rules", "structure", [{"name": "self", "shape": {"fields": [
+                {"path": ["balance"], "type": "I64"},
+            ]}}], [rule("invariant", "operation_exit", binary("ge", field("balance"), ZERO))]),
+            contract("owner_rules", "structure", [{"name": "self", "shape": {"fields": [
+                {"path": [name, "balance"], "type": "I64"} for name in parents
+            ]}}], [
+                rule("invariant", "operation_exit", binary("le", at("left"), at("right"))),
+                rule("transition", "write", binary("le", at("left", "after"),
+                     binary("add", at("left", "before"), {"op": "int", "value": 20}))),
+            ]),
+            *bases, *owner,
+            {"op": "put_function", "id": "parent_observer", "signature": f"(value: Structure<{PACKAGE}.ParentOwner>) -> I64",
+             "canonical_body": "{ value.left.balance }", "provided_contract": local("plain"), **SCOPE},
+        ]))
+        ids = declared["identities"]
+        observer, required = ids["parent_observer"], ids["plain"]
+        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], declared["revision"], "parent-write", [
+            plain, *factory("parent_read", call_body(observer, required, 59), "() -> I64"),
+            {"op": "put_export", "interface": local("parent_read_api"),
+             "declaration": {"abi": TARGET["abi"], "symbol": "llmlang_c_exact_parent_read"}},
+        ]))
+        verified = client.call("verify_workspace", scope(authored))
+        assert verified["report"]["ok"] and not verified["failures"], verified
+        checks = verified["report"]["report"]["state_construction_checks"]
+        observed = {tuple(row["component_path"]): row for row in checks if row["check_boundary"] == "observation"}
+        assert observed.keys() == {(), ("left",), ("right",)}, observed
+        for path, row in observed.items():
+            kind = "parent" if path else "owner"
+            assert row["status"] == "VERIFIED" and row["implementation_hash"] == authored["identities"]["parent_read"], row
+            assert row["type_hash"] == ids[f"{kind}_type"] and row["layout_hash"] == ids[f"{kind}_layout"], row
+            assert row["contract_hash"] == ids[f"{kind}_rules"], row
+            assert row["root_type_hash"] == ids["owner_type"] and row["root_layout_hash"] == ids["owner_layout"], row
+            assert (row["callee_impl_hash"], row["required_contract_hash"]) == (observer, required), row
+            assert row["step"] == 4 and row["reads"] == [["left", "balance"]], row
+        assert observed[()]["state"] == {"left.balance": 59, "right.balance": 60}, observed
+        assert observed[("left",)]["state"] == {"balance": 59}, observed
+        assert observed[("right",)]["state"] == {"balance": 60}, observed
+        mutation, = [row for row in checks if row["kind"] == "structure_mutation"]
+        assert mutation["step"] == 3 and mutation["writes"] == [["left", "balance"]], mutation
+        assert mutation["before"] == {"left.balance": 42, "right.balance": 60}, mutation
+        assert mutation["after"] == {"left.balance": 59, "right.balance": 60}, mutation
+        committed = client.call("commit_workspace", scope(authored))
+
+    source = root / "exact-parent-observation.c"
+    source.write_text("#include <assert.h>\nint main(void) { assert(llmlang_c_exact_parent_read() == 59); }\n",
+                      encoding="utf-8")
+    with server(executable, root / "exact-parent-observation-import") as client:
+        imported = client.call("import_package", {"path": committed["package_path"]})
+        snapshot = imported["snapshot_id"]
+        assert snapshot == committed["snapshot_id"], imported
+        for value, failed_path in ((-1, ["left"]), (61, [])):
+            workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+            view = {"workspace_id": workspace["workspace_id"]}
+            version = {"op": "set_version", "version": f"bad-{value}", "expected_version": "1"}
+            before = client.call("inspect_workspace", view)
+            shared = client.call("apply_change_set", apply_request(view["workspace_id"], workspace["revision"], "shared", [
+                version, plain, *factory("bad_parent", call_body(observer, required, value, mutable=False), "() -> I64"),
+            ]), succeeds=False)
+            assert "require an admitted state and cleanup model" in shared["message"], shared
+            assert client.call("inspect_workspace", view) == before
+            edited = client.call("apply_change_set", apply_request(view["workspace_id"], workspace["revision"], "bad-write", [
+                version, plain, *factory("bad_parent", call_body(observer, required, value), "() -> I64"),
+            ]))
+            before = client.call("inspect_workspace", view)
+            rejected = client.call("verify_workspace", scope(edited))
+            failure, = rejected["failures"]
+            assert failure["kind"] == "state-invariant-on-observation", failure
+            row = failure["evidence"]
+            assert row["implementation_hash"] == edited["identities"]["bad_parent"], row
+            assert row["component_path"] == failed_path and row["writes"] == [["left", "balance"]], row
+            field_name = "balance" if failed_path else "left.balance"
+            assert row["before"][field_name] == 42 and row["state"][field_name] == value, row
+            assert row["root_type_hash"] == ids["owner_type"] and row["callee_impl_hash"] == observer, row
+            refused = client.call("commit_workspace", scope(edited), succeeds=False)
+            assert refused["code"] == "VerificationFailed" and refused["verification"]["failures"] == [failure], refused
+            assert client.call("inspect_workspace", view) == before and before["snapshot_id"] is None
+        for level in (0, 3):
+            built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",
+                                                  "artifact_kind": "c_shared", "optimize": level == 3})
+            probe = root / f"exact-parent-observation-O{level}"
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-include", built["header"],
+                            source, built["artifact"], "-o", probe], check=True, timeout=30)
+            subprocess.run([probe], check=True, timeout=10)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server_executable", type=Path)
     args = parser.parse_args()
     with run_timing.run("exact-private-observation"), TemporaryDirectory() as directory:
         check_exact_private_observation(args.server_executable.resolve(), Path(directory))
+        check_exact_parent_observation(args.server_executable.resolve(), Path(directory))

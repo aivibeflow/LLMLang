@@ -435,8 +435,15 @@ The fixture also reborrows both branches through one common exclusive
 parent loan. It checks the independent writes and all other bytes in the
 enclosing record, and rejects both a live ancestor loan overlapping its
 descendant and an attempt to return a transitive loan as an owned value.
-Contracted record proofs continue to require explicit paths and their
-admitted proof models.
+A closed exact observation also supports one literal `I64` write
+through an exclusive loan of a directly named parent of a fresh owned
+record. The loan ends before the pinned private observer receives the
+owner. The proof distinguishes equal parent declarations at the left
+and right paths and checks the initial state, the enclosing write
+transition, and both parent and enclosing invariants before observation.
+The fixture refuses a shared write at authoring and blocks commit for
+separate parent and enclosing violations. The accepted version runs
+after fresh import at O0 and O3.
 
 ## C11. Integrate production examples and release checks
 
