@@ -1359,6 +1359,76 @@ def check_independent_worker(revised_syscalls, directory):
             subprocess.run([artifact], check=True, timeout=10)
 
 
+def check_stdlib_seek_edit(client, directory, stdlib):
+    body = r"""{
+        let options = record::stdlib::OpenOptions {
+            access: constant::stdlib::FileAccess::ReadWrite,
+            creation: constant::stdlib::FileCreation::OpenExisting,
+            truncate: false, append: false,
+        };
+        let mut file = match stdlib::io::open(b"seek-edit", options) {
+            Ok(file) => file,
+            Err(_) => return 1,
+        };
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(3i64)) {
+            Ok(5u64) => (),
+            _ => return 2,
+        }
+        let mut buffer = [165u8; 5];
+        match stdlib::io::read(&mut file, &mut buffer) {
+            Ok(constant::stdlib::ReadOutcome::Eof) => (),
+            _ => return 3,
+        }
+        if buffer[0usize] != 165u8 || buffer[1usize] != 165u8 || buffer[2usize] != 165u8
+            || buffer[3usize] != 165u8 || buffer[4usize] != 165u8 { return 4; }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Current(0i64)) {
+            Ok(5u64) => (),
+            _ => return 5,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(0i64)) {
+            Ok(2u64) => (),
+            _ => return 6,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Start(5u64)) {
+            Ok(5u64) => (),
+            _ => return 7,
+        }
+        match stdlib::io::write(&mut file, b"\xff") {
+            Ok(1u64) => (),
+            _ => return 8,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(-4i64)) {
+            Ok(2u64) => (),
+            _ => return 9,
+        }
+        match stdlib::io::read(&mut file, &mut buffer) {
+            Ok(constant::stdlib::ReadOutcome::Bytes(4u64)) => (),
+            _ => return 10,
+        }
+        if buffer[0usize] != 0u8 || buffer[1usize] != 0u8 || buffer[2usize] != 0u8
+            || buffer[3usize] != 255u8 || buffer[4usize] != 165u8 { return 11; }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Current(0i64)) {
+            Ok(6u64) => 0,
+            _ => 12,
+        }
+    }"""
+    program = publish_package(client.call, "stdlib_seek_edit", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        level = "O3" if optimize else "O0"
+        work = Path(directory, f"stdlib-seek-edit-{level}")
+        work.mkdir()
+        destination = work / "seek-edit"
+        destination.write_bytes(b"AB")
+        subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+        assert destination.read_bytes() == b"AB\x00\x00\x00\xff", level
+
+
 def check_syscall_words(artifact, exports, directory):
     source = Path(directory, "syscall-words.rs")
     source.write_text(f"""
@@ -2349,6 +2419,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
             else:
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_byte_prefix, client)
+        run_timing.scenario(check_stdlib_seek_edit, client, directory, stdlib_catalog)
         run_timing.scenario(check_byte_join, client, stdlib_catalog)
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
