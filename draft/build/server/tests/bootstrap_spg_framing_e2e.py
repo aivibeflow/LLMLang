@@ -223,14 +223,16 @@ def check_typed(artifact, observer, client, snapshot, package):
             compressed, = struct.unpack_from("<I", dump, offset)
             offset += 40 + compressed
         assert offset == len(dump), (table, offset, len(dump))
-        assert index == json.loads((package / f"{table}.index.json").read_text(encoding="utf-8"))
+        index_path = package / f"{table}.index.json"
+        assert index == json.loads(index_path.read_text(encoding="utf-8"))
         name = f"{package.name} {table}"
         run_case(artifact, name, dump, 0, args=[table])
-        run_case(observer, name, dump, 0, bytes(expected), args=[table])
+        run_case(artifact, f"{name} with saved index", dump, 0, args=[table, index_path])
+        run_case(observer, name, dump, 0, bytes(expected), args=[table, index_path])
         if rows:
             corrupted = bytearray(dump)
             corrupted[len(MAGIC) + 8] ^= 1
-            run_case(artifact, f"{name} frame digest mismatch", corrupted, 1, args=[table])
+            run_case(artifact, f"{name} frame digest mismatch", corrupted, 1, args=[table, index_path])
             run_case(artifact, f"{name} framing-only control", corrupted, 0)
 
 
@@ -261,7 +263,7 @@ def check_typed_edges(artifact, observer):
              field_bytes(values), args=["functions"])
     run_case(artifact, "wrong table", dump, 1, args=["function_signatures"])
     run_case(artifact, "unknown table argument", MAGIC, 1, args=["constants"])
-    run_case(artifact, "extra table argument", MAGIC, 1, args=["functions", "function_signatures"])
+    run_case(artifact, "extra table argument", MAGIC, 1, args=["functions", "function_signatures", "extra"])
 
     signature_values = (digest, b"() -> ExitStatus")
     signature = protobuf_field(1, digest) + protobuf_field(2, signature_values[1])
@@ -293,6 +295,93 @@ def check_typed_edges(artifact, observer):
         run_case(artifact, name, typed_dump(raw, table, valid_values), 1, args=[table])
 
 
+def index_bytes(entries):
+    return (json.dumps(entries, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+
+
+def frames(dump):
+    result = []
+    offset = len(MAGIC)
+    while offset < len(dump):
+        compressed, = struct.unpack_from("<I", dump, offset)
+        end = offset + 40 + compressed
+        result.append(dump[offset:end])
+        offset = end
+    assert offset == len(dump)
+    return result
+
+
+def projected_index(dump_frames):
+    offset = len(MAGIC)
+    index = {}
+    for record in dump_frames:
+        digest = record[8:40].hex()
+        assert digest not in index
+        index[digest] = offset
+        offset += len(record)
+    return index
+
+
+def check_index_edges(artifact, work):
+    table = "functions"
+    dump = (PACKAGE / f"{table}.dump").read_bytes()
+    records = frames(dump)
+    entries = projected_index(records)
+    first, second = list(entries)[:2]
+    original = index_bytes(entries)
+    cases = {
+        "wrong frame offset": index_bytes({**entries, first: entries[second]}),
+        "missing digest entry": index_bytes({key: value for key, value in entries.items() if key != first}),
+        "unmatched extra digest entry": index_bytes({**entries, "0" * 64: len(MAGIC)}),
+        "duplicate digest entry": original.replace(
+            f'"{first}":{entries[first]}'.encode(),
+            f'"{first}":{entries[first]},"{first}":{entries[first]}'.encode(),
+        ),
+        "offset before first frame": index_bytes({**entries, first: len(MAGIC) - 1}),
+        "offset overflows u64": index_bytes({**entries, first: 1 << 64}),
+        "decimal offset with leading zero": original.replace(
+            f'"{first}":{entries[first]}'.encode(), f'"{first}":0{entries[first]}'.encode(),
+        ),
+        "noncanonical index key order": (
+            json.dumps(dict(reversed(sorted(entries.items()))), separators=(",", ":")) + "\n"
+        ).encode("ascii"),
+        "trailing whitespace": original[:-1] + b" \n",
+        "missing final newline": original[:-1],
+        "index byte limit": b" " * 196609,
+        "index entry limit": index_bytes({f"{i:064x}": 8 for i in range(2049)}),
+    }
+    index_path = work / "test.index.json"
+    for name, data in cases.items():
+        index_path.write_bytes(data)
+        run_case(artifact, name, dump, 1, args=[table, index_path])
+
+    # Each record has a valid digest, and the synthetic index has the correct
+    # offsets for the reversed order. The key order alone must fail.
+    unordered = list(reversed(records))
+    index_path.write_bytes(index_bytes(projected_index(unordered)))
+    run_case(artifact, "unordered record keys with matched index offsets",
+             MAGIC + b"".join(unordered), 1, args=[table, index_path])
+    run_case(artifact, "unordered record keys", MAGIC + b"".join(unordered), 1, args=[table])
+
+    # These records have the same key but different valid content digests.
+    table = "function_signatures"
+    key = b"a" * 64
+    duplicate = [
+        typed_dump(protobuf_field(1, key) + protobuf_field(2, text), table, (key, text))[len(MAGIC):]
+        for text in (b"() -> I32", b"() -> I64")
+    ]
+    index_path.write_bytes(index_bytes(projected_index(duplicate)))
+    run_case(artifact, "duplicate record keys with distinct indexed digests",
+             MAGIC + b"".join(duplicate), 1, args=[table, index_path])
+    run_case(artifact, "duplicate record keys", MAGIC + b"".join(duplicate), 1, args=[table])
+
+    index_path.write_bytes(b"{}\n")
+    run_case(artifact, "empty dump and canonical index", MAGIC, 0, args=[table, index_path])
+    index_path.write_bytes(index_bytes({first: 8}))
+    run_case(artifact, "empty dump and nonempty index", MAGIC, 1, args=[table, index_path])
+    run_case(artifact, "missing index file", MAGIC, 2, args=[table, work / "missing.index.json"])
+
+
 def main():
     executable = Path(sys.argv[1]).resolve(strict=True)
     extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
@@ -321,6 +410,7 @@ def main():
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
                 check_typed_edges(built["artifact"], observer)
+                check_index_edges(built["artifact"], Path(directory))
         finally:
             shutdown_suite_daemons()
     print("bootstrap_spg_framing_e2e: passed")

@@ -57,13 +57,31 @@ bytes are preserved. The canonical material is bounded by six times the
 maximum raw frame size plus the fixed keys and punctuation.
 
 The reader computes SHA-256 in LLMLang and compares its 32 bytes with the
-digest in the frame header. The repository index maps each digest's
-lowercase hexadecimal spelling to the byte offset of its frame header.
-The regression test cross-checks this convention against the saved index.
+digest in the frame header. Typed reads also require strictly increasing
+primary keys, which rejects duplicate keys even if their content differs.
 
-Record key ordering, duplicate detection and index admission remain
-separate steps. Package admission also needs the manifest and snapshot
-selection, and resolution of signature, binding, and dependency pins.
+## Dump and index agreement
+
+Pass the path to the table's `.index.json` file as the second argument to
+validate the pair. The dump still comes from stdin.
+
+```sh
+reader functions /path/to/package/functions.index.json < /path/to/package/functions.dump
+reader function_signatures /path/to/package/function_signatures.index.json < /path/to/package/function_signatures.dump
+```
+
+The [canonical index encoder](../../src/library/spg.rs) writes a compact JSON
+object with strictly sorted 64-character lowercase hexadecimal digests,
+unsigned decimal offsets, and a single final newline. Every offset starts
+at the frame header, counting the eight-byte dump magic. The reader checks
+the decimal conversion for overflow and compares each verified frame digest
+and its actual offset to one index entry. EOF requires every entry to have
+been matched once. The indexed profile accepts at most 192 KiB of index
+bytes and 2,048 entries. Malformed indexes and mismatched pairs return 1.
+An index file that cannot be opened or read returns 2.
+
+Package admission still needs the manifest and snapshot selection, and
+resolution of signature, binding, and dependency pins.
 Compiling the kernel's own source also requires support for its function
 calls, branches, loops, byte slices, buffers, and I/O.
 
@@ -86,6 +104,7 @@ artifact. A temporary MCP workspace reuses the same decoder and exposes the
 completed bytes to compare against liblz4. For typed records it compares
 the selected field bytes and presence against MCP `inspect_spg` on imported
 packages. It also independently reconstructs the Content Hash from those
-rows, checks the frame offsets against the saved index, and tests rejection
-after changing a real frame digest. Append another `.dump` file for the LZ4
-comparison, or a v15 SPG package directory for the typed and digest checks.
+rows and checks the saved index. The native pair tests exercise altered
+digests and offsets, missing and duplicate entries, and reordered and
+duplicate records. Append another `.dump` file for the LZ4 comparison, or
+a v15 SPG package directory for the typed, digest, and index checks.
