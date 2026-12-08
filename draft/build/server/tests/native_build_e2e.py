@@ -79,6 +79,50 @@ def limit_file_size():
     resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_LIMIT, FILE_LIMIT))
 
 
+def check_stdlib_write_progress(client, directory, stdlib):
+    body = r"""{
+        let options = record::stdlib::OpenOptions {
+            access: constant::stdlib::FileAccess::WriteOnly,
+            creation: constant::stdlib::FileCreation::OpenExisting,
+            truncate: false, append: true,
+        };
+        let mut file = match stdlib::io::open(b"limited-append", options) {
+            Ok(file) => file,
+            Err(_) => return 1,
+        };
+        match stdlib::io::write_all(&mut file, b"\x00\xffXY") {
+            Ok(()) => return 2,
+            Err(progress) => {
+                match progress.cause {
+                    constant::stdlib::IoError::Other => (),
+                    _ => return 3,
+                }
+                if progress.transferred != 2u64 { return 4; }
+            }
+        }
+        0
+    }"""
+    program = publish_package(client.call, "stdlib_write_progress", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    initial = b"p" * (FILE_LIMIT - 2)
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        level = "O3" if optimize else "O0"
+        work = Path(directory, f"stdlib-write-progress-{level}")
+        work.mkdir()
+        destination = work / "limited-append"
+        destination.write_bytes(initial)
+        # RLIMIT_FSIZE allows a two-byte short write. Retrying at the
+        # limit fails with EFBIG, mapped to Other by the public Linux API.
+        subprocess.run([built["artifact"]], cwd=work, preexec_fn=limit_file_size,
+                       check=True, timeout=10)
+        assert destination.read_bytes() == initial + b"\x00\xff", level
+
+
 def check_calculator(artifact):
     corpus = runpy.run_path(str(CLI_CASES))
     cases = [case for case in corpus["CASES"] if case.program == "calculator"]
@@ -2354,6 +2398,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
+        run_timing.scenario(check_stdlib_write_progress, client, directory, stdlib_catalog)
         if suite == "all":
             run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_errno_message, client)
