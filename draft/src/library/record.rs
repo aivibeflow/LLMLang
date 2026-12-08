@@ -10,15 +10,38 @@ mod wire {
     include!(concat!(env!("OUT_DIR"), "/llmlang.spg.storage.v7.rs"));
 }
 
-const SCHEDULING_EFFECTS_PROFILE_REQUIRED: &str =
+pub(crate) const SCHEDULING_EFFECTS_RULE: &str = "scheduling_effects";
+pub(crate) const SCHEDULING_EFFECTS_PROFILE_REQUIRED: &str =
     "scheduling effects require an adopting repository profile";
 
-pub(crate) fn check_current_contract_rule(kind: Option<&str>, predicate: Option<&Value>) -> Result<()> {
-    if kind == Some("scheduling_effects")
-        || predicate.is_some_and(|value| value.get("scheduling_effects").is_some())
-    {
+fn has_scheduling_rule(kind: Option<&str>, predicate: Option<&Value>) -> bool {
+    kind == Some(SCHEDULING_EFFECTS_RULE)
+        || predicate.is_some_and(|value| value.get(SCHEDULING_EFFECTS_RULE).is_some())
+}
+
+fn check_current_contract_rule(kind: Option<&str>, predicate: Option<&Value>) -> Result<()> {
+    if has_scheduling_rule(kind, predicate) {
         return Err(invalid(SCHEDULING_EFFECTS_PROFILE_REQUIRED));
     }
+    Ok(())
+}
+
+pub(crate) fn validate_staged_scheduling_rule(row: &Value) -> Result<()> {
+    let kind = row["kind"].as_str();
+    let predicate = row.get("predicate");
+    if !has_scheduling_rule(kind, predicate) {
+        return Ok(());
+    }
+    if kind != Some(SCHEDULING_EFFECTS_RULE) {
+        return Err(invalid("scheduling effect predicate requires the scheduling_effects rule kind"));
+    }
+    if row.get("error_label").is_some() || row.get("check_boundary").is_some() {
+        return Err(invalid("scheduling effects do not accept an error label or check boundary"));
+    }
+    let fields = predicate.and_then(Value::as_object)
+        .filter(|fields| fields.len() == 1 && fields.contains_key(SCHEDULING_EFFECTS_RULE))
+        .ok_or_else(|| invalid("scheduling_effects requires one canonical scheduling effect predicate"))?;
+    wire::SchedulingEffectBound::read(fields.get(SCHEDULING_EFFECTS_RULE))?;
     Ok(())
 }
 
@@ -743,9 +766,65 @@ mod tests {
             language_component_registry_digest: crate::language_component_registry_digest(),
             dependencies: Default::default(),
         });
+        package.tables.get_mut("contracts").unwrap().insert("a".repeat(64), json!({
+            "contract_hash": "a".repeat(64), "contract_kind": "function",
+            "user_request_texts": [], "review_records": [],
+        }));
+        crate::Graph::from_package(&package).unwrap();
         package.tables.get_mut("contract_rules").unwrap().insert(key, candidate);
         let rejected = crate::Graph::from_package(&package).unwrap_err();
         assert!(rejected.to_string().contains(SCHEDULING_EFFECTS_PROFILE_REQUIRED), "{rejected}");
+    }
+
+    #[test]
+    fn staged_scheduling_rules_require_canonical_shape_and_unique_function_placement() {
+        let contract_hash = "a".repeat(64);
+        let mut package = crate::Package::empty(crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let rule = |rule_hash: String, mask: u32| json!({
+            "contract_hash": contract_hash, "rule_hash": rule_hash, "kind": "scheduling_effects",
+            "predicate": {"scheduling_effects": {"allowed_mask": mask}},
+        });
+        let zero = rule("b".repeat(64), 0);
+        let key = format!("{contract_hash}:{}", "b".repeat(64));
+        let rejection = |package: &crate::Package, message: &str| {
+            let error = crate::Graph::from_package(package).unwrap_err();
+            assert!(error.to_string().contains(message), "{error}");
+        };
+        package.tables.get_mut("contract_rules").unwrap().insert(key.clone(), zero.clone());
+        rejection(&package, "missing scheduling effect contract");
+
+        package.tables.get_mut("contracts").unwrap().insert(contract_hash.clone(), json!({
+            "contract_hash": contract_hash, "contract_kind": "structure",
+            "user_request_texts": [], "review_records": [],
+        }));
+        rejection(&package, "scheduling effects require a function contract");
+        package.tables.get_mut("contracts").unwrap().get_mut(&contract_hash).unwrap()["contract_kind"]
+            = json!("function");
+
+        for (column, value, message) in [
+            ("error_label", json!(null), "error label or check boundary"),
+            ("check_boundary", json!("dynamic"), "error label or check boundary"),
+            ("kind", json!("requires"), "requires the scheduling_effects rule kind"),
+            ("predicate", json!({"scheduling_effects": {"allowed_mask": 0}, "extra": true}),
+                "one canonical scheduling effect predicate"),
+            ("predicate", json!({"scheduling_effects": {}}), "missing scheduling effect mask"),
+            ("predicate", json!({"scheduling_effects": {"allowed_mask": 4}}),
+                "coroutine_wait requires coroutine_switch"),
+        ] {
+            let mut malformed = zero.clone();
+            malformed[column] = value;
+            package.tables.get_mut("contract_rules").unwrap().insert(key.clone(), malformed);
+            rejection(&package, message);
+        }
+        let rows = package.tables.get_mut("contract_rules").unwrap();
+        rows.insert(key, zero);
+        let duplicate = "c".repeat(64);
+        rows.insert(format!("{contract_hash}:{duplicate}"), rule(duplicate, 0b110));
+        rejection(&package, "multiple scheduling effect rules");
     }
 
     #[test]
