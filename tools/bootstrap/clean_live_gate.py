@@ -17,13 +17,15 @@ from bootstrap_conformance import (  # noqa: E402
 
 LIVE = "834d1a6524bc5b40b263ae459902d0555a95d320"
 DETERMINISTIC = "ddd2d63d21b139cdf26c0b0aba774fa0e1e88779"
-HELLO_TOOLS = "927c0f58d7c9cb90391823d7050dfdc3e3dd5edd"
+UNIFIED_TOOLS = "675e644e0f5aa1ae55420be05a040ac0f3e152fe"
+ECHO_TOOLS = "746b32546948ec659ae2f5cbcf9746220bd291ab"
 READER_TOOLS = "d083ad2854822d63fdd47c87dd30e4514d8c1f13"
 MCP_READER = "5668d2b4c06369b74b049de9a4818281acb21871"
 PINS = {
     "live_suite": LIVE,
     "deterministic_assembly": DETERMINISTIC,
-    "hello_stage_tools": HELLO_TOOLS,
+    "unified_package_tools": UNIFIED_TOOLS,
+    "echo_publication_tools": ECHO_TOOLS,
     "reader_tools": READER_TOOLS,
     "mcp_reader": MCP_READER,
     "stage0_seed": "5a95f3af4a00548e2e7c38e25a858613a85eacc2",
@@ -40,10 +42,6 @@ LOWERER_RUST = "8f2e3b70d032529ac2df2b4535dd0fc09a4f307fbb49789cfddcca2f420aae54
 LOWERER_ROW = "a888813cc0dec9ab73940e1ffaa3ea9525ea73e1c52bddd1bd784b17e7adb59e"
 READER_SNAPSHOT = "e9027717be0d75f008cae05baa2ef242528e07480e49d663a43b526ddd4f7f8c"
 SEED_SNAPSHOT = "47fd0c59cb6e8a05cbea26e5ec116c4e76543cc82e5d6390ac69317f8ba93f37"
-HELLO_CONTRACTS = {
-    "T-0001-01", "T-0001-02", "T-0001-03", "hello-full-stdout", "hello-ignored-input",
-}
-HELLO_SCOPE = "captured-measured-cycle-hello-extension"
 SERVER_MANIFEST = Path("draft/build/server/Cargo.toml")
 TESTS = SERVER_MANIFEST.parent / "tests"
 GIT = "/usr/bin/git"
@@ -229,77 +227,33 @@ def checkout_sources(run, root, label, revision, paths):
     return destination
 
 
-def check_hello(report, live, root):
-    require(report["cycle_receipt_sha256"] == digest(live), "Hello used a different live receipt")
-    require(set(report["passes"]) == {"O0", "O3"}, "missing Hello optimization level")
-    expected_cases = report["native_reference"]["cases"]
-    require(len(expected_cases) == len(HELLO_CONTRACTS)
-            and {case["case"] for case in expected_cases} == HELLO_CONTRACTS
-            and all(case["matched"] for case in expected_cases), "missing or failed raw Hello contracts")
-
-    proof = json.loads(live.read_text(encoding="utf-8"))
-    forbidden_elf = {sha for level in proof["levels"].values() for sha in level["retired_seed_elf_sha256"]}
-    forbidden_rust = {module["rust_sha256"] for level in proof["levels"].values()
-                      for module in level["stage0_compiler_owned_outputs"].values()}
-    commands = {command["name"]: command for command in report["commands"]}
-    expected_rust, expected_module = None, None
-    for label, passes in report["passes"].items():
-        require([item["generation"] for item in passes] == [1, 2], f"{label}: missing Hello generation")
-        for item, origin in zip(passes, proof["levels"][label]["passes"], strict=True):
-            suffix = f"{label}-{item['generation']}"
-            require(item["original_producer_rust_sha256"] == origin["producer"]["assembled_rust_sha256"]
-                    and item["original_launcher_rust_sha256"] == origin["launcher"]["assembled_rust_sha256"]
-                    and item["frozen_frames"] == origin["launcher"]["matched_compiler_frames"],
-                    f"{suffix}: Hello compiler diverged from the measured generation")
-            projection = commands[f"regenerate-{suffix}"]
-            producer = root / f"producer-{suffix}"
-            module_path = root / f"regenerate-{suffix}.stdout"
-            module = module_path.read_bytes()
-            launcher = root / f"compiler-{suffix}"
-            require(projection["argv"][0] == str(producer) and projection["exit"] == 0
-                    and projection["stdin"]["sha256"] == report["authored_source_row_sha256"]
-                    and digest(producer) == item["producer_sha256"] not in forbidden_elf
-                    and bool(module)
-                    and digest(module_path) == projection["stdout_sha256"] == item["regenerated_module_sha256"]
-                    and item["regenerated_module_sha256"] not in forbidden_rust
-                    and launcher.with_suffix(".rs").read_bytes().count(b"pub(super) " + module) == 1
-                    and digest(launcher) == item["launcher_sha256"] not in forbidden_elf,
-                    f"{suffix}: Hello module lacks measured producer provenance")
-            rust = root / f"hello-{suffix}.rs"
-            emitted = rust.read_bytes()
-            require(bool(emitted) and digest(rust) == item["hello_rust_sha256"]
-                    and item["hello_cases"] == expected_cases, f"{suffix}: Hello contract parity failed")
-            if expected_rust is None:
-                expected_rust, expected_module = emitted, module
-            require(emitted == expected_rust and module == expected_module,
-                    f"{suffix}: Hello Rust differs across generations or optimization levels")
-
-
-def prove_hello(run, checkout, tools, captures, live, carrier, server, reader):
-    scope = run.output / "hello"
-    report = scope / "hello-stage-cycle.json"
-    capture_hashes = json.loads(live.read_text(encoding="utf-8"))["hello_capture"]
-    require(set(capture_hashes) == {file.name for file in captures.iterdir()}
-            and all(not path.is_symlink() and path.is_file() and digest(path) == capture_hashes[path.name]
-                    for path in captures.iterdir()), "same-run measured captures differ from the live receipt")
-    run.step("hello-stage-proof", run.tool("python"), "-B", "-c",
+def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, reader, references):
+    root = run.output / "package-suite"
+    run.step("unified-package-proof", run.tool("python"), "-B", "-c",
              'import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); '
-             'runpy.run_module("bootstrap.hello_stage_cycle", run_name="__main__")', tools / "tools",
-             "--checkout", checkout, "--output", scope, "--captures", captures,
-             *stamped("cycle-receipt", live), *stamped("sha-rust", carrier.parent / "authored.rs"),
-             *stamped("frame-parity", captures / "frame-parity.json"),
-             *stamped("server", server), *stamped("reader", reader),
-             *(arg for name in ("rustc", "linker", "z3") for arg in stamped(name, Path(run.tool(name)))))
-    check_hello(read_receipt(report, HELLO_SCOPE), live, scope)
-    return report
+             'runpy.run_path(sys.argv.pop(1), run_name="__main__")',
+             tools / "tools", Path(__file__).resolve().with_name("cold_package_suite.py"),
+             "--checkout", checkout, "--output", root, "--captures", captures,
+             "--cycle-receipt", live, "--sha-rust", carrier.parent / "authored.rs",
+             "--frame-parity", captures / "frame-parity.json", "--server", server, "--reader", reader,
+             "--echo-tools", echo, "--reference-receipts", references,
+             *(arg for name in ("rustc", "linker", "z3") for arg in (f"--{name}", run.tool(name))))
+    suite = root / "unified-package-cycle.json"
+    inputs = root / "cold-input-provenance.json"
+    report = read_receipt(inputs, "adr016-cold-unified-package-inputs")
+    require(report["unified_receipt_sha256"] == digest(suite)
+            and report["live_receipt_sha256"] == digest(live), "wrong same-run unified package receipt")
+    return suite, inputs
 
 
 def prove(checkout, output, plan):
+    require(plan["reference_receipts"] is not None, "the unified run needs the four pinned comparison receipts")
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))
     helper = checkout_sources(run, checkout, "reader-tools", READER_TOOLS, ("tools", str(TESTS)))
-    hello_tools = checkout_sources(run, checkout, "hello-tools", HELLO_TOOLS, ("tools",))
+    unified_tools = checkout_sources(run, checkout, "unified-tools", UNIFIED_TOOLS, ("tools",))
+    echo_tools = checkout_sources(run, checkout, "echo-tools", ECHO_TOOLS, ("tools",))
     reader = output / "mcp-reader"
     archive = run.step("archive-mcp-reader", GIT, "-C", checkout, "archive", MCP_READER,
                        "draft/packages/bootstrap_spg_framing", TESTS / "bootstrap_spg_framing_e2e.py")
@@ -346,14 +300,15 @@ def prove(checkout, output, plan):
              *stamped("live-lowerer-receiver", receiver), *stamped("authored-lowerer-input-receipt", carrier),
              cwd=live_source)
     check_live(json.loads(live.read_text(encoding="utf-8")))
-    hello = prove_hello(run, live_source, hello_tools, captures, live, carrier, server, field_reader)
+    suite, suite_inputs = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
+                                         field_reader, Path(plan["reference_receipts"]))
     for name, tool in run.tools.items():
         require(digest(Path(tool["path"])) == tool["sha256"], f"{name} changed during the proof")
 
     evidence = {
         "scope": "adr016-pinned-clean-checkout-live-two-pass", "inputs": plan, "commands": run.commands,
         "receipts": {str(path.relative_to(output)): digest(path)
-                     for path in (stdio, handoff, observer, carrier, live, hello)},
+                     for path in (stdio, handoff, observer, carrier, live, suite, suite_inputs)},
         "artifacts": {"server_elf_sha256": digest(server), "field_reader_elf_sha256": digest(field_reader),
                       "live_receiver_rust_sha256": digest(receiver)},
     }
@@ -373,10 +328,20 @@ def main():
     for name in ("linker", "z3"):
         parser.add_argument(f"--{name}-sha256", required=True)
     parser.add_argument("--fetch-missing", action="store_true", help="fetch missing exact commits from origin")
+    parser.add_argument("--reference-receipts", type=Path,
+                        help="directory containing the four pinned comparison receipts (required for the proof)")
     parser.add_argument("--preflight-only", action="store_true", help="verify inputs without building")
     args = parser.parse_args()
     try:
+        from cold_package_suite import reference_paths
+
         checkout, output, plan = preflight(args)
+        references = args.reference_receipts
+        plan["reference_receipts"] = None
+        if references is not None:
+            references = references.resolve(strict=True)
+            plan["reference_receipts"] = str(references)
+            plan["reference_sha256"] = {key: digest(path) for key, path in reference_paths(references).items()}
         print(json.dumps(plan, indent=2, sort_keys=True) if args.preflight_only else prove(checkout, output, plan))
     except (BootstrapError, subprocess.SubprocessError, OSError, KeyError, TypeError, ValueError) as exc:
         parser.exit(1, f"clean live gate: {exc}\n")
