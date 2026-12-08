@@ -10,6 +10,8 @@ permissions:
 jobs:
   verification:
     runs-on: ubuntu-24.04
+    env:
+      LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
     # Allow bounded retries of both cold wide square-root proofs.
     timeout-minutes: 35
     steps:
@@ -38,6 +40,7 @@ jobs:
             draft.build.server.tests.test_memory_model \
             draft.build.server.tests.test_mcp_supervisor \
             draft.build.server.tests.test_run_timing
+          python3 -B tools/test_ci_cache_statistics.py
       - name: Exercise package authoring through MCP
         run: |
           rustup toolchain install 1.85.1 --profile minimal
@@ -53,3 +56,11 @@ jobs:
           name: llmlang-server-timings
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore
+      - name: Save verification cache counters
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-cache-statistics-llmlang-server
+          path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          if-no-files-found: warn

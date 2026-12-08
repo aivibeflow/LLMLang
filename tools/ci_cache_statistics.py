@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Aggregate the current CI run's verification cache journals."""
+import argparse
+import collections
+import json
+import os
+from pathlib import Path
+
+FIELDS = {
+    "generation_hits": ("generation", "hits"),
+    "generation_misses": ("generation", "misses"),
+    "verdict_hits": ("verdicts", "hits"),
+    "verdict_misses": ("verdicts", "misses"),
+    "certificates_generated": ("certificates", "generated"),
+    "certificates_replayed": ("certificates", "replayed"),
+    "package_rows": ("verification_runs", "package_rows"),
+    "local_rows": ("verification_runs", "local_rows"),
+    "certificates_rechecked": ("verification_runs", "certificates_rechecked"),
+    "history_checks_avoided": ("verification_runs", "solver_checks_avoided"),
+    "package_checks_avoided": ("verification_runs", "package_solver_checks_avoided"),
+    "history_hits": ("verification_runs", "lookups", "hits"),
+    "history_misses": ("verification_runs", "lookups", "misses"),
+    "z3_started": ("direct_z3_checks_started",),
+}
+
+
+def journal(path):
+    counts = collections.Counter()
+    operations = collections.defaultdict(collections.Counter)
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            entry = json.loads(line)
+            if entry["schema"] != "llmlang-ci-cache-stats/v1":
+                raise ValueError("unexpected journal schema")
+            op = entry["operation"]
+            if op not in ("verify_workspace", "commit_workspace", "build_verification"):
+                raise ValueError("unexpected verification operation")
+            values = {}
+            for name, keys in FIELDS.items():
+                value = entry["cache_stats"]
+                for key in keys:
+                    value = value[key]
+                if type(value) is not int or value < 0:
+                    raise ValueError(f"invalid counter: {name}")
+                values[name] = value
+            values["records"] = 1
+            counts.update(values)
+            operations[op].update(values)
+    if not counts["records"]:
+        raise ValueError("empty journal")
+    return counts, operations
+
+
+def summarise(jobs, results):
+    summary = {}
+    total = collections.Counter()
+    for name, path in jobs:
+        conclusion = results.get(name, {})
+        if isinstance(conclusion, dict):
+            conclusion = conclusion.get("result")
+        try:
+            counts, operations = journal(path)
+        except (OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
+            summary[name] = {"coverage": "missing", "reason": str(error)}
+            continue
+        summary[name] = {
+            "coverage": "partial" if conclusion not in (None, "success") else "recorded",
+            "counts": dict(counts),
+            "operations": {op: dict(items) for op, items in operations.items()},
+        }
+        total.update(counts)
+    complete = bool(summary) and all(j["coverage"] == "recorded" for j in summary.values())
+    return {"schema": "llmlang-ci-cache-summary/v1", "complete": complete,
+            "jobs": summary, "total": dict(total)}
+
+
+def ratio(left, right):
+    return f"{left}/{right} ({left / right:.1%})" if right else "n/a"
+
+
+def metrics(c):
+    return (
+        c.get("records", 0), c.get("z3_started", 0),
+        c.get("package_rows", 0), c.get("local_rows", 0),
+        c.get("certificates_rechecked", 0), c.get("history_checks_avoided", 0),
+        c.get("package_checks_avoided", 0),
+        ratio(c.get("history_hits", 0), c.get("history_hits", 0) + c.get("history_misses", 0)),
+        ratio(c.get("package_checks_avoided", 0),
+              c.get("z3_started", 0) + c.get("history_checks_avoided", 0)),
+    )
+
+
+def markdown(summary):
+    lines = [
+        "## LLMLang verification cache",
+        "",
+        "| CI suite | Operations | Direct Z3 starts | Package rows | Local rows | Certificates rechecked | Z3 checks avoided by history | By package rows | History hit rate | Package share of direct Z3 starts + history savings |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name, row in summary["jobs"].items():
+        if row["coverage"] == "missing":
+            lines.append(f"| {name} | No journal | | | | | | | | |")
+        else:
+            label = name + (" (partial)" if row["coverage"] == "partial" else "")
+            lines.append("| " + " | ".join(map(str, (label, *metrics(row["counts"])))) + " |")
+    if summary["total"]:
+        label = "Total" if summary["complete"] else "Recorded subtotal (incomplete)"
+        lines.append("| " + " | ".join(map(str, (label, *metrics(summary["total"])))) + " |")
+    lines += [
+        "",
+        "Scope: instrumented LLMLang workspace verify/commit and native build verification in these suites. "
+        "Other CI jobs do not use this runtime cache. Direct Z3 checks exclude Boogie subprocesses; "
+        "the history hit rate is admitted lookups divided by attempted history lookups, "
+        "not a percentage of every CI check. Missing journals are not zeros.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--job", action="append", required=True, metavar="NAME=JOURNAL")
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    jobs = [(name, Path(path)) for name, path in (job.split("=", 1) for job in args.job)]
+    result = summarise(jobs, json.loads(os.environ.get("CI_JOB_RESULTS", "{}")))
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(markdown(result), end="")
+    if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary_path, "a", encoding="utf-8") as stream:
+            stream.write(markdown(result))
+
+
+if __name__ == "__main__":
+    main()

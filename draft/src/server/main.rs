@@ -350,6 +350,7 @@ fn cache_stats_schema() -> Value {
     let count = || json!({"type": "integer", "minimum": 0});
     let lookups = || record(&[("hits", count()), ("misses", count())], &[], false);
     record(&[
+        ("direct_z3_checks_started", count()),
         ("generation", lookups()),
         ("verdicts", lookups()),
         ("certificates", record(&[("generated", count()), ("replayed", count())], &[], false)),
@@ -358,6 +359,8 @@ fn cache_stats_schema() -> Value {
             ("local_rows", count()),
             ("certificates_rechecked", count()),
             ("solver_checks_avoided", count()),
+            ("package_solver_checks_avoided", count()),
+            ("lookups", lookups()),
         ], &[], false)),
     ], &[], false)
 }

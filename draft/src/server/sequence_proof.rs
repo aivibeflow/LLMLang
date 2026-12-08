@@ -2839,6 +2839,9 @@ pub(super) fn solve(
                     receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
                 })
             });
+            if history_candidate.is_some() {
+                super::cache_stats::history_lookup(cache_hit);
+            }
             let result = if cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
                 cache.reuse(key, |row| (row == json!({"status":"VERIFIED"})).then_some(())).is_some()
             }) {

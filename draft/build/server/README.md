@@ -121,6 +121,19 @@ python3 -B draft/build/server/tests/package_certificates_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Whole-CI cache statistics
+
+Set `LLMLANG_CI_CACHE_JOURNAL` to an output file to record one
+cache-statistics event per workspace verification and native build
+verification. Required CI combines its three live server suites; the
+independent optional process-case workflow reports separately. The
+workflow summary and `llmlang-ci-cache-summary` artifact keep package
+and local hits separate. A missing journal or failed suite makes the
+total incomplete. The hit rate counts admitted run-history lookups
+against actual attempts; unrelated checks and fixtures in other CI
+suites are not a denominator. Direct Z3 starts exclude Boogie batches.
+Recording and summarizing diagnostic counters do not gate merging.
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation

@@ -10,6 +10,8 @@ permissions:
 jobs:
   native-concurrency:
     runs-on: ubuntu-24.04
+    env:
+      LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -35,3 +37,11 @@ jobs:
           name: llmlang-native-concurrency-timings
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore
+      - name: Save verification cache counters
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-cache-statistics-llmlang-native-concurrency
+          path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          if-no-files-found: warn

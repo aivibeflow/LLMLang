@@ -305,6 +305,9 @@ fn prove_with_certificate(
             }
             false
         }));
+        if history.is_some() {
+            super::cache_stats::history_lookup(hit);
+        }
         if hit || candidate.replay(result) {
             result["status"] = json!("VERIFIED");
             result["solver_check"] = json!(false);
