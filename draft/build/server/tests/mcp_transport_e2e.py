@@ -189,6 +189,12 @@ def check_manager(executable, state):
         assert result.returncode == 0, result.stderr
         first = read_endpoint(state)
         assert endpoint_alive(first), first
+        if sys.platform == "darwin":
+            # A live PID with a different process start time must not be adopted.
+            stale = dict(first, darwin_process_start_us=first["darwin_process_start_us"] + 1)
+            assert not endpoint_alive(stale), stale
+            stale.pop("darwin_process_start_us")
+            assert not endpoint_alive(stale), stale
         assert first["token"], first
         assert first["store"] == "memory", first
         assert first["token"] not in result.stdout + result.stderr, "The token must never be printed"

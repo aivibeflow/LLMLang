@@ -1,4 +1,4 @@
-//! Lower a package to a temporary Rust translation unit for Linux x86-64.
+//! Lower a package to a temporary Rust translation unit for a native target.
 
 use super::{
     builtin::{self, atomic, c_pointer_intrinsic, cpu_feature, errno, host_thread,
@@ -152,7 +152,7 @@ pub(super) fn matches_syscall(
 }
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
-    Ok(row.get("c_import").is_some() || is_syscall_wrapper(owner, row)
+    Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
         || (owner == BUILTIN
             && builtin::find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
                 name == builtin::SYSCALL || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(errno::PREFIX)
@@ -189,6 +189,7 @@ pub(super) type Target<'a> = (&'a str, &'a str);
 pub(super) const SLICE_LEN: &str = "slice::len";
 
 pub(super) const LINUX_X86_64: Target<'static> = ("x86_64", "linux");
+pub(super) const MACOS_AARCH64: Target<'static> = ("aarch64", "macos");
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
 pub(super) struct InterfacePin {
@@ -435,7 +436,7 @@ pub(super) fn call_spelling(path: &syn::Path) -> String {
 struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
-    resource_boundaries: BTreeMap<String, super::native_resource::Operation>,
+    resource_boundaries: BTreeMap<String, BTreeSet<super::native_resource::Operation>>,
     callable_parameters: BTreeSet<String>,
     catalog: Option<&'a Catalog>,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
@@ -1128,13 +1129,14 @@ impl VisitMut for SourceCalls<'_> {
                         visit_mut::visit_expr_struct_mut(self, record);
                         let source = Operation::acquisition_source(&call.args[1])
                             .expect("validated resource acquisition");
-                        self.resource_boundaries.insert(source, operation);
+                        self.resource_boundaries.entry(source).or_default().insert(operation);
                         self.visit_expr_mut(&mut call.args[1]);
                     }
                     Operation::Get => self.visit_expr_mut(&mut call.args[0]),
                     Operation::Release => {
-                        self.resource_boundaries.insert("linux::syscalls::close".into(), operation);
-                        self.resource_boundaries.insert("syscalls::close".into(), operation);
+                        let source = Operation::release_source(&call.args[1])
+                            .expect("validated resource release");
+                        self.resource_boundaries.entry(source).or_default().insert(operation);
                         for argument in &mut call.args {
                             self.visit_expr_mut(argument);
                         }
@@ -1737,7 +1739,7 @@ fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::Function
         || typed.get("type_parameters").is_some()
         || typed["safety"] != "safe"
         || typed["result"] != "I64"
-        || callee.get("c_import").is_some()
+        || llmlang_spg::is_c_import(callee)
     {
         return false;
     }
@@ -1931,6 +1933,7 @@ fn resolve_source(
             return Err(validation("await requires an async computation"));
         }
     }
+    let mut resource_boundaries = source.resource_boundaries;
     for (source_name, binding) in interface_calls(source.names, catalog)? {
         let ((binding_arch, binding_os), implementation) = binding.select(target, &package.tables["functions"])?;
         let (namespace, name) = binding.pin.name.rsplit_once('.').unwrap();
@@ -1946,14 +1949,31 @@ fn resolve_source(
         if implicit_resource_cleanup(package, callee)? {
             return Err(validation("resource cleanup is called only by destruction"));
         }
-        if let Some(operation) = source.resource_boundaries.get(&source_name) {
-            if !is_syscall_wrapper(namespace, callee) {
-                return Err(validation("resource ownership requires a native syscall provider"));
+        if let Some(operations) = resource_boundaries.remove(&source_name) {
+            use super::native_resource::Operation;
+            if operations.len() != 1 {
+                return Err(validation("a descriptor boundary must have one ownership effect"));
             }
-            let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
-            super::syscall_contracts::resource_boundary(
-                &bindings.syscall_contracts, package, callee, target, &primitive, name, *operation,
-            )?;
+            let operation = operations.first().expect("recorded resource operation");
+            if let Some(import) = c_abi::import_declaration(package, callee)? {
+                use llmlang_spg::CImportEffect;
+                let expected = match operation {
+                    Operation::Acquire => CImportEffect::AcquireDescriptor,
+                    Operation::Release => CImportEffect::CloseDescriptor,
+                    Operation::Get => unreachable!("resource get has no external boundary"),
+                };
+                if import.effect != Some(expected) || callee["provided_contract_hash"] != contract.as_str() {
+                    return Err(validation("resource operation requires the exact C import with a matching ownership effect"));
+                }
+            } else {
+                if !is_syscall_wrapper(namespace, callee) {
+                    return Err(validation("resource ownership requires a native syscall or C import with the declared ownership effect"));
+                }
+                let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
+                super::syscall_contracts::resource_boundary(
+                    &bindings.syscall_contracts, package, callee, target, &primitive, name, *operation,
+                )?;
+            }
         }
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
@@ -1982,7 +2002,7 @@ fn resolve_source(
                 && super::pointer_origin::scoped_access_contract(package, contract);
             let movable_stdio = movable && !movable_entry && source_name == "stdlib::io::stdin"
                 && namespace == "stdlib.io" && name == "stdin" && target == LINUX_X86_64
-                && callee.get("c_import").is_none()
+                && !llmlang_spg::is_c_import(callee)
                 && callee["provided_contract_hash"] == contract.as_str()
                 && super::native_resource::movable_stdio_result(package, &signature.typed)?;
             if !transfer_safe_operation && !scalar_identity && !scoped_errno_access && !movable_stdio {
@@ -1994,7 +2014,7 @@ fn resolve_source(
         {
             return Err(validation(format!("{source_name}: calls to unsafe functions require an unsafe block")));
         }
-        if callee.get("c_import").is_some()
+        if llmlang_spg::is_c_import(callee)
             && source.callable_kind != llmlang_spg::CallableKind::Synchronous
         {
             return Err(validation(format!(
@@ -2102,6 +2122,9 @@ fn resolve_source(
                 interface: binding.pin.clone(),
             }),
         });
+    }
+    if !resource_boundaries.is_empty() {
+        return Err(validation("resource operations require a selected interface binding"));
     }
     Ok((calls, resolved))
 }
@@ -3410,7 +3433,7 @@ fn cleanup_provider(
         || signature.typed["result"] != "Unit"
         || signature.typed.get("type_parameters").is_some()
         || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
-        || row.get("c_import").is_some()
+        || llmlang_spg::is_c_import(row)
         || requires_unsafe_call(&package.manifest.language_version, &signature.typed, row)
     {
         return Err(validation(format!(
@@ -3623,8 +3646,11 @@ pub(super) fn lower(
             let kinds = typed["parameters"].as_array().expect("parsed signature").iter()
                 .map(|parameter| &parameter["type"]).chain([&typed["result"]])
                 .cloned().collect::<Vec<_>>();
-            let key = (import.archive_sha256.clone(), import.symbol.clone());
-            if import_signatures.insert(key, kinds.clone()).is_some_and(|prior| prior != kinds) {
+            let scope = if target == MACOS_AARCH64 { None } else { import.archive_sha256.clone() };
+            let provider = (import.archive_sha256.clone(), import.library.clone());
+            let key = (scope, import.symbol.clone());
+            let declaration = (provider, kinds);
+            if import_signatures.insert(key, declaration.clone()).is_some_and(|prior| prior != declaration) {
                 return Err(validation(format!("conflicting C import signatures for {}", import.symbol)));
             }
             source.push_str(&c_abi::emit_import(package, row, &import, public_sources.contains(&implementation))?.to_string());
@@ -3768,13 +3794,13 @@ pub(super) fn lower(
         });
         resolved_calls.insert(implementation, resolved);
     }
-    let freestanding = main.is_some() && requirements.freestanding();
+    let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();
     if freestanding {
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
-    if llmlang_spg::supports_simd(&package.manifest.language_version) {
+    if target == LINUX_X86_64 && llmlang_spg::supports_simd(&package.manifest.language_version) {
         translation_unit.push_str(include_str!("native_simd.rs"));
     }
     if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
@@ -3800,7 +3826,7 @@ pub(super) fn lower(
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
     }
-    if llmlang_spg::float_kind(&package.manifest.language_version, "F80").is_some() {
+    if target == LINUX_X86_64 && llmlang_spg::float_kind(&package.manifest.language_version, "F80").is_some() {
         translation_unit.push_str(include_str!("native_f80.rs"));
     }
     if package.manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION {
@@ -3856,21 +3882,23 @@ pub(super) fn lower(
 }
 
 pub(super) fn compile(
-    output: &Output, artifact: &Path, c_shared: bool, optimize: bool,
+    output: &Output, artifact: &Path, target: Target<'_>, c_shared: bool, optimize: bool,
     native_archives: &BTreeMap<String, PathBuf>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
-    let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path())?;
+    let link_inputs = c_abi::stage_archives(&output.imports, native_archives, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);
-    compiler.current_dir(directory.path()).args([
+    compiler.current_dir(directory.path()).envs(&link_inputs.environment).args([
         "--edition=2021",
         "--target",
-        "x86_64-unknown-linux-gnu",
-        "-C",
-        "target-cpu=x86-64",
+        match target {
+            LINUX_X86_64 => "x86_64-unknown-linux-gnu",
+            MACOS_AARCH64 => "aarch64-apple-darwin",
+            _ => return Err(invalid("unsupported native compiler target")),
+        },
         "--crate-name",
         "llmlang_native",
         "--crate-type",
@@ -3878,16 +3906,19 @@ pub(super) fn compile(
         "-C",
         "overflow-checks=yes",
     ]);
-    if !archives.is_empty() {
+    if target == LINUX_X86_64 {
+        compiler.args(["-C", "target-cpu=x86-64"]);
+    }
+    if !link_inputs.static_libraries.is_empty() {
         compiler.arg("-L").arg(directory.path());
-        for archive in archives {
+        for archive in link_inputs.static_libraries {
             compiler.arg("-l").arg(format!("static={archive}"));
         }
         if c_shared {
             compiler.args(["-C", "link-arg=-Wl,-z,defs"]);
         }
     }
-    if output.executable {
+    if output.executable && target == LINUX_X86_64 {
         compiler.args(["-C", "debuginfo=2"]);
     }
     if output.stackful {
@@ -4207,11 +4238,11 @@ mod tests {
             "resource::acquire(Record { data: 0 }, unsafe { other::openat(df, path, flags, mode) })",
         )
         .unwrap();
-        assert!(Operation::Acquire.validate(&foreign).is_err());
+        assert!(Operation::Acquire.validate(&foreign).is_ok());
         let foreign_release = syn::parse_str::<syn::ExprCall>(
             "resource::release(resource, |fd| unsafe { other::close(fd) })",
         )
         .unwrap();
-        assert!(Operation::Release.validate(&foreign_release).is_err());
+        assert!(Operation::Release.validate(&foreign_release).is_ok());
     }
 }

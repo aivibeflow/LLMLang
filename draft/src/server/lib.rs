@@ -620,21 +620,29 @@ impl Server {
                 for (key, row) in rows {
                     let stored = package
                         .tables
-                        .get_mut(table)
-                        .unwrap()
+                        .entry(table.clone())
+                        .or_default()
                         .entry(key.clone())
                         .or_insert_with(|| row.clone());
-                    // Contracts share behavior identity across packages. Keep the
-                    // first package's request and review metadata in the combined view.
-                    if stored != row
-                        && !(table == "contracts"
-                            && stored["contract_kind"] == row["contract_kind"]
-                            && stored["state_signature"] == row["state_signature"])
-                    {
-                        return Err(conflict(format!(
-                            "conflicting dependency row {table}/{key}"
-                        )));
+                    if stored == row {
+                        continue;
                     }
+                    // Keep the first package's request and review metadata for equivalent contracts.
+                    if table == "contracts"
+                        && stored["contract_kind"] == row["contract_kind"]
+                        && stored["state_signature"] == row["state_signature"]
+                    {
+                        continue;
+                    }
+                    if table == "functions"
+                        && llmlang_spg::same_imported_function(stored, row).map_err(validation)?
+                    {
+                        if stored.get("c_import").is_some() && row.get("c_import").is_none() {
+                            *stored = row.clone();
+                        }
+                        continue;
+                    }
+                    return Err(conflict(format!("conflicting dependency row {table}/{key}")));
                 }
             }
         }
@@ -905,7 +913,7 @@ impl Server {
                 return Err(validation("libc interfaces require the exact matching builtin wrapper"));
             }
             let is_main = name == "main" || name == main;
-            if is_main && function.get("c_import").is_some() {
+            if is_main && llmlang_spg::is_c_import(function) {
                 return Err(validation("ordinary main cannot be a C import"));
             }
             if let Some(export) = program.native_export(interface_hash) {
@@ -1219,8 +1227,8 @@ impl Server {
             let contract = row["provided_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing provided contract"))?;
-            if let Some(import) = row.get("c_import") {
-                if changes::foreign_identity(&signature.typed, import, contract)? != *implementation {
+            if let Some(import) = package.c_import(row).map_err(validation)? {
+                if changes::foreign_identity(&signature.typed, import, contract, row.get("c_import").is_some())? != *implementation {
                     return Err(validation("C import implementation identity mismatch"));
                 }
                 continue;
@@ -1492,9 +1500,23 @@ impl Server {
                 }) || !has_prefix_rule {
                     continue;
                 }
-                let Some(native_read) = syscalls.read_prefix_assumption(implementation) else {
-                    continue;
-                };
+                use llmlang_spg::structure::ResourceProfile;
+                let premise = syscalls.read_prefix_assumption(implementation)
+                    .map(|boundary| (
+                        ResourceProfile::LinuxFileDescriptor, "syscall_contract_hash", boundary,
+                        proof_platform::Fact::LinuxX86_64Syscall,
+                    ))
+                    .or_else(|| boundaries.rows.iter().find(|boundary| {
+                        boundary["status"] == "ASSUMED"
+                            && boundary["target"] == json!({"arch": "aarch64", "os": "macos"})
+                            && boundary["primitive"] == "c_import"
+                            && boundary["primitive_contract"]["declaration"]["effect"] == "read_prefix"
+                            && syscall_contracts::records_call_from(boundary, implementation)
+                    }).map(|boundary| (
+                        ResourceProfile::DarwinFileDescriptor, "primitive_contract_hash", boundary,
+                        proof_platform::Fact::MacosAarch64DescriptorRead,
+                    )));
+                let Some((profile, premise_kind, native_read, fact)) = premise else { continue };
                 if !catalogs.interfaces.get(implementation).is_some_and(|catalog| {
                     native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
                 }) {
@@ -1507,8 +1529,16 @@ impl Server {
                     continue;
                 }
                 let row = &package.tables["functions"][implementation];
-                if let Some(proof) = read_prefix::check(package, row)? {
-                    prefix_proofs.insert(implementation, (proof, native_read));
+                let foreign_read = if profile == ResourceProfile::DarwinFileDescriptor {
+                    native::proof_call_names(&program.name, package, row, &catalogs)?
+                        .into_iter()
+                        .find_map(|(name, (implementation, _))|
+                            (native_read["implementation_hash"] == implementation.as_str()).then_some(name))
+                } else {
+                    None
+                };
+                if let Some(proof) = read_prefix::check(package, row, profile, foreign_read.as_deref())? {
+                    prefix_proofs.insert(implementation, (proof, premise_kind, native_read, fact));
                 }
             }
             let mut state_checks = BTreeSet::new();
@@ -1760,15 +1790,13 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some((proof, native_read)) = prefix_proofs.get(hash) {
-                        platform_premises.extend(proof_platform::Premise::from_check(
-                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall,
-                        ));
+                    if let Some((proof, premise_kind, native_read, fact)) = prefix_proofs.get(hash) {
+                        platform_premises.extend(proof_platform::Premise::from_check(hash, &check, *fact));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
                             check["rule_hash"] = rule["rule_hash"].clone();
                             check["predicate"] = json!(syscall_contracts::READ_PREFIX);
-                            check["syscall_contract_hash"] = native_read["syscall_contract_hash"].clone();
+                            check[*premise_kind] = native_read[*premise_kind].clone();
                             match proof {
                                 read_prefix::Proof::Proved => {
                                     check["status"] = json!("PROVED_UNDER_ASSUMPTION");
@@ -2399,10 +2427,11 @@ impl Server {
         }
         let target = match args.target.as_str() {
             "linux-x86_64" => native::LINUX_X86_64,
+            "macos-aarch64" => native::MACOS_AARCH64,
             _ => {
                 return Err(ServerError::new(
                     "UnsupportedProfile",
-                    "expected linux-x86_64",
+                    "expected linux-x86_64 or macos-aarch64",
                 ))
             }
         };
@@ -2410,9 +2439,12 @@ impl Server {
         let staged = area.path().join("program");
         let mut package = self.validate(program)?;
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
+        if target == native::MACOS_AARCH64 && (c_shared || args.runtime_profile == RuntimeProfile::Independent) {
+            return Err(ServerError::new("UnsupportedProfile", "macos-aarch64 requires a hosted native artifact"));
+        }
         let (output, header) =
             self.native_output_for(program, &mut package, target, c_shared, args.runtime_profile)?;
-        let runtime = native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
+        let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -2425,6 +2457,8 @@ impl Server {
             format!("libllmlang_{}{optimization}.so", args.snapshot_id)
         } else if executable {
             format!("{}-{}{optimization}", args.snapshot_id, args.target)
+        } else if target == native::MACOS_AARCH64 {
+            format!("libllmlang_{}-macos-aarch64{optimization}.rlib", args.snapshot_id)
         } else {
             format!("libllmlang_{}{optimization}.rlib", args.snapshot_id)
         };
@@ -2441,7 +2475,7 @@ impl Server {
             fs::rename(&runtime, &destination)?;
             response["runtime_provider"] = json!({"soname": soname, "artifact": destination});
         }
-        if executable {
+        if executable && target == native::LINUX_X86_64 {
             let debug = native::split_debug(&staged, &name)?;
             let destination = artifact.with_file_name(debug.file_name().unwrap());
             // Publish the content-addressed companion first so a previous build keeps its debug link.
@@ -2735,12 +2769,7 @@ fn check_state_layout(state: &State) -> Result<()> {
             .map(|workspace| &workspace.program),
     );
     for program in programs {
-        if !program
-            .tables
-            .keys()
-            .map(String::as_str)
-            .eq(llmlang_spg::TABLES)
-        {
+        if !llmlang_spg::valid_table_layout(&program.tables) {
             return Err(ServerError::new(
                 "UnsupportedProfile",
                 "server state uses another package table layout",
@@ -2887,19 +2916,38 @@ fn publish_new(staged: &Path, destination: &Path) -> Result<()> {
         .parent()
         .ok_or_else(|| invalid("missing package parent"))?;
     fs::create_dir_all(parent)?;
-    if let Err(error) = rustix::fs::renameat_with(
+    match rename_new(staged, destination) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+            Err(conflict("package destination already exists"))
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn rename_new(staged: &Path, destination: &Path) -> io::Result<()> {
+    rustix::fs::renameat_with(
         rustix::fs::CWD,
         staged,
         rustix::fs::CWD,
         destination,
         rustix::fs::RenameFlags::NOREPLACE,
-    ) {
-        if error == rustix::io::Errno::EXIST {
-            return Err(conflict("package destination already exists"));
-        }
-        return Err(io::Error::from(error).into());
+    ).map_err(io::Error::from)
+}
+
+#[cfg(target_os = "macos")]
+fn rename_new(staged: &Path, destination: &Path) -> io::Result<()> {
+    use std::{ffi::CString, os::unix::ffi::OsStrExt};
+
+    let staged = CString::new(staged.as_os_str().as_bytes())?;
+    let destination = CString::new(destination.as_os_str().as_bytes())?;
+    // Both path pointers are terminated and valid for the synchronous call.
+    if unsafe { libc::renamex_np(staged.as_ptr(), destination.as_ptr(), libc::RENAME_EXCL) } == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
     }
-    Ok(())
 }
 
 #[derive(Deserialize)]

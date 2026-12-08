@@ -150,10 +150,13 @@ function recordOutput(endpoint, row) {
   const {canonicalBody} = row;
   const body = element("section", undefined, "record-output function-body");
   body.append(element("h4", "Canonical body"));
-  if (typeof canonicalBody === "string" && canonicalBody.length) {
-    const source = element("pre");
-    source.append(element("code", canonicalBody));
-    body.append(source);
+  const source = typeof canonicalBody === "string" ? canonicalBody : canonicalBody?.source;
+  if (typeof source === "string" && source.length) {
+    const code = element("pre");
+    code.append(element("code", source));
+    body.append(code);
+  } else if (canonicalBody?.foreign) {
+    body.append(element("pre", jsonText(canonicalBody.foreign)));
   } else {
     body.append(element("p", "No canonical body.", "empty"));
   }

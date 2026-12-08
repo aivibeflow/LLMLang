@@ -1,4 +1,4 @@
-"""Publish the Linux x86-64 stdlib.io package over the merged syscalls package.
+"""Publish hosted stdlib.io for Linux x86-64 or Apple Silicon.
 
 Run against a daemon through the bundled client's daemon manager:
 `stdlib_io_packages.py --state-dir PATH --server BIN` ensures a daemon for
@@ -15,10 +15,14 @@ the integration suites.
 """
 
 import argparse
+from hashlib import sha256
 
 from decimal_package import stdlib_decimal_declarations
 import json
+import os
 from pathlib import Path
+import subprocess
+import tempfile
 
 from mcp_client import connect_state_dir
 
@@ -32,6 +36,10 @@ DEPENDENCIES = {
 }
 
 TARGET = {"arch": "x86_64", "os": "linux"}
+DARWIN_TARGET = {"arch": "aarch64", "os": "macos"}
+DARWIN_VERSION = "0.9.41-macos-aarch64"
+DARWIN_BOUNDARY_VERSION = "0.2.1"
+DARWIN_BUILTIN_VERSION = "0.4.32"
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
 UNSIGNED_ABS_BODY = """{
@@ -686,23 +694,88 @@ def standard_stream_body(fd, access):
 }}"""
 
 
-def bodies():
+def darwin_error_mapping(expression):
+    errors = {
+        -1: "InvalidInput", -2: "InvalidAccess", -3: "NotFound", -4: "AlreadyExists",
+        -5: "PermissionDenied", -6: "NotRegularFile", -7: "Interrupted",
+        -8: "StorageFull", -9: "Unsupported",
+    }
+
+    arms = "\n".join(f"        {code}i64 => constant::stdlib::IoError::{name},"
+                     for code, name in errors.items())
+    return f"match {expression} {{\n{arms}\n        _ => constant::stdlib::IoError::Other,\n    }}"
+
+
+def darwin_open_body():
+    return f"""{{
+    if options.access == constant::stdlib::FileAccess::ReadOnly
+        && (options.creation != constant::stdlib::FileCreation::OpenExisting || options.truncate || options.append)
+    {{
+        return Err(constant::stdlib::IoError::InvalidInput);
+    }}
+    let access = match options.access {{
+        constant::stdlib::FileAccess::ReadOnly => 0i32,
+        constant::stdlib::FileAccess::WriteOnly => 1i32,
+        constant::stdlib::FileAccess::ReadWrite => 2i32,
+    }};
+    let creation = match options.creation {{
+        constant::stdlib::FileCreation::OpenExisting => 0i32,
+        constant::stdlib::FileCreation::OpenOrCreate => 4i32,
+        constant::stdlib::FileCreation::CreateNew => 12i32,
+    }};
+    let truncate = if options.truncate {{ 16i32 }} else {{ 0i32 }};
+    let append = if options.append {{ 32i32 }} else {{ 0i32 }};
+    let flags = access | creation | truncate | append;
+    match resource::acquire(
+        record::stdlib::File {{ access: options.access }},
+        unsafe {{ darwin_io::open(path, flags) }},
+    ) {{
+        Ok(file) => Ok(file),
+        Err(error) => Err({darwin_error_mapping('error')}),
+    }}
+}}"""
+
+
+def darwin_stream_body(fd, access):
+    return f"""{{
+    match resource::acquire(
+        record::stdlib::File {{ access: constant::stdlib::FileAccess::{access} }},
+        unsafe {{ darwin_io::stream({fd}i32) }},
+    ) {{
+        Ok(file) => Ok(file),
+        Err(error) => Err({darwin_error_mapping('error')}),
+    }}
+}}"""
+
+
+def bodies(*, darwin=False):
+    map_error = darwin_error_mapping if darwin else error_mapping
+    stream_body = darwin_stream_body if darwin else standard_stream_body
+    read_call = ("darwin_io::read(resource::get(file), dst)" if darwin else
+                 "syscalls::read(resource::get(file) as U32, dst, count)")
+    write_call = ("darwin_io::write(resource::get(file), src)" if darwin else
+                  "syscalls::write(resource::get(file) as U32, src, count)")
+    seek_call = ("darwin_io::seek(resource::get(file), offset, origin)" if darwin else
+                 "syscalls::lseek(resource::get(file) as U32, offset, origin)")
+    close_call = "darwin_io::close(fd)" if darwin else "syscalls::close(fd)"
+    origin_type = "i32" if darwin else "u32"
     # The published ABI maps seek errors with more context than other calls.
     seek_errors = """\
         -22i64 | -75i64 => constant::stdlib::IoError::InvalidInput,
         -29i64 => constant::stdlib::IoError::Unsupported,
 """
+    seek_error = map_error("position") if darwin else error_mapping("position", seek_errors)
     return {
-        "open": open_body(),
-        "stdin": standard_stream_body(0, "ReadOnly"),
-        "stdout": standard_stream_body(1, "WriteOnly"),
-        "stderr": standard_stream_body(2, "WriteOnly"),
+        "open": darwin_open_body() if darwin else open_body(),
+        "stdin": stream_body(0, "ReadOnly"),
+        "stdout": stream_body(1, "WriteOnly"),
+        "stderr": stream_body(2, "WriteOnly"),
         "read": f"""{{
     let count = slice::len(dst);
     if count == 0 {{ return Ok(constant::stdlib::ReadOutcome::EmptyRequest); }}
     if file.access == constant::stdlib::FileAccess::WriteOnly {{ return Err(constant::stdlib::IoError::InvalidAccess); }}
-    let result = unsafe {{ syscalls::read(resource::get(file) as U32, dst, count) }} as I64;
-    if result < 0i64 {{ return Err({error_mapping('result')}); }}
+    let result = unsafe {{ {read_call} }} as I64;
+    if result < 0i64 {{ return Err({map_error('result')}); }}
     if result == 0i64 {{ return Ok(constant::stdlib::ReadOutcome::Eof); }}
     Ok(constant::stdlib::ReadOutcome::Bytes(result as U64))
 }}""",
@@ -710,8 +783,8 @@ def bodies():
     let count = slice::len(src);
     if count == 0 {{ return Ok(0u64); }}
     if file.access == constant::stdlib::FileAccess::ReadOnly {{ return Err(constant::stdlib::IoError::InvalidAccess); }}
-    let result = unsafe {{ syscalls::write(resource::get(file) as U32, src, count) }} as I64;
-    if result < 0i64 {{ return Err({error_mapping('result')}); }}
+    let result = unsafe {{ {write_call} }} as I64;
+    if result < 0i64 {{ return Err({map_error('result')}); }}
     if result == 0i64 {{ return Err(constant::stdlib::IoError::WriteZero); }}
     Ok(result as U64)
 }}""",
@@ -719,24 +792,24 @@ def bodies():
     let (offset, origin) = match from {{
         constant::stdlib::SeekFrom::Start(offset) => {{
             if offset > 9223372036854775807u64 {{ return Err(constant::stdlib::IoError::InvalidInput); }}
-            (offset as I64, 0u32)
+            (offset as I64, 0{origin_type})
         }},
-        constant::stdlib::SeekFrom::Current(offset) => (offset, 1u32),
-        constant::stdlib::SeekFrom::End(offset) => (offset, 2u32),
+        constant::stdlib::SeekFrom::Current(offset) => (offset, 1{origin_type}),
+        constant::stdlib::SeekFrom::End(offset) => (offset, 2{origin_type}),
     }};
-    let position = unsafe {{ syscalls::lseek(resource::get(file) as U32, offset, origin) }} as I64;
-    if position < 0i64 {{ return Err({error_mapping('position', seek_errors)}); }}
+    let position = unsafe {{ {seek_call} }} as I64;
+    if position < 0i64 {{ return Err({seek_error}); }}
     Ok(position as U64)
 }}""",
         "close": f"""{{
     let mut file = file;
-    let status = resource::release(&mut file, |fd| unsafe {{ syscalls::close(fd) }});
-    if status < 0i64 {{ return Err({error_mapping('status')}); }}
+    let status = resource::release(&mut file, |fd| unsafe {{ {close_call} }});
+    if status < 0i64 {{ return Err({map_error('status')}); }}
     Ok(())
 }}""",
-        "dispose": """{
-    let _ = resource::release(self, |fd| unsafe { syscalls::close(fd) });
-}""",
+        "dispose": f"""{{
+    let _ = resource::release(self, |fd| unsafe {{ {close_call} }});
+}}""",
         "read_exact": """{
     let mut transferred = 0u64;
     let length = slice::len(dst) as U64;
@@ -808,7 +881,46 @@ def value_declarations():
                "expected_structure": None}
 
 
-def operations():
+def build_darwin_archive(archive):
+    source = DRAFT / "packages" / "stdlib" / "native" / "darwin_io.c"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="llmlang-darwin-io-") as directory:
+        obj = Path(directory) / "darwin_io.o"
+        subprocess.run(["clang", "-arch", "arm64", "-O2", "-c", source, "-o", obj], check=True)
+        subprocess.run(["ar", "crs", archive, obj], check=True,
+                       env={**os.environ, "ZERO_AR_DATE": "1"})
+
+
+def darwin_boundary_declarations(version, archive_sha256):
+    plain = {"local": "plain"}
+    yield {"op": "set_version", "version": version, "expected_version": None}
+    yield {"op": "put_contract", "id": "plain", "rules": []}
+    yield {"op": "put_import", "id": "darwin_provider", "provider": {
+        "abi": "macos-aarch64-c", "linkage": "static_archive", "archive_sha256": archive_sha256,
+    }}
+    for effect in ("acquire_descriptor", "close_descriptor", "read_prefix"):
+        yield {"op": "put_contract", "id": effect, "rules": [{"kind": "foreign_effect", "predicate": effect}]}
+    for name, parameters, effect in (
+        ("open", "path: ByteSlice, flags: I32", "acquire_descriptor"),
+        ("stream", "fd: I32", "acquire_descriptor"),
+        ("read", 'fd: I32, dst: "&mut [U8]"', "read_prefix"),
+        ("write", 'fd: I32, src: "&[U8]"', None),
+        ("seek", "fd: I32, offset: I64, origin: I32", None),
+        ("close", "fd: I32", "close_descriptor"),
+    ):
+        interface = f"{name}_interface"
+        contract = {"local": effect} if effect else plain
+        yield {"op": "put_function", "id": name, "signature": f"unsafe ({parameters}) -> AbiResult",
+               "canonical_body": {"foreign": {"import": {"local": "darwin_provider"},
+                                             "symbol": f"llmlang_darwin_{name}"}},
+               "provided_contract": contract, **DARWIN_TARGET}
+        yield {"op": "put_interface", "id": interface, "name": f"darwin_io.{name}", "public_contract": contract}
+        yield {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
+               "expected_implementation": None, **DARWIN_TARGET}
+
+
+def operations(*, target=TARGET, version=VERSION, dependencies=DEPENDENCIES):
+    darwin = target == DARWIN_TARGET
     signature = {
         "stdin": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
         "stdout": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
@@ -824,20 +936,20 @@ def operations():
     }
     plain = {"local": "plain"}
     declarations = [
-        {"op": "set_version", "version": VERSION, "expected_version": None},
+        {"op": "set_version", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_contract", "id": "read_prefix", "rules": [
             {"kind": "ensures", "predicate": "read_writes_prefix(dst)"},
         ]},
         *({"op": "pin_dependency", "name": name, "version": version, "expected_version": None}
-          for name, version in DEPENDENCIES.items()),
+          for name, version in dependencies.items()),
         {"op": "put_structure", "id": "file", "name": "stdlib.File", "parents": [],
          "fields": [{"name": "fd", "type": "I32"},
                     {"name": "access", "type": {"constant_hash": {"local": "FileAccess"}}}],
          "copy_policy": "forbidden", "cleanup": "dispose",
-         "resource": {"field": "fd", "profile": "linux_file_descriptor"}},
+         "resource": {"field": "fd", "profile": "darwin_file_descriptor" if darwin else "linux_file_descriptor"}},
         {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": "file"},
-         "expected_structure": None, **TARGET},
+         "expected_structure": None, **target},
         *value_declarations(),
         *position_declarations(),
         *first_byte_declarations("stdlib"),
@@ -859,18 +971,19 @@ def operations():
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]
-    for name, body in bodies().items():
-        interface = f"{name}_interface"
+    for name, body in bodies(darwin=darwin).items():
+        implementation = f"io_{name}"
+        interface = f"{implementation}_interface"
         contract = {"local": "read_prefix"} if name == "read" else plain
         declarations.extend([
-            {"op": "put_function", "id": name, "signature": f"safe {signature[name]}",
+            {"op": "put_function", "id": implementation, "signature": f"safe {signature[name]}",
              "canonical_body": body,
-             "provided_contract": contract, **TARGET},
+             "provided_contract": contract, **target},
             {"op": "put_interface", "id": interface,
              "name": f"stdlib.File.{name}" if name == "dispose" else f"stdlib.io.{name}",
              "public_contract": contract},
-            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
-             "expected_implementation": None, **TARGET},
+            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": implementation},
+             "expected_implementation": None, **target},
         ])
     # Preserve the portable helpers from stdlib 0.6.3.
     for name, signature, body in (
@@ -909,7 +1022,24 @@ def publish_declarations(call, name, version, declarations):
     })
 
 
-def publish(call):
+def publish(call, target="linux-x86_64", *, archive=None):
+    if target == "macos-aarch64":
+        if archive is None:
+            raise ValueError("macOS stdlib.io needs the Darwin provider archive")
+        archive = Path(archive).resolve(strict=True)
+        digest = sha256(archive.read_bytes()).hexdigest()
+        builtin = call("import_package", {"path": str(DRAFT / "packages" / "builtin")})
+        if builtin["version"] != DARWIN_BUILTIN_VERSION:
+            raise RuntimeError(f"expected builtin version {DARWIN_BUILTIN_VERSION}, got {builtin['version']}")
+        boundary_version = f"{DARWIN_BOUNDARY_VERSION}-{digest}"
+        boundary = publish_declarations(call, "darwin_io", boundary_version,
+                                        list(darwin_boundary_declarations(boundary_version, digest)))
+        dependency = {"builtin": DARWIN_BUILTIN_VERSION, "darwin_io": boundary["version"]}
+        version = f"{DARWIN_VERSION}-{digest}"
+        result = publish_declarations(call, "stdlib", version, operations(
+            target=DARWIN_TARGET, version=version, dependencies=dependency,
+        ))
+        return {**result, "boundary_path": boundary["package_path"], "native_archives": {digest: str(archive)}}
     for name, version in DEPENDENCIES.items():
         dependency = call("import_package", {"path": str(DRAFT / "packages" / name)})
         if dependency["version"] != version:
@@ -924,8 +1054,16 @@ def main():
                         help="server state directory whose daemon to ensure and use")
     parser.add_argument("--server", metavar="PATH",
                         help="llmlang-server binary used by --state-dir to start a daemon")
+    parser.add_argument("--target", choices=("linux-x86_64", "macos-aarch64"), default="linux-x86_64")
+    parser.add_argument("--archive", type=Path, help="Darwin provider archive to use or create")
     args = parser.parse_args()
-    with connect_state_dir(args.state_dir, args.server) as client:
+    if args.target == "macos-aarch64":
+        if args.archive is None:
+            parser.error("--archive is required for macos-aarch64")
+        args.archive = args.archive.resolve()
+        if not args.archive.exists():
+            build_darwin_archive(args.archive)
+    with connect_state_dir(args.state_dir, args.server, timeout=300) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             result = json.loads(reply["content"][0]["text"])
@@ -933,7 +1071,7 @@ def main():
                 raise RuntimeError(f"{name}: {result}")
             return result
 
-        print(json.dumps(publish(call), indent=2))
+        print(json.dumps(publish(call, args.target, archive=args.archive), indent=2))
 
 
 if __name__ == "__main__":

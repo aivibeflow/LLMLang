@@ -30,6 +30,9 @@ proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 syn = { version = "2", features = ["full", "visit-mut"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+
 # Solver fingerprints hash the full executable and its loaded libraries.
 [profile.dev.package.sha2]
 opt-level = 3
