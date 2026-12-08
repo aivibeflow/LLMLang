@@ -2619,7 +2619,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
     from exact_parent_layout_target import check_exact_parent_layout
     from exact_layout_target import check_exact_layouts
     from exact_managed_transfer_target import check_exact_managed_transfer
-    from exact_private_observation_target import check_exact_parent_observation, check_exact_private_observation
+    from exact_private_observation_target import (
+        check_exact_parent_observation, check_exact_private_observation,
+        check_exact_transitive_parent_observation,
+    )
     from exact_state_contract_target import check_exact_state_contracts
     from managed_layout_migration import check_managed_layout_migration
 
@@ -2632,6 +2635,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_exact_composed_construction, executable, Path(directory))
     run_timing.scenario(check_exact_private_observation, executable, Path(directory))
     run_timing.scenario(check_exact_parent_observation, executable, Path(directory))
+    run_timing.scenario(check_exact_transitive_parent_observation, executable, Path(directory))
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
     run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
 

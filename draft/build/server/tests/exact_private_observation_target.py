@@ -243,24 +243,46 @@ int main(void)
                 subprocess.run([probe], check=True, timeout=10)
 
 
-def check_exact_parent_observation(executable, root):
+def check_exact_transitive_parent_observation(executable, root):
+    transitive = root / "transitive-parent"
+    transitive.mkdir()
+    check_exact_parent_observation(executable, transitive, transitive=True)
+
+
+def check_exact_parent_observation(executable, root, *, transitive=False):
     plain = {"op": "put_contract", "id": "plain", "rules": []}
     bases = record("parent", "Parent", [("balance", "I64")], attached=local("parent_rules"))
     parents = ("left", "right")
-    owner = record("owner", "ParentOwner", [], [(name, local("parent_layout")) for name in parents],
+    paths = {name: [name, "base"] if transitive else [name] for name in parents}
+    fields = {name: ".".join([*path, "balance"]) for name, path in paths.items()}
+    write_path = [*paths["left"], "balance"]
+    branch = []
+    if transitive:
+        branch = record("branch", "Branch", [], [("base", local("parent_layout"))], attached=local("branch_rules"))
+        branch[0]["parents"] = [{"name": "base", "struct_impl_hash": local("parent")}]
+        branch.insert(0, contract("branch_rules", "structure", [{"name": "self", "shape": {"fields": [
+            {"path": ["base", "balance"], "type": "I64"},
+        ]}}], [rule("invariant", "operation_exit", binary(
+            "ne", {**field("balance"), "path": ["base", "balance"]}, {"op": "int", "value": 55},
+        ))]))
+    parent_kind = "branch" if transitive else "parent"
+    owner = record("owner", "ParentOwner", [], [(name, local(f"{parent_kind}_layout")) for name in parents],
                    attached=local("owner_rules"))
-    owner[0]["parents"] = [{"name": name, "struct_impl_hash": local("parent")} for name in parents]
+    owner[0]["parents"] = [{"name": name, "struct_impl_hash": local(parent_kind)} for name in parents]
 
     def at(name, state="current"):
-        return {**field("balance", state), "path": [name, "balance"]}
+        return {**field("balance", state), "path": [*paths[name], "balance"]}
+
+    def parent_value(balance):
+        base = f"record::{PACKAGE}::Parent {{ balance: {balance}i64 }}"
+        return f"record::{PACKAGE}::Branch {{ base: {base} }}" if transitive else base
 
     def call_body(observer, required, next_balance, mutable=True):
         borrow = "&mut" if mutable else "&"
         return f"""{{ let mut value = record::{PACKAGE}::ParentOwner {{
-            left: record::{PACKAGE}::Parent {{ balance: 42i64 }},
-            right: record::{PACKAGE}::Parent {{ balance: 60i64 }},
+            left: {parent_value(42)}, right: {parent_value(60)},
         }};
-        let parent = {borrow} value.left;
+        let parent = {borrow} value.{".".join(paths["left"])};
         parent.balance = {next_balance}i64;
         call("{observer}", "{required}", value) }}"""
 
@@ -272,15 +294,15 @@ def check_exact_parent_observation(executable, root):
                 {"path": ["balance"], "type": "I64"},
             ]}}], [rule("invariant", "operation_exit", binary("ge", field("balance"), ZERO))]),
             contract("owner_rules", "structure", [{"name": "self", "shape": {"fields": [
-                {"path": [name, "balance"], "type": "I64"} for name in parents
+                {"path": [*paths[name], "balance"], "type": "I64"} for name in parents
             ]}}], [
                 rule("invariant", "operation_exit", binary("le", at("left"), at("right"))),
                 rule("transition", "write", binary("le", at("left", "after"),
                      binary("add", at("left", "before"), {"op": "int", "value": 20}))),
             ]),
-            *bases, *owner,
+            *bases, *branch, *owner,
             {"op": "put_function", "id": "parent_observer", "signature": f"(value: Structure<{PACKAGE}.ParentOwner>) -> I64",
-             "canonical_body": "{ value.left.balance }", "provided_contract": local("plain"), **SCOPE},
+             "canonical_body": f"{{ value.{fields['left']} }}", "provided_contract": local("plain"), **SCOPE},
         ]))
         ids = declared["identities"]
         observer, required = ids["parent_observer"], ids["plain"]
@@ -293,22 +315,27 @@ def check_exact_parent_observation(executable, root):
         assert verified["report"]["ok"] and not verified["failures"], verified
         checks = verified["report"]["report"]["state_construction_checks"]
         observed = {tuple(row["component_path"]): row for row in checks if row["check_boundary"] == "observation"}
-        assert observed.keys() == {(), ("left",), ("right",)}, observed
-        for path, row in observed.items():
-            kind = "parent" if path else "owner"
+        types = {(): "owner", **{tuple(paths[name]): "parent" for name in parents}}
+        if transitive:
+            types.update({(name,): "branch" for name in parents})
+        assert observed.keys() == types.keys(), observed
+        for path, kind in types.items():
+            row = observed[path]
             assert row["status"] == "VERIFIED" and row["implementation_hash"] == authored["identities"]["parent_read"], row
             assert row["type_hash"] == ids[f"{kind}_type"] and row["layout_hash"] == ids[f"{kind}_layout"], row
             assert row["contract_hash"] == ids[f"{kind}_rules"], row
             assert row["root_type_hash"] == ids["owner_type"] and row["root_layout_hash"] == ids["owner_layout"], row
             assert (row["callee_impl_hash"], row["required_contract_hash"]) == (observer, required), row
-            assert row["step"] == 4 and row["reads"] == [["left", "balance"]], row
-        assert observed[()]["state"] == {"left.balance": 59, "right.balance": 60}, observed
-        assert observed[("left",)]["state"] == {"balance": 59}, observed
-        assert observed[("right",)]["state"] == {"balance": 60}, observed
+            assert row["step"] == 4 and row["reads"] == [write_path], row
+        assert observed[()]["state"] == {fields["left"]: 59, fields["right"]: 60}, observed
+        for name, balance in (("left", 59), ("right", 60)):
+            assert observed[tuple(paths[name])]["state"] == {"balance": balance}, observed
+            if transitive:
+                assert observed[(name,)]["state"] == {"base.balance": balance}, observed
         mutation, = [row for row in checks if row["kind"] == "structure_mutation"]
-        assert mutation["step"] == 3 and mutation["writes"] == [["left", "balance"]], mutation
-        assert mutation["before"] == {"left.balance": 42, "right.balance": 60}, mutation
-        assert mutation["after"] == {"left.balance": 59, "right.balance": 60}, mutation
+        assert mutation["step"] == 3 and mutation["writes"] == [write_path], mutation
+        assert mutation["before"] == {fields["left"]: 42, fields["right"]: 60}, mutation
+        assert mutation["after"] == {fields["left"]: 59, fields["right"]: 60}, mutation
         committed = client.call("commit_workspace", scope(authored))
 
     source = root / "exact-parent-observation.c"
@@ -318,7 +345,24 @@ def check_exact_parent_observation(executable, root):
         imported = client.call("import_package", {"path": committed["package_path"]})
         snapshot = imported["snapshot_id"]
         assert snapshot == committed["snapshot_id"], imported
-        for value, failed_path in ((-1, ["left"]), (61, [])):
+        if transitive:
+            workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+            view = {"workspace_id": workspace["workspace_id"]}
+            before = client.call("inspect_workspace", view)
+            body = call_body(observer, required, 59).replace(
+                "parent.balance = 59i64;",
+                "let other = &mut value.left; parent.balance = 59i64; other.base.balance = 58i64;",
+            )
+            refused = client.call("apply_change_set", apply_request(view["workspace_id"], workspace["revision"], "overlap", [
+                {"op": "set_version", "version": "overlap", "expected_version": "1"}, plain,
+                *factory("overlap", body, "() -> I64"),
+            ]), succeeds=False)
+            assert "require an admitted state and cleanup model" in refused["message"], refused
+            assert client.call("inspect_workspace", view) == before
+        invariant_refusals = [(-1, paths["left"]), (61, [])]
+        if transitive:
+            invariant_refusals.append((55, ["left"]))
+        for value, failed_path in invariant_refusals:
             workspace = client.call("open_workspace", {"snapshot_id": snapshot})
             view = {"workspace_id": workspace["workspace_id"]}
             version = {"op": "set_version", "version": f"bad-{value}", "expected_version": "1"}
@@ -337,8 +381,8 @@ def check_exact_parent_observation(executable, root):
             assert failure["kind"] == "state-invariant-on-observation", failure
             row = failure["evidence"]
             assert row["implementation_hash"] == edited["identities"]["bad_parent"], row
-            assert row["component_path"] == failed_path and row["writes"] == [["left", "balance"]], row
-            field_name = "balance" if failed_path else "left.balance"
+            assert row["component_path"] == failed_path and row["writes"] == [write_path], row
+            field_name = ".".join(write_path[len(failed_path):])
             assert row["before"][field_name] == 42 and row["state"][field_name] == value, row
             assert row["root_type_hash"] == ids["owner_type"] and row["callee_impl_hash"] == observer, row
             refused = client.call("commit_workspace", scope(edited), succeeds=False)
@@ -360,3 +404,4 @@ if __name__ == "__main__":
     with run_timing.run("exact-private-observation"), TemporaryDirectory() as directory:
         check_exact_private_observation(args.server_executable.resolve(), Path(directory))
         check_exact_parent_observation(args.server_executable.resolve(), Path(directory))
+        check_exact_transitive_parent_observation(args.server_executable.resolve(), Path(directory))
