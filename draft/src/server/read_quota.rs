@@ -82,6 +82,7 @@ pub(super) enum Error {
     ForeignScope,
     ClosedScope,
     PartitionCapacity,
+    PartitionNotOwned,
     ConflictingRequest,
     ConflictingReceipt,
     InvalidTransition(ReadState),
@@ -117,6 +118,8 @@ struct Account {
     scope: Scope,
     parent: Option<usize>,
     ceiling: u64,
+    // Retain the scope kind after reclamation for checked, idempotent revocation.
+    reserved: bool,
     // This inclusive observation excludes unused delegated capacity.
     usage: Usage,
     // Enforcement includes the full charge of each active partition below
@@ -134,6 +137,7 @@ impl Account {
             scope: Scope(Arc::new(ScopeLifetime { index, closed: AtomicBool::new(false) })),
             parent,
             ceiling,
+            reserved: false,
             usage: Usage { held: 0, spent: 0 },
             charged: 0,
             unsettled_reads: 0,
@@ -214,6 +218,12 @@ impl State {
         self.ancestors(leaf).any(|index| self.accounts[index].scope.is_closed())
     }
 
+    fn close(&mut self, index: usize) {
+        let scope = &self.accounts[index].scope;
+        ScopeRetirement(scope.0.clone()).retire();
+        self.reclaim_closed_partitions();
+    }
+
     fn settle(&mut self, leaf: usize, invocation: u64, terminal: ReadState) {
         let read = self.accounts[leaf].reads.get_mut(&invocation).unwrap();
         let maximum = read.maximum;
@@ -291,16 +301,17 @@ impl Ledger {
         if state.provider_violated_bound {
             return Err(Error::ProviderViolation);
         }
+        state.reclaim_closed_partitions();
         if state.is_closed(parent) {
             return Err(Error::ClosedScope);
         }
-        state.reclaim_closed_partitions();
         if !state.can_charge(parent, capacity) {
             return Err(Error::PartitionCapacity);
         }
 
         let index = state.accounts.len();
-        let child = Account::new(index, Some(parent), capacity);
+        let mut child = Account::new(index, Some(parent), capacity);
+        child.reserved = true;
         let scope = child.scope.clone();
         state.adjust_charge(parent, |charged| charged + capacity);
         state.accounts.push(child);
@@ -359,9 +370,22 @@ impl Ledger {
     /// Close admissions and starts in this subtree while retaining all holds.
     pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
         let mut state = self.state.lock().unwrap();
-        state.index(scope)?;
-        ScopeRetirement(scope.0.clone()).retire();
-        state.reclaim_closed_partitions();
+        let index = state.index(scope)?;
+        state.close(index);
+        Ok(())
+    }
+
+    /// Revoke exactly the reserved child this parent issued. The child scope
+    /// identity survives retirement, so retries cannot target a replacement.
+    pub(super) fn revoke_partition(&self, parent: &Scope, child: &Scope) -> Result<(), Error> {
+        let mut state = self.state.lock().unwrap();
+        let parent = state.index(parent)?;
+        let child = state.index(child)?;
+        let account = &state.accounts[child];
+        if account.parent != Some(parent) || !account.reserved {
+            return Err(Error::PartitionNotOwned);
+        }
+        state.close(child);
         Ok(())
     }
 

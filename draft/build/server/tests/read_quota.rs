@@ -448,3 +448,34 @@ fn reserved_capacity_matches_the_bounded_reclamation_model() {
         }
     }
 }
+
+#[test]
+fn parent_revocation_is_scoped_to_the_issued_partition_lifetime() {
+    let (ledger, root) = Ledger::new(6);
+    let child = ledger.partition(&root, 4).unwrap();
+    let nested = ledger.partition(&child, 3).unwrap();
+    let sibling = ledger.child(&root, 6).unwrap();
+    let (other, other_root) = Ledger::new(6);
+    let foreign = other.partition(&other_root, 4).unwrap();
+    let queued = reserve(&ledger, &nested, 1, 3);
+
+    for (parent, target) in [(&root, &nested), (&root, &sibling), (&sibling, &child)] {
+        assert_eq!(ledger.revoke_partition(parent, target), Err(Error::PartitionNotOwned));
+    }
+    assert_eq!(ledger.revoke_partition(&root, &foreign), Err(Error::ForeignScope));
+    assert_eq!(ledger.revoke_partition(&root, &child), Ok(()));
+    assert_eq!(ledger.revoke_partition(&root, &child), Ok(()));
+    assert_eq!(ledger.start(&queued).unwrap_err(), Error::ClosedScope);
+    assert_eq!(recorded(&ledger, &sibling, 1, 4), ReadState::Denied(Denial::Capacity));
+    let proven_free = reserve(&ledger, &sibling, 2, 3);
+    ledger.abandon(&proven_free).unwrap();
+
+    ledger.abandon(&queued).unwrap();
+    ledger.abandon(&queued).unwrap();
+    usage(&ledger, &root, 0, 0);
+    let replacement = ledger.partition(&root, 4).unwrap();
+    assert_eq!(ledger.revoke_partition(&root, &child), Ok(()));
+    assert_eq!(ledger.check_scope_open(&replacement), Ok(()));
+    assert_eq!(recorded(&ledger, &sibling, 3, 3), ReadState::Denied(Denial::Capacity));
+    ledger.abandon(&reserve(&ledger, &replacement, 1, 4)).unwrap();
+}

@@ -485,8 +485,10 @@ fn cancelled_partition_read_holds_ancestor_capacity_until_native_receipt() {
     });
     let cancelled_scope = root.reserved_child(4).unwrap();
     let cancelled_totals = cancelled_scope.delivery_observer();
+    let cancelled_identity = cancelled_scope.scope().clone();
     let sibling_scope = root.shared_child(5).unwrap();
     let sibling_totals = sibling_scope.delivery_observer();
+    let sibling_identity = sibling_scope.scope().clone();
     let owner = task_cancel_new();
     let peer = task_cancel_new();
     let outcome = task_run_cancellable_pair_i64(
@@ -516,9 +518,14 @@ fn cancelled_partition_read_holds_ancestor_capacity_until_native_receipt() {
                 profile.read(&binding, 1, 2).await,
                 Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
             );
+            assert_eq!(
+                root.revoke_partition(&sibling_identity),
+                Err(Error::Quota(read_quota::Error::PartitionNotOwned)),
+            );
+            assert_eq!(root.revoke_partition(&cancelled_identity), Ok(()));
             assert!(task_cancel(&owner));
             assert_eq!(
-                profile.read(&binding, 2, 2).await,
+                profile.read(&binding, 2, 3).await,
                 Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
             );
             assert_eq!(root.usage(), Usage { held: 3, spent: 0 });
@@ -528,6 +535,7 @@ fn cancelled_partition_read_holds_ancestor_capacity_until_native_receipt() {
             release.send(()).unwrap();
             task_completion_wait(&task_completion(&owner).unwrap()).await;
             assert_eq!(root.usage(), Usage { held: 0, spent: 0 });
+            assert_eq!(root.revoke_partition(&cancelled_identity), Ok(()));
             assert_eq!(cancelled_totals.observe(), root_deliveries(0, 0));
             let result = profile.read(&binding, 3, 3).await.unwrap();
             assert_eq!(*result, Err(PartialReadError {
