@@ -1420,18 +1420,20 @@ def check_floating_contracts(client, state):
                   {"op": "pin_dependency", "name": "builtin", "version": primitive_package["version"],
                    "expected_version": None}]
 
-    def declare(name, signature, source, ensures, requires=None, public=None):
+    linux_x86_64 = {"arch": "x86_64", "os": "linux"}
+
+    def declare(name, signature, source, ensures, requires=None, public=None, **target):
         rules = [{"kind": "ensures", "predicate": ensures}]
         if requires is not None:
             rules.append({"kind": "requires", "predicate": requires})
         operations.extend([
             {"op": "put_contract", "id": f"{name}_contract", "rules": rules},
             {"op": "put_function", "id": name, "signature": signature, "canonical_body": source,
-             "provided_contract": local(f"{name}_contract")},
+             "provided_contract": local(f"{name}_contract"), **target},
             {"op": "put_interface", "id": f"{name}_api", "name": f"floating.{name}",
              "public_contract": public or local(f"{name}_contract")},
             {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
-             "expected_implementation": None},
+             "expected_implementation": None, **target},
         ])
 
     math = DRAFT / "packages/libm"
@@ -1463,8 +1465,9 @@ def check_floating_contracts(client, state):
     ]:
         declare(f"finite_{suffix}", f"(x: F64) -> {kind}", f"{{ libm::from_f64_{suffix}(x) }}",
                 "is_finite(result)", f"is_finite(x) and abs(x) {operator} {bound}")
+        target = linux_x86_64 if suffix == "f16" else {}
         declare(f"widen_{suffix}", f"(x: {kind}) -> F32", f"{{ libm::to_f32_{suffix}(x) }}",
-                "exact(x, result)", "is_finite(x)")
+                "exact(x, result)", "is_finite(x)", **target)
 
     declare("exact_e4m3fn", "(x: F64) -> F8E4M3FN", "{ libm::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 448 or x == -448 or x == 0")
@@ -1477,7 +1480,7 @@ def check_floating_contracts(client, state):
                 }
             }""", "is_finite(result)")
     declare("narrow_f16_f32", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
-            "rounds_to(x, result)")
+            "rounds_to(x, result)", **linux_x86_64)
     declare("guarded_f16", "(x: F64) -> F16",
             """{
                 if !libm::is_finite_f64(x) || libm::abs_f64(x) >= 65520.0 {
@@ -1536,9 +1539,9 @@ def check_floating_contracts(client, state):
     declare("lost_value", "(x: F64) -> F8E4M3FN", "{ libm::from_f64_e4m3fn(x) }",
             "exact(x, result)", "x == 464")
     declare("overflow", "(x: F32) -> F16", "{ libm::from_f32_f16(x) }",
-            "is_finite(result)", "x == 65520")
+            "is_finite(result)", "x == 65520", **linux_x86_64)
     declare("wrong_widen_zero_sign", "(x: F16) -> F32", "{ libm::to_f32_f16(x) }",
-            "bits(result) == 0", "bits(x) == 0x8000")
+            "bits(result) == 0", "bits(x) == 0x8000", **linux_x86_64)
     declare("overflow_e5m2", "(x: F64) -> F8E5M2", "{ libm::from_f64_e5m2(x) }",
             "is_finite(result)", "x == 61440")
     declare("spurious_mask", "(value: F16) -> F16", "{ libm::abs_f16(value) }",
