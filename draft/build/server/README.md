@@ -12,8 +12,21 @@ The Rust sources are in [draft/src/server](../../src/server).
 
 Use Rust 1.85.1 or newer and a C compiler to build the server with its
 bundled SQLite library. Scalar verification uses Boogie with its .NET runtime
-and Z3. Native Linux x86-64 executable builds also use GNU `objcopy`. Run the
-following from the repository root.
+and Z3; the server CI workflow pins Boogie 3.5.5 on .NET 8 and Z3 4.13.3,
+and the version probe rejects older Boogie releases (for example 2.4.1).
+Native Linux x86-64 executable builds also use GNU `objcopy`. Install the
+pinned solver tools the way [the server CI
+workflow](../../../.github/workflows/llmlang-server.yml) does:
+
+```sh
+dotnet tool install Boogie --version 3.5.5 --tool-path "$HOME/.local/share/llmlang/boogie"
+python -m pip install z3-solver==4.13.3.0
+```
+
+Run the following from the repository root. Point `BOOGIE` at
+`$HOME/.local/share/llmlang/boogie/boogie` and `Z3` at the installed Z3
+executable (or put both on `PATH`) before building or running the Rust test
+suite.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
@@ -149,6 +162,14 @@ The CLI prints complete MCP results, including tool error results, to stdout.
 It prints JSON-RPC errors to stderr and exits with status 1 for either kind
 of error. Use `--timeout` to change the 180-second request timeout.
 
+Pass `--state-dir PATH --server BIN` instead of `--url` to let the client
+manage the daemon: it reuses the live endpoint discovered through the
+state directory's endpoint file or starts a detached daemon from BIN whose
+output goes to `<state-dir>/server.log`. The endpoint file records the
+URL, process ID, state store (`memory`, `json`, or `sqlite`), and token
+with owner-only mode `0600`.
+[Endpoint discovery](../../docs/server.md#discover-the-daemon-endpoint)
+
 Each invocation opens its own MCP session on the same daemon. For related
 requests in the same session, import `connect_http` with `draft/build/server`
 on Python's module search path.
@@ -165,22 +186,31 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
 
 ## Stdio bridge
 
-For a client that uses stdio, start the HTTP daemon separately and configure
-the client to launch the bridge with the daemon's URL and token.
+The server is daemon-only over Streamable HTTP. For a client that uses
+stdio, start the HTTP daemon separately and configure the client to launch
+the bridge with the daemon's URL and token.
 
 ```sh
 python3 draft/build/server/mcp_client.py --stdio --url http://127.0.0.1:8765/mcp
 ```
 
 The bridge forwards MCP messages to the daemon over HTTP and closes the
-session when stdin reaches EOF.
+session when stdin reaches EOF. A launcher that knows only a state
+directory passes `--state-dir PATH --server BIN` in place of `--url`; the
+bridge then ensures the daemon for that directory before forwarding stdio
+traffic and discovers the replacement URL and token after a restart.
+Several bridges and
+[supervisors](../../docs/server.md#upgrade-through-mcp) can share one
+daemon; each stdio peer gets its own MCP session.
 
 ## Package lifecycle
 
-The `atomic_builtins.py` and `stdlib_io_packages.py`
-publishers connect to the running daemon with `--url` and
-`LLMLANG_MCP_TOKEN`. They write packages under the daemon's working
-directory. Choose `json` or `sqlite` when starting the daemon to retain
+The `atomic_builtins.py` and `stdlib_io_packages.py` publishers connect
+through the bundled client's daemon manager: pass `--state-dir PATH
+--server BIN` and each script ensures the daemon for that directory, then
+writes packages under the daemon's working directory. A manager-started
+daemon uses the default memory store, so each publication is one-shot per
+catalog; choose `json` or `sqlite` when starting your own daemon to retain
 snapshot registrations after restart.
 
 Use `tools/list` to discover the input and output schemas. Start with
@@ -478,7 +508,7 @@ reuse after consumption.
 ### Hosted threads and thread-local storage
 
 Publish the Linux x86-64 `builtin` snapshot with
-`python3 draft/build/server/atomic_builtins.py --url http://127.0.0.1:8765/mcp --host-threads`.
+`python3 draft/build/server/atomic_builtins.py --state-dir /path/to/private/llmlang-state --server draft/build/server/target/debug/llmlang-server --host-threads`.
 Pin the resulting snapshot in a package using edition `2.5.8.1.1`.
 
 - `builtin::thread_spawn_i64(move || body)` transfers an owned entry.
@@ -1019,7 +1049,7 @@ worker.
 ### Pinned stackful tasks
 
 Publish the Linux x86-64 hosted builtin with `atomic_builtins.py
---url http://127.0.0.1:8765/mcp --pinned-fiber`. A synchronous LLMLang function can drive a pinned
+--state-dir /path/to/private/llmlang-state --server draft/build/server/target/debug/llmlang-server --pinned-fiber`. A synchronous LLMLang function can drive a pinned
 fiber and a cold stackless peer with
 `builtin::task_run_fiber_pair_i64(|| package::entry(), peer)`. The first
 argument is a zero-argument closure calling one exact provider with
@@ -1316,18 +1346,20 @@ under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
 The checked-in packages use repository profile `llmlang.spg.tables.v15`.
-The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates JSON
-state formats 6 through 11 and returns the old-to-new snapshot ID map.
-State format 12 uses dependency versions. For a standalone server, run
-`llmlang-server --state-store json --state-dir PATH --migrate-v11-copy` on a
-private offline copy of a v11 state directory to convert legacy snapshot
-dependency pins. The command rewrites
-the copied catalog and managed packages. For standalone v10 package
-directories, import them with a v10 server in dependency order and place
-copies under `<state-dir>/packages/<name>/<version>/` before migrating the
-offline copy. The command returns the new snapshot IDs as JSON.
-The same command updates older verification run rows in an offline copy
-of a catalog with version-pinned dependencies.
+The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) manages
+daemon-capable releases only: a release whose daemon publishes the
+endpoint file and shares it through the bundled daemon manager. Convert a
+JSON catalog of formats 6 through 11 offline before handing the state
+directory to the supervisor. For example, run
+`llmlang-server --state-store json --state-dir PATH --migrate-v11-copy` on
+a private offline copy of a v11 state directory to convert legacy snapshot
+dependency pins. The command rewrites the copied catalog and managed
+packages. State format 12 uses dependency versions. For standalone v10
+package directories, import them with a v10 server in dependency order and
+place copies under `<state-dir>/packages/<name>/<version>/` before
+migrating the offline copy. The command returns the new snapshot IDs as
+JSON. The same command updates older verification run rows in an offline
+copy of a catalog with version-pinned dependencies.
 
 The native backend collects built-in calls while lowering reachable functions.
 A parameterless entry point reaching `builtin__syscall` can use a Linux
@@ -1351,7 +1383,8 @@ the running daemon, then add its returned snapshot ID as the
 
 ```sh
 python3 -B draft/build/server/atomic_builtins.py \
-  --url http://127.0.0.1:8765/mcp
+  --state-dir /path/to/private/llmlang-state \
+  --server draft/build/server/target/debug/llmlang-server
 ```
 
 In source, `builtin::atomic_new_u32(0u32)` constructs an owned cell.
@@ -1502,13 +1535,17 @@ resolution. Compiling the generated header with packed records is rejected
 by its layout assertions. Calls using `int`, `size_t` and `ssize_t`
 exercise negative values and the unsigned upper bound.
 
-For an upgrade test, provide the previous executable, the current executable,
-and the `draft` directory from the previous source checkout. Pass
-`--old-format 6`, `--old-format 7`, or `--old-format 9` for the respective
-fixtures. The default is v8. For the retired unsigned spelling scenario,
-use the executable and fixtures from `dbc3c978` with `--old-format 9 --ui-era`.
+For an upgrade test, provide a daemon-capable executable for the previous
+release, the current executable, and the previous checkout's `draft`
+directory. The suite seeds the catalog through the bundled daemon manager,
+so the previous release must publish the endpoint file. Pass
+`--old-format 11` for the daemon-era route (the default); earlier formats
+migrate offline with `--migrate-vN-copy` and do not seed this suite. When
+no separate previous build is available, pass the current executable and
+the repository's `draft` directory for both positions.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \
-  /path/to/v8/llmlang-server draft/build/server/target/debug/llmlang-server /path/to/v8/draft
+  draft/build/server/target/debug/llmlang-server \
+  draft/build/server/target/debug/llmlang-server draft
 ```

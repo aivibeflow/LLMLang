@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 
-from mcp_e2e import DRAFT, check_program_contracts, server
+from mcp_e2e import DRAFT, check_program_contracts, server, shutdown_suite_daemons
 from native_build_e2e import check_native_edits, check_native_process_commit, read_package
 import run_timing
 from task_process_cases_target import check_task_process_cases
@@ -37,12 +37,15 @@ def main():
     parser.add_argument("executable", type=Path)
     executable = parser.parse_args().executable.resolve()
     with run_timing.run("process-cases-e2e"), tempfile.TemporaryDirectory() as directory:
-        root = Path(directory)
-        state = root / "program-contracts"
-        with server(executable, state) as client:
-            run_timing.scenario(check_program_process_cases, client, state)
-        run_timing.scenario(check_native_publication, executable, root)
-        run_timing.scenario(check_task_process_cases, executable, root)
+        try:
+            root = Path(directory)
+            state = root / "program-contracts"
+            with server(executable, state) as client:
+                run_timing.scenario(check_program_process_cases, client, state)
+            run_timing.scenario(check_native_publication, executable, root)
+            run_timing.scenario(check_task_process_cases, executable, root)
+        finally:
+            shutdown_suite_daemons()
 
 
 if __name__ == "__main__":

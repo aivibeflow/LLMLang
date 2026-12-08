@@ -14,7 +14,7 @@ import tempfile
 
 import json
 
-from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_e2e import apply_request, local, read_object, scope, server, shutdown_suite_daemons
 from mcp_upgrade_e2e import snapshot_id
 from owned_iterator_filter import check_filter
 from owned_iterator_zip import check_zip
@@ -2093,6 +2093,9 @@ def exercise(executable, directory, qemu=None, suite="all"):
         }
         programs = sorted(EXAMPLES.glob("000[4-8]-syscall-*"))
         assert len(programs) == 5
+        # Importing syscalls without builtin must fail with MissingDependency.
+        # This is the first import of the run's shared catalog, so builtin is
+        # guaranteed to be absent here regardless of anything later blocks do.
         missing = client.call("import_package", {"path": str(dependency)}, succeeds=False)
         assert missing["code"] == "MissingDependency", missing
         run_timing.scenario(check_libm, client, directory, qemu)
@@ -2143,7 +2146,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_mutable_cursor, client)
                 run_timing.scenario(check_shared_slice_cursor, client)
                 run_timing.scenario(check_zip, client)
-                run_timing.scenario(check_filter, client, executable, Path(directory, "filter"))
+                run_timing.scenario(check_filter, client, executable, state)
                 run_timing.scenario(check_slice_split, client)
                 builtin_symbols = build["exports"]
                 declared = selected_exports(before)
@@ -2368,7 +2371,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         if suite == "all":
             check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
-    run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
+    run_timing.scenario(check_syscall_file_abi, executable, Path(directory), state)
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), True)
     from exact_composed_construction_target import check_exact_composed_construction
@@ -2403,7 +2406,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
     with run_timing.run(label), tempfile.TemporaryDirectory() as directory:
-        exercise(args.server.resolve(), directory, args.qemu, args.suite)
+        try:
+            exercise(args.server.resolve(), directory, args.qemu, args.suite)
+        finally:
+            shutdown_suite_daemons()
     if args.suite == "all":
         print("Native package build, reachability, execution, and read-only package checks passed")
     else:

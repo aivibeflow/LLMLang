@@ -15,8 +15,11 @@ def check_stackless_handoff(executable, root):
     source = Path(__file__).with_name("fixtures") / "stackless_handoff.c"
     with step("command", "compile-stackless-handoff-c"):
         archive = make_archive(root, "stackless_handoff", source.read_text(), "-O2")
-    with server(executable, root / "handoff-author") as client:
-        builtin = publish(client.call, host_threads=True, libc=True, movable_scope=True, fiber_local=True)
+    # The author and import blocks share the suite catalog: importing the
+    # committed snapshots again is idempotent there.
+    with server(executable, root) as client:
+        builtin = publish(client.call, host_threads=True, libc=True, movable_scope=True,
+                          fiber_local=True, key="stackless-handoff")
         libc = publish_scoped_errno(client.call, builtin)
         workspace = client.call("create_package", {"name": "handoff", "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "handoff", [
@@ -553,12 +556,11 @@ def check_stackless_handoff(executable, root):
         }, succeeds=False)
         assert rejected["code"] == "BuildFailed" and "borrowed data escapes outside of closure" in rejected["message"], rejected
 
-    with server(executable, root / "handoff-fresh") as fresh:
         for snapshot in (builtin, libc, application):
-            imported = fresh.call("import_package", {"path": snapshot["package_path"]})
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
-            output = fresh.call("build_package", {
+            output = client.call("build_package", {
                 "snapshot_id": application["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                 "native_archives": {file_digest(archive): str(archive)},
             })

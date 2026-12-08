@@ -123,8 +123,12 @@ EOF
 
 A daemon that lacks these variables fails at verification time, before any
 contract is checked: `verify_workspace` returns `VerificationFailed` with
-message `scalar verification returned ERROR` and diagnostic
-`Boogie and Z3 executables are required`, and `build_package` cannot find
+message `scalar verification returned ERROR` and a diagnostic naming the
+tools it could not locate, for example `Boogie was not found through the
+BOOGIE environment variable or as boogie on PATH; scalar verification
+requires Boogie 3.5.5 with .NET and Z3 4.13.3`, followed by the install
+commands. A failed version probe reports the executable path together with
+the version string the tool printed. `build_package` cannot find
 `rustc`. A live MCP run on 2026-12-03 caught exactly this failure after a
 daemon started with the token-only unit. The fix is to add the tools
 environment file to the unit, reload, and restart:

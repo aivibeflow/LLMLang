@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from libc_fixtures import publish_package
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, scope, server, shutdown_suite_daemons
 from run_timing import run, scenario
 from stdlib_io_packages import COPY_BYTES_BODY, JOIN_BYTES_BODY, copy_bytes_declarations, join_bytes_declarations
 
@@ -56,5 +56,8 @@ if __name__ == "__main__":
     arguments = parser.parse_args()
     with tempfile.TemporaryDirectory() as work, run("byte-join-verification"):
         directory = Path(work)
-        with server(arguments.server.resolve(), directory / "state") as client:
-            scenario(check_byte_join, client)
+        try:
+            with server(arguments.server.resolve(), directory / "state") as client:
+                scenario(check_byte_join, client)
+        finally:
+            shutdown_suite_daemons()

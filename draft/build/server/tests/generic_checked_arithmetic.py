@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_e2e import apply_request, local, read_object, scope, server, shutdown_suite_daemons
 import run_timing
 
 
@@ -249,15 +249,18 @@ def main():
     parser.add_argument("--evidence-out", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory() as state, run_timing.run("generic-checked-arithmetic"):
-        with server(args.executable.resolve(), Path(state)) as client:
-            if args.provider:
-                for dependency in args.dependency:
-                    client.call("import_package", {"path": str(dependency.resolve())})
-                provider = args.provider.resolve()
-                client.call("import_package", {"path": str(provider)})
-                evidence = verify_specializations(client, provider)
-            else:
-                evidence = check_generic_checked_arithmetic(client)
+        try:
+            with server(args.executable.resolve(), Path(state)) as client:
+                if args.provider:
+                    for dependency in args.dependency:
+                        client.call("import_package", {"path": str(dependency.resolve())})
+                    provider = args.provider.resolve()
+                    client.call("import_package", {"path": str(provider)})
+                    evidence = verify_specializations(client, provider)
+                else:
+                    evidence = check_generic_checked_arithmetic(client)
+        finally:
+            shutdown_suite_daemons()
     if args.evidence_out:
         args.evidence_out.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     if evidence["status"] != "VERIFIED":

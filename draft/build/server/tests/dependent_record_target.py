@@ -52,7 +52,8 @@ def check_dependent_records(executable, root):
         right: record::{OWNER}::Base {{ amount: 3i64 }},
         tag: 4i64,
     }}"""
-    with server(executable, root / "dependent-records-author") as client:
+    # The author and import blocks share the suite catalog.
+    with server(executable, root) as client:
         dependency, pins = author_records(client)
         accepted, node = author_consumer(client, "dependent_record_ok", dependency, f"""{{
             let mut item = {initializer};
@@ -72,16 +73,15 @@ def check_dependent_records(executable, root):
             if moved.left.amount == item.right.amount {{ 0 }} else {{ 1 }}
         }}""")
 
-    with server(executable, root / "dependent-records-import") as fresh:
         for snapshot in (dependency, accepted, refused):
-            restored = fresh.call("import_package", {"path": snapshot["package_path"]})
+            restored = client.call("import_package", {"path": snapshot["package_path"]})
             assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
         for optimize in (False, True):
-            built = fresh.call("build_package", {
+            built = client.call("build_package", {
                 "snapshot_id": accepted["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
             })
             subprocess.run([built["artifact"]], check=True, timeout=10)
-        failure = fresh.call("build_package", {
+        failure = client.call("build_package", {
             "snapshot_id": refused["snapshot_id"], "target": "linux-x86_64",
         }, succeeds=False)
         assert "use of moved value" in failure["message"], failure
