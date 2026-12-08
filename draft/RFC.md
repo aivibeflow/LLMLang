@@ -1440,8 +1440,12 @@ and language definition.
 The server's `package.json` descriptor records the package `name` string,
 the exact binding version string in `selection.version`, the optional
 entry point in `selection.entry_point`, and the immutable `snapshot_id`.
-Use short labels such as `1` and `2` for newly published example bindings.
-Record feature descriptions in documentation.
+New binding publications in the repository catalog use a label of ASCII
+digits with optional dot separators, matching `[0-9]+(\.[0-9]+)*` across the full string. For example,
+use `1`, `2`, or `0.9.41`. Each label identifies one immutable selection per
+package name. Record feature descriptions in documentation. Historical
+package imports and dependency pins keep their original opaque labels
+and match them exactly.
 
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency

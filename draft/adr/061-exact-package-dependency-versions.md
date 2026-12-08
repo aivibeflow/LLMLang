@@ -3,7 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-01
 - **Date** — 2026-12-01
-- **Scope** — Dependency declarations, resolution, and legacy state conversion
+- **Scope** — Published binding labels, dependency declarations and resolution, and legacy state conversion
 - **Related decisions** — [Package directories](024-package-directory-and-protobuf-dumps.md) · [SPG version bindings](027-scalar-spg-relational-projection.md) · [MCP package authoring](031-llmlang-server-mcp-package-authoring.md) · [Target-specific bindings](035-platform-specific-bindings.md)
 - **Design sources** — [Public interface refinement](../../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) · [Contract and implementation binding snapshots](../../research/packages-and-ecosystem/RT-12/RESEARCH-SCENARIO-10-CONTRACT-IMPLEMENTATION-BINDINGS.md)
 
@@ -43,6 +43,16 @@ transitive dependencies. Each resolved package must use the same language compon
 Language editions must match except for the registered system packages below.
 A version string matches exactly. Resolution has
 no snapshot-ID lookup, range matching, or latest-version fallback.
+
+### Binding labels for new publications
+
+Use an exact string of ASCII digits with optional dot separators for a
+new binding publication in the repository catalog. The complete format is `[0-9]+(\.[0-9]+)*`.
+Examples are `1`, `2`, and `0.9.41`. Each label identifies one immutable
+selection per package name. Keep feature and platform descriptions in
+documentation or in the relevant binding fields. Historical package
+imports and dependency pins retain their original labels as opaque
+strings and match them exactly.
 
 ### System packages across the two supported editions
 

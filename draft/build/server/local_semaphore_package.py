@@ -1,7 +1,6 @@
 """Publish the LLMLang semaphore for a single hosted local executor."""
 
 import argparse
-from hashlib import sha256
 import json
 import re
 
@@ -55,11 +54,9 @@ def declarations():
 
 def publish(call, builtin_version, *, version=None):
     if version is None:
-        if re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", builtin_version):
-            version = f"1.{builtin_version}"
-        else:
-            # Preserve the existing selector for callers with a legacy builtin pin.
-            version = f"0.1.0-builtin.{sha256(builtin_version.encode()).hexdigest()[:16]}"
+        if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", builtin_version):
+            raise ValueError("specify a binding version when pinning a historical builtin label")
+        version = f"1.{builtin_version}"
     workspace = call("create_package", {"name": PACKAGE, "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -88,7 +85,7 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8765/mcp")
     parser.add_argument("--builtin-version", required=True,
                         help="Builtin binding version with local condition operations")
-    parser.add_argument("--version", help="Explicit semaphore binding version")
+    parser.add_argument("--version", help="Semaphore binding version, required for a historical builtin label")
     args = parser.parse_args()
     with connect_http(args.url) as client:
         def call(name, arguments):

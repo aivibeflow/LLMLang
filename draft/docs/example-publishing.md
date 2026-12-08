@@ -49,10 +49,13 @@ can also produce `Conflict: package destination already exists`.
 `import_package` returns the binding versions registered for that package
 name in its `versions` array.
 
-Choose a short binding version such as `1` or `2` and use the package's
-documentation to describe the changes. When publishing into a shared
-daemon, use a binding version that is available for that package. To
-publish against a clean state directory, stop the service, move the state
+Use a short numeric binding label for a new publication. ASCII digits
+may be separated by dots, as in `1`, `2`, or `0.9.41`. Describe the
+changes in the package's documentation. Historical imports and their
+dependency pins keep their original labels and match them exactly. When
+publishing into a shared daemon, choose a binding version that is available
+for that package. To publish against a clean state directory, stop the
+service, move the state
 directory aside, and start the service again
 ([the daemon procedure](bootstrap.md#build-install-and-run-the-server-as-a-daemon)
 covers starting and stopping). Never delete directories from a state
