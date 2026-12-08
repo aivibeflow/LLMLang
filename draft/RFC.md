@@ -79,6 +79,83 @@ also apply to the exact obligation and its language context. Cache and
 provenance fields do not themselves redefine semantic package or object
 identities.
 
+### Ownership and shared memory
+
+#### Values, ownership, and access
+
+- An owned value has one owner. A move transfers it and leaves the source unavailable until it is initialized again. A type explicitly eligible for copying may duplicate a value. Dropping a live owner, including on an ordinary error or cancellation exit, destroys it once. Explicit process abort falls outside the cleanup guarantee.
+- A shared borrow permits reads and shared reborrows for its lifetime. An exclusive borrow permits reads and writes and excludes conflicting access to the same place while active. Reborrowing temporarily restricts use of the parent borrow. The checker may accept disjoint projections when it can establish disjointness. Shared borrows permit mutation of explicitly marked interior-mutable storage under that storage's permissions.
+- The compiler tracks initialization, moves, destruction, and borrow lifetimes on all supported control-flow paths. Lifetimes may end at the last use when no destructor or retained reference extends them. A borrow cannot outlive the allocation, the permissions of its owner, or the borrowed lifetime of an enclosing scope. Ownership of a pointer value alone grants no access to its pointee.
+- A raw pointer may describe a null, unaligned, expired, or otherwise invalid address. Dereference requires unsafe code and proof of provenance, lifetime, bounds, initialization where required, alignment, and access permissions for the actual operation. Pointer arithmetic or address equality supplies none of those facts. Foreign calls must declare ownership, valid ranges, aliasing, mutation, synchronization and any retention. An unsafe block records responsibility for these conditions. Violating them is undefined behavior.
+- Interior-mutability primitives expose a cell whose contents can change behind a shared reference. An unsynchronized cell is confined unless the caller obtains exclusive access, for example by moving its owner. Shared mutation across threads uses a synchronized abstraction or atomics. Reference counting keeps an allocation alive and grants no independent right to mutate its contents. Volatile access is an external-observation operation and supplies no synchronization.
+
+The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this model.
+
+#### Transfer, sharing, pinning, and suspension
+
+Use two compiler-recognized type properties. Syntax for declaring general user constraints is governed by the language's type-system work.
+
+| Property | Meaning and derivation |
+| --- | --- |
+| `Send` | Ownership of the value may move to another OS thread, where it can be used and destroyed. A shared borrow is transferable if its referent is `Sync`, and an exclusive borrow is transferable if its referent is `Send`, subject to their lifetimes. |
+| `Sync` | A shared borrow of the value may be used on multiple OS threads under its declared operations. In particular, a synchronized wrapper may expose `Sync` for a payload that is `Send` if it provides exclusive synchronized access and never exposes an unrestricted shared payload reference. |
+
+Derive these properties structurally for ordinary aggregates and captures. Thread tokens, TLS borrows, thread-affine resources, and raw pointers do not acquire either property by structural inference. A trusted unsafe declaration on an abstraction may justify transfer or sharing by proving its invariants, including drop and foreign behavior. An unchecked assertion in application code cannot turn an invalid reference into a valid one.
+
+Unscoped thread transfer requires owned captures or references that outlive the thread independently. A structured scope may borrow parent values if all children settle before the borrow ends. Task migration checks the queued initial state, the live state and pending destructor obligations at each possible park, and anything carried by an unpublished result. Moving a task's scheduling ownership need not move its storage. A pinned allocation keeps its address, for example when a frame contains references to its own fields. Pinning and thread affinity are separate properties. A borrow may cross a suspension when its lifetime and permissions remain valid during the pause. A thread-local borrow may cross a pause on its owner only when its API promises validity across that pause. TLS/FLS accessors can enforce a shorter lifetime.
+
+#### Executions and data races
+
+An execution records accesses, allocation lifetimes, synchronization operations, and source-observable boundary events. The unit of conflict is overlapping storage. Reads do not conflict with reads. A write, initialization, destruction, reuse, or lifetime-ending operation conflicts with overlapping access as applicable. For two distinct conflicting accesses, a data race exists if at least one is non-atomic and neither happens before the other. Data races are undefined behavior. Data-race freedom also requires ordinary lifetime and aliasing rules. A compiler may reject a program conservatively if the safe subset cannot establish them.
+
+Atomic objects are independently initialized, naturally aligned, typed locations. Concurrent overlapping atomic views of different widths or distinct atomic object identities are invalid. Exclusive ordinary access to the underlying bytes is available only through an explicit exclusive phase with no live competing access, as with initializing before publication or reclaiming after `WaitFor(<future>)` observes the worker's completion. Atomic views can be created over foreign storage only under an explicitly supported same-object, same-width, alignment, lifetime, and cross-language synchronization contract. Byte overlap, bit padding, or a stable address alone establishes no such contract.
+
+Derive `happens-before` (`hb`) as the transitive closure of `sequenced-before` (`sb`), including logical execution order through a task's suspension and resumption, and `synchronizes-with` (`sw`). Establish initialization before use through these relations. Reject cyclic `hb`. A non-atomic read of a live location with no race obtains the last visible ordered write for each accessed byte, subject to validity of the typed value. A scheduler or OS making another task runnable, by itself, supplies no user-memory publication. A message receive, lock acquisition, or a `WaitFor(<future>)` that observes terminal completion carries the publication defined by that operation.
+
+| Synchronization boundary | Required publication |
+| --- | --- |
+| Thread start or task submission | Operations before successful handoff happen before the entry starts. |
+| Task resumption on another worker | The previous execution interval publishes state to the acquiring worker before it runs the continuation. |
+| Thread or task completion | Terminal publication follows required cleanup. `WaitFor(<future>)` on the thread's or task's completion future acquires that publication when it observes a terminal outcome, as does any operation whose contract observes that same publication. A timeout while the result is pending does not acquire it. |
+| Mutex or channel | Unlock publishes to a later successful lock of that mutex. Sending publishes to the receive of that message. A wake notification alone establishes neither ownership nor readiness. |
+
+`WaitFor(<future>)` is the notation used here for waiting on a thread or task's completion future. The memory guarantee is tied to observing terminal completion, even if the outcome is an error or cancellation. The notation does not select a canonical source spelling, change how a result is claimed, or rename foreign interfaces such as `pthread_join`.
+
+#### Atomic operations and ordering
+
+The atomic surface has `Atomic<T>` for the supported fixed-width integer types and `Bool`. The initial x86-64 target supports naturally aligned 8-, 16-, 32-, and 64-bit integer atomics and byte-sized Boolean atomics. Integer RMW arithmetic wraps at its declared width. Target support is checked at build time. Unsupported widths produce a target diagnostic. A library can offer a separately named lock-backed cell with its own progress contract. Pointer atomics, cross-process sharing, device memory, and interrupt-specific guarantees require a separate contract.
+
+Use explicit order names. Compare exchange returns the observed value and success indication. A weak comparison may fail spuriously and a failed comparison is a load with the failure order. A successful comparison is one read-modify-write (RMW). A failure order cannot add ordering beyond the read part of the success order.
+
+| Operation | Accepted orderings |
+| --- | --- |
+| Load | `Relaxed`, `Acquire`, `SeqCst` |
+| Store | `Relaxed`, `Release`, `SeqCst` |
+| Exchange, fetch operations, successful compare exchange | `Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst` |
+| Failed compare exchange | `Relaxed` for any success order, `Acquire` for success `Acquire`, `AcqRel`, or `SeqCst`, and `SeqCst` for success `SeqCst` |
+| Fence | `Acquire`, `Release`, `AcqRel`, `SeqCst` |
+
+`Relaxed` guarantees atomicity and object coherence. `Acquire` applies to a read, `Release` to a write, and `AcqRel` combines them for RMWs and fences. A `SeqCst` read or write has the corresponding acquire or release behavior. A `SeqCst` RMW or fence has both. The restricted surface has no consume ordering. Compile-time invalid combinations are diagnostics. A library operation accepting a dynamic ordering must validate it before executing or expose a type that represents only legal combinations.
+
+#### Atomic execution rules
+
+1. Each atomic object has a total modification order (`mo`) starting with initialization. Each atomic read obtains its value from one specific modification of that object (`rf`, read-from). A successful RMW reads the immediate `mo` predecessor of its own write. A failed comparison contributes only a read.
+2. Enforce all four coherence constraints for events on one object. If a write happens before a write, their order agrees with `mo`. If a write happens before a read, the read observes that write or a later one. If a read happens before a write, the read's source strictly precedes that write. If a read happens before a read, the second source is the same or later in `mo`. Apply read and write constraints to the relevant components of an RMW.
+3. A release sequence consists of a release modification followed by contiguous RMW modifications in `mo`. A plain store ends the preceding sequence even if the releasing thread makes it or it writes the same value. An acquire that reads the head or a sequence member synchronizes with the head. Equal flag values never substitute for the identity of the observed write.
+4. A release fence can publish through a later sequenced atomic modification `X`. An acquire that reads `X` or an RMW in the sequence `X` would head if it were release acquires that fence. A release modification can publish to an acquire fence sequenced after an atomic read of that modification or its release sequence. A release fence and acquire fence synchronize when these respective modification and observation witnesses link them. These are the N4861 fence relations. A fence requires the specified atomic witness. [Fence reference](https://timsong-cpp.github.io/cppwp/n4861/atomics.fences)
+5. There is one total order `S` of all `SeqCst` operations and fences. It respects strongly happens-before, defined by program sequencing, direct synchronization between SC atomic operations, program sequencing on both sides of an `hb` edge, and transitive closure. For atomic operations `A` and `B` on the same object with `A` coherence-ordered before `B`, require `A < B` in `S` if both are SC. A preceding SC fence that happens before `A` can replace `A` in this constraint. A following SC fence that `B` happens before can replace `B`. Apply each eligible combination. Coherence-ordered before is the transitive closure of write-to-read via `rf`, write-to-write via `mo`, and read-to-later-write where the later write follows the read's source in `mo` and is a distinct operation. Mixed-order code does not get a global interleaving guarantee from `S`. [SC reference](https://timsong-cpp.github.io/cppwp/n4861/atomics.order)
+6. Reject self-justifying data and control speculation. For this edition, a cycle consisting of read-from edges and semantic dependencies from a read to a write's existence, selected location, or stored value is excluded. An independently justified constant store can still take part in permitted weak outcomes. This conservative execution constraint is part of LLMLang's contract. Backend candidates must justify it for the supported program fragment rather than infer it from a hardware test.
+
+For ordinary data publication, a release/acquire path justifies unsynchronized payload access only after it establishes `hb`. Negative litmus tests that are meant to observe stale payloads use an atomic payload. The corresponding unsynchronized non-atomic access is a race, so it has no defined expected stale result.
+
+#### Compiler, contracts, and verification
+
+Lower against the selected language edition, target atomic-width support, and verified backend mapping. The Rust backend can use its matching atomic operations. An LLVM backend candidate maps `Relaxed` to `monotonic` and other orders to their corresponding atomic or fence orderings. This mapping requires target and optimization evidence, including read and write widths, failure orders, and synchronization. A stronger target implementation may suppress permitted outcomes without promising the stronger behavior for portable programs. Optimizations cannot introduce source-forbidden observations, reorder observable boundary effects illegally, invent invalid accesses, or use LLMLang borrow guarantees outside their proven scope.
+
+Ownership and callable effects are checked during normal authoring and build validation. Concurrent contracts distinguish the affected regions, synchronization operations, and required publications. A proof of sequential arithmetic does not prove a concurrent contract. Proof evidence names the model edition, primitive identities, and assumptions. Required proofs without a matching supported model follow the existing unsupported-proof publication rule. Memory acquisition and target atomics enter the language through explicit, typed runtime primitives and registered trust boundaries where applicable.
+
+Version the ownership, effect, and memory semantics through the existing language components. These rules define no SPG table or deployment profile in package source. Version any new canonical annotations with the language component that parses them. Use the ordinary target selection mechanism for machine capabilities.
+
 ### Scalar function contracts
 
 Scalar contracts use fixed-width signed and unsigned integers and `Bool` parameters and success
@@ -1972,6 +2049,8 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
+The Linux x86-64 implementation exercises a bounded shared-memory model and selected hosted atomic, synchronization, and handoff paths. General optimization preservation, lifetime transitions, live-state and destructor-obligation analysis across suspension, synchronization proof coverage, and the typed lifecycle of independent native workers remain open. `WaitFor(<future>)` describes completion observation; the source API and execution mechanism are separate from the memory model.
+
 The exact-layout structure model requires implementation in an adopting
 language edition and repository profile, including versioned table and
 signature encodings. Integration must define exact type selection for
@@ -2305,7 +2384,7 @@ integration targets mediated logical read bytes.
 - [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
-- [ADR-052 — Define ownership and the shared-memory model (proposed)](adr/052-ownership-and-memory-model.md)
+- [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md)
 - [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
 - [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
