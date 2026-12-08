@@ -3,9 +3,10 @@
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import threading
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 SERVER = Path(__file__).resolve().parents[1]
 if str(SERVER) not in sys.path:
@@ -31,6 +32,22 @@ class ReleaseCommandTest(unittest.TestCase):
             mcp_supervisor.release_command(release, Path("/srv/state"))
         self.assertEqual(caught.exception.code, "InvalidRelease")
         self.assertIn("backend", str(caught.exception))
+
+
+
+class SharedJournalTest(unittest.TestCase):
+    def test_second_supervisor_uses_the_first_supervisors_selected_release(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory) / "state"
+            with patch.object(mcp_supervisor.Supervisor, "start_child") as start:
+                first = mcp_supervisor.Supervisor(root, {"initial_version": "v11", "releases": {}})
+                first.close()
+                second = mcp_supervisor.Supervisor(root, {"initial_version": "v12", "releases": {}})
+                second.close()
+
+            self.assertEqual(second.current_version(), "v11")
+            self.assertEqual(start.call_count, 2)
+            start.assert_called_with("v11", root)
 
 
 class UpgradeRetryTest(unittest.TestCase):

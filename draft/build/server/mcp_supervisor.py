@@ -328,6 +328,8 @@ class Supervisor:
                 self.journal = self.load_journal()
                 self.recover()
                 self.start_child(self.journal["version"], self.root)
+                if not self.path.exists():
+                    self.save(self.journal)
             finally:
                 self.release_upgrade()
         except BaseException:
