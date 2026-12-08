@@ -2893,6 +2893,21 @@ integration targets mediated logical read bytes.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
+### Proposed scheduling effect bounds
+
+Open work would distinguish deliberate kernel entry, coroutine switching,
+coroutine waiting, explicit OS-thread yield, and OS-thread blocking.
+An edition-gated callable contract could use `effects` with exact
+`allows`, a cumulative `allows_up_to` preset, and `forbids` exclusions.
+An explicit empty bound would differ from missing metadata. The permission
+ladder would not imply that yielding a coroutine enters the kernel.
+Checking would compose effects over call paths and cleanup, refine
+public bounds separately at provider boundaries, and reject unknown
+effects under a strict bound. A versioned extension to existing syscall
+records would carry evidence for the exact native route and command
+groups rather than infer an exclusion from a syscall number or descriptor
+mode. An OS preemption guarantee is out of scope.
+
 ## Sources
 
 - [ADR-014: Git repository representation and semantic merge](adr/014-git-semantic-merge.md)
@@ -2951,5 +2966,6 @@ integration targets mediated logical read bytes.
 - [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
+- [ADR-070 — Declare and check scheduling effects in function contracts (proposed)](adr/070-scheduling-effect-contracts.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
