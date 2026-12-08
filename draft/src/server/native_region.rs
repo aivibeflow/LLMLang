@@ -628,6 +628,14 @@ fn projection(expression: &Expr, receiver: &Ident) -> bool {
     }
 }
 
+fn field_projections(expression: &Expr, receiver: &Ident) -> bool {
+    match expression {
+        Expr::Tuple(fields) => !fields.elems.is_empty()
+            && fields.elems.iter().all(|field| projection(field, receiver)),
+        field => projection(field, receiver),
+    }
+}
+
 fn local(expression: &Expr, name: &Ident) -> bool {
     matches!(expression, Expr::Path(path) if path.qself.is_none() && path.path.is_ident(name))
 }
@@ -660,11 +668,9 @@ fn read(package: &Package, region: &Expr, view: &Expr) -> Result<Expr> {
     let arguments = callback_arguments(closure, 1).ok_or_else(invalid)?;
     let receiver = arguments[0];
     let projected = match closure.body.as_ref() {
-        Expr::Tuple(fields) => !fields.elems.is_empty()
-            && fields.elems.iter().all(|field| projection(field, receiver)),
         Expr::Struct(snapshot) => snapshot_fields(package, snapshot)?.iter()
             .all(|(field, _)| projection(field, receiver)),
-        field => projection(field, receiver),
+        fields => field_projections(fields, receiver),
     };
     if !projected {
         return Err(invalid());
