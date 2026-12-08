@@ -167,7 +167,7 @@ def check_export_artifacts(root, client, original, renamed, erased, optimize):
         assert ("llmlang_c_current_errno" not in symbols) == removed_symbol, symbols
         with step("command", f"inspect-export-symbols-{package['version']}-{level}"):
             dynamic_symbols = {line.split()[-1] for line in subprocess.check_output(
-                ["nm", "-D", "--defined-only", output["artifact"]], text=True, timeout=5,
+                ["nm", "-D", "--defined-only", output["artifact"]], text=True, timeout=30,
             ).splitlines() if line}
         assert "llmlang_c_errno_location" not in dynamic_symbols, dynamic_symbols
         assert ("llmlang_c_current_errno" not in dynamic_symbols) == removed_symbol, dynamic_symbols

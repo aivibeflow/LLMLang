@@ -9,6 +9,10 @@ on:
       - 'draft/build/server/**'
       - 'draft/build/library/**'
       - 'draft/packages/**'
+  # Seed the base-branch cache for subsequent pull requests.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/llmlang-simd.yml']
   workflow_dispatch:
 
 permissions:
@@ -36,11 +40,41 @@ jobs:
         run: |
           dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
           echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
-      - name: Install QEMU user-mode emulator
+      - name: Restore the pinned QEMU binary
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/llmlang-qemu/qemu-x86_64
+          key: qemu-linux-x64-0e377037141d7fa7da4d4ca86ce3417db6f79d75035784f613126885cd00fe12
+      - name: Verify or fetch the pinned QEMU binary
+        env:
+          QEMU_URL: https://snapshot.ubuntu.com/ubuntu/20261208T140000Z/pool/universe/q/qemu/qemu-user-static_8.2.2+ds-0ubuntu1.20_amd64.deb
+          QEMU_PACKAGE_SHA256: e94a0792dcb65442162635e5c59edde797de30e883e3b6f41927cb9fcdd1dcb2
+          QEMU_BINARY_SHA256: 0e377037141d7fa7da4d4ca86ce3417db6f79d75035784f613126885cd00fe12
         run: |
-          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 update
-          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 install -y --no-install-recommends qemu-user
-          qemu-x86_64 --version
+          set -euo pipefail
+          bin_dir="$RUNNER_TEMP/llmlang-qemu"
+          bin="$bin_dir/qemu-x86_64"
+          # The archive digest is pinned from the signed noble-updates index.
+          # Recheck the extracted executable on both cache hits and misses.
+          if [[ -f "$bin" && ! -L "$bin" ]] &&
+            printf '%s  %s\n' "$QEMU_BINARY_SHA256" "$bin" | sha256sum --check --status; then
+            echo "Using cached QEMU binary"
+          else
+            tmp=$(mktemp -d "$RUNNER_TEMP/qemu.XXXXXXXX")
+            trap 'rm -rf -- "$tmp"' EXIT
+            curl --fail --silent --show-error --location --proto '=https' --retry 2 \
+              --connect-timeout 8 --max-time 25 --retry-max-time 30 \
+              --write-out 'QEMU archive download: %{time_total}s\n' \
+              --output "$tmp/qemu.deb" "$QEMU_URL"
+            printf '%s  %s\n' "$QEMU_PACKAGE_SHA256" "$tmp/qemu.deb" | sha256sum --check
+            dpkg-deb --fsys-tarfile "$tmp/qemu.deb" | \
+              tar -xO -- ./usr/bin/qemu-x86_64-static > "$tmp/qemu-x86_64"
+            printf '%s  %s\n' "$QEMU_BINARY_SHA256" "$tmp/qemu-x86_64" | sha256sum --check
+            install -D -m 0755 "$tmp/qemu-x86_64" "$bin"
+          fi
+          chmod 0755 "$bin"
+          "$bin" --version
+          echo "$bin_dir" >> "$GITHUB_PATH"
       - name: Build server and run optional SIMD checks
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
