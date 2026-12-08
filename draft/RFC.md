@@ -374,6 +374,139 @@ The existing callable-effects edition `2.5.8.1.1` retains its ordinary synchrono
 
 Earlier editions and selected legacy kernel ABI wrappers retain their existing rules. The optional prefix is part of the existing canonical signature text and hence the legacy signature hash and referencing implementation identity. No stored signature or hash is rewritten. Restore and validate imports under their owning edition. A call or adapter from the adopting edition must preserve the older call requirements and explicitly account for any assumptions it imports. An unqualified legacy signature must not be interpreted as an empty safety contract. Reject the crossing if there is no compatible checked adapter or applicable trusted boundary. Native lowering may use target-language unsafe constructs to implement the boundary independently of LLMLang source spelling.
 
+### Automatic cleanup of owned structures
+
+#### Declaration and binding
+
+Store the optional operation name in `STRUCTURES.canonical_declaration`. The table has primary key `struct_impl_hash: Hash`, required `type_hash: Hash` referencing the structural type, optional `contract_hash: Hash` referencing a structure contract, and required `canonical_declaration` with the following payload. The row and payload contract references must agree.
+
+| Payload field | Type and constraints |
+| --- | --- |
+| `name` | Required qualified identifier selected by the package version's structure binding. |
+| `fields` | Required ordered list of `{name: Identifier, type: TypeDescriptor}`. Member types are supported scalars or exact structure references of the form `{struct_impl_hash: Hash}`. |
+| `parents` | Required ordered list of `{name: Identifier, struct_impl_hash: Hash}`. Each hash resolves to an exact parent. Field and parent names are distinct, and the by-value dependency graph is acyclic. The combined member list is nonempty. |
+| `copy_policy` | Required enum `copyable` or `forbidden`. Copyable records require copyable members. Cleanup requires `forbidden`. |
+| `contract_hash` | Optional exact structure contract reference. |
+| `cleanup` | Optional unqualified identifier naming an associated operation of this structure. MCP `put_structure` accepts the same field. Omit it for structural cleanup alone. |
+| `resource` | Optional object `{field: Identifier, profile: ResourceProfile}`. The identifier names one own field. The profile `linux_file_descriptor` requires an `I32` field, `copy_policy: forbidden`, and `cleanup`. MCP `put_structure` accepts this field. |
+
+For a structure named `pkg.Resource` and `cleanup: "dispose"`, select
+`pkg.Resource.dispose` through the declaring package's ordinary version
+and target binding. The binding selects the exact `ImplHash`. The
+provider is a synchronous, concrete source function defined by the
+declaring package, with one parameter named `self`, an exclusive
+borrow of this exact structure revision, and a `Unit` result.
+Neither the public nor the provided contract may impose an ordinary
+precondition or a `safety_requires` rule. Implicit destruction has
+no additional caller-supplied premises: it supplies an exclusive
+borrow of a fully initialized owner. The provider must establish
+all additional premises of operations in its body, including local
+`unsafe` operations, under the checked edition's rules. Any admitted
+native assumption remains explicit in evidence. A lexical block does
+not supply a proof. A missing or incompatible selected provider prevents
+native lowering. In the adopting edition, an undischarged required
+safety check also blocks publication.
+
+In edition `2.5.8.1.1`, the provider must retain the existing safe-call
+classification; a provider using low-level operations locally can
+declare the legacy `safe` signature where admitted. In an edition that
+adopts contract-based call safety, the signature has no `safe` or
+`unsafe` prefix. The empty caller-obligation rule applies independently
+of how the backend implements the provider.
+
+The name contributes to `StructImplHash`. Structural type and target layout are derived from members and representation requirements. Keeping the implementation hash in the binding allows the provider's signature to pin the structure without a hash cycle. The operation body lives in `FUNCTIONS.canonical_body`.
+
+#### Lifetime and release
+
+A move transfers the cleanup obligation; it does not trigger cleanup
+of the moved-out owner. When destruction of a fully initialized
+owner begins, invoke its selected cleanup operation once with
+exclusive access, then recursively destroy its components. A type
+without an operation still destroys its initialized components.
+
+| Case | Order in the adopting edition |
+| --- | --- |
+| Fully initialized owner | Owner's cleanup operation, if any; then own fields in reverse declaration order; then parent subobjects in reverse parent declaration order. |
+| Construction ends before the complete owner exists | No owner cleanup operation. Destroy only components that finished initialization, in reverse order of completed initialization. |
+
+Parent subobjects initialize in declaration order before own fields
+in declaration order. A failure during nested construction applies
+the same partial-initialization rule inside the failing component
+before the containing construction unwinds. The cleanup order is a
+language rule; it does not depend on target offsets or on the order
+in which the backend drops physical fields. A fully initialized owned
+component recursively follows its own language edition's cleanup
+rules when an admitted compatibility profile composes the editions.
+
+The existing edition `2.5.8.1.1` retains native Rust drop-scope
+behavior for complete owners: the cleanup operation runs first,
+then members are destroyed in layout declaration order, parents
+before fields. Partial construction already cleans only the
+initialized prefix in reverse initialization order. Do not silently
+reinterpret legacy packages, reorder their observable cleanup, or
+rewrite their signatures or identities. An adopting edition must
+select the new cleanup ordering explicitly.
+
+Direct moves of owned fields out of a structure with cleanup remain
+invalid. A caller may use an operation that replaces a field with a
+valid value. Process abort carries no cleanup guarantee.
+
+Automatic cleanup is synchronous and has no ordinary failure result. An explicit consuming operation can report a result and update the owner's state before release. For a Linux descriptor, take the live descriptor, set the record to an empty state, then call close once. The automatic operation sees the empty state and skips release after either explicit outcome. Resource acquisition, ownership checks, and the meaning of the empty state belong to the resource API.
+
+#### Linux file descriptor ownership
+
+The selected `linux_file_descriptor` profile ties the owner to the recorded
+Linux x86-64 `openat`, `fcntl(F_DUPFD_CLOEXEC)`, and `close` boundaries. The native compiler checks the
+selected wrapper implementation and its selected raw syscall primitive
+against the syscall registry. A numeric descriptor in ordinary code is
+copyable. The exact record owns the affine capability and moves it with its
+value. The native representation stores the descriptor in one private
+`I32` field. A hidden constructor and release operation are available only
+to generated code for the declaring package. The other fields are accessible
+inside that package. An arbitrary scalar or C aggregate cannot initialize a
+live owner. The existing C ABI by-value checks exclude noncopyable records.
+
+- `resource::acquire(record::pkg::Resource { ... }, unsafe { syscalls::openat(...) })` supplies all ordinary initializers and omits the resource field. Acquisition also accepts `syscalls::fcntl(fd, 1030u32, 3u64)` in the unsafe block, with a literal descriptor 0, 1, or 2. This fixed command duplicates the descriptor with close-on-exec. The compiler evaluates the other initializers before the syscall. On a nonnegative result, it creates exactly one live owner. A negative result is returned as `Err(I64)`, with no owner.
+- `resource::get(&owner)` borrows the owner and returns a copy of the numeric descriptor. The copy conveys neither ownership nor authority to release the descriptor. Unsafe code that invokes descriptor operations is responsible for preserving the owner's contract.
+- `resource::release(&mut owner, |fd| unsafe { linux::syscalls::close(fd) })` requires exclusive access and the authority of the declaring package. The compiler validates that the closure calls the exact close boundary on its own parameter. It clears the stored ownership state before invoking that call. An already empty owner returns zero and performs no syscall.
+
+The resource profile requires a cleanup body consisting of an unconditional
+`resource::release(self, ...)` statement or an equivalent result-discarding
+`let _` statement. This associated provider is callable only by destruction.
+The explicit consuming release operation can map the raw close result for
+its caller. The empty state prevents its destructor from issuing a second
+close, including when a close reports an error.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Live: Recorded acquisition succeeds
+    [*] --> [*]: Recorded acquisition fails
+    Live --> Live: Move owner or read descriptor
+    Live --> Empty: Take descriptor and attempt recorded close
+    Empty --> [*]: Drop without another close
+```
+
+The check is structural and is part of native lowering. It relies on the
+recorded operating-system semantics, exact call selection, and Rust's
+enforcement of field privacy and moves. The formal verifier does not yet
+prove arbitrary resource predicates, track logical tokens through all
+control-flow and alias paths, or model implicit resource cleanup calls.
+
+## Example
+
+The source implementation of `stdlib.io` uses this canonical Linux declaration. The bound operation is `stdlib.File.dispose` with an explicitly safe `(self: &mut File) -> Unit` signature.
+
+```json
+{
+  "name": "stdlib.File",
+  "fields": [{"name": "fd", "type": "I32"}, {"name": "access", "type": "U8"}],
+  "parents": [],
+  "copy_policy": "forbidden",
+  "cleanup": "dispose",
+  "resource": {"field": "fd", "profile": "linux_file_descriptor"}
+}
+```
+
 ### Binary floating-point types
 
 `F16`, `F32`, and `F64` use the binary16, binary32, and binary64 interchange
@@ -2429,11 +2562,7 @@ construction, parent writes and managed-region publication. The general
 object model still requires decisions on method syntax, tracking effects and
 aliases across calls and suspension, and proof support for implicit cleanup.
 
-The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the canonical structure declaration payload and in MCP `put_structure`. The payload contains the qualified `name`, ordered `fields` entries with `name` and `type`, ordered `parents` entries with `name` and exact `struct_impl_hash`, required `copy_policy`, and optional `contract_hash`, `cleanup`, and `resource`. The cleanup value is an unqualified operation identifier and requires `copy_policy: forbidden`. Its presence affects `StructImplHash` and leaves the structural type and layout unchanged. The declaring package's version and target binding select the associated function. Lowering requires a locally defined, safe, synchronous, concrete source provider with one exclusive `self` for the exact revision and result `Unit`. Neither the public nor the provided function contract may impose a precondition. A missing or incompatible selected provider prevents lowering a reachable record.
-
-Destroying a fully initialized owner calls this operation before structural field cleanup. Moving the value transfers the cleanup obligation. Automatic cleanup has no ordinary failure result. An explicit consuming release can report a result and leave its resource in an inert state so the automatic operation skips release. Native lowering uses Rust drop scopes and field destruction in layout declaration order. Abort carries no cleanup guarantee. Required behavioral or state proof checking reports unsupported when the relevant scope contains automatic structure cleanup.
-
-The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 syscall implementation and raw primitive. Acquisition accepts `openat` or the exact `fcntl` command `F_DUPFD_CLOEXEC` applied to descriptor 0, 1, or 2 with a minimum result descriptor of 3. Release accepts `close`. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
+The adopting cleanup edition still requires registration, backend lowering for reverse order on complete owners, and verification of implicit cleanup and its local safety obligations. The implemented descriptor profile does not establish general resource authority or cleanup conformance.
 
 The contract-based callable-safety design is specified, but the current edition still implements the legacy signature policy. Edition and repository profile registration, the compiler implementation, and conformance validation remain open.
 
@@ -2533,7 +2662,7 @@ integration targets mediated logical read bytes.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
 - [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
-- [ADR-063 — Define automatic cleanup for owned structures (proposed)](adr/063-structure-cleanup.md)
+- [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md)
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md)
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md)
