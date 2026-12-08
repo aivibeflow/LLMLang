@@ -313,6 +313,42 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_read_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
+## Project the kernel's own frame-span loop
+
+The kernel's validator uses a pinned `(input: ByteSlice, count: I32) -> I32`
+helper to check record completeness. It admits counts 1 through 256.
+Starting at record zero, it calls the exact record-offset helper for each
+record and checks the last byte through the exact guarded byte reader.
+The loop advances by one record. The first byte after the final record
+must be absent. The validator retains the header and per-opcode checks.
+
+All three functions are read through the indexed LLMLang reader observer.
+Use one unchanged function row and its signature row per invocation.
+`project-helper IMPLEMENTATION CONTRACT SIGNATURE` emits the supported
+offset or byte-read helper as a Rust function named for its implementation
+and provided contract. `project-frame IMPLEMENTATION CONTRACT SIGNATURE
+OFFSET_IMPLEMENTATION OFFSET_CONTRACT READ_IMPLEMENTATION READ_CONTRACT`
+emits Rust for the span loop. It validates the entire stored loop shape
+and checks every quoted call pin before emission. The emitted Rust uses
+the same identity-derived names, checks cursor and offset arithmetic, and
+exports `scalar(input: &[u8], count: i32) -> Option<i32>`.
+
+This is a bounded source shape with one zero-based loop, unit stride,
+fixed record size, and explicit return paths for malformed spans. Other
+loop tests, strides, control transfers, and call targets are rejected.
+The test transports reader-selected rows and concatenates the LLMLang
+emitter's three unchanged Rust outputs. It compares the result with a
+native LLMLang build of those same pinned rows across complete, truncated,
+trailing, and out-of-range record streams. Full validation still needs
+source projection for the opcode dispatch, typed operand and scope state,
+and more general control flow and calls. This test does not rebuild the
+full validator.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_frame_loop_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
