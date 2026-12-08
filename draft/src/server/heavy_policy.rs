@@ -58,6 +58,7 @@ pub(crate) enum PolicyError {
     UnexpectedWeights,
     UnknownGroup(GroupId),
     UnknownGrant,
+    GrantUnavailable,
     CounterOverflow,
 }
 
@@ -99,6 +100,19 @@ impl HeavyPolicy {
         available_workers: &BTreeSet<WorkerId>,
         ready: &[ReadyHeavy],
     ) -> Result<Option<Grant>, PolicyError> {
+        self.choose(worker, available_workers, ready)?
+            .map(|selected| self.reserve(selected))
+            .transpose()
+    }
+
+    // The dispatcher can consider normal work after selection. Only reserve
+    // a heavy grant if it actually removes that candidate from its queue.
+    pub(crate) fn choose(
+        &mut self,
+        worker: WorkerId,
+        available_workers: &BTreeSet<WorkerId>,
+        ready: &[ReadyHeavy],
+    ) -> Result<Option<ReadyHeavy>, PolicyError> {
         let mut running_tasks = BTreeSet::new();
         let mut busy_workers = BTreeSet::new();
         let mut outstanding = BTreeMap::<GroupId, u32>::new();
@@ -137,9 +151,23 @@ impl HeavyPolicy {
                     .then_with(|| left.group.cmp(&right.group))
                     .then_with(|| left.task.cmp(&right.task))
             });
-        let Some(selected) = selected else {
-            return Ok(None);
-        };
+        Ok(selected.copied())
+    }
+
+    pub(crate) fn reserve(&mut self, selected: ReadyHeavy) -> Result<Grant, PolicyError> {
+        if self.live.len() >= self.max_running.get() as usize
+            || self
+                .live
+                .values()
+                .any(|live| live.task == selected.task || live.worker == selected.worker)
+        {
+            return Err(PolicyError::GrantUnavailable);
+        }
+        if let Some(fair) = &self.fair_share {
+            if !fair.active.contains(&selected.group) {
+                return Err(PolicyError::UnknownGroup(selected.group));
+            }
+        }
         self.last_grant = self
             .last_grant
             .checked_add(1)
@@ -147,11 +175,28 @@ impl HeavyPolicy {
         let grant = Grant {
             id: GrantId(self.last_grant),
             task: selected.task,
-            worker,
+            worker: selected.worker,
             group: selected.group,
         };
         self.live.insert(grant.id, grant);
-        Ok(Some(grant))
+        Ok(grant)
+    }
+
+    pub(crate) fn quantum_ns(&self) -> Option<u64> {
+        self.policy.quantum()
+    }
+
+    // The native fault-drain path owns the validated handoff but has no
+    // usable service observation. It must discard the estimate without a charge.
+    pub(crate) fn discard_after_handoff(&mut self, id: GrantId) -> Result<(), PolicyError> {
+        self.live
+            .remove(&id)
+            .map(|_| ())
+            .ok_or(PolicyError::UnknownGrant)
+    }
+
+    pub(crate) fn committed_service(&self, id: GroupId) -> Option<u64> {
+        Some(self.fair_share.as_ref()?.groups.get(&id)?.committed)
     }
 
     pub(crate) fn quantum_expired(
@@ -564,6 +609,37 @@ mod tests {
         assert_eq!(policy.live.get(&next.id), Some(&next));
         assert_eq!(service(&policy, 0), u64::MAX);
         policy.settle(next.id, 0).unwrap();
+    }
+
+    #[test]
+    fn failed_measurement_discards_only_the_checked_grant_estimate() {
+        let mut policy = weighted(2, &[(0, 1), (1, 1)]);
+        let available = workers(&[0, 1]);
+        let candidates = [ready(0, 0, 0, 1), ready(1, 1, 0, 2), ready(2, 1, 1, 3)];
+        let granted = policy.grant(0, &available, &candidates).unwrap().unwrap();
+        assert_eq!(policy.quantum_ns(), Some(10));
+        assert_eq!(
+            policy
+                .choose(1, &available, &candidates)
+                .unwrap()
+                .unwrap()
+                .task,
+            2
+        );
+        policy.discard_after_handoff(granted.id).unwrap();
+        assert_eq!(
+            policy.discard_after_handoff(granted.id),
+            Err(PolicyError::UnknownGrant)
+        );
+        assert_eq!(policy.committed_service(0), Some(0));
+        assert_eq!(
+            policy
+                .choose(1, &available, &candidates)
+                .unwrap()
+                .unwrap()
+                .task,
+            1
+        );
     }
 
     #[test]

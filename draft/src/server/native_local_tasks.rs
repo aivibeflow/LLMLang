@@ -1,6 +1,10 @@
 // Hosted local execution of cold stackless computations.
 
 mod __llmlang_local_tasks {
+    #[cfg(llmlang_heavy_policy_probe)]
+    use crate::heavy_policy::{GrantId, HeavyPolicy, ReadyHeavy};
+    #[cfg(llmlang_heavy_policy_probe)]
+    use std::collections::BTreeSet;
     use std::any::Any;
     use std::cell::{Cell, OnceCell, RefCell, RefMut, UnsafeCell};
     use std::collections::{BTreeMap, VecDeque};
@@ -60,6 +64,8 @@ mod __llmlang_local_tasks {
         generation: u64,
         execution: Execution,
         heavy: bool,
+        #[cfg(llmlang_heavy_policy_probe)]
+        policy_group: u64,
         permit: Option<HeavyPermit>,
         cancel_requested: bool,
         blocking: Option<BlockingCall>,
@@ -105,6 +111,8 @@ mod __llmlang_local_tasks {
         cpu_start: Option<u64>,
         last_cpu: u64,
         pause_requested: bool,
+        #[cfg(llmlang_heavy_policy_probe)]
+        policy_grant: Option<GrantId>,
     }
 
     type CpuClock = fn() -> Option<u64>;
@@ -116,6 +124,8 @@ mod __llmlang_local_tasks {
         charged_cpu_ns: u128,
         clock_failed: bool,
         drain_on_clock_failure: bool,
+        #[cfg(llmlang_heavy_policy_probe)]
+        policy: Option<HeavyPolicy>,
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -171,6 +181,8 @@ mod __llmlang_local_tasks {
                 generation: 0,
                 execution: Execution::Runnable,
                 heavy,
+                #[cfg(llmlang_heavy_policy_probe)]
+                policy_group: 0,
                 permit: None,
                 cancel_requested: false,
                 blocking: None,
@@ -186,6 +198,15 @@ mod __llmlang_local_tasks {
         }
 
         fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
+            #[cfg(llmlang_heavy_policy_probe)]
+            if self.heavy_lane.as_ref().is_some_and(|lane| lane.policy.is_some() && !lane.clock_failed) {
+                // The activated native probe uses the existing one-worker pinned runner.
+                return self.dispatch_policy_on(worker, &[worker as usize].into_iter().collect());
+            }
+            self.dispatch_without_policy(worker)
+        }
+
+        fn dispatch_without_policy(&mut self, worker: Worker) -> Option<Interval> {
             let heavy_available = self.heavy_lane.as_ref()
                 .is_some_and(|lane| {
                     lane.live < lane.limit.get() && (!lane.clock_failed || lane.drain_on_clock_failure)
@@ -194,6 +215,52 @@ mod __llmlang_local_tasks {
                 let slot = &self.slots[task];
                 slot.worker == worker && (!slot.heavy || heavy_available)
             })?;
+            Some(self.begin_dispatch(index))
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        fn dispatch_policy_on(&mut self, worker: Worker, available: &BTreeSet<usize>) -> Option<Interval> {
+            let ready = self.runnable.iter().enumerate().filter_map(|(index, &task)| {
+                let slot = &self.slots[task];
+                // The existing queue's positions encode the relative ready order.
+                slot.heavy.then_some(ReadyHeavy {
+                    task, worker: slot.worker as usize, group: slot.policy_group,
+                    ready_sequence: index as u64,
+                })
+            }).collect::<Vec<_>>();
+            let ordinary = self.runnable.iter().position(|&task| {
+                !self.slots[task].heavy && self.slots[task].worker == worker
+            }).filter(|_| available.contains(&(worker as usize)));
+            let lane = self.heavy_lane.as_mut().unwrap();
+            let policy = lane.policy.as_mut().unwrap();
+            let selected = match policy.choose(worker as usize, available, &ready) {
+                Ok(selected) => selected,
+                Err(_) => {
+                    lane.clock_failed = true;
+                    return available.contains(&(worker as usize))
+                        .then(|| self.dispatch_without_policy(worker)).flatten();
+                }
+            };
+            if let Some(index) = ordinary.filter(|&index| {
+                selected.is_none_or(|heavy| index as u64 <= heavy.ready_sequence)
+            }) {
+                return Some(self.begin_dispatch(index));
+            }
+            let selected = selected?;
+            let grant = match policy.reserve(selected) {
+                Ok(grant) => grant,
+                Err(_) => {
+                    lane.clock_failed = true;
+                    return available.contains(&(worker as usize))
+                        .then(|| self.dispatch_without_policy(worker)).flatten();
+                }
+            };
+            let interval = self.begin_dispatch(selected.ready_sequence as usize);
+            self.running_slot(interval).permit.as_mut().unwrap().policy_grant = Some(grant.id);
+            Some(interval)
+        }
+
+        fn begin_dispatch(&mut self, index: usize) -> Interval {
             let task = self.runnable.remove(index).expect("runnable index");
             let slot = &mut self.slots[task];
             assert_eq!(slot.execution, Execution::Runnable);
@@ -209,7 +276,7 @@ mod __llmlang_local_tasks {
             slot.execution = Execution::Running {
                 pending_wake: false,
             };
-            Some(slot.interval(task))
+            slot.interval(task)
         }
 
         // Return whether a parked task became newly runnable.
@@ -297,7 +364,10 @@ mod __llmlang_local_tasks {
             let Some(lane) = self.heavy_lane.as_ref().filter(|lane| !lane.clock_failed) else {
                 return false;
             };
-            let quantum = lane.quantum_cpu_ns.get();
+            let quantum = Some(lane.quantum_cpu_ns.get());
+            #[cfg(llmlang_heavy_policy_probe)]
+            let quantum = lane.policy.as_ref().map_or(quantum, HeavyPolicy::quantum_ns);
+            let Some(quantum) = quantum else { return false };
             let Some(permit) = self.running_dispatch(interval)
                 .and_then(|slot| slot.permit.as_mut())
             else {
@@ -368,10 +438,19 @@ mod __llmlang_local_tasks {
             if let Some(permit) = slot.permit.take() {
                 let lane = self.heavy_lane.as_mut().unwrap();
                 lane.live -= 1;
-                if let Some((start, finish)) = permit.cpu_start.zip(cpu_ns)
+                let measured = permit.cpu_start.zip(cpu_ns)
                     .filter(|&(_, finish)| finish >= permit.last_cpu)
-                {
-                    lane.charged_cpu_ns += u128::from(finish - start);
+                    .map(|(start, finish)| finish - start);
+                #[cfg(llmlang_heavy_policy_probe)]
+                if let Some(id) = permit.policy_grant {
+                    let policy = lane.policy.as_mut().expect("policy grant owner");
+                    if measured.is_none_or(|ns| policy.settle(id, ns).is_err()) {
+                        policy.discard_after_handoff(id).expect("checked live grant");
+                        lane.clock_failed = true;
+                    }
+                }
+                if let Some(ns) = measured {
+                    lane.charged_cpu_ns += u128::from(ns);
                 } else {
                     // Keep each live grant until its own handoff. The fixed native
                     // pair can drain already admitted work within the same cap.
@@ -2574,7 +2653,7 @@ mod __llmlang_local_tasks {
             };
             unsafe {
                 run_checked_pair_with_clock(
-                    quantum_cpu_ns, select_clock, first_control, first, peer_control, peer,
+                    quantum_cpu_ns, select_clock, |_| {}, first_control, first, peer_control, peer,
                 )
             }
         }
@@ -2582,6 +2661,7 @@ mod __llmlang_local_tasks {
         unsafe fn run_checked_pair_with_clock<'a>(
             quantum_cpu_ns: std::num::NonZeroU64,
             select_clock: impl FnOnce() -> Option<CpuClock>,
+            configure_lane: impl FnOnce(&mut HeavyLane),
             first_control: &TaskCancel,
             first: impl FnOnce() -> Option<i64> + 'a,
             peer_control: &TaskCancel,
@@ -2599,7 +2679,10 @@ mod __llmlang_local_tasks {
                 charged_cpu_ns: 0,
                 clock_failed: false,
                 drain_on_clock_failure: true,
+                #[cfg(llmlang_heavy_policy_probe)]
+                policy: None,
             });
+            configure_lane(state.heavy_lane.as_mut().unwrap());
             state.admit_task(true);
             state.admit();
             let queue = cancellable_pair_on(
@@ -2642,6 +2725,61 @@ mod __llmlang_local_tasks {
             Some(drive_pair(queue, [
                 Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
             ], task_completion(first_control)))
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn pinned_runner_uses_opt_in_budget_and_preserves_default_handoff() {
+            use crate::heavy_policy::Policy;
+            use std::num::{NonZeroU32, NonZeroU64};
+
+            thread_local! {
+                static NOW: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> { Some(NOW.get()) }
+
+            let quantum = NonZeroU64::new(10).unwrap();
+            for (selected_policy, rotates) in [
+                (None, true),
+                (Some(Policy::Uniform(quantum)), true),
+                (Some(Policy::Fifo), false),
+                (Some(Policy::FairShare(quantum)), true),
+            ] {
+                NOW.set(0);
+                let first = task_cancel_new();
+                let peer = task_cancel_new();
+                let peer_ran = Cell::new(false);
+                let outcome = unsafe {
+                    run_checked_pair_with_clock(quantum, || Some(clock), |lane| {
+                        lane.policy = selected_policy.map(|policy| {
+                            let weights = if matches!(policy, Policy::FairShare(_)) {
+                                [(0, NonZeroU32::MIN)].into_iter().collect()
+                            } else {
+                                BTreeMap::new()
+                            };
+                            HeavyPolicy::new(policy, NonZeroU32::MIN, weights).unwrap()
+                        });
+                    }, &first, || {
+                        NOW.set(11);
+                        assert_eq!(checked_cpu_checkpoint(), rotates);
+                        assert_eq!(peer_ran.get(), rotates);
+                        Some(17)
+                    }, &peer, async {
+                        peer_ran.set(true);
+                        if task_completion_is_ready(&task_completion(&first).unwrap()) { 23 } else { 29 }
+                    })
+                };
+                assert_eq!(outcome, Some(TaskPairOutcomeI64 {
+                    first: Some(17), second: Some(if rotates { 29 } else { 23 }),
+                }));
+                let completion = task_completion(&first).unwrap();
+                let state = completion.queue.state.lock().unwrap();
+                let lane = state.heavy_lane.as_ref().unwrap();
+                assert_eq!(lane.charged_cpu_ns, 11);
+                if matches!(selected_policy, Some(Policy::FairShare(_))) {
+                    assert_eq!(lane.policy.as_ref().unwrap().committed_service(0), Some(11));
+                }
+            }
         }
 
         #[cfg(test)]
@@ -2713,7 +2851,7 @@ mod __llmlang_local_tasks {
             let drops = Cell::new(0);
             assert!(!unsafe { checked_cpu_checkpoint() });
             let result = unsafe {
-                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), &first, || {
+                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), |_| {}, &first, || {
                     let _cleanup = Cleanup(&drops);
                     NOW.set(20);
                     let reads = READS.get();
@@ -2763,7 +2901,7 @@ mod __llmlang_local_tasks {
             let peer_ran = Cell::new(false);
             let resumed = Cell::new(false);
             let result = unsafe {
-                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), &first, || {
+                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), |_| {}, &first, || {
                     assert!(checked_cpu_checkpoint());
                     assert!(peer_ran.get());
                     assert!(!checked_cpu_checkpoint());
@@ -4872,6 +5010,63 @@ mod __llmlang_local_tasks {
             assert_eq!(state.blocking_receipt(interval.task, current), Poll::Pending);
         }
 
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn dispatcher_keeps_live_grant_and_lifts_affinity_ineligible_group_on_return() {
+            use crate::heavy_policy::Policy;
+            use std::num::{NonZeroU32, NonZeroU64};
+
+            let mut state = heavy_dispatch_state();
+            let lane = state.heavy_lane.as_mut().unwrap();
+            lane.policy = Some(HeavyPolicy::new(
+                Policy::FairShare(NonZeroU64::new(10).unwrap()),
+                NonZeroU32::MIN,
+                [(0, NonZeroU32::MIN), (1, NonZeroU32::new(3).unwrap())].into_iter().collect(),
+            ).unwrap());
+            state.slots[1].policy_group = 1;
+            let both = [Worker::Source as usize, Worker::Destination as usize].into_iter().collect();
+            let source_only = [Worker::Source as usize].into_iter().collect();
+            let first = state.dispatch_policy_on(Worker::Source, &both).unwrap();
+            assert!(state.start_cpu(first, Some(0)));
+            assert!(state.request_quantum_pause(first, Some(10)));
+            assert!(state.dispatch_policy_on(Worker::Destination, &both).is_none());
+            assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, Some(10)).is_some());
+
+            let next = state.dispatch_policy_on(Worker::Source, &source_only).unwrap();
+            assert!(state.start_cpu(next, Some(100)));
+            assert!(state.request_quantum_pause(next, Some(110)));
+            assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, Some(120)).is_none());
+            assert!(state.commit_dispatch(next, DispatchEnd::Quantum, None, Some(120)).is_some());
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(lane.policy.as_ref().unwrap().committed_service(1), Some(0));
+            assert_eq!(lane.charged_cpu_ns, 30);
+
+            let returned = state.dispatch_policy_on(Worker::Destination, &both).unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(lane.policy.as_ref().unwrap().committed_service(1), Some(90));
+            assert_eq!(lane.charged_cpu_ns, 30);
+            assert!(state.start_cpu(returned, Some(300)));
+            state.begin_cleanup(returned);
+            assert!(state.commit_dispatch(returned, DispatchEnd::Terminal, None, Some(313)).is_some());
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(lane.policy.as_ref().unwrap().committed_service(1), Some(103));
+            assert_eq!(lane.charged_cpu_ns, 43);
+            assert_eq!(lane.live, 0);
+
+            let failed = state.dispatch_policy_on(Worker::Source, &source_only).unwrap();
+            assert!(state.start_cpu(failed, Some(400)));
+            assert!(state.request_quantum_pause(failed, Some(411)));
+            let token = state.slots[failed.task].permit.unwrap().policy_grant.unwrap();
+            assert!(state.commit_dispatch(failed, DispatchEnd::Quantum, None, None).is_some());
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert!(lane.clock_failed);
+            assert_eq!(lane.live, 0);
+            assert_eq!(lane.charged_cpu_ns, 43);
+            let policy = lane.policy.as_ref().unwrap();
+            assert_eq!(policy.committed_service(0), Some(30));
+            assert_eq!(policy.quantum_expired(token, 11), Err(crate::heavy_policy::PolicyError::UnknownGrant));
+        }
+
         fn heavy_dispatch_state() -> State {
             let mut state = State::new(0);
             state.heavy_lane = Some(HeavyLane {
@@ -4881,6 +5076,8 @@ mod __llmlang_local_tasks {
                 charged_cpu_ns: 0,
                 clock_failed: false,
                 drain_on_clock_failure: false,
+                #[cfg(llmlang_heavy_policy_probe)]
+                policy: None,
             });
             state.admit_task(true);
             state.admit_task(true);
