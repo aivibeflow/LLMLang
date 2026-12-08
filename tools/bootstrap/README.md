@@ -1077,3 +1077,33 @@ compilers' lineage.
 Use the [clean-checkout inventory](clean-checkout.md) to verify the pinned
 case inputs independently and identify the remaining admission and lineage
 requirements.
+
+### Authenticate the checked-in Hello World package
+
+`bootstrap.hello_world_fields` builds a separate LLMLang-authored reader
+profile for the exact v22 Hello World package. The runtime takes the
+package directory and an explicit dependency root:
+
+```sh
+hello-reader-O0 selected-fields "$package" 0001-hello-world.main \
+  "$snapshot" "$implementation" "$contract" "$signature" "$dependency_root"
+```
+
+The dependency root contains the archived `builtin`, `syscalls`, and
+`stdlib` directories. The reader verifies the checked-in declarations,
+table dumps, and indexes for all four packages. It decodes the function
+and signature from the authenticated dump buffers and writes their
+existing length-prefixed fields. The native observer supplies the
+independent comparison fingerprint. This exact-byte profile accepts
+only the pinned v15 Hello World fixture and its dependency closure.
+
+Run `PYTHONPATH=tools python3 -B -m bootstrap.hello_world_fields --help`
+for the pin and tool arguments. Use the pre-existing pinned server for
+package publication and Stage 0 for Rust emission. The proof compares
+the O0 and O3 fields with the archived native observer fingerprint and
+exercises integrity and pin refusals. `--baseline JSON SHA256` verifies
+that the four historical portable-producer refusals used those exact
+bytes. `--producer ELF SHA256` repeats the refusal using freshly
+authored fields and a supplied producer. The published reader result
+establishes admission and field export. The package-to-Rust command
+still requires producer support for the Hello World entry.
