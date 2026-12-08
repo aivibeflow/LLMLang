@@ -137,7 +137,40 @@ message FunctionRecord {
   optional string function_signature_hash = 6;
   optional string arch = 7;
   optional string os = 8;
-  CImportDeclaration c_import = 9;
+  CImportDeclaration c_import = 9; // Legacy v15 only.
+}
+
+message FunctionRecordV17 {
+  optional string impl_hash = 2;
+  CanonicalFunctionBody canonical_body = 4;
+  optional string provided_contract_hash = 5;
+  optional string function_signature_hash = 6;
+  optional string arch = 7;
+  optional string os = 8;
+}
+
+message CanonicalFunctionBody {
+  oneof implementation {
+    string source = 1;
+    ForeignFunctionBody foreign = 2;
+  }
+}
+
+message ForeignFunctionBody {
+  optional string import_hash = 1;
+  optional string symbol = 2;
+}
+
+message ImportRecord {
+  optional string import_hash = 1;
+  CImportProvider provider = 2;
+}
+
+message CImportProvider {
+  optional string abi = 1;
+  optional string linkage = 2;
+  optional string archive_sha256 = 3;
+  optional string library = 4;
 }
 
 message CExportDeclaration {

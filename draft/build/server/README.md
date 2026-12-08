@@ -749,25 +749,26 @@ A checked language failure or panic aborts the process at this boundary.
 
 ### Hosted C imports
 
-In edition `2.5.8.1.1`, declare a foreign function with `put_function`.
-Supply `c_import` in place of its source body and set `arch` to `x86_64`
-and `os` to `linux`. Bind the implementation to a regular interface
-and call it through that interface in a synchronous body. The initial
-profile supports concrete signatures with `Bool`, fixed-width integers,
-and the same by-value C records as exports.
-
+In edition `2.5.8.1.1`, use `put_import` to declare a library provider.
+Author a function with a LLMLang `signature`, target, provided contract,
+and `canonical_body.foreign` containing an import reference and a symbol.
+Bind the implementation to a regular interface and call it in a
+synchronous body. The Linux x86-64 System V profile supports concrete
+signatures with `Bool`, fixed-width integers, and the same by-value C
+records as exports. The server also accepts the earlier
+`put_function.c_import` authoring form and validates its C type aliases
+before storing the provider and foreign body.
+[Import table and identity](../library/README.md#imports-and-function-bodies)
 ```json
 {
   "abi": "linux-x86_64-sysv",
   "linkage": "static_archive",
-  "symbol": "transform",
-  "archive_sha256": "<64 lowercase hexadecimal digits>",
-  "signature": {"parameters": ["int"], "result": "int"}
+  "archive_sha256": "<64 lowercase hexadecimal digits>"
 }
 ```
 
-The optional `signature` maps C integer aliases to LLMLang types under
-the selected ABI. The example uses `(value: I32) -> I32`. The library
+For a library symbol named `transform`, declare that name in the foreign body.
+A C `int transform(int value)` prototype uses `(value: I32) -> I32`. The library
 author supplies the matching C prototype and ensures the foreign call
 observes its contract and returns without unwinding across the ABI.
 Verification records the foreign boundary as an assumption.
@@ -791,20 +792,31 @@ imports remain pending.
 
 #### Apple Silicon C imports
 
-Set `arch` to `aarch64`, `os` to `macos`, and `abi` to
-`macos-aarch64-c`. For a system library, use its linker name and symbol.
-The following `c_import` declaration, with signature
-`unsafe (value: I32) -> I32`, binds the ordinary C `abs` function in
-`libSystem`.
+The `macos-aarch64-c` ABI selects the Apple Silicon target. These Change
+Set operations share a provider declaration with any other functions from
+`libSystem` and bind its C symbol `abs`.
 
 ```json
-{
-  "abi": "macos-aarch64-c",
-  "linkage": "system_library",
-  "library": "System",
-  "symbol": "abs",
-  "signature": {"parameters": ["int"], "result": "int"}
-}
+[
+  {
+    "op": "put_import",
+    "id": "system",
+    "provider": {
+      "abi": "macos-aarch64-c",
+      "linkage": "system_library",
+      "library": "System"
+    }
+  },
+  {
+    "op": "put_function",
+    "id": "abs",
+    "signature": "unsafe (value: I32) -> I32",
+    "arch": "aarch64",
+    "os": "macos",
+    "canonical_body": {"foreign": {"import": {"local": "system"}, "symbol": "abs"}},
+    "provided_contract": {"local": "plain"}
+  }
+]
 ```
 
 Use `static_archive` and `archive_sha256` for an arm64 Mach-O archive.
@@ -816,7 +828,8 @@ a pointer of the corresponding mutability followed by `size_t`. Return
 types also support `Unit` and `AbiResult` (`intptr_t`). By-value records and
 variadic calls are outside this ABI profile.
 
-A pinned archive may declare one native `effect`. The optional values
+A function imported from a pinned archive may declare one
+`foreign_effect` rule in its provided contract. The predicates
 `acquire_descriptor`, `close_descriptor`, and `read_prefix` state that the
 foreign implementation returns a new descriptor on nonnegative success,
 consumes its descriptor argument regardless of outcome, or writes exactly

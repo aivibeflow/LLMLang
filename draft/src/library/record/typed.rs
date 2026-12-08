@@ -82,6 +82,47 @@ message!(CImportDeclaration {
     effect => ("effect", "effect", false),
     signature => ("signature", "signature", false),
 });
+message!(CImportProvider {
+    abi => ("abi", "abi", true),
+    linkage => ("linkage", "linkage", true),
+    archive_sha256 => ("archive_sha256", "archiveSha256", false),
+    library => ("library", "library", false),
+});
+message!(ForeignFunctionBody {
+    import_hash => ("import_hash", "importHash", true),
+    symbol => ("symbol", "symbol", true),
+});
+
+impl Column for wire::CanonicalFunctionBody {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use wire::canonical_function_body::Implementation;
+        let value = required(value)?;
+        let implementation = if let Some(source) = value.as_str() {
+            Implementation::Source(source.into())
+        } else {
+            let fields = object(Some(value), &["foreign"])?;
+            Implementation::Foreign(Column::read(fields.get("foreign"))?)
+        };
+        Ok(Self { implementation: Some(implementation) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use wire::canonical_function_body::Implementation;
+        Ok(Some(match self.implementation.as_ref().ok_or_else(|| invalid("missing function implementation"))? {
+            Implementation::Source(source) => json!(source),
+            Implementation::Foreign(foreign) => json!({"foreign": foreign.logical()?}),
+        }))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::canonical_function_body::Implementation;
+        Some(match self.implementation.as_ref()? {
+            Implementation::Source(source) => json!({"source": source}),
+            Implementation::Foreign(foreign) => json!({"foreign": foreign.proto_json()?}),
+        })
+    }
+}
+
 message!(CSignatureDeclaration {
     parameters => ("parameters", "parameters", true),
     result => ("result", "result", true),
