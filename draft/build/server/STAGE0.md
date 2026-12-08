@@ -367,3 +367,151 @@ pin, and a changed v17 body. The O0 and O3 launchers must match the
 native frame and process-failure fixture. `recursive-entry-gate.json`
 records the published-profile controls, the v17 target, the carried
 native translation, and the separate archive, Rust, and ELF hashes.
+
+## Check v18 and v19 entry admission without the native backend archive
+
+Fetch the v19 source revision
+`59732e043ee8d20d2024aad8f5274ace8863fa15` and the v16 and v18
+revisions used by the entry checks above. Run the diagnostic with a
+pinned v17 handoff receipt beside its Stage 0 and reader executables.
+
+```sh
+python3 -B tools/bootstrap/stage0_current_entry_diagnostic.py \
+  --checkout "$PWD" --output /absolute/path/to/new-v19-diagnostic \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+The reader admits the exact v18 and v19 command rows and refuses a
+v19 row requested under the v18 snapshot. The v19 native driver and
+the portable entry producer must accept the prior v16 command control
+and the field-length and emitter-projector leaves at O0 and O3.
+The two current command rows and the v19 launcher-selector and
+recursive-emitter route rows fit within the portable transport limit.
+Both producers refuse those target requests.
+
+The v19 driver projects its 26,019-byte lowerer row through the native
+32,768-byte input profile. The archived portable transport caps input
+at 16,384 bytes and refuses that same row. The portable executable
+links only the three freshly projected guard, lowerer, and field-length
+modules with the published transport. Its receipt records those module
+origins and separately identifies the native control executable.
+
+## Carry the exact v21 lowerer row
+
+Fetch `77c234a5bfedbaeb95de3520bf6735f345b2eb0a` and use a
+pinned v17 handoff receipt beside its Stage 0 and maintained reader
+executables.
+
+```sh
+python3 -B tools/bootstrap/stage0_v21_lowerer_carrier.py verify \
+  --checkout "$PWD" --output /absolute/path/to/new-v21-carrier-output \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+The reader authenticates the v21 snapshot
+`084ad95c711128a72a86eed0c5917af097be3723a266d5499237eb6bb1c6f3a0`
+and exports its exact 75,335-byte lowerer row. The carrier reads at
+most 75,336 bytes so it can detect overflow. It requires the exact
+length and digest, and checks the snapshot, implementation, contract,
+signature, and ordered builtin and stdlib pins before forwarding the
+unchanged bytes to the existing native `project-launcher-projector`
+target. The published v21 native mode accepts up to 98,304 bytes. The
+published portable producer retains its 16,384-byte bound and its
+existing target admission.
+
+The verification compares direct and carried output at O0 and O3.
+It rejects truncated, malformed, and over-bound input, a wrong source
+snapshot, and reversed dependency pins. Use the generated
+`v21-lowerer-target.json` and its SHA-256 for standalone carriage:
+
+```sh
+python3 -B tools/bootstrap/stage0_v21_lowerer_carrier.py carry \
+  --receipt "$bootstrap_lowerer_target_receipt" \
+  --receipt-sha256 "$bootstrap_lowerer_target_sha256" --level O3 \
+  < "$bootstrap_lowerer_fields"
+```
+
+`carry` writes the native target's pinned Rust to stdout. The target
+receipt records the reader and native executable identities. The
+carrier receipt records the bounded-input and pin checks.
+
+## Roundtrip the v21 lowerer row through a portable observer
+
+Use the pinned v17 handoff receipt beside its maintained reader. The
+verification archives the exact v21 revision above and invokes the
+reader for the lowerer field row.
+
+```sh
+python3 -B tools/bootstrap/stage0_v21_portable_observer.py \
+  --checkout "$PWD" --output /absolute/path/to/new-v21-observer-output \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker"
+```
+
+The portable observer accepts the single invocation recorded in
+`v21-portable-observer.json`. Its arguments are `observe-fields`, the
+snapshot, package, implementation, contract, signature, builtin
+snapshot, and stdlib snapshot, in that order. Stdin is the existing
+raw reader field frame. The observer reads at most 75,336 bytes,
+including one overflow probe, and compares the complete input with
+the authenticated 75,335-byte row embedded at build time. It writes
+the unchanged input on success.
+
+The observer links with Rust's standard library. The O0 and O3
+verification checks byte equality and empty output for truncated,
+over-bound, malformed, changed-body, and wrong-pin requests.
+`project-launcher-projector` remains unsupported by this observer.
+The receipt records the exact reader output, tool hashes, observer
+source and executable hashes, and the command results.
+
+The same observer supports the exact v22 row with `--profile v22`.
+Fetch the frozen source commit
+`fb587274bde200c462db2ff2cacdd25fd4098f7b`, tree
+`45e67021fc940288d39cedc54ad9c3cd744fb19e`. This profile authenticates
+snapshot `a464fc9e37200ef96f923aac7ebcca3d9778d30bacacbb5e42c1401d321b37f8`
+and the v22 lowerer implementation
+`bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238`.
+The maintained reader exports 91,675 bytes. The v22 observer reads at
+most 91,676 bytes, including one overflow probe. Its ordered builtin
+and stdlib snapshot pins come from the v22 archive and are checked
+against the packaged dependency versions. The default profile remains
+v21. Each executable embeds just the chosen row, its length, and its
+exact invocation pins.
+
+This Rust host observer checks transport and identity. The
+LLMLang-authored producer still needs an entry wired to its own bounded
+input path and the exact source and dependency pins before it can
+receive that row itself.
+
+## Admit the exact v22 row in a LLMLang-authored entry
+
+Use the verified v17 tool receipt, v22 Rust observer receipt, and their
+artifacts. The pinned host server publishes a canonical SPG fixture in
+a local state directory. Stage 0 emits the fixture's Rust.
+
+```sh
+python3 -B tools/bootstrap/stage0_v22_authored_input.py \
+  --checkout "$PWD" --output /absolute/path/to/new-authored-output \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --observer-receipt "$bootstrap_v22_observer_receipt" \
+  --observer-receipt-sha256 "$bootstrap_v22_observer_receipt_sha256" \
+  --server "$bootstrap_server" --server-sha256 "$bootstrap_server_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+The LLMLang entry checks the exact invocation and ordered dependency
+pins, reads at most 91,676 bytes including the overflow probe, and
+requires the exact 91,675-byte row and SHA-256. The fixture replays the
+maintained reader's SHA-256 function under the original implementation
+identity. The accepted entry writes the bytes it read. O0 and O3 are
+compared against the independently compiled Rust observer, including
+wrong-pin, malformed, truncated, overflow, and unsupported projection
+controls. The authored entry handles framing and identity. A compiler
+dispatch path still needs to connect those admitted bytes to the
+lowerer.

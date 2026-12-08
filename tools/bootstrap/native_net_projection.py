@@ -34,6 +34,7 @@ class NetAcceptance(EntryAcceptance):
     removed_seed_modules = ("emitter_projector",)
     previous_launcher_count = 18
     carried_launcher_count = 16
+    producer_omissions = ("field_end",)
     authenticated_roles = (*AUTHENTICATED, "field_end", "emitter_projector")
 
     @staticmethod
@@ -81,6 +82,7 @@ class NetAcceptance(EntryAcceptance):
         self.assemble_launcher = entry.runtime_source
         self.closure = launcher.RUNTIME
         self.outputs = {}
+        self.producer_transport = self.suite.TRANSPORT
 
     def run_cases(self, original, path, requests, *, cwd=None):
         outputs = super().run_cases(original, path, requests, cwd=cwd)
@@ -106,7 +108,7 @@ class NetAcceptance(EntryAcceptance):
         return {"exit_status": result.returncode, "diagnostic": "E0425", "missing_symbol": symbol,
                 "rust_sha256": digest(path), "link": self.run.commands[-1]}
 
-    def measure(self, original, work, prepared, entry_cases, requests, receipt):
+    def measure(self, original, work, prepared, entry_cases, requests, receipt, *inputs):
         require(set(self.authenticated) == set(self.authenticated_roles),
                 "expected seven authenticated source roles")
         require((receipt["parent_commit"], receipt["parent_snapshot"], receipt["seed_snapshot"],
@@ -123,7 +125,7 @@ class NetAcceptance(EntryAcceptance):
                    for level, data in prepared.items()}
         self.measuring = True
         self.phase = "isolated-net-projection"
-        original(work, prepared, entry_cases, requests, receipt)
+        original(work, prepared, entry_cases, requests, receipt, *inputs)
         require(all(not Path(path).exists() for path in self.retired_seeds), "native seed was not retired")
         require(not {call["executable"]["sha256"] for call in self.measured_calls}
                 & set(self.retired_seeds.values()), "native seed appears in measured process journal")
@@ -152,18 +154,20 @@ class NetAcceptance(EntryAcceptance):
             field = warmup.pop("field_end")
             field_producer = self.seed_producer(first_modules["field_end"], self.observed["field_end"])
             fingerprints = []
+            carried_producer = self.carried_producer(warmup)
             for step in level["passes"]:
                 generation = step["generation"]
                 producer = step["producer"]
                 launcher = step["launcher"]
                 p_name, l_name = f"producer-{label}-{generation}", f"compiler-{label}-{generation}"
-                p_src = b"\n".join([*warmup.values(), field, self.suite.TRANSPORT])
+                producer_rust = self.producer_modules(warmup, field, label, generation)
+                p_src = b"\n".join([*producer_rust.values(), self.producer_transport])
                 p_build, p_calls = self.measured_candidate(p_name, p_src, builds)
                 field_record = producer["compiler_owned_inputs"]["field_end"]
                 require(field_record["origin"] == ("stage0_warmup" if generation == 1 else "producer_pass_1"),
                         "producer field reader origin differs")
                 self.pin_module(field_record, "field_end", field_producer)
-                for name in warmup:
+                for name in carried_producer:
                     record = producer["compiler_owned_inputs"][name]
                     self.pin_module(record, name, self.seed_producer(record, self.observed[name]))
                 replacements = {}
@@ -189,9 +193,12 @@ class NetAcceptance(EntryAcceptance):
                         require(controls[control]["rust_sha256"] == sha256(self.assemble_launcher(omitted, projected)),
                                 f"{control}: missing module input differs")
                 else:
-                    omitted = b"\n".join([*warmup.values(), self.suite.TRANSPORT])
-                    require(controls["producer_without_field_end"]["rust_sha256"] == sha256(omitted),
-                            "missing field_end control input differs")
+                    for name in self.producer_omissions:
+                        omitted = b"\n".join([*(data for key, data in producer_rust.items() if key != name),
+                                              self.producer_transport])
+                        control = controls[f"producer_without_{name}"]
+                        require(control["rust_sha256"] == sha256(omitted) and control["missing_symbol"] == name,
+                                f"{name}: omitted producer input or symbol differs")
                 l_src = self.assemble_launcher(launch_modules, projected)
                 l_build, l_calls = self.measured_candidate(l_name, l_src, builds)
                 for part, build in ((producer, p_build), (launcher, l_build)):
@@ -221,11 +228,11 @@ class NetAcceptance(EntryAcceptance):
             require(level["stage0_only_compiler_modules"] == {
                 "before": {"launcher": self.previous_launcher_count, "producer_only": len(warmup),
                            "total": self.previous_launcher_count + len(warmup)},
-                "after": {"launcher": len(carried), "producer_only": len(warmup),
-                          "total": len(carried) + len(warmup)},
+                "after": {"launcher": len(carried), "producer_only": len(carried_producer),
+                          "total": len(carried) + len(carried_producer)},
             }, "net count differs from actual linked modules")
             require(set(level["negative_link_controls"]) == {
-                "launcher_without_entry", "producer_without_field_end",
+                "launcher_without_entry", *(f"producer_without_{name}" for name in self.producer_omissions),
                 *(f"launcher_without_{name}" for name in self.removed_seed_modules),
             }, "missing required link controls")
             level_fingerprints[label] = fingerprints
@@ -234,6 +241,12 @@ class NetAcceptance(EntryAcceptance):
                 and level_fingerprints["O0"] == level_fingerprints["O3"],
                 "assembled Rust or measured process results differ across O0/O3")
         receipt["cross_optimization_parity"] = {"assembled_rust": True, "statuses_and_io_bytes": True}
+
+    def carried_producer(self, warmup):
+        return warmup
+
+    def producer_modules(self, warmup, field, label, generation):
+        return {**warmup, "field_end": field}
 
     def check_pass(self, step, label, replacements, builds):
         return ()
