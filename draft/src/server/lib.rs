@@ -33,6 +33,7 @@ mod native_resource;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;
+mod proof_certificates;
 mod proof_derivations;
 mod proof_platform;
 mod proof_receipts;

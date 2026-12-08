@@ -277,13 +277,36 @@ fn prove(
     result: &mut Value,
     deadline: Instant,
 ) -> Result<()> {
+    prove_with_certificate(solver, script, guarantee, models, result, deadline, None)
+}
+
+fn prove_with_certificate(
+    solver: &mut Solver,
+    script: &str,
+    guarantee: String,
+    models: &[(&str, &BTreeMap<String, String>)],
+    result: &mut Value,
+    deadline: Instant,
+    certificates: Option<&super::proof_certificates::Certificates>,
+) -> Result<()> {
     let query = format!("{script}(assert (not {guarantee}))\n");
     let values = models
         .iter()
         .flat_map(|(_, fields)| fields.values().map(String::as_str))
         .collect::<Vec<_>>();
+    let candidate = certificates.and_then(|route| route.candidate(&query));
+    if candidate.as_ref().is_some_and(|candidate| candidate.replay(result)) {
+        result["status"] = json!("VERIFIED");
+        return Ok(());
+    }
+    let deadline = deadline + certificates.map_or(Duration::ZERO, |route| route.elapsed());
     match solver.check(&query, &values, false, deadline)? {
-        Outcome::Unsat(_) => result["status"] = json!("VERIFIED"),
+        Outcome::Unsat(_) => {
+            result["status"] = json!("VERIFIED");
+            if let Some(candidate) = candidate {
+                candidate.issue(result);
+            }
+        }
         Outcome::Sat(model) => {
             result["status"] = json!("REJECTED");
             let mut model = model.into_iter();
@@ -546,10 +569,15 @@ fn evaluate_composition(
     Ok(vec![result])
 }
 
+fn can_certify_construction(job: &Value) -> bool {
+    job.get("staged_write").is_none() && job.get("observation").is_none()
+}
+
 fn evaluate_construction(
     job: &Value,
     solver: &mut Solver,
     deadline: Instant,
+    certificates: Option<&super::proof_certificates::Certificates>,
 ) -> Result<Vec<Value>> {
     let construction = &job["construction"];
     let mut script = String::new();
@@ -628,7 +656,9 @@ fn evaluate_construction(
                 value_at(state, first_field(operand)?)
             }
         })?;
-        prove(solver, &script, predicate, &models, &mut result, deadline)?;
+        let certificate_route = certificates.filter(|_| can_certify_construction(job));
+        prove_with_certificate(solver, &script, predicate, &models, &mut result, deadline,
+            certificate_route)?;
         reports.push(result);
     }
     Ok(reports)
@@ -1157,6 +1187,10 @@ pub(super) fn evaluate(
     compositions: &super::proof_derivations::Derivations<Value>,
 ) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
+    let certificates = list(&request["state_construction_jobs"])?
+        .iter().any(can_certify_construction)
+        .then(|| super::proof_certificates::Certificates::from_request(request))
+        .flatten();
     let cache =
         super::run_timing::measure("backend-detail", "initialize state proof cache", || {
             Cache::open(request, solver)
@@ -1182,8 +1216,13 @@ pub(super) fn evaluate(
         let deadline = Instant::now() + BATCH_LIMIT;
         let mut rows = Vec::new();
         for job in list(jobs)? {
+            // With this route enabled, rebuild the exact query before replay.
+            // A whole-job verdict receipt cannot stand in for certificate checking.
+            let certified = section == "state_construction_jobs" && certificates.is_some()
+                && can_certify_construction(job);
             let key = cache
                 .as_ref()
+                .filter(|_| !certified)
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
             if let (Some(cache), Some(key)) = (&cache, &key) {
@@ -1197,7 +1236,7 @@ pub(super) fn evaluate(
                 "state_compatibility_jobs" => {
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
-                "state_construction_jobs" => evaluate_construction(job, solver, deadline)?,
+                "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref())?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,

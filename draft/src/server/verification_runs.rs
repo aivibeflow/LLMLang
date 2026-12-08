@@ -102,7 +102,7 @@ fn obligation(row: &mut Value, context: &Value, input: &str) -> Result<String> {
 
 struct Projection<'a> {
     obligations: Rows,
-    outcomes: BTreeMap<String, &'a str>,
+    outcomes: BTreeMap<String, (&'a str, Option<&'a Value>)>,
 }
 
 fn project<'a>(
@@ -263,7 +263,12 @@ fn project<'a>(
         }
         let id = obligation(&mut row, &context, &input)?;
         obligations.insert(id.clone(), row);
-        outcomes.insert(id, check.status);
+        let certificate = if check.status == "VERIFIED" {
+            check.evidence.get("checked_certificate")
+        } else {
+            None
+        };
+        outcomes.insert(id, (check.status, certificate));
         Ok(())
     };
     for (implementation, check) in &bodies {
@@ -421,7 +426,7 @@ fn project<'a>(
         } else {
             "UNKNOWN"
         });
-        outcomes.insert(id.clone(), status);
+        outcomes.insert(id.clone(), (status, None));
     }
     Ok(Projection {
         obligations,
@@ -458,9 +463,13 @@ pub(super) fn record(
         .extend(obligations);
     let runs = program.tables.get_mut("verification_runs").unwrap();
     let mut ids = Vec::new();
-    for (obligation_hash, status) in outcomes {
-        // The current verifier routes only report verdicts.
-        let (run_id, row) = run_row(&obligation_hash, status, &toolchain_digest, &checked_at, None)?;
+    for (obligation_hash, (status, checked_certificate)) in outcomes {
+        let certificate = checked_certificate
+            .map(|certificate| serde_json::from_value::<VerificationCertificate>(certificate.clone()))
+            .transpose()?;
+        let (run_id, row) = run_row(
+            &obligation_hash, status, &toolchain_digest, &checked_at, certificate,
+        )?;
         runs.insert(run_id.clone(), row);
         ids.push(run_id);
     }
@@ -482,7 +491,7 @@ fn run_row(
         "run_id": run_id, "obligation_hash": obligation_hash, "status": status,
         "toolchain_digest": toolchain_digest, "checked_at": checked_at,
     });
-    if let Some(certificate) = certificate {
+    if let Some(certificate) = certificate.filter(VerificationCertificate::fits_local_run) {
         row["certificate"] = serde_json::to_value(certificate)?;
     }
     Ok((run_id, row))
@@ -514,6 +523,16 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
     if let Some(solver) = report.get("sequence_solver") {
         result["sequence_solver"] = solver.clone();
     }
+    let certificate_tools: BTreeMap<_, _> = [
+        "state_construction_checks", "state_mutation_checks", "record_result_checks",
+        "managed_region_checks", "sequence_checks",
+    ].iter().flat_map(|section| rows(report, section)).filter_map(|row| {
+        let evidence = &row["certificate_evidence"];
+        Some((evidence["query_digest"].as_str()?, &evidence["tools"]))
+    }).collect();
+    if !certificate_tools.is_empty() {
+        result["certificate_tools"] = json!(certificate_tools);
+    }
     if report.get("concurrency_checks").is_some() {
         result["concurrency_model"] = json!(super::concurrency_execution::MODEL_PROFILE);
     }
@@ -534,6 +553,12 @@ mod tests {
         let make_row = |certificate| run_row("obligation", "VERIFIED", "toolchain", "42", certificate).unwrap();
         let (plain_id, plain) = make_row(None);
         assert!(plain.get("certificate").is_none());
+        let large: VerificationCertificate = serde_json::from_value(json!({
+            "format": "example-proof/v1", "payload": "AAAA".repeat(3334),
+        })).unwrap();
+        assert!(!large.fits_local_run());
+        assert!(make_row(Some(large)).1.get("certificate").is_none());
+
         for size in [0, 1, 9_999, 10_000, 10_001] {
             let raw = vec![0xab; size];
             let certificate = VerificationCertificate::for_local_run("example-proof/v1", &raw).unwrap();
