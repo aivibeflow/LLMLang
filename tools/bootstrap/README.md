@@ -739,3 +739,36 @@ and completed invocations in `failure.json`.
 The proof scope is `isolated-authenticated-recursive-validator-and-launcher`.
 A same-source Stage 2 requires rebuilding the retained projector and
 launcher inputs as well.
+
+### Use the offline multi-binding Stage 0 seed
+
+The offline seed producer archives the public Rust producer
+`5a95f3af4a00548e2e7c38e25a858613a85eacc2`, builds with locked cached
+Cargo dependencies, and emits the authenticated v16 validator kernel.
+Its explicit binding file pins both `bootstrap_scalar.main` and
+`bootstrap_scalar.run_frame`. It checks two identical Rust emissions
+and a wrong-main-pin refusal with empty stdout.
+
+```sh
+git fetch --no-tags origin 5a95f3af4a00548e2e7c38e25a858613a85eacc2
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_offline_seed \
+  --checkout "$PWD" --bundle-receipt "$work/validator-bundle/bundle.json" \
+  --output "$work/offline-seed" --cargo-target "$work/offline-target" \
+  --cargo-home "$cargo_home" --cargo "$rust_bin/cargo" --rustc "$rust_bin/rustc" \
+  --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+With an interrupted target, use `--reuse-cargo-target` to reuse its
+dependency products. The target must have no Stage 0 executable.
+Use a fresh output directory. `--cargo-attempts` retries killed
+compiler subprocesses and records each Cargo result.
+
+Add `--offline-seed-receipt "$work/offline-seed/offline-seed.json"` to
+the recursive-validator proof command. Its preparation links O0 and O3
+reference executables from the verified Stage 0 Rust. The harness records
+each remaining MCP build, including the observer and stdio archive, and
+rejects any MCP build of the validator kernel in this mode. Projection
+of the initial projector modules and runtime launcher still uses the
+offline-linked seed. The two measured passes and final launcher checks
+use the same confinement and fixture parity checks.
