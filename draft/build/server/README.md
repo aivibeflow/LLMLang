@@ -1031,7 +1031,14 @@ link a common runtime provider. The `runtime_provider` build result
 gives its ELF SONAME and artifact path. Keep the provider beside the
 generated artifact when moving it. Each ordinary OS thread starts with
 a zeroed slot and sees a stable address while the thread and provider
-are live. When the dispatcher enters a stackless task or a pinned
+are live. The [relocation fixture](tests/fixtures/libc_relocated_errno.c)
+uses an independently compiled C loader at `O0` and `O3`. It checks
+that loading fails if the provider is missing and that two relocated
+libc shared objects use the same thread slot with the provider beside
+them. The slot remains available through the second object after the
+first object closes.
+
+When the dispatcher enters a stackless task or a pinned
 fiber, the provider selects that computation's slot.
 LLMLang code and the generated C export see the same slot across a
 synchronous callback through an independently linked library.
@@ -1051,11 +1058,26 @@ no interpreter, dynamic dependency, or hosted runtime provider. The
 same executable compares 4 KiB byte arrays from runtime input, using
 the freestanding comparison routines to distinguish equality and a
 mismatch near the start or at the last byte.
+
+The [late-load C fixture](tests/fixtures/libc_late_loaded_tls.c) starts
+two OS threads before loading the generated shared object and its
+declared runtime provider. At `O0` and `O3`, each thread sees a
+distinct, stable slot initialized to zero. A failing adapter call
+changes the calling thread's slot and preserves the other thread's
+slot and both host `errno` values.
+
 The [shared errno fixture](tests/shared_errno_target.py)
 checks the selector before and after suspension in stackless tasks and
 pinned fibers. The hosted executable calls independently compiled C,
 which calls the generated libc and a separate LLMLang callback library
 in both optimization modes.
+The [C header fixture](tests/fixtures/shared_errno_header.c) also
+passes a C function pointer to the callback library, then re-enters
+the library from that callback with a second live slot. It checks
+that each callback sees and updates its selected slot. The C fixture
+explicitly restores the outer slot after the inner callback and the
+thread fallback after the outer callback. Host `errno` retains its
+separate value.
 
 ### Hosted pthread adapters
 
@@ -1072,9 +1094,14 @@ caller keeps the artifact loaded and the callback code and context
 valid through worker completion. Start success writes a token. Join consumes
 the token, waits for thread cleanup, and publishes the result. The caller
 joins each successful start to release its runtime record. A null result
-output discards the pointer value. Failures return positive POSIX error
-numbers directly. Both adapters preserve the caller's host and LLMLang
-`errno` slots. The hosted owned-thread boundary provides the same typed
+output discards the pointer value. When a worker returns a null pointer
+and the caller supplies an output, a successful join writes that null
+pointer and publishes the worker's writes. The
+[C fixture](tests/fixtures/libc_pthread_null_result.c) checks this with
+the generated libc header at `O0` and `O3`.
+
+Failures return positive POSIX error numbers directly. Both adapters
+preserve the caller's host and LLMLang `errno` slots. The hosted owned-thread boundary provides the same typed
 start and wait to both C adapters and language threads. Self-join
 returns `EDEADLK` and preserves the token for a different joiner.
 The libc package authoring script publishes create policy using a staged hosted
