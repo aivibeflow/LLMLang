@@ -208,6 +208,10 @@ def check_composed_constructor(executable, root):
              "self.left.branch.base.amount = 0i64; self.left.branch.base.amount = 2i64", "REJECTED", []),
             ("deep_transition_sequence_exit", "0i64", "0i64",
              "self.left.branch.base.amount = 1i64; self.left.branch.base.amount = 2i64", "REJECTED", []),
+            ("deep_transition_sequence_alias_ok", "0i64", "0i64",
+             "let slot = &mut self.left.branch.base.amount; *slot = 1i64; *slot = 2i64", "VERIFIED", None),
+            ("deep_transition_sequence_alias_write", "0i64", "0i64",
+             "let slot = &mut self.left.branch.base.amount; *slot = 2i64; *slot = 2i64", "REJECTED", []),
             ("deep_sequence_mixed", "0i64", "0i64",
              "self.left.branch.base.amount = 1i64; self.right.branch.base.amount = 0i64", "UNSUPPORTED", None),
             ("parent_two_fields_ok", "0i64", "0i64", "self.left.reserve = 1i64; self.left.amount = 1i64", "VERIFIED", None),
@@ -460,7 +464,8 @@ def check_composed_constructor(executable, root):
                         exit_fails = variant.endswith("_exit")
                         boundary = "operation_exit" if exit_fails else "write"
                         assert evidence["rule_kind"] == "transition" and evidence["check_boundary"] == boundary, evidence
-                        assert evidence.get("step") == (None if exit_fails else 2), evidence
+                        failing_step = 1 if variant.endswith("_alias_write") else 2
+                        assert evidence.get("step") == (None if exit_fails else failing_step), evidence
                         assert evidence["writes"] == [left_path] * (2 if exit_fails else 1), evidence
                         assert evidence["before"][field] == 0 and evidence["after"][field] == 2, evidence
                         assert evidence["before"][other] == evidence["after"][other] == 0, evidence
@@ -484,9 +489,13 @@ def check_composed_constructor(executable, root):
                         assert evidence["before"][field] == 0 and evidence["after"][field] == 1, evidence
                         other = ".".join(left_path)
                         assert evidence["before"][other] == evidence["after"][other], evidence
+            view = {"workspace_id": workspace["workspace_id"]}
+            before_commit = client.call("inspect_workspace", view) if variant.endswith("_alias_write") else None
             denied = client.call("commit_workspace", scope(authored), succeeds=False)
             assert denied["code"] == "VerificationFailed", denied
             assert denied["verification"]["failures"] == verified["failures"], denied
+            if before_commit is not None:
+                assert before_commit["snapshot_id"] is None and client.call("inspect_workspace", view) == before_commit
 
     with server(executable, root) as client:
         for snapshot in (imported, *(row[0] for row in published)):
