@@ -678,6 +678,54 @@ mod tests {
             check(&graph, &[], &[], blocking, THREAD_BLOCK),
             Some((format!("{root} -> {worker}"), Disallowed(THREAD_BLOCK))),
         );
+        // The other caller links the same pair without activating the computation.
+        let cold_caller = "7".repeat(64);
+        let cold_obligation = "8".repeat(64);
+        let mut caller_row = wrapper.tables["functions"][&root].clone();
+        caller_row["impl_hash"] = json!(cold_caller);
+        caller_row["canonical_body"] = json!(format!("{{ let cold = {pinned_call}; 0 }}"));
+        wrapper.tables.get_mut("functions").unwrap().insert(cold_caller.clone(), caller_row);
+        let mut obligation_row = wrapper.tables["verification_obligations"][&obligation].clone();
+        obligation_row["obligation_hash"] = json!(cold_obligation);
+        obligation_row["caller_impl_hash"] = json!(cold_caller);
+        wrapper.tables.get_mut("verification_obligations").unwrap()
+            .insert(cold_obligation, obligation_row);
+        let both = Graph::from_package(&wrapper).unwrap();
+        let cold_body = PinnedSchedulingBody {
+            local_evidence: empty,
+            ordinary_calls: &exact,
+            awaited_direct_calls: &[],
+        };
+        let bodies = BTreeMap::from([
+            (root.as_str(), PinnedSchedulingBody {
+                local_evidence: empty, ordinary_calls: &[], awaited_direct_calls: &[],
+            }),
+            (cold_caller.as_str(), cold_body),
+            (worker.as_str(), PinnedSchedulingBody {
+                local_evidence: blocking, ordinary_calls: &[], awaited_direct_calls: &[],
+            }),
+        ]);
+        assert_eq!(
+            both.check_pinned_scheduling_exclusions(&root, &bodies, THREAD_BLOCK).unwrap(),
+            Some(SchedulingViolation {
+                path: vec![root.as_str(), worker.as_str()],
+                check: Disallowed(THREAD_BLOCK),
+            }),
+        );
+        assert_eq!(
+            both.check_pinned_scheduling_exclusions(&cold_caller, &bodies, THREAD_BLOCK).unwrap(),
+            None,
+        );
+        let mut bodies = bodies;
+        bodies.get_mut(cold_caller.as_str()).unwrap().ordinary_calls = &[];
+        assert_eq!(
+            both.check_pinned_scheduling_exclusions(&cold_caller, &bodies, THREAD_BLOCK).unwrap(),
+            Some(SchedulingViolation {
+                path: vec![cold_caller.as_str(), worker.as_str()],
+                check: UnknownEffects(THREAD_BLOCK),
+            }),
+        );
+
         for source in [
             format!("{{ {pinned_call} }}"),
             format!("{{ call({worker:?}, {other:?}).await }}"),
