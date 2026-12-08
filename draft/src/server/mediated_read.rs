@@ -1,5 +1,5 @@
 //! ADR-057 quota settlement at logical result delivery.
-//! Built by the mediated_read test target until a runtime provider is ready.
+//! Internal provider entry points. Public reads continue to use their existing provider.
 
 use super::read_quota::{self, Admission, Ledger, ReadState, RunningRead, Scope};
 use std::io::ErrorKind;
@@ -63,20 +63,7 @@ pub(super) fn read(
     maximum: usize,
     submit: impl FnOnce(ReadCompletion),
 ) -> Result<ReadWaiter, Error> {
-    let reservation = match ledger
-        .reserve(scope, invocation, maximum as u64)
-        .map_err(Error::Quota)?
-    {
-        Admission::Granted(reservation) => reservation,
-        Admission::Recorded(state) => return Err(Error::Recorded(state)),
-    };
-    let running = match ledger.start(&reservation) {
-        Ok(running) => running,
-        Err(error) => {
-            ledger.abandon(&reservation).map_err(Error::Quota)?;
-            return Err(Error::Quota(error));
-        }
-    };
+    let running = admit(ledger, scope, invocation, maximum)?;
     let operation = Arc::new(Operation {
         ledger: ledger.clone(),
         running,
@@ -85,6 +72,60 @@ pub(super) fn read(
     let waiter = ReadWaiter(operation.clone());
     submit(ReadCompletion(operation));
     Ok(waiter)
+}
+
+fn admit(
+    ledger: &Ledger,
+    scope: &Scope,
+    invocation: u64,
+    maximum: usize,
+) -> Result<RunningRead, Error> {
+    let reservation = match ledger
+        .reserve(scope, invocation, maximum as u64)
+        .map_err(Error::Quota)?
+    {
+        Admission::Granted(reservation) => reservation,
+        Admission::Recorded(state) => return Err(Error::Recorded(state)),
+    };
+    match ledger.start(&reservation) {
+        Ok(running) => Ok(running),
+        Err(error) => {
+            ledger.abandon(&reservation).map_err(Error::Quota)?;
+            Err(Error::Quota(error))
+        }
+    }
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub(super) struct ReadProgressError<E> {
+    pub(super) cause: E,
+    pub(super) transferred: usize,
+}
+
+/// Opt-in synchronous delivery under an explicit scope. The trusted provider
+/// reports the initialized prefix on both success and error. The caller's
+/// destination is only exposed to that prefix after settlement succeeds.
+/// A malformed count leaves the invocation unsettled.
+pub(super) fn read_into<E>(
+    ledger: &Ledger,
+    scope: &Scope,
+    invocation: u64,
+    destination: &mut [u8],
+    provider: impl FnOnce(&mut [u8]) -> Result<usize, ReadProgressError<E>>,
+) -> Result<Result<usize, ReadProgressError<E>>, Error> {
+    let running = admit(ledger, scope, invocation, destination.len())?;
+    let mut staging = vec![0; destination.len()];
+    let outcome = provider(&mut staging);
+    let delivered = match &outcome {
+        Ok(count) => *count,
+        Err(error) => error.transferred,
+    };
+    if delivered > destination.len() {
+        return Err(Error::OversizedResult);
+    }
+    ledger.confirm(&running, delivered as u64).map_err(Error::Quota)?;
+    destination[..delivered].copy_from_slice(&staging[..delivered]);
+    Ok(outcome)
 }
 
 fn result_len(result: &ReadResult) -> u64 {
