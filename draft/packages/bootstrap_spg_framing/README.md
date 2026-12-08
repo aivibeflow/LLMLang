@@ -181,21 +181,33 @@ against the catalog pins, as well as the exact canonical v15 manifest,
 including direct dependency versions. There is no package search. The
 catalog is limited to 4 KiB and each declaration to 1 KiB.
 
-The command also verifies the full local snapshot projections of the
-pinned `builtin` 0.4.32 and `bootstrap_scalar` 3 packages, checking their
-dump and index pairs before hashing. The builtin profile adds ordered
+The command verifies the full local snapshot projections of the pinned
+`builtin` 0.4.32, `syscalls` 39, and `bootstrap_scalar` 3 packages, checking
+their dump and index pairs before hashing. The builtin profile adds ordered
 portable and target-specific binding rows, expression-based `requires`
 contract rules, body-conformance obligations, and certificate-free
 `ASSUMED` verification runs. The same builtin projection is available
 through `snapshot`.
 
+The syscalls profile checks integer literal constants of type `I32` or
+`U16`, including the constant identity `llmlang-constant/v1\0` computed
+from the name and logical declaration. It projects recorded
+`syscall_boundary` rules into canonical logical JSON, including the nested
+declaration, outcome, ordered lists, and command maps. Supported nested
+messages are bounded to 32 KiB. The projection treats syscall metadata as
+data and does not run any recorded operation.
+
+The same table checks are available independently with
+`syscalls_constants [index-path]` and `syscalls_rules [index-path]`, reading
+a dump from stdin. Use `snapshot /path/to/syscalls REQUESTED_SNAPSHOT_ID`
+to check the complete pinned syscalls projection.
+
 A silent status 0 reports that these checks passed. Status 1 reports an
 unsupported profile or a mismatch, and status 2 reports a missing or
 unreadable input. Full dependency closure still requires authenticating the
-syscalls and stdlib snapshots against their declarations. Their real
-fixtures require nonempty constants, syscall-boundary rules, structure
-tables, and certificate-bearing verification runs. The command does not
-install packages or replay proofs.
+stdlib snapshot against its declaration. That fixture requires additional
+structure and certificate-bearing verification record profiles. Package
+installation and proof replay are separate stages.
 
 ## Native MCP check
 
@@ -243,3 +255,9 @@ projection independently reconstructed from MCP, then tests the explicit
 kernel bundle. It rejects altered catalog entries, order, paths, dependency
 names, versions or declared snapshots, missing inputs, and changed builtin
 content with a matching frame digest and index.
+
+The syscalls regression checks both committed table pairs and compares the
+generated reader's snapshot result with MCP import. It replaces a constant
+with a different valid value, recomputes the constant identity, content
+hash, record ordering and index, and checks that the original snapshot
+pin rejects the changed package.

@@ -3,7 +3,10 @@ mod mediated_read;
 #[path = "../../../src/server/read_quota.rs"]
 mod read_quota;
 
-use mediated_read::{read, Error, PartialReadError, ReadCompletion, ReadResult, ReadWaiter};
+use mediated_read::{
+    read, Error, PartialReadError, ReadCompletion, ReadProgressError, ReadResult, ReadWaiter,
+    SyncReadProfile,
+};
 use read_quota::{Denial, Ledger, ReadState, Scope, Usage};
 use std::io::{Cursor, ErrorKind, Read};
 use std::sync::Arc;
@@ -176,4 +179,73 @@ fn a_closed_scope_cannot_submit_a_read_to_the_provider() {
         Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope)))
     ));
     assert_usage(&ledger, &root, 0, 0);
+}
+
+#[test]
+fn synchronous_delivery_exposes_only_the_reported_prefix() {
+    let (ledger, root, child, _) = fixture();
+    let mut profile = SyncReadProfile::for_test(&ledger, &child, |staging: &mut [u8]| {
+        if staging.len() == 2 {
+            staging.fill(b'z');
+            return Ok(0);
+        }
+        assert_usage(&ledger, &root, 3, 0);
+        staging.copy_from_slice(b"abc");
+        Err(ReadProgressError { cause: ErrorKind::UnexpectedEof, transferred: 1 })
+    }).unwrap();
+    let active = Some(&child);
+    let mut destination = [0xa5; 3];
+    let result = profile.read_into(active, 1, &mut destination);
+    assert_eq!(result, Ok(Err(ReadProgressError {
+        cause: ErrorKind::UnexpectedEof,
+        transferred: 1,
+    })));
+    assert_eq!(&destination, b"a\xa5\xa5");
+    assert_usage(&ledger, &child, 0, 1);
+    assert_usage(&ledger, &root, 0, 1);
+
+    let mut retry = [0xa5; 3];
+    assert_eq!(
+        profile.read_into(active, 1, &mut retry),
+        Err(Error::Recorded(ReadState::Delivered(1))),
+    );
+    assert_eq!(retry, [0xa5; 3]);
+
+    assert_eq!(profile.read_into(active, 2, &mut retry[..2]), Ok(Ok(0)));
+    assert_eq!(retry, [0xa5; 3]);
+    assert_usage(&ledger, &root, 0, 1);
+}
+
+#[test]
+fn synchronous_delivery_keeps_the_destination_private_on_refusal_or_invalid_progress() {
+    let (ledger, root, child, sibling) = fixture();
+    let mut profile = SyncReadProfile::for_test(&ledger, &child, |staging: &mut [u8]| {
+        assert_eq!(staging.len(), 3);
+        staging.fill(b'x');
+        Ok::<_, ReadProgressError<ErrorKind>>(4)
+    }).unwrap();
+    let active = Some(&child);
+    let mut too_large = [0xa5; 4];
+    assert_eq!(
+        profile.read_into(active, 1, &mut too_large),
+        Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+    );
+    assert_eq!(too_large, [0xa5; 4]);
+    assert_usage(&ledger, &root, 0, 0);
+
+    let mut destination = [0xa5; 3];
+    assert_eq!(profile.read_into(active, 2, &mut destination), Err(Error::OversizedResult));
+    assert_eq!(destination, [0xa5; 3]);
+    assert_usage(&ledger, &child, 3, 0);
+    assert_usage(&ledger, &root, 3, 0);
+
+    let mut sibling_profile = SyncReadProfile::for_test(
+        &ledger,
+        &sibling,
+        |_: &mut [u8]| -> Result<usize, ReadProgressError<ErrorKind>> {
+            panic!("sibling bypassed the outstanding hold")
+        },
+    ).unwrap();
+    let sibling_result = sibling_profile.read_into::<ErrorKind>(Some(&sibling), 1, &mut destination);
+    assert_eq!(sibling_result, Err(Error::Recorded(ReadState::Denied(Denial::Capacity))));
 }

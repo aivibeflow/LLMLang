@@ -1,6 +1,7 @@
 [
 {"functionSignatureContent":"(domain: ByteSlice, content: ByteSlice, expected: ByteSlice) -> Bool","functionSignatureHash":"0a9e3dab21b5e743feca335f6574269477abc1faba1895eb011add9c3f7d1944"},
 {"functionSignatureContent":"(record: ByteSlice, mode: U8, fields: \"&mut [U8]\") -> Bool","functionSignatureHash":"1838b0079b251c36af4bb01372ff6ad43a1f635fba34b368f2863f3ea2070448"},
+{"functionSignatureContent":"(bytes: ByteSlice) -> U64","functionSignatureHash":"256e703b2015e95c658a6827454709a37fae0d5fbe73685031dbc12566f1de90"},
 {"functionSignatureContent":"(fields: ByteSlice, field: U8) -> U64","functionSignatureHash":"263b30abc721e002ab1df086ac440a518f57e5d598581ac59114f4f36108b252"},
 {"functionSignatureContent":"(header: ByteSlice) -> U64","functionSignatureHash":"32b990d9d8f95572d1a17bc17686b462508f3890408a0465037edaf1aafaa6dc"},
 {"functionSignatureContent":"(input: ByteSlice, expected: ByteSlice) -> Bool","functionSignatureHash":"335aab11bab70ad49d38e2547585f8dab64168b85df2c6503de3559ce8427710"},
@@ -13,12 +14,17 @@
 {"functionSignatureContent":"(bytes: ByteSlice) -> Usize","functionSignatureHash":"7729c90f32c62f493d570ec8f3d7be8082d391612f045dbd8872b4b568cfde2d"},
 {"functionSignatureContent":"(key: ByteSlice, content: ByteSlice) -> ByteVec","functionSignatureHash":"7a9214ad28f02f8e7d2f3da77fba0c95d50dedc9858b966c4effc5d676307a16"},
 {"functionSignatureContent":"(key: ByteSlice, material: ByteSlice) -> Bool","functionSignatureHash":"9e80ddf6f2e12b483bf5526d2e39448adee36ebbee0c56c0e73e8e2d45a922b0"},
+{"functionSignatureContent":"(input: ByteSlice, strings: Bool, prefix: ByteSlice) -> ByteVec","functionSignatureHash":"a58b205962cdbd30c58110bf3f3f2a4f0c0c621b390ffe8e745f8182fc70c5c0"},
 {"functionSignatureContent":"(input: ByteSlice, profile: U8) -> Bool","functionSignatureHash":"aa0ab1c5759eaeb57f2c29c4d834c94d3c85f144295e5b090d0ab16df14cf0df"},
 {"functionSignatureContent":"(directory: ByteSlice, suffix: ByteSlice) -> ByteVec","functionSignatureHash":"ab29a8d26f53a65ab06a4ce6530fd3a82b998933dbafea14e6152750d41c305a"},
 {"functionSignatureContent":"(input: ByteSlice, entries: \"&mut [U8]\") -> Usize","functionSignatureHash":"b8c52ee309b84e6fa41df5c9de6f2aad8b7a8eae3a01e9adb60e67f358bb76bc"},
+{"functionSignatureContent":"(input: ByteSlice, cursor: Usize) -> U64","functionSignatureHash":"bde3ba8553f9ca49d71f8a0bafab71804db727b1749eae36b13a31f5809774e4"},
 {"functionSignatureContent":"(record: ByteSlice, mode: U8, fields: ByteSlice) -> ByteVec","functionSignatureHash":"cab9c0b50e5f3fd33648dc118adaa223ab540fcbfd7dc3ca7c9af1784c2057fa"},
 {"functionSignatureContent":"(signatures: ByteSlice, key: ByteSlice) -> Bool","functionSignatureHash":"d6cbc6fff56bf2a7a67a9bd0372d7684654fa2cf634b7341900af135ccf08576"},
 {"functionSignatureContent":"(args: LaunchArgs) -> ExitStatus","functionSignatureHash":"db81768e3d6e813f315bc28fb67fa8909a31cbbfdd7f181ddf5d7b968f63159d"},
 {"functionSignatureContent":"(left: ByteSlice, right: ByteSlice) -> I32","functionSignatureHash":"e6e07e0a6c4c971b8a25dca5a896a676d71f01928803e6f678347298d5e03090"},
-{"functionSignatureContent":"(input: ByteSlice) -> Bool","functionSignatureHash":"fa30fbc4b45e27e48957c5c7dd59542dd441f7230dda417011131eb828e7b01b"}
+{"functionSignatureContent":"(input: ByteSlice, prefix: ByteSlice) -> ByteVec","functionSignatureHash":"e9fd936566182020687c30a316cab3b0dc65db8d9c76a51f2f23fafb8084d42e"},
+{"functionSignatureContent":"(record: ByteSlice, fields: ByteSlice) -> ByteVec","functionSignatureHash":"eb9cdcd73086634671c64c8810e003b688245d5b4b3780951f6a0a93107bec49"},
+{"functionSignatureContent":"(input: ByteSlice) -> Bool","functionSignatureHash":"fa30fbc4b45e27e48957c5c7dd59542dd441f7230dda417011131eb828e7b01b"},
+{"functionSignatureContent":"(value: U64, signed: Bool, prefix: ByteSlice) -> ByteVec","functionSignatureHash":"ffee766f4257633c7264a979f8568b52d1a4c3dd573d7d3187f5631dce324329"}
 ]

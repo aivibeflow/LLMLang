@@ -686,6 +686,43 @@ def check_builtin_snapshot(artifact, client, imported, work):
              args=("snapshot", modified, expected))
 
 
+def check_syscalls_snapshot(artifact, expected, work):
+    package = PACKAGES / "syscalls"
+    for table, command in (("constants", "syscalls_constants"), ("contract_rules", "syscalls_rules")):
+        run_case(artifact, f"real syscalls {table} dump and index",
+                 (package / f"{table}.dump").read_bytes(), 0,
+                 args=(command, package / f"{table}.index.json"))
+    run_case(artifact, "real syscalls snapshot", b"", 0, args=("snapshot", package, expected))
+
+    modified = work / "syscalls-snapshot"
+    shutil.copytree(package, modified)
+    table = "constants"
+    raw_records = independent_decoder()
+    records = frames((package / f"{table}.dump").read_bytes())
+    by_key = {raw_records(MAGIC + record)[2:66].decode("ascii"): record for record in records}
+
+    # Replace a real signed integer with another valid declaration. Rebuild the
+    # constant identity, content digest, frame, order, and index independently.
+    name = "syscalls.LINUX_AT_FDCWD"
+    old = next(row for row in json.loads((package / "constants.json").read_bytes())
+               if row["name"] == name)
+    declaration = {"kind": "literal", "type": "I32", "value": "-101"}
+    identity = json.dumps([name, declaration], separators=(",", ":")).encode("utf-8")
+    key = hashlib.sha256(b"llmlang-constant/v1\0" + identity).hexdigest()
+    row = {"canonical_declaration": declaration, "constant_hash": key, "name": name}
+    wire = protobuf_field(2, key.encode("ascii")) + protobuf_field(3, name.encode("ascii"))
+    # Zigzag(-101) is 201, encoded as the varint c9 01.
+    wire += protobuf_field(5, protobuf_field(1, bytes((8, 4, 24, 201, 1))))
+    del by_key[old["constantHash"]]
+    by_key[key] = frame(literal(wire), len(wire), digest=canonical_row_digest(key, row))
+    replace_table(modified, table, [record for _, record in sorted(by_key.items())])
+    run_case(artifact, "changed syscalls constant has a valid identity and index",
+             (modified / f"{table}.dump").read_bytes(), 0,
+             args=("syscalls_constants", modified / f"{table}.index.json"))
+    run_case(artifact, "changed valid constant breaks the syscalls snapshot", b"", 1,
+             args=("snapshot", modified, expected))
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -747,9 +784,14 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "builtin-snapshot" / f"contract_rules.{suffix}",
                         builtin / f"contract_rules.{suffix}")
     run_case(artifact, "valid catalog with changed builtin content", b"", 1, args=args)
-    for name in ("syscalls", "stdlib"):
-        run_case(artifact, f"unsupported {name} snapshot projection", b"", 1,
-                 args=("snapshot", bundle / name, dependencies[name]["snapshot_id"]))
+    run_case(artifact, "unsupported stdlib snapshot projection", b"", 1,
+             args=("snapshot", bundle / "stdlib", dependencies["stdlib"]["snapshot_id"]))
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "builtin" / f"contract_rules.{suffix}",
+                        builtin / f"contract_rules.{suffix}")
+        shutil.copyfile(work / "syscalls-snapshot" / f"constants.{suffix}",
+                        bundle / "syscalls" / f"constants.{suffix}")
+    run_case(artifact, "valid catalog with changed syscalls content", b"", 1, args=args)
 
 
 def main():
@@ -778,6 +820,7 @@ def main():
                 check_package(built["artifact"], snapshot, PACKAGE)
                 check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
                 check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
+                check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)

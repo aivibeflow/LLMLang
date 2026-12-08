@@ -242,6 +242,42 @@ def check_imported_managed_proof(client, snapshot, files, fixture):
     assert current["revision"] == edited["revision"] and current["snapshot_id"] is None, current
 
 
+def check_exact_balance_entry_point(client, snapshot, example_files):
+    name = json.loads(example_files["package.json"])["name"]
+    entry = selected_exports(example_files)[f"{name}.main"]
+    provider, = (row for row in json.loads(example_files["functions.json"]) if row["implHash"] == entry)
+    signature, = (row["functionSignatureContent"] for row in json.loads(example_files["function_signatures.json"])
+                  if row["functionSignatureHash"] == provider["functionSignatureHash"])
+    assert signature == "(args: LaunchArgs) -> ExitStatus", signature
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    view = {"workspace_id": workspace["workspace_id"]}
+    before = client.call("inspect_workspace", view)
+    target = {"arch": "x86_64", "os": "linux"}
+    operations = [
+        {"op": "put_contract", "id": "startup", "rules": []},
+        {"op": "put_function", "id": "entry", "signature": signature, "canonical_body": "{ 0i32 }",
+         "provided_contract": local("startup"), **target},
+        {"op": "put_interface", "id": "main", "name": "main", "public_contract": local("startup")},
+        {"op": "bind", "interface": local("main"), "implementation": local("entry"),
+         "expected_implementation": None, **target},
+    ]
+    # The body is only a startup-signature witness. It never runs.
+    implicit = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "ordinary-main", operations,
+    ), succeeds=False)
+    assert implicit["code"] == "ValidationFailed" and "unsupported exact-layout function type" in implicit["message"], implicit
+    explicit = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "explicit-entry", [
+            *operations,
+            {"op": "set_entry_point", "implementation": local("entry"), "expected_implementation": None},
+        ],
+    ), succeeds=False)
+    assert (explicit["code"], explicit["message"]) == (
+        "InvalidArguments", "operation requires an unsupported exact-layout capability",
+    ), explicit
+    assert client.call("inspect_workspace", view) == before
+
+
 def check_managed_balance_transfer(executable, root, exact=False):
     if exact:
         root = root / "managed-balance-exact-example"
@@ -381,6 +417,7 @@ int main(void)
             with run_timing.step("scenario", f"managed-balance/journal-rollback-and-guarded O{level}"):
                 assert execute(journal_check) == (0, b"")
         if exact:
+            check_exact_balance_entry_point(builder, imported["snapshot_id"], read_package(example))
             check_imported_managed_proof(builder, imported["snapshot_id"], original, fixture)
     assert read_package(import_path) == input_bytes
     assert read_package(package) == original
@@ -2272,7 +2309,30 @@ def check_native_concurrency(client, directory, capture, executable):
     run_timing.scenario(check_host_threads, client, directory, executable)
 
 
+def check_balance_transfer_cli_parity(executable, directory):
+    from exact_managed_transfer_target import check_exact_account_invariant
+
+    root = Path(directory)
+    example = EXAMPLES / "0010-balance-transfer"
+    original = read_package(example)
+    with server(executable, root / "balance-production") as client:
+        for dependency in ("builtin", "syscalls", "stdlib"):
+            client.call("import_package", {"path": str(PACKAGES / dependency)})
+        imported = client.call("import_package", {"path": str(example)})
+        for level in (0, 3):
+            with run_timing.step("scenario", f"0010/checked-in native O{level}"):
+                build = client.call("build_package", {"snapshot_id": imported["snapshot_id"],
+                                                      "target": "linux-x86_64", "optimize": level == 3})
+                check_balance_transfer(build["artifact"])
+    check_managed_balance_transfer(executable, root, exact=True)
+    check_exact_account_invariant(executable, root)
+    assert read_package(example) == original
+
+
 def exercise(executable, directory, qemu=None, suite="all"):
+    if suite == "balance-transfer":
+        run_timing.scenario(check_balance_transfer_cli_parity, executable, directory)
+        return
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
     compile_tmp = Path(directory, "compiler-tmp")
@@ -2640,8 +2700,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--qemu", help="Run the SIMD artifact with SSE4a enabled and disabled")
-    parser.add_argument("--suite", choices=("all", "packages", "concurrency", "simd"), default="all",
-                        help="Run all scenarios, required package checks, concurrency checks, or SIMD checks")
+    parser.add_argument("--suite", choices=("all", "packages", "concurrency", "simd", "balance-transfer"), default="all",
+                        help="Select all scenarios, package, concurrency, SIMD, or 0010 CLI parity checks")
     args = parser.parse_args()
     label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
     with run_timing.run(label), tempfile.TemporaryDirectory() as directory:
