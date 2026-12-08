@@ -1,8 +1,9 @@
 # ADR-054 — Define structure operations and object behavior
 
-- **Status** — Proposed
+- **Status** — Accepted for the synchronous profile and parameter-type discovery
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
-- **Scope** — Structure authoring, receivers and methods, initialization and cleanup, state invariants and transitions, composition, and inheritance
+- **Scope** — Structure authoring, ordinary calls and parameter-type discovery, initialization and cleanup, state invariants and transitions, composition, and inheritance
 - **Related decisions** — [Exact implementations](020-immutable-objects-and-implhash-calls.md) · [Structure layout](021-structures-and-data-layout.md) · [State contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](028-structure-relational-projection.md) · [Verification obligations](029-caller-scoped-verification-obligations.md) · [MCP authoring](031-llmlang-server-mcp-package-authoring.md) · [Memory model](052-ownership-and-memory-model.md) · [Tasks and local storage](053-threads-coroutines-and-local-storage.md)
 - **Design sources** — [RT-12 inheritance and composition](../../research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md) · [RT-20 invariant composition](../../research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md) · [RT-04 callback observation](../../research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md) · [RT-05 bound receiver state](../../research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
 
@@ -10,35 +11,130 @@ The canonical structure operands and bindings below describe the draft native pr
 
 ## Context
 
-The accepted architecture already defines structure data, target layout, exact declaration references and state contracts. LLMLang still needs authoring and execution rules for creating and updating instances and associating functions with a receiver. The balance-transfer example provides a workload for exercising these rules with account and journal instances.
+The accepted architecture already defines structure data, target layout, exact declaration references and state contracts. LLMLang still needs authoring and execution rules for creating and updating instances and discovering callable functions without choosing an object as a receiver. The balance-transfer example provides a workload for exercising these rules with account and journal instances.
 
-A class-like structure defines its admissible states and permitted state transitions through its state contract. A domain state contract can constrain several related instances. An ordinary function, including a method, defines its expected behavior through its function contract, including preconditions, results, errors and effects. A call must satisfy its function contract and establish the applicable state invariants and transition rules for the instances it affects.
+A class-like structure defines its admissible states and permitted state transitions through its state contract. A domain state contract can constrain several related instances. An ordinary function defines its expected behavior through its function contract, including preconditions, results, errors and effects. A call must satisfy its function contract and establish the applicable state invariants and transition rules for the instances it affects.
 
-## Proposal
+## Decision
+
+Acceptance covers ordinary function calls, parameter-type discovery,
+synchronous structure operations, state obligations and managed
+publication, and ordered parent subobjects. Coroutine-dependent
+observation, suspension, and integration rules remain proposed and
+require a separately accepted runtime decision. This does not claim
+implementation of the adopting edition or discovery query, or general
+interprocedural proof coverage.
 
 ### Structure declarations and field access
 
 A structure revision declares ordered named fields, an optional state contract, and any ordered parent subobjects. A value has the exact revision named by its type reference. A field access names a field of that revision, including its parent path when needed. The edition fixes representation to the target C ABI. Runtime field access and ABI lowering use the derived target layout independently of the syntax of the access.
 
-Any package that can name the exact structure revision may use its fields and parent aliases for projection, literal construction and destructuring. A projection requires the corresponding ownership or borrow permission. Construction and each mutation create the same applicable state obligations across package boundaries and through exact hash references. A [resource profile](065-affine-resource-contracts.md) can require its checked operations for the field that carries resource authority. A shared receiver permits writes through declared interior-mutability abstractions with checked synchronization, effects and state obligations. Packages may expose factories and verified operations as abstractions over ordinary field access. [Structure contract study](../../research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md)
+Any package that can name the exact structure revision may use its fields and parent aliases for projection, literal construction and destructuring. A projection requires the corresponding ownership or borrow permission. Construction and each mutation create the same applicable state obligations across package boundaries and through exact hash references. A [resource profile](065-affine-resource-contracts.md) can require its checked operations for the field that carries resource authority. A shared borrow permits writes through declared interior-mutability abstractions with checked synchronization, effects and state obligations. Packages may expose factories and verified operations as abstractions over ordinary field access. [Structure contract study](../../research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md)
 
-### Operations, method lookup, and callable receivers
+### Ordinary calls and discovery
 
-A method is an ordinary LLMLang function with an explicit first parameter named `self`. Supported receiver modes are shared borrow, exclusive borrow, and by-value ownership. A shared receiver reads under its permission, an exclusive receiver permits mutation, and a by-value receiver moves ownership into the call. The same checker handles lifetimes, effects and transfers for a method and an ordinary function. A static operation, including a factory, has no receiver.
+The adopting edition uses ordinary function calls only. A structure
+operation is a function that can take a structure by value, by shared
+borrow, or by exclusive borrow in any parameter position. There is no
+distinguished receiver, special `self` parameter, dot-call syntax,
+type-directed method lookup, or bound-method form. Field projection with
+a dot is unchanged. To call a callable stored in a field, select it
+explicitly and use the ordinary call form where the edition supports
+callable values. An ordinary closure can capture a value subject to the
+existing ownership and callable rules; it is not a bound method.
 
-Use the convention `<package>.<local-structure-name>.<operation>` for a version-selected public structure operation. Resolve `Type::operation(...)` through this qualified name and its normal binding. Resolve `value.operation(...)` from the receiver's exact declaration, the owning package's selected operation catalog, and the spelling of the operation. The selected provider must have a first parameter with exactly that structure revision and a compatible receiver mode. Evaluate the receiver once, then the remaining arguments in source order. The dot form supplies a checked borrow or move according to the selected signature. An explicit qualified call can supply it directly. Conflicting candidates, missing providers, and attempts to use a mode with insufficient permissions are diagnostics.
+A function can take zero, one, or several structure arguments. For
+example, `do_some(a, b)` preserves the declared argument positions, with
+no preference for either type as a receiver. The compiler checks
+arguments and evaluates them in source order. Qualified names and exact
+implementation pins resolve by the existing function, contract, and
+target binding rules. No result from discovery changes how a call resolves.
+Inheritance supplies no implicit parent conversion or method lookup; pass
+an explicit parent projection when one is required. Derive applicable
+state obligations for every affected argument and place, not only the
+first parameter.
 
-For the first edition, operation names have one declared callable shape per selected version and target. There is no lookup through parent methods, argument overloading, field-to-method fallback, or implicit conversion of a receiver to a parent. A parent operation can be called explicitly on a checked parent projection. A structure can delegate an operation to a component by writing an ordinary function. For a name-bound call, select the target through the existing binding. A direct hash-pinned call remains subject to the normal platform-independence rule.
+A structure contract's existing `self` role names an instance in its
+state predicate; it is not a function parameter. Automatic cleanup
+continues to use its explicit version and target binding. In the
+adopting edition the chosen ordinary cleanup provider still takes
+exactly one exclusive borrow of the exact owning type and returns
+`Unit`, but its parameter name is not special. This is the adopter-only
+amendment to the cleanup binding's legacy spelling requirement. Preserve
+the old `self`-based checks and exact hashes for legacy packages. This amendment applies only to the adopting edition. The cleanup decision must be integrated before this decision; its legacy parameter spelling is unchanged.
 
-Lower dot and qualified calls to the same typed call with an explicit receiver. Preserve the exact selected `ImplHash` and applicable required contract. Derive call obligations from the source and store them in the existing verification relations. For every mutation, independently derive the affected state obligations. A structure identity has no dependency on the implementations of its methods. Methods can pin the structure revision without creating a hash cycle.
+Previously published editions retain their current dot, explicit
+qualified and bound-method behavior, signature forms, and hashes.
+Register a new edition before rejecting those constructs for new
+packages. A qualified function name that includes a structure name can
+remain an ordinary name; it confers no receiver semantics or access
+privilege. Within the adopting edition, dynamic dispatch is outside
+this decision.
 
-A bound method is an explicit callable value combining the selected code and the actual borrowed or owned receiver. Its lifetime, aliasing, and ability to be copied or moved follow those of the capture. A compilation cache may key code separately from its environment. Any future persistent bound receiver must preserve its captures and their shared location relationships, and requires a separately specified runtime snapshot format. [Receiver state study](../../research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
+### MCP: find functions by parameter types
+
+Expose a read-only Toolchain query through MCP as
+`find_functions_by_parameter_types`. Its input has required
+`scope` and `parameters` fields and optional `target`, `limit`,
+and `cursor`. Reject unknown fields and malformed descriptors.
+
+| Field | Shape and behavior |
+| --- | --- |
+| `scope` | Exactly `{snapshot_id: String}` or `{workspace_id: String, expected_revision: Revision}` using existing server identifiers. A stale revision fails; the lookup never rewrites the workspace. |
+| `parameters` | An array of selectors `{type: TypeSelector, passing?: "any" \| "value" \| "shared" \| "exclusive"}`. The count is the required arity; `[]` asks for zero-argument functions. The default `passing` is `any`. |
+| `TypeSelector` | Exactly `{descriptor: TypeDescriptor}` using an exact canonical signature type descriptor without an outer parameter borrow, or `{name: QualifiedIdentifier}` for a named type. Resolve a name in the requesting package and its pinned dependency context for the selected target. Reject absence or ambiguity rather than selecting a different revision. |
+| `target` | Optional existing build-target identifier. If omitted, include only target-independent selections; never assume the server host target. |
+| `limit`, `cursor` | Optional page size in 1 through 100 (default 50) and an opaque continuation token. The token binds to the pinned scope, target, normalized selector multiset, and order; reject reuse with a different query or revision. |
+
+Match the **whole parameter list as a multiset**. There must be a
+one-to-one assignment from selectors to parameter positions. Compare
+resolved type descriptors for equality, retaining exact nominal and layout
+pins where they belong to the type. Only the outer parameter passing mode
+is ignored by `any`. No implicit coercion, subtype conversion,
+structural lookalike matching, or generic inference is performed. Return
+only concrete signatures already resolved in scope. For example, a query
+for `A, B` matches `f(A, B)`, `g(B, A)`, and, with the default passing
+mode, `h(&A, &mut B)`. It does not match `k(A, B, C)` or `m(A, A)`.
+Two requested occurrences of `A` require two distinct positions. If
+passing modes make a position match several selectors, test whether a
+complete assignment exists rather than taking the first greedy match.
+
+```json
+{
+  "scope": {"snapshot_id": "<snapshot>"},
+  "parameters": [
+    {"type": {"name": "example.A"}},
+    {"type": {"name": "example.B"}}
+  ]
+}
+```
+
+Search callable functions visible from the chosen scope, including the
+requester's visible local functions and selected public dependency
+interfaces. Do not expose hidden dependency implementations. Use
+existing version, authorization, dependency closure and target selection;
+a candidate need not already be reachable from an entry point.
+Catalog entries with unresolvable signatures are not candidates.
+Return `{matches: Match[], next_cursor?: String}`. Each match contains
+`impl_hash: Hash`, `function_signature_hash: Hash`,
+`function_signature_content: String` in its **original argument order**,
+`package_name: String`, `contract_hash: Hash`, and optionally
+`package_version: String` and `interface_name: String`. For an interface
+match, the contract is its public contract; for a visible local exact
+function it is its provided contract. Keep distinct visible interface
+bindings distinct even when they select the same implementation. Sort
+by package name, version and interface (absence first), then implementation
+and signature hash. Use exact signature enumeration or a rebuildable
+index; there is no new persisted SPG data. A result is a candidate for use,
+not proof that its contracts, effects or argument permissions hold at a
+particular call site. The query does not insert a call, change bindings,
+or trigger specialization.
 
 ### Construction, ownership, and destruction
 
-Field construction uses a private partially initialized place. Evaluate parent initialization first in declared parent order, then own field initialization in field declaration order. Reject duplicate, missing, or out-of-order initializers. Parent initialization is explicit. It can move an already initialized value from a parent factory into the parent's distinct subobject. An initialized field can be used by later initializers when the access is valid. Initialized subobjects are tracked individually. An incomplete receiver cannot escape, be used for an ordinary method call, or become visible to a callback. Publish a new instance only after its required contracts have been established.
+Field construction uses a private partially initialized place. Evaluate parent initialization first in declared parent order, then own field initialization in field declaration order. Reject duplicate, missing, or out-of-order initializers. Parent initialization is explicit. It can move an already initialized value from a parent factory into the parent's distinct subobject. An initialized field can be used by later initializers when the access is valid. Initialized subobjects are tracked individually. An incomplete owner cannot escape, be passed as a complete instance, or become visible to a callback. Publish a new instance only after its required contracts have been established.
 
-The ordinary factory is a function returning the structure or a fallible result. Successful construction establishes the invariant before the value crosses the factory boundary. On failure, destroy only initialized parts in reverse order. The broader object model proposes releasing own fields in reverse declaration order, then parents in reverse declaration order. The current native backend destroys initialized members in layout declaration order. Component destruction is recursive. A move transfers ownership of the complete value and its cleanup obligations. Shared borrows preserve their referents when copied. An exclusive borrow transfers its permission when moved.
+The ordinary factory is a function returning the structure or a fallible result. Successful construction establishes the invariant before the value crosses the factory boundary. On failure, destroy only initialized parts in reverse order. For the adopting edition, the cleanup decision releases own fields in reverse declaration order, then parents in reverse declaration order. The current native backend destroys initialized members in layout declaration order. Component destruction is recursive. A move transfers ownership of the complete value and its cleanup obligations. Shared borrows preserve their referents when copied. An exclusive borrow transfers its permission when moved.
 
 The closed native constructor profile also accepts exact composed record literals with `I64` leaves. The proof checks the enclosing invariant and each embedded or parent instance's invariant at its own path, including an instance whose declaration is imported from a dependency. Each obligation records the root revision, component path, component revision and contract. Separate occurrences of the same declaration have separate obligations. The constructor returns the value only after these construction obligations have been proved.
 
@@ -48,13 +144,13 @@ The caller can also bind one typed `&mut I64` alias to a host-order scalar of th
 
 The required copy policy is either `copyable` or `forbidden`. A `copyable` declaration guarantees that assignments and arguments passed by value can copy the record. Every field and parent subobject must be copyable, recursively through their exact declaration pins. Authoring and package admission reject a `copyable` declaration when any member fails this requirement. With `forbidden`, passing the record by value transfers ownership, even when every member is copyable. The policy belongs to the exact declaration and applies independently of field access and target layout.
 
-Release of non-memory resources belongs to their owned types. Use explicit consuming operations such as `close(self)` for fallible or suspending teardown. An owning field can supply automatic cleanup. A structure can also declare a synchronous [cleanup operation](063-structure-cleanup.md). Structural drop completes before thread or task completion where their lifecycle specifies cleanup.
+Release of non-memory resources belongs to their owned types. Use explicit consuming operations such as `close(file)` for fallible or suspending teardown. An owning field can supply automatic cleanup. A structure can also declare a synchronous [cleanup operation](063-structure-cleanup.md). Structural drop completes before thread or task completion where their lifecycle specifies cleanup.
 
 ### Invariants, operation effects, and publication
 
-The checker computes the write footprint through direct access, checked aliases, nested projections, receiver calls, and imported effects. A change to a field can affect the instance's contract, a component or parent contract, and a relation owned by an enclosing structure or registered domain. For a managed domain, the owner establishes a finite, typed mapping of contract roles to live instances at admission. The runtime tracks the active domain rules associated with each participating place, and the checker consults that relationship before it authorizes a write. A write into a managed instance must use the domain's verified update operation. An unknown effect that might access managed state conservatively includes all reachable affected places or is rejected when the obligations cannot be established. Unknown foreign code may observe any place its declared effects allow.
+The checker computes the write footprint through direct access, checked aliases, nested projections, ordinary calls, and imported effects. A change to a field can affect the instance's contract, a component or parent contract, and a relation owned by an enclosing structure or registered domain. For a managed domain, the owner establishes a finite, typed mapping of contract roles to live instances at admission. The runtime tracks the active domain rules associated with each participating place, and the checker consults that relationship before it authorizes a write. A write into a managed instance must use the domain's verified update operation. An unknown effect that might access managed state conservatively includes all reachable affected places or is rejected when the obligations cannot be established. Unknown foreign code may observe any place its declared effects allow.
 
-The native composed mutation profile covers a single literal `I64` assignment to a scalar field of a directly embedded record or explicitly named parent subobject through an exclusive receiver. The structure and all its components are copyable. The prover uses the conjunction of the exact enclosing and component invariants as the operation entry state. The updated path receives the literal and all other fields retain their entry values. A named parent field can also be written through one local mutable borrow, when the body consists solely of the borrow binding and one literal assignment through it. The verifier resolves the assignment to the same exact path and applies the same rules. Each due invariant is checked at its declared write or operation-exit boundary. Two direct literal writes can target fields of the same named parent subobject. A write rule observes the states immediately before and after each assignment. An operation-exit rule observes the entry state and the final state. A write through named parent subobjects checks each transition rule belonging to the enclosing structure or to a parent on the written path. Each rule uses the before and after states of its declared write or operation-exit boundary and receives a separate proof outcome. A transition outside this scope leaves the required proof unsupported. Failure reports the root and component revision, exact path, and the witnessed states before and after the write.
+The native composed mutation profile covers a single literal `I64` assignment to a scalar field of a directly embedded record or explicitly named parent subobject through an exclusive structure parameter. The structure and all its components are copyable. The prover uses the conjunction of the exact enclosing and component invariants as the operation entry state. The updated path receives the literal and all other fields retain their entry values. A named parent field can also be written through one local mutable borrow, when the body consists solely of the borrow binding and one literal assignment through it. The verifier resolves the assignment to the same exact path and applies the same rules. Each due invariant is checked at its declared write or operation-exit boundary. Two direct literal writes can target fields of the same named parent subobject. A write rule observes the states immediately before and after each assignment. An operation-exit rule observes the entry state and the final state. A write through named parent subobjects checks each transition rule belonging to the enclosing structure or to a parent on the written path. Each rule uses the before and after states of its declared write or operation-exit boundary and receives a separate proof outcome. A transition outside this scope leaves the required proof unsupported. Failure reports the root and component revision, exact path, and the witnessed states before and after the write.
 
 Use the following boundaries. A rule due at a later boundary remains subject to every earlier observation of its affected state. A transition is checked over the entry and published state of the declared interval. Construction establishes validity without assuming a valid before-state.
 
@@ -105,7 +201,7 @@ Composition uses ordinary named fields. Each embedded object retains its exact t
 
 Inheritance composes ordered named parent subobjects. Each parent entry gives a unique alias in the child, a pinned parent revision, and a distinct path. The inheritance graph is acyclic. A diamond has two base subobjects identified by their paths. A child can add fields and rules while preserving each parent's guarantees. An own field cannot redefine an inherited field. An inherited name with one matching path can be used without qualification. An ambiguous name requires a parent-qualified path, for example `value.left.base.id`. Contracts refer to fully resolved paths so obligations remain separate for each subobject even if their predicates are textually equal. Parent initialization and destruction follow the ordering above.
 
-Nominal identity and target representation are checked separately. Inheritance supplies explicit parent projections and no implicit subtype coercion, method override, or foreign class ABI. An explicit borrow of a parent subobject preserves the complete object's applicable obligations and permissions. The parent alias is not a movable base object. Taking an independent owned parent value requires an explicit valid construction or conversion. Multiple inheritance initially uses LLMLang layout. Foreign class layout and C++ virtual-base semantics require their own ABI design.
+Nominal identity and target representation are checked separately. Inheritance supplies explicit parent projections and no implicit subtype coercion, inherited dispatch, or foreign class ABI. An explicit borrow of a parent subobject preserves the complete object's applicable obligations and permissions. The parent alias is not a movable base object. Taking an independent owned parent value requires an explicit valid construction or conversion. Multiple inheritance initially uses LLMLang layout. Foreign class layout and C++ virtual-base semantics require their own ABI design.
 
 Concrete type arguments select a structure specialization by exact identity. An admitted specialization retains template-level contracts and can add compatible obligations. Full or partial specialization candidates from RT-12 require explicit selection of the chosen specialization, with no implicit most-specific search. General constraints, canonical template declarations, and their instantiation rules remain part of the type-system work. Retain the rules of the selected edition for function generic inference. [RT-12 candidate](../../research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md) · [Parametric functions](046-generic-user-functions.md)
 
@@ -145,7 +241,7 @@ Add these operations to `apply_change_set`. `Reference` means an exact hash or a
 | `bind_structure` | `name`, `structure: Reference`, required nullable `expected_structure: Hash?`, and optional `arch` and `os` strings defaulting to empty. Selects the exact declaration for this scope in the candidate version, requiring the expected current selection for that key. The replacement name agrees with the declaration. |
 | `unbind_structure` | `name`, `expected_structure: Hash`, and optional `arch` and `os` strings defaulting to empty. Removes that scope's selection while preserving existing exact pins. |
 
-Existing functions, contracts and binding operations author factories and receiver functions. Resolve all local references in dependency order. Reject cyclic semantic definitions without an admitted recursive identity representation. A failed ChangeSet leaves the workspace revision unchanged. Every accepted change validates structure and call shape and derives required obligations, including those affected by a different structure revision. Verify and commit use the normal revision-scoped verifier. A failed required proof leaves the version unpublished. Reimport reproduces exact pins, proof context and target layout without trusting client-supplied derived data.
+Existing functions, contracts and binding operations author factories and ordinary functions that operate on structures. Resolve all local references in dependency order. Reject cyclic semantic definitions without an admitted recursive identity representation. A failed ChangeSet leaves the workspace revision unchanged. Every accepted change validates structure and call shape and derives required obligations, including those affected by a different structure revision. Verify and commit use the normal revision-scoped verifier. A failed required proof leaves the version unpublished. Reimport reproduces exact pins, proof context and target layout without trusting client-supplied derived data.
 
 ## Implementation order and acceptance
 
@@ -155,8 +251,8 @@ fixture holds `source`, `destination`, and `journal` in one region.
 
 ```text
 Account { balance: I64 }             invariant self.balance >= 0
-Account.balance(self: &Account)      -> I64
-Account.deposit(self: &mut Account, amount: I64) -> Result<Unit, TransferError>
+balance(account: &Account)          -> I64
+deposit(account: &mut Account, amount: I64) -> Result<Unit, TransferError>
 transfer(source: &mut Account, destination: &mut Account, amount: I64)
                                      -> Result<Unit, TransferError>
 ```
@@ -175,7 +271,7 @@ the other version are forbidden.
 | Slice | Acceptance examples |
 | --- | --- |
 | Authoring and owned records | Create a structure and a state contract through MCP, bind its version name, and build a factory and reader. Dump and import in a fresh server. Reject a field type mismatch, missing exact pin, bad state signature, stale binding expectation, and a `copyable` declaration with a non-copyable field or parent. Verify that changing a field name or state contract changes the declaration identity, and callers pinned to the earlier revision preserve it. |
-| Receivers and lifecycle | Add a verified mutator and compare the dot and explicit forms against the same call obligation. Accept construction and projections from a dependent package and reject mutation through a shared receiver. On a failed factory, observe reverse cleanup only for initialized fields. Move a resource-containing record and observe each owned cleanup once. |
+| Ordinary calls, discovery, and lifecycle | Verify ordinary calls with structure arguments in different positions and reject a dot or bound-method call in the adopting edition. Find both ordered signatures with the same multiset, reject extra and missing argument positions, retain duplicate-type multiplicity, and return original call order. Accept construction and projections from a dependency and reject writes through a plain shared borrow. On a failed factory, destroy only initialized parts in reverse order. A moved owner cleans up once. |
 | Managed update and composition | Port the balance-transfer example to construct two `Account` values. A transfer checks debit bounds, unchanged total, and both account invariants. Add a journal component with a consistency rule in the managed fixture. Force failure before commit and verify that readers see both old balances and the old journal. Reject a direct component write that breaks an enclosing rule. |
 | Observation and suspension | Run the bounds fixture with a callback after the first field write. Refuse the path that exposes an invalid interval even if return or rollback is valid. Exercise an unrelated callback with a proven disjoint footprint and reject a suspension that exposes staged state. |
 | Inheritance | Use two parents with the same field name and a diamond. Check qualification, distinct base storage, parent and child obligations, and initialization and destruction traces. Reject a cycle, an implicit parent conversion, an ambiguous read and a conflicting inherited invariant. |
@@ -183,6 +279,6 @@ the other version are forbidden.
 
 ## Alternatives and consequences
 
-A class keyword could group storage and methods under one declaration. The proposal gives structure revisions, function implementations and contracts independent identities. Ordinary calls and checked receiver calls cover operations on a single instance. Composition and verified domain updates cover operations that affect several instances.
+A class keyword could group storage and methods under one declaration. The decision gives structure revisions, function implementations and contracts independent identities. Ordinary calls cover both single-instance and multi-instance operations without assigning receiver priority. Tooling supplies discoverability rather than a second call syntax. Composition and verified domain updates still govern mutations that affect several instances.
 
 Exact foreign class layouts, persistent object snapshots, virtual bases, arbitrary custom destruction, distributed transactions and general template constraint resolution require separate decisions.

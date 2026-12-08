@@ -507,6 +507,136 @@ The source implementation of `stdlib.io` uses this canonical Linux declaration. 
 }
 ```
 
+### Synchronous structure operations and discovery
+
+The synchronous object profile uses ordinary functions to construct and
+operate on structures. Construction initializes parents in their declared
+order before own fields and does not expose a partially initialized
+instance. A factory establishes every applicable invariant before
+publishing the value. Failure destroys only initialized components in
+reverse completion order. Complete destruction in the adopting edition
+uses the versioned automatic-cleanup rules; legacy editions keep their
+existing behavior.
+
+A parent projection names a distinct subobject even when different
+paths reach parents with the same declaration. Resolve unqualified
+inherited fields only when unambiguous. There is no implicit conversion
+to a parent or inherited dispatch. A borrow of a parent preserves
+applicable enclosing invariants and permissions. Copy policy applies
+recursively to member types; a non-copyable record moves ownership and
+cleanup obligations.
+
+For writes, derive state obligations for every affected structure,
+parent, enclosing component, or managed domain. Check invariants and
+transitions at their declared boundary and before an earlier
+observation when required. An unknown alias or effect cannot justify
+exposing invalid intermediate state. A synchronous managed edit uses
+a private candidate with no shared mutable backing; it publishes one
+checked version at the synchronization boundary or retains the previous
+version. Read and edit views do not escape their scopes. State contracts
+and exact graph references use the existing structure and contract
+projections. General proof coverage is separate from defining these
+rules.
+
+#### Ordinary calls and discovery
+
+The adopting edition uses ordinary function calls only. A structure
+operation is a function that can take a structure by value, by shared
+borrow, or by exclusive borrow in any parameter position. There is no
+distinguished receiver, special `self` parameter, dot-call syntax,
+type-directed method lookup, or bound-method form. Field projection with
+a dot is unchanged. To call a callable stored in a field, select it
+explicitly and use the ordinary call form where the edition supports
+callable values. An ordinary closure can capture a value subject to the
+existing ownership and callable rules; it is not a bound method.
+
+A function can take zero, one, or several structure arguments. For
+example, `do_some(a, b)` preserves the declared argument positions, with
+no preference for either type as a receiver. The compiler checks
+arguments and evaluates them in source order. Qualified names and exact
+implementation pins resolve by the existing function, contract, and
+target binding rules. No result from discovery changes how a call resolves.
+Inheritance supplies no implicit parent conversion or method lookup; pass
+an explicit parent projection when one is required. Derive applicable
+state obligations for every affected argument and place, not only the
+first parameter.
+
+A structure contract's existing `self` role names an instance in its
+state predicate; it is not a function parameter. Automatic cleanup
+continues to use its explicit version and target binding. In the
+adopting edition the chosen ordinary cleanup provider still takes
+exactly one exclusive borrow of the exact owning type and returns
+`Unit`, but its parameter name is not special. This is the adopter-only
+amendment to the cleanup binding's legacy spelling requirement. Preserve
+the old `self`-based checks and exact hashes for legacy packages. This amendment applies only to the adopting edition. The cleanup decision must be integrated before this decision; its legacy parameter spelling is unchanged.
+
+Previously published editions retain their current dot, explicit
+qualified and bound-method behavior, signature forms, and hashes.
+Register a new edition before rejecting those constructs for new
+packages. A qualified function name that includes a structure name can
+remain an ordinary name; it confers no receiver semantics or access
+privilege. Within the adopting edition, dynamic dispatch is outside
+this decision.
+
+#### MCP: find functions by parameter types
+
+Expose a read-only Toolchain query through MCP as
+`find_functions_by_parameter_types`. Its input has required
+`scope` and `parameters` fields and optional `target`, `limit`,
+and `cursor`. Reject unknown fields and malformed descriptors.
+
+| Field | Shape and behavior |
+| --- | --- |
+| `scope` | Exactly `{snapshot_id: String}` or `{workspace_id: String, expected_revision: Revision}` using existing server identifiers. A stale revision fails; the lookup never rewrites the workspace. |
+| `parameters` | An array of selectors `{type: TypeSelector, passing?: "any" \| "value" \| "shared" \| "exclusive"}`. The count is the required arity; `[]` asks for zero-argument functions. The default `passing` is `any`. |
+| `TypeSelector` | Exactly `{descriptor: TypeDescriptor}` using an exact canonical signature type descriptor without an outer parameter borrow, or `{name: QualifiedIdentifier}` for a named type. Resolve a name in the requesting package and its pinned dependency context for the selected target. Reject absence or ambiguity rather than selecting a different revision. |
+| `target` | Optional existing build-target identifier. If omitted, include only target-independent selections; never assume the server host target. |
+| `limit`, `cursor` | Optional page size in 1 through 100 (default 50) and an opaque continuation token. The token binds to the pinned scope, target, normalized selector multiset, and order; reject reuse with a different query or revision. |
+
+Match the **whole parameter list as a multiset**. There must be a
+one-to-one assignment from selectors to parameter positions. Compare
+resolved type descriptors for equality, retaining exact nominal and layout
+pins where they belong to the type. Only the outer parameter passing mode
+is ignored by `any`. No implicit coercion, subtype conversion,
+structural lookalike matching, or generic inference is performed. Return
+only concrete signatures already resolved in scope. For example, a query
+for `A, B` matches `f(A, B)`, `g(B, A)`, and, with the default passing
+mode, `h(&A, &mut B)`. It does not match `k(A, B, C)` or `m(A, A)`.
+Two requested occurrences of `A` require two distinct positions. If
+passing modes make a position match several selectors, test whether a
+complete assignment exists rather than taking the first greedy match.
+
+```json
+{
+  "scope": {"snapshot_id": "<snapshot>"},
+  "parameters": [
+    {"type": {"name": "example.A"}},
+    {"type": {"name": "example.B"}}
+  ]
+}
+```
+
+Search callable functions visible from the chosen scope, including the
+requester's visible local functions and selected public dependency
+interfaces. Do not expose hidden dependency implementations. Use
+existing version, authorization, dependency closure and target selection;
+a candidate need not already be reachable from an entry point.
+Catalog entries with unresolvable signatures are not candidates.
+Return `{matches: Match[], next_cursor?: String}`. Each match contains
+`impl_hash: Hash`, `function_signature_hash: Hash`,
+`function_signature_content: String` in its **original argument order**,
+`package_name: String`, `contract_hash: Hash`, and optionally
+`package_version: String` and `interface_name: String`. For an interface
+match, the contract is its public contract; for a visible local exact
+function it is its provided contract. Keep distinct visible interface
+bindings distinct even when they select the same implementation. Sort
+by package name, version and interface (absence first), then implementation
+and signature hash. Use exact signature enumeration or a rebuildable
+index; there is no new persisted SPG data. A result is a candidate for use,
+not proof that its contracts, effects or argument permissions hold at a
+particular call site. The query does not insert a call, change bindings,
+or trigger specialization.
+
 ### Binary floating-point types
 
 `F16`, `F32`, and `F64` use the binary16, binary32, and binary64 interchange
@@ -2559,8 +2689,14 @@ Verify both sets of obligations for affected instances at the applicable
 check boundaries. Composition and parent subobjects preserve the applicable
 state guarantees. The hosted profile implements bounded examples of checked
 construction, parent writes and managed-region publication. The general
-object model still requires decisions on method syntax, tracking effects and
+object model still requires decisions on tracking effects and
 aliases across calls and suspension, and proof support for implicit cleanup.
+
+The adopting object edition and parameter-type discovery are specified.
+Edition registration, tool implementation, general interprocedural
+state proofs, and conformance validation remain open. Coroutine-specific
+observation and suspension rules are outside the accepted synchronous
+object profile.
 
 The adopting cleanup edition still requires registration, backend lowering for reverse order on complete owners, and verification of implicit cleanup and its local safety obligations. The implemented descriptor profile does not establish general resource authority or cleanup conformance.
 
@@ -2653,7 +2789,7 @@ integration targets mediated logical read bytes.
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md)
 - [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
-- [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
+- [ADR-054 — Define structure operations and object behavior (accepted synchronous profile)](adr/054-structure-operations-and-object-behavior.md)
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
 - [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
 - [ADR-057 — Enforce hierarchical resource limits and policies (proposed)](adr/057-resource-limits-and-policy.md)

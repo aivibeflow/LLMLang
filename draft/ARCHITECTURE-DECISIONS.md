@@ -40,7 +40,7 @@
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Proposed.
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Accepted on 2026-12-08.
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
-- [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
+- [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Accepted on 2026-12-08 for the synchronous profile and parameter-type discovery; coroutine integration remains proposed.
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
 - [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Proposed.
 - [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Proposed.
@@ -58,8 +58,8 @@
 
 ## Acceptance order for memory, concurrency, and object semantics
 
-ADR-052 establishes the accepted shared-memory model. The runtime and
-object-model proposals can be reviewed separately against that decision. Object semantics for synchronous code do not depend on the runtime
+ADR-052 establishes the accepted shared-memory model. The runtime proposal and
+synchronous object profile can be reviewed separately against that decision. Object semantics for synchronous code do not depend on the runtime
 decision. The object model's suspension and concurrent-observation gates
 use the accepted runtime rules when those features are enabled.
 
@@ -77,7 +77,7 @@ flowchart LR
 | --- | --- | --- |
 | ADR-052 | Accepted | Ownership, transfer, publication, and atomic ordering. |
 | ADR-053 | ADR-052 accepted | Scheduler and task lifetimes, cancellation, TLS/FLS, and compatibility with the existing process-case boundary. |
-| ADR-054 | ADR-052 accepted for the object model. ADR-053 accepted before enabling object operations that suspend. | Structure identity, receiver access, invariant observation, and managed publication. |
+| ADR-054 | ADR-052 and the automatic-cleanup decision for synchronous integration; ADR-053 before enabling object operations that suspend. | Ordinary calls and discovery, structure identity, invariant observation, and managed publication. |
 
 This order applies to ADR acceptance and separately to integration. The C
 ABI and basic libc slice can be implemented ahead of coroutine-dependent
