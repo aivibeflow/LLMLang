@@ -1,10 +1,10 @@
-//! Experimental checkpoint lowering for one pinned scalar countdown.
+//! Experimental checkpoint lowering for pinned scalar loops.
 
 use super::{native_record::Function, source_symbol, validation, Package, Result};
 use quote::{format_ident, quote, ToTokens};
 use serde::Deserialize;
 use std::{collections::BTreeMap, num::NonZeroU64};
-use syn::{parse_quote, visit_mut::{self, VisitMut}, Block, Expr, ExprCall, Ident, Lit, Pat, Stmt};
+use syn::{parse_quote, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprCall, Ident, Lit, Pat, Stmt};
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -105,12 +105,12 @@ pub(super) fn apply(
     };
     heavy.item.sig.ident = heavy_provider.clone();
     let backedge = scalar_backedge(&mut heavy.item.block).ok_or_else(|| validation(
-        "unsupported pinned heavy loop shape: expected a typed U64 countdown and an I64 literal result",
+        "unsupported pinned heavy loop shape: expected a typed U64 countdown or bounded unit-step count-up and an I64 literal result",
     ))?;
     let (counter, loop_body) = backedge;
     if profile.quantum_ns().is_some() {
         // On this edge the only live local is a plain U64. Each iteration
-        // subtracts one with a nonzero guard and the gap is at most 64 iterations.
+        // changes it by one without wrapping, so the gap is at most 64 iterations.
         loop_body.stmts.push(parse_quote! {
             if #counter % 64u64 == 0u64 {
                 unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
@@ -154,22 +154,35 @@ fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
     if !block.attrs.is_empty() || block.label.is_some() {
         return None;
     }
-    let [Stmt::Local(local), Stmt::Expr(Expr::While(_), None), Stmt::Expr(Expr::Lit(result), None)] =
+    let [Stmt::Local(local), Stmt::Expr(Expr::While(loop_expr), None), Stmt::Expr(Expr::Lit(result), None)] =
         block.block.stmts.as_slice() else { return None };
     let Pat::Type(typed) = &local.pat else { return None };
     let Pat::Ident(binding) = typed.pat.as_ref() else { return None };
     let Expr::Lit(initial) = local.init.as_ref()?.expr.as_ref() else { return None };
     let (Lit::Int(initial), Lit::Int(result)) = (&initial.lit, &result.lit) else { return None };
-    if initial.suffix() != "u64" || initial.base10_parse::<u64>().ok()? == 0
+    let Expr::Binary(condition) = loop_expr.cond.as_ref() else { return None };
+    let Expr::Lit(bound) = condition.right.as_ref() else { return None };
+    let Lit::Int(bound) = &bound.lit else { return None };
+    if initial.suffix() != "u64" || bound.suffix() != "u64"
         || result.suffix() != "i64" || result.base10_parse::<i64>().is_err()
     {
         return None;
     }
+    let start = initial.base10_parse::<u64>().ok()?;
+    let limit = bound.base10_parse::<u64>().ok()?;
+    let comparison = &condition.op;
+    let step = match comparison {
+        // The guard establishes that decrementing cannot underflow.
+        BinOp::Gt(_) if limit == 0 && start > 0 => quote!(-),
+        // Even at U64::MAX the exclusive guard leaves room for one increment.
+        BinOp::Lt(_) if start < limit => quote!(+),
+        _ => return None,
+    };
     let counter = binding.ident.clone();
     let expected: Block = parse_quote!({
         let mut #counter: u64 = #initial;
-        while #counter > 0u64 {
-            #counter = #counter - 1u64;
+        while #counter #comparison #bound {
+            #counter = #counter #step 1u64;
         }
         #result
     });
@@ -220,5 +233,26 @@ impl VisitMut for Launch<'_> {
                     __llmlang_peer_control, __llmlang_peer)
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scalar_count_up_requires_an_exclusive_bound() {
+        for (comparison, admitted) in [(quote!(<), true), (quote!(<=), false)] {
+            let mut body = parse_quote!({
+                core::option::Option::Some({
+                    let mut counter: u64 = 18_446_744_073_709_551_614u64;
+                    while counter #comparison 18_446_744_073_709_551_615u64 {
+                        counter = counter + 1u64;
+                    }
+                    19i64
+                })
+            });
+            assert_eq!(scalar_backedge(&mut body).is_some(), admitted);
+        }
     }
 }
