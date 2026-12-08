@@ -459,6 +459,7 @@ struct SourceCalls<'a> {
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
+    submitted_callbacks: BTreeSet<(String, String)>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -1077,6 +1078,9 @@ impl VisitMut for SourceCalls<'_> {
             {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
+            }
+            if name == "builtin::task_run_pair_i64" {
+                self.submitted_callbacks.extend(call.args.iter().filter_map(submitted_callback));
             }
             let scoped_callbacks: &[(usize, &str)] = match name.as_str() {
                 "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64" => &[(0, "task-local")],
@@ -1925,12 +1929,87 @@ impl ThreadBlockSummary {
     }
 }
 
+fn qualified_call(expr: &Expr) -> Option<(&syn::ExprCall, String)> {
+    let Expr::Call(call) = expr else { return None };
+    let Expr::Path(callee) = call.func.as_ref() else { return None };
+    if callee.qself.is_some() || callee.path.leading_colon.is_some()
+        || callee.path.segments.len() < 2
+        || callee.path.segments.iter().any(|part| !part.arguments.is_empty())
+    {
+        return None;
+    }
+    Some((call, call_spelling(&callee.path)))
+}
+
+// Restrict submitted callbacks to a literal one-argument closure that
+// forwards its operand to an exact qualified source call.
+fn submitted_callback(expr: &Expr) -> Option<(String, String)> {
+    let (task, task_name) = qualified_call(expr)?;
+    let Expr::Closure(callback) = task.args.first()? else { return None };
+    if callback.asyncness.is_some() || callback.inputs.len() != 1 {
+        return None;
+    }
+    let syn::Pat::Ident(parameter) = callback.inputs.first()? else { return None };
+    if parameter.by_ref.is_some() || parameter.subpat.is_some() {
+        return None;
+    }
+    let (call, callback_name) = qualified_call(&callback.body)?;
+    let Expr::Path(argument) = call.args.first()? else { return None };
+    if call.args.len() != 1 || argument.qself.is_some() || !argument.path.is_ident(&parameter.ident) {
+        return None;
+    }
+    Some((task_name, callback_name))
+}
+
+fn invokes_first_task_parameter(package: &Package, row: &Value) -> Result<bool> {
+    let signature = package.function_signature(row).map_err(validation)?;
+    if signature.callable_kind() != llmlang_spg::CallableKind::Async {
+        return Ok(false);
+    }
+    let Some(parameter) = signature.typed["parameters"].as_array().and_then(|params| params.first()) else {
+        return Ok(false);
+    };
+    if !parameter["type"].as_str().is_some_and(|kind| kind.starts_with("Callable<")) {
+        return Ok(false);
+    }
+    let Some(name) = parameter["name"].as_str() else { return Ok(false) };
+    let Some(body) = row["canonical_body"].as_str().and_then(|body| syn::parse_str::<syn::Block>(body).ok()) else {
+        return Ok(false);
+    };
+    let [syn::Stmt::Expr(Expr::Call(call), None)] = body.stmts.as_slice() else { return Ok(false) };
+    Ok(call.args.len() == 1 && matches!(call.func.as_ref(), Expr::Path(path)
+        if path.qself.is_none() && path.path.is_ident(name)))
+}
+
+fn submitted_callback_edges(
+    package: &Package, calls: &BTreeMap<String, Call>, candidates: BTreeSet<(String, String)>,
+) -> Result<Vec<(String, String)>> {
+    if !matches!(calls.get("builtin::task_run_pair_i64"),
+        Some(Call::HostThread(primitive)) if primitive.name == "task_run_pair_i64")
+    {
+        return Ok(Vec::new());
+    }
+    let mut edges = Vec::new();
+    for (task_name, callback_name) in candidates {
+        let Some(Call::Source { implementation: task, .. }) = calls.get(&task_name) else { continue };
+        let Some(Call::Source { implementation: callback, .. }) = calls.get(&callback_name) else { continue };
+        if invokes_first_task_parameter(package, &package.tables["functions"][task])?
+            && package.function_signature(&package.tables["functions"][callback]).map_err(validation)?.callable_kind()
+                == llmlang_spg::CallableKind::Synchronous
+        {
+            edges.push((format!("{task_name} callback -> {callback_name}"), callback.clone()));
+        }
+    }
+    Ok(edges)
+}
+
 struct SourceResolution {
     calls: BTreeMap<String, Call>,
     resolved: BTreeSet<ResolvedCall>,
     inline: Vec<(String, String)>,
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
+    submitted_callbacks: Vec<(String, String)>,
 }
 
 fn resolve_source_body(
@@ -2226,8 +2305,10 @@ fn resolve_source_body(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
+    let submitted_callbacks = submitted_callback_edges(package, &calls, source.submitted_callbacks)?;
     Ok(SourceResolution {
         calls, resolved, inline, thread_block, local_cleanup_records: source.local_cleanup_records,
+        submitted_callbacks,
     })
 }
 
@@ -2236,12 +2317,12 @@ fn resolve_source(
     cleanup_owners: Option<&BTreeMap<String, Option<String>>>,
 ) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
     let resolution = resolve_source_body(owner, package, row, bindings, target)?;
-    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    let coroutine = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
-            != llmlang_spg::CallableKind::Synchronous
-    {
+            != llmlang_spg::CallableKind::Synchronous;
+    if coroutine || !resolution.submitted_callbacks.is_empty() {
         if let ThreadBlockSummary::MayBlock(path) = summarize_inline_thread_block(
-            package, bindings, target, cleanup_owners, &resolution,
+            package, bindings, target, cleanup_owners, &resolution, coroutine,
         )? {
             return Err(validation(format!(
                 "inline coroutine call can block the OS thread (thread_block): {}", path.join(" -> "),
@@ -2256,16 +2337,21 @@ fn resolve_source(
 // A cold async body and a delegated entry run in their own contexts.
 fn summarize_inline_thread_block(
     package: &Package, bindings: &CallBindings, target: Target<'_>,
-    cleanup_owners: Option<&BTreeMap<String, Option<String>>>, root: &SourceResolution,
+    cleanup_owners: Option<&BTreeMap<String, Option<String>>>, root: &SourceResolution, coroutine: bool,
 ) -> Result<ThreadBlockSummary> {
-    let mut summary = root.thread_block.clone();
+    let mut summary = ThreadBlockSummary::default();
     let mut visited = BTreeSet::new();
-    let mut pending: Vec<_> = root.inline.iter().rev()
-        .map(|(name, implementation)| (implementation.clone(), vec![name.clone()]))
-        .collect();
-    if let Some(owners) = cleanup_owners {
-        for (name, implementation) in local_cleanup_calls(package, bindings, owners, target, &root.local_cleanup_records)? {
-            pending.push((implementation, vec![name]));
+    let root_edge = |(name, implementation): &(String, String)| {
+        (implementation.clone(), vec![name.clone()])
+    };
+    let mut pending: Vec<_> = root.submitted_callbacks.iter().rev().map(root_edge).collect();
+    if coroutine {
+        summary.include(root.thread_block.clone());
+        pending.extend(root.inline.iter().rev().map(root_edge));
+        if let Some(owners) = cleanup_owners {
+            for (name, implementation) in local_cleanup_calls(package, bindings, owners, target, &root.local_cleanup_records)? {
+                pending.push((implementation, vec![name]));
+            }
         }
     }
     while let Some((implementation, path)) = pending.pop() {
