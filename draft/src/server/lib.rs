@@ -24,6 +24,7 @@ mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
 mod inspection;
+pub mod bootstrap;
 mod native;
 mod native_record;
 mod native_exact_body;
@@ -2368,7 +2369,7 @@ impl Server {
         Ok(())
     }
 
-    fn import(&mut self, path: &Path) -> Result<Value> {
+    fn load_snapshot(path: &Path) -> Result<(Program, String)> {
         let metadata: PackageMetadata = run_timing::measure("mcp-stage", "import_package/read metadata", || {
             read_json(&path.join("package.json"))
         })?;
@@ -2382,14 +2383,19 @@ impl Server {
             tables: package.tables,
         };
         let id = run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
-            self.package_path(&program)?;
             let id = snapshot_id(&program)?;
             if metadata.snapshot_id != id {
                 return Err(validation("package snapshot identity mismatch"));
             }
-            self.check_binding_version(&program, &id)?;
             Ok(id)
         })?;
+        Ok((program, id))
+    }
+
+    fn import(&mut self, path: &Path) -> Result<Value> {
+        let (program, id) = Self::load_snapshot(path)?;
+        self.package_path(&program)?;
+        self.check_binding_version(&program, &id)?;
         run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
             self.validate(&program)
         })?;

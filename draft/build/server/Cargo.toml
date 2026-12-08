@@ -3,6 +3,7 @@ name = "llmlang-server"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
+default-run = "llmlang-server"
 
 [lib]
 path = "../../src/server/lib.rs"
@@ -10,6 +11,10 @@ path = "../../src/server/lib.rs"
 [[bin]]
 name = "llmlang-server"
 path = "../../src/server/main.rs"
+
+[[bin]]
+name = "llmlang-stage0"
+path = "../../src/server/stage0_main.rs"
 
 [dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
