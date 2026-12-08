@@ -106,9 +106,9 @@ pub(super) fn apply(
     heavy.item.sig.ident = heavy_provider.clone();
     // Certify all edges in the same copy that will be emitted before inserting any check.
     instrument_scalar_loops(&mut heavy.item.block, profile.quantum_ns().is_some())
-        .ok_or_else(|| validation(
-            "unsupported pinned heavy loop shape: expected a typed U64 scalar loop, sequential pair or single nested pair with an I64 literal result",
-        ))?;
+        .map_err(|rejection| validation(format!(
+            "unsupported pinned heavy loop shape: {}", rejection.detail(),
+        )))?;
 
     let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
         .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
@@ -130,7 +130,26 @@ pub(super) fn apply(
 
 const CHECKPOINT_STRIDE: u64 = 64;
 
-fn instrument_scalar_loops(body: &mut Block, rotating: bool) -> Option<()> {
+#[derive(Debug, Eq, PartialEq)]
+enum LoopRejection {
+    Shape,
+    OuterBackedge,
+    InnerBackedge,
+    ShadowedCounter,
+}
+
+impl LoopRejection {
+    fn detail(self) -> &'static str {
+        match self {
+            Self::Shape => "expected a typed U64 scalar loop, sequential pair or single nested pair with an I64 literal result",
+            Self::OuterBackedge => "nested outer loop requires a literal-bounded unit step",
+            Self::InnerBackedge => "nested inner loop requires a literal-bounded unit step",
+            Self::ShadowedCounter => "nested inner counter shadows the outer counter",
+        }
+    }
+}
+
+fn scalar_loop_statements(body: &mut Block) -> Option<&mut [Stmt]> {
     // The normal lowering has already type-checked the provider's declared
     // effect boundary, resolved all calls and lowered LLMLang U64 to Rust u64.
     // Compare the complete lowered body against a closed scalar fragment.
@@ -156,12 +175,18 @@ fn instrument_scalar_loops(body: &mut Block, rotating: bool) -> Option<()> {
     {
         return None;
     }
+    Some(loops)
+}
+
+fn instrument_scalar_loops(body: &mut Block, rotating: bool) -> std::result::Result<(), LoopRejection> {
+    let loops = scalar_loop_statements(body).ok_or(LoopRejection::Shape)?;
     if let [Stmt::Local(initial), Stmt::Expr(Expr::While(outer), None)] = loops {
         if outer.body.stmts.len() == 3 {
             return instrument_nested(initial, outer, rotating);
         }
     }
-    let backedges = loops.chunks_exact_mut(2).map(scalar_backedge).collect::<Option<Vec<_>>>()?;
+    let backedges = loops.chunks_exact_mut(2).map(scalar_backedge)
+        .collect::<Option<Vec<_>>>().ok_or(LoopRejection::Shape)?;
     if rotating {
         for (counter, loop_body, _) in backedges {
             // At most 63 trailing iterations plus the next counter's
@@ -169,22 +194,23 @@ fn instrument_scalar_loops(body: &mut Block, rotating: bool) -> Option<()> {
             insert_checkpoint(loop_body, Some(&counter));
         }
     }
-    Some(())
+    Ok(())
 }
 
-fn instrument_nested(initial: &Local, outer: &mut ExprWhile, rotating: bool) -> Option<()> {
-    let [_, _, update] = outer.body.stmts.as_slice() else { return None };
+fn instrument_nested(initial: &Local, outer: &mut ExprWhile, rotating: bool) -> std::result::Result<(), LoopRejection> {
+    let [_, _, update] = outer.body.stmts.as_slice() else { return Err(LoopRejection::Shape) };
     // The outer loop must be a proven unit step once its inner loop is removed.
     // Certify that inner loop independently before touching the emitted body.
     let mut skeleton = outer.clone();
     skeleton.body.stmts = vec![update.clone()];
     let mut outer_pair = [Stmt::Local(initial.clone()), Stmt::Expr(Expr::While(skeleton), None)];
-    let (outer_counter, _, _) = scalar_backedge(&mut outer_pair)?;
-    let (inner_counter, inner_body, inner_steps) = scalar_backedge(&mut outer.body.stmts[..2])?;
+    let (outer_counter, _, _) = scalar_backedge(&mut outer_pair).ok_or(LoopRejection::OuterBackedge)?;
+    let (inner_counter, inner_body, inner_steps) = scalar_backedge(&mut outer.body.stmts[..2])
+        .ok_or(LoopRejection::InnerBackedge)?;
     if outer_counter.unraw().to_string() == inner_counter.unraw().to_string() {
         // A shadowing declaration would update the inner counter and could
         // leave the outer guard true forever.
-        return None;
+        return Err(LoopRejection::ShadowedCounter);
     }
     if rotating {
         insert_checkpoint(inner_body, Some(&inner_counter));
@@ -193,7 +219,7 @@ fn instrument_nested(initial: &Local, outer: &mut ExprWhile, rotating: bool) -> 
         // when the inner loop takes fewer than CHECKPOINT_STRIDE steps.
         insert_checkpoint(&mut outer.body, (inner_steps >= CHECKPOINT_STRIDE).then_some(&outer_counter));
     }
-    Some(())
+    Ok(())
 }
 
 fn insert_checkpoint(body: &mut Block, counter: Option<&Ident>) {
@@ -308,7 +334,7 @@ mod tests {
                     19i64
                 })
             });
-            assert_eq!(instrument_scalar_loops(&mut body, false).is_some(), admitted);
+            assert_eq!(instrument_scalar_loops(&mut body, false).is_ok(), admitted);
         }
     }
 
@@ -330,7 +356,7 @@ mod tests {
                 })
             });
             let admitted = instrument_scalar_loops(&mut body, true);
-            assert_eq!(admitted.map(|()| body.to_token_stream().to_string().matches("checked_cpu_checkpoint").count()), expected);
+            assert_eq!(admitted.ok().map(|()| body.to_token_stream().to_string().matches("checked_cpu_checkpoint").count()), expected);
         }
     }
 
@@ -360,13 +386,42 @@ mod tests {
             let result = instrument_scalar_loops(&mut body, true);
             let emitted = body.to_token_stream().to_string();
             if let Some(periodic) = outer_periodic {
-                assert!(result.is_some());
+                assert_eq!(result, Ok(()));
                 assert_eq!(emitted.matches("checked_cpu_checkpoint").count(), 2);
                 assert_eq!(emitted.contains("outer % 64u64"), periodic);
             } else {
-                assert!(result.is_none());
+                assert_eq!(result, Err(LoopRejection::ShadowedCounter));
                 assert_eq!(emitted, original);
             }
+        }
+    }
+
+    #[test]
+    fn nested_rejection_identifies_the_unproved_backedge_without_editing_the_body() {
+        for (outer_step, inner_step, failed, detail) in [
+            (2, 1, LoopRejection::OuterBackedge, "nested outer loop requires a literal-bounded unit step"),
+            (1, 2, LoopRejection::InnerBackedge, "nested inner loop requires a literal-bounded unit step"),
+        ] {
+            let outer_step = syn::LitInt::new(&format!("{outer_step}u64"), proc_macro2::Span::call_site());
+            let inner_step = syn::LitInt::new(&format!("{inner_step}u64"), proc_macro2::Span::call_site());
+            let mut body: Block = parse_quote!({
+                core::option::Option::Some({
+                    let mut outer: u64 = 0u64;
+                    while outer < 4u64 {
+                        let mut inner: u64 = 64u64;
+                        while inner > 0u64 {
+                            inner = inner - #inner_step;
+                        }
+                        outer = outer + #outer_step;
+                    }
+                    19i64
+                })
+            });
+            let original = body.to_token_stream().to_string();
+            let rejection = instrument_scalar_loops(&mut body, true).unwrap_err();
+            assert_eq!(rejection, failed);
+            assert_eq!(rejection.detail(), detail);
+            assert_eq!(body.to_token_stream().to_string(), original);
         }
     }
 }

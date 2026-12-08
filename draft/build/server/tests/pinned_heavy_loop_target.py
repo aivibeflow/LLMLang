@@ -278,7 +278,7 @@ def check_pinned_heavy_loop(executable, root):
             refusal = client.call("build_package", {
                 **args, "snapshot_id": bad_nested["snapshot_id"], "pinned_heavy_loop": "nested_stride.countdown",
             }, succeeds=False)
-            assert "unsupported pinned heavy loop shape" in refusal["message"], refusal
+            assert "unsupported pinned heavy loop shape: nested inner loop requires a literal-bounded unit step" in refusal["message"], refusal
 
             args["snapshot_id"] = rejected["snapshot_id"]
             ordinary = client.call("build_package", args)
