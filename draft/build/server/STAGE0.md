@@ -397,3 +397,44 @@ at 16,384 bytes and refuses that same row. The portable executable
 links only the three freshly projected guard, lowerer, and field-length
 modules with the published transport. Its receipt records those module
 origins and separately identifies the native control executable.
+
+## Carry the exact v21 lowerer row
+
+Fetch `77c234a5bfedbaeb95de3520bf6735f345b2eb0a` and use a
+pinned v17 handoff receipt beside its Stage 0 and maintained reader
+executables.
+
+```sh
+python3 -B tools/bootstrap/stage0_v21_lowerer_carrier.py verify \
+  --checkout "$PWD" --output /absolute/path/to/new-v21-carrier-output \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+The reader authenticates the v21 snapshot
+`084ad95c711128a72a86eed0c5917af097be3723a266d5499237eb6bb1c6f3a0`
+and exports its exact 75,335-byte lowerer row. The carrier reads at
+most 75,336 bytes so it can detect overflow. It requires the exact
+length and digest, and checks the snapshot, implementation, contract,
+signature, and ordered builtin and stdlib pins before forwarding the
+unchanged bytes to the existing native `project-launcher-projector`
+target. The published v21 native mode accepts up to 98,304 bytes. The
+published portable producer retains its 16,384-byte bound and its
+existing target admission.
+
+The verification compares direct and carried output at O0 and O3.
+It rejects truncated, malformed, and over-bound input, a wrong source
+snapshot, and reversed dependency pins. Use the generated
+`v21-lowerer-target.json` and its SHA-256 for standalone carriage:
+
+```sh
+python3 -B tools/bootstrap/stage0_v21_lowerer_carrier.py carry \
+  --receipt "$bootstrap_lowerer_target_receipt" \
+  --receipt-sha256 "$bootstrap_lowerer_target_sha256" --level O3 \
+  < "$bootstrap_lowerer_fields"
+```
+
+`carry` writes the native target's pinned Rust to stdout. The target
+receipt records the reader and native executable identities. The
+carrier receipt records the bounded-input and pin checks.
