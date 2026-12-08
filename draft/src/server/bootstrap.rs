@@ -11,7 +11,8 @@ use crate::{
 };
 
 const BUNDLE_INDEX: &str = "stage0-bundle.json";
-const EXECUTABLE_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
+const HOSTED_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
+const FREESTANDING_PROFILE: &str = "llmlang.stage0.linux-x86_64.freestanding.v1";
 // These are the system snapshots whose native runtime this profile admits,
 // ordered so each import can resolve all of its own dependencies.
 const SYSTEM_SNAPSHOTS: [(&str, &str); 3] = [
@@ -176,9 +177,11 @@ fn check_executable(program: &Program) -> Result<()> {
 }
 
 fn emit_bundle(server: &mut Server, root: &Path, bundle: Bundle) -> Result<String> {
-    if bundle.profile != EXECUTABLE_PROFILE {
-        return Err(unsupported("unrecognized Stage 0 bundle profile"));
-    }
+    let freestanding = match bundle.profile.as_str() {
+        HOSTED_PROFILE => false,
+        FREESTANDING_PROFILE => true,
+        _ => return Err(unsupported("unrecognized Stage 0 bundle profile")),
+    };
     let (program, _) = bundle.package.load(root)?;
     check_executable(&program)?;
     if bundle.dependencies.len() != SYSTEM_SNAPSHOTS.len() {
@@ -198,14 +201,14 @@ fn emit_bundle(server: &mut Server, root: &Path, bundle: Bundle) -> Result<Strin
     server.package_path(&program)?;
     let mut package = server.validate(&program)?;
     let output = server.native_output(&program, &mut package, native::LINUX_X86_64)?;
-    output.require_stage0_executable()?;
+    output.require_stage0_executable(freestanding)?;
     Ok(output.source)
 }
 
 /// Validate a canonical SPG library or an explicit executable bundle and emit Rust.
 ///
 /// The profiles target Linux x86-64 and use the existing native symbol
-/// convention. The executable uses the usual Linux hosted Rust linker inputs.
+/// convention. The bundle profile selects the hosted or freestanding linker inputs.
 pub fn emit_rust(package_dir: &Path) -> Result<String> {
     let state = tempfile::Builder::new()
         .permissions(Permissions::from_mode(0o700))

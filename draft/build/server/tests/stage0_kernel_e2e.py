@@ -8,14 +8,12 @@ import subprocess
 import sys
 import tempfile
 
-from bootstrap_scalar_e2e import check_emitter
-
-
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 PROFILE = "llmlang.stage0.linux-x86_64.v1"
+FREESTANDING_PROFILE = "llmlang.stage0.linux-x86_64.freestanding.v1"
 
 
-def prepare_bundle(bundle, kernel):
+def prepare_bundle(bundle, kernel, *, profile=PROFILE):
     def copy(source):
         name = source.name
         destination = bundle / name
@@ -24,7 +22,7 @@ def prepare_bundle(bundle, kernel):
         return {"path": name, "snapshot_id": metadata["snapshot_id"]}
 
     index = {
-        "profile": PROFILE,
+        "profile": profile,
         "package": copy(kernel),
         "dependencies": [copy(PACKAGES / name) for name in ("builtin", "syscalls", "stdlib")],
     }
@@ -43,6 +41,8 @@ def reject(stage0, bundle, index, diagnostic):
 
 
 def main():
+    from bootstrap_scalar_e2e import check_emitter
+
     stage0 = Path(sys.argv[1]).resolve(strict=True)
     kernel = Path(sys.argv[2]).resolve(strict=True) if len(sys.argv) == 3 else PACKAGES / "bootstrap_scalar"
     with tempfile.TemporaryDirectory() as directory:
@@ -50,6 +50,8 @@ def main():
         bundle = work / "bundle"
         index = prepare_bundle(bundle, kernel)
 
+        reject(stage0, bundle, {**index, "profile": FREESTANDING_PROFILE},
+               b"Stage 0 requires a freestanding executable")
         first = emit(stage0, bundle, index)
         assert first.returncode == 0 and first.stdout and not first.stderr, first.stderr
         moved = work / "relocated-bundle"

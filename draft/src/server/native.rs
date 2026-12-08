@@ -2846,9 +2846,9 @@ pub(super) struct Output {
 }
 
 impl Output {
-    pub(super) fn require_stage0_executable(&self) -> Result<()> {
+    pub(super) fn require_stage0_executable(&self, freestanding: bool) -> Result<()> {
         if self.executable
-            && !self.freestanding
+            && self.freestanding == freestanding
             && self.imports.is_empty()
             && !self.hosted_errno
             && !self.host_threads
@@ -2859,7 +2859,11 @@ impl Output {
         }
         Err(ServerError::new(
             "UnsupportedProfile",
-            "Stage 0 requires a hosted executable with no additional native link inputs",
+            if freestanding {
+                "Stage 0 requires a freestanding executable with no additional native link inputs"
+            } else {
+                "Stage 0 requires a hosted executable with no additional native link inputs"
+            },
         ))
     }
 

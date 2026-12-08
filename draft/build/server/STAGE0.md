@@ -86,3 +86,50 @@ on stdout. To rebuild itself in Stage 2, it needs package and snapshot
 admission, binding and dependency resolution, and lowering for its own
 function calls, branches, loops, slices, byte buffers, and I/O. Its current
 LS1 instruction set covers straight-line checked scalar arithmetic.
+
+## Translate the freestanding SPG reader
+
+Use bundle profile `llmlang.stage0.linux-x86_64.freestanding.v1` for
+the LLMLang-authored `bootstrap_spg_framing` reader. Prepare its canonical
+SPG snapshot as the bundle's root package. Use the same three system
+snapshot IDs and dependency order as the hosted bundle. Supply the
+reader's own snapshot ID from its `package.json`, and resolve the Z3
+4.13.3 executable through `Z3` for native verification. Stage 0 applies
+the same package validation and safe synchronous source checks to both
+executable profiles. It checks that the backend produces the runtime
+selected in the bundle profile and that the output requires no extra
+native link inputs.
+
+Build emitted Rust with the Linux x86-64 native backend's freestanding
+flags. Set `bootstrap_linker` to the absolute path of the declared
+linker driver.
+
+```sh
+draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/reader-bundle > reader.rs
+rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu \
+  --crate-type bin --crate-name llmlang_native \
+  -C target-cpu=x86-64 -C debuginfo=2 -C overflow-checks=yes \
+  -C panic=abort -C relocation-model=static -C link-arg=-nostartfiles \
+  -C link-arg=-static -C "linker=$bootstrap_linker" reader.rs -o reader
+./reader < draft/packages/stdlib/functions.dump
+```
+
+To check the complete path, build the Stage 0 binary as above and run the
+smoke test with `readelf` available. Pass the canonical reader package
+from the reader checkout.
+
+```sh
+python3 -B draft/build/server/tests/stage0_spg_reader_e2e.py \
+  draft/build/server/target/debug/llmlang-stage0 \
+  /absolute/reader-checkout/draft/packages/bootstrap_spg_framing \
+  --linker "$bootstrap_linker"
+```
+
+The smoke test checks byte-for-byte repeat emission, profile and dependency
+pin rejection, and a binary with no ELF interpreter or shared library
+dependencies. It feeds the checked-in `stdlib/functions.dump` to the
+reader and expects status 0. It then removes the final byte of the dump
+and expects status 1. Both cases must produce empty stdout and stderr.
+These checks cover the seed-built reader's dump framing and decoding.
+Stage 2 additionally requires typed row and snapshot admission, binding
+resolution, and compiler lowering.
