@@ -307,6 +307,13 @@ updated value and stable address after another yield, and the caller
 observes its original thread slot after both tasks return. The C
 archive, executable, and shared libc are built at `O0` and `O3`.
 
+The fixture also runs a pinned stackful fiber alongside a stackless
+peer. The fiber invokes the same synchronous C callback before and
+after a successful `task_fiber_yield`. The second callback finds the
+same fiber slot and the value written by the first callback. The
+fiber and peer have distinct slots, and the caller recovers its TLS
+slot and value after the pair returns.
+
 ## 7. Verify libc behavior after coroutine migration
 
 **Depends on steps 4–6 and [T13](plan-threads.md#t13-add-worker-pools-and-movable-stackless-tasks).** Reuse the worker pools, placement checks and blocking call adapter from the threads plan. The libc work verifies that a blocking C failure carries its captured error and that applying it in the resumed task follows the operation contract. Run the same FLS and C ABI checks for stackful migration when [T14](plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) supplies it.

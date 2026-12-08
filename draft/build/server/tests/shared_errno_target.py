@@ -254,6 +254,18 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             }
             address as I64
         }""".replace("task_errno_callback::", f"{name}::")),
+        *export("fiber", "() -> I64 effects(suspends)", """{
+            let address = task_errno_callback::slot_address();
+            if address == 0u64 || libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(37i32);
+            if !task_errno_callback::invoke(37i32, 137i32) { return -2i64; }
+            if !builtin::task_fiber_yield() { return -3i64; }
+            if task_errno_callback::slot_address() != address
+                || !task_errno_callback::invoke(137i32, 237i32) {
+                return -4i64;
+            }
+            address as I64
+        }""".replace("task_errno_callback::", f"{name}::")),
         *export("main", "() -> ExitStatus", """{
             let caller = task_errno_callback::slot_address();
             libc::errno_set(87i32);
@@ -264,6 +276,15 @@ def check_task_errno_callback(root, client, packages, library, target, environme
                 _ => return 1,
             }
             if task_errno_callback::slot_address() != caller || libc::errno_get() != 87i32 { return 2; }
+
+            libc::errno_set(93i32);
+            match builtin::task_run_fiber_pair_i64(|| task_errno_callback::fiber(),
+                                                 task_errno_callback::child(41i32, 141i32)) {
+                Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
+                    && pair.first as U64 != caller && pair.second as U64 != caller => {},
+                _ => return 3,
+            }
+            if task_errno_callback::slot_address() != caller || libc::errno_get() != 93i32 { return 4; }
             0
         }""".replace("task_errno_callback::", f"{name}::")),
     ])
