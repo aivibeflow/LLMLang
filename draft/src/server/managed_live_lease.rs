@@ -1,7 +1,7 @@
 //! Hosted fixture for explicit handoff between existing managed tasks.
 //! The test host supplies the scope and resource disposition evidence.
 
-use super::{Acquisition, Error as LedgerError, Lease, LeaseLedger, Scope};
+use super::{Acquisition, CleanupAttempt, Error as LedgerError, Lease, LeaseLedger, Scope};
 use crate::managed_executor::{task_current_cancel_requested, TaskCompletion};
 use std::sync::Arc;
 
@@ -14,7 +14,6 @@ pub(crate) enum Error {
     OfferPending,
     NoOffer,
     NoResource,
-    UnconfirmedCleanup,
 }
 
 #[derive(Clone)]
@@ -108,14 +107,19 @@ impl<'a, R> ManagedLease<'a, R> {
         Ok(std::mem::replace(&mut self.lease, lease))
     }
 
-    /// The cancelled owner can clean up in its own terminal context.
-    pub(crate) fn cleanup(&mut self, close: impl FnOnce(R) -> bool) -> Result<(), Error> {
+    /// The cancelled owner can start cleanup in its terminal task context.
+    pub(crate) fn begin_cleanup(&mut self) -> Result<CleanupAttempt<R>, Error> {
         self.owner.check_current()?;
         let resource = self.resource.take().ok_or(Error::NoResource)?;
-        self.offered_to = None;
-        if !close(resource) {
-            return Err(Error::UnconfirmedCleanup);
+        match self.owner.ledger.begin_cleanup(&self.lease, resource) {
+            Ok(attempt) => {
+                self.offered_to = None;
+                Ok(attempt)
+            }
+            Err((resource, error)) => {
+                self.resource = Some(resource);
+                Err(Error::Ledger(error))
+            }
         }
-        self.owner.ledger.release(&self.lease).map_err(Error::Ledger)
     }
 }

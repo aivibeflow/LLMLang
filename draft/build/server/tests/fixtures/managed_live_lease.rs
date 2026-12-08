@@ -1,7 +1,10 @@
 #[test]
 fn managed_file_lease_handoff_and_terminal_cleanup() {
     use live_lease::managed::{Error as ManagedError, ManagedLease, TaskScope};
-    use live_lease::{Admission, Error as LeaseError, LeaseLedger, Scope};
+    use live_lease::{
+        Admission, CleanupReceipt, CleanupSettlement, CloseOutcome, Error as LeaseError,
+        LeaseLedger, Phase, Scope,
+    };
     use managed_executor::{
         task_cancel, task_cancel_new, task_completion, task_completion_wait,
         task_run_cancellable_pair_i64, task_yield,
@@ -15,6 +18,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
         scope: &'fixture Scope,
         terminal_cleanup: &'fixture Cell<bool>,
         closes: &'fixture Cell<u32>,
+        provider_receipt: &'fixture RefCell<Option<CleanupReceipt>>,
     }
 
     impl Drop for Cleanup<'_, '_> {
@@ -25,15 +29,20 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
                 return;
             };
             assert!(owner.is_current_owner());
-            owner.cleanup(|file| {
+            let attempt = owner.begin_cleanup().unwrap();
+            let unknown = attempt.unknown_receipt();
+            let terminal = attempt.run(|file| {
                 assert_eq!(self.ledger.claimed(self.scope), Ok(1));
-                assert!(close(file).is_ok());
+                let outcome = close(file);
                 assert_eq!(self.ledger.claimed(self.scope), Ok(1));
                 self.closes.set(self.closes.get() + 1);
-                true
-            }).unwrap();
-            assert_eq!(self.ledger.claimed(self.scope), Ok(0));
-            assert_eq!(owner.cleanup(|_| panic!("cleanup repeated")), Err(ManagedError::NoResource));
+                if outcome.is_ok() { CloseOutcome::Confirmed } else { CloseOutcome::Unknown }
+            });
+            // The host has not received the provider's terminal reply yet.
+            assert_eq!(self.ledger.settle_cleanup(&unknown), Ok(CleanupSettlement::Pending));
+            assert_eq!(self.ledger.claimed(self.scope), Ok(1));
+            assert_eq!(owner.begin_cleanup().err(), Some(ManagedError::NoResource));
+            assert!(self.provider_receipt.replace(Some(terminal)).is_none());
             held.take();
         }
     }
@@ -52,6 +61,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
         let source_cleanup = Cell::new(false);
         let destination_cleanup = Cell::new(false);
         let closes = Cell::new(0);
+        let provider_receipt = RefCell::new(None);
 
         let result = task_run_cancellable_pair_i64(
             &source_control,
@@ -67,6 +77,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
                 let _cleanup = Cleanup {
                     held: &source_lease, ledger: &ledger, scope: &source,
                     terminal_cleanup: &source_cleanup, closes: &closes,
+                    provider_receipt: &provider_receipt,
                 };
                 while recipient.borrow().is_none() {
                     task_yield().await;
@@ -99,8 +110,8 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
                         Err::<(), _>(ManagedError::WrongTask),
                     );
                     assert_eq!(
-                        new_owner.as_mut().unwrap().cleanup(|_| panic!("stale task released the resource")),
-                        Err(ManagedError::WrongTask),
+                        new_owner.as_mut().unwrap().begin_cleanup().err(),
+                        Some(ManagedError::WrongTask),
                     );
                     checked_old_task.set(true);
                 }
@@ -115,6 +126,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
                 let _cleanup = Cleanup {
                     held: &destination_lease, ledger: &ledger, scope: &destination,
                     terminal_cleanup: &destination_cleanup, closes: &closes,
+                    provider_receipt: &provider_receipt,
                 };
                 while !offered.get() {
                     task_yield().await;
@@ -151,7 +163,20 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
         assert_eq!((result.first, result.second), (None, None));
         assert_eq!(accepted.get(), !cancel_before_accept);
         assert!(source_cleanup.get() && destination_cleanup.get());
-        assert_eq!((ledger.claimed(&source), ledger.claimed(&destination)), (Ok(0), Ok(0)));
+        let (owner, sibling) = if cancel_before_accept { (&source, &destination) } else { (&destination, &source) };
+        assert_eq!(ledger.claimed(owner), Ok(1));
+        assert_eq!(ledger.claimed(sibling), Ok(0));
+        assert_eq!(closes.get(), 1);
+        assert!(matches!(ledger.reserve(sibling, 2), Ok(Admission::Recorded(Phase::Denied(LeaseError::Capacity)))));
+        let terminal = provider_receipt.into_inner().unwrap();
+        assert_eq!(ledger.settle_cleanup(&terminal), Ok(CleanupSettlement::Released));
+        let Admission::Granted(replacement) = ledger.reserve(sibling, 3).unwrap() else {
+            panic!("terminal recovery must return capacity");
+        };
+        assert_eq!(ledger.settle_cleanup(&terminal), Ok(CleanupSettlement::Released));
+        assert_eq!(ledger.claimed(sibling), Ok(1));
+        ledger.abandon(&replacement).unwrap();
+        assert_eq!(ledger.claimed(owner), Ok(0));
         assert_eq!(closes.get(), 1);
     }
 }
