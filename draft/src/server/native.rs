@@ -849,6 +849,9 @@ impl VisitMut for SourceCalls<'_> {
                     Ok(records) => self.local_cleanup_records.extend(records),
                     Err(error) => { self.error.get_or_insert(error); }
                 }
+                for (executor, callback) in block.stmts.windows(2).filter_map(submitted_local_callback) {
+                    self.submitted_callbacks.entry(executor).or_default().insert(callback);
+                }
             }
         }
         visit_mut::visit_block_mut(self, block);
@@ -1087,12 +1090,7 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            let computation_slots = match name.as_str() {
-                "builtin::task_run_pair_i64" => Some([0, 1]),
-                "builtin::task_run_cancellable_pair_i64" => Some([1, 3]),
-                _ => None,
-            };
-            if let Some(slots) = computation_slots {
+            if let Some(slots) = submitted_computation_slots(&name) {
                 let callbacks = slots.into_iter()
                     .filter_map(|index| call.args.iter().nth(index))
                     .filter_map(literal_task_callback);
@@ -1993,6 +1991,45 @@ fn qualified_callee(expr: &Expr) -> Option<&syn::Path> {
         return None;
     }
     Some(&callee.path)
+}
+
+fn submitted_computation_slots(executor: &str) -> Option<[usize; 2]> {
+    match executor {
+        "builtin::task_run_pair_i64" => Some([0, 1]),
+        "builtin::task_run_cancellable_pair_i64" => Some([1, 3]),
+        _ => None,
+    }
+}
+
+// An immutable local initialized immediately before submission has no
+// intervening use or rebinding. Only a bare use in a computation slot
+// of that statement's outer executor call consumes this evidence.
+fn submitted_local_callback(statements: &[syn::Stmt]) -> Option<(String, (String, String))> {
+    let [syn::Stmt::Local(local), next] = statements else { return None };
+    let syn::Pat::Ident(binding) = &local.pat else { return None };
+    if binding.mutability.is_some() || binding.by_ref.is_some() || binding.subpat.is_some() {
+        return None;
+    }
+    let init = local.init.as_ref()?;
+    if !local.attrs.is_empty() || init.diverge.is_some() {
+        return None;
+    }
+    let callback = literal_task_callback(&init.expr)?;
+    let consume = match next {
+        syn::Stmt::Local(local) => local.init.as_ref()?.expr.as_ref(),
+        syn::Stmt::Expr(expr, _) => expr,
+        _ => return None,
+    };
+    let consume = match consume {
+        Expr::Match(expr) => expr.expr.as_ref(),
+        expr => expr,
+    };
+    let Expr::Call(call) = consume else { return None };
+    let executor = call_spelling(qualified_callee(&call.func)?);
+    let slots = submitted_computation_slots(&executor)?;
+    slots.into_iter().any(|index| matches!(call.args.iter().nth(index), Some(Expr::Path(path))
+        if path.qself.is_none() && path.path.is_ident(&binding.ident)))
+        .then_some((executor, callback))
 }
 
 fn literal_task_callback(expr: &Expr) -> Option<(String, String)> {

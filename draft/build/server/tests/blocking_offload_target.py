@@ -60,9 +60,10 @@ def check_submitted_callback_blocking(client, builtin):
             let _cold = task_callback::apply(move |value| task_callback::blocking(value), 29i64);
             let first_control = builtin::task_cancel_new();
             let second_control = builtin::task_cancel_new();
+            let first_task = task_callback::apply(move |value| task_callback::blocking(value), 29i64);
+            let first_task = task_callback::apply(move |value| task_callback::forward(value), 17i64);
             match builtin::task_run_cancellable_pair_i64(
-                &first_control, task_callback::apply(move |value| task_callback::forward(value), 17i64),
-                &second_control, task_callback::offloaded()
+                &first_control, first_task, &second_control, task_callback::offloaded()
             ) {
                 Some(pair) if pair.first == Some(17i64) && pair.second == Some(31i64) => (),
                 _ => return 3,
@@ -108,6 +109,27 @@ def check_submitted_callback_blocking(client, builtin):
         assert "thread_block" in rejected_cancellable["message"], rejected_cancellable
         assert ("task_callback::apply callback -> task_callback::blocking"
                 " -> builtin::thread_join_i64") in rejected_cancellable["message"], rejected_cancellable
+        assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
+
+    for executor, driver in [
+        ("pair", "builtin::task_run_pair_i64(task_callback::offloaded(), local_task)"),
+        ("cancellable", """builtin::task_run_cancellable_pair_i64(
+            &first_control, task_callback::offloaded(), &second_control, local_task)"""),
+    ]:
+        controls = ("let first_control = builtin::task_cancel_new(); "
+                    "let second_control = builtin::task_cancel_new();") if executor == "cancellable" else ""
+        aliased = function("invalid_local", "() -> Unit", f"""{{
+            {controls}
+            let local_task = {blocking_task};
+            let _ = {driver};
+        }}""")
+        aliased["provided_contract"] = edited["identities"]["plain"]
+        rejected_local = client.call("apply_change_set", apply_request(
+            workspace_id, edited["revision"], f"blocking-local-callback-{executor}", [aliased],
+        ), succeeds=False)
+        assert "thread_block" in rejected_local["message"], rejected_local
+        assert ("task_callback::apply callback -> task_callback::blocking"
+                " -> builtin::thread_join_i64") in rejected_local["message"], rejected_local
         assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
 
     awaited = function("invalid_await", "async () -> I64", """{
