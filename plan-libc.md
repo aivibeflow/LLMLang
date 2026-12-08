@@ -123,6 +123,13 @@ errno slots, including `EINVAL`, `EBADF`, and `ESPIPE`, with both C
 providers at `O0` and `O3`.
 [Linux pread and pwrite semantics](https://man7.org/linux/man-pages/man2/pread.2.html)
 
+The Linux x86-64 `pipe2` adapter creates both pipe descriptors with the
+requested flags. An [independent C fixture](draft/build/server/tests/fixtures/libc_pipe2.c)
+tests flag-zero and nonblocking close-on-exec pipes, success-time errno
+preservation, and unchanged output on `EINVAL` and `EMFILE`. Leaving
+only one descriptor slot free checks that failure releases any partial
+allocation. [RT-10 descriptor feature coverage](research/runtime-and-systems/RT-10/RT-10-POSIX-EDITION-DESCRIPTORS-2026-11-25.md)
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.

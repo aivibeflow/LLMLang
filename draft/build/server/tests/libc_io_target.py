@@ -35,7 +35,7 @@ def check_libc_io(executable, root):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted, optimize)
-            for operation in ("seek", "openat", "truncate", "dup", "fchmod", "pread", "pwrite"):
+            for operation in ("seek", "openat", "truncate", "dup", "fchmod", "pread", "pwrite", "pipe2"):
                 run_file_fixture(root, hosted, optimize, operation)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
@@ -72,7 +72,7 @@ def run_file_fixture(root, output, optimize, operation):
     source = Path(__file__).with_name("fixtures") / f"libc_{operation}.c"
     level = "O3" if optimize else "O0"
     binary = root / f"libc_{operation}_{level}"
-    feature_macro = "-D_GNU_SOURCE" if operation == "dup" else "-D_POSIX_C_SOURCE=200809L"
+    feature_macro = "-D_GNU_SOURCE" if operation in ("dup", "pipe2") else "-D_POSIX_C_SOURCE=200809L"
     with step("compiler", f"cc-libc-{operation}-{level}"):
         subprocess.run([
             "cc", "-std=c17", feature_macro, "-Wall", "-Wextra", "-Werror",
@@ -393,6 +393,12 @@ def author_independent(client, packages):
             if syscalls::pwrite64(-1i32 as U32, source, 4u64 as Usize, 0i64) as I64 != -9i64
                 || *slot != 34i32 { return 43; }
             if libc::pwrite(-1i32, source, 4u64, 0i64) != -1i64 || *slot != 9i32 { return 44; }
+            let mut pipe = [-1i32, -2i32];
+            let ends = &mut pipe[0] as CMutPtr<I32>;
+            *slot = 34i32;
+            if syscalls::pipe2(ends, -1i32) as I64 != -22i64 || *slot != 34i32 { return 45; }
+            if libc::pipe2(ends, -1i32) != -1i32 || *slot != 22i32 { return 46; }
+            if pipe[0] != -1i32 || pipe[1] != -2i32 { return 47; }
         }
         0
     }"""
@@ -417,7 +423,7 @@ def author_independent(client, packages):
     }
     assert syscall_numbers == {
         "read": 0, "write": 1, "close": 3, "lseek": 8, "pread64": 17, "pwrite64": 18, "dup": 32,
-        "truncate": 76, "ftruncate": 77, "fchmod": 91, "openat": 257, "dup3": 292,
+        "truncate": 76, "ftruncate": 77, "fchmod": 91, "openat": 257, "dup3": 292, "pipe2": 293,
     }, syscall_numbers
     assert {"builtin__libc_task_errno_slot", "builtin__libc_thread_errno_slot"} <= assumed.keys(), assumed
     return client.call("commit_workspace", scope(edited))
@@ -449,6 +455,7 @@ def run_hosted(root, output, optimize):
         "write": ("fd", "buf", "count"),
         "pwrite": ("fd", "buf", "count", "offset"),
         "close": ("fd",),
+        "pipe2": ("pipefd", "flags"),
         "errno_location": (),
         "lseek": ("fd", "offset", "whence"),
         "openat": ("dirfd", "path", "flags", "mode"),
