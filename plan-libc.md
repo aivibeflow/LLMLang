@@ -108,6 +108,13 @@ the replaced description. Invalid flags, identical descriptors, and a
 bad source return their errors with the target intact. The independent
 LLMLang case checks raw and converted `EINVAL` and successful replacement.
 
+The Linux x86-64 `pread` adapter uses the existing `pread64` syscall.
+The [C fixture](draft/build/server/tests/fixtures/libc_pread.c) checks
+short reads above 4 GiB and EOF through a duplicate descriptor while
+both descriptors retain their shared offset. It compares the generated
+libc and host C results and errno slots on success, `EINVAL`, `EBADF`,
+and `ESPIPE` at `O0` and `O3`.
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
