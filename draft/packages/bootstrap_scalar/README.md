@@ -87,12 +87,40 @@ performs arithmetic.
 
 The standalone kernel accepts LSL on stdin. The committed SPG bridge still
 projects LS1. This slice provides counters, mutable flags, and lexical loop
-exits used by the shape of the kernel's validator. Compiling the kernel itself
-still needs mutable byte arrays and slice and vector indexing, additional
+exits used by the shape of the kernel's validator.
+
+## Experimental LSB byte storage
+
+LSB uses ASCII `LSB` in the same four-byte header and keeps the 256-record
+bound, LSL operations, and standalone Rust ABI. Storage uses fixed, owned U8
+arrays with zero initialization. U8 is distinct from I32 and Bool. Array
+operands must name an array declaration.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `a` | Length minus one, 0, 0, 0 | Declare a function-scoped mutable byte array initialized to zero. Length is 1 through 256. |
+| `u` | Byte value, 0, 0, 0 | Introduce a U8 literal local. |
+| `j` | Earlier I32 index, 0, 0, 0 | Narrow the value to U8. Return `None` if the value is outside 0 through 255. |
+| `k` | Earlier U8 index, 0, 0, 0 | Widen the byte value to I32. |
+| `R` | Earlier array, earlier I32 index, 0, 0 | Read a byte and produce a U8 local. |
+| `W` | Earlier array, earlier I32 index, earlier U8 value, 0 | Write one byte. The record produces no value. |
+
+The LLMLang kernel checks that array operands name visible declarations,
+indices have type I32, and writes use initialized U8 values. The emitted
+code checks index conversion and array bounds before each read or write.
+An executed access with a negative index or an index at least the array
+length returns `None`. Checked I32 overflow still returns `None`. All bytes
+are initialized at declaration. Array declarations are function-scoped, and
+reads and writes can occur inside permitted loop and guard bodies. The
+profile has no array aliases, slicing, resizing, whole-array copies, or U8
+arithmetic.
+
+The standalone kernel accepts LSB on stdin. The committed SPG bridge still
+projects LS1. The kernel's own 1,285-byte input buffer exceeds the LSB array
+bound. Self-compilation also needs slice and vector operations, additional
 integer widths and casts, division and remainder, short-circuit Boolean
 operators, nested blocks and value joins, `continue`, returns from loops,
-pattern matching, calls, and stream I/O. Package ABI and diagnostics also
-need integration.
+pattern matching, calls, stream I/O, and package ABI and diagnostic support.
 
 ## Run the source-specific checks
 
@@ -108,6 +136,8 @@ python3 -B draft/build/server/tests/bootstrap_scalar_e2e.py \
 python3 -B draft/build/server/tests/bootstrap_scalar_lsx_e2e.py \
   draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/bootstrap_scalar_lsl_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsb_e2e.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
