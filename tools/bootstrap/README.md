@@ -87,3 +87,53 @@ verified. Run the harness controls independently with
 ```sh
 python3 -B -m unittest discover -s tools -p test_bootstrap_conformance.py -v
 ```
+
+## Check the seed-built LS1 kernel
+
+Use a Stage 0 checkout that supports the executable bundle profile and
+prepare one bundle containing the canonical `bootstrap_scalar`,
+`builtin`, `syscalls`, and `stdlib` SPG directories. Follow the bundle
+format in the Stage 0 guide (`draft/build/server/STAGE0.md` in that
+checkout). The bundle index pins each snapshot and the harness
+fingerprints the bundle's files. Supply Z3 4.13.3 for the native
+verification performed by Stage 0. Get the expected Z3 and linker SHA-256
+values from the prepared host toolchain manifest. The harness checks the
+resolved Z3 executable's digest and version, passes its absolute path in
+`Z3`, and records its identity in the evidence.
+
+```sh
+python3 -B tools/bootstrap_conformance.py \
+  --seed-manifest /absolute/stage0-checkout/draft/build/server/Cargo.toml \
+  --seed-bin llmlang-stage0 \
+  --additional-source /absolute/stage0-checkout/draft/src \
+  --additional-source /absolute/stage0-checkout/draft/build/library \
+  --additional-source /absolute/stage0-checkout/language-components.toml \
+  --kernel-input /absolute/path/to/kernel-bundle \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-cargo-home \
+  --linker /absolute/path/to/cc --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 /absolute/path/to/z3 --z3-sha256 "$bootstrap_z3_sha256" \
+  --output /absolute/path/to/new-kernel-run
+```
+
+Stage 0 emits Rust twice from the same bundle. The harness compares the
+two emissions byte for byte and builds the kernel. It feeds binary LS1
+fixtures to the kernel's stdin without decoding them. An accepted case
+must emit the exact expected Rust bytes with empty stderr. The harness
+also compiles that Rust with an oracle that checks successful arithmetic
+and overflow. A rejected case must exit with status 1 and leave stdout
+and stderr empty.
+
+The default [LS1 manifest](kernel-cases.json) contains checked arithmetic,
+a truncated record, and an invalid operand reference. To supply another
+suite, use `--cases` with a JSON list. Every row gives `name`, `kind`
+(`run` or `reject`), and a `stdin` file. A `run` row also gives a `rust`
+file containing the exact expected stdout and an `oracle` file with a
+Rust `main` that checks the emitted functions. Resolve paths relative to
+the manifest.
+
+A passing run records scope `seed-built-kernel-conformance`, the kernel
+artifact and matching Rust hashes, and the bytes fed to each kernel run
+through its stdin fingerprint. The bounded LS1 instruction set checks
+the kernel's scalar emission. A self-rebuild still requires the compiler
+to translate its own SPG package and dependencies.

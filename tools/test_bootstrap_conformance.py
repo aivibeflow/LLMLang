@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -86,6 +87,49 @@ class BootstrapControls(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 1, result)
         self.assertIn("bootstrap failed", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_binary_stdin_is_delivered_and_fingerprinted_without_changes(self):
+        data = b"LS1\x00c\x80\x00\x00\x00\r\n"
+        fixture = self.root / "input.ls1"
+        fixture.write_bytes(data)
+        process = self.run.command(
+            "echo-bytes", sys.executable, "-c",
+            "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())",
+            stdin_path=fixture,
+        )
+        self.assertEqual(process.stdout, data)
+        self.assertEqual(self.run.commands[-1]["stdin"],
+                         {"path": str(fixture), "sha256": hashlib.sha256(data).hexdigest()})
+
+    def test_kernel_rejection_cannot_emit_rust(self):
+        cases = driver.read_cases(driver.KERNEL_FIXTURES, kernel_mode=True)
+        reject = next(case for case in cases if case["kind"] == "reject")
+        artifact = self.emitter(stdout=b"fn main() {}", status=1)
+        with self.assertRaisesRegex(driver.BootstrapError, "rejected LS1 emitted Rust"):
+            driver.check_kernel_cases(self.run, artifact, [reject], self.root, self.root)
+
+    def test_kernel_rust_must_match_expected_bytes(self):
+        cases = driver.read_cases(driver.KERNEL_FIXTURES, kernel_mode=True)
+        positive = next(case for case in cases if case["kind"] == "run")
+        artifact = self.emitter(stdout=positive["rust"].read_bytes() + b"\n")
+        with self.assertRaisesRegex(driver.BootstrapError, "emitted Rust differs"):
+            driver.check_kernel_cases(self.run, artifact, [positive], self.root, self.root)
+
+    def test_wrong_solver_digest_is_rejected_before_the_build(self):
+        output = self.root / "attempt"
+        for name in ("rustc", "cargo"):
+            (self.root / name).symlink_to(sys.executable)
+        result = subprocess.run(
+            [sys.executable, "-B", str(Path(driver.__file__).resolve()),
+             "--kernel-input", str(self.root), "--seed-manifest", str(self.root / "Cargo.toml"),
+             "--seed-bin", "test-seed", "--toolchain-bin", str(self.root), "--cargo-home", str(self.root),
+             "--linker", sys.executable, "--linker-sha256", driver.digest(Path(sys.executable)),
+             "--z3", sys.executable, "--z3-sha256", "0" * 64, "--output", str(output)],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("Z3 SHA-256 does not match the declared pin", result.stderr)
         self.assertFalse(output.exists())
 
     def test_same_stage_file_cannot_pass_by_linking_it(self):
