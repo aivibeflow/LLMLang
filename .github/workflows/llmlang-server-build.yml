@@ -36,3 +36,5 @@ jobs:
           name: llmlang-server-timings-build
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore
+      - name: Test attributed CPU intervals
+        run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_accounting
