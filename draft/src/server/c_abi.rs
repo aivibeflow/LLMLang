@@ -20,7 +20,8 @@ use std::{
 const ERRNO_SYMBOL: &str = "llmlang_c_errno_location";
 
 const HEADER: &str = "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n";
-const EXACT_SYSV_TARGET: &str = r#"#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)
+const SYSV_C_ATTRIBUTE: &str = "__attribute__((__sysv_abi__)) ";
+const SYSV_TARGET: &str = r#"#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)
 #error "LLMLang C exports require the Linux x86-64 System V LP64 target"
 #endif
 #if !defined(__has_attribute)
@@ -306,7 +307,7 @@ impl<'a> Records<'a> {
             };
             writeln!(
                 header,
-                "#ifndef {guard}\n#define {guard}\ntypedef {result} (*{name})({parameters});\n\
+                "#ifndef {guard}\n#define {guard}\ntypedef {result} ({SYSV_C_ATTRIBUTE}*{name})({parameters});\n\
                  _Static_assert(sizeof({name}) == 8 && _Alignof({name}) == 8, \"LLMLang C function pointer ABI mismatch\");\n#endif\n"
             ).unwrap();
         }
@@ -834,7 +835,6 @@ pub(super) fn wrap(
         if exact { "sysv64" } else { "C" },
         proc_macro2::Span::call_site(),
     );
-    let c_attribute = if exact { "__attribute__((__sysv_abi__)) " } else { "" };
     let mut names = BTreeSet::new();
     let mut records = Records::new(package);
     let mut prototypes = String::new();
@@ -939,11 +939,13 @@ pub(super) fn wrap(
         } else {
             c_parameters.join(", ")
         };
-        writeln!(prototypes, "{c_attribute}{} {symbol}({parameters});", provider.result).unwrap();
+        writeln!(prototypes, "{} {symbol}({parameters});", provider.result).unwrap();
     }
+    // A callback may be an export whose own signature contains only scalar types.
+    let explicit_sysv = exact || !records.callbacks.is_empty();
     let mut header = String::new();
-    if exact {
-        header.push_str(EXACT_SYSV_TARGET);
+    if explicit_sysv {
+        header.push_str(SYSV_TARGET);
     }
     header.push_str(HEADER);
     if has_pointers {
@@ -984,7 +986,13 @@ pub(super) fn wrap(
         );
     }
     records.write_header(&mut header)?;
-    header.push_str(&prototypes);
+    if explicit_sysv {
+        for prototype in prototypes.lines() {
+            writeln!(header, "{SYSV_C_ATTRIBUTE}{prototype}").unwrap();
+        }
+    } else {
+        header.push_str(&prototypes);
+    }
     if declarations
         .values()
         .any(|declaration| declaration.symbol == ERRNO_SYMBOL)

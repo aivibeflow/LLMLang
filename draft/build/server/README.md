@@ -941,7 +941,12 @@ data pointers. Use `Unit` for a C `void` result. For example,
 
 C imports and exports accept these types as arguments and results.
 The generated C header provides a function pointer typedef and checks
-its size and alignment. In LLMLang, `None` represents a null pointer.
+its size and alignment. Headers with callback typedefs declare the
+System V calling convention on both the typedefs and the exports,
+including scalar exports that C can pass back as callbacks. These
+headers require a Linux x86-64 System V LP64 target and a C compiler
+that supports the `sysv_abi` attribute.
+In LLMLang, `None` represents a null pointer.
 With `unsafe { c_invoke(callback, a, b) }`, the compiler evaluates the
 pointer and arguments once in source order. The result is `Some(value)`
 after the call or `None` for a null pointer.
