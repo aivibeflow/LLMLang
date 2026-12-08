@@ -138,14 +138,57 @@ impl<'a> Lower<'a> {
         let Member::Named(name) = &field.member else {
             return Err(validation("exact records require named fields"));
         };
-        let (base, place) = self.value(&field.base)?;
-        let Kind::Record(place) = place else {
+        let (mut base, place) = self.value(&field.base)?;
+        let Kind::Record(mut place) = place else {
             return Err(validation("field receiver requires an exact record type"));
         };
         let name = name.unraw().to_string();
-        let kind = native_record::member_type(&place.record.declaration, &name)
-            .ok_or_else(|| validation(format!("unknown exact record field {name}")))?;
+        if let Some(kind) = native_record::member_type(&place.record.declaration, &name) {
+            return Ok((base, place, name, kind));
+        }
+        let (path, owner, kind) = self.inherited_field(&place.record, &name)?;
+        if !matches!(kind, MemberType::Scalar(_)) {
+            return Err(validation(format!("inherited field {name} requires an explicit parent path")));
+        }
+        for alias in path {
+            let member = native_record::field_ident(&alias)?;
+            base = parse_quote!(#base.#member);
+        }
+        place.record = owner;
+        place.origin = RecordOrigin::ParentSubobject;
         Ok((base, place, name, kind))
+    }
+
+    fn inherited_field(&self, root: &Record<'a>, name: &str) -> Result<(Vec<String>, Record<'a>, MemberType)> {
+        let mut pending = vec![(Vec::new(), root.clone())];
+        let mut visits = BTreeMap::<&str, usize>::new();
+        let mut selected = None::<(Vec<String>, Record<'a>, MemberType)>;
+        while let Some((path, record)) = pending.pop() {
+            // Two occurrences of one layout suffice to distinguish a diamond.
+            // Further occurrences cannot introduce a different field declaration.
+            let seen = visits.entry(record.layout.layout_hash()).or_default();
+            if *seen == 2 {
+                continue;
+            }
+            *seen += 1;
+            if let Some(field) = record.declaration.fields.iter().find(|field| field.name == name) {
+                if let Some((previous, _, _)) = &selected {
+                    return Err(validation(format!(
+                        "ambiguous inherited field {name}: qualify {}.{name} or {}.{name}",
+                        previous.join("."), path.join("."),
+                    )));
+                }
+                let kind = field.kind.clone();
+                selected = Some((path, record, kind));
+                continue;
+            }
+            for parent in record.declaration.parents.iter().rev() {
+                let mut nested_path = path.clone();
+                nested_path.push(parent.name.clone());
+                pending.push((nested_path, self.nested_record(record.layout, &parent.name)?));
+            }
+        }
+        selected.ok_or_else(|| validation(format!("unknown exact record field {name}")))
     }
 
     fn constructor(&mut self, record: &ExprStruct) -> Result<(Expr, Kind<'a>)> {

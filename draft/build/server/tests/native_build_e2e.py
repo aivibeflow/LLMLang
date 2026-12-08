@@ -33,7 +33,7 @@ from decimal_target import check_decimal
 from host_threads_target import check_host_threads
 from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
-from stdlib_io_fixtures import check_stdio_fixture
+from stdlib_io_fixtures import check_mediated_sync_read, check_stdio_fixture
 from syscall_file_abi_target import check_syscall_file_abi
 from syscalls_package import CLONE_X86_64_VERSION, publish_clone_x86_64
 from errno_message_target import check_errno_message
@@ -79,6 +79,50 @@ def limit_file_size():
     resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_LIMIT, FILE_LIMIT))
 
 
+def check_stdlib_write_progress(client, directory, stdlib):
+    body = r"""{
+        let options = record::stdlib::OpenOptions {
+            access: constant::stdlib::FileAccess::WriteOnly,
+            creation: constant::stdlib::FileCreation::OpenExisting,
+            truncate: false, append: true,
+        };
+        let mut file = match stdlib::io::open(b"limited-append", options) {
+            Ok(file) => file,
+            Err(_) => return 1,
+        };
+        match stdlib::io::write_all(&mut file, b"\x00\xffXY") {
+            Ok(()) => return 2,
+            Err(progress) => {
+                match progress.cause {
+                    constant::stdlib::IoError::Other => (),
+                    _ => return 3,
+                }
+                if progress.transferred != 2u64 { return 4; }
+            }
+        }
+        0
+    }"""
+    program = publish_package(client.call, "stdlib_write_progress", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    initial = b"p" * (FILE_LIMIT - 2)
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        level = "O3" if optimize else "O0"
+        work = Path(directory, f"stdlib-write-progress-{level}")
+        work.mkdir()
+        destination = work / "limited-append"
+        destination.write_bytes(initial)
+        # RLIMIT_FSIZE allows a two-byte short write. Retrying at the
+        # limit fails with EFBIG, mapped to Other by the public Linux API.
+        subprocess.run([built["artifact"]], cwd=work, preexec_fn=limit_file_size,
+                       check=True, timeout=10)
+        assert destination.read_bytes() == initial + b"\x00\xff", level
+
+
 def check_calculator(artifact):
     corpus = runpy.run_path(str(CLI_CASES))
     cases = [case for case in corpus["CASES"] if case.program == "calculator"]
@@ -121,6 +165,81 @@ def check_balance_transfer(artifact):
         ), arguments
     with open("/dev/full", "wb") as full:
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
+
+
+def check_imported_managed_proof(client, snapshot, files, fixture):
+    selected = selected_exports(files)
+    name, implementation = next((name, pin) for name, pin in selected.items()
+                                if name.rsplit(".", 1)[-1] == "transfer_guarded")
+    uri = f"llmlang://snapshot/{snapshot}/object"
+    original = read_object(client, f"{uri}/functions/{implementation}")["row"]
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    replay = client.call("verify_workspace", scope(workspace))
+    assert replay["report"]["ok"], replay
+    report = replay["report"]["report"]
+    checks = [row for row in report["managed_region_checks"] if row["implementation_hash"] == implementation]
+    assert {row["phase"] for row in checks} == {"admission", "arithmetic", "publication"}, checks
+    assert all(row["status"] == "VERIFIED" and row["role_mapping"] == {
+        "source": "source", "destination": "destination", "journal": "journal",
+    } for row in checks), checks
+    (domain, kind, layout), = {(row["contract_hash"], row["type_hash"], row["layout_hash"]) for row in checks}
+    body, = [row for row in report["checks"]
+             if report["identities"][row["function"]]["implementation_hash"] == implementation]
+    assert body["body"] == "verified" and body["refinement"] == "verified", body
+    assert body["managed_publication"] == {
+        "contract_hash": domain, "type_hash": kind, "layout_hash": layout, "verified": True,
+    }, body
+    domain_row = read_object(client, f"{uri}/contracts/{domain}")["row"]
+    state_signature = domain_row["state_signature"]
+    assert state_signature["compatibility"] == "static", state_signature
+    roles = {role["name"]: role["shape"]["struct_impl_hash"] for role in state_signature["roles"]}
+    ledger = read_object(client, f"{uri}/structure_layouts/{layout}")["row"]["layout_descriptor"]["fields"]
+    assert roles["source"] == roles["destination"] != roles["journal"], roles
+    assert ledger["source"]["layout_hash"] == ledger["destination"]["layout_hash"], ledger
+    for role, declaration in roles.items():
+        nested = read_object(client, f'{uri}/structure_layouts/{ledger[role]["layout_hash"]}')["row"]
+        assert nested["struct_impl_hash"] == declaration, nested
+
+    interface, = [row["interfaceHash"] for row in json.loads(files["interfaces.json"]) if row["name"] == name]
+    version = json.loads(files["package.json"])["selection"]["version"]
+    target = {"arch": original["arch"], "os": original["os"]}
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "rebind-imported-guarded-transfer", [
+            {"op": "set_version", "version": f"{version}-bad-journal", "expected_version": version},
+            {"op": "put_function", "id": "bad_credit", "signature": "(amount: I64) -> Bool",
+             "canonical_body": fixture["guarded_transfer_body"](domain, kind, "0i64"),
+             "provided_contract": original["provided_contract_hash"], **target},
+            {"op": "bind", "interface": interface, "implementation": local("bad_credit"),
+             "expected_implementation": implementation, **target},
+        ]))
+    changed = edited["identities"]["bad_credit"]
+    rejected = client.call("verify_workspace", scope(edited))
+    failure_report = rejected["report"]["report"]
+    assert failure_report["status"] == "REJECTED", rejected
+    body, = [row for row in failure_report["checks"]
+             if failure_report["identities"][row["function"]]["implementation_hash"] == changed]
+    assert body["body"] == "conditional" and not body["managed_publication"]["verified"], body
+    failures = rejected["failures"]
+    assert failures and all(failure["kind"] == "managed-publication-rejected"
+                            for failure in failures), rejected
+    for failure in failures:
+        evidence = failure["evidence"]
+        assert evidence["implementation_hash"] == changed and evidence["phase"] == "publication", evidence
+        assert (evidence["contract_hash"], evidence["type_hash"], evidence["layout_hash"]) == (domain, kind, layout)
+        amount = evidence["arguments"]["amount"]
+        assert 1 <= amount <= 100, evidence
+        assert evidence["before"] == {
+            "source.balance": 100, "destination.balance": 50,
+            "journal.entries": 0, "journal.debit": 0, "journal.credit": 0,
+        }, evidence
+        assert evidence["after"] == {
+            "source.balance": 100 - amount, "destination.balance": 50 + amount,
+            "journal.entries": 1, "journal.debit": amount, "journal.credit": 0,
+        }, evidence
+    refused = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert refused["code"] == "VerificationFailed" and refused["verification"]["failures"] == failures, refused
+    current = client.call("inspect_workspace", {"workspace_id": edited["workspace_id"]})
+    assert current["revision"] == edited["revision"] and current["snapshot_id"] is None, current
 
 
 def check_managed_balance_transfer(executable, root, exact=False):
@@ -187,6 +306,14 @@ def check_managed_balance_transfer(executable, root, exact=False):
 
     package = Path(committed["package_path"])
     original = read_package(package)
+    import_path = package
+    if exact:
+        import_path = root / "managed-wire-package"
+        import_path.mkdir()
+        for filename, contents in original.items():
+            if filename.endswith((".dump", ".index.json")) or filename in {"manifest.json", "package.json"}:
+                (import_path / filename).write_bytes(contents)
+    input_bytes = read_package(import_path)
     probe = root / "managed-journal.c"
     probe.write_text('''
 #include <assert.h>
@@ -225,8 +352,9 @@ int main(void)
 }
 ''', encoding="utf-8")
     with server(executable, root / "managed-balance-builder") as builder:
-        imported = builder.call("import_package", {"path": str(package)})
+        imported = builder.call("import_package", {"path": str(import_path)})
         assert imported["snapshot_id"] == committed["snapshot_id"]
+        assert imported["verification_status"] == "unchecked", imported
         for optimize in (False, True):
             level = 3 if optimize else 0
             with run_timing.step("scenario", f"managed-balance/build O{level}"):
@@ -252,6 +380,9 @@ int main(void)
             run_timing.scenario(check_balance_transfer, cli)
             with run_timing.step("scenario", f"managed-balance/journal-rollback-and-guarded O{level}"):
                 assert execute(journal_check) == (0, b"")
+        if exact:
+            check_imported_managed_proof(builder, imported["snapshot_id"], original, fixture)
+    assert read_package(import_path) == input_bytes
     assert read_package(package) == original
 
 
@@ -1359,6 +1490,76 @@ def check_independent_worker(revised_syscalls, directory):
             subprocess.run([artifact], check=True, timeout=10)
 
 
+def check_stdlib_seek_edit(client, directory, stdlib):
+    body = r"""{
+        let options = record::stdlib::OpenOptions {
+            access: constant::stdlib::FileAccess::ReadWrite,
+            creation: constant::stdlib::FileCreation::OpenExisting,
+            truncate: false, append: false,
+        };
+        let mut file = match stdlib::io::open(b"seek-edit", options) {
+            Ok(file) => file,
+            Err(_) => return 1,
+        };
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(3i64)) {
+            Ok(5u64) => (),
+            _ => return 2,
+        }
+        let mut buffer = [165u8; 5];
+        match stdlib::io::read(&mut file, &mut buffer) {
+            Ok(constant::stdlib::ReadOutcome::Eof) => (),
+            _ => return 3,
+        }
+        if buffer[0usize] != 165u8 || buffer[1usize] != 165u8 || buffer[2usize] != 165u8
+            || buffer[3usize] != 165u8 || buffer[4usize] != 165u8 { return 4; }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Current(0i64)) {
+            Ok(5u64) => (),
+            _ => return 5,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(0i64)) {
+            Ok(2u64) => (),
+            _ => return 6,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Start(5u64)) {
+            Ok(5u64) => (),
+            _ => return 7,
+        }
+        match stdlib::io::write(&mut file, b"\xff") {
+            Ok(1u64) => (),
+            _ => return 8,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(-4i64)) {
+            Ok(2u64) => (),
+            _ => return 9,
+        }
+        match stdlib::io::read(&mut file, &mut buffer) {
+            Ok(constant::stdlib::ReadOutcome::Bytes(4u64)) => (),
+            _ => return 10,
+        }
+        if buffer[0usize] != 0u8 || buffer[1usize] != 0u8 || buffer[2usize] != 0u8
+            || buffer[3usize] != 255u8 || buffer[4usize] != 165u8 { return 11; }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Current(0i64)) {
+            Ok(6u64) => 0,
+            _ => 12,
+        }
+    }"""
+    program = publish_package(client.call, "stdlib_seek_edit", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        level = "O3" if optimize else "O0"
+        work = Path(directory, f"stdlib-seek-edit-{level}")
+        work.mkdir()
+        destination = work / "seek-edit"
+        destination.write_bytes(b"AB")
+        subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+        assert destination.read_bytes() == b"AB\x00\x00\x00\xff", level
+
+
 def check_syscall_words(artifact, exports, directory):
     source = Path(directory, "syscall-words.rs")
     source.write_text(f"""
@@ -1398,6 +1599,43 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
+READ_EXACT_PROGRESS = """{
+    let options = record::stdlib::OpenOptions {
+        access: constant::stdlib::FileAccess::ReadOnly,
+        creation: constant::stdlib::FileCreation::OpenExisting,
+        truncate: false, append: false,
+    };
+    let mut file = match stdlib::io::open(b"short-read", options) {
+        Ok(file) => file,
+        Err(_) => return 1,
+    };
+    let mut buffer = [165u8; 6];
+    match stdlib::io::read_exact(&mut file, &mut buffer[1usize..5usize]) {
+        Err(progress) => {
+            match progress.cause {
+                constant::stdlib::IoError::UnexpectedEof => (),
+                _ => return 2,
+            }
+            if progress.transferred != 2u64 { return 3; }
+        }
+        Ok(()) => return 4,
+    }
+    match stdlib::io::read(&mut file, &mut buffer[1usize..1usize]) {
+        Ok(constant::stdlib::ReadOutcome::EmptyRequest) => (),
+        _ => return 5,
+    }
+    match stdlib::io::read(&mut file, &mut buffer[3usize..5usize]) {
+        Ok(constant::stdlib::ReadOutcome::Eof) => (),
+        _ => return 6,
+    }
+    if buffer[0usize] != 165u8 || buffer[1usize] != 0u8 || buffer[2usize] != 255u8
+        || buffer[3usize] != 165u8 || buffer[4usize] != 165u8 || buffer[5usize] != 165u8 {
+        return 7;
+    }
+    0
+}"""
+
+
 def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_types):
     (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
 
@@ -1429,7 +1667,11 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
         body = body.replace("OpenOptions {", "record::stdlib::OpenOptions {")
-    for version, (arms, succeeds) in enumerate(cases, 1):
+    consumers = [(body.replace("CLOSE_ARMS", arms), succeeds, (False,)) for arms, succeeds in cases]
+    if scoped_types:
+        (work / "short-read").write_bytes(b"\x00\xff")
+        consumers.append((READ_EXACT_PROGRESS, True, (False, True)))
+    for version, (source, succeeds, optimizations) in enumerate(consumers, 1):
         workspace = client.call("create_package", {"name": name, "language_version": edition})
         operations = [
             {"op": "set_version", "version": str(version), "expected_version": None},
@@ -1437,7 +1679,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
              "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-             "canonical_body": body.replace("CLOSE_ARMS", arms), "provided_contract": local("plain")},
+             "canonical_body": source, "provided_contract": local("plain")},
             {"op": "put_interface", "id": "api", "name": "main", "public_contract": local("plain")},
             {"op": "bind", "interface": local("api"), "implementation": local("main"),
              "expected_implementation": None},
@@ -1445,13 +1687,14 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
         ]
         applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
         committed = client.call("commit_workspace", scope(applied))
-        built = client.call("build_package", {
-            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-        }, succeeds=succeeds)
-        if succeeds:
-            subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
-        else:
-            assert "use of moved value" in json.dumps(built), built
+        for optimize in optimizations:
+            built = client.call("build_package", {
+                "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            }, succeeds=succeeds)
+            if succeeds:
+                subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+            else:
+                assert "use of moved value" in json.dumps(built), built
 
 
 def check_linux_io_constants(client):
@@ -1559,6 +1802,10 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                    check=True, timeout=10)
 
     run_timing.scenario(check_stdio_fixture, executable)
+
+    if package_enums:
+        run_timing.scenario(check_mediated_sync_read, built["artifact"], exports, aliases, work, 0)
+        run_timing.scenario(check_mediated_sync_read, optimized["artifact"], exports, aliases, optimized_work, 3)
 
     # Recompile the same generated source with only the raw syscall boundary
     # replaced to exercise deterministic kernel outcomes.
@@ -2349,11 +2596,13 @@ def exercise(executable, directory, qemu=None, suite="all"):
             else:
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_byte_prefix, client)
+        run_timing.scenario(check_stdlib_seek_edit, client, directory, stdlib_catalog)
         run_timing.scenario(check_byte_join, client, stdlib_catalog)
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
+        run_timing.scenario(check_stdlib_write_progress, client, directory, stdlib_catalog)
         if suite == "all":
             run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_errno_message, client)

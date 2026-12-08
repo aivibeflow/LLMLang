@@ -129,15 +129,20 @@ int release_attempts(int unused) { (void)unused; return attempts; }
 
 
 def check_parent_cleanup(executable, root):
-    # Initialization records 1 through 4, member cleanup records 5 through 7,
-    # and cleanup of the complete owner records 8.
+    # Initialization emits 1 through 5. Part cleanup emits 5 through 7,
+    # and the completed nested and outer owners emit 8 and 9 respectively.
     with run_timing.step("compiler", "parent-cleanup/trace archive"):
         archive = make_archive(root, "parent_cleanup_trace", """
+#include <limits.h>
+
 static int trace;
 
 int remember(int event)
 {
-    trace = trace * 10 + event;
+    if (trace >= 0 && event >= 0 && event <= 9 && trace <= (INT_MAX - event) / 10)
+        trace = trace * 10 + event;
+    else
+        trace = -1;
     return event;
 }
 
@@ -152,8 +157,9 @@ int take_trace(int unused)
     package = "ordered_parent_cleanup"
     part = f"{package}.Part"
     owner = f"{package}.Owner"
+    branch = f"{package}.NestedParent"
+    nested_owner = f"{package}.NestedOwner"
     part_type = {"struct_impl_hash": local("part")}
-    # The author and import blocks share the suite catalog.
     with server(executable, root) as client:
         workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "cleanup", [
@@ -165,6 +171,19 @@ int take_trace(int unused)
              "fields": [{"name": "first_own", "type": part_type}, {"name": "tail", "type": "I32"}]},
             {"op": "bind_structure", "name": part, "structure": local("part"), "expected_structure": None},
             {"op": "bind_structure", "name": owner, "structure": local("owner"), "expected_structure": None},
+            {"op": "put_structure", "id": "nested_parent", "name": branch,
+             "copy_policy": "forbidden", "cleanup": "dispose",
+             "parents": [{"name": "inner_parent", "struct_impl_hash": local("part")}],
+             "fields": [{"name": "inner_own", "type": part_type}, {"name": "finish_marker", "type": "I32"}]},
+            {"op": "put_structure", "id": "nested_owner", "name": nested_owner,
+             "copy_policy": "forbidden", "cleanup": "dispose",
+             "parents": [{"name": "z_prior", "struct_impl_hash": local("part")},
+                         {"name": "a_branch", "struct_impl_hash": local("nested_parent")}],
+             "fields": [{"name": "exit_marker", "type": "I32"}]},
+            {"op": "bind_structure", "name": branch, "structure": local("nested_parent"),
+             "expected_structure": None},
+            {"op": "bind_structure", "name": nested_owner, "structure": local("nested_owner"),
+             "expected_structure": None},
             declaration("remember", "remember", archive), *binding("remember", target=True),
             declaration("take_trace", "take_trace", archive), *binding("take_trace", target=True),
             function("part_dispose", f"safe (self: {borrow(f'Structure<{part}>', 'exclusive')}) -> Unit",
@@ -173,6 +192,12 @@ int take_trace(int unused)
             function("owner_dispose", f"safe (self: {borrow(f'Structure<{owner}>', 'exclusive')}) -> Unit",
                      "{ let ignored = ordered_parent_cleanup::remember(self.tail + 4i32); }"),
             *publish_as("owner_dispose", f"{owner}.dispose"),
+            function("nested_parent_dispose", f"safe (self: {borrow(f'Structure<{branch}>', 'exclusive')}) -> Unit",
+                     "{ let ignored = ordered_parent_cleanup::remember(self.finish_marker + 4i32); }"),
+            *publish_as("nested_parent_dispose", f"{branch}.dispose"),
+            function("nested_owner_dispose", f"safe (self: {borrow(f'Structure<{nested_owner}>', 'exclusive')}) -> Unit",
+                     "{ let ignored = ordered_parent_cleanup::remember(self.exit_marker + 4i32); }"),
+            *publish_as("nested_owner_dispose", f"{nested_owner}.dispose"),
             function("construct", "(stop: I32) -> I32", """{
                 let value = record::ordered_parent_cleanup::Owner {
                     z_parent: record::ordered_parent_cleanup::Part { marker: {
@@ -195,6 +220,31 @@ int take_trace(int unused)
                 if value.tail == 4i32 { 0i32 } else { -1i32 }
             }"""),
             *publish_as("construct"),
+            function("construct_nested", "(stop: I32) -> I32", """{
+                let value = record::ordered_parent_cleanup::NestedOwner {
+                    exit_marker: {
+                        if stop == 5i32 { return 5i32; }
+                        ordered_parent_cleanup::remember(5i32)
+                    },
+                    a_branch: record::ordered_parent_cleanup::NestedParent {
+                        finish_marker: {
+                            if stop == 4i32 { return 4i32; }
+                            ordered_parent_cleanup::remember(4i32)
+                        },
+                        inner_own: record::ordered_parent_cleanup::Part {
+                            marker: ordered_parent_cleanup::remember(3i32)
+                        },
+                        inner_parent: record::ordered_parent_cleanup::Part {
+                            marker: ordered_parent_cleanup::remember(2i32)
+                        },
+                    },
+                    z_prior: record::ordered_parent_cleanup::Part {
+                        marker: ordered_parent_cleanup::remember(1i32)
+                    },
+                };
+                if value.exit_marker == 5i32 { 0i32 } else { -1i32 }
+            }"""),
+            *publish_as("construct_nested"),
             function("main", "() -> ExitStatus", """{
                 if ordered_parent_cleanup::construct(1i32) != 1i32
                     || ordered_parent_cleanup::take_trace(0i32) != 0i32 { return 1i32; }
@@ -205,13 +255,22 @@ int take_trace(int unused)
                 if ordered_parent_cleanup::construct(4i32) != 4i32
                     || ordered_parent_cleanup::take_trace(0i32) != 123765i32 { return 4i32; }
                 if ordered_parent_cleanup::construct(0i32) != 0i32
-                    || ordered_parent_cleanup::take_trace(0i32) / 1000i32 != 12348i32 { return 5i32; }
+                    || ordered_parent_cleanup::take_trace(0i32) != 12348567i32 { return 5i32; }
+                if ordered_parent_cleanup::construct_nested(4i32) != 4i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 123765i32 { return 6i32; }
+                if ordered_parent_cleanup::construct_nested(5i32) != 5i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 12348675i32 { return 7i32; }
+                if ordered_parent_cleanup::construct_nested(0i32) != 0i32
+                    || ordered_parent_cleanup::take_trace(0i32) != 1234595867i32 { return 8i32; }
                 0i32
             }"""),
             *publish_as("main"),
         ]))
+        verified = client.call("verify_workspace", scope(edited))
+        assert verified["report"]["ok"], verified
         snapshot = client.call("commit_workspace", scope(edited))
 
+    with server(executable, root / "ordered-parent-cleanup-fresh") as client:
         restored = client.call("import_package", {"path": snapshot["package_path"]})
         assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
         for optimize in (False, True):

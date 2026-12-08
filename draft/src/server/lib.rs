@@ -27,6 +27,7 @@ mod floating_terms;
 mod generic_arithmetic;
 mod inspection;
 pub mod bootstrap;
+mod parameter_discovery;
 mod native;
 mod native_record;
 mod native_exact_body;
@@ -394,6 +395,7 @@ impl Server {
                 ))
             }
             "inspect_spg" => self.inspect_spg(args),
+            "find_functions_by_parameter_types" => self.find_functions_by_parameter_types(args),
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
@@ -1690,7 +1692,9 @@ impl Server {
                         };
                         if let Some(job) = composed {
                             let mutation = &job["composed_mutation"];
-                            if let Some(call) = mutation.get("observe").or_else(|| mutation.get("exclusive_call")) {
+                            let calls = mutation.get("observe").or_else(|| mutation.get("exclusive_call"))
+                                .into_iter().chain(mutation["observations"].as_array().into_iter().flatten());
+                            for call in calls {
                                 let callee = call["callee_impl_hash"].as_str().expect("exact callee pin");
                                 let required = call["required_contract_hash"].as_str().expect("exact contract pin");
                                 modeled_calls.entry(hash).or_default().insert((callee.into(), required.into()));
@@ -2396,6 +2400,10 @@ impl Server {
 
     fn import(&mut self, path: &Path) -> Result<Value> {
         let (program, id) = Self::load_snapshot(path)?;
+        self.import_snapshot(program, id)
+    }
+
+    fn import_snapshot(&mut self, program: Program, id: String) -> Result<Value> {
         self.package_path(&program)?;
         self.check_binding_version(&program, &id)?;
         run_timing::measure("mcp-stage", "import_package/validate loaded program", || {

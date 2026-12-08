@@ -2422,8 +2422,9 @@ def exercise_abi(executable, root):
     run_timing.scenario(check_parent_path_proof_reuse, executable, root)
     run_timing.scenario(check_composed_parent_observer, executable, root)
 
-    from state_observation_target import check_state_observation
+    from state_observation_target import check_staged_projected_observation, check_state_observation
     run_timing.scenario(check_state_observation, executable, root)
+    run_timing.scenario(check_staged_projected_observation, executable, root)
 
     from state_exclusive_call_target import check_projected_exclusive_call, check_state_exclusive_call
     run_timing.scenario(check_state_exclusive_call, executable, root)
@@ -2460,6 +2461,8 @@ def exercise_abi(executable, root):
 
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root)
+    from parameter_discovery import check_parameter_discovery
+    run_timing.scenario(check_parameter_discovery, executable, root)
     from dependent_record_target import check_dependent_records
     run_timing.scenario(check_dependent_records, executable, root)
     from record_layout_size_target import check_record_layout_size

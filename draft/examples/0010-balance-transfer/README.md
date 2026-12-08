@@ -109,7 +109,14 @@ requires the boolean result to match the amount guard. Its proof depends
 on admission, arithmetic and publication under the pinned domain and layout.
 A contract that excludes amount 100 fails with that amount as a witness.
 
-The native suite imports the exact committed snapshot into a fresh server.
+The native suite imports the exact committed snapshot into a fresh server
+using its binary SPG dumps, indices and manifests. The CLI and C probe run
+from that import. The suite opens a workspace and checks the exact static
+domain, Account and journal role pins, and proof phases. Rebinding the
+guarded export to a candidate with a zero journal credit preserves its
+public contract but fails verification and commit with a staged ledger
+witness. The original package and the binary-only copy remain byte-identical
+to their respective inputs.
 A C client built against the generated header calls the guarded export for
 every allowed amount and rejects zero, 101 and both signed extremes at O0
 and O3. A separately authored candidate with a staged zero journal credit
