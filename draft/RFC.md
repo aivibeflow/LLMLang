@@ -156,6 +156,105 @@ Ownership and callable effects are checked during normal authoring and build val
 
 Version the ownership, effect, and memory semantics through the existing language components. These rules define no SPG table or deployment profile in package source. Version any new canonical annotations with the language component that parses them. Use the ordinary target selection mechanism for machine capabilities.
 
+### Threads, coroutines, and local storage
+
+An OS thread is scheduled by the kernel and owns a native stack and
+thread-local storage (TLS). A stackless task stores its continuation and
+live values in a compiler-generated frame. Calling an `async fn` creates
+a cold, one-shot computation: arguments are evaluated and captures
+moved at construction, but the body starts on the first poll. Nested
+`await` uses the current task identity. A stackful task (fiber) has its own
+nonrelocating stack and can park within a nested LLMLang call chain.
+Both coroutine kinds release the worker when they suspend.
+
+A stackful entry and any callable that can park a fiber have the
+`suspends` effect. The compiler checks it through calls, including
+indirect calls and interface bindings. A public callable exposes it in
+its canonical signature, for example `(input: I64) -> I64 effects(suspends)`.
+The stackless counterpart is `async (input: I64) -> I64`. Both shapes are
+edition-gated and contribute to existing signature and implementation
+identity, without a new package schema. A stackless task can submit or
+await a fiber but cannot directly call a stackful-suspending operation.
+A fiber can wait for a submitted stackless task. Foreign synchronous
+calls and callbacks cannot cross suspension or a task cancellation exit.
+Blocking foreign work on cooperative workers requires explicit offload
+unless the executor allows blocking.
+
+Executors admit runnable tasks and own scheduling policy. A local
+executor runs on one declared OS thread. A pool schedules eligible
+tasks across its workers. Admission failure creates no task and drops
+the owned submission once. A task scope owns settlement of its children:
+normal exit waits for all admitted children; failing or cancelling
+the parent requests outstanding children to cancel and still waits for
+cleanup. Repeated cancellation cannot interrupt settlement. A child's
+application error does not cancel its siblings. Scope-bound handles
+and borrowed state cannot escape. An unscoped OS-thread handle can be
+dropped to relinquish its result, not to stop the thread; the runtime
+still reclaims it. Shutdown closes admission before draining or
+requesting cancellation and settling work. An executor worker cannot
+block on its own progress.
+
+The wait operations are ordinary functions, with typed profiles for
+their execution context rather than implicit overloads:
+
+| Operation | Observable behavior |
+| --- | --- |
+| `WaitUntilSet` | Read a shareable `Completion` and observe terminal readiness without taking the result or acquiring cancellation authority. |
+| `WaitFor` | Observe readiness and take a unique outcome or obtain a result under its declared shared access mode. The normal coroutine path reschedules by default, even if ready. |
+| `WaitForFast` | Obtain the same result without rescheduling on the ready path. If it suspends, resume on the current executor. It cannot select an explicit destination. |
+| `BlockingWait`, `BlockingGet` | Block an eligible OS-thread caller, observing readiness or obtaining the result, respectively. Neither is available to a coroutine or to a worker needed by the producer. |
+| `take_result` | Under exclusive access, return `Ok(None)` while pending, move a ready outcome once, or report `AlreadyTaken` on a later attempt. Never wait. |
+| `Yield`, `SwitchTo` | Schedule another execution interval or resume on a compatible executor. An ineligible switch leaves the current placement unchanged. Neither guarantees fairness. |
+
+An owned wait requires exclusive access to the result-taking handle;
+a shared result requires stable shared access or explicit copying or
+cloning. With simultaneous observations at wait registration, a
+cancellable wait chooses waiter cancellation before readiness, and
+readiness before an expired monotonic deadline. A synchronous wait
+requires explicit cancellation capability. Neither `TimedOut` nor
+`WaitCancelled` cancels the target or takes its result.
+`Ready(Completed(value))` delivers a task's value, possibly a domain error;
+`Ready(Cancelled)` reports a target that has settled after cancellation.
+`CancelCurrent` explicitly exits the current task at a supported LLMLang
+boundary. Terminal readiness is published with release semantics after
+required cleanup; a successful ready observation or result claim
+acquires it. The memory model's `WaitFor(<future>)` notation describes that
+acquire boundary, not a required result-taking call. The native
+`pthread_join` adapter retains POSIX semantics.
+
+The scheduler transfers a single execution right between runnable,
+running, parked, cleaning, and terminal states. A wake is a request to
+check readiness, not proof of readiness. Register interest or retain a
+pending wake before releasing the running right. Tie registrations to the
+task and exact wait instance so stale wakes cannot affect a later wait.
+Task identity and owning scope remain stable through execution intervals,
+cleanup, and any allowed migration. Delegated blocking work keeps the
+originating task, scope, and exact invocation identity until settlement,
+not merely until cancellation acknowledgment.
+
+Each task owns stable fiber-local storage (FLS), including stackless
+tasks. TLS belongs to an OS thread. Nested calls and awaits share their
+task's FLS; spawned children have their own. Local access loans cannot
+escape or suspend. The shared libc `errno` accessor selects the active
+task's FLS slot, or the thread's TLS slot outside a task. Cleanup of
+runtime-owned local slots precedes terminal publication. A pinned fiber
+may switch queues on its owning thread; cross-thread transfer requires a
+validated backend, and the compiler must check live state and obligations
+across the suspended call chain. A live foreign frame or thread-affine
+borrow prevents transfer. Linux x86-64 begins with pinned fibers; target
+support and conformance are checked separately.
+
+The compiler checks effects, transfers, and foreign boundaries, lowers
+stackless frames and drop paths, and validates stackful park points.
+The target provides typed entry on a new stack with initialized TLS,
+target TLS access, and ABI-correct stack switching. LLMLang packages
+own lifecycle, scheduling, completion, scopes, synchronization, and
+local storage. The ordinary `main` stays synchronous and can drive
+structured tasks through an explicit runtime entry. It maps their
+outcomes to its own `ExitStatus`. A process case attaches to the selected
+ordinary entry, not to a task; a harness timeout does not request task
+cancellation.
+
 ### Scalar function contracts
 
 Scalar contracts use fixed-width signed and unsigned integers and `Bool` parameters and success
@@ -2643,11 +2742,12 @@ and C ABI and `errno` compatibility for `libm`.
 Open work for `F80` includes other targets, raw bit interfaces, and
 verification of the explicit runtime conversion's `Option` result.
 
-The general concurrent execution model remains open. The proposed memory
-model uses affine ownership, shared and exclusive borrows, structural `Send`
-and `Sync`, and explicit atomic ordering and fences. Safe shared mutation
-requires synchronization. Concurrent proofs and target lowering need evidence
-for publication, coherence, and the exact synchronization operations.
+The shared-memory and concurrent execution models are specified.
+Edition registration, general implementation of the wait and result API,
+and target conformance remain open. Concurrency proofs and target lowering
+need evidence for publication, coherence, and exact synchronization
+operations. The hosted profiles below do not establish conformance of the
+full runtime or validate cross-thread transfer of native fiber stacks.
 
 The hosted Linux x86-64 implementation supports bounded profiles for OS
 threads and TLS, `pthread_create` and `pthread_join` adapters, and local
@@ -2659,29 +2759,6 @@ acceptance checks.
 [Hosted pthread adapters](build/server/README.md#hosted-pthread-adapters) ·
 [Stackless tasks](build/server/README.md#local-executor-for-stackless-tasks) ·
 [Stackful tasks](build/server/README.md#pinned-stackful-tasks)
-
-The proposed runtime uses OS threads and a shared executor interface for
-stackless computations and stackful fibers. It separates wait readiness,
-cancellation requests, and terminal settlement. OS threads own TLS.
-Each task owns stable FLS across suspension and any permitted migration.
-The libc accessor selects task FLS inside a task and thread TLS otherwise.
-The proposed package implementations own thread and task lifecycles,
-join, synchronization, scheduling, and TLS and FLS values. The target
-boundary supplies typed operations for entering a new stack with TLS,
-accessing target TLS, and switching stackful contexts.
-A pinned stackful task stays on its owning thread. Stack transfer requires
-separately validated backend and live-state support. Live C frames cannot
-cross suspension. Review the memory model before accepting the general
-runtime and object model. Synchronous structure work can proceed independently
-of coroutine implementation. Suspension integration depends on the task and
-effect rules. Ordinary `main` remains
-synchronous. It can drive tasks through an explicit runtime call.
-Process cases retain their selected-entry attachment and observe
-process results independently of task cancellation and formal proof.
-The proposed runtime preserves task and scope identity across execution
-intervals, cleanup, and worker migration. Delegated work preserves the
-originating context and an exact invocation identity until terminal
-settlement. Resource policies and enforcement remain open.
 
 A structure state contract defines admissible states and permitted transitions.
 Function contracts define the behavior of ordinary functions and methods.
@@ -2729,7 +2806,7 @@ same name and decoded value produce the same identity. Exact references
 store the resulting hash. UTF-8 constants and their language restrictions
 remain proposed and require a compatible language and repository profile.
 
-Resource accounting remains open. The proposed runtime attributes
+Resource accounting remains open. The proposed accounting model attributes
 typed metrics to an initiating task or an explicit native scope.
 Execution intervals, delegated work and terminal receipts feed
 self and subtree observations. Metrics retain units, coverage and
@@ -2788,7 +2865,7 @@ integration targets mediated logical read bytes.
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md)
-- [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
+- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md)
 - [ADR-054 — Define structure operations and object behavior (accepted synchronous profile)](adr/054-structure-operations-and-object-behavior.md)
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
 - [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
