@@ -90,8 +90,10 @@ python3 draft/examples/0010-balance-transfer/build_managed.py \
 ```
 
 The command publishes verified exact SPG through MCP, imports only the
-binary dumps, indices and manifests into the build daemon, and links
-`managed-transfer` against the imported snapshot's shared library.
+binary dumps, indices and manifests into the build daemon, verifies the
+imported guarded proofs and result type, and links `managed-transfer`
+against that snapshot's shared library. A build catalog that cannot verify
+the import produces no bundle. The author catalog retains its publication.
 It prints the snapshot ID, result type hash and output paths as JSON.
 Omit `--optimize` to build at O0. Keep the executable and shared library
 together when moving the bundle. This is the supported exact managed
