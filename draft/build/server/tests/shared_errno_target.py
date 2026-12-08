@@ -213,6 +213,70 @@ def check_shared_errno(executable, root):
             with step("command", f"run-checked-movable-offload-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
 
+            check_task_errno_callback(root, client, packages, library, target, environment)
+
+
+def check_task_errno_callback(root, client, packages, library, target, environment):
+    level = "O3" if target["optimize"] else "O0"
+    name = f"task_errno_callback_{level.lower()}"
+    source = Path(__file__).with_name("fixtures") / "fls_errno_function_pointer.c"
+    with step("compiler", f"cc-fls-errno-function-pointer-{level}"):
+        archive = make_archive(root, name, source.read_text(), f"-{level}")
+    chooser = declaration("find_callback", "find_task_errno_callback", archive)
+    chooser["signature"] = "(unused: I32) -> CFunction<CMutPtr<I32>,I32,I32,I32>"
+    chooser["c_import"].pop("signature")
+
+    program = publish_package(client.call, name, {
+        "builtin": packages["builtin"], "libc": packages["libc"],
+    }, [
+        chooser, *binding("find_callback", target=True),
+        *export("slot_address", "safe () -> U64", "{ unsafe { libc::errno_location() as U64 } }"),
+        *export("invoke", "safe (seed: I32, replacement: I32) -> Bool", """{
+            unsafe {
+                let slot = libc::errno_location();
+                let callback = task_errno_callback::find_callback(0i32);
+                match c_invoke(callback, slot, seed, replacement) {
+                    Some(status) => status == 1i32 && libc::errno_location() == slot
+                        && libc::errno_get() == replacement,
+                    None => false,
+                }
+            }
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("child", "async (seed: I32, replacement: I32) -> I64", """{
+            let address = task_errno_callback::slot_address();
+            if address == 0u64 || libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(seed);
+            builtin::task_yield().await;
+            if !task_errno_callback::invoke(seed, replacement) { return -2i64; }
+            builtin::task_yield().await;
+            if libc::errno_get() != replacement || task_errno_callback::slot_address() != address {
+                return -3i64;
+            }
+            address as I64
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("main", "() -> ExitStatus", """{
+            let caller = task_errno_callback::slot_address();
+            libc::errno_set(87i32);
+            match builtin::task_run_pair_i64(task_errno_callback::child(61i32, 161i32),
+                                           task_errno_callback::child(73i32, 173i32)) {
+                Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
+                    && pair.first as U64 != caller && pair.second as U64 != caller => {},
+                _ => return 1,
+            }
+            if task_errno_callback::slot_address() != caller || libc::errno_get() != 87i32 { return 2; }
+            0
+        }""".replace("task_errno_callback::", f"{name}::")),
+    ])
+    restored = client.call("import_package", {"path": program["package_path"]})
+    assert restored["snapshot_id"] == program["snapshot_id"], restored
+    output = client.call("build_package", {
+        **target, "snapshot_id": program["snapshot_id"],
+        "native_archives": {file_digest(archive): str(archive)},
+    })
+    assert output["runtime_provider"] == library["runtime_provider"], output
+    with step("command", f"run-fls-errno-function-pointer-{level}"):
+        subprocess.run([output["artifact"]], check=True, timeout=10, env=environment)
+
 
 def author_checked_movable_errno(client, builtin, libc, workers):
     workspace = client.call("create_package", {"name": "checked_movable_errno", "language_version": "2.5.8.1.1"})
