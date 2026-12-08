@@ -597,6 +597,11 @@ impl Graph {
                         for hash in &body_records {
                             references.pins.insert((Relation::StructureType, "structure_types", hash));
                         }
+                        region_pins = super::structure::managed_region_pins(source)?;
+                        for (domain, type_hash) in &region_pins {
+                            references.pins.insert((Relation::ManagedDomain, "contracts", domain));
+                            references.pins.insert((Relation::StructureType, "structure_types", type_hash));
+                        }
                     } else if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {

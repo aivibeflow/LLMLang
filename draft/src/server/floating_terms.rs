@@ -62,6 +62,7 @@ impl Kind {
             "U16" => "U16",
             "U32" => "U32",
             "U64" => "U64",
+            "U128" => "U128",
             "F16" => "F16",
             "F32" => "F32",
             "F64" => "F64",
@@ -226,12 +227,20 @@ enum Logic {
     Implication(Symbol, Symbol),
 }
 
+#[derive(Clone, Copy)]
+enum WordProjection {
+    Extract { source: Symbol, low: u32 },
+    Concat { high: Symbol, low: Symbol },
+}
+
 #[derive(Default)]
 pub(super) struct Formula {
     declarations: Vec<(Symbol, Option<String>)>,
     terms: BTreeMap<(Sort, String), Symbol>,
+    dependencies: Vec<Vec<usize>>,
     constants: BTreeMap<Symbol, u128>,
     masks: BTreeMap<Symbol, (Symbol, u128)>,
+    projections: BTreeMap<Symbol, WordProjection>,
     equalities: BTreeMap<Symbol, (Symbol, Symbol)>,
     logic: BTreeMap<Symbol, Logic>,
 }
@@ -245,6 +254,7 @@ impl Formula {
             sort,
         };
         self.declarations.push((symbol, None));
+        self.dependencies.push(Vec::new());
         symbol
     }
 
@@ -256,17 +266,140 @@ impl Formula {
             id: self.declarations.len(),
             sort,
         };
+        // Internal SMT definitions use v<N> for previously defined operands.
+        self.dependencies.push(
+            expression
+                .split(|c: char| c.is_ascii_whitespace() || c == '(' || c == ')')
+                .filter_map(|token| token.strip_prefix('v')?.parse().ok())
+                .collect(),
+        );
         self.declarations.push((symbol, Some(expression.clone())));
         self.terms.insert((sort, expression), symbol);
         symbol
     }
 
-    pub fn assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
-        self.render_assertions(&BTreeMap::new(), terms)
-    }
-
     pub fn specialize_assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
         let terms: Vec<_> = terms.into_iter().collect();
+        let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
+        self.render_assertions(&fixed, terms, None)
+    }
+
+    pub fn uses_only_inputs(&self, term: Symbol, inputs: &BTreeSet<usize>) -> bool {
+        self.declaration_cone([term])
+            .iter()
+            .all(|&id| self.declarations[id].1.is_some() || inputs.contains(&id))
+    }
+
+    pub fn input_ids(inputs: impl IntoIterator<Item = Symbol>) -> BTreeSet<usize> {
+        inputs.into_iter().map(|symbol| symbol.id).collect()
+    }
+
+    pub fn specialize_input_assertions(&self, terms: [Symbol; 2]) -> String {
+        let declarations = self.declaration_cone(terms);
+        let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
+        self.render_assertions(&fixed, terms, Some(&declarations))
+    }
+
+    fn declaration_cone(&self, terms: impl IntoIterator<Item = Symbol>) -> BTreeSet<usize> {
+        let mut pending = terms
+            .into_iter()
+            .map(|symbol| symbol.id)
+            .collect::<Vec<_>>();
+        let mut used = BTreeSet::new();
+        while let Some(id) = pending.pop() {
+            if used.insert(id) {
+                pending.extend(&self.dependencies[id]);
+            }
+        }
+        used
+    }
+
+    pub fn boolean_assertions(&self, terms: &[Symbol]) -> String {
+        let mut pending = terms.to_vec();
+        let mut used = BTreeSet::new();
+        while let Some(term) = pending.pop() {
+            if !used.insert(term) {
+                continue;
+            }
+            match self.logic.get(&term) {
+                Some(Logic::And(children) | Logic::Or(children)) => pending.extend(children),
+                Some(Logic::Not(child)) => pending.push(*child),
+                Some(Logic::Implication(antecedent, conclusion)) => {
+                    pending.extend([*antecedent, *conclusion]);
+                }
+                None => {}
+            }
+        }
+        let mut result = String::new();
+        for term in used {
+            let expression = self.declarations[term.id].1.as_deref();
+            if let Some(value) = expression.filter(|value| {
+                self.logic.contains_key(&term) || matches!(*value, "true" | "false")
+            }) {
+                writeln!(result, "(define-fun {term} () Bool {value})").unwrap();
+            } else {
+                writeln!(result, "(declare-const {term} Bool)").unwrap();
+            }
+        }
+        for term in terms {
+            writeln!(result, "(assert {term})").unwrap();
+        }
+        result
+    }
+
+    pub fn guarded_conjuncts(&mut self, guarantee: Symbol) -> Option<Vec<Symbol>> {
+        let (guard, conclusion) = match self.logic.get(&guarantee)? {
+            Logic::Implication(guard, conclusion) => (*guard, *conclusion),
+            Logic::Or(alternatives) => {
+                let [left, right] = alternatives.as_slice() else {
+                    return None;
+                };
+                match (self.logic.get(left), self.logic.get(right)) {
+                    (Some(Logic::Not(guard)), _) => (*guard, *right),
+                    (_, Some(Logic::Not(guard))) => (*guard, *left),
+                    _ => return None,
+                }
+            }
+            _ => return None,
+        };
+        let Logic::And(children) = self.logic.get(&conclusion)? else {
+            return None;
+        };
+        let mut pending = children.iter().rev().copied().collect::<Vec<_>>();
+        let mut conjuncts = Vec::new();
+        while let Some(clause) = pending.pop() {
+            if let Some(Logic::And(children)) = self.logic.get(&clause) {
+                pending.extend(children.iter().rev().copied());
+            } else {
+                conjuncts.push(clause);
+            }
+        }
+        let guard = self.not(guard);
+        let guarantees = conjuncts
+            .into_iter()
+            .map(|clause| self.or(&[guard, clause]))
+            .collect();
+        Some(guarantees)
+    }
+
+    pub fn has_fixed_case(&self, guarantee: Symbol) -> bool {
+        let Some(Logic::Or(alternatives)) = self.logic.get(&guarantee) else {
+            return false;
+        };
+        alternatives.iter().any(|term| {
+            let Some(Logic::Not(domain)) = self.logic.get(term) else {
+                return false;
+            };
+            self.has_fixed_inputs(*domain)
+        })
+    }
+
+    pub(super) fn has_fixed_inputs(&self, domain: Symbol) -> bool {
+        self.fixed_assertion_bits(&[domain])
+            .is_some_and(|fixed| fixed.values().any(|(mask, _)| *mask != 0))
+    }
+
+    fn fixed_assertion_bits(&self, terms: &[Symbol]) -> Option<BTreeMap<Symbol, (u128, u128)>> {
         let mut fixed = BTreeMap::<Symbol, (u128, u128)>::new();
         let mut pending: Vec<_> = terms.iter().map(|&term| (term, true)).collect();
         let mut visited = BTreeSet::new();
@@ -301,27 +434,62 @@ impl Formula {
                     };
                     (expression, u128::MAX >> (128 - width))
                 });
-                if self.declarations[input.id].1.is_some() {
-                    continue;
+                if value & !mask != 0 || !self.fix_projected_bits(input, mask, value, &mut fixed) {
+                    return None;
                 }
+            }
+        }
+        Some(fixed)
+    }
+
+    fn fix_projected_bits(
+        &self,
+        input: Symbol,
+        mask: u128,
+        value: u128,
+        fixed: &mut BTreeMap<Symbol, (u128, u128)>,
+    ) -> bool {
+        if mask == 0 {
+            return true;
+        }
+        match self.projections.get(&input).copied() {
+            Some(WordProjection::Extract { source, low }) => {
+                self.fix_projected_bits(source, mask << low, value << low, fixed)
+            }
+            Some(WordProjection::Concat { high, low }) => {
+                let Sort::Word(width) = low.sort else {
+                    unreachable!("concat consumes words");
+                };
+                let low_mask = u128::MAX >> (128 - width);
+                self.fix_projected_bits(high, mask >> width, value >> width, fixed)
+                    && self.fix_projected_bits(low, mask & low_mask, value & low_mask, fixed)
+            }
+            None if self.declarations[input.id].1.is_none() => {
                 let bits = fixed.entry(input).or_default();
-                if value & !mask != 0 || (value ^ bits.1) & mask & bits.0 != 0 {
-                    return self.assertions(terms);
+                if (value ^ bits.1) & mask & bits.0 != 0 {
+                    return false;
                 }
                 bits.0 |= mask;
                 bits.1 |= value;
+                true
             }
+            // The unreduced assumption is still asserted, including the
+            // portions of the expression that do not project input bits.
+            None => true,
         }
-        self.render_assertions(&fixed, terms)
     }
 
     fn render_assertions(
         &self,
         fixed: &BTreeMap<Symbol, (u128, u128)>,
         terms: impl IntoIterator<Item = Symbol>,
+        needed: Option<&BTreeSet<usize>>,
     ) -> String {
         let mut result = String::new();
         for (symbol, declaration) in &self.declarations {
+            if needed.is_some_and(|ids| !ids.contains(&symbol.id)) {
+                continue;
+            }
             let sort = symbol.sort;
             if let Some(expression) = declaration {
                 writeln!(result, "(define-fun {symbol} () {sort} {expression})").unwrap();
@@ -389,6 +557,11 @@ impl Formula {
         let width = kind.width()?;
         if !kind.word() {
             return Err(invalid("expected a fixed-width word"));
+        }
+        if kind == Kind("U128") {
+            let number = value.parse::<u128>()
+                .map_err(|_| invalid(format!("literal {value} is outside {}", kind.0)))?;
+            return Ok(Term::new(kind, self.bv(width, number)));
         }
         let limit = 1_i128 << (width - u32::from(kind.signed()));
         let min = if kind.signed() { -limit } else { 0 };
@@ -515,6 +688,12 @@ impl Formula {
             ("=", [left, right]) if matches!(left.sort, Sort::Word(_)) => {
                 self.equalities.insert(symbol, (*left, *right));
             }
+            ("concat", [high, low]) => {
+                self.projections.insert(
+                    symbol,
+                    WordProjection::Concat { high: *high, low: *low },
+                );
+            }
             ("bvand", [left, right]) => {
                 for (operand, literal) in [(*left, *right), (*right, *left)] {
                     if let Some(&mask) = self.constants.get(&literal) {
@@ -553,11 +732,14 @@ impl Formula {
     }
 
     fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
-        self.apply(
+        let symbol = self.apply(
             Sort::Word(high - low + 1),
             &format!("(_ extract {high} {low})"),
             &[value],
-        )
+        );
+        self.projections
+            .insert(symbol, WordProjection::Extract { source: value, low });
+        symbol
     }
 
     fn magnitude(&mut self, value: Term) -> Result<Symbol> {
@@ -938,6 +1120,13 @@ impl Formula {
             let same = self.equal(narrowed.bits, right.bits);
             return Ok(self.and(&[fits, same]));
         }
+        if left.kind == right.kind && left.kind.float() {
+            // Every finite encoding in one format denotes a unique magnitude
+            // and sign, including zero. NaNs and infinities are excluded.
+            let finite = self.is_finite(left)?;
+            let same = self.equal(left.bits, right.bits);
+            return Ok(self.and(&[finite, same]));
+        }
         let (exponent, significand) = if [left.kind.0, right.kind.0].contains(&"F80") {
             (15, 64)
         } else {
@@ -994,6 +1183,9 @@ impl Formula {
             return Err(invalid("integral F80 conversion requires a fixed-width integer target"));
         }
         let width = kind.width()?;
+        if width > 64 {
+            return Err(invalid("F80 integer conversions do not support words wider than 64 bits"));
+        }
         let number = self.as_float(operand)?;
         let magnitude = if kind.signed() {
             self.apply(number.sort, "fp.abs", &[number])
@@ -1036,8 +1228,12 @@ impl Formula {
                 "integer conversion predicate expects an F80 operand",
             ));
         }
+        let width = kind.width()?;
+        if width > 64 {
+            return Err(invalid("F80 integer range checks do not support words wider than 64 bits"));
+        }
         let number = self.as_float(value)?;
-        let limit = 1_i128 << (kind.width()? - u32::from(kind.signed()));
+        let limit = 1_i128 << (width - u32::from(kind.signed()));
         let lo = self.exact_fp_integer(if kind.signed() { -limit } else { 0 }, number.sort);
         let hi = self.exact_fp_integer(limit, number.sort);
         let above = self.apply(Sort::Bool, "fp.geq", &[number, lo]);
@@ -1171,6 +1367,16 @@ impl Formula {
         let result = match (name, values) {
             ("bits", [value]) => return self.bits(*value),
             ("sign_exponent" | "significand", _) => return self.f80_words(name, values),
+            ("canonical_bits", [value]) if matches!(value.kind.0, "F32" | "F64") => {
+                let (integer, encoding) = if value.kind.0 == "F32" {
+                    (Kind("U32"), 0x7fc0_0000)
+                } else {
+                    (Kind("U64"), 0x7ff8_0000_0000_0000)
+                };
+                let nan = self.is_nan(*value)?;
+                let canonical = self.bv(integer.width()?, encoding);
+                return Ok(Term::new(integer, self.ite(nan, canonical, value.bits)));
+            }
             ("abs", [value]) => return self.absolute(*value),
             ("sqrt", [value]) => return self.sqrt(*value, None),
             ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind == Kind("F80") => {
@@ -1222,19 +1428,19 @@ impl Formula {
         if width != source_width && kind.signed() != value.kind.signed() {
             return Err(invalid("width-changing word casts require matching signedness"));
         }
-        let operation = match width.cmp(&source_width) {
+        let bits = match width.cmp(&source_width) {
             std::cmp::Ordering::Equal => return Ok(Term { kind, ..value }),
-            std::cmp::Ordering::Less => format!("(_ extract {} 0)", width - 1),
+            std::cmp::Ordering::Less => self.extract(value.bits, width - 1, 0),
             std::cmp::Ordering::Greater => {
                 let extension = if kind.signed() {
                     "sign_extend"
                 } else {
                     "zero_extend"
                 };
-                format!("(_ {extension} {})", width - source_width)
+                let operation = format!("(_ {extension} {})", width - source_width);
+                self.apply(Sort::Word(width), &operation, &[value.bits])
             }
         };
-        let bits = self.apply(Sort::Word(width), &operation, &[value.bits]);
         Ok(Term {
             kind,
             bits,
@@ -1398,4 +1604,61 @@ pub(super) fn describe(value: Term, model: &BTreeMap<Symbol, Json>) -> Result<Js
     Ok(
         json!({"type": value.kind.0, "bits": format!("0x{encoding:0digits$x}", digits=(width/4) as usize)}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn specializes_masked_extracts_and_concatenated_word_projections() {
+        let mut formula = Formula::default();
+        let raw = formula.fresh(Sort::Word(79));
+        let high = formula.extract(raw, 78, 63);
+        let fraction = formula.extract(raw, 62, 0);
+        let other = formula.fresh(Sort::Word(1));
+        let combined = formula.apply(Sort::Word(64), "concat", &[other, fraction]);
+        let mask = formula.bv(64, 0xe000_0000_0000_0000);
+        let masked = formula.apply(Sort::Word(64), "bvand", &[combined, mask]);
+        let value = formula.bv(64, 0xa000_0000_0000_0000);
+        let masked_equal = formula.equal(masked, value);
+        let exponent = formula.bv(16, 0);
+        let high_equal = formula.equal(high, exponent);
+        let assumption = formula.and(&[high_equal, masked_equal]);
+
+        let assertions = formula.specialize_assertions([assumption]);
+        assert!(assertions.contains("(declare-const v0_free_0 (_ BitVec 61))"));
+        assert!(assertions.contains("(define-fun v0 () (_ BitVec 79) (concat (_ bv1 18) v0_free_0))"));
+        assert!(assertions.contains(&format!("(define-fun {other} () (_ BitVec 1) (_ bv1 1))")));
+        assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
+
+    #[test]
+    fn preserves_conflicting_projected_constraints_for_the_solver() {
+        let mut formula = Formula::default();
+        let input = formula.fresh(Sort::Word(16));
+        let low = formula.extract(input, 3, 0);
+        let high = formula.extract(input, 7, 4);
+        let octet = formula.apply(Sort::Word(8), "concat", &[high, low]);
+        let zero = formula.bv(4, 0);
+        let low_zero = formula.equal(low, zero);
+        let one = formula.bv(8, 1);
+        let octet_one = formula.equal(octet, one);
+        let assumption = formula.and(&[low_zero, octet_one]);
+
+        let assertions = formula.specialize_assertions([assumption]);
+        assert!(assertions.contains("(declare-const v0 (_ BitVec 16))"));
+        assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
+    #[test]
+    fn rejects_u128_in_mixed_f80_integer_predicates() {
+        let mut formula = Formula::default();
+        let floating = Term::new(Kind("F80"), formula.fresh(Sort::Word(79)));
+        let wide = Term::new(Kind("U128"), formula.fresh(Sort::Word(128)));
+
+        assert!(formula.exact(floating, wide).is_err());
+        assert!(formula.exact(wide, floating).is_err());
+        assert!(formula.fits(floating, Kind("U128")).is_err());
+        assert!(formula.integral_word(floating, Kind("U128")).is_err());
+    }
 }

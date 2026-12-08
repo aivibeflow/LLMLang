@@ -1006,9 +1006,6 @@ fn put(
             ..
         } => {
             check_edit(baseline, Table::Contracts, previous, expected_hash)?;
-            if catalog.exact_layouts && !rules.is_empty() {
-                return Err(invalid("exact-layout function proof rules require the adopting verifier"));
-            }
             let mut canonical = BTreeMap::new();
             for rule in rules {
                 let content = canonical_rule(rule)?;
@@ -1128,7 +1125,7 @@ fn put(
                 }
                 if let Some(name) = super::builtin::find_builtin(source, |name| {
                     matches!(name, "builtin__to_f64_f16" | "builtin__to_f64_e5m2" | "builtin__to_f64_e4m3fn"
-                        | "builtin__sqrt_f16" | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn" | "builtin__sqrt_f32"
+                        | "builtin__sqrt_f16" | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn" | "builtin__sqrt_f32" | "builtin__sqrt_f64" | "builtin__sqrt_f80"
                         | "builtin__from_f64_f16" | "builtin__from_f64_e5m2" | "builtin__from_f64_e4m3fn" | "builtin__copysign_f80"
                         | "builtin__from_f64_f80" | "builtin__from_f32_f80" | "builtin__from_f16_f80"
                         | "builtin__from_e4m3fn_f80" | "builtin__from_e5m2_f80"
@@ -1472,7 +1469,7 @@ pub(crate) fn apply<'a>(
         if !exact && layout_operation {
             return Err(invalid("exact layout operations require the exact layouts edition"));
         }
-        if exact && !layout_operation && !matches!(operation, Operation::PutStructure { .. }
+        if exact && !layout_operation && !matches!(operation, Operation::PutStructure { .. } | Operation::PutStateContract { .. }
             | Operation::SetVersion { .. } | Operation::PinDependency { .. } | Operation::UnpinDependency { .. }
             | Operation::PutContract { .. } | Operation::PutFunction { .. } | Operation::PutInterface { .. }
             | Operation::PutExport { .. } | Operation::Bind { .. })
@@ -1844,10 +1841,11 @@ fn select_exact_structures(
 }
 
 pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Result<()> {
+    let state_declarations = llmlang_spg::state_contract::supports_declarations(&package.manifest.language_version);
     let mut rules = BTreeMap::<String, BTreeSet<String>>::new();
     for (key, row) in &package.tables["contract_rules"] {
         let contract = string(row, "contract_hash")?;
-        if structure_edition(package) && package.tables["contracts"].get(contract)
+        if state_declarations && package.tables["contracts"].get(contract)
             .is_some_and(|row| matches!(row["contract_kind"].as_str(), Some("structure" | "domain")))
         {
             // The graph resolves state types and checks the edition-specific identities.
@@ -1871,7 +1869,7 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             .insert(identity.into());
     }
     for (key, row) in &package.tables["contracts"] {
-        if structure_edition(package) && matches!(row["contract_kind"].as_str(), Some("structure" | "domain")) {
+        if state_declarations && matches!(row["contract_kind"].as_str(), Some("structure" | "domain")) {
             continue;
         }
         if string(row, "contract_hash")? != key

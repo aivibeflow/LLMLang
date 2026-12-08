@@ -1,0 +1,954 @@
+{
+    let source = bitcast::<F64, U64>(value);
+    let absolute = source & 0x7fffffffffffffffu64;
+    if absolute == 0u64 || source == 0x7ff0000000000000u64 { return value; }
+    if absolute > 0x7ff0000000000000u64 {
+        return bitcast::<U64, F64>(source | 0x0008000000000000u64);
+    }
+    if (source & 0x8000000000000000u64) != 0u64 {
+        return bitcast::<U64, F64>(0xfff8000000000000u64);
+    }
+
+    let exponent = source >> 52u64;
+    let state = if exponent != 0u64 {
+        (((exponent + 1023u64) >> 1u64) << 53u64)
+            | (((exponent ^ 1u64) & 1u64) << 52u64)
+            | (source & 0x000fffffffffffffu64)
+    } else {
+        { let __sqrt_archive_1_0: F64 = value
+; let value: F64 = __sqrt_archive_1_0; let __sqrt_archive_1_result: U64 = {
+    let source=bitcast::<F64, U64>(value);
+    // Encode the anchor fraction and parity with the final biased exponent.
+    let exponent = (source >> 52u64) & 0x7ffu64;
+    let state = if exponent != 0u64 {
+        (((exponent + 1023u64) >> 1u64) << 53u64)
+            | (((exponent ^ 1u64) & 1u64) << 52u64)
+            | (source & 0x000fffffffffffffu64)
+    } else {
+        if (source & 0xffffffc000000u64) != 0u64 {
+            if (source & 0xfff8000000000u64) != 0u64 {
+                if (source & 0xfe00000000000u64) != 0u64 {
+                    if (source & 0xf000000000000u64) != 0u64 {
+                        if (source & 0xc000000000000u64) != 0u64 {
+                            if (source & 0x8000000000000u64) != 0u64 {
+                                0x3ff0000000000000u64 | ((source << 1u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3fe0000000000000u64 | ((source << 2u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            if (source & 0xe000000000000u64) != 0u64 {
+                                0x3fd0000000000000u64 | ((source << 3u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3fc0000000000000u64 | ((source << 4u64) & 0xfffffffffffffu64)
+                            }
+                        }
+                    } else {
+                        if (source & 0xfc00000000000u64) != 0u64 {
+                            if (source & 0xf800000000000u64) != 0u64 {
+                                0x3fb0000000000000u64 | ((source << 5u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3fa0000000000000u64 | ((source << 6u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3f90000000000000u64 | ((source << 7u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                } else {
+                    if (source & 0xffc0000000000u64) != 0u64 {
+                        if (source & 0xff80000000000u64) != 0u64 {
+                            if (source & 0xff00000000000u64) != 0u64 {
+                                0x3f80000000000000u64 | ((source << 8u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3f70000000000000u64 | ((source << 9u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3f60000000000000u64 | ((source << 10u64) & 0xfffffffffffffu64)
+                        }
+                    } else {
+                        if (source & 0xfff0000000000u64) != 0u64 {
+                            if (source & 0xffe0000000000u64) != 0u64 {
+                                0x3f50000000000000u64 | ((source << 11u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3f40000000000000u64 | ((source << 12u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3f30000000000000u64 | ((source << 13u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                }
+            } else {
+                if (source & 0xfffff00000000u64) != 0u64 {
+                    if (source & 0xffff800000000u64) != 0u64 {
+                        if (source & 0xfffe000000000u64) != 0u64 {
+                            if (source & 0xfffc000000000u64) != 0u64 {
+                                0x3f20000000000000u64 | ((source << 14u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3f10000000000000u64 | ((source << 15u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            if (source & 0xffff000000000u64) != 0u64 {
+                                0x3f00000000000000u64 | ((source << 16u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3ef0000000000000u64 | ((source << 17u64) & 0xfffffffffffffu64)
+                            }
+                        }
+                    } else {
+                        if (source & 0xffffe00000000u64) != 0u64 {
+                            if (source & 0xffffc00000000u64) != 0u64 {
+                                0x3ee0000000000000u64 | ((source << 18u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3ed0000000000000u64 | ((source << 19u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3ec0000000000000u64 | ((source << 20u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                } else {
+                    if (source & 0xfffffe0000000u64) != 0u64 {
+                        if (source & 0xfffffc0000000u64) != 0u64 {
+                            if (source & 0xfffff80000000u64) != 0u64 {
+                                0x3eb0000000000000u64 | ((source << 21u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3ea0000000000000u64 | ((source << 22u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3e90000000000000u64 | ((source << 23u64) & 0xfffffffffffffu64)
+                        }
+                    } else {
+                        if (source & 0xffffff8000000u64) != 0u64 {
+                            if (source & 0xffffff0000000u64) != 0u64 {
+                                0x3e80000000000000u64 | ((source << 24u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3e70000000000000u64 | ((source << 25u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3e60000000000000u64 | ((source << 26u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                }
+            }
+        } else {
+            if (source & 0xfffffffffe000u64) != 0u64 {
+                if (source & 0xffffffff80000u64) != 0u64 {
+                    if (source & 0xfffffffc00000u64) != 0u64 {
+                        if (source & 0xfffffff000000u64) != 0u64 {
+                            if (source & 0xffffffe000000u64) != 0u64 {
+                                0x3e50000000000000u64 | ((source << 27u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3e40000000000000u64 | ((source << 28u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            if (source & 0xfffffff800000u64) != 0u64 {
+                                0x3e30000000000000u64 | ((source << 29u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3e20000000000000u64 | ((source << 30u64) & 0xfffffffffffffu64)
+                            }
+                        }
+                    } else {
+                        if (source & 0xffffffff00000u64) != 0u64 {
+                            if (source & 0xfffffffe00000u64) != 0u64 {
+                                0x3e10000000000000u64 | ((source << 31u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3e00000000000000u64 | ((source << 32u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3df0000000000000u64 | ((source << 33u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                } else {
+                    if (source & 0xfffffffff0000u64) != 0u64 {
+                        if (source & 0xffffffffe0000u64) != 0u64 {
+                            if (source & 0xffffffffc0000u64) != 0u64 {
+                                0x3de0000000000000u64 | ((source << 34u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3dd0000000000000u64 | ((source << 35u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3dc0000000000000u64 | ((source << 36u64) & 0xfffffffffffffu64)
+                        }
+                    } else {
+                        if (source & 0xfffffffffc000u64) != 0u64 {
+                            if (source & 0xfffffffff8000u64) != 0u64 {
+                                0x3db0000000000000u64 | ((source << 37u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3da0000000000000u64 | ((source << 38u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3d90000000000000u64 | ((source << 39u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                }
+            } else {
+                if (source & 0xfffffffffffc0u64) != 0u64 {
+                    if (source & 0xffffffffffe00u64) != 0u64 {
+                        if (source & 0xffffffffff800u64) != 0u64 {
+                            if (source & 0xffffffffff000u64) != 0u64 {
+                                0x3d80000000000000u64 | ((source << 40u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3d70000000000000u64 | ((source << 41u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            if (source & 0xffffffffffc00u64) != 0u64 {
+                                0x3d60000000000000u64 | ((source << 42u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3d50000000000000u64 | ((source << 43u64) & 0xfffffffffffffu64)
+                            }
+                        }
+                    } else {
+                        if (source & 0xfffffffffff80u64) != 0u64 {
+                            if (source & 0xfffffffffff00u64) != 0u64 {
+                                0x3d40000000000000u64 | ((source << 44u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3d30000000000000u64 | ((source << 45u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3d20000000000000u64 | ((source << 46u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                } else {
+                    if (source & 0xffffffffffff8u64) != 0u64 {
+                        if (source & 0xffffffffffff0u64) != 0u64 {
+                            if (source & 0xfffffffffffe0u64) != 0u64 {
+                                0x3d10000000000000u64 | ((source << 47u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3d00000000000000u64 | ((source << 48u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3cf0000000000000u64 | ((source << 49u64) & 0xfffffffffffffu64)
+                        }
+                    } else {
+                        if (source & 0xffffffffffffeu64) != 0u64 {
+                            if (source & 0xffffffffffffcu64) != 0u64 {
+                                0x3ce0000000000000u64 | ((source << 50u64) & 0xfffffffffffffu64)
+                            } else {
+                                0x3cd0000000000000u64 | ((source << 51u64) & 0xfffffffffffffu64)
+                            }
+                        } else {
+                            0x3cc0000000000000u64 | ((source << 52u64) & 0xfffffffffffffu64)
+                        }
+                    }
+                }
+            }
+        }
+    };
+    state
+}; __sqrt_archive_1_result }
+    };
+    let fraction = state & 0x000fffffffffffffu64;
+    let unit = if (state & 0x0010000000000000u64) != 0u64 {
+        { let __sqrt_archive_2_0: F64 = bitcast::<U64, F64>(fraction | 0x4000000000000000u64)
+; let value: F64 = __sqrt_archive_2_0; let __sqrt_archive_2_result: F64 = {
+    let source = bitcast::<F64, U64>(value);
+    let mantissa = (source & 4503599627370495u64) | 4503599627370496u64;
+    let significand = mantissa << 5u64;
+    let root_0 = 72057594037927936u64;
+    let remainder_0 = significand - root_0;
+    let doubled_1 = remainder_0 << 1u64;
+    let trial_1 = (root_0 << 1u64) + 36028797018963968u64;
+    let difference_1 = (doubled_1 | 576460752303423488u64) - trial_1;
+    let hit_1 = difference_1 & 288230376151711744u64 == 0u64;
+    let root_1 = if hit_1 { root_0 | 36028797018963968u64 } else { root_0 };
+    let remainder_1 = (if hit_1 { difference_1 } else { doubled_1 }) & 288230376151711743u64;
+    let doubled_2 = remainder_1 << 1u64;
+    let trial_2 = (root_1 << 1u64) + 18014398509481984u64;
+    let difference_2 = (doubled_2 | 576460752303423488u64) - trial_2;
+    let hit_2 = difference_2 & 288230376151711744u64 == 0u64;
+    let root_2 = if hit_2 { root_1 | 18014398509481984u64 } else { root_1 };
+    let remainder_2 = (if hit_2 { difference_2 } else { doubled_2 }) & 288230376151711743u64;
+    let doubled_3 = remainder_2 << 1u64;
+    let trial_3 = (root_2 << 1u64) + 9007199254740992u64;
+    let difference_3 = (doubled_3 | 576460752303423488u64) - trial_3;
+    let hit_3 = difference_3 & 288230376151711744u64 == 0u64;
+    let root_3 = if hit_3 { root_2 | 9007199254740992u64 } else { root_2 };
+    let remainder_3 = (if hit_3 { difference_3 } else { doubled_3 }) & 288230376151711743u64;
+    let doubled_4 = remainder_3 << 1u64;
+    let trial_4 = (root_3 << 1u64) + 4503599627370496u64;
+    let difference_4 = (doubled_4 | 576460752303423488u64) - trial_4;
+    let hit_4 = difference_4 & 288230376151711744u64 == 0u64;
+    let root_4 = if hit_4 { root_3 | 4503599627370496u64 } else { root_3 };
+    let remainder_4 = (if hit_4 { difference_4 } else { doubled_4 }) & 288230376151711743u64;
+    let doubled_5 = remainder_4 << 1u64;
+    let trial_5 = (root_4 << 1u64) + 2251799813685248u64;
+    let difference_5 = (doubled_5 | 576460752303423488u64) - trial_5;
+    let hit_5 = difference_5 & 288230376151711744u64 == 0u64;
+    let root_5 = if hit_5 { root_4 | 2251799813685248u64 } else { root_4 };
+    let remainder_5 = (if hit_5 { difference_5 } else { doubled_5 }) & 288230376151711743u64;
+    let doubled_6 = remainder_5 << 1u64;
+    let trial_6 = (root_5 << 1u64) + 1125899906842624u64;
+    let difference_6 = (doubled_6 | 576460752303423488u64) - trial_6;
+    let hit_6 = difference_6 & 288230376151711744u64 == 0u64;
+    let root_6 = if hit_6 { root_5 | 1125899906842624u64 } else { root_5 };
+    let remainder_6 = (if hit_6 { difference_6 } else { doubled_6 }) & 288230376151711743u64;
+    let doubled_7 = remainder_6 << 1u64;
+    let trial_7 = (root_6 << 1u64) + 562949953421312u64;
+    let difference_7 = (doubled_7 | 576460752303423488u64) - trial_7;
+    let hit_7 = difference_7 & 288230376151711744u64 == 0u64;
+    let root_7 = if hit_7 { root_6 | 562949953421312u64 } else { root_6 };
+    let remainder_7 = (if hit_7 { difference_7 } else { doubled_7 }) & 288230376151711743u64;
+    let doubled_8 = remainder_7 << 1u64;
+    let trial_8 = (root_7 << 1u64) + 281474976710656u64;
+    let difference_8 = (doubled_8 | 576460752303423488u64) - trial_8;
+    let hit_8 = difference_8 & 288230376151711744u64 == 0u64;
+    let root_8 = if hit_8 { root_7 | 281474976710656u64 } else { root_7 };
+    let remainder_8 = (if hit_8 { difference_8 } else { doubled_8 }) & 288230376151711743u64;
+    let doubled_9 = remainder_8 << 1u64;
+    let trial_9 = (root_8 << 1u64) + 140737488355328u64;
+    let difference_9 = (doubled_9 | 576460752303423488u64) - trial_9;
+    let hit_9 = difference_9 & 288230376151711744u64 == 0u64;
+    let root_9 = if hit_9 { root_8 | 140737488355328u64 } else { root_8 };
+    let remainder_9 = (if hit_9 { difference_9 } else { doubled_9 }) & 288230376151711743u64;
+    let doubled_10 = remainder_9 << 1u64;
+    let trial_10 = (root_9 << 1u64) + 70368744177664u64;
+    let difference_10 = (doubled_10 | 576460752303423488u64) - trial_10;
+    let hit_10 = difference_10 & 288230376151711744u64 == 0u64;
+    let root_10 = if hit_10 { root_9 | 70368744177664u64 } else { root_9 };
+    let remainder_10 = (if hit_10 { difference_10 } else { doubled_10 }) & 288230376151711743u64;
+    let doubled_11 = remainder_10 << 1u64;
+    let trial_11 = (root_10 << 1u64) + 35184372088832u64;
+    let difference_11 = (doubled_11 | 576460752303423488u64) - trial_11;
+    let hit_11 = difference_11 & 288230376151711744u64 == 0u64;
+    let root_11 = if hit_11 { root_10 | 35184372088832u64 } else { root_10 };
+    let remainder_11 = (if hit_11 { difference_11 } else { doubled_11 }) & 288230376151711743u64;
+    let doubled_12 = remainder_11 << 1u64;
+    let trial_12 = (root_11 << 1u64) + 17592186044416u64;
+    let difference_12 = (doubled_12 | 576460752303423488u64) - trial_12;
+    let hit_12 = difference_12 & 288230376151711744u64 == 0u64;
+    let root_12 = if hit_12 { root_11 | 17592186044416u64 } else { root_11 };
+    let remainder_12 = (if hit_12 { difference_12 } else { doubled_12 }) & 288230376151711743u64;
+    let doubled_13 = remainder_12 << 1u64;
+    let trial_13 = (root_12 << 1u64) + 8796093022208u64;
+    let difference_13 = (doubled_13 | 576460752303423488u64) - trial_13;
+    let hit_13 = difference_13 & 288230376151711744u64 == 0u64;
+    let root_13 = if hit_13 { root_12 | 8796093022208u64 } else { root_12 };
+    let remainder_13 = (if hit_13 { difference_13 } else { doubled_13 }) & 288230376151711743u64;
+    let doubled_14 = remainder_13 << 1u64;
+    let trial_14 = (root_13 << 1u64) + 4398046511104u64;
+    let difference_14 = (doubled_14 | 576460752303423488u64) - trial_14;
+    let hit_14 = difference_14 & 288230376151711744u64 == 0u64;
+    let root_14 = if hit_14 { root_13 | 4398046511104u64 } else { root_13 };
+    let remainder_14 = (if hit_14 { difference_14 } else { doubled_14 }) & 288230376151711743u64;
+    let doubled_15 = remainder_14 << 1u64;
+    let trial_15 = (root_14 << 1u64) + 2199023255552u64;
+    let difference_15 = (doubled_15 | 576460752303423488u64) - trial_15;
+    let hit_15 = difference_15 & 288230376151711744u64 == 0u64;
+    let root_15 = if hit_15 { root_14 | 2199023255552u64 } else { root_14 };
+    let remainder_15 = (if hit_15 { difference_15 } else { doubled_15 }) & 288230376151711743u64;
+    let doubled_16 = remainder_15 << 1u64;
+    let trial_16 = (root_15 << 1u64) + 1099511627776u64;
+    let difference_16 = (doubled_16 | 576460752303423488u64) - trial_16;
+    let hit_16 = difference_16 & 288230376151711744u64 == 0u64;
+    let root_16 = if hit_16 { root_15 | 1099511627776u64 } else { root_15 };
+    let remainder_16 = (if hit_16 { difference_16 } else { doubled_16 }) & 288230376151711743u64;
+    let doubled_17 = remainder_16 << 1u64;
+    let trial_17 = (root_16 << 1u64) + 549755813888u64;
+    let difference_17 = (doubled_17 | 576460752303423488u64) - trial_17;
+    let hit_17 = difference_17 & 288230376151711744u64 == 0u64;
+    let root_17 = if hit_17 { root_16 | 549755813888u64 } else { root_16 };
+    let remainder_17 = (if hit_17 { difference_17 } else { doubled_17 }) & 288230376151711743u64;
+    let doubled_18 = remainder_17 << 1u64;
+    let trial_18 = (root_17 << 1u64) + 274877906944u64;
+    let difference_18 = (doubled_18 | 576460752303423488u64) - trial_18;
+    let hit_18 = difference_18 & 288230376151711744u64 == 0u64;
+    let root_18 = if hit_18 { root_17 | 274877906944u64 } else { root_17 };
+    let remainder_18 = (if hit_18 { difference_18 } else { doubled_18 }) & 288230376151711743u64;
+    let doubled_19 = remainder_18 << 1u64;
+    let trial_19 = (root_18 << 1u64) + 137438953472u64;
+    let difference_19 = (doubled_19 | 576460752303423488u64) - trial_19;
+    let hit_19 = difference_19 & 288230376151711744u64 == 0u64;
+    let root_19 = if hit_19 { root_18 | 137438953472u64 } else { root_18 };
+    let remainder_19 = (if hit_19 { difference_19 } else { doubled_19 }) & 288230376151711743u64;
+    let doubled_20 = remainder_19 << 1u64;
+    let trial_20 = (root_19 << 1u64) + 68719476736u64;
+    let difference_20 = (doubled_20 | 576460752303423488u64) - trial_20;
+    let hit_20 = difference_20 & 288230376151711744u64 == 0u64;
+    let root_20 = if hit_20 { root_19 | 68719476736u64 } else { root_19 };
+    let remainder_20 = (if hit_20 { difference_20 } else { doubled_20 }) & 288230376151711743u64;
+    let doubled_21 = remainder_20 << 1u64;
+    let trial_21 = (root_20 << 1u64) + 34359738368u64;
+    let difference_21 = (doubled_21 | 576460752303423488u64) - trial_21;
+    let hit_21 = difference_21 & 288230376151711744u64 == 0u64;
+    let root_21 = if hit_21 { root_20 | 34359738368u64 } else { root_20 };
+    let remainder_21 = (if hit_21 { difference_21 } else { doubled_21 }) & 288230376151711743u64;
+    let doubled_22 = remainder_21 << 1u64;
+    let trial_22 = (root_21 << 1u64) + 17179869184u64;
+    let difference_22 = (doubled_22 | 576460752303423488u64) - trial_22;
+    let hit_22 = difference_22 & 288230376151711744u64 == 0u64;
+    let root_22 = if hit_22 { root_21 | 17179869184u64 } else { root_21 };
+    let remainder_22 = (if hit_22 { difference_22 } else { doubled_22 }) & 288230376151711743u64;
+    let doubled_23 = remainder_22 << 1u64;
+    let trial_23 = (root_22 << 1u64) + 8589934592u64;
+    let difference_23 = (doubled_23 | 576460752303423488u64) - trial_23;
+    let hit_23 = difference_23 & 288230376151711744u64 == 0u64;
+    let root_23 = if hit_23 { root_22 | 8589934592u64 } else { root_22 };
+    let remainder_23 = (if hit_23 { difference_23 } else { doubled_23 }) & 288230376151711743u64;
+    let doubled_24 = remainder_23 << 1u64;
+    let trial_24 = (root_23 << 1u64) + 4294967296u64;
+    let difference_24 = (doubled_24 | 576460752303423488u64) - trial_24;
+    let hit_24 = difference_24 & 288230376151711744u64 == 0u64;
+    let root_24 = if hit_24 { root_23 | 4294967296u64 } else { root_23 };
+    let remainder_24 = (if hit_24 { difference_24 } else { doubled_24 }) & 288230376151711743u64;
+    let doubled_25 = remainder_24 << 1u64;
+    let trial_25 = (root_24 << 1u64) + 2147483648u64;
+    let difference_25 = (doubled_25 | 576460752303423488u64) - trial_25;
+    let hit_25 = difference_25 & 288230376151711744u64 == 0u64;
+    let root_25 = if hit_25 { root_24 | 2147483648u64 } else { root_24 };
+    let remainder_25 = (if hit_25 { difference_25 } else { doubled_25 }) & 288230376151711743u64;
+    let doubled_26 = remainder_25 << 1u64;
+    let trial_26 = (root_25 << 1u64) + 1073741824u64;
+    let difference_26 = (doubled_26 | 576460752303423488u64) - trial_26;
+    let hit_26 = difference_26 & 288230376151711744u64 == 0u64;
+    let root_26 = if hit_26 { root_25 | 1073741824u64 } else { root_25 };
+    let remainder_26 = (if hit_26 { difference_26 } else { doubled_26 }) & 288230376151711743u64;
+    let doubled_27 = remainder_26 << 1u64;
+    let trial_27 = (root_26 << 1u64) + 536870912u64;
+    let difference_27 = (doubled_27 | 576460752303423488u64) - trial_27;
+    let hit_27 = difference_27 & 288230376151711744u64 == 0u64;
+    let root_27 = if hit_27 { root_26 | 536870912u64 } else { root_26 };
+    let remainder_27 = (if hit_27 { difference_27 } else { doubled_27 }) & 288230376151711743u64;
+    let doubled_28 = remainder_27 << 1u64;
+    let trial_28 = (root_27 << 1u64) + 268435456u64;
+    let difference_28 = (doubled_28 | 576460752303423488u64) - trial_28;
+    let hit_28 = difference_28 & 288230376151711744u64 == 0u64;
+    let root_28 = if hit_28 { root_27 | 268435456u64 } else { root_27 };
+    let remainder_28 = (if hit_28 { difference_28 } else { doubled_28 }) & 288230376151711743u64;
+    let doubled_29 = remainder_28 << 1u64;
+    let trial_29 = (root_28 << 1u64) + 134217728u64;
+    let difference_29 = (doubled_29 | 576460752303423488u64) - trial_29;
+    let hit_29 = difference_29 & 288230376151711744u64 == 0u64;
+    let root_29 = if hit_29 { root_28 | 134217728u64 } else { root_28 };
+    let remainder_29 = (if hit_29 { difference_29 } else { doubled_29 }) & 288230376151711743u64;
+    let doubled_30 = remainder_29 << 1u64;
+    let trial_30 = (root_29 << 1u64) + 67108864u64;
+    let difference_30 = (doubled_30 | 576460752303423488u64) - trial_30;
+    let hit_30 = difference_30 & 288230376151711744u64 == 0u64;
+    let root_30 = if hit_30 { root_29 | 67108864u64 } else { root_29 };
+    let remainder_30 = (if hit_30 { difference_30 } else { doubled_30 }) & 288230376151711743u64;
+    let doubled_31 = remainder_30 << 1u64;
+    let trial_31 = (root_30 << 1u64) + 33554432u64;
+    let difference_31 = (doubled_31 | 576460752303423488u64) - trial_31;
+    let hit_31 = difference_31 & 288230376151711744u64 == 0u64;
+    let root_31 = if hit_31 { root_30 | 33554432u64 } else { root_30 };
+    let remainder_31 = (if hit_31 { difference_31 } else { doubled_31 }) & 288230376151711743u64;
+    let doubled_32 = remainder_31 << 1u64;
+    let trial_32 = (root_31 << 1u64) + 16777216u64;
+    let difference_32 = (doubled_32 | 576460752303423488u64) - trial_32;
+    let hit_32 = difference_32 & 288230376151711744u64 == 0u64;
+    let root_32 = if hit_32 { root_31 | 16777216u64 } else { root_31 };
+    let remainder_32 = (if hit_32 { difference_32 } else { doubled_32 }) & 288230376151711743u64;
+    let doubled_33 = remainder_32 << 1u64;
+    let trial_33 = (root_32 << 1u64) + 8388608u64;
+    let difference_33 = (doubled_33 | 576460752303423488u64) - trial_33;
+    let hit_33 = difference_33 & 288230376151711744u64 == 0u64;
+    let root_33 = if hit_33 { root_32 | 8388608u64 } else { root_32 };
+    let remainder_33 = (if hit_33 { difference_33 } else { doubled_33 }) & 288230376151711743u64;
+    let doubled_34 = remainder_33 << 1u64;
+    let trial_34 = (root_33 << 1u64) + 4194304u64;
+    let difference_34 = (doubled_34 | 576460752303423488u64) - trial_34;
+    let hit_34 = difference_34 & 288230376151711744u64 == 0u64;
+    let root_34 = if hit_34 { root_33 | 4194304u64 } else { root_33 };
+    let remainder_34 = (if hit_34 { difference_34 } else { doubled_34 }) & 288230376151711743u64;
+    let doubled_35 = remainder_34 << 1u64;
+    let trial_35 = (root_34 << 1u64) + 2097152u64;
+    let difference_35 = (doubled_35 | 576460752303423488u64) - trial_35;
+    let hit_35 = difference_35 & 288230376151711744u64 == 0u64;
+    let root_35 = if hit_35 { root_34 | 2097152u64 } else { root_34 };
+    let remainder_35 = (if hit_35 { difference_35 } else { doubled_35 }) & 288230376151711743u64;
+    let doubled_36 = remainder_35 << 1u64;
+    let trial_36 = (root_35 << 1u64) + 1048576u64;
+    let difference_36 = (doubled_36 | 576460752303423488u64) - trial_36;
+    let hit_36 = difference_36 & 288230376151711744u64 == 0u64;
+    let root_36 = if hit_36 { root_35 | 1048576u64 } else { root_35 };
+    let remainder_36 = (if hit_36 { difference_36 } else { doubled_36 }) & 288230376151711743u64;
+    let doubled_37 = remainder_36 << 1u64;
+    let trial_37 = (root_36 << 1u64) + 524288u64;
+    let difference_37 = (doubled_37 | 576460752303423488u64) - trial_37;
+    let hit_37 = difference_37 & 288230376151711744u64 == 0u64;
+    let root_37 = if hit_37 { root_36 | 524288u64 } else { root_36 };
+    let remainder_37 = (if hit_37 { difference_37 } else { doubled_37 }) & 288230376151711743u64;
+    let doubled_38 = remainder_37 << 1u64;
+    let trial_38 = (root_37 << 1u64) + 262144u64;
+    let difference_38 = (doubled_38 | 576460752303423488u64) - trial_38;
+    let hit_38 = difference_38 & 288230376151711744u64 == 0u64;
+    let root_38 = if hit_38 { root_37 | 262144u64 } else { root_37 };
+    let remainder_38 = (if hit_38 { difference_38 } else { doubled_38 }) & 288230376151711743u64;
+    let doubled_39 = remainder_38 << 1u64;
+    let trial_39 = (root_38 << 1u64) + 131072u64;
+    let difference_39 = (doubled_39 | 576460752303423488u64) - trial_39;
+    let hit_39 = difference_39 & 288230376151711744u64 == 0u64;
+    let root_39 = if hit_39 { root_38 | 131072u64 } else { root_38 };
+    let remainder_39 = (if hit_39 { difference_39 } else { doubled_39 }) & 288230376151711743u64;
+    let doubled_40 = remainder_39 << 1u64;
+    let trial_40 = (root_39 << 1u64) + 65536u64;
+    let difference_40 = (doubled_40 | 576460752303423488u64) - trial_40;
+    let hit_40 = difference_40 & 288230376151711744u64 == 0u64;
+    let root_40 = if hit_40 { root_39 | 65536u64 } else { root_39 };
+    let remainder_40 = (if hit_40 { difference_40 } else { doubled_40 }) & 288230376151711743u64;
+    let doubled_41 = remainder_40 << 1u64;
+    let trial_41 = (root_40 << 1u64) + 32768u64;
+    let difference_41 = (doubled_41 | 576460752303423488u64) - trial_41;
+    let hit_41 = difference_41 & 288230376151711744u64 == 0u64;
+    let root_41 = if hit_41 { root_40 | 32768u64 } else { root_40 };
+    let remainder_41 = (if hit_41 { difference_41 } else { doubled_41 }) & 288230376151711743u64;
+    let doubled_42 = remainder_41 << 1u64;
+    let trial_42 = (root_41 << 1u64) + 16384u64;
+    let difference_42 = (doubled_42 | 576460752303423488u64) - trial_42;
+    let hit_42 = difference_42 & 288230376151711744u64 == 0u64;
+    let root_42 = if hit_42 { root_41 | 16384u64 } else { root_41 };
+    let remainder_42 = (if hit_42 { difference_42 } else { doubled_42 }) & 288230376151711743u64;
+    let doubled_43 = remainder_42 << 1u64;
+    let trial_43 = (root_42 << 1u64) + 8192u64;
+    let difference_43 = (doubled_43 | 576460752303423488u64) - trial_43;
+    let hit_43 = difference_43 & 288230376151711744u64 == 0u64;
+    let root_43 = if hit_43 { root_42 | 8192u64 } else { root_42 };
+    let remainder_43 = (if hit_43 { difference_43 } else { doubled_43 }) & 288230376151711743u64;
+    let doubled_44 = remainder_43 << 1u64;
+    let trial_44 = (root_43 << 1u64) + 4096u64;
+    let difference_44 = (doubled_44 | 576460752303423488u64) - trial_44;
+    let hit_44 = difference_44 & 288230376151711744u64 == 0u64;
+    let root_44 = if hit_44 { root_43 | 4096u64 } else { root_43 };
+    let remainder_44 = (if hit_44 { difference_44 } else { doubled_44 }) & 288230376151711743u64;
+    let doubled_45 = remainder_44 << 1u64;
+    let trial_45 = (root_44 << 1u64) + 2048u64;
+    let difference_45 = (doubled_45 | 576460752303423488u64) - trial_45;
+    let hit_45 = difference_45 & 288230376151711744u64 == 0u64;
+    let root_45 = if hit_45 { root_44 | 2048u64 } else { root_44 };
+    let remainder_45 = (if hit_45 { difference_45 } else { doubled_45 }) & 288230376151711743u64;
+    let doubled_46 = remainder_45 << 1u64;
+    let trial_46 = (root_45 << 1u64) + 1024u64;
+    let difference_46 = (doubled_46 | 576460752303423488u64) - trial_46;
+    let hit_46 = difference_46 & 288230376151711744u64 == 0u64;
+    let root_46 = if hit_46 { root_45 | 1024u64 } else { root_45 };
+    let remainder_46 = (if hit_46 { difference_46 } else { doubled_46 }) & 288230376151711743u64;
+    let doubled_47 = remainder_46 << 1u64;
+    let trial_47 = (root_46 << 1u64) + 512u64;
+    let difference_47 = (doubled_47 | 576460752303423488u64) - trial_47;
+    let hit_47 = difference_47 & 288230376151711744u64 == 0u64;
+    let root_47 = if hit_47 { root_46 | 512u64 } else { root_46 };
+    let remainder_47 = (if hit_47 { difference_47 } else { doubled_47 }) & 288230376151711743u64;
+    let doubled_48 = remainder_47 << 1u64;
+    let trial_48 = (root_47 << 1u64) + 256u64;
+    let difference_48 = (doubled_48 | 576460752303423488u64) - trial_48;
+    let hit_48 = difference_48 & 288230376151711744u64 == 0u64;
+    let root_48 = if hit_48 { root_47 | 256u64 } else { root_47 };
+    let remainder_48 = (if hit_48 { difference_48 } else { doubled_48 }) & 288230376151711743u64;
+    let doubled_49 = remainder_48 << 1u64;
+    let trial_49 = (root_48 << 1u64) + 128u64;
+    let difference_49 = (doubled_49 | 576460752303423488u64) - trial_49;
+    let hit_49 = difference_49 & 288230376151711744u64 == 0u64;
+    let root_49 = if hit_49 { root_48 | 128u64 } else { root_48 };
+    let remainder_49 = (if hit_49 { difference_49 } else { doubled_49 }) & 288230376151711743u64;
+    let doubled_50 = remainder_49 << 1u64;
+    let trial_50 = (root_49 << 1u64) + 64u64;
+    let difference_50 = (doubled_50 | 576460752303423488u64) - trial_50;
+    let hit_50 = difference_50 & 288230376151711744u64 == 0u64;
+    let root_50 = if hit_50 { root_49 | 64u64 } else { root_49 };
+    let remainder_50 = (if hit_50 { difference_50 } else { doubled_50 }) & 288230376151711743u64;
+    let doubled_51 = remainder_50 << 1u64;
+    let trial_51 = (root_50 << 1u64) + 32u64;
+    let difference_51 = (doubled_51 | 576460752303423488u64) - trial_51;
+    let hit_51 = difference_51 & 288230376151711744u64 == 0u64;
+    let root_51 = if hit_51 { root_50 | 32u64 } else { root_50 };
+    let remainder_51 = (if hit_51 { difference_51 } else { doubled_51 }) & 288230376151711743u64;
+    let doubled_52 = remainder_51 << 1u64;
+    let trial_52 = (root_51 << 1u64) + 16u64;
+    let difference_52 = (doubled_52 | 576460752303423488u64) - trial_52;
+    let hit_52 = difference_52 & 288230376151711744u64 == 0u64;
+    let root_52 = if hit_52 { root_51 | 16u64 } else { root_51 };
+    let remainder_52 = (if hit_52 { difference_52 } else { doubled_52 }) & 288230376151711743u64;
+    let doubled_53 = remainder_52 << 1u64;
+    let trial_53 = (root_52 << 1u64) + 8u64;
+    let difference_53 = (doubled_53 | 576460752303423488u64) - trial_53;
+    let hit_53 = difference_53 & 288230376151711744u64 == 0u64;
+    let root_53 = if hit_53 { root_52 | 8u64 } else { root_52 };
+    let remainder_53 = (if hit_53 { difference_53 } else { doubled_53 }) & 288230376151711743u64;
+    let doubled_54 = remainder_53 << 1u64;
+    let trial_54 = (root_53 << 1u64) + 4u64;
+    let difference_54 = (doubled_54 | 576460752303423488u64) - trial_54;
+    let hit_54 = difference_54 & 288230376151711744u64 == 0u64;
+    let root_54 = if hit_54 { root_53 | 4u64 } else { root_53 };
+    let remainder_54 = (if hit_54 { difference_54 } else { doubled_54 }) & 288230376151711743u64;
+    let doubled_55 = remainder_54 << 1u64;
+    let trial_55 = (root_54 << 1u64) + 2u64;
+    let difference_55 = (doubled_55 | 576460752303423488u64) - trial_55;
+    let hit_55 = difference_55 & 288230376151711744u64 == 0u64;
+    let root_55 = if hit_55 { root_54 | 2u64 } else { root_54 };
+    let remainder_55 = (if hit_55 { difference_55 } else { doubled_55 }) & 288230376151711743u64;
+    let doubled_56 = remainder_55 << 1u64;
+    let trial_56 = (root_55 << 1u64) + 1u64;
+    let difference_56 = (doubled_56 | 576460752303423488u64) - trial_56;
+    let hit_56 = difference_56 & 288230376151711744u64 == 0u64;
+    let root_56 = if hit_56 { root_55 | 1u64 } else { root_55 };
+    let remainder_56 = (if hit_56 { difference_56 } else { doubled_56 }) & 288230376151711743u64;
+    let sticky = if remainder_56 == 0u64 {root_56 & 1u64} else {1u64};
+    let retained = (root_56 >> 1u64) | sticky;
+    let truncated = retained >> 3u64;
+    let bump = (retained & 4u64) != 0u64 && ((retained & 3u64) != 0u64 || (truncated & 1u64) != 0u64);
+    let rounded = if bump { truncated + 1u64 } else { truncated };
+    let out_exp = 1023u64;
+    let encoding = (out_exp << 52u64) + rounded - 4503599627370496u64;
+    bitcast::<U64, F64>(encoding)
+}
+; __sqrt_archive_2_result }
+    } else {
+        { let __sqrt_archive_3_0: F64 = bitcast::<U64, F64>(fraction | 0x3ff0000000000000u64)
+; let value: F64 = __sqrt_archive_3_0; let __sqrt_archive_3_result: F64 = {
+    let source = bitcast::<F64, U64>(value);
+    let mantissa = (source & 4503599627370495u64) | 4503599627370496u64;
+    let significand = mantissa << 4u64;
+    let root_0 = 72057594037927936u64;
+    let remainder_0 = significand - root_0;
+    let doubled_1 = remainder_0 << 1u64;
+    let trial_1 = (root_0 << 1u64) + 36028797018963968u64;
+    let difference_1 = (doubled_1 | 576460752303423488u64) - trial_1;
+    let hit_1 = difference_1 & 288230376151711744u64 == 0u64;
+    let root_1 = if hit_1 { root_0 | 36028797018963968u64 } else { root_0 };
+    let remainder_1 = (if hit_1 { difference_1 } else { doubled_1 }) & 288230376151711743u64;
+    let doubled_2 = remainder_1 << 1u64;
+    let trial_2 = (root_1 << 1u64) + 18014398509481984u64;
+    let difference_2 = (doubled_2 | 576460752303423488u64) - trial_2;
+    let hit_2 = difference_2 & 288230376151711744u64 == 0u64;
+    let root_2 = if hit_2 { root_1 | 18014398509481984u64 } else { root_1 };
+    let remainder_2 = (if hit_2 { difference_2 } else { doubled_2 }) & 288230376151711743u64;
+    let doubled_3 = remainder_2 << 1u64;
+    let trial_3 = (root_2 << 1u64) + 9007199254740992u64;
+    let difference_3 = (doubled_3 | 576460752303423488u64) - trial_3;
+    let hit_3 = difference_3 & 288230376151711744u64 == 0u64;
+    let root_3 = if hit_3 { root_2 | 9007199254740992u64 } else { root_2 };
+    let remainder_3 = (if hit_3 { difference_3 } else { doubled_3 }) & 288230376151711743u64;
+    let doubled_4 = remainder_3 << 1u64;
+    let trial_4 = (root_3 << 1u64) + 4503599627370496u64;
+    let difference_4 = (doubled_4 | 576460752303423488u64) - trial_4;
+    let hit_4 = difference_4 & 288230376151711744u64 == 0u64;
+    let root_4 = if hit_4 { root_3 | 4503599627370496u64 } else { root_3 };
+    let remainder_4 = (if hit_4 { difference_4 } else { doubled_4 }) & 288230376151711743u64;
+    let doubled_5 = remainder_4 << 1u64;
+    let trial_5 = (root_4 << 1u64) + 2251799813685248u64;
+    let difference_5 = (doubled_5 | 576460752303423488u64) - trial_5;
+    let hit_5 = difference_5 & 288230376151711744u64 == 0u64;
+    let root_5 = if hit_5 { root_4 | 2251799813685248u64 } else { root_4 };
+    let remainder_5 = (if hit_5 { difference_5 } else { doubled_5 }) & 288230376151711743u64;
+    let doubled_6 = remainder_5 << 1u64;
+    let trial_6 = (root_5 << 1u64) + 1125899906842624u64;
+    let difference_6 = (doubled_6 | 576460752303423488u64) - trial_6;
+    let hit_6 = difference_6 & 288230376151711744u64 == 0u64;
+    let root_6 = if hit_6 { root_5 | 1125899906842624u64 } else { root_5 };
+    let remainder_6 = (if hit_6 { difference_6 } else { doubled_6 }) & 288230376151711743u64;
+    let doubled_7 = remainder_6 << 1u64;
+    let trial_7 = (root_6 << 1u64) + 562949953421312u64;
+    let difference_7 = (doubled_7 | 576460752303423488u64) - trial_7;
+    let hit_7 = difference_7 & 288230376151711744u64 == 0u64;
+    let root_7 = if hit_7 { root_6 | 562949953421312u64 } else { root_6 };
+    let remainder_7 = (if hit_7 { difference_7 } else { doubled_7 }) & 288230376151711743u64;
+    let doubled_8 = remainder_7 << 1u64;
+    let trial_8 = (root_7 << 1u64) + 281474976710656u64;
+    let difference_8 = (doubled_8 | 576460752303423488u64) - trial_8;
+    let hit_8 = difference_8 & 288230376151711744u64 == 0u64;
+    let root_8 = if hit_8 { root_7 | 281474976710656u64 } else { root_7 };
+    let remainder_8 = (if hit_8 { difference_8 } else { doubled_8 }) & 288230376151711743u64;
+    let doubled_9 = remainder_8 << 1u64;
+    let trial_9 = (root_8 << 1u64) + 140737488355328u64;
+    let difference_9 = (doubled_9 | 576460752303423488u64) - trial_9;
+    let hit_9 = difference_9 & 288230376151711744u64 == 0u64;
+    let root_9 = if hit_9 { root_8 | 140737488355328u64 } else { root_8 };
+    let remainder_9 = (if hit_9 { difference_9 } else { doubled_9 }) & 288230376151711743u64;
+    let doubled_10 = remainder_9 << 1u64;
+    let trial_10 = (root_9 << 1u64) + 70368744177664u64;
+    let difference_10 = (doubled_10 | 576460752303423488u64) - trial_10;
+    let hit_10 = difference_10 & 288230376151711744u64 == 0u64;
+    let root_10 = if hit_10 { root_9 | 70368744177664u64 } else { root_9 };
+    let remainder_10 = (if hit_10 { difference_10 } else { doubled_10 }) & 288230376151711743u64;
+    let doubled_11 = remainder_10 << 1u64;
+    let trial_11 = (root_10 << 1u64) + 35184372088832u64;
+    let difference_11 = (doubled_11 | 576460752303423488u64) - trial_11;
+    let hit_11 = difference_11 & 288230376151711744u64 == 0u64;
+    let root_11 = if hit_11 { root_10 | 35184372088832u64 } else { root_10 };
+    let remainder_11 = (if hit_11 { difference_11 } else { doubled_11 }) & 288230376151711743u64;
+    let doubled_12 = remainder_11 << 1u64;
+    let trial_12 = (root_11 << 1u64) + 17592186044416u64;
+    let difference_12 = (doubled_12 | 576460752303423488u64) - trial_12;
+    let hit_12 = difference_12 & 288230376151711744u64 == 0u64;
+    let root_12 = if hit_12 { root_11 | 17592186044416u64 } else { root_11 };
+    let remainder_12 = (if hit_12 { difference_12 } else { doubled_12 }) & 288230376151711743u64;
+    let doubled_13 = remainder_12 << 1u64;
+    let trial_13 = (root_12 << 1u64) + 8796093022208u64;
+    let difference_13 = (doubled_13 | 576460752303423488u64) - trial_13;
+    let hit_13 = difference_13 & 288230376151711744u64 == 0u64;
+    let root_13 = if hit_13 { root_12 | 8796093022208u64 } else { root_12 };
+    let remainder_13 = (if hit_13 { difference_13 } else { doubled_13 }) & 288230376151711743u64;
+    let doubled_14 = remainder_13 << 1u64;
+    let trial_14 = (root_13 << 1u64) + 4398046511104u64;
+    let difference_14 = (doubled_14 | 576460752303423488u64) - trial_14;
+    let hit_14 = difference_14 & 288230376151711744u64 == 0u64;
+    let root_14 = if hit_14 { root_13 | 4398046511104u64 } else { root_13 };
+    let remainder_14 = (if hit_14 { difference_14 } else { doubled_14 }) & 288230376151711743u64;
+    let doubled_15 = remainder_14 << 1u64;
+    let trial_15 = (root_14 << 1u64) + 2199023255552u64;
+    let difference_15 = (doubled_15 | 576460752303423488u64) - trial_15;
+    let hit_15 = difference_15 & 288230376151711744u64 == 0u64;
+    let root_15 = if hit_15 { root_14 | 2199023255552u64 } else { root_14 };
+    let remainder_15 = (if hit_15 { difference_15 } else { doubled_15 }) & 288230376151711743u64;
+    let doubled_16 = remainder_15 << 1u64;
+    let trial_16 = (root_15 << 1u64) + 1099511627776u64;
+    let difference_16 = (doubled_16 | 576460752303423488u64) - trial_16;
+    let hit_16 = difference_16 & 288230376151711744u64 == 0u64;
+    let root_16 = if hit_16 { root_15 | 1099511627776u64 } else { root_15 };
+    let remainder_16 = (if hit_16 { difference_16 } else { doubled_16 }) & 288230376151711743u64;
+    let doubled_17 = remainder_16 << 1u64;
+    let trial_17 = (root_16 << 1u64) + 549755813888u64;
+    let difference_17 = (doubled_17 | 576460752303423488u64) - trial_17;
+    let hit_17 = difference_17 & 288230376151711744u64 == 0u64;
+    let root_17 = if hit_17 { root_16 | 549755813888u64 } else { root_16 };
+    let remainder_17 = (if hit_17 { difference_17 } else { doubled_17 }) & 288230376151711743u64;
+    let doubled_18 = remainder_17 << 1u64;
+    let trial_18 = (root_17 << 1u64) + 274877906944u64;
+    let difference_18 = (doubled_18 | 576460752303423488u64) - trial_18;
+    let hit_18 = difference_18 & 288230376151711744u64 == 0u64;
+    let root_18 = if hit_18 { root_17 | 274877906944u64 } else { root_17 };
+    let remainder_18 = (if hit_18 { difference_18 } else { doubled_18 }) & 288230376151711743u64;
+    let doubled_19 = remainder_18 << 1u64;
+    let trial_19 = (root_18 << 1u64) + 137438953472u64;
+    let difference_19 = (doubled_19 | 576460752303423488u64) - trial_19;
+    let hit_19 = difference_19 & 288230376151711744u64 == 0u64;
+    let root_19 = if hit_19 { root_18 | 137438953472u64 } else { root_18 };
+    let remainder_19 = (if hit_19 { difference_19 } else { doubled_19 }) & 288230376151711743u64;
+    let doubled_20 = remainder_19 << 1u64;
+    let trial_20 = (root_19 << 1u64) + 68719476736u64;
+    let difference_20 = (doubled_20 | 576460752303423488u64) - trial_20;
+    let hit_20 = difference_20 & 288230376151711744u64 == 0u64;
+    let root_20 = if hit_20 { root_19 | 68719476736u64 } else { root_19 };
+    let remainder_20 = (if hit_20 { difference_20 } else { doubled_20 }) & 288230376151711743u64;
+    let doubled_21 = remainder_20 << 1u64;
+    let trial_21 = (root_20 << 1u64) + 34359738368u64;
+    let difference_21 = (doubled_21 | 576460752303423488u64) - trial_21;
+    let hit_21 = difference_21 & 288230376151711744u64 == 0u64;
+    let root_21 = if hit_21 { root_20 | 34359738368u64 } else { root_20 };
+    let remainder_21 = (if hit_21 { difference_21 } else { doubled_21 }) & 288230376151711743u64;
+    let doubled_22 = remainder_21 << 1u64;
+    let trial_22 = (root_21 << 1u64) + 17179869184u64;
+    let difference_22 = (doubled_22 | 576460752303423488u64) - trial_22;
+    let hit_22 = difference_22 & 288230376151711744u64 == 0u64;
+    let root_22 = if hit_22 { root_21 | 17179869184u64 } else { root_21 };
+    let remainder_22 = (if hit_22 { difference_22 } else { doubled_22 }) & 288230376151711743u64;
+    let doubled_23 = remainder_22 << 1u64;
+    let trial_23 = (root_22 << 1u64) + 8589934592u64;
+    let difference_23 = (doubled_23 | 576460752303423488u64) - trial_23;
+    let hit_23 = difference_23 & 288230376151711744u64 == 0u64;
+    let root_23 = if hit_23 { root_22 | 8589934592u64 } else { root_22 };
+    let remainder_23 = (if hit_23 { difference_23 } else { doubled_23 }) & 288230376151711743u64;
+    let doubled_24 = remainder_23 << 1u64;
+    let trial_24 = (root_23 << 1u64) + 4294967296u64;
+    let difference_24 = (doubled_24 | 576460752303423488u64) - trial_24;
+    let hit_24 = difference_24 & 288230376151711744u64 == 0u64;
+    let root_24 = if hit_24 { root_23 | 4294967296u64 } else { root_23 };
+    let remainder_24 = (if hit_24 { difference_24 } else { doubled_24 }) & 288230376151711743u64;
+    let doubled_25 = remainder_24 << 1u64;
+    let trial_25 = (root_24 << 1u64) + 2147483648u64;
+    let difference_25 = (doubled_25 | 576460752303423488u64) - trial_25;
+    let hit_25 = difference_25 & 288230376151711744u64 == 0u64;
+    let root_25 = if hit_25 { root_24 | 2147483648u64 } else { root_24 };
+    let remainder_25 = (if hit_25 { difference_25 } else { doubled_25 }) & 288230376151711743u64;
+    let doubled_26 = remainder_25 << 1u64;
+    let trial_26 = (root_25 << 1u64) + 1073741824u64;
+    let difference_26 = (doubled_26 | 576460752303423488u64) - trial_26;
+    let hit_26 = difference_26 & 288230376151711744u64 == 0u64;
+    let root_26 = if hit_26 { root_25 | 1073741824u64 } else { root_25 };
+    let remainder_26 = (if hit_26 { difference_26 } else { doubled_26 }) & 288230376151711743u64;
+    let doubled_27 = remainder_26 << 1u64;
+    let trial_27 = (root_26 << 1u64) + 536870912u64;
+    let difference_27 = (doubled_27 | 576460752303423488u64) - trial_27;
+    let hit_27 = difference_27 & 288230376151711744u64 == 0u64;
+    let root_27 = if hit_27 { root_26 | 536870912u64 } else { root_26 };
+    let remainder_27 = (if hit_27 { difference_27 } else { doubled_27 }) & 288230376151711743u64;
+    let doubled_28 = remainder_27 << 1u64;
+    let trial_28 = (root_27 << 1u64) + 268435456u64;
+    let difference_28 = (doubled_28 | 576460752303423488u64) - trial_28;
+    let hit_28 = difference_28 & 288230376151711744u64 == 0u64;
+    let root_28 = if hit_28 { root_27 | 268435456u64 } else { root_27 };
+    let remainder_28 = (if hit_28 { difference_28 } else { doubled_28 }) & 288230376151711743u64;
+    let doubled_29 = remainder_28 << 1u64;
+    let trial_29 = (root_28 << 1u64) + 134217728u64;
+    let difference_29 = (doubled_29 | 576460752303423488u64) - trial_29;
+    let hit_29 = difference_29 & 288230376151711744u64 == 0u64;
+    let root_29 = if hit_29 { root_28 | 134217728u64 } else { root_28 };
+    let remainder_29 = (if hit_29 { difference_29 } else { doubled_29 }) & 288230376151711743u64;
+    let doubled_30 = remainder_29 << 1u64;
+    let trial_30 = (root_29 << 1u64) + 67108864u64;
+    let difference_30 = (doubled_30 | 576460752303423488u64) - trial_30;
+    let hit_30 = difference_30 & 288230376151711744u64 == 0u64;
+    let root_30 = if hit_30 { root_29 | 67108864u64 } else { root_29 };
+    let remainder_30 = (if hit_30 { difference_30 } else { doubled_30 }) & 288230376151711743u64;
+    let doubled_31 = remainder_30 << 1u64;
+    let trial_31 = (root_30 << 1u64) + 33554432u64;
+    let difference_31 = (doubled_31 | 576460752303423488u64) - trial_31;
+    let hit_31 = difference_31 & 288230376151711744u64 == 0u64;
+    let root_31 = if hit_31 { root_30 | 33554432u64 } else { root_30 };
+    let remainder_31 = (if hit_31 { difference_31 } else { doubled_31 }) & 288230376151711743u64;
+    let doubled_32 = remainder_31 << 1u64;
+    let trial_32 = (root_31 << 1u64) + 16777216u64;
+    let difference_32 = (doubled_32 | 576460752303423488u64) - trial_32;
+    let hit_32 = difference_32 & 288230376151711744u64 == 0u64;
+    let root_32 = if hit_32 { root_31 | 16777216u64 } else { root_31 };
+    let remainder_32 = (if hit_32 { difference_32 } else { doubled_32 }) & 288230376151711743u64;
+    let doubled_33 = remainder_32 << 1u64;
+    let trial_33 = (root_32 << 1u64) + 8388608u64;
+    let difference_33 = (doubled_33 | 576460752303423488u64) - trial_33;
+    let hit_33 = difference_33 & 288230376151711744u64 == 0u64;
+    let root_33 = if hit_33 { root_32 | 8388608u64 } else { root_32 };
+    let remainder_33 = (if hit_33 { difference_33 } else { doubled_33 }) & 288230376151711743u64;
+    let doubled_34 = remainder_33 << 1u64;
+    let trial_34 = (root_33 << 1u64) + 4194304u64;
+    let difference_34 = (doubled_34 | 576460752303423488u64) - trial_34;
+    let hit_34 = difference_34 & 288230376151711744u64 == 0u64;
+    let root_34 = if hit_34 { root_33 | 4194304u64 } else { root_33 };
+    let remainder_34 = (if hit_34 { difference_34 } else { doubled_34 }) & 288230376151711743u64;
+    let doubled_35 = remainder_34 << 1u64;
+    let trial_35 = (root_34 << 1u64) + 2097152u64;
+    let difference_35 = (doubled_35 | 576460752303423488u64) - trial_35;
+    let hit_35 = difference_35 & 288230376151711744u64 == 0u64;
+    let root_35 = if hit_35 { root_34 | 2097152u64 } else { root_34 };
+    let remainder_35 = (if hit_35 { difference_35 } else { doubled_35 }) & 288230376151711743u64;
+    let doubled_36 = remainder_35 << 1u64;
+    let trial_36 = (root_35 << 1u64) + 1048576u64;
+    let difference_36 = (doubled_36 | 576460752303423488u64) - trial_36;
+    let hit_36 = difference_36 & 288230376151711744u64 == 0u64;
+    let root_36 = if hit_36 { root_35 | 1048576u64 } else { root_35 };
+    let remainder_36 = (if hit_36 { difference_36 } else { doubled_36 }) & 288230376151711743u64;
+    let doubled_37 = remainder_36 << 1u64;
+    let trial_37 = (root_36 << 1u64) + 524288u64;
+    let difference_37 = (doubled_37 | 576460752303423488u64) - trial_37;
+    let hit_37 = difference_37 & 288230376151711744u64 == 0u64;
+    let root_37 = if hit_37 { root_36 | 524288u64 } else { root_36 };
+    let remainder_37 = (if hit_37 { difference_37 } else { doubled_37 }) & 288230376151711743u64;
+    let doubled_38 = remainder_37 << 1u64;
+    let trial_38 = (root_37 << 1u64) + 262144u64;
+    let difference_38 = (doubled_38 | 576460752303423488u64) - trial_38;
+    let hit_38 = difference_38 & 288230376151711744u64 == 0u64;
+    let root_38 = if hit_38 { root_37 | 262144u64 } else { root_37 };
+    let remainder_38 = (if hit_38 { difference_38 } else { doubled_38 }) & 288230376151711743u64;
+    let doubled_39 = remainder_38 << 1u64;
+    let trial_39 = (root_38 << 1u64) + 131072u64;
+    let difference_39 = (doubled_39 | 576460752303423488u64) - trial_39;
+    let hit_39 = difference_39 & 288230376151711744u64 == 0u64;
+    let root_39 = if hit_39 { root_38 | 131072u64 } else { root_38 };
+    let remainder_39 = (if hit_39 { difference_39 } else { doubled_39 }) & 288230376151711743u64;
+    let doubled_40 = remainder_39 << 1u64;
+    let trial_40 = (root_39 << 1u64) + 65536u64;
+    let difference_40 = (doubled_40 | 576460752303423488u64) - trial_40;
+    let hit_40 = difference_40 & 288230376151711744u64 == 0u64;
+    let root_40 = if hit_40 { root_39 | 65536u64 } else { root_39 };
+    let remainder_40 = (if hit_40 { difference_40 } else { doubled_40 }) & 288230376151711743u64;
+    let doubled_41 = remainder_40 << 1u64;
+    let trial_41 = (root_40 << 1u64) + 32768u64;
+    let difference_41 = (doubled_41 | 576460752303423488u64) - trial_41;
+    let hit_41 = difference_41 & 288230376151711744u64 == 0u64;
+    let root_41 = if hit_41 { root_40 | 32768u64 } else { root_40 };
+    let remainder_41 = (if hit_41 { difference_41 } else { doubled_41 }) & 288230376151711743u64;
+    let doubled_42 = remainder_41 << 1u64;
+    let trial_42 = (root_41 << 1u64) + 16384u64;
+    let difference_42 = (doubled_42 | 576460752303423488u64) - trial_42;
+    let hit_42 = difference_42 & 288230376151711744u64 == 0u64;
+    let root_42 = if hit_42 { root_41 | 16384u64 } else { root_41 };
+    let remainder_42 = (if hit_42 { difference_42 } else { doubled_42 }) & 288230376151711743u64;
+    let doubled_43 = remainder_42 << 1u64;
+    let trial_43 = (root_42 << 1u64) + 8192u64;
+    let difference_43 = (doubled_43 | 576460752303423488u64) - trial_43;
+    let hit_43 = difference_43 & 288230376151711744u64 == 0u64;
+    let root_43 = if hit_43 { root_42 | 8192u64 } else { root_42 };
+    let remainder_43 = (if hit_43 { difference_43 } else { doubled_43 }) & 288230376151711743u64;
+    let doubled_44 = remainder_43 << 1u64;
+    let trial_44 = (root_43 << 1u64) + 4096u64;
+    let difference_44 = (doubled_44 | 576460752303423488u64) - trial_44;
+    let hit_44 = difference_44 & 288230376151711744u64 == 0u64;
+    let root_44 = if hit_44 { root_43 | 4096u64 } else { root_43 };
+    let remainder_44 = (if hit_44 { difference_44 } else { doubled_44 }) & 288230376151711743u64;
+    let doubled_45 = remainder_44 << 1u64;
+    let trial_45 = (root_44 << 1u64) + 2048u64;
+    let difference_45 = (doubled_45 | 576460752303423488u64) - trial_45;
+    let hit_45 = difference_45 & 288230376151711744u64 == 0u64;
+    let root_45 = if hit_45 { root_44 | 2048u64 } else { root_44 };
+    let remainder_45 = (if hit_45 { difference_45 } else { doubled_45 }) & 288230376151711743u64;
+    let doubled_46 = remainder_45 << 1u64;
+    let trial_46 = (root_45 << 1u64) + 1024u64;
+    let difference_46 = (doubled_46 | 576460752303423488u64) - trial_46;
+    let hit_46 = difference_46 & 288230376151711744u64 == 0u64;
+    let root_46 = if hit_46 { root_45 | 1024u64 } else { root_45 };
+    let remainder_46 = (if hit_46 { difference_46 } else { doubled_46 }) & 288230376151711743u64;
+    let doubled_47 = remainder_46 << 1u64;
+    let trial_47 = (root_46 << 1u64) + 512u64;
+    let difference_47 = (doubled_47 | 576460752303423488u64) - trial_47;
+    let hit_47 = difference_47 & 288230376151711744u64 == 0u64;
+    let root_47 = if hit_47 { root_46 | 512u64 } else { root_46 };
+    let remainder_47 = (if hit_47 { difference_47 } else { doubled_47 }) & 288230376151711743u64;
+    let doubled_48 = remainder_47 << 1u64;
+    let trial_48 = (root_47 << 1u64) + 256u64;
+    let difference_48 = (doubled_48 | 576460752303423488u64) - trial_48;
+    let hit_48 = difference_48 & 288230376151711744u64 == 0u64;
+    let root_48 = if hit_48 { root_47 | 256u64 } else { root_47 };
+    let remainder_48 = (if hit_48 { difference_48 } else { doubled_48 }) & 288230376151711743u64;
+    let doubled_49 = remainder_48 << 1u64;
+    let trial_49 = (root_48 << 1u64) + 128u64;
+    let difference_49 = (doubled_49 | 576460752303423488u64) - trial_49;
+    let hit_49 = difference_49 & 288230376151711744u64 == 0u64;
+    let root_49 = if hit_49 { root_48 | 128u64 } else { root_48 };
+    let remainder_49 = (if hit_49 { difference_49 } else { doubled_49 }) & 288230376151711743u64;
+    let doubled_50 = remainder_49 << 1u64;
+    let trial_50 = (root_49 << 1u64) + 64u64;
+    let difference_50 = (doubled_50 | 576460752303423488u64) - trial_50;
+    let hit_50 = difference_50 & 288230376151711744u64 == 0u64;
+    let root_50 = if hit_50 { root_49 | 64u64 } else { root_49 };
+    let remainder_50 = (if hit_50 { difference_50 } else { doubled_50 }) & 288230376151711743u64;
+    let doubled_51 = remainder_50 << 1u64;
+    let trial_51 = (root_50 << 1u64) + 32u64;
+    let difference_51 = (doubled_51 | 576460752303423488u64) - trial_51;
+    let hit_51 = difference_51 & 288230376151711744u64 == 0u64;
+    let root_51 = if hit_51 { root_50 | 32u64 } else { root_50 };
+    let remainder_51 = (if hit_51 { difference_51 } else { doubled_51 }) & 288230376151711743u64;
+    let doubled_52 = remainder_51 << 1u64;
+    let trial_52 = (root_51 << 1u64) + 16u64;
+    let difference_52 = (doubled_52 | 576460752303423488u64) - trial_52;
+    let hit_52 = difference_52 & 288230376151711744u64 == 0u64;
+    let root_52 = if hit_52 { root_51 | 16u64 } else { root_51 };
+    let remainder_52 = (if hit_52 { difference_52 } else { doubled_52 }) & 288230376151711743u64;
+    let doubled_53 = remainder_52 << 1u64;
+    let trial_53 = (root_52 << 1u64) + 8u64;
+    let difference_53 = (doubled_53 | 576460752303423488u64) - trial_53;
+    let hit_53 = difference_53 & 288230376151711744u64 == 0u64;
+    let root_53 = if hit_53 { root_52 | 8u64 } else { root_52 };
+    let remainder_53 = (if hit_53 { difference_53 } else { doubled_53 }) & 288230376151711743u64;
+    let doubled_54 = remainder_53 << 1u64;
+    let trial_54 = (root_53 << 1u64) + 4u64;
+    let difference_54 = (doubled_54 | 576460752303423488u64) - trial_54;
+    let hit_54 = difference_54 & 288230376151711744u64 == 0u64;
+    let root_54 = if hit_54 { root_53 | 4u64 } else { root_53 };
+    let remainder_54 = (if hit_54 { difference_54 } else { doubled_54 }) & 288230376151711743u64;
+    let doubled_55 = remainder_54 << 1u64;
+    let trial_55 = (root_54 << 1u64) + 2u64;
+    let difference_55 = (doubled_55 | 576460752303423488u64) - trial_55;
+    let hit_55 = difference_55 & 288230376151711744u64 == 0u64;
+    let root_55 = if hit_55 { root_54 | 2u64 } else { root_54 };
+    let remainder_55 = (if hit_55 { difference_55 } else { doubled_55 }) & 288230376151711743u64;
+    let doubled_56 = remainder_55 << 1u64;
+    let trial_56 = (root_55 << 1u64) + 1u64;
+    let difference_56 = (doubled_56 | 576460752303423488u64) - trial_56;
+    let hit_56 = difference_56 & 288230376151711744u64 == 0u64;
+    let root_56 = if hit_56 { root_55 | 1u64 } else { root_55 };
+    let remainder_56 = (if hit_56 { difference_56 } else { doubled_56 }) & 288230376151711743u64;
+    let sticky = if remainder_56 == 0u64 {root_56 & 1u64} else {1u64};
+    let retained = (root_56 >> 1u64) | sticky;
+    let truncated = retained >> 3u64;
+    let bump = (retained & 4u64) != 0u64 && ((retained & 3u64) != 0u64 || (truncated & 1u64) != 0u64);
+    let rounded = if bump { truncated + 1u64 } else { truncated };
+    let out_exp = 1023u64;
+    let encoding = (out_exp << 52u64) + rounded - 4503599627370496u64;
+    bitcast::<U64, F64>(encoding)
+}
+; __sqrt_archive_3_result }
+    };
+    { let __sqrt_archive_4_0: F64 = unit
+; let __sqrt_archive_4_1: U64 = state
+; let unit: F64 = __sqrt_archive_4_0; let state: U64 = __sqrt_archive_4_1; let __sqrt_archive_4_result: F64 = {
+    let exponent = (state >> 53u64) << 52u64;
+    let fraction = bitcast::<F64, U64>(unit) & 0x000fffffffffffffu64;
+    bitcast::<U64, F64>(exponent | fraction)
+}; __sqrt_archive_4_result }
+}

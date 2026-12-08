@@ -15,7 +15,7 @@ def author(client, builtin, libc):
     live_borrow = """{
         let value = input * 3i64 - 2i64;
         let borrowed = &value;
-        if builtin::task_fiber_yield() && builtin::task_fiber_yield() { *borrowed } else { -100i64 }
+        if builtin::task_fiber_yield() && builtin::task_fiber_sleep_for(2u32) { *borrowed } else { -100i64 }
     }"""
     workspace = client.call("create_package", {"name": "pinned_fiber", "language_version": EDITION})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "fiber", [
@@ -45,6 +45,86 @@ def author(client, builtin, libc):
             builtin::task_yield().await;
             if libc::errno_get() == 11i32 { 23i64 } else { -4i64 }
         }"""), *bind("peer"),
+        function("completion_entry", "(completion: TaskCompletionRef) -> I64 effects(suspends)", """{
+            if builtin::task_fiber_wait_completion_for(completion, 0u32, false)
+                != FiberCompletionWaitOutcome::Ready { return -1i64; }
+            libc::errno_set(81i32);
+            if builtin::task_fiber_wait_completion_for(completion, 0u32, true)
+                != FiberCompletionWaitOutcome::Ready { return -2i64; }
+            if libc::errno_get() == 81i32 { 31i64 } else { -3i64 }
+        }"""), *bind("completion_entry"),
+        function("completion_observer", "async (fiber: TaskCancelRef) -> I64", """{
+            let completion = match builtin::task_completion(fiber) {
+                Some(completion) => completion,
+                None => return -1i64,
+            };
+            if builtin::task_completion_is_ready(&completion) { return -2i64; }
+            builtin::task_completion_wait(&completion).await;
+            if builtin::task_completion_is_ready(&completion) { 43i64 } else { -3i64 }
+        }"""), *bind("completion_observer"),
+        function("completion_case", "() -> Bool", """{
+            let target = builtin::task_cancel_new();
+            let sibling = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &target, pinned_fiber::peer(), &sibling, pinned_fiber::peer()) {
+                Some(pair) if pair.first == Some(23i64) && pair.second == Some(23i64) => (),
+                _ => return false,
+            };
+            let view = match builtin::task_completion(&target) {
+                Some(view) => view,
+                None => return false,
+            };
+            let fiber = builtin::task_cancel_new();
+            let observer = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_fiber_pair_i64(
+                &fiber, || pinned_fiber::completion_entry(&view),
+                &observer, pinned_fiber::completion_observer(&fiber)) {
+                Some(pair) => pair.first == Some(31i64) && pair.second == Some(43i64),
+                None => false,
+            }
+        }"""), *bind("completion_case"),
+        function("pending_stackless_child", "async () -> I64", """{
+            builtin::task_sleep_for(4294967295u32).await;
+            -1i64
+        }"""), *bind("pending_stackless_child"),
+        function("wait_for_child", "(completion: TaskCompletionRef) -> I64 effects(suspends)", """{
+            if builtin::task_fiber_wait_completion_for(completion, 0u32, false)
+                != FiberCompletionWaitOutcome::TimedOut { return -1i64; }
+            if builtin::task_fiber_wait_completion_for(completion, 5000u32, false)
+                == FiberCompletionWaitOutcome::Ready && builtin::task_completion_is_ready(completion) {
+                61i64
+            } else { -2i64 }
+        }"""), *bind("wait_for_child"),
+        function("cancel_stackless_child", "async (child: MovableChildI64Ref) -> I64", """{
+            let completion = builtin::task_movable_child_completion(child);
+            if builtin::task_completion_is_ready(&completion) || !builtin::task_cancel_movable_child_i64(child) {
+                return -1i64;
+            }
+            43i64
+        }"""), *bind("cancel_stackless_child"),
+        function("run_wait_for_child", "(child: MovableChildI64Mut) -> I64", """{
+            let view = builtin::task_movable_child_completion(child);
+            match builtin::task_run_fiber_pair_i64(
+                || pinned_fiber::wait_for_child(&view), pinned_fiber::cancel_stackless_child(child)) {
+                Some(pair) if pair.first == 61i64 && pair.second == 43i64 => (),
+                _ => return -1i64,
+            };
+            match builtin::task_take_movable_result_i64(child) {
+                Ok(Some(None)) => 41i64,
+                _ => -2i64,
+            }
+        }"""), *bind("run_wait_for_child"),
+        function("cross_executor_completion_case", "() -> Bool", """{
+            builtin::task_run_movable_scope_i64(|scope| {
+                let mut child = match builtin::task_submit_movable_child_i64(scope, pinned_fiber::pending_stackless_child()) {
+                    Some(child) => child,
+                    None => return -1i64,
+                };
+                let result = builtin::thread_run_scoped_i64(|| pinned_fiber::run_wait_for_child(&mut child), || {});
+                builtin::task_cancel_movable_child_i64(&child);
+                match result { Ok(value) => value, Err(_) => -2i64 }
+            }) == Some(41i64)
+        }"""), *bind("cross_executor_completion_case"),
         function("optional", "(value: Option<I64>) -> Option<I64> effects(suspends)", """{
             let present = match value { Some(present) => present, None => return None };
             Some(present + 1i64)
@@ -103,11 +183,30 @@ def author(client, builtin, libc):
                     && builtin::task_fiber_yield() && builtin::task_fiber_yield()
                     && !builtin::task_fiber_switch_worker() && !builtin::task_fiber_wait_cancel()
                     && !builtin::task_fiber_cancel_current() {
-                    let copied = pinned_fiber::i64_identity(value);
+                    libc::errno_set(37i32);
+                    if !builtin::task_fiber_sleep_for(0u32) || !builtin::task_fiber_sleep_for(2u32)
+                        || libc::errno_get() != 37i32 { return -105i64; }
+                    let destination_view = &value;
+                    let copied = if positive {
+                        if !builtin::task_fiber_yield() { return -103i64; }
+                        value
+                    } else {
+                        let first = pinned_fiber::i64_identity(*destination_view);
+                        let second = *destination_view;
+                        first + second - value
+                    };
+                    let copied = pinned_fiber::i64_identity(copied);
                     if !builtin::task_fiber_return_worker() || !builtin::task_fiber_yield()
                         || builtin::task_fiber_switch_worker() || builtin::task_fiber_return_worker() {
                         return -102i64;
                     }
+                    let mut restored = 0i64;
+                    let restored_view = &mut restored;
+                    *restored_view = copied;
+                    let original = *restored_view;
+                    *restored_view = pinned_fiber::i64_identity(original) + 1i64;
+                    let copied = *restored_view - 1i64;
+                    if !builtin::task_fiber_yield() { return -104i64; }
                     if positive { copied } else { -copied }
                 } else {
                     -100i64
@@ -119,6 +218,15 @@ def author(client, builtin, libc):
         }"""), *bind("move_at_depth"),
         function("movable_entry", "() -> I64 effects(suspends, movable)",
                  "{ pinned_fiber::move_at_depth(3i64, 3i64) }"), *bind("movable_entry"),
+        function("movable_peer", "async () -> I64", """{
+            if libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(73i32);
+            if !builtin::task_switch_worker().await || libc::errno_get() != 73i32 {
+                return -2i64;
+            }
+            builtin::task_yield().await;
+            if libc::errno_get() == 73i32 { 31i64 } else { -3i64 }
+        }"""), *bind("movable_peer"),
         function("movable_negative_entry", "() -> I64 effects(suspends, movable)",
                  "{ pinned_fiber::move_at_depth(3i64, -3i64) }"), *bind("movable_negative_entry"),
         function("movable_cancel_at_depth", "(depth: I64) -> I64 effects(suspends, movable)", """{
@@ -182,6 +290,11 @@ def author(client, builtin, libc):
                 || builtin::task_run_movable_fiber_i64(|| pinned_fiber::movable_negative_entry()) != Some(14i64) {
                 return 4;
             }
+            match builtin::task_run_movable_fiber_with_peer_i64(
+                || pinned_fiber::movable_entry(), pinned_fiber::movable_peer()) {
+                Some(pair) if pair.first == 28i64 && pair.second == 31i64 => {},
+                _ => return 16,
+            }
             match builtin::task_run_cancellable_movable_fiber_pair_i64(
                 || pinned_fiber::movable_cancel_entry(),
                 |request| pinned_fiber::request_movable_cancel(request)) {
@@ -228,6 +341,8 @@ def author(client, builtin, libc):
                 _ => return 11,
             }
             libc::errno_set(75i32);
+            if !pinned_fiber::completion_case() || libc::errno_get() != 75i32 { return 12; }
+            if !pinned_fiber::cross_executor_completion_case() || libc::errno_get() != 75i32 { return 13; }
             match builtin::task_run_fiber_pair_i64(|| pinned_fiber::entry(), pinned_fiber::peer()) {
                 Some(pair) if pair.first == 19i64 && pair.second == 23i64
                     && libc::errno_get() == 75i32 => {},
@@ -262,12 +377,34 @@ def author(client, builtin, libc):
             builtin::task_run_fiber_pair_i64(|| 7i64, pinned_fiber::peer());
             0i64
         }""", "fiber entry requires a zero-argument closure"),
+        ("wrong-scoped-completion-entry", "() -> I64", """{
+            let scalar = 0i64;
+            builtin::task_run_fiber_pair_i64(|| pinned_fiber::borrow_on_owner(&scalar), pinned_fiber::peer());
+            0i64
+        }""", "pinned fiber entry with a capture requires a provider with signature"),
+        ("movable-captured-completion-entry", "() -> I64", """{
+            let scalar = 0i64;
+            builtin::task_run_movable_fiber_i64(|| pinned_fiber::completion_entry(&scalar));
+            0i64
+        }""", "fiber entry requires a zero-argument closure"),
+        ("ordinary-completion-wait", "(completion: TaskCompletionRef) -> I64", """{
+            builtin::task_fiber_wait_completion_for(completion, 0u32, false);
+            0i64
+        }""", "stackful suspension requires a declared suspending caller"),
         ("cancel-outside-effect", "() -> I64", """{
             builtin::task_fiber_cancel_current();
             0i64
         }""", "stackful suspension requires a declared suspending caller"),
+        ("sleep-outside-effect", "() -> I64", """{
+            builtin::task_fiber_sleep_for(0u32);
+            0i64
+        }""", "stackful suspension requires a declared suspending caller"),
         ("ordinary-pinned-entry", "() -> I64", """{
             builtin::task_run_movable_fiber_i64(|| pinned_fiber::entry());
+            0i64
+        }""", "movable fiber requires an explicitly movable direct provider"),
+        ("mixed-pinned-entry", "() -> I64", """{
+            builtin::task_run_movable_fiber_with_peer_i64(|| pinned_fiber::entry(), pinned_fiber::movable_peer());
             0i64
         }""", "movable fiber requires an explicitly movable direct provider"),
         ("cancellable-pinned-entry", "() -> I64", """{
@@ -312,6 +449,23 @@ def author(client, builtin, libc):
                 && builtin::task_fiber_yield() { *borrowed } else { -100i64 }
         }""",
          "movable fiber frames require scalar locals and direct calls"),
+        ("identity-before-timer-with-live-borrow", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            let first = pinned_fiber::i64_identity(*borrowed);
+            if builtin::task_fiber_sleep_for(2u32) { first + *borrowed } else { -100i64 }
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("identity-argument-park-with-live-borrow", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            pinned_fiber::i64_identity({
+                builtin::task_fiber_sleep_for(2u32);
+                *borrowed
+            })
+        }""", "movable fiber frames require scalar locals and direct calls"),
+        ("different-provider-with-live-borrow", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            let first = pinned_fiber::i64_arithmetic(input);
+            first + *borrowed
+        }""", "movable fiber frames require scalar locals and direct calls"),
         ("borrow-block-escape", "(input: I64) -> I64 effects(suspends, movable)", """{
             let escaped = {
                 let borrowed = &input;
@@ -328,21 +482,14 @@ def author(client, builtin, libc):
             };
             value
         }""", "movable fiber frames require scalar locals and direct calls"),
-        ("borrow-block-after-yield", "(input: I64) -> I64 effects(suspends, movable)", """{
-            builtin::task_fiber_yield();
-            let value = {
-                let borrowed = &input;
-                *borrowed
-            };
-            value
+        ("borrow-live-after-branch-join", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            if input > 0i64 { builtin::task_fiber_yield(); }
+            *borrowed
         }""", "movable fiber frames require scalar locals and direct calls"),
-        ("borrow-block-after-movable-provider", "(input: I64) -> I64 effects(suspends, movable)", """{
-            pinned_fiber::movable_without_transfer();
-            let value = {
-                let borrowed = &input;
-                *borrowed
-            };
-            value
+        ("borrow-argument", "(input: I64) -> I64 effects(suspends, movable)", """{
+            let borrowed = &input;
+            pinned_fiber::i64_identity(borrowed)
         }""", "movable fiber frames require scalar locals and direct calls"),
         ("mutable-borrow-block-call", "(input: I64) -> I64 effects(suspends, movable)", """{
             let mut value = input;
@@ -352,11 +499,12 @@ def author(client, builtin, libc):
                 *borrowed
             }
         }""", "movable fiber frames require scalar locals and direct calls"),
-        ("mutable-borrow-block-after-handoff", "(input: I64) -> I64 effects(suspends, movable)", """{
+        ("mutable-borrow-block-live-after-handoff", "(input: I64) -> I64 effects(suspends, movable)", """{
             builtin::task_fiber_switch_worker();
             let mut value = input;
             {
                 let borrowed = &mut value;
+                builtin::task_fiber_yield();
                 *borrowed = 17i64;
                 *borrowed
             }
@@ -367,6 +515,14 @@ def author(client, builtin, libc):
                 {**function("bad", signature, body), "provided_contract": edited["identities"]["plain"]},
             ]), succeeds=False)
         assert message in bad["message"], bad
+    identities = edited["identities"]
+    rebound = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], edited["revision"], "replace-identity-provider", [
+            {"op": "bind", "interface": identities["i64_identity_api"],
+             "implementation": identities["i64_arithmetic"],
+             "expected_implementation": identities["i64_identity"]},
+        ]), succeeds=False)
+    assert "movable fiber frames require scalar locals and direct calls" in rebound["message"], rebound
     c_export = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], edited["revision"], "movable-c-export", [
             {"op": "put_export", "interface": edited["identities"]["movable_entry_api"],
@@ -378,8 +534,11 @@ def author(client, builtin, libc):
         "builtin__task_fiber_yield", "builtin__task_run_fiber_pair_i64",
         "builtin__task_run_cancellable_fiber_pair_i64", "builtin__task_fiber_wait_cancel",
         "builtin__task_fiber_cancel_current", "builtin__task_fiber_wait_cancel_forced",
+        "builtin__task_fiber_wait_completion_for",
+        "builtin__task_fiber_sleep_for",
         "builtin__task_fiber_switch_worker", "builtin__task_fiber_return_worker",
         "builtin__task_run_movable_fiber_i64",
+        "builtin__task_run_movable_fiber_with_peer_i64",
         "builtin__task_request_movable_fiber_cancel", "builtin__task_request_movable_fiber_cancel_after_return",
         "builtin__task_run_cancellable_movable_fiber_pair_i64",
     }
@@ -391,7 +550,8 @@ def author(client, builtin, libc):
 
 def check_pinned_fiber(executable, root):
     with server(executable, root / "pinned-fiber-author") as client:
-        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True)
+        builtin = publish(client.call, pinned_fiber=True, libc=True, movable_scope=True,
+                          stackful_timer=True, mixed_movable_fiber=True)
         libc = publish_scoped_errno(client.call, builtin)
         app = author(client, builtin, libc)
     with server(executable, root / "pinned-fiber-import") as client:
@@ -403,7 +563,9 @@ def check_pinned_fiber(executable, root):
                 built = client.call("build_package", {
                     "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                 })
-                subprocess.run([built["artifact"]], check=True, timeout=10)
+                level = 3 if optimize else 0
+                with run_timing.step("process", f"run-generated-pinned-fiber-O{level}"):
+                    subprocess.run([built["artifact"]], check=True, timeout=10)
 
     runtime = Path(__file__).resolve().parents[3] / "src/server"
     harness = root / "pinned-fiber-runtime.rs"
@@ -414,8 +576,9 @@ def check_pinned_fiber(executable, root):
     )
     rustc = os.environ.get("RUSTC", "rustc")
     for level in ("0", "3"):
-        with run_timing.step("native", f"pinned-fiber-abi-{level}"):
-            binary = root / f"pinned-fiber-abi-{level}"
+        binary = root / f"pinned-fiber-abi-{level}"
+        with run_timing.step("compiler", f"build-pinned-fiber-abi-O{level}"):
             subprocess.run([rustc, "--edition=2021", "--test", "--cfg", "llmlang_stackful", "-C", f"opt-level={level}",
                             harness, "-o", binary], check=True, timeout=30)
+        with run_timing.step("process", f"run-pinned-fiber-abi-O{level}"):
             subprocess.run([binary], check=True, timeout=15)

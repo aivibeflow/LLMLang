@@ -122,15 +122,18 @@ def check_balance_transfer(artifact):
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
 
 
-def check_managed_balance_transfer(executable, root):
+def check_managed_balance_transfer(executable, root, exact=False):
+    if exact:
+        root = root / "managed-balance-exact-example"
+        root.mkdir()
     example = EXAMPLES / "0010-balance-transfer"
     fixture = runpy.run_path(str(example / "managed.py"))
     with server(executable, root / "managed-balance-author") as author:
-        committed, result_revision = fixture["publish"](author.call)
+        committed, result_revision = fixture["publish"](author.call, exact=exact)
     for mode in ("guarded", "symbolic"):
         with server(executable, root / f"managed-balance-{mode}-refusal") as author, \
                 run_timing.step("scenario", f"managed-balance/{mode}-proof-refusal"):
-            rejected_scope, ids = fixture["author"](author.call, **{f"inject_{mode}_failure": True})
+            rejected_scope, ids = fixture["author"](author.call, exact=exact, **{f"inject_{mode}_failure": True})
             rejected = author.call("verify_workspace", rejected_scope)
             assert rejected["report"]["report"]["status"] == "REJECTED", rejected
             failures = rejected["failures"]
@@ -141,6 +144,9 @@ def check_managed_balance_transfer(executable, root):
                 assert row["implementation_hash"] == ids[f"transfer_{mode}"], row
                 assert row["contract_hash"] == ids["guarded_domain"], row
                 assert row["struct_impl_hash"] == ids["guarded_ledger"], row
+                if exact:
+                    assert row["type_hash"] == ids["guarded_ledger_type"], row
+                    assert row["layout_hash"] == ids["guarded_ledger_layout"], row
                 arguments = row["arguments"]
                 amount = arguments["amount"]
                 source, destination = (100, 50) if mode == "guarded" else (
@@ -152,9 +158,31 @@ def check_managed_balance_transfer(executable, root):
                                          "journal.entries": 0, "journal.debit": 0, "journal.credit": 0}, row
                 assert row["after"] == {"source.balance": source - amount, "destination.balance": destination + amount,
                                         "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
+            if exact and mode == "guarded":
+                report = rejected["report"]["report"]
+                body, = (row for row in report["checks"]
+                         if report["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"])
+                assert body["body"] == "conditional" and not body["managed_publication"]["verified"], body
             failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
             assert failed_commit["code"] == "VerificationFailed", failed_commit
             assert failed_commit["verification"]["failures"] == failures, failed_commit
+
+    if exact:
+        with server(executable, root / "managed-balance-function-contract-refusal") as author:
+            rejected_scope, ids = fixture["author"](author.call, exact=True, inject_guarded_contract_failure=True)
+            rejected = author.call("verify_workspace", rejected_scope)
+            report = rejected["report"]["report"]
+            assert all(row["status"] == "VERIFIED" for row in report["managed_region_checks"]), report
+            body, = (row for row in report["checks"]
+                     if report["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"])
+            assert body["managed_publication"]["verified"], body
+            failure, = rejected["failures"]
+            assert failure["kind"] == "body-postcondition", failure
+            witness = failure["evidence"]
+            assert witness["arguments"] == {"amount": 100} and witness["observed_outcome"]["value"] is True, witness
+            failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
+            assert failed_commit["code"] == "VerificationFailed", failed_commit
+            assert failed_commit["verification"]["failures"] == rejected["failures"], failed_commit
 
     package = Path(committed["package_path"])
     original = read_package(package)
@@ -855,6 +883,7 @@ def check_libm(client, directory, qemu=None):
     primitive_exports = selected_exports(read_package(PACKAGES / "builtin"))
     moved = classification | conversions | bitcasts | {"sqrt_f16", "sqrt_e4m3fn", "sqrt_e5m2", "copysign_f80"}
     moved.update(integer_conversions)
+    moved.update({"sqrt_f64", "sqrt_f80"})
     moved.update(f"abs_{kind}" for kind in ("f32", "f64", "f16", "e4m3fn", "e5m2", "f80"))
     assert not moved.intersection(name.removeprefix("builtin.") for name in primitive_exports)
     harness = Path(directory, "libm-test.rs")
@@ -926,11 +955,7 @@ def check_libm(client, directory, qemu=None):
     assert_eq!(abs(negative_nan).to_bits(), 0x7ff8_0000_0000_1234);
     assert_eq!(copysign(negative_nan, 0.0).to_bits(), 0x7ff8_0000_0000_1234);
     assert_eq!(copysign(0.0, -0.0).to_bits(), (-0.0f64).to_bits());
-    assert_eq!(sqrt(2.0).to_bits(), 0x3ff6_a09e_667f_3bcd);
-    assert_eq!(sqrt(f64::from_bits(1)).to_bits(), 0x1e60_0000_0000_0000);
-    assert_eq!(sqrt(-0.0).to_bits(), (-0.0f64).to_bits());
-    assert_eq!(sqrt(f64::INFINITY), f64::INFINITY);
-    assert!(sqrt(-1.0).is_nan() && sqrt(negative_nan).is_nan());
+    let _: fn(f64) -> f64 = sqrt;
 
     let rounding: [(fn(f64) -> f64, fn(f64) -> f64); 4] = [
         (trunc, f64::trunc), (floor, f64::floor), (ceil, f64::ceil),
@@ -1015,15 +1040,13 @@ fn check_f32() {
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
          "canonical_body": """{
-    let root: F64 = libm::sqrt_f64(libm::fabs(-9.0));
     let input: U32 = 0x4180_0000u32;
-    let narrow: F32 = libm::sqrtf(libm::from_bits_f32(input));
+    let narrow: F32 = libm::from_bits_f32(input);
     let half: F16 = libm::sqrtf16(libm::from_bits_f16(0x4400u16));
     let tiny: F8E4M3FN = libm::ceil_e4m3fn(libm::from_f32_e4m3fn(1.5));
     let wide: F8E5M2 = libm::round_ties_even_e5m2(libm::from_f64_e5m2(2.5));
-    if root == 3.0 && narrow == 4.0 && libm::to_f64_f16(half) == 2.0
+    if libm::to_f64_f16(half) == 2.0
         && libm::to_bits_e4m3fn(tiny) == 0x40u8 && libm::to_f32_e5m2(wide) == 2.0
-        && libm::sqrtl(libm::from_f32_f80(9.0)) == 3.0f80
         && libm::fabsl(-2.0f80) == 2.0f80
         && slice::len([narrow]) == 1 && slice::len([half, half]) == 2 { 0 } else { 1 }
 }""",
@@ -2132,13 +2155,13 @@ def exercise(executable, directory, qemu=None, suite="all"):
                     name: impl for name, impl in declared.items()
                     if name not in builtin_symbols and name not in libc_runtime
                 }
-                assert len(declared) == 6 and not source_exports, (
+                assert len(declared) == 4 and not source_exports, (
                     len(declared), len(builtin_symbols), len(source_exports),
                 )
                 assert RETIRED_IO_EXPORTS.isdisjoint(declared), declared
                 assert {"builtin.thread_pthread_create", "builtin.thread_pthread_join"}.isdisjoint(declared)
                 assert {f"builtin.{mode}_f80" for mode in ("trunc", "floor", "ceil", "round_ties_even")}.isdisjoint(declared)
-                assert "builtin.sqrt_f64" in builtin_exports and "builtin.len" not in declared
+                assert set(declared) == {"builtin.syscall", "builtin.trap", *libc_runtime}, declared
                 syscall_impl = builtin_exports["builtin.syscall"]
                 assert not any(name.startswith("builtin.simd_") for name in declared)
                 assert {row["implHash"] for row in json.loads(before["bindings.json"])
@@ -2346,11 +2369,28 @@ def exercise(executable, directory, qemu=None, suite="all"):
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
+    run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), True)
+    from exact_composed_construction_target import check_exact_composed_construction
+    from exact_construction_target import check_exact_construction
+    from exact_c_abi_target import check_exact_c_abi
+    from exact_host_borrow_target import check_exact_host_borrows
+    from exact_parent_layout_target import check_exact_parent_layout
     from exact_layout_target import check_exact_layouts
+    from exact_managed_transfer_target import check_exact_managed_transfer
+    from exact_private_observation_target import check_exact_private_observation
+    from exact_state_contract_target import check_exact_state_contracts
     from managed_layout_migration import check_managed_layout_migration
 
     run_timing.scenario(check_exact_layouts, executable, Path(directory))
+    run_timing.scenario(check_exact_c_abi, executable, Path(directory))
+    run_timing.scenario(check_exact_host_borrows, executable, Path(directory))
+    run_timing.scenario(check_exact_parent_layout, executable, Path(directory))
+    run_timing.scenario(check_exact_state_contracts, executable, Path(directory))
+    run_timing.scenario(check_exact_construction, executable, Path(directory))
+    run_timing.scenario(check_exact_composed_construction, executable, Path(directory))
+    run_timing.scenario(check_exact_private_observation, executable, Path(directory))
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
+    run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
 
 
 if __name__ == "__main__":

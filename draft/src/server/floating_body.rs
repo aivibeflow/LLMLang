@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 pub(super) type Environment = BTreeMap<String, Term>;
+pub(super) type VerifiedBodies = BTreeMap<String, String>;
 
 fn text(node: &Json) -> Result<&str> {
     node.as_str()
@@ -56,34 +57,34 @@ pub(super) struct Precondition<'a> {
 }
 
 pub(super) struct Body<'a> {
+    verified_bodies: &'a VerifiedBodies,
     functions: &'a Json,
     contracts: &'a Json,
     deadline: Instant,
     active: Vec<String>,
     pub constraints: Vec<Symbol>,
-    pub definedness: Vec<Symbol>,
+    pub definedness: BTreeMap<Symbol, BTreeSet<Symbol>>,
+    pub summarized_bodies: VerifiedBodies,
     pub primitive_assumptions: BTreeSet<String>,
     pub preconditions: Vec<Precondition<'a>>,
     pub observations: Vec<Observation>,
 }
 
 impl<'a> Body<'a> {
-    pub fn new(job: &'a Json, deadline: Instant) -> Self {
+    pub fn new(job: &'a Json, deadline: Instant, verified_bodies: &'a VerifiedBodies) -> Self {
         Self {
+            verified_bodies,
             functions: &job["functions"],
             contracts: &job["contracts"],
             deadline,
             active: Vec::new(),
             constraints: Vec::new(),
-            definedness: Vec::new(),
+            definedness: BTreeMap::new(),
+            summarized_bodies: BTreeMap::new(),
             primitive_assumptions: BTreeSet::new(),
             preconditions: Vec::new(),
             observations: Vec::new(),
         }
-    }
-
-    fn require_defined(&mut self, formula: &mut Formula, path: Symbol, safe: Symbol) {
-        self.definedness.push(formula.apply(Sort::Bool, "=>", &[path, safe]));
     }
 
     fn bounded(&self, depth: usize) -> Result<()> {
@@ -135,6 +136,7 @@ impl<'a> Body<'a> {
         } else {
             vec![required, provided]
         };
+        let first_precondition = self.preconditions.len();
         for contract in contracts {
             let rules = &self.contracts[contract];
             if rules.is_null() {
@@ -158,6 +160,27 @@ impl<'a> Body<'a> {
                     arguments: inputs.clone(),
                     site: site.clone(),
                 });
+            }
+        }
+        if required == provided
+            && self.verified_bodies.get(implementation).map(String::as_str) == Some(provided)
+        {
+            let result = formula.input(Kind::parse(text(&function["signature"]["result"])?)?)?;
+            let mut with_result = inputs.clone();
+            with_result.insert("result".into(), result);
+            // Formal contracts may inspect a NaN payload that is unspecified
+            // in the caller's expression. Retain the inline route in that case.
+            if let Ok(ensures) = clauses(formula, &self.contracts[provided], "ensures", &with_result) {
+                if !ensures.is_empty() {
+                    let mut conditions = vec![path];
+                    conditions.extend(self.preconditions[first_precondition..].iter().map(|pre| pre.guarantee));
+                    let applicable = formula.and(&conditions);
+                    self.constraints.extend(ensures.into_iter().map(|(_, guarantee)| {
+                        formula.apply(Sort::Bool, "=>", &[applicable, guarantee])
+                    }));
+                    self.summarized_bodies.insert(implementation.into(), provided.into());
+                    return Ok(result);
+                }
             }
         }
         self.evaluate_at(formula, implementation, &inputs, path, depth + 1)
@@ -258,7 +281,7 @@ impl<'a> Body<'a> {
                 let child = self.expression(formula, child, locals, path, depth + 1)?.term()?;
                 let count = self.expression(formula, count, locals, path, depth + 1)?.term()?;
                 let (shifted, safe) = formula.dynamic_word_shift(child, left_shift, count)?;
-                self.require_defined(formula, path, safe);
+                self.definedness.entry(path).or_default().insert(safe);
                 Ok(shifted.into())
             }
             [tag, kind, child] if tag == "float_cast" => {
@@ -354,7 +377,7 @@ impl<'a> Body<'a> {
                     let (left, right) = formula.operands(left, right)?;
                     if left.kind.word() && !left.kind.signed() {
                         let (value, safe) = formula.checked_unsigned_arithmetic(operator, left, right)?;
-                        self.require_defined(formula, path, safe);
+                        self.definedness.entry(path).or_default().insert(safe);
                         return Ok(value.into());
                     }
                     return Ok(formula.binary(operator, left.into(), right.into(), Some(&mut self.constraints))?.into());
