@@ -18,7 +18,7 @@ const MAX_CHECK: Duration = Duration::from_secs(2);
 const EXTRA_BUDGET: Duration = Duration::from_secs(8);
 
 pub(super) struct Certificates {
-    producer: PathBuf,
+    producer: Option<PathBuf>,
     checker: PathBuf,
     directory: PathBuf,
     semantics: Value,
@@ -42,13 +42,13 @@ impl Certificates {
             let configured = std::env::var_os(name);
             super::z3_solver::configured_path(configured.as_deref().unwrap_or(OsStr::new(default))).ok()
         };
-        let producer = path("LLMLANG_CERTIFICATE_CVC5", "cvc5")?;
+        let producer = path("LLMLANG_CERTIFICATE_CVC5", "cvc5");
         let checker = path("LLMLANG_CERTIFICATE_CARCARA", "carcara")?;
         let directory = PathBuf::from(request["proof_cache"]["directory"].as_str()?);
         let manifest = &request["package"]["manifest"];
         let versions = json!({
             "format": FORMAT,
-            "configured_producer_executable": file_digest(&producer).ok()?,
+            "configured_producer_executable": producer.as_deref().and_then(|path| file_digest(path).ok()),
             "checker_executable": file_digest(&checker).ok()?,
         });
         Some(Self {
@@ -89,6 +89,23 @@ impl Certificates {
 }
 
 impl Candidate<'_> {
+    pub fn key(&self) -> &str {
+        &self.key
+    }
+
+    pub fn replay_run(&self, row: &Value, report: &mut Value) -> bool {
+        let value = &row["certificate"];
+        if value["format"] != FORMAT {
+            return false;
+        }
+        let Some(checked) = self.route.bounded(|deadline| {
+            let certificate = serde_json::from_value::<VerificationCertificate>(value.clone()).ok()?;
+            self.check_wire(certificate.payload().to_vec(), deadline)
+        }) else { return false };
+        self.annotate(report, checked, "replayed");
+        true
+    }
+
     pub fn replay(&self, report: &mut Value) -> bool {
         let Some(checked) = self.route.bounded(|deadline| self.try_replay(deadline)) else { return false };
         self.annotate(report, checked, "replayed");
@@ -117,6 +134,10 @@ impl Candidate<'_> {
         let file = File::open(self.route.directory.join(&self.key)).ok()?;
         let mut payload = Vec::new();
         file.take(MAX_OUTPUT + 1).read_to_end(&mut payload).ok()?;
+        self.check_wire(payload, deadline)
+    }
+
+    fn check_wire(&self, payload: Vec<u8>, deadline: Instant) -> Option<Checked> {
         let work = tempfile::tempdir().ok()?;
         fs::write(work.path().join("query.smt2"), &self.wire).ok()?;
         self.check(payload, work.path(), deadline)
@@ -125,7 +146,7 @@ impl Candidate<'_> {
     fn try_issue(&self, deadline: Instant) -> Option<Checked> {
         let work = tempfile::tempdir().ok()?;
         fs::write(work.path().join("query.smt2"), &self.wire).ok()?;
-        let mut command = Command::new(&self.route.producer);
+        let mut command = Command::new(self.route.producer.as_ref()?);
         command.current_dir(work.path()).args([
             "--produce-proofs", "--proof-format-mode=alethe", "--proof-alethe-res-pivots",
             "--dump-proofs", "query.smt2",

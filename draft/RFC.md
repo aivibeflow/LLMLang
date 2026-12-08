@@ -2069,13 +2069,26 @@ certificate strictly below 10,000 bytes, measured before framing or Base64 encod
 by default if no certificate was produced or it meets or exceeds the
 cutoff. This is a writer default, not a schema or import limit. Preserve
 larger well-formed certificates when importing and re-exporting packages.
-Neither
-the run status nor the mere presence of a certificate discharges an
-obligation. Obtain the current query under the generation rules, validate
-its premises, and check the certificate before reuse. Standalone proof
-artifacts, generation entries, cache receipts, and reports stay outside
-the package. Imported obligation rows do not populate the generation
-cache. Imported run rows do not populate the proof cache with accepted results.
+Both `verify_workspace` and `commit_workspace` resolve and validate
+the candidate and regenerate or obtain the current exact obligation
+before consulting its `verification_runs`. Use the scoped history
+context to find candidates. Check the Boolean certificate's exact query
+digest and its witnesses for every valuation, or use the admitted
+Carcara checker for the complete current QF_LIA construction query.
+Certificates can be replayed before proof search regardless of the
+producer version. Legacy Alethe rows can supply candidates through
+the scoped state context and undergo the same query check.
+
+For a verdict-only sequence run, require an owner-private marker tied
+to the whole row and the current exact proof key, including the
+applicable toolchain fingerprint. The result itself is read from the
+run row. Import preserves the rows and does not create markers.
+Missing or inapplicable evidence leaves the obligation on its ordinary
+proof route. Reuse can reference the original run ID. Premise, binding
+and provider checks and the commit gate continue to apply. Standalone
+proof files, generation entries, provenance markers and reports stay
+outside the package. Imported obligation rows cannot seed the generation
+cache. This reuse adds no package or CI trust policy.
 
 In the adopting repository profile, `VerificationRunRecord.certificate`
 is Protobuf field 8; its nested `format` is string field 1 and `payload`

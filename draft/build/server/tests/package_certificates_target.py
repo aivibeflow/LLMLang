@@ -1,35 +1,232 @@
-"""Recheck the shipped stdlib certificates against the live package and queries."""
+"""Exercise exact verification-run reuse through a fresh MCP daemon."""
 
 import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+import shlex
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from mcp_e2e import DRAFT, published_verification_runs, scope, server, shutdown_suite_daemons
+from byte_prefix_target import APPEND_BYTE_SIGNATURE, BODY, author
+from mcp_e2e import (
+    DRAFT, apply_request, local, published_verification_runs, read_object,
+    scope, server, shutdown_suite_daemons, stop_suite_daemon,
+)
+
+FORMAT = "llmlang-bool-enumeration/v1"
+STATS = {"package_rows": 0, "local_rows": 0, "certificates_rechecked": 0, "solver_checks_avoided": 0}
 
 
-def test(executable, directory):
+def traced_z3(root):
+    binary = shutil.which(os.environ.get("Z3", "z3"))
+    assert binary, "Z3 is required"
+    logs = root / "solver-input"
+    logs.mkdir()
+    wrapper = root / "z3"
+    wrapper.write_text(
+        "#!/bin/sh\n"
+        'if [ "$*" = "-in -smt2" ]; then\n'
+        f'    tee {shlex.quote(str(logs))}/$$ | {shlex.quote(binary)} "$@"\n'
+        "else\n"
+        f'    exec {shlex.quote(binary)} "$@"\n'
+        "fi\n"
+    )
+    wrapper.chmod(0o700)
+    return wrapper, logs
+
+
+def queries_sent(logs, manifest):
+    digests = set()
+    for log in logs.iterdir():
+        for script in log.read_bytes().split(b"(reset)\n")[1:]:
+            match = re.search(rb"^\(set-option :timeout \d+\)\n(.*?)\n\(check-sat\)\n",
+                              script, re.MULTILINE | re.DOTALL)
+            if match is None:
+                continue
+            wire = match[1]
+            # Match the bytes hashed by the native checker, including the
+            # query's original trailing newline if there is one.
+            key = [FORMAT, manifest["language_version"],
+                   manifest["language_component_registry_digest"], wire.decode()]
+            digests.add(hashlib.sha256(json.dumps(key, separators=(",", ":")).encode()).hexdigest())
+    return digests
+
+
+def import_stdlib(client):
     packages = DRAFT / "packages"
+    for name in ("builtin", "syscalls", "stdlib"):
+        latest = client.call("import_package", {"path": str(packages / name)})
+        assert latest["verification_status"] == "unchecked"
+    return client.call("open_workspace", {"snapshot_id": latest["snapshot_id"]})
+
+
+def body_check(result, implementation=None):
+    matches = [row for row in result["report"]["report"]["sequence_checks"]
+               if row["kind"] == "body_conformance"
+               and (implementation is None or row["implementation_hash"] == implementation)]
+    check, = matches
+    return check
+
+
+def check_shipped_certificates(executable, root):
+    root.mkdir()
+    wrapper, logs = traced_z3(root)
     archived = {
-        (obligation["callerImplHash"], run["certificate"]["payload"])
-        for run, obligation in published_verification_runs(packages / "stdlib")
-        if run.get("certificate", {}).get("format") == "llmlang-bool-enumeration/v1"
+        run["runId"]: (run, obligation)
+        for run, obligation in published_verification_runs(DRAFT / "packages" / "stdlib")
+        if run.get("certificate", {}).get("format") == FORMAT
     }
-    assert len(archived) >= 2, archived
-    with server(executable, directory) as client:
-        for name in ("builtin", "syscalls", "stdlib"):
-            latest = client.call("import_package", {"path": str(packages / name)})
-        workspace = client.call("open_workspace", {"snapshot_id": latest["snapshot_id"]})
-        for source in ("generated", "replayed"):
-            result = client.call("verify_workspace", scope(workspace))["report"]
-            assert result["ok"], result["report"]["status"]
-            matched = {
-                (check["implementation_hash"], check["checked_certificate"]["payload"])
-                for check in result["report"]["sequence_checks"]
-                if check["status"] == "VERIFIED"
-                and check.get("certificate_evidence", {}).get("source") == source
-                and check.get("checked_certificate", {}).get("format") == "llmlang-bool-enumeration/v1"
+    assert len(archived) == 2, archived
+    query_keys = {base64.b64decode(run["certificate"]["payload"])[:64].decode()
+                  for run, _ in archived.values()}
+    state = root / "imported"
+    with patch.dict(os.environ, Z3=str(wrapper)):
+        with server(executable, state, state_store="json") as client:
+            workspace = import_stdlib(client)
+            assert not (state / "proof-cache").exists() and not (state / "run-provenance").exists()
+            seed = json.loads((state / "state.json").read_text())
+            result = client.call("verify_workspace", scope(workspace))
+            assert result["report"]["ok"], result["failures"]
+            checks = result["report"]["report"]["sequence_checks"]
+            hits = [row for row in checks if "verification_run_reuse" in row]
+            assert {row["verification_run_reuse"]["run_id"] for row in hits} == archived.keys(), hits
+            for check in hits:
+                evidence = check["verification_run_reuse"]
+                run, obligation = archived[evidence["run_id"]]
+                assert evidence == {"run_id": run["runId"], "obligation_hash": run["obligationHash"],
+                                    "source": "package", "certificate_rechecked": True,
+                                    "solver_check_avoided": True}, evidence
+                assert check["implementation_hash"] == obligation["callerImplHash"]
+                assert check["checked_certificate"] == run["certificate"]
+                assert check["solver_check"] is False
+            assert any(row["solver_check"] for row in checks), checks
+            assert result["cache_stats"]["verification_runs"] == {
+                **STATS, "package_rows": 2, "certificates_rechecked": 2, "solver_checks_avoided": 2,
             }
-            assert archived <= matched, (archived, matched)
+            manifest = seed["workspaces"][workspace["workspace_id"]]["program"]["manifest"]
+            observed = queries_sent(logs, manifest)
+            assert observed and query_keys.isdisjoint(observed), observed
+            print(f"stdlib cold: {len(hits)} package hits, "
+                  f"{sum(row['solver_check'] for row in checks)} sequence solver checks")
+
+        stop_suite_daemon(state)
+        for log in logs.iterdir():
+            log.unlink()
+        # Alter only the certificate bytes in a disposable workspace image.
+        # Keeping the run IDs and obligation rows exercises the checker.
+        rows = seed["workspaces"][workspace["workspace_id"]]["program"]["tables"]["verification_runs"]
+        corrupt, foreign = (rows[key]["certificate"] for key in archived)
+        original = corrupt["payload"]
+        raw = base64.b64decode(original)
+        corrupt["payload"] = base64.b64encode(raw[:-1] + b"\xff").decode()
+        foreign["payload"] = original
+        damaged = root / "damaged"
+        damaged.mkdir(mode=0o700)
+        (damaged / "state.json").write_text(json.dumps(seed))
+        with server(executable, damaged, state_store="json") as client:
+            result = client.call("verify_workspace", scope(workspace))
+            assert result["report"]["ok"] and result["cache_stats"]["verification_runs"] == STATS
+            assert query_keys <= queries_sent(logs, manifest), "both exact queries must reach Z3"
+
+
+def check_local_run(executable, root):
+    rule = {"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"}
+    state = root / "local"
+    with server(executable, state, state_store="json") as client:
+        args = author(client, "run_cache", "1", APPEND_BYTE_SIGNATURE, BODY, [rule])
+        first = client.call("verify_workspace", args)
+        check = body_check(first)
+        assert first["report"]["ok"] and check["solver_check"] is True, check
+        assert "checked_certificate" not in check and first["cache_stats"]["verification_runs"] == STATS
+        implementation = check["implementation_hash"]
+
+        # This edit changes the current proof query while keeping the rule.
+        workspace = args["workspace_id"]
+        program = json.loads((state / "state.json").read_text())["workspaces"][workspace]["program"]
+        bindings = program["tables"]["bindings"]
+        interface = next(iter(bindings.values()))["interface_hash"]
+        contract = program["tables"]["functions"][implementation]["provided_contract_hash"]
+        edited = client.call("apply_change_set", apply_request(workspace, args["expected_revision"], "changed-query", [
+            {"op": "put_function", "id": "mutant", "signature": APPEND_BYTE_SIGNATURE,
+             "canonical_body": BODY.replace("dst[prefix]", "dst[0]"), "provided_contract": contract},
+            {"op": "bind", "interface": interface, "implementation": local("mutant"),
+             "expected_implementation": implementation},
+        ]))
+        failed = client.call("commit_workspace", scope(edited), succeeds=False)
+        assert failed["code"] == "VerificationFailed", failed
+        changed = body_check(failed["verification"], edited["identities"]["mutant"])
+        assert changed["solver_check"] is True and "verification_run_reuse" not in changed, changed
+        assert changed["history_query_digest"] != check["history_query_digest"], changed
+
+    # An independent workspace proves an exact local verdict can survive the
+    # loss of all ordinary receipts and satisfy commit through its run row.
+    state = root / "commit"
+    with server(executable, state) as client:
+        args = author(client, "run_cache", "1", APPEND_BYTE_SIGNATURE, BODY, [rule])
+        first = client.call("verify_workspace", args)
+        assert first["report"]["ok"] and body_check(first)["solver_check"] is True
+        shutil.rmtree(state / "proof-cache")
+        warm = client.call("verify_workspace", args)
+        check = body_check(warm)
+        evidence = check["verification_run_reuse"]
+        assert evidence["source"] == "local" and not evidence["certificate_rechecked"], evidence
+        assert evidence["solver_check_avoided"] and check["solver_check"] is False
+        assert evidence["run_id"] in first["run_ids"], evidence
+        uri = f"llmlang://workspace/{args['workspace_id']}/object/verification_runs/{evidence['run_id']}"
+        assert "certificate" not in read_object(client, uri)["row"]
+        committed = client.call("commit_workspace", args)
+        assert committed["cache_stats"]["verification_runs"] == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
+
+    with server(executable, root / "verdict-import") as client:
+        imported = client.call("import_package", {"path": committed["package_path"]})
+        workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+        result = client.call("verify_workspace", scope(workspace))
+        assert result["report"]["ok"] and body_check(result)["solver_check"] is True
+        assert result["cache_stats"]["verification_runs"] == STATS
+
+
+def check_local_provenance(executable, root):
+    root.mkdir()
+    wrapper, _ = traced_z3(root)
+    state = root / "original"
+    rule = {"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"}
+    with patch.dict(os.environ, Z3=str(wrapper)):
+        with server(executable, state, state_store="json") as client:
+            args = author(client, "run_provenance", "1", APPEND_BYTE_SIGNATURE, BODY, [rule])
+            first = client.call("verify_workspace", args)
+            assert first["report"]["ok"] and body_check(first)["solver_check"] is True
+        stop_suite_daemon(state)
+
+        for variation in ("changed-row", "changed-toolchain"):
+            # Copy the owner-private markers, leaving the ordinary cache empty.
+            target = root / variation
+            target.mkdir(mode=0o700)
+            shutil.copytree(state / "run-provenance", target / "run-provenance")
+            seed = json.loads((state / "state.json").read_text())
+            if variation == "changed-row":
+                rows = seed["workspaces"][args["workspace_id"]]["program"]["tables"]["verification_runs"]
+                for key in first["run_ids"]:
+                    rows[key]["checked_at"] = "1"
+            else:
+                with wrapper.open("a") as stream:
+                    stream.write("# different configured executable digest\n")
+            (target / "state.json").write_text(json.dumps(seed))
+            with server(executable, target, state_store="json") as client:
+                result = client.call("verify_workspace", args)
+                proof = body_check(result)
+                assert result["report"]["ok"] and proof["solver_check"] is True, proof
+                assert result["cache_stats"]["verification_runs"] == STATS
+
+
+def test(executable, root):
+    check_shipped_certificates(executable, root / "stdlib")
+    check_local_run(executable, root)
+    check_local_provenance(executable, root / "provenance")
 
 
 if __name__ == "__main__":
