@@ -1,6 +1,8 @@
 """Regenerate the launcher entry and the portable projector dependency group."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import io
 import json
 import os
@@ -130,7 +132,7 @@ def checker_requests(work, observer, receipt):
     ]
 
 
-def missing_symbol_control(work, name, source, level, symbol, archive=None):
+def missing_symbol_control(work, name, source, level, symbol, archive=None, diagnostic="E0425"):
     path = work / f"missing-{name}-O{level}.rs"
     path.write_bytes(source)
     output = path.with_suffix("")
@@ -141,9 +143,9 @@ def missing_symbol_control(work, name, source, level, symbol, archive=None):
     if archive is not None:
         args += ["--extern", f"llmlang_native={archive}"]
     proc = subprocess.run([*args, str(path), "-o", str(output)], cwd=work, capture_output=True, timeout=45)
-    assert proc.returncode != 0 and b"E0425" in proc.stderr and symbol.encode() in proc.stderr, proc.stderr
+    assert proc.returncode != 0 and diagnostic.encode() in proc.stderr and symbol.encode() in proc.stderr, proc.stderr
     assert not output.exists()
-    return {"exit_status": proc.returncode, "diagnostic": "E0425", "missing_symbol": symbol,
+    return {"exit_status": proc.returncode, "diagnostic": diagnostic, "missing_symbol": symbol,
             "rust_sha256": digest(source)}
 
 
@@ -218,6 +220,8 @@ ACTIVE_LOWERER_IMPL = "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f
 ACTIVE_LOWERER_ROW = "active-lowerer"
 ACTIVE_LOWERER_V22_SNAPSHOT = "a464fc9e37200ef96f923aac7ebcca3d9778d30bacacbb5e42c1401d321b37f8"
 AUTHORED_INPUT_SCOPE = "adr016-v22-llmlang-authored-field-framing"
+LIVE_READER_REVISION = "d083ad2854822d63fdd47c87dd30e4514d8c1f13"
+LIVE_RECEIVER_SHA256 = "e7c3658d473c0f7d86df0a25becdd16fa4b7a8794e4a036683d1e804567a7e50"
 ACTIVE_LOWERER_FRAME_SHA256 = "a888813cc0dec9ab73940e1ffaa3ea9525ea73e1c52bddd1bd784b17e7adb59e"
 ACTIVE_LOWERER_RUST_SHA256 = "8f2e3b70d032529ac2df2b4535dd0fc09a4f307fbb49789cfddcca2f420aae54"
 HOST_LOWERER_EXACT = b"host-fixture-exact"
@@ -232,12 +236,12 @@ ACTIVE_CHECKER_V22_RUST_SHA256 = "3aeacac8c5c26cb0cb929f354260fff5680b7e2b9a39d5
 ACTIVE_CHECKER_REFERENCE = "fb587274bde200c462db2ff2cacdd25fd4098f7b"
 
 
-def authenticated_requests(client, observer, prepared, receipt, host_fed_lowerer):
+def authenticated_requests(client, observer, prepared, receipt, host_fed_lowerer, live):
     # The LLMLang SPG observer verifies the saved row index and emits its
     # canonical fields. The linker gets these bytes and pins as input data.
     selected = rows(client, receipt["seed_snapshot"], "functions")
     keys = {ACTIVE_CHECKER_ROW: ACTIVE_CHECKER_IMPL, REWRITER_ROW: REWRITER_IMPL}
-    if host_fed_lowerer:
+    if host_fed_lowerer or live:
         keys[ACTIVE_LOWERER_ROW] = ACTIVE_LOWERER_IMPL
     identities = {name: pins(selected[key]) for name, key in keys.items()}
     observed = observe_functions(observer, PACKAGES / "bootstrap_scalar", identities)
@@ -263,7 +267,7 @@ def authenticated_requests(client, observer, prepared, receipt, host_fed_lowerer
                   for name, argv, data, _status in requests}
         assert wanted[ACTIVE_CHECKER_ROW] == initial["entry_producer"]["project_command_entry"]
         assert digest(wanted[ACTIVE_CHECKER_ROW]) == previous_digest
-        if host_fed_lowerer:
+        if host_fed_lowerer or live:
             assert wanted[ACTIVE_LOWERER_ROW] == initial["entry_producer"]["lower_command_entry"]
             assert digest(wanted[ACTIVE_LOWERER_ROW]) == ACTIVE_LOWERER_RUST_SHA256
         initial["authenticated_rust"] = wanted
@@ -284,6 +288,21 @@ def authenticated_requests(client, observer, prepared, receipt, host_fed_lowerer
         ("active-checker-altered-row", argv, altered, 1),
         ("active-checker-wrong-dependency", (*argv[:-1], corrupt_hash(argv[-1].encode(), 0).decode()), data, 1),
     ]
+    if live:
+        _, lowerer_argv, lowerer_row, _status = requests[-1]
+        body = field_spans(lowerer_row)[1]
+        negatives.extend([
+            ("lowerer-truncated-live-row", lowerer_argv, lowerer_row[:-1], 1),
+            ("lowerer-overflow-live-row", lowerer_argv, lowerer_row + bytes(1), 1),
+            ("lowerer-altered-live-row", lowerer_argv, corrupt_hash(lowerer_row, body.start + 2), 1),
+            ("lowerer-wrong-live-contract",
+             (*lowerer_argv[:2], corrupt_hash(lowerer_argv[2].encode(), 0).decode(), *lowerer_argv[3:]),
+             lowerer_row, 1),
+            ("lowerer-wrong-live-signature",
+             (*lowerer_argv[:3], corrupt_hash(lowerer_argv[3].encode(), 0).decode(), *lowerer_argv[4:]),
+             lowerer_row, 1),
+            ("lowerer-wrong-live-dependency", (*lowerer_argv[:-2], *reversed(lowerer_argv[-2:])), lowerer_row, 1),
+        ])
     if host_fed_lowerer:
         lowerer_argv = requests[-1][1]
         negatives.extend([
@@ -296,6 +315,7 @@ def authenticated_requests(client, observer, prepared, receipt, host_fed_lowerer
              (*lowerer_argv[:-1], corrupt_hash(lowerer_argv[-1].encode(), 0).decode()), HOST_LOWERER_EXACT, 1),
             ("lowerer-unknown-fixture", lowerer_argv, b"host-fixture-unknown", 1),
         ])
+    if host_fed_lowerer or live:
         # A real canonical compiler row with a different signature and an
         # identity outside this producer's supported source forms.
         unsupported, = (row for key, row in selected.items() if key.startswith("559689485448"))
@@ -313,12 +333,15 @@ fn projector_append(output: &mut Vec<u8>, input: &[u8]) { output.extend_from_sli
 """
 
 
-def authenticated_transport(work, requests, signatures):
+def authenticated_transport(work, requests, signatures, live_receiver=None):
     # The host admits only the exact bytes returned by the indexed SPG
     # reader for these two pins. It moves the body to the LLMLang rewriter.
     cases = []
     invocations = []
     for name, argv, data, status in requests:
+        if name == ACTIVE_LOWERER_ROW and live_receiver is not None:
+            invocations.append((name, argv, data, status))
+            continue
         file = f"{name}.frame"
         (work / file).write_bytes(data)
         span = field_spans(data)[1]
@@ -354,18 +377,47 @@ def authenticated_transport(work, requests, signatures):
     measured = handoff + TRANSPORT.replace(
         original, b"pinned_projection(&args, &input).unwrap_or_else(|| " + original + b")",
     )
+    if live_receiver is not None:
+        # The exact reader-owned adapter performs the read, pin checks,
+        # SHA-256, and canonical-field selection. No lowerer bytes are
+        # read or admitted by the producer's legacy command transport.
+        start = b"    let mut input = Vec::new();"
+        end = b"    if output.is_empty()"
+        dispatch = b"""
+    let output = if v22_runtime_input::is_request(&args) {
+        match v22_runtime_input::project(
+            &args, std::io::stdin().lock(), llmlang_native::authenticated_sha256,
+            lower_authenticated_source,
+        ) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => return 1.into(),
+            Err(_) => return 2.into(),
+        }
+    } else {
+"""
+        adapter = b"mod v22_runtime_input {\n" + live_receiver + b"\n}\n"
+
+        def with_live_branch(transport):
+            begin = transport.index(start)
+            stop = transport.index(end, begin)
+            fallback = transport[begin:stop].rstrip()
+            fallback = fallback.replace(b"    let output = ", b"    ", 1).removesuffix(b";")
+            return adapter + transport[:begin] + dispatch + fallback + b"\n    };\n" + transport[stop:]
+
+        startup, measured = with_live_branch(startup), with_live_branch(measured)
     return startup, measured, invocations
 
 
-def warm_up_checker(work, level, stage0_rewriter, startup_transport, auth_requests, expected):
+def warm_up_checker(work, level, stage0_rewriter, startup_transport, auth_requests, expected, live_runner, archive):
     source = work / f"checker-warmup-O{level}.rs"
     source.write_bytes(b"\n".join([stage0_rewriter, STARTUP_BYTE_HELPERS, startup_transport]))
     binary = source.with_suffix("")
-    compile_rust(source, binary, level)
-    regenerated = run_cases(binary, auth_requests, cwd=work)
+    compile_rust(source, binary, level, archive=archive)
+    regenerated, live_requests = run_producer_cases(binary, auth_requests, work, live_runner)
     assert regenerated == expected
     warmup_hash = digest(binary.read_bytes())
     result = {"elf_sha256": warmup_hash, "assembled_rust_sha256": digest(source.read_bytes()),
+              "live_lowerer_requests": live_requests,
               "outputs": {name: {"rust_sha256": digest(data), "producer_elf_sha256": warmup_hash}
                           for name, data in regenerated.items()}}
     source.unlink()
@@ -373,7 +425,7 @@ def warm_up_checker(work, level, stage0_rewriter, startup_transport, auth_reques
     return regenerated, result
 
 
-def admit_lowerer_with_reader(work, level, requested, carrier):
+def pinned_reader(level, requested, carrier):
     path, expected_digest = carrier
     data = path.read_bytes()
     assert digest(data) == expected_digest
@@ -392,29 +444,183 @@ def admit_lowerer_with_reader(work, level, requested, carrier):
         artifact = path.with_name(artifact.name)
     elf = artifact.read_bytes()
     assert elf.startswith(bytes((0x7F,)) + b"ELF") and digest(elf) == pin["sha256"]
-    response = subprocess.run(
-        [artifact.resolve(), *invocation], input=row, cwd=work, capture_output=True, timeout=30,
-    )
-    assert (response.returncode, response.stderr, response.stdout) == (0, b"", row)
-    assert digest(response.stdout) == level_proof["stdout_sha256"]
-    return (name, argv, response.stdout, status), {
+    assert digest(row) == level_proof["stdout_sha256"]
+    return artifact.resolve(), {
         "origin": "llmlang_authored_transport", "receipt_sha256": expected_digest,
         "authored_snapshot": proof["authored_snapshot"], "executed_elf_sha256": pin["sha256"],
-        "invocation": invocation, "row_sha256": digest(response.stdout),
+        "invocation": invocation, "row_sha256": digest(row),
     }
 
 
-def measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier):
+
+def admit_lowerer_with_reader(work, level, requested, carrier):
+    artifact, proof = pinned_reader(level, requested, carrier)
+    name, argv, row, status = requested
+    response = subprocess.run(
+        [artifact, *proof["invocation"]], input=row, cwd=work, capture_output=True, timeout=30,
+    )
+    assert (response.returncode, response.stderr, response.stdout) == (0, b"", row)
+    return (name, argv, response.stdout, status), proof
+
+
+def live_reader_support(work, level, carrier, field_reader, requested):
+    path, _digest = carrier
+    receipt = json.loads(path.read_bytes())
+    reader_hash = digest(field_reader.read_bytes())
+    assert reader_hash == receipt["reader_sha256"]
+    bundle = path.with_name("bundle")
+    manifest = json.loads((bundle / "stage0-bundle.json").read_bytes())
+    assert manifest
+    gate, proof = pinned_reader(level, requested, carrier)
+    snapshot, package, impl, contract, signature = proof["invocation"][1:6]
+    exporter = (field_reader, "bundle-fields", bundle, snapshot, package, impl, contract, signature)
+
+    # Same export wrapper as the reader lane. SHA-256 implementation text
+    # is produced by its maintained authored-reader toolchain.
+    authored_rust = path.with_name("authored.rs").read_bytes()
+    assert digest(authored_rust) == receipt["emitted_rust_sha256"]
+    sha = "b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9"
+    assert receipt["sha256_source"]["implementation"] == sha
+    wrapper = work / f"reader-sha-O{level}.rs"
+    wrapper.write_bytes(authored_rust + f"""
+pub fn authenticated_sha256(input: &[u8], output: &mut [u8]) -> bool {{
+    llmlang_source_{sha}(input, output)
+}}
+""".encode())
+    archive = work / f"libreader_sha_O{level}.rlib"
+    subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
+        "--crate-type", "rlib", "--crate-name", "llmlang_native", "-C", f"opt-level={level}",
+        "-C", "overflow-checks=yes", str(wrapper), "-o", str(archive),
+    ], check=True, timeout=45)
+    proof["field_exporter_elf_sha256"] = reader_hash
+    proof["field_exporter_invocation"] = tuple(map(str, exporter))
+    proof["reader_sha_source_rust_sha256"] = digest(authored_rust)
+    proof["reader_sha_archive_sha256"] = digest(archive.read_bytes())
+    return (gate, proof, exporter), archive
+
+
+def pipe_lowerer(binary, argv, data, status, work, carrier):
+    artifact, proof, exporter = carrier
+    invocation = (*proof["invocation"][:3], *argv[1:])
+    # The positive case has no buffered row in the harness: the maintained
+    # exporter, authored admission gate, and producer are one OS pipeline.
+    with ExitStack() as stack, ThreadPoolExecutor(max_workers=1) as pool:
+        diagnostics = []
+        children = []
+
+        def launch(command, stdin):
+            log = stack.enter_context(tempfile.TemporaryFile())
+            process = subprocess.Popen(command, stdin=stdin, stdout=subprocess.PIPE, stderr=log,
+                                       cwd=work, env={"LC_ALL": "C"})
+            diagnostics.append(log)
+            children.append(process)
+            return process
+
+        try:
+            source = None
+            if status == 0:
+                source = launch(exporter, subprocess.DEVNULL)
+            gate = launch([artifact, *invocation], source.stdout if source else subprocess.PIPE)
+            if source:
+                source.stdout.close()
+            target = launch([binary, *argv], gate.stdout)
+            gate.stdout.close()
+
+            def feed_control():
+                try:
+                    gate.stdin.write(data)
+                    gate.stdin.close()
+                except BrokenPipeError:
+                    pass
+
+            writer = None if source else pool.submit(feed_control)
+            stdout, _ = target.communicate(timeout=45)
+            gate_status = gate.wait(timeout=10)
+            source_status = source.wait(timeout=10) if source else None
+            if writer:
+                writer.result(timeout=10)
+            for log in diagnostics:
+                log.seek(0)
+                assert not log.read()
+            assert (gate_status, target.returncode) == (status, status)
+            assert bool(stdout) == (status == 0) and source_status in (0, None)
+            return stdout, {
+                "field_exporter_status": source_status, "field_exporter_elf_sha256":
+                    proof["field_exporter_elf_sha256"] if source else None,
+                "reader_elf_sha256": proof["executed_elf_sha256"],
+                "reader_status": gate_status, "producer_status": target.returncode,
+                "producer_stdout_sha256": digest(stdout), "original_row_sha256": digest(data),
+            }
+        finally:
+            for process in reversed(children):
+                if process.poll() is None:
+                    process.kill()
+                process.wait()
+
+
+def run_producer_cases(binary, requests, work, live_runner):
+    if live_runner is None:
+        return run_cases(binary, requests, cwd=work), {}
+    small = [request for request in requests if request[1][1] != ACTIVE_LOWERER_IMPL]
+    outputs = run_cases(binary, small, cwd=work)
+    proofs = {}
+    for name, argv, data, status in requests:
+        if argv[1] == ACTIVE_LOWERER_IMPL:
+            outputs[name], proofs[name] = pipe_lowerer(binary, argv, data, status, work, live_runner)
+    return outputs, proofs
+
+
+def check_generation_links(preparation, passes, targets, retained, retired):
+    previous = preparation
+    reverse = {AUTHENTICATED_SYMBOLS[row]: row for row in targets}
+    executions = set()
+    for generation in [preparation, *passes]:
+        executions.update(
+            node["executed_elf_sha256"]
+            for node in (generation["producer"], generation["launcher"], generation["scanner_probe"],
+                         generation["archived_checker_probe"])
+        )
+    assert executions.isdisjoint(retired)
+    for current in passes:
+        producer = current["producer"]
+        assert set(producer["compiler_owned_inputs"]) == {"field_end", *reverse, *retained}
+        assert set(producer["outputs"]) == {*REGENERATED, *targets}
+        assert set(current["launcher"]["compiler_owned_inputs"]) == {*REGENERATED, *RUNTIME}
+        assert set(current["launcher"]["runtime_outputs"]) == set(RUNTIME)
+        expected = previous["producer"]["outputs"]
+        for name, link in producer["compiler_owned_inputs"].items():
+            if name in retained:
+                assert link == retained[name]
+            else:
+                actual = expected[reverse.get(name, name)]
+                assert link["rust_sha256"] == actual["rust_sha256"]
+                assert link["producer_elf_sha256"] == actual["producer_elf_sha256"]
+        for name, link in current["launcher"]["compiler_owned_inputs"].items():
+            expected = (previous["launcher"]["runtime_outputs"] if name in RUNTIME else producer["outputs"])
+            actual = expected[name]
+            assert link["rust_sha256"] == actual["rust_sha256"]
+            assert link["producer_elf_sha256"] == actual["producer_elf_sha256"]
+        previous = current
+    return sorted(executions)
+
+
+def measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier, live_receiver, field_reader):
     isolated = work / "seed-free"
     isolated.mkdir()
     auth_requests, auth_negatives, signatures = authenticated
     targets = {name for name, _argv, _data, _status in auth_requests}
     host_fed_lowerer = ACTIVE_LOWERER_ROW in targets
-    if carrier:
+    if live_receiver is not None:
+        receipt["lowerer_input_mode"] = "live_authored_carrier_pipe"
+        receipt["live_receiver_revision"] = LIVE_READER_REVISION
+        receipt["live_receiver_rust_sha256"] = digest(live_receiver)
+    elif carrier:
         receipt["lowerer_input_mode"] = "authored_carrier_stdout_then_linked_fixture"
     else:
         receipt["lowerer_input_mode"] = "host_fed_authenticated_fixture" if host_fed_lowerer else "stage0_reference"
     receipt["portable_transport_max_bytes"] = 16384
+    retired = {level["stage0_seed_elf_sha256"] for level in receipt["levels"].values()}
     for initial in prepared.values():
         initial["seed"].unlink()
     assert all(not initial["seed"].exists() for initial in prepared.values())
@@ -423,13 +629,20 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
         label = f"O{level}"
         proof = receipt["levels"][label]
         level_requests = auth_requests
-        if carrier:
+        live_runner = None
+        live_archive = None
+        if live_receiver is not None:
+            lowerer, = (request for request in auth_requests if request[0] == ACTIVE_LOWERER_ROW)
+            live_runner, live_archive = live_reader_support(isolated, level, carrier, field_reader, lowerer)
+            proof["authored_lowerer_carrier"] = live_runner[1]
+            assert {live_runner[1][name] for name in ("executed_elf_sha256", "field_exporter_elf_sha256")}.isdisjoint(retired)
+        elif carrier:
             lowerer, = (request for request in auth_requests if request[0] == ACTIVE_LOWERER_ROW)
             admitted, input_proof = admit_lowerer_with_reader(isolated, level, lowerer, carrier)
             proof["authored_lowerer_carrier"] = input_proof
             level_requests = [admitted if request[0] == ACTIVE_LOWERER_ROW else request for request in auth_requests]
         startup_transport, measured_transport, warmup_requests = authenticated_transport(
-            isolated, level_requests, signatures,
+            isolated, level_requests, signatures, live_receiver,
         )
         producer_requests = [*entry_requests, *warmup_requests, *auth_negatives]
         stage0 = proof["stage0_compiler_owned_outputs"]
@@ -450,9 +663,11 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
         prior_auth = initial.pop("authenticated_rust")
         assert producer_bootstrap.pop("project_command_entry") == prior_auth[ACTIVE_CHECKER_ROW]
         active_rust, warmup = warm_up_checker(
-            isolated, level, prior_auth[REWRITER_ROW], startup_transport, warmup_requests, prior_auth,
+            isolated, level, prior_auth[REWRITER_ROW], startup_transport, warmup_requests, prior_auth, live_runner, live_archive,
         )
         active_producer = warmup["elf_sha256"]
+        assert active_producer not in retired
+        active_origin = "portable_warmup"
         warmup["compiler_owned_inputs"] = {
             REWRITER_ROW: {**proof["rewriter_stage0_reference"], "origin": "stage0_warmup"},
         }
@@ -466,34 +681,46 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
         producer_dependencies = proof["entry_producer_stage0_inputs"]
         field_producer = proof["stage0_seed_elf_sha256"]
         runtime_producer = field_producer
+        field_origin = "stage0_warmup"
+        runtime_origin = "stage0_warmup"
         controls = {}
-        for generation in (1, 2):
+        for generation in (0, 1, 2):
+            producer_origin = f"producer_pass_{generation}" if generation else "producer_preparation"
+            launcher_origin = f"launcher_pass_{generation}" if generation else "launcher_preparation"
             producer_modules = {
                 **producer_bootstrap,
                 "field_end": shared,
                 **{AUTHENTICATED_SYMBOLS[name]: data for name, data in active_rust.items()},
             }
             if generation == 2:
+                if live_receiver is not None:
+                    adapter = b"mod v22_runtime_input {\n" + live_receiver + b"\n}\n"
+                    assert measured_transport.startswith(adapter)
+                    controls["producer_without_live_receiver"] = missing_symbol_control(
+                        isolated, "producer-live-receiver",
+                        b"\n".join([*producer_modules.values(), measured_transport.removeprefix(adapter)]),
+                        level, "v22_runtime_input", archive=live_archive, diagnostic="E0433",
+                    )
                 for symbol in (AUTHENTICATED_SYMBOLS[name] for name in sorted(targets)):
                     omitted = [data for name, data in producer_modules.items() if name != symbol]
                     controls[f"producer_without_{symbol}"] = missing_symbol_control(
                         isolated, f"producer-{symbol}", b"\n".join([*omitted, measured_transport]),
-                        level, symbol,
+                        level, symbol, archive=live_archive,
                     )
                 controls["producer_without_field_end"] = missing_symbol_control(
                     isolated, "producer-field-end", b"\n".join([*(data for name, data in producer_modules.items()
                                                              if name != "field_end"), measured_transport]),
-                    level, "field_end",
+                    level, "field_end", archive=live_archive,
                 )
 
             producer_source = isolated / f"producer-{label}-{generation}.rs"
             producer_source.write_bytes(b"\n".join([*producer_modules.values(), measured_transport]))
             producer = producer_source.with_suffix("")
-            compile_rust(producer_source, producer, level)
+            compile_rust(producer_source, producer, level, archive=live_archive)
             producer_elf = producer.read_bytes()
             assert producer_elf.startswith(bytes((0x7F,)) + b"ELF")
             producer_hash = digest(producer_elf)
-            produced = run_cases(producer, producer_requests, cwd=isolated)
+            produced, live_requests = run_producer_cases(producer, producer_requests, isolated, live_runner)
             assert {name: digest(produced[name]) for name in targets} == expected_auth
             for name in REGENERATED:
                 case = "canonical-entry" if name == "command_main" else name
@@ -529,9 +756,9 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
             compile_rust(source, binary, level, archive=initial["archive"])
             inputs = {
                 **{name: {**stage0[name], "origin": "stage0"} for name in initial["source_modules"]},
-                **{name: {"origin": f"producer_pass_{generation}", "rust_sha256": digest(replacements[name]),
+                **{name: {"origin": producer_origin, "rust_sha256": digest(replacements[name]),
                           "producer_elf_sha256": producer_hash} for name in REGENERATED},
-                **{name: {"origin": "stage0" if generation == 1 else "launcher_pass_1",
+                **{name: {"origin": runtime_origin,
                           "rust_sha256": digest(projected[name]), "producer_elf_sha256": runtime_producer}
                    for name in RUNTIME},
             }
@@ -547,20 +774,22 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
                 "generation": generation,
                 "producer": {
                     "executed_elf_sha256": producer_hash,
+                    "executable_name": producer.name,
                     "assembled_rust_sha256": digest(producer_source.read_bytes()),
                     "compiler_owned_inputs": {
                         **{name: producer_dependencies[name] for name in producer_bootstrap},
-                        **{AUTHENTICATED_SYMBOLS[row]: {"origin": "portable_warmup" if generation == 1 else "producer_pass_1",
+                        **{AUTHENTICATED_SYMBOLS[row]: {"origin": active_origin,
                                   "producer_elf_sha256": active_producer,
                                   "rust_sha256": digest(active_rust[row])}
                            for row in sorted(targets)},
-                        "field_end": {"origin": "stage0_warmup" if generation == 1 else "producer_pass_1",
+                        "field_end": {"origin": field_origin,
                                       "rust_sha256": digest(shared), "producer_elf_sha256": field_producer},
                     },
                     "outputs": {name: {"rust_sha256": digest(data), "producer_elf_sha256": producer_hash}
                                 for name, data in {**replacements, **{row: produced[row]
                                                                      for row in sorted(targets)}}.items()},
                     "archived_checker_rust_sha256": digest(produced["archived-checker"]),
+                    "live_lowerer_requests": live_requests,
                     "cases": {name: {"status": status, "argv": argv, "stdin_sha256": digest(data),
                                       "stdout_sha256": digest(produced[name])}
                               for name, argv, data, status in producer_requests},
@@ -568,6 +797,7 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
                 "scanner_probe": run_scanner_probe(isolated, level, generation, replacements),
                 "launcher": {
                     "executed_elf_sha256": runtime_producer,
+                    "executable_name": binary.name,
                     "assembled_rust_sha256": digest(source.read_bytes()),
                     "compiler_owned_inputs": inputs,
                     "runtime_outputs": {name: {"rust_sha256": digest(projected[name]),
@@ -582,7 +812,7 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
                     (produced["archived-checker"], producer_modules["lower_command_entry"], shared),
                     entry_requests, produced["canonical-entry"],
                 ),
-                "archived_checker": {"origin": f"producer_pass_{generation}",
+                "archived_checker": {"origin": producer_origin,
                                      "producer_elf_sha256": producer_hash,
                                      "rust_sha256": ARCHIVED_CHECKER_RUST_SHA256},
                 "lower_command_entry": passes[-1]["producer"]["compiler_owned_inputs"]["lower_command_entry"],
@@ -590,14 +820,25 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
             }
             active_rust = {name: produced[name] for name in targets}
             active_producer = producer_hash
+            active_origin = producer_origin
             shared = replacements["field_end"]
             field_producer = producer_hash
+            field_origin = producer_origin
+            runtime_origin = launcher_origin
             producer.unlink()
             producer_source.unlink()
             binary.unlink()
 
+        preparation, *passes = passes
+        executions = check_generation_links(
+            preparation, passes, targets,
+            {name: producer_dependencies[name] for name in producer_bootstrap}, retired,
+        )
         proof.update({
             "native_seed_executables_removed": len(prepared),
+            "retired_seed_elf_sha256": sorted(retired),
+            "preparation": preparation,
+            "checked_execution_elf_sha256": sorted({warmup["elf_sha256"], *executions}),
             "discarded_stage0_launcher_rust": expected,
             "negative_link_controls": controls,
             "stage0_only_compiler_modules": {
@@ -611,7 +852,7 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
             "checker_warmup": warmup,
             "passes": passes,
         })
-        mode = "host-fed fixture" if host_fed_lowerer else "portable checker"
+        mode = receipt["lowerer_input_mode"]
         counts = f"{1 if host_fed_lowerer else 2}→{len(producer_bootstrap)}"
         print(f"{label} ({mode}): {counts} Stage 0-only compiler modules, "
               f"{len(controls)} missing-module controls, "
@@ -630,12 +871,26 @@ def main():
                         help="reader lane receipt for the exact lowerer row")
     parser.add_argument("--authored-lowerer-input-receipt-sha256",
                         help="expected digest of the reader lane receipt")
+    parser.add_argument("--live-lowerer-receiver", type=Path,
+                        help="exact reader-owned v22_runtime_input.rs")
+    parser.add_argument("--live-lowerer-receiver-sha256", help="expected digest of the receiver Rust")
+    parser.add_argument("--live-field-reader", type=Path, help="maintained bundle-fields reader executable")
     args = parser.parse_args()
+    live_receiver = None
+    field_reader = None
+    if args.live_lowerer_receiver or args.live_lowerer_receiver_sha256 or args.live_field_reader:
+        if not (args.live_lowerer_receiver and args.live_lowerer_receiver_sha256
+                and args.authored_lowerer_input_receipt and args.live_field_reader and not args.host_fed_lowerer):
+            parser.error("live lowerer requires the receiver and carrier pins and excludes --host-fed-lowerer")
+        live_receiver = args.live_lowerer_receiver.read_bytes()
+        if digest(live_receiver) != args.live_lowerer_receiver_sha256 or digest(live_receiver) != LIVE_RECEIVER_SHA256:
+            parser.error("receiver Rust digest mismatch")
+        field_reader = args.live_field_reader.resolve(strict=True)
     carrier = None
     if args.authored_lowerer_input_receipt or args.authored_lowerer_input_receipt_sha256:
-        if not (args.host_fed_lowerer and args.authored_lowerer_input_receipt
+        if not ((args.host_fed_lowerer or live_receiver is not None) and args.authored_lowerer_input_receipt
                 and args.authored_lowerer_input_receipt_sha256):
-            parser.error("the authored reader requires --host-fed-lowerer and both receipt arguments")
+            parser.error("the authored reader requires a lowerer mode and both receipt arguments")
         carrier = (args.authored_lowerer_input_receipt.resolve(), args.authored_lowerer_input_receipt_sha256)
     reader = args.reader_checkout.resolve()
     observer_factory = runpy.run_path(
@@ -665,7 +920,9 @@ def main():
                 )
                 portable = portable_requests(observer, receipt)
                 entry_requests += portable + checker_requests(work, observer, receipt)
-                authenticated = authenticated_requests(client, observer, prepared, receipt, args.host_fed_lowerer)
+                authenticated = authenticated_requests(
+                    client, observer, prepared, receipt, args.host_fed_lowerer, live_receiver is not None,
+                )
                 validator_projectors = {
                     "token", "quoted", "read_i32", "validator_emitter", "frame_emitter",
                     "parse_guard", "project_offset", "project_read", "link_helper", "name_source",
@@ -696,7 +953,7 @@ def main():
                 ).strip()
         finally:
             shutdown_suite_daemons()
-        measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier)
+        measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier, live_receiver, field_reader)
     if args.receipt is not None:
         args.receipt.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     print("bootstrap_scalar_net_projection_e2e: passed")

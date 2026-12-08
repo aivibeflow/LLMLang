@@ -849,6 +849,36 @@ dispatch the authored reader's admitted byte slice to the source
 rewriter. The reader stdout currently feeds the linked fixture in
 this experiment.
 
+## Connect the live lowerer input
+
+The live cycle accepts the authored reader receipt and the exact
+`v22_runtime_input.rs` adapter from reader revision
+`d083ad2854822d63fdd47c87dd30e4514d8c1f13`. The adapter owns the
+bounded read and pin checks for the 91,675-byte frame. It uses the
+maintained LLMLang SHA-256 implementation from the authored
+reader and passes the verified body and signature to the rewriter.
+
+Use `--live-lowerer-receiver` and `--live-lowerer-receiver-sha256`
+with `--authored-lowerer-input-receipt` and its digest. Pass the
+maintained exporter with `--live-field-reader`. The receipt's
+directory supplies its pinned `bundle`, `authored.rs`, and authored
+gate executables. For each accepted lowerer request, the harness
+pipes the exporter's stdout to the authored gate and the gate's
+stdout to the producer. The small-input command limit stays the
+same. No lowerer row fixture is linked in live mode.
+
+A separate preparatory producer and launcher run after both native
+seeds are removed. The first measured producer links the
+preparatory field scanner, checker, rewriter, and lowerer. Both
+measured launchers link the current producer's projector modules
+and the preceding launcher's regenerated runtime modules. The
+receipt verifies those producer identities and records the actual
+ELF hashes, the receiver Rust digest, and the host link inputs.
+
+The package-to-Rust interface required by the shared conformance
+driver and the clean-checkout gate remain separate from this
+source-command cycle.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
