@@ -539,6 +539,9 @@ def check_managed_driver_bundle(executable, root):
         assert re.fullmatch(r"[0-9a-f]{64}", result["result_type"]), result
         package_file, = (author_state / "packages" / "managed_balance_transfer").glob("*/package.json")
         published = read_package(package_file.parent)
+        binary = {name: data for name, data in published.items()
+                  if name in {"manifest.json", "package.json"} or name.endswith((".dump", ".index.json"))}
+        assert read_package(Path(result["package"])) == binary
         metadata = json.loads(published["package.json"])
         assert metadata.pop("snapshot_id") == result["snapshot_id"], metadata
         # Receipt timestamps belong to each verified snapshot. Compare the stable
@@ -559,19 +562,42 @@ def check_managed_driver_bundle(executable, root):
         with patch.dict(os.environ):
             os.environ.pop("LD_LIBRARY_PATH", None)
             run_timing.scenario(check_balance_transfer, relocated / program.name)
+        if level == 0:
+            replay_package = relocated / "package"
+            replay_snapshot = result["snapshot_id"]
+            replay_type = result["result_type"]
 
     assert publications[0] == publications[1], "Isolated exact publications differ in source, type pins, or proof outcomes"
+    replay_input = read_package(replay_package)
+    replay_command = [sys.executable, "-B", script, "--package", replay_package]
 
-    author_state = work / "author-rejected"
-    build_state = work / "build-rejected"
-    output = work / "rejected-bundle"
-    command = [sys.executable, "-B", script, "--author-state", author_state,
-               "--build-state", build_state, "--output", output]
-    with server(executable, author_state), patch.dict(os.environ, Z3=str(work / "missing-z3")):
+    for level in (0, 3):
+        build_state = work / f"replay-O{level}"
+        output = work / f"replayed-O{level}"
+        command = [*replay_command, "--snapshot-id", replay_snapshot, "--build-state", build_state, "--output", output]
+        if level == 3:
+            command.append("--optimize")
         with server(executable, build_state):
-            refused = subprocess.run(command, capture_output=True, text=True, timeout=180)
-    assert refused.returncode == 1 and "build_package: ToolError: Z3 is required" in refused.stderr, refused
+            replay = subprocess.run(command, capture_output=True, text=True, timeout=180)
+        assert replay.returncode == 0, replay.stderr
+        result = json.loads(replay.stdout)
+        assert (result["snapshot_id"], result["result_type"], result["optimize"]) == (
+            replay_snapshot, replay_type, level == 3,
+        ), result
+        assert read_package(Path(result["package"])) == replay_input
+        run_timing.scenario(check_balance_transfer, result["executable"])
+
+    build_state = work / "replay-refused"
+    output = work / "refused-replay"
+    with patch.dict(os.environ, Z3=str(work / "missing-z3")), server(executable, build_state):
+        wrong = subprocess.run([*replay_command, "--snapshot-id", "0" * 64, "--build-state", build_state,
+                                "--output", output], capture_output=True, text=True, timeout=30)
+        assert wrong.returncode == 1 and "did not preserve the requested snapshot" in wrong.stderr, wrong
+        refused = subprocess.run([*replay_command, "--snapshot-id", replay_snapshot, "--build-state", build_state,
+                                  "--output", output], capture_output=True, text=True, timeout=180)
+    assert refused.returncode == 1 and "verify_workspace: ToolError: Z3 is required" in refused.stderr, refused
     assert not output.exists() and not list(work.glob(".managed-transfer-*")), list(work.iterdir())
+    assert read_package(replay_package) == replay_input
 
 
 def check_executable(artifact, debug, freestanding):

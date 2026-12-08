@@ -518,7 +518,12 @@ executable, both managed C driver profiles, and the relocated exact bundles
 against the same CLI cases. Isolated publications must reproduce the
 binary source tables, result-type pin and proof outcomes across
 optimization levels on the same toolchain. Each build retains its
-own verified snapshot and run-specific receipts.
+own verified snapshot and run-specific receipts. The bundle retains
+the binary publication so a fresh catalog can verify and build the same
+snapshot at either optimization level. The deployment suite checks the
+replayed proof outcomes and result-type pin. A mismatched snapshot or
+missing required solver leaves the input package intact and produces
+no runnable bundle.
 
 ### C11 acceptance evidence
 

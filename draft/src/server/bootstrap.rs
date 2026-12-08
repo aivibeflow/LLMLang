@@ -1,5 +1,6 @@
 //! ADR-016 Stage 0 profile for emitting Rust from a canonical SPG package.
 
+use std::collections::BTreeSet;
 use std::fs::Permissions;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
@@ -114,6 +115,21 @@ struct SnapshotInput {
     snapshot_id: String,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BindingSelection {
+    entry_point: String,
+    bindings: Vec<BindingInput>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BindingInput {
+    interface: String,
+    implementation: String,
+    required_contract: String,
+}
+
 impl SnapshotInput {
     fn load(&self, root: &Path) -> Result<(Program, String)> {
         if self.path.as_os_str().is_empty()
@@ -136,7 +152,58 @@ impl SnapshotInput {
     }
 }
 
-fn check_executable(program: &Program) -> Result<()> {
+fn check_binding_selection(program: &Program, selection: Option<&BindingSelection>) -> Result<()> {
+    let catalog = Server::native_catalog(program)?;
+    let main = format!("{}.main", program.name);
+    if program.selection.entry_point.is_some() || !catalog.contains_key(&main) {
+        return Err(unsupported("Stage 0 executable requires an ordinary main binding"));
+    }
+    let Some(selection) = selection else {
+        return if catalog.len() == 1 {
+            Ok(())
+        } else {
+            Err(unsupported("Stage 0 executable with multiple public bindings requires an explicit binding selection"))
+        };
+    };
+    if selection.entry_point != main {
+        return Err(validation("Stage 0 binding selection must select the ordinary main interface"));
+    }
+
+    let (arch, os) = native::LINUX_X86_64;
+    let mut seen = BTreeSet::new();
+    for requested in &selection.bindings {
+        let name = requested.interface.as_str();
+        if !seen.insert(name) {
+            return Err(validation(format!("duplicate Stage 0 binding selection for {name}")));
+        }
+        let binding = catalog
+            .get(name)
+            .ok_or_else(|| validation(format!("unknown Stage 0 selected binding {name}")))?;
+        // Native output includes the entire selected catalog.
+        if binding.implementations.len() != 1
+            || !binding.implementations.get(arch).is_some_and(|rows| {
+                rows.len() == 1 && rows.contains_key(os)
+            })
+        {
+            return Err(unsupported(format!(
+                "Stage 0 requires one exact Linux x86-64 binding for {name}"
+            )));
+        }
+        let (_, implementation) =
+            binding.select(native::LINUX_X86_64, &program.tables["functions"])?;
+        if implementation != requested.implementation
+            || binding.pin.required_contract_hash != requested.required_contract
+        {
+            return Err(validation(format!("Stage 0 selected binding pin mismatch for {name}")));
+        }
+    }
+    if seen.len() != catalog.len() {
+        return Err(validation("Stage 0 binding selection must list every public binding"));
+    }
+    Ok(())
+}
+
+fn check_executable(program: &Program, selection: Option<&BindingSelection>) -> Result<()> {
     check_edition(program)?;
     check_local_tables(program)?;
     let dependencies = &program.manifest.dependencies;
@@ -148,13 +215,7 @@ fn check_executable(program: &Program) -> Result<()> {
             "Stage 0 executable requires builtin 0.4.32 and stdlib 0.9.41",
         ));
     }
-    let catalog = Server::native_catalog(program)?;
-    let main = format!("{}.main", program.name);
-    if program.selection.entry_point.is_some() || catalog.len() != 1 || !catalog.contains_key(&main) {
-        return Err(unsupported(
-            "Stage 0 executable requires one ordinary main binding",
-        ));
-    }
+    check_binding_selection(program, selection)?;
     let package = program.package();
     for row in program.tables["functions"].values() {
         let signature = package.function_signature(row).map_err(validation)?;
@@ -176,14 +237,22 @@ fn check_executable(program: &Program) -> Result<()> {
     Ok(())
 }
 
-fn emit_bundle(server: &mut Server, root: &Path, bundle: Bundle) -> Result<String> {
+fn emit_bundle(
+    server: &mut Server,
+    root: &Path,
+    bundle: Bundle,
+    selection: Option<&BindingSelection>,
+) -> Result<String> {
     let freestanding = match bundle.profile.as_str() {
         HOSTED_PROFILE => false,
         FREESTANDING_PROFILE => true,
         _ => return Err(unsupported("unrecognized Stage 0 bundle profile")),
     };
+    if freestanding && selection.is_some() {
+        return Err(unsupported("Stage 0 binding selection requires a hosted executable bundle"));
+    }
     let (program, _) = bundle.package.load(root)?;
-    check_executable(&program)?;
+    check_executable(&program, selection)?;
     if bundle.dependencies.len() != SYSTEM_SNAPSHOTS.len() {
         return Err(unsupported(
             "Stage 0 bundle requires builtin, syscalls, and stdlib snapshots",
@@ -210,6 +279,19 @@ fn emit_bundle(server: &mut Server, root: &Path, bundle: Bundle) -> Result<Strin
 /// The profiles target Linux x86-64 and use the existing native symbol
 /// convention. The bundle profile selects the hosted or freestanding linker inputs.
 pub fn emit_rust(package_dir: &Path) -> Result<String> {
+    emit_rust_with_optional_selection(package_dir, None)
+}
+
+/// Emit a hosted executable after checking an explicit public binding list.
+pub fn emit_rust_with_binding_selection(package_dir: &Path, selection: &Path) -> Result<String> {
+    let selection = read_json(selection)?;
+    emit_rust_with_optional_selection(package_dir, Some(&selection))
+}
+
+fn emit_rust_with_optional_selection(
+    package_dir: &Path,
+    selection: Option<&BindingSelection>,
+) -> Result<String> {
     let state = tempfile::Builder::new()
         .permissions(Permissions::from_mode(0o700))
         .tempdir()?;
@@ -220,7 +302,11 @@ pub fn emit_rust(package_dir: &Path) -> Result<String> {
             &mut server,
             &package_dir.canonicalize()?,
             read_json(&index)?,
+            selection,
         );
+    }
+    if selection.is_some() {
+        return Err(unsupported("Stage 0 binding selection requires a hosted executable bundle"));
     }
     let (program, _) = Server::load_snapshot(package_dir)?;
     check_library(&program)?;

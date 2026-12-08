@@ -28,6 +28,9 @@ macro_rules! rows {
 
         impl Row {
             fn parse(profile: WireProfile, table: &str, value: Value) -> Result<Self> {
+                if table == "contract_rules" {
+                    super::record::validate_staged_scheduling_rule(&value)?;
+                }
                 Ok(match (table, profile) {
                     $(($table, profile_pattern!($($profile)?)) => Self::$name(serde_json::from_value(value)
                         .map_err(|error| invalid(format!("{table}: {error}")))?),)*
@@ -552,7 +555,33 @@ impl Graph {
         Ok(())
     }
 
+    fn check_staged_scheduling_rules(&self) -> Result<()> {
+        use super::record::{SCHEDULING_EFFECTS_PROFILE_REQUIRED, SCHEDULING_EFFECTS_RULE};
+
+        let mut contracts = BTreeSet::new();
+        for index in self.by_table.get("contract_rules").into_iter().flat_map(|rows| rows.values()) {
+            let Row::ContractRule(rule) = &self.objects[*index].row else { unreachable!("contract rule table") };
+            if rule.kind != SCHEDULING_EFFECTS_RULE {
+                continue;
+            }
+            let contract = self.get("contracts", &[&rule.contract_hash])
+                .ok_or_else(|| invalid(format!("missing scheduling effect contract {}", rule.contract_hash)))?;
+            let Row::Contract(contract) = &contract.object().row else { unreachable!("contract table") };
+            if contract.contract_kind != "function" {
+                return Err(invalid("scheduling effects require a function contract"));
+            }
+            if !contracts.insert(rule.contract_hash.as_str()) {
+                return Err(invalid(format!("multiple scheduling effect rules for {}", rule.contract_hash)));
+            }
+        }
+        if !contracts.is_empty() {
+            return Err(invalid(SCHEDULING_EFFECTS_PROFILE_REQUIRED));
+        }
+        Ok(())
+    }
+
     fn resolve(&mut self) -> Result<()> {
+        self.check_staged_scheduling_rules()?;
         match self.manifest.language_version.as_str() {
             super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
                 super::state_contract::validate_graph(self)?;
@@ -570,7 +599,6 @@ impl Graph {
         let mut foreign_effects = BTreeMap::new();
         for object in &self.objects {
             if let Row::ContractRule(row) = &object.row {
-                super::record::check_current_contract_rule(Some(&row.kind), row.predicate.as_ref())?;
                 if row.kind == super::FOREIGN_EFFECT_RULE {
                     super::c_abi::read_effect(
                         foreign_effects.entry(row.contract_hash.as_str()).or_default(),

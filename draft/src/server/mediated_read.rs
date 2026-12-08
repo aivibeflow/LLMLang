@@ -211,6 +211,15 @@ impl SyncReadIssuer {
         Ok(Self::new(self.ledger.clone(), scope))
     }
 
+    pub(super) fn reserved_child(&self, capacity: u64) -> Result<Self, Error> {
+        let scope = self.ledger.partition(&self.scope, capacity).map_err(Error::Quota)?;
+        Ok(Self::new(self.ledger.clone(), scope))
+    }
+
+    pub(super) fn revoke_partition(&self, child: &Scope) -> Result<(), Error> {
+        self.ledger.revoke_partition(&self.scope, child).map_err(Error::Quota)
+    }
+
     pub(super) fn revoke(&self) -> Result<(), Error> {
         self.ledger.close(&self.scope).map_err(Error::Quota)
     }

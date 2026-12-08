@@ -124,6 +124,34 @@ declared profile before opening table files.
 - Optional `<table>.json` files contain ProtoJSON messages in frame order.
   They are never read as package inputs.
 
+### Staged scheduling-effect evidence
+
+V15–V17 reject scheduling-effect rules. The inactive typed codec uses the
+five bit positions in [ADR-070](../../adr/070-scheduling-effect-contracts.md).
+Only `coroutine_wait` implies another effect, `coroutine_switch`.
+Permission preset order has no effect on normalization. Positive evidence
+and unresolved bits stay separate.
+
+The following map records facts at exact boundaries for a future adopter.
+Each row leaves effects beyond its stated evidence unknown until separately
+checked. The map supplies neither a complete invocation bound nor a new
+admission rule.
+
+| Exact boundary | Known possible effects | Boundary detail |
+| --- | --- | --- |
+| Registered Linux x86-64 `builtin__syscall` with the raw syscall result model | `kernel_entry` | The raw operation can enter the kernel. A wrapper's blocking and yielding behavior needs separate evidence. |
+| `builtin::task_yield` and successful `builtin::task_fiber_yield` selected by the exact hosted primitive checker | `coroutine_switch` | The task schedules itself ready. The stackless effect is charged when polled, and a refused fiber yield stays in its execution interval. |
+| `builtin::task_completion_wait_for` selected by that checker | `coroutine_wait`, `coroutine_switch` | The pending path can park. Immediate readiness has no inherent wait or forced yield. |
+| Exact Linux x86-64 `syscalls.sched_yield` wrapper selecting raw syscall 24 | `kernel_entry`, `thread_switch` | ADR-070 identifies the OS yield. The existing catalog pins the wrapper and raw provider, while scheduling-mask admission remains pending. |
+| `builtin::thread_join_i64` selected by the exact hosted primitive checker | `thread_block` | Joining a live thread can block. Separate offload charges the delegated join to the native worker. |
+
+The [hosted primitive checker](../../src/server/builtin.rs) verifies the
+wrapper implementation, contract, signature, body and target. The
+[syscall catalog](../../packages/syscalls/contract_rules.json) supplies the
+wrapper and raw-provider evidence for the archived routes. A name match,
+foreign signature or unresolved dynamic target supplies no scheduling
+evidence.
+
 ## Imports and function bodies
 
 An import identifies a native library provider. All functions bound to

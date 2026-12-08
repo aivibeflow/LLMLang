@@ -84,7 +84,8 @@ server=draft/build/server/target/debug/llmlang-server
 python3 draft/build/server/mcp_client.py tools/list --server "$server" --state-dir "$work/author" > /dev/null
 python3 draft/build/server/mcp_client.py tools/list --server "$server" --state-dir "$work/build" > /dev/null
 python3 draft/examples/0010-balance-transfer/build_managed.py \
-  --author-state "$work/author" --build-state "$work/build" --output "$work/driver" --optimize
+  --author-state "$work/author" --build-state "$work/build" --output "$work/driver" --optimize \
+  > "$work/publication.json"
 "$work/driver/managed-transfer" 100 50 30
 ```
 
@@ -92,9 +93,30 @@ The command publishes verified exact SPG through MCP, imports only the
 binary dumps, indices and manifests into the build daemon, and links
 `managed-transfer` against the imported snapshot's shared library.
 It prints the snapshot ID, result type hash and output paths as JSON.
-Omit `--optimize` to build at O0. Keep the executable and shared
-library in the same directory when moving the bundle. The example's
-checked-in LLMLang executable remains on its existing edition.
+Omit `--optimize` to build at O0. Keep the executable and shared library
+together when moving the bundle. This is the supported exact managed
+example. The checked-in LLMLang executable remains the v15 baseline.
+
+### Replay the same exact publication
+
+The bundle includes the binary publication under `package/`. Keep the
+snapshot ID printed by the original command. To build that publication
+in a fresh catalog, use its retained package directory and snapshot ID.
+
+```sh
+snapshot_id=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["snapshot_id"])' < "$work/publication.json")
+python3 draft/build/server/mcp_client.py tools/list --server "$server" --state-dir "$work/replay" > /dev/null
+python3 draft/examples/0010-balance-transfer/build_managed.py \
+  --package "$work/driver/package" --snapshot-id "$snapshot_id" \
+  --build-state "$work/replay" --output "$work/replayed"
+"$work/replayed/managed-transfer" 100 50 30
+```
+
+Replay verifies the imported workspace, checks the selected guarded
+providers' proof results, and reads the exact C result type from the
+imported transfer signature. Both builds retain the same snapshot and
+receipt bytes. A separate publish can have a different snapshot ID
+because it records its own verification timestamps.
 
 ### Author or build the managed package directly
 

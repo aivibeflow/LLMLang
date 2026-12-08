@@ -547,11 +547,95 @@ python3 -B draft/build/server/tests/bootstrap_scalar_recursive_validator_e2e.py 
 
 The receipt identifies the indexed rows, removed seeds, executed
 projectors, emitted Rust, final compiler, and linked stdio archive
-for each optimization level. The projected compiler executes the
-normal frame path. Stage 0 still initializes the source projectors
-and launcher. The remaining source modes include the call projector,
-launch projector, and the commands that project the projectors
-themselves. A same-source Stage 2 rebuild and shared parity suite
+for each optimization level. This run uses the projected normal
+frame entry point. The next run also lowers the source-command
+entry point and its call and launch projectors.
+
+## Run the projected source-command launcher
+
+The seed command below admits unchanged indexed projector rows and
+the Linux x86-64 command entry from commit `c8298b23`. The test
+reads that entry through the indexed SPG reader from the archived
+parent package. The LLMLang lowering checks its exact canonical
+body, implementation, contract, signature, platform, and dependency
+snapshots before specializing out the two Stage 0 projector modes.
+
+```text
+project-launcher-projector IMPLEMENTATION CONTRACT SIGNATURE BUILTIN_SNAPSHOT STDLIB_SNAPSHOT
+```
+
+This mode accepts up to 16,384 framed bytes. It also lowers the actual
+local-call and launch projector dependencies and the shared row
+checker. The resulting executable supports the existing source
+commands and normal framed program input. It uses the pinned stdio
+archive and a Rust module wrapper to link the normal launch function
+without exporting a second executable entry point.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_recursive_launcher_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout \
+  --receipt /absolute/path/to/source-launcher-rebuild.json
+```
+
+Stage 0 supplies the command entry and projector implementation
+modules. It also produces the first runtime closure. After the
+native seeds are removed, the first command executable regenerates
+the validator, its four helpers, the emitter, and the normal launcher
+from their stored rows. The second command executable links those
+regenerated Rust modules and runs the source commands again. The
+local-call test feeds its projected LSC frame to the same executable
+and compiles and runs the resulting Rust. Both passes compare exact
+source-command outputs and process statuses with the native reference
+at O0 and O3.
+
+The receipt records each compiler-owned input Rust module's origin,
+the producing executable's ELF hash, and the hashes of the
+regenerated runtime Rust. The pinned stdio archive and the linking
+wrapper are listed separately. In this run, the command-entry and
+projector implementation modules come from Stage 0 in both passes.
+The next run regenerates the command-entry module after Stage 0.
+
+## Regenerate the source-command entry
+
+The seed's `project-launcher-projector` command uses an exact
+entry-row checker and a source lowerer for the original Linux
+x86-64 command entry from `c8298b23`. The test projects those two
+LLMLang functions and links them with the existing projected field
+reader into an independent producer. The producer takes the same
+archived SPG entry row, signature row, and dependency pins as the
+native command. Its Rust transport handles arguments and bytes.
+
+Before either measured pass, the test deletes the two native
+seeds and the Stage 0 entry Rust. It compiles the other modules
+alone and checks the missing-main error. Only then does it run the
+projected producer and build with the regenerated entry module. At O0
+and O3 the entry Rust must match the native reference byte for byte.
+The rebuilt compiler runs the existing source-command and frame
+differentials and compiles and executes the projected local call.
+
+| Compiler-owned module | Previous launcher run | This launcher run |
+| --- | --- | --- |
+| `command_main` | Stage 0 | Measured entry producer |
+| Other launcher projector modules | 18 from Stage 0 | 18 from Stage 0 |
+| Validator, four helpers, emitter, normal launcher | Stage 0 in pass 1, regenerated in pass 2 | Stage 0 in pass 1, regenerated in pass 2 |
+| Entry producer checker and lowerer | No separate producer | Stage 0 inputs to the producer |
+
+The producer reuses the same Stage 0 field reader as the compiler.
+The receipt counts its two additional compiler-owned modules
+separately from the 18 remaining Stage 0 launcher modules. Host
+stdio, Rust linking, and the producer transport are separate
+from both sets. The receipt records source row pins,
+producer ELF hashes, Rust hashes, and the failed-link control.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_recursive_entry_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout \
+  --receipt /absolute/path/to/recursive-entry.json
+```
+
+The bootstrap projectors and the two producer modules still require
+Stage 0. The measured launcher keeps the existing source-command
+profile. A same-source Stage 2 rebuild and its shared parity suite
 remain unverified.
 
 ## Run the source-specific checks

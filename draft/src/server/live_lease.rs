@@ -1,0 +1,236 @@
+//! ADR-057 live handoff for one unit per lease and two scopes sharing a cap.
+//! The trusted caller reports terminal acquisition and cleanup. Closing a
+//! scope or dropping a token is not evidence that the resource was released.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug)]
+pub(super) struct Scope(Arc<usize>);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Error {
+    ForeignScope,
+    ClosedScope,
+    Capacity,
+    WrongPhase,
+    StaleLease,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Phase {
+    Held,
+    Running,
+    Failed,
+    Live,
+    Released,
+    Denied(Error),
+}
+
+#[derive(Debug)]
+pub(super) enum Admission {
+    Granted(Reservation),
+    Recorded(Phase),
+}
+
+#[derive(Clone, Debug)]
+struct Request {
+    scope: Scope,
+    invocation: u64,
+}
+
+#[derive(Debug)]
+pub(super) struct Reservation(Request);
+
+#[derive(Debug)]
+pub(super) struct Acquisition(Request);
+
+#[derive(Debug)]
+pub(super) struct Lease {
+    request: Request,
+    generation: Arc<()>,
+}
+
+enum Status {
+    Acquisition(Phase),
+    Live { owner: usize, generation: Arc<()> },
+}
+
+impl Status {
+    fn phase(&self) -> Phase {
+        match self {
+            Self::Acquisition(phase) => *phase,
+            Self::Live { .. } => Phase::Live,
+        }
+    }
+}
+
+struct Account {
+    scope: Scope,
+    ceiling: u64,
+    claimed: u64,
+    closed: bool,
+}
+
+struct State {
+    shared_ceiling: u64,
+    accounts: [Account; 2],
+    requests: BTreeMap<(usize, u64), Status>,
+}
+
+impl State {
+    fn index(&self, scope: &Scope) -> Result<usize, Error> {
+        let index = *scope.0;
+        if Arc::ptr_eq(&self.accounts[index].scope.0, &scope.0) {
+            Ok(index)
+        } else {
+            Err(Error::ForeignScope)
+        }
+    }
+
+    fn key(&self, request: &Request) -> Result<(usize, u64), Error> {
+        Ok((self.index(&request.scope)?, request.invocation))
+    }
+
+    fn acquisition(&self, request: &Request, expected: Phase) -> Result<(usize, u64), Error> {
+        let key = self.key(request)?;
+        if self.requests.get(&key).is_some_and(|status| status.phase() == expected) {
+            Ok(key)
+        } else {
+            Err(Error::WrongPhase)
+        }
+    }
+
+    fn current_lease(&self, lease: &Lease) -> Result<((usize, u64), usize), Error> {
+        let key = self.key(&lease.request)?;
+        match self.requests.get(&key) {
+            Some(Status::Live { owner, generation }) if Arc::ptr_eq(generation, &lease.generation) => {
+                Ok((key, *owner))
+            }
+            _ => Err(Error::StaleLease),
+        }
+    }
+
+    fn check_destination(&self, index: usize) -> Result<(), Error> {
+        let account = &self.accounts[index];
+        if account.closed {
+            return Err(Error::ClosedScope);
+        }
+        if account.claimed == account.ceiling {
+            return Err(Error::Capacity);
+        }
+        Ok(())
+    }
+}
+
+pub(super) struct LeaseLedger(Mutex<State>);
+
+impl LeaseLedger {
+    pub(super) fn new(shared_ceiling: u64, ceilings: [u64; 2]) -> (Self, [Scope; 2]) {
+        let accounts = std::array::from_fn(|index| Account {
+            scope: Scope(Arc::new(index)),
+            ceiling: ceilings[index].min(shared_ceiling),
+            claimed: 0,
+            closed: false,
+        });
+        let scopes = std::array::from_fn(|index| accounts[index].scope.clone());
+        (Self(Mutex::new(State { shared_ceiling, accounts, requests: BTreeMap::new() })), scopes)
+    }
+
+    pub(super) fn claimed(&self, scope: &Scope) -> Result<u64, Error> {
+        let state = self.0.lock().unwrap();
+        Ok(state.accounts[state.index(scope)?].claimed)
+    }
+
+    pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
+        let mut state = self.0.lock().unwrap();
+        let index = state.index(scope)?;
+        state.accounts[index].closed = true;
+        Ok(())
+    }
+
+    pub(super) fn reserve(&self, scope: &Scope, invocation: u64) -> Result<Admission, Error> {
+        let mut state = self.0.lock().unwrap();
+        let index = state.index(scope)?;
+        let key = (index, invocation);
+        if let Some(status) = state.requests.get(&key) {
+            return Ok(Admission::Recorded(status.phase()));
+        }
+        let eligibility = state.check_destination(index).and_then(|()| {
+            if state.accounts.iter().map(|account| account.claimed).sum::<u64>() == state.shared_ceiling {
+                Err(Error::Capacity)
+            } else {
+                Ok(())
+            }
+        });
+        if let Err(error) = eligibility {
+            let phase = Phase::Denied(error);
+            state.requests.insert(key, Status::Acquisition(phase));
+            return Ok(Admission::Recorded(phase));
+        }
+        state.accounts[index].claimed += 1;
+        state.requests.insert(key, Status::Acquisition(Phase::Held));
+        Ok(Admission::Granted(Reservation(Request { scope: scope.clone(), invocation })))
+    }
+
+    pub(super) fn start(&self, reservation: &Reservation) -> Result<Acquisition, Error> {
+        let mut state = self.0.lock().unwrap();
+        let key = state.acquisition(&reservation.0, Phase::Held)?;
+        if state.accounts[key.0].closed {
+            return Err(Error::ClosedScope);
+        }
+        state.requests.insert(key, Status::Acquisition(Phase::Running));
+        Ok(Acquisition(reservation.0.clone()))
+    }
+
+    /// The provider confirms that the exact invocation acquired one resource.
+    pub(super) fn acquired(&self, acquisition: &Acquisition) -> Result<Lease, Error> {
+        let mut state = self.0.lock().unwrap();
+        let request = &acquisition.0;
+        let key = state.acquisition(request, Phase::Running)?;
+        let generation = Arc::new(());
+        state.requests.insert(key, Status::Live { owner: key.0, generation: generation.clone() });
+        Ok(Lease { request: request.clone(), generation })
+    }
+
+    fn no_resource(&self, request: &Request, expected: Phase) -> Result<(), Error> {
+        let mut state = self.0.lock().unwrap();
+        let key = state.acquisition(request, expected)?;
+        state.requests.insert(key, Status::Acquisition(Phase::Failed));
+        state.accounts[key.0].claimed -= 1;
+        Ok(())
+    }
+
+    pub(super) fn abandon(&self, reservation: &Reservation) -> Result<(), Error> {
+        self.no_resource(&reservation.0, Phase::Held)
+    }
+
+    pub(super) fn failed(&self, acquisition: &Acquisition) -> Result<(), Error> {
+        self.no_resource(&acquisition.0, Phase::Running)
+    }
+
+    pub(super) fn transfer(&self, lease: &Lease, destination: &Scope) -> Result<Lease, Error> {
+        let mut state = self.0.lock().unwrap();
+        let (key, owner) = state.current_lease(lease)?;
+        let target = state.index(destination)?;
+        if target == owner {
+            return Err(Error::WrongPhase);
+        }
+        state.check_destination(target)?;
+
+        let generation = Arc::new(());
+        state.accounts[owner].claimed -= 1;
+        state.accounts[target].claimed += 1;
+        state.requests.insert(key, Status::Live { owner: target, generation: generation.clone() });
+        Ok(Lease { request: lease.request.clone(), generation })
+    }
+
+    /// Call only after the current owner's resource cleanup is confirmed.
+    pub(super) fn release(&self, lease: &Lease) -> Result<(), Error> {
+        let mut state = self.0.lock().unwrap();
+        let (key, owner) = state.current_lease(lease)?;
+        state.requests.insert(key, Status::Acquisition(Phase::Released));
+        state.accounts[owner].claimed -= 1;
+        Ok(())
+    }
+}
