@@ -18,10 +18,19 @@ class ReplayControls(unittest.TestCase):
             subprocess.CompletedProcess([], 0, b"pub fn scalar() {}\n", b""),
         ]
         reader, kernel = Path("/reader"), Path("/kernel")
-        with patch.object(replay.subprocess, "run", side_effect=responses) as run:
+        indexes = []
+        artifacts = iter(responses)
+
+        def run_child(argv, **_options):
+            if argv[0] == reader:
+                indexes.append(argv[2].read_bytes())
+            return next(artifacts)
+
+        with patch.object(replay.subprocess, "run", side_effect=run_child) as run:
             self.assertEqual(replay.replay(package, reader, kernel), responses[-1].stdout)
-        self.assertEqual([call.args[0] for call in run.call_args_list],
+        self.assertEqual([call.args[0][:2] for call in run.call_args_list],
                          [[reader, "functions"], [reader, "function_signatures"], [kernel]])
+        self.assertEqual(indexes, [(package / f"{table}.index.json").read_bytes() for table in replay.TABLES])
         self.assertEqual([call.kwargs["input"] for call in run.call_args_list],
                          [(package / f"{table}.dump").read_bytes() for table in replay.TABLES]
                          + [(replay.FIXTURE / "compute.ls1").read_bytes()])

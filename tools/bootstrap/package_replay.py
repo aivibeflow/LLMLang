@@ -6,10 +6,12 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 
 FIXTURE = Path(__file__).resolve().with_name("replay")
 TABLES = ("functions", "function_signatures")
+TABLE_FILES = {f"{table}.{suffix}" for table in TABLES for suffix in ("dump", "index.json")}
 PACKAGE_MISMATCH = "UnsupportedProfile: package bytes differ from the pinned replay fixture"
 
 
@@ -31,7 +33,7 @@ def read_package(package: Path, pins: dict[str, str]) -> dict[str, bytes]:
             data = path.read_bytes()
             if hashlib.sha256(data).hexdigest() != pins[name]:
                 raise ReplayError(PACKAGE_MISMATCH)
-            if name in (f"{table}.dump" for table in TABLES):
+            if name in TABLE_FILES:
                 tables[name] = data
         return tables
     except OSError as exc:
@@ -58,8 +60,12 @@ def replay(package: Path, reader: Path, kernel: Path) -> bytes:
     ls1 = (FIXTURE / "compute.ls1").read_bytes()
     if hashlib.sha256(ls1).hexdigest() != pins["ls1_sha256"]:
         raise ReplayError("FixtureError: LS1 bytes differ from the pinned representation")
-    for table in TABLES:
-        invoke(f"ReaderFailed: {table}", [reader, table], tables[f"{table}.dump"], silent=True)
+    with tempfile.TemporaryDirectory(prefix="llmlang-package-replay-") as directory:
+        for table in TABLES:
+            index = Path(directory) / f"{table}.index.json"
+            index.write_bytes(tables[index.name])
+            invoke(f"ReaderFailed: {table}", [reader, table, index], tables[f"{table}.dump"],
+                   silent=True)
     return invoke("KernelFailed", [kernel], ls1, silent=False)
 
 
@@ -75,7 +81,7 @@ def main() -> int:
         print(exc, file=sys.stderr)
         return 1
     except (OSError, ValueError, KeyError):
-        print("SetupError: cannot open executables or load replay fixture", file=sys.stderr)
+        print("SetupError: cannot prepare replay inputs or executables", file=sys.stderr)
         return 1
     sys.stdout.buffer.write(result)
     return 0

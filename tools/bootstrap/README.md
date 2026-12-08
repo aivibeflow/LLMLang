@@ -204,10 +204,11 @@ For fixture provenance, the canonical package was saved with
 `draft/build/server/tests/bootstrap_scalar_bridge_e2e.py`. The tracked
 package files come from that MCP commit.
 
-The adapter sends the original `functions.dump` and
-`function_signatures.dump` bytes to the typed reader, using the matching
-table names as arguments. The typed reader checks both streams and
-returns status without writing decoded rows to stdout. The adapter then
+The adapter sends each original `.dump` to the indexed reader on stdin.
+It invokes `reader TABLE ABSOLUTE_INDEX_PATH` for `functions` and
+`function_signatures`, using private copies of the pinned indexes. The
+reader checks both dump/index pairs and returns status without writing
+decoded rows to stdout. The adapter then
 sends the pinned LS1 bytes to the kernel without transformation. Its host
 logic checks identity and subprocess results. The LS1 bytes are a test
 input produced in advance. Package-to-LS1 decoding, binding resolution,
@@ -216,9 +217,9 @@ or Stage 2 can be qualified.
 
 Use artifacts built by the pinned seed. Run the combined seed suite above
 to obtain its `kernel` executable from `d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41`.
-Generate the typed reader from `bootstrap_spg_framing` at
-`68be636212204e1f2856c350455cbe9f260c07bd`, snapshot
-`702a6aa174208fee69b7ce0fb95e440fe732319375650e3de37bfcf650872f62`.
+Generate the indexed reader from `bootstrap_spg_framing` at
+`4914fdf840dbc2c9103b901f6741043e4c7d3f92`, snapshot
+`e9027717be0d75f008cae05baa2ef242528e07480e49d663a43b526ddd4f7f8c`.
 Use the hosted bundle profile in the Stage 0 guide with the same pinned
 system packages used by the suite. The typed reader's `LaunchArgs`
 entry requires the hosted profile. Pass the explicit Z3 4.13.3 executable
@@ -246,7 +247,49 @@ on stderr. The adapter reports reader or kernel failure as
 `ReaderFailed: TABLE: exited with status N` or
 `KernelFailed: exited with status N` for a clean nonzero exit. Unexpected
 child output or an unsuccessful launch also exits 1 with a diagnostic
-and empty stdout. The conformance command checks typed reader rejection,
+and empty stdout. The conformance command checks truncated dump and wrong index offset rejection,
 compares replay output with direct kernel output and the Rust fixture,
 and runs the compiled arithmetic oracle. Its evidence scope is
 `pinned-package-replay`.
+
+### Compose the pinned integration inputs
+
+Start from the replay tools at
+`1a030bf3b7a168f089edd2e9525dea7879fc6afa`, which include the clean
+seed suite at `7bf3d9158a9ffefc6395b3017870df20cd5e8ddf`. Select the
+following existing subtrees in an isolated checkout.
+
+| Component | Commit | Selected paths |
+| --- | --- | --- |
+| Stage 0 executable profiles and runtime packages | `364c533136f1a452878f960ae376a8f65f02a316` | `draft/src`, `draft/build/server`, `draft/build/library`, and the pinned system packages |
+| Freestanding framing fixture used by `--seed-suite` | `aae7e37715a2cf23c7a82fc8dbd32a8fa4637448` | Archived by the suite into its own bundle |
+| Hosted indexed reader used by replay | `4914fdf840dbc2c9103b901f6741043e4c7d3f92` | `draft/packages/bootstrap_spg_framing` and its optional native smoke test |
+| Hosted LS1 kernel | `d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41` | `draft/packages/bootstrap_scalar` |
+
+Run the clean `--seed-suite .` command above. It archives the framing
+fixture from its pinned commit, even when the checkout contains the
+newer indexed reader. Then assemble the separate hosted bundle from
+the indexed reader in the checkout, using the Stage 0 smoke helper.
+Set `suite` to the suite output, `work` to a fresh directory,
+`rustc` and `bootstrap_linker` to the same pinned tools, and `Z3`
+to the same pinned solver used by the suite.
+
+```sh
+stage0="$suite/seed-target/x86_64-unknown-linux-gnu/debug/llmlang-stage0"
+typed_reader_bundle="$work/indexed-reader-bundle"
+PYTHONPATH="$PWD/draft/build/server/tests" python3 -B - "$typed_reader_bundle" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+from stage0_kernel_e2e import prepare_bundle
+
+bundle = Path(sys.argv[1]).resolve()
+reader = Path("draft/packages/bootstrap_spg_framing").resolve()
+index = prepare_bundle(bundle, reader)
+(bundle / "stage0-bundle.json").write_text(json.dumps(index) + "\n", encoding="utf-8")
+PY
+```
+
+Build the indexed reader and run the replay conformance command above.
+The clean suite and replay write separate evidence scopes.
