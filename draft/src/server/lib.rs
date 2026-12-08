@@ -24,6 +24,8 @@ mod generic_arithmetic;
 mod native;
 mod native_record;
 mod native_exact_body;
+#[cfg(test)]
+mod exact_import_tests;
 mod native_region;
 mod native_constant;
 mod native_resource;
@@ -598,10 +600,9 @@ impl Server {
 
     fn validate(&self, program: &Program) -> Result<Package> {
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
-            && (program.selection.entry_point.is_some()
-                || !program.tables["functions"].is_empty() && !program.tables["contract_rules"].is_empty())
+            && program.selection.entry_point.is_some()
         {
-            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point and contract model"));
+            return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
         changes::check_identities(&program.package(), &program.selection)?;
@@ -804,7 +805,12 @@ impl Server {
         let main = format!("{}.main", program.name);
         for binding in local.tables["bindings"].values() {
             let implementation = binding["impl_hash"].as_str().unwrap();
-            let function = &package.tables["functions"][implementation];
+            let function = if local.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                local.tables["functions"].get(implementation)
+                    .ok_or_else(|| validation("exact-layout function bindings require a local implementation"))?
+            } else {
+                &package.tables["functions"][implementation]
+            };
             if ((binding["arch"] == "" && function["arch"] == "")
                 || (binding["os"] == "" && function["os"] == ""))
                 && native::requires_platform(&program.name, function)?
@@ -1186,11 +1192,14 @@ impl Server {
     }
 
     fn exact_call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
-        use llmlang_spg::{CallableKind, Relation};
+        use llmlang_spg::CallableKind;
 
         let mut linked = package.clone();
         linked.manifest.dependencies.clear();
         let graph = Graph::from_package(&linked).map_err(validation)?;
+        let bindings = self.native_catalogs(program)?;
+        let mut calls = BTreeMap::new();
+        let mut guarded_results = BTreeSet::new();
         for (implementation, row) in &program.tables["functions"] {
             let signature = package.function_signature(row).map_err(validation)?;
             let target = llmlang_spg::target_scope(row).map_err(validation)?;
@@ -1202,37 +1211,52 @@ impl Server {
                 return Err(validation("exact field operations require a regular synchronous Linux x86-64 function"));
             }
             let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing provided contract"))?;
-            if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
-                return Err(validation("exact-layout function proof rules require the adopting verifier"));
-            }
             let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing exact-layout function source"))?;
             if changes::function_identity(&signature.typed, &row["canonical_body"], contract, target)? != *implementation {
                 return Err(validation("function source identity mismatch"));
             }
-            native_exact_body::lower(&graph, &signature.typed, source)?;
+            if program.tables["bindings"].values().any(|binding| binding["impl_hash"] == *implementation) {
+                let block = syn::parse_str(source).map_err(validation)?;
+                if native_exact_body::private_observer(&graph, package, &signature.typed, &block)?.is_some() {
+                    return Err(validation("exact state observers require a private implementation"));
+                }
+            }
+            if native_region::lower_exact_static(package, &graph, row)?.is_some() {
+                guarded_results.insert(implementation.as_str());
+                continue;
+            }
+            if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == contract) {
+                return Err(validation("exact-layout function proof rules require a supported body"));
+            }
+            if native_region::lower_exact_runtime(package, &graph, row, true)?.is_some() {
+                continue;
+            }
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
+            let (_, resolved) = native_exact_body::lower(&graph, package, catalog, &signature.typed, source, true)?;
+            if resolved.iter().any(|call| call.binding.is_none() && !program.tables["functions"].contains_key(&call.callee_impl_hash)) {
+                return Err(validation("exact state observation requires a local private implementation"));
+            }
+            if !resolved.is_empty() {
+                calls.insert(implementation.clone(), resolved);
+            }
         }
         let mut roots = Vec::new();
         for binding in program.tables["bindings"].values().filter(|row| row["arch"] == "x86_64" && row["os"] == "linux") {
             let implementation = binding["impl_hash"].as_str().expect("admitted implementation");
             let interface = binding["interface_hash"].as_str().expect("admitted interface");
-            let name = program.tables["interfaces"][interface]["name"].as_str().expect("admitted interface name");
-            let function = graph.get("functions", &[implementation]).expect("admitted binding");
-            for (relation, node) in function.outgoing() {
-                match relation {
-                    Relation::StructureType => roots.push((node.object().storage_key.clone(), format!("{name} -> {implementation} -> body"))),
-                    Relation::Signature => {
-                        for (relation, ty) in node.outgoing() {
-                            if relation == Relation::StructureType {
-                                roots.push((ty.object().storage_key.clone(), format!("{name} -> {implementation} -> signature")));
-                            }
-                        }
-                    }
-                    _ => {}
-                }
+            let interface = &program.tables["interfaces"][interface];
+            let public = &interface["public_contract_hash"];
+            if !guarded_results.contains(implementation)
+                && package.tables["contract_rules"].values().any(|rule| &rule["contract_hash"] == public)
+            {
+                return Err(validation("exact-layout interface proof rules require a supported body"));
             }
+            let name = interface["name"].as_str().expect("admitted interface name");
+            roots.push((name, implementation));
         }
-        graph.check_exact_type_layouts(roots.iter().map(|(pin, path)| (pin.as_str(), path.clone()))).map_err(validation)?;
-        Ok(BTreeMap::new())
+        native_exact_body::check_reachable_layouts(&graph, package, &bindings, roots)?;
+        obligations::rows(package, &calls)
     }
 
     fn backend(
@@ -1377,68 +1401,100 @@ impl Server {
                 }
             }
             let mut state_checks = BTreeSet::new();
-            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                if roots.is_none() {
-                    for (hash, row) in &program.tables["contracts"] {
-                        if let Some(signature) = row.get("state_signature") {
-                            let rules = rules_by_contract.get(hash.as_str()).into_iter()
-                                .flatten().filter(|rule| rule["kind"] == "invariant")
-                                .collect::<Vec<_>>();
-                            if !rules.is_empty() {
-                                state_compatibility_jobs.push(json!({
-                                    "contract_hash": hash, "signature": signature, "rules": rules,
-                                }));
-                            }
-                        }
-                    }
-                    let composed: Vec<_> = program.tables["structures"].iter()
-                        .filter(|(_, row)| {
-                            let declaration = &row["canonical_declaration"];
-                            declaration["parents"].as_array().is_some_and(|parents| !parents.is_empty())
-                                || declaration["fields"].as_array().is_some_and(|fields| {
-                                    fields.iter().any(|field| field["type"].get("struct_impl_hash").is_some())
-                                })
-                        })
-                        .map(|(hash, _)| hash)
-                        .collect();
-                    if !composed.is_empty() {
-                        let contracts: BTreeMap<_, _> = package.tables["structures"].iter()
-                            .filter_map(|(structure, row)| {
-                                let contract = row["contract_hash"].as_str()?;
-                                let signature = &package.tables["contracts"][contract]["state_signature"];
-                                if signature["compatibility"] != "static" {
-                                    return None;
-                                }
-                                let rules = rules_by_contract.get(contract)?.iter()
-                                    .filter(|rule| rule["kind"] == "invariant")
-                                    .collect::<Vec<_>>();
-                                (!rules.is_empty()).then(|| (structure, json!({
-                                    "contract_hash": contract, "rules": rules,
-                                })))
-                            })
-                            .collect();
-                        if !contracts.is_empty() {
-                            state_composition = json!({"roots": composed, "contracts": contracts});
+            let state_declarations = llmlang_spg::state_contract::supports_declarations(&program.manifest.language_version);
+            if roots.is_none() && state_declarations {
+                for (hash, row) in &program.tables["contracts"] {
+                    if let Some(signature) = row.get("state_signature") {
+                        let rules = rules_by_contract.get(hash.as_str()).into_iter()
+                            .flatten().filter(|rule| rule["kind"] == "invariant")
+                            .collect::<Vec<_>>();
+                        if !rules.is_empty() {
+                            state_compatibility_jobs.push(json!({
+                                "contract_hash": hash, "signature": signature, "rules": rules,
+                            }));
                         }
                     }
                 }
+                let composed: Vec<_> = program.tables["structures"].iter()
+                    .filter(|(_, row)| {
+                        let declaration = &row["canonical_declaration"];
+                        declaration["parents"].as_array().is_some_and(|parents| !parents.is_empty())
+                            || declaration["fields"].as_array().is_some_and(|fields| {
+                                fields.iter().any(|field| field["type"].get("struct_impl_hash").is_some())
+                            })
+                    })
+                    .map(|(hash, _)| hash)
+                    .collect();
+                if !composed.is_empty() {
+                    let contracts: BTreeMap<_, _> = package.tables["structures"].iter()
+                        .filter_map(|(structure, row)| {
+                            let contract = row["contract_hash"].as_str()?;
+                            let signature = &package.tables["contracts"][contract]["state_signature"];
+                            if signature["compatibility"] != "static" {
+                                return None;
+                            }
+                            let rules = rules_by_contract.get(contract)?.iter()
+                                .filter(|rule| rule["kind"] == "invariant")
+                                .collect::<Vec<_>>();
+                            (!rules.is_empty()).then(|| (structure, json!({
+                                "contract_hash": contract, "rules": rules,
+                            })))
+                        })
+                        .collect();
+                    if !contracts.is_empty() {
+                        state_composition = json!({"roots": composed, "contracts": contracts});
+                    }
+                }
+            }
+            for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                let Some((domain, revision)) = native_region::static_admission(package, row)? else {
+                    continue;
+                };
+                state_checks.insert(hash);
+                let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
+                if let Some(job) = native_region::static_update_job(package, hash, row, &domain, &revision, rules) {
+                    managed_region_jobs.push(job);
+                } else {
+                    let declaration = if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                        let layout = package.tables["structure_types"][&revision]["layout_hash"].as_str()
+                            .ok_or_else(|| validation("missing managed region layout"))?;
+                        package.tables["structure_layouts"][layout]["struct_impl_hash"].as_str()
+                            .ok_or_else(|| validation("missing managed region declaration"))?
+                    } else {
+                        &revision
+                    };
+                    unsupported.push(json!({
+                        "kind": "managed_region_update", "implementation_hash": hash,
+                        "struct_impl_hash": declaration, "contract_hash": domain,
+                        "reason": "static managed publication requires the exact literal update profile and native state solver",
+                    }));
+                }
+            }
+            if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+                && !checked.is_empty() && package.tables["structures"].values().any(|row| row.get("contract_hash").is_some())
+            {
+                let mut linked = package.clone();
+                linked.manifest.dependencies.clear();
+                let graph = Graph::from_package(&linked).map_err(validation)?;
                 for &hash in &checked {
                     let row = &package.tables["functions"][hash];
-                    let Some((domain, revision)) = native_region::static_admission(package, row)? else {
-                        continue;
-                    };
-                    state_checks.insert(hash);
-                    let rules = rules_by_contract.get(domain.as_str()).map_or(&[][..], Vec::as_slice);
-                    if let Some(job) = native_region::static_update_job(package, hash, row, &domain, &revision, rules) {
-                        managed_region_jobs.push(job);
+                    let signature = package.function_signature(row).map_err(validation)?;
+                    let Some(block) = row["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
+                    else { continue };
+                    let construction = if signature.typed["result"].get("type_hash").is_some() {
+                        state_verification::exact_construction(&graph, package, &signature.typed, &block)?
                     } else {
-                        unsupported.push(json!({
-                            "kind": "managed_region_update", "implementation_hash": hash,
-                            "struct_impl_hash": revision, "contract_hash": domain,
-                            "reason": "static managed publication requires the exact literal update profile and native state solver",
-                        }));
+                        native_exact_body::closed_observation(&graph, package, &signature.typed, &block)?
+                            .map(|observation| observation.construction)
+                    };
+                    if let Some(construction) = construction {
+                        state_construction_jobs.extend(construction.jobs(hash));
+                        state_checks.insert(hash);
                     }
                 }
+            }
+            if program.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                 // A behavioral proof can depend on cleanup in its callees.
                 let mut cleanup_scope = BTreeSet::new();
                 let mut pending = obligations.keys().copied().collect::<Vec<_>>();
@@ -1695,7 +1751,7 @@ impl Server {
             for (hash, row) in &program.tables["contracts"] {
                 // Earlier editions do not admit typed state declarations.
                 if roots.is_none()
-                    && program.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                    && !state_declarations
                     && row["contract_kind"] != "function"
                     && program.tables["contract_rules"]
                         .values()

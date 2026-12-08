@@ -121,15 +121,18 @@ def check_balance_transfer(artifact):
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
 
 
-def check_managed_balance_transfer(executable, root):
+def check_managed_balance_transfer(executable, root, exact=False):
+    if exact:
+        root = root / "managed-balance-exact-example"
+        root.mkdir()
     example = EXAMPLES / "0010-balance-transfer"
     fixture = runpy.run_path(str(example / "managed.py"))
     with server(executable, root / "managed-balance-author") as author:
-        committed, result_revision = fixture["publish"](author.call)
+        committed, result_revision = fixture["publish"](author.call, exact=exact)
     for mode in ("guarded", "symbolic"):
         with server(executable, root / f"managed-balance-{mode}-refusal") as author, \
                 run_timing.step("scenario", f"managed-balance/{mode}-proof-refusal"):
-            rejected_scope, ids = fixture["author"](author.call, **{f"inject_{mode}_failure": True})
+            rejected_scope, ids = fixture["author"](author.call, exact=exact, **{f"inject_{mode}_failure": True})
             rejected = author.call("verify_workspace", rejected_scope)
             assert rejected["report"]["report"]["status"] == "REJECTED", rejected
             failures = rejected["failures"]
@@ -140,6 +143,9 @@ def check_managed_balance_transfer(executable, root):
                 assert row["implementation_hash"] == ids[f"transfer_{mode}"], row
                 assert row["contract_hash"] == ids["guarded_domain"], row
                 assert row["struct_impl_hash"] == ids["guarded_ledger"], row
+                if exact:
+                    assert row["type_hash"] == ids["guarded_ledger_type"], row
+                    assert row["layout_hash"] == ids["guarded_ledger_layout"], row
                 arguments = row["arguments"]
                 amount = arguments["amount"]
                 source, destination = (100, 50) if mode == "guarded" else (
@@ -151,9 +157,31 @@ def check_managed_balance_transfer(executable, root):
                                          "journal.entries": 0, "journal.debit": 0, "journal.credit": 0}, row
                 assert row["after"] == {"source.balance": source - amount, "destination.balance": destination + amount,
                                         "journal.entries": 1, "journal.debit": amount, "journal.credit": 0}, row
+            if exact and mode == "guarded":
+                report = rejected["report"]["report"]
+                body, = (row for row in report["checks"]
+                         if report["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"])
+                assert body["body"] == "conditional" and not body["managed_publication"]["verified"], body
             failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
             assert failed_commit["code"] == "VerificationFailed", failed_commit
             assert failed_commit["verification"]["failures"] == failures, failed_commit
+
+    if exact:
+        with server(executable, root / "managed-balance-function-contract-refusal") as author:
+            rejected_scope, ids = fixture["author"](author.call, exact=True, inject_guarded_contract_failure=True)
+            rejected = author.call("verify_workspace", rejected_scope)
+            report = rejected["report"]["report"]
+            assert all(row["status"] == "VERIFIED" for row in report["managed_region_checks"]), report
+            body, = (row for row in report["checks"]
+                     if report["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"])
+            assert body["managed_publication"]["verified"], body
+            failure, = rejected["failures"]
+            assert failure["kind"] == "body-postcondition", failure
+            witness = failure["evidence"]
+            assert witness["arguments"] == {"amount": 100} and witness["observed_outcome"]["value"] is True, witness
+            failed_commit = author.call("commit_workspace", rejected_scope, succeeds=False)
+            assert failed_commit["code"] == "VerificationFailed", failed_commit
+            assert failed_commit["verification"]["failures"] == rejected["failures"], failed_commit
 
     package = Path(committed["package_path"])
     original = read_package(package)
@@ -2225,11 +2253,28 @@ def exercise(executable, directory, qemu=None, suite="all"):
         assert all(read_package(path) == original for path, original in original_dependencies.items())
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
+    run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), True)
+    from exact_composed_construction_target import check_exact_composed_construction
+    from exact_construction_target import check_exact_construction
+    from exact_c_abi_target import check_exact_c_abi
+    from exact_host_borrow_target import check_exact_host_borrows
+    from exact_parent_layout_target import check_exact_parent_layout
     from exact_layout_target import check_exact_layouts
+    from exact_managed_transfer_target import check_exact_managed_transfer
+    from exact_private_observation_target import check_exact_private_observation
+    from exact_state_contract_target import check_exact_state_contracts
     from managed_layout_migration import check_managed_layout_migration
 
     run_timing.scenario(check_exact_layouts, executable, Path(directory))
+    run_timing.scenario(check_exact_c_abi, executable, Path(directory))
+    run_timing.scenario(check_exact_host_borrows, executable, Path(directory))
+    run_timing.scenario(check_exact_parent_layout, executable, Path(directory))
+    run_timing.scenario(check_exact_state_contracts, executable, Path(directory))
+    run_timing.scenario(check_exact_construction, executable, Path(directory))
+    run_timing.scenario(check_exact_composed_construction, executable, Path(directory))
+    run_timing.scenario(check_exact_private_observation, executable, Path(directory))
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
+    run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
 
 
 if __name__ == "__main__":

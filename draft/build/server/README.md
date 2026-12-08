@@ -372,22 +372,48 @@ later in the same change set. Verification and commit admit the graph
 and publish its typed rows. Reopening an imported workspace shows the
 selected type in `structure_bindings`.
 
+`put_state_contract` also accepts logical declarations in this edition.
+Attach a structure contract with a `self` view through `put_structure`.
+Exact domain role shapes use `struct_impl_hash` to refer to a logical
+declaration, including when a predicate traverses an inline component.
+Verification checks static invariant compatibility for each contract and
+across embedded structures. The declaration and its transition rules survive
+fresh import. Native state transitions and managed regions still require
+the adopting execution model.
+
 In the Linux x86-64 System V native profile, use
 `Structure<package.Record>` in a target-specific signature and
 `record::package::Record` for source construction. The server pins
-the selected type in both places. The checked leaf profile supports
+the selected type in both places. The checked native profile supports
 copyable records, fixed-width integer and Boolean values, named
 construction, nested reads and scalar stores through an exclusive
-record parameter. It rejects ordinary field references, type
-mismatches, and functions requiring state, cleanup or callable
-proofs. On export, a record borrow uses a C pointer and retains
+record parameter. Ordinary field references, type mismatches, and
+functions requiring cleanup or callable proofs are rejected.
+On export, a record borrow uses a C pointer and retains
 the selected layout. Valid C calls must supply live, correctly owned
 storage for the duration of a borrow.
 
+A parameterless factory can return one complete record literal with
+attached structure invariants. Complete inline record literals supply the
+logical values for each component and the enclosing record. Verification
+checks each invariant at construction, recording the containing and
+component type and layout pins at the exact component path.
+The build rechecks this evidence before emission and encodes the fields
+according to the selected layout. Computational initializers, stateful
+receivers, and mutation of contracted fields require additional proof.
+
+Use `call("implementation_hash", "required_contract_hash", ...)` to
+call a synchronous source provider selected by a public Linux x86-64
+binding in the caller's catalog, including pinned dependencies.
+The required and provided contracts must be identical and empty.
+Arguments can be scalars or owned copyable records. The derived call
+obligation commits to the selected interface, version and target binding.
+
 Verification and native lowering check selected layouts and their
-inline dependencies for conflicts. The native MCP fixture rebuilds an
-imported package at O0 and O3 and compares its network-order record
-bytes with an independently compiled C client.
+inline dependencies for conflicts, including layouts reached only in
+a callee body. The native MCP fixture rebuilds imported packages at O0
+and O3. An independent C client checks the network-order bytes and
+calls an export whose provider constructs a record in a pinned dependency.
 
 ### Qualified structure operations
 

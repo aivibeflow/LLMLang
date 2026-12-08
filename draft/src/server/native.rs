@@ -2809,11 +2809,25 @@ fn lower_body(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     if let Some(graph) = exact_graph {
+        if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
+            requirements.requires_std = true;
+            requirements.managed_regions = true;
+            return Ok((body, BTreeSet::new()));
+        }
+        if let Some(body) = super::native_region::lower_exact_runtime(package, graph, row, false)? {
+            requirements.requires_std = true;
+            requirements.managed_regions = true;
+            return Ok((body, BTreeSet::new()));
+        }
         let signature = package.function_signature(row).map_err(validation)?;
         let source = row["canonical_body"].as_str()
             .ok_or_else(|| validation("exact-layout functions require a source body"))?;
-        let body = super::native_exact_body::lower(graph, &signature.typed, source)?;
-        return Ok((body, BTreeSet::new()));
+        let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+        let catalog = bindings.interfaces.get(implementation)
+            .ok_or_else(|| validation("missing exact-layout interface catalog"))?;
+        let (body, resolved) = super::native_exact_body::lower(graph, package, catalog, &signature.typed, source, false)?;
+        pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, resolved));
     }
     if super::scalar_source::supported_signature(package, row) {
         let body = super::scalar_source::body(package, row)?;
@@ -3401,17 +3415,9 @@ pub(super) fn lower(
         let mut combined = package.clone();
         combined.manifest.dependencies.clear();
         let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
-        // This profile admits leaf source bodies. Their exports therefore
-        // identify every supported root before layout-sensitive lowering.
-        for (export, implementation) in exports {
-            let row = &package.tables["functions"][implementation];
-            let signature = package.function_signature(row).map_err(validation)?;
-            records.add_exact_signature(&signature.typed, export);
-            if let Some(source) = row["canonical_body"].as_str() {
-                records.add_exact_source(source, export)?;
-            }
-        }
-        records.check_exact_layouts(&graph)?;
+        super::native_exact_body::check_reachable_layouts(&graph, package, bindings,
+            exports.iter().map(|(name, implementation)| (name.as_str(), implementation.as_str())),
+        )?;
         Some(graph)
     } else {
         None
@@ -3895,6 +3901,47 @@ pub(super) fn compile(
     };
     run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))?;
     Ok(provider)
+}
+
+pub(super) fn check_exact_managed_types(
+    package: &Package,
+    signature: &Value,
+    source: &str,
+    body: &syn::Block,
+) -> Result<()> {
+    check_exact_types(package, signature, source, body, true)
+}
+
+pub(super) fn check_exact_types(
+    package: &Package,
+    signature: &Value,
+    source: &str,
+    body: &syn::Block,
+    managed: bool,
+) -> Result<()> {
+    let mut records = native_record::Reachable::default();
+    records.add_exact_signature(signature, "exact function signature");
+    records.add_exact_source(source, "exact function body")?;
+    let (definitions, _) = native_record::emit(package, records, Vec::new(), &BTreeMap::new())?;
+    let parameters = signature["parameters"].as_array().expect("canonical parameters")
+        .iter().map(|parameter| {
+            let name = native_record::field_ident(parameter["name"].as_str().expect("parameter name"))?;
+            let ty = library_type(llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION, &parameter["type"], true)?;
+            Ok(quote!(#name: #ty))
+        }).collect::<Result<Vec<_>>>()?;
+    let result = library_type(llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION, &signature["result"], false)?;
+    let function = quote!(pub fn check_exact_body(#(#parameters),*) -> #result #body);
+    let directory = tempfile::tempdir()?;
+    let source = directory.path().join("check_exact_body.rs");
+    let runtime = include_str!("native_runtime.rs");
+    let hosted = if managed { include_str!("native_runtime_std.rs") } else { "" };
+    let regions = if managed { include_str!("native_region_runtime.rs") } else { "" };
+    fs::write(&source, format!("{runtime}\n{hosted}\n{regions}\n{definitions}\n{function}"))?;
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    run_build_tool(Command::new(rustc).current_dir(directory.path())
+        .args(["--edition=2021", "--target", "x86_64-unknown-linux-gnu", "--crate-type=lib",
+            "--emit=metadata", "-C", "target-cpu=x86-64", "-C", "overflow-checks=yes"])
+        .arg(&source))
 }
 
 fn run_build_tool(command: &mut Command) -> Result<()> {
