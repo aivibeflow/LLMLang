@@ -384,15 +384,50 @@ The end-to-end differential checks the entire validator against a native
 MCP build of the same five pinned functions. It checks complete and
 malformed streams, including scope escape, wrong operand types, and
 invocation arity and target errors. This covers the frame validator's
-source closure. Rebuilding the entire kernel still requires projecting
-its Rust source emitter, source projection functions, and launch
-arguments and I/O entry point. The test uses the existing native MCP
-build to run the projector.
+source closure. The test uses the existing native MCP build to run
+the projector.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_scalar_own_validator_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
+
+## Project the kernel's Rust emitter
+
+Feed one unchanged indexed function row and its signature row to the
+emitter projection. Pass the builtin and stdlib snapshot IDs selected by
+the kernel's dependency versions.
+
+```text
+project-emitter IMPLEMENTATION CONTRACT SIGNATURE BUILTIN_SNAPSHOT STDLIB_SNAPSHOT
+```
+
+This mode admits the pinned `(input: ByteSlice, helper: Bool, callee_arity:
+U8) -> ByteVec` function. It checks the exact source bytes, selected
+implementation, provided contract and signature, and both dependency
+snapshot IDs. The LLMLang projector lowers vector construction to a
+slice copy, ordered vector appends to Rust's `extend_from_slice`,
+`slice::len` to `len`, and `Usize` to `usize`. It copies the remaining
+source, including quoted byte literals and escapes, into the emitted Rust.
+Its input limit is 12,288 framed bytes.
+
+The emitted `emit(input: &[u8], helper: bool, callee_arity: u8) -> Vec<u8>`
+uses the same checked-frame precondition as the native function. Run the
+projected validator before calling it. The differential builds the
+exact native closure and projected Rust at O0 and O3 with overflow checks
+enabled. It compares output bytes on admitted programs, rejection before
+emission on malformed frames, and the empty result for a well-framed
+unsupported opcode. It also checks source and dependency pin rejection.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_emitter_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
+The validator and emitter source closures now project independently.
+The projectors and the launch arguments, read loop, status handling, and
+output writes in the kernel entry point still run in the native MCP
+build. A second-generation compiler rebuild remains unverified.
 
 ## Run the source-specific checks
 
