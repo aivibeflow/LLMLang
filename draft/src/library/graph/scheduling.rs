@@ -1,9 +1,9 @@
-//! Staged ADR-070 verification over selected inline call edges.
+//! Staged ADR-070 verification over typed call boundaries.
 
-use super::super::{Result, SchedulingEffectEvidence, SchedulingExclusionCheck};
+use super::super::{CallableKind, Result, SchedulingEffectEvidence, SchedulingExclusionCheck};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// An inline invocation classified by the caller of the verifier.
+/// The target of an invocation.
 #[derive(Clone, Copy, Debug)]
 pub enum SchedulingCall<'a> {
     /// A verified target identity, keyed in the supplied node map.
@@ -12,13 +12,51 @@ pub enum SchedulingCall<'a> {
     Unresolved(&'a str),
 }
 
+/// How an invocation relates to the execution interval being verified.
+#[derive(Clone, Copy, Debug)]
+pub enum SchedulingBoundary<'a> {
+    /// The body runs in this interval, including an admitted inline activation.
+    Inline(SchedulingCall<'a>),
+    /// Only cold computation construction occurs in this interval.
+    DeferredCold(SchedulingCall<'a>),
+    /// Checked delegation guarantees that the body runs outside this interval.
+    Offloaded(SchedulingCall<'a>),
+    /// Compiler-selected cleanup runs in this interval.
+    Cleanup(SchedulingCall<'a>),
+    /// Execution placement is unproven, labeled for diagnostics.
+    Unclassified(&'a str),
+}
+
+impl<'a> SchedulingBoundary<'a> {
+    /// Classify an already admitted ordinary call using its typed callable kind.
+    ///
+    /// This is the native source rule for ordinary call occurrences. Polling,
+    /// delegated submission, and inserted cleanup require separate evidence.
+    pub fn ordinary(kind: CallableKind, target: SchedulingCall<'a>) -> Self {
+        match kind {
+            CallableKind::Async => Self::DeferredCold(target),
+            CallableKind::Synchronous | CallableKind::Suspending => Self::Inline(target),
+        }
+    }
+
+    fn inline_call(self) -> Option<SchedulingCall<'a>> {
+        match self {
+            Self::Inline(target) | Self::Cleanup(target) => Some(target),
+            Self::DeferredCold(_) | Self::Offloaded(_) => None,
+            Self::Unclassified(label) => Some(SchedulingCall::Unresolved(label)),
+        }
+    }
+}
+
 /// Evidence for an exact callable and the work it invokes inline.
 #[derive(Clone, Copy, Debug)]
 pub struct SchedulingNode<'a> {
-    /// Effects and unknowns from work at this node, excluding its listed calls.
+    /// Effects and unknowns from work at this node. Include argument and capture
+    /// evaluation, submission, waits, and any caller-side failure handling
+    /// whose effects are not represented by a separate edge.
     pub local_evidence: SchedulingEffectEvidence,
-    /// Every inline invocation at this boundary, including unresolved ones.
-    pub inline_calls: &'a [SchedulingCall<'a>],
+    /// All relevant invocations and implicit cleanup edges known to the caller.
+    pub boundaries: &'a [SchedulingBoundary<'a>],
 }
 
 /// A witness showing where an exclusion could not be satisfied.
@@ -32,11 +70,13 @@ pub struct SchedulingViolation<'a> {
 
 /// Check an exclusion along all reachable inline calls, including recursive calls.
 ///
-/// The caller supplies exact identities, local evidence and a complete list of
-/// inline edges for each node. It must classify activation and offload before
-/// constructing the graph. Missing nodes and unresolved edges leave every effect
-/// unknown. A known conflict takes precedence over unresolved evidence. Within
-/// either kind, the shortest witness wins, with ties in supplied edge order.
+/// The caller supplies exact identities, local evidence and complete boundary
+/// coverage, including an unclassified edge when placement is unproven. Check
+/// cold and offloaded bodies separately at their actual execution boundaries.
+/// If an executor can run a body inline, include that path as well.
+/// Missing nodes and unresolved inline targets leave every effect unknown.
+/// A known conflict takes precedence over unresolved evidence. Within either
+/// kind, the shortest witness wins, with ties in supplied edge order.
 pub fn check_scheduling_exclusions<'a>(
     root: &'a str,
     nodes: &BTreeMap<&'a str, SchedulingNode<'a>>,
@@ -67,7 +107,12 @@ pub fn check_scheduling_exclusions<'a>(
         };
         let check = match node {
             Some(node) => {
-                paths.extend(node.inline_calls.iter().map(|call| (*call, Some(current))));
+                paths.extend(
+                    node.boundaries
+                        .iter()
+                        .filter_map(|boundary| boundary.inline_call())
+                        .map(|call| (call, Some(current))),
+                );
                 node.local_evidence.check_exclusions(requested)?
             }
             None => unknown,
@@ -106,24 +151,24 @@ fn reconstruct<'a>(
 
 #[cfg(test)]
 mod tests {
-    use super::{SchedulingCall::*, *};
+    use super::{SchedulingBoundary::*, SchedulingCall::*, *};
     use SchedulingExclusionCheck::{Disallowed, Unresolved as UnknownEffects};
 
     const COROUTINE_SWITCH: u32 = 1 << 1;
     const COROUTINE_WAIT: u32 = 1 << 2;
     const THREAD_BLOCK: u32 = 1 << 4;
 
-    fn node<'a>(effects: u32, calls: &'a [SchedulingCall<'a>]) -> SchedulingNode<'a> {
+    fn node<'a>(effects: u32, calls: &'a [SchedulingBoundary<'a>]) -> SchedulingNode<'a> {
         SchedulingNode {
             local_evidence: SchedulingEffectEvidence::from_masks(effects, 0).unwrap(),
-            inline_calls: calls,
+            boundaries: calls,
         }
     }
 
     #[test]
     fn known_conflict_in_cycle_outranks_unknown_edge() {
-        let entry = [Unresolved("dynamic"), Exact("bridge")];
-        let bridge = [Exact("entry"), Exact("worker")];
+        let entry = [Inline(Unresolved("dynamic")), Inline(Exact("bridge"))];
+        let bridge = [Inline(Exact("entry")), Inline(Exact("worker"))];
         let nodes = BTreeMap::from([
             ("entry", node(0, &entry)),
             ("bridge", node(0, &bridge)),
@@ -140,8 +185,8 @@ mod tests {
 
     #[test]
     fn closed_cycle_passes_with_only_unreachable_conflicts() {
-        let entry = [Exact("bridge")];
-        let bridge = [Exact("entry")];
+        let entry = [Inline(Exact("bridge"))];
+        let bridge = [Inline(Exact("entry"))];
         let nodes = BTreeMap::from([
             ("entry", node(0, &entry)),
             ("bridge", node(0, &bridge)),
@@ -152,7 +197,7 @@ mod tests {
 
     #[test]
     fn unresolved_label_cannot_borrow_exact_node_evidence() {
-        let entry = [Exact("known"), Unresolved("known")];
+        let entry = [Inline(Exact("known")), Inline(Unresolved("known"))];
         let nodes = BTreeMap::from([("entry", node(0, &entry)), ("known", node(0, &[]))]);
         assert_eq!(
             check_scheduling_exclusions("entry", &nodes, THREAD_BLOCK).unwrap(),
@@ -165,7 +210,7 @@ mod tests {
 
     #[test]
     fn missing_exact_target_refuses_nonempty_exclusion() {
-        let entry = [Exact("missing")];
+        let entry = [Inline(Exact("missing"))];
         let nodes = BTreeMap::from([("entry", node(0, &entry))]);
         assert_eq!(
             check_scheduling_exclusions("entry", &nodes, THREAD_BLOCK).unwrap(),
@@ -180,8 +225,8 @@ mod tests {
 
     #[test]
     fn known_witness_prefers_fewer_edges_then_call_order() {
-        let entry = [Exact("bridge"), Exact("z_first"), Exact("a_second")];
-        let bridge = [Exact("deep")];
+        let entry = [Inline(Exact("bridge")), Inline(Exact("z_first")), Inline(Exact("a_second"))];
+        let bridge = [Inline(Exact("deep"))];
         let nodes = BTreeMap::from([
             ("entry", node(0, &entry)),
             ("bridge", node(0, &bridge)),
@@ -196,5 +241,84 @@ mod tests {
                 check: Disallowed(THREAD_BLOCK),
             }),
         );
+    }
+
+    #[test]
+    fn ordinary_call_follows_typed_sync_and_suspending_targets() {
+        for (kind, follows_body) in [
+            (CallableKind::Synchronous, true),
+            (CallableKind::Suspending, true),
+            (CallableKind::Async, false),
+        ] {
+            let boundaries = [SchedulingBoundary::ordinary(kind, Exact("body"))];
+            let nodes = BTreeMap::from([
+                ("entry", node(0, &boundaries)),
+                ("body", node(THREAD_BLOCK, &[])),
+            ]);
+            let witness = check_scheduling_exclusions("entry", &nodes, THREAD_BLOCK).unwrap();
+            assert_eq!(
+                witness,
+                follows_body.then_some(SchedulingViolation {
+                    path: vec!["entry", "body"],
+                    check: Disallowed(THREAD_BLOCK),
+                }),
+            );
+        }
+    }
+
+    #[test]
+    fn offload_ignores_worker_body_and_keeps_caller_wait() {
+        let worker = Exact("worker");
+        let boundaries = [Offloaded(worker), Offloaded(Unresolved("opaque worker"))];
+        let fallback = [Offloaded(worker), Inline(worker)];
+        let nodes = BTreeMap::from([
+            ("entry", node(COROUTINE_WAIT, &boundaries)),
+            ("fallback", node(COROUTINE_WAIT, &fallback)),
+            ("worker", node(THREAD_BLOCK, &[])),
+        ]);
+        assert_eq!(
+            check_scheduling_exclusions("entry", &nodes, THREAD_BLOCK).unwrap(),
+            None,
+        );
+        assert_eq!(
+            check_scheduling_exclusions("fallback", &nodes, THREAD_BLOCK).unwrap(),
+            Some(SchedulingViolation {
+                path: vec!["fallback", "worker"],
+                check: Disallowed(THREAD_BLOCK),
+            }),
+        );
+        assert_eq!(
+            check_scheduling_exclusions("entry", &nodes, COROUTINE_WAIT).unwrap(),
+            Some(SchedulingViolation {
+                path: vec!["entry"],
+                check: Disallowed(COROUTINE_WAIT),
+            }),
+        );
+    }
+
+    #[test]
+    fn cleanup_and_unproven_placement_stay_on_the_checked_path() {
+        let inline_cleanup = [DeferredCold(Exact("drop")), Cleanup(Exact("drop"))];
+        let opaque_cleanup = [Cleanup(Unresolved("opaque drop"))];
+        let unknown_executor = [Unclassified("executor")];
+        let nodes = BTreeMap::from([
+            ("exact", node(0, &inline_cleanup)),
+            ("opaque", node(0, &opaque_cleanup)),
+            ("unknown", node(0, &unknown_executor)),
+            ("drop", node(THREAD_BLOCK, &[])),
+        ]);
+        for (root, target, check) in [
+            ("exact", "drop", Disallowed(THREAD_BLOCK)),
+            ("opaque", "opaque drop", UnknownEffects(THREAD_BLOCK)),
+            ("unknown", "executor", UnknownEffects(THREAD_BLOCK)),
+        ] {
+            assert_eq!(
+                check_scheduling_exclusions(root, &nodes, THREAD_BLOCK).unwrap(),
+                Some(SchedulingViolation {
+                    path: vec![root, target],
+                    check,
+                }),
+            );
+        }
     }
 }
