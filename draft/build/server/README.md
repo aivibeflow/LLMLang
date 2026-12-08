@@ -60,6 +60,34 @@ from `BOOGIE` and `Z3` or from `PATH`. Process cases directly supervise the
 compiled executable. Python is used by the bundled MCP client and
 the upgrade supervisor.
 
+### Checked certificates for integer record construction
+
+Install cvc5 1.4.2 and Carcara 1.1.0 on the daemon host to enable
+the optional Alethe route for ordinary integer/Boolean record
+construction invariants. The daemon discovers both tools on `PATH`
+or uses `LLMLANG_CERTIFICATE_CVC5` and `LLMLANG_CERTIFICATE_CARCARA`.
+Use trusted executables from the host configuration; packages cannot
+choose the certificate producer or checker.
+
+The server checks each complete Alethe proof against the exact
+regenerated SMT-LIB query, without enabling proof holes or skipped
+rules. A failed, unavailable, or timed-out certificate route falls
+back to the ordinary verdict path. Only independently checked
+certificates enter the local `proof-cache/certificates` directory,
+including complete artifacts too large to store in a package. A local
+cache hit runs the current checker again before reuse. Publishing a
+verification run attaches checked payloads of 1–9,999 bytes;
+the threshold does not limit package import. Other proof routes
+continue to report verdicts without certificates.
+
+Run the real producer, checker and MCP publication regression from the
+repository root with these tools plus Z3 installed:
+
+```sh
+python3 -B draft/build/server/tests/verification_certificate_target.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation

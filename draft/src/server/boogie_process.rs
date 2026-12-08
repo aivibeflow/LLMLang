@@ -95,6 +95,14 @@ fn run_tool(frame: &Value) -> io::Result<Value> {
 }
 
 fn run_command(command: &mut Command) -> io::Result<Value> {
+    run_bounded(command, DEADLINE, MAX_OUTPUT)
+}
+
+pub(super) fn run_bounded(
+    command: &mut Command,
+    limit: Duration,
+    max_output: u64,
+) -> io::Result<Value> {
     let mut stdout = tempfile::tempfile()?;
     let mut stderr = tempfile::tempfile()?;
     let mut child = command
@@ -103,7 +111,7 @@ fn run_command(command: &mut Command) -> io::Result<Value> {
         .stdout(stdout.try_clone()?)
         .stderr(stderr.try_clone()?)
         .spawn()?;
-    let deadline = Instant::now() + DEADLINE;
+    let deadline = Instant::now() + limit;
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break Ok(status),
@@ -127,22 +135,22 @@ fn run_command(command: &mut Command) -> io::Result<Value> {
         let _ = child.wait();
     }
     let status = status?;
-    fn read(file: &mut std::fs::File) -> io::Result<String> {
-        if file.metadata()?.len() > MAX_OUTPUT {
+    fn read(file: &mut std::fs::File, max_output: u64) -> io::Result<String> {
+        if file.metadata()?.len() > max_output {
             return Err(invalid("solver output exceeded the size limit"));
         }
         file.seek(SeekFrom::Start(0))?;
         let mut output = String::new();
-        file.take(MAX_OUTPUT + 1).read_to_string(&mut output)?;
-        if output.len() as u64 > MAX_OUTPUT {
+        file.take(max_output + 1).read_to_string(&mut output)?;
+        if output.len() as u64 > max_output {
             return Err(invalid("solver output exceeded the size limit"));
         }
         Ok(output)
     }
     Ok(json!({
         "status": "complete",
-        "stdout": read(&mut stdout)?,
-        "stderr": read(&mut stderr)?,
+        "stdout": read(&mut stdout, max_output)?,
+        "stderr": read(&mut stderr, max_output)?,
         "returncode": status.code().unwrap_or(-1),
     }))
 }

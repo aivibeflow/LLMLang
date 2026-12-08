@@ -13,9 +13,14 @@ pub struct VerificationCertificate {
 }
 
 impl VerificationCertificate {
+    /// The local publication policy is not a package import validity check.
+    pub fn fits_local_run(&self) -> bool {
+        fits_local_run(self.payload.len())
+    }
+
     /// Apply the writer default to bytes already checked by an admitted route.
     pub fn for_local_run(format: &str, checked_payload: &[u8]) -> Result<Option<Self>> {
-        if !(1..10_000).contains(&checked_payload.len()) {
+        if !fits_local_run(checked_payload.len()) {
             return Ok(None);
         }
         Ok(Some(Self::from_bytes(format, checked_payload)?))
@@ -36,6 +41,10 @@ impl VerificationCertificate {
     pub(crate) fn into_parts(self) -> (String, Vec<u8>) {
         (self.format, self.payload)
     }
+}
+
+fn fits_local_run(size: usize) -> bool {
+    (1..10_000).contains(&size)
 }
 
 fn valid_format(format: &str) -> bool {
