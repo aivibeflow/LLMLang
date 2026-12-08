@@ -75,6 +75,12 @@ fn main() {
             check_stdio();
             return;
         }
+        #[cfg(target_os = "macos")]
+        Some("--broken-stdout") => {
+            let mut output = stdout().unwrap();
+            assert_eq!(transfer(write_all(&mut output, b"test")), Err((Other, 0)));
+            return;
+        }
         Some("--invalid-stdin") => {
             assert_eq!(stdin().err(), Some(InvalidAccess));
             return;
@@ -89,7 +95,10 @@ fn main() {
         }
         _ => (),
     }
+    #[cfg(not(target_os = "macos"))]
     let path = b"data-\xff";
+    #[cfg(target_os = "macos")]
+    let path = b"data";
     #[cfg(not(llmlang_uninstrumented_syscalls))]
     let c_path = b"data-\xff\0";
     assert_eq!(open(path, options(ReadOnly, OpenExisting)).err(), Some(NotFound));
@@ -186,7 +195,7 @@ fn main() {
         assert_eq!(open(path, options(ReadOnly, OpenExisting)).err(), Some(Other));
         assert_eq!(unsafe { script_calls() }, 2);
     }
-    #[cfg(llmlang_uninstrumented_syscalls)]
+    #[cfg(all(llmlang_uninstrumented_syscalls, target_os = "linux"))]
     {
         assert_eq!(seek(&mut output, SeekFrom::Start(0)), Ok(0));
         let full_path = std::fs::canonicalize(std::ffi::OsStr::from_bytes(path)).unwrap();
@@ -201,6 +210,16 @@ fn main() {
         assert_eq!(live_fds(), 1);
         drop(moved);
         assert_eq!(live_fds(), 0);
+    }
+
+    #[cfg(all(llmlang_uninstrumented_syscalls, target_os = "macos"))]
+    {
+        drop(output);
+        // The macOS harness caps the process at 128 descriptors.
+        for _ in 0..256 {
+            let moved = file(path, options(ReadOnly, OpenExisting));
+            drop(moved);
+        }
     }
 
     let mut output = file(path, OpenOptions { truncate: true, ..options(ReadWrite, OpenExisting) });

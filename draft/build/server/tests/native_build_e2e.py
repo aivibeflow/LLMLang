@@ -33,6 +33,7 @@ from decimal_target import check_decimal
 from host_threads_target import check_host_threads
 from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
+from stdlib_io_fixtures import check_stdio_fixture
 from syscall_file_abi_target import check_syscall_file_abi
 from syscalls_package import CLONE_X86_64_VERSION, publish_clone_x86_64
 from errno_message_target import check_errno_message
@@ -1471,24 +1472,6 @@ def check_linux_io_constants(client):
         for name, declaration in expected_literals.items()
     }
     return imported["version"], syscall_rows
-
-
-def check_stdio_fixture(executable):
-    for payload in (bytes(range(256)) * 137, b""):
-        result = subprocess.run([executable, "--stdio"], input=payload, capture_output=True, timeout=10)
-        assert (result.returncode, result.stdout, result.stderr) == (0, payload, b"diagnostic\n"), result
-
-    read_end, write_end = os.pipe()
-    path_only = os.open("/dev/null", os.O_PATH)
-    try:
-        cases = (("stdin", write_end), ("stdout", read_end), ("stderr", read_end), ("stdin", path_only))
-        for name, descriptor in cases:
-            result = subprocess.run([executable, f"--invalid-{name}"], **{name: descriptor}, timeout=10)
-            assert result.returncode == 0, (name, result)
-    finally:
-        os.close(read_end)
-        os.close(write_end)
-        os.close(path_only)
 
 
 def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdlib"):

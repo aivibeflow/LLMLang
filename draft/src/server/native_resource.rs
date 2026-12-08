@@ -59,7 +59,7 @@ impl Operation {
             Self::Release => match &call.args[1] {
                 Expr::Closure(closure) if closure.inputs.len() == 1 => {
                     let parameter = &closure.inputs[0];
-                    let syscall = Self::syscall_expression(&closure.body, &["linux::syscalls::close", "syscalls::close"]);
+                    let syscall = Self::syscall_expression(&closure.body, &["linux::syscalls::close", "syscalls::close", "darwin_io::close"]);
                     matches!((parameter, syscall),
                         (Pat::Ident(parameter), Some(syscall))
                             if parameter.attrs.is_empty() && parameter.by_ref.is_none()
@@ -73,14 +73,15 @@ impl Operation {
         };
         if !valid_arguments {
             return Err(validation(
-                "resource acquisition requires a record and direct unsafe openat or F_DUPFD_CLOEXEC for stdin, stdout, or stderr. Resource release requires a closure that directly closes its only parameter",
+                "resource acquisition requires a record and a direct unsafe descriptor acquisition for a path or standard stream. Resource release requires a closure that directly closes its only parameter",
             ));
         }
         Ok(())
     }
 
     pub(super) fn acquisition_source(expression: &Expr) -> Option<String> {
-        let names = ["linux::syscalls::openat", "syscalls::openat", "syscalls::fcntl"];
+        let names = ["linux::syscalls::openat", "syscalls::openat", "syscalls::fcntl",
+            "darwin_io::open", "darwin_io::stream"];
         let call = Self::syscall_expression(expression, &names)?;
         let Expr::Path(path) = call.func.as_ref() else { return None };
         let spelling = native::call_spelling(&path.path);
@@ -93,6 +94,12 @@ impl Operation {
                         && Self::integer_literal(minimum) == Some(3) => {}
                 _ => return None,
             }
+        }
+        if spelling == "darwin_io::stream"
+            && !matches!(call.args.iter().collect::<Vec<_>>().as_slice(),
+                [fd] if matches!(Self::integer_literal(fd), Some(0..=2)))
+        {
+            return None;
         }
         Some(spelling)
     }

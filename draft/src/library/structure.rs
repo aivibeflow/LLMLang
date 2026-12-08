@@ -201,6 +201,7 @@ pub struct Parent {
 #[serde(rename_all = "snake_case")]
 pub enum ResourceProfile {
     LinuxFileDescriptor,
+    DarwinFileDescriptor,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -396,7 +397,7 @@ impl Declaration {
         }
         if let Some(resource) = &self.resource {
             let resource_type = match resource.profile {
-                ResourceProfile::LinuxFileDescriptor => "I32",
+                ResourceProfile::LinuxFileDescriptor | ResourceProfile::DarwinFileDescriptor => "I32",
             };
             let field = self.fields.iter().find(|field| field.name == resource.field);
             if self.copy_policy != CopyPolicy::Forbidden

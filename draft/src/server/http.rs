@@ -84,6 +84,7 @@ struct HttpSession {
     last_used: Instant,
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
     // The parenthesized process name can itself contain spaces and parentheses.
     let ticks = stat
@@ -119,7 +120,8 @@ fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
 ///
 /// `url` is the HTTP endpoint of the bound listener, `pid` is the daemon's
 /// process ID, `process_start_ticks` identifies its start time in Linux clock
-/// ticks since boot, and `boot_id` is the Linux kernel boot identifier.
+/// ticks since boot, and `boot_id` is the Linux kernel boot identifier. On
+/// macOS the endpoint contains the PID and connection details.
 /// `store` names the state store the daemon serves (`memory`, `json`, or
 /// `sqlite`). The `token` carries the raw `LLMLANG_MCP_TOKEN` value or
 /// `null` when no token is supplied to the file writer. The token is
@@ -135,8 +137,9 @@ fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
 ///
 /// A file left behind by a previous run is simply overwritten on the next
 /// successful startup. If the daemon crashes without a graceful shutdown, the
-/// file stays behind. The process ID, start time, and boot identifier let
-/// clients identify a stale endpoint, and the next startup replaces the file.
+/// file stays behind. Clients use the process ID and, on Linux, the start time
+/// and boot identifier to detect stale endpoints. The next startup replaces
+/// the file.
 /// During graceful shutdown the daemon removes the file on
 /// a best-effort basis.
 fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
@@ -145,16 +148,20 @@ fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: State
         StateStore::Json => "json",
         StateStore::Sqlite => "sqlite",
     };
-    let process_start_ticks = process_start_ticks(&fs::read("/proc/self/stat")?)?;
-    let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id")?;
     let payload = json!({
         "url": url,
         "pid": process::id(),
-        "process_start_ticks": process_start_ticks,
-        "boot_id": boot_id.trim(),
         "store": store,
         "token": token,
     });
+    #[cfg(target_os = "linux")]
+    let payload = {
+        let mut payload = payload;
+        payload["process_start_ticks"] = json!(process_start_ticks(&fs::read("/proc/self/stat")?)?);
+        let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id")?;
+        payload["boot_id"] = json!(boot_id.trim());
+        payload
+    };
     let payload = serde_json::to_vec(&payload)
         .map_err(|error| io::Error::other(format!("cannot serialize the endpoint file: {error}")))?;
     let temporary = path.with_file_name(format!("{ENDPOINT_FILE}.tmp.{}", process::id()));
@@ -555,13 +562,21 @@ mod tests {
         let endpoint = read_endpoint(&path);
         assert_eq!(endpoint["url"], "http://127.0.0.1:8765/mcp");
         assert_eq!(endpoint["pid"], json!(process::id()));
-        let stat = fs::read("/proc/self/stat").unwrap();
-        assert_eq!(
-            endpoint["process_start_ticks"],
-            json!(process_start_ticks(&stat).unwrap())
-        );
-        let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id").unwrap();
-        assert_eq!(endpoint["boot_id"], boot_id.trim());
+        #[cfg(target_os = "linux")]
+        {
+            let stat = fs::read("/proc/self/stat").unwrap();
+            assert_eq!(
+                endpoint["process_start_ticks"],
+                json!(process_start_ticks(&stat).unwrap())
+            );
+            let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id").unwrap();
+            assert_eq!(endpoint["boot_id"], boot_id.trim());
+        }
+        #[cfg(target_os = "macos")]
+        {
+            assert!(endpoint.get("process_start_ticks").is_none());
+            assert!(endpoint.get("boot_id").is_none());
+        }
         assert_eq!(endpoint["store"], "json");
         assert_eq!(endpoint["token"], "secret");
 

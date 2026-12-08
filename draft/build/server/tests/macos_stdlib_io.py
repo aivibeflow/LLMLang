@@ -1,0 +1,132 @@
+"""Publish stdlib.io and run native Mach-O I/O tests on Apple Silicon."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import resource
+import signal
+import subprocess
+import tempfile
+
+from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
+from stdlib_io_fixtures import check_stdio_fixture
+from stdlib_io_packages import DARWIN_BOUNDARY_VERSION, DRAFT, EDITION, publish
+
+TARGET = "macos-aarch64"
+OPERATIONS = ("open", "stdin", "stdout", "stderr", "read", "write", "seek", "close", "read_exact", "write_all")
+BODY = """{
+    let Ok(mut input) = stdlib::io::stdin() else { return 1; };
+    let Ok(mut output) = stdlib::io::stdout() else { return 2; };
+    let mut buf = [0u8; 4];
+    match stdlib::io::read_exact(&mut input, &mut buf) {
+        Ok(()) => (),
+        Err(_) => return 3,
+    }
+    match stdlib::io::write_all(&mut output, &buf) {
+        Ok(()) => (),
+        Err(_) => return 4,
+    }
+    match stdlib::io::close(output) { Ok(()) => 0, Err(_) => 5 }
+}"""
+
+
+def publish_consumer(client, version):
+    workspace = client.call("create_package", {"name": "macos_io_test", "language_version": EDITION})
+    operations = [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "stdlib", "version": version, "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus", "canonical_body": BODY,
+         "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "entry", "name": "main", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
+         "expected_implementation": None},
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]
+    updated = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
+    return client.call("commit_workspace", scope(updated))
+
+
+def limit_resources():
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (4096, 4096))
+    resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
+
+
+def check_library(built, package, work):
+    work.mkdir()
+    os.mkfifo(work / "fifo")
+    exports = built["exports"]
+    imports = [f"use llmlang_native::{exports['stdlib.io.' + name]} as {name};" for name in OPERATIONS]
+    for table, identity, prefix in (
+        ("structures", "structImplHash", "Record"),
+        ("constants", "constantHash", "Constant"),
+    ):
+        for row in json.loads((package / f"{table}.json").read_text()):
+            name = row.get("name") or row["canonicalDeclaration"]["name"]
+            if name != "stdlib.DecimalDigits":
+                imports.append(f"use llmlang_native::{prefix}_{row[identity]} as {name.split('.')[-1]};")
+    fixture = Path(__file__).with_name("fixtures") / "stdlib_io.rs"
+    harness = work / fixture.name
+    harness.write_text("\n".join(imports) + "\n" + fixture.read_text())
+    executable = work / "stdlib_io"
+    subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "--cfg", "llmlang_raw_syscalls",
+        "--cfg", "llmlang_package_enums", "--cfg", "llmlang_uninstrumented_syscalls",
+        "--extern", f"llmlang_native={built['artifact']}", harness, "-o", executable,
+    ], check=True, timeout=40)
+    subprocess.run([executable], cwd=work, umask=0o027, preexec_fn=limit_resources, check=True, timeout=10)
+    check_stdio_fixture(executable)
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    try:
+        subprocess.run([executable, "--broken-stdout"], stdout=write_end, check=True, timeout=10)
+    finally:
+        os.close(write_end)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    args = parser.parse_args()
+    if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
+        parser.error("this test requires Apple Silicon macOS")
+
+    with tempfile.TemporaryDirectory(prefix="llmlang-macos-io-") as directory:
+        try:
+            work = Path(directory)
+            with server(args.server.resolve(), work / "server", timeout=300) as client:
+                stdlib = publish(client.call, TARGET)
+                consumer = publish_consumer(client, stdlib["version"])
+
+            package = Path(stdlib["package_path"])
+            boundary = package.parents[1] / "darwin_io" / DARWIN_BOUNDARY_VERSION
+            with server(args.server.resolve(), work / "reload", timeout=300) as client:
+                for dependency in (DRAFT / "packages" / "builtin", boundary):
+                    client.call("import_package", {"path": str(dependency)})
+                for snapshot in (stdlib, consumer):
+                    loaded = client.call("import_package", {"path": snapshot["package_path"]})
+                    assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
+
+                for optimize in (False, True):
+                    def build(package):
+                        return client.call("build_package", {
+                            "snapshot_id": package["snapshot_id"], "target": TARGET, "optimize": optimize,
+                        })
+
+                    check_library(build(stdlib), package, work / str(optimize))
+                    artifact = build(consumer)["artifact"]
+                    sample = b"\x00\xffA\n"
+                    output = subprocess.run([artifact], input=sample, capture_output=True, check=True, timeout=10)
+                    assert (output.stdout, output.stderr) == (sample, b""), output
+                    early_eof = subprocess.run([artifact], input=sample[:2], capture_output=True, timeout=10)
+                    assert (early_eof.returncode, early_eof.stdout, early_eof.stderr) == (3, b"", b""), early_eof
+        finally:
+            shutdown_suite_daemons()
+    print("Passed macOS stdlib.io checks for both build modes.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-//! Check the source profile that lifts the Linux `read` prefix into stdlib.
+//! Check the source profile that lifts the native read prefix into stdlib.
 
 use super::{native, native_constant, validation, Package, Result};
 use llmlang_spg::constant::Declaration as Constant;
@@ -14,8 +14,8 @@ pub(super) enum Proof {
     WritesSuffix { value: u8 },
 }
 
-/// The caller checks the intrinsic slice length operation and Linux syscall premise.
-pub(super) fn check(package: &Package, row: &Value) -> Result<Option<Proof>> {
+/// The caller checks the intrinsic slice length operation and the exact target boundary.
+pub(super) fn check(package: &Package, row: &Value, profile: ResourceProfile) -> Result<Option<Proof>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
     if signature.get("callable_kind").is_some()
         || signature.get("type_parameters").is_some()
@@ -23,10 +23,10 @@ pub(super) fn check(package: &Package, row: &Value) -> Result<Option<Proof>> {
     {
         return Ok(None);
     }
-    Ok(prove(package, &signature, row))
+    Ok(prove(package, &signature, row, profile))
 }
 
-fn prove(package: &Package, signature: &Value, row: &Value) -> Option<Proof> {
+fn prove(package: &Package, signature: &Value, row: &Value, profile: ResourceProfile) -> Option<Proof> {
     let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
         return None;
     };
@@ -40,7 +40,7 @@ fn prove(package: &Package, signature: &Value, row: &Value) -> Option<Proof> {
         package.tables["structures"].get(record)?["canonical_declaration"].clone(),
     )
     .ok()?;
-    if declaration.resource?.profile != ResourceProfile::LinuxFileDescriptor {
+    if declaration.resource?.profile != profile {
         return None;
     }
     let MemberType::Constant {
@@ -105,11 +105,17 @@ fn prove(package: &Package, signature: &Value, row: &Value) -> Option<Proof> {
     }
     *mapping = parse_quote!(errno_mapping);
 
+    let read: Expr = match profile {
+        ResourceProfile::LinuxFileDescriptor =>
+            parse_quote!(unsafe { syscalls::read(resource::get(file) as U32, dst, count) } as I64),
+        ResourceProfile::DarwinFileDescriptor =>
+            parse_quote!(unsafe { darwin_io::read(resource::get(file), dst) } as I64),
+    };
     let expected: Block = parse_quote!({
         let count = slice::len(dst);
         if count == 0 { return Ok(#outcome::EmptyRequest); }
         if file.access == #access::WriteOnly { return Err(#error::InvalidAccess); }
-        let result = unsafe { syscalls::read(resource::get(file) as U32, dst, count) } as I64;
+        let result = #read;
         if result < 0i64 { return Err(errno_mapping); }
         if result == 0i64 { return Ok(#outcome::Eof); }
         Ok(#outcome::Bytes(result as U64))
