@@ -116,6 +116,9 @@ class EntryAcceptance(Acceptance):
     def profile_arguments(parser):
         pass
 
+    def suite_arguments(self):
+        return []
+
     def prepare_host_inputs(self, args, receipts, tools):
         return {}
 
@@ -284,7 +287,8 @@ def prove(args, run, profile=EntryAcceptance):
             ):
                 stack.enter_context(patch.object(suite, name, implementation))
             stack.enter_context(patch.object(
-                sys, "argv", [str(suite.__file__), str(server), str(observer), "--receipt", str(upstream)],
+                sys, "argv", [str(suite.__file__), str(server), str(observer), "--receipt", str(upstream),
+                              *acceptance.suite_arguments()],
             ))
             suite.main()
         require(acceptance.phase == "complete", "isolated entry measurement did not complete")

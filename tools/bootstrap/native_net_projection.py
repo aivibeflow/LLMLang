@@ -33,6 +33,7 @@ class NetAcceptance(EntryAcceptance):
     regenerated = REGENERATED
     removed_seed_modules = ("emitter_projector",)
     previous_launcher_count = 18
+    previous_producer_count = 2
     carried_launcher_count = 16
     producer_omissions = ("field_end",)
     authenticated_roles = (*AUTHENTICATED, "field_end", "emitter_projector")
@@ -226,8 +227,8 @@ class NetAcceptance(EntryAcceptance):
             require(len(fingerprints) == 2 and len(carried) == self.carried_launcher_count and len(warmup) == 2,
                     "unexpected generation count or seed-only module set")
             require(level["stage0_only_compiler_modules"] == {
-                "before": {"launcher": self.previous_launcher_count, "producer_only": len(warmup),
-                           "total": self.previous_launcher_count + len(warmup)},
+                "before": {"launcher": self.previous_launcher_count, "producer_only": self.previous_producer_count,
+                           "total": self.previous_launcher_count + self.previous_producer_count},
                 "after": {"launcher": len(carried), "producer_only": len(carried_producer),
                           "total": len(carried) + len(carried_producer)},
             }, "net count differs from actual linked modules")

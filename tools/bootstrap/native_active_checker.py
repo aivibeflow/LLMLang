@@ -29,6 +29,8 @@ class CheckerAcceptance(DispatcherAcceptance):
     previous_launcher_count = 0
     authenticated_roles = (*DispatcherAcceptance.authenticated_roles, *CHECKER_ROWS.values())
     stage0_roles = {"lower_command_entry": "lowerer"}
+    checker_rows = CHECKER_ROWS
+    rewriter_symbol = "lower_authenticated_checker"
     producer_omissions = (*DispatcherAcceptance.producer_omissions, *CHECKER_ROWS)
     wrong_inputs = (*(name for name in DispatcherAcceptance.wrong_inputs if name != "active-checker-unadmitted"),
                     "active-checker-altered-row", "active-checker-wrong-dependency")
@@ -54,7 +56,7 @@ class CheckerAcceptance(DispatcherAcceptance):
 
     def freeze_transport(self, original, work, requests, signatures):
         self.startup_transport, self.producer_transport = original(work, requests, signatures)
-        require(set(signatures) == set(CHECKER_ROWS.values()), "unexpected authenticated handoff targets")
+        require(set(signatures) == set(self.checker_rows.values()), "unexpected authenticated handoff targets")
         self.frames = {}
         for name, argv, data, status in requests:
             pin = self.authenticated[name][-1]["pins"]
@@ -72,22 +74,29 @@ class CheckerAcceptance(DispatcherAcceptance):
         return self.startup_transport, self.producer_transport
 
     def measure(self, original, work, prepared, entry_cases, requests, receipt, *inputs):
-        active, rewriter = CHECKER_ROWS.values()
         self.seed_rewriter = {}
+        rewriter = self.checker_rows[self.rewriter_symbol]
         for opt, data in prepared.items():
             label = f"O{opt}"
-            previous = self.previous_net["levels"][label]["passes"][1]["remaining_stage0_modules"]
-            require(set(previous) == {"project_command_entry", "lower_command_entry"},
-                    "prior proof did not have the pinned two-module closure")
-            require(self.suite.ACTIVE_CHECKER_REFERENCE == self.prior_revision
-                    and previous["project_command_entry"]["source_pins"] == self.authenticated[active][-1]["pins"]
-                    and previous["project_command_entry"]["rust_sha256"] == sha256(data["authenticated_rust"][active])
-                    == self.suite.ACTIVE_CHECKER_V22_RUST_SHA256,
-                    f"{label}: active checker differs from the authenticated v22 checker")
+            self.check_previous(label, data)
             self.seed_rewriter[label] = data["authenticated_rust"][rewriter]
         super().measure(original, work, prepared, entry_cases, requests, receipt, *inputs)
         require(all(digest(path) == pin for path, pin in self.frames.items()), "linked frozen frame changed")
         receipt["frozen_checker_frames"] = {str(path): pin for path, pin in self.frames.items()}
+
+    def check_previous(self, label, data):
+        active = self.checker_rows["project_command_entry"]
+        previous = self.previous_net["levels"][label]["passes"][1]["remaining_stage0_modules"]
+        require(set(previous) == {"project_command_entry", "lower_command_entry"},
+                "prior proof did not have the pinned two-module closure")
+        require(self.suite.ACTIVE_CHECKER_REFERENCE == self.prior_revision
+                and previous["project_command_entry"]["source_pins"] == self.authenticated[active][-1]["pins"]
+                and previous["project_command_entry"]["rust_sha256"] == sha256(data["authenticated_rust"][active])
+                == self.suite.ACTIVE_CHECKER_V22_RUST_SHA256,
+                f"{label}: active checker differs from the authenticated v22 checker")
+
+    def expected_input_sha256(self, row, pins):
+        return pins["fields_sha256"]
 
     def carried_producer(self, warmup):
         return ("lower_command_entry",)
@@ -98,7 +107,7 @@ class CheckerAcceptance(DispatcherAcceptance):
     def producer_modules(self, warmup, field, label, generation):
         produced = self.outputs[self.previous_producer(label, generation)]
         return {"lower_command_entry": warmup["lower_command_entry"], "field_end": field,
-                **{symbol: produced[row] for symbol, row in CHECKER_ROWS.items()}}
+                **{symbol: produced[row] for symbol, row in self.checker_rows.items()}}
 
     def check_pass(self, step, label, replacements, builds):
         parity = super().check_pass(step, label, replacements, builds)
@@ -106,29 +115,31 @@ class CheckerAcceptance(DispatcherAcceptance):
         producer = step["producer"]
         prior = self.previous_producer(label, number)
         current = f"producer-{label}-{number}"
-        for symbol, row in CHECKER_ROWS.items():
+        for symbol, row in self.checker_rows.items():
             _, previous_call = self.result_for(self.measured_calls, prior, row)
             _, current_call = self.result_for(self.measured_calls, current, row)
             pins = self.authenticated[row][-1]["pins"]
-            require(previous_call["stdin_sha256"] == current_call["stdin_sha256"] == pins["fields_sha256"],
+            require(previous_call["stdin_sha256"] == current_call["stdin_sha256"]
+                    == self.expected_input_sha256(row, pins),
                     f"{row}: producer invocation used different authenticated bytes")
             linked = producer["compiler_owned_inputs"][symbol]
             require(linked["origin"] == ("portable_warmup" if number == 1 else "producer_pass_1"),
                     f"{row}: regeneration origin differs")
             self.pin_module(linked, row, previous_call)
             self.pin_module(producer["outputs"][row], row, current_call)
-        previous_lower = self.previous_net["levels"][label]["passes"][1]["remaining_stage0_modules"]["lower_command_entry"]
-        lower = step["remaining_stage0_modules"]["lower_command_entry"]
-        require(lower["source_pins"] == previous_lower["source_pins"]
-                and lower["rust_sha256"] == previous_lower["rust_sha256"],
-                f"{label}: carried lowerer differs from the authenticated v22 lowerer")
-        lower["previous_stage0_module"] = previous_lower
+        if "lower_command_entry" in self.stage0_roles:
+            previous_lower = self.previous_net["levels"][label]["passes"][1]["remaining_stage0_modules"]["lower_command_entry"]
+            lower = step["remaining_stage0_modules"]["lower_command_entry"]
+            require(lower["source_pins"] == previous_lower["source_pins"]
+                    and lower["rust_sha256"] == previous_lower["rust_sha256"],
+                    f"{label}: carried lowerer differs from the authenticated v22 lowerer")
+            lower["previous_stage0_module"] = previous_lower
         return parity
 
     def check_net_lineage(self, receipt, initial):
         super().check_net_lineage(receipt, initial)
         builds = {Path(build["artifact"]["path"]).name: build for build in self.builds}
-        rewriter = CHECKER_ROWS["lower_authenticated_checker"]
+        rewriter = self.checker_rows[self.rewriter_symbol]
         fingerprints = []
         for label in ("O0", "O3"):
             level = receipt["levels"][label]
@@ -137,7 +148,7 @@ class CheckerAcceptance(DispatcherAcceptance):
             source = b"\n".join([seed_bytes, self.suite.STARTUP_BYTE_HELPERS, self.startup_transport])
             build, calls = self.measured_candidate(name, source, builds)
             warmup = level["checker_warmup"]
-            require(len(calls) == 2 and warmup["elf_sha256"] == build["artifact"]["sha256"]
+            require(len(calls) == len(self.checker_rows) and warmup["elf_sha256"] == build["artifact"]["sha256"]
                     and warmup["assembled_rust_sha256"] == build["rust_sha256"],
                     f"{label}: isolated warmup lineage differs")
             warmup["build"] = build
@@ -146,7 +157,7 @@ class CheckerAcceptance(DispatcherAcceptance):
                     and seed["producer_elf_sha256"] == level["stage0_seed_elf_sha256"],
                     f"{label}: warmup rewriter seed input differs")
             self.pin_module(seed, rewriter, self.seed_producer(seed, self.observed[rewriter]))
-            for row in CHECKER_ROWS.values():
+            for row in self.checker_rows.values():
                 _, call = self.result_for(calls, name, row)
                 self.pin_module(warmup["outputs"][row], row, call)
             fingerprints.append((build["rust_sha256"], [request_fingerprint(call) for call in calls]))

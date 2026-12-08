@@ -1076,3 +1076,46 @@ one-time seed rewriter warmup have their own provenance. The receipt
 keeps host stdio, frozen transport fixtures, and individual ELF hashes
 separate. This proof covers the reduction from two persistent compiler
 inputs to one.
+
+### Verify experimental v24 linked-fixture lowerer regeneration
+
+Fetch `c4fcd134c24bfb78ab421ee99313b4bfae37500d`. Prepare its
+authenticated bundle and offline seed with snapshot
+`47fd0c59cb6e8a05cbea26e5ec116c4e76543cc82e5d6390ac69317f8ba93f37`.
+Keep the v23 active-checker receipt, the v21 archived checker bundle,
+and the v22 authored-reader receipt with its Rust and O0/O3 executables.
+
+```sh
+git fetch --no-tags origin c4fcd134c24bfb78ab421ee99313b4bfae37500d
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_experimental_lowerer \
+  --checkout "$PWD" --bundle-receipt "$work/lowerer-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --archived-checker-bundle-receipt "$work/projector-bundle/bundle.json" \
+  --offline-seed-receipt "$work/lowerer-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-checker-proof/evidence.json" \
+  --prior-net-sha256 "$checker_receipt_sha256" \
+  --authored-lowerer-input-receipt "$work/authored-input/v22-authored-input.json" \
+  --authored-lowerer-input-receipt-sha256 "$authored_input_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-lowerer-proof"
+```
+
+The optional pinned stdio receipt can supply the O3 archive. This command
+selects the published host-fed experiment. It runs the authored reader
+under confinement and verifies its 91,675-byte stdout against the
+authenticated lowerer row. Host Rust links those bytes as an
+`include_bytes!` fixture and hands the selected body to the LLMLang
+rewriter. The transport still accepts up to 16,384 bytes on ordinary
+stdin. Directly passing the complete lowerer frame must fail.
+
+Both measured producers link their predecessor's regenerated checker,
+rewriter, and lowerer. The one-time warmup uses the seed-emitted
+rewriter, and the first producer uses the initial field reader. The
+scope counts persistent compiler modules. The omission checks require
+E0425 and no executable when the lowerer is removed. The recorded
+assembled Rust separates helper and transport bytes from compiler
+outputs. The default profile still uses the Stage 0 lowerer. A direct
+lowerer handoff and full Stage 2 remain outside this experiment.

@@ -106,6 +106,9 @@ class DispatcherAcceptance(ProjectorAcceptance):
         require(self.suite.ROW_PARENT_COMMIT == self.prior_revision, "published dispatcher baseline differs")
         return {"row_projector": self.suite.ROW_RUST_SHA256}
 
+    def archived_probe_lowerer(self, label, generation):
+        return self.warmup_modules[label]["lower_command_entry"]
+
     def check_pass(self, step, label, replacements, builds):
         parity = super().check_pass(step, label, replacements, builds)
         generation = step["generation"]
@@ -116,7 +119,7 @@ class DispatcherAcceptance(ProjectorAcceptance):
                 and emission["stdout_sha256"] == self.suite.ARCHIVED_CHECKER_RUST_SHA256,
                 "archived checker emission differs")
         current = step["producer"]["compiler_owned_inputs"]
-        lower = self.warmup_modules[label]["lower_command_entry"]
+        lower = self.archived_probe_lowerer(label, generation)
         field = (self.warmup_modules[label]["field_end"] if generation == 1
                  else self.outputs[f"producer-{label}-1"]["field_end"])
         require(sha256(lower) == current["lower_command_entry"]["rust_sha256"]
