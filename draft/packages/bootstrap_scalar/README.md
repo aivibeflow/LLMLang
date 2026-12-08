@@ -682,6 +682,35 @@ modules still require Stage 0. The stdio archive, transport, and
 Rust linker remain host inputs. A same-source Stage 2 rebuild and
 its shared parity suite remain unverified.
 
+## Regenerate the portable scanner group
+
+Package version 20 extends the existing entry producer to the unchanged
+canonical rows for `token`, `quoted`, `read_i32`, `operator`, and
+`parse_helper`. Calls within the scanner group use exact
+local implementation and contract pins. The group uses the existing
+byte scanner and bounded rewrites for slice length, scalar types, and
+pinned direct calls. The integer reader keeps its mutable byte slice
+and its original range and length checks. The producer requires the
+canonical row, scope, signature, contract, and linked snapshots before
+it emits Rust.
+
+| Compiler-owned modules | Previous cycle | This cycle |
+| --- | --- | --- |
+| Portable scanners | 5 Stage 0-only | 5 regenerated in each pass |
+| Other launcher dependencies | 11 Stage 0-only | 11 Stage 0-only |
+| Producer checker and lowerer | 2 Stage 0-only | 2 Stage 0-only |
+| Total Stage 0-only compiler modules | 18 | 13 |
+
+Both launcher passes link the regenerated scanner group after the
+Stage 0 copies and both seed executables are deleted. The existing
+test command covers the expanded group at O0 and O3. It compares the
+scanner Rust to the bytes previously emitted by the general projector,
+tests the scanner functions directly, and rejects a mutated call target,
+a mismatched signature, and a truncated row. Separate missing-symbol
+checks omit each scanner while preserving the earlier launcher and
+producer link controls. Reports still distinguish each generated
+module's producer from the host transport and linker inputs.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.

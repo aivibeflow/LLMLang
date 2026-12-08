@@ -1,4 +1,4 @@
-"""Regenerate the launcher entry and both portable projector leaves."""
+"""Regenerate the launcher entry and the portable projector dependency group."""
 
 import argparse
 import json
@@ -20,26 +20,44 @@ from bootstrap_scalar_recursive_validator_e2e import run_cases
 from mcp_e2e import server, shutdown_suite_daemons
 
 
-LEAVES = ("field_end", "emitter_projector")
-REGENERATED = ("command_main", *LEAVES)
+# Rust emitted from the unchanged rows at 59732e043ee8d20d2024aad8f5274ace8863fa15.
+# The original general projector produced these bytes before the scanner moved.
+PARENT_SCANNER_RUST_SHA256 = {
+    "token": "3a62c60ea79550f28e1064c57cc26ae476c7b78557b7796c4fa83baa7bfac0e0",
+    "quoted": "46b2bfd7ee429c08d66eb5cd4cfbafe30005360d4ee57b0ec44412fd7947a659",
+    "read_i32": "a79dd04565f2a0c454512af03ce4cfc032252cddd90e82eeaf800c413b88660b",
+    "operator": "5ad8d28fec4cce7eac100e5958e201afa3966dc6d250acef32eac5d5ab0867ad",
+    "parse_helper": "544af434c27209b499cb3c75fd521880f1e8705afe4d86e9c856df8978563dee",
+}
+PORTABLE = ("field_end", "emitter_projector", *PARENT_SCANNER_RUST_SHA256)
+REGENERATED = ("command_main", *PORTABLE)
 
 
 def portable_requests(observer, receipt):
     deps = tuple(receipt["dependencies"][name] for name in ("builtin", "stdlib"))
     identities = {
         name: tuple(receipt["source_rows"][name][key] for key in ("implementation", "contract", "signature"))
-        for name in LEAVES
+        for name in PORTABLE
     }
     observed = observe_functions(observer, PACKAGES / "bootstrap_scalar", identities)
-    argv = {name: ("project-launcher-projector", *identities[name], *deps) for name in LEAVES}
+    argv = {name: ("project-launcher-projector", *identities[name], *deps) for name in PORTABLE}
     emitter = observed["emitter_projector"]
     body = field_spans(emitter)[1]
     altered = emitter[body].replace(b"0123456789abcdef", b"0123456789abcde0", 1)
     assert altered != emitter[body]
     wrong_contract = list(argv["field_end"])
     wrong_contract[2] = corrupt_hash(wrong_contract[2].encode(), 0).decode()
+    integer = observed["read_i32"]
+    integer_body = field_spans(integer)[1]
+    target_at = integer.index(identities["token"][0].encode(), integer_body.start, integer_body.stop)
+    signature = field_spans(integer)[7]
+    wrong_type = integer.index(b"Usize", signature.start, signature.stop)
     return [
-        *[(name, argv[name], observed[name], 0) for name in LEAVES],
+        ("integer-reader-wrong-call-target", argv["read_i32"], corrupt_hash(integer, target_at), 1),
+        ("integer-reader-wrong-signature", argv["read_i32"],
+         integer[:wrong_type] + b"Isize" + integer[wrong_type + len(b"Usize"):], 1),
+        ("helper-parser-truncated", argv["parse_helper"], observed["parse_helper"][:-1], 1),
+        *[(name, argv[name], observed[name], 0) for name in PORTABLE],
         ("field-end-wrong-contract", wrong_contract, observed["field_end"], 1),
         ("emitter-projector-altered-source", argv["emitter_projector"],
          emitter[:body.start] + altered + emitter[body.stop:], 1),
@@ -63,6 +81,48 @@ def missing_symbol_control(work, name, source, level, symbol, archive=None):
             "rust_sha256": digest(source)}
 
 
+# Only the assertions are handwritten. Every function they call is generated.
+SCANNER_PROBE = br"""
+fn main() {
+    assert_eq!(token(b" \treturn!", 0, b"return"), 8);
+    assert_eq!(token(b"returnx", 0, b"return"), 8);
+
+    let hash = [b'a'; 64];
+    let mut quoted_hash = [b'a'; 67];
+    quoted_hash[0] = b' ';
+    quoted_hash[1] = b'"';
+    quoted_hash[66] = b'"';
+    assert_eq!(quoted(&quoted_hash, 0, &hash), 67);
+    assert_eq!(quoted(&quoted_hash[..66], 0, &hash), 67);
+    assert_eq!(quoted(&quoted_hash, 0, &[b'b'; 64]), 68);
+
+    let mut bytes = [0; 4];
+    assert_eq!(read_i32(b" 2147483647_i32", 0, &mut bytes), 15);
+    assert_eq!(bytes, [127, 255, 255, 255]);
+    assert_eq!(read_i32(b"2147483648_i32", 0, &mut bytes), 15);
+    assert_eq!(bytes, [127, 255, 255, 255]);
+    assert_eq!(read_i32(b"0_i32", 0, &mut bytes[..3]), 6);
+
+    assert_eq!(operator(b" *", 0), b'*');
+    assert_eq!(operator(b" /", 0), 0);
+    assert_eq!(parse_helper(b"{ return left + right; }"), b'+');
+    assert_eq!(parse_helper(b"{ return left / right; }"), 0);
+    assert_eq!(parse_helper(b"{ return left - right;"), 0);
+}
+"""
+
+
+def run_scanner_probe(work, level, generation, replacements):
+    source = work / f"scanner-probe-O{level}-{generation}.rs"
+    binary = source.with_suffix("")
+    source.write_bytes(b"\n".join([*(replacements[name] for name in PARENT_SCANNER_RUST_SHA256), SCANNER_PROBE]))
+    compile_rust(source, binary, level)
+    proc = subprocess.run([binary], cwd=work, capture_output=True, timeout=10)
+    assert (proc.returncode, proc.stdout, proc.stderr) == (0, b"", b""), proc
+    return {"assertions": 15, "assembled_rust_sha256": digest(source.read_bytes()),
+            "executed_elf_sha256": digest(binary.read_bytes()), "exit_status": proc.returncode}
+
+
 def measure(work, prepared, entry_requests, requests, receipt):
     isolated = work / "seed-free"
     isolated.mkdir()
@@ -81,7 +141,8 @@ def measure(work, prepared, entry_requests, requests, receipt):
             expected[name] = digest(discarded.read_bytes())
             assert expected[name] == stage0[name]["rust_sha256"]
             discarded.unlink()
-        assert len(initial["source_modules"]) == 16
+        assert all(expected[name] == prior for name, prior in PARENT_SCANNER_RUST_SHA256.items()), expected
+        assert len(initial["source_modules"]) == 11
 
         shared = initial["entry_producer"].pop("field_end")
         assert digest(shared) == expected["field_end"]
@@ -112,24 +173,26 @@ def measure(work, prepared, entry_requests, requests, receipt):
                 case = "canonical-entry" if name == "command_main" else name
                 assert digest(produced[case]) == expected[name], (label, name)
             replacements = {"command_main": produced["canonical-entry"],
-                            **{name: produced[name] for name in LEAVES}}
+                            **{name: produced[name] for name in PORTABLE}}
             assert all(not (isolated / f"discarded-{label}-{name}.rs").exists() for name in REGENERATED)
 
             if generation == 1:
                 without_main = isolated / f"missing-main-{label}.rs"
                 without_main.write_bytes(runtime_source({
-                    **initial["source_modules"], **{name: replacements[name] for name in LEAVES},
+                    **initial["source_modules"], **{name: replacements[name] for name in PORTABLE},
                 }, projected))
                 controls["launcher_without_entry"] = missing_entry_control(
                     isolated, without_main, without_main.with_suffix(""), initial["archive"], level,
                 )
-                controls["launcher_without_emitter_projector"] = missing_symbol_control(
-                    isolated, "launcher-emitter-projector",
-                    runtime_source({
-                        **initial["source_modules"], "command_main": replacements["command_main"],
-                        "field_end": replacements["field_end"],
-                    }, projected), level, "lower_emitter", archive=initial["archive"],
-                )
+                symbols = {"emitter_projector": "lower_emitter",
+                           **{name: name for name in PARENT_SCANNER_RUST_SHA256}}
+                for name, symbol in symbols.items():
+                    remaining = {key: data for key, data in replacements.items() if key != name}
+                    controls[f"launcher_without_{name}"] = missing_symbol_control(
+                        isolated, f"launcher-{name}",
+                        runtime_source({**initial["source_modules"], **remaining}, projected),
+                        level, symbol, archive=initial["archive"],
+                    )
 
             source = isolated / f"compiler-{label}-{generation}.rs"
             source.write_bytes(runtime_source({**initial["source_modules"], **replacements}, projected))
@@ -167,6 +230,7 @@ def measure(work, prepared, entry_requests, requests, receipt):
                                       "stdout_sha256": digest(produced[name])}
                               for name, argv, data, status in entry_requests},
                 },
+                "scanner_probe": run_scanner_probe(isolated, level, generation, replacements),
                 "launcher": {
                     "executed_elf_sha256": runtime_producer,
                     "assembled_rust_sha256": digest(source.read_bytes()),
@@ -188,14 +252,14 @@ def measure(work, prepared, entry_requests, requests, receipt):
             "discarded_stage0_launcher_rust": expected,
             "negative_link_controls": controls,
             "stage0_only_compiler_modules": {
-                "before": {"launcher": 18, "producer_only": 2, "total": 20},
+                "before": {"launcher": 16, "producer_only": 2, "total": 18},
                 "after": {"launcher": len(initial["source_modules"]), "producer_only": len(producer_bootstrap),
                           "total": len(initial["source_modules"]) + len(producer_bootstrap)},
             },
             "host_producer_transport_sha256": digest(TRANSPORT),
             "passes": passes,
         })
-        print(f"{label}: 20→18 Stage 0-only compiler modules, three missing-module controls, "
+        print(f"{label}: 18→13 Stage 0-only compiler modules, {len(controls)} missing-module controls, "
               f"{len(entry_requests)} producer cases and {len(requests)} launcher projections per pass, "
               f"{len(initial['frames'])} compiler frames matched", flush=True)
 
