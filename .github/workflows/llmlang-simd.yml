@@ -1,0 +1,56 @@
+name: LLMLang SIMD (optional)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/llmlang-simd.yml'
+      - 'draft/src/**'
+      - 'draft/build/server/**'
+      - 'draft/build/library/**'
+      - 'draft/packages/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: "1.85.1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Z3
+        run: python -m pip install z3-solver==4.13.3.0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Boogie
+        run: |
+          dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+          echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Install QEMU user-mode emulator
+        run: |
+          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 install -y --no-install-recommends qemu-user
+          qemu-x86_64 --version
+      - name: Build server and run optional SIMD checks
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python -B draft/build/server/run_timing.py server-build -- cargo build --locked --manifest-path draft/build/server/Cargo.toml
+          python -B draft/build/server/run_timing.py simd-native -- python -B draft/build/server/tests/simd_native.py --qemu qemu-x86_64
+          python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite simd --qemu qemu-x86_64
+      - name: Save SIMD timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-simd-timings
+          path: draft/build/server/target/timings/*.jsonl
+          if-no-files-found: ignore

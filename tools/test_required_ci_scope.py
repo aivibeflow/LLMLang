@@ -22,7 +22,7 @@ class RequiredCIScopeTests(unittest.TestCase):
         self.git("config", "user.email", "ci@example.invalid")
         for path in (ADR, "draft/RFC.md", "draft/ARCHITECTURE-DECISIONS.md",
                      "plan-threads.md", "package/functions.json",
-                     "research/fixture.md", ".github/workflows/ci-required.yml",
+                     "research/fixture.md", "draft/research/existing.md", ".github/workflows/ci-required.yml",
                      "tools/required_ci_scope.py", "tools/check_markdown_text.py"):
             self.write(path, "base\n")
         self.commit("base")
@@ -75,6 +75,30 @@ class RequiredCIScopeTests(unittest.TestCase):
 
     def test_markdown_fixture_is_not_allowlisted(self):
         self.write("research/fixture.md", "changed")
+        self.assert_full()
+
+    def test_research_markdown_addition_and_edit(self):
+        self.write("draft/research/openssl-cve.md", "new report\n")
+        self.write("draft/research/notes/section.md", "new nested report\n")
+        self.write("draft/research/existing.md", "revised report\n")
+        self.assertEqual(classify(self.repo, "pull_request", self.base, self.merge()), "docs")
+
+    def test_research_markdown_mixed_with_code(self):
+        self.write("draft/research/notes.md", "text")
+        self.write("draft/research/fixture.py", "print(42)")
+        self.assert_full()
+
+    def test_research_markdown_symlink_is_not_a_regular_file(self):
+        (self.repo / "draft/research/new.md").symlink_to("existing.md")
+        self.assert_full()
+
+    def test_executable_research_markdown_requires_full_ci(self):
+        self.write("draft/research/new.md", "text")
+        (self.repo / "draft/research/new.md").chmod(0o755)
+        self.assert_full()
+
+    def test_research_markdown_rename_requires_full_ci(self):
+        (self.repo / "draft/research/existing.md").rename(self.repo / "draft/research/renamed.md")
         self.assert_full()
 
     def test_workflow_edit_requires_full_ci(self):

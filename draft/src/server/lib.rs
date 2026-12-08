@@ -464,7 +464,9 @@ impl Server {
         if args.idempotency_key.is_empty() {
             return Err(invalid("idempotency_key is empty"));
         }
-        let request = hash(&(args.expected_revision, &args.operations))?;
+        let request = run_timing::measure("mcp-stage", "apply_change_set/hash request", || {
+            hash(&(args.expected_revision, &args.operations))
+        })?;
         let revision = RevisionInput {
             workspace_id: args.workspace_id,
             expected_revision: args.expected_revision,
@@ -480,20 +482,29 @@ impl Server {
                 ))
             };
         }
-        let mut workspace = self.checked_workspace(&revision)?.clone();
-        let mut package = workspace.program.package();
-        let changes = changes::apply(
-            &mut package,
-            &mut workspace.program.selection,
-            args.operations.clone(),
-            |manifest| {
-                Ok(self.dependencies_for_manifest(manifest)?.into_values()
-                    .map(|program| &program.tables).collect())
+        let (mut workspace, mut package) = run_timing::measure(
+            "mcp-stage", "apply_change_set/clone candidate", || -> Result<_> {
+                let workspace = self.checked_workspace(&revision)?.clone();
+                let package = workspace.program.package();
+                Ok((workspace, package))
             },
         )?;
+        let changes = run_timing::measure("mcp-stage", "apply_change_set/apply operations", || {
+            changes::apply(
+                &mut package,
+                &mut workspace.program.selection,
+                args.operations.clone(),
+                |manifest| {
+                    Ok(self.dependencies_for_manifest(manifest)?.into_values()
+                        .map(|program| &program.tables).collect())
+                },
+            )
+        })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
-        self.validate_edit(&mut workspace.program)?;
+        run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
+            self.validate_edit(&mut workspace.program)
+        })?;
         workspace.revision = workspace
             .revision
             .checked_add(1)
@@ -510,9 +521,12 @@ impl Server {
                 result: result.clone(),
             },
         );
-        let mut next = self.state.clone();
-        next.workspaces.insert(id.clone(), workspace);
-        self.store(next)?;
+        let next = run_timing::measure("mcp-stage", "apply_change_set/stage state", || -> Result<_> {
+            let mut next = self.state.clone();
+            next.workspaces.insert(id.clone(), workspace);
+            Ok(next)
+        })?;
+        run_timing::measure("mcp-stage", "apply_change_set/persist state", || self.store(next))?;
         Ok(result)
     }
 
@@ -2166,7 +2180,9 @@ impl Server {
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
-        let mut workspace = self.checked_workspace(&args)?.clone();
+        let mut workspace = run_timing::measure("mcp-stage", "commit_workspace/clone candidate", || {
+            Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
+        })?;
         let program = &workspace.program;
         let version = program
             .selection
@@ -2183,10 +2199,16 @@ impl Server {
         {
             return Err(validation("package must select an export or entry point"));
         }
-        self.check_binding_version(program, &snapshot_id(program)?)?;
-        let mut verification = self.verify_revision(&args)?;
+        run_timing::measure("mcp-stage", "commit_workspace/check provisional identity", || {
+            self.check_binding_version(program, &snapshot_id(program)?)
+        })?;
+        let mut verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
+            self.verify_revision(&args)
+        })?;
         cache_stats::journal("commit_workspace", &verification["cache_stats"]);
-        verification_runs::record(self, &mut workspace.program, &mut verification)?;
+        run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
+            verification_runs::record(self, &mut workspace.program, &mut verification)
+        })?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];
         if report["ok"] != true
@@ -2204,9 +2226,12 @@ impl Server {
                 )
             )
         {
-            let mut next = self.state.clone();
-            next.workspaces.insert(args.workspace_id, workspace);
-            self.store(next)?;
+            let next = run_timing::measure("mcp-stage", "commit_workspace/stage rejected state", || -> Result<_> {
+                let mut next = self.state.clone();
+                next.workspaces.insert(args.workspace_id, workspace);
+                Ok(next)
+            })?;
+            run_timing::measure("mcp-stage", "commit_workspace/persist rejected state", || self.store(next))?;
             return Err(ServerError::new(
                 "VerificationFailed",
                 report["message"]
@@ -2216,49 +2241,69 @@ impl Server {
             .with_verification(verification));
         }
         let program = &workspace.program;
-        let id = snapshot_id(program)?;
-        self.check_binding_version(program, &id)?;
-        let path = self.package_path(program)?;
-        if path.exists() {
-            return Err(conflict("package destination already exists"));
-        }
+        let (id, path) = run_timing::measure(
+            "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
+                let id = snapshot_id(program)?;
+                self.check_binding_version(program, &id)?;
+                let path = self.package_path(program)?;
+                if path.exists() {
+                    return Err(conflict("package destination already exists"));
+                }
+                Ok((id, path))
+            },
+        )?;
 
         let staged = self.root.join("pending-package");
-        llmlang_spg::save(
-            &staged,
-            &program.package(),
-            SaveOptions {
-                write_text_dump: true,
-            },
-        )
-        .map_err(validation)?;
+        run_timing::measure("mcp-stage", "commit_workspace/write package tables", || {
+            llmlang_spg::save(
+                &staged,
+                &program.package(),
+                SaveOptions {
+                    write_text_dump: true,
+                },
+            )
+            .map_err(validation)
+        })?;
         let version = program.selection.binding_version.clone().expect("checked binding version");
         let metadata = PackageMetadata {
             name: program.name.clone(),
             selection: program.selection.clone(),
             snapshot_id: id.clone(),
         };
-        if let Err(error) = write_atomic(&staged.join("package.json"), &metadata) {
+        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write package metadata", || {
+            write_atomic(&staged.join("package.json"), &metadata)
+        }) {
             fs::remove_dir_all(&staged)?;
             return Err(error);
         }
-        let mut next = self.state.clone();
-        next.snapshots.insert(id.clone(), program.clone());
-        workspace.committed = Some(id.clone());
-        next.workspaces.insert(args.workspace_id, workspace);
-        let pending = PendingCommit {
-            state: next.clone(),
-            snapshot_id: id.clone(),
-        };
-        if let Err(error) = self.storage.save_pending(pending) {
+        let (next, pending) = run_timing::measure(
+            "mcp-stage", "commit_workspace/stage state", || -> Result<_> {
+                let mut next = self.state.clone();
+                next.snapshots.insert(id.clone(), workspace.program.clone());
+                workspace.committed = Some(id.clone());
+                next.workspaces.insert(args.workspace_id, workspace);
+                let pending = PendingCommit {
+                    state: next.clone(),
+                    snapshot_id: id.clone(),
+                };
+                Ok((next, pending))
+            },
+        )?;
+        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/write pending journal", || {
+            self.storage.save_pending(pending)
+        }) {
             fs::remove_dir_all(staged)?;
             return Err(error);
         }
-        if let Err(error) = publish_new(&staged, &path) {
+        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/publish package", || {
+            publish_new(&staged, &path)
+        }) {
             self.clear_pending()?;
             return Err(error);
         }
-        if let Err(error) = self.storage.save_state(&next) {
+        if let Err(error) = run_timing::measure("mcp-stage", "commit_workspace/persist state", || {
+            self.storage.save_state(&next)
+        }) {
             // The journal remains available if restoring the previous generation fails.
             fs::rename(&path, &staged)?;
             self.clear_pending()?;
@@ -2296,33 +2341,46 @@ impl Server {
     }
 
     fn import(&mut self, path: &Path) -> Result<Value> {
-        let metadata: PackageMetadata = read_json(&path.join("package.json"))?;
-        let package =
-            llmlang_spg::load(path, VERSIONS, LoadOptions::default()).map_err(validation)?;
+        let metadata: PackageMetadata = run_timing::measure("mcp-stage", "import_package/read metadata", || {
+            read_json(&path.join("package.json"))
+        })?;
+        let package = run_timing::measure("mcp-stage", "import_package/load package tables", || {
+            llmlang_spg::load(path, VERSIONS, LoadOptions::default()).map_err(validation)
+        })?;
         let program = Program {
             name: metadata.name,
             selection: metadata.selection,
             manifest: package.manifest,
             tables: package.tables,
         };
-        self.package_path(&program)?;
-        let id = snapshot_id(&program)?;
-        if metadata.snapshot_id != id {
-            return Err(validation("package snapshot identity mismatch"));
-        }
-        self.check_binding_version(&program, &id)?;
-        self.validate(&program)?;
-        let mut next = self.state.clone();
-        let version = program.selection.binding_version.clone().expect("checked binding version");
-        let versions: BTreeSet<_> = next
-            .snapshots
-            .values()
-            .filter(|old| old.name == program.name)
-            .filter_map(|old| old.selection.binding_version.clone())
-            .chain(program.selection.binding_version.clone())
-            .collect();
-        next.snapshots.insert(id.clone(), program);
-        self.store(next)?;
+        let id = run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
+            self.package_path(&program)?;
+            let id = snapshot_id(&program)?;
+            if metadata.snapshot_id != id {
+                return Err(validation("package snapshot identity mismatch"));
+            }
+            self.check_binding_version(&program, &id)?;
+            Ok(id)
+        })?;
+        run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
+            self.validate(&program)
+        })?;
+        let (next, version, versions) = run_timing::measure(
+            "mcp-stage", "import_package/stage state", || -> Result<_> {
+                let mut next = self.state.clone();
+                let version = program.selection.binding_version.clone().expect("checked binding version");
+                let versions: BTreeSet<_> = next
+                    .snapshots
+                    .values()
+                    .filter(|old| old.name == program.name)
+                    .filter_map(|old| old.selection.binding_version.clone())
+                    .chain(program.selection.binding_version.clone())
+                    .collect();
+                next.snapshots.insert(id.clone(), program);
+                Ok((next, version, versions))
+            },
+        )?;
+        run_timing::measure("mcp-stage", "import_package/persist state", || self.store(next))?;
         Ok(json!({"snapshot_id": id, "version": version, "versions": versions,
             "verification_status": "unchecked"}))
     }

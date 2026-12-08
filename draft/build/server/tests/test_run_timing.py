@@ -34,7 +34,9 @@ class RunTimingTest(unittest.TestCase):
             path.touch()
             for category, name, start, elapsed in [
                 ("suite", "fixture", 100, 100),
-                ("mcp", "verify_workspace", 105, 90),
+                ("mcp", "commit_workspace", 105, 90),
+                ("mcp-stage", "commit_workspace/verify revision", 115, 65),
+                ("generator", "function obligations", 116, 3),
                 ("solver", "Boogie and Z3", 120, 40),
                 ("solver", "Boogie and Z3", 150, 25),
             ]:
@@ -46,6 +48,10 @@ class RunTimingTest(unittest.TestCase):
             summary = json.loads(path.read_text().splitlines()[-1])
 
         self.assertEqual(summary["exclusive_ns"], {
-            "other": 10, "mcp/verify_workspace": 35, "solver/Boogie and Z3": 55,
+            "other": 10, "mcp/commit_workspace": 25, "solver/Boogie and Z3": 55,
+            "mcp-stage/commit_workspace/verify revision": 7,
+            "generator/function obligations": 3,
         })
         self.assertEqual(summary["steps"]["solver/Boogie and Z3"], {"count": 2, "elapsed_ns": 65})
+        self.assertEqual(summary["steps"]["mcp-stage/commit_workspace/verify revision"],
+                         {"count": 1, "elapsed_ns": 65})

@@ -156,7 +156,13 @@ from both verification workflows even when a test step fails.
 Each completed step includes its monotonic start, elapsed nanoseconds and
 outcome. Records identify scenarios, MCP operations, verifier process
 invocations by action, solver calls, and compiler and linker calls made by
-the server. The scenario and harness time includes any external commands
+the server. Under `mcp-stage`, edit timings separate request hashing,
+candidate cloning, change application, validation and state persistence.
+Commit separates verification, verification-history recording, archive
+writing and publication; import separates package loading, snapshot
+identity checks, validation and persistence. State staging and persistence
+are separate, so copying an in-memory state is distinguishable from
+saving it. The scenario and harness time includes any external commands
 run by test fixtures. Boogie and its Z3 child are measured together.
 The final summary includes call counts and inclusive step time, plus a
 separate wall-time breakdown that assigns a nested interval to its most
@@ -1619,6 +1625,9 @@ python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/targe
 The transport test checks the HTTP daemon and the client's HTTP bridge
 without Boogie or Z3.
 The verifier test uses Boogie and Z3 and checks publication, import, and compilation.
+Pass `--suite authoring`, `--suite numeric`, `--suite abi`, `--suite io`,
+or `--suite scheduling` to `mcp_e2e.py` to run a single CI group; omit the
+option to run all groups.
 The native test imports packages, builds artifacts, and executes the binaries.
 For edition `2.5.8.1.1`, the MCP test covers exact and interface-bound async calls,
 versioned structure signatures and dependency pins, state contract authoring

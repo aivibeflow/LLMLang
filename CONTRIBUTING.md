@@ -32,9 +32,11 @@ The required `ci-required` check always reports a result. A pull request
 uses the documentation fast path only if its checked-out merge candidate
 changes the contents of existing regular files in the explicit allowlist:
 the architecture RFC and decision index, numbered ADRs in `draft/adr/`,
-and the four root implementation plans. The fast path checks all tracked
-Markdown for valid UTF-8 text. New, removed, renamed, or mode-changed
-files, edits outside the allowlist, uncertain classification, pushes to
+and the four root implementation plans. It also permits additions and
+edits of regular Markdown under `draft/research/`. The fast path checks
+all tracked Markdown for valid UTF-8 text. Other additions, removals,
+renames, mode changes, edits outside the allowlist, uncertain
+classification, pushes to
 `main`, and manual runs run the full suites. In particular, package,
 toolchain, workflow, and test fixture edits do not skip regressions.
 
@@ -46,3 +48,12 @@ be dispatched manually. Its result remains visible but does not gate
 merging. Formal contract checks and the native runtime tests remain in
 required CI. This does not change `verify_workspace` or
 `commit_workspace` behavior when process cases are declared.
+
+## Optional SIMD CI
+
+The independent **LLMLang SIMD (optional)** workflow tests the SIMD
+runtime, native package dispatch on emulated CPU models, and the libm
+F16C dispatch path. It runs on relevant pull requests and can be
+dispatched manually. Its result does not gate merging. The required
+native package suites still check the other platform contracts and the
+host libm path without needing QEMU.

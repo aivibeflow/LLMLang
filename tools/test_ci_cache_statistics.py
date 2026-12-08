@@ -42,6 +42,20 @@ class CacheStatisticsTest(unittest.TestCase):
             self.assertIn("Recorded subtotal (incomplete)", markdown(summary))
             self.assertIn("n/a", markdown(summary))
 
+    def test_matrix_shards_inherit_reusable_workflow_result(self):
+        with TemporaryDirectory() as root:
+            a = Path(root) / "authoring"
+            b = Path(root) / "numeric"
+            a.write_text(sample(package_rows=2), encoding="utf-8")
+            b.write_text(sample(local_rows=3), encoding="utf-8")
+            jobs = [("server/authoring", a), ("server/numeric", b)]
+            good = summarise(jobs, {"server": {"result": "success"}})
+            self.assertTrue(good["complete"])
+            self.assertEqual(good["total"]["records"], 2)
+            bad = summarise(jobs, {"server": {"result": "failure"}})
+            self.assertFalse(bad["complete"])
+            self.assertTrue(all(j["coverage"] == "partial" for j in bad["jobs"].values()))
+
 
 if __name__ == "__main__":
     unittest.main()
