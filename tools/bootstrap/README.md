@@ -293,3 +293,57 @@ PY
 
 Build the indexed reader and run the replay conformance command above.
 The clean suite and replay write separate evidence scopes.
+
+## Qualify a native source interface
+
+The [canonical local-call fixture](native-call/scalar_call_fixture)
+was committed through MCP using the reference fixture in
+`draft/build/server/tests/bootstrap_scalar_lsc_e2e.py`. The fixture
+is a dependency-free v15 package bundle at snapshot
+`7effae873dc2be708a5853a98fbb73c61d5d22c76a055962727b6f34b2523dcb`.
+Select `scalar_call_fixture.compute` explicitly. Its caller uses an
+exact implementation and contract pin to call a checked subtraction
+helper, reverses the arguments, and adds one to the result.
+
+The native conformance runner expects these stage interfaces.
+
+| Stage | Arguments | Input and output |
+| --- | --- | --- |
+| Indexed reader | `TABLE ABSOLUTE_INDEX_PATH` | Canonical dump bytes on stdin, silent success |
+| Native selector | `ABSOLUTE_PACKAGE_DIRECTORY QUALIFIED_INTERFACE` | Admit the package and resolve the selected binding. Emit the admitted canonical function and signature fields in the existing little-endian observer format on stdout. |
+| Native projector | `project-call` | Receive those exact field bytes on stdin and emit LSC bytes on stdout. |
+| Native kernel | No arguments | Receive those exact LSC bytes on stdin and emit Rust on stdout. |
+
+Use a selector that verifies package identity and resolves the named
+binding in its selected version, and a generated LLMLang projector and
+kernel. A projector that accepts reader-observer bytes only does not
+provide the selector capability. The same generated executable can
+implement both projection and emission.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_e2e \
+  --reader "$indexed_reader" --selector "$native_selector" \
+  --projector "$native_projector" --kernel "$lsc_kernel" \
+  --interface scalar_call_fixture.compute \
+  --rustc "$rustc" --linker "$bootstrap_linker" \
+  --output "$work/native-source-evidence"
+```
+
+The runner records stage executable hashes, the canonical package file
+hashes, and the stdout and stdin hashes at each handoff. It repeats the
+native pipeline and compares the source, LSC, and Rust byte for byte.
+It also checks the result against the Rust fixture and runs the
+arithmetic oracle. The selector must return 1 with empty stdout for an
+absent interface and for a bundle whose manifest uses an unsupported
+wire profile.
+
+While native selection is unavailable, use `--components-only` and omit
+`--selector` and `--projector`. This mode checks the actual indexed
+reader and feeds a test control LSC stream to the actual kernel. Use the
+reader from the pinned indexed replay run and an LSC-capable kernel such
+as the Stage 0-built package at
+`f2d398a33bffc08c92998188fede858926249b6e`. The evidence scope is
+`native-source-components-only`. The full mode fails with
+`MissingNativeCapability` and creates no evidence when either native
+input stage is missing. The control stream is never read in full mode.
+Neither scope qualifies compiler self-compilation.

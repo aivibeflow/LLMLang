@@ -1,0 +1,4 @@
+[
+{"arch":"","canonicalBody":"{ let delta = call(\"6f7c8eff0580984791c902d20f589827088c104a8987e5219af0d2c4fe72804f\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", right, left); return delta + 1_i32; }","functionSignatureHash":"f18c805427a47d74cb9699375fdd9d917fd54ca8fe00b03163df7fdbbdd13e19","implHash":"6ec6eb897896b7f58b3836420cef53cd07652cd8750637d15c1f0cd835e0a228","os":"","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"arch":"","canonicalBody":"{ return left - right; }","functionSignatureHash":"f18c805427a47d74cb9699375fdd9d917fd54ca8fe00b03163df7fdbbdd13e19","implHash":"6f7c8eff0580984791c902d20f589827088c104a8987e5219af0d2c4fe72804f","os":"","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
+]
