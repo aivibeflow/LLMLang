@@ -101,6 +101,10 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
         blocking = "record::cleanup_effects::Blocking { value: 1i64 }"
         safe = "record::cleanup_effects::Ordinary { value: 2i64 }"
         nested = f"record::cleanup_effects::Envelope {{ inner: {blocking} }}"
+
+        def named_scope(record, result):
+            return f"{{ let value = {{ let _guard = {record}; {result}i64 }}; value }}"
+
         setup = client.call("apply_change_set", apply_request(workspace, 0, "cleanup-effects", [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
@@ -127,15 +131,18 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
                 }
             }"""), *bind("join_worker"),
             function("discard", "() -> I64", f"{{ ({blocking}); 23i64 }}"), *bind("discard"),
-            function("clean", "async () -> I64", f"{{ let _ = {safe}; 7i64 }}"), *bind("clean"),
+            function("clean", "async () -> I64", named_scope(safe, 7)), *bind("clean"),
+            function("named_discard", "() -> I64", named_scope(blocking, 23)), *bind("named_discard"),
+            function("move_out", "async () -> Structure<cleanup_effects.Blocking>",
+                     f"{{ let guard = {blocking}; guard }}"), *bind("move_out"),
             function("offloaded", "async () -> I64", """{
-                match builtin::task_offload_i64(move || cleanup_effects::discard()).await {
+                match builtin::task_offload_i64(move || cleanup_effects::named_discard()).await {
                     Some(receipt) => receipt.value,
                     None => -3i64,
                 }
             }"""), *bind("offloaded"),
             function("main", "() -> ExitStatus", """{
-                if cleanup_effects::discard() != 23i64 { return 1; }
+                if cleanup_effects::named_discard() != 23i64 { return 1; }
                 match builtin::task_run_pair_i64(cleanup_effects::clean(), cleanup_effects::offloaded()) {
                     Some(pair) if pair.first == 7i64 && pair.second == 23i64 => 0,
                     _ => 2,
@@ -150,6 +157,9 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
         for label, signature, body, prefix in [
             ("stackless", "async () -> I64", f"{{ let _ = {blocking}; 1i64 }}", ""),
             ("nested", "async () -> I64", f"{{ let _ = {nested}; 1i64 }}", ""),
+            ("named-stackless", "async () -> I64", named_scope(blocking, 7), ""),
+            ("named-stackful", "() -> I64 effects(suspends)", "{ cleanup_effects::named_discard() }",
+             "cleanup_effects::named_discard -> "),
             ("stackful", "() -> I64 effects(suspends)", "{ cleanup_effects::discard() }",
              "cleanup_effects::discard -> "),
         ]:

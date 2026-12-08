@@ -22,7 +22,7 @@ use std::{
     process::Command,
 };
 use syn::{
-    parse_quote,
+    ext::IdentExt, parse_quote,
     visit_mut::{self, VisitMut},
     Expr, Item, Type,
 };
@@ -458,7 +458,7 @@ struct SourceCalls<'a> {
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     blocking_thread_operation: Option<String>,
-    discarded_records: BTreeSet<String>,
+    local_cleanup_records: BTreeSet<String>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -701,6 +701,37 @@ impl SourceCalls<'_> {
     }
 }
 
+fn exact_record_literal(mut value: &Expr) -> Option<String> {
+    while let Expr::Paren(parenthesized) = value {
+        value = &parenthesized.expr;
+    }
+    let Expr::Struct(record) = value else { return None };
+    native_record::exact_path(&record.path)
+}
+
+fn named_record_binding(statement: &syn::Stmt) -> Option<(&syn::Ident, String)> {
+    let syn::Stmt::Local(local) = statement else { return None };
+    let syn::Pat::Ident(binding) = &local.pat else { return None };
+    let init = local.init.as_ref()?;
+    if binding.by_ref.is_some() || binding.subpat.is_some() || init.diverge.is_some() {
+        return None;
+    }
+    Some((&binding.ident, exact_record_literal(&init.expr)?))
+}
+
+// A fresh owner with no subsequent mention cannot move, be borrowed, or be
+// captured. Scan nested token groups too. Shadowing or any ambiguous mention
+// leaves the binding outside this scope check.
+fn collect_identifiers(tokens: TokenStream, names: &mut BTreeSet<String>) {
+    for token in tokens {
+        match token {
+            TokenTree::Ident(name) => { names.insert(name.unraw().to_string()); }
+            TokenTree::Group(group) => collect_identifiers(group.stream(), names),
+            _ => {}
+        }
+    }
+}
+
 impl VisitMut for SourceCalls<'_> {
     fn visit_expr_unsafe_mut(&mut self, expr: &mut syn::ExprUnsafe) {
         if self.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -835,26 +866,33 @@ impl VisitMut for SourceCalls<'_> {
         }
     }
 
+    fn visit_block_mut(&mut self, block: &mut syn::Block) {
+        if self.package.is_some() && self.closure_depth == 0 {
+            if let Some(first) = block.stmts.iter().position(|statement| named_record_binding(statement).is_some()) {
+                let mut later_names = BTreeSet::new();
+                for statement in block.stmts[first..].iter().rev() {
+                    if let Some((name, hash)) = named_record_binding(statement) {
+                        if !later_names.contains(&name.unraw().to_string()) {
+                            self.local_cleanup_records.insert(hash);
+                        }
+                    }
+                    collect_identifiers(statement.to_token_stream(), &mut later_names);
+                }
+            }
+        }
+        visit_mut::visit_block_mut(self, block);
+    }
+
     fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
         if self.package.is_some() && self.closure_depth == 0 {
             let discarded = match statement {
-                syn::Stmt::Expr(value, Some(_)) => Some(value),
+                syn::Stmt::Expr(value, Some(_)) => Some(&*value),
                 syn::Stmt::Local(local) if matches!(local.pat, syn::Pat::Wild(_)) => {
-                    local.init.as_mut().map(|init| init.expr.as_mut())
+                    local.init.as_ref().map(|init| init.expr.as_ref())
                 }
                 _ => None,
             };
-            if let Some(value) = discarded {
-                let mut value = &*value;
-                while let Expr::Paren(parenthesized) = value {
-                    value = &parenthesized.expr;
-                }
-                if let Expr::Struct(record) = value {
-                    if let Some(hash) = native_record::exact_path(&record.path) {
-                        self.discarded_records.insert(hash);
-                    }
-                }
-            }
+            self.local_cleanup_records.extend(discarded.and_then(exact_record_literal));
         }
         visit_mut::visit_stmt_mut(self, statement);
     }
@@ -1889,7 +1927,7 @@ struct SourceResolution {
     resolved: BTreeSet<ResolvedCall>,
     inline: Vec<(String, String)>,
     blocking_thread_operation: Option<String>,
-    discarded_records: BTreeSet<String>,
+    local_cleanup_records: BTreeSet<String>,
 }
 
 fn resolve_source_body(
@@ -2174,7 +2212,7 @@ fn resolve_source_body(
         return Err(validation("resource operations require a selected interface binding"));
     }
     Ok(SourceResolution {
-        calls, resolved, inline, blocking_thread_operation, discarded_records: source.discarded_records,
+        calls, resolved, inline, blocking_thread_operation, local_cleanup_records: source.local_cleanup_records,
     })
 }
 
@@ -2204,7 +2242,7 @@ fn check_inline_host_blocking(
         .map(|(name, implementation)| (implementation.clone(), vec![name.clone()]))
         .collect();
     if let Some(owners) = cleanup_owners {
-        for (name, implementation) in discarded_cleanup_calls(package, bindings, owners, target, &root.discarded_records)? {
+        for (name, implementation) in local_cleanup_calls(package, bindings, owners, target, &root.local_cleanup_records)? {
             pending.push((implementation, vec![name]));
         }
     }
@@ -2231,8 +2269,8 @@ fn check_inline_host_blocking(
                 )));
             }
             if let Some(owners) = cleanup_owners {
-                resolution.inline.extend(discarded_cleanup_calls(
-                    package, bindings, owners, target, &resolution.discarded_records,
+                resolution.inline.extend(local_cleanup_calls(
+                    package, bindings, owners, target, &resolution.local_cleanup_records,
                 )?);
             }
             resolution.inline
@@ -3571,9 +3609,9 @@ fn cleanup_provider(
     Ok(implementation.into())
 }
 
-// A discarded record literal owns its initialized parents and fields. Follow
-// the same selected cleanup providers that will be used during emission.
-fn discarded_cleanup_calls(
+// A record destroyed in this interval owns its initialized parents and fields.
+// Use the same cleanup providers that will be selected during emission.
+fn local_cleanup_calls(
     package: &Package,
     bindings: &CallBindings,
     owners: &BTreeMap<String, Option<String>>,
