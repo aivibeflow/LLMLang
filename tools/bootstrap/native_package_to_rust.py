@@ -84,8 +84,15 @@ def select_fields(transport: Transport, reader: Path, package: Path, interface: 
 
 
 def compile_guard(package: Path, interface: str, snapshot: str, signature: str,
-                  reader: Path, kernel: Path, expected_fields: str | None) -> tuple[bytes, dict]:
-    artifacts = {"reader": native_artifact(reader), "kernel": native_artifact(kernel)}
+                  reader: Path, kernel: Path, expected_fields: str | None,
+                  launcher: Path | None = None) -> tuple[bytes, dict]:
+    paths = {"reader": reader, "kernel": kernel}
+    if launcher is not None:
+        paths["launcher"] = launcher
+    artifacts = {name: native_artifact(path) for name, path in paths.items()}
+    if launcher is not None:
+        require(artifacts["launcher"]["sha256"] != artifacts["kernel"]["sha256"],
+                "launcher and native projector must be distinct artifacts")
     transport = Transport()
 
     fields, selection = select_fields(transport, reader, package, interface, snapshot, signature,
@@ -93,13 +100,14 @@ def compile_guard(package: Path, interface: str, snapshot: str, signature: str,
     lsx = transport.call("project-guard", kernel, "project-guard", selection["implementation_pin"],
                          selection["contract_pin"], signature, stdin=fields)
     require(lsx.startswith(b"LSX"), "project-guard: expected native LSX output")
-    rust = transport.call("emit-rust", kernel, stdin=lsx)
+    rust = transport.call("emit-rust", launcher or kernel, stdin=lsx)
     require(rust.strip(), "emit-rust: expected native Rust output")
 
-    require(artifacts == {"reader": native_artifact(reader), "kernel": native_artifact(kernel)},
+    require(artifacts == {name: native_artifact(path) for name, path in paths.items()},
             "native executable changed during the run")
     receipt = {
-        "scope": "native-guard-package-to-rust",
+        "scope": ("native-guard-saved-launch-package-to-rust" if launcher
+                  else "native-guard-package-to-rust"),
         **selection,
         "artifacts": artifacts,
         "commands": transport.commands,
@@ -111,6 +119,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reader", type=Path, required=True)
     parser.add_argument("--kernel", type=Path, required=True)
+    parser.add_argument("--launcher", type=Path, help="distinct executable that emits Rust from projected LSX")
     parser.add_argument("--snapshot-id", required=True)
     parser.add_argument("--signature-pin", required=True)
     parser.add_argument("--fields-sha256", help="optional independent pin for the returned raw fields")
@@ -124,6 +133,7 @@ def main() -> int:
         rust, receipt = compile_guard(
             args.package, args.interface, args.snapshot_id, args.signature_pin,
             args.reader.resolve(strict=True), args.kernel.resolve(strict=True), args.fields_sha256,
+            args.launcher.resolve(strict=True) if args.launcher is not None else None,
         )
         if args.evidence is not None:
             with args.evidence.open("x", encoding="utf-8") as stream:

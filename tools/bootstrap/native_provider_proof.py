@@ -44,14 +44,17 @@ def build_program(run, seed, bundle, name, rustc, linker):
     }
 
 
-def verify_receipt(receipt, pins, package, reader, kernel, rust):
-    require(receipt["scope"] == "native-guard-package-to-rust", "unexpected driver scope")
+def verify_receipt(receipt, pins, package, reader, kernel, rust, launcher=None):
+    scope = "native-guard-saved-launch-package-to-rust" if launcher else "native-guard-package-to-rust"
+    require(receipt["scope"] == scope, "unexpected driver scope")
     require(receipt["package"] == str(package), "driver used different package")
     for key in ("interface", "snapshot_id", "implementation_pin", "contract_pin", "signature_pin"):
         require(receipt[key] == pins[key], f"driver {key} differs from fixture")
     require(receipt["package_files"] == input_files(package), "driver package bytes differ")
-    require(receipt["artifacts"] == {"reader": native_artifact(reader), "kernel": native_artifact(kernel)},
-            "driver executable identities differ")
+    artifacts = {"reader": native_artifact(reader), "kernel": native_artifact(kernel)}
+    if launcher is not None:
+        artifacts["launcher"] = native_artifact(launcher)
+    require(receipt["artifacts"] == artifacts, "driver executable identities differ")
     commands = receipt["commands"]
     names = ["package", "snapshot", "resolve", "selected-fields", "project-guard", "emit-rust"]
     require([command["name"] for command in commands] == names, "driver stages differ")
@@ -64,7 +67,7 @@ def verify_receipt(receipt, pins, package, reader, kernel, rust):
         [str(reader), "selected-fields", private, pins["interface"], pins["snapshot_id"],
          impl, contract, signature],
         [str(kernel), "project-guard", impl, contract, signature],
-        [str(kernel)],
+        [str(launcher or kernel)],
     ]
     require([command["argv"] for command in commands] == arguments, "driver invoked different arguments")
     empty = sha256(b"")
@@ -106,12 +109,14 @@ def reuse_seed(receipt_path, sources, tools, output):
     return {"path": str(receipt_path), "sha256": digest(receipt_path)}
 
 
-def check_driver(run, reader, kernel, rustc, linker, expect_missing, fixture=FIXTURE):
+def check_driver(run, reader, kernel, rustc, linker, expect_missing, fixture=FIXTURE, launcher=None):
     pins = json.loads((fixture / "pins.json").read_bytes())
     package = fixture / "package"
     name = "record-offset" if fixture == RECORD_FIXTURE else "guard"
     argv = [sys.executable, "-B", "-m", "bootstrap.native_package_to_rust",
             "--reader", reader, "--kernel", kernel]
+    if launcher is not None:
+        argv.extend(["--launcher", launcher])
     run.environment["PYTHONPATH"] = str(TOOLS)
 
     def invoke(label, *, snapshot=None, interface=None, signature=None, fields_sha256=None, error=None):
@@ -126,7 +131,7 @@ def check_driver(run, reader, kernel, rustc, linker, expect_missing, fixture=FIX
                     f"{label}: rejected input produced output or a success receipt")
             return
         require(not result.stderr and receipt.is_file(), f"{label}: missing clean output or receipt")
-        verify_receipt(json.loads(receipt.read_bytes()), pins, package, reader, kernel, result.stdout)
+        verify_receipt(json.loads(receipt.read_bytes()), pins, package, reader, kernel, result.stdout, launcher)
         return result.stdout
 
     invoke("wrong-snapshot", snapshot="0" * 64, error=b"snapshot: exited with status 1\n")
@@ -167,7 +172,8 @@ def check_driver(run, reader, kernel, rustc, linker, expect_missing, fixture=FIX
     run.build("build-oracle", rustc, linker, oracle, binary)
     result = run.command("run-oracle", binary)
     require(not result.stdout and not result.stderr, "unexpected runtime oracle output")
-    return f"native-{name}-provider-proof"
+    mode = "-saved-launch" if launcher is not None else ""
+    return f"native-{name}{mode}-provider-proof"
 
 
 def check_validator(run, packages, reader, kernel, rustc, linker, emitter_snapshot=None):

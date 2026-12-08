@@ -562,3 +562,50 @@ that both executables reject the truncated frame with empty stdout.
 The evidence scope is `native-validator-emitter-provider-proof`.
 Projecting the kernel entry point and rebuilding the compiler remain
 separate work.
+
+### Verify a saved projected launcher
+
+Fetch the pinned launcher and reader commits before running the producer.
+Use the Linux x86-64 native server, pinned Rust, and Z3 described above.
+
+```sh
+git fetch --no-tags origin \
+  f682269b5a4f64608e5ab5c26a2290826429e98e \
+  c3fc018b12e684ac3b6bed885664cb635ed3224c
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_launch_producer \
+  --checkout "$PWD" --output "$work/saved-launch" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_launch_proof \
+  --launch-receipt "$work/saved-launch/producer.json" \
+  --reader-receipt "$work/validator-emitter-proof/evidence.json" \
+  --rustc "$rust_bin/rustc" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --output "$work/saved-launch-proof"
+```
+
+The producer runs the pinned upstream launch test and preserves the tested
+O3 ELF, the linked stdio archive, the projected Rust, and the MCP-built
+source projector. Its receipt records the kernel and dependency package
+snapshot IDs, file hashes, and the native-build and Rust-link artifact
+hashes. The upstream test exercises both optimization levels, including
+invalid frames, unsupported arguments, and input and output errors.
+
+Use the preceding combined validator and emitter proof for the maintained
+reader receipt. The launcher proof checks the saved artifacts against their
+receipts. The generated reader selects the bounded record-offset fixture's
+original canonical fields. The MCP-built kernel runs `project-guard` on
+those fields. The saved launcher receives the exact LSX stream and emits
+Rust. A second run repeats the handoff. The emitted program returns
+`Some(-1)` for an out-of-range index. Invalid snapshot and signature
+requests and direct attempts to submit the unprojected source to the saved
+launcher instead exit with status 1 and empty stdout.
+
+The evidence scope is `native-own-record-saved-launch-proof`. The
+producer invokes the MCP-built seed to project the launcher, validator,
+and emitter and to build the stdio archive and comparison artifacts.
+The provider proof reuses that seed for source projection. The saved
+launcher runs independently once it receives a projected frame. It
+refuses both projection arguments and raw canonical fields. Stage 2
+requires source projection in the saved executable.
