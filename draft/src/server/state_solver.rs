@@ -730,7 +730,9 @@ fn evaluate_composed_mutation(
     let mutation = &job["composed_mutation"];
     let observation = mutation.get("observe");
     let exclusive_call = mutation.get("exclusive_call");
-    let writes = if observation.is_some() { &[] } else { list(&mutation["writes"])? };
+    let staged = observation.and_then(|call| call.get("after_write"));
+    let observation_only = observation.is_some() && staged.is_none();
+    let writes = if observation_only { &[] } else { list(&mutation["writes"])? };
     let write_range = exclusive_call.and_then(|call| call.get("write_range"));
     let (call_start, call_end) = if let Some(range) = write_range {
         let index = |key: &str| range[key].as_u64().and_then(|value| usize::try_from(value).ok());
@@ -741,6 +743,11 @@ fn evaluate_composed_mutation(
             return Err(invalid("exclusive call writes exceed the enclosing operation"));
         }
         (start, end)
+    } else if let Some(staged) = staged {
+        let at = staged.as_u64().and_then(|value| usize::try_from(value).ok())
+            .filter(|at| *at > 0 && *at < writes.len())
+            .ok_or_else(|| invalid("shared observation must occur between staged writes"))?;
+        (at, at)
     } else {
         (0, writes.len())
     };
@@ -791,10 +798,10 @@ fn evaluate_composed_mutation(
                 guarantees.push((scope, rule, guarantee, before, after, boundary));
                 Ok(())
             };
-            if observation.is_some() || (exclusive_call.is_some() && rule["kind"] == "invariant") {
+            if (observation.is_some() || exclusive_call.is_some()) && rule["kind"] == "invariant" {
                 add_goal(call_start, call_start, ComposedBoundary::Observation)?;
             }
-            if observation.is_some() {
+            if observation_only {
                 continue;
             } else if rule["check_boundary"] == "write" {
                 for step in 1..=writes.len() {
@@ -843,7 +850,7 @@ fn evaluate_composed_mutation(
                 let ordinal = if exclusive_call.is_some() && ordinal > call_end {
                     ordinal - (call_end - call_start) + 1
                 } else {
-                    ordinal
+                    ordinal + usize::from(staged.is_some() && ordinal > call_start)
                 };
                 result["step"] = json!(ordinal);
                 None

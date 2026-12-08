@@ -377,8 +377,11 @@ pub(super) fn composed_mutation(
         if native::requires_unsafe_call(&package.manifest.language_version, &signature, row) {
             return Ok(None);
         }
-        return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract,
-                                       (&body.stmts[..index], &body.stmts[index + 1..]));
+        let surrounding = (&body.stmts[..index], &body.stmts[index + 1..]);
+        if matches!(call.args.iter().nth(2), Some(Expr::Reference(argument)) if argument.mutability.is_none()) {
+            return composed_staged_observation(package, implementation, root, call, pins, rules_by_contract, surrounding);
+        }
+        return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract, surrounding);
     }
     let (first, second) = match body.stmts.as_slice() {
         [Stmt::Expr(Expr::Assign(_), _), Stmt::Expr(Expr::Assign(second), _)] => (&body.stmts[..1], Some(second)),
@@ -504,9 +507,71 @@ pub(super) fn composed_observation(
     let Some(body) = row["canonical_body"].as_str().and_then(|source| syn::parse_str::<syn::Block>(source).ok())
     else { return Ok(None) };
     let Some((call, place)) = composed_observer_call(&body.stmts) else { return Ok(None) };
+    let Some((_, observation)) = projected_observation(package, root, call, place, pins)? else { return Ok(None) };
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, None)? else { return Ok(None) };
+    if !static_scopes(package, &scopes) {
+        return Ok(None);
+    }
+    Ok(Some(json!({
+        "implementation_hash": implementation, "struct_impl_hash": root,
+        "signature": {"roles": []},
+        "composed_mutation": {"scopes": scopes, "observe": observation},
+    })))
+}
+
+/// Check one direct shared read between two literal writes to the observed component.
+fn composed_staged_observation(
+    package: &Package,
+    implementation: &str,
+    root: &str,
+    call: &syn::ExprCall,
+    pins: &CallPins<'_>,
+    rules_by_contract: &BTreeMap<&str, Vec<&Value>>,
+    (before, after): (&[Stmt], &[Stmt]),
+) -> Result<Option<Value>> {
+    let ([Stmt::Expr(Expr::Assign(first), Some(_))], [Stmt::Expr(Expr::Assign(last), Some(_))]) =
+        (before, after) else { return Ok(None) };
+    let Some(Expr::Reference(argument)) = call.args.iter().nth(2) else { return Ok(None) };
+    if !call.attrs.is_empty() || !argument.attrs.is_empty() {
+        return Ok(None);
+    }
+    let Some((component, mut observation)) =
+        projected_observation(package, root, call, &argument.expr, pins)? else { return Ok(None) };
+    let mut writes = Vec::new();
+    for write in [first, last] {
+        if !write.attrs.is_empty() || !exact_literal(&write.right) {
+            return Ok(None);
+        }
+        let Some(path) = composed_write_path(package, root, &write.left)? else { return Ok(None) };
+        if path[..path.len() - 1] != component {
+            return Ok(None);
+        }
+        let Some(value) = literal("I64", &write.right) else { return Ok(None) };
+        writes.push(json!({"path": path, "value": value}));
+    }
+    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&component))?
+    else { return Ok(None) };
+    if !static_scopes(package, &scopes) {
+        return Ok(None);
+    }
+    observation["after_write"] = json!(1);
+    Ok(Some(json!({
+        "implementation_hash": implementation, "struct_impl_hash": root,
+        "signature": {"roles": []},
+        "composed_mutation": {"scopes": scopes, "writes": writes, "observe": observation},
+    })))
+}
+
+fn projected_observation(
+    package: &Package,
+    root: &str,
+    call: &syn::ExprCall,
+    place: &Expr,
+    pins: &CallPins<'_>,
+) -> Result<Option<(Vec<String>, Value)>> {
     let Some(pin) = exact_state_call(call, pins) else { return Ok(None) };
-    let Some(mut read_path) = receiver_path(place) else { return Ok(None) };
-    let Some(component) = projected_component(package, root, &read_path)? else { return Ok(None) };
+    let Some(path) = receiver_path(place) else { return Ok(None) };
+    let Some(component) = projected_component(package, root, &path)? else { return Ok(None) };
     let declaration = &component.declaration;
     let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
     let callee_signature = package.function_signature(callee).map_err(validation)?.typed;
@@ -521,22 +586,15 @@ pub(super) fn composed_observation(
     let Some(field) = shared_projection(
         package, callee, &callee_signature, &component.revision, declaration,
     ) else { return Ok(None) };
+    let mut read_path = path.clone();
     read_path.push(field);
-    let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, None)? else { return Ok(None) };
-    if !static_scopes(package, &scopes) {
-        return Ok(None);
-    }
     let mut observation = json!({
         "reads": [read_path], "callee_impl_hash": pin.callee_impl_hash,
         "required_contract_hash": pin.required_contract_hash,
     });
     let projection_key = if component.only_parents { "parent_projection" } else { "component_projection" };
     observation[projection_key] = json!(component.pins);
-    Ok(Some(json!({
-        "implementation_hash": implementation, "struct_impl_hash": root,
-        "signature": {"roles": []},
-        "composed_mutation": {"scopes": scopes, "observe": observation},
-    })))
+    Ok(Some((path, observation)))
 }
 
 fn exact_state_call(call: &syn::ExprCall, pins: &CallPins<'_>) -> Option<ResolvedCall> {
@@ -673,12 +731,16 @@ fn receiver_path(expression: &Expr) -> Option<Vec<String>> {
     let mut base = expression;
     let mut path = Vec::new();
     while let Expr::Field(field) = base {
+        if !field.attrs.is_empty() {
+            return None;
+        }
         let Member::Named(name) = &field.member else { return None };
         path.push(name.to_string());
         base = &field.base;
     }
     if path.is_empty()
-        || !matches!(base, Expr::Path(receiver) if receiver.qself.is_none() && receiver.path.is_ident("self"))
+        || !matches!(base, Expr::Path(receiver)
+            if receiver.attrs.is_empty() && receiver.qself.is_none() && receiver.path.is_ident("self"))
     {
         return None;
     }
