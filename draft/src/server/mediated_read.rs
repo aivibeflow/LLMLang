@@ -1,7 +1,7 @@
 //! ADR-057 quota settlement at logical result delivery.
 //! Internal provider entry points. Public reads continue to use their existing provider.
 
-use super::read_quota::{self, Admission, Ledger, ReadState, RunningRead, Scope};
+use super::read_quota::{self, Admission, Ledger, ReadState, RunningRead, Scope, ScopeRetirement};
 use std::io::ErrorKind;
 use std::sync::{Arc, Mutex, Weak};
 
@@ -111,6 +111,7 @@ pub(super) struct ReadProgressError<E> {
 pub(super) struct SyncReadIssuer {
     ledger: Arc<Ledger>,
     scope: Scope,
+    retirement: ScopeRetirement,
 }
 
 /// An opaque authorization for this provider's cumulative logical read bytes.
@@ -120,11 +121,15 @@ pub(super) struct SyncReadGrant {
 
 pub(super) struct SyncReadProfile<P> {
     ledger: Arc<Ledger>,
-    scope: Scope,
     provider: P,
 }
 
 impl SyncReadIssuer {
+    fn new(ledger: Arc<Ledger>, scope: Scope) -> Self {
+        let retirement = ledger.retirement(&scope).expect("issuer owns its ledger scope");
+        Self { ledger, scope, retirement }
+    }
+
     pub(super) fn scope(&self) -> &Scope {
         &self.scope
     }
@@ -135,6 +140,13 @@ impl SyncReadIssuer {
         }
         self.ledger.check_scope_open(scope).map_err(Error::Quota)?;
         Ok(SyncReadGrant { scope: self.scope.clone() })
+    }
+
+    /// Give a child owner a local ceiling within this provider's shared budget.
+    /// The child may narrow its own subtree but cannot issue a grant for a peer.
+    pub(super) fn shared_child(&self, ceiling: u64) -> Result<Self, Error> {
+        let scope = self.ledger.child(&self.scope, ceiling).map_err(Error::Quota)?;
+        Ok(Self::new(self.ledger.clone(), scope))
     }
 
     pub(super) fn revoke(&self) -> Result<(), Error> {
@@ -159,7 +171,7 @@ impl SyncReadIssuer {
 
 impl Drop for SyncReadIssuer {
     fn drop(&mut self) {
-        self.ledger.retire();
+        self.retirement.retire();
     }
 }
 
@@ -172,8 +184,8 @@ impl<P> SyncReadProfile<P> {
     {
         let (ledger, scope) = Ledger::new(ceiling);
         let ledger = Arc::new(ledger);
-        let profile = Self { ledger: ledger.clone(), scope: scope.clone(), provider };
-        (SyncReadIssuer { ledger, scope }, profile)
+        let profile = Self { ledger: ledger.clone(), provider };
+        (SyncReadIssuer::new(ledger, scope), profile)
     }
 
     /// Check the active scope and its issued grant before reserving bytes.
@@ -189,15 +201,19 @@ impl<P> SyncReadProfile<P> {
         P: FnMut(&mut [u8]) -> Result<usize, ReadProgressError<E>>,
     {
         let active_scope = active_scope.ok_or(Error::ScopeUnavailable)?;
-        if !self.scope.same_lifetime(active_scope) {
-            return Err(Error::ScopeMismatch);
+        if !grant.is_some_and(|grant| active_scope.same_lifetime(&grant.scope)) {
+            return if self.ledger.owns_scope(active_scope) {
+                Err(Error::ScopeUnauthorized)
+            } else {
+                Err(Error::ScopeMismatch)
+            };
         }
 
-        if !grant.is_some_and(|grant| self.scope.same_lifetime(&grant.scope)) {
-            return Err(Error::ScopeUnauthorized);
-        }
-
-        let running = admit(&self.ledger, &self.scope, invocation, destination.len())?;
+        let running = admit(&self.ledger, active_scope, invocation, destination.len())
+            .map_err(|error| match error {
+                Error::Quota(read_quota::Error::ForeignScope) => Error::ScopeMismatch,
+                other => other,
+            })?;
         let mut staging = vec![0; destination.len()];
         let outcome = (self.provider)(&mut staging);
         let delivered = match &outcome {

@@ -108,6 +108,92 @@ fn scoped_sync_read_profile() {
     assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 3));
 }
 
+#[test]
+fn nested_shared_scopes_charge_their_own_deliveries_and_keep_siblings_eligible() {
+    let mut input = open_input();
+    let provider_calls = Cell::new(0);
+    let (root, mut profile) = SyncReadProfile::new(5, |staging: &mut [u8]| {
+        provider_calls.set(provider_calls.get() + 1);
+        native_read(&mut input, staging)
+    });
+    let branch = root.shared_child(3).unwrap();
+    let nested = branch.shared_child(4).unwrap();
+    let sibling = root.shared_child(5).unwrap();
+    let nested_scope = nested.scope().clone();
+    let nested_grant = nested.issue(&nested_scope).unwrap();
+    let sibling_scope = sibling.scope();
+    let sibling_grant = sibling.issue(sibling_scope).unwrap();
+    let branch_observer = branch.delivery_observer();
+    let nested_observer = nested.delivery_observer();
+
+    let mut untouched = [0xa5; 4];
+    assert_eq!(
+        profile.read_into(Some(&nested_scope), Some(&sibling_grant), 1, &mut untouched),
+        Err(Error::ScopeUnauthorized),
+    );
+    assert_eq!(
+        profile.read_into(Some(&nested_scope), Some(&nested_grant), 1, &mut untouched),
+        Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+    );
+    assert_eq!(provider_calls.get(), 0);
+    assert_eq!(untouched, [0xa5; 4]);
+
+    // Invocation numbers are local to the exact requester scope. Both of
+    // these deliveries are invocation 2 and settle independently.
+    let mut first = [0xa5; 2];
+    assert_eq!(
+        profile.read_into(Some(&nested_scope), Some(&nested_grant), 2, &mut first),
+        Ok(Ok(2)),
+    );
+    assert_eq!(&first, b"\x00\xff");
+    let mut next = [0xa5; 1];
+    assert_eq!(
+        profile.read_into(Some(sibling_scope), Some(&sibling_grant), 2, &mut next),
+        Ok(Ok(1)),
+    );
+    assert_eq!(&next, b"A");
+    let branch_snapshot = ReadObservation {
+        own: ReadTotals::default(),
+        subtree: ReadTotals { bytes: 2, operations: 1 },
+    };
+    assert_eq!(branch_observer.observe(), branch_snapshot);
+    assert_eq!(nested_observer.observe(), root_deliveries(2, 1));
+
+    let mut beyond_root = [0xa5; 3];
+    assert_eq!(
+        profile.read_into(Some(sibling_scope), Some(&sibling_grant), 3, &mut beyond_root),
+        Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+    );
+    assert_eq!(beyond_root, [0xa5; 3]);
+
+    drop(branch);
+    assert_eq!(
+        nested.issue(&nested_scope).err(),
+        Some(Error::Quota(read_quota::Error::ClosedScope)),
+    );
+    assert_eq!(
+        profile.read_into(Some(&nested_scope), Some(&nested_grant), 3, &mut next),
+        Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
+    );
+    assert_eq!(&next, b"A");
+    assert_eq!(provider_calls.get(), 2);
+
+    let mut remaining = [0xa5; 2];
+    assert_eq!(
+        profile.read_into(Some(sibling_scope), Some(&sibling_grant), 4, &mut remaining),
+        Ok(Ok(2)),
+    );
+    assert_eq!(&remaining, b"BC");
+    assert_eq!(provider_calls.get(), 3);
+    assert_eq!(branch_observer.observe(), branch_snapshot);
+    assert_eq!(nested_observer.observe(), root_deliveries(2, 1));
+    assert_eq!(sibling.observe_deliveries(), root_deliveries(3, 2));
+    assert_eq!(root.observe_deliveries(), ReadObservation {
+        own: ReadTotals::default(),
+        subtree: ReadTotals { bytes: 5, operations: 3 },
+    });
+}
+
 fn admit_delegated_read(
     ledger: &Arc<Ledger>,
     scope: &Scope,
