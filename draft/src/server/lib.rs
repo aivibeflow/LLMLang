@@ -602,8 +602,8 @@ impl Server {
                 for (key, row) in rows {
                     let stored = package
                         .tables
-                        .get_mut(table)
-                        .unwrap()
+                        .entry(table.clone())
+                        .or_default()
                         .entry(key.clone())
                         .or_insert_with(|| row.clone());
                     // Contracts share behavior identity across packages. Keep the
@@ -612,6 +612,7 @@ impl Server {
                         && !(table == "contracts"
                             && stored["contract_kind"] == row["contract_kind"]
                             && stored["state_signature"] == row["state_signature"])
+                        && !(table == "functions" && llmlang_spg::same_imported_function(stored, row).map_err(validation)?)
                     {
                         return Err(conflict(format!(
                             "conflicting dependency row {table}/{key}"
@@ -887,7 +888,7 @@ impl Server {
                 return Err(validation("libc interfaces require the exact matching builtin wrapper"));
             }
             let is_main = name == "main" || name == main;
-            if is_main && function.get("c_import").is_some() {
+            if is_main && llmlang_spg::is_c_import(function) {
                 return Err(validation("ordinary main cannot be a C import"));
             }
             if let Some(export) = program.native_export(interface_hash) {
@@ -1201,8 +1202,8 @@ impl Server {
             let contract = row["provided_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing provided contract"))?;
-            if let Some(import) = row.get("c_import") {
-                if changes::foreign_identity(&signature.typed, import, contract)? != *implementation {
+            if let Some(import) = package.c_import(row).map_err(validation)? {
+                if changes::foreign_identity(&signature.typed, import, contract, row.get("c_import").is_some())? != *implementation {
                     return Err(validation("C import implementation identity mismatch"));
                 }
                 continue;
@@ -2680,12 +2681,7 @@ fn check_state_layout(state: &State) -> Result<()> {
             .map(|workspace| &workspace.program),
     );
     for program in programs {
-        if !program
-            .tables
-            .keys()
-            .map(String::as_str)
-            .eq(llmlang_spg::TABLES)
-        {
+        if !llmlang_spg::valid_table_layout(&program.tables) {
             return Err(ServerError::new(
                 "UnsupportedProfile",
                 "server state uses another package table layout",

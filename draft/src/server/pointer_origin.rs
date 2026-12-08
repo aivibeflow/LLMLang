@@ -347,7 +347,7 @@ fn checked_location<'a>(
     let row = &package.tables["functions"][target];
     if row["provided_contract_hash"] != required
         || sole_ensures(package, required) != Some(CURRENT_ERRNO)
-        || row.get("c_import").is_some()
+        || llmlang_spg::is_c_import(row)
     {
         return Ok(None);
     }
@@ -480,7 +480,7 @@ pub(super) fn check(
         return Ok(None);
     };
     if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        || row.get("c_import").is_some()
+        || llmlang_spg::is_c_import(row)
         || obligation["contract_hash"] != row["provided_contract_hash"]
         || !matches!(
             obligation["kind"].as_str(),

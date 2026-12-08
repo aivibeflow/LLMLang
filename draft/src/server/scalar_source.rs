@@ -111,7 +111,7 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
         return super::native_region::exact_guarded_result(package, row).is_some()
             && proof_signature(package, row).is_ok();
     }
-    if row.get("c_import").is_some() || super::is_archived_scalar_simd(row) {
+    if llmlang_spg::is_c_import(row) || super::is_archived_scalar_simd(row) {
         return false;
     }
     if row["canonical_body"].as_str().is_some_and(|source| {

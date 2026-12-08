@@ -446,7 +446,7 @@ fn body_schema() -> Value {
 }
 
 fn operation_schema() -> Value {
-    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check", "syscall_boundary"]});
+    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check", "syscall_boundary", "foreign_effect"]});
     let rule = record(
         &[
             ("kind", kind),
@@ -496,9 +496,7 @@ fn operation_schema() -> Value {
             record(&[("fields", json!({"type": "array", "items": state_field}))], &[], false),
         ]})),
     ], &[], false);
-    let mut function = put("put_function", &[
-        ("signature", string()), ("canonical_body", json!({"oneOf": [string(), {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}}]})),
-        ("c_import", record(&[
+    let import_declaration = record(&[
             ("abi", json!({"enum": [llmlang_spg::LINUX_X86_64_C_ABI, llmlang_spg::MACOS_AARCH64_C_ABI]})),
             ("symbol", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
             ("linkage", json!({"enum": ["static_archive", "system_library"]})),
@@ -506,12 +504,26 @@ fn operation_schema() -> Value {
             ("library", string()),
             ("effect", json!({"enum": ["acquire_descriptor", "close_descriptor", "read_prefix"]})),
             ("signature", c_signature_schema()),
-        ], &["archive_sha256", "library", "effect", "signature"], false)),
+        ], &["archive_sha256", "library", "effect", "signature"], false);
+    let mut function = put("put_function", &[
+        ("signature", string()),
+        ("canonical_body", json!({"oneOf": [
+            string(),
+            {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}},
+            record(&[("foreign", record(&[("import", object_ref()), ("symbol", string())], &[], false))], &[], false),
+        ]})),
+        ("c_import", import_declaration),
         ("provided_contract", object_ref()),
         ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
         ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
     ], &["arch", "os", "canonical_body", "c_import"]);
     function["oneOf"] = json!([{"required": ["canonical_body"]}, {"required": ["c_import"]}]);
+    let import_provider = record(&[
+        ("abi", json!({"enum": [llmlang_spg::LINUX_X86_64_C_ABI, llmlang_spg::MACOS_AARCH64_C_ABI]})),
+        ("linkage", json!({"enum": ["static_archive", "system_library"]})),
+        ("archive_sha256", json!({"type": "string", "pattern": "^[0-9a-f]{64}$"})),
+        ("library", string()),
+    ], &["archive_sha256", "library"], false);
     json!({"oneOf": [
         operation("set_version", &[("version", string()), ("expected_version", nullable(string()))], &[]),
         operation("pin_dependency", &[
@@ -536,6 +548,7 @@ fn operation_schema() -> Value {
             ], &[], false)})),
         ], &[]),
         function,
+        operation("put_import", &[("id", string()), ("provider", import_provider)], &[]),
         put("put_interface", &[
             ("name", string()), ("public_contract", object_ref()),
         ], &[]),
@@ -607,7 +620,7 @@ fn operation_schema() -> Value {
             ("implementation", nullable(object_ref())), ("expected_implementation", nullable(string())),
         ], &[]),
         operation("remove_object", &[
-            ("table", json!({"enum": ["contracts", "functions", "interfaces"]})),
+            ("table", json!({"enum": ["contracts", "functions", "imports", "interfaces"]})),
             ("identity", string()), ("expected_hash", string()),
         ], &[]),
     ]})

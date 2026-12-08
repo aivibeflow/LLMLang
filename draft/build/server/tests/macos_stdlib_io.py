@@ -40,9 +40,10 @@ def publish_consumer(client, version):
         {"op": "pin_dependency", "name": "stdlib", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "abs", "signature": "unsafe (value: I32) -> I32",
-         "c_import": {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System",
-                      "symbol": "abs", "signature": {"parameters": ["int"], "result": "int"}},
+         "canonical_body": {"foreign": {"import": local("system"), "symbol": "abs"}},
          "provided_contract": local("plain"), **DARWIN_TARGET},
+        {"op": "put_import", "id": "system",
+         "provider": {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System"}},
         {"op": "put_interface", "id": "abs_api", "name": "macos_io_test.abs", "public_contract": local("plain")},
         {"op": "bind", "interface": local("abs_api"), "implementation": local("abs"),
          "expected_implementation": None, **DARWIN_TARGET},
@@ -55,6 +56,27 @@ def publish_consumer(client, version):
     ]
     updated = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
     return client.call("commit_workspace", scope(updated))
+
+
+def check_import_storage(package, symbols):
+    manifest = json.loads((package / "manifest.json").read_text())
+    assert manifest["profile"] == "llmlang.spg.tables.v17", manifest
+    assert (package / "imports.dump").is_file()
+    assert (package / "imports.index.json").is_file()
+    imports, = json.loads((package / "imports.json").read_text())
+    assert set(imports) == {"importHash", "provider"}, imports
+    functions = json.loads((package / "functions.json").read_text())
+    referenced = set()
+    for function in functions:
+        assert "cImport" not in function and "importHash" not in function, function
+        body = function["canonicalBody"]
+        if "foreign" in body:
+            assert set(body) == {"foreign"} and set(body["foreign"]) == {"importHash", "symbol"}, body
+            assert body["foreign"]["importHash"] == imports["importHash"], body
+            referenced.add(body["foreign"]["symbol"])
+        else:
+            assert set(body) == {"source"}, body
+    assert referenced == set(symbols), functions
 
 
 def limit_resources():
@@ -113,12 +135,27 @@ def main():
 
             package = Path(stdlib["package_path"])
             boundary = Path(stdlib["boundary_path"])
+            check_import_storage(boundary, ("llmlang_darwin_" + name for name in
+                                            ("open", "stream", "read", "write", "seek", "close")))
+            check_import_storage(Path(consumer["package_path"]), ("abs",))
             with server(args.server.resolve(), work / "reload", timeout=300) as client:
                 for dependency in (DRAFT / "packages" / "builtin", boundary):
                     client.call("import_package", {"path": str(dependency)})
                 for snapshot in (stdlib, consumer):
                     loaded = client.call("import_package", {"path": snapshot["package_path"]})
                     assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
+
+                graph = client.call("inspect_spg", {
+                    "snapshot_id": consumer["snapshot_id"], "mode": "raw", "include_record_graph": True,
+                })
+                functions = graph["tables"]["functions"]
+                assert any("source" in row["canonicalBody"] for row in functions.values()), functions
+                imported, = (row["canonicalBody"]["foreign"] for row in functions.values()
+                             if "foreign" in row["canonicalBody"])
+                assert imported["symbol"] == "abs"
+                assert imported["importHash"] in graph["tables"]["imports"]
+                assert any(edge["relation"] == "Import" and edge["target"]["table"] == "imports"
+                           for edge in graph["record_graph"]["edges"]), graph["record_graph"]
 
                 missing_archive = client.call("build_package", {
                     "snapshot_id": consumer["snapshot_id"], "target": TARGET,

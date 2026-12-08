@@ -152,7 +152,7 @@ pub(super) fn matches_syscall(
 }
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
-    Ok(row.get("c_import").is_some() || is_syscall_wrapper(owner, row)
+    Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
         || (owner == BUILTIN
             && builtin::find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
                 name == builtin::SYSCALL || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(errno::PREFIX)
@@ -1739,7 +1739,7 @@ fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::Function
         || typed.get("type_parameters").is_some()
         || typed["safety"] != "safe"
         || typed["result"] != "I64"
-        || callee.get("c_import").is_some()
+        || llmlang_spg::is_c_import(callee)
     {
         return false;
     }
@@ -2002,7 +2002,7 @@ fn resolve_source(
                 && super::pointer_origin::scoped_access_contract(package, contract);
             let movable_stdio = movable && !movable_entry && source_name == "stdlib::io::stdin"
                 && namespace == "stdlib.io" && name == "stdin" && target == LINUX_X86_64
-                && callee.get("c_import").is_none()
+                && !llmlang_spg::is_c_import(callee)
                 && callee["provided_contract_hash"] == contract.as_str()
                 && super::native_resource::movable_stdio_result(package, &signature.typed)?;
             if !transfer_safe_operation && !scalar_identity && !scoped_errno_access && !movable_stdio {
@@ -2014,7 +2014,7 @@ fn resolve_source(
         {
             return Err(validation(format!("{source_name}: calls to unsafe functions require an unsafe block")));
         }
-        if callee.get("c_import").is_some()
+        if llmlang_spg::is_c_import(callee)
             && source.callable_kind != llmlang_spg::CallableKind::Synchronous
         {
             return Err(validation(format!(
@@ -3433,7 +3433,7 @@ fn cleanup_provider(
         || signature.typed["result"] != "Unit"
         || signature.typed.get("type_parameters").is_some()
         || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
-        || row.get("c_import").is_some()
+        || llmlang_spg::is_c_import(row)
         || requires_unsafe_call(&package.manifest.language_version, &signature.typed, row)
     {
         return Err(validation(format!(

@@ -70,7 +70,7 @@ pub(super) fn behavioral_checks<'a>(
     let mut ruled = BTreeSet::new();
     let mut preconditions = BTreeSet::new();
     for rule in package.tables["contract_rules"].values() {
-        if rule["kind"] == super::process_contract::KIND {
+        if rule["kind"] == super::process_contract::KIND || rule["kind"] == llmlang_spg::FOREIGN_EFFECT_RULE {
             continue;
         }
         if let Some(contract) = rule["contract_hash"].as_str() {

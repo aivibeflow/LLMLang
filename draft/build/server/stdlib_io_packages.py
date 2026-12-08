@@ -37,8 +37,8 @@ DEPENDENCIES = {
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 DARWIN_TARGET = {"arch": "aarch64", "os": "macos"}
-DARWIN_VERSION = "0.9.40-macos-aarch64"
-DARWIN_BOUNDARY_VERSION = "0.2.0"
+DARWIN_VERSION = "0.9.41-macos-aarch64"
+DARWIN_BOUNDARY_VERSION = "0.2.1"
 DARWIN_BUILTIN_VERSION = "0.4.32"
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
@@ -895,6 +895,11 @@ def darwin_boundary_declarations(version, archive_sha256):
     plain = {"local": "plain"}
     yield {"op": "set_version", "version": version, "expected_version": None}
     yield {"op": "put_contract", "id": "plain", "rules": []}
+    yield {"op": "put_import", "id": "darwin_provider", "provider": {
+        "abi": "macos-aarch64-c", "linkage": "static_archive", "archive_sha256": archive_sha256,
+    }}
+    for effect in ("acquire_descriptor", "close_descriptor", "read_prefix"):
+        yield {"op": "put_contract", "id": effect, "rules": [{"kind": "foreign_effect", "predicate": effect}]}
     for name, parameters, effect in (
         ("open", "path: ByteSlice, flags: I32", "acquire_descriptor"),
         ("stream", "fd: I32", "acquire_descriptor"),
@@ -904,13 +909,12 @@ def darwin_boundary_declarations(version, archive_sha256):
         ("close", "fd: I32", "close_descriptor"),
     ):
         interface = f"{name}_interface"
-        declaration = {"abi": "macos-aarch64-c", "linkage": "static_archive",
-                       "symbol": f"llmlang_darwin_{name}", "archive_sha256": archive_sha256}
-        if effect:
-            declaration["effect"] = effect
+        contract = {"local": effect} if effect else plain
         yield {"op": "put_function", "id": name, "signature": f"unsafe ({parameters}) -> AbiResult",
-               "c_import": declaration, "provided_contract": plain, **DARWIN_TARGET}
-        yield {"op": "put_interface", "id": interface, "name": f"darwin_io.{name}", "public_contract": plain}
+               "canonical_body": {"foreign": {"import": {"local": "darwin_provider"},
+                                             "symbol": f"llmlang_darwin_{name}"}},
+               "provided_contract": contract, **DARWIN_TARGET}
+        yield {"op": "put_interface", "id": interface, "name": f"darwin_io.{name}", "public_contract": contract}
         yield {"op": "bind", "interface": {"local": interface}, "implementation": {"local": name},
                "expected_implementation": None, **DARWIN_TARGET}
 

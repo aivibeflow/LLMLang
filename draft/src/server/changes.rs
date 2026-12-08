@@ -41,6 +41,7 @@ enum Table {
     Constants,
     Contracts,
     Functions,
+    Imports,
     Interfaces,
     Structures,
     StructureLayouts,
@@ -53,6 +54,7 @@ impl Table {
             Self::Constants => "constants",
             Self::Contracts => "contracts",
             Self::Functions => "functions",
+            Self::Imports => "imports",
             Self::Interfaces => "interfaces",
             Self::Structures => "structures",
             Self::StructureLayouts => "structure_layouts",
@@ -95,6 +97,7 @@ enum RuleKind {
     ProcessCase,
     ConversionCheck,
     SyscallBoundary,
+    ForeignEffect,
 }
 
 #[derive(Debug, Deserialize)]
@@ -128,6 +131,10 @@ enum Operation {
         kind: llmlang_spg::state_contract::Kind,
         state_signature: Value,
         rules: Vec<llmlang_spg::state_contract::Rule>,
+    },
+    PutImport {
+        id: String,
+        provider: llmlang_spg::CImportProvider,
     },
     PutFunction {
         id: String,
@@ -278,6 +285,21 @@ fn require_text(value: &str, what: &str) -> Result<()> {
     Ok(())
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AuthoredForeignBody {
+    import: Reference,
+    symbol: String,
+}
+
+fn authored_foreign_body(body: &Value) -> Result<Option<AuthoredForeignBody>> {
+    let Some(foreign) = body.get("foreign") else { return Ok(None) };
+    if body.as_object().is_none_or(|fields| fields.len() != 1) {
+        return Err(invalid("canonical body must select one implementation"));
+    }
+    Ok(Some(serde_json::from_value(foreign.clone())?))
+}
+
 fn require_hash(value: &str, what: &str) -> Result<()> {
     if value.len() == 64
         && value
@@ -319,6 +341,9 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
         }
         (RuleKind::SyscallBoundary, None, Some(fact), _) => {
             super::syscall_contracts::validate_rule(fact)?;
+        }
+        (RuleKind::ForeignEffect, None, Some(effect), _) => {
+            serde_json::from_value::<llmlang_spg::CImportEffect>(effect.clone())?;
         }
         (RuleKind::ConversionCheck, None, Some(policy), _) => {
             let Some(fields) = policy.as_object() else {
@@ -379,8 +404,12 @@ pub(super) fn function_identity(
 }
 
 pub(super) fn foreign_identity(
-    signature: &Value, import: &Value, provided: &str,
+    signature: &Value, mut import: llmlang_spg::CImport, provided: &str, legacy: bool,
 ) -> Result<String> {
+    if !legacy {
+        // The provided-contract pin already identifies the foreign effect.
+        import.effect = None;
+    }
     hash(
         "llmlang-server-c-import-v1",
         &json!({"signature": signature, "c_import": import, "provided_contract_hash": provided}),
@@ -444,8 +473,8 @@ fn check_expected<T: PartialEq + std::fmt::Debug>(
 }
 
 fn row<'a>(package: &'a Package, table: Table, key: &str) -> Result<&'a Value> {
-    package.tables[table.table()]
-        .get(key)
+    package.tables.get(table.table())
+        .and_then(|rows| rows.get(key))
         .ok_or_else(|| missing(format!("{} has no object {key}", table.table())))
 }
 
@@ -773,6 +802,7 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
     match operation {
         Operation::PutContract { id, .. } | Operation::PutStateContract { id, .. } => Some((id, Table::Contracts)),
         Operation::PutFunction { id, .. } => Some((id, Table::Functions)),
+        Operation::PutImport { id, .. } => Some((id, Table::Imports)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
         Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
         Operation::PutStructureLayout { id, .. } => Some((id, Table::StructureLayouts)),
@@ -846,22 +876,25 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog)
     }
 
     let mut refs = Vec::new();
+    let signature_scope = match operation {
+        Operation::PutFunction { signature, arch, os, .. } =>
+            Some((signature.as_str(), (arch.as_str(), os.as_str()))),
+        _ => None,
+    };
+    let table = if catalog.exact_layouts { Table::StructureTypes } else { Table::Structures };
+    if let Some((signature, scope)) = signature_scope {
+        for name in authored_structure_names(signature).map_err(crate::validation)? {
+            push(selected_structure(&catalog.structures, &name, scope)?, table, &mut refs);
+        }
+        for name in authored_constant_names(signature).map_err(crate::validation)? {
+            push(required_constant(&catalog.constants, &name)?, Table::Constants, &mut refs);
+        }
+    }
     match operation {
-        Operation::PutFunction {
-            signature,
-            canonical_body,
-            provided_contract,
-            arch,
-            os,
-            ..
-        } => {
-            let table = if catalog.exact_layouts { Table::StructureTypes } else { Table::Structures };
+        Operation::PutFunction { canonical_body, provided_contract, arch, os, .. } => {
             push(provided_contract, Table::Contracts, &mut refs);
-            for name in authored_structure_names(signature).map_err(crate::validation)? {
-                push(selected_structure(&catalog.structures, &name, (arch, os))?, table, &mut refs);
-            }
-            for name in authored_constant_names(signature).map_err(crate::validation)? {
-                push(required_constant(&catalog.constants, &name)?, Table::Constants, &mut refs);
+            if let Some(local) = canonical_body["foreign"]["import"]["local"].as_str() {
+                refs.push((local, Table::Imports));
             }
             if let Some(source) = canonical_body.as_str() {
                 for name in native_record::authored_names(source)? {
@@ -989,6 +1022,79 @@ impl Locals {
     }
 }
 
+fn authored_signature(
+    package: &Package,
+    signature: &str,
+    scope: native::Target<'_>,
+    locals: &Locals,
+    catalog: &AuthoringCatalog,
+) -> Result<llmlang_spg::FunctionSignature> {
+    let table = if catalog.exact_layouts { Table::StructureTypes } else { Table::Structures };
+    let structures = authored_structure_names(signature).map_err(crate::validation)?
+        .into_iter().map(|name| {
+            let hash = locals.resolve(selected_structure(&catalog.structures, &name, scope)?, table)?;
+            Ok((name, hash))
+        }).collect::<Result<BTreeMap<_, _>>>()?;
+    let constants = authored_constant_names(signature).map_err(crate::validation)?
+        .into_iter().map(|name| {
+            let hash = locals.resolve(required_constant(&catalog.constants, &name)?, Table::Constants)?;
+            Ok((name, hash))
+        }).collect::<Result<BTreeMap<_, _>>>()?;
+    parse_authored_function_signature_with_constants(
+        &package.manifest, signature,
+        |name| Ok(structures[name].clone()),
+        |name| Ok(constants[name].clone()),
+    ).map_err(crate::validation)
+}
+
+fn put_foreign_function(
+    package: &mut Package, signature: &llmlang_spg::FunctionSignature,
+    import_hash: &str, symbol: &str, provided: &str, scope: native::Target<'_>,
+) -> Result<String> {
+    let signature_hash = package.stage_function_signature(&signature.typed).map_err(crate::validation)?;
+    let mut content = json!({
+        "function_signature_hash": signature_hash, "provided_contract_hash": provided,
+        "canonical_body": {"foreign": {"import_hash": import_hash, "symbol": symbol}},
+        "arch": scope.0, "os": scope.1,
+    });
+    let declaration = package.c_import(&content).map_err(crate::validation)?.expect("foreign body");
+    declaration.check_signature(signature).map_err(crate::validation)?;
+    let identity = foreign_identity(&signature.typed, declaration, provided, false)?;
+    content["impl_hash"] = json!(identity);
+    if let Some(existing) = package.tables.get_mut("functions").unwrap().get_mut(&identity) {
+        if llmlang_spg::same_imported_function(existing, &content).map_err(crate::validation)? {
+            *existing = content;
+            return Ok(identity);
+        }
+    }
+    insert_row(package, "functions", &identity, content)?;
+    Ok(identity)
+}
+
+fn materialize_imports(package: &mut Package) -> Result<()> {
+    let mut legacy = Vec::new();
+    for (hash, row) in &package.tables["functions"] {
+        let Some(value) = row.get("c_import") else { continue };
+        let import: llmlang_spg::CImport = serde_json::from_value(value.clone())?;
+        if import.signature.is_some() || import.effect.is_some() {
+            if package.tables.contains_key("imports") {
+                return Err(crate::validation("re-author legacy imports with C aliases or embedded effects before publishing v17"));
+            }
+            // Preserve the original identity and physical representation of v15 archives.
+            return Ok(());
+        }
+        legacy.push((hash.clone(), import));
+    }
+    for (hash, import) in legacy {
+        let pin = package.stage_c_import(&import.provider()).map_err(crate::validation)?;
+        let row = package.tables.get_mut("functions").unwrap().get_mut(&hash).unwrap();
+        let fields = row.as_object_mut().expect("function record");
+        fields.remove("c_import");
+        fields.insert("canonical_body".into(), json!({"foreign": {"import_hash": pin, "symbol": import.symbol}}));
+    }
+    Ok(())
+}
+
 fn put(
     package: &mut Package,
     baseline: &Package,
@@ -1057,6 +1163,7 @@ fn put(
             let signature = serde_json::from_value(signature)?;
             package.stage_state_contract(*kind, &signature, rules, dependencies).map_err(crate::validation)
         }
+        Operation::PutImport { provider, .. } => package.stage_c_import(provider).map_err(crate::validation),
         Operation::PutFunction {
             signature,
             canonical_body,
@@ -1078,37 +1185,32 @@ fn put(
             {
                 return Err(invalid("exact-layout functions require a Linux x86-64 source implementation"));
             }
-            let table = if exact { Table::StructureTypes } else { Table::Structures };
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
-            let resolved = authored_structure_names(signature).map_err(crate::validation)?
-                .into_iter().map(|name| {
-                    let hash = locals.resolve(selected_structure(&catalog.structures, &name, (arch, os))?, table)?;
-                    Ok((name, hash))
-                }).collect::<Result<BTreeMap<_, _>>>()?;
-            let resolved_constants = authored_constant_names(signature).map_err(crate::validation)?
-                .into_iter().map(|name| {
-                    let hash = locals.resolve(required_constant(&catalog.constants, &name)?, Table::Constants)?;
-                    Ok((name, hash))
-                }).collect::<Result<BTreeMap<_, _>>>()?;
-            let parsed = parse_authored_function_signature_with_constants(
-                &package.manifest, signature,
-                |name| Ok(resolved[name].clone()),
-                |name| Ok(resolved_constants[name].clone()),
-            ).map_err(|error| invalid(error.to_string()))?;
+            let scope = (arch.as_str(), os.as_str());
+            let parsed = authored_signature(package, signature, scope, locals, catalog)?;
+            let table = if exact { Table::StructureTypes } else { Table::Structures };
+            if let Some(foreign) = authored_foreign_body(canonical_body)? {
+                if c_import.is_some() {
+                    return Err(invalid("a function may declare only one foreign implementation"));
+                }
+                let pin = locals.resolve(&foreign.import, Table::Imports)?;
+                return put_foreign_function(package, &parsed, &pin, &foreign.symbol, &provided, scope);
+            }
             if let Some(import) = c_import {
                 if !canonical_body.is_null() {
                     return Err(invalid("a C import cannot also have a source body"));
                 }
-                let import = serde_json::to_value(import)?;
-                llmlang_spg::CImport::from_value(&package.manifest, &import, (arch, os))
+                let declaration = serde_json::to_value(import)?;
+                let import = llmlang_spg::CImport::from_value(&package.manifest, &declaration, scope)
                     .map_err(crate::validation)?;
-                let identity = foreign_identity(&parsed.typed, &import, &provided)?;
-                let signature = package.stage_function_signature(&parsed.typed).map_err(crate::validation)?;
-                insert_row(package, "functions", &identity, json!({
-                    "impl_hash": identity, "function_signature_hash": signature, "c_import": import,
-                    "provided_contract_hash": provided, "arch": arch, "os": os
-                }))?;
-                return Ok(identity);
+                import.check_signature(&parsed).map_err(crate::validation)?;
+                if import.effect.is_some() &&
+                    import.effect != package.foreign_effect(&provided).map_err(crate::validation)?
+                {
+                    return Err(invalid("declare C import effects in the provided foreign contract"));
+                }
+                let hash = package.stage_c_import(&import.provider()).map_err(crate::validation)?;
+                return put_foreign_function(package, &parsed, &hash, &import.symbol, &provided, scope);
             }
             if canonical_body.is_null() {
                 return Err(invalid("a function requires a source body or C import declaration"));
@@ -1367,6 +1469,7 @@ fn references_to(
     for (id, function) in &package.tables["functions"] {
         let found = match table {
             Table::Contracts => function["provided_contract_hash"].as_str() == Some(hash),
+            Table::Imports => function["canonical_body"]["foreign"]["import_hash"].as_str() == Some(hash),
             _ => false,
         };
         let pin = match table {
@@ -1730,6 +1833,7 @@ pub(crate) fn apply<'a>(
                 );
             }
             Operation::PutFunction { .. }
+            | Operation::PutImport { .. }
             | Operation::PutContract { .. }
             | Operation::PutStateContract { .. }
             | Operation::PutInterface { .. }
@@ -1759,6 +1863,10 @@ pub(crate) fn apply<'a>(
     }
     write_selection(&mut candidate, &selected, &exports, &structures)?;
     let affected_functions = affected_functions(baseline, &candidate, &seeds)?;
+    materialize_imports(&mut candidate)?;
+    if candidate.tables.get("imports").is_some_and(BTreeMap::is_empty) {
+        candidate.tables.remove("imports");
+    }
     *package = candidate;
     *selection = selected;
     Ok(ChangeResult {

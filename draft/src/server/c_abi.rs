@@ -399,15 +399,9 @@ fn boundary_type(kind: &Value) -> Result<String> {
 }
 
 pub(super) fn import_declaration(package: &Package, row: &Value) -> Result<Option<CImport>> {
-    let Some(value) = row.get("c_import") else {
+    let Some(import) = package.c_import(row).map_err(validation)? else {
         return Ok(None);
     };
-    let import = CImport::from_value(
-        &package.manifest,
-        value,
-        llmlang_spg::target_scope(row).map_err(validation)?,
-    )
-    .map_err(validation)?;
     let signature = package.function_signature(row).map_err(validation)?;
     import.check_signature(&signature).map_err(validation)?;
     let parameters = signature.typed["parameters"]

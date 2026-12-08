@@ -3,7 +3,7 @@
 mod c_abi;
 mod atomic_type;
 pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
-pub use c_abi::{c_byte_slice, c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportEffect, CImportLinkage, CParameter, CTypeAlias, CSignature, NamedCParameter, Padding, RecordLayout, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
+pub use c_abi::{is_c_import, same_imported_function, c_byte_slice, c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportEffect, CImportProvider, CImportLinkage, CParameter, CTypeAlias, CSignature, NamedCParameter, Padding, RecordLayout, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI, FOREIGN_EFFECT_RULE};
 pub use c_abi::CTypeAlias as CIntegerAlias;
 pub mod structure;
 pub mod structure_layout;
@@ -120,7 +120,19 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// Render a logical row with the same Protobuf JSON mapping as a text dump.
 pub fn record_proto_json(manifest: &Manifest, table: &str, key: &str, row: &Value) -> Result<Value> {
-    Ok(Record::new_for(WireProfile::for_manifest(manifest), table, key, row)?.proto_json())
+    let profile = if table == "imports" || row["canonical_body"].get("foreign").is_some() {
+        WireProfile::V17
+    } else {
+        WireProfile::for_manifest(manifest)
+    };
+    Ok(Record::new_for(profile, table, key, row)?.proto_json())
+}
+
+pub fn package_record_proto_json(
+    manifest: &Manifest, tables: &Tables, table: &str, key: &str, row: &Value,
+) -> Result<Value> {
+    let profile = package_profile(manifest, tables)?;
+    Ok(Record::new_for(profile, table, key, row)?.proto_json())
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -225,32 +237,49 @@ struct PackageManifest {
     dependencies: BTreeMap<String, String>,
 }
 
-fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<Manifest> {
+fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
     let manifest: PackageManifest = serde_json::from_slice(&read_metadata(&path.join(MANIFEST))?)?;
     let result = Manifest {
         language_version: manifest.language_version,
         language_component_registry_digest: manifest.language_component_registry_digest,
         dependencies: manifest.dependencies,
     };
-    let profile = WireProfile::for_manifest(&result).name();
-    if manifest.profile != profile {
-        return Err(invalid(format!("unsupported repository profile {}; expected {profile}", manifest.profile)));
-    }
+    let base = WireProfile::for_manifest(&result);
+    let profile = if manifest.profile == base.name() {
+        base
+    } else if manifest.profile == WireProfile::V17.name()
+        && result.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        WireProfile::V17
+    } else {
+        return Err(invalid(format!("unsupported repository profile {}", manifest.profile)));
+    };
     check_manifest(&result, supported_versions)?;
-    Ok(result)
+    Ok((result, profile))
+}
+
+fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> {
+    if tables.contains_key("imports") {
+        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            return Err(invalid("imports require the callable-effects edition"));
+        }
+        Ok(WireProfile::V17)
+    } else {
+        Ok(WireProfile::for_manifest(manifest))
+    }
 }
 
 /// Write a complete package and publish it at a new directory.
 pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> {
     check_manifest(&package.manifest, &[&package.manifest.language_version])?;
-    if !package.tables.keys().map(String::as_str).eq(TABLES) {
+    if !valid_table_layout(&package.tables) {
         return Err(invalid(
             "package must contain exactly the repository profile tables",
         ));
     }
     check_local_rows(package)?;
     let staging = stage(path)?;
-    let profile = WireProfile::for_manifest(&package.manifest);
+    let profile = package_profile(&package.manifest, &package.tables)?;
     let manifest = PackageManifest {
         profile: profile.name().into(),
         language_version: package.manifest.language_version.clone(),
@@ -294,7 +323,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let manifest = read_manifest(path, supported_versions)?;
+    let (manifest, profile) = read_manifest(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -310,7 +339,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
         None
     };
     let mut tables = Tables::new();
-    for table in TABLES {
+    for table in profile.tables() {
         let expected = read_index(path, table)?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
@@ -318,7 +347,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
             table,
             text.is_some(),
         )?;
-        let observed = scan(path, &manifest, table, |frame| {
+        let observed = scan(path, &manifest, profile, table, |frame| {
             output.record(&frame.record)?;
             rows.insert(frame.key, frame.row);
             Ok(())
@@ -348,6 +377,8 @@ fn check_semantic_record(manifest: &Manifest, table: &str, key: &str, row: &Valu
             .as_str()
             .ok_or_else(|| invalid("missing function signature content"))?;
         resolve_function_signature(manifest, key, text)?;
+    } else if table == "imports" {
+        c_abi::check_import_row(manifest, key, &row["provider"])?;
     } else if table == "constants" {
         if !constant::supports(&manifest.language_version) {
             return Err(invalid("constants require the SIMD or callable-effects edition"));
@@ -360,7 +391,15 @@ fn check_semantic_record(manifest: &Manifest, table: &str, key: &str, row: &Valu
 
 fn check_local_rows(package: &Package) -> Result<()> {
     constant::validate_names(package.tables["constants"].values())?;
+    if let Some(imports) = package.tables.get("imports") {
+        for (key, row) in imports {
+            c_abi::check_import_row(&package.manifest, key, &row["provider"])?;
+        }
+    }
     for function in package.tables["functions"].values() {
+        if let Some(import) = package.c_import(function)? {
+            import.check_signature(&package.function_signature(function)?)?;
+        }
         if package.manifest.dependencies.is_empty()
             || function["function_signature_hash"]
                 .as_str()
@@ -374,10 +413,10 @@ fn check_local_rows(package: &Package) -> Result<()> {
 
 /// Rebuild a table index from a fully verified dump and replace it atomically.
 pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> Result<Index> {
-    let manifest = read_manifest(path, supported_versions)?;
-    check_table(table)?;
+    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    check_table(profile, table)?;
     let mut constant_names = std::collections::BTreeSet::new();
-    let index = scan(path, &manifest, table, |frame| {
+    let index = scan(path, &manifest, profile, table, |frame| {
         if table == "constants" {
             let name = frame.row["name"].as_str().expect("validated constant name");
             if !constant_names.insert(name.to_owned()) {
@@ -399,8 +438,8 @@ pub fn load_record(
     hash: &str,
     cache: Option<&BTreeMap<String, (String, Value)>>,
 ) -> Result<Option<(String, Value)>> {
-    let manifest = read_manifest(path, supported_versions)?;
-    check_table(table)?;
+    let (manifest, profile) = read_manifest(path, supported_versions)?;
+    check_table(profile, table)?;
     check_hash(hash)?;
     let index = read_index(path, table)?;
     let Some(&offset) = index.get(hash) else {
@@ -408,7 +447,7 @@ pub fn load_record(
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
         check_semantic_record(&manifest, table, key, row)?;
-        let record = Record::new_for(WireProfile::for_manifest(&manifest), table, key, row)?;
+        let record = Record::new_for(profile, table, key, row)?;
         let size = record.encode_to_vec().len();
         if size > MAX_RECORD || hex::encode(digest(key, row)?) != hash {
             return Err(invalid(
@@ -421,7 +460,7 @@ pub fn load_record(
     }
     let (mut dump, size) = open_dump(path, table)?;
     dump.seek(SeekFrom::Start(offset))?;
-    let frame = read_frame(&mut dump, &manifest, offset, size, table)?;
+    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table)?;
     if hex::encode(frame.hash) != hash {
         return Err(invalid("indexed offset points to a different record"));
     }
@@ -451,6 +490,7 @@ fn open_dump(path: &Path, table: &str) -> Result<(BufReader<File>, u64)> {
 fn read_frame(
     stream: &mut impl Read,
     manifest: &Manifest,
+    profile: WireProfile,
     offset: u64,
     size: u64,
     table: &str,
@@ -476,7 +516,7 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (record, key, row) = Record::parse_for(WireProfile::for_manifest(manifest), table, &raw_bytes)?;
+    let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
     check_semantic_record(manifest, table, &key, &row)?;
     if digest(&key, &row)? != hash {
         return Err(invalid("record content hash mismatch"));
@@ -493,6 +533,7 @@ fn read_frame(
 fn scan(
     path: &Path,
     manifest: &Manifest,
+    profile: WireProfile,
     table: &str,
     mut record: impl FnMut(Frame) -> Result<()>,
 ) -> Result<Index> {
@@ -501,7 +542,7 @@ fn scan(
     let mut index = Index::new();
     let mut previous = String::new();
     while offset < size {
-        let frame = read_frame(&mut dump, manifest, offset, size, table)?;
+        let frame = read_frame(&mut dump, manifest, profile, offset, size, table)?;
         if frame.key <= previous {
             return Err(invalid("duplicate or unordered record key"));
         }
@@ -520,8 +561,13 @@ fn insert_hash(index: &mut Index, hash: &[u8; 32], offset: u64) -> Result<()> {
     Ok(())
 }
 
-fn check_table(table: &str) -> Result<()> {
-    if !TABLES.contains(&table) {
+pub fn valid_table_layout(tables: &Tables) -> bool {
+    tables.len() == TABLES.len() + usize::from(tables.contains_key("imports"))
+        && TABLES.iter().all(|table| tables.contains_key(*table))
+}
+
+fn check_table(profile: WireProfile, table: &str) -> Result<()> {
+    if !profile.tables().any(|candidate| candidate == table) {
         return Err(invalid(format!("unknown SPG table {table}")));
     }
     Ok(())

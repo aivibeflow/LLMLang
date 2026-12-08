@@ -188,7 +188,8 @@ pub(super) fn resolve<'a>(
             (arch, os)
         };
         let target = json!({"arch": arch, "os": os});
-        let mut primitives = if function.get("c_import").is_some() {
+        let foreign = package.c_import(function).map_err(super::validation)?;
+        let mut primitives = if foreign.is_some() {
             BTreeSet::from(["c_import".into()])
         } else if let Some(source) = function["canonical_body"].as_str() {
             let mut names = builtin::primitive_references(source)?;
@@ -321,7 +322,7 @@ pub(super) fn resolve<'a>(
             } else {
                 let scoped_model = if primitive == "c_import" {
                     Some(("llmlang-c-import-boundary/v1", json!({
-                        "declaration": function["c_import"],
+                        "declaration": foreign.as_ref().expect("selected C import"),
                         "correspondence": "requires provider prototype and behavioral assumptions",
                     })))
                 } else if primitive == "register_asm" {
