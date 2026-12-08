@@ -2301,9 +2301,33 @@ and adapters must preserve the contract. Lexical unsafe blocks mark
 low-level operations without discharging obligations. Policy-admitted
 premises remain explicit and conditional; missing required proof blocks
 publication. Legacy signatures, hashes, and behavior stay versioned with
-their original packages. The typed clause encoding, representation of
-contract pins for callable values, and adopting verification profile
-remain open; the proposal is not implemented.
+their original packages.
+
+The proposed initial profile adds a function `CONTRACT_RULES` kind
+`safety_requires`, using the existing `(contract_hash, rule_hash)` key.
+Its required `predicate` object has `schema: "llmlang-safety/v1"`,
+`when` (a conjunction of optional entry guards, represented by an empty
+array when unconditional), and `requires` (one atom). Neither
+`error_label` nor `check_boundary` applies. Guards test non-null raw
+pointer or nonzero unsigned size arguments. Atoms describe a raw byte
+range with explicit offset, length, alignment and access mode, or a live
+C function target with the ABI and shape of its resolved argument type.
+All parameter references use zero-based decimal string indices, and byte
+sizes are unsigned decimal literals or references to unsigned arguments.
+An active range requires valid provenance, bounds and access
+permissions; read access also requires initialized bytes. It does not
+grant authority to release or retain a resource.
+
+Canonicalize object keys and guard order, reject duplicates, and hash
+the rule with the existing rule hash domain. Include its hash among the
+sorted rule hashes in the function contract. A nested checked callable
+type has the canonical reference
+`{"callable":{"required_contract_hash":"<Hash>","signature_hash":"<Hash>"}}`.
+The two exact pins resolve through the package closure. Callers use the
+pinned callable contract for indirect calls. The outer function's own
+requirements remain in its separate contract reference. No storage
+column or C ABI representation is added. The proposal is not implemented;
+edition registration and conformance validation remain open.
 
 The proposed general resource checker tracks a fresh acquisition identity independently of the native handle number. It associates authority with a live owning value, transfers it on a move, and lends only permitted access during a borrow. A release contract describes the ownership disposition of each result branch, including consumption, retention, or profile-specific reconciliation. The checker would cover constructions, writes through aliases, exits, and implicit cleanup. The current native descriptor profile implements a bounded subset, and a general contract encoding remains open.
 
