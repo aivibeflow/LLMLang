@@ -36,7 +36,10 @@ records, and proof-dependent lowering such as `total_scalar`.
 ## Translate the compiler kernel
 
 The executable profile uses the existing hosted Linux x86-64 Rust backend.
-It admits one ordinary `main` binding and safe synchronous local source.
+The default profile admits one public binding for ordinary `main` and
+safe synchronous local source. The hosted profile also accepts multiple
+public bindings when the caller supplies the exact selection described
+below.
 It uses the checked-in `builtin`, `syscalls`, and `stdlib` snapshots and
 the normal native graph validation and verification gates. Provide Z3 4.13.3
 through the `Z3` environment variable or on `PATH` for the native build's
@@ -80,6 +83,53 @@ draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/bundle > stage1
 rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu -C overflow-checks=yes stage1.rs -o stage1
 python3 -B draft/build/server/tests/stage0_kernel_e2e.py draft/build/server/target/debug/llmlang-stage0
 ```
+
+### Select the public bindings of a hosted kernel
+
+Pass `--binding-selection` with a JSON file when the authenticated hosted
+snapshot has several public interfaces. This input is separate from
+`stage0-bundle.json`, so the maintained reader can check the same bundle.
+
+Use `entry_point` to name the package's ordinary `main`. List each public
+interface from the snapshot's selected binding version once under
+`bindings`, with its exact implementation and required contract hashes.
+This option accepts one exact Linux x86-64 binding per interface. The root
+and dependency snapshots are still loaded and authenticated before
+emission.
+
+The version 14 compiler snapshot
+`fce4c37a84e6e462686aa786e99f33c7ed8bdeb622ea5da561ae46ce282d6e2d`
+uses this selection:
+
+```json
+{
+  "entry_point": "bootstrap_scalar.main",
+  "bindings": [
+    {
+      "interface": "bootstrap_scalar.main",
+      "implementation": "97780a27183ca557d43a57d5a957e5306ee8831f4522be2cb389c280a2087182",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "interface": "bootstrap_scalar.run_frame",
+      "implementation": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    }
+  ]
+}
+```
+
+```sh
+llmlang-stage0 /absolute/path/to/v14-bundle --binding-selection /absolute/path/to/selection.json > stage1.rs
+python3 -B draft/build/server/tests/stage0_kernel_e2e.py /absolute/path/to/llmlang-stage0 \
+  --multi-binding-kernel /absolute/path/to/v14-sources/draft/packages/bootstrap_scalar
+```
+
+Use the canonical version 14 package from
+`f682269b5a4f64608e5ab5c26a2290826429e98e` for that regression. It checks
+explicit selection and pin failures, confirms identical emitted Rust when
+the selection order and bundle location change, and compiles and runs the
+result on scalar, guard, and local-call frames.
 
 The compiled kernel takes experimental LS1 records on stdin and emits Rust
 on stdout. To rebuild itself in Stage 2, it needs package and snapshot
