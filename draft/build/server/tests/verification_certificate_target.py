@@ -69,9 +69,9 @@ def test(executable, root):
         assert replay["solver_check"] is False
 
         committed = client.call("commit_workspace", scope(positive))
-        assert committed["cache_stats"]["verification_runs"] == {
-            "local_rows": 1, "package_rows": 0, "certificates_rechecked": 1, "solver_checks_avoided": 1,
-        }
+        expected = {"local_rows": 1, "package_rows": 0, "certificates_rechecked": 1,
+                    "solver_checks_avoided": 1, "package_solver_checks_avoided": 0}
+        assert {k: committed["cache_stats"]["verification_runs"][k] for k in expected} == expected
         published = [(run, obligation) for run, obligation in published_verification_runs(committed["package_path"])
                      if obligation["kind"] == "structure_contract_check"]
         (run, obligation), = published

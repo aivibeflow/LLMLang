@@ -395,6 +395,7 @@ impl Server {
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
                 let mut result = self.verify_revision(&args)?;
+                cache_stats::journal("verify_workspace", &result["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
                 verification_runs::record(self, &mut workspace.program, &mut result)?;
@@ -1333,6 +1334,8 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<Value> {
+        let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
+            .then(cache_stats::Scope::start);
         let (domain, step) = if action == "verify" {
             ("llmlang-backend-obligation-input/v1", "workspace obligations")
         } else {
@@ -1343,7 +1346,12 @@ impl Server {
             run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
         })?;
         let history_program = (action == "verify" && roots.is_none()).then_some(program);
-        self.check_plan(action, &plan, package, history_program)
+        let result = self.check_plan(action, &plan, package, history_program);
+        if let Some(stats) = stats {
+            let evidence = result.as_ref().ok().map_or(&Value::Null, |row| &row["report"]);
+            cache_stats::journal("build_verification", &stats.report(evidence));
+        }
+        result
     }
 
     fn prepare_backend(
@@ -2177,6 +2185,7 @@ impl Server {
         }
         self.check_binding_version(program, &snapshot_id(program)?)?;
         let mut verification = self.verify_revision(&args)?;
+        cache_stats::journal("commit_workspace", &verification["cache_stats"]);
         verification_runs::record(self, &mut workspace.program, &mut verification)?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];

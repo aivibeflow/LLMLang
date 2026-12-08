@@ -22,6 +22,11 @@ FORMAT = "llmlang-bool-enumeration/v1"
 STATS = {"package_rows": 0, "local_rows": 0, "certificates_rechecked": 0, "solver_checks_avoided": 0}
 
 
+def history_counts(reply):
+    return {key: reply["cache_stats"]["verification_runs"][key] for key in STATS}
+
+
+
 def traced_z3(root):
     binary = shutil.which(os.environ.get("Z3", "z3"))
     assert binary, "Z3 is required"
@@ -105,9 +110,14 @@ def check_shipped_certificates(executable, root):
                 assert check["checked_certificate"] == run["certificate"]
                 assert check["solver_check"] is False
             assert any(row["solver_check"] for row in checks), checks
-            assert result["cache_stats"]["verification_runs"] == {
+            assert history_counts(result) == {
                 **STATS, "package_rows": 2, "certificates_rechecked": 2, "solver_checks_avoided": 2,
             }
+            stats = result["cache_stats"]
+            assert stats["verification_runs"]["package_solver_checks_avoided"] == 2, stats
+            assert stats["verification_runs"]["lookups"]["hits"] == 2, stats
+            assert stats["verification_runs"]["lookups"]["misses"] > 0, stats
+            assert stats["direct_z3_checks_started"] >= 18, stats
             manifest = seed["workspaces"][workspace["workspace_id"]]["program"]["manifest"]
             observed = queries_sent(logs, manifest)
             assert observed and query_keys.isdisjoint(observed), observed
@@ -130,7 +140,7 @@ def check_shipped_certificates(executable, root):
         (damaged / "state.json").write_text(json.dumps(seed))
         with server(executable, damaged, state_store="json") as client:
             result = client.call("verify_workspace", scope(workspace))
-            assert result["report"]["ok"] and result["cache_stats"]["verification_runs"] == STATS
+            assert result["report"]["ok"] and history_counts(result) == STATS
             assert query_keys <= queries_sent(logs, manifest), "both exact queries must reach Z3"
 
 
@@ -142,7 +152,7 @@ def check_local_run(executable, root):
         first = client.call("verify_workspace", args)
         check = body_check(first)
         assert first["report"]["ok"] and check["solver_check"] is True, check
-        assert "checked_certificate" not in check and first["cache_stats"]["verification_runs"] == STATS
+        assert "checked_certificate" not in check and history_counts(first) == STATS
         implementation = check["implementation_hash"]
 
         # This edit changes the current proof query while keeping the rule.
@@ -180,14 +190,14 @@ def check_local_run(executable, root):
         uri = f"llmlang://workspace/{args['workspace_id']}/object/verification_runs/{evidence['run_id']}"
         assert "certificate" not in read_object(client, uri)["row"]
         committed = client.call("commit_workspace", args)
-        assert committed["cache_stats"]["verification_runs"] == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
+        assert history_counts(committed) == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
 
     with server(executable, root / "verdict-import") as client:
         imported = client.call("import_package", {"path": committed["package_path"]})
         workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
         result = client.call("verify_workspace", scope(workspace))
         assert result["report"]["ok"] and body_check(result)["solver_check"] is True
-        assert result["cache_stats"]["verification_runs"] == STATS
+        assert history_counts(result) == STATS
 
 
 def check_local_provenance(executable, root):
@@ -220,7 +230,7 @@ def check_local_provenance(executable, root):
                 result = client.call("verify_workspace", args)
                 proof = body_check(result)
                 assert result["report"]["ok"] and proof["solver_check"] is True, proof
-                assert result["cache_stats"]["verification_runs"] == STATS
+                assert history_counts(result) == STATS
 
 
 def test(executable, root):

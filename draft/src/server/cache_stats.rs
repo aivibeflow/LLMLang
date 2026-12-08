@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use std::cell::Cell;
+use std::{cell::Cell, fs::OpenOptions, io::Write};
 
 #[derive(Clone, Copy, Default, Serialize)]
 struct Lookups {
@@ -24,6 +24,8 @@ impl Lookups {
 struct Counters {
     generation: Lookups,
     verdicts: Lookups,
+    direct_z3_checks_started: u64,
+    history_lookups: Lookups,
 }
 
 thread_local! {
@@ -44,6 +46,7 @@ impl Scope {
         let mut generated = 0u64;
         let mut replayed = 0u64;
         let (mut package, mut local, mut rechecked, mut avoided) = (0usize, 0usize, 0usize, 0usize);
+        let mut package_checks_avoided = 0usize;
         // Count reported checked certificates, not untrusted package history.
         for check in evidence.as_object().into_iter().flat_map(|report| report.values())
             .filter_map(Value::as_array).flatten()
@@ -58,13 +61,19 @@ impl Scope {
             local += usize::from(run["source"] == "local");
             rechecked += usize::from(run["certificate_rechecked"] == true);
             avoided += usize::from(run["solver_check_avoided"] == true);
+            package_checks_avoided += usize::from(
+                run["solver_check_avoided"] == true && run["source"] == "package"
+            );
         }
         json!({
             "generation": counts.generation,
             "verdicts": counts.verdicts,
             "certificates": {"generated": generated, "replayed": replayed},
             "verification_runs": {"package_rows": package, "local_rows": local,
-                "certificates_rechecked": rechecked, "solver_checks_avoided": avoided},
+                "certificates_rechecked": rechecked, "solver_checks_avoided": avoided,
+                "package_solver_checks_avoided": package_checks_avoided,
+                "lookups": counts.history_lookups},
+            "direct_z3_checks_started": counts.direct_z3_checks_started,
         })
     }
 }
@@ -89,6 +98,34 @@ pub(super) fn generation(hit: bool) {
 pub(super) fn verdict<T>(admitted: Option<T>) -> Option<T> {
     update(|stats| stats.verdicts.record(admitted.is_some()));
     admitted
+}
+
+pub(super) fn history_lookup(hit: bool) {
+    update(|stats| stats.history_lookups.record(hit));
+}
+
+pub(super) fn direct_z3_check() {
+    update(|stats| stats.direct_z3_checks_started += 1);
+}
+
+pub(super) fn journal_enabled() -> bool {
+    std::env::var_os("LLMLANG_CI_CACHE_JOURNAL").is_some()
+}
+
+pub(super) fn active() -> bool {
+    CURRENT.get().is_some()
+}
+
+pub(super) fn journal(operation: &str, stats: &Value) {
+    let Some(path) = std::env::var_os("LLMLANG_CI_CACHE_JOURNAL") else { return };
+    let line = format!("{}\n", json!({
+        "schema": "llmlang-ci-cache-stats/v1", "operation": operation, "cache_stats": stats,
+    }));
+    if let Err(error) = OpenOptions::new().create(true).append(true).open(path)
+        .and_then(|mut file| file.write_all(line.as_bytes()))
+    {
+        eprintln!("Cannot record verification cache statistics: {error}");
+    }
 }
 
 #[cfg(test)]
@@ -118,7 +155,9 @@ mod tests {
             "verdicts": {"hits": 1, "misses": 0},
             "certificates": {"generated": 1, "replayed": 1},
             "verification_runs": {"package_rows": 0, "local_rows": 0,
-                "certificates_rechecked": 0, "solver_checks_avoided": 0},
+                "certificates_rechecked": 0, "solver_checks_avoided": 0,
+                "package_solver_checks_avoided": 0, "lookups": {"hits": 0, "misses": 0}},
+            "direct_z3_checks_started": 0,
         }));
         drop(outer);
         let next = Scope::start();

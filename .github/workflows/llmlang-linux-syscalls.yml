@@ -10,6 +10,8 @@ permissions:
 jobs:
   linux-x86-64:
     runs-on: ubuntu-24.04
+    env:
+      LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
     # Allow the native package suite and historical migration checks to finish.
     timeout-minutes: 30
     steps:
@@ -106,3 +108,11 @@ jobs:
           name: llmlang-native-timings
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore
+      - name: Save verification cache counters
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-cache-statistics-llmlang-linux-syscalls
+          path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          if-no-files-found: warn

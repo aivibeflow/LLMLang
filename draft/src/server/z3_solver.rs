@@ -235,6 +235,7 @@ impl Solver {
             "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores {core})\n(set-option :timeout {})\n{assertions}\n{check}",
             remaining.as_millis()
         );
+        super::cache_stats::direct_z3_check();
         let response =
             run_timing::measure("solver", "Z3", || self.command(&script, check_deadline))?;
         let Some(response) = response else {

@@ -19,6 +19,8 @@ permissions:
 jobs:
   process-cases:
     runs-on: ubuntu-24.04
+    env:
+      LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -49,3 +51,28 @@ jobs:
           name: llmlang-process-case-timings
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore
+      - name: Save verification cache counters
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-cache-statistics-llmlang-process-cases
+          path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          if-no-files-found: warn
+      - name: Summarize optional process-case cache counters
+        if: always()
+        continue-on-error: true
+        env:
+          CI_JOB_RESULTS: '{"llmlang-process-cases":"${{ job.status }}"}'
+        run: >-
+          python3 tools/ci_cache_statistics.py
+          --job "llmlang-process-cases=$LLMLANG_CI_CACHE_JOURNAL"
+          --output ci-cache-statistics.json
+      - name: Save optional cache summary
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-ci-cache-summary-optional
+          path: ci-cache-statistics.json
+          if-no-files-found: warn

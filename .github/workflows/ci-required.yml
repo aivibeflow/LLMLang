@@ -132,3 +132,35 @@ jobs:
               sys.exit(1)
           print(f"Required CI passed in {mode} mode.")
           PY
+      - name: Check out verification statistics summarizer
+        if: always() && needs.scope.outputs.mode == 'full'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download verification cache counters
+        if: always() && needs.scope.outputs.mode == 'full'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: llmlang-cache-statistics-*
+          path: ci-cache-journals
+      - name: Summarize verification cache across required CI
+        if: always() && needs.scope.outputs.mode == 'full'
+        continue-on-error: true
+        env:
+          CI_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: >-
+          python3 tools/ci_cache_statistics.py
+          --job llmlang-server=ci-cache-journals/llmlang-cache-statistics-llmlang-server/ci-cache-stats.jsonl
+          --job llmlang-linux-syscalls=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls/ci-cache-stats.jsonl
+          --job llmlang-native-concurrency=ci-cache-journals/llmlang-cache-statistics-llmlang-native-concurrency/ci-cache-stats.jsonl
+          --output ci-cache-statistics.json
+      - name: Save whole-CI verification cache summary
+        if: always() && needs.scope.outputs.mode == 'full'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-ci-cache-summary
+          path: ci-cache-statistics.json
+          if-no-files-found: warn
