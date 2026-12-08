@@ -258,7 +258,7 @@ impl<'a> Records<'a> {
                 "C export signature parameter count does not match the provider",
             ));
         }
-        let c_parameters = parameters
+        let c_parameters: Vec<String> = parameters
             .iter()
             .enumerate()
             .map(|(index, parameter)| {
@@ -268,6 +268,24 @@ impl<'a> Records<'a> {
                 )
             })
             .collect::<Result<_>>()?;
+        if let Some(aliases) = aliases {
+            let mut later_type_names = BTreeSet::new();
+            for (parameter, spelling) in aliases.parameters.iter().zip(&c_parameters).rev() {
+                if let Some(name) = parameter.name() {
+                    if later_type_names.contains(name) {
+                        return Err(validation(format!(
+                            "C export parameter {name:?} shadows a typedef used by a later parameter"
+                        )));
+                    }
+                }
+                let spelling = spelling.trim_end_matches([' ', '*']);
+                let spelling = spelling.strip_prefix("const ").unwrap_or(spelling);
+                // Structure tags use a separate C namespace from parameter names.
+                if !spelling.starts_with("struct ") {
+                    later_type_names.insert(spelling);
+                }
+            }
+        }
         let result = &typed["result"];
         let alias = aliases.and_then(|aliases| aliases.result);
         let c_result = if self.package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION
