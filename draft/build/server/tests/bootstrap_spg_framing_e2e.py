@@ -1,5 +1,6 @@
 """Exercise LLMLang SPG framing and decoding through native MCP builds."""
 
+import base64
 import ctypes
 from ctypes.util import find_library
 import hashlib
@@ -1039,6 +1040,97 @@ def check_stdlib_structures(artifact, expected, work):
              args=("stdlib-structures", changed_type, expected))
 
 
+def verification_obligation_record(content):
+    material = json.dumps(["llmlang-verification-obligation/v1", content], sort_keys=True,
+                          separators=(",", ":")).encode("ascii")
+    key = hashlib.sha256(material).hexdigest()
+    row = {**content, "obligation_hash": key}
+    fields = ("obligation_hash", "kind", "caller_impl_hash", "callee_impl_hash", "struct_impl_hash",
+              "public_contract_hash", "caller_required_contract_hash", "verification_context_hash")
+    raw = b"".join(protobuf_field(tag, row[field].encode("ascii"))
+                   for tag, field in enumerate(fields, 2) if field in row)
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def verification_run_record(content):
+    fields = ("obligation_hash", "status", "toolchain_digest", "checked_at")
+    values = [content[field] for field in fields]
+    material = json.dumps(["llmlang-verification-run/v2", *values], separators=(",", ":")).encode("ascii")
+    key = hashlib.sha256(material).hexdigest()
+    raw = b"".join(protobuf_field(tag, value.encode("ascii"))
+                   for tag, value in zip((2, 3, 4, 5, 7), [key, *values], strict=True))
+    if "certificate" in content:
+        certificate = content["certificate"]
+        nested = protobuf_field(1, certificate["format"].encode("ascii"))
+        nested += protobuf_field(2, base64.b64decode(certificate["payload"], validate=True))
+        raw += protobuf_field(8, nested)
+    row = {**content, "run_id": key}
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def verify_table_fixture(package, table, key_field, encode, count):
+    rows = json.loads((package / f"{table}.json").read_bytes())
+    saved = frames((package / f"{table}.dump").read_bytes())
+    encoded = {}
+    assert len(rows) == len(saved) == count
+    for row in rows:
+        content = logical_dump_row(row)
+        expected_key = content.pop(key_field)
+        key, record = encode(content)
+        assert key == expected_key
+        encoded[key] = record
+    assert [encoded[key][8:40] for key in sorted(encoded)] == [record[8:40] for record in saved]
+    assert index_bytes(projected_index(saved)) == (package / f"{table}.index.json").read_bytes()
+    return dict(zip(sorted(encoded), saved, strict=True)), rows
+
+
+def check_stdlib_verification(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    args = ("stdlib-verification", package, expected)
+    run_case(artifact, "pinned stdlib obligations and verification runs", b"", 0, args=args)
+    run_case(artifact, "wrong requested verification snapshot", b"", 1, args=(*args[:-1], "0" * 64))
+    run_case(artifact, "missing requested verification snapshot", b"", 1, args=args[:-1])
+
+    table = "verification_obligations"
+    records, rows = verify_table_fixture(package, table, "obligation_hash", verification_obligation_record, 93)
+    modified = work / "stdlib-obligation-change"
+    shutil.copytree(package, modified)
+    row = logical_dump_row(next(row for row in rows if row["kind"] == "public_refinement"))
+    old = row.pop("obligation_hash")
+    key, record = verification_obligation_record({**row, "verification_context_hash": "e" * 64})
+    assert key != old
+    del records[old]
+    records[key] = record
+    replace_table(modified, table, [records[key] for key in sorted(records)])
+    run_case(artifact, "rehashed public obligation and index cannot replace pinned release", b"", 1,
+             args=("stdlib-verification", modified, expected))
+
+    table = "verification_runs"
+    records, rows = verify_table_fixture(package, table, "run_id", verification_run_record, 74)
+    assert sum("certificate" in row for row in rows) == 2
+    modified_run = work / "stdlib-run-change"
+    shutil.copytree(package, modified_run)
+    row = logical_dump_row(next(row for row in rows if "certificate" in row))
+    old = row.pop("run_id")
+    key, record = verification_run_record({**row, "checked_at": str(int(row["checked_at"]) + 1)})
+    assert key != old
+    original_record = records.pop(old)
+    records[key] = record
+    replace_table(modified_run, table, [records[key] for key in sorted(records)])
+    run_case(artifact, "rehashed run identity and index cannot replace pinned release", b"", 1,
+             args=("stdlib-verification", modified_run, expected))
+
+    del records[key]
+    for payload in (b"", b"altered certificate", bytes(10_000)):
+        certificate = {**row["certificate"], "payload": base64.b64encode(payload).decode("ascii")}
+        key, record = verification_run_record({**row, "certificate": certificate})
+        assert key == old and record[8:40] != original_record[8:40]
+        records[key] = record
+        replace_table(modified_run, table, [records[key] for key in sorted(records)])
+        run_case(artifact, f"changed {len(payload)}-byte certificate cannot replace pinned release", b"", 1,
+                 args=("stdlib-verification", modified_run, expected))
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -1126,6 +1218,12 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "stdlib-type-change" / f"structure_types.{suffix}",
                         bundle / "stdlib" / f"structure_types.{suffix}")
     run_case(artifact, "valid catalog with changed stdlib type", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"structure_types.{suffix}",
+                        bundle / "stdlib" / f"structure_types.{suffix}")
+        shutil.copyfile(work / "stdlib-run-change" / f"verification_runs.{suffix}",
+                        bundle / "stdlib" / f"verification_runs.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib verification record", b"", 1, args=args)
 
 
 def main():
@@ -1158,6 +1256,7 @@ def main():
                 check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 check_stdlib_records(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 check_stdlib_structures(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                check_stdlib_verification(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)

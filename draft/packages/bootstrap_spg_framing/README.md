@@ -249,6 +249,17 @@ or enum constant member types and the single Linux file descriptor resource
 shape. The reader pins both released indexes and checks that the legacy
 structure layout table is empty.
 
+The catalog also authenticates the pinned stdlib 0.9.41 verification
+tables. The same check is available as
+`reader stdlib-verification PACKAGE SNAPSHOT`. The reader recomputes each
+v1 obligation ID and v2 run ID and checks that every run refers to an
+authenticated local obligation. The two released indexes pin the exact
+logical rows and offsets. The reader decodes only the certificate
+container and serializes its opaque payload in the canonical base64 form
+for hashing. It uses the existing SPG frame limit and does not apply the
+local publication size policy. Stored statuses are authenticated data.
+They confer no authority and this mode neither checks nor replays proofs.
+
 A silent status 0 reports that these checks passed. Status 1 reports an
 unsupported profile or a mismatch, and status 2 reports a missing or
 unreadable input. Full dependency closure still requires authenticating the
@@ -327,3 +338,10 @@ The structure regression independently re-encodes the four declarations
 and their types and matches their frame digests and indexes. It separately
 rejects a renamed declaration and a changed member type with recomputed
 identities, frame digests, and indexes.
+
+
+The verification regression independently encodes all 93 obligations and
+74 runs, including the two released certificate containers. It matches all
+row digests and saved indexes, then rejects a rehashed public refinement,
+a rehashed run, and changed opaque certificate payloads with consistent
+frame digests and indexes.
