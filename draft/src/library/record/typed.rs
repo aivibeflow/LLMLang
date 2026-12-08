@@ -426,17 +426,41 @@ impl Column for wire::ProcessExit {
     }
 }
 
-impl wire::SchedulingEffectBound {
-    fn checked_mask(&self) -> Result<u32> {
-        const COROUTINE_SWITCH: u32 = 1 << 1;
-        const COROUTINE_WAIT: u32 = 1 << 2;
-        const KNOWN_EFFECTS: u32 = (1 << 5) - 1;
+const COROUTINE_SWITCH: u32 = 1 << 1;
+const COROUTINE_WAIT: u32 = 1 << 2;
+const KNOWN_SCHEDULING_EFFECTS: u32 = (1 << 5) - 1;
 
-        let mask = self.allowed_mask.ok_or_else(|| invalid("missing scheduling effect mask"))?;
-        if mask & !KNOWN_EFFECTS != 0 {
+#[derive(Debug, PartialEq, Eq)]
+struct SchedulingEffectEvidence {
+    known_may_mask: u32,
+    unknown_mask: u32,
+}
+
+impl SchedulingEffectEvidence {
+    fn normalized(self) -> Result<Self> {
+        let with_implications = |mask| {
+            if mask & COROUTINE_WAIT != 0 {
+                mask | COROUTINE_SWITCH
+            } else {
+                mask
+            }
+        };
+        if (self.known_may_mask | self.unknown_mask) & !KNOWN_SCHEDULING_EFFECTS != 0 {
             return Err(invalid("unknown bit in scheduling effect mask"));
         }
-        if mask & COROUTINE_WAIT != 0 && mask & COROUTINE_SWITCH == 0 {
+        let known_may_mask = with_implications(self.known_may_mask);
+        // Possible waiting makes switching unresolved until it is established.
+        // A positive fact takes precedence over unresolved evidence for its bit.
+        let unknown_mask = with_implications(self.unknown_mask) & !known_may_mask;
+        Ok(Self { known_may_mask, unknown_mask })
+    }
+}
+
+impl wire::SchedulingEffectBound {
+    fn checked_mask(&self) -> Result<u32> {
+        let mask = self.allowed_mask.ok_or_else(|| invalid("missing scheduling effect mask"))?;
+        let normalized = SchedulingEffectEvidence { known_may_mask: mask, unknown_mask: 0 }.normalized()?;
+        if normalized.known_may_mask != mask {
             return Err(invalid("coroutine_wait requires coroutine_switch in scheduling effect mask"));
         }
         Ok(mask)
@@ -847,5 +871,51 @@ impl Column for wire::VerificationCertificate {
 
     fn proto_json(&self) -> Option<Value> {
         self.logical().ok().flatten()
+    }
+}
+
+#[cfg(test)]
+mod scheduling_evidence_tests {
+    use super::*;
+
+    #[test]
+    fn staged_evidence_closes_wait_without_inventing_other_effects() {
+        let kernel_entry = 1 << 0;
+        let thread_switch = 1 << 3;
+        let thread_block = 1 << 4;
+        for (label, reported, implied) in [
+            ("raw Linux syscall", kernel_entry, kernel_entry),
+            ("ready yield", COROUTINE_SWITCH, COROUTINE_SWITCH),
+            ("pending completion wait", COROUTINE_WAIT, COROUTINE_WAIT | COROUTINE_SWITCH),
+            ("Linux sched_yield", kernel_entry | thread_switch, kernel_entry | thread_switch),
+            ("OS thread join", thread_block, thread_block),
+        ] {
+            let evidence = SchedulingEffectEvidence {
+                known_may_mask: reported,
+                unknown_mask: KNOWN_SCHEDULING_EFFECTS & !reported,
+            }.normalized().unwrap();
+            assert_eq!(evidence.known_may_mask, implied, "{label}");
+            assert_eq!(evidence.unknown_mask, KNOWN_SCHEDULING_EFFECTS & !implied, "{label}");
+        }
+    }
+
+    #[test]
+    fn unresolved_wait_keeps_switch_unresolved_and_zero_stays_distinct() {
+        let partial = SchedulingEffectEvidence {
+            known_may_mask: 0,
+            unknown_mask: COROUTINE_WAIT,
+        }.normalized().unwrap();
+        assert_eq!(partial.known_may_mask, 0);
+        assert_eq!(partial.unknown_mask, COROUTINE_WAIT | COROUTINE_SWITCH);
+
+        let empty = SchedulingEffectEvidence { known_may_mask: 0, unknown_mask: 0 }.normalized().unwrap();
+        let unknown = SchedulingEffectEvidence {
+            known_may_mask: 0,
+            unknown_mask: KNOWN_SCHEDULING_EFFECTS,
+        }.normalized().unwrap();
+        assert_ne!(empty, unknown);
+        assert!(SchedulingEffectEvidence {
+            known_may_mask: 0, unknown_mask: 1 << 5,
+        }.normalized().is_err());
     }
 }
