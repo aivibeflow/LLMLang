@@ -570,6 +570,7 @@ impl Graph {
         let mut foreign_effects = BTreeMap::new();
         for object in &self.objects {
             if let Row::ContractRule(row) = &object.row {
+                super::record::check_current_contract_rule(Some(&row.kind), row.predicate.as_ref())?;
                 if row.kind == super::FOREIGN_EFFECT_RULE {
                     super::c_abi::read_effect(
                         foreign_effects.entry(row.contract_hash.as_str()).or_default(),

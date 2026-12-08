@@ -272,7 +272,13 @@ message RulePredicate {
     ProcessCase process = 4;
     ConversionCheck conversion = 5;
     SyscallBoundary syscall_boundary = 6;
+    // ADR-070 arm. Existing repository profiles reject it.
+    SchedulingEffectBound scheduling_effects = 7;
   }
+}
+
+message SchedulingEffectBound {
+  optional uint32 allowed_mask = 1;
 }
 
 message StatePredicate {

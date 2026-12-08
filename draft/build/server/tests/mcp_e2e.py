@@ -2564,6 +2564,9 @@ def check_callable_effects(client, executable, root):
     revision = first["revision"]
     prefix = f"call(\"{ids['stackful']}\", \"{ids['plain']}\", input)"
     for label, rejected_ops, message in [
+        ("inactive-scheduling-rule", [{"op": "put_contract", "id": "blocked", "rules": [
+            {"kind": "scheduling_effects", "predicate": {"scheduling_effects": {"allowed_mask": 0}}},
+        ]}], "unknown variant `scheduling_effects`"),
         ("combined", [function("bad", f"async {suspending}", contract=ids["plain"])],
          "cannot declare the stackful"),
         ("await-sync", [function("bad", suspending, "{ effects::leaf(input).await }", ids["plain"])],
