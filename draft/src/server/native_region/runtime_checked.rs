@@ -343,8 +343,8 @@ pub(crate) fn lower_exact_runtime(
     let result = &signature.typed["result"];
     if let Some(pin) = result["type_hash"].as_str() {
         check_exact_host_record(package, graph, pin)?;
-    } else if result != "U64" {
-        return Err(validation("runtime managed result requires U64 or an owned exact record"));
+    } else if !matches!(result.as_str(), Some("Bool" | "U64")) {
+        return Err(validation("runtime managed result requires Bool, U64 or an owned exact record"));
     }
 
     #[derive(Default)]

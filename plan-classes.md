@@ -351,7 +351,13 @@ at O0 and O3. The same exact runtime profile can return a copied
 candidate publishes and 4 after a mismatched journal credit rolls it
 back. Authoring rejects a borrowed projection, a signed field used
 as the unsigned result, and an unsupported function postcondition without
-advancing the workspace revision.
+advancing the workspace revision. An exact runtime body can also return
+the existing `region_update` Boolean. The native fixture uses a
+journal-only candidate whose runtime domain preserves both balances.
+The caller observes true and a published debit for the matching journal,
+and false and the prior debit for a mismatched credit. The fixture
+rejects an integer result and an unsupported Boolean postcondition
+without advancing the workspace revision.
 
 ## C08. Implement ordered parent subobjects
 
