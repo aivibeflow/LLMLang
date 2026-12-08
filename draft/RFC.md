@@ -3148,6 +3148,15 @@ rechecks current authorization and capacity. Native enforcement
 claims require provider evidence for the actual scope. The initial
 integration targets mediated logical read bytes.
 
+A proposed heavy stackful executor would bound active CPU permits separately
+from unsettled work. Explicitly admitted fibers would retain a live permit
+until a checked safe handoff or terminal return. The executor would offer
+FIFO, per-task round-robin, or weighted group CPU service, with configurable
+CPU-time quanta for rotating policies and no process-wide stop signals.
+The first target would keep pinned stacks and use compiler-inserted safe
+points. Signal-based preemption, runtime promotion, and the platform default
+quantum remain open. No new scheduling guarantee is accepted here.
+
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
 ## Sources
@@ -3209,5 +3218,6 @@ integration targets mediated logical read bytes.
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md)
+- [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

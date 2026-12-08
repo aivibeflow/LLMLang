@@ -30,8 +30,13 @@ ADR-052 and ADR-053 are Accepted as the source memory and execution models. This
 | T13 | Worker pools, migration of stackless tasks, and library synchronization | T03, T06, T10, T11 |
 | T14 | Transfer of suspended stackful stacks | T12, T13 |
 | T15 | Concurrent verification, conformance, and release gate | T01–T14 |
+| T16a | Shared dispatch accounting and permit model (preparatory) | T07, T08 |
+| T16b | Opt-in pinned heavy fibers with uniform rotation | T12, T16a, acceptance of ADR-071 |
+| T16c | Multiple permits and workers; FIFO and weighted fair share | T13, T16b |
 
-T04 can start independently of frontend work. T06 and T07 can proceed independently after their shared prerequisites. T13 can proceed alongside pinned-fiber work once T10 and T11 are ready. For T11's cross-library gate, also complete the C exports, ELF shared object, generated header, and minimal I/O slice in [the libc plan](plan-libc.md#2-import-and-export-c-functions-and-build-a-shared-library). The in-process storage and scheduler tests can run earlier.
+T04 can start independently of frontend work. T06 and T07 can proceed independently after their shared prerequisites. T13 can proceed alongside pinned-fiber work once T10 and T11 are ready. For T11's cross-library gate, also complete the C exports, ELF shared object, generated header, and minimal I/O slice in [the libc plan](plan-libc.md#2-import-and-export-c-functions-and-build-a-shared-library). The in-process storage and scheduler tests can run earlier. Stage the T16a dispatcher boundary before extending
+worker pools or movable-fiber support; do not make those features depend
+on the heavy profile. T16b does not depend on T14.
 
 ## T01. Integrate the next language edition
 
@@ -121,6 +126,10 @@ and an exact call pin.
 Recheck predicates after wake. Report cancellation of a cancellable waiter before taking an observed result if its request is already pending at the decision. Among readiness and deadline observed together, readiness wins. A forced ready yield runs once for the wait, then rechecks before delivering the result. A timed-out wait unregisters or invalidates its generation and leaves the target running. Use an injectable monotonic clock and controlled dispatcher for tests. Give admitted tasks stable identities and owning scopes, and make their identities and worker identity available at the start and end of each interval, including cleanup. Use the same dispatcher boundary for both continuation backends. The acceptance harness records these boundaries without implementing resource metrics or quotas. Start with one `LocalExecutor` and affine `Task<T>` handles. A shareable `Completion` exposes readiness only. Keep result-taking exclusive.
 
 **Acceptance.** A deterministic harness covers readiness before registration, between registration and dispatcher commit, and after commit. Coalesced and stale wakes, false notifications, simultaneous timeout/readiness, and cancellation races have exact expected traces. Verify no duplicate queue claim, no lost wake, one terminal result, and single result ownership. Test both fast ready and forced yield. For two interleaved tasks, verify that each execution interval has exactly one start and end on the same worker and that cleanup retains the task and scope identity. Use a compiler-independent test continuation only as the protocol oracle. T09 and T12 exercise the same scheduler through production continuations.
+
+**Extension seam.** Keep ready-task selection and execution-interval
+ownership distinct from continuation resume/return. Use the existing
+dispatch boundary for T16a rather than adding a second scheduler.
 
 ## T09. Lower and run stackless computations
 
@@ -618,3 +627,69 @@ a mismatched output. The harness kills a separately timed-out process
 and records only the timeout status. Omitting `run_process_cases`
 leaves the cases pending. Verification reports finite process evidence
 separately from formal status. [Process cases](draft/adr/041-entry-point-process-cases.md)
+
+## T16. Stage CPU-heavy stackful scheduling
+
+[ADR-071](draft/adr/071-heavy-fiber-scheduling.md) is a proposed
+opt-in profile. The preparatory dispatcher work may start without
+enabling the profile or changing existing scheduling behavior. The
+first heavy-fiber implementation needs pinned stackful support, not
+movable stacks. Profile enablement and target claims wait for acceptance
+and native evidence; this staging does not change the existing T15
+release requirements.
+
+### T16a. Establish the shared dispatch boundary first
+
+**Implement.** Separate ready-task selection and dispatch accounting
+from the machine stack switch. Reuse the task, worker, and execution
+interval identities in T08. Give each dispatch an epoch and a single
+commit point for ending the interval, with explicit reasons for a
+wait, voluntary yield, a requested quantum handoff, or terminal
+return. Keep the existing scheduler policy and source behavior.
+Use a small deterministic scheduler model to exercise permit
+acquisition and release, with a fake CPU clock. Do not start a second
+queue or duplicate the wait/cancellation state machine.
+
+**Acceptance.** Existing local, movable, pinned, serialized, wait,
+cancellation, and TLS/FLS regressions are unchanged. A pending
+pause does not release a live permit; stale or duplicate requests
+for old epochs, cancellation, and concurrent wakes cannot release
+it early or twice. Release follows saved-state or terminal handoff
+to the existing dispatcher.
+
+### T16b. Implement the smallest native heavy-fiber slice
+
+**Implement.** Use pinned Linux x86-64 fibers, one worker, one heavy
+execution permit, and `uniform` round-robin. Attribute CPU time by
+dispatch and insert a compiler-generated budget check at a verified
+safe loop boundary. Reuse the existing pinned-fiber park/resume
+path, not a second switching ABI. Reject transitive thread blocking
+and scope the new handoffs to explicitly admitted code and allowed
+effects.
+
+**Acceptance.** In a production-backend fixture, A computes in a
+long loop with no explicit `Yield` and B is ready on the same worker.
+B runs before A completes. A later continues with its original
+stack-local values, FLS, and pinned worker. Check at O0 and O3 that
+an inserted handoff never crosses a forbidden effect, and that
+cancellation and terminal cleanup still settle exactly once. Use a
+separate two-worker controlled case with one permit to prove B cannot
+start while A's pause is only pending.
+
+### T16c. Expand policies and worker coverage
+
+**Implement.** Add multiple permits and workers without requiring
+stack migration. Add non-rotating `fifo` admission and weighted
+group `fair_share` over the same ready-task selection interface.
+Measure CPU-clock quanta, overrun, group service, and foreground
+latency before choosing a platform default. Treat OS demotion
+(`nice`, `SCHED_IDLE`), signal-based preemption, and movable stacks
+as independent capabilities, not prerequisites for this rollout.
+
+**Acceptance.** Cover FIFO order and deliberate non-rotation,
+per-task round-robin and weighted shares with unequal task counts,
+two simultaneous grants, affinity constraints, and foreground
+capacity under load. Verify that true pause acknowledgments still
+gate the transfer of a live permit, including alongside native
+shutdown and cancellation. Record the measured limits rather than
+claiming a hard deadline.
