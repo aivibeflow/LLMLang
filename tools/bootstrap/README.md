@@ -1000,3 +1000,39 @@ carries the `row_projector` dispatcher. The entry producer carries the
 stdio and the argument transport remain separate. The proof compares
 Rust and process results and records individual ELF hashes. Stage 2
 still requires rebuilding the three carried modules.
+
+### Verify the v22 row dispatcher and archived checker probe
+
+Fetch `fb587274bde200c462db2ff2cacdd25fd4098f7b` and prepare its
+authenticated bundle and offline seed with snapshot
+`a464fc9e37200ef96f923aac7ebcca3d9778d30bacacbb5e42c1401d321b37f8`.
+Keep the v21 projector bundle and proof receipt and the v16 reader bundle.
+
+```sh
+git fetch --no-tags origin fb587274bde200c462db2ff2cacdd25fd4098f7b
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_row_dispatcher \
+  --checkout "$PWD" --bundle-receipt "$work/dispatcher-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --archived-checker-bundle-receipt "$work/projector-bundle/bundle.json" \
+  --offline-seed-receipt "$work/dispatcher-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-projector-proof/evidence.json" \
+  --prior-net-sha256 "$projector_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-dispatcher-proof"
+```
+
+As in v21, the optional pinned host stdio receipt can supply the O3
+archive. Both measured launchers link the `row_projector` Rust emitted
+by their own producer. The dispatcher omission must give E0425 for
+`project_row` and leave no executable. The receipt compares Rust and
+process results across O0 and O3 and records individual ELF hashes.
+
+The reduction from three to two Stage 0 inputs leaves
+`project_command_entry` and `lower_command_entry` active in the entry
+producer. A separately linked probe uses the authenticated v21 checker,
+the carried lowerer, and the current field reader. The probe emits the
+canonical entry and refuses the wrong dependency snapshot and dispatcher
+requests. The receipt excludes this probe from the active closure.

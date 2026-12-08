@@ -44,6 +44,8 @@ class ProjectorAcceptance(ScannerAcceptance):
     removed_seed_modules = (*ScannerAcceptance.removed_seed_modules, *PROJECTORS)
     previous_launcher_count = 11
     carried_launcher_count = 1
+    wrong_inputs = WRONG_INPUTS
+    stage0_roles = STAGE0_ROLES
     validator_modes = {name: int(name not in VALIDATOR_ROLES) for name in (*SCANNERS, *PROJECTORS)}
     validator_receipt_key = "validator_projector_compatibility"
 
@@ -57,13 +59,13 @@ class ProjectorAcceptance(ScannerAcceptance):
         parity = super().check_pass(step, label, replacements, builds)
         producer, launcher = step["producer"], step["launcher"]
         require({name for name, request in producer["cases"].items() if request["status"] == 1}
-                == set(WRONG_INPUTS)
-                and all(producer["cases"][name]["stdout_sha256"] == sha256(b"") for name in WRONG_INPUTS),
+                == set(self.wrong_inputs)
+                and all(producer["cases"][name]["stdout_sha256"] == sha256(b"") for name in self.wrong_inputs),
                 f"{label}: expected byte-empty rejection for each published wrong input")
         carry = {
             name: {"role": role, **(launcher["compiler_owned_inputs"] if name == "row_projector"
                                     else producer["compiler_owned_inputs"])[name]}
-            for name, role in STAGE0_ROLES.items()
+            for name, role in self.stage0_roles.items()
         }
         require(all(module["origin"] == "stage0"
                     and module["source_pins"] == self.authenticated[name][-1]["pins"]
