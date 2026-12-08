@@ -156,3 +156,135 @@ def author(client):
                and failure["evidence"]["implementation_hash"] == unsupported["identities"]["unsupported"]
                for failure in refused["verification"]["failures"]), refused
     return published
+
+
+def check_staged_projected_observation(executable, root):
+    from associated_operations_target import EDITION, PLAIN, borrow, version
+    from state_exclusive_call_target import (
+        projected_record, projected_state_contract, projected_state_rule,
+    )
+
+    package = "staged_projected_observation"
+    inner = f"Structure<{package}.Leaf>"
+    outer = f"Structure<{package}.Owner>"
+    place = "self.left.base"
+    lower, upper = ([*place.split(".")[1:], name] for name in ("lower", "upper"))
+    zero, one = ({"op": "int", "value": value} for value in (0, 1))
+
+    def projected(path):
+        return {**field(path[-1]), "path": path}
+
+    leaf_rules = {**projected_state_contract([["lower"], ["upper"]], [
+        projected_state_rule("invariant", "write", binary("le", field("upper"), one)),
+        projected_state_rule("invariant", "operation_exit", binary("ge", field("lower"), zero)),
+        projected_state_rule("transition", "operation_exit", binary("le", field("lower", "before"),
+                                                                    field("lower", "after"))),
+    ]), "id": "leaf_rules"}
+    owner_rules = {**projected_state_contract([lower, upper], [
+        projected_state_rule("invariant", "operation_exit", binary("le", projected(lower), projected(upper))),
+    ]), "id": "owner_rules"}
+
+    with server(executable, root) as client:
+        workspace = client.call("create_package", {"name": package, "language_version": EDITION})
+        base = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "declare", [
+            version("1"), PLAIN, leaf_rules, owner_rules,
+            *projected_record("leaf", f"{package}.Leaf", [("lower", "I64"), ("upper", "I64")],
+                              contract=local("leaf_rules")),
+            *projected_record("branch", f"{package}.Branch", [("base", {"struct_impl_hash": local("leaf")})]),
+            *projected_record("owner", f"{package}.Owner", [],
+                              [{"name": "left", "struct_impl_hash": local("branch")}], local("owner_rules")),
+            function("make", f"() -> {outer}", f"""{{ record::{package}::Owner {{
+                left: record::{package}::Branch {{ base: record::{package}::Leaf {{ lower: 0i64, upper: 0i64 }} }},
+            }} }}"""), *bind("make"),
+            function("inspect", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.upper }"), *bind("inspect"),
+        ]))
+        ids = base["identities"]
+        published = client.call("commit_workspace", scope(base))
+        observe = f'call("{ids["inspect"]}", "{ids["plain"]}", &{place});'
+        signature = f"(self: {borrow(outer, 'exclusive')}) -> Unit"
+        projection = [{"name": name, "struct_impl_hash": ids[pin]} for name, pin in (
+            ("left", "branch"), ("base", "leaf"),
+        )]
+
+        for kind, first, last, repeat in (
+            ("good", upper, lower, False), ("bad", lower, upper, False),
+            ("multiple", upper, lower, True),
+        ):
+            branch = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
+            callbacks = observe * (2 if repeat else 1)
+            candidate = client.call("apply_change_set", apply_request(
+                branch["workspace_id"], branch["revision"], kind, [
+                    version(f"2-{kind}", "1"), PLAIN,
+                    function("advance", signature,
+                             f"{{ self.{'.'.join(first)} = 1i64; {callbacks} self.{'.'.join(last)} = 1i64; }}"),
+                    *bind("advance"),
+                ]))
+            implementation = candidate["identities"]["advance"]
+            verified = client.call("verify_workspace", scope(candidate))
+            report = verified["report"]["report"]
+            checks = [item for item in report["state_mutation_checks"]
+                      if item["implementation_hash"] == implementation]
+            if repeat:
+                assert report["status"] == "UNSUPPORTED" and not checks, verified
+                refused = client.call("commit_workspace", scope(candidate), succeeds=False)
+                assert refused["code"] == "VerificationFailed", refused
+                assert any(failure["kind"] == "unsupported-state-contract"
+                           and failure["evidence"]["implementation_hash"] == implementation
+                           for failure in refused["verification"]["failures"]), refused
+                continue
+
+            assert report["status"] == ("VERIFIED" if kind == "good" else "REJECTED"), verified
+            observations = [item for item in checks if item["check_boundary"] == "observation"]
+            assert len(observations) == 3, checks
+            assert all(item["step"] == 2 and item["reads"] == [upper] and item["writes"] == []
+                       and item["component_projection"] == projection and item["root_struct_impl_hash"] == ids["owner"]
+                       and item["callee_impl_hash"] == ids["inspect"] and item["required_contract_hash"] == ids["plain"]
+                       for item in observations), observations
+            assert {(tuple(item["component_path"]), item["struct_impl_hash"], item["contract_hash"])
+                    for item in observations} == {
+                ((), ids["owner"], ids["owner_rules"]),
+                (("left", "base"), ids["leaf"], ids["leaf_rules"]),
+            }, observations
+            writes = [item for item in checks if item["check_boundary"] == "write"]
+            assert [(item["step"], item["writes"], item["status"]) for item in writes] == [
+                (1, [first], "VERIFIED"), (3, [last], "VERIFIED"),
+            ], writes
+            exits = [item for item in checks if item["check_boundary"] == "operation_exit"]
+            assert len(exits) == 3 and {item["rule_kind"] for item in exits} == {"invariant", "transition"}, exits
+            assert all(item["writes"] == [first, last] and item["status"] == "VERIFIED" for item in exits), exits
+
+            if kind == "good":
+                assert all(item["status"] == "VERIFIED" for item in observations), observations
+                good = client.call("commit_workspace", scope(candidate))
+            else:
+                failure, = verified["failures"]
+                evidence = failure["evidence"]
+                assert failure["kind"] == "state-invariant-on-observation" and evidence in observations, failure
+                assert evidence["component_path"] == [] and evidence["contract_hash"] == ids["owner_rules"], evidence
+                assert evidence["rule_hash"] == failure["contract"]["rules"][0]["rule_hash"], failure
+                assert evidence["before"] == evidence["after"] == {"left.base.lower": 1, "left.base.upper": 0}, evidence
+                refused = client.call("commit_workspace", scope(candidate), succeeds=False)
+                assert refused["code"] == "VerificationFailed", refused
+                assert refused["verification"]["failures"] == verified["failures"], refused
+
+    with server(executable, root / "staged-projected-built") as builder:
+        restored = builder.call("import_package", {"path": good["package_path"]})
+        assert restored["snapshot_id"] == good["snapshot_id"], restored
+        for optimize in (False, True):
+            output = builder.call("build_package", {
+                "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            })
+            make, advance = (output["exports"][f"{package}.{name}"] for name in ("make", "advance"))
+            probe = root / "staged-projected-observation.rs"
+            binary_path = root / "staged-projected-observation"
+            probe.write_text(f"""fn main() {{
+    let mut owner = llmlang_native::{make}();
+    assert_eq!((owner.left.base.lower, owner.left.base.upper), (0, 0));
+    llmlang_native::{advance}(&mut owner);
+    assert_eq!((owner.left.base.lower, owner.left.base.upper), (1, 1));
+}}
+""")
+            subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", probe,
+                            "--extern", f"llmlang_native={output['artifact']}", "-o", binary_path],
+                           check=True, timeout=30)
+            subprocess.run([binary_path], check=True, timeout=10)

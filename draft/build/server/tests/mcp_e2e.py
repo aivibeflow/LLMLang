@@ -2422,8 +2422,9 @@ def exercise_abi(executable, root):
     run_timing.scenario(check_parent_path_proof_reuse, executable, root)
     run_timing.scenario(check_composed_parent_observer, executable, root)
 
-    from state_observation_target import check_state_observation
+    from state_observation_target import check_staged_projected_observation, check_state_observation
     run_timing.scenario(check_state_observation, executable, root)
+    run_timing.scenario(check_staged_projected_observation, executable, root)
 
     from state_exclusive_call_target import check_projected_exclusive_call, check_state_exclusive_call
     run_timing.scenario(check_state_exclusive_call, executable, root)
