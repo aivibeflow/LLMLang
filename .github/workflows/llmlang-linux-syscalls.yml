@@ -221,3 +221,19 @@ jobs:
           path: ${{ github.workspace }}/ci-cache-stats.jsonl
           overwrite: true
           if-no-files-found: warn
+
+  require-linux-checks:
+    needs: [rust, packages, migrations]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      RUST_RESULT: ${{ needs.rust.result }}
+      PACKAGE_RESULT: ${{ needs.packages.result }}
+      MIGRATION_RESULT: ${{ needs.migrations.result }}
+    steps:
+      - name: Require all three Linux checks to run and pass
+        run: |
+          printf 'Rust: %s\nNative packages: %s\nMigrations: %s\n' \
+            "$RUST_RESULT" "$PACKAGE_RESULT" "$MIGRATION_RESULT"
+          test "$RUST_RESULT/$PACKAGE_RESULT/$MIGRATION_RESULT" = success/success/success
