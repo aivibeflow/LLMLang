@@ -500,6 +500,27 @@ runtime-compatible and non-transaction attachments outside the managed
 profile. The checked-in CLI still requires the adopting exact-layout
 entry-point model before it can use the managed package.
 
+The focused Linux x86-64 CLI parity runner builds the checked-in
+`0010-balance-transfer` native executable and the v16 managed shared
+library with its existing C driver at O0 and O3. Both run the same
+output and exit-status cases, including insufficient funds, overflow,
+invalid input and a failed output write. The managed fixture also
+verifies the journal and mapped Account invariants after binary reimport
+and rejects proposed revisions with a bad journal credit or balance cap.
+
+The startup witness takes the actual `(args: LaunchArgs) -> ExitStatus`
+signature from the checked-in `main` binding and tries to bind it in an
+imported v16 workspace. MCP rejects the ordinary public binding during
+exact function type validation. Explicit `set_entry_point` is also
+rejected by the exact edition's operation allowlist. Both failed batches
+preserve the workspace revision and the published package. The C driver
+continues to supply argument parsing and process status for the managed
+library.
+
+```sh
+python3 -B draft/build/server/tests/native_build_e2e.py <server> --suite balance-transfer
+```
+
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
 ```sh
