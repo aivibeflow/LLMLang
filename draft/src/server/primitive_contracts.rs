@@ -32,6 +32,32 @@ struct PrimitiveContract {
     effects: Vec<Effect>,
 }
 
+#[derive(Debug, PartialEq, Eq, Serialize)]
+struct SchedulingEffectEvidence {
+    known_may_mask: u32,
+    unknown_mask: u32,
+}
+
+impl PrimitiveContract {
+    fn scheduling_effect_evidence(&self, target: native::Target<'_>) -> Option<SchedulingEffectEvidence> {
+        const KERNEL_ENTRY: u32 = 1 << 0;
+        const SCHEDULING_EFFECTS: u32 = (1 << 5) - 1;
+
+        if target != native::LINUX_X86_64 || self.primitive != builtin::SYSCALL
+            || !matches!(self.outcomes.as_slice(), [Outcome::RawLinuxSyscallResult { .. }])
+        {
+            return None;
+        }
+        // ADR-070: entering the kernel establishes this effect even without
+        // a wrapper scheduling annotation. It supplies no evidence about
+        // either OS-thread effect or either coroutine effect.
+        Some(SchedulingEffectEvidence {
+            known_may_mask: KERNEL_ENTRY,
+            unknown_mask: SCHEDULING_EFFECTS & !KERNEL_ENTRY,
+        })
+    }
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct FloatingProviderContract {
@@ -297,6 +323,7 @@ pub(super) fn resolve<'a>(
                         }
                         _ => false,
                     };
+                let scheduling = entry.scheduling_effect_evidence((arch, os));
                 let entry = serde_json::to_value(entry)?;
                 let identity = hash(&(
                     &registry.schema,
@@ -319,6 +346,10 @@ pub(super) fn resolve<'a>(
                 row["primitive_contract_hash"] = json!(identity);
                 row["primitive_contract"] = entry;
                 row["status"] = json!("ASSUMED");
+                // Report evidence separately from the existing primitive identity.
+                if let Some(scheduling) = scheduling {
+                    row["scheduling_effect_evidence"] = json!(scheduling);
+                }
             } else {
                 let scoped_model = if primitive == "c_import" {
                     Some(("llmlang-c-import-boundary/v1", json!({
@@ -374,4 +405,41 @@ pub(super) fn resolve<'a>(
         }
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn admitted_raw_syscall_evidence_knows_only_kernel_entry() {
+        let registry = registry().unwrap();
+        let mut saw_syscall = false;
+        for contract in registry.contracts.values() {
+            let evidence = contract.scheduling_effect_evidence(native::LINUX_X86_64);
+            if contract.primitive == builtin::SYSCALL {
+                saw_syscall = true;
+                assert_eq!(evidence, Some(SchedulingEffectEvidence {
+                    known_may_mask: 1,
+                    unknown_mask: 0b11110,
+                }));
+            } else {
+                assert_eq!(evidence, None);
+            }
+            assert_eq!(contract.scheduling_effect_evidence(native::MACOS_AARCH64), None);
+        }
+        assert!(saw_syscall);
+    }
+
+    #[test]
+    fn a_similar_name_without_a_raw_result_model_supplies_no_evidence() {
+        let contract = PrimitiveContract {
+            primitive: builtin::SYSCALL.into(),
+            provided_contract_hash: String::new(),
+            requires: Vec::new(),
+            outcomes: vec![Outcome::AbortsProcess],
+            effects: Vec::new(),
+        };
+        assert_eq!(contract.scheduling_effect_evidence(native::LINUX_X86_64), None);
+    }
 }

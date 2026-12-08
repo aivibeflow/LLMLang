@@ -399,9 +399,14 @@ def author_independent(client, packages):
          "expected_implementation": None},
     ]))
     report = client.call("verify_workspace", scope(edited))["report"]["report"]
-    assumed = {row["primitive"]: row["primitive_contract"]
+    assumed = {row["primitive"]: row
                for row in report["primitive_boundaries"] if row["status"] == "ASSUMED"}
     assert "builtin__syscall" in assumed, assumed
+    assert assumed["builtin__syscall"]["scheduling_effect_evidence"] == {
+        "known_may_mask": 1, "unknown_mask": 30,
+    }, assumed["builtin__syscall"]
+    assert all("scheduling_effect_evidence" not in row
+               for name, row in assumed.items() if name != "builtin__syscall"), assumed
     syscall_numbers = {
         row["syscall_contract"]["entry"]["syscall"]: row["syscall_contract"]["entry"]["number"]
         for row in report["syscall_boundaries"] if row["status"] == "ASSUMED"
