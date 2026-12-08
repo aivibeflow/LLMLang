@@ -11,6 +11,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 
 import json
 
@@ -384,6 +385,49 @@ int main(void)
             check_imported_managed_proof(builder, imported["snapshot_id"], original, fixture)
     assert read_package(import_path) == input_bytes
     assert read_package(package) == original
+
+
+def check_managed_driver_bundle(executable, root):
+    work = root / "managed-driver-bundle"
+    work.mkdir()
+    script = EXAMPLES / "0010-balance-transfer" / "build_managed.py"
+
+    for level in (0, 3):
+        author_state = work / f"author-O{level}"
+        build_state = work / f"build-O{level}"
+        output = work / f"bundle-O{level}"
+        command = [sys.executable, "-B", script, "--author-state", author_state,
+                   "--build-state", build_state, "--output", output]
+        if level == 3:
+            command.append("--optimize")
+        with server(executable, author_state), server(executable, build_state):
+            built = subprocess.run(command, capture_output=True, text=True, timeout=180)
+            assert built.returncode == 0, built.stderr
+            if level == 0:
+                refused = subprocess.run(command, capture_output=True, text=True, timeout=10)
+                assert refused.returncode == 1 and "Output directory already exists" in refused.stderr, refused
+        result = json.loads(built.stdout)
+        assert result["target"] == "linux-x86_64" and result["optimize"] == (level == 3), result
+        assert re.fullmatch(r"[0-9a-f]{64}", result["snapshot_id"]), result
+        assert re.fullmatch(r"[0-9a-f]{64}", result["result_type"]), result
+        library = Path(result["library"])
+        program = Path(result["executable"])
+        assert library.parent == program.parent == output and library.is_file(), result
+        dynamic = subprocess.check_output(["readelf", "-d", program], text=True)
+        assert f"Shared library: [{library.name}]" in dynamic and "[$ORIGIN]" in dynamic, dynamic
+        relocated = output.rename(work / f"relocated O{level}")
+        run_timing.scenario(check_balance_transfer, relocated / program.name)
+
+    author_state = work / "author-rejected"
+    build_state = work / "build-rejected"
+    output = work / "rejected-bundle"
+    command = [sys.executable, "-B", script, "--author-state", author_state,
+               "--build-state", build_state, "--output", output]
+    with server(executable, author_state), patch.dict(os.environ, Z3=str(work / "missing-z3")):
+        with server(executable, build_state):
+            refused = subprocess.run(command, capture_output=True, text=True, timeout=180)
+    assert refused.returncode == 1 and "build_package: ToolError: Z3 is required" in refused.stderr, refused
+    assert not output.exists() and not list(work.glob(".managed-transfer-*")), list(work.iterdir())
 
 
 def check_executable(artifact, debug, freestanding):
@@ -2612,6 +2656,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_syscall_file_abi, executable, Path(directory), state)
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory))
     run_timing.scenario(check_managed_balance_transfer, executable, Path(directory), True)
+    run_timing.scenario(check_managed_driver_bundle, executable, Path(directory))
     from exact_composed_construction_target import check_exact_composed_construction
     from exact_construction_target import check_exact_construction
     from exact_c_abi_target import check_exact_c_abi
