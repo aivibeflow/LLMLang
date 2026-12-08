@@ -47,6 +47,10 @@ pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
                 && member.as_str().is_some_and(super::structure::identifier)
         })
     }).ok_or_else(invalid_type)?;
+    let mut members = BTreeSet::new();
+    if mapping.values().filter_map(Value::as_str).any(|member| !members.insert(member)) {
+        return Err(invalid("managed region roles must map to distinct record members"));
+    }
     Ok(Some(ManagedReadType {
         domain: region["domain_contract_hash"].as_str().unwrap(),
         record: region["record"]["struct_impl_hash"].as_str().unwrap(),
@@ -916,4 +920,53 @@ pub(crate) fn validate_block(source: &str) -> Result<()> {
         return Err(invalid("expected a body-only block"));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn managed_signatures_require_distinct_role_members() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        for mode in ["shared", "owned"] {
+            let mut handle = json!({
+                "managed_region": {
+                    "mode": mode,
+                    "domain_contract_hash": "a".repeat(64),
+                    "record": {"struct_impl_hash": "b".repeat(64)},
+                    "role_mapping": {"source": "left", "destination": "right"},
+                }
+            });
+            let reader = |handle: &Value| json!({
+                "parameters": [{"name": "region", "type": handle}], "result": "I64",
+            });
+            let factory = |handle: &Value| json!({"parameters": [], "result": {"option": handle}});
+            let mut signatures = vec![reader(&handle)];
+            if mode == "owned" {
+                signatures.push(factory(&handle));
+            }
+            for signature in signatures {
+                let text = function_signature_text(&signature).unwrap();
+                let decoded = parse_function_signature(&manifest, &text).unwrap();
+                assert_eq!(decoded.typed, signature);
+                assert_eq!(function_signature_text(&decoded.typed).unwrap(), text);
+            }
+
+            handle["managed_region"]["role_mapping"]["destination"] = json!("left");
+            let mut signatures = vec![reader(&handle)];
+            if mode == "owned" {
+                signatures.push(factory(&handle));
+            }
+            for signature in signatures {
+                let text = function_signature_text(&signature).unwrap();
+                let error = parse_function_signature(&manifest, &text).unwrap_err();
+                assert_eq!(error.to_string(), "managed region roles must map to distinct record members");
+            }
+        }
+    }
 }
