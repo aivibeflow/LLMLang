@@ -113,8 +113,24 @@ class RequiredCIScopeTests(unittest.TestCase):
         self.write("tools/check_markdown_text.py", "changed")
         self.assert_full()
 
-    def test_addition_requires_full_ci(self):
-        self.write("draft/adr/999-unused.md", "new")
+    def test_numbered_adr_addition_with_index_rfc_and_plan_edits(self):
+        self.write("draft/adr/071-heavy-fiber-scheduling.md", "new proposal\n")
+        for path in ("draft/ARCHITECTURE-DECISIONS.md", "draft/RFC.md", "plan-threads.md"):
+            self.write(path, "updated references and plan\n")
+        self.assertEqual(classify(self.repo, "pull_request", self.base, self.merge()), "docs")
+
+    def test_non_numbered_adr_addition_requires_full_ci(self):
+        self.write("draft/adr/notes.md", "new")
+        self.assert_full()
+
+    def test_numbered_adr_addition_with_code_requires_full_ci(self):
+        self.write("draft/adr/999-mixed.md", "new")
+        self.write("draft/adr/example.py", "print(42)")
+        self.assert_full()
+
+    def test_executable_numbered_adr_addition_requires_full_ci(self):
+        self.write("draft/adr/999-executable.md", "new")
+        (self.repo / "draft/adr/999-executable.md").chmod(0o755)
         self.assert_full()
 
     def test_deletion_requires_full_ci(self):

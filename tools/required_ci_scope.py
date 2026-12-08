@@ -54,14 +54,15 @@ def classify(repo: Path, event: str, base: str, head: str) -> str:
     if len(records) < 3 or records[-1] or len(records) % 2 != 1:
         return "full"
     for metadata, path in zip(records[:-1:2], records[1:-1:2]):
-        if RESEARCH_MARKDOWN.fullmatch(path) and (
-            REGULAR_TEXT_EDIT.fullmatch(metadata) or REGULAR_TEXT_ADDITION.fullmatch(metadata)
+        is_adr = ADR_NAME.fullmatch(path) is not None
+        is_research = RESEARCH_MARKDOWN.fullmatch(path) is not None
+        if REGULAR_TEXT_EDIT.fullmatch(metadata) and (
+            path in PLANS_AND_ARCHITECTURE or is_adr or is_research
         ):
             continue
-        if not REGULAR_TEXT_EDIT.fullmatch(metadata):
-            return "full"
-        if path not in PLANS_AND_ARCHITECTURE and not ADR_NAME.fullmatch(path):
-            return "full"
+        if REGULAR_TEXT_ADDITION.fullmatch(metadata) and (is_adr or is_research):
+            continue
+        return "full"
     return "docs"
 
 
