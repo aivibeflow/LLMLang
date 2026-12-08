@@ -15,6 +15,7 @@
 {"functionSignatureContent":"(input: ByteSlice, links: ByteSlice) -> ByteVec","functionSignatureHash":"aa692fb90f330a226df6c99df76f001d692f21f6b4b58f7cfbd1a3faee5b41f5"},
 {"functionSignatureContent":"(input: ByteSlice, start: Usize, expected: ByteSlice) -> Usize","functionSignatureHash":"b65bd87576b56e8e4c4add79ebf2339745874bb2c56504f8ec43ff544f94125f"},
 {"functionSignatureContent":"(input: ByteSlice) -> ByteVec","functionSignatureHash":"c076e4cb1447ba9d0e87f0df1ba24011c82a203493701d6637cdbad09a6a6db2"},
+{"functionSignatureContent":"() -> U8","functionSignatureHash":"c81df1536bec763ef36b41c3a98ebf61408057bfc6a6a4ad6819998c09c129d5"},
 {"functionSignatureContent":"(input: ByteSlice) -> U8","functionSignatureHash":"d4759e6aaf91a12e1a979067ac3fd110e9fb09f83456b08a746e022d2e63a209"},
 {"functionSignatureContent":"(args: LaunchArgs) -> ExitStatus","functionSignatureHash":"db81768e3d6e813f315bc28fb67fa8909a31cbbfdd7f181ddf5d7b968f63159d"},
 {"functionSignatureContent":"(source: ByteSlice, implementation: ByteSlice, contract: ByteSlice) -> ByteVec","functionSignatureHash":"e871babd0cd392c1fb91ab2579242d84feceab67567af3152cf2745ea3e366a6"},

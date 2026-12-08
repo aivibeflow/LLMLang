@@ -200,9 +200,11 @@ against the catalog pins, as well as the exact canonical v15 manifest,
 including direct dependency versions. There is no package search. The
 catalog is limited to 4 KiB and each declaration to 1 KiB.
 
-The command verifies the full local snapshot projections of the pinned
-`builtin` 0.4.32, `syscalls` 39, and `bootstrap_scalar` 3 packages, checking
-their dump and index pairs before hashing. The builtin profile adds ordered
+The command reconstructs and hashes the complete canonical snapshot
+projections of the pinned `builtin` 0.4.32, `syscalls` 39, `stdlib` 0.9.41,
+and `bootstrap_scalar` 3 packages. It checks all v15 dump and index pairs
+and matches their logical rows to the declared and catalog-pinned
+identities. The builtin profile adds ordered
 portable and target-specific binding rows, expression-based `requires`
 contract rules, body-conformance obligations, and certificate-free
 `ASSUMED` verification runs. The same builtin projection is available
@@ -221,8 +223,13 @@ The same table checks are available independently with
 a dump from stdin. Use `snapshot /path/to/syscalls REQUESTED_SNAPSHOT_ID`
 to check the complete pinned syscalls projection.
 
-The catalog also verifies the pinned stdlib 0.9.41 binding identity. The
-same check is available as `reader stdlib-bindings PACKAGE SNAPSHOT`.
+Use `reader snapshot PACKAGE SNAPSHOT` for the complete pinned stdlib
+0.9.41 projection. It reuses the decoders below and the same canonical
+Program hash as the other snapshots. It follows exact logical row content
+and accepts equivalent valid LZ4 encodings with agreeing indexes.
+
+The optional `reader stdlib-bindings PACKAGE SNAPSHOT` command checks the
+release binding identity separately.
 The reader checks the canonical manifest and selected version, the
 indexed function and structure binding rows, and the empty exports table.
 It rebuilds the repository's v4 binding identity from both ordered row
@@ -230,13 +237,43 @@ arrays and compares it with the pinned version's binding hash. This
 profile covers portable and Linux x86-64 structure bindings and requires
 every binding row to name that selected version.
 
-A silent status 0 reports that these checks passed. Status 1 reports an
-unsupported profile or a mismatch, and status 2 reports a missing or
-unreadable input. Full dependency closure still requires authenticating the
-stdlib snapshot against its declaration. Its remaining table profiles
-include stdlib constants, contract rules, structure declarations and types,
-verification obligations, and certificate-bearing verification runs.
-Package installation and proof replay are separate stages.
+The optional `reader stdlib-records PACKAGE SNAPSHOT` command checks
+the released constants and contract rules separately. It reuses the constant identity
+check for the copyable enums in stdlib 0.9.41 and recomputes the v1
+identity of each expression ensures, labeled error guard, and error
+declaration. The reader pins the SHA-256 of each committed canonical
+index, then checks every record digest and offset against that index.
+Changing a row and recomputing its identity, frame digest, and index
+cannot replace the release pins.
+
+The optional `reader stdlib-structures PACKAGE SNAPSHOT` checks the
+released v15 structure declarations and types separately. It recomputes each shape,
+type, and declaration identity, including a declaration's derived type
+pin. The supported declarations are record fields with the released scalar
+or enum constant member types and the single Linux file descriptor resource
+shape. The reader pins both released indexes and checks that the legacy
+structure layout table is empty.
+
+The optional `reader stdlib-verification PACKAGE SNAPSHOT` checks the
+released verification tables separately. The reader recomputes each
+v1 obligation ID and v2 run ID and checks that every run refers to an
+authenticated local obligation. The two released indexes pin the exact
+logical rows and offsets. The reader decodes only the certificate
+container and serializes its opaque payload in the canonical base64 form
+for hashing. It uses the existing SPG frame limit and does not apply the
+local publication size policy. Stored statuses are authenticated data.
+They confer no authority and this mode neither checks nor replays proofs.
+
+The separate table commands check the committed release index bytes where
+documented. Full snapshot and catalog checks authenticate the canonical
+logical projection and use saved indexes to verify frame digests and
+offsets.
+
+A silent status 0 reports successful authentication of the applicable
+scope. Status 1 reports an unsupported profile or a mismatch, and
+status 2 reports a missing or unreadable input. The catalog covers the
+selected kernel and its three pinned dependency snapshots. Package
+installation, proof checking, and compiler self-compilation are separate.
 
 ## Native MCP check
 
@@ -296,3 +333,29 @@ function bindings and four structure bindings. It independently
 re-encodes all four structure records and checks their original frame
 digests. A changed structure binding is rejected with a recomputed frame
 digest and index, including when the version record is also rehashed.
+
+
+The stdlib record regression independently encodes the five released
+constants and 31 rules and matches every frame digest and saved index.
+It rejects a modified enum and a modified rule after their identities,
+frame digests, and indexes have been recomputed.
+
+
+The structure regression independently re-encodes the four declarations
+and their types and matches their frame digests and indexes. It separately
+rejects a renamed declaration and a changed member type with recomputed
+identities, frame digests, and indexes.
+
+
+The verification regression independently encodes all 93 obligations and
+74 runs, including the two released certificate containers. It matches all
+row digests and saved indexes, then rejects a rehashed public refinement,
+a rehashed run, and changed opaque certificate payloads with consistent
+frame digests and indexes.
+
+
+The stdlib snapshot regression independently reconstructs the complete
+Program from MCP-loaded rows. It verifies the same snapshot after
+re-encoding a structure table with updated offsets. It also rejects a
+changed verification run with a new canonical ID, frame digest, index,
+and independently recomputed snapshot declaration.

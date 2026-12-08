@@ -384,15 +384,92 @@ The end-to-end differential checks the entire validator against a native
 MCP build of the same five pinned functions. It checks complete and
 malformed streams, including scope escape, wrong operand types, and
 invocation arity and target errors. This covers the frame validator's
-source closure. Rebuilding the entire kernel still requires projecting
-its Rust source emitter, source projection functions, and launch
-arguments and I/O entry point. The test uses the existing native MCP
-build to run the projector.
+source closure. The test uses the existing native MCP build to run
+the projector.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_scalar_own_validator_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
+
+## Project the kernel's Rust emitter
+
+Feed one unchanged indexed function row and its signature row to the
+emitter projection. Pass the builtin and stdlib snapshot IDs selected by
+the kernel's dependency versions.
+
+```text
+project-emitter IMPLEMENTATION CONTRACT SIGNATURE BUILTIN_SNAPSHOT STDLIB_SNAPSHOT
+```
+
+This mode admits the pinned `(input: ByteSlice, helper: Bool, callee_arity:
+U8) -> ByteVec` function. It checks the exact source bytes, selected
+implementation, provided contract and signature, and both dependency
+snapshot IDs. The LLMLang projector lowers vector construction to a
+slice copy, ordered vector appends to Rust's `extend_from_slice`,
+`slice::len` to `len`, and `Usize` to `usize`. It copies the remaining
+source, including quoted byte literals and escapes, into the emitted Rust.
+Its input limit is 12,288 framed bytes.
+
+The emitted `emit(input: &[u8], helper: bool, callee_arity: u8) -> Vec<u8>`
+uses the same checked-frame precondition as the native function. Run the
+projected validator before calling it. The differential builds the
+exact native closure and projected Rust at O0 and O3 with overflow checks
+enabled. It compares output bytes on admitted programs, rejection before
+emission on malformed frames, and the empty result for a well-framed
+unsupported opcode. It also checks source and dependency pin rejection.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_emitter_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
+The validator and emitter source closures also feed the normal compiler
+executable described below.
+
+## Build the projected compiler executable
+
+Run the source-specific launch test to assemble and verify a Linux
+x86-64 compiler. Pass `--output` to keep the verified O3 executable.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_launch_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout \
+  --output /absolute/path/to/bootstrap-scalar
+```
+
+The executable accepts the usual binary program on stdin, takes no
+arguments, and writes Rust to stdout. It supports standalone frames and
+LSC helper/caller modules. It returns 0 after a successful write, 1 for
+an invalid argument or frame, and 2 for an input or output error. The
+normal path accepts at most 1284 bytes.
+
+The seed's native entry calls the stored Linux x86-64 `run_frame`
+function through its selected interface. That body contains the
+existing read loop, validation, emission, and write status handling.
+Feed its unchanged indexed function row and signature row to the seed.
+
+```text
+project-launch IMPLEMENTATION CONTRACT SIGNATURE STDIO_SNAPSHOT
+```
+
+The LLMLang projector checks the entire stored body, its platform,
+the function pins, and the `bootstrap_scalar_stdio` snapshot. The
+emitted Rust calls the separately projected validator and emitter.
+It links the MCP-built stdio archive for the exact selected `stdin`,
+`read`, `stdout`, and `write_all` bindings. The archive only adapts
+those providers to the native link boundary. It leaves the read
+loop, frame dispatch, and status decisions in the projected body.
+
+The test checks the provider call obligations, compares exact process
+output and status at O0 and O3, and compiles and runs an LSC result.
+It also tests refused input and arguments, errors opening or reading
+stdin, and errors opening or writing stdout.
+
+Source projection commands still require the native MCP-built seed.
+The projected executable handles framed program input. A second
+generation rebuild of the same canonical kernel sources and shared
+parity suite remains unverified.
 
 ## Run the source-specific checks
 

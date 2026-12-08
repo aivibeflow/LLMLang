@@ -7,7 +7,7 @@ use llmlang_spg::{
     structure_layout::{ByteOrder, ExactLayout},
     Graph, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
-use quote::format_ident;
+use quote::{format_ident, quote};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
@@ -501,22 +501,27 @@ struct ExactScalarProjection {
     order: ByteOrder,
 }
 
-fn exact_scalar_projection<'a>(graph: &'a Graph, package: &Package, mut layout: &'a ExactLayout,
-                           local: &str, expected: &str, source: &Expr) -> Result<Option<ExactScalarProjection>> {
+fn named_projection<'a>(source: &'a Expr, local: &str) -> Option<(Vec<String>, &'a Expr)> {
     let mut fields = Vec::new();
     let mut base = source;
     while let Expr::Field(field) = base {
-        let Member::Named(name) = &field.member else { return Ok(None) };
+        let Member::Named(name) = &field.member else { return None };
         if !field.attrs.is_empty() {
-            return Ok(None);
+            return None;
         }
         fields.push(name.unraw().to_string());
         base = &field.base;
     }
     if !matches!(base, Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident(local)) {
-        return Ok(None);
+        return None;
     }
     fields.reverse();
+    Some((fields, base))
+}
+
+fn exact_scalar_projection<'a>(graph: &'a Graph, package: &Package, mut layout: &'a ExactLayout,
+                           local: &str, expected: &str, source: &Expr) -> Result<Option<ExactScalarProjection>> {
+    let Some((fields, base)) = named_projection(source, local) else { return Ok(None) };
     let mut expression = base.clone();
     for (index, field) in fields.iter().enumerate() {
         let declaration = native_record::declaration(package, layout.declaration_hash())?;
@@ -569,6 +574,48 @@ fn staged_alias<'a>(graph: &Graph, package: &Package, input: &str, owner: &syn::
     let Some(place) = exact_scalar_projection(graph, package, layout, &owner.to_string(), "I64", &reference.expr)?
     else { return Ok(None) };
     Ok((place.order == ByteOrder::Host).then_some((&binding.ident, place, &*write.right)))
+}
+
+/// Resolve a one-write loan through explicit parent aliases of the owned literal.
+fn staged_parent_write(graph: &Graph, package: &Package, input: &str, owner: &syn::Ident,
+                       alias: &syn::Local, write: &syn::ExprAssign) -> Result<Option<Vec<String>>> {
+    let (Pat::Ident(binding), Some(init), Expr::Field(target)) = (&alias.pat, &alias.init, &*write.left)
+    else { return Ok(None) };
+    let (Expr::Reference(reference), Member::Named(field), Expr::Path(through)) =
+        (&*init.expr, &target.member, &*target.base)
+    else { return Ok(None) };
+    if !alias.attrs.is_empty() || !binding.attrs.is_empty() || binding.ident.unraw() == owner.unraw()
+        || binding.by_ref.is_some() || binding.mutability.is_some() || binding.subpat.is_some()
+        || init.diverge.is_some() || !reference.attrs.is_empty() || reference.mutability.is_none()
+        || !write.attrs.is_empty() || !target.attrs.is_empty()
+        || through.qself.is_some() || !through.attrs.is_empty() || !through.path.is_ident(&binding.ident)
+    {
+        return Ok(None);
+    }
+    let Some((mut path, _)) = named_projection(&reference.expr, &owner.to_string()) else { return Ok(None) };
+    let Some((_, mut layout)) = graph.exact_structure_type(input) else { return Ok(None) };
+    if path.is_empty() {
+        return Ok(None);
+    }
+    for name in &path {
+        let declaration = native_record::declaration(package, layout.declaration_hash())?;
+        let Some(parent) = declaration.parents.iter().find(|parent| &parent.name == name) else { return Ok(None) };
+        let Some(nested) = layout.nested_layout_hash(name).and_then(|pin| graph.exact_structure_layout(pin))
+        else { return Ok(None) };
+        if nested.declaration_hash() != parent.struct_impl_hash {
+            return Ok(None);
+        }
+        layout = nested;
+    }
+    let name = field.unraw().to_string();
+    let declaration = native_record::declaration(package, layout.declaration_hash())?;
+    if !matches!(native_record::member_type(&declaration, &name), Some(MemberType::Scalar(kind)) if kind == "I64")
+        || layout.field_byte_order(&name) != ByteOrder::Host
+    {
+        return Ok(None);
+    }
+    path.push(name);
+    Ok(Some(path))
 }
 
 pub(super) struct ClosedObservation {
@@ -624,14 +671,20 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     let binding = &binding.ident;
     let symbol = native::source_symbol(&pin.callee_impl_hash);
     let body = if let Some((alias, write)) = staged {
-        let Some((alias, place, assigned)) = staged_alias(graph, package, &observer.input, binding, alias, write)?
-        else { return Ok(None) };
-        if !construction.observe_after_i64_write(&pin, &observer.read, &place.path, assigned) {
+        let (path, assigned, edit) =
+            if let Some((alias, place, assigned)) = staged_alias(graph, package, &observer.input, binding, alias, write)? {
+                let field = &place.expression;
+                (place.path, assigned, quote!(let #alias: &mut i64 = &mut #field; *#alias = #assigned;))
+            } else if let Some(path) = staged_parent_write(graph, package, &observer.input, binding, alias, write)? {
+                (path, &*write.right, quote!(#alias #write;))
+            } else {
+                return Ok(None);
+            };
+        if !construction.observe_after_i64_write(&pin, &observer.read, &path, assigned) {
             return Ok(None);
         }
         let value = &construction.expression;
-        let place = place.expression;
-        parse_quote!({ let mut #binding = #value; let #alias: &mut i64 = &mut #place; *#alias = #assigned; #symbol(#binding) })
+        parse_quote!({ let mut #binding = #value; #edit #symbol(#binding) })
     } else {
         construction.observe(&pin, &observer.read);
         let value = &construction.expression;

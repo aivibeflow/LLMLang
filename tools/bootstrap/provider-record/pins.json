@@ -1,0 +1,10 @@
+{
+  "contract_pin": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+  "fields_sha256": "995641483077649583c6addfecb8d40dcd10a2de14741960929d4fb81be67c5a",
+  "implementation_pin": "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139",
+  "interface": "scalar_own_offset_fixture.offset",
+  "lsx_sha256": "dce438d1c563e7e5bd72bc8ada5ad06c954554f629a3c9594c5dc0d5b005af54",
+  "rust_sha256": "684c023b0d9e926d386e0569a7bd367e2b30af02720b84e56d032d2fa78c7433",
+  "signature_pin": "0a087b295b63a1c0d03b097c9430bd1dd7a7661a4215035fc01f583fd255f898",
+  "snapshot_id": "fd6cc649bad4a2340f7a665891119a93c7090e46e4e1d8fd527b4985fdafaa72"
+}

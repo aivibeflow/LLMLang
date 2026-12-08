@@ -469,3 +469,143 @@ pass that run's evidence JSON as `--seed-receipt` in place of
 seed source hashes, host-tool hashes, and Stage 0 executable before
 generating fresh reader and kernel artifacts. The new receipt includes
 the seed receipt's SHA-256.
+
+### Prove the bounded record offset
+
+Pass `--record-offset` with the maintained reader revision and snapshot
+above. Fetch the kernel commit before the run.
+
+```sh
+git fetch --no-tags origin 48c793df5118ff3bed47aa225bf1f6e8e8f18db7
+```
+
+The runner uses that commit's `bootstrap_scalar` package at snapshot
+`9d791282ea7ed870f1ca49fc8221ea0122ce832d09c1159bbbc4b7afca2708cd`.
+It archives the package separately from the frozen Stage 0 build inputs
+and generates a fresh reader and kernel. The existing native driver
+selects `scalar_own_offset_fixture.offset` from the
+[canonical record-offset fixture](provider-record/package), published
+using the kernel revision's existing `publish_exact_slice` helper with
+signature `(index: I32) -> I32` and one validator reference. The change set
+declared the reader's required `builtin` `0.4.32` and `stdlib` `0.9.41`
+dependency pins and bound the interface for Linux x86-64. The publisher
+checked that the fixture's function and signature rows exactly match
+the kernel rows. The proof consumes the committed package via the
+generated reader.
+
+The [fixture pins](provider-record/pins.json) identify its canonical
+fields, projected LSX, and emitted Rust. The runtime covers all 256 valid indices and
+six out-of-range indices. Out-of-range indices return `Some(-1)` from
+the compiled function. An incorrect snapshot, absent interface, wrong
+signature or field hash instead makes the compilation command fail
+without Rust or a success receipt. Direct provider requests with
+wrong implementation or contract pins also fail before projection. The
+projector itself refuses the exact admitted fields with a wrong
+implementation pin and emits neither LSX nor Rust.
+The evidence scope is `native-record-offset-provider-proof`, a proof
+of one unchanged bounded function used by the validator.
+
+### Prove the frame validator from selected fields
+
+Use the same maintained reader revision and snapshot and fetch kernel
+revision `48c793df5118ff3bed47aa225bf1f6e8e8f18db7` as above. Prepare
+the five fixture packages separately with an existing native
+`llmlang-server` and the pinned solver. The publisher reuses the kernel
+revision's validator test to publish the unchanged function and signature
+rows. Each fixture exposes one named Linux x86-64 binding, which matches
+the maintained reader's singleton binding profile.
+
+```sh
+Z3="$bootstrap_z3" PYTHONPATH=tools python3 -B -m bootstrap.native_validator_fixtures \
+  --checkout "$PWD" --server "$llmlang_server" --output "$work/validator-packages"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_provider_proof \
+  --checkout "$PWD" --output "$work/validator-proof" \
+  --validator-fixtures "$work/validator-packages" \
+  --toolchain-bin "$rust_bin" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256" \
+  --reader-revision c3fc018b12e684ac3b6bed885664cb635ed3224c \
+  --reader-snapshot f2683c564fd1ef2fd3d307186256cbd0e8ce0613ba720b3a4fb793c268054b44
+```
+
+The proof itself invokes the generated reader and kernel. It checks the
+snapshot, binding, implementation, contract, signature and exact field
+bytes for all five functions. The kernel's existing `project-helper`,
+`project-span-helper` and `project-validator` commands emit the Rust
+modules. The driver passes dependency pins in the kernel's documented order
+and concatenates the emitted modules. Neither the proof nor the driver
+runs the fixture publisher.
+
+The runner checks independent pins for each Rust module, repeats emission,
+executes 19 accepted and rejected frames, and checks that a wrong package
+snapshot or helper pin emits no output. The scope is
+`native-validator-provider-proof`. This qualifies the full frame validator
+and its four helpers. The emitter, entry point, and Stage 2 rebuild remain
+outside this proof.
+
+For the combined validator and emitter proof, fetch
+`9ed4d858bf74e52cab098e62cbf1a4be235106d4` and add `--with-emitter` to
+the fixture preparation command. Pass the snapshot ID printed on the
+`emit` line as `--emitter-snapshot` to the proof command. Use new output
+directories. Each MCP publication timestamps the emitter's verification
+runs, so its snapshot ID can change. The reader checks the exact supplied
+snapshot and the driver checks independently pinned emitted fields.
+The runner uses the
+kernel snapshot `5dca2d8e067c3ece8c0532153a8967d8d7c704ee8dc94e02890c16c3b8360d7e`
+and passes the verified builtin and stdlib bundle snapshot IDs to the
+native `project-emitter` command. It checks both dependency-pin refusals.
+The projected validator gates each frame before the projected emitter
+handles it. The runner compares the emitted Rust byte for byte with
+the Stage 0-built kernel for the scalar and guard cases, and checks
+that both executables reject the truncated frame with empty stdout.
+The evidence scope is `native-validator-emitter-provider-proof`.
+Projecting the kernel entry point and rebuilding the compiler remain
+separate work.
+
+### Verify a saved projected launcher
+
+Fetch the pinned launcher and reader commits before running the producer.
+Use the Linux x86-64 native server, pinned Rust, and Z3 described above.
+
+```sh
+git fetch --no-tags origin \
+  f682269b5a4f64608e5ab5c26a2290826429e98e \
+  c3fc018b12e684ac3b6bed885664cb635ed3224c
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_launch_producer \
+  --checkout "$PWD" --output "$work/saved-launch" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_launch_proof \
+  --launch-receipt "$work/saved-launch/producer.json" \
+  --reader-receipt "$work/validator-emitter-proof/evidence.json" \
+  --rustc "$rust_bin/rustc" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --output "$work/saved-launch-proof"
+```
+
+The producer runs the pinned upstream launch test and preserves the tested
+O3 ELF, the linked stdio archive, the projected Rust, and the MCP-built
+source projector. Its receipt records the kernel and dependency package
+snapshot IDs, file hashes, and the native-build and Rust-link artifact
+hashes. The upstream test exercises both optimization levels, including
+invalid frames, unsupported arguments, and input and output errors.
+
+Use the preceding combined validator and emitter proof for the maintained
+reader receipt. The launcher proof checks the saved artifacts against their
+receipts. The generated reader selects the bounded record-offset fixture's
+original canonical fields. The MCP-built kernel runs `project-guard` on
+those fields. The saved launcher receives the exact LSX stream and emits
+Rust. A second run repeats the handoff. The emitted program returns
+`Some(-1)` for an out-of-range index. Invalid snapshot and signature
+requests and direct attempts to submit the unprojected source to the saved
+launcher instead exit with status 1 and empty stdout.
+
+The evidence scope is `native-own-record-saved-launch-proof`. The
+producer invokes the MCP-built seed to project the launcher, validator,
+and emitter and to build the stdio archive and comparison artifacts.
+The provider proof reuses that seed for source projection. The saved
+launcher runs independently once it receives a projected frame. It
+refuses both projection arguments and raw canonical fields. Stage 2
+requires source projection in the saved executable.

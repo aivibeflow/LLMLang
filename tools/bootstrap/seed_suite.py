@@ -28,11 +28,13 @@ SEED_SOURCES = (Path("draft/build/library"), Path("draft/src"), Path("language-c
 
 
 def write_bundle(bundle: Path, sources: Path, name: str, profile: str,
-                 *, snapshots: dict[str, str] | None = None) -> None:
+                 *, snapshots: dict[str, str] | None = None,
+                 entry_sources: Path | None = None) -> None:
     if snapshots is None:
         snapshots = SNAPSHOTS
-    def copy(package: str) -> dict[str, str]:
-        source = sources / PACKAGES / package
+
+    def copy(package: str, root: Path) -> dict[str, str]:
+        source = root / PACKAGES / package
         metadata = json.loads((source / "package.json").read_text(encoding="utf-8"))
         if metadata["name"] != package or metadata["snapshot_id"] != snapshots[package]:
             raise ValueError(f"unexpected SPG package identity: {source}")
@@ -42,8 +44,8 @@ def write_bundle(bundle: Path, sources: Path, name: str, profile: str,
     bundle.mkdir()
     index = {
         "profile": profile,
-        "package": copy(name),
-        "dependencies": [copy(name) for name in DEPENDENCIES],
+        "package": copy(name, entry_sources or sources),
+        "dependencies": [copy(dep, sources) for dep in DEPENDENCIES],
     }
     (bundle / "stage0-bundle.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
 

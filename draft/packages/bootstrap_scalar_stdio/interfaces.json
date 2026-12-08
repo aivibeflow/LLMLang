@@ -1,0 +1,6 @@
+[
+{"interfaceHash":"7042ae355b3b88b401b3fa01514d838c0bc501324ed5375a55ed770398908894","name":"bootstrap_scalar_stdio.read","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"82bdf90ea99b9d17ba732e167c33c4ccae5310ab61e3a422b6bc84fd6278a3f4","name":"bootstrap_scalar_stdio.stdout","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"c3cbecc0dd65f6e233d09b4e3a90a59536b936db21da7380616ab3ff5241bf20","name":"bootstrap_scalar_stdio.stdin","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"cc8760ef8271cf580e38b7d1d477d7cef355ab24144a8d433b34084e11bdfcfe","name":"bootstrap_scalar_stdio.write_all","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
+]

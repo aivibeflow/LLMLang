@@ -22,6 +22,8 @@ from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 
 
 INTERFACE = "scalar_own_validator_fixture.validate"
+EMITTER_INTERFACE = "scalar_own_validator_fixture.emit"
+EMITTER_SIGNATURE = "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec"
 SIGNATURES = {
     "capacity": "(length: I32, capacity: I32) -> I32",
     "span": "(input: ByteSlice, count: I32) -> I32",
@@ -31,11 +33,14 @@ SIGNATURES = {
 }
 
 
-def publish_exact_validator(client, kernel_snapshot):
+def publish_exact_validator(client, kernel_snapshot, *, emitter_dependencies=None):
+    specifications = dict(SIGNATURES)
+    if emitter_dependencies is not None:
+        specifications["emit"] = EMITTER_SIGNATURE
     signatures = rows(client, kernel_snapshot, "function_signatures")
     functions = rows(client, kernel_snapshot, "functions")
     selected = {}
-    for name, text in SIGNATURES.items():
+    for name, text in specifications.items():
         signature, = (row for row in signatures.values() if row["functionSignatureContent"] == text)
         function, = (
             row for row in functions.values() if row["functionSignatureHash"] == signature["functionSignatureHash"]
@@ -55,7 +60,7 @@ def publish_exact_validator(client, kernel_snapshot):
     def replay(change, batch, names, extra):
         ops = [{"op": "put_contract", "id": "plain", "rules": []}]
         ops.extend({
-            "op": "put_function", "id": name, "signature": SIGNATURES[name],
+            "op": "put_function", "id": name, "signature": specifications[name],
             "canonical_body": selected[name]["canonicalBody"], "provided_contract": local("plain"),
         } for name in names)
         result = client.call("apply_change_set", apply_request(
@@ -66,15 +71,30 @@ def publish_exact_validator(client, kernel_snapshot):
             assert result["identities"]["plain"] == selected[name]["providedContractHash"], result
         return result
 
-    helpers = replay(created, "validator-leaves", ("capacity", "offset", "read"), [
-        {"op": "set_version", "version": "1", "expected_version": None},
-    ])
+    leaves = ("capacity", "offset", "read")
+    setup = [{"op": "set_version", "version": "1", "expected_version": None}]
+    if emitter_dependencies is not None:
+        setup.extend(
+            {"op": "pin_dependency", "name": name, "version": version, "expected_version": None}
+            for name, version in emitter_dependencies.items()
+        )
+    helpers = replay(created, "validator-leaves", leaves, setup)
     span = replay(helpers, "validator-span", ("span",), [])
-    validate = replay(span, "validator-entry", ("validate",), [
+    exports = ("validate",)
+    bindings = [
         {"op": "put_interface", "id": "api", "name": INTERFACE, "public_contract": local("plain")},
         {"op": "bind", "interface": local("api"), "implementation": local("validate"),
          "expected_implementation": None},
-    ])
+    ]
+    if emitter_dependencies is not None:
+        exports += ("emit",)
+        bindings.extend([
+            {"op": "put_interface", "id": "emitter_api", "name": EMITTER_INTERFACE,
+             "public_contract": local("plain")},
+            {"op": "bind", "interface": local("emitter_api"), "implementation": local("emit"),
+             "expected_implementation": None},
+        ])
+    validate = replay(span, "validator-entry", exports, bindings)
     published = client.call("commit_workspace", scope(validate))
     snapshot = published["snapshot_id"]
     assert rows(client, snapshot, "functions") == {row["implHash"]: row for row in selected.values()}
@@ -205,6 +225,28 @@ def check_source_rejections(artifact, row, args):
     emit(artifact, "project-validator", args, row + row, status=1)
 
 
+
+def observe_functions(observer, package, pins):
+    functions = observe(observer, package, "functions")
+    signatures = observe(observer, package, "function_signatures")
+    return {
+        name: row_bytes(functions, ids[0], 6) + row_bytes(signatures, ids[2], 2)
+        for name, ids in pins.items()
+    }
+
+
+def project_validator_closure(artifact, pins, selected):
+    modules = [
+        emit(artifact, "project-helper", pins[name], selected[name])
+        for name in ("capacity", "offset", "read")
+    ]
+    span_args = pins["span"] + pins["offset"][:2] + pins["read"][:2]
+    modules.append(emit(artifact, "project-span-helper", span_args, selected["span"]))
+    args = pins["validate"] + sum((pins[name][:2] for name in ("capacity", "span", "offset", "read")), ())
+    validator = emit(artifact, "project-validator", args, selected["validate"])
+    return modules, validator, args
+
+
 def main():
     executable, reader_checkout = (Path(argument).resolve() for argument in sys.argv[1:])
     reader_package = reader_checkout / "draft/packages/bootstrap_spg_framing"
@@ -229,20 +271,8 @@ def main():
                     "snapshot_id": replay["snapshot_id"], "target": "linux-x86_64",
                 })
                 package = Path(replay["package_path"])
-                functions = observe(observer, package, "functions")
-                signatures = observe(observer, package, "function_signatures")
-                selected = {
-                    name: row_bytes(functions, ids[0], 6) + row_bytes(signatures, ids[2], 2)
-                    for name, ids in pins.items()
-                }
-                modules = [
-                    emit(artifact, "project-helper", pins[name], selected[name])
-                    for name in ("capacity", "offset", "read")
-                ]
-                span_args = pins["span"] + pins["offset"][:2] + pins["read"][:2]
-                modules.append(emit(artifact, "project-span-helper", span_args, selected["span"]))
-                args = pins["validate"] + sum((pins[name][:2] for name in ("capacity", "span", "offset", "read")), ())
-                validator = emit(artifact, "project-validator", args, selected["validate"])
+                selected = observe_functions(observer, package, pins)
+                modules, validator, args = project_validator_closure(artifact, pins, selected)
                 assert validator == emit(artifact, "project-validator", args, selected["validate"])
                 assert b"pub fn validate(" in validator and b"match opcode" in validator
                 for name in ("capacity", "span", "offset", "read"):
