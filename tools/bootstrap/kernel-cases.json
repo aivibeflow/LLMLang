@@ -1,0 +1,19 @@
+[
+  {
+    "name": "checked-arithmetic",
+    "kind": "run",
+    "stdin": "ls1/checked-arithmetic.ls1",
+    "rust": "ls1/checked-arithmetic.rs",
+    "oracle": "ls1/checked-arithmetic-oracle.rs"
+  },
+  {
+    "name": "truncated-record",
+    "kind": "reject",
+    "stdin": "ls1/truncated-record.ls1"
+  },
+  {
+    "name": "bad-reference",
+    "kind": "reject",
+    "stdin": "ls1/bad-reference.ls1"
+  }
+]

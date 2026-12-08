@@ -87,3 +87,263 @@ verified. Run the harness controls independently with
 ```sh
 python3 -B -m unittest discover -s tools -p test_bootstrap_conformance.py -v
 ```
+
+## Check the seed-built LS1 kernel
+
+Use a Stage 0 checkout that supports the executable bundle profile and
+prepare one bundle containing the canonical `bootstrap_scalar`,
+`builtin`, `syscalls`, and `stdlib` SPG directories. Follow the bundle
+format in the Stage 0 guide (`draft/build/server/STAGE0.md` in that
+checkout). The bundle index pins each snapshot and the harness
+fingerprints the bundle's files. Supply Z3 4.13.3 for the native
+verification performed by Stage 0. Get the expected Z3 and linker SHA-256
+values from the prepared host toolchain manifest. The harness checks the
+resolved Z3 executable's digest and version, passes its absolute path in
+`Z3`, and records its identity in the evidence.
+
+```sh
+python3 -B tools/bootstrap_conformance.py \
+  --seed-manifest /absolute/stage0-checkout/draft/build/server/Cargo.toml \
+  --seed-bin llmlang-stage0 \
+  --additional-source /absolute/stage0-checkout/draft/src \
+  --additional-source /absolute/stage0-checkout/draft/build/library \
+  --additional-source /absolute/stage0-checkout/language-components.toml \
+  --kernel-input /absolute/path/to/kernel-bundle \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-cargo-home \
+  --linker /absolute/path/to/cc --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 /absolute/path/to/z3 --z3-sha256 "$bootstrap_z3_sha256" \
+  --output /absolute/path/to/new-kernel-run
+```
+
+Stage 0 emits Rust twice from the same bundle. The harness compares the
+two emissions byte for byte and builds the kernel. It feeds binary LS1
+fixtures to the kernel's stdin without decoding them. An accepted case
+must emit the exact expected Rust bytes with empty stderr. The harness
+also compiles that Rust with an oracle that checks successful arithmetic
+and overflow. A rejected case must exit with status 1 and leave stdout
+and stderr empty.
+
+The default [LS1 manifest](kernel-cases.json) contains checked arithmetic,
+a truncated record, and an invalid operand reference. To supply another
+suite, use `--cases` with a JSON list. Every row gives `name`, `kind`
+(`run` or `reject`), and a `stdin` file. A `run` row also gives a `rust`
+file containing the exact expected stdout and an `oracle` file with a
+Rust `main` that checks the emitted functions. Resolve paths relative to
+the manifest.
+
+A passing run records scope `seed-built-kernel-conformance`, the kernel
+artifact and matching Rust hashes, and the bytes fed to each kernel run
+through its stdin fingerprint. The bounded LS1 instruction set checks
+the kernel's scalar emission. A self-rebuild still requires the compiler
+to translate its own SPG package and dependencies.
+
+## Reproduce the seed-built kernel and reader together
+
+Use Python 3.12+, Git, GNU `readelf`, and the pinned host tools described
+above. This suite archives three exact Git commits from the local checkout.
+It uses canonical SPG packages generated through the repository's MCP
+tooling and the system snapshots from the Stage 0 revision. Working-tree
+contents cannot substitute for those package or seed inputs.
+
+If the commits are missing locally, fetch them before the offline run.
+
+```sh
+git fetch --no-tags origin \
+  364c533136f1a452878f960ae376a8f65f02a316 \
+  d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41 \
+  aae7e37715a2cf23c7a82fc8dbd32a8fa4637448
+```
+
+From the checkout root, pass the prepared offline Cargo home, Rust 1.85.1
+toolchain bin, and the host toolchain manifest's linker and Z3 pins.
+
+```sh
+python3 -B tools/bootstrap_conformance.py --seed-suite . \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-cargo-home \
+  --linker /absolute/path/to/cc --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 /absolute/path/to/z3 --z3-sha256 "$bootstrap_z3_sha256" \
+  --output /absolute/path/to/new-seed-suite-run
+```
+
+The driver builds Stage 0 once from locked Cargo sources into a new
+target directory. It disables Cargo compiler wrappers and incremental
+compilation for this run. Stage 0 emits each program twice from its
+pinned bundle. The driver compares both emissions byte for byte and
+links the programs with their respective native runtime flags.
+
+The hosted kernel runs the LS1 fixture suite above. The freestanding
+reader must have no ELF interpreter or shared-library dependency. It
+receives the pinned `stdlib/functions.dump` bytes on stdin, then the
+same bytes with the final byte removed. These runs must return 0 and 1,
+respectively, with empty stdout and stderr.
+
+The run records one `evidence.json` with scope
+`seed-built-kernel-and-reader-conformance`. It records the source commits,
+package and fixture file hashes, tools, commands, stdin fingerprints,
+and both programs' emitted Rust and executable identities. The suite
+qualifies the seed-built kernel and reader. Rebuilding the compiler
+from its own complete SPG sources remains a separate milestone.
+
+## Replay the one-interface SPG fixture
+
+The replay CLI takes one absolute package directory. Configure the
+generated reader and kernel with `--reader` and `--kernel`. It writes the
+kernel's Rust bytes to stdout with empty stderr on success. This matches
+the Stage 0 package argument and stream convention and gives a future
+native Stage 1 a concrete CLI boundary to implement.
+
+The [committed MCP fixture](replay/scalar_bridge_fixture) selects version
+1 of `scalar_bridge_fixture.compute`. The function takes two `I32` values
+and evaluates `(left + 1) * (right - -2)` with checked arithmetic. It has
+no dependencies. The [pin file](replay/pins.json) fixes the whole package
+file set and the separately authored [LS1 fixture](replay/compute.ls1).
+For fixture provenance, the canonical package was saved with
+`publish(client, "1", "I32")` from
+`draft/build/server/tests/bootstrap_scalar_bridge_e2e.py`. The tracked
+package files come from that MCP commit.
+
+The adapter sends each original `.dump` to the indexed reader on stdin.
+It invokes `reader TABLE ABSOLUTE_INDEX_PATH` for `functions` and
+`function_signatures`, using private copies of the pinned indexes. The
+reader checks both dump/index pairs and returns status without writing
+decoded rows to stdout. The adapter then
+sends the pinned LS1 bytes to the kernel without transformation. Its host
+logic checks identity and subprocess results. The LS1 bytes are a test
+input produced in advance. Package-to-LS1 decoding, binding resolution,
+and lowering still need a native path before a package-to-Rust compiler
+or Stage 2 can be qualified.
+
+Use artifacts built by the pinned seed. Run the combined seed suite above
+to obtain its `kernel` executable from `d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41`.
+Generate the indexed reader from `bootstrap_spg_framing` at
+`4914fdf840dbc2c9103b901f6741043e4c7d3f92`, snapshot
+`e9027717be0d75f008cae05baa2ef242528e07480e49d663a43b526ddd4f7f8c`.
+Use the hosted bundle profile in the Stage 0 guide with the same pinned
+system packages used by the suite. The typed reader's `LaunchArgs`
+entry requires the hosted profile. Pass the explicit Z3 4.13.3 executable
+in `Z3` to Stage 0, and use the same Rust toolchain and linker driver
+to build the generated Rust.
+
+```sh
+"$stage0" "$typed_reader_bundle" > "$work/typed-reader.rs"
+"$rustc" --edition=2021 --target x86_64-unknown-linux-gnu \
+  -C overflow-checks=yes -C "linker=$bootstrap_linker" \
+  "$work/typed-reader.rs" -o "$work/typed-reader"
+
+python3 -B tools/bootstrap/package_replay.py \
+  --reader "$work/typed-reader" --kernel "$suite/kernel" \
+  "$PWD/tools/bootstrap/replay/scalar_bridge_fixture" > "$work/scalar.rs"
+
+python3 -B tools/bootstrap_package_replay_e2e.py \
+  --reader "$work/typed-reader" --kernel "$suite/kernel" \
+  --rustc "$rustc" --linker "$bootstrap_linker" --output "$work/replay-evidence"
+```
+
+A package byte mismatch exits 1 with empty stdout and
+`UnsupportedProfile: package bytes differ from the pinned replay fixture`
+on stderr. The adapter reports reader or kernel failure as
+`ReaderFailed: TABLE: exited with status N` or
+`KernelFailed: exited with status N` for a clean nonzero exit. Unexpected
+child output or an unsuccessful launch also exits 1 with a diagnostic
+and empty stdout. The conformance command checks truncated dump and wrong index offset rejection,
+compares replay output with direct kernel output and the Rust fixture,
+and runs the compiled arithmetic oracle. Its evidence scope is
+`pinned-package-replay`.
+
+### Compose the pinned integration inputs
+
+Start from the replay tools at
+`1a030bf3b7a168f089edd2e9525dea7879fc6afa`, which include the clean
+seed suite at `7bf3d9158a9ffefc6395b3017870df20cd5e8ddf`. Select the
+following existing subtrees in an isolated checkout.
+
+| Component | Commit | Selected paths |
+| --- | --- | --- |
+| Stage 0 executable profiles and runtime packages | `364c533136f1a452878f960ae376a8f65f02a316` | `draft/src`, `draft/build/server`, `draft/build/library`, and the pinned system packages |
+| Freestanding framing fixture used by `--seed-suite` | `aae7e37715a2cf23c7a82fc8dbd32a8fa4637448` | Archived by the suite into its own bundle |
+| Hosted indexed reader used by replay | `4914fdf840dbc2c9103b901f6741043e4c7d3f92` | `draft/packages/bootstrap_spg_framing` and its optional native smoke test |
+| Hosted LS1 kernel | `d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41` | `draft/packages/bootstrap_scalar` |
+
+Run the clean `--seed-suite .` command above. It archives the framing
+fixture from its pinned commit, even when the checkout contains the
+newer indexed reader. Then assemble the separate hosted bundle from
+the indexed reader in the checkout, using the Stage 0 smoke helper.
+Set `suite` to the suite output, `work` to a fresh directory,
+`rustc` and `bootstrap_linker` to the same pinned tools, and `Z3`
+to the same pinned solver used by the suite.
+
+```sh
+stage0="$suite/seed-target/x86_64-unknown-linux-gnu/debug/llmlang-stage0"
+typed_reader_bundle="$work/indexed-reader-bundle"
+PYTHONPATH="$PWD/draft/build/server/tests" python3 -B - "$typed_reader_bundle" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+from stage0_kernel_e2e import prepare_bundle
+
+bundle = Path(sys.argv[1]).resolve()
+reader = Path("draft/packages/bootstrap_spg_framing").resolve()
+index = prepare_bundle(bundle, reader)
+(bundle / "stage0-bundle.json").write_text(json.dumps(index) + "\n", encoding="utf-8")
+PY
+```
+
+Build the indexed reader and run the replay conformance command above.
+The clean suite and replay write separate evidence scopes.
+
+## Qualify a native source interface
+
+The [canonical local-call fixture](native-call/scalar_call_fixture)
+was committed through MCP using the reference fixture in
+`draft/build/server/tests/bootstrap_scalar_lsc_e2e.py`. The fixture
+is a dependency-free v15 package bundle at snapshot
+`7effae873dc2be708a5853a98fbb73c61d5d22c76a055962727b6f34b2523dcb`.
+Select `scalar_call_fixture.compute` explicitly. Its caller uses an
+exact implementation and contract pin to call a checked subtraction
+helper, reverses the arguments, and adds one to the result.
+
+The native conformance runner expects these stage interfaces.
+
+| Stage | Arguments | Input and output |
+| --- | --- | --- |
+| Indexed reader | `TABLE ABSOLUTE_INDEX_PATH` | Canonical dump bytes on stdin, silent success |
+| Native selector | `ABSOLUTE_PACKAGE_DIRECTORY QUALIFIED_INTERFACE` | Admit the package and resolve the selected binding. Emit the admitted canonical function and signature fields in the existing little-endian observer format on stdout. |
+| Native projector | `project-call` | Receive those exact field bytes on stdin and emit LSC bytes on stdout. |
+| Native kernel | No arguments | Receive those exact LSC bytes on stdin and emit Rust on stdout. |
+
+Use a selector that verifies package identity and resolves the named
+binding in its selected version, and a generated LLMLang projector and
+kernel. A projector that accepts reader-observer bytes only does not
+provide the selector capability. The same generated executable can
+implement both projection and emission.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_e2e \
+  --reader "$indexed_reader" --selector "$native_selector" \
+  --projector "$native_projector" --kernel "$lsc_kernel" \
+  --interface scalar_call_fixture.compute \
+  --rustc "$rustc" --linker "$bootstrap_linker" \
+  --output "$work/native-source-evidence"
+```
+
+The runner records stage executable hashes, the canonical package file
+hashes, and the stdout and stdin hashes at each handoff. It repeats the
+native pipeline and compares the source, LSC, and Rust byte for byte.
+It also checks the result against the Rust fixture and runs the
+arithmetic oracle. The selector must return 1 with empty stdout for an
+absent interface and for a bundle whose manifest uses an unsupported
+wire profile.
+
+While native selection is unavailable, use `--components-only` and omit
+`--selector` and `--projector`. This mode checks the actual indexed
+reader and feeds a test control LSC stream to the actual kernel. Use the
+reader from the pinned indexed replay run and an LSC-capable kernel such
+as the Stage 0-built package at
+`f2d398a33bffc08c92998188fede858926249b6e`. The evidence scope is
+`native-source-components-only`. The full mode fails with
+`MissingNativeCapability` and creates no evidence when either native
+input stage is missing. The control stream is never read in full mode.
+Neither scope qualifies compiler self-compilation.
