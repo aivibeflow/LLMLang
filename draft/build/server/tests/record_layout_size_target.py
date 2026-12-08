@@ -1,6 +1,7 @@
 """Check that record size queries agree with a separate C compiler."""
 
 import os
+from pathlib import Path
 import subprocess
 
 from associated_operations_target import EDITION, PLAIN, function, publish_as, version
@@ -14,17 +15,19 @@ def check_record_layout_size(executable, root):
     fields = [{"name": "first", "type": "U8"}, {"name": "second", "type": "U32"}]
     query = f"{{ return size_of::<record::{owner}::Padded>(); }}"
     cases = [
-        (8, "", "", "UNSUPPORTED"),
-        (8, "", "linux", "UNSUPPORTED"),
-        (8, "x86_64", "", "UNSUPPORTED"),
-        (5, "x86_64", "linux", "REJECTED"),
-        (8, "x86_64", "linux", "VERIFIED"),
+        ("exact", 8, "x86_64", "linux", "VERIFIED"),
+        ("portable", 8, "", "", "UNSUPPORTED"),
+        ("os-only", 8, "", "linux", "UNSUPPORTED"),
+        ("arch-only", 8, "x86_64", "", "UNSUPPORTED"),
+        ("wrong-value", 5, "x86_64", "linux", "REJECTED"),
     ]
-    for size, arch, platform, status in cases:
+    # Warm a proof receipt for the exact size before submitting the same
+    # source and goal under insufficient scopes.
+    for version_name, size, arch, platform, status in cases:
         with server(executable, root) as client:
             workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "record", [
-                version("1"), PLAIN,
+                version(version_name), PLAIN,
                 {"op": "put_structure", "id": "record", "name": record, "parents": [], "fields": fields,
                  "copy_policy": "copyable"},
                 {"op": "bind_structure", "name": record, "structure": local("record"),
@@ -48,6 +51,9 @@ def check_record_layout_size(executable, root):
                 assert refused["verification"]["report"]["report"]["status"] == status, refused
             else:
                 package = client.call("commit_workspace", scope(candidate))
+                published = Path(package["package_path"])
+                historical_runs = (published / "verification_runs.dump").read_bytes()
+    assert (published / "verification_runs.dump").read_bytes() == historical_runs
     with server(executable, root) as client:
         for version_name, arch, platform in [("portable-linux", "", "linux"), ("portable-aarch64", "aarch64", "")]:
             workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
@@ -94,7 +100,6 @@ int main(void) { printf("%zu\\n", sizeof(struct Padded)); }
 
 if __name__ == "__main__":
     import sys
-    from pathlib import Path
     from tempfile import TemporaryDirectory
 
     with TemporaryDirectory() as directory:
