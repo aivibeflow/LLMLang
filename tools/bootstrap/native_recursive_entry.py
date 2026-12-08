@@ -25,9 +25,17 @@ AUTHENTICATED = ("command_main", "launch", "row_projector", "project_call", "lau
 
 
 class EntryAcceptance(Acceptance):
+    revision, tree, snapshot = ENTRY_REVISION, ENTRY_TREE, ENTRY_SNAPSHOT
+    scope = "isolated-authenticated-recursive-entry"
+    failure_scope = "failed-authenticated-recursive-entry"
+    suite_name = "bootstrap_scalar_recursive_entry_e2e"
+    reference_name = "entry"
+    measure_name = "measured_generations"
+    authenticated_roles = AUTHENTICATED
+
     def __init__(self, run, suite, reader, bundle, parent, rustc, linker, bwrap):
         super().__init__(run, suite, reader, bundle, rustc, linker, bwrap)
-        self.kernel_snapshot = ENTRY_SNAPSHOT
+        self.kernel_snapshot = self.snapshot
         self.parent = parent
         self.authenticated = {}
         self.authentication_calls = []
@@ -51,10 +59,10 @@ class EntryAcceptance(Acceptance):
             pins = dict(zip(("implementation_pin", "contract_pin", "signature_pin"), values, strict=True))
             pins["fields_sha256"] = sha256(native[name])
             self.observed[role] = pins
-            if role not in AUTHENTICATED:
+            if role not in self.authenticated_roles:
                 continue
             parent = role == "command_main"
-            snapshot = SNAPSHOT if parent else ENTRY_SNAPSHOT
+            snapshot = SNAPSHOT if parent else self.snapshot
             require(json.loads((Path(package) / "package.json").read_bytes())["snapshot_id"] == snapshot,
                     f"{role}: observer used a different package")
             bundle = self.parent if parent else self.bundle
@@ -102,6 +110,16 @@ class EntryAcceptance(Acceptance):
             binary, _ = self.build(f"program-{self.runtime_jobs}-O{level}", level, source)
             output = self.transport(binary).call(f"{binary.name}:runtime", binary)
             require(not output, "projected local-call program emitted output")
+
+    @staticmethod
+    def profile_arguments(parser):
+        pass
+
+    def prepare_host_inputs(self, args, receipts, tools):
+        return {}
+
+    def patch_suite(self, stack, entry, launcher):
+        pass
 
     def measure(self, original, work, prepared, entry_cases, requests, receipt):
         require(set(self.authenticated) == set(AUTHENTICATED), "expected five authenticated source roles")
@@ -193,14 +211,14 @@ class EntryAcceptance(Acceptance):
                     "pass two did not link the pass-one normal launcher")
 
 
-def prove(args, run):
+def prove(args, run, profile=EntryAcceptance):
     checkout = args.checkout.resolve(strict=True)
     bound = args.bundle_receipt.resolve(strict=True)
     parent_path = args.parent_bundle_receipt.resolve(strict=True)
     reader, bundle, prepared = verify_bundle(bound)
     _, parent, previous = verify_bundle(parent_path)
     require((prepared["kernel_revision"], prepared["kernel_tree"], prepared["kernel_snapshot"])
-            == (ENTRY_REVISION, ENTRY_TREE, ENTRY_SNAPSHOT), "unexpected entry source bundle")
+            == (profile.revision, profile.tree, profile.snapshot), "unexpected entry source bundle")
     require((previous["kernel_revision"], previous["kernel_tree"], previous["kernel_snapshot"])
             == (REVISION, TREE, SNAPSHOT), "unexpected parent source bundle")
     rustc, linker, z3, server, bwrap = (executable(path) for path in
@@ -211,7 +229,7 @@ def prove(args, run):
     require(all(prepared["host_tools"].get(str(path)) == tools[str(path)] for path in (rustc, linker, z3)),
             "host tools differ from the authenticated bundle receipt")
 
-    archive(checkout, ENTRY_REVISION, [Path("draft/build/server"),
+    archive(checkout, profile.revision, [Path("draft/build/server"),
                                       *(PACKAGES / name for name in (*DEPENDENCIES, KERNEL, "bootstrap_scalar_stdio"))],
             run.root)
     observer = run.root / "observer"
@@ -224,9 +242,10 @@ def prove(args, run):
     archive(checkout, REVISION, [PACKAGES / KERNEL], archived_parent)
     os.environ.update(RUSTC=str(rustc), Z3=str(z3), TMPDIR=str(run.root / "tmp"))
     sys.path.insert(0, str(run.root / "draft/build/server/tests"))
-    suite = importlib.import_module("bootstrap_scalar_recursive_entry_e2e")
+    suite = importlib.import_module(profile.suite_name)
+    entry = importlib.import_module("bootstrap_scalar_recursive_entry_e2e")
     launcher = importlib.import_module("bootstrap_scalar_recursive_launcher_e2e")
-    acceptance = EntryAcceptance(run, suite, reader, bundle, parent, rustc, linker, bwrap)
+    acceptance = profile(run, suite, reader, bundle, parent, rustc, linker, bwrap)
     upstream = run.root / "upstream.json"
     receipts = {str(path): digest(path) for path in (bound, parent_path)}
     seed = {"origin": "mcp_native_build"}
@@ -238,9 +257,11 @@ def prove(args, run):
             rust, stage0 = verify_seed(path, bound, {str(path): tools[str(path)] for path in (rustc, linker, z3)})
             builds = {}
             for level in (0, 3):
-                elf, builds[f"O{level}"] = acceptance.build(f"offline-entry-reference-O{level}", level, rust)
+                elf, builds[f"O{level}"] = acceptance.build(f"offline-{profile.reference_name}-reference-O{level}", level, rust)
                 acceptance.offline_seeds[level] = elf
             seed = {"origin": "offline_rust_stage0", "producer": stage0["producer"], "builds": builds}
+        acceptance.phase = "prepare-native-reference"
+        host_inputs = acceptance.prepare_host_inputs(args, receipts, tools)
         with ExitStack() as stack:
             def wrap(module, name, replacement):
                 original = getattr(module, name)
@@ -249,11 +270,12 @@ def prove(args, run):
             wrap(suite, "server", acceptance.server)
             wrap(suite, "first_generation", acceptance.observe_initial)
             wrap(suite, "prepare_producer", acceptance.observe_initial)
-            wrap(suite, "observe_functions", acceptance.observe_source)
-            wrap(launcher, "observe_functions", acceptance.observe_source)
+            for source in dict.fromkeys((suite, entry, launcher)):
+                wrap(source, "observe_functions", acceptance.observe_source)
             wrap(suite, "run_cases", acceptance.run_cases)
             wrap(suite, "kernel", acceptance.run_frame)
-            wrap(suite, "measured_generations", acceptance.measure)
+            wrap(suite, profile.measure_name, acceptance.measure)
+            acceptance.patch_suite(stack, entry, launcher)
             for name, implementation in (
                 ("extract_parent", lambda _: archived_parent / PACKAGES / KERNEL),
                 ("compile_rust", acceptance.link), ("run_rust", acceptance.run_program),
@@ -266,7 +288,7 @@ def prove(args, run):
             suite.main()
         require(acceptance.phase == "complete", "isolated entry measurement did not complete")
         require(not acceptance.offline_seeds or
-                all(item["request"].get("snapshot_id") != ENTRY_SNAPSHOT for item in acceptance.mcp_builds),
+                all(item["request"].get("snapshot_id") != profile.snapshot for item in acceptance.mcp_builds),
                 "MCP built the entry kernel despite offline mode")
         require(tools == {path: digest(Path(path)) for path in tools}, "host tools changed")
         require(receipts == {path: digest(Path(path)) for path in receipts}, "input receipt changed")
@@ -274,9 +296,10 @@ def prove(args, run):
         verify_bundle(parent_path)
         evidence = json.loads(upstream.read_bytes())
         evidence.update({
-            "scope": "isolated-authenticated-recursive-entry",
-            "source_revision": ENTRY_REVISION, "source_tree": ENTRY_TREE, "seed_production": seed,
+            "scope": profile.scope,
+            "source_revision": profile.revision, "source_tree": profile.tree, "seed_production": seed,
             "host_tools": tools, "receipts": receipts, "remaining_mcp_builds": acceptance.mcp_builds,
+            **host_inputs,
             "authenticated_fields": acceptance.authenticated, "authentication_invocations": acceptance.authentication_calls,
             "producer_invocations": acceptance.producer_calls,
             "isolated_invocations": acceptance.measured_calls, "actual_rust_links": run.commands,
@@ -287,7 +310,7 @@ def prove(args, run):
         return result
     except Exception as exc:
         failure = {
-            "scope": "failed-authenticated-recursive-entry", "phase": acceptance.phase,
+            "scope": profile.failure_scope, "phase": acceptance.phase,
             "error": f"{type(exc).__name__}: {exc}", "producer_invocations": acceptance.producer_calls,
             "authentication_invocations": acceptance.authentication_calls,
             "isolated_invocations": acceptance.measured_calls, "actual_rust_links": run.commands,
@@ -296,8 +319,8 @@ def prove(args, run):
         raise BootstrapError(f"{acceptance.phase}: {exc}\nFailure receipt: {run.root / 'failure.json'}") from exc
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(profile=EntryAcceptance, description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     for name in ("checkout", "bundle-receipt", "parent-bundle-receipt", "output", "server", "rustc", "z3",
                  "linker", "cargo-home"):
         parser.add_argument(f"--{name}", type=Path, required=True)
@@ -305,15 +328,16 @@ def main():
     parser.add_argument("--bwrap", type=Path, default=Path("/usr/bin/bwrap"))
     for name in ("bwrap-sha256", "linker-sha256"):
         parser.add_argument(f"--{name}", required=True)
+    profile.profile_arguments(parser)
     args = parser.parse_args()
     run = None
     try:
         run = Run(args.output.resolve(), args.cargo_home.resolve(strict=True))
-        print(prove(args, run))
+        print(prove(args, run, profile))
     except (BootstrapError, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         if run is not None and not (run.root / "failure.json").exists():
             (run.root / "failure.json").write_text(json.dumps({
-                "scope": "failed-authenticated-recursive-entry", "phase": "preflight", "error": str(exc),
+                "scope": profile.failure_scope, "phase": "preflight", "error": str(exc),
             }, indent=2) + "\n", encoding="utf-8")
         print(exc, file=sys.stderr)
         return 1

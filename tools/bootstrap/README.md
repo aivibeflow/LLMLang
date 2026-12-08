@@ -827,3 +827,137 @@ the v18 Rust twice and verifies the wrong-main-pin refusal. Pass its new
 receipt as `--offline-seed-receipt` to use the offline-linked reference
 kernel. The observer, stdio, and initial seed projections remain
 separately recorded preparation inputs.
+
+### Verify the two-leaf reduction in seed-only projectors
+
+Fetch the published reduction and prepare a new authenticated bundle with
+`bootstrap.native_source_bundle`. Keep the v16 validator bundle for the
+archived command entry.
+
+```sh
+git fetch --no-tags origin 59732e043ee8d20d2024aad8f5274ace8863fa15
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_bundle \
+  --checkout "$PWD" --output "$work/net-bundle" \
+  --kernel-revision 59732e043ee8d20d2024aad8f5274ace8863fa15 \
+  --kernel-snapshot ce0d0c0b10c25024a6aa918986f54020d49b12c745beb1ea5464ea5382ab7f8c \
+  --seed-receipt "$seed_receipt" --reader-build-receipt "$work/validator-bundle/bundle.json" \
+  --toolchain-bin "$rust_bin" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_offline_seed \
+  --checkout "$PWD" --bundle-receipt "$work/net-bundle/bundle.json" \
+  --output "$work/net-offline-seed" \
+  --reuse-stage0-receipt "$work/offline-seed/offline-seed.json" \
+  --cargo-home "$cargo_home" --cargo "$rust_bin/cargo" --rustc "$rust_bin/rustc" \
+  --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_net_projection \
+  --checkout "$PWD" --bundle-receipt "$work/net-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --offline-seed-receipt "$work/net-offline-seed/offline-seed.json" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-net-proof"
+```
+
+Use a fresh output directory for each command. The source reader verifies
+seven unchanged field streams, including `field_end` and the implementation
+of `lower_emitter`. The runner verifies the full Rust bytes passed to rustc,
+then ties the linked executable hashes to the actual confined invocations.
+The second producer links the first producer's `field_end` output. Each
+launcher links its own producer's `lower_emitter` output. The link controls
+require E0601 for a missing main and E0425 for each missing projector leaf.
+
+The receipt verifies 16 carried launcher projector modules and two
+producer-only functions, down from 18 and two. It reports host stdio,
+transport, toolchain, and runtime inputs separately. The offline seed emits
+the initial kernel Rust. Native observation and the host stdio archive can
+still use MCP during preparation. Both native reference kernels must be
+retired before the confined measurement.
+
+The O0 and O3 receipts compare assembled Rust, exit status, stdin, stdout,
+and stderr for each producer and launcher pass. They record the ELF hashes
+separately. This proof covers two regenerated leaves with 18 seed-only
+inputs still carried forward. Stage 2 requires rebuilding those inputs.
+
+To reuse the public v14 host archive, take the `stdio-archive.json` and
+sibling `libllmlang_native.rlib` produced by
+`stage0_v14_launcher produce-stdio` from
+`8cc39a975b95f1a127ab82bf705d8999884a68fb`. Add
+`--stdio-receipt "$work/v14-stdio/stdio-archive.json"` and
+`--stdio-receipt-sha256 "$stdio_receipt_sha256"` to the proof command.
+The runner compares the receipt's stdio and dependency files with the
+v19 checkout, checks the rustc and archive identities, and uses that
+archive for O3. O0 still builds its host archive during preparation.
+
+### Audit the v17 own-entry handoff against v19
+
+Use the saved O0 and O3 `own-launcher-*` ELFs and sibling Rust files
+from the published `5d822ec12cd68b41246c3ec0c2a05226d89fad86`
+gate. Keep the v19 proof's `producer-O3-2`, `compiler-O3-2`, and
+their sibling Rust files.
+
+```sh
+git fetch --no-tags origin 5d822ec12cd68b41246c3ec0c2a05226d89fad86 \
+  4f43fe264395233932d6cca431737b7cc0bc01de \
+  59732e043ee8d20d2024aad8f5274ace8863fa15
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_entry_handoff_audit \
+  --checkout "$PWD" --gate-receipt "$work/v17/recursive-entry-gate.json" \
+  --gate-sha256 "$v17_gate_sha256" \
+  --net-receipt "$work/isolated-net-proof/evidence.json" --net-sha256 "$net_receipt_sha256" \
+  --net-producer "$work/isolated-net-proof/producer-O3-2" \
+  --net-compiler "$work/isolated-net-proof/compiler-O3-2" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" > "$work/v17-v19-handoff.json"
+```
+
+The authenticated v17 row reproduces the command entry linked into both
+v17 launchers. The v19 second-pass producer accepts the authenticated
+v16 row and refuses v17. The rebuilt v19 launcher refuses both full-entry
+requests. These are compiler admission checks. The comparison records the
+v18 and v19 producer requests for each of the three projector modules.
+Only `field_end` has identical canonical fields and Rust across the two
+receipts. The guard and lowerer still have Stage 0 provenance in v19.
+The v17 runtime also carries a Stage 0 compiler library. The receipt
+lists its ABI wrappers, host stdio, and the audited runtime tools separately.
+
+### Verify the five portable scanners in v20
+
+Fetch the scan closure at `6c7230836efe64fe04c82072f04636be83942c6d`.
+Use the two-leaf proof's bundle and offline-seed commands with this
+revision and snapshot
+`755e858a96f93ea6d2457b91096e469887d3d8b6dfed1c8f491cb7d20451cd58`.
+Keep the v16 bundle and the successful v19 proof receipt.
+
+```sh
+git fetch --no-tags origin 6c7230836efe64fe04c82072f04636be83942c6d
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_portable_scanners \
+  --checkout "$PWD" --bundle-receipt "$work/scanner-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --offline-seed-receipt "$work/scanner-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-net-proof/evidence.json" \
+  --prior-net-sha256 "$net_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-scanner-proof"
+```
+
+The same optional host stdio receipt can supply O3 after its source and
+tool checks pass. The audit verifies `token`, `quoted`, `read_i32`,
+`operator`, and `parse_helper` against their authenticated v19 fields and
+Rust. Both v20 launchers link those five modules from their own producer.
+Each missing module triggers a separate link failure. The seed validator
+mode still admits the first three scanners and refuses the operator and
+helper parser. Both measured passes run the scanner boundary assertions
+and compare the producer, launcher, and scanner-probe Rust and process
+results across O0 and O3.
+
+The receipt accounts for the reduction from 18 to 13 seed-only compiler
+modules. It records host stdio, transport, runtime fixtures, and link
+inputs separately. ELF hashes identify individual builds. Stage 2 still
+requires rebuilding the carried inputs.

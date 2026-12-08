@@ -20,6 +20,12 @@ SNAPSHOT = "c8a8456aa79023aefa9f9afeacc8dcb8ed9ec326c83fd3aa5710c439a03aa81d"
 ENTRY_REVISION = "57235debb158ea330da22c98fd000dab9c65963a"
 ENTRY_TREE = "f9fa2ef90a388130792f174a2389d3cf370b0112"
 ENTRY_SNAPSHOT = "905cb366e50d90a924133b7a9da0a4282150ba2082ef124b0a5b1dd29eacba93"
+NET_REVISION = "59732e043ee8d20d2024aad8f5274ace8863fa15"
+NET_TREE = "4d07959ed478afec1c02c8f700e27b4964164a09"
+NET_SNAPSHOT = "ce0d0c0b10c25024a6aa918986f54020d49b12c745beb1ea5464ea5382ab7f8c"
+SCAN_REVISION = "6c7230836efe64fe04c82072f04636be83942c6d"
+SCAN_TREE = "176d76ea3403d72c343aedd25f74127fc6b9f1c9"
+SCAN_SNAPSHOT = "755e858a96f93ea6d2457b91096e469887d3d8b6dfed1c8f491cb7d20451cd58"
 PRODUCER_REVISION = "5a95f3af4a00548e2e7c38e25a858613a85eacc2"
 PRODUCER_TREE = "0c362ab7fd70b6cbef755b22215823e8d951055f"
 CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
@@ -33,10 +39,16 @@ def kernel_profile(proved):
     key = (proved["kernel_revision"], proved["kernel_tree"], proved["kernel_snapshot"])
     if key == (REVISION, TREE, SNAPSHOT):
         return BINDINGS
-    require(key == (ENTRY_REVISION, ENTRY_TREE, ENTRY_SNAPSHOT), "unsupported offline compiler kernel bundle")
-    return BINDINGS | {
-        "bootstrap_scalar.main": "c812750ee247cd3ed79af3f5acdff6216bfed686aff15e9242842e2e3d79690f",
+    entries = {
+        (ENTRY_REVISION, ENTRY_TREE, ENTRY_SNAPSHOT):
+            "c812750ee247cd3ed79af3f5acdff6216bfed686aff15e9242842e2e3d79690f",
+        (NET_REVISION, NET_TREE, NET_SNAPSHOT):
+            "2d73315b874ab8a06c888853065f1054c04448fb3ac8f26f7a5a3ea1511581d3",
+        (SCAN_REVISION, SCAN_TREE, SCAN_SNAPSHOT):
+            "3862ebbc2d32575c07d3bb73f795e5dd317a18865167c588aac463a4575c9caa",
     }
+    require(key in entries, "unsupported offline compiler kernel bundle")
+    return BINDINGS | {"bootstrap_scalar.main": entries[key]}
 
 
 def selection(bindings):

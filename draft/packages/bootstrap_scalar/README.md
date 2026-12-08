@@ -682,6 +682,74 @@ modules still require Stage 0. The stdio archive, transport, and
 Rust linker remain host inputs. A same-source Stage 2 rebuild and
 its shared parity suite remain unverified.
 
+## Regenerate the portable scanner group
+
+Package version 20 extends the existing entry producer to the unchanged
+canonical rows for `token`, `quoted`, `read_i32`, `operator`, and
+`parse_helper`. Calls within the scanner group use exact
+local implementation and contract pins. The group uses the existing
+byte scanner and bounded rewrites for slice length, scalar types, and
+pinned direct calls. The integer reader keeps its mutable byte slice
+and its original range and length checks. The producer requires the
+canonical row, scope, signature, contract, and linked snapshots before
+it emits Rust. The seed validator command also projects its existing
+token, quoted-hash, and integer scanners. The operator and helper
+parser still require the launcher projector command.
+
+| Compiler-owned modules | Previous cycle | This cycle |
+| --- | --- | --- |
+| Portable scanners | 5 Stage 0-only | 5 regenerated in each pass |
+| Other launcher dependencies | 11 Stage 0-only | 11 Stage 0-only |
+| Producer checker and lowerer | 2 Stage 0-only | 2 Stage 0-only |
+| Total Stage 0-only compiler modules | 18 | 13 |
+
+Both launcher passes link the regenerated scanner group after the
+Stage 0 copies and both seed executables are deleted. The existing
+test command covers the expanded group at O0 and O3. It compares the
+scanner Rust to the bytes previously emitted by the general projector,
+tests the scanner functions directly, and rejects a mutated call target,
+a mismatched signature, and a truncated row. Separate missing-symbol
+checks omit each scanner while preserving the earlier launcher and
+producer link controls. Reports still distinguish each generated
+module's producer from the host transport and linker inputs.
+
+## Regenerate the launcher projector group
+
+Package version 21 routes the ten remaining portable launcher
+projectors through the LLMLang entry producer. They reuse its source
+scanner, native scalar spelling, buffer operations, and exact call
+rewrites. The producer admits each row by its canonical body, scope,
+implementation, signature, contract, and dependency snapshots.
+
+The group covers validator and frame emission, guard parsing,
+offset and indexed-read projection, helper linkage and naming,
+normal launch projection, call projection, and caller parsing.
+Calls to the scanners use their existing local pins. Helper linkage
+calls the validator and emitter through their existing pins.
+The validator projector command keeps its existing allowlist.
+The launcher projector command accepts up to 98,304 input bytes
+to carry the expanded producer's canonical row. Other command
+limits stay as before.
+
+| Compiler-owned modules | Previous cycle | This cycle |
+| --- | --- | --- |
+| Portable launcher projectors | 10 Stage 0-only | 10 regenerated in each pass |
+| Row dispatcher and shared append implementation | 1 Stage 0-only | 1 Stage 0-only |
+| Producer checker and lowerer | 2 Stage 0-only | 2 Stage 0-only |
+| Total Stage 0-only compiler modules | 13 | 3 |
+
+The existing test command deletes both native seeds and the initial Rust
+for the regenerated projectors. Each pass compares their Rust with the
+bytes emitted by package version 20 and links the regenerated replacements.
+The omission controls check every new symbol and retain the existing
+missing-main and missing-field-reader cases. The two launchers then
+exercise validator, emitter, call, and normal-launch parity.
+
+The row dispatcher still owns two mode-specific lowering paths and the
+shared append implementation. The producer checker and lowerer still
+need an authenticated way to admit their own canonical rows. The
+measured cycle retains those three compiler-owned Stage 0 inputs.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.

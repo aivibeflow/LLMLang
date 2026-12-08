@@ -747,7 +747,9 @@ parameter order and result. For example,
 `(fd: I32, count: U64) -> I64` on this target. Use `null` for positions
 that keep their default types. The server checks signedness, width and
 parameter count against the provider and emits the same C spellings
-in the header. The `int_ptr`, `void_ptr`, and `const_void_ptr` aliases
+in the header. An explicit parameter name is rejected when it shadows
+a typedef needed by a later parameter in the C prototype.
+The `int_ptr`, `void_ptr`, and `const_void_ptr` aliases
 map `int *`, `void *`, and `const void *` to `CMutPtr<I32>`,
 `CMutPtr<U8>`, and `CConstPtr<U8>` respectively. The `off_t` alias
 requires `I64` and checks the signed 64-bit C type in the header.
@@ -949,7 +951,12 @@ data pointers. Use `Unit` for a C `void` result. For example,
 
 C imports and exports accept these types as arguments and results.
 The generated C header provides a function pointer typedef and checks
-its size and alignment. In LLMLang, `None` represents a null pointer.
+its size and alignment. Headers with callback typedefs declare the
+System V calling convention on both the typedefs and the exports,
+including scalar exports that C can pass back as callbacks. These
+headers require a Linux x86-64 System V LP64 target and a C compiler
+that supports the `sysv_abi` attribute.
+In LLMLang, `None` represents a null pointer.
 With `unsafe { c_invoke(callback, a, b) }`, the compiler evaluates the
 pointer and arguments once in source order. The result is `Some(value)`
 after the call or `None` for a null pointer.

@@ -743,11 +743,13 @@ impl Graph {
                 }
                 for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
                     if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
+                        super::state_contract::check_managed_role_mapping(self, &handle)?;
                         references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
                         references.pins.insert((Relation::Structure, "structures", handle.record));
                     }
                 }
                 if let Some(handle) = super::signature::managed_option_type(&signature.typed["result"])? {
+                    super::state_contract::check_managed_role_mapping(self, &handle)?;
                     references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
                     references.pins.insert((Relation::Structure, "structures", handle.record));
                 }
@@ -781,16 +783,17 @@ impl Graph {
                         &self.manifest, &row.function_signature_hash, &row.function_signature_content,
                     )?)?;
                 }
-                if matches!(
-                    relation,
-                    Relation::ProvidedContract
-                        | Relation::PublicContract
-                        | Relation::RequiredContract
-                ) {
-                    if let Row::Contract(contract) = &self.objects[target].row {
-                        if contract.contract_kind != "function" {
+                if let Row::Contract(contract) = &self.objects[target].row {
+                    match relation {
+                        Relation::ManagedDomain if contract.contract_kind != "domain" => {
+                            return Err(invalid("managed region reference requires a domain contract"));
+                        }
+                        Relation::ProvidedContract | Relation::PublicContract | Relation::RequiredContract
+                            if contract.contract_kind != "function" =>
+                        {
                             return Err(invalid("function reference requires a function contract"));
                         }
+                        _ => {}
                     }
                 }
                 outgoing.push(Edge { relation, target });
@@ -1123,4 +1126,102 @@ fn pin_str(value: &Value) -> Result<&str> {
     value
         .as_str()
         .ok_or_else(|| invalid("canonical IR pin must be a string"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state_contract::Kind;
+
+    #[test]
+    fn managed_signatures_preserve_exact_role_pins_on_import() {
+        let edition = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = Package::empty(Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let account = package.stage_structure(&serde_json::from_value(json!({
+            "name": "ledger.Account", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "amount", "type": "I64"}],
+        })).unwrap()).unwrap();
+        let peer = package.stage_structure(&serde_json::from_value(json!({
+            "name": "ledger.Peer", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "amount", "type": "I64"}],
+        })).unwrap()).unwrap();
+        assert_ne!(account, peer);
+        let ledger = package.stage_structure(&serde_json::from_value(json!({
+            "name": "ledger.Ledger", "parents": [], "copy_policy": "copyable",
+            "fields": [
+                {"name": "left", "type": {"struct_impl_hash": account}},
+                {"name": "right", "type": {"struct_impl_hash": account}},
+                {"name": "other", "type": {"struct_impl_hash": peer}},
+            ],
+        })).unwrap()).unwrap();
+        let domain = package.stage_state_contract(Kind::Domain, &serde_json::from_value(json!({
+            "compatibility": "runtime",
+            "roles": [
+                {"name": "source", "shape": {"struct_impl_hash": account}},
+                {"name": "destination", "shape": {"struct_impl_hash": account}},
+            ],
+        })).unwrap(), &[], &[]).unwrap();
+        let structure = package.stage_state_contract(Kind::Structure, &serde_json::from_value(json!({
+            "roles": [{"name": "self", "shape": {"fields": [{"path": ["amount"], "type": "I64"}]}}],
+        })).unwrap(), &[], &[]).unwrap();
+
+        let signature = |contract: &str| json!({
+            "parameters": [{"name": "region", "type": {"managed_region": {
+                "mode": "shared", "domain_contract_hash": contract,
+                "record": {"struct_impl_hash": ledger},
+                "role_mapping": {"source": "left", "destination": "right"},
+            }}}],
+            "result": "I64",
+        });
+
+        let directory = tempfile::tempdir().unwrap();
+        let mut valid = package.clone();
+        let valid_signature = valid.stage_function_signature(&signature(&domain)).unwrap();
+        let path = directory.path().join("valid");
+        crate::save(&path, &valid, Default::default()).unwrap();
+        let graph = load_graph(&path, &[edition], Default::default()).unwrap();
+        let pins = graph.get("function_signatures", &[&valid_signature]).unwrap();
+        assert!(pins.outgoing().any(|(relation, target)| {
+            relation == Relation::ManagedDomain && target.object().storage_key == domain
+        }));
+
+        let loaded = crate::load(&path, &[edition], Default::default()).unwrap();
+        assert_eq!(loaded.tables["function_signatures"], valid.tables["function_signatures"]);
+        Graph::from_package(&loaded).unwrap();
+        let roundtrip = directory.path().join("roundtrip");
+        crate::save(&roundtrip, &loaded, Default::default()).unwrap();
+        for file in ["function_signatures.dump", "function_signatures.index.json"] {
+            assert_eq!(std::fs::read(path.join(file)).unwrap(), std::fs::read(roundtrip.join(file)).unwrap());
+        }
+
+        let mut wrong = signature(&domain);
+        wrong["parameters"][0]["type"]["managed_region"]["role_mapping"]["destination"] = json!("other");
+        let mut invalid_factory = wrong["parameters"][0]["type"].clone();
+        invalid_factory["managed_region"]["mode"] = json!("owned");
+        let mut incomplete = signature(&domain);
+        incomplete["parameters"][0]["type"]["managed_region"]["role_mapping"] = json!({"source":"left"});
+        let mut extra = signature(&domain);
+        extra["parameters"][0]["type"]["managed_region"]["role_mapping"]["spare"] = json!("other");
+        for (label, typed, diagnostic) in [
+            ("wrong-contract-kind", signature(&structure), "managed region reference requires a domain contract"),
+            ("wrong-record-revision", wrong, "managed role destination requires its exact record revision"),
+            ("wrong-factory-revision", json!({"parameters": [], "result": {"option": invalid_factory}}),
+             "managed role destination requires its exact record revision"),
+            ("unmapped-role", incomplete, "unmapped managed role destination"),
+            ("unknown-role", extra, "unknown managed region role"),
+        ] {
+            let mut invalid = package.clone();
+            invalid.stage_function_signature(&typed).unwrap();
+            let path = directory.path().join(label);
+            crate::save(&path, &invalid, Default::default()).unwrap();
+            let error = load_graph(&path, &[edition], Default::default()).unwrap_err();
+            assert_eq!(error.to_string(), diagnostic, "{label}");
+            let raw = crate::load(&path, &[edition], Default::default()).unwrap();
+            assert_eq!(Graph::from_package(&raw).unwrap_err().to_string(), diagnostic, "{label}");
+        }
+    }
 }
