@@ -5,7 +5,7 @@ mod read_quota;
 
 use mediated_read::{
     read, Error, PartialReadError, ReadCompletion, ReadProgressError, ReadResult, ReadWaiter,
-    SyncReadProfile,
+    QueuedRead, SyncReadProfile,
 };
 use read_quota::{Denial, Ledger, ReadState, Scope, Usage};
 use std::io::{Cursor, ErrorKind, Read};
@@ -248,4 +248,32 @@ fn synchronous_delivery_keeps_the_destination_private_on_refusal_or_invalid_prog
         profile.read_into(Some(scope), Some(&grant), 3, &mut destination),
         Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
     );
+}
+
+#[test]
+fn dropping_a_queued_job_proves_no_provider_start() {
+    let (ledger, root, child, sibling) = fixture();
+    let queued = QueuedRead::new(&ledger, &child, 1, 3).unwrap();
+    assert!(matches!(
+        QueuedRead::new(&ledger, &sibling, 1, 3),
+        Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+    ));
+    drop(queued);
+    assert_usage(&ledger, &root, 0, 0);
+    assert!(matches!(
+        QueuedRead::new(&ledger, &child, 1, 3),
+        Err(Error::Recorded(ReadState::NeverStarted)),
+    ));
+}
+
+#[test]
+fn invalid_delegated_progress_disables_the_provider_without_a_charge() {
+    let (ledger, root, child, sibling) = fixture();
+    let queued = QueuedRead::new(&ledger, &child, 1, 3).unwrap();
+    assert!(matches!(queued.run(|| Ok(b"abcd".to_vec())), Err(Error::OversizedResult)));
+    assert_usage(&ledger, &root, 3, 0);
+    assert!(matches!(
+        QueuedRead::new(&ledger, &sibling, 1, 1),
+        Err(Error::Recorded(ReadState::Denied(Denial::ProviderViolation))),
+    ));
 }

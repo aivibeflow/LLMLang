@@ -443,3 +443,107 @@ fn managed_read_binding_follows_dispatch_and_cancelled_cleanup() {
     assert_eq!(retired, [0xa5; 1]);
     assert_eq!(calls.get(), 3);
 }
+
+#[test]
+fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
+    use managed_executor::{
+        task_cancel, task_cancel_new, task_completion, task_completion_wait,
+        task_run_cancellable_pair_i64, task_yield,
+    };
+    use mediated_read::{ManagedDelegatedRead, ManagedReadBinding, PartialReadError};
+    use std::io::ErrorKind;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{mpsc, Mutex};
+    use std::time::Duration;
+
+    let (release, blocked) = mpsc::channel();
+    let blocked = Mutex::new(blocked);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let provider_calls = calls.clone();
+    let dispatch_worker = std::thread::current().id();
+    let (root, profile) = ManagedDelegatedRead::new(5, move |maximum| {
+        assert_ne!(std::thread::current().id(), dispatch_worker);
+        let mut file = open_input();
+        if provider_calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            blocked.lock().unwrap().recv_timeout(Duration::from_secs(5)).unwrap();
+        } else {
+            let mut advance = [0; 4];
+            native_read(&mut file, &mut advance).unwrap();
+        }
+        let mut bytes = vec![0; maximum];
+        match native_read(&mut file, &mut bytes) {
+            Ok(count) => {
+                bytes.truncate(count);
+                Ok(bytes)
+            }
+            Err(error) => {
+                assert_eq!(error.cause, IoError::UnexpectedEof);
+                bytes.truncate(error.transferred);
+                Err(PartialReadError { cause: ErrorKind::UnexpectedEof, prefix: bytes })
+            }
+        }
+    });
+    let cancelled_scope = root.shared_child(5).unwrap();
+    let cancelled_totals = cancelled_scope.delivery_observer();
+    let sibling_scope = root.shared_child(5).unwrap();
+    let sibling_totals = sibling_scope.delivery_observer();
+    let owner = task_cancel_new();
+    let peer = task_cancel_new();
+    let outcome = task_run_cancellable_pair_i64(
+        &owner,
+        async {
+            let binding =
+                ManagedReadBinding::bind(task_completion(&owner).unwrap(), cancelled_scope).unwrap();
+            let result = profile.read(&binding, 1, 3).await;
+            panic!("cancelled wait delivered a result: {result:?}");
+        },
+        &peer,
+        async {
+            let binding =
+                ManagedReadBinding::bind(task_completion(&peer).unwrap(), sibling_scope).unwrap();
+            while calls.load(Ordering::SeqCst) == 0 {
+                task_yield().await;
+            }
+
+            let (_foreign_issuer, foreign_provider) = ManagedDelegatedRead::new(5, |_| {
+                panic!("foreign provider must not run");
+            });
+            assert_eq!(foreign_provider.read(&binding, 1, 3).await, Err(Error::ScopeMismatch));
+            assert_eq!(root.usage(), Usage { held: 3, spent: 0 });
+            assert_eq!(
+                profile.read(&binding, 1, 3).await,
+                Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+            );
+            assert!(task_cancel(&owner));
+            assert_eq!(
+                profile.read(&binding, 2, 3).await,
+                Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+            );
+            assert_eq!(root.usage(), Usage { held: 3, spent: 0 });
+            assert_eq!(root.observe_deliveries(), root_deliveries(0, 0));
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+            release.send(()).unwrap();
+            task_completion_wait(&task_completion(&owner).unwrap()).await;
+            assert_eq!(root.usage(), Usage { held: 0, spent: 0 });
+            assert_eq!(cancelled_totals.observe(), root_deliveries(0, 0));
+            let result = profile.read(&binding, 3, 3).await.unwrap();
+            assert_eq!(*result, Err(PartialReadError {
+                cause: ErrorKind::UnexpectedEof,
+                prefix: b"C".to_vec(),
+            }));
+            assert_eq!(
+                profile.read(&binding, 3, 3).await,
+                Err(Error::Recorded(ReadState::Delivered(1))),
+            );
+            23
+        },
+    ).unwrap();
+    assert_eq!((outcome.first, outcome.second), (None, Some(23)));
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(sibling_totals.observe(), root_deliveries(1, 1));
+    assert_eq!(root.observe_deliveries(), ReadObservation {
+        own: ReadTotals::default(),
+        subtree: ReadTotals { bytes: 1, operations: 1 },
+    });
+}

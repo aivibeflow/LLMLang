@@ -1,7 +1,9 @@
 //! ADR-057 quota settlement at logical result delivery.
 //! Internal provider entry points. Public reads continue to use their existing provider.
 
-use super::read_quota::{self, Admission, Ledger, ReadState, RunningRead, Scope, ScopeRetirement};
+use super::read_quota::{
+    self, Admission, Ledger, ReadState, Reservation, RunningRead, Scope, ScopeRetirement,
+};
 use std::io::ErrorKind;
 use std::sync::{Arc, Mutex, Weak};
 
@@ -24,6 +26,8 @@ pub(super) enum Error {
     ConflictingReceipt,
     OversizedResult,
     WaiterFinished,
+    #[cfg(all(test, llmlang_managed_read_fixture))]
+    OffloadUnavailable,
 }
 
 enum Phase {
@@ -68,14 +72,18 @@ pub(super) fn read(
     submit: impl FnOnce(ReadCompletion),
 ) -> Result<ReadWaiter, Error> {
     let running = admit(ledger, scope, invocation, maximum)?;
+    let (waiter, completion) = operation(ledger, running);
+    submit(completion);
+    Ok(waiter)
+}
+
+fn operation(ledger: &Arc<Ledger>, running: RunningRead) -> (ReadWaiter, ReadCompletion) {
     let operation = Arc::new(Operation {
         ledger: ledger.clone(),
         running,
         phase: Mutex::new(Phase::Waiting),
     });
-    let waiter = ReadWaiter(operation.clone());
-    submit(ReadCompletion(operation));
-    Ok(waiter)
+    (ReadWaiter(operation.clone()), ReadCompletion(operation))
 }
 
 fn admit(
@@ -84,18 +92,72 @@ fn admit(
     invocation: u64,
     maximum: usize,
 ) -> Result<RunningRead, Error> {
-    let reservation = match ledger
-        .reserve(scope, invocation, maximum as u64)
-        .map_err(Error::Quota)?
-    {
-        Admission::Granted(reservation) => reservation,
-        Admission::Recorded(state) => return Err(Error::Recorded(state)),
-    };
+    start_reserved(ledger, reserve(ledger, scope, invocation, maximum)?)
+}
+
+fn reserve(
+    ledger: &Ledger,
+    scope: &Scope,
+    invocation: u64,
+    maximum: usize,
+) -> Result<Reservation, Error> {
+    match ledger.reserve(scope, invocation, maximum as u64).map_err(Error::Quota)? {
+        Admission::Granted(reservation) => Ok(reservation),
+        Admission::Recorded(state) => Err(Error::Recorded(state)),
+    }
+}
+
+fn start_reserved(ledger: &Ledger, reservation: Reservation) -> Result<RunningRead, Error> {
     match ledger.start(&reservation) {
         Ok(running) => Ok(running),
         Err(error) => {
             ledger.abandon(&reservation).map_err(Error::Quota)?;
             Err(Error::Quota(error))
+        }
+    }
+}
+
+/// Holding a queued job reserves its whole path. Dropping the job before it
+/// reaches the worker proves the provider never received the start right.
+pub(super) struct QueuedRead {
+    ledger: Arc<Ledger>,
+    reservation: Option<Reservation>,
+}
+
+impl QueuedRead {
+    pub(super) fn new(
+        ledger: &Arc<Ledger>,
+        scope: &Scope,
+        invocation: u64,
+        maximum: usize,
+    ) -> Result<Self, Error> {
+        let reservation = reserve(ledger, scope, invocation, maximum)?;
+        Ok(Self { ledger: ledger.clone(), reservation: Some(reservation) })
+    }
+
+    pub(super) fn run(mut self, provider: impl FnOnce() -> ReadResult) -> Result<ReadWaiter, Error> {
+        let running = start_reserved(&self.ledger, self.reservation.take().unwrap())?;
+        let (waiter, completion) = operation(&self.ledger, running);
+        let receipt = completion.terminal(provider());
+        let delivered = result_len(&receipt.result);
+        if delivered > completion.maximum() {
+            // A typed provider result outside its bound disables admission.
+            // Keep the hold because the provider's strict guarantee failed.
+            assert_eq!(
+                self.ledger.confirm(&completion.0.running, delivered),
+                Err(read_quota::Error::ProviderViolation),
+            );
+            return Err(Error::OversizedResult);
+        }
+        completion.complete(&receipt)?;
+        Ok(waiter)
+    }
+}
+
+impl Drop for QueuedRead {
+    fn drop(&mut self) {
+        if let Some(reservation) = self.reservation.take() {
+            self.ledger.abandon(&reservation).expect("queued read owns its unstarted reservation");
         }
     }
 }
@@ -268,6 +330,50 @@ impl ManagedReadBinding {
     {
         Self::check_task(&self.task)?;
         profile.read_into(Some(self.issuer.scope()), Some(&self.grant), invocation, destination)
+    }
+}
+
+/// The test host binds this provider to its own ledger. Worker completion
+/// supplies a typed receipt, while only the originating task can deliver it.
+#[cfg(all(test, llmlang_managed_read_fixture))]
+pub(super) struct ManagedDelegatedRead<P> {
+    ledger: Arc<Ledger>,
+    provider: Arc<P>,
+}
+
+#[cfg(all(test, llmlang_managed_read_fixture))]
+impl<P: Fn(usize) -> ReadResult + Send + Sync + 'static> ManagedDelegatedRead<P> {
+    pub(super) fn new(ceiling: u64, provider: P) -> (SyncReadIssuer, Self) {
+        let (ledger, scope) = Ledger::new(ceiling);
+        let ledger = Arc::new(ledger);
+        let profile = Self { ledger: ledger.clone(), provider: Arc::new(provider) };
+        (SyncReadIssuer::new(ledger, scope), profile)
+    }
+
+    pub(super) async fn read(
+        &self,
+        binding: &ManagedReadBinding,
+        invocation: u64,
+        maximum: usize,
+    ) -> Result<Arc<ReadResult>, Error> {
+        ManagedReadBinding::check_task(&binding.task)?;
+        if !Arc::ptr_eq(&self.ledger, &binding.issuer.ledger) {
+            return Err(Error::ScopeMismatch);
+        }
+        let job = QueuedRead::new(&self.ledger, &binding.grant.scope, invocation, maximum)?;
+        let provider = self.provider.clone();
+        let receipt = Arc::new(Mutex::new(None));
+        let worker_receipt = receipt.clone();
+        crate::managed_executor::task_offload_i64(move || {
+            let result = job.run(|| provider(maximum));
+            *worker_receipt.lock().unwrap() = Some(result);
+            0i64
+        }).await.ok_or(Error::OffloadUnavailable)?;
+
+        // On cancellation the executor drops this future without polling it
+        // again. Dropping the ready waiter records discard, not delivery.
+        let mut waiter = receipt.lock().unwrap().take().expect("offload published its receipt")?;
+        Ok(waiter.try_take()?.expect("worker receipt is ready"))
     }
 }
 
