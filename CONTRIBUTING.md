@@ -37,3 +37,12 @@ Markdown for valid UTF-8 text. New, removed, renamed, or mode-changed
 files, edits outside the allowlist, uncertain classification, pushes to
 `main`, and manual runs run the full suites. In particular, package,
 toolchain, workflow, and test fixture edits do not skip regressions.
+
+## Optional process-case CI
+
+The independent **LLMLang process cases (optional)** workflow runs
+end-to-end `process_case` checks on relevant pull requests and can also
+be dispatched manually. Its result remains visible but does not gate
+merging. Formal contract checks and the native runtime tests remain in
+required CI. This does not change `verify_workspace` or
+`commit_workspace` behavior when process cases are declared.
