@@ -632,6 +632,21 @@ mod __llmlang_local_tasks {
         task: usize,
     }
 
+    #[cfg(all(test, llmlang_managed_read_fixture))]
+    impl TaskCompletion {
+        // The queue and slot identify a task lifetime independently of the
+        // worker, dispatch generation, or user fiber-local state.
+        #[inline(never)]
+        pub(crate) fn matches_current_task(&self) -> Option<bool> {
+            if FOREIGN.get() {
+                return None;
+            }
+            // The active guard keeps the context alive through frame cleanup.
+            let current = unsafe { ACTIVE_TASK.get()?.as_ref() };
+            Some(self.task == current.task && Arc::ptr_eq(&self.queue, &current.queue))
+        }
+    }
+
     #[derive(Debug, Eq, PartialEq)]
     pub enum FiberCompletionWaitOutcome {
         Ready,

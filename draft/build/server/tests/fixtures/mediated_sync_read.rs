@@ -339,3 +339,107 @@ fn cancelled_managed_owner_retires_the_grant_before_peer_completion_wait_returns
     assert_eq!((outcome.first, outcome.second), (None, Some(17)));
     assert_eq!(observer.observe(), root_deliveries(2, 1));
 }
+
+
+#[test]
+fn managed_read_binding_follows_dispatch_and_cancelled_cleanup() {
+    use managed_executor::{
+        task_cancel, task_cancel_new, task_completion, task_completion_wait,
+        task_run_cancellable_pair_i64, task_run_pair_i64, task_yield,
+    };
+    use mediated_read::ManagedReadBinding;
+    use std::cell::RefCell;
+    use std::future::pending;
+
+    struct Cleanup<F: FnOnce()>(Option<F>);
+    impl<F: FnOnce()> Drop for Cleanup<F> {
+        fn drop(&mut self) {
+            self.0.take().unwrap()();
+        }
+    }
+
+    let owner = task_cancel_new();
+    let peer = task_cancel_new();
+    let mut input = open_input();
+    let calls = Cell::new(0);
+    let (issuer, profile) = SyncReadProfile::new(8, |staging: &mut [u8]| {
+        calls.set(calls.get() + 1);
+        native_read(&mut input, staging)
+    });
+    let profile = RefCell::new(profile);
+    let scope = issuer.scope().clone();
+    let raw_grant = issuer.issue(&scope).unwrap();
+    let totals = issuer.delivery_observer();
+    let binding = RefCell::new(None::<ManagedReadBinding>);
+    let resumed = Cell::new(false);
+    let owner_outcome = task_run_cancellable_pair_i64(
+        &owner,
+        async {
+            let current = task_completion(&owner).unwrap();
+            *binding.borrow_mut() = Some(ManagedReadBinding::bind(current, issuer).unwrap());
+            let _cleanup = Cleanup(Some(|| {
+                let owned = binding.borrow_mut().take().unwrap();
+                let mut tail = [0xa5; 2];
+                assert_eq!(owned.read_into(&mut profile.borrow_mut(), 3, &mut tail), Ok(Ok(2)));
+                assert_eq!(&tail, b"BC");
+            }));
+
+            let mut first = [0xa5; 2];
+            assert_eq!(
+                binding.borrow().as_ref().unwrap().read_into(&mut profile.borrow_mut(), 1, &mut first),
+                Ok(Ok(2)),
+            );
+            assert_eq!(&first, b"\x00\xff");
+            task_yield().await;
+            let mut next = [0xa5; 1];
+            assert_eq!(
+                binding.borrow().as_ref().unwrap().read_into(&mut profile.borrow_mut(), 2, &mut next),
+                Ok(Ok(1)),
+            );
+            assert_eq!(&next, b"A");
+            resumed.set(true);
+            pending::<i64>().await
+        },
+        &peer,
+        async {
+            let mut rejected = [0xa5; 2];
+            let calls_before = calls.get();
+            assert_eq!(
+                binding.borrow().as_ref().unwrap().read_into(&mut profile.borrow_mut(), 1, &mut rejected),
+                Err(Error::ScopeMismatch),
+            );
+            assert_eq!(rejected, [0xa5; 2]);
+            assert_eq!(calls.get(), calls_before);
+
+            while !resumed.get() {
+                task_yield().await;
+            }
+            let completion = task_completion(&owner).unwrap();
+            assert!(task_cancel(&owner));
+            task_completion_wait(&completion).await;
+            assert!(binding.borrow().is_none());
+            assert_eq!(totals.observe(), root_deliveries(5, 3));
+            19
+        },
+    ).unwrap();
+    assert_eq!((owner_outcome.first, owner_outcome.second), (None, Some(19)));
+
+    let owner_identity = task_completion(&owner).unwrap();
+    assert_eq!(owner_identity.matches_current_task(), None);
+    assert!(task_run_pair_i64(
+        async {
+            // The same slot number in another executor run is unrelated.
+            assert_eq!(owner_identity.matches_current_task(), Some(false));
+            0
+        },
+        async { 0 },
+    ).is_some());
+
+    let mut retired = [0xa5; 1];
+    assert_eq!(
+        profile.borrow_mut().read_into(Some(&scope), Some(&raw_grant), 4, &mut retired),
+        Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
+    );
+    assert_eq!(retired, [0xa5; 1]);
+    assert_eq!(calls.get(), 3);
+}

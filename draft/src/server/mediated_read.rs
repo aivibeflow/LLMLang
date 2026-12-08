@@ -229,6 +229,48 @@ impl<P> SyncReadProfile<P> {
     }
 }
 
+/// The hosted test profile supplies the already-admitted scope owner and the
+/// executor's identity. Provider registration remains a deployment decision.
+#[cfg(all(test, llmlang_managed_read_fixture))]
+pub(super) struct ManagedReadBinding {
+    task: crate::managed_executor::TaskCompletion,
+    issuer: SyncReadIssuer,
+    grant: SyncReadGrant,
+}
+
+#[cfg(all(test, llmlang_managed_read_fixture))]
+impl ManagedReadBinding {
+    pub(super) fn bind(
+        task: crate::managed_executor::TaskCompletion,
+        issuer: SyncReadIssuer,
+    ) -> Result<Self, Error> {
+        Self::check_task(&task)?;
+        let grant = issuer.issue(issuer.scope())?;
+        Ok(Self { task, issuer, grant })
+    }
+
+    fn check_task(task: &crate::managed_executor::TaskCompletion) -> Result<(), Error> {
+        match task.matches_current_task() {
+            Some(true) => Ok(()),
+            Some(false) => Err(Error::ScopeMismatch),
+            None => Err(Error::ScopeUnavailable),
+        }
+    }
+
+    pub(super) fn read_into<P, E>(
+        &self,
+        profile: &mut SyncReadProfile<P>,
+        invocation: u64,
+        destination: &mut [u8],
+    ) -> Result<Result<usize, ReadProgressError<E>>, Error>
+    where
+        P: FnMut(&mut [u8]) -> Result<usize, ReadProgressError<E>>,
+    {
+        Self::check_task(&self.task)?;
+        profile.read_into(Some(self.issuer.scope()), Some(&self.grant), invocation, destination)
+    }
+}
+
 fn result_len(result: &ReadResult) -> u64 {
     result
         .as_ref()
