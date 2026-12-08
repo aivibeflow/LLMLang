@@ -240,6 +240,15 @@ index, then checks every record digest and offset against that index.
 Changing a row and recomputing its identity, frame digest, and index
 cannot replace the release pins.
 
+The catalog authenticates the four v15 structure declarations and four
+structure types in stdlib 0.9.41. The same check is available as
+`reader stdlib-structures PACKAGE SNAPSHOT`. It recomputes each shape,
+type, and declaration identity, including a declaration's derived type
+pin. The supported declarations are record fields with the released scalar
+or enum constant member types and the single Linux file descriptor resource
+shape. The reader pins both released indexes and checks that the legacy
+structure layout table is empty.
+
 A silent status 0 reports that these checks passed. Status 1 reports an
 unsupported profile or a mismatch, and status 2 reports a missing or
 unreadable input. Full dependency closure still requires authenticating the
@@ -312,3 +321,9 @@ The stdlib record regression independently encodes the five released
 constants and 31 rules and matches every frame digest and saved index.
 It rejects a modified enum and a modified rule after their identities,
 frame digests, and indexes have been recomputed.
+
+
+The structure regression independently re-encodes the four declarations
+and their types and matches their frame digests and indexes. It separately
+rejects a renamed declaration and a changed member type with recomputed
+identities, frame digests, and indexes.

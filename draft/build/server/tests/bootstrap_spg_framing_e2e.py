@@ -938,6 +938,107 @@ def check_stdlib_records(artifact, expected, work):
              args=("stdlib-records", changed_rule, expected))
 
 
+def stdlib_structure_hash(domain, value):
+    canonical = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(domain.encode("ascii") + b"\0" + b"2.5.8.1.1\0" + canonical).hexdigest()
+
+
+def stdlib_structure_records(declaration):
+    fields = []
+    types = []
+    wire_fields = []
+    for field in declaration["fields"]:
+        kind = field["kind"]
+        if "scalar" in kind:
+            value = kind["scalar"]
+            wire = protobuf_field(1, value.encode("ascii"))
+        else:
+            value = {"constant_hash": kind["constantHash"]}
+            wire = protobuf_field(4, kind["constantHash"].encode("ascii"))
+        fields.append({"name": field["name"], "type": value})
+        types.append(value)
+        wire_fields.append(wire)
+
+    shape = stdlib_structure_hash("llmlang-structure-shape/v1", ["struct", types])
+    type_hash = stdlib_structure_hash("llmlang-structure-type/v2", [shape, types])
+    logical = {"name": declaration["name"], "fields": fields, "parents": [],
+               "copy_policy": declaration["copyPolicy"]}
+    raw = protobuf_field(1, declaration["name"].encode("utf-8"))
+    for field, member in zip(fields, wire_fields, strict=True):
+        raw += protobuf_field(2, protobuf_field(1, field["name"].encode("utf-8")) + protobuf_field(2, member))
+    raw += protobuf_field(4, logical["copy_policy"].encode("ascii"))
+    if "resource" in declaration:
+        logical["cleanup"] = declaration["cleanup"]
+        logical["resource"] = declaration["resource"]
+        resource = declaration["resource"]
+        raw += protobuf_field(6, declaration["cleanup"].encode("ascii"))
+        raw += protobuf_field(7, protobuf_field(1, resource["field"].encode("ascii"))
+                             + protobuf_field(2, resource["profile"].encode("ascii")))
+    impl = stdlib_structure_hash("llmlang-structure-declaration/v1", [type_hash, logical])
+    type_row = {"aggregate_kind": "struct", "identity_hash": shape,
+                "ordered_member_types": types, "type_hash": type_hash}
+    declaration_row = {"canonical_declaration": logical, "struct_impl_hash": impl, "type_hash": type_hash}
+    type_raw = protobuf_field(2, type_hash.encode("ascii")) + protobuf_field(3, shape.encode("ascii"))
+    type_raw += protobuf_field(4, b"struct") + b"".join(protobuf_field(5, member) for member in wire_fields)
+    decl_raw = protobuf_field(2, impl.encode("ascii")) + protobuf_field(3, type_hash.encode("ascii"))
+    decl_raw += protobuf_field(5, raw)
+    type_frame = frame(literal(type_raw), len(type_raw), digest=canonical_row_digest(type_hash, type_row))
+    decl_frame = frame(literal(decl_raw), len(decl_raw), digest=canonical_row_digest(impl, declaration_row))
+    return (impl, decl_frame), (type_hash, type_frame)
+
+
+def check_stdlib_structures(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    run_case(artifact, "pinned stdlib structures and types", b"", 0,
+             args=("stdlib-structures", package, expected))
+    run_case(artifact, "wrong requested structure snapshot", b"", 1,
+             args=("stdlib-structures", package, "0" * 64))
+    run_case(artifact, "missing requested structure snapshot", b"", 1,
+             args=("stdlib-structures", package))
+
+    declarations = json.loads((package / "structures.json").read_bytes())
+    types = json.loads((package / "structure_types.json").read_bytes())
+    assert len(declarations) == 4 and len(types) == 4
+    decl_frames = {}
+    type_frames = {}
+    for row in declarations:
+        (impl, decl_frame), (type_hash, type_frame) = stdlib_structure_records(row["canonicalDeclaration"])
+        assert (impl, type_hash) == (row["structImplHash"], row["typeHash"])
+        decl_frames[impl] = decl_frame
+        type_frames[type_hash] = type_frame
+    assert set(type_frames) == {row["typeHash"] for row in types}
+    for table, records in (("structures", decl_frames), ("structure_types", type_frames)):
+        saved = frames((package / f"{table}.dump").read_bytes())
+        assert [records[key][8:40] for key in sorted(records)] == [frame[8:40] for frame in saved]
+        assert (package / f"{table}.index.json").read_bytes() == index_bytes(projected_index(saved))
+        for key, saved_frame in zip(sorted(records), saved, strict=True):
+            records[key] = saved_frame
+
+    changed_decl = work / "stdlib-structure-change"
+    shutil.copytree(package, changed_decl)
+    row = next(row for row in declarations if row["canonicalDeclaration"]["name"] == "stdlib.TransferError")
+    original = row["canonicalDeclaration"]
+    renamed = {**original, "name": "stdlib.ChangedTransferError"}
+    (impl, encoded), (type_hash, _) = stdlib_structure_records(renamed)
+    assert impl != row["structImplHash"] and type_hash == row["typeHash"]
+    del decl_frames[row["structImplHash"]]
+    decl_frames[impl] = encoded
+    replace_table(changed_decl, "structures", [decl_frames[key] for key in sorted(decl_frames)])
+    run_case(artifact, "rehashed declaration and index cannot replace release", b"", 1,
+             args=("stdlib-structures", changed_decl, expected))
+
+    changed_type = work / "stdlib-type-change"
+    shutil.copytree(package, changed_type)
+    fields = [{**original["fields"][0]}, {"name": "transferred", "kind": {"scalar": "I32"}}]
+    _, (type_hash, encoded) = stdlib_structure_records({**original, "fields": fields})
+    assert type_hash != row["typeHash"] and type_hash not in type_frames
+    del type_frames[row["typeHash"]]
+    type_frames[type_hash] = encoded
+    replace_table(changed_type, "structure_types", [type_frames[key] for key in sorted(type_frames)])
+    run_case(artifact, "rehashed shape and type with a valid index cannot replace release", b"", 1,
+             args=("stdlib-structures", changed_type, expected))
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -1019,6 +1120,12 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "stdlib-rule-change" / f"contract_rules.{suffix}",
                         bundle / "stdlib" / f"contract_rules.{suffix}")
     run_case(artifact, "valid catalog with changed stdlib rule", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"contract_rules.{suffix}",
+                        bundle / "stdlib" / f"contract_rules.{suffix}")
+        shutil.copyfile(work / "stdlib-type-change" / f"structure_types.{suffix}",
+                        bundle / "stdlib" / f"structure_types.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib type", b"", 1, args=args)
 
 
 def main():
@@ -1050,6 +1157,7 @@ def main():
                 check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
                 check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 check_stdlib_records(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                check_stdlib_structures(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
