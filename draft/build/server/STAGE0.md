@@ -30,9 +30,59 @@ Rust optimization levels. The scalar `try_arithmetic` profile emits
 `Option` with overflow mapped to `None`. Find an export's Rust symbol
 by prefixing its selected implementation hash with `llmlang_source_`.
 
-The profile rejects executable entry points, imported packages, foreign
-calls and exports, constants, records, and proof-dependent lowering
-such as `total_scalar`. The emitted code uses the existing native runtime
-definitions. This prototype implements the host translation step of
-Stage 0. Building a compiler authored in LLMLang and replaying its
-output are separate Stage 1 and Stage 2 milestones.
+The library profile rejects foreign imports and exports, local constants and
+records, and proof-dependent lowering such as `total_scalar`.
+
+## Translate the compiler kernel
+
+The executable profile uses the existing hosted Linux x86-64 Rust backend.
+It admits one ordinary `main` binding and safe synchronous local source.
+It uses the checked-in `builtin`, `syscalls`, and `stdlib` snapshots and
+the normal native graph validation and verification gates. Provide Z3 4.13.3
+through the `Z3` environment variable or on `PATH` for the native build's
+byte-sequence checks.
+
+For the compiler kernel, prepare a directory with copies of the four
+canonical SPG directories and a file named `stage0-bundle.json`.
+All paths in the index are relative to the bundle and must resolve within it.
+Use the root package's snapshot ID from its `package.json`. Keep system
+snapshots in dependency order.
+
+```json
+{
+  "profile": "llmlang.stage0.linux-x86_64.v1",
+  "package": {
+    "path": "bootstrap_scalar",
+    "snapshot_id": "c95714c74986c4e26be49b15fcc712f501fdf3ca4eb3dc4f6c0d6d2dceac3fae"
+  },
+  "dependencies": [
+    {
+      "path": "builtin",
+      "snapshot_id": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f"
+    },
+    {
+      "path": "syscalls",
+      "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+    },
+    {
+      "path": "stdlib",
+      "snapshot_id": "8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c"
+    }
+  ]
+}
+```
+
+Pass the absolute bundle directory as the single CLI argument. The generated
+Rust uses the hosted Rust linker and standard library.
+
+```sh
+draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/bundle > stage1.rs
+rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu -C overflow-checks=yes stage1.rs -o stage1
+python3 -B draft/build/server/tests/stage0_kernel_e2e.py draft/build/server/target/debug/llmlang-stage0
+```
+
+The compiled kernel takes experimental LS1 records on stdin and emits Rust
+on stdout. To rebuild itself in Stage 2, it needs package and snapshot
+admission, binding and dependency resolution, and lowering for its own
+function calls, branches, loops, slices, byte buffers, and I/O. Its current
+LS1 instruction set covers straight-line checked scalar arithmetic.

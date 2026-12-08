@@ -2846,6 +2846,23 @@ pub(super) struct Output {
 }
 
 impl Output {
+    pub(super) fn require_stage0_executable(&self) -> Result<()> {
+        if self.executable
+            && !self.freestanding
+            && self.imports.is_empty()
+            && !self.hosted_errno
+            && !self.host_threads
+            && !self.local_tasks
+            && !self.stackful
+        {
+            return Ok(());
+        }
+        Err(ServerError::new(
+            "UnsupportedProfile",
+            "Stage 0 requires a hosted executable with no additional native link inputs",
+        ))
+    }
+
     pub(super) fn require_independent_runtime(&self) -> Result<()> {
         if self.freestanding {
             return Ok(());

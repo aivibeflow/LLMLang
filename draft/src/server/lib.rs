@@ -2394,6 +2394,10 @@ impl Server {
 
     fn import(&mut self, path: &Path) -> Result<Value> {
         let (program, id) = Self::load_snapshot(path)?;
+        self.import_snapshot(program, id)
+    }
+
+    fn import_snapshot(&mut self, program: Program, id: String) -> Result<Value> {
         self.package_path(&program)?;
         self.check_binding_version(&program, &id)?;
         run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
