@@ -1,4 +1,4 @@
-"""Build the pinned native provider path and check the own-guard CLI."""
+"""Build the pinned native provider path and check a selected compiler function."""
 
 import argparse
 import io
@@ -18,7 +18,10 @@ from bootstrap_conformance import (
 
 SEED = "24ae2b77297e7eb0850f3a073db3b93af08218c4"
 KERNEL_SNAPSHOT = "35207dc22dadfe56ed3e42f3ed7f700aa4b56acdbb957261a4814071a887378f"
+RECORD_KERNEL = "48c793df5118ff3bed47aa225bf1f6e8e8f18db7"
+RECORD_KERNEL_SNAPSHOT = "9d791282ea7ed870f1ca49fc8221ea0122ce832d09c1159bbbc4b7afca2708cd"
 FIXTURE = Path(__file__).resolve().with_name("provider-guard")
+RECORD_FIXTURE = FIXTURE.with_name("provider-record")
 TOOLS = FIXTURE.parents[1]
 
 
@@ -71,14 +74,18 @@ def verify_receipt(receipt, pins, package, reader, kernel, rust):
             "resolved pins differ")
     require(commands[3]["stdout_sha256"] == pins["fields_sha256"] == commands[4]["stdin_sha256"],
             "exported fields differ from the projector input or fixture")
-    require(commands[4]["stdout_sha256"] == commands[5]["stdin_sha256"], "kernel LSX input differs")
+    lsx_hash = commands[4]["stdout_sha256"]
+    require(lsx_hash == commands[5]["stdin_sha256"], "kernel LSX input differs")
+    if "lsx_sha256" in pins:
+        require(lsx_hash == pins["lsx_sha256"], "kernel LSX bytes differ from fixture")
     require(commands[5]["stdout_sha256"] == sha256(rust) == pins["rust_sha256"],
             "kernel Rust output differs")
 
 
 def reuse_seed(receipt_path, sources, tools, output):
     receipt = json.loads(receipt_path.read_bytes())
-    require(receipt["scope"] in ("verified-missing-provider-export", "native-guard-provider-proof")
+    require(receipt["scope"] in ("verified-missing-provider-export", "native-guard-provider-proof",
+                                 "native-record-offset-provider-proof")
             and receipt["seed_revision"] == SEED, "seed receipt uses a different proof scope or revision")
     require(receipt["host_tools"] == tools, "seed receipt uses different host tools")
     old_sources = receipt["source_inputs"][str(receipt_path.parent / "sources")]
@@ -98,18 +105,19 @@ def reuse_seed(receipt_path, sources, tools, output):
     return {"path": str(receipt_path), "sha256": digest(receipt_path)}
 
 
-def check_driver(run, reader, kernel, rustc, linker, expect_missing):
-    pins = json.loads((FIXTURE / "pins.json").read_bytes())
-    package = FIXTURE / "package"
+def check_driver(run, reader, kernel, rustc, linker, expect_missing, fixture=FIXTURE):
+    pins = json.loads((fixture / "pins.json").read_bytes())
+    package = fixture / "package"
+    name = "record-offset" if fixture == RECORD_FIXTURE else "guard"
     argv = [sys.executable, "-B", "-m", "bootstrap.native_package_to_rust",
-            "--reader", reader, "--kernel", kernel,
-            "--fields-sha256", pins["fields_sha256"]]
+            "--reader", reader, "--kernel", kernel]
     run.environment["PYTHONPATH"] = str(TOOLS)
 
-    def invoke(label, *, snapshot=None, interface=None, signature=None, error=None):
+    def invoke(label, *, snapshot=None, interface=None, signature=None, fields_sha256=None, error=None):
         receipt = run.root / f"{label}.json"
         result = run.command(label, *argv, "--snapshot-id", snapshot or pins["snapshot_id"],
                              "--signature-pin", signature or pins["signature_pin"],
+                             "--fields-sha256", fields_sha256 or pins["fields_sha256"],
                              "--evidence", receipt, package, interface or pins["interface"],
                              exit_status=int(error is not None))
         if error is not None:
@@ -121,15 +129,18 @@ def check_driver(run, reader, kernel, rustc, linker, expect_missing):
         return result.stdout
 
     invoke("wrong-snapshot", snapshot="0" * 64, error=b"snapshot: exited with status 1\n")
-    invoke("absent-interface", interface="scalar_own_guard_fixture.absent",
+    invoke("absent-interface", interface=pins["interface"].rsplit(".", 1)[0] + ".absent",
            error=b"resolve: exited with status 1\n")
     if expect_missing:
         invoke("missing-export", error=b"FieldExportUnavailable:")
         return "verified-missing-provider-export"
 
-    first = invoke("guard")
-    repeated = invoke("guard-repeat")
-    require(first == repeated, "native guard output is not repeatable")
+    first = invoke(name)
+    repeated = invoke(f"{name}-repeat")
+    require(first == repeated, "native Rust output is not repeatable")
+    if fixture == RECORD_FIXTURE:
+        invoke("wrong-fields", fields_sha256="0" * 64,
+               error=b"selected-fields: bytes differ from declared SHA-256\n")
     invoke("wrong-signature", signature="0" * 64, error=b"FieldExportUnavailable:")
     for label, impl, contract in (
         ("wrong-implementation", "0" * 64, pins["contract_pin"]),
@@ -140,12 +151,22 @@ def check_driver(run, reader, kernel, rustc, linker, expect_missing):
             impl, contract, pins["signature_pin"], exit_status=1,
         )
         require(not rejected.stdout and not rejected.stderr, f"{label}: unexpected provider output")
-    oracle = run.oracle("guard", first, FIXTURE / "oracle.rs")
-    binary = run.root / "guard-oracle"
+    if fixture == RECORD_FIXTURE:
+        fields = run.command("export-projector-control", reader, "selected-fields", package,
+                             pins["interface"], pins["snapshot_id"], pins["implementation_pin"],
+                             pins["contract_pin"], pins["signature_pin"])
+        require(not fields.stderr and sha256(fields.stdout) == pins["fields_sha256"],
+                "projector control did not receive the admitted fields")
+        refused = run.command("projector-wrong-implementation", kernel, "project-guard",
+                              "0" * 64, pins["contract_pin"], pins["signature_pin"],
+                              stdin_path=run.root / "export-projector-control.stdout", exit_status=1)
+        require(not refused.stdout and not refused.stderr, "unexpected projector refusal output")
+    oracle = run.oracle(name, first, fixture / "oracle.rs")
+    binary = run.root / f"{name}-oracle"
     run.build("build-oracle", rustc, linker, oracle, binary)
     result = run.command("run-oracle", binary)
-    require(not result.stdout and not result.stderr, "unexpected guard oracle output")
-    return "native-guard-provider-proof"
+    require(not result.stdout and not result.stderr, "unexpected runtime oracle output")
+    return f"native-{name}-provider-proof"
 
 
 def prove(args):
@@ -186,7 +207,8 @@ def prove(args):
     ))
     archive(run, git, checkout, "reader", args.reader_revision, sources,
             (seed_suite.PACKAGES / "bootstrap_spg_framing",))
-    source_inputs = {str(path): input_files(path) for path in (sources, FIXTURE)}
+    fixture = RECORD_FIXTURE if args.record_offset else FIXTURE
+    source_inputs = {str(path): input_files(path) for path in (sources, fixture)}
     seed = run.root / "llmlang-stage0"
     seed_build_receipt = None
     if args.seed_receipt:
@@ -200,17 +222,28 @@ def prove(args):
                     sources / seed_suite.SEED_MANIFEST, "--target", TARGET, "--target-dir", target,
                     "--bin", "llmlang-stage0")
         shutil.copy2(target / TARGET / "debug" / "llmlang-stage0", seed)
+    kernel_revision = RECORD_KERNEL if args.record_offset else SEED
+    kernel_snapshot = RECORD_KERNEL_SNAPSHOT if args.record_offset else KERNEL_SNAPSHOT
+    kernel_sources = sources
+    if args.record_offset:
+        kernel_sources = run.root / "record-kernel-sources"
+        kernel_sources.mkdir()
+        archive(run, git, checkout, "record-kernel", kernel_revision, kernel_sources,
+                (seed_suite.PACKAGES / "bootstrap_scalar",))
+        source_inputs[str(kernel_sources)] = input_files(kernel_sources)
     snapshots = seed_suite.SNAPSHOTS | {
-        "bootstrap_scalar": KERNEL_SNAPSHOT, "bootstrap_spg_framing": args.reader_snapshot,
+        "bootstrap_scalar": kernel_snapshot, "bootstrap_spg_framing": args.reader_snapshot,
     }
     bundles = {name: run.root / f"{name}-bundle" for name in ("reader", "kernel")}
     for role, name in (("reader", "bootstrap_spg_framing"), ("kernel", "bootstrap_scalar")):
-        seed_suite.write_bundle(bundles[role], sources, name, seed_suite.HOSTED, snapshots=snapshots)
+        entry = kernel_sources if role == "kernel" else sources
+        seed_suite.write_bundle(bundles[role], sources, name, seed_suite.HOSTED,
+                                snapshots=snapshots, entry_sources=entry)
     source_inputs.update({str(path): input_files(path) for path in bundles.values()})
     stage0_artifact = native_artifact(seed)
     reader, reader_record = build_program(run, seed, bundles["reader"], "reader", rustc, linker)
     kernel, kernel_record = build_program(run, seed, bundles["kernel"], "kernel", rustc, linker)
-    result = check_driver(run, reader, kernel, rustc, linker, args.expect_missing_export)
+    result = check_driver(run, reader, kernel, rustc, linker, args.expect_missing_export, fixture)
 
     require(tools == {str(path): digest(path) for path in (git, rustc, cargo, linker, z3)},
             "host tools changed during the proof")
@@ -226,10 +259,11 @@ def prove(args):
         "seed_revision": SEED,
         "seed_build_receipt": seed_build_receipt,
         "reader_revision": args.reader_revision,
+        "kernel_revision": kernel_revision,
         "source_inputs": source_inputs,
         "host_tools": tools,
         "artifacts": {"stage0": stage0_artifact, "reader": reader_record, "kernel": kernel_record},
-        "guard": json.loads((FIXTURE / "pins.json").read_bytes()),
+        "record_offset" if args.record_offset else "guard": json.loads((fixture / "pins.json").read_bytes()),
         "commands": run.commands,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return result, evidence
@@ -244,7 +278,10 @@ def main():
     seed = parser.add_mutually_exclusive_group()
     seed.add_argument("--cargo-target", type=Path, help="fresh external Cargo build directory")
     seed.add_argument("--seed-receipt", type=Path, help="reuse a Stage 0 binary from a matching clean proof")
-    parser.add_argument("--expect-missing-export", action="store_true",
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--record-offset", action="store_true",
+                         help="prove the kernel's own bounded record-offset function")
+    profile.add_argument("--expect-missing-export", action="store_true",
                         help="qualify only the fail-closed behavior of a reader without field export")
     try:
         scope, receipt = prove(parser.parse_args())

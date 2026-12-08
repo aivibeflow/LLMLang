@@ -469,3 +469,38 @@ pass that run's evidence JSON as `--seed-receipt` in place of
 seed source hashes, host-tool hashes, and Stage 0 executable before
 generating fresh reader and kernel artifacts. The new receipt includes
 the seed receipt's SHA-256.
+
+### Prove the bounded record offset
+
+Pass `--record-offset` with the maintained reader revision and snapshot
+above. Fetch the kernel commit before the run.
+
+```sh
+git fetch --no-tags origin 48c793df5118ff3bed47aa225bf1f6e8e8f18db7
+```
+
+The runner uses that commit's `bootstrap_scalar` package at snapshot
+`9d791282ea7ed870f1ca49fc8221ea0122ce832d09c1159bbbc4b7afca2708cd`.
+It archives the package separately from the frozen Stage 0 build inputs
+and generates a fresh reader and kernel. The existing native driver
+selects `scalar_own_offset_fixture.offset` from the
+[canonical record-offset fixture](provider-record/package), published
+using the kernel revision's existing `publish_exact_slice` helper with
+signature `(index: I32) -> I32` and one validator reference. The change set
+declared the reader's required `builtin` `0.4.32` and `stdlib` `0.9.41`
+dependency pins and bound the interface for Linux x86-64. The publisher
+checked that the fixture's function and signature rows exactly match
+the kernel rows. The proof consumes the committed package via the
+generated reader.
+
+The [fixture pins](provider-record/pins.json) identify its canonical
+fields, projected LSX, and emitted Rust. The runtime covers all 256 valid indices and
+six out-of-range indices. Out-of-range indices return `Some(-1)` from
+the compiled function. An incorrect snapshot, absent interface, wrong
+signature or field hash instead makes the compilation command fail
+without Rust or a success receipt. Direct provider requests with
+wrong implementation or contract pins also fail before projection. The
+projector itself refuses the exact admitted fields with a wrong
+implementation pin and emits neither LSX nor Rust.
+The evidence scope is `native-record-offset-provider-proof`, a proof
+of one unchanged bounded function used by the validator.
