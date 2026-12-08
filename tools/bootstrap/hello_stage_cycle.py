@@ -35,11 +35,11 @@ TRANSPORT = Path(__file__).with_name("hello_stage_transport.rs")
 HEADER = b"fn lower_command_entry(input: &[u8]) -> Vec<u8> "
 
 
-def raw_record(path):
+def raw_record(path, *, raw_limit=16384):
     """Use the host LZ4 library as an independent build-time SPG oracle."""
     data = path.read_bytes()
     packed, raw = struct.unpack_from("<II", data, 8)
-    require(packed == len(data) - 48 and 0 < raw < 16384, f"{path.name}: expected one bounded record")
+    require(packed == len(data) - 48 and 0 < raw < raw_limit, f"{path.name}: expected one bounded record")
     inflate = ctypes.CDLL("liblz4.so.1").LZ4_decompress_safe
     inflate.argtypes = [ctypes.c_char_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
     decoded = ctypes.create_string_buffer(raw)
@@ -74,8 +74,8 @@ def wire_spans(raw, tags):
     return [result[tag] for tag in tags]
 
 
-def selected_frame(package):
-    records = [(raw_record(package / name), count) for name, count in
+def selected_frame(package, *, raw_limit=16384):
+    records = [(raw_record(package / name, raw_limit=raw_limit), count) for name, count in
                (("functions.dump", (2, 4, 5, 6, 7, 8)), ("function_signatures.dump", (1, 2)))]
     frame = bytearray()
     for raw, count in records:
@@ -150,7 +150,7 @@ def authored_module(source, rows):
     return ad + lower + "\n}", inventory
 
 
-def publish_portable(run, args, source, body):
+def publish_portable(run, args, source, body, *, profile=PROFILE):
     import sys
     sys.path.insert(0, str(args.checkout / "draft/build/server/tests"))
     from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
@@ -162,16 +162,16 @@ def publish_portable(run, args, source, body):
                 for name in seed_suite.DEPENDENCIES:
                     imports[name] = client.call("import_package", {"path": str(source / seed_suite.PACKAGES / name)})
                     require(imports[name]["snapshot_id"] == seed_suite.SNAPSHOTS[name], f"{name}: invalid dependency")
-                workspace = client.call("create_package", {"name": PROFILE, "language_version": "2.5.8.1.1"})
+                workspace = client.call("create_package", {"name": profile, "language_version": "2.5.8.1.1"})
                 revision = client.call("apply_change_set", apply_request(workspace["workspace_id"],
-                    workspace["revision"], "portable-hello", [
+                    workspace["revision"], f"portable-{profile}", [
                         {"op": "set_version", "version": "1", "expected_version": None},
                         {"op": "put_contract", "id": "plain", "rules": []},
                         *({"op": "pin_dependency", "name": dep, "version": imports[dep]["version"],
                            "expected_version": None} for dep in ("builtin", "stdlib")),
                         {"op": "put_function", "id": "module", "signature": SIGNATURE,
                          "canonical_body": body, "provided_contract": local("plain")},
-                        {"op": "put_interface", "id": "api", "name": f"{PROFILE}.project", "public_contract": local("plain")},
+                        {"op": "put_interface", "id": "api", "name": f"{profile}.project", "public_contract": local("plain")},
                         {"op": "bind", "interface": local("api"), "implementation": local("module"),
                          "expected_implementation": None},
                     ]))
@@ -246,7 +246,7 @@ fn main() -> std::process::ExitCode {{
     use std::io::{{Read, Write}};
     use std::os::unix::ffi::OsStringExt;
     let args: Vec<Vec<u8>> = std::env::args_os().skip(1).map(OsStringExt::into_vec).collect();
-    if args.first().is_none_or(|arg| arg != b"project-hello-module") {{ return original_main(); }}
+    if args.first().is_none_or(|arg| arg != b"{argv[0]}") {{ return original_main(); }}
     let pins = [{pins}];
     if !args.iter().map(Vec::as_slice).eq(pins) {{ return 1.into(); }}
     let mut input = Vec::new();

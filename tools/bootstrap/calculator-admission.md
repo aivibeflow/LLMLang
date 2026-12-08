@@ -60,3 +60,28 @@ hash-pinned native receipt. Supply `--native-elf` with the original
 pinned executable to replay those native observations. The dedicated
 projector is produced by Stage 0. Integration into the measured
 authored compilers and their runtime comparison remain separate.
+
+## Regenerate in the measured compiler cycle
+
+Run `PYTHONPATH=tools python3 -B -m bootstrap.calculator_stage_cycle --help`
+for the captured-cycle proof. Supply the archived v22 cycle receipt and
+its per-generation Rust captures, the frame comparison receipt, the
+maintained SHA input, and the pinned native Calculator receipt. The
+proof regenerates the Calculator module in each measured producer and
+links that generation's output to its matching launcher. The exact
+Calculator compiler row has a separate 18 KiB profile bound. The v22
+routes retain their original input limits.
+
+The resulting compiler accepts the absolute Calculator package directory
+as its single argument and reads the explicit dependency directory from
+`LLMLANG_CALCULATOR_DEPENDENCIES`. The filesystem adapter exposes
+`calculator_package::project` so combined launchers can register the
+Calculator and Echo package routes separately.
+
+The proof compares full emitted Rust and all 27 checked-in observations
+in both generations at O0 and O3. It also repeats the frozen v22 lowerer,
+checker and 22 compiler frames. The native receipt and fresh authored
+observations have separate entries in the report. Supply the exact
+`--native-elf` to repeat the native execution locally. This experiment
+re-links verified captures. Fresh clean-checkout lineage remains a
+separate proof.
