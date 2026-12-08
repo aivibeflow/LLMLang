@@ -123,6 +123,81 @@ def check_balance_transfer(artifact):
         assert execute(artifact, "100", "50", "30", stdout=full) == (2, None)
 
 
+def check_imported_managed_proof(client, snapshot, files, fixture):
+    selected = selected_exports(files)
+    name, implementation = next((name, pin) for name, pin in selected.items()
+                                if name.rsplit(".", 1)[-1] == "transfer_guarded")
+    uri = f"llmlang://snapshot/{snapshot}/object"
+    original = read_object(client, f"{uri}/functions/{implementation}")["row"]
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    replay = client.call("verify_workspace", scope(workspace))
+    assert replay["report"]["ok"], replay
+    report = replay["report"]["report"]
+    checks = [row for row in report["managed_region_checks"] if row["implementation_hash"] == implementation]
+    assert {row["phase"] for row in checks} == {"admission", "arithmetic", "publication"}, checks
+    assert all(row["status"] == "VERIFIED" and row["role_mapping"] == {
+        "source": "source", "destination": "destination", "journal": "journal",
+    } for row in checks), checks
+    (domain, kind, layout), = {(row["contract_hash"], row["type_hash"], row["layout_hash"]) for row in checks}
+    body, = [row for row in report["checks"]
+             if report["identities"][row["function"]]["implementation_hash"] == implementation]
+    assert body["body"] == "verified" and body["refinement"] == "verified", body
+    assert body["managed_publication"] == {
+        "contract_hash": domain, "type_hash": kind, "layout_hash": layout, "verified": True,
+    }, body
+    domain_row = read_object(client, f"{uri}/contracts/{domain}")["row"]
+    state_signature = domain_row["state_signature"]
+    assert state_signature["compatibility"] == "static", state_signature
+    roles = {role["name"]: role["shape"]["struct_impl_hash"] for role in state_signature["roles"]}
+    ledger = read_object(client, f"{uri}/structure_layouts/{layout}")["row"]["layout_descriptor"]["fields"]
+    assert roles["source"] == roles["destination"] != roles["journal"], roles
+    assert ledger["source"]["layout_hash"] == ledger["destination"]["layout_hash"], ledger
+    for role, declaration in roles.items():
+        nested = read_object(client, f'{uri}/structure_layouts/{ledger[role]["layout_hash"]}')["row"]
+        assert nested["struct_impl_hash"] == declaration, nested
+
+    interface, = [row["interfaceHash"] for row in json.loads(files["interfaces.json"]) if row["name"] == name]
+    version = json.loads(files["package.json"])["selection"]["version"]
+    target = {"arch": original["arch"], "os": original["os"]}
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], workspace["revision"], "rebind-imported-guarded-transfer", [
+            {"op": "set_version", "version": f"{version}-bad-journal", "expected_version": version},
+            {"op": "put_function", "id": "bad_credit", "signature": "(amount: I64) -> Bool",
+             "canonical_body": fixture["guarded_transfer_body"](domain, kind, "0i64"),
+             "provided_contract": original["provided_contract_hash"], **target},
+            {"op": "bind", "interface": interface, "implementation": local("bad_credit"),
+             "expected_implementation": implementation, **target},
+        ]))
+    changed = edited["identities"]["bad_credit"]
+    rejected = client.call("verify_workspace", scope(edited))
+    failure_report = rejected["report"]["report"]
+    assert failure_report["status"] == "REJECTED", rejected
+    body, = [row for row in failure_report["checks"]
+             if failure_report["identities"][row["function"]]["implementation_hash"] == changed]
+    assert body["body"] == "conditional" and not body["managed_publication"]["verified"], body
+    failures = rejected["failures"]
+    assert failures and all(failure["kind"] == "managed-publication-rejected"
+                            for failure in failures), rejected
+    for failure in failures:
+        evidence = failure["evidence"]
+        assert evidence["implementation_hash"] == changed and evidence["phase"] == "publication", evidence
+        assert (evidence["contract_hash"], evidence["type_hash"], evidence["layout_hash"]) == (domain, kind, layout)
+        amount = evidence["arguments"]["amount"]
+        assert 1 <= amount <= 100, evidence
+        assert evidence["before"] == {
+            "source.balance": 100, "destination.balance": 50,
+            "journal.entries": 0, "journal.debit": 0, "journal.credit": 0,
+        }, evidence
+        assert evidence["after"] == {
+            "source.balance": 100 - amount, "destination.balance": 50 + amount,
+            "journal.entries": 1, "journal.debit": amount, "journal.credit": 0,
+        }, evidence
+    refused = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert refused["code"] == "VerificationFailed" and refused["verification"]["failures"] == failures, refused
+    current = client.call("inspect_workspace", {"workspace_id": edited["workspace_id"]})
+    assert current["revision"] == edited["revision"] and current["snapshot_id"] is None, current
+
+
 def check_managed_balance_transfer(executable, root, exact=False):
     if exact:
         root = root / "managed-balance-exact-example"
@@ -187,6 +262,14 @@ def check_managed_balance_transfer(executable, root, exact=False):
 
     package = Path(committed["package_path"])
     original = read_package(package)
+    import_path = package
+    if exact:
+        import_path = root / "managed-wire-package"
+        import_path.mkdir()
+        for filename, contents in original.items():
+            if filename.endswith((".dump", ".index.json")) or filename in {"manifest.json", "package.json"}:
+                (import_path / filename).write_bytes(contents)
+    input_bytes = read_package(import_path)
     probe = root / "managed-journal.c"
     probe.write_text('''
 #include <assert.h>
@@ -225,8 +308,9 @@ int main(void)
 }
 ''', encoding="utf-8")
     with server(executable, root / "managed-balance-builder") as builder:
-        imported = builder.call("import_package", {"path": str(package)})
+        imported = builder.call("import_package", {"path": str(import_path)})
         assert imported["snapshot_id"] == committed["snapshot_id"]
+        assert imported["verification_status"] == "unchecked", imported
         for optimize in (False, True):
             level = 3 if optimize else 0
             with run_timing.step("scenario", f"managed-balance/build O{level}"):
@@ -252,6 +336,9 @@ int main(void)
             run_timing.scenario(check_balance_transfer, cli)
             with run_timing.step("scenario", f"managed-balance/journal-rollback-and-guarded O{level}"):
                 assert execute(journal_check) == (0, b"")
+        if exact:
+            check_imported_managed_proof(builder, imported["snapshot_id"], original, fixture)
+    assert read_package(import_path) == input_bytes
     assert read_package(package) == original
 
 
