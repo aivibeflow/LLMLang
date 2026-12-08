@@ -892,3 +892,34 @@ sibling `libllmlang_native.rlib` produced by
 The runner compares the receipt's stdio and dependency files with the
 v19 checkout, checks the rustc and archive identities, and uses that
 archive for O3. O0 still builds its host archive during preparation.
+
+### Audit the v17 own-entry handoff against v19
+
+Use the saved O0 and O3 `own-launcher-*` ELFs and sibling Rust files
+from the published `5d822ec12cd68b41246c3ec0c2a05226d89fad86`
+gate. Keep the v19 proof's `producer-O3-2`, `compiler-O3-2`, and
+their sibling Rust files.
+
+```sh
+git fetch --no-tags origin 5d822ec12cd68b41246c3ec0c2a05226d89fad86 \
+  4f43fe264395233932d6cca431737b7cc0bc01de \
+  59732e043ee8d20d2024aad8f5274ace8863fa15
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_entry_handoff_audit \
+  --checkout "$PWD" --gate-receipt "$work/v17/recursive-entry-gate.json" \
+  --gate-sha256 "$v17_gate_sha256" \
+  --net-receipt "$work/isolated-net-proof/evidence.json" --net-sha256 "$net_receipt_sha256" \
+  --net-producer "$work/isolated-net-proof/producer-O3-2" \
+  --net-compiler "$work/isolated-net-proof/compiler-O3-2" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" > "$work/v17-v19-handoff.json"
+```
+
+The authenticated v17 row reproduces the command entry linked into both
+v17 launchers. The v19 second-pass producer accepts the authenticated
+v16 row and refuses v17. The rebuilt v19 launcher refuses both full-entry
+requests. These are compiler admission checks. The comparison records the
+v18 and v19 producer requests for each of the three projector modules.
+Only `field_end` has identical canonical fields and Rust across the two
+receipts. The guard and lowerer still have Stage 0 provenance in v19.
+The v17 runtime also carries a Stage 0 compiler library. The receipt
+lists its ABI wrappers, host stdio, and the audited runtime tools separately.
