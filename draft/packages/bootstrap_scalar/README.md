@@ -41,8 +41,10 @@ LLMLang source. The package currently builds through the existing Rust server.
 
 ## Run the source-specific checks
 
-With Cargo, rustc, a native linker, and GNU objcopy available on Linux x86-64,
-run from the repository root.
+Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
+The server uses Z3 for the byte-sequence checks during publication and build.
+Put Z3 4.13.3 on `PATH` or set `Z3` to its executable path.
+Run from the repository root.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
