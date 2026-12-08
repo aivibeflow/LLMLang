@@ -37,6 +37,20 @@ def check_shared_errno(executable, root):
                     actual == slot && *actual == expected && libc::errno_get() == expected
                 }
             }""", c_symbol="llmlang_c_observe_errno"),
+            *export("invoke_errno", "(callback: CFunction<CMutPtr<I32>,I32>, expected_after: I32) -> I32",
+                    """{
+                unsafe {
+                    let slot = libc::errno_location();
+                    let result = match c_invoke(callback, slot) {
+                        Some(value) => value,
+                        None => return -1i32,
+                    };
+                    if libc::errno_location() != slot || libc::errno_get() != expected_after {
+                        return -2i32;
+                    }
+                    result
+                }
+            }""", c_symbol="llmlang_c_invoke_errno"),
         ])
         consumer = publish_package(client.call, "shared_errno", {
             "builtin": packages["builtin"], "libc": packages["libc"],
@@ -184,7 +198,7 @@ def check_shared_errno(executable, root):
             }
             with step("command", f"run-shared-errno-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
-            check_header_errno_context(root, library, provider, optimize)
+            check_header_errno_context(root, library, callback, provider, optimize)
             check_movable_fiber_errno(root, provider, workers, optimize, environment)
             check_checked_movable_errno(root, client, checked_fiber, library, provider, target)
             program = client.call("build_package", {
@@ -400,7 +414,7 @@ def check_checked_movable_errno(root, client, package, library, provider, target
                        env={**os.environ, "LD_PRELOAD": str(preload)})
 
 
-def check_header_errno_context(root, library, provider, optimize):
+def check_header_errno_context(root, library, callback, provider, optimize):
     source = Path(__file__).with_name("fixtures") / "shared_errno_header.c"
     level = 3 if optimize else 0
     binary = root / f"shared-errno-header-O{level}"
@@ -409,7 +423,9 @@ def check_header_errno_context(root, library, provider, optimize):
         subprocess.run([
             "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}",
             "-DLLMLANG_USE_LIBC_ERRNO", "-include", "errno.h", "-include", library["header"],
-            source, library["artifact"], provider_elf, f"-Wl,-rpath,{provider_elf.parent}",
+            "-include", callback["header"],
+            source, library["artifact"], callback["artifact"], provider_elf,
+            f"-Wl,-rpath,{provider_elf.parent}",
             "-o", binary,
         ], check=True, timeout=30)
     with step("command", f"run-shared-errno-header-O{level}"):

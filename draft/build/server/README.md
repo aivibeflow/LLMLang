@@ -1056,6 +1056,13 @@ checks the selector before and after suspension in stackless tasks and
 pinned fibers. The hosted executable calls independently compiled C,
 which calls the generated libc and a separate LLMLang callback library
 in both optimization modes.
+The [C header fixture](tests/fixtures/shared_errno_header.c) also
+passes a C function pointer to the callback library, then re-enters
+the library from that callback with a second live slot. It checks
+that each callback sees and updates its selected slot. The C fixture
+explicitly restores the outer slot after the inner callback and the
+thread fallback after the outer callback. Host `errno` retains its
+separate value.
 
 ### Hosted pthread adapters
 
