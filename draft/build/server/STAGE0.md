@@ -487,3 +487,31 @@ This Rust host observer checks transport and identity. The
 LLMLang-authored producer still needs an entry wired to its own bounded
 input path and the exact source and dependency pins before it can
 receive that row itself.
+
+## Admit the exact v22 row in a LLMLang-authored entry
+
+Use the verified v17 tool receipt, v22 Rust observer receipt, and their
+artifacts. The pinned host server publishes a canonical SPG fixture in
+a local state directory. Stage 0 emits the fixture's Rust.
+
+```sh
+python3 -B tools/bootstrap/stage0_v22_authored_input.py \
+  --checkout "$PWD" --output /absolute/path/to/new-authored-output \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --observer-receipt "$bootstrap_v22_observer_receipt" \
+  --observer-receipt-sha256 "$bootstrap_v22_observer_receipt_sha256" \
+  --server "$bootstrap_server" --server-sha256 "$bootstrap_server_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+The LLMLang entry checks the exact invocation and ordered dependency
+pins, reads at most 91,676 bytes including the overflow probe, and
+requires the exact 91,675-byte row and SHA-256. The fixture replays the
+maintained reader's SHA-256 function under the original implementation
+identity. The accepted entry writes the bytes it read. O0 and O3 are
+compared against the independently compiled Rust observer, including
+wrong-pin, malformed, truncated, overflow, and unsupported projection
+controls. The authored entry handles framing and identity. A compiler
+dispatch path still needs to connect those admitted bytes to the
+lowerer.
