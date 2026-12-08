@@ -18,11 +18,17 @@ def check_f80_words(client):
     version = {"op": "set_version", "version": "1", "expected_version": None}
     words = "(head: U16, mantissa: U64) -> F80"
     constructor = "{ f80::from_words(head, mantissa) }"
+    model = "f80_from_words(head, mantissa)"
+    same_words = (f"sign_exponent(result) == sign_exponent({model})"
+                  f" and significand(result) == significand({model})")
     authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "F80-words", [
         version,
         *declare("roundtrip", "(value: F80) -> F80",
                  "{ f80::from_words(f80::sign_exponent(value), f80::significand(value)) }",
                  [{"kind": "ensures", "predicate": ROUND_TRIP}]),
+        *declare("constructor_model", words, constructor, [
+            {"kind": "ensures", "predicate": same_words},
+        ]),
         *declare("canonical", words, constructor, [
             {"kind": "requires", "predicate": CANONICAL},
             {"kind": "ensures", "predicate": "sign_exponent(result) == head and significand(result) == mantissa"},
@@ -37,7 +43,7 @@ def check_f80_words(client):
     checked = {(row["implementation_hash"], row["kind"])
                for row in report["report"]["floating_checks"]
                if row["status"] == "VERIFIED" and not row.get("primitive_assumptions")}
-    assert {(authored["identities"][name], kind) for name in ("roundtrip", "canonical", "noncanonical")
+    assert {(authored["identities"][name], kind) for name in ("roundtrip", "constructor_model", "canonical", "noncanonical")
             for kind in ("body_conformance", "public_refinement")} <= checked, report
     client.call("commit_workspace", scope(authored))
 
