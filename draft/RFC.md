@@ -2283,7 +2283,27 @@ Destroying a fully initialized owner calls this operation before structural fiel
 
 The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 syscall implementation and raw primitive. Acquisition accepts `openat` or the exact `fcntl` command `F_DUPFD_CLOEXEC` applied to descriptor 0, 1, or 2 with a minimum result descriptor of 3. Release accepts `close`. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
 
-The draft callable-effects edition distinguishes local unsafe operations from call-site safety. Ordinary synchronous canonical signatures may begin with `safe` or `unsafe`. An explicit unsafe call requires a lexical unsafe block and puts the operation's additional safety premises on the caller. An explicit safe wrapper can establish those premises internally in local unsafe blocks. Raw C pointer and `AbiResult` signatures cannot declare explicit safety. Unqualified signatures retain their edition-specific inference. The prefix is stored in the existing signature text and participates in the signature hash. Target bindings of one interface preserve effective call safety. General safety proof support for unsafe operations remains open.
+Edition `2.5.8.1.1` implements the legacy callable-safety policy. Its
+ordinary synchronous canonical signatures may begin with `safe` or
+`unsafe`. The latter requires a lexical unsafe block at the call; the
+former permits a wrapper to establish its premises in its own body.
+Raw C pointer and `AbiResult` signatures cannot use the explicit `safe`
+prefix. Unqualified signatures retain edition-specific inference.
+The optional prefix is part of canonical text and participates in the
+legacy signature hash. The existing target-binding checks still apply.
+
+For a future edition, the proposal removes both prefixes from canonical
+signatures and assigns call-site safety conditions to the required
+contract. A direct, bound, or indirect caller must establish those
+conditions; the public or checked callable contract must ensure that
+every selected provider requires no stronger conditions. Callable values
+and adapters must preserve the contract. Lexical unsafe blocks mark
+low-level operations without discharging obligations. Policy-admitted
+premises remain explicit and conditional; missing required proof blocks
+publication. Legacy signatures, hashes, and behavior stay versioned with
+their original packages. The typed clause encoding, representation of
+contract pins for callable values, and adopting verification profile
+remain open; the proposal is not implemented.
 
 The proposed general resource checker tracks a fresh acquisition identity independently of the native handle number. It associates authority with a live owning value, transfers it on a move, and lends only permitted access during a borrow. A release contract describes the ownership disposition of each result branch, including consumption, retention, or profile-specific reconciliation. The checker would cover constructions, writes through aliases, exits, and implicit cleanup. The current native descriptor profile implements a bounded subset, and a general contract encoding remains open.
 
@@ -2396,7 +2416,7 @@ integration targets mediated logical read bytes.
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
 - [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
 - [ADR-063 — Define automatic cleanup for owned structures (proposed)](adr/063-structure-cleanup.md)
-- [ADR-064 — Declare callable safety separately from local unsafe operations (proposed)](adr/064-callable-safety.md)
+- [ADR-064 — Put call-site safety obligations in contracts (proposed)](adr/064-callable-safety.md)
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
 - [ADR-066 — Declare package constants and closed enums (proposed)](adr/066-closed-enums.md)
 - [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)

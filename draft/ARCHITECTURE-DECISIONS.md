@@ -49,7 +49,7 @@
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md) — Accepted on 2026-12-01.
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
 - [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Proposed.
-- [ADR-064 — Declare callable safety separately from local unsafe operations](adr/064-callable-safety.md) — Proposed.
+- [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md) — Proposed.
 - [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Proposed.
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Proposed.
 - [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Proposed.
