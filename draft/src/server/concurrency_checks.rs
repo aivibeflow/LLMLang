@@ -16,13 +16,9 @@ type Outcomes = std::result::Result<BTreeMap<i64, Option<Witness>>, String>;
 fn proof_cache(request: &Value) -> Option<ProofReceipts> {
     let settings = &request["proof_cache"];
     let directory = PathBuf::from(settings["directory"].as_str()?);
-    let manifest = &request["package"]["manifest"];
     let scope = digest(json!([
-        "llmlang-rust-concurrency-proof/v1",
+        "llmlang-rust-concurrency-proof/v2",
         settings["server_digest"],
-        settings["target"],
-        manifest["language_version"],
-        manifest["language_component_registry_digest"],
         std::env::consts::ARCH,
         std::env::consts::OS,
         MODEL_PROFILE,
@@ -94,7 +90,12 @@ pub(super) fn run(request: &Value) -> Result<(Vec<Value>, usize)> {
     let mut reused = 0;
     run_timing::measure("solver", "bounded memory model", || {
         for job in jobs {
-            let key = cache.as_ref().and_then(|cache| cache.key(job));
+            let manifest = &request["package"]["manifest"];
+            let query = json!([
+                "llmlang-concurrency-query/v1", MODEL_PROFILE, manifest["language_version"],
+                manifest["language_component_registry_digest"], job,
+            ]);
+            let key = cache.as_ref().and_then(|cache| cache.key(&query));
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if let Some(proof) = cache.read(key).filter(|proof| {
                     proof["status"] == "VERIFIED" && proof["model"] == MODEL_PROFILE

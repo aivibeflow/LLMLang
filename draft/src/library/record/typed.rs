@@ -743,3 +743,23 @@ impl Column for std::collections::BTreeMap<String, wire::LayoutFieldOptions> {
         }).collect()))
     }
 }
+
+impl Column for wire::VerificationCertificate {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let certificate: crate::VerificationCertificate =
+            serde_json::from_value(required(value)?.clone())?;
+        let (format, payload) = certificate.into_parts();
+        Ok(Self { format: Some(format), payload: Some(payload) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        let format = self.format.as_deref().ok_or_else(|| invalid("missing certificate format"))?;
+        let payload = self.payload.as_deref().ok_or_else(|| invalid("missing certificate payload"))?;
+        let certificate = crate::VerificationCertificate::from_bytes(format, payload)?;
+        Ok(Some(serde_json::to_value(certificate)?))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        self.logical().ok().flatten()
+    }
+}

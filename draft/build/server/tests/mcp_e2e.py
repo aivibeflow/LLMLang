@@ -2003,6 +2003,9 @@ def check_published_spg_inspection(client):
 
 
 def exercise(executable, root):
+    from verification_reuse_target import check_scalar_verification_reuse, check_public_contract_rebind
+    run_timing.scenario(check_scalar_verification_reuse, executable, root)
+    run_timing.scenario(check_public_contract_rebind, executable, root / "public-proof-rebind")
     with server(executable, root / "spg-inspection") as client:
         run_timing.scenario(check_published_spg_inspection, client)
     state = root / "author"

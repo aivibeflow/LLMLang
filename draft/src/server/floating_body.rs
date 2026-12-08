@@ -11,6 +11,21 @@ use std::time::Instant;
 
 pub(super) type Environment = BTreeMap<String, Term>;
 pub(super) type VerifiedBodies = BTreeMap<String, String>;
+pub(super) type VerifiedRefinements = BTreeSet<(String, String)>;
+
+pub(super) struct PremiseEvidence<'a> {
+    pub bodies: &'a VerifiedBodies,
+    pub refinements: &'a VerifiedRefinements,
+    pub allow_public_contracts: bool,
+}
+
+impl PremiseEvidence<'_> {
+    pub(super) fn admits_binding(&self, provider: &str, provided: &str, public: &str) -> bool {
+        self.allow_public_contracts
+            && self.bodies.get(provider).map(String::as_str) == Some(provided)
+            && (provided == public || self.refinements.contains(&(provider.into(), public.into())))
+    }
+}
 
 fn text(node: &Json) -> Result<&str> {
     node.as_str()
@@ -57,7 +72,7 @@ pub(super) struct Precondition<'a> {
 }
 
 pub(super) struct Body<'a> {
-    verified_bodies: &'a VerifiedBodies,
+    evidence: &'a PremiseEvidence<'a>,
     functions: &'a Json,
     contracts: &'a Json,
     deadline: Instant,
@@ -65,15 +80,17 @@ pub(super) struct Body<'a> {
     pub constraints: Vec<Symbol>,
     pub definedness: BTreeMap<Symbol, BTreeSet<Symbol>>,
     pub summarized_bodies: VerifiedBodies,
+    pub bound_premises: BTreeSet<(String, String, String)>,
+    pub exact_calls: BTreeSet<(String, String)>,
     pub primitive_assumptions: BTreeSet<String>,
     pub preconditions: Vec<Precondition<'a>>,
     pub observations: Vec<Observation>,
 }
 
 impl<'a> Body<'a> {
-    pub fn new(job: &'a Json, deadline: Instant, verified_bodies: &'a VerifiedBodies) -> Self {
+    pub fn new(job: &'a Json, deadline: Instant, evidence: &'a PremiseEvidence<'a>) -> Self {
         Self {
-            verified_bodies,
+            evidence,
             functions: &job["functions"],
             contracts: &job["contracts"],
             deadline,
@@ -81,6 +98,8 @@ impl<'a> Body<'a> {
             constraints: Vec::new(),
             definedness: BTreeMap::new(),
             summarized_bodies: BTreeMap::new(),
+            bound_premises: BTreeSet::new(),
+            exact_calls: BTreeSet::new(),
             primitive_assumptions: BTreeSet::new(),
             preconditions: Vec::new(),
             observations: Vec::new(),
@@ -102,6 +121,7 @@ impl<'a> Body<'a> {
         formula: &mut Formula,
         implementation: &str,
         required: &str,
+        through_binding: bool,
         arguments: Vec<Expr>,
         path: Symbol,
         site: &Json,
@@ -131,11 +151,13 @@ impl<'a> Body<'a> {
         site["callee_impl_hash"] = json!(implementation);
         site["required_contract_hash"] = json!(required);
         let provided = text(&function["provided_contract"])?;
-        let contracts = if provided == required {
-            vec![required]
-        } else {
-            vec![required, provided]
-        };
+        let public_summary = through_binding
+            && self.evidence.admits_binding(implementation, provided, required)
+            && list(&self.contracts[required])?.iter().any(|rule| rule["kind"] == "ensures");
+        let mut contracts = vec![required];
+        if !public_summary && provided != required {
+            contracts.push(provided);
+        }
         let first_precondition = self.preconditions.len();
         for contract in contracts {
             let rules = &self.contracts[contract];
@@ -162,15 +184,18 @@ impl<'a> Body<'a> {
                 });
             }
         }
-        if required == provided
-            && self.verified_bodies.get(implementation).map(String::as_str) == Some(provided)
-        {
+        if !public_summary {
+            self.exact_calls.insert((implementation.into(), required.into()));
+        }
+        let direct_summary = !through_binding && self.evidence.bodies.get(implementation).map(String::as_str) == Some(provided)
+            && required == provided;
+        if public_summary || direct_summary {
             let result = formula.input(Kind::parse(text(&function["signature"]["result"])?)?)?;
             let mut with_result = inputs.clone();
             with_result.insert("result".into(), result);
             // Formal contracts may inspect a NaN payload that is unspecified
             // in the caller's expression. Retain the inline route in that case.
-            if let Ok(ensures) = clauses(formula, &self.contracts[provided], "ensures", &with_result) {
+            if let Ok(ensures) = clauses(formula, &self.contracts[required], "ensures", &with_result) {
                 if !ensures.is_empty() {
                     let mut conditions = vec![path];
                     conditions.extend(self.preconditions[first_precondition..].iter().map(|pre| pre.guarantee));
@@ -179,9 +204,15 @@ impl<'a> Body<'a> {
                         formula.apply(Sort::Bool, "=>", &[applicable, guarantee])
                     }));
                     self.summarized_bodies.insert(implementation.into(), provided.into());
+                    if public_summary {
+                        self.bound_premises.insert((implementation.into(), provided.into(), required.into()));
+                    }
                     return Ok(result);
                 }
             }
+        }
+        if public_summary {
+            return Err(invalid("cannot express the public floating-point call guarantees"));
         }
         self.evaluate_at(formula, implementation, &inputs, path, depth + 1)
     }
@@ -415,6 +446,7 @@ impl<'a> Body<'a> {
                         formula,
                         text(implementation)?,
                         text(contract)?,
+                        false,
                         args,
                         path,
                         site,
@@ -442,6 +474,7 @@ impl<'a> Body<'a> {
                         formula,
                         &implementation,
                         &contract,
+                        true,
                         args,
                         path,
                         site,

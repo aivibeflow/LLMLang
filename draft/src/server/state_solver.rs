@@ -1064,6 +1064,7 @@ fn digest(value: Value) -> Result<String> {
 struct Cache {
     directory: PathBuf,
     scope: String,
+    semantics: Value,
 }
 
 fn verified_rows(rows: &[Value]) -> bool {
@@ -1084,11 +1085,8 @@ impl Cache {
         environment.sort_unstable();
         let manifest = &request["package"]["manifest"];
         let scope = digest(json!([
-            "llmlang-rust-state-proof/v1",
+            "llmlang-rust-state-proof/v2",
             request["proof_cache"]["server_digest"],
-            request["proof_cache"]["target"],
-            manifest["language_version"],
-            manifest["language_component_registry_digest"],
             std::env::consts::ARCH,
             std::env::consts::OS,
             tool,
@@ -1097,16 +1095,17 @@ impl Cache {
         Ok(Some(Self {
             directory: directory.into(),
             scope,
+            semantics: json!([manifest["language_version"], manifest["language_component_registry_digest"]]),
         }))
     }
 
     fn key(&self, section: &str, job: &Value, structures: &Value) -> Result<String> {
-        digest(json!([
-            self.scope,
-            section,
-            job,
-            structure_dependencies(job, structures)?
-        ]))
+        let query = json!([
+            "llmlang-state-query/v1", self.semantics, section, job,
+            structure_dependencies(job, structures)?,
+        ]);
+        super::proof_receipts::receipt_key(&self.scope, &query)
+            .ok_or_else(|| invalid("cannot encode state proof query"))
     }
 
     fn read(&self, key: &str) -> Option<Vec<Value>> {
@@ -1153,7 +1152,10 @@ fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -
     Ok(vec![result])
 }
 
-pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
+pub(super) fn evaluate(
+    request: &Value, solver: &mut Solver,
+    compositions: &super::proof_derivations::Derivations<Value>,
+) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
     let cache =
         super::run_timing::measure("backend-detail", "initialize state proof cache", || {
@@ -1161,7 +1163,14 @@ pub(super) fn evaluate(request: &Value, solver: &mut Solver) -> Result<Value> {
         })?;
     let mut reused = 0;
     let mut report = json!({});
-    let composition = composition_jobs(request, structures)?;
+    let composition_key = super::hash(&(
+        "llmlang-state-composition-input/v1", &request["package"]["manifest"]["language_version"],
+        &request["package"]["manifest"]["language_component_registry_digest"],
+        &request["state_composition"], structures,
+    ))?;
+    let composition = compositions.get_or_generate(composition_key, || {
+        super::run_timing::measure("generator", "state composition obligations", || composition_jobs(request, structures))
+    })?;
     for (section, output, jobs) in [
         ("state_compatibility_jobs", "state_compatibility_checks", &request["state_compatibility_jobs"]),
         ("state_construction_jobs", "state_construction_checks", &request["state_construction_jobs"]),

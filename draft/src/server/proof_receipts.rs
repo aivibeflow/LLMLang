@@ -14,18 +14,23 @@ pub(super) fn digest(value: Value) -> Option<String> {
     ))
 }
 
+pub(super) fn receipt_key(fingerprint: &str, query: &Value) -> Option<String> {
+    let query_digest = digest(json!(["llmlang-canonical-proof-query/v1", query]))?;
+    digest(json!(["llmlang-local-verdict/v1", query_digest, fingerprint]))
+}
+
 pub(super) struct ProofReceipts {
     directory: PathBuf,
-    scope: String,
+    fingerprint: String,
 }
 
 impl ProofReceipts {
-    pub fn new(directory: PathBuf, scope: String) -> Self {
-        Self { directory, scope }
+    pub fn new(directory: PathBuf, fingerprint: String) -> Self {
+        Self { directory, fingerprint }
     }
 
     pub fn key(&self, inputs: &Value) -> Option<String> {
-        digest(json!([self.scope, inputs]))
+        receipt_key(&self.fingerprint, inputs)
     }
 
     pub fn read(&self, key: &str) -> Option<Value> {

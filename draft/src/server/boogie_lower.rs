@@ -486,145 +486,185 @@ pub(super) fn holds(clauses: &Value, names: &Map<String, Value>) -> Result<bool>
     Ok(true)
 }
 
-pub(super) fn lower(program: &Value, contracts: &Value) -> Result<Value> {
+pub(super) struct Chunk {
+    declarations: Vec<String>,
+    check: Value,
+    required: String,
+}
+
+fn lower_function(
+    name: &str, function: &Value, functions: &Map<String, Value>,
+    contracts: &Value, errors: &ErrorTags,
+) -> Result<Chunk> {
+    let mut declarations = Vec::new();
+    let body_name = format!("body_{name}");
+    let refinement = format!("refinement_{name}");
+    let pair = &contracts[name];
+    let provided = &pair["provided"]["ir"];
+    let public = &pair["public"]["ir"];
+    if function["provided_contract_hash"] != pair["provided"]["hash"] {
+        return Err(unsupported(format!(
+            "{name}: provided contract hash does not match SPG"
+        )));
+    }
+    let parameters = list(&function["params"])?;
+    let mut arguments = Vec::new();
+    let mut signature = Vec::new();
+    let mut ranges = Vec::new();
+    let mut names_in_body = Bindings::new();
+    let mut defaults = Map::new();
+    for (index, pair) in parameters.iter().enumerate() {
+        let [parameter, kind] = list(pair)? else {
+            return Err(unsupported("invalid scalar parameter"));
+        };
+        let parameter = text(parameter)?.to_owned();
+        let kind = text(kind)?;
+        let argument = format!("arg_{index}");
+        signature.push(format!("{argument}: {}", bpl_type(kind)));
+        if integer_type(kind).is_some() {
+            ranges.push(bounded(&argument, kind)?);
+        }
+        names_in_body.insert(parameter.clone(), (argument.clone(), kind.into()));
+        defaults.insert(
+            parameter,
+            if kind == "bool" {
+                json!(false)
+            } else {
+                json!(0)
+            },
+        );
+        arguments.push(argument);
+    }
+    let signature = signature.join(", ");
+    let ranges = conjunction(&ranges);
+    let result_kind = text(&function["result"])?;
+    let result_type = bpl_type(result_kind);
+    let result_range = if result_type == "int" {
+        bounded("result_value", result_kind)?
+    } else {
+        "true".into()
+    };
+    let default = if result_type == "int" { "0" } else { "false" };
+    let pre_provided = precondition(provided, &arguments)?;
+    let pre_public = precondition(public, &arguments)?;
+    let post_provided = outcome(provided, &arguments, errors)?;
+    let post_public = outcome(public, &arguments, errors)?;
+
+    let mut emitter = Procedure {
+        functions,
+        contracts,
+        errors,
+        locals: Vec::new(),
+    };
+    let mut statements = vec![
+        format!("result_value := {default};"),
+        "result_error := 0;".into(),
+    ];
+    emitter.block(list(&function["body"])?, names_in_body, &mut statements)?;
+    statements.push("assert false;".into());
+    let mut body = vec![
+        format!("procedure {body_name}({signature}) returns (result_value: {result_type}, result_error: int)"),
+        format!("  requires {ranges};"),
+        format!("  requires {pre_provided};"),
+        format!("  ensures {result_range};"),
+        format!("  ensures {post_provided};"),
+        "{".into(),
+    ];
+    body.extend(emitter.locals);
+    body.extend(statements.into_iter().map(|line| format!("  {line}")));
+    body.push("}".into());
+    declarations.push(body.join("\n"));
+
+    let required = format!(
+        "procedure required_{body_name}({signature}) returns (result_value: {result_type}, result_error: int);\n  requires {ranges};\n  requires {pre_public};\n  ensures {result_range};\n  ensures {post_public};",
+    );
+    declarations.push(required.clone());
+
+    declarations.push(format!(
+        "procedure {refinement}({signature})\n  requires {ranges};\n  requires {pre_public};\n{{\n  var result_value: {result_type};\n  var result_error: int;\n  assert {{:msg \"{PROVIDER_REQUIREMENT}\"}} {pre_provided};\n  havoc result_value, result_error;\n  assume {result_range};\n  assume {post_provided};\n  assume {{:captureState \"refinement_outcome\"}} true;\n  assert {{:msg \"{PROVIDER_GUARANTEE}\"}} {post_public};\n}}"
+    ));
+    let mut domains = Map::new();
+    for (role, ir, pre) in [
+        ("public", public, pre_public),
+        ("provided", provided, pre_provided),
+    ] {
+        if holds(&ir["requires"], &defaults)? {
+            domains.insert(
+                role.into(),
+                json!({"status":"inhabited", "arguments":defaults}),
+            );
+        } else {
+            let probe = format!("domain_{role}_{name}");
+            declarations.push(format!(
+                "procedure {probe}({signature})\n  requires {ranges};\n  requires {pre};\n{{\n  assert {{:msg \"input-domain witness requested\"}} false;\n}}"
+            ));
+            domains.insert(
+                role.into(),
+                json!({"status":"unconfirmed", "procedure":probe}),
+            );
+        }
+    }
+    let check = json!({
+        "function":name, "impl_hash":function["impl_hash"], "public_contract_hash":pair["public"]["hash"],
+        "provided_contract_hash":pair["provided"]["hash"], "body_procedure":body_name,
+        "refinement_procedure":refinement, "domains":domains,
+    });
+    Ok(Chunk { declarations, check, required })
+}
+
+pub(super) fn lower(
+    program: &Value,
+    contracts: &Value,
+    manifest: &Value,
+    cache: &super::proof_derivations::Derivations<Chunk>,
+) -> Result<Value> {
     let functions = object(&program["functions"])?;
     let errors = error_tags(functions, contracts)?;
     let mut declarations = vec![SUPPORT.to_owned()];
     let mut checks = Vec::new();
-    let mut local_declarations = BTreeMap::new();
-    let mut required_declarations = BTreeMap::new();
+    let mut chunks = BTreeMap::new();
+    let mut callees = BTreeMap::new();
     for (name, function) in functions {
-        let start = declarations.len();
-        let body_name = format!("body_{name}");
-        let refinement = format!("refinement_{name}");
-        let pair = &contracts[name];
-        let provided = &pair["provided"]["ir"];
-        let public = &pair["public"]["ir"];
-        if function["provided_contract_hash"] != pair["provided"]["hash"] {
-            return Err(unsupported(format!(
-                "{name}: provided contract hash does not match SPG"
-            )));
-        }
-        let parameters = list(&function["params"])?;
-        let mut arguments = Vec::new();
-        let mut signature = Vec::new();
-        let mut ranges = Vec::new();
-        let mut names_in_body = Bindings::new();
-        let mut defaults = Map::new();
-        for (index, pair) in parameters.iter().enumerate() {
-            let [parameter, kind] = list(pair)? else {
-                return Err(unsupported("invalid scalar parameter"));
-            };
-            let parameter = text(parameter)?.to_owned();
-            let kind = text(kind)?;
-            let argument = format!("arg_{index}");
-            signature.push(format!("{argument}: {}", bpl_type(kind)));
-            if integer_type(kind).is_some() {
-                ranges.push(bounded(&argument, kind)?);
-            }
-            names_in_body.insert(parameter.clone(), (argument.clone(), kind.into()));
-            defaults.insert(
-                parameter,
-                if kind == "bool" {
-                    json!(false)
-                } else {
-                    json!(0)
-                },
-            );
-            arguments.push(argument);
-        }
-        let signature = signature.join(", ");
-        let ranges = conjunction(&ranges);
-        let result_kind = text(&function["result"])?;
-        let result_type = bpl_type(result_kind);
-        let result_range = if result_type == "int" {
-            bounded("result_value", result_kind)?
-        } else {
-            "true".into()
-        };
-        let default = if result_type == "int" { "0" } else { "false" };
-        let pre_provided = precondition(provided, &arguments)?;
-        let pre_public = precondition(public, &arguments)?;
-        let post_provided = outcome(provided, &arguments, &errors)?;
-        let post_public = outcome(public, &arguments, &errors)?;
-
-        let mut emitter = Procedure {
-            functions,
-            contracts,
-            errors: &errors,
-            locals: Vec::new(),
-        };
-        let mut statements = vec![
-            format!("result_value := {default};"),
-            "result_error := 0;".into(),
-        ];
-        emitter.block(list(&function["body"])?, names_in_body, &mut statements)?;
-        statements.push("assert false;".into());
-        let mut body = vec![
-            format!("procedure {body_name}({signature}) returns (result_value: {result_type}, result_error: int)"),
-            format!("  requires {ranges};"),
-            format!("  requires {pre_provided};"),
-            format!("  ensures {result_range};"),
-            format!("  ensures {post_provided};"),
-            "{".into(),
-        ];
-        body.extend(emitter.locals);
-        body.extend(statements.into_iter().map(|line| format!("  {line}")));
-        body.push("}".into());
-        declarations.push(body.join("\n"));
-
-        let required = format!(
-            "procedure required_{body_name}({signature}) returns (result_value: {result_type}, result_error: int);\n  requires {ranges};\n  requires {pre_public};\n  ensures {result_range};\n  ensures {post_public};",
-        );
-        declarations.push(required.clone());
-        required_declarations.insert(name.clone(), required);
-        declarations.push(format!(
-            "procedure {refinement}({signature})\n  requires {ranges};\n  requires {pre_public};\n{{\n  var result_value: {result_type};\n  var result_error: int;\n  assert {{:msg \"{PROVIDER_REQUIREMENT}\"}} {pre_provided};\n  havoc result_value, result_error;\n  assume {result_range};\n  assume {post_provided};\n  assume {{:captureState \"refinement_outcome\"}} true;\n  assert {{:msg \"{PROVIDER_GUARANTEE}\"}} {post_public};\n}}"
-        ));
-        let mut domains = Map::new();
-        for (role, ir, pre) in [
-            ("public", public, pre_public),
-            ("provided", provided, pre_provided),
-        ] {
-            if holds(&ir["requires"], &defaults)? {
-                domains.insert(
-                    role.into(),
-                    json!({"status":"inhabited", "arguments":defaults}),
-                );
-            } else {
-                let probe = format!("domain_{role}_{name}");
-                declarations.push(format!(
-                    "procedure {probe}({signature})\n  requires {ranges};\n  requires {pre};\n{{\n  assert {{:msg \"input-domain witness requested\"}} false;\n}}"
-                ));
-                domains.insert(
-                    role.into(),
-                    json!({"status":"unconfirmed", "procedure":probe}),
-                );
-            }
-        }
-        checks.push(json!({
-            "function":name, "impl_hash":function["impl_hash"], "public_contract_hash":pair["public"]["hash"],
-            "provided_contract_hash":pair["provided"]["hash"], "body_procedure":body_name,
-            "refinement_procedure":refinement, "domains":domains,
-        }));
-        local_declarations.insert(name.clone(), declarations[start..].to_vec());
+        let mut direct = BTreeSet::new();
+        collect_callees(&function["body"], &mut direct);
+        let premises = direct.iter().map(|callee| {
+            let target = &functions[callee];
+            (&target["impl_hash"], &target["params"], &target["result"], &contracts[callee]["public"])
+        }).collect::<Vec<_>>();
+        // The shared encoding of error labels is an input to this emitter.
+        // An edit that changes that encoding conservatively regenerates the chunks.
+        let key = super::hash(&(
+            "llmlang-boogie-generator-input/v1",
+            &manifest["language_version"], &manifest["language_component_registry_digest"],
+            name, function, &contracts[name], premises, &errors,
+        ))?;
+        let chunk = cache.get_or_generate(key, || {
+            super::run_timing::measure("generator", "Boogie function obligations", || {
+                lower_function(name, function, functions, contracts, &errors)
+            })
+        })?;
+        checks.push(chunk.check.clone());
+        declarations.extend(chunk.declarations.iter().cloned());
+        chunks.insert(name.as_str(), chunk);
+        callees.insert(name.as_str(), direct);
     }
     let mut proof_inputs = Map::new();
     for check in &checks {
         let name = text(&check["function"])?;
-        let mut reachable = BTreeSet::new();
-        collect_callees(&functions[name]["body"], &mut reachable);
-        let required = reachable
+        let required = callees[name]
             .iter()
-            .map(|callee| &required_declarations[callee])
+            .map(|callee| &chunks[callee.as_str()].required)
             .collect::<Vec<_>>();
         proof_inputs.insert(
             name.into(),
             json!([
                 SUPPORT,
-                errors,
-                check["impl_hash"],
-                local_declarations[name],
+                functions[name]["params"],
+                functions[name]["result"],
+                functions[name]["body"],
+                contracts[name],
+                chunks[name].declarations.iter().map(|declaration| declaration.replace(name, "subject"))
+                    .collect::<Vec<_>>(),
                 required
             ]),
         );

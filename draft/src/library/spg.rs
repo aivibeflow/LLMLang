@@ -32,6 +32,8 @@ pub use signature::{
 };
 
 pub use record::content_hash;
+mod verification_certificate;
+pub use verification_certificate::VerificationCertificate;
 use record::{digest, TableRecord as Record, WireProfile};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

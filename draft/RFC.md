@@ -1224,9 +1224,22 @@ snapshot ID used by workspace and build requests.
 
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
-Re-derive the exact candidate's applicable obligations before looking up
-proofs. Use a versioned digest of the canonical query: the goal, supplied
-assumptions, concrete types and arithmetic modes, and applicable semantics.
+Obtain the exact candidate's current applicable obligations before looking
+up proofs. For generation reuse, compare a versioned key covering all
+generator inputs. Include canonical source and contracts, relevant types,
+semantics and arithmetic modes, and the resolved contracts, invariants
+and other dependencies required by that generator. Capture relevant
+resolution and provenance against the same candidate and dependencies
+used for publication. Preserve exact direct-call pins. Use the callable
+signature and public contract in a portable caller's generation inputs
+for a binding. Require separate evidence for the selected provider.
+Reuse only obligations generated locally under matching inputs. Generate
+on a miss. A route with incomplete dependency tracking can use a complete
+fingerprint of its resolved environment or generate again.
+
+For proof reuse, use a separate versioned digest of the canonical query.
+It covers the goal, supplied assumptions, concrete types and arithmetic
+modes, and applicable semantics.
 Require exact canonical equality. The complete package, Git revision, and
 target are not blanket cache inputs; include any target property the proof
 uses. Validate evidence for the consumed premises separately. If the route
@@ -1236,7 +1249,10 @@ change with unchanged caller inputs and premises; provider compatibility
 and refinement are checked separately.
 
 A certificate may be reused after the current admitted checker accepts it
-against the regenerated query, without matching the producing solver.
+against the current query, regardless of the producing solver.
+A change limited to the solver or checker can leave generated obligations
+applicable. Reuse of an individual result can survive a generation miss
+when its current canonical query and validated premises still match.
 Without a certificate, reuse a successful verdict only for a matching
 proof toolchain fingerprint: the applicable translator, adapter, solver,
 and settings, or a broader fingerprint where those cannot be isolated.
@@ -1893,10 +1909,11 @@ cutoff. This is a writer default, not a schema or import limit. Preserve
 larger well-formed certificates when importing and re-exporting packages.
 Neither
 the run status nor the mere presence of a certificate discharges an
-obligation: re-derive the query, validate its premises, and check the
-certificate before reuse. Standalone proof artifacts, cache receipts, and
-reports stay outside the package. Imported run rows do not populate the
-proof cache with accepted results.
+obligation. Obtain the current query under the generation rules, validate
+its premises, and check the certificate before reuse. Standalone proof
+artifacts, generation entries, cache receipts, and reports stay outside
+the package. Imported obligation rows do not populate the generation
+cache. Imported run rows do not populate the proof cache with accepted results.
 
 In the adopting repository profile, `VerificationRunRecord.certificate`
 is Protobuf field 8; its nested `format` is string field 1 and `payload`

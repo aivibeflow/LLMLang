@@ -91,9 +91,19 @@ reject the relevant obligation.
 
 Validate the complete candidate SPG during `apply_change_set`. Evaluate
 verification for the exact revision in `verify_workspace` and
-`commit_workspace`. Reuse proofs only after matching the canonical query,
-checking the applicable premises, and validating the relevant toolchain
-path or rechecking the certificate. A run status is not proof evidence.
+`commit_workspace`. Obtain current obligations for the candidate from
+the local generation cache only when all inputs to the versioned generator
+match the current resolved inputs. Otherwise generate the obligations
+again. Resolve relevant contracts, types, semantics, modes, direct pins,
+and binding premises against the same candidate and dependencies used for
+publication. A portable caller entry uses a binding's callable signature
+and public contract. The selected provider still needs its own applicable
+conformance and refinement evidence.
+
+Look up proofs using a separate key for the exact canonical query.
+Validate current premise evidence and the applicable toolchain path or
+recheck the certificate against that query. A change in the proof toolchain
+can invalidate a verdict without invalidating the generated obligations. A run status is not proof evidence.
 An optional small certificate attached to the run is usable only after
 rechecking against the exact query. The cache stays outside the package.
 [Proof cache rules](069-package-verification-run-history.md#proof-cache-outside-packages)
@@ -162,6 +172,10 @@ semantic models at those boundaries.
 - Use the balance transfer example to check nonnegative balances, journal
   reconciliation, conservation, and unchanged state on refusal. Include a
   mutation that publishes an inconsistent state and require a counterexample.
+- Count obligation generation and proof search through `verify_workspace`
+  and `commit_workspace`. An unchanged admissible verdict can skip both.
+  A proof-tool change can require new proof search with the same generated
+  obligations. An unrelated edit need not invalidate independent obligations.
 - Select two providers for the same public interface on different targets.
   Preserve a portable caller proof under unchanged premises, check both
   providers separately, and refuse a replacement that does not refine

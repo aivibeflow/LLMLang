@@ -6,12 +6,13 @@
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
-    primitive_contracts::Boundaries, syscall_contracts::records_call_from, Package, Result,
+    primitive_contracts::Boundaries, proof_receipts::{digest, ProofReceipts},
+    syscall_contracts::records_call_from, verification_runs::server_digest, Package, Result,
     ServerError,
 };
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use std::time::{Duration, Instant};
+use std::{os::unix::ffi::OsStrExt, path::Path as FilePath, time::{Duration, Instant}};
 use syn::{BinOp, Block, Expr, Pat, Stmt};
 
 const MAX_SOURCE_BYTES: usize = 4096;
@@ -2785,7 +2786,18 @@ fn sequence_job(
     job
 }
 
-pub(super) fn solve(checks: &mut [Value], solver: &mut Solver) -> Result<()> {
+pub(super) fn solve(
+    checks: &mut [Value], solver: &mut Solver, directory: &FilePath, manifest: &Value,
+) -> Result<()> {
+    let mut environment = std::env::vars_os()
+        .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
+        .collect::<Vec<_>>();
+    environment.sort_unstable();
+    let server = server_digest()?;
+    let receipts = solver.fingerprint.as_ref().and_then(|solver| {
+        let fingerprint = digest(json!(["llmlang-sequence-toolchain/v1", server, solver, environment]))?;
+        Some(ProofReceipts::new(directory.into(), fingerprint))
+    });
     let mut queries = BTreeMap::new();
     for check in checks {
         let query = check
@@ -2797,14 +2809,29 @@ pub(super) fn solve(checks: &mut [Value], solver: &mut Solver) -> Result<()> {
         let (status, reason) = if let Some(result) = queries.get(query) {
             Clone::clone(result)
         } else {
-            let deadline = Instant::now() + Duration::from_secs(5);
-            let result = match solver.check(query, &[], false, deadline)? {
-                Outcome::Unsat(_) => ("VERIFIED", None),
-                Outcome::Sat(_) => (
-                    "UNKNOWN",
-                    Some("a verification condition has a countermodel".into()),
-                ),
-                Outcome::Unknown(reason) => ("UNKNOWN", Some(reason)),
+            let receipt = receipts.as_ref().and_then(|cache| {
+                let input = json!([
+                    "llmlang-sequence-query/v1", manifest["language_version"],
+                    manifest["language_component_registry_digest"], query, check,
+                ]);
+                cache.key(&input).map(|key| (cache, key))
+            });
+            let result = if receipt.as_ref().is_some_and(|(cache, key)| {
+                cache.read(key) == Some(json!({"status":"VERIFIED"}))
+            }) {
+                ("VERIFIED", None)
+            } else {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                match solver.check(query, &[], false, deadline)? {
+                    Outcome::Unsat(_) => {
+                        if let Some((cache, key)) = receipt {
+                            cache.save(&key, &json!({"status":"VERIFIED"}));
+                        }
+                        ("VERIFIED", None)
+                    }
+                    Outcome::Sat(_) => ("UNKNOWN", Some("a verification condition has a countermodel".into())),
+                    Outcome::Unknown(reason) => ("UNKNOWN", Some(reason)),
+                }
             };
             queries.insert(query.to_owned(), result.clone());
             result
@@ -2903,7 +2930,7 @@ fn checked_slice_observation() {
 #[ignore = "requires Z3"]
 fn checked_iterator_observation() {
     use super::z3_solver::{Outcome, Solver};
-    use std::time::{Duration, Instant};
+    use std::{os::unix::ffi::OsStrExt, path::Path as FilePath, time::{Duration, Instant}};
 
     let source = "{ let mut index: Usize = 0;
         for item in value {
@@ -2947,7 +2974,7 @@ fn checked_iterator_observation() {
 #[ignore = "requires Z3"]
 fn checked_first_iterator_event() {
     use super::z3_solver::{Outcome, Solver};
-    use std::time::{Duration, Instant};
+    use std::{os::unix::ffi::OsStrExt, path::Path as FilePath, time::{Duration, Instant}};
 
     let mut solver = Solver::spawn().unwrap();
     let mut verify = |source: &str| {
