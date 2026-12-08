@@ -4,12 +4,25 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 
 def check_stdio_fixture(executable):
     for payload in (bytes(range(256)) * 137, b""):
         result = subprocess.run([executable, "--stdio"], input=payload, capture_output=True, timeout=10)
         assert (result.returncode, result.stdout, result.stderr) == (0, payload, b"diagnostic\n"), result
+
+    if sys.platform == "linux":
+        for eof in (False, True):
+            read_end, write_end = os.pipe2(os.O_NONBLOCK)
+            with os.fdopen(read_end, "rb") as reader, os.fdopen(write_end, "wb", buffering=0) as writer:
+                writer.write(b"\x00\xff")
+                # Leaving the writer open makes the empty pipe return EAGAIN.
+                if eof:
+                    writer.close()
+                case = "--stdin-eof" if eof else "--stdin-would-block"
+                result = subprocess.run([executable, case], stdin=reader, capture_output=True, timeout=10)
+                assert (result.returncode, result.stdout, result.stderr) == (0, b"", b""), (case, result)
 
     read_end, write_end = os.pipe()
     path_only = os.open("/dev/null", os.O_PATH) if hasattr(os, "O_PATH") else None
