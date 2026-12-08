@@ -4,7 +4,7 @@ use std::io::{self, Read, Write};
 use std::process::ExitCode;
 
 include!("observer-pins.rs");
-const ROW: &[u8; 75_335] = include_bytes!("lowerer.fields");
+const ROW: &[u8; ROW_BYTES] = include_bytes!("lowerer.fields");
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);

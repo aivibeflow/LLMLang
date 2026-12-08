@@ -468,3 +468,22 @@ over-bound, malformed, changed-body, and wrong-pin requests.
 `project-launcher-projector` remains unsupported by this observer.
 The receipt records the exact reader output, tool hashes, observer
 source and executable hashes, and the command results.
+
+The same observer supports the exact v22 row with `--profile v22`.
+Fetch the frozen source commit
+`fb587274bde200c462db2ff2cacdd25fd4098f7b`, tree
+`45e67021fc940288d39cedc54ad9c3cd744fb19e`. This profile authenticates
+snapshot `a464fc9e37200ef96f923aac7ebcca3d9778d30bacacbb5e42c1401d321b37f8`
+and the v22 lowerer implementation
+`bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238`.
+The maintained reader exports 91,675 bytes. The v22 observer reads at
+most 91,676 bytes, including one overflow probe. Its ordered builtin
+and stdlib snapshot pins come from the v22 archive and are checked
+against the packaged dependency versions. The default profile remains
+v21. Each executable embeds just the chosen row, its length, and its
+exact invocation pins.
+
+This Rust host observer checks transport and identity. The
+LLMLang-authored producer still needs an entry wired to its own bounded
+input path and the exact source and dependency pins before it can
+receive that row itself.

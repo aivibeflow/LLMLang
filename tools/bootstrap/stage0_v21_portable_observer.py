@@ -1,7 +1,8 @@
-"""Verify an exact authenticated v21 field-row roundtrip through a portable observer."""
+"""Verify a portable roundtrip for an exact authenticated lowerer row."""
 
 import argparse
 import json
+from dataclasses import dataclass
 from pathlib import Path
 import shutil
 import sys
@@ -11,49 +12,88 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bootstrap import seed_suite
 from bootstrap.native_provider_proof import archive
 from bootstrap.stage0_current_entry_diagnostic import (
-    BODY_SIGNATURE, CONTRACT, DEPENDENCIES, KERNEL, PROJECT, SNAPSHOTS, SYSTEM,
-    V19_SNAPSHOT, export_fields,
+    BODY_SIGNATURE, CONTRACT, KERNEL, PROJECT, SNAPSHOTS, SYSTEM, export_fields,
 )
 from bootstrap.stage0_v14_artifacts import REVISIONS, elf_receipt
 from bootstrap.stage0_v14_launcher import pinned_file, receipt, save_receipt
 from bootstrap.stage0_v17_launcher import link
 from bootstrap.stage0_v21_lowerer_carrier import (
-    FIELD_SHA256, IMPLEMENTATION, REVISION, ROW_BYTES, SNAPSHOT, SOURCE_PIN, TREE, read_row,
+    FIELD_SHA256, IMPLEMENTATION, REVISION, ROW_BYTES, SNAPSHOT, TREE,
 )
 from bootstrap_conformance import BootstrapError, Run, digest, executable, input_files, require
 
-PINS = ("observe-fields", SNAPSHOT, KERNEL, IMPLEMENTATION, CONTRACT, BODY_SIGNATURE, *DEPENDENCIES)
-OBSERVER = Path(__file__).resolve().with_name("v21_lowerer_observer.rs")
+@dataclass(frozen=True)
+class ObserverProfile:
+    commit: str
+    tree: str
+    snapshot: str
+    implementation: str
+    fields_sha256: str
+    row_bytes: int
+
+    @property
+    def source_pin(self):
+        return {"commit": self.commit, "tree": self.tree, "snapshot": self.snapshot}
 
 
-def archive_row(run, checkout, reader):
+PROFILES = {
+    "v21": ObserverProfile(REVISION, TREE, SNAPSHOT, IMPLEMENTATION, FIELD_SHA256, ROW_BYTES),
+    "v22": ObserverProfile(
+        "fb587274bde200c462db2ff2cacdd25fd4098f7b",
+        "45e67021fc940288d39cedc54ad9c3cd744fb19e",
+        "a464fc9e37200ef96f923aac7ebcca3d9778d30bacacbb5e42c1401d321b37f8",
+        "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238",
+        "a888813cc0dec9ab73940e1ffaa3ea9525ea73e1c52bddd1bd784b17e7adb59e",
+        91675,
+    ),
+}
+OBSERVER = Path(__file__).resolve().with_name("lowerer_row_observer.rs")
+
+
+def archive_row(run, checkout, reader, profile, other_snapshot):
     git = executable(Path("/usr/bin/git"))
     require(not run.command("checkout-status", git, "-C", checkout, "status", "--porcelain").stdout,
             "expected a clean checkout")
-    require(run.command("v21-tree", git, "-C", checkout, "rev-parse",
-                        f"{REVISION}^{{tree}}").stdout.decode().strip() == TREE, "unexpected v21 source tree")
-    source = run.root / "source-v21"
+    require(run.command("source-tree", git, "-C", checkout, "rev-parse",
+                        f"{profile.commit}^{{tree}}").stdout.decode().strip() == profile.tree,
+            "unexpected lowerer source tree")
+    source = run.root / "source"
     source.mkdir()
-    archive(run, git, checkout, "v21", REVISION, source, (*SYSTEM, seed_suite.PACKAGES / KERNEL))
-    bundle = run.root / "v21-bundle"
-    seed_suite.write_bundle(bundle, source, KERNEL, seed_suite.HOSTED, snapshots=SNAPSHOTS | {KERNEL: SNAPSHOT})
+    archive(run, git, checkout, "source", profile.commit, source, (*SYSTEM, seed_suite.PACKAGES / KERNEL))
+    bundle = run.root / "bundle"
+    seed_suite.write_bundle(bundle, source, KERNEL, seed_suite.HOSTED,
+                            snapshots=SNAPSHOTS | {KERNEL: profile.snapshot})
+    manifest = json.loads((source / seed_suite.PACKAGES / KERNEL / "manifest.json").read_bytes())
+    # The existing argument order is builtin, then stdlib. Read their selected
+    # versions and snapshot IDs from this profile's archived package metadata.
+    dependencies = [
+        json.loads((source / seed_suite.PACKAGES / name / "package.json").read_bytes())
+        for name in ("builtin", "stdlib")
+    ]
+    require(manifest["dependencies"] == {
+        item["name"]: item["selection"]["version"] for item in dependencies
+    }, "archived lowerer dependency versions differ")
+    ordered = tuple(item["snapshot_id"] for item in dependencies)
     fingerprints = {str(path): input_files(path) for path in (source, bundle)}
-    row, field = export_fields(run, reader, "lowerer", bundle, SNAPSHOT, IMPLEMENTATION, BODY_SIGNATURE, FIELD_SHA256)
-    with row.open("rb") as stream:
-        read_row(stream)
-    wrong = run.command("reader-wrong-snapshot", reader, "bundle-fields", bundle, V19_SNAPSHOT,
-                        KERNEL, IMPLEMENTATION, CONTRACT, BODY_SIGNATURE, exit_status=1)
+    row, field = export_fields(run, reader, "lowerer", bundle, profile.snapshot, profile.implementation,
+                               BODY_SIGNATURE, profile.fields_sha256)
+    require(row.stat().st_size == profile.row_bytes, "authenticated lowerer row size differs")
+    wrong = run.command("reader-wrong-snapshot", reader, "bundle-fields", bundle, other_snapshot,
+                        KERNEL, profile.implementation, CONTRACT, BODY_SIGNATURE, exit_status=1)
     require(not (wrong.stdout or wrong.stderr), "reader exported fields under the wrong snapshot")
-    return row, field, fingerprints
+    return row, field, ordered, fingerprints
 
 
-def check_observer(run, observer, level, row):
+def check_observer(run, observer, level, row, pins, other):
     data = row.read_bytes()
     flags = [
-        ("wrong-snapshot", (PINS[0], V19_SNAPSHOT, *PINS[2:])),
-        ("wrong-implementation", (*PINS[:3], "0" * 64, *PINS[4:])),
-        ("wrong-dependencies", (*PINS[:-2], *reversed(DEPENDENCIES))),
-        ("unsupported-projection", (PROJECT, *PINS[1:])),
+        ("wrong-snapshot", (pins[0], other.snapshot, *pins[2:])),
+        ("wrong-package", (*pins[:2], "stdlib", *pins[3:])),
+        ("wrong-implementation", (*pins[:3], other.implementation, *pins[4:])),
+        ("wrong-contract", (*pins[:4], "0" * 64, *pins[5:])),
+        ("wrong-signature", (*pins[:5], "0" * 64, *pins[6:])),
+        ("wrong-dependencies", (*pins[:-2], *reversed(pins[-2:]))),
+        ("unsupported-projection", (PROJECT, *pins[1:])),
     ]
     body = 8 + int.from_bytes(data[:4], "little")
     fixtures = {
@@ -62,7 +102,7 @@ def check_observer(run, observer, level, row):
         "malformed-length": b"\xff\xff\xff\xff" + data[4:],
         "wrong-body": data[:body] + bytes([data[body] ^ 1]) + data[body + 1:],
     }
-    accepted = run.command(f"roundtrip-{level}", observer, *PINS, stdin_path=row)
+    accepted = run.command(f"roundtrip-{level}", observer, *pins, stdin_path=row)
     require(accepted.stdout == data and not accepted.stderr, f"{level}: roundtrip bytes differ")
     for label, argv in flags:
         refused = run.command(f"{label}-{level}", observer, *argv, stdin_path=row, exit_status=1)
@@ -71,7 +111,7 @@ def check_observer(run, observer, level, row):
         path = run.root / f"{label}.fields"
         if level == "O0":
             path.write_bytes(changed)
-        refused = run.command(f"{label}-{level}", observer, *PINS, stdin_path=path, exit_status=1)
+        refused = run.command(f"{label}-{level}", observer, *pins, stdin_path=path, exit_status=1)
         require(not (refused.stdout or refused.stderr), f"{level}: {label} emitted bytes")
     return [label for label, _ in flags] + list(fixtures)
 
@@ -89,27 +129,31 @@ def verify(args):
     for path, checksum in tools.items():
         pinned_file(Path(path), checksum)
     run = Run(output, output)
-    row, field, fingerprints = archive_row(run, checkout, reader)
+    profile = PROFILES[args.profile]
+    other = PROFILES["v22" if args.profile == "v21" else "v21"]
+    row, field, ordered, fingerprints = archive_row(run, checkout, reader, profile, other.snapshot)
+    invocation = ("observe-fields", profile.snapshot, KERNEL, profile.implementation,
+                  CONTRACT, BODY_SIGNATURE, *ordered)
     source_hash = digest(OBSERVER)
     source = output / OBSERVER.name
     shutil.copyfile(OBSERVER, source)
     pins = output / "observer-pins.rs"
-    pins.write_text("const PINS: [&str; " + str(len(PINS)) + "] = [\n"
-                    + "".join(f"    {json.dumps(value)},\n" for value in PINS) + "];\n", encoding="utf-8")
+    pins.write_text(f"const ROW_BYTES: usize = {profile.row_bytes};\n"
+                    f"const PINS: [&str; {len(invocation)}] = [\n"
+                    + "".join(f"    {json.dumps(value)},\n" for value in invocation) + "];\n", encoding="utf-8")
     pins_hash = digest(pins)
     readelf = executable(Path("/usr/bin/readelf"))
     levels = {}
     for level in ("O0", "O3"):
-        label = f"v21-observer-{level}"
+        label = f"{args.profile}-observer-{level}"
         binary = link(run, rustc, linker, source, label, int(level[1:]))
-        refusals = check_observer(run, binary, level, row)
+        refusals = check_observer(run, binary, level, row, invocation, other)
         levels[level] = {"artifact": elf_receipt(run, readelf, label, binary),
                          "output_sha256": digest(output / f"roundtrip-{level}.stdout"),
                          "refused": refusals}
-    require(input_files(output / "source-v21") == fingerprints[str(output / "source-v21")]
-            and input_files(output / "v21-bundle") == fingerprints[str(output / "v21-bundle")],
+    require(all(input_files(Path(path)) == hashes for path, hashes in fingerprints.items()),
             "archived source or bundle changed")
-    pinned_file(row, FIELD_SHA256)
+    pinned_file(row, profile.fields_sha256)
     pinned_file(source, source_hash)
     pinned_file(pins, pins_hash)
     pinned_file(OBSERVER, source_hash)
@@ -117,12 +161,13 @@ def verify(args):
     pinned_file(reader, upstream["reader"]["sha256"])
     for path, checksum in tools.items():
         pinned_file(Path(path), checksum)
-    return save_receipt(run, "v21-portable-observer.json", {
-        "scope": "adr016-v21-authenticated-field-row-roundtrip",
-        "source": SOURCE_PIN, "source_archive_sha256": digest(output / "archive-v21.stdout"),
+    return save_receipt(run, f"{args.profile}-portable-observer.json", {
+        "scope": f"adr016-{args.profile}-authenticated-field-row-roundtrip",
+        "source": profile.source_pin, "source_archive_sha256": digest(output / "archive-source.stdout"),
         "tool_receipt_sha256": args.tool_receipt_sha256, "reader": upstream["reader"],
-        "tools": tools, "row": field | {"bytes": ROW_BYTES}, "maximum_bytes": ROW_BYTES,
-        "overflow_probe_bytes": ROW_BYTES + 1, "invocation": list(PINS),
+        "tools": tools, "row": field | {"bytes": profile.row_bytes}, "maximum_bytes": profile.row_bytes,
+        "overflow_probe_bytes": profile.row_bytes + 1, "invocation": list(invocation),
+        "ordered_dependency_snapshots": list(ordered),
         "observer_rust_sha256": source_hash, "generated_pins_sha256": pins_hash, "levels": levels,
     })
 
@@ -132,6 +177,7 @@ def main():
     for name in ("checkout", "output", "tool-receipt", "rustc", "linker"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--tool-receipt-sha256", required=True)
+    parser.add_argument("--profile", choices=PROFILES, default="v21")
     try:
         print(verify(parser.parse_args()))
     except (BootstrapError, KeyError, OSError, ValueError) as exc:
