@@ -1,10 +1,12 @@
 //! Staged ADR-070 verification over typed call boundaries.
 
 use super::super::{
-    signature::resolve_linked_signature, CallableKind, Result, SchedulingEffectEvidence,
+    check_hash, signature::resolve_linked_signature, CallableKind, FunctionSignature, Result,
+    SchedulingEffectEvidence,
     SchedulingExclusionCheck, CALLABLE_EFFECTS_LANGUAGE_VERSION,
 };
 use super::{Graph, Row};
+use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The target of an invocation.
@@ -85,8 +87,10 @@ impl Graph {
     /// to the presence of a linked pair. They carry neither occurrence-level
     /// placement nor a checked effect bound. This entry point classifies
     /// caller-proven ordinary uses and admitted direct await occurrences using
-    /// linked signatures. Direct await conservatively includes a possible task
-    /// wait. An unmatched pin in either direction is unresolved. Foreign
+    /// linked signatures. The graph can also derive a direct await from a body
+    /// consisting solely of a zero-argument pinned call followed by `.await`.
+    /// More complex bodies still need occurrence evidence from native resolution.
+    /// Direct await conservatively includes a possible task wait. An unmatched pin in either direction is unresolved. Foreign
     /// functions and functions without checked bodies remain unresolved on
     /// execution.
     ///
@@ -107,16 +111,23 @@ impl Graph {
             let Row::Function(function) = &caller.object().row else {
                 unreachable!("linked function row");
             };
-            if function.is_foreign() || function.canonical_body.is_none() {
+            let Some(source) = &function.canonical_body else {
+                continue;
+            };
+            if function.is_foreign() {
                 continue;
             }
 
             let mut evidence = body.local_evidence;
             let mut ordinary: BTreeSet<_> = body.ordinary_calls.iter().copied().collect();
             let mut awaited: BTreeSet<_> = body.awaited_direct_calls.iter().copied().collect();
-            let async_caller = !awaited.is_empty()
-                && self.manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
-                && self.pinned_callable_kind(&function.function_signature_hash)? == CallableKind::Async;
+            let callable_profile = self.manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION;
+            let mut descriptor = source.as_str().filter(|_| callable_profile).and_then(direct_await_wrapper);
+            let caller_signature = (callable_profile && (!awaited.is_empty() || descriptor.is_some()))
+                .then(|| self.pinned_signature(&function.function_signature_hash))
+                .transpose()?;
+            let async_caller = caller_signature.as_ref()
+                .is_some_and(|signature| signature.callable_kind() == CallableKind::Async);
             let mut boundaries = Vec::new();
             for (callee, required) in caller.calls() {
                 let Row::Function(function) = &callee.object().row else {
@@ -125,15 +136,28 @@ impl Graph {
                 let impl_hash = function.impl_hash.as_str();
                 let pair = (impl_hash, required.object().storage_key.as_str());
                 let ordinary_use = ordinary.remove(&pair);
-                let awaited_use = awaited.remove(&pair);
+                let descriptor_use = descriptor.as_ref()
+                    .is_some_and(|(implementation, contract)| (implementation.as_str(), contract.as_str()) == pair);
+                if descriptor_use {
+                    descriptor = None;
+                }
+                let awaited_use = awaited.remove(&pair) || descriptor_use;
                 let boundary = if function.is_foreign() || !(ordinary_use || awaited_use) {
                     SchedulingBoundary::Unclassified(impl_hash)
                 } else {
-                    let kind = self.pinned_callable_kind(&function.function_signature_hash)?;
+                    let signature = self.pinned_signature(&function.function_signature_hash)?;
+                    let kind = signature.callable_kind();
+                    let wrapper_signature_matches = !descriptor_use || caller_signature.as_ref()
+                        .is_some_and(|caller| {
+                            signature.typed["parameters"].as_array().is_some_and(Vec::is_empty)
+                                && signature.typed.get("type_parameters").is_none()
+                                && signature.typed["safety"] != "unsafe"
+                                && caller.typed["result"] == signature.typed["result"]
+                        });
                     let target = SchedulingCall::Exact(impl_hash);
                     if !awaited_use {
                         SchedulingBoundary::ordinary(kind, target)
-                    } else if async_caller && kind == CallableKind::Async {
+                    } else if async_caller && kind == CallableKind::Async && wrapper_signature_matches {
                         evidence = evidence.merge(SchedulingEffectEvidence::POTENTIAL_COROUTINE_WAIT);
                         SchedulingBoundary::Inline(target)
                     } else {
@@ -141,6 +165,9 @@ impl Graph {
                     }
                 };
                 boundaries.push(boundary);
+            }
+            if descriptor.is_some() {
+                boundaries.push(SchedulingBoundary::Unclassified("unlinked direct await"));
             }
             boundaries.extend(
                 ordinary
@@ -159,19 +186,57 @@ impl Graph {
         check_scheduling_exclusions(root, &nodes, requested)
     }
 
-    fn pinned_callable_kind(&self, hash: &str) -> Result<CallableKind> {
+    fn pinned_signature(&self, hash: &str) -> Result<FunctionSignature> {
         let signature = self.get("function_signatures", &[hash]).expect("linked function signature");
         let Row::SignatureRow(signature) = &signature.object().row else {
             unreachable!("linked signature row");
         };
-        Ok(resolve_linked_signature(
+        resolve_linked_signature(
             &self.manifest,
             self.legacy_signatures.contains(hash),
             hash,
             &signature.function_signature_content,
-        )?
-        .callable_kind())
+        )
     }
+}
+
+// Recognize only the complete wrapper. The native parser remains responsible
+// for arbitrary source bodies and occurrence placement within them.
+fn direct_await_wrapper(source: &str) -> Option<(String, String)> {
+    let mut tokens = source.parse::<TokenStream>().ok()?.into_iter();
+    let (Some(TokenTree::Group(body)), None) = (tokens.next(), tokens.next()) else {
+        return None;
+    };
+    if body.delimiter() != Delimiter::Brace {
+        return None;
+    }
+    let expression: Vec<_> = body.stream().into_iter().collect();
+    let [TokenTree::Ident(call), TokenTree::Group(arguments), TokenTree::Punct(dot), TokenTree::Ident(await_)] =
+        expression.as_slice()
+    else {
+        return None;
+    };
+    if call != "call" || arguments.delimiter() != Delimiter::Parenthesis
+        || dot.as_char() != '.' || await_ != "await"
+    {
+        return None;
+    }
+    let pins: Vec<_> = arguments.stream().into_iter().collect();
+    let [TokenTree::Literal(implementation), TokenTree::Punct(comma), TokenTree::Literal(contract)] =
+        pins.as_slice()
+    else {
+        return None;
+    };
+    if comma.as_char() != ',' {
+        return None;
+    }
+    let hash = |literal: &proc_macro2::Literal| {
+        let quoted = literal.to_string();
+        let hash = quoted.strip_prefix('"')?.strip_suffix('"')?;
+        check_hash(hash).ok()?;
+        Some(hash.to_owned())
+    };
+    Some((hash(implementation)?, hash(contract)?))
 }
 
 /// A witness showing where an exclusion could not be satisfied.
@@ -600,6 +665,49 @@ mod tests {
                 Some(UnknownEffects(THREAD_BLOCK)),
             );
         }
+
+        // The complete zero-argument wrapper supplies its own occurrence evidence.
+        let mut wrapper = package.clone();
+        let set_root_source = |package: &mut Package, source: String| {
+            package.tables.get_mut("functions").unwrap().get_mut(&root).unwrap()["canonical_body"]
+                = json!(source);
+        };
+        set_root_source(&mut wrapper, format!("{{ {pinned_call}.await }}"));
+        let graph = Graph::from_package(&wrapper).unwrap();
+        assert_eq!(
+            check(&graph, &[], &[], blocking, THREAD_BLOCK),
+            Some((format!("{root} -> {worker}"), Disallowed(THREAD_BLOCK))),
+        );
+        for source in [
+            format!("{{ {pinned_call} }}"),
+            format!("{{ call({worker:?}, {other:?}).await }}"),
+            format!("{{ call({worker:?}, {required:?}, 0i64).await }}"),
+        ] {
+            set_root_source(&mut wrapper, source);
+            let graph = Graph::from_package(&wrapper).unwrap();
+            assert_eq!(
+                check(&graph, &[], &[], blocking, THREAD_BLOCK).map(|(_, check)| check),
+                Some(UnknownEffects(THREAD_BLOCK)),
+            );
+        }
+
+        set_root_source(&mut wrapper, format!("{{ {pinned_call}.await }}"));
+        let takes_argument = wrapper.stage_function_signature(&json!({
+            "parameters": [{"name": "input", "type": "I64"}], "result": "I64", "callable_kind": "async",
+        })).unwrap();
+        wrapper.tables.get_mut("functions").unwrap().get_mut(&worker).unwrap()["function_signature_hash"]
+            = json!(takes_argument);
+        let wrong_arity = Graph::from_package(&wrapper).unwrap();
+        assert_eq!(
+            check(&wrong_arity, &[], &[], blocking, THREAD_BLOCK).map(|(_, check)| check),
+            Some(UnknownEffects(THREAD_BLOCK)),
+        );
+        wrapper.tables.get_mut("verification_obligations").unwrap().clear();
+        let unlinked = Graph::from_package(&wrapper).unwrap();
+        assert_eq!(
+            check(&unlinked, &[], &[], blocking, THREAD_BLOCK),
+            Some((format!("{root} -> unlinked direct await"), UnknownEffects(THREAD_BLOCK))),
+        );
 
         for id in [&root, &worker] {
             let functions = package.tables.get_mut("functions").unwrap();
