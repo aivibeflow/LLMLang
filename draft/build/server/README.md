@@ -1051,6 +1051,14 @@ no interpreter, dynamic dependency, or hosted runtime provider. The
 same executable compares 4 KiB byte arrays from runtime input, using
 the freestanding comparison routines to distinguish equality and a
 mismatch near the start or at the last byte.
+
+The [late-load C fixture](tests/fixtures/libc_late_loaded_tls.c) starts
+two OS threads before loading the generated shared object and its
+declared runtime provider. At `O0` and `O3`, each thread sees a
+distinct, stable slot initialized to zero. A failing adapter call
+changes the calling thread's slot and preserves the other thread's
+slot and both host `errno` values.
+
 The [shared errno fixture](tests/shared_errno_target.py)
 checks the selector before and after suspension in stackless tasks and
 pinned fibers. The hosted executable calls independently compiled C,

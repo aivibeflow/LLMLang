@@ -39,6 +39,7 @@ def check_libc_io(executable, root):
             run_posix_cancellation_control(root, hosted, optimize)
             run_atomic_pipe_write(root, hosted, optimize)
             level = "O3" if optimize else "O0"
+            run_late_loaded_tls(root, hosted, level)
             with step("scenario", f"build independent libc {level}"):
                 output = client.call("build_package", {
                     "snapshot_id": independent["snapshot_id"],
@@ -76,6 +77,20 @@ def run_file_fixture(root, output, optimize, operation):
         ], check=True, timeout=30)
     with step("command", f"run-libc-{operation}-{level}"):
         subprocess.run([binary], cwd=root, check=True, timeout=10)
+
+
+def run_late_loaded_tls(root, output, level):
+    source = Path(__file__).with_name("fixtures") / "libc_late_loaded_tls.c"
+    binary = root / f"libc_late_loaded_tls_{level}"
+    with step("compiler", f"cc-libc-late-loaded-tls-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}",
+            "-pthread", source, "-ldl", "-o", binary,
+        ], check=True, timeout=30)
+    with step("command", f"run-libc-late-loaded-tls-{level}"):
+        subprocess.run([
+            binary, output["artifact"], output["runtime_provider"]["artifact"],
+        ], check=True, timeout=10)
 
 
 def run_interrupted_io(root, output, optimize):
