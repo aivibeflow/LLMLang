@@ -2795,6 +2795,21 @@ pub(super) struct Output {
     pub stackful: bool,
     pub requires_state_verification: bool,
     hosted_errno: bool,
+    host_threads: bool,
+}
+
+impl Output {
+    pub(super) fn require_independent_runtime(&self) -> Result<()> {
+        if self.freestanding {
+            return Ok(());
+        }
+        let message = if self.host_threads {
+            "independent Linux runtime profile does not support reachable hosted OS thread adapters"
+        } else {
+            "selected snapshot does not produce an independent Linux executable"
+        };
+        Err(ServerError::new("UnsupportedProfile", message))
+    }
 }
 
 fn lower_body(
@@ -3812,6 +3827,7 @@ pub(super) fn lower(
         stackful: requirements.stackful,
         requires_state_verification,
         hosted_errno: requirements.libc_errno && !freestanding,
+        host_threads: requirements.host_threads,
     })
 }
 

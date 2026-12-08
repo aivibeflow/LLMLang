@@ -12,6 +12,7 @@ import os
 import re
 from pathlib import Path
 from shutil import copytree
+import signal
 import subprocess
 import sys
 import tempfile
@@ -2991,6 +2992,11 @@ def check_c_exports(client, executable, root):
             "expected_implementation": None}
     provider = {"op": "put_function", "id": "twice", "signature": "(value: I64) -> I64",
                 "canonical_body": "{ return value + value; }", "provided_contract": local("plain")}
+    pointer_api = local("pointer_api")
+    pointer_export = {"op": "put_export", "interface": pointer_api, "declaration": {
+        "abi": "linux-x86_64-sysv", "symbol": "llmlang_c_increment",
+        "signature": {"parameters": ["int_ptr"], "result": "int"},
+    }}
     version = {"op": "set_version", "version": "1", "expected_version": None}
     for name, changes, message in [
         ("async", [export, bind, {**provider, "signature": "async " + provider["signature"]}],
@@ -3008,10 +3014,20 @@ def check_c_exports(client, executable, root):
         assert message in error["message"], error
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "C", [
         version, plain, interface, export, bind, provider,
+        {"op": "put_function", "id": "increment", "signature": "unsafe (value: CMutPtr<I32>) -> I32",
+         "canonical_body": "{ unsafe { *value + 1i32 } }", "provided_contract": local("plain")},
+        {**interface, "id": "pointer_api", "name": "increment"},
+        {**bind, "interface": pointer_api, "implementation": local("increment")},
+        pointer_export,
         implementation("other", constant(19), local("plain")),
         {"op": "put_interface", "id": "other_api", "name": "other", "public_contract": local("plain")},
         {**bind, "interface": local("other_api"), "implementation": local("other")},
     ]))
+    verification = client.call("verify_workspace", scope(applied))["report"]
+    assert verification["ok"], verification
+    boundaries = verification["report"]["primitive_boundaries"]
+    assert any(row["primitive"] == "unsafe_source" and row["status"] == "ASSUMED"
+               for row in boundaries), boundaries
     committed = client.call("commit_workspace", scope(applied))
     package = Path(committed["package_path"])
     before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
@@ -3019,27 +3035,59 @@ def check_c_exports(client, executable, root):
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
+            level = "O3" if optimize else "O0"
             artifact = fresh.call("build_package", {
                 "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
-            assert artifact["exports"] == {"c_interface.twice": "llmlang_c_twice"}, artifact
+            assert artifact["exports"] == {
+                "c_interface.twice": "llmlang_c_twice",
+                "c_interface.increment": "llmlang_c_increment",
+            }, artifact
             library = Path(artifact["artifact"])
             header = Path(artifact["header"])
             symbols = subprocess.check_output(["readelf", "--dyn-syms", "--wide", library], text=True)
-            assert {"llmlang_c_twice"} == set(re.findall(r"\bllmlang_c_\w+", symbols)), symbols
+            assert {"llmlang_c_twice", "llmlang_c_increment"} == set(re.findall(r"\bllmlang_c_\w+", symbols)), symbols
             flags = subprocess.check_output(["readelf", "--dynamic", "--wide", library], text=True)
             assert "(NEEDED)" in flags and "TEXTREL" not in flags
             consumer = root / "c-consumer.c"
-            consumer.write_text(
-                f'#include "{header.name}"\n'
-                '#include <assert.h>\n'
-                'int main(void) { assert(llmlang_c_twice(INT64_C(21)) == INT64_C(42)); }\n'
-            )
-            program = root / "c-consumer"
-            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", header.parent,
-                            consumer, library, "-o", program], check=True, timeout=30)
-            subprocess.run([program], check=True, timeout=10)
+            consumer.write_text("""\
+#include <assert.h>
+#include <limits.h>
+#include <string.h>
+#include <sys/resource.h>
+
+int main(int argc, char **argv)
+{
+    int value = 41;
+    assert(llmlang_c_twice(INT64_C(21)) == INT64_C(42));
+    assert(llmlang_c_increment(&value) == 42);
+    if (argc == 1)
+        return 0;
+
+    struct rlimit no_core = {0, 0};
+    assert(setrlimit(RLIMIT_CORE, &no_core) == 0);
+    if (strcmp(argv[1], "checked-overflow") == 0)
+        return llmlang_c_twice(INT64_MAX) == 0;
+    if (strcmp(argv[1], "native-overflow") == 0) {
+        value = INT_MAX;
+        return llmlang_c_increment(&value) == 0;
+    }
+    return 3;
+}
+""")
+            program = root / f"c-consumer-{level}"
+            with run_timing.step("compiler", f"cc-c-exports-{level}"):
+                subprocess.run([
+                    "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}",
+                    "-include", header, consumer, library, "-o", program,
+                ], check=True, timeout=30)
+            with run_timing.step("command", f"run-c-exports-{level}"):
+                subprocess.run([program], check=True, timeout=10)
+                for failure in ("checked-overflow", "native-overflow"):
+                    failed = subprocess.run([program, failure], capture_output=True, timeout=10)
+                    assert failed.returncode == -signal.SIGABRT and not failed.stdout, failed
+                    assert (b"attempt to add with overflow" in failed.stderr) == (failure == "native-overflow"), failed
             loader = root / "c-loader.c"
             loader.write_text("""
 #include <assert.h>
@@ -3055,10 +3103,12 @@ int main(int argc, char **argv) {
     assert(dlclose(library) == 0);
 }
 """)
-            program = root / "c-loader"
-            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", loader,
-                            "-ldl", "-o", program], check=True, timeout=30)
-            subprocess.run([program, library], check=True, timeout=10)
+            program = root / f"c-loader-{level}"
+            with run_timing.step("compiler", f"cc-c-exports-loader-{level}"):
+                subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}", loader,
+                                "-ldl", "-o", program], check=True, timeout=30)
+            with run_timing.step("command", f"run-c-exports-loader-{level}"):
+                subprocess.run([program, library], check=True, timeout=10)
     assert before == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
 
 

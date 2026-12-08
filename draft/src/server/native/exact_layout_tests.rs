@@ -127,6 +127,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         stackful: false,
         requires_state_verification: false,
         hosted_errno: false,
+        host_threads: false,
     };
     let temporary = tempfile::tempdir().unwrap();
     let c_source = temporary.path().join("client.c");

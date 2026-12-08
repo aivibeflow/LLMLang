@@ -48,6 +48,13 @@ original, renamed, and erased snapshots with the dynamic loader.
 The [function pointer profile](draft/build/server/README.md#c-function-pointers-and-synchronous-callbacks)
 documents the synchronous callback fixture.
 
+The [C export fixture](draft/build/server/tests/mcp_e2e.py) builds the
+generated header and an independent C client at `O0` and `O3`. Both a
+checked scalar failure and a native panic terminate the caller process
+with `SIGABRT`. The [libc ELF fixture](draft/build/server/tests/libc_io_target.py)
+inspects the task and thread errno relocations and their declared
+runtime provider dependency in both optimization modes.
+
 ## 3. Add TLS and build the first libc slice
 
 **Depends on steps 1 and 2.** Specify thread-local initialization, access, and lifetime. Implement `read`, `write`, `__errno_location`, and the `errno` header macro. Keep error conversion in the shared LLMLang implementation and use `syscalls` for kernel access. Implement the common accessor with a TLS slot. Exercise ELF TLS in the hosted shared-object fixture and provide startup initialization for the independent native slice.
@@ -191,6 +198,15 @@ worker. The successful join receives the result after one cleanup, and
 both callers preserve their own host and LLMLang errno values.
 The host-call controls also change host `errno` during creation and join
 and check that the generated adapters restore it.
+
+The [source pthread fixture](draft/build/server/tests/pthread_target.py)
+also calls the adapters from an LLMLang executable. An independently
+compiled worker uses the same runtime provider, observes zero-initialized
+worker errno, updates the caller's context, and returns it through
+`pthread_join`. Rebuilding this executable with the explicit independent
+runtime profile rejects the reachable hosted adapters before linking.
+The [independent I/O fixture](draft/build/server/tests/libc_io_target.py)
+uses that profile for the initial-thread TLS positive case.
 
 The independent worker probe uses a freestanding ELF at `O0` and
 `O3` with a writable alternate stack, a guard page and an initialized

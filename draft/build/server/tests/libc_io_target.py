@@ -43,6 +43,7 @@ def check_libc_io(executable, root):
                 output = fresh.call("build_package", {
                     "snapshot_id": independent["snapshot_id"],
                     "target": "linux-x86_64", "optimize": optimize,
+                    "runtime_profile": "independent",
                 })
             with step("process", f"run independent libc {level}"):
                 run_independent(output)
@@ -379,6 +380,7 @@ def run_independent(output):
 def run_hosted(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
+    level = "O3" if optimize else "O0"
     parameter_names = {
         "read": ("fd", "buf", "count"),
         "write": ("fd", "buf", "count"),
@@ -403,13 +405,20 @@ def run_hosted(root, output, optimize):
             parameter.split()[-1] for parameter in parameters.split(",")
         )
         assert actual == expected, (name, actual, expected)
-    symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True)
-    for slot in ("task", "thread"):
-        assert re.search(rf"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+__llmlang_context_v1_{slot}_errno_slot\b",
-                         symbols), symbols
-    provider = output["runtime_provider"]["artifact"]
-    provider_symbols = subprocess.check_output(["readelf", "--syms", "--wide", provider], text=True)
-    assert re.search(r"\bTLS\s+LOCAL\s+DEFAULT\s+\d+\s+\S*THREAD_ERRNO", provider_symbols), provider_symbols
+    with step("command", f"inspect-hosted-libc-elf-{level}"):
+        symbols = subprocess.check_output(["readelf", "--syms", "--wide", library], text=True, timeout=5)
+        relocations = subprocess.check_output(["readelf", "--relocs", "--wide", library], text=True, timeout=5)
+        for slot in ("task", "thread"):
+            symbol = f"__llmlang_context_v1_{slot}_errno_slot"
+            assert re.search(rf"\bFUNC\s+GLOBAL\s+DEFAULT\s+UND\s+{symbol}\b", symbols), symbols
+            assert re.search(rf"\bR_X86_64_(?:GLOB_DAT|JUMP_SLOT)\b[^\n]*\b{symbol}\b", relocations), relocations
+        provider = output["runtime_provider"]
+        dynamic = subprocess.check_output(["readelf", "--dynamic", "--wide", library], text=True, timeout=5)
+        assert re.findall(r"\(NEEDED\)[^\n]*\[([^]]+)\]", dynamic).count(provider["soname"]) == 1, dynamic
+        assert "(TEXTREL)" not in dynamic
+        provider_symbols = subprocess.check_output(["readelf", "--syms", "--wide", provider["artifact"]],
+                                                   text=True, timeout=5)
+        assert re.search(r"\bTLS\s+LOCAL\s+DEFAULT\s+\d+\s+\S*THREAD_ERRNO", provider_symbols), provider_symbols
     source = root / "libc_consumer.c"
     source.write_text(f"""
 #define _GNU_SOURCE
@@ -582,9 +591,8 @@ int main(int argc, char **argv) {{
     check_zero_pipe_io(read, write, host_errno_address(), slot);
 }}
 """)
-    level = "O3" if optimize else "O0"
     probe = root / f"libc_consumer_{level}"
-    with step("command", f"compile-hosted-libc-consumer-{level}"):
+    with step("compiler", f"cc-hosted-libc-consumer-{level}"):
         subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-pthread",
                         f"-{level}", "-I", header.parent, source, library, "-ldl", "-o", probe],
                        check=True, timeout=30)
