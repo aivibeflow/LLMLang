@@ -397,6 +397,52 @@ mod tests {
     }
 
     #[test]
+    fn nested_profile_rejects_uncertified_work_in_every_region() {
+        for (name, work) in [
+            ("live borrow", quote!(let borrowed = &mut state;)),
+            ("cleanup guard", quote!(let cleanup = acquire_guard();)),
+            ("foreign call", quote!(unsafe { foreign_call() };)),
+            ("escaping control flow", quote!(return core::option::Option::Some(7i64);)),
+            ("blocking helper", quote!(blocking_helper();)),
+        ] {
+            // All these regions execute with the same permit live. Include
+            // entry and exit as well as the backedges reached after a resume.
+            for (slot, region) in ["entry", "outer prefix", "inner edge", "outer edge", "exit"]
+                .into_iter()
+                .enumerate()
+            {
+                let [entry, outer_prefix, inner_edge, outer_edge, exit] =
+                    std::array::from_fn(|index| if index == slot { work.clone() } else { quote!() });
+
+                for rotating in [false, true] {
+                    let mut body: Block = parse_quote!({
+                        core::option::Option::Some({
+                            #entry
+                            let mut outer: u64 = 0u64;
+                            while outer < 4u64 {
+                                #outer_prefix
+                                let mut inner: u64 = 64u64;
+                                while inner > 0u64 {
+                                    inner = inner - 1u64;
+                                    #inner_edge
+                                }
+                                outer = outer + 1u64;
+                                #outer_edge
+                            }
+                            #exit
+                            19i64
+                        })
+                    });
+                    let original = body.to_token_stream().to_string();
+                    let case = format!("{name} in {region}, rotating={rotating}");
+                    assert!(instrument_scalar_loops(&mut body, rotating).is_err(), "{case}");
+                    assert_eq!(body.to_token_stream().to_string(), original, "{case}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn nested_rejection_identifies_the_unproved_backedge_without_editing_the_body() {
         for (outer_step, inner_step, failed, detail) in [
             (2, 1, LoopRejection::OuterBackedge, "nested outer loop requires a literal-bounded unit step"),
