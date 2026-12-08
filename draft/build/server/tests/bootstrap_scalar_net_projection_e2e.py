@@ -560,15 +560,38 @@ def pipe_lowerer(binary, argv, data, status, work, carrier):
 
 
 def run_producer_cases(binary, requests, work, live_runner):
+    names = {name for name, _argv, _data, _status in requests}
+    assert len(names) == len(requests), "duplicate producer request"
     if live_runner is None:
-        return run_cases(binary, requests, cwd=work), {}
+        outputs = run_cases(binary, requests, cwd=work)
+        assert outputs.keys() == names, "producer output set differs from requests"
+        return outputs, {}
     small = [request for request in requests if request[1][1] != ACTIVE_LOWERER_IMPL]
     outputs = run_cases(binary, small, cwd=work)
     proofs = {}
     for name, argv, data, status in requests:
         if argv[1] == ACTIVE_LOWERER_IMPL:
             outputs[name], proofs[name] = pipe_lowerer(binary, argv, data, status, work, live_runner)
+    assert outputs.keys() == names, "producer output set differs from requests"
     return outputs, proofs
+
+
+def checked_authenticated_rust(produced, target_order, expected):
+    active_rust = {name: produced[name] for name in target_order}
+    assert {name: digest(data) for name, data in active_rust.items()} == expected, "authenticated Rust differs"
+    return active_rust
+
+
+def assemble_producer(bootstrap, field, target_order, active_rust, transport):
+    targets = set(target_order)
+    assert len(target_order) == len(targets), "duplicate authenticated producer request"
+    assert active_rust.keys() == targets, "authenticated producer output set differs"
+    active_modules = {AUTHENTICATED_SYMBOLS[name]: active_rust[name] for name in target_order}
+    assert len(active_modules) == len(target_order), "duplicate authenticated producer symbol"
+    assert "field_end" not in bootstrap and "field_end" not in active_modules, "overlapping producer symbol"
+    assert bootstrap.keys().isdisjoint(active_modules), "overlapping producer symbol"
+    modules = {**bootstrap, "field_end": field, **active_modules}
+    return modules, b"\n".join([*modules.values(), transport])
 
 
 def check_generation_links(preparation, passes, targets, retained, retired):
@@ -609,7 +632,9 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
     isolated = work / "seed-free"
     isolated.mkdir()
     auth_requests, auth_negatives, signatures = authenticated
-    targets = {name for name, _argv, _data, _status in auth_requests}
+    target_order = tuple(name for name, _argv, _data, _status in auth_requests)
+    targets = set(target_order)
+    assert len(targets) == len(target_order), "duplicate authenticated producer request"
     host_fed_lowerer = ACTIVE_LOWERER_ROW in targets
     if live_receiver is not None:
         receipt["lowerer_input_mode"] = "live_authored_carrier_pipe"
@@ -687,11 +712,9 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
         for generation in (0, 1, 2):
             producer_origin = f"producer_pass_{generation}" if generation else "producer_preparation"
             launcher_origin = f"launcher_pass_{generation}" if generation else "launcher_preparation"
-            producer_modules = {
-                **producer_bootstrap,
-                "field_end": shared,
-                **{AUTHENTICATED_SYMBOLS[name]: data for name, data in active_rust.items()},
-            }
+            producer_modules, assembled_rust = assemble_producer(
+                producer_bootstrap, shared, target_order, active_rust, measured_transport,
+            )
             if generation == 2:
                 if live_receiver is not None:
                     adapter = b"mod v22_runtime_input {\n" + live_receiver + b"\n}\n"
@@ -714,14 +737,14 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
                 )
 
             producer_source = isolated / f"producer-{label}-{generation}.rs"
-            producer_source.write_bytes(b"\n".join([*producer_modules.values(), measured_transport]))
+            producer_source.write_bytes(assembled_rust)
             producer = producer_source.with_suffix("")
             compile_rust(producer_source, producer, level, archive=live_archive)
             producer_elf = producer.read_bytes()
             assert producer_elf.startswith(bytes((0x7F,)) + b"ELF")
             producer_hash = digest(producer_elf)
             produced, live_requests = run_producer_cases(producer, producer_requests, isolated, live_runner)
-            assert {name: digest(produced[name]) for name in targets} == expected_auth
+            next_active_rust = checked_authenticated_rust(produced, target_order, expected_auth)
             for name in REGENERATED:
                 case = "canonical-entry" if name == "command_main" else name
                 assert digest(produced[case]) == expected[name], (label, name)
@@ -818,7 +841,7 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
                 "lower_command_entry": passes[-1]["producer"]["compiler_owned_inputs"]["lower_command_entry"],
                 "field_end": passes[-1]["producer"]["compiler_owned_inputs"]["field_end"],
             }
-            active_rust = {name: produced[name] for name in targets}
+            active_rust = next_active_rust
             active_producer = producer_hash
             active_origin = producer_origin
             shared = replacements["field_end"]

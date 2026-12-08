@@ -10,6 +10,7 @@ use super::{
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
+mod direct_await;
 mod pinned_heavy_loop;
 pub(super) use pinned_heavy_loop::{PinnedHeavyLoop, PinnedHeavyPolicy};
 
@@ -2107,6 +2108,7 @@ fn exact_callback_edges(
 }
 
 struct SourceResolution {
+    direct_await: Option<direct_await::WrapperOccurrence>,
     calls: BTreeMap<String, Call>,
     resolved: BTreeSet<ResolvedCall>,
     inline: Vec<(String, String)>,
@@ -2128,8 +2130,9 @@ fn resolve_source_body(
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_cpu_supports) {
         return Err(ServerError::new("MissingImplementation", "cpu_supports requires Linux x86-64"));
     }
+    let caller = row["impl_hash"].as_str().unwrap();
     let catalog = bindings.interfaces
-        .get(row["impl_hash"].as_str().unwrap())
+        .get(caller)
         .ok_or_else(|| validation("missing native interface catalog"))?;
     let mut calls = BTreeMap::new();
     let source = source_calls(owner, package, row, catalog, target)?;
@@ -2418,7 +2421,30 @@ fn resolve_source_body(
     }
     let mut awaited_inline = exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?;
     awaited_inline.extend(inline);
+    // Call compatibility links collapse occurrences. Keep this separate and
+    // corroborate it with the native resolver's direct-await observation.
+    let direct_await = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        row["canonical_body"].as_str()
+            .and_then(llmlang_spg::scheduling::direct_await_wrapper)
+            .map(|pins| {
+                let pin = ResolvedCall {
+                    callee_impl_hash: pins.0.clone(),
+                    required_contract_hash: pins.1.clone(),
+                    binding: None,
+                };
+                if !source.awaited_direct.contains(&pin) || !resolved.contains(&pin) {
+                    return Err(validation("direct await wrapper does not match its resolved call"));
+                }
+                Ok((!llmlang_spg::is_c_import(&package.tables["functions"][&pin.callee_impl_hash]))
+                    .then(|| direct_await::WrapperOccurrence::new(caller, target, pins)))
+            })
+            .transpose()?
+            .flatten()
+    } else {
+        None
+    };
     Ok(SourceResolution {
+        direct_await,
         calls, resolved, inline: awaited_inline, thread_block, local_cleanup_records: source.local_cleanup_records,
         submitted_callbacks,
     })
@@ -2427,7 +2453,7 @@ fn resolve_source_body(
 fn resolve_source(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
     cleanup_owners: Option<&BTreeMap<String, Option<String>>>,
-) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
+) -> Result<SourceResolution> {
     let resolution = resolve_source_body(owner, package, row, bindings, target)?;
     let coroutine = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
@@ -2441,7 +2467,7 @@ fn resolve_source(
             )));
         }
     }
-    Ok((resolution.calls, resolution.resolved))
+    Ok(resolution)
 }
 
 // Walk exact source implementations selected for this target, including
@@ -2512,7 +2538,7 @@ fn authoring_resolution(
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
         match resolve_source(owner, package, row, bindings, target, None) {
-            Ok((_, calls)) => return Ok((target, calls)),
+            Ok(resolution) => return Ok((target, resolution.resolved)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);
             }
@@ -3323,9 +3349,17 @@ fn lower_body(
             core::result::Result::ok((|| -> Result<_, LlmlangError> #body)())
         }), BTreeSet::new()));
     }
-    let (calls, resolved) = resolve_source("", package, row, bindings, target, Some(cleanup_owners))?;
-    let catalog = &bindings.interfaces[row["impl_hash"].as_str().unwrap()];
+    let SourceResolution { calls, resolved, direct_await, .. } =
+        resolve_source("", package, row, bindings, target, Some(cleanup_owners))?;
+    let caller = row["impl_hash"].as_str().unwrap();
+    let catalog = &bindings.interfaces[caller];
     let mut body = prepared_body(package, row, catalog)?;
+    if let Some(occurrence) = direct_await {
+        let pins = llmlang_spg::scheduling::direct_await_wrapper(&body.to_token_stream().to_string());
+        if !occurrence.matches(caller, target, pins.as_ref()) {
+            return Err(validation("prepared body does not match its resolved direct await occurrence"));
+        }
+    }
     let source = row["canonical_body"].as_str().expect("native implementation requires plain source");
     let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
     let mut lower = Lower {
@@ -3767,7 +3801,8 @@ fn syscall_target(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<(String, BTreeSet<ResolvedCall>)> {
-    let (calls, resolved) = resolve_source(owner, package, row, bindings, target, None)?;
+    let SourceResolution { calls, resolved, .. } =
+        resolve_source(owner, package, row, bindings, target, None)?;
     let Some(Call::Source {
         implementation,
         arity: 7,
@@ -4566,6 +4601,7 @@ mod tests {
         });
         functions.insert(leaf.clone(), scalar_leaf.clone());
         let root = SourceResolution {
+            direct_await: None,
             calls: BTreeMap::new(),
             resolved: BTreeSet::new(),
             inline: Vec::new(),
