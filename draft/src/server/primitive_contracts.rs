@@ -164,9 +164,6 @@ pub(super) fn resolve<'a>(
         include_str!("native.rs"),
         include_str!("native_runtime.rs"),
         include_str!("native_runtime_std.rs"),
-        include_str!("darwin_io.rs"),
-        include_str!("native_darwin_io.rs"),
-        include_str!("native_darwin_io.c"),
         include_str!("native_small_float.rs"),
         include_str!("native_f80.rs"),
         include_str!("native_simd.rs"),
@@ -339,17 +336,6 @@ pub(super) fn resolve<'a>(
                     Some(("llmlang-unsafe-source-boundary/v1", json!({
                         "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI",
                     })))
-                } else if single_primitive && super::darwin_io::is_primitive(&primitive) {
-                    super::darwin_io::wrapper(package, function)?.map(|operation| (
-                        "llmlang-darwin-descriptor-boundary/v1",
-                        json!({
-                            "operation": operation,
-                            "correspondence": "requires the macOS libSystem descriptor and buffer semantics used by the SDK adapter",
-                            "successful_buffer_effect": (operation == "read").then(|| json!({
-                                "kind": "returned_prefix", "buffer": "dst",
-                            })),
-                        }),
-                    ))
                 } else if single_primitive && primitive.starts_with(atomic::PREFIX) {
                     atomic::primitive(package, function, (arch, os))?
                         .map(|operation| ("llmlang-atomic-primitive/v1", operation.evidence()))

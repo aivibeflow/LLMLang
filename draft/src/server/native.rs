@@ -5,7 +5,7 @@ use super::{
         register_asm_name, register_asm_template,
         source_operation, uses_cpu_supports, uses_source_primitive, uses_vector_conversion,
         uses_register_asm, vector_conversion, SourceOperation},
-    bitcast, c_abi, darwin_io, invalid,
+    bitcast, c_abi, invalid,
     native_methods, native_record,
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
@@ -153,8 +153,6 @@ pub(super) fn matches_syscall(
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     Ok(row.get("c_import").is_some() || is_syscall_wrapper(owner, row)
-        || (owner == darwin_io::PACKAGE && row["canonical_body"].as_str().is_some_and(|source|
-            builtin::find_builtin(source, darwin_io::is_primitive).is_ok_and(|name| name.is_some())))
         || (owner == BUILTIN
             && builtin::find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
                 name == builtin::SYSCALL || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(errno::PREFIX)
@@ -438,7 +436,7 @@ pub(super) fn call_spelling(path: &syn::Path) -> String {
 struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
-    resource_boundaries: BTreeMap<String, super::native_resource::Operation>,
+    resource_boundaries: BTreeMap<String, BTreeSet<super::native_resource::Operation>>,
     callable_parameters: BTreeSet<String>,
     catalog: Option<&'a Catalog>,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
@@ -1131,14 +1129,14 @@ impl VisitMut for SourceCalls<'_> {
                         visit_mut::visit_expr_struct_mut(self, record);
                         let source = Operation::acquisition_source(&call.args[1])
                             .expect("validated resource acquisition");
-                        self.resource_boundaries.insert(source, operation);
+                        self.resource_boundaries.entry(source).or_default().insert(operation);
                         self.visit_expr_mut(&mut call.args[1]);
                     }
                     Operation::Get => self.visit_expr_mut(&mut call.args[0]),
                     Operation::Release => {
-                        self.resource_boundaries.insert("linux::syscalls::close".into(), operation);
-                        self.resource_boundaries.insert("syscalls::close".into(), operation);
-                        self.resource_boundaries.insert("darwin_io::close".into(), operation);
+                        let source = Operation::release_source(&call.args[1])
+                            .expect("validated resource release");
+                        self.resource_boundaries.entry(source).or_default().insert(operation);
                         for argument in &mut call.args {
                             self.visit_expr_mut(argument);
                         }
@@ -1935,6 +1933,7 @@ fn resolve_source(
             return Err(validation("await requires an async computation"));
         }
     }
+    let mut resource_boundaries = source.resource_boundaries;
     for (source_name, binding) in interface_calls(source.names, catalog)? {
         let ((binding_arch, binding_os), implementation) = binding.select(target, &package.tables["functions"])?;
         let (namespace, name) = binding.pin.name.rsplit_once('.').unwrap();
@@ -1950,18 +1949,25 @@ fn resolve_source(
         if implicit_resource_cleanup(package, callee)? {
             return Err(validation("resource cleanup is called only by destruction"));
         }
-        if let Some(operation) = source.resource_boundaries.get(&source_name) {
+        if let Some(operations) = resource_boundaries.remove(&source_name) {
             use super::native_resource::Operation;
-            if target == MACOS_AARCH64 && namespace == darwin_io::PACKAGE {
-                let primitive = darwin_io::wrapper(package, callee)?;
-                if primitive != Some(name)
-                    || !matches!((operation, name), (Operation::Acquire, "open" | "stream") | (Operation::Release, "close"))
-                {
-                    return Err(validation("invalid Darwin descriptor boundary for resource ownership"));
+            if operations.len() != 1 {
+                return Err(validation("a descriptor boundary must have one ownership effect"));
+            }
+            let operation = operations.first().expect("recorded resource operation");
+            if let Some(import) = c_abi::import_declaration(package, callee)? {
+                use llmlang_spg::CImportEffect;
+                let expected = match operation {
+                    Operation::Acquire => CImportEffect::AcquireDescriptor,
+                    Operation::Release => CImportEffect::CloseDescriptor,
+                    Operation::Get => unreachable!("resource get has no external boundary"),
+                };
+                if import.effect != Some(expected) || callee["provided_contract_hash"] != contract.as_str() {
+                    return Err(validation("resource operation requires the exact C import with a matching ownership effect"));
                 }
             } else {
                 if !is_syscall_wrapper(namespace, callee) {
-                    return Err(validation("resource ownership requires a native syscall provider"));
+                    return Err(validation("resource ownership requires a native syscall or C import with the declared ownership effect"));
                 }
                 let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
                 super::syscall_contracts::resource_boundary(
@@ -2117,6 +2123,9 @@ fn resolve_source(
             }),
         });
     }
+    if !resource_boundaries.is_empty() {
+        return Err(validation("resource operations require a selected interface binding"));
+    }
     Ok((calls, resolved))
 }
 
@@ -2183,7 +2192,6 @@ struct RuntimeRequirements {
     local_tasks: bool,
     stackful: bool,
     managed_regions: bool,
-    darwin_io: bool,
     libc_errno: bool,
 }
 
@@ -2827,7 +2835,6 @@ pub(super) struct Output {
     pub source: String,
     pub executable: bool,
     freestanding: bool,
-    darwin_io: bool,
     pub exports: Value,
     pub calls: CallsByCaller,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
@@ -2863,13 +2870,6 @@ fn lower_body(
     exact_graph: Option<&llmlang_spg::Graph>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
-    if target == MACOS_AARCH64 {
-        if let Some(operation) = darwin_io::wrapper(package, row)? {
-            requirements.darwin_io = true;
-            requirements.requires_std = true;
-            return Ok((darwin_io::lower(package, row, operation)?, BTreeSet::new()));
-        }
-    }
     if let Some(graph) = exact_graph {
         if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
             requirements.requires_std = true;
@@ -3646,8 +3646,11 @@ pub(super) fn lower(
             let kinds = typed["parameters"].as_array().expect("parsed signature").iter()
                 .map(|parameter| &parameter["type"]).chain([&typed["result"]])
                 .cloned().collect::<Vec<_>>();
-            let key = (import.archive_sha256.clone(), import.symbol.clone());
-            if import_signatures.insert(key, kinds.clone()).is_some_and(|prior| prior != kinds) {
+            let scope = if target == MACOS_AARCH64 { None } else { import.archive_sha256.clone() };
+            let provider = (import.archive_sha256.clone(), import.library.clone());
+            let key = (scope, import.symbol.clone());
+            let declaration = (provider, kinds);
+            if import_signatures.insert(key, declaration.clone()).is_some_and(|prior| prior != declaration) {
                 return Err(validation(format!("conflicting C import signatures for {}", import.symbol)));
             }
             source.push_str(&c_abi::emit_import(package, row, &import, public_sources.contains(&implementation))?.to_string());
@@ -3857,9 +3860,6 @@ pub(super) fn lower(
             .to_string(),
         );
     }
-    if requirements.darwin_io {
-        translation_unit.push_str(include_str!("native_darwin_io.rs"));
-    }
     translation_unit.push_str(&source);
     if exact_layouts {
         records.resolve_exact_paths(exports, &resolved_calls);
@@ -3870,7 +3870,6 @@ pub(super) fn lower(
         source: translation_unit,
         executable: main.is_some(),
         freestanding,
-        darwin_io: requirements.darwin_io,
         exports: json!(symbols),
         calls: resolved_calls,
         imports,
@@ -3887,7 +3886,7 @@ pub(super) fn compile(
     native_archives: &BTreeMap<String, PathBuf>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
-    let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path())?;
+    let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
@@ -3909,16 +3908,6 @@ pub(super) fn compile(
     ]);
     if target == LINUX_X86_64 {
         compiler.args(["-C", "target-cpu=x86-64"]);
-    }
-    if output.darwin_io {
-        let c_source = directory.path().join("darwin_io.c");
-        let object = directory.path().join("darwin_io.o");
-        let archive = directory.path().join("libllmlang_darwin_io.a");
-        fs::write(&c_source, include_str!("native_darwin_io.c"))?;
-        run_build_tool(Command::new("clang").args(["-arch", "arm64", "-O2", "-c"])
-            .arg(&c_source).arg("-o").arg(&object))?;
-        run_build_tool(Command::new("ar").arg("crs").arg(&archive).arg(&object))?;
-        compiler.arg("-L").arg(directory.path()).args(["-l", "static=llmlang_darwin_io"]);
     }
     if !archives.is_empty() {
         compiler.arg("-L").arg(directory.path());
@@ -4249,11 +4238,11 @@ mod tests {
             "resource::acquire(Record { data: 0 }, unsafe { other::openat(df, path, flags, mode) })",
         )
         .unwrap();
-        assert!(Operation::Acquire.validate(&foreign).is_err());
+        assert!(Operation::Acquire.validate(&foreign).is_ok());
         let foreign_release = syn::parse_str::<syn::ExprCall>(
             "resource::release(resource, |fd| unsafe { other::close(fd) })",
         )
         .unwrap();
-        assert!(Operation::Release.validate(&foreign_release).is_err());
+        assert!(Operation::Release.validate(&foreign_release).is_ok());
     }
 }

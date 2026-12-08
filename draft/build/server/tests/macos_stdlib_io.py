@@ -12,11 +12,12 @@ import tempfile
 
 from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 from stdlib_io_fixtures import check_stdio_fixture
-from stdlib_io_packages import DARWIN_BOUNDARY_VERSION, DRAFT, EDITION, publish
+from stdlib_io_packages import DARWIN_TARGET, DRAFT, EDITION, build_darwin_archive, publish
 
 TARGET = "macos-aarch64"
 OPERATIONS = ("open", "stdin", "stdout", "stderr", "read", "write", "seek", "close", "read_exact", "write_all")
 BODY = """{
+    if unsafe { macos_io_test::abs(-4i32) } != 4i32 { return 6; }
     let Ok(mut input) = stdlib::io::stdin() else { return 1; };
     let Ok(mut output) = stdlib::io::stdout() else { return 2; };
     let mut buf = [0u8; 4];
@@ -38,6 +39,13 @@ def publish_consumer(client, version):
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "stdlib", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "abs", "signature": "unsafe (value: I32) -> I32",
+         "c_import": {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System",
+                      "symbol": "abs", "signature": {"parameters": ["int"], "result": "int"}},
+         "provided_contract": local("plain"), **DARWIN_TARGET},
+        {"op": "put_interface", "id": "abs_api", "name": "macos_io_test.abs", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("abs_api"), "implementation": local("abs"),
+         "expected_implementation": None, **DARWIN_TARGET},
         {"op": "put_function", "id": "main", "signature": "() -> ExitStatus", "canonical_body": BODY,
          "provided_contract": local("plain")},
         {"op": "put_interface", "id": "entry", "name": "main", "public_contract": local("plain")},
@@ -98,11 +106,13 @@ def main():
         try:
             work = Path(directory)
             with server(args.server.resolve(), work / "server", timeout=300) as client:
-                stdlib = publish(client.call, TARGET)
+                archive = work / "darwin_io.a"
+                build_darwin_archive(archive)
+                stdlib = publish(client.call, TARGET, archive=archive)
                 consumer = publish_consumer(client, stdlib["version"])
 
             package = Path(stdlib["package_path"])
-            boundary = package.parents[1] / "darwin_io" / DARWIN_BOUNDARY_VERSION
+            boundary = Path(stdlib["boundary_path"])
             with server(args.server.resolve(), work / "reload", timeout=300) as client:
                 for dependency in (DRAFT / "packages" / "builtin", boundary):
                     client.call("import_package", {"path": str(dependency)})
@@ -110,14 +120,30 @@ def main():
                     loaded = client.call("import_package", {"path": snapshot["package_path"]})
                     assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
 
+                missing_archive = client.call("build_package", {
+                    "snapshot_id": consumer["snapshot_id"], "target": TARGET,
+                }, succeeds=False)
+                assert "missing C import archive" in missing_archive["message"], missing_archive
+                wrong_archive = work / "wrong.a"
+                wrong_archive.write_bytes(b"not the pinned archive")
+                wrong_digest = client.call("build_package", {
+                    "snapshot_id": consumer["snapshot_id"], "target": TARGET,
+                    "native_archives": {digest: str(wrong_archive) for digest in stdlib["native_archives"]},
+                }, succeeds=False)
+                assert "SHA-256 mismatch" in wrong_digest["message"], wrong_digest
+
                 for optimize in (False, True):
                     def build(package):
                         return client.call("build_package", {
                             "snapshot_id": package["snapshot_id"], "target": TARGET, "optimize": optimize,
+                            "native_archives": stdlib["native_archives"],
                         })
 
                     check_library(build(stdlib), package, work / str(optimize))
-                    artifact = build(consumer)["artifact"]
+                    built = build(consumer)
+                    assert any(entry.get("library") == "System" and entry["symbol"] == "abs"
+                               for entry in built["native_imports"].values()), built
+                    artifact = built["artifact"]
                     sample = b"\x00\xffA\n"
                     output = subprocess.run([artifact], input=sample, capture_output=True, check=True, timeout=10)
                     assert (output.stdout, output.stderr) == (sample, b""), output

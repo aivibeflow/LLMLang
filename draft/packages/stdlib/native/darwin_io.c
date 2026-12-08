@@ -4,6 +4,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <stdint.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -30,7 +31,13 @@ static enum io_failure failure(int error) {
     }
 }
 
-intptr_t llmlang_darwin_open(const char *path, int options) {
+intptr_t llmlang_darwin_open(const uint8_t *bytes, size_t length, int options) {
+    char path[PATH_MAX];
+    if (length == 0) return NOT_FOUND;
+    if (length >= sizeof(path) || memchr(bytes, 0, length)) return INVALID_INPUT;
+    memcpy(path, bytes, length);
+    path[length] = '\0';
+
     /* Bits are defined by the stdlib publisher, not by Darwin. */
     const int access = options & 3;
     if (access == 3 || (options & ~63) || (access == 0 && options != 0))

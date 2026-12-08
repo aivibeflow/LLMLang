@@ -77,7 +77,9 @@ message!(CImportDeclaration {
     abi => ("abi", "abi", true),
     symbol => ("symbol", "symbol", true),
     linkage => ("linkage", "linkage", true),
-    archive_sha256 => ("archive_sha256", "archiveSha256", true),
+    archive_sha256 => ("archive_sha256", "archiveSha256", false),
+    library => ("library", "library", false),
+    effect => ("effect", "effect", false),
     signature => ("signature", "signature", false),
 });
 message!(CSignatureDeclaration {
