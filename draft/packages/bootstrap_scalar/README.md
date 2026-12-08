@@ -505,12 +505,54 @@ python3 -B draft/build/server/tests/bootstrap_scalar_recursive_emitter_e2e.py \
   --receipt /absolute/path/to/emitter-rebuild.json
 ```
 
-The seed still initializes the three projector modules and supplies the
-validator and launch projections. Other source modes, linked helper
-emission, the full source-command launcher, and rebuilding the seed
-projection command itself require further source lowering. This run
-rebuilds the emitter used by the normal compiler executable. A
-same-source Stage 2 rebuild and shared parity suite remain unverified.
+This emitter-only run uses seed projections for the validator and
+launch modules. The next run also regenerates the validator closure
+through a projected source checker.
+
+## Rebuild the validator closure without executing the seed
+
+The seed can lower the existing row checker and its validator, span,
+and linked-helper projectors from unchanged indexed SPG source.
+Each input uses one function row and its signature row. The mode
+checks the whole stored body, signature, implementation, provided
+contract, and the two dependency snapshots before lowering.
+
+```text
+project-validator-projector IMPLEMENTATION CONTRACT SIGNATURE BUILTIN_SNAPSHOT STDLIB_SNAPSHOT
+```
+
+This mode accepts up to 16,384 framed bytes. It admits the exact
+projector functions for the validator closure. The row checker
+specializes to source modes 0–3. Calls lower to Rust functions
+matched by their original implementation and contract pins.
+The existing `project-projector` supplies the same field reader
+and emitter projector used in the preceding run.
+
+The differential builds the seed, projects the admitted functions and
+initial compiler modules, and captures native reference output at
+O0 and O3. It then shuts down the build server and removes both seed
+executables. The generated projector reads the actual stored
+capacity, record-offset, indexed-read, frame-span, validator, and
+emitter rows and checks their pins. It emits all six Rust modules.
+The test rebuilds the projector with that output and runs it again
+to check exact output, including rejection of changed pins and
+malformed rows. It links the second pass's output to the existing
+projected launcher and pinned stdio archive.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_recursive_validator_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout \
+  --receipt /absolute/path/to/validator-rebuild.json
+```
+
+The receipt identifies the indexed rows, removed seeds, executed
+projectors, emitted Rust, final compiler, and linked stdio archive
+for each optimization level. The projected compiler executes the
+normal frame path. Stage 0 still initializes the source projectors
+and launcher. The remaining source modes include the call projector,
+launch projector, and the commands that project the projectors
+themselves. A same-source Stage 2 rebuild and shared parity suite
+remain unverified.
 
 ## Run the source-specific checks
 
