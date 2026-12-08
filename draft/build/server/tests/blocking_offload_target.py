@@ -58,6 +58,15 @@ def check_submitted_callback_blocking(client, builtin):
         function("main", "() -> ExitStatus", """{
             if task_callback::blocking(23i64) != 23i64 { return 1; }
             let _cold = task_callback::apply(move |value| task_callback::blocking(value), 29i64);
+            let first_control = builtin::task_cancel_new();
+            let second_control = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_pair_i64(
+                &first_control, task_callback::apply(move |value| task_callback::forward(value), 17i64),
+                &second_control, task_callback::offloaded()
+            ) {
+                Some(pair) if pair.first == Some(17i64) && pair.second == Some(31i64) => (),
+                _ => return 3,
+            }
             match builtin::task_run_pair_i64(
                 task_callback::apply(move |value| task_callback::forward(value), 17i64),
                 task_callback::offloaded()
@@ -81,6 +90,25 @@ def check_submitted_callback_blocking(client, builtin):
     assert ("task_callback::apply callback -> task_callback::blocking"
             " -> builtin::thread_join_i64") in rejected["message"], rejected
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
+
+    blocking_task = "task_callback::apply(move |value| task_callback::blocking(value), 23i64)"
+    nonblocking_task = "task_callback::apply(move |value| task_callback::ordinary(value), 17i64)"
+    for slot, (first, second) in enumerate([
+        (blocking_task, nonblocking_task), (nonblocking_task, blocking_task),
+    ], start=1):
+        cancellable = function("invalid_cancellable", "() -> Unit", f"""{{
+            let first_control = builtin::task_cancel_new();
+            let second_control = builtin::task_cancel_new();
+            builtin::task_run_cancellable_pair_i64(&first_control, {first}, &second_control, {second});
+        }}""")
+        cancellable["provided_contract"] = edited["identities"]["plain"]
+        rejected_cancellable = client.call("apply_change_set", apply_request(
+            workspace_id, edited["revision"], f"blocking-cancellable-callback-{slot}", [cancellable],
+        ), succeeds=False)
+        assert "thread_block" in rejected_cancellable["message"], rejected_cancellable
+        assert ("task_callback::apply callback -> task_callback::blocking"
+                " -> builtin::thread_join_i64") in rejected_cancellable["message"], rejected_cancellable
+        assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
 
     awaited = function("invalid_await", "async () -> I64", """{
         (task_callback::apply(move |value| task_callback::blocking(value), 23i64)).await

@@ -464,7 +464,7 @@ struct SourceCalls<'a> {
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
-    submitted_callbacks: BTreeSet<(String, String)>,
+    submitted_callbacks: BTreeMap<String, BTreeSet<(String, String)>>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -1087,8 +1087,16 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if name == "builtin::task_run_pair_i64" {
-                self.submitted_callbacks.extend(call.args.iter().filter_map(literal_task_callback));
+            let computation_slots = match name.as_str() {
+                "builtin::task_run_pair_i64" => Some([0, 1]),
+                "builtin::task_run_cancellable_pair_i64" => Some([1, 3]),
+                _ => None,
+            };
+            if let Some(slots) = computation_slots {
+                let callbacks = slots.into_iter()
+                    .filter_map(|index| call.args.iter().nth(index))
+                    .filter_map(literal_task_callback);
+                self.submitted_callbacks.entry(name.clone()).or_default().extend(callbacks);
             }
             let scoped_callbacks: &[(usize, &str)] = match name.as_str() {
                 "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64" => &[(0, "task-local")],
@@ -2362,13 +2370,14 @@ fn resolve_source_body(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
-    let submitted_callbacks = if matches!(calls.get("builtin::task_run_pair_i64"),
-        Some(Call::HostThread(primitive)) if primitive.name == "task_run_pair_i64")
-    {
-        exact_callback_edges(package, &calls, source.submitted_callbacks, "")?
-    } else {
-        Vec::new()
-    };
+    let mut submitted_callbacks = Vec::new();
+    for (executor, candidates) in source.submitted_callbacks {
+        if matches!(calls.get(&executor), Some(Call::HostThread(primitive))
+            if executor.strip_prefix("builtin::") == Some(primitive.name))
+        {
+            submitted_callbacks.extend(exact_callback_edges(package, &calls, candidates, "")?);
+        }
+    }
     let mut awaited_inline = exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?;
     awaited_inline.extend(inline);
     Ok(SourceResolution {
