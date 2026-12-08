@@ -149,18 +149,23 @@ impl Column for String {
     }
 }
 
+fn legacy_constant_scalar(scalar: wire::ConstantScalar) -> bool {
+    use wire::ConstantScalar::{Bool, I8, I16, I32, I64, U8, U16, U32, U64};
+    matches!(scalar, Bool | I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64)
+}
+
 fn scalar_name(value: i32) -> Result<&'static str> {
     wire::ConstantScalar::try_from(value)
         .ok()
-        .filter(|kind| *kind as i32 != 0)
+        .filter(|kind| legacy_constant_scalar(*kind))
         .map(|kind| kind.as_str_name())
         .ok_or_else(|| invalid("invalid constant scalar type"))
 }
 
 fn scalar_number(name: &str) -> Result<i32> {
     wire::ConstantScalar::from_str_name(name)
+        .filter(|kind| legacy_constant_scalar(*kind))
         .map(|kind| kind as i32)
-        .filter(|number| *number != 0)
         .ok_or_else(|| invalid("invalid constant scalar type"))
 }
 
@@ -172,14 +177,30 @@ fn semantic_scalar_token(kind: &str) -> &str {
     if kind == "BOOL" { "Bool" } else { kind }
 }
 
-impl Column for wire::ConstantDeclaration {
-    fn read(value: Option<&Value>) -> Result<Self> {
+/// Constant wire capabilities, independent of edition and manifest registration.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ConstantEncoding {
+    Legacy,
+    Utf8Literal,
+}
+
+impl wire::ConstantDeclaration {
+    fn read_with_encoding(value: &Value, encoding: ConstantEncoding) -> Result<Self> {
         use super::{constant::{self, Declaration}, structure::CopyPolicy};
         use wire::{constant_declaration::Kind, constant_literal::Value as Scalar};
 
-        let value = value.ok_or_else(|| invalid("missing constant declaration"))?;
         let declaration: Declaration = serde_json::from_value(value.clone())?;
         let kind = match declaration {
+            Declaration::Literal { kind, value } if kind == "Utf8" => {
+                if encoding != ConstantEncoding::Utf8Literal {
+                    return Err(invalid("Utf8 constants require an adopting repository profile"));
+                }
+                let text = value.as_str().ok_or_else(|| invalid("Utf8 constant requires a string value"))?;
+                Kind::Literal(wire::ConstantLiteral {
+                    r#type: wire::ConstantScalar::Utf8 as i32,
+                    value: Some(Scalar::Utf8Value(text.to_owned())),
+                })
+            }
             Declaration::Literal { kind, value } => {
                 constant::validate_literal(&kind, &value)?;
                 let scalar = match kind.as_bytes().first() {
@@ -216,11 +237,20 @@ impl Column for wire::ConstantDeclaration {
         Ok(Self { kind: Some(kind) })
     }
 
-    fn logical(&self) -> Result<Option<Value>> {
+    fn logical_with_encoding(&self, encoding: ConstantEncoding) -> Result<Value> {
         use super::{constant::{self, Declaration, Variant}, structure::CopyPolicy};
         use wire::{constant_declaration::Kind, constant_literal::Value as Scalar};
 
         let declaration = match self.kind.as_ref().ok_or_else(|| invalid("missing constant declaration kind"))? {
+            Kind::Literal(literal) if literal.r#type == wire::ConstantScalar::Utf8 as i32 => {
+                if encoding != ConstantEncoding::Utf8Literal {
+                    return Err(invalid("Utf8 constants require an adopting repository profile"));
+                }
+                let Some(Scalar::Utf8Value(text)) = &literal.value else {
+                    return Err(invalid("literal value does not match its constant scalar type"));
+                };
+                Declaration::Literal { kind: "Utf8".into(), value: json!(text) }
+            }
             Kind::Literal(literal) => {
                 let kind = semantic_scalar_token(scalar_name(literal.r#type)?);
                 let value = match &literal.value {
@@ -244,7 +274,18 @@ impl Column for wire::ConstantDeclaration {
                 Declaration::Enum { copy_policy, variants }
             }
         };
-        Ok(Some(serde_json::to_value(declaration)?))
+        Ok(serde_json::to_value(declaration)?)
+    }
+}
+
+impl Column for wire::ConstantDeclaration {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let value = value.ok_or_else(|| invalid("missing constant declaration"))?;
+        Self::read_with_encoding(value, ConstantEncoding::Legacy)
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        self.logical_with_encoding(ConstantEncoding::Legacy).map(Some)
     }
 
     fn proto_json(&self) -> Option<Value> {
@@ -256,9 +297,10 @@ impl Column for wire::ConstantDeclaration {
                     Scalar::BoolValue(value) => ("boolValue", json!(value)),
                     Scalar::SignedValue(value) => ("signedValue", json!(value.to_string())),
                     Scalar::UnsignedValue(value) => ("unsignedValue", json!(value.to_string())),
+                    Scalar::Utf8Value(value) => ("utf8Value", json!(value)),
                 };
                 json!({"literal": {
-                    "type": scalar_name(literal.r#type).expect("validated scalar type"),
+                    "type": wire::ConstantScalar::try_from(literal.r#type).expect("validated scalar type").as_str_name(),
                     (name): value,
                 }})
             }
@@ -624,6 +666,88 @@ mod tests {
         };
         literal.value = Some(Scalar::SignedValue(0));
         assert!(TableRecord::parse("constants", &record.encode_to_vec()).is_err());
+    }
+
+    #[test]
+    fn utf8_literal_wire_fixtures_keep_exact_bytes_and_presence() {
+        // ConstantDeclaration.literal (field 1), type 10, utf8_value (field 5).
+        for (text, bytes) in [
+            ("", b"\x0a\x04\x08\x0a\x2a\x00".as_slice()),
+            ("ASCII", b"\x0a\x09\x08\x0a\x2a\x05ASCII".as_slice()),
+            ("é\u{10000}\0", b"\x0a\x0b\x08\x0a\x2a\x07\xc3\xa9\xf0\x90\x80\x80\x00".as_slice()),
+            ("e\u{301}", b"\x0a\x07\x08\x0a\x2a\x03e\xcc\x81".as_slice()),
+        ] {
+            let row = constant::row("wire.Text", &Declaration::Literal {
+                kind: "Utf8".into(),
+                value: json!(text),
+            }).unwrap();
+            let declaration = &row["canonical_declaration"];
+            let codec = ConstantEncoding::Utf8Literal;
+            let encoded = wire::ConstantDeclaration::read_with_encoding(declaration, codec).unwrap();
+            assert_eq!(encoded.encode_to_vec(), bytes);
+            assert_eq!(encoded.proto_json(), Some(json!({"literal": {"type": "UTF8", "utf8Value": text}})));
+
+            let decoded = wire::ConstantDeclaration::decode(bytes).unwrap()
+                .logical_with_encoding(codec).unwrap();
+            assert_eq!(&decoded, declaration);
+            let hash = row["constant_hash"].as_str().unwrap();
+            constant::validate_row(hash, "wire.Text", &decoded).unwrap();
+            let record = wire::ConstantRecord {
+                constant_hash: Some(hash.into()),
+                name: Some("wire.Text".into()),
+                canonical_declaration: Some(encoded),
+            };
+            for profile in [WireProfile::V15, WireProfile::V16, WireProfile::V17] {
+                assert!(TableRecord::new_for(profile, "constants", hash, &row).is_err());
+                assert!(TableRecord::parse_for(profile, "constants", &record.encode_to_vec()).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn utf8_wire_rejects_bad_text_arms_and_enum_payloads() {
+        let codec = ConstantEncoding::Utf8Literal;
+        for bytes in [
+            b"\x0a\x05\x08\x0a\x2a\x01\xff".as_slice(), // Invalid UTF-8.
+            b"\x0a\x07\x08\x0a\x2a\x03\xed\xa0\x80".as_slice(), // Encoded surrogate.
+        ] {
+            assert!(wire::ConstantDeclaration::decode(bytes).is_err());
+        }
+        for bytes in [
+            b"\x0a\x02\x08\x0a".as_slice(), // Missing UTF-8 arm.
+            b"\x0a\x04\x08\x0a\x10\x00".as_slice(), // UTF8 type with bool_value.
+            b"\x0a\x04\x08\x06\x2a\x00".as_slice(), // U8 type with utf8_value.
+            b"\x12\x08\x12\x06\x0a\x01X\x12\x01\x0a".as_slice(), // Enum variant with payload 10.
+        ] {
+            let decoded = wire::ConstantDeclaration::decode(bytes).unwrap();
+            assert!(decoded.logical_with_encoding(codec).is_err());
+            assert!(decoded.logical().is_err());
+        }
+        for declaration in [
+            json!({"kind": "literal", "type": "Utf8", "value": null}),
+            json!({"kind": "enum", "copy_policy": "copyable", "variants": [{"name": "X", "payload": ["Utf8"]}]}),
+        ] {
+            assert!(wire::ConstantDeclaration::read_with_encoding(&declaration, codec).is_err());
+        }
+    }
+
+    #[test]
+    fn legacy_constant_wire_fixtures_round_trip_under_both_encodings() {
+        for (declaration, bytes) in [
+            (json!({"kind": "literal", "type": "Bool", "value": false}), b"\x0a\x04\x08\x01\x10\x00".as_slice()),
+            (json!({"kind": "literal", "type": "I8", "value": "-128"}), b"\x0a\x05\x08\x02\x18\xff\x01".as_slice()),
+            (json!({"kind": "literal", "type": "U8", "value": "255"}), b"\x0a\x05\x08\x06\x20\xff\x01".as_slice()),
+            (json!({"kind": "enum", "copy_policy": "forbidden", "variants": [{"name": "X", "payload": ["U64", "Bool"]}]}),
+             b"\x12\x0b\x08\x01\x12\x07\x0a\x01X\x12\x02\x09\x01".as_slice()),
+        ] {
+            for codec in [ConstantEncoding::Legacy, ConstantEncoding::Utf8Literal] {
+                let encoded = wire::ConstantDeclaration::read_with_encoding(&declaration, codec).unwrap();
+                assert_eq!(encoded.encode_to_vec(), bytes);
+                let decoded = wire::ConstantDeclaration::decode(bytes).unwrap()
+                    .logical_with_encoding(codec).unwrap();
+                assert_eq!(decoded, declaration);
+            }
+        }
     }
 
     #[test]

@@ -1,0 +1,108 @@
+"""Negative controls for the ADR-016 driver, independent of compiler availability."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import bootstrap_conformance as driver
+
+
+class BootstrapControls(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.run = driver.Run(self.root / "run", self.root)
+        self.rust = self.run.root / "emitted.rs"
+
+    def emitter(self, stdout=b"", stderr=b"", status=0):
+        script = self.root / "emitter"
+        script.write_text(
+            f"#!{sys.executable}\n"
+            "import sys\n"
+            f"sys.stdout.buffer.write({stdout!r})\n"
+            f"sys.stderr.buffer.write({stderr!r})\n"
+            f"sys.exit({status})\n",
+            encoding="utf-8",
+        )
+        script.chmod(0o700)
+        return script
+
+    def test_bare_success_does_not_count_as_emission(self):
+        with self.assertRaisesRegex(driver.BootstrapError, "did not emit Rust"):
+            self.run.emit("empty", self.emitter(stdout=b"\n"), self.root, self.rust)
+        self.assertFalse(self.rust.exists())
+
+    def test_rejection_cannot_emit_rust(self):
+        with self.assertRaisesRegex(driver.BootstrapError, "rejected input produced Rust"):
+            self.run.emit("reject", self.emitter(b"fn main() {}", b"Unsupported", 1),
+                          self.root, self.rust, 1)
+        self.assertFalse(self.rust.exists())
+
+    def test_unrelated_failure_does_not_satisfy_negative_case(self):
+        case = {"name": "reject", "kind": "reject", "input": self.root,
+                "diagnostic": "UnsupportedProfile", "exit": 1}
+        with self.assertRaisesRegex(driver.BootstrapError, "missing expected diagnostic"):
+            driver.check_cases(self.run, "stage0", self.emitter(stderr=b"panic", status=1), [case],
+                               self.root, self.root)
+
+    def test_different_rust_even_with_same_program_behavior_fails(self):
+        self.rust.write_bytes(b"fn main() {}\n")
+        other = self.run.root / "other.rs"
+        other.write_bytes(b"fn main() {}\n\n")
+        with self.assertRaisesRegex(driver.BootstrapError, "emitted Rust differs"):
+            driver.check_equal(self.rust, other)
+
+    def test_script_cannot_be_registered_as_a_native_stage(self):
+        with self.assertRaisesRegex(driver.BootstrapError, "expected an x86-64 Linux ELF"):
+            driver.native_artifact(self.emitter())
+
+    def test_existing_output_directory_is_rejected(self):
+        with self.assertRaises(FileExistsError):
+            driver.Run(self.run.root, self.root)
+
+    def test_manifest_with_only_negative_cases_is_rejected(self):
+        cases = self.root / "cases.json"
+        cases.write_text(json.dumps([
+            {"name": "reject", "kind": "reject", "input": ".", "exit": 1, "diagnostic": "error"},
+        ]), encoding="utf-8")
+        with self.assertRaisesRegex(driver.BootstrapError, "both run and reject cases"):
+            driver.read_cases(cases)
+
+    def test_failed_preflight_exits_nonzero_and_creates_no_evidence(self):
+        output = self.root / "attempt"
+        result = subprocess.run(
+            [sys.executable, "-B", str(Path(driver.__file__).resolve()), "--seed-only",
+             "--seed-manifest", str(self.root / "Cargo.toml"), "--seed-bin", "test-seed",
+             "--toolchain-bin", str(self.root / "missing"), "--cargo-home", str(self.root),
+             "--cases", str(driver.FIXTURES), "--linker", "/usr/bin/cc", "--linker-sha256", "0" * 64, "--output", str(output)],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1, result)
+        self.assertIn("bootstrap failed", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_same_stage_file_cannot_pass_by_linking_it(self):
+        seed = self.root / "seed"
+
+        def link_stage(_label, _rustc, _linker, _source, output):
+            if output.name == "stage1":
+                output.touch()
+            else:
+                output.hardlink_to(output.with_name("stage1"))
+            return {"path": str(output), "sha256": "stage"}
+
+        with patch.object(self.run, "emit"), patch.object(self.run, "build", side_effect=link_stage):
+            with self.assertRaisesRegex(driver.BootstrapError, "stage executables share the same file"):
+                driver.rebuild(self.run, seed, self.root, [], self.root, self.root,
+                               {"stage0": {"sha256": "seed"}})
+
+
+if __name__ == "__main__":
+    unittest.main()

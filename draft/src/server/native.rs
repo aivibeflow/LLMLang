@@ -457,6 +457,7 @@ struct SourceCalls<'a> {
     fiber_entry_direct: BTreeMap<ResolvedCall, BTreeSet<FiberEntryKind>>,
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
+    blocking_thread_operation: Option<String>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -1183,6 +1184,8 @@ impl VisitMut for SourceCalls<'_> {
                 };
                 if let Some(message) = message {
                     self.error.get_or_insert_with(|| validation(message));
+                } else {
+                    self.blocking_thread_operation.get_or_insert_with(|| name.clone());
                 }
             } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
                 .or_else(|| hosted_storage_operation(&name).map(|(_, arity)| arity))
@@ -1316,7 +1319,7 @@ impl VisitMut for SourceCalls<'_> {
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
                     self.visit_fiber_entry(argument, movable_entry);
-                } else if stackful_offload && index == 0 {
+                } else if is_offload && index == 0 {
                     self.offload_entry = true;
                     self.visit_expr_mut(argument);
                     self.offload_entry = false;
@@ -1856,13 +1859,20 @@ pub(super) fn implicit_resource_cleanup(package: &Package, row: &Value) -> Resul
         && super::native_resource::require_consuming_cleanup(row).is_ok())
 }
 
-fn resolve_source(
+struct SourceResolution {
+    calls: BTreeMap<String, Call>,
+    resolved: BTreeSet<ResolvedCall>,
+    inline: Vec<(String, String)>,
+    blocking_thread_operation: Option<String>,
+}
+
+fn resolve_source_body(
     owner: &str,
     package: &Package,
     row: &Value,
     bindings: &CallBindings,
     target: Target<'_>,
-) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
+) -> Result<SourceResolution> {
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_register_asm) {
         return Err(ServerError::new("MissingImplementation", "register assembly requires Linux x86-64"));
     }
@@ -1876,6 +1886,8 @@ fn resolve_source(
     let source = source_calls(owner, package, row, catalog, target)?;
     let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
+    let mut inline = Vec::new();
+    let mut blocking_thread_operation = source.blocking_thread_operation;
     for pin in &resolved {
         let callee = package.tables["functions"]
             .get(&pin.callee_impl_hash)
@@ -1915,6 +1927,9 @@ fn resolve_source(
         )?;
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
+        }
+        if source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async {
+            inline.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let required = package.tables["contracts"]
             .get(&pin.required_contract_hash)
@@ -2031,6 +2046,8 @@ fn resolve_source(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
+        let executes_inline = source.ordinary_names.contains(&source_name)
+            && signature.callable_kind() != llmlang_spg::CallableKind::Async;
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -2049,12 +2066,13 @@ fn resolve_source(
             let primitive = host_thread::primitive(package, callee, target)?
                 .filter(|primitive| primitive.name == name)
                 .ok_or_else(|| validation(format!("{source_name} requires its exact hosted thread wrapper")))?;
-            if source.callable_kind != llmlang_spg::CallableKind::Synchronous
-                && primitive.blocks_current_thread()
-            {
-                return Err(validation(format!(
-                    "{source_name} can block the OS thread and requires a synchronous body"
-                )));
+            if primitive.blocks_current_thread() {
+                if source.callable_kind != llmlang_spg::CallableKind::Synchronous {
+                    return Err(validation(format!(
+                        "{source_name} can block the OS thread and requires a synchronous body"
+                    )));
+                }
+                blocking_thread_operation.get_or_insert_with(|| source_name.clone());
             }
             for arguments in &source.thread_arguments[&source_name] {
                 primitive.check_arguments(arguments)?;
@@ -2102,6 +2120,9 @@ fn resolve_source(
             }) {
                 return Err(validation(format!("{source_name}: wrong native argument count")));
             }
+            if executes_inline {
+                inline.push((source_name.clone(), implementation.into()));
+            }
             Call::Source {
                 implementation: implementation.into(),
                 arity,
@@ -2126,7 +2147,63 @@ fn resolve_source(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
-    Ok((calls, resolved))
+    Ok(SourceResolution { calls, resolved, inline, blocking_thread_operation })
+}
+
+fn resolve_source(
+    owner: &str, package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
+) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
+    let resolution = resolve_source_body(owner, package, row, bindings, target)?;
+    if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && package.function_signature(row).map_err(validation)?.callable_kind()
+            != llmlang_spg::CallableKind::Synchronous
+    {
+        check_inline_host_blocking(package, bindings, target, &resolution.inline)?;
+    }
+    Ok((resolution.calls, resolution.resolved))
+}
+
+// Walk exact source implementations selected for this target. A cold async
+// body and a delegated entry are checked in their own execution contexts.
+// Other native boundaries need separate scheduling effect evidence.
+fn check_inline_host_blocking(
+    package: &Package, bindings: &CallBindings, target: Target<'_>, roots: &[(String, String)],
+) -> Result<()> {
+    let mut visited = BTreeSet::new();
+    let mut pending: Vec<_> = roots.iter().rev()
+        .map(|(name, implementation)| (implementation.clone(), vec![name.clone()]))
+        .collect();
+    while let Some((implementation, mut path)) = pending.pop() {
+        if !visited.insert(implementation.clone()) {
+            continue;
+        }
+        let callee = package.tables["functions"].get(&implementation)
+            .ok_or_else(|| validation("missing inline implementation"))?;
+        if llmlang_spg::is_c_import(callee) {
+            continue;
+        }
+        let inline = if super::scalar_source::supported_signature(package, callee) {
+            let mut direct = BTreeSet::new();
+            let body = super::scalar_source::body(package, callee)?;
+            super::obligations::collect_pins(&body, &mut direct);
+            direct.into_iter().map(|pin| (pin.callee_impl_hash.clone(), pin.callee_impl_hash)).collect()
+        } else {
+            let resolution = resolve_source_body("", package, callee, bindings, target)?;
+            if let Some(operation) = resolution.blocking_thread_operation {
+                path.push(operation);
+                return Err(validation(format!(
+                    "inline coroutine call can block the OS thread (thread_block): {}", path.join(" -> "),
+                )));
+            }
+            resolution.inline
+        };
+        for (name, implementation) in inline.into_iter().rev() {
+            let mut call_path = path.clone();
+            call_path.push(name);
+            pending.push((implementation, call_path));
+        }
+    }
+    Ok(())
 }
 
 fn authoring_resolution(

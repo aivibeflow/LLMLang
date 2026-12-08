@@ -1,9 +1,11 @@
 use llmlang_spg::{
     constant::{row, validate_row, Declaration},
-    language_component_registry_digest, save, Manifest, Package, SaveOptions,
+    content_hash, language_component_registry_digest, load, load_record, rebuild_index, save,
+    LoadOptions, Manifest, Package, SaveOptions,
     CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION,
 };
 use serde_json::{json, Value};
+use std::{collections::BTreeMap, fs};
 
 const NAME: &str = "example.Message";
 
@@ -104,5 +106,47 @@ fn current_packages_reject_utf8_at_staging_and_storage() {
         let destination = area.path().join(version);
         assert!(save(&destination, &package, SaveOptions::default()).is_err());
         assert!(!destination.exists());
+    }
+}
+
+#[test]
+fn v15_storage_readers_reject_a_utf8_record_even_with_an_exact_content_hash() {
+    let area = tempfile::tempdir().unwrap();
+    let path = area.path().join("v15");
+    let versions = [CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let package = Package::empty(Manifest {
+        language_version: versions[0].into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    });
+    save(&path, &package, SaveOptions::default()).unwrap();
+
+    let row = row(NAME, &literal("Utf8", json!(""))).unwrap();
+    let key = identity(&row);
+    let digest = content_hash(key, &row).unwrap();
+    let mut record = b"\x12\x40".to_vec(); // Field 2, constant hash.
+    record.extend_from_slice(key.as_bytes());
+    record.extend_from_slice(&[0x1a, NAME.len() as u8]); // Field 3, name.
+    record.extend_from_slice(NAME.as_bytes());
+    record.extend_from_slice(b"\x2a\x06\x0a\x04\x08\x0a\x2a\x00"); // Field 5, UTF-8 literal.
+    let lz4 = lz4::block::compress(&record, Some(lz4::block::CompressionMode::FAST(1)), false).unwrap();
+    let mut dump = b"LLSPG\x0b\r\n".to_vec();
+    let offset = dump.len();
+    dump.extend_from_slice(&(lz4.len() as u32).to_le_bytes());
+    dump.extend_from_slice(&(record.len() as u32).to_le_bytes());
+    dump.extend_from_slice(&hex::decode(&digest).unwrap());
+    dump.extend_from_slice(&lz4);
+    fs::write(path.join("constants.dump"), dump).unwrap();
+    let index = json!({(&digest): offset});
+    fs::write(path.join("constants.index.json"), format!("{index}\n")).unwrap();
+
+    let cache = BTreeMap::from([(digest.clone(), (key.to_owned(), row))]);
+    for error in [
+        load(&path, &versions, LoadOptions::default()).unwrap_err(),
+        load_record(&path, &versions, "constants", &digest, None).unwrap_err(),
+        load_record(&path, &versions, "constants", &digest, Some(&cache)).unwrap_err(),
+        rebuild_index(&path, &versions, "constants").unwrap_err(),
+    ] {
+        assert!(error.to_string().contains("Utf8 constants require an adopting repository profile"), "{error}");
     }
 }

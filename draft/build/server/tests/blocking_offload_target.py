@@ -12,6 +12,72 @@ from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 
 
+def check_coroutine_host_blocking(executable, root):
+    from atomic_builtins import publish
+
+    with server(executable, root) as client:
+        builtin = publish(client.call, host_threads=True, blocking_offload=True)
+        package = client.call("create_package", {"name": "host_blocking", "language_version": EDITION})
+        workspace = package["workspace_id"]
+        helpers = client.call("apply_change_set", apply_request(workspace, 0, "host-helpers", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            function("join_worker", "() -> I64", """{
+                match builtin::thread_spawn_i64(move || 23i64) {
+                    Ok(worker) => match builtin::thread_join_i64(worker) {
+                        Ok(value) => value,
+                        Err(_) => -1i64,
+                    },
+                    Err(_) => -2i64,
+                }
+            }"""), *bind("join_worker"),
+            function("forward", "() -> I64", "{ host_blocking::join_worker() }"), *bind("forward"),
+            function("scalar", "(input: I64) -> I64", "{ return input; }"), *bind("scalar"),
+        ]))
+        revision = helpers["revision"]
+        ids = helpers["identities"]
+        exact_call = f'call("{ids["forward"]}", "{ids["plain"]}")'
+        for label, signature, body, first_hop in [
+            ("stackless", "async () -> I64", "{ host_blocking::forward() }", "host_blocking::forward"),
+            ("stackful", "() -> I64 effects(suspends)", f"{{ {exact_call} }}", ids["forward"]),
+            ("mixed", "async () -> I64", """{
+                builtin::task_offload_i64(move || host_blocking::forward()).await;
+                host_blocking::forward()
+            }""", "host_blocking::forward"),
+        ]:
+            invalid = function("bad", signature, body)
+            invalid["provided_contract"] = ids["plain"]
+            error = client.call("apply_change_set", apply_request(workspace, revision, label, [invalid]),
+                                succeeds=False)
+            path = f"{first_hop} -> host_blocking::join_worker -> builtin::thread_join_i64"
+            assert "thread_block" in error["message"] and path in error["message"], error
+            assert client.call("inspect_workspace", {"workspace_id": workspace})["revision"] == revision
+
+        accepted = client.call("apply_change_set", apply_request(workspace, revision, "allowed", [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            function("nonblocking_fiber", "() -> I64 effects(suspends)", "{ host_blocking::scalar(7i64) }"),
+            function("offloaded", "async () -> I64", """{
+                match builtin::task_offload_i64(move || host_blocking::forward()).await {
+                    Some(receipt) => receipt.value,
+                    None => -3i64,
+                }
+            }"""), *bind("offloaded"),
+            function("main", "() -> ExitStatus", """{
+                if host_blocking::forward() != 23i64 { return 1; }
+                match builtin::task_run_pair_i64(host_blocking::offloaded(), host_blocking::offloaded()) {
+                    Some(pair) if pair.first == 23i64 && pair.second == 23i64 => 0,
+                    _ => 2,
+                }
+            }"""), *bind("main"),
+        ]))
+        published = client.call("commit_workspace", scope(accepted))
+        artifact = client.call("build_package", {
+            "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
+        })
+        subprocess.run([artifact["artifact"]], check=True, timeout=10)
+
+
 def check_blocking_offload(executable, root):
     source = Path(__file__).with_name("fixtures") / "blocking_offload.c"
     with step("command", "compile-blocking-offload-c"):
