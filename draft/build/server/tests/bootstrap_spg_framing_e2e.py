@@ -634,6 +634,20 @@ def logical_dump_row(row):
     return {re.sub(r"[A-Z]", lambda match: "_" + match[0].lower(), key): value for key, value in row.items()}
 
 
+def logical_member_type(member):
+    return member["scalar"] if "scalar" in member else logical_dump_row(member)
+
+
+def logical_structure(declaration):
+    logical = logical_dump_row(declaration)
+    logical.setdefault("parents", [])
+    logical["fields"] = [
+        {"name": field["name"], "type": logical_member_type(field["kind"])}
+        for field in declaration["fields"]
+    ]
+    return logical
+
+
 def snapshot_projection(client, snapshot, package):
     metadata = json.loads((package / "package.json").read_bytes())
     manifest = json.loads((package / "manifest.json").read_bytes())
@@ -649,8 +663,25 @@ def snapshot_projection(client, snapshot, package):
             if table == "contracts":
                 logical.setdefault("review_records", [])
                 logical.setdefault("user_request_texts", [])
-            if table == "contract_rules":
+            if table == "contract_rules" and "predicate" in logical:
                 logical["predicate"] = logical["predicate"]["expression"]
+            if table == "constants":
+                enumeration = logical["canonical_declaration"]["enumeration"]
+                logical["canonical_declaration"] = {
+                    "kind": "enum",
+                    "copy_policy": "forbidden" if enumeration.get("copyForbidden") else "copyable",
+                    "variants": [{"name": item["name"], "payload": item.get("payload", [])}
+                                 for item in enumeration["variants"]],
+                }
+            if table == "structures":
+                logical["canonical_declaration"] = logical_structure(logical["canonical_declaration"])
+            if table == "structure_types":
+                logical["ordered_member_types"] = [
+                    logical_member_type(member) for member in logical["ordered_member_types"]
+                ]
+            if table in ("constants", "structures", "structure_types", "verification_runs"):
+                # Match field ordering in nested logical objects as well as the row.
+                logical = json.loads(json.dumps(logical, sort_keys=True))
             rows[key] = dict(sorted(logical.items()))
         tables[table] = rows
     return {"name": metadata["name"], "selection": metadata["selection"],
@@ -812,8 +843,6 @@ def check_stdlib_bindings(artifact, expected, work):
              args=("stdlib-bindings", package, "0" * 64))
     run_case(artifact, "missing requested stdlib snapshot", b"", 1,
              args=("stdlib-bindings", package))
-    run_case(artifact, "stdlib full snapshot remains unsupported", b"", 1,
-             args=("snapshot", package, expected))
 
     modified = work / "stdlib-bindings"
     shutil.copytree(package, modified)
@@ -1131,6 +1160,59 @@ def check_stdlib_verification(artifact, expected, work):
                  args=("stdlib-verification", modified_run, expected))
 
 
+def check_stdlib_snapshot(artifact, expected, work, program=None):
+    package = PACKAGES / "stdlib"
+    if program is not None:
+        assert snapshot_hash(program) == expected, (expected, snapshot_hash(program))
+    run_case(artifact, "recompute the complete stdlib v15 snapshot", b"", 0,
+             args=("snapshot", package, expected))
+    run_case(artifact, "recompute stdlib snapshot against release declaration", b"", 0,
+             args=("snapshot", package))
+    run_case(artifact, "reject a different requested stdlib snapshot", b"", 1,
+             args=("snapshot", package, "0" * 64))
+
+    modified = work / "stdlib-snapshot-reencoded"
+    shutil.copytree(package, modified)
+    table = "structures"
+    original_index = (package / f"{table}.index.json").read_bytes()
+    records = sorted(stdlib_structure_records(row["canonicalDeclaration"])[0]
+                     for row in json.loads((package / f"{table}.json").read_bytes()))
+    replace_table(modified, table, [record for _, record in records])
+    assert (modified / f"{table}.index.json").read_bytes() != original_index
+    run_case(artifact, "full stdlib snapshot is independent of valid storage encoding", b"", 0,
+             args=("snapshot", modified, expected))
+    run_case(artifact, "release-file diagnostic still checks exact index bytes", b"", 1,
+             args=("stdlib-structures", modified, expected))
+
+    changed = work / "stdlib-snapshot-change"
+    shutil.copytree(modified, changed)
+    table = "verification_runs"
+    records, rows = verify_table_fixture(package, table, "run_id", verification_run_record, 74)
+    row = logical_dump_row(next(row for row in rows if "certificate" in row))
+    old = row.pop("run_id")
+    row["checked_at"] = str(int(row["checked_at"]) + 1)
+    key, record = verification_run_record(row)
+    assert key != old
+    del records[old]
+    records[key] = record
+    replace_table(changed, table, [records[key] for key in sorted(records)])
+    run_case(artifact, "rehashed run cannot match the complete pinned snapshot", b"", 1,
+             args=("snapshot", changed, expected))
+    if program is not None:
+        runs = dict(program["tables"][table])
+        del runs[old]
+        runs[key] = dict(sorted({**row, "run_id": key}.items()))
+        altered = {**program, "tables": {**program["tables"], table: dict(sorted(runs.items()))}}
+        rebound = snapshot_hash(altered)
+        assert rebound != expected
+        metadata = json.loads((changed / "package.json").read_bytes())
+        write_metadata(changed / "package.json", {**metadata, "snapshot_id": rebound})
+        run_case(artifact, "independently rehashed snapshot cannot replace stdlib release", b"", 1,
+                 args=("snapshot", changed))
+        run_case(artifact, "caller cannot substitute a new stdlib release pin", b"", 1,
+                 args=("snapshot", changed, rebound))
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -1148,6 +1230,10 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     catalog.write_text(json.dumps(index, indent=2), encoding="utf-8")
     args = ("catalog", bundle)
     run_case(artifact, "explicit kernel dependency declarations", b"", 0, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(work / "stdlib-snapshot-reencoded" / f"structures.{suffix}",
+                        bundle / "stdlib" / f"structures.{suffix}")
+    run_case(artifact, "catalog authenticates equivalent stdlib storage encoding", b"", 0, args=args)
 
     for name, entries in (
         ("missing dependency entry", index["dependencies"][1:]),
@@ -1192,8 +1278,6 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "builtin-snapshot" / f"contract_rules.{suffix}",
                         builtin / f"contract_rules.{suffix}")
     run_case(artifact, "valid catalog with changed builtin content", b"", 1, args=args)
-    run_case(artifact, "unsupported stdlib snapshot projection", b"", 1,
-             args=("snapshot", bundle / "stdlib", dependencies["stdlib"]["snapshot_id"]))
     for suffix in ("dump", "index.json"):
         shutil.copyfile(PACKAGES / "builtin" / f"contract_rules.{suffix}",
                         builtin / f"contract_rules.{suffix}")
@@ -1257,6 +1341,9 @@ def main():
                 check_stdlib_records(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 check_stdlib_structures(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 check_stdlib_verification(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                stdlib_program = snapshot_projection(client, system["stdlib"], PACKAGES / "stdlib")
+                check_stdlib_snapshot(built["artifact"], system["stdlib"]["snapshot_id"],
+                                      Path(directory), stdlib_program)
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
