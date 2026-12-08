@@ -2,6 +2,7 @@
 """Build and verify the pinned ADR-016 live two-pass proof from clean sources."""
 
 import argparse
+import ast
 import json
 import os
 from pathlib import Path
@@ -227,7 +228,7 @@ def checkout_sources(run, root, label, revision, paths):
     return destination
 
 
-def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, reader, references):
+def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, reader):
     root = run.output / "package-suite"
     run.step("unified-package-proof", run.tool("python"), "-B", "-c",
              'import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); '
@@ -236,7 +237,7 @@ def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, 
              "--checkout", checkout, "--output", root, "--captures", captures,
              "--cycle-receipt", live, "--sha-rust", carrier.parent / "authored.rs",
              "--frame-parity", captures / "frame-parity.json", "--server", server, "--reader", reader,
-             "--echo-tools", echo, "--reference-receipts", references,
+             "--echo-tools", echo,
              *(arg for name in ("rustc", "linker", "z3") for arg in (f"--{name}", run.tool(name))))
     suite = root / "unified-package-cycle.json"
     inputs = root / "cold-input-provenance.json"
@@ -247,7 +248,10 @@ def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, 
 
 
 def prove(checkout, output, plan):
-    require(plan["reference_receipts"] is not None, "the unified run needs the four pinned comparison receipts")
+    verifier = git(checkout, "show", f"{UNIFIED_TOOLS}:tools/bootstrap/unified_package_cycle.py")
+    require(any(isinstance(node, ast.FunctionDef) and node.name == "verify_fresh"
+                for node in ast.parse(verifier).body),
+            "the pinned unified verifier has no fresh-publication entry point")
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))
@@ -301,7 +305,7 @@ def prove(checkout, output, plan):
              cwd=live_source)
     check_live(json.loads(live.read_text(encoding="utf-8")))
     suite, suite_inputs = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
-                                         field_reader, Path(plan["reference_receipts"]))
+                                         field_reader)
     for name, tool in run.tools.items():
         require(digest(Path(tool["path"])) == tool["sha256"], f"{name} changed during the proof")
 
@@ -328,20 +332,10 @@ def main():
     for name in ("linker", "z3"):
         parser.add_argument(f"--{name}-sha256", required=True)
     parser.add_argument("--fetch-missing", action="store_true", help="fetch missing exact commits from origin")
-    parser.add_argument("--reference-receipts", type=Path,
-                        help="directory containing the four pinned comparison receipts (required for the proof)")
     parser.add_argument("--preflight-only", action="store_true", help="verify inputs without building")
     args = parser.parse_args()
     try:
-        from cold_package_suite import reference_paths
-
         checkout, output, plan = preflight(args)
-        references = args.reference_receipts
-        plan["reference_receipts"] = None
-        if references is not None:
-            references = references.resolve(strict=True)
-            plan["reference_receipts"] = str(references)
-            plan["reference_sha256"] = {key: digest(path) for key, path in reference_paths(references).items()}
         print(json.dumps(plan, indent=2, sort_keys=True) if args.preflight_only else prove(checkout, output, plan))
     except (BootstrapError, subprocess.SubprocessError, OSError, KeyError, TypeError, ValueError) as exc:
         parser.exit(1, f"clean live gate: {exc}\n")

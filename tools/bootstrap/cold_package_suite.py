@@ -1,34 +1,48 @@
 """Supply fresh authored inputs to the pinned unified package verifier."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
-import shutil
 import sys
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bootstrap_conformance import BootstrapError, digest, require
-from package_suite_receipt import EMPTY_SHA256, check_package_suite
+from package_suite_receipt import EMPTY_SHA256, artifact, check_package_suite
 
 
-REFERENCES = {
-    "hello_receipt": ("hello-stage-cycle.json", "702235e52474a9b6292677380fb84047b1a62385eb7e8cb16a134ae1c93b3936"),
-    "echo_receipt": ("echo-stage-cycle.json", "5e34a942fadf4e467f6b5cf73bbcd3cfd666884247cd2d4e7980f3e624c50217"),
-    "calculator_receipt": ("calculator-stage-cycle.json",
-                           "a530b3fac148775e2233e07d5d11e8c8d1a43fc96ae69c0d397b5b1d7f6066e3"),
-    "native_receipt": ("native-baseline.json", "c2d5b9caa6166d0a89fa5685b23d2c2aeaede74fb5204de9e864482ee21f8e21"),
-}
+def authenticated_publication(source, example, package, frame, parts, pins, inventory, signature, plain,
+                              *, body=None, example_field_sha256=None):
+    """Bind a portable row to the MCP publication and checked-in file inventory."""
+    manifest = json.loads((package / "package.json").read_bytes())
+    require(manifest["snapshot_id"] == pins[1] and parts[0] == pins[2].encode()
+            and parts[2] == plain.encode() == pins[3].encode()
+            and parts[3] == parts[6] == pins[4].encode() and parts[7] == signature.encode()
+            and not (parts[4] or parts[5]) and (body is None or parts[1] == body.encode()),
+            f"{example.name}: freshly published portable row does not match the authenticated metadata")
+    require(all(len(value) == 64 and bytes.fromhex(value).hex() == value for value in pins[1:]),
+            f"{example.name}: invalid publication selector")
+    require(bool(inventory) and len({entry[0] for entry in inventory}) == len(inventory),
+            f"{example.name}: empty or duplicate authoritative inventory")
+    for name, size, checksum, *role in inventory:
+        package_name, separator, relative = name.partition("/")
+        require(separator and relative and package_name in {"root", "builtin", "stdlib", "syscalls"},
+                f"{example.name}: invalid authoritative file path")
+        root = source / (example if package_name == "root" else Path("draft/packages") / package_name)
+        file = artifact(root, root / relative)
+        require(type(size) is int and file.stat().st_size == size and digest(file) == checksum,
+                f"{example.name}: authoritative bytes differ for {name}")
+        if role:
+            expected = {"root/functions.dump": "F", "root/function_signatures.dump": "S"}.get(name, "-")
+            require(role == [expected], f"{example.name}: invalid authoritative file role")
+    result = {"portable_package": str(package), "pins": list(pins), "row_sha256": sha256(frame).hexdigest(),
+              "inventory": [list(item) for item in inventory]}
+    if example_field_sha256 is not None:
+        result["example_field_sha256"] = example_field_sha256
+    return result
 
 
-def reference_paths(directory):
-    paths = {key: directory / name for key, (name, _) in REFERENCES.items()}
-    for key, path in paths.items():
-        require(path.is_file() and digest(path) == REFERENCES[key][1], f"missing or changed reference: {path.name}")
-    return paths
-
-
-def publish_modules(args, inputs, references, unified, echo):
+def publish_modules(args, inputs, unified, echo):
     from bootstrap_conformance import Run
 
     inputs.mkdir()
@@ -44,23 +58,39 @@ def publish_modules(args, inputs, references, unified, echo):
     for route, example in unified.EXAMPLES.items():
         run = Run(inputs / route, inputs)
         run.environment.update(RUSTC=str(args.rustc), Z3=str(args.z3))
+        package = run.root / "portable-package"
+        body, example_field_sha256 = None, None
         if route == "calculator":
-            calc.compile_portable(run, args, source, source / example, unified.calc.package_rows(source / example))
-        elif route == "echo":
-            frame, records = cycle.selected_frame(source / example)
-            frame_path = run.root / "selected-example.frame"
-            frame_path.write_bytes(frame)
-            require(digest(frame_path) == echo.echo.FIELD_SHA, "pinned Echo example field bytes differ")
-            body, _ = echo.authored_echo(source, cycle, fields, rows, frame, records)
-            cycle.publish_portable(run, args, source, body, profile=echo.PROFILE)
+            frame, parts, pins, inventory = calc.compile_portable(
+                run, args, source, source / example, unified.calc.package_rows(source / example),
+            )
         else:
-            body, _ = cycle.authored_module(source, rows)
-            cycle.publish_portable(run, args, source, body)
-        key = f"{route}_receipt"
-        reference = run.root / references[key].name
-        shutil.copyfile(references[key], reference)
-        result[key] = reference
-    return result
+            if route == "echo":
+                example_frame, records = cycle.selected_frame(source / example)
+                frame_path = run.root / "selected-example.frame"
+                frame_path.write_bytes(example_frame)
+                example_field_sha256 = digest(frame_path)
+                require(example_field_sha256 == echo.echo.FIELD_SHA, "pinned Echo example field bytes differ")
+                body, inventory = echo.authored_echo(source, cycle, fields, rows, example_frame, records)
+                snapshot, implementation = cycle.publish_portable(run, args, source, body, profile=echo.PROFILE)
+                dependencies = ("builtin", "stdlib", "syscalls")
+            else:
+                body, inventory = cycle.authored_module(source, rows)
+                snapshot, implementation = cycle.publish_portable(run, args, source, body)
+                dependencies = ("builtin", "stdlib")
+            frame, _ = cycle.selected_frame(package)
+            require(0 < len(frame) <= 16384, f"{route}: portable row exceeds its existing transport bound")
+            parts = cycle.split_frame(frame)
+            pins = (f"project-{route}-module", snapshot, implementation, fields.PLAIN, parts[3].decode(),
+                    *(unified.seed_suite.SNAPSHOTS[name] for name in dependencies))
+        result[route] = authenticated_publication(
+            source, example, package, frame, parts, pins, inventory, cycle.SIGNATURE, fields.PLAIN,
+            body=body, example_field_sha256=example_field_sha256,
+        )
+    path = inputs / "fresh-publications.json"
+    path.write_text(json.dumps({"cycle_receipt_sha256": digest(args.cycle_receipt), "publications": result},
+                               indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return path
 
 
 def normalized(report, live, root, examples):
@@ -106,7 +136,6 @@ def normalized(report, live, root, examples):
                 "packages": packages,
             })
     return {"cycle_receipt_sha256": report["input_pins"]["cycle_receipt"], "commands": report["commands"],
-            "native_reference": {examples[key].name: cases for key, cases in report["native_baseline"].items()},
             "passes": passes}
 
 
@@ -117,22 +146,13 @@ def prove(args):
     bootstrap.__path__.append(str(args.echo_tools / "tools/bootstrap"))
     from bootstrap import echo_stage_cycle as echo
 
-    references = reference_paths(args.reference_receipts)
-    historical_pins = {key: pin for key, (_, pin) in REFERENCES.items()}
-    require(all(unified.PINNED[key] == pin for key, pin in historical_pins.items()),
-            "comparison receipts differ from the pinned verifier")
-    # No compiler artifacts come from the comparison directory. Each reference
-    # receipt is paired with a new authored publication by the current daemon.
-    publications = publish_modules(args, args.output.with_name("package-publications"), references, unified, echo)
-    for key, path in {**publications, "native_receipt": references["native_receipt"]}.items():
-        setattr(args, key, path)
-    measured = ("cycle_receipt", "frame_parity", "sha_rust", "reader")
-    input_pins = unified.PINNED | {key: digest(getattr(args, key)) for key in measured}
-    with patch.object(unified, "PINNED", input_pins):
-        report_path = unified.verify(args)
+    publications = publish_modules(args, args.output.with_name("package-publications"), unified, echo)
+    args.fresh_publications = publications
+    args.fresh_publications_sha256 = digest(publications)
+    report_path = unified.verify_fresh(args)
     report = json.loads(report_path.read_bytes())
-    require(report["scope"] == "captured-measured-cycle-unified-package-suite"
-            and report["input_pins"] == input_pins, "wrong unified package receipt")
+    require(report["input_pins"]["fresh_publications"] == args.fresh_publications_sha256
+            and report["native_parity"] == "unmeasured", "wrong fresh unified package receipt")
     live = json.loads(args.cycle_receipt.read_bytes())
     check_package_suite(normalized(report, live, args.output, unified.EXAMPLES),
                         args.cycle_receipt, args.captures, args.output, args.output / "source/draft/examples")
@@ -141,10 +161,8 @@ def prove(args):
         "scope": "adr016-cold-unified-package-inputs",
         "unified_receipt_sha256": digest(report_path),
         "live_receipt_sha256": digest(args.cycle_receipt),
-        "publication_roots": {key: str(path.parent / "portable-package") for key, path in publications.items()},
-        "comparison_receipts": historical_pins,
-        "native_comparison_origin": "historical-native-observations",
-        "retained_native_replays": sorted(report["native_replays"]),
+        "fresh_publications_sha256": digest(publications),
+        "native_parity": "unmeasured",
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return provenance
 
@@ -152,7 +170,7 @@ def prove(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     names = ("checkout", "output", "captures", "cycle-receipt", "frame-parity", "sha-rust",
-             "reader", "server", "rustc", "linker", "z3", "echo-tools", "reference-receipts")
+             "reader", "server", "rustc", "linker", "z3", "echo-tools")
     for name in names:
         parser.add_argument(f"--{name}", type=Path, required=True)
     try:
