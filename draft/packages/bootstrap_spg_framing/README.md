@@ -164,6 +164,39 @@ proof replay, signature grammar checks, and implementation identity checks
 remain separate. Compiling the kernel's own source also requires lowering
 its calls, branches, loops, byte buffers, and I/O.
 
+## Pinned kernel dependency catalog
+
+```sh
+reader catalog /path/to/prepared-kernel-bundle
+reader snapshot /path/to/prepared-kernel-bundle/builtin BUILTIN_SNAPSHOT_ID
+```
+
+The `catalog` command reads the Stage 0 `stage0-bundle.json` profile and exact
+kernel pins. It accepts the member order emitted by the Stage 0 fixture,
+with JSON whitespace between tokens. The caller supplies a prepared bundle
+with the explicit child paths `builtin`, `syscalls`, `stdlib`, and
+`bootstrap_scalar`. The reader checks those paths in installation order.
+It verifies each package's name, selected version and declared snapshot ID
+against the catalog pins, as well as the exact canonical v15 manifest,
+including direct dependency versions. There is no package search. The
+catalog is limited to 4 KiB and each declaration to 1 KiB.
+
+The command also verifies the full local snapshot projections of the
+pinned `builtin` 0.4.32 and `bootstrap_scalar` 3 packages, checking their
+dump and index pairs before hashing. The builtin profile adds ordered
+portable and target-specific binding rows, expression-based `requires`
+contract rules, body-conformance obligations, and certificate-free
+`ASSUMED` verification runs. The same builtin projection is available
+through `snapshot`.
+
+A silent status 0 reports that these checks passed. Status 1 reports an
+unsupported profile or a mismatch, and status 2 reports a missing or
+unreadable input. Full dependency closure still requires authenticating the
+syscalls and stdlib snapshots against their declarations. Their real
+fixtures require nonempty constants, syscall-boundary rules, structure
+tables, and certificate-bearing verification runs. The command does not
+install packages or replay proofs.
+
 ## Native MCP check
 
 Use Linux x86-64, Rust 1.85.1, a native linker, and liblz4 available to
@@ -204,3 +237,9 @@ MCP-loaded rows. It compares both the reader and the committed kernel, then
 checks a renamed declaration, a changed selected version, a nonempty
 unsupported table, and a changed verification run with a valid frame digest
 and index.
+
+The catalog regression compares the committed builtin snapshot to the
+projection independently reconstructed from MCP, then tests the explicit
+kernel bundle. It rejects altered catalog entries, order, paths, dependency
+names, versions or declared snapshots, missing inputs, and changed builtin
+content with a matching frame digest and index.
