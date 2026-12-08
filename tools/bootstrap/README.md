@@ -1036,3 +1036,40 @@ producer. A separately linked probe uses the authenticated v21 checker,
 the carried lowerer, and the current field reader. The probe emits the
 canonical entry and refuses the wrong dependency snapshot and dispatcher
 requests. The receipt excludes this probe from the active closure.
+
+### Run the checked-in Hello World, Echo, and Calculator cases
+
+`bootstrap.native_example_cases` reads all 41 process contracts from
+the three committed v22 example packages. The receipt records raw
+argument and stream bytes as hex, including empty and non-UTF-8 arguments.
+It preserves the exact process exit code and uses the contract's
+capture, broken-pipe, or full stdout sink.
+
+Use the existing executable server and the same host tools as the other
+proof commands. Calculator requires the pinned Boogie 3.5.5 verifier.
+The `--server` run records the results as a native seed baseline.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_example_cases \
+  --checkout "$PWD" --output "$work/example-seed-proof" \
+  --server "$llmlang_server" --boogie "$boogie" \
+  --rustc "$rust_bin/rustc" --linker "$bootstrap_linker" \
+  --z3 "$bootstrap_z3" --cargo-home "$cargo_home"
+```
+
+To exercise the v22 compile gate, add the uncompressed dispatcher
+`--gate-receipt`, its `--gate-sha256`, and the v22
+`--reader-bundle-receipt`. Keep the measured executables and Rust beside
+their recorded paths. The reader attempts exact selected-field export.
+If it refuses, the runner records the refusal and uses the repository's
+native seed byte observer to supply fields for the isolated producer
+gate. The receipt distinguishes seed-observed fields and compile refusals
+from runtime errors such as Calculator's division by zero.
+
+When both stages implement the package-directory-to-Rust interface,
+supply `--stage1` and `--stage2` in place of the server and gate
+arguments. Each compiler receives the same absolute example package
+paths. The same process contracts run on each emitted program, and all
+Rust and observations must match across the two compilers. This mode
+assumes the separate bootstrap proof has already established the two
+compilers' lineage.
