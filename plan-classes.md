@@ -108,6 +108,12 @@ locals support reassignment. The fixture checks that a saved field value
 survives a later field write and that only actual field reads and writes
 appear in the state footprint. Interprocedural footprints remain pending.
 
+The same MCP suite tests static compatibility on a record-only package
+with the invariant `self.balance >= 0`. Real Z3 provides a witness and
+commit succeeds. An injected SMT-LIB `unknown` for the same contract and
+rule produces a compatibility diagnostic and blocks commit. The workspace
+stays open at the same revision and no package is published.
+
 The [composition fixture](draft/build/server/tests/state_composition_target.py)
 checks one before-and-after rule for an exclusive literal write through a
 qualified parent path. It proves an operation-exit rule, reports a rejected
@@ -126,8 +132,10 @@ either the failing write ordinal or the whole operation boundary.
 
 Two direct writes can also target distinct fields of one exact parent. The
 fixture checks that the second write sees the reserve set by the first,
-that the failing second write reports the updated reserve, and that writes
-through different parent paths remain unsupported.
+and that the failing second write reports the updated reserve.
+[C08](#c08-implement-ordered-parent-subobjects) covers
+the separate case of writes through two disjoint exclusive scalar loans
+on named parent paths.
 
 The MCP state-contract fixture also checks per-contract static compatibility with Z3,
 including an exact role, a satisfying witness, conflicting rule hashes,
@@ -417,6 +425,14 @@ operation-exit transition against the entry and final states. A matching
 negative case blocks commit for a write transition that fails even though
 the operation-exit transition passes. A fresh import executes the accepted
 path at O0 and O3.
+
+Two exclusive scalar loans may also target different named parent paths
+in the composed mutation fixture. Both loans are live before the first
+write. The enclosing write invariant and the rules on that write's
+parent path are checked before the next assignment. Reversing the two
+writes preserves the final values but violates the enclosing rule at
+the first write. A separate negative violates only the left parent's
+rule. Both failures prevent publication.
 
 The proof reuse fixture changes a write from `left.amount` to `right.amount`
 in one workspace. The two imported parents have equal type hashes and

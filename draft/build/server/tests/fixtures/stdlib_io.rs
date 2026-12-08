@@ -68,11 +68,36 @@ fn check_stdio() {
     assert!(stderr().is_ok());
 }
 
+#[cfg(all(llmlang_uninstrumented_syscalls, target_os = "linux"))]
+fn check_short_stdin(cause: IoError) {
+    let mut input = stdin().unwrap();
+    let mut buffer = [0xa5; 6];
+    let (first_cause, progress) = transfer(read_exact(&mut input, &mut buffer[1..5])).unwrap_err();
+    assert_eq!(first_cause, cause);
+    assert_eq!(progress, 2);
+    assert_eq!(buffer, [0xa5, 0, 0xff, 0xa5, 0xa5, 0xa5]);
+    let (next_cause, progress) = transfer(read_exact(&mut input, &mut buffer[3..5])).unwrap_err();
+    assert_eq!(next_cause, cause);
+    assert_eq!(progress, 0);
+    assert_eq!(buffer, [0xa5, 0, 0xff, 0xa5, 0xa5, 0xa5]);
+    assert_eq!(close(input), Ok(()));
+}
+
 fn main() {
     #[cfg(llmlang_uninstrumented_syscalls)]
     match std::env::args().nth(1).as_deref() {
         Some("--stdio") => {
             check_stdio();
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        Some("--stdin-would-block") => {
+            check_short_stdin(Other);
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        Some("--stdin-eof") => {
+            check_short_stdin(UnexpectedEof);
             return;
         }
         #[cfg(target_os = "macos")]

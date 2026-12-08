@@ -812,6 +812,73 @@ The pinned handoff applies to the two measured rows and keeps the
 requires portable transport, source admission, and lowering before
 the same-source rebuild can close.
 
+## Lower the exact v22 lowerer from a host-fed fixture
+
+Package version 24 can emit Rust for the unchanged v22 lowerer once
+its 91,675-byte canonical row is authenticated. The LLMLang rewriter
+selects the lowerer header from the verified signature and rewrites
+its source with the same bounded scanner used for the checker.
+The expected Rust comes from the v22 projector reference.
+
+Pass the optional test flag to run the experiment:
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_net_projection_e2e.py   /path/to/llmlang-server /path/to/pinned-reader-checkout   --host-fed-lowerer --receipt /tmp/lowerer-host-fixture.json
+```
+
+The test links the exact row as data after reading it through the
+indexed LLMLang SPG reader. Both producers use the regenerated
+lowerer and verify byte-for-byte Rust parity with the reference.
+The omission controls require a link failure without it. Truncated
+or changed fixtures, wrong pins, and an unsupported canonical
+source row are rejected. The receipts record every compiler module
+and mark the lowerer input as a host-fed fixture.
+
+Also pass `--authored-lowerer-input-receipt` and
+`--authored-lowerer-input-receipt-sha256` to consume the output
+from the separately verified LLMLang-authored reader. After
+removing the native seeds, the test verifies the reader executable
+for each optimization level, runs its exact pinned invocation,
+and links the unchanged stdout bytes as the test fixture. The
+receipts distinguish that reader execution from the compiler
+modules linked into each producer.
+
+The default portable path retains the Stage 0 lowerer and its
+16,384-byte input limit. A direct portable handoff still needs to
+dispatch the authored reader's admitted byte slice to the source
+rewriter. The reader stdout currently feeds the linked fixture in
+this experiment.
+
+## Connect the live lowerer input
+
+The live cycle accepts the authored reader receipt and the exact
+`v22_runtime_input.rs` adapter from reader revision
+`d083ad2854822d63fdd47c87dd30e4514d8c1f13`. The adapter owns the
+bounded read and pin checks for the 91,675-byte frame. It uses the
+maintained LLMLang SHA-256 implementation from the authored
+reader and passes the verified body and signature to the rewriter.
+
+Use `--live-lowerer-receiver` and `--live-lowerer-receiver-sha256`
+with `--authored-lowerer-input-receipt` and its digest. Pass the
+maintained exporter with `--live-field-reader`. The receipt's
+directory supplies its pinned `bundle`, `authored.rs`, and authored
+gate executables. For each accepted lowerer request, the harness
+pipes the exporter's stdout to the authored gate and the gate's
+stdout to the producer. The small-input command limit stays the
+same. No lowerer row fixture is linked in live mode.
+
+A separate preparatory producer and launcher run after both native
+seeds are removed. The first measured producer links the
+preparatory field scanner, checker, rewriter, and lowerer. Both
+measured launchers link the current producer's projector modules
+and the preceding launcher's regenerated runtime modules. The
+receipt verifies those producer identities and records the actual
+ELF hashes, the receiver Rust digest, and the host link inputs.
+
+The package-to-Rust interface required by the shared conformance
+driver and the clean-checkout gate remain separate from this
+source-command cycle.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
