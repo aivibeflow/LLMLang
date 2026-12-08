@@ -38,7 +38,7 @@
 - [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md) — Accepted on 2026-11-30.
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md) — Accepted on 2026-11-30.
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Proposed.
-- [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Proposed.
+- [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Accepted on 2026-12-08.
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Proposed.
 - [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Proposed.
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
@@ -58,9 +58,8 @@
 
 ## Acceptance order for memory, concurrency, and object semantics
 
-The proposals can be reviewed separately. Accept the shared-memory model
-first. Its acceptance is a prerequisite for the runtime and the object
-model. Object semantics for synchronous code do not depend on the runtime
+ADR-052 establishes the accepted shared-memory model. The runtime and
+object-model proposals can be reviewed separately against that decision. Object semantics for synchronous code do not depend on the runtime
 decision. The object model's suspension and concurrent-observation gates
 use the accepted runtime rules when those features are enabled.
 
@@ -74,9 +73,9 @@ flowchart LR
     P --> L["plan-libc — Coroutine integration gates"]
 ```
 
-| Proposal | Acceptance prerequisite | Review focus |
+| Decision | Acceptance prerequisite | Review focus |
 | --- | --- | --- |
-| ADR-052 | First in this sequence | Ownership, transfer, publication, and atomic ordering. |
+| ADR-052 | Accepted | Ownership, transfer, publication, and atomic ordering. |
 | ADR-053 | ADR-052 accepted | Scheduler and task lifetimes, cancellation, TLS/FLS, and compatibility with the existing process-case boundary. |
 | ADR-054 | ADR-052 accepted for the object model. ADR-053 accepted before enabling object operations that suspend. | Structure identity, receiver access, invariant observation, and managed publication. |
 

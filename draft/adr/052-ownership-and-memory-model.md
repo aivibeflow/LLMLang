@@ -1,6 +1,7 @@
 # ADR-052 — Define ownership and the shared-memory model
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — Ownership, borrowing, thread transfer, shared mutation, atomic memory ordering, and compiler and verifier obligations
 - **Related decisions** — [Native ABI](019-bidirectional-native-library-abi.md) · [Language versions](038-composite-language-version.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md) · [Primitive contracts](040-native-primitive-contracts.md) · [Threads and coroutines](053-threads-coroutines-and-local-storage.md)
@@ -12,7 +13,7 @@ Threads and migrating coroutines need observable rules for memory access and pub
 
 The repository experiments separate global interleavings from per-object coherence. An acquire that sees a particular number can observe a different write from the intended release. The release relay and fence studies supply bounded witnesses for these distinctions. The backend study identifies separate target-width and optimization obligations. These studies validate discriminators rather than a complete memory model or a port of Rust's unsafe aliasing rules. [Store buffering](../../research/language-design/RT-04/RESEARCH-SCENARIO-113-STORE-BUFFERING-MEMORY-ORDERS.md) · [Release sequences](../../research/language-design/RT-04/RESEARCH-SCENARIO-114-RELEASE-SEQUENCES-AND-ACQUIRE-RELAY.md) · [Fences and SC](../../research/language-design/RT-04/RESEARCH-SCENARIO-115-FENCES-AND-SEQUENTIAL-CONSISTENCY.md) · [Coherence](../../research/language-design/RT-04/RESEARCH-SCENARIO-117-ATOMIC-WRITE-READ-COHERENCE.md) · [Execution witnesses](../../research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md) · [RMW and fences](../../research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md) · [Target evidence](../../research/compiler-and-translation/RT-13/RT-13-ATOMIC-BYTE-WORD-LOWERING-2026-11-24.md)
 
-## Proposal
+## Decision
 
 ### Values, ownership, and access
 
@@ -22,7 +23,7 @@ The repository experiments separate global interleavings from per-object coheren
 - A raw pointer may describe a null, unaligned, expired, or otherwise invalid address. Dereference requires unsafe code and proof of provenance, lifetime, bounds, initialization where required, alignment, and access permissions for the actual operation. Pointer arithmetic or address equality supplies none of those facts. Foreign calls must declare ownership, valid ranges, aliasing, mutation, synchronization and any retention. An unsafe block records responsibility for these conditions. Violating them is undefined behavior.
 - Interior-mutability primitives expose a cell whose contents can change behind a shared reference. An unsynchronized cell is confined unless the caller obtains exclusive access, for example by moving its owner. Shared mutation across threads uses a synchronized abstraction or atomics. Reference counting keeps an allocation alive and grants no independent right to mutate its contents. Volatile access is an external-observation operation and supplies no synchronization.
 
-The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this proposal.
+The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this decision.
 
 ### Transfer, sharing, pinning, and suspension
 
@@ -56,7 +57,7 @@ Derive `happens-before` (`hb`) as the transitive closure of `sequenced-before` (
 
 ### Atomic operations and ordering
 
-The proposed surface has `Atomic<T>` for the supported fixed-width integer types and `Bool`. The initial x86-64 target supports naturally aligned 8-, 16-, 32-, and 64-bit integer atomics and byte-sized Boolean atomics. Integer RMW arithmetic wraps at its declared width. Target support is checked at build time. Unsupported widths produce a target diagnostic. A library can offer a separately named lock-backed cell with its own progress contract. Pointer atomics, cross-process sharing, device memory, and interrupt-specific guarantees require a separate contract.
+The atomic surface has `Atomic<T>` for the supported fixed-width integer types and `Bool`. The initial x86-64 target supports naturally aligned 8-, 16-, 32-, and 64-bit integer atomics and byte-sized Boolean atomics. Integer RMW arithmetic wraps at its declared width. Target support is checked at build time. Unsupported widths produce a target diagnostic. A library can offer a separately named lock-backed cell with its own progress contract. Pointer atomics, cross-process sharing, device memory, and interrupt-specific guarantees require a separate contract.
 
 Use explicit order names. Compare exchange returns the observed value and success indication. A weak comparison may fail spuriously and a failed comparison is a load with the failure order. A successful comparison is one read-modify-write (RMW). A failure order cannot add ordering beyond the read part of the success order.
 
@@ -87,7 +88,11 @@ Lower against the selected language edition, target atomic-width support, and ve
 
 Ownership and callable effects are checked during normal authoring and build validation. Concurrent contracts distinguish the affected regions, synchronization operations, and required publications. A proof of sequential arithmetic does not prove a concurrent contract. Proof evidence names the model edition, primitive identities, and assumptions. Required proofs without a matching supported model follow the existing unsupported-proof publication rule. Memory acquisition and target atomics enter the language through explicit, typed runtime primitives and registered trust boundaries where applicable.
 
-Version the ownership, effect, and memory semantics through the existing language components. This proposal defines no SPG table or deployment profile in package source. Version any new canonical annotations with the language component that parses them. Use the ordinary target selection mechanism for machine capabilities.
+Version the ownership, effect, and memory semantics through the existing language components. This decision defines no SPG table or deployment profile in package source. Version any new canonical annotations with the language component that parses them. Use the ordinary target selection mechanism for machine capabilities.
+
+## Implementation status
+
+Acceptance fixes the source semantics; it does not certify conformance of every backend, runtime, or verifier path. The current Linux x86-64 implementation exercises a bounded atomic model and selected hosted synchronization and handoff paths. The current verifier and fixtures do not establish preservation for general optimized programs or all memory and lifetime transitions. General live-state and destructor-obligation analysis across suspension, synchronization proof coverage, and the typed lifecycle of independent native workers remain implementation work. An unsupported required proof continues to block publication. [Threads implementation plan](../../plan-threads.md) · [Current server verification profile](../build/server/README.md#bounded-source-memory-model)
 
 ## Alternatives and consequences
 
