@@ -504,3 +504,61 @@ projector itself refuses the exact admitted fields with a wrong
 implementation pin and emits neither LSX nor Rust.
 The evidence scope is `native-record-offset-provider-proof`, a proof
 of one unchanged bounded function used by the validator.
+
+### Prove the frame validator from selected fields
+
+Use the same maintained reader revision and snapshot and fetch kernel
+revision `48c793df5118ff3bed47aa225bf1f6e8e8f18db7` as above. Prepare
+the five fixture packages separately with an existing native
+`llmlang-server` and the pinned solver. The publisher reuses the kernel
+revision's validator test to publish the unchanged function and signature
+rows. Each fixture exposes one named Linux x86-64 binding, which matches
+the maintained reader's singleton binding profile.
+
+```sh
+Z3="$bootstrap_z3" PYTHONPATH=tools python3 -B -m bootstrap.native_validator_fixtures \
+  --checkout "$PWD" --server "$llmlang_server" --output "$work/validator-packages"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_provider_proof \
+  --checkout "$PWD" --output "$work/validator-proof" \
+  --validator-fixtures "$work/validator-packages" \
+  --toolchain-bin "$rust_bin" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256" \
+  --reader-revision c3fc018b12e684ac3b6bed885664cb635ed3224c \
+  --reader-snapshot f2683c564fd1ef2fd3d307186256cbd0e8ce0613ba720b3a4fb793c268054b44
+```
+
+The proof itself invokes the generated reader and kernel. It checks the
+snapshot, binding, implementation, contract, signature and exact field
+bytes for all five functions. The kernel's existing `project-helper`,
+`project-span-helper` and `project-validator` commands emit the Rust
+modules. The driver passes dependency pins in the kernel's documented order
+and concatenates the emitted modules. Neither the proof nor the driver
+runs the fixture publisher.
+
+The runner checks independent pins for each Rust module, repeats emission,
+executes 19 accepted and rejected frames, and checks that a wrong package
+snapshot or helper pin emits no output. The scope is
+`native-validator-provider-proof`. This qualifies the full frame validator
+and its four helpers. The emitter, entry point, and Stage 2 rebuild remain
+outside this proof.
+
+For the combined validator and emitter proof, fetch
+`9ed4d858bf74e52cab098e62cbf1a4be235106d4` and add `--with-emitter` to
+the fixture preparation command. Pass the snapshot ID printed on the
+`emit` line as `--emitter-snapshot` to the proof command. Use new output
+directories. Each MCP publication timestamps the emitter's verification
+runs, so its snapshot ID can change. The reader checks the exact supplied
+snapshot and the driver checks independently pinned emitted fields.
+The runner uses the
+kernel snapshot `5dca2d8e067c3ece8c0532153a8967d8d7c704ee8dc94e02890c16c3b8360d7e`
+and passes the verified builtin and stdlib bundle snapshot IDs to the
+native `project-emitter` command. It checks both dependency-pin refusals.
+The projected validator gates each frame before the projected emitter
+handles it. The runner compares the emitted Rust byte for byte with
+the Stage 0-built kernel for the scalar and guard cases, and checks
+that both executables reject the truncated frame with empty stdout.
+The evidence scope is `native-validator-emitter-provider-proof`.
+Projecting the kernel entry point and rebuilding the compiler remain
+separate work.

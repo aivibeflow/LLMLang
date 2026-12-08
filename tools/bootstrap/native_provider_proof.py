@@ -9,7 +9,7 @@ import shutil
 import sys
 import tarfile
 
-from bootstrap import seed_suite
+from bootstrap import native_validator, seed_suite
 from bootstrap.native_package_to_rust import PIN, sha256
 from bootstrap_conformance import (
     BootstrapError, Run, RUST_COMMIT, RUST_VERSION, TARGET, Z3_VERSION, check_equal,
@@ -85,7 +85,8 @@ def verify_receipt(receipt, pins, package, reader, kernel, rust):
 def reuse_seed(receipt_path, sources, tools, output):
     receipt = json.loads(receipt_path.read_bytes())
     require(receipt["scope"] in ("verified-missing-provider-export", "native-guard-provider-proof",
-                                 "native-record-offset-provider-proof")
+                                 "native-record-offset-provider-proof", "native-validator-provider-proof",
+                                 "native-validator-emitter-provider-proof")
             and receipt["seed_revision"] == SEED, "seed receipt uses a different proof scope or revision")
     require(receipt["host_tools"] == tools, "seed receipt uses different host tools")
     old_sources = receipt["source_inputs"][str(receipt_path.parent / "sources")]
@@ -169,7 +170,118 @@ def check_driver(run, reader, kernel, rustc, linker, expect_missing, fixture=FIX
     return f"native-{name}-provider-proof"
 
 
+def check_validator(run, packages, reader, kernel, rustc, linker, emitter_snapshot=None):
+    pins = native_validator.fixture_pins(emitter_snapshot)
+    roles = pins["roles"]
+    with_emitter = emitter_snapshot is not None
+    ordered_roles = native_validator.selected_roles(with_emitter)
+    scope = "native-validator-emitter" if with_emitter else "native-validator"
+    output_pin = "combined_rust_sha256" if with_emitter else "rust_sha256"
+    run.environment["PYTHONPATH"] = str(TOOLS)
+    argv = [sys.executable, "-B", "-m", "bootstrap.native_validator", "--reader", reader, "--kernel", kernel]
+    if with_emitter:
+        argv.extend(["--emitter-snapshot", emitter_snapshot])
+    artifacts = {"reader": native_artifact(reader), "kernel": native_artifact(kernel)}
+    outputs = []
+    for label in ("validator", "validator-repeat"):
+        receipt_path = run.root / f"{label}.json"
+        result = run.command(label, *argv, "--evidence", receipt_path, packages)
+        receipt = json.loads(receipt_path.read_bytes())
+        require(not result.stderr and receipt["scope"] == f"{scope}-package-to-rust",
+                "invalid validator driver receipt")
+        require(receipt["artifacts"] == artifacts, "validator executable identities differ")
+        require(receipt["rust_sha256"] == sha256(result.stdout) == pins[output_pin],
+                "validator Rust differs from fixture")
+        commands = receipt["commands"]
+        count = len(ordered_roles)
+        require(len(commands) == count * 5, "validator receipt stage count differs")
+        for index, role in enumerate(ordered_roles):
+            expected = roles[role]
+            selection = receipt["selections"][role]
+            for key in ("interface", "snapshot_id", *native_validator.PIN_NAMES):
+                require(selection[key] == expected[key], f"{role}: receipt {key} differs")
+            package = packages / role
+            require(selection["package"] == str(package) and selection["package_files"] == input_files(package),
+                    f"{role}: receipt package bytes differ")
+            admission = commands[index * 4:index * 4 + 4]
+            private = admission[0]["argv"][2]
+            identity = [expected[key] for key in native_validator.PIN_NAMES]
+            reader_args = [
+                [str(reader), "package", private],
+                [str(reader), "snapshot", private, expected["snapshot_id"]],
+                [str(reader), "resolve", private, expected["interface"]],
+                [str(reader), "selected-fields", private, expected["interface"], expected["snapshot_id"], *identity],
+            ]
+            require([step["argv"] for step in admission] == reader_args, f"{role}: reader command differs")
+            projected = commands[count * 4 + index]
+            require(projected["argv"] == native_validator.projection_args(kernel, role, roles),
+                    f"{role}: projector arguments differ")
+            require(admission[-1]["stdout_sha256"] == projected["stdin_sha256"] == expected["fields_sha256"],
+                    f"{role}: projector and provider fields differ")
+            require(projected["stdout_sha256"] == expected["rust_sha256"], f"{role}: Rust module differs")
+        require(all(step["exit"] == 0 and step["stderr_sha256"] == sha256(b"") for step in commands),
+                "validator receipt recorded an unsuccessful stage")
+        outputs.append(result.stdout)
+    require(outputs[0] == outputs[1], "validator Rust emission is not repeatable")
+
+    wrong_packages = run.root / "wrong-validator-packages"
+    wrong_packages.mkdir()
+    for role in ordered_roles:
+        shutil.copytree(packages / ("offset" if role == "validate" else role), wrong_packages / role)
+    failed_receipt = run.root / "wrong-validator-snapshot.json"
+    rejected = run.command("wrong-validator-snapshot", *argv, "--evidence", failed_receipt,
+                           wrong_packages, exit_status=1)
+    require(not rejected.stdout and rejected.stderr == b"snapshot: exited with status 1\n"
+            and not failed_receipt.exists(), "wrong validator snapshot produced output or success evidence")
+
+
+    def reject_projector_pin(role, label, index):
+        selected = roles[role]
+        identity = [selected[key] for key in native_validator.PIN_NAMES]
+        export = f"export-{label}"
+        fields = run.command(export, reader, "selected-fields", packages / role,
+                             selected["interface"], selected["snapshot_id"], *identity)
+        require(not fields.stderr and sha256(fields.stdout) == selected["fields_sha256"],
+                f"{label}: control received different fields")
+        args = native_validator.projection_args(kernel, role, roles)
+        args[index] = "0" * 64
+        rejected = run.command(label, *args, stdin_path=run.root / f"{export}.stdout", exit_status=1)
+        require(not rejected.stdout and not rejected.stderr, f"{label}: unexpected projector output")
+
+    reject_projector_pin("validate", "wrong-validator-helper", -2)
+    frame_cases = native_validator.FIXTURE / "oracle.rs"
+    if with_emitter:
+        reject_projector_pin("emit", "wrong-emitter-builtin", -2)
+        reject_projector_pin("emit", "wrong-emitter-stdlib", -1)
+        test_input = outputs[0] + b"\n" + frame_cases.read_bytes()
+        oracle = run.oracle("validator", test_input, native_validator.FIXTURE / "emitter-oracle.rs")
+    else:
+        test_input = outputs[0] + b"\nfn main() { check_frames(); }\n"
+        oracle = run.oracle("validator", test_input, frame_cases)
+    binary = run.root / "validator-oracle"
+    run.build("build-oracle", rustc, linker, oracle, binary)
+    if with_emitter:
+        for case in ("scalar", "guard", "truncated"):
+            frame = run.root / f"{case}.frame"
+            frame.write_bytes(bytes.fromhex((native_validator.FIXTURE / f"{case}.hex").read_text()))
+            expected_exit = int(case == "truncated")
+            native = run.command(f"seed-kernel-{case}", kernel, stdin_path=frame, exit_status=expected_exit)
+            projected = run.command(f"projected-kernel-{case}", binary, stdin_path=frame, exit_status=expected_exit)
+            require(not native.stderr and not projected.stderr, f"{case}: unexpected diagnostic")
+            require(native.stdout == projected.stdout and bool(native.stdout) != bool(expected_exit),
+                    f"{case}: projected Rust or rejection differs from the seed-built kernel")
+    else:
+        result = run.command("run-oracle", binary)
+        require(not result.stdout and not result.stderr, "unexpected validator oracle output")
+    return f"{scope}-provider-proof"
+
+
 def prove(args):
+    require(args.emitter_snapshot is None or args.validator_fixtures,
+            "--emitter-snapshot requires --validator-fixtures")
+    with_emitter = args.emitter_snapshot is not None
+    if with_emitter:
+        require(PIN.fullmatch(args.emitter_snapshot), "--emitter-snapshot requires a lowercase SHA-256 pin")
     require(re.fullmatch(r"[0-9a-f]{40}", args.reader_revision),
             "--reader-revision requires a full lowercase Git SHA")
     require(PIN.fullmatch(args.reader_snapshot), "--reader-snapshot requires a lowercase SHA-256 pin")
@@ -208,7 +320,14 @@ def prove(args):
     archive(run, git, checkout, "reader", args.reader_revision, sources,
             (seed_suite.PACKAGES / "bootstrap_spg_framing",))
     fixture = RECORD_FIXTURE if args.record_offset else FIXTURE
+    fixture_packages = None
+    if args.validator_fixtures:
+        fixture = native_validator.FIXTURE
+        fixture_packages = args.validator_fixtures.resolve(strict=True)
     source_inputs = {str(path): input_files(path) for path in (sources, fixture)}
+    if fixture_packages is not None:
+        source_inputs.update({str(fixture_packages / role): input_files(fixture_packages / role)
+                              for role in native_validator.selected_roles(with_emitter)})
     seed = run.root / "llmlang-stage0"
     seed_build_receipt = None
     if args.seed_receipt:
@@ -222,10 +341,14 @@ def prove(args):
                     sources / seed_suite.SEED_MANIFEST, "--target", TARGET, "--target-dir", target,
                     "--bin", "llmlang-stage0")
         shutil.copy2(target / TARGET / "debug" / "llmlang-stage0", seed)
-    kernel_revision = RECORD_KERNEL if args.record_offset else SEED
-    kernel_snapshot = RECORD_KERNEL_SNAPSHOT if args.record_offset else KERNEL_SNAPSHOT
+    newer_kernel = args.record_offset or fixture_packages is not None
+    kernel_revision = RECORD_KERNEL if newer_kernel else SEED
+    kernel_snapshot = RECORD_KERNEL_SNAPSHOT if newer_kernel else KERNEL_SNAPSHOT
+    if with_emitter:
+        kernel_revision = native_validator.EMITTER_KERNEL
+        kernel_snapshot = native_validator.EMITTER_KERNEL_SNAPSHOT
     kernel_sources = sources
-    if args.record_offset:
+    if newer_kernel:
         kernel_sources = run.root / "record-kernel-sources"
         kernel_sources.mkdir()
         archive(run, git, checkout, "record-kernel", kernel_revision, kernel_sources,
@@ -243,7 +366,14 @@ def prove(args):
     stage0_artifact = native_artifact(seed)
     reader, reader_record = build_program(run, seed, bundles["reader"], "reader", rustc, linker)
     kernel, kernel_record = build_program(run, seed, bundles["kernel"], "kernel", rustc, linker)
-    result = check_driver(run, reader, kernel, rustc, linker, args.expect_missing_export, fixture)
+    if fixture_packages is None:
+        result = check_driver(run, reader, kernel, rustc, linker, args.expect_missing_export, fixture)
+        fixture_label = "record_offset" if args.record_offset else "guard"
+        fixture_pins = json.loads((fixture / "pins.json").read_bytes())
+    else:
+        result = check_validator(run, fixture_packages, reader, kernel, rustc, linker, args.emitter_snapshot)
+        fixture_label = "validator"
+        fixture_pins = native_validator.fixture_pins(args.emitter_snapshot)
 
     require(tools == {str(path): digest(path) for path in (git, rustc, cargo, linker, z3)},
             "host tools changed during the proof")
@@ -263,7 +393,7 @@ def prove(args):
         "source_inputs": source_inputs,
         "host_tools": tools,
         "artifacts": {"stage0": stage0_artifact, "reader": reader_record, "kernel": kernel_record},
-        "record_offset" if args.record_offset else "guard": json.loads((fixture / "pins.json").read_bytes()),
+        fixture_label: fixture_pins,
         "commands": run.commands,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return result, evidence
@@ -278,7 +408,11 @@ def main():
     seed = parser.add_mutually_exclusive_group()
     seed.add_argument("--cargo-target", type=Path, help="fresh external Cargo build directory")
     seed.add_argument("--seed-receipt", type=Path, help="reuse a Stage 0 binary from a matching clean proof")
+    parser.add_argument("--emitter-snapshot",
+                        help="also prove the own emitter from this exact published SPG snapshot")
     profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--validator-fixtures", type=Path,
+                         help="prove the validator closure using five prepared exact packages")
     profile.add_argument("--record-offset", action="store_true",
                          help="prove the kernel's own bounded record-offset function")
     profile.add_argument("--expect-missing-export", action="store_true",

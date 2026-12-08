@@ -45,17 +45,15 @@ class Transport:
         return result.stdout
 
 
-def compile_guard(package: Path, interface: str, snapshot: str, signature: str,
-                  reader: Path, kernel: Path, expected_fields: str | None) -> tuple[bytes, dict]:
+def select_fields(transport: Transport, reader: Path, package: Path, interface: str,
+                  snapshot: str, signature: str, expected_fields: str | None,
+                  limit: int) -> tuple[bytes, dict]:
     require(package.is_absolute() and package.is_dir(), "expected an absolute canonical package directory")
     require(PIN.fullmatch(snapshot) and PIN.fullmatch(signature), "expected lowercase SHA-256 pins")
     if expected_fields is not None:
         require(PIN.fullmatch(expected_fields), "expected a lowercase field SHA-256 pin")
     require(all(path.is_file() and not path.is_symlink() for path in package.iterdir()),
             "expected regular package files")
-    artifacts = {"reader": native_artifact(reader), "kernel": native_artifact(kernel)}
-    transport = Transport()
-
     with tempfile.TemporaryDirectory(prefix="llmlang-native-package-") as directory:
         private = Path(directory) / "package"
         shutil.copytree(package, private, symlinks=True)
@@ -69,21 +67,12 @@ def compile_guard(package: Path, interface: str, snapshot: str, signature: str,
         implementation, contract = (pin.decode("ascii") for pin in pins.groups())
         fields = transport.call("selected-fields", reader, "selected-fields", private, interface,
                                 snapshot, implementation, contract, signature)
-        require(0 < len(fields) <= MAX_PROJECTION_INPUT, "selected-fields: invalid field stream size")
+        require(0 < len(fields) <= limit, "selected-fields: invalid field stream size")
         if expected_fields is not None:
             require(sha256(fields) == expected_fields, "selected-fields: bytes differ from declared SHA-256")
         require(fingerprints == input_files(private), "package bytes changed during native admission")
 
-        lsx = transport.call("project-guard", kernel, "project-guard", implementation, contract,
-                             signature, stdin=fields)
-        require(lsx.startswith(b"LSX"), "project-guard: expected native LSX output")
-        rust = transport.call("emit-rust", kernel, stdin=lsx)
-        require(rust.strip(), "emit-rust: expected native Rust output")
-
-    require(artifacts == {"reader": native_artifact(reader), "kernel": native_artifact(kernel)},
-            "native executable changed during the run")
-    receipt = {
-        "scope": "native-guard-package-to-rust",
+    return fields, {
         "package": str(package),
         "interface": interface,
         "snapshot_id": snapshot,
@@ -91,6 +80,27 @@ def compile_guard(package: Path, interface: str, snapshot: str, signature: str,
         "contract_pin": contract,
         "signature_pin": signature,
         "package_files": fingerprints,
+    }
+
+
+def compile_guard(package: Path, interface: str, snapshot: str, signature: str,
+                  reader: Path, kernel: Path, expected_fields: str | None) -> tuple[bytes, dict]:
+    artifacts = {"reader": native_artifact(reader), "kernel": native_artifact(kernel)}
+    transport = Transport()
+
+    fields, selection = select_fields(transport, reader, package, interface, snapshot, signature,
+                                      expected_fields, MAX_PROJECTION_INPUT)
+    lsx = transport.call("project-guard", kernel, "project-guard", selection["implementation_pin"],
+                         selection["contract_pin"], signature, stdin=fields)
+    require(lsx.startswith(b"LSX"), "project-guard: expected native LSX output")
+    rust = transport.call("emit-rust", kernel, stdin=lsx)
+    require(rust.strip(), "emit-rust: expected native Rust output")
+
+    require(artifacts == {"reader": native_artifact(reader), "kernel": native_artifact(kernel)},
+            "native executable changed during the run")
+    receipt = {
+        "scope": "native-guard-package-to-rust",
+        **selection,
         "artifacts": artifacts,
         "commands": transport.commands,
     }
