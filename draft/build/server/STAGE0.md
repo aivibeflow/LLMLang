@@ -367,3 +367,33 @@ pin, and a changed v17 body. The O0 and O3 launchers must match the
 native frame and process-failure fixture. `recursive-entry-gate.json`
 records the published-profile controls, the v17 target, the carried
 native translation, and the separate archive, Rust, and ELF hashes.
+
+## Check v18 and v19 entry admission without the native backend archive
+
+Fetch the v19 source revision
+`59732e043ee8d20d2024aad8f5274ace8863fa15` and the v16 and v18
+revisions used by the entry checks above. Run the diagnostic with a
+pinned v17 handoff receipt beside its Stage 0 and reader executables.
+
+```sh
+python3 -B tools/bootstrap/stage0_current_entry_diagnostic.py \
+  --checkout "$PWD" --output /absolute/path/to/new-v19-diagnostic \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+```
+
+The reader admits the exact v18 and v19 command rows and refuses a
+v19 row requested under the v18 snapshot. The v19 native driver and
+the portable entry producer must accept the prior v16 command control
+and the field-length and emitter-projector leaves at O0 and O3.
+The two current command rows and the v19 launcher-selector and
+recursive-emitter route rows fit within the portable transport limit.
+Both producers refuse those target requests.
+
+The v19 driver projects its 26,019-byte lowerer row through the native
+32,768-byte input profile. The archived portable transport caps input
+at 16,384 bytes and refuses that same row. The portable executable
+links only the three freshly projected guard, lowerer, and field-length
+modules with the published transport. Its receipt records those module
+origins and separately identifies the native control executable.
