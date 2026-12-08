@@ -8,7 +8,7 @@ from shutil import which
 import tempfile
 from unittest.mock import patch
 
-from mcp_e2e import apply_request, constant, contract, create, first_operations, implementation, local, scope, server
+from mcp_e2e import apply_request, constant, contract, create, first_operations, implementation, local, scope, server, shutdown_suite_daemons
 
 
 def generations(journal, step=None):
@@ -182,5 +182,8 @@ if __name__ == "__main__":
 
     with tempfile.TemporaryDirectory() as temp:
         state = Path(temp)
-        check_scalar_verification_reuse(sys.argv[1], state)
-        check_public_contract_rebind(sys.argv[1], state / "rebind")
+        try:
+            check_scalar_verification_reuse(sys.argv[1], state)
+            check_public_contract_rebind(sys.argv[1], state / "rebind")
+        finally:
+            shutdown_suite_daemons()
