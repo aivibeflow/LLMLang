@@ -26,7 +26,7 @@ RT-10 separates continuation semantics from scheduler policy and demonstrates wh
 
 Calling an `async fn` constructs a cold, one-shot computation. Argument evaluation and capture moves occur during construction. The body starts on the first poll, either through `await` or after successful submission. A nested await within a task uses the same task identity and local context. A ready operand may complete without yielding. The executor-directed yield operation always returns control to the scheduler without promising that another task runs first.
 
-A stackful entry and any ordinary callable that can suspend have the `suspends` effect. The effect propagates through direct calls, recursion, indirect callable types, and interface bindings. LLMLang may infer it for local definitions. A public callable that can suspend exposes it in its canonical signature. A stackless body can await a stackful task's completion or submit a stackful entry. It cannot directly call an operation with the stackful suspension effect. A stackful task can wait for the completion of a submitted stackless task. Ordinary non-suspending functions can run in either context where their call contract permits it. Mark known blocking operations at the library boundary, and require explicit offload for their use on cooperative workers unless the executor allows blocking.
+A stackful entry and any ordinary callable that can suspend have the `suspends` effect. The effect propagates through direct calls, recursion, indirect callable types, and interface bindings. LLMLang may infer it for local definitions. A public callable that can suspend exposes it in its canonical signature. A stackless body can await a stackful task's completion or submit a stackful entry. It cannot directly call an operation with the stackful suspension effect. A stackful task can wait for the completion of a submitted stackless task. Ordinary non-suspending functions can run in either context where their call contract permits it. Every stackless and stackful coroutine must exclude inline `thread_block` throughout its execution intervals, regardless of executor or worker allocation. Apply [ADR-070](070-scheduling-effect-contracts.md) transitively to calls, bindings, callbacks, and cleanup. Ordinary synchronous OS-thread execution may block when its contract and progress rules allow it.
 
 The canonical signature forms are exemplified by `async (input: I64) -> I64` and `(input: I64) -> I64 effects(suspends)`. Ordinary callables keep their existing spelling. A callable type distinguishes synchronous results from cold computations and admits a synchronous provider only when its effects fit the required callable type. A suspension-capable callable cannot satisfy a non-suspending requirement. The selected canonical signature contributes to its existing signature hash and exact implementation identity. Store the signature and body using the existing SPG records. The language edition gates the new grammar and type checks. No package schema field or source-selected platform profile is introduced.
 
@@ -128,7 +128,7 @@ WithFiberLocal(key, callback)                 -> Result<R, LocalAccessError>
 | `WaitUntilSet` | Observe readiness without borrowing, copying, or moving the result. Return `Ready`, `TimedOut`, or `WaitCancelled`. The latter two describe the waiter, not the target. |
 | `WaitFor` | Wait for readiness and then obtain a result under the source's declared access mode. Report `Ready(R)`, `TimedOut`, or `WaitCancelled`; report `AlreadyTaken` for an already claimed unique result. |
 | `WaitForFast` | Same result and cancellation rules as `WaitFor`, but do not reschedule if readiness is already known and the wait succeeds. Resume on the current executor if suspension is needed; do not combine this fast form with an explicit destination. |
-| `BlockingWait`, `BlockingGet` | Explicitly block an eligible OS-thread caller. The former observes readiness and the latter obtains the result with the same access rules as `WaitFor`. They are not implicitly selected in a coroutine. |
+| `BlockingWait`, `BlockingGet` | Explicitly block an eligible OS-thread caller. The former observes readiness and the latter obtains the result with the same access rules as `WaitFor`. The blocking profiles are not callable from a coroutine. |
 | `Yield`, `SwitchTo` | Yield schedules another interval on the current executor without promising fairness. SwitchTo schedules it on an eligible destination or returns a placement error while leaving the source context unchanged. |
 
 For a shared result, the source must support stable shared access or
@@ -143,9 +143,16 @@ Inside a stackless task, an ordinary wait uses its asynchronous
 suspension mechanism; inside a stackful fiber it parks the fiber.
 Neither path blocks the worker. A synchronous caller uses the explicit
 blocking API or an executor entry operation that drives work, not an
-implicit change of strategy. Reject a blocking wait in coroutine
-execution or on an executor worker whose own progress is required by
-the awaited work. Do not promise general deadlock detection.
+implicit change of strategy. Reject any path that may block its OS
+thread during coroutine execution. A synchronous executor worker also cannot block if its own
+progress is required by the awaited work. Do not promise general
+deadlock detection.
+
+For a blocking operation needed by a coroutine, explicitly submit it to
+an eligible native thread and wait through a coroutine-aware completion.
+An unready completion parks the coroutine, not its worker. The offload
+may not fall back to running the blocking body inline. The native worker
+captures the result and any associated error before publishing completion.
 
 Use a monotonic deadline for the wait. The ordinary suspendable
 `WaitFor` and `WaitUntilSet` may select a compatible resuming executor
@@ -455,7 +462,7 @@ Use deterministic barriers, readiness markers, or a controlled test executor in 
 | Thread entry, TLS and completion | Start workers through LLMLang and `pthread_create`. Compare stable addresses of concurrently live TLS slots and observe cleanup before result-taking or the POSIX join succeeds. |
 | Equivalent two-shard count | Admit both producers before releasing either response using a controlled test source. Observe the same checked sum for OS threads, stackless tasks, and stackful fibers. Show that a second request can progress while the first coroutine waits on the only worker; distinguish a timed-out or cancelled waiter from a settled cancelled child. |
 | Deep fiber | Park at the bottom of an ordinary recursive call chain. Resume with intact per-frame data, then exercise cancellation from the same depth. Verify normal or cancellation cleanup in the specified order, with no duplicate destructor. |
-| Stackless and stackful interoperability | On one executor, each coroutine kind waits for the other in separate acyclic fixtures. Compare fast readiness with forced yield, deadline without target cancellation, and readiness without result transfer. Cancel one waiter while a second still observes completion and the owner takes the result once. Test simultaneous waiter cancellation, readiness and deadline. Verify the synchronous blocking profile and reject blocking from a coroutine or a worker needed by the producer. |
+| Stackless and stackful interoperability | On one executor, each coroutine kind waits for the other in separate acyclic fixtures. Compare fast readiness with forced yield, deadline without target cancellation, and readiness without result transfer. Cancel one waiter while a second still observes completion and the owner takes the result once. Test simultaneous waiter cancellation, readiness and deadline. Verify native-thread blocking and explicit offload. Reject inline blocking from both coroutine kinds, including through an indirect call or cleanup, and reject blocking a worker needed by the producer. |
 | Racing wake and cancel | Force readiness before registration, during the park handoff, and after it. Duplicate notifications and a stale wait identifier do not duplicate execution. Repeated cancellation during cleanup records one terminal cancellation after cleanup. A late foreign acknowledgment cannot release a newer invocation. |
 | Serialized executor and scope | Verify that task B can run while A waits, with no simultaneous execution intervals. Exit a scope normally and with repeated cancellation; neither cancellation interrupts mandatory settlement or permits borrowed values to be released before children finish cleanup. |
 | Shared libc with FLS | Interleave a stackless and stackful task on one thread. Use the same production shared object to return `EBADF` and `EAGAIN`. Confirm LLMLang and a separately built C callback observe each task's own value and address. Outside both, an ordinary C thread and the original worker observe their independent TLS slots. |

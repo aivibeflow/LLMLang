@@ -1,7 +1,7 @@
 # ADR-056 — Account for resources across task scopes
 
-- **Status** — Proposed
-- **Date** — 2026-11-30
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Scope** — Typed resource metrics, attribution across tasks and threads, runtime and native measurement boundaries, and evidence
 - **Related decisions** — [Native ABI](019-bidirectional-native-library-abi.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Memory model](052-ownership-and-memory-model.md) · [Threads and coroutines](053-threads-coroutines-and-local-storage.md) · [Resource limits and policy](057-resource-limits-and-policy.md)
 - **Design sources** — [RT-26 resource programme](../../research/runtime-and-systems/RT-26/RT-26-HIERARCHICAL-RESOURCE-ACCOUNTING-AND-ENFORCEMENT.md) · [Task switches](../../research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) · [Migrating CPU attribution](../../research/runtime-and-systems/RT-26/RT-26-MIGRATING-TASK-CPU-2026-11-24.md) · [Resource authority](../../research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md)
@@ -10,7 +10,7 @@
 
 A worker can execute multiple coroutines. A coroutine can resume on another worker, delegate a blocking operation, or retain resources after a cancellation request. Process totals cannot assign that work to the correct task. Wall duration includes waiting. A native I/O result can describe a different quantity from storage or transport activity. The runtime needs explicit semantics for which events are counted and which entity owns each charge.
 
-## Proposal
+## Decision
 
 ### Metric identity and observations
 
@@ -37,14 +37,16 @@ Resources may outlive their creating task. The ledger retains the resource's acc
 
 | Metric | Accounting point and initial coverage |
 | --- | --- |
-| CPU time | Sample the worker's thread CPU clock at both ends of each execution interval and sum same-worker deltas by task. Include cleanup. Capture delegated intervals on their own worker under the initiating invocation. Do not include a delegated segment twice if it is already within a task interval. Waiting is separate wall time. Scheduler overhead and uninstrumented worker work are separate worker totals. |
+| CPU time | Sum same-thread CPU-clock deltas at the task execution boundaries defined below. Include task cleanup and each uniquely attributed delegated interval once. Waiting is separate wall time. Dispatcher overhead and uninstrumented worker work are separate worker totals. |
 | Dispatch, suspension, and change of task owner | Count each defined logical event at the dispatcher. A task can yield and resume without an owner change. OS context switches, task dispatches and suspensions have separate descriptors. |
 | Logical allocated, live, and peak bytes | Instrument the selected allocator and scope-specific runtime allocations. Record allocation ownership and allocator provenance through release; charge actual logical bytes once. Track stack reservations and committed stack pages as separate metrics where available. Separate virtual address range, allocator-retained capacity, and sampled resident or shared memory. |
-| File and disk I/O | Count exact logical bytes and operations at a mediated completion, including partial progress. Track file length, backing storage and native disk counters independently. Raw operations outside the adapter are outside that adapter's coverage. |
+| File and disk I/O | At a mediated read's terminal delivery, count exactly the logical bytes delivered by the API, including any delivered prefix in a partial or error result. Count mediated operations separately. Track file length, backing storage and native disk counters independently. Raw operations outside the adapter are outside that adapter's coverage. |
 | Socket I/O | Count delivered bytes and, when observable, bytes dequeued from a transport queue separately. A truncated datagram can consume more bytes than the application received. Wire counters, retransmissions and kernel work use their own native scope. |
 | Hardware and software events | Report exact provider, native measurement scope, availability, and relevant sampling or multiplexing information. A denied PMU request is unavailable. A separately selected thread CPU-time metric has its own units and guarantees. |
 
-An execution interval starts after the task context is installed and ends before it is removed. The same scheduler boundary applies to stackless and stackful tasks. Reserve scheduling capacity and manage timeouts outside the observer when those policies are enabled. Any instrumentation overhead included by the chosen clock boundary must be documented. A native synchronous call measured within an interval can contribute CPU charged to that interval without supplying per-operation memory or I/O attribution. OS and deployment adapters declare what they can observe independently of the language scheduler. [Scoped metrics](../../research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md) · [Allocator ownership](../../research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md)
+An execution interval starts after the active task context is installed and ends before the worker context is restored. Sample the executing thread's CPU clock at those boundaries. Use the same boundaries for stackless and stackful tasks, including intervals that run required task cleanup. Exclude dispatcher overhead, time parked or queued, and time the OS did not schedule the executing thread. Document unavoidable measurement overhead separately. A native synchronous call inside the interval contributes CPU without necessarily supplying per-operation memory or I/O attribution.
+
+Measure delegated work on its executing worker and charge each uniquely identified interval to the initiating task and scope once through the matching invocation. Do not charge a segment again when it is already part of a task interval. The task-wide observation can include delegated CPU; an execution quantum charges only the fiber's own active interval, never the delegated worker's CPU. Reserve scheduling capacity and manage timeouts outside the observer. OS and deployment adapters declare what they can observe independently of the language scheduler. [Scoped metrics](../../research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md) · [Allocator ownership](../../research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md)
 
 ```mermaid
 flowchart LR
@@ -62,7 +64,7 @@ The initial API exposes `resource.current_scope()`, `resource.observe(scope, met
 
 The native adapter supplies target-specific provider, supported scope, fidelity and coverage. Exact model or proof evidence must pin the metric semantics, provider, observation boundary, target and applicable assumptions. A process case supplies finite observation at the selected program boundary. It cannot establish general attribution or convert a physical measurement into a portable budget proof. Contracts may specify a resource effect, supported logical bound or required reporting mode. The verifier treats effects outside an admitted provider's model as unknown under the existing proof policy.
 
-Scopes, counters and receipts are runtime state. This decision proposes no SPG table or manifest field for live state. Gate any new language-level resource effect notation through the ordinary language version mechanism. Report runtime policy and observation data separately from the canonical body.
+Scopes, counters and receipts are runtime state. This decision adds no SPG table or manifest field for live state. Gate any new language-level resource effect notation through the ordinary language version mechanism. Report runtime policy and observation data separately from the canonical body.
 
 ## Implementation order and acceptance
 
@@ -72,4 +74,4 @@ Scopes, counters and receipts are runtime state. This decision proposes no SPG t
 4. Run a short read and a truncated datagram. Verify each logical receipt and the separate delivered/dequeued metrics. Have one port report partial coverage and one native metric report permission denied. Verify neither appears as a complete zero.
 5. Validate hierarchy aggregation with sibling activity and child cleanup. Keep self and inclusive totals distinguishable. Use scoped experiments and report instrumentation cost and unobserved coverage before making a supported-target claim.
 
-The first release needs exact task events and mediated logical read bytes. The remaining catalogue requires per-target measurement and validation. A wall-time or CPU cancellation threshold supplies no hard interruption guarantee by itself.
+The first release requires exact task events and mediated logical read bytes. CPU-clock providers and the rest of the metric catalogue are independently gated by target coverage and validation; acceptance of this model does not certify a provider or a supported target. If a provider cannot supply a metric, report it as unavailable or partially covered as appropriate, never as a complete zero. A wall-time or CPU cancellation threshold supplies no hard interruption guarantee by itself.

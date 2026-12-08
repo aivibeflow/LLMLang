@@ -31,7 +31,7 @@ ADR-052 and ADR-053 are Accepted as the source memory and execution models. This
 | T14 | Transfer of suspended stackful stacks | T12, T13 |
 | T15 | Concurrent verification, conformance, and release gate | T01–T14 |
 | T16a | Shared dispatch accounting and permit model (preparatory) | T07, T08 |
-| T16b | Opt-in pinned heavy fibers with uniform rotation | T12, T16a, acceptance of ADR-071 |
+| T16b | Opt-in pinned heavy fibers with uniform rotation | T12, T16a |
 | T16c | Multiple permits and workers; FIFO and weighted fair share | T13, T16b |
 
 T04 can start independently of frontend work. T06 and T07 can proceed independently after their shared prerequisites. T13 can proceed alongside pinned-fiber work once T10 and T11 are ready. For T11's cross-library gate, also complete the C exports, ELF shared object, generated header, and minimal I/O slice in [the libc plan](plan-libc.md#2-import-and-export-c-functions-and-build-a-shared-library). The in-process storage and scheduler tests can run earlier. Stage the T16a dispatcher boundary before extending
@@ -630,13 +630,13 @@ separately from formal status. [Process cases](draft/adr/041-entry-point-process
 
 ## T16. Stage CPU-heavy stackful scheduling
 
-[ADR-071](draft/adr/071-heavy-fiber-scheduling.md) is a proposed
-opt-in profile. The preparatory dispatcher work may start without
-enabling the profile or changing existing scheduling behavior. The
-first heavy-fiber implementation needs pinned stackful support, not
-movable stacks. Profile enablement and target claims wait for acceptance
-and native evidence; this staging does not change the existing T15
-release requirements.
+The accepted [ADR-071](draft/adr/071-heavy-fiber-scheduling.md)
+defines an opt-in profile. The preparatory dispatcher work may start
+without enabling the profile or changing existing scheduling behavior.
+The first heavy-fiber implementation needs pinned stackful support,
+not movable stacks. Profile enablement and target claims still
+require an adopting edition and native evidence; this staging does
+not change the existing T15 release requirements.
 
 ### T16a. Establish the shared dispatch boundary first
 

@@ -115,6 +115,17 @@ allocation, adapter or IO implementation. No row grants unchecked
 permission to call an operation in a context forbidden by the concurrency
 model.
 
+All coroutine execution intervals, stackless and stackful, have an
+intrinsic upper bound equivalent to `forbids(thread_block)` on inline
+execution. Intersect it with the effective contract; an explicit
+permission or executor policy cannot widen it. Ordinary synchronous
+OS-thread execution does not acquire this bound merely by using the same
+callable. Check admission at the coroutine boundary and compose effects
+over all reachable inline paths, including callbacks, cleanup and native
+bindings. A separately submitted native operation is checked in its own
+execution context; the coroutine is checked for its submission, wait and
+result-handling paths.
+
 | Execution path | Inherent effects and boundary |
 | --- | --- |
 | OS-thread spawn, then ordinary synchronous computation | Spawning another thread is not itself a yield or park of the caller. A native creation call contributes its kernel-entry and other admitted effects. Joining a live thread can contribute `thread_block`; the child entry and teardown have their own bounds. |
@@ -122,9 +133,9 @@ model.
 | Stackful normal call and deep park | A direct call is not a scheduling action by itself. A suspending callee can park the same fiber through nested frames; propagate its effects to the caller. A user-space machine register/stack switch does not establish `kernel_entry` or `thread_switch`. |
 | `Yield` and successful `SwitchTo` | `coroutine_switch` without an inherent readiness wait. A rejected placement leaves the execution interval unchanged. Resuming a moved task on another worker is a task placement change, not an explicit yield by an OS thread. Account separately for mechanisms the chosen executor actually invokes. |
 | Coroutine `WaitUntilSet`, `WaitFor`, `WaitForFast` | Waiting while unready contributes both task effects. The normal force-yield ready path still has `coroutine_switch`. A proven ready success of `WaitForFast` can omit both; absent that proof take the union of reachable paths. The selected wait machinery may have additional effects. |
-| `BlockingWait`, `BlockingGet`, blocking foreign call | A waiting path contributes `thread_block`, not a LLMLang coroutine switch; add `kernel_entry` if reached. A bound that would allow the effect still cannot override the ban on a blocking wait in coroutine execution or on a worker required by the producer. |
+| `BlockingWait`, `BlockingGet`, blocking foreign call | A waiting path contributes `thread_block`, not a LLMLang coroutine switch; add `kernel_entry` if reached. A bound that would allow the effect still cannot override the ban on inline thread blocking in coroutine execution or on a worker required by the producer. |
 | Scope exit and cancellation cleanup | Account for actual settlement, including waits on normal, error and cancellation paths. Coroutine settlement can park; a synchronous driving wrapper can block or run work inline per its contract. A cancellation request alone is not settlement or a switch, but its wakeup path may have effects. |
-| Blocking offload and indirect callbacks | If the submitting task waits cooperatively, charge its task wait effects, not automatically the helper's `thread_block`. Validate the delegated callback and its settlement separately. Inline callbacks and reentrant callbacks are part of the invoking path and must be included. An executor that may execute inline must account for both paths. |
+| Blocking offload and indirect callbacks | If the submitting task waits cooperatively, charge its task wait effects, not automatically the helper's `thread_block`. Validate the delegated callback and its settlement separately. Inline callbacks and reentrant callbacks are part of the invoking path and must be included. An executor that may execute inline must account for both paths; its inline fallback cannot admit a possibly blocking helper in a coroutine. |
 | Thread- and fiber-local access and result taking | Access or taking an already available result has no inherent scheduling effect. Include lazy initializers, callbacks, synchronization and disposal. A non-suspending borrowed callback is not automatically non-blocking. |
 | Synchronous FFI and C callbacks | Stay within the permitted synchronous execution interval and do not cross a suspension or task cancellation exit. Classify kernel entry, OS yield and blocking via verified or explicitly admitted boundary evidence; a C signature alone establishes none of these exclusions. |
 
@@ -223,8 +234,10 @@ satisfies it.
 3. Validate coroutine and OS-thread lowering. Cover cold versus polled
    work, ready versus pending and forced-yield waits, userspace
    `SwitchTo`, coroutine settlement, an OS-thread join, explicit
-   blocking offload and inline fallback. Check both accepted and rejected
-   calls in restricted contexts, not just emitted annotations.
+   blocking offload and inline fallback. Check rejection in both stackless
+   and stackful bodies even if their declared bounds permit blocking,
+   and acceptance of explicit offload and permitted native blocking.
+   Exercise indirect calls and cleanup, not just emitted annotations.
 4. Adopt syscall bounds for a minimal admitted Linux profile before
    expanding coverage. Test a raw trap under forbidden kernel entry,
    a permitted and rejected explicit OS yield, futex command unions,
