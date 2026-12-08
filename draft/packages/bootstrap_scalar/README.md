@@ -145,8 +145,36 @@ validator's zeroed U8 kind table and bounded byte offsets also fit this
 profile. The source's Usize and U64 values, Bool array, division and
 remainder, short-circuit operators, nested control flow, branch joins,
 `continue`, loop returns, and pattern matching still need lowering.
-The kernel also needs slices and vectors, exact calls and dependency
-bindings, stream reads and writes, and package ABI and diagnostic support.
+The kernel also needs slices and vectors, SPG hash-pinned calls and
+dependency bindings, stream reads and writes, and package ABI and diagnostic
+support.
+
+## Experimental LSC exact local calls
+
+An LSC input is a complete two-function unit. It starts with ASCII `LSC`,
+then a two-byte big-endian helper length, the complete helper body, and
+the complete caller body. Both bodies have their own `LSW` header,
+parameter count, and five-byte records. Each takes zero to two I32
+parameters and produces an I32 result when execution succeeds. The whole
+unit fits the existing 1,285-byte read buffer. Its 13 header bytes leave
+room for at most 254 complete records across both bodies.
+
+| Additional caller opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `C` | Target slot 0, first argument index or 0, second argument index or 0, 0 | Call the helper declared by this unit. Each required argument is an earlier, visible I32 record. Unused operand bytes must be zero. |
+
+The helper is the sole target and cannot issue calls. A valid call produces
+an I32 record and can appear inside a guard or loop. The
+kernel validates both bodies and the target, arity, argument types, and
+operand scopes before it writes Rust. The generated module defines a
+private `helper` and exports `scalar`. Both return `Option<i32>`. A called
+helper's checked failure propagates as `None`; a call in a skipped block
+never executes.
+
+The native LSC input uses an exact local slot. Canonical SPG function and
+contract hash projection, calls with Bool, slice or vector arguments and
+results, general call graphs, recursion, dependency binding, and stream I/O
+remain outside this profile. The committed SPG bridge still projects LS1.
 
 ## Run the source-specific checks
 
@@ -167,11 +195,16 @@ python3 -B draft/build/server/tests/bootstrap_scalar_lsb_e2e.py \
   draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/bootstrap_scalar_lsw_e2e.py \
   draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsc_e2e.py \
+  draft/build/server/target/debug/llmlang-server
 ```
 
 The tests import the checked-in package through MCP, build it, execute its
 native entry point against positive and negative inputs, check exact and
 repeatable emission, and compile and execute the emitted Rust.
+The LSC test runs the same argument-order and overflow cases through the
+emitted Rust and a reference SPG package authored with an exact pinned
+LLMLang call.
 
 ## Emit Rust from a committed scalar package
 

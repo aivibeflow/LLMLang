@@ -1,5 +1,5 @@
 [
-{"functionSignatureContent":"(input: ByteSlice) -> ByteVec","functionSignatureHash":"c076e4cb1447ba9d0e87f0df1ba24011c82a203493701d6637cdbad09a6a6db2"},
-{"functionSignatureContent":"() -> ExitStatus","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c"},
-{"functionSignatureContent":"(input: ByteSlice) -> Bool","functionSignatureHash":"fa30fbc4b45e27e48957c5c7dd59542dd441f7230dda417011131eb828e7b01b"}
+{"functionSignatureContent":"(input: ByteSlice, callee_arity: U8) -> Bool","functionSignatureHash":"83299827cf2d043bcf0045720fa34cdd81dbfaa4b1f35ef87e39619e6762e939"},
+{"functionSignatureContent":"(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec","functionSignatureHash":"92cc8408632a0ca1e8854bdc7a9a0fc230e49f614542ad8cd54c40e4dab9bef8"},
+{"functionSignatureContent":"() -> ExitStatus","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c"}
 ]
