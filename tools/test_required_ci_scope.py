@@ -1,0 +1,134 @@
+"""Exercise required CI scope against Git merge trees, not a path-list mock."""
+
+from __future__ import annotations
+
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from required_ci_scope import classify
+
+ADR = "draft/adr/053-threads-coroutines-and-local-storage.md"
+
+
+class RequiredCIScopeTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name)
+        self.git("init", "--quiet", "-b", "main")
+        self.git("config", "user.name", "CI tester")
+        self.git("config", "user.email", "ci@example.invalid")
+        for path in (ADR, "draft/RFC.md", "draft/ARCHITECTURE-DECISIONS.md",
+                     "plan-threads.md", "package/functions.json",
+                     "research/fixture.md", ".github/workflows/ci-required.yml",
+                     "tools/required_ci_scope.py", "tools/check_markdown_text.py"):
+            self.write(path, "base\n")
+        self.commit("base")
+        self.base = self.git("rev-parse", "HEAD")
+        self.git("checkout", "--quiet", "-b", "feature")
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", *args], cwd=self.repo, stderr=subprocess.PIPE, text=True
+        ).strip()
+
+    def write(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def commit(self, message):
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "--allow-empty", "-m", message)
+
+    def merge(self):
+        self.commit("feature")
+        head = self.git("rev-parse", "HEAD")
+        self.git("checkout", "--quiet", "main")
+        self.git("merge", "--quiet", "--no-ff", "-m", "simulated PR merge", "feature")
+        return head
+
+    def assert_full(self):
+        self.assertEqual(classify(self.repo, "pull_request", self.base, self.merge()), "full")
+
+    def test_allowed_existing_docs_in_exact_merge(self):
+        for path in (ADR, "draft/RFC.md", "draft/ARCHITECTURE-DECISIONS.md",
+                     "plan-threads.md"):
+            self.write(path, "new text\n")
+        head = self.merge()
+        self.assertEqual(classify(self.repo, "pull_request", self.base, head), "docs")
+
+    def test_real_shallow_merge_checkout(self):
+        self.write(ADR, "new text\n")
+        head = self.merge()
+        shallow = self.repo / ".git" / "test-shallow"
+        subprocess.run(["git", "clone", "--quiet", "--depth=2", self.repo.as_uri(),
+                        str(shallow)], check=True)
+        self.assertEqual(classify(shallow, "pull_request", self.base, head), "docs")
+
+    def test_mixed_package_changes(self):
+        self.write(ADR, "changed")
+        self.write("package/functions.json", "changed")
+        self.assert_full()
+
+    def test_markdown_fixture_is_not_allowlisted(self):
+        self.write("research/fixture.md", "changed")
+        self.assert_full()
+
+    def test_workflow_edit_requires_full_ci(self):
+        self.write(".github/workflows/ci-required.yml", "changed")
+        self.assert_full()
+
+    def test_classifier_edit_requires_full_ci(self):
+        self.write("tools/required_ci_scope.py", "changed")
+        self.assert_full()
+
+    def test_markdown_checker_edit_requires_full_ci(self):
+        self.write("tools/check_markdown_text.py", "changed")
+        self.assert_full()
+
+    def test_addition_requires_full_ci(self):
+        self.write("draft/adr/999-unused.md", "new")
+        self.assert_full()
+
+    def test_deletion_requires_full_ci(self):
+        (self.repo / ADR).unlink()
+        self.assert_full()
+
+    def test_rename_requires_full_ci(self):
+        (self.repo / ADR).rename(self.repo / "draft/adr/053-replacement.md")
+        self.assert_full()
+
+    def test_symlink_requires_full_ci(self):
+        (self.repo / ADR).unlink()
+        (self.repo / ADR).symlink_to("../RFC.md")
+        self.assert_full()
+
+    def test_file_mode_change_requires_full_ci(self):
+        self.write(ADR, "changed")
+        (self.repo / ADR).chmod(0o755)
+        self.assert_full()
+
+    def test_empty_change_runs_full_ci(self):
+        self.assert_full()
+
+    def test_unrelated_merge_or_event_runs_full_ci(self):
+        self.write(ADR, "changed")
+        head = self.merge()
+        for event, base, candidate in (
+            ("push", self.base, head),
+            ("workflow_dispatch", self.base, head),
+            ("pull_request", head, self.base),
+            ("pull_request", self.base, "f" * 40),
+            ("pull_request", "", head),
+        ):
+            with self.subTest(event=event, base=base, head=candidate):
+                self.assertEqual(classify(self.repo, event, base, candidate), "full")
+        self.git("checkout", "--quiet", "--detach", head)
+        self.assertEqual(classify(self.repo, "pull_request", self.base, head), "full")
+
+
+if __name__ == "__main__":
+    unittest.main()
