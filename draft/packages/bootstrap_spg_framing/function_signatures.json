@@ -1,7 +1,9 @@
 [
 {"functionSignatureContent":"(record: ByteSlice, mode: U8, fields: \"&mut [U8]\") -> Bool","functionSignatureHash":"1838b0079b251c36af4bb01372ff6ad43a1f635fba34b368f2863f3ea2070448"},
 {"functionSignatureContent":"(header: ByteSlice) -> U64","functionSignatureHash":"32b990d9d8f95572d1a17bc17686b462508f3890408a0465037edaf1aafaa6dc"},
+{"functionSignatureContent":"(input: ByteSlice, expected: ByteSlice) -> Bool","functionSignatureHash":"335aab11bab70ad49d38e2547585f8dab64168b85df2c6503de3559ce8427710"},
 {"functionSignatureContent":"(block: ByteSlice, output: \"&mut [U8]\") -> Bool","functionSignatureHash":"4e701ae582a859276d2f99cc1126e3db222d3568ed6fa0fc06858efa72c824f0"},
+{"functionSignatureContent":"(record: ByteSlice, mode: U8, fields: ByteSlice) -> ByteVec","functionSignatureHash":"cab9c0b50e5f3fd33648dc118adaa223ab540fcbfd7dc3ca7c9af1784c2057fa"},
 {"functionSignatureContent":"(args: LaunchArgs) -> ExitStatus","functionSignatureHash":"db81768e3d6e813f315bc28fb67fa8909a31cbbfdd7f181ddf5d7b968f63159d"},
 {"functionSignatureContent":"(input: ByteSlice) -> Bool","functionSignatureHash":"fa30fbc4b45e27e48957c5c7dd59542dd441f7230dda417011131eb828e7b01b"}
 ]

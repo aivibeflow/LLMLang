@@ -2,6 +2,7 @@
 
 import ctypes
 from ctypes.util import find_library
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -27,9 +28,9 @@ TYPED_FIELDS = {
 }
 
 
-def frame(payload, raw=1, *, compressed=None):
+def frame(payload, raw=1, *, compressed=None, digest=bytes(32)):
     length = len(payload) if compressed is None else compressed
-    return struct.pack("<II", length, raw) + bytes(32) + payload
+    return struct.pack("<II", length, raw) + digest + payload
 
 
 def literal(data):
@@ -189,18 +190,48 @@ def field_bytes(values):
     return b"".join(struct.pack("<I", len(value)) + value for value in values)
 
 
+def digest_material(table, values):
+    names = {
+        "functions": (
+            "impl_hash", "canonical_body", "provided_contract_hash",
+            "function_signature_hash", "arch", "os",
+        ),
+        "function_signatures": ("function_signature_hash", "function_signature_content"),
+    }
+    row = {name: value.decode("utf-8") for name, value in zip(names[table], values)}
+    logical = {"content": row, "key": values[0].decode("utf-8")}
+    return b"llmlang-spg-content/v1\0" + json.dumps(
+        logical, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8")
+
+
 def check_typed(artifact, observer, client, snapshot, package):
     for table, names in TYPED_FIELDS.items():
         dump = (package / f"{table}.dump").read_bytes()
         inspected = client.call("inspect_spg", {"snapshot_id": snapshot["snapshot_id"], "table": table})
         rows = inspected["tables"][table]
         expected = bytearray()
-        for _, row in sorted(rows.items()):
-            assert set(row) == set(names), (table, row.keys())
-            expected.extend(field_bytes(row[name].encode("utf-8") for name in names))
+        index = {}
+        offset = len(MAGIC)
+        for key, row in sorted(rows.items()):
+            assert set(row) == set(names) and row[names[0]] == key, (table, row)
+            values = tuple(row[name].encode("utf-8") for name in names)
+            expected.extend(field_bytes(values))
+            digest = hashlib.sha256(digest_material(table, values)).digest()
+            assert dump[offset + 8:offset + 40] == digest, (table, offset, digest.hex())
+            index[digest.hex()] = offset
+            compressed, = struct.unpack_from("<I", dump, offset)
+            offset += 40 + compressed
+        assert offset == len(dump), (table, offset, len(dump))
+        assert index == json.loads((package / f"{table}.index.json").read_text(encoding="utf-8"))
         name = f"{package.name} {table}"
         run_case(artifact, name, dump, 0, args=[table])
         run_case(observer, name, dump, 0, bytes(expected), args=[table])
+        if rows:
+            corrupted = bytearray(dump)
+            corrupted[len(MAGIC) + 8] ^= 1
+            run_case(artifact, f"{name} frame digest mismatch", corrupted, 1, args=[table])
+            run_case(artifact, f"{name} framing-only control", corrupted, 0)
 
 
 def protobuf_field(number, value):
@@ -214,23 +245,32 @@ def protobuf_field(number, value):
     return bytes(encoded)
 
 
-def typed_dump(record):
-    return MAGIC + frame(literal(record), len(record))
+def typed_dump(record, table, values):
+    digest = hashlib.sha256(digest_material(table, values)).digest()
+    return MAGIC + frame(literal(record), len(record), digest=digest)
 
 
 def check_typed_edges(artifact, observer):
     digest = b"a" * 64
-    source = b"{ /*" + b"x" * 16400 + " e\u0301, é, 🐈 */ }\n".encode("utf-8")
+    source = b"{ /*" + b"x" * 16400 + bytes(range(32)) + b'"\\' + " e\u0301, é, 🐈 */ }\n".encode("utf-8")
     values = (digest, source, digest, digest, b"", b"")
     fields = [protobuf_field(number, value) for number, value in zip((2, 4, 5, 6, 7, 8), values)]
     record = b"".join(fields)
-    run_case(observer, "exact UTF-8 and present empty selectors", typed_dump(record), 0,
+    dump = typed_dump(record, "functions", values)
+    run_case(observer, "exact UTF-8, JSON escapes and present empty selectors", dump, 0,
              field_bytes(values), args=["functions"])
-    run_case(artifact, "wrong table", typed_dump(record), 1, args=["function_signatures"])
+    run_case(artifact, "wrong table", dump, 1, args=["function_signatures"])
     run_case(artifact, "unknown table argument", MAGIC, 1, args=["constants"])
     run_case(artifact, "extra table argument", MAGIC, 1, args=["functions", "function_signatures"])
 
-    signature = protobuf_field(1, digest) + protobuf_field(2, b"() -> ExitStatus")
+    signature_values = (digest, b"() -> ExitStatus")
+    signature = protobuf_field(1, digest) + protobuf_field(2, signature_values[1])
+    base_length = len(digest_material("function_signatures", signature_values))
+    for boundary in (55, 56, 63, 0):
+        padded = signature_values[1] + b" " * ((boundary - base_length) % 64)
+        candidate = protobuf_field(1, digest) + protobuf_field(2, padded)
+        dump = typed_dump(candidate, "function_signatures", (digest, padded))
+        run_case(artifact, f"SHA-256 padding at {boundary} bytes", dump, 0, args=["function_signatures"])
     cases = {
         "missing last required function field": (b"".join(fields[:-1]), "functions"),
         "missing required signature text": (protobuf_field(1, digest), "function_signatures"),
@@ -249,7 +289,8 @@ def check_typed_edges(artifact, observer):
             b"".join([fields[0], protobuf_field(4, invalid), *fields[2:]]), "functions",
         )
     for name, (raw, table) in cases.items():
-        run_case(artifact, name, typed_dump(raw), 1, args=[table])
+        valid_values = values if table == "functions" else signature_values
+        run_case(artifact, name, typed_dump(raw, table, valid_values), 1, args=[table])
 
 
 def main():

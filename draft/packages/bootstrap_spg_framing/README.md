@@ -31,6 +31,7 @@ corresponding canonical v15 wire records after decompression. The caller
 selects the table from the package, since the dump does not carry a table
 discriminator. With no argument the program checks framing and LZ4 only.
 The typed modes preserve the same exit statuses and silent output.
+A malformed typed record or mismatched frame digest returns status 1.
 
 | Table | Required length-delimited fields in wire order |
 | --- | --- |
@@ -45,9 +46,24 @@ rejected. Empty target fields must still be present. The decoder keeps
 byte spans into the LZ4 output so the source, signature, and target bytes
 are available exactly as stored.
 
-The next admission steps are checking the record hashes and ordering,
-matching the table indexes, admitting the package manifest and snapshot
-selection, and resolving the signature, binding, and dependency pins.
+## Frame content digest
+
+The typed modes reconstruct the [repository Content Hash input](../../src/library/record.rs).
+The bytes start with `llmlang-spg-content/v1\0` and continue with compact
+canonical JSON for `{"content":row,"key":key}`. The row uses the sorted logical
+column names and its primary key is the implementation or signature hash
+string. JSON escapes quotes, backslashes, and control bytes. Other UTF-8
+bytes are preserved. The canonical material is bounded by six times the
+maximum raw frame size plus the fixed keys and punctuation.
+
+The reader computes SHA-256 in LLMLang and compares its 32 bytes with the
+digest in the frame header. The repository index maps each digest's
+lowercase hexadecimal spelling to the byte offset of its frame header.
+The regression test cross-checks this convention against the saved index.
+
+Record key ordering, duplicate detection and index admission remain
+separate steps. Package admission also needs the manifest and snapshot
+selection, and resolution of signature, binding, and dependency pins.
 Compiling the kernel's own source also requires support for its function
 calls, branches, loops, byte slices, buffers, and I/O.
 
@@ -69,5 +85,7 @@ through MCP, and pipes real SPG and synthetic fixtures through the native
 artifact. A temporary MCP workspace reuses the same decoder and exposes the
 completed bytes to compare against liblz4. For typed records it compares
 the selected field bytes and presence against MCP `inspect_spg` on imported
-packages. Append another `.dump` file to the command for the LZ4 comparison,
-or a v15 SPG package directory for the typed function and signature checks.
+packages. It also independently reconstructs the Content Hash from those
+rows, checks the frame offsets against the saved index, and tests rejection
+after changing a real frame digest. Append another `.dump` file for the LZ4
+comparison, or a v15 SPG package directory for the typed and digest checks.
