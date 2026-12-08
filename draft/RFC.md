@@ -2413,7 +2413,12 @@ finished cleanup is ready. Scope settlement cannot be interrupted by
 subsequent cancellation. `Yield` schedules a new interval and
 `SwitchTo` requires eligible placement before resuming on the target
 executor. These API names do not change the accepted memory guarantee
-for observing terminal completion. OS threads own TLS.
+for observing terminal completion. Independent I/O requests demonstrate
+three execution paths: OS threads can block explicitly, stackless tasks
+release the worker at `await`, and stackful fibers park a nested call
+chain without blocking the worker. Distinguish launch and wait failures
+from application errors and, for tasks, from terminal cancellation.
+OS threads own TLS.
 Each task owns stable FLS across suspension and any permitted migration.
 The libc accessor selects task FLS inside a task and thread TLS otherwise.
 The proposed package implementations own thread and task lifecycles,

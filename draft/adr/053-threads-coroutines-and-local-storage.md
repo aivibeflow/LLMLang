@@ -286,6 +286,165 @@ A YTsaurus adapter can expose invokers, promises, and wait combinators over thes
 
 A stackless-only runtime would require suspension-aware lowering through the deepest call paths. Stackful-only execution would make routine asynchronous work reserve stacks and would introduce more target dependencies. Supporting both costs two continuation backends. Sharing executor, wait, and completion semantics gives them one cancellation and local-storage contract. Thread-local `errno` alone would let one fiber overwrite another's value. Keeping an address-stable task slot also supports synchronous C callers inside a fiber.
 
+### Worked example: count records on two shards
+
+Given two independent shards, submit one count per shard before waiting for
+either result. Each operation owns its input and returns a count; no worker
+writes to a shared accumulator. The examples below describe the proposed
+typed profiles, not final source grammar or runnable fixtures. In particular,
+`move ||`, `&mut`, and the closure notation illustrate owned captures,
+exclusive access, and scope bodies.
+
+In this example, `Report` is the application type
+`Result<U64, CountError>`. `CountBlocking(shard)` performs blocking I/O and
+returns a `Report`. `BeginCount(shard)` starts the same request without
+blocking and provides a unique result source containing a `Report`. I/O
+failures are values in that result. The request service owns the in-flight
+state until settlement. It holds no borrowed caller state, and dropping
+its result source does not implicitly cancel the I/O. The application helper `SumCounts(x, y)`
+selects the first error in shard order (A, then B) or returns a checked sum.
+The following adapters only match values; they never wait, request
+cancellation, or implicitly abort.
+
+```text
+fn CountFromWait(wait: WaitResult<Report>) -> Report {
+    match wait {
+        Ready(report) => return report;
+        TimedOut      => return Err(DeadlineExpired);
+        WaitCancelled => return Err(WaiterCancelled);
+        AlreadyTaken  => return Err(ResultAlreadyTaken);
+    }
+}
+
+fn CountFromTaskWait(wait: WaitResult<TaskOutcome<Report>>) -> Report {
+    match wait {
+        Ready(Completed(report)) => return report;
+        Ready(Cancelled)         => return Err(ChildCancelled);
+        TimedOut                 => return Err(DeadlineExpired);
+        WaitCancelled            => return Err(WaiterCancelled);
+        AlreadyTaken             => return Err(ResultAlreadyTaken);
+    }
+}
+```
+
+#### Two OS threads
+
+```text
+fn TotalOnThreads(a: Shard, b: Shard) -> Report {
+    let mut a_thread = match SpawnThread(move || CountBlocking(a)) {
+        Ok(handle) => handle;
+        Err(error) => return Err(SpawnFailed(A, error));
+    };
+    let mut b_thread = match SpawnThread(move || CountBlocking(b)) {
+        Ok(handle) => handle;
+        Err(error) => {
+            discard BlockingGet(&mut a_thread, NoDeadline);
+            return Err(SpawnFailed(B, error));
+        }
+    };
+
+    let x = CountFromWait(BlockingGet(&mut a_thread, NoDeadline));
+    let y = CountFromWait(BlockingGet(&mut b_thread, NoDeadline));
+    return SumCounts(x, y);
+}
+```
+
+`NoDeadline` here also supplies no cancellation capability. The caller is
+an eligible OS thread outside any executor that the producers need. Both
+native threads can block in the I/O library; the caller explicitly blocks
+when taking their results. If the second launch fails, this caller still
+waits for the first thread before reporting the launch error.
+
+#### Two stackless tasks
+
+```text
+async fn CountAsync(shard: Shard, options: WaitOptions) -> Report {
+    let mut reply = BeginCount(shard);
+    return CountFromWait(await WaitFor(&mut reply, options));
+}
+
+async fn TotalOnStackless(pool: ThreadPool, a: Shard, b: Shard,
+                          options: WaitOptions) -> ScopeOutcome<Report> {
+    return await TaskScope(async |scope| {
+        let mut ta = match SpawnAsync(scope, pool, CountAsync(a, options)) {
+            Ok(handle) => handle;
+            Err(error) => return Err(SpawnFailed(A, error));
+        };
+        let mut tb = match SpawnAsync(scope, pool, CountAsync(b, options)) {
+            Ok(handle) => handle;
+            Err(error) => return Err(SpawnFailed(B, error));
+        };
+
+        let x = CountFromTaskWait(await WaitFor(&mut ta, options));
+        let y = CountFromTaskWait(await WaitFor(&mut tb, options));
+        return SumCounts(x, y);
+    });
+}
+```
+
+Calling `CountAsync` constructs a cold computation. Each successful
+`SpawnAsync` admits a child. At a pending `await`, the task saves live state
+and its continuation in its frame and releases the worker. A suspendable
+helper on this path must expose an asynchronous computation for its caller
+to await.
+
+#### Two stackful fibers
+
+```text
+fn ReceiveCount(shard: Shard, options: WaitOptions)
+    -> Report effects(suspends)
+{
+    let mut reply = BeginCount(shard);
+    return CountFromWait(WaitFor(&mut reply, options));
+}
+
+fn CountFiber(shard: Shard, options: WaitOptions)
+    -> Report effects(suspends)
+{
+    return ReceiveCount(shard, options);
+}
+
+fn TotalOnFibers(executor: LocalExecutor, a: Shard, b: Shard,
+                 options: WaitOptions)
+    -> ScopeOutcome<Report> effects(suspends)
+{
+    return FiberScope(|scope| {
+        let mut ta = match SpawnFiber(scope, executor,
+                                  move || CountFiber(a, options), Pinned) {
+            Ok(handle) => handle;
+            Err(error) => return Err(SpawnFailed(A, error));
+        };
+        let mut tb = match SpawnFiber(scope, executor,
+                                  move || CountFiber(b, options), Pinned) {
+            Ok(handle) => handle;
+            Err(error) => return Err(SpawnFailed(B, error));
+        };
+
+        let x = CountFromTaskWait(WaitFor(&mut ta, options));
+        let y = CountFromTaskWait(WaitFor(&mut tb, options));
+        return SumCounts(x, y);
+    });
+}
+```
+
+`WaitFor` in `ReceiveCount` parks the whole fiber. It releases the worker
+while preserving both call frames. On a one-thread executor the requests
+can overlap, but the fibers do not execute simultaneously. A backend with
+validated movable fibers can use the same call chain on a compatible pool
+when every suspension point and live frame permits transfer. A blocking
+foreign I/O call would still block the worker, so these fibers use the
+nonblocking request source.
+
+Both task examples reuse equivalent wait options (no explicit destination).
+An application error returned as a value is a normal scope exit in these
+examples. The scope still settles all admitted children, including when a
+second submission fails or a wait times out. A timeout is not a bound on
+scope completion. `WaitCancelled` reports interruption of the caller's
+wait; `Ready(Cancelled)` reports a child that has already settled. The
+example maps those cases to different application errors. A caller that
+wants to cancel its own task instead uses `CancelCurrent`, and scope
+settlement still runs before its terminal publication.
+
 ## Acceptance examples
 
 Use deterministic barriers, readiness markers, or a controlled test executor in place of timing assumptions. Author LLMLang examples as SPG packages. Compile C ABI fixtures separately.
@@ -293,6 +452,7 @@ Use deterministic barriers, readiness markers, or a controlled test executor in 
 | Example | Observable success criterion |
 | --- | --- |
 | Thread entry, TLS and completion | Start workers through LLMLang and `pthread_create`. Compare stable addresses of concurrently live TLS slots and observe cleanup before result-taking or the POSIX join succeeds. |
+| Equivalent two-shard count | Admit both producers before releasing either response using a controlled test source. Observe the same checked sum for OS threads, stackless tasks, and stackful fibers. Show that a second request can progress while the first coroutine waits on the only worker; distinguish a timed-out or cancelled waiter from a settled cancelled child. |
 | Deep fiber | Park at the bottom of an ordinary recursive call chain. Resume with intact per-frame data, then exercise cancellation from the same depth. Verify normal or cancellation cleanup in the specified order, with no duplicate destructor. |
 | Stackless and stackful interoperability | On one executor, each coroutine kind waits for the other in separate acyclic fixtures. Compare fast readiness with forced yield, deadline without target cancellation, and readiness without result transfer. Cancel one waiter while a second still observes completion and the owner takes the result once. Test simultaneous waiter cancellation, readiness and deadline. Verify the synchronous blocking profile and reject blocking from a coroutine or a worker needed by the producer. |
 | Racing wake and cancel | Force readiness before registration, during the park handoff, and after it. Duplicate notifications and a stale wait identifier do not duplicate execution. Repeated cancellation during cleanup records one terminal cancellation after cleanup. A late foreign acknowledgment cannot release a newer invocation. |
