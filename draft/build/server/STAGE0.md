@@ -217,6 +217,14 @@ For repeated runs, `--cargo-target` can name a dedicated reusable target
 outside the checkout. Cargo checks the archived manifest and lockfile on
 each run, and the receipt records whether it reported the seed as fresh.
 
+To reuse the seed from a previous build of the exact pinned source, supply
+`--cached-seed /absolute/path/to/llmlang-stage0` and
+`--cached-seed-sha256 "$previous_seed_sha256"` instead of `--cargo-target`.
+Use the digest from that build's record. The command verifies the
+cached executable hash, rearchives the pinned inputs, and regenerates
+both projector executables. The receipt records the cached-seed mode
+explicitly. The prior build record supplies the cached seed's provenance.
+
 The backend/harness can consume `kernel` and `reader` from the output
 directory. The receipt `stage0-v14-artifacts.json` records source archive,
 file, generated Rust, and executable SHA-256 hashes, alongside ELF

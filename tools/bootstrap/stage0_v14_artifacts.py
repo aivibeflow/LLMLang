@@ -62,7 +62,7 @@ def source_inputs(run, git, checkout):
     return source, trees
 
 
-def build_seed(run, cargo, rustc, linker, z3, manifest, target_dir, jobs):
+def configure_compiler(run, rustc, linker, z3):
     # Use the installed compiler directly when its standalone sysroot resolves.
     # A wrapper is only needed for a relocated executable with a different result.
     sysroot = rustc.parent.parent
@@ -78,6 +78,10 @@ def build_seed(run, cargo, rustc, linker, z3, manifest, target_dir, jobs):
         "RUSTC_WRAPPER": "", "RUSTC_WORKSPACE_WRAPPER": "", "RUSTC": str(compiler),
         "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": str(linker), "Z3": str(z3),
     })
+    return compiler
+
+
+def build_seed(run, cargo, manifest, target_dir, jobs):
     require(not (Path(run.environment["CARGO_HOME"]) / "config").exists()
             and not (Path(run.environment["CARGO_HOME"]) / "config.toml").exists(),
             "use a dedicated offline Cargo home without configuration overrides")
@@ -94,7 +98,7 @@ def build_seed(run, cargo, rustc, linker, z3, manifest, target_dir, jobs):
             "Cargo did not report one Stage 0 executable for the archived manifest")
     seed = run.root / "llmlang-stage0"
     shutil.copy2(artifacts[0]["executable"], seed)
-    return seed, compiler, artifacts[0]["fresh"]
+    return seed, {"method": "cargo", "cargo_executable_fresh": artifacts[0]["fresh"]}
 
 
 def build_kernel(run, seed, bundle, rustc, linker, selection):
@@ -170,6 +174,11 @@ def build(args):
     tool_hashes = {str(path): digest(path) for path in (rustc, cargo, linker, z3, git, readelf)}
     require(tool_hashes[str(linker)] == args.linker_sha256, "linker SHA-256 differs from pin")
     require(tool_hashes[str(z3)] == args.z3_sha256, "Z3 SHA-256 differs from pin")
+    cached_seed = None
+    if args.cached_seed:
+        cached_seed = executable(args.cached_seed)
+        require(native_artifact(cached_seed)["sha256"] == args.cached_seed_sha256,
+                "cached seed SHA-256 differs from pin")
     run = Run(output, cargo_home)
     rust_version = run.command("rustc-version", rustc, "-vV").stdout.decode().splitlines()
     require({f"release: {RUST_VERSION}", f"commit-hash: {RUST_COMMIT}",
@@ -184,8 +193,16 @@ def build(args):
     for package, bundle in ((KERNEL, kernel_bundle), (READER, reader_bundle)):
         seed_suite.write_bundle(bundle, source, package, seed_suite.HOSTED, snapshots=SNAPSHOTS)
     fingerprints = {str(path): input_files(path) for path in (source, kernel_bundle, reader_bundle)}
-    seed, compiler, fresh = build_seed(run, cargo, rustc, linker, z3,
-                                       source / seed_suite.SEED_MANIFEST, target, args.jobs)
+    compiler = configure_compiler(run, rustc, linker, z3)
+    if cached_seed is None:
+        seed, seed_build = build_seed(run, cargo, source / seed_suite.SEED_MANIFEST,
+                                      target, args.jobs)
+    else:
+        seed = output / "llmlang-stage0"
+        shutil.copy2(cached_seed, seed)
+        require(digest(seed) == args.cached_seed_sha256, "cached seed changed during copy")
+        seed_build = {"method": "explicit-pinned-seed", "input": str(cached_seed),
+                      "sha256": args.cached_seed_sha256}
     selection = output / "bindings.json"
     kernel, kernel_record = build_kernel(run, seed, kernel_bundle, compiler, linker, selection)
     reader, reader_record = build_seed_program(run, seed, reader_bundle, compiler, linker, "reader")
@@ -203,7 +220,7 @@ def build(args):
         "scope": "adr016-stage0-v14-projector-inputs",
         "revisions": revisions, "source_files": fingerprints,
         "binding_selection_sha256": digest(selection),
-        "cargo_executable_fresh": fresh,
+        "seed_build": seed_build,
         "host_tools": {"sha256": tool_hashes, "cargo": cargo_version, "rustc": rust_version,
                        "rustc_invoked": {"path": str(compiler), "sha256": digest(compiler)},
                        "z3": Z3_VERSION},
@@ -220,9 +237,14 @@ def main():
         parser.add_argument(f"--{option}", type=Path, required=True)
     for tool in ("linker", "z3"):
         parser.add_argument(f"--{tool}-sha256", required=True)
-    parser.add_argument("--cargo-target", type=Path)
+    seed = parser.add_mutually_exclusive_group()
+    seed.add_argument("--cargo-target", type=Path)
+    seed.add_argument("--cached-seed", type=Path)
+    parser.add_argument("--cached-seed-sha256")
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=1)
     args = parser.parse_args()
+    if bool(args.cached_seed) != bool(args.cached_seed_sha256):
+        parser.error("--cached-seed and --cached-seed-sha256 must be supplied together")
     try:
         print(build(args))
     except (BootstrapError, OSError, ValueError) as exc:
