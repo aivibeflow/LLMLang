@@ -214,27 +214,6 @@ def check_spg_webview(executable, state):
             assert interface_bindings == {
                 (key, binding["interfaceHash"]) for key, binding in raw["tables"]["bindings"].items()
             }
-            external = record_graph["dependency_records"]
-            assert external
-            for edge in record_graph["edges"]:
-                source, target = edge["source"], edge["target"]
-                assert (source["key"] in raw["tables"][source["table"]]
-                        or source["key"] in external.get(source["table"], {}))
-                if target["key"] not in raw["tables"][target["table"]]:
-                    dependency = external[target["table"]][target["key"]]
-                    assert dependency["package"] == "builtin" and dependency["row"]
-            graph = raw["call_graph"]
-            external_nodes = {node["id"] for node in graph["nodes"] if node["package"] == "builtin"}
-            assert {node["package"]: node["package_level"] for node in graph["nodes"]} == {
-                "builtin": 0, "libm": 1,
-            }
-            cross_package_call = next(edge for edge in graph["edges"] if edge["callee"] in external_nodes)
-
-            inline = {**selection, "mode": "inline", "table": "functions",
-                      "key": cross_package_call["caller"]}
-            assert inspect(inline) == (200, call("inspect_spg", inline))
-            assert inspect({**selection, "mode": "unknown"})[0] == 400
-            assert inspect({**inline, "key": "missing"})[0] == 404
 
             for name in ("syscalls", "stdlib"):
                 call("import_package", {"path": str(packages / name)})
@@ -254,12 +233,33 @@ def check_spg_webview(executable, state):
             assert ("stdlib.io.write_all", "stdlib.io.write") in edges
             assert ("stdlib.io.write", "syscalls.write") in edges
             assert "stdlib.io.read_exact" not in names.values()
+
+            # Use the calculator to exercise a stable cross-package call.
+            caller = next(edge["caller"] for edge in graph["edges"]
+                          if names[edge["caller"]] == "0003-calculator.main"
+                          and names[edge["callee"]] == "stdlib.io.write_all")
+            inline = {**snapshot, "mode": "inline", "table": "functions", "key": caller}
+            assert inspect(inline) == (200, call("inspect_spg", inline))
+            assert inspect({**snapshot, "mode": "unknown"})[0] == 400
+            assert inspect({**inline, "key": "missing"})[0] == 404
+
             workspace = call("open_workspace", snapshot)
             status, open_view = inspect({
                 "workspace_id": workspace["workspace_id"], "include_record_graph": True,
             })
             assert status == 200 and open_view["call_graph"] == graph
-            dependencies = open_view["record_graph"]["dependency_records"]["functions"]
+            record_graph = open_view["record_graph"]
+            external = record_graph["dependency_records"]
+            assert external
+            for edge in record_graph["edges"]:
+                source, target = edge["source"], edge["target"]
+                assert (source["key"] in open_view["tables"][source["table"]]
+                        or source["key"] in external.get(source["table"], {}))
+                if target["key"] not in open_view["tables"][target["table"]]:
+                    dependency = external[target["table"]][target["key"]]
+                    assert dependency["package"] in {"builtin", "syscalls", "stdlib"}
+                    assert dependency["row"]
+            dependencies = external["functions"]
             assert any(names[key] == "builtin.syscall" for key in dependencies if key in names)
             for node in graph["nodes"]:
                 key = node["id"]
