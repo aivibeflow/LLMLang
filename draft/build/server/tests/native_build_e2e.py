@@ -123,6 +123,49 @@ def check_stdlib_write_progress(client, directory, stdlib):
         assert destination.read_bytes() == initial + b"\x00\xff", level
 
 
+def check_stdlib_stdout_write_errors(client, stdlib):
+    body = r"""{
+        let mut output = match stdlib::io::stdout() {
+            Ok(output) => output,
+            Err(_) => return 1,
+        };
+        match stdlib::io::write_all(&mut output, b"") {
+            Ok(()) => (),
+            Err(_) => return 2,
+        }
+        match stdlib::io::write_all(&mut output, b"\x00\xffstdout\n") {
+            Ok(()) => 0,
+            Err(progress) => {
+                if progress.transferred != 0u64 { return 3; }
+                match progress.cause {
+                    constant::stdlib::IoError::StorageFull => 4,
+                    constant::stdlib::IoError::Other => 5,
+                    _ => 6,
+                }
+            }
+        }
+    }"""
+    program = publish_package(client.call, "stdlib_stdout_write_errors", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        artifact = built["artifact"]
+        assert execute(artifact) == (0, b"\x00\xffstdout\n"), optimize
+        with open("/dev/full", "wb") as full:
+            assert execute(artifact, stdout=full) == (4, None), optimize
+        read_end, write_end = os.pipe()
+        os.close(read_end)
+        try:
+            # The generated Linux executable starts with SIGPIPE ignored.
+            assert execute(artifact, stdout=write_end) == (5, None), optimize
+        finally:
+            os.close(write_end)
+
+
 def check_calculator(artifact):
     corpus = runpy.run_path(str(CLI_CASES))
     cases = [case for case in corpus["CASES"] if case.program == "calculator"]
@@ -2603,6 +2646,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_stdlib_write_progress, client, directory, stdlib_catalog)
+        run_timing.scenario(check_stdlib_stdout_write_errors, client, stdlib_catalog)
         if suite == "all":
             run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_errno_message, client)
