@@ -2889,6 +2889,25 @@ The repository profile must specify the exact signature text grammar, digest enc
 
 The Linux x86-64 implementation exercises a bounded shared-memory model and selected hosted atomic, synchronization, and handoff paths. General optimization preservation, lifetime transitions, live-state and destructor-obligation analysis across suspension, synchronization proof coverage, and the typed lifecycle of independent native workers remain open. `WaitFor(<future>)` describes completion observation; the source API and execution mechanism are separate from the memory model.
 
+The proposed `stdlib.aio` interface covers asynchronous regular-file
+transfers with cold computations, scope-bound leases, and exact partial
+progress. The proposed providers integrate native Linux AIO contexts,
+Windows overlapped I/O with IOCP, and Darwin POSIX AIO with
+`SIGEV_KEVENT` into the executor's event loop without provider threads.
+Linux uses direct kernel syscall bindings. Windows and macOS use
+documented system exports with target SDK layouts. The provider owns
+request tracking and completion dispatch without an external event-loop
+library. Direct providers need layout-pinned aggregates and typed
+pointers through native calls, support for packed access and selected
+native union views, and target system imports. Extend the existing
+Apple Silicon system import profile for layout-pinned records. Use the
+existing structure layout model and validate each selected layout
+against the target headers.
+Handle preparation and disposal use an explicit synchronous host
+boundary. Admission requires target-specific evidence for submission,
+completion, cancellation, and scope settlement. Linux x86-64 is the
+first proposed integration target.
+
 The exact-layout structure model requires implementation in an adopting
 language edition and repository profile, including versioned table and
 signature encodings. Integration must define exact type selection for
@@ -3219,5 +3238,6 @@ quantum remain open. No new scheduling guarantee is accepted here.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md)
 - [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md)
+- [ADR-072 — Define asynchronous file I/O in stdlib.aio](adr/072-stdlib-aio-async-files.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
