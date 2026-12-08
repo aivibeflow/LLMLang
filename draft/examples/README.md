@@ -38,12 +38,12 @@ candidate balances with a journal entry before publishing the transfer.
 Import `draft/packages/builtin`, `draft/packages/syscalls`, and `draft/packages/stdlib`
 before this package.
 
-See the [library package catalog](../packages/README.md) for package versions and dependencies.
+See the [library package catalog](../packages/README.md) for published binding versions and dependencies.
 
 ## Linux syscall program packages
 
-Each program has a public `main` interface bound to its implementation in the
-package's selected version. Copy takes `LaunchArgs`. The other four programs
+Each program has a public `main` interface whose selected binding points to its
+entry implementation. Copy takes `LaunchArgs`. The other four programs
 have a parameterless `main`. All return `ExitStatus`.
 
 | Package | Scenario |
@@ -54,9 +54,9 @@ have a parameterless `main`. All return `ExitStatus`.
 | [0007-syscall-child](0007-syscall-child/functions.json) | Launch a child, wait for it, and return the child's exit status. |
 | [0008-syscall-tcp-echo](0008-syscall-tcp-echo/functions.json) | Exchange a byte-exact payload on IPv4 loopback using `linux_net` for the socket address. |
 
-The manifest of each program selects version `v6.12` of `syscalls`.
-A caller of the SPG graph loader registers the dependency graph for that
-version under `v6.12`. A native function body contains only its source block.
+The manifest of each program selects binding version `39` from `syscalls`.
+A caller of the SPG graph loader registers the dependency graph under that
+exact version. A native function body contains only its source block.
 The server recovers the entry signature through the function's signature-table reference.
 It checks the caller, callee, and required contract in each call
 compatibility obligation against the block and selected dependency bindings. Their binary and ProtoJSON dumps include all thirteen tables.

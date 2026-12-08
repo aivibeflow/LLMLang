@@ -871,9 +871,8 @@ def reject_moved_channel_control(client, builtin):
 def check_local_tasks(executable, root):
     # All local-task blocks share the suite catalog: the author and import
     # stages reuse one daemon over root, importing the committed snapshots
-    # again is idempotent there, and the publish keys below keep the identical
-    # builtin wrapper selections of the movable-scope blocks from colliding on
-    # the published packages/builtin/<version> directory.
+    # again is idempotent there. Distinct binding versions distinguish the
+    # two movable-scope publications in the catalog.
     with server(executable, root) as client:
         builtin = publish(
             client.call, host_threads=True, libc=True, stackless_handoff=True, local_channel=True,
@@ -912,12 +911,8 @@ def check_local_tasks(executable, root):
 
 
 def check_scoped_movable_join_source(executable, root):
-    # The author and import stages share the suite catalog; the publish key
-    # distinguishes this builtin from the identical movable_scope_unwind
-    # selection below, and the distinct app package names keep their
-    # publications apart.
     with server(executable, root) as client:
-        builtin = publish(client.call, host_threads=True, movable_scope=True, key="scoped-join")
+        builtin = publish(client.call, host_threads=True, movable_scope=True)
         app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
             *export("child", "async () -> I64", "{ 41i64 }"),
             *export("join_for", "async (child: MovableChildI64Mut, trace: AtomicRef<I64>) -> I64", """{
@@ -996,11 +991,9 @@ def check_movable_scope_unwind(executable, root):
                 return atomic_fetch_or_explicit(&state, flag, memory_order_seq_cst);
             }
         """)
-    # The author and import stages share the suite catalog; the publish key
-    # distinguishes this builtin from the identical scoped_movable_join
-    # selection above.
+    # Use a second binding version in the shared catalog.
     with server(executable, root) as client:
-        builtin = publish(client.call, host_threads=True, movable_scope=True, key="scope-unwind")
+        builtin = publish(client.call, host_threads=True, movable_scope=True, version="3")
         app = publish_package(client.call, "movable_scope_unwind", {"builtin": builtin}, [
             declaration("marker_c", "scope_unwind_marker", archive), *binding("marker_c", target=True),
             *export("marker", "(flag: I32) -> I32", "{ movable_scope_unwind::marker_c(flag) }"),

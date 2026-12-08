@@ -527,9 +527,14 @@ fn operation_schema() -> Value {
     ], &["arch", "os", "canonical_body", "c_import"]);
     function["oneOf"] = json!([{"required": ["canonical_body"]}, {"required": ["c_import"]}]);
     json!({"oneOf": [
-        operation("set_version", &[("version", string()), ("expected_version", nullable(string()))], &[]),
+        operation("set_version", &[
+            ("version", json!({"type": "string", "description": "Label for the package's binding set."})),
+            ("expected_version", nullable(string())),
+        ], &[]),
         operation("pin_dependency", &[
-            ("name", string()), ("version", string()), ("expected_version", nullable(string())),
+            ("name", string()),
+            ("version", json!({"type": "string", "description": "Exact binding version of the named dependency."})),
+            ("expected_version", nullable(string())),
         ], &[]),
         operation("unpin_dependency", &[("name", string()), ("expected_version", string())], &[]),
         put("put_contract", &[
@@ -774,7 +779,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "import_package",
-            "Read and validate a committed package from its directory.",
+            "Read and validate a committed package and its selected binding version.",
             record(&[("path", string())], &[], false),
             record(
                 &[
@@ -863,7 +868,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "commit_workspace",
-            "Verify and publish a persistable workspace.",
+            "Verify and publish a workspace under its package name and binding version.",
             mutation(),
             record(
                 &[

@@ -6,8 +6,8 @@ state directory (starting one from BIN when none is running) and publishes
 into its catalog. A manager-started daemon uses the default memory store, so
 the publication lives for that daemon's lifetime and this CLI is one-shot
 per catalog: committing the same builtin version into a catalog that
-already holds it fails with `Conflict` (the version already identifies
-another snapshot). To publish into a catalog that survives daemon
+already holds it fails with `Conflict`. Pass `--version` to choose another
+binding version for the selected wrappers. To publish into a catalog that survives daemon
 restarts, start a persistent daemon yourself (`--state-store json` or
 `sqlite`) and pass its state directory; the publisher reuses the live
 endpoint and never starts a competing daemon. The `publish` function takes
@@ -15,7 +15,6 @@ a parsed MCP caller and stays the entry point for the integration suites.
 """
 
 import argparse
-from hashlib import sha256
 import json
 
 from libc_errno_location import slot_specs
@@ -23,7 +22,7 @@ from mcp_client import connect_state_dir
 
 
 EDITION = "2.5.8.1.1"
-VERSION = "2.5.8.1.1-atomics.1"
+VERSION = "1"
 LANES = ("Bool", "I8", "U8", "I16", "U16", "I32", "U32", "I64", "U64")
 
 
@@ -134,70 +133,40 @@ def hosted_thread_wrappers():
            "{ builtin__thread_local_with_i64(initialize, callback) }")
 
 
-def publish(call, *, key=None, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
-            movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
-            local_cancel_channel=False, stackful_timer=False, mixed_movable_fiber=False,
-            keyed_fiber_local=False):
+def publish(call, *, version=None, key=None, host_threads=False, libc=False,
+            pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
+            movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False,
+            local_condition=False, local_cancel_channel=False, stackful_timer=False,
+            mixed_movable_fiber=False, keyed_fiber_local=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
-    if libc:
-        version = "2.5.8.1.1-libc-threads.14" if host_threads else "2.5.8.1.1-libc.11"
-    else:
-        version = "2.5.8.1.1-host-threads.5" if host_threads else VERSION
-    if blocking_offload:
-        if not host_threads:
-            raise ValueError("blocking offload requires hosted threads")
-        version += "-offload.2"
-    if pinned_fiber:
-        version += "-pinned-fiber.8"
-        if blocking_offload:
-            version += "-fiber-offload.1"
-    if stackful_timer:
-        if not pinned_fiber:
-            raise ValueError("stackful timers require the pinned fiber profile")
-        version += "-stackful-timer.1"
-    if mixed_movable_fiber:
-        if not pinned_fiber:
-            raise ValueError("mixed movable fibers require the pinned fiber profile")
-        version += "-mixed-movable.1"
-    if stackless_handoff or movable_scope:
-        if not host_threads:
-            raise ValueError("stackless handoff requires hosted threads")
-        version += "-handoff.2"
-    if movable_scope:
-        version += "-scope.4"
-    if fiber_local:
-        if not host_threads:
-            raise ValueError("fiber-local access requires hosted threads")
-        version += "-fls.2"
-    if keyed_fiber_local:
-        if not host_threads:
-            raise ValueError("keyed fiber-local access requires hosted threads")
-        version += "-keyed-fls.1"
-    if local_channel:
-        if not host_threads:
-            raise ValueError("local channels require hosted threads")
-        version += "-local-channel.2"
-    if local_cancel_channel:
-        if not host_threads:
-            raise ValueError("local cancellation control channels require hosted threads")
-        version += "-local-cancel-channel.2"
-    if local_mutex:
-        if not host_threads:
-            raise ValueError("local mutexes require hosted threads")
-        version += "-local-mutex.1"
-    if local_condition:
-        if not host_threads:
-            raise ValueError("local conditions require hosted threads")
-        version += "-local-condition.2"
-    if host_threads:
-        version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1-pthread-libc.1"
-    if key:
-        version += f"-{key}"
-    # The server accepts package path components of at most 128 bytes.
-    version_bytes = version.encode("utf-8")
-    if len(version_bytes) > 128:
-        version = f"{version.partition('-')[0]}-profile.{sha256(version_bytes).hexdigest()}"
+    for enabled, feature in (
+        (blocking_offload, "blocking offload"),
+        (stackless_handoff or movable_scope, "stackless handoff"),
+        (fiber_local, "fiber-local access"),
+        (keyed_fiber_local, "keyed fiber-local access"),
+        (local_channel, "local channels"),
+        (local_cancel_channel, "local cancellation control channels"),
+        (local_mutex, "local mutexes"),
+        (local_condition, "local conditions"),
+    ):
+        if enabled and not host_threads:
+            raise ValueError(f"{feature} requires hosted threads")
+    if stackful_timer and not pinned_fiber:
+        raise ValueError("stackful timers require the pinned fiber profile")
+    if mixed_movable_fiber and not pinned_fiber:
+        raise ValueError("mixed movable fibers require the pinned fiber profile")
+
+    # Keep the bit positions stable so each generated profile has a distinct label.
+    profile_flags = (
+        libc, host_threads, blocking_offload, pinned_fiber, stackful_timer,
+        mixed_movable_fiber, stackless_handoff or movable_scope, movable_scope,
+        fiber_local, keyed_fiber_local, local_channel, local_cancel_channel,
+        local_mutex, local_condition,
+    )
+    profile = sum(1 << position for position, enabled in enumerate(profile_flags) if enabled)
+    if version is None:
+        version = f"{VERSION}.{profile}" if profile else VERSION
     workspace = call("create_package", {"name": "builtin", "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -339,7 +308,7 @@ def publish(call, *, key=None, host_threads=False, libc=False, pinned_fiber=Fals
         ])
     updated = call("apply_change_set", {
         "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
-        "idempotency_key": version, "operations": operations,
+        "idempotency_key": key or version, "operations": operations,
     })
     return call("commit_workspace", {
         "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
@@ -353,6 +322,7 @@ def main():
                         help="server state directory whose daemon to ensure and use")
     parser.add_argument("--server", metavar="PATH",
                         help="llmlang-server binary used by --state-dir to start a daemon")
+    parser.add_argument("--version", help="Binding version for this publication")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
     parser.add_argument("--stackful-timer", action="store_true")
@@ -397,7 +367,7 @@ def main():
             return reply["structuredContent"]
 
         print(json.dumps(publish(
-            call, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
+            call, version=args.version, host_threads=args.host_threads, pinned_fiber=args.pinned_fiber,
             stackless_handoff=args.stackless_handoff, blocking_offload=args.blocking_offload,
             movable_scope=args.movable_scope, fiber_local=args.fiber_local, local_channel=args.local_channel,
             local_mutex=args.local_mutex, local_condition=args.local_condition,

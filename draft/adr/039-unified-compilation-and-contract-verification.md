@@ -82,7 +82,7 @@ An empty scope supplies no platform premises. A partial scope suffices
 when it guarantees the particular fact. For example, `os = linux` does
 not establish the Linux x86-64 System V ABI. Refuse the obligation with a
 diagnostic when the fact cannot be established from the declared scope
-and the supported semantics. Build targets, package versions, and
+and the supported semantics. Build targets, binding versions, and
 selected bindings cannot narrow the scope for that proof. Continue to
 check binding compatibility and provider conformance in the selected
 target context. A portable caller can use the public contract of a
@@ -162,7 +162,7 @@ Repository profile v9 introduces the new record and identity encoding.
 Migration combines function contracts with identical rules under the same
 language definition. Callable signatures remain in the signature table
 referenced by function records. Rebuild affected hashes, references,
-indexes, and snapshot IDs. Preserve package versions and validate the
+indexes, and snapshot IDs. Preserve binding versions and validate the
 resolved dependency graph and bindings after conversion. Recheck proof
 evidence for the migrated identities and semantics.
 

@@ -167,7 +167,7 @@ fn serialize_program_tables<S: serde::Serializer>(tables: &Tables, output: S) ->
 
 impl Program {
     fn is_archived_builtin_with_retired_simd(&self) -> Result<bool> {
-        let expected = match (self.name.as_str(), self.selection.version.as_deref()) {
+        let expected = match (self.name.as_str(), self.selection.binding_version.as_deref()) {
             (BUILTIN, Some("0.3.1")) => ARCHIVED_BUILTIN_0_3_1,
             (BUILTIN, Some("0.3.4")) => ARCHIVED_BUILTIN_0_3_4,
             _ => return Ok(false),
@@ -530,7 +530,7 @@ impl Server {
             .snapshots
             .iter()
             .find(|(_, candidate)| {
-                candidate.name == name && candidate.selection.version.as_deref() == Some(version)
+                candidate.name == name && candidate.selection.binding_version.as_deref() == Some(version)
             })
             .ok_or_else(|| {
                 ServerError::new("MissingDependency", format!("unavailable {name} at {version}"))
@@ -590,7 +590,7 @@ impl Server {
             if dependency.manifest.language_version != package.manifest.language_version {
                 package.link_legacy_system_signatures(
                     &dependency.manifest, &dependency.name,
-                    dependency.selection.version.as_deref().expect("selected dependency version"),
+                    dependency.selection.binding_version.as_deref().expect("selected dependency version"),
                     &dependency.tables,
                 ).map_err(validation)?;
             }
@@ -684,7 +684,7 @@ impl Server {
     }
 
     fn native_catalog(program: &Program) -> Result<native::Catalog> {
-        let Some(version) = program.selection.version.as_deref() else {
+        let Some(version) = program.selection.binding_version.as_deref() else {
             return Ok(native::Catalog::new());
         };
         let mut versions = program.tables["versions"]
@@ -693,9 +693,9 @@ impl Server {
         let version_hash = versions
             .next()
             .and_then(|row| row["version_hash"].as_str())
-            .ok_or_else(|| validation("selected version is absent from the package"))?;
+            .ok_or_else(|| validation("selected binding version is absent from the package"))?;
         if versions.next().is_some() {
-            return Err(validation("ambiguous package version"));
+            return Err(validation("ambiguous binding version"));
         }
         let mut catalog = native::Catalog::new();
         for binding in program.tables["bindings"]
@@ -1355,7 +1355,7 @@ impl Server {
     ) -> Result<VerificationPlan> {
         let version_hash = program.tables["versions"]
             .values()
-            .find(|row| row["version"].as_str() == program.selection.version.as_deref())
+            .find(|row| row["version"].as_str() == program.selection.binding_version.as_deref())
             .and_then(|row| row["version_hash"].as_str());
         let mut edges = BTreeMap::<&str, Vec<&str>>::new();
         let mut call_pins = BTreeMap::<&str, state_verification::CallPins<'_>>::new();
@@ -2162,9 +2162,9 @@ impl Server {
         let program = &workspace.program;
         let version = program
             .selection
-            .version
+            .binding_version
             .as_deref()
-            .ok_or_else(|| invalid("select a package version first"))?;
+            .ok_or_else(|| invalid("select a binding version first"))?;
         safe_name(version)?;
         let constants_only = program.tables["functions"].is_empty()
             && program.tables.get("constants").is_some_and(|rows| !rows.is_empty());
@@ -2175,7 +2175,7 @@ impl Server {
         {
             return Err(validation("package must select an export or entry point"));
         }
-        self.check_version(program, &snapshot_id(program)?)?;
+        self.check_binding_version(program, &snapshot_id(program)?)?;
         let mut verification = self.verify_revision(&args)?;
         verification_runs::record(self, &mut workspace.program, &mut verification)?;
         workspace.reports.insert(args.expected_revision, verification.clone());
@@ -2208,7 +2208,7 @@ impl Server {
         }
         let program = &workspace.program;
         let id = snapshot_id(program)?;
-        self.check_version(program, &id)?;
+        self.check_binding_version(program, &id)?;
         let path = self.package_path(program)?;
         if path.exists() {
             return Err(conflict("package destination already exists"));
@@ -2223,7 +2223,7 @@ impl Server {
             },
         )
         .map_err(validation)?;
-        let version = program.selection.version.clone().expect("checked package version");
+        let version = program.selection.binding_version.clone().expect("checked binding version");
         let metadata = PackageMetadata {
             name: program.name.clone(),
             selection: program.selection.clone(),
@@ -2265,22 +2265,22 @@ impl Server {
     fn package_path(&self, program: &Program) -> Result<PathBuf> {
         let version = program
             .selection
-            .version
+            .binding_version
             .as_deref()
-            .ok_or_else(|| invalid("package version is required"))?;
+            .ok_or_else(|| invalid("binding version is required"))?;
         safe_name(&program.name)?;
         safe_name(version)?;
         Ok(self.root.join("packages").join(&program.name).join(version))
     }
 
-    fn check_version(&self, program: &Program, id: &str) -> Result<()> {
+    fn check_binding_version(&self, program: &Program, id: &str) -> Result<()> {
         if self.state.snapshots.iter().any(|(old_id, old)| {
             old_id != id
                 && old.name == program.name
-                && old.selection.version == program.selection.version
+                && old.selection.binding_version == program.selection.binding_version
         }) {
             return Err(conflict(
-                "package version already identifies another snapshot",
+                "binding version already identifies another snapshot for this package",
             ));
         }
         Ok(())
@@ -2301,16 +2301,16 @@ impl Server {
         if metadata.snapshot_id != id {
             return Err(validation("package snapshot identity mismatch"));
         }
-        self.check_version(&program, &id)?;
+        self.check_binding_version(&program, &id)?;
         self.validate(&program)?;
         let mut next = self.state.clone();
-        let version = program.selection.version.clone().expect("checked package version");
+        let version = program.selection.binding_version.clone().expect("checked binding version");
         let versions: BTreeSet<_> = next
             .snapshots
             .values()
             .filter(|old| old.name == program.name)
-            .filter_map(|old| old.selection.version.clone())
-            .chain(program.selection.version.clone())
+            .filter_map(|old| old.selection.binding_version.clone())
+            .chain(program.selection.binding_version.clone())
             .collect();
         next.snapshots.insert(id.clone(), program);
         self.store(next)?;
@@ -2323,7 +2323,7 @@ impl Server {
             .state
             .snapshots
             .get(&args.snapshot_id)
-            .filter(|program| program.selection.version.is_some())
+            .filter(|program| program.selection.binding_version.is_some())
             .ok_or_else(|| missing("unknown committed snapshot"))?;
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.tables["bindings"].is_empty()
@@ -2643,7 +2643,7 @@ fn check_current_state(state: &State) -> Result<()> {
     let versions: BTreeSet<_> = state
         .snapshots
         .values()
-        .filter_map(|program| Some((&program.name, program.selection.version.as_ref()?)))
+        .filter_map(|program| Some((&program.name, program.selection.binding_version.as_ref()?)))
         .collect();
     if state
         .snapshots
@@ -2654,7 +2654,7 @@ fn check_current_state(state: &State) -> Result<()> {
     {
         return Err(ServerError::new(
             "UnsupportedProfile",
-            "server state has an unresolved package version; convert legacy snapshot pins on an offline copy with --migrate-v11-copy",
+            "server state has an unresolved binding version; convert legacy snapshot pins on an offline copy with --migrate-v11-copy",
         ));
     }
     Ok(())
@@ -2697,7 +2697,7 @@ fn view(id: &str, workspace: &Workspace) -> Value {
         "state": if workspace.committed.is_some() { "committed" } else { "open" },
         "snapshot_id": workspace.committed,
         "package": program.name,
-        "version": program.selection.version,
+        "version": program.selection.binding_version,
         "manifest": program.manifest,
         "exports": exports,
         "entry_point": program.selection.entry_point,
@@ -2756,7 +2756,7 @@ fn safe_name(value: &str) -> Result<()> {
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
     {
         return Err(invalid(
-            "package names and versions must be safe path components",
+            "package names and binding versions must be safe path components",
         ));
     }
     Ok(())
@@ -2962,7 +2962,7 @@ mod tests {
         }));
         let mut program = Program {
             name: "exact_abi".into(),
-            selection: Selection { version: Some("1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("1".into()), entry_point: None },
             manifest: package.manifest,
             tables: package.tables,
         };
@@ -3002,7 +3002,7 @@ mod tests {
         let metadata: PackageMetadata =
             serde_json::from_slice(&fs::read(builtin.join("package.json")).unwrap()).unwrap();
         let imported = server.call("import_package", json!({"path": builtin})).unwrap();
-        assert_eq!(imported["version"], json!(metadata.selection.version));
+        assert_eq!(imported["version"], json!(metadata.selection.binding_version));
         assert_eq!(imported["snapshot_id"], json!(metadata.snapshot_id));
     }
 
@@ -3204,7 +3204,7 @@ mod tests {
         });
         let claimed = Program {
             name: "builtin".into(),
-            selection: Selection { version: Some("0.3.1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("0.3.1".into()), entry_point: None },
             manifest: legacy.manifest.clone(),
             tables: legacy.tables,
         };
@@ -3221,7 +3221,7 @@ mod tests {
     }
 
     #[test]
-    fn resolves_dependencies_by_package_version_and_migrates_legacy_pins_offline() {
+    fn resolves_dependencies_by_binding_version_and_migrates_legacy_pins_offline() {
         let directory = private_state_directory();
         let server_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
         let draft = server_dir.join("../..");
@@ -3237,7 +3237,7 @@ mod tests {
 
         let mut legacy = dependency_consumer(&mut server, "builtin", version, "{ 0 }");
         let expected_functions = legacy.tables["functions"].clone();
-        let expected_version = legacy.selection.version.clone();
+        let expected_version = legacy.selection.binding_version.clone();
         legacy.manifest.dependencies.insert("builtin".into(), builtin_id.into());
         let legacy_id = snapshot_id(&legacy).unwrap();
         server.state.snapshots.insert(legacy_id.clone(), legacy);
@@ -3251,7 +3251,7 @@ mod tests {
         assert_ne!(migrated_id, legacy_id);
         let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
         let program = &reopened.state.snapshots[migrated_id];
-        assert_eq!(program.selection.version, expected_version);
+        assert_eq!(program.selection.binding_version, expected_version);
         assert_eq!(program.manifest.dependencies["builtin"], version);
         assert_eq!(program.tables["functions"], expected_functions);
         assert!(program.tables["verification_runs"].is_empty());
@@ -3430,7 +3430,7 @@ mod tests {
         let legacy = Program {
             name: "stdlib".into(),
             selection: Selection {
-                version: Some("0.3.0".into()),
+                binding_version: Some("0.3.0".into()),
                 entry_point: None,
             },
             manifest: package.manifest.clone(),
@@ -3507,7 +3507,7 @@ mod tests {
         let program = Program {
             name: "recovery".into(),
             selection: Selection {
-                version: Some("1".into()),
+                binding_version: Some("1".into()),
                 entry_point: None,
             },
             manifest: package.manifest.clone(),

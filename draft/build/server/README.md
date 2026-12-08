@@ -276,7 +276,7 @@ snapshot registrations after restart.
 
 Use `tools/list` to discover the input and output schemas. Start with
 `create_package` using `language_version: "0.1.0.0.0"`.
-With `apply_change_set`, select a package version and submit structured
+With `apply_change_set`, select a binding version and submit structured
 contracts, implementations, interfaces, and bindings. A batch can refer to a
 new object with `{"local":"its_request_id"}`. Use
 `resources/templates/list` and `resources/read` to inspect a function, its
@@ -297,7 +297,7 @@ cases. [Executable contract verification](../../docs/server.md#verify-executable
 Workspaces persist across restart. `commit_workspace` verifies the exact
 revision again. A successful commit writes a source-backed package with
 per-table debug ProtoJSON to
-`<state-dir>/packages/<package-name>/<version>`.
+`<state-dir>/packages/<package-name>/<binding-version>`.
 
 Both workspace operations return a `cache_stats` object for this
 verification, with the same keys even when all counts are zero:
@@ -329,11 +329,11 @@ same Change Set as their functions and restores typed signatures for
 verification and compilation.
 
 The package contains the standard SPG manifest, table dumps and indexes, plus
-`package.json` with the package name, version selection, optional entry point,
+`package.json` with the package name, selected binding version, optional entry point,
 and snapshot ID used by this server. Import verifies the package, reconstructs
 its identity, and registers the snapshot. Import dependencies before
 importing a package that uses them. The manifest maps each dependency name
-to one exact package version. Both import and commit return the selected
+to one exact binding version. Both import and commit return the selected
 version alongside the snapshot ID.
 Native imports validate storage, graph references and selected interfaces.
 They report verification status `unchecked`.
@@ -664,7 +664,7 @@ export declaration in the same ChangeSet.
 }
 ```
 
-The `exports` table has one row per package version and interface.
+The `exports` table has one row per binding version and interface.
 The string columns `version_hash` and `interface_hash` form the
 primary key and refer to `versions` and `interfaces`, respectively.
 The required `declaration` object contains the ABI and symbol strings

@@ -1,6 +1,6 @@
 # Linux IPv4 socket address helpers
 
-Import `linux_net` version `0.1.2` for Linux x86-64. The TCP echo example uses
+Import `linux_net` binding version `0.1.2` for Linux x86-64. The TCP echo example uses
 `linux_net::sockaddr_in_loopback(port)` and `linux_net::sockaddr_in_size()` in
 place of the corresponding `builtin` interfaces.
 

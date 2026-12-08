@@ -629,7 +629,7 @@ Store the optional operation name in `STRUCTURES.canonical_declaration`. The tab
 
 | Payload field | Type and constraints |
 | --- | --- |
-| `name` | Required qualified identifier selected by the package version's structure binding. |
+| `name` | Required qualified identifier selected by the binding version's structure binding. |
 | `fields` | Required ordered list of `{name: Identifier, type: TypeDescriptor}`. Member types are supported scalars or exact structure references of the form `{struct_impl_hash: Hash}`. |
 | `parents` | Required ordered list of `{name: Identifier, struct_impl_hash: Hash}`. Each hash resolves to an exact parent. Field and parent names are distinct, and the by-value dependency graph is acyclic. The combined member list is nonempty. |
 | `copy_policy` | Required enum `copyable` or `forbidden`. Copyable records require copyable members. Cleanup requires `forbidden`. |
@@ -873,11 +873,11 @@ Return `{matches: Match[], next_cursor?: String}`. Each match contains
 `impl_hash: Hash`, `function_signature_hash: Hash`,
 `function_signature_content: String` in its **original argument order**,
 `package_name: String`, `contract_hash: Hash`, and optionally
-`package_version: String` and `interface_name: String`. For an interface
+`binding_version: String` and `interface_name: String`. For an interface
 match, the contract is its public contract; for a visible local exact
 function it is its provided contract. Keep distinct visible interface
 bindings distinct even when they select the same implementation. Sort
-by package name, version and interface (absence first), then implementation
+by package name, binding version and interface (absence first), then implementation
 and signature hash. Use exact signature enumeration or a rebuildable
 index; there is no new persisted SPG data. A result is a candidate for use,
 not proof that its contracts, effects or argument permissions hold at a
@@ -1330,14 +1330,17 @@ through `TransferError`.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
-A dependency selects an imported package by its exact name and published
-version. The matching version supplies the public interface and target
-bindings used to resolve calls. A published pair identifies one immutable
-selection. The same rules apply through transitive dependencies. The
-consumer and each dependency must use the same language component registry
+The package name identifies the package. A **binding version** identifies a
+published selection of interfaces and providers within that package. Declare a
+dependency as the exact pair `(package name, binding version)`. The matching
+selection supplies the public interfaces and target bindings used to resolve
+calls. Each selected function binding points to the exact `impl_hash` of its
+provider. A published pair identifies one immutable selection. The same
+rules apply through transitive dependencies. The consumer and each
+dependency must use the same language component registry
 digest. Language editions must match. The registered cross-edition
-exception permits edition `2.5.8.1.1` to link these system-package
-versions from edition `1.5.7.0.0`.
+exception permits edition `2.5.8.1.1` to link the system packages below at
+their registered binding versions from edition `1.5.7.0.0`.
 
 | Package | Registered legacy versions |
 | --- | --- |
@@ -1399,8 +1402,8 @@ premises. A partial scope is sufficient when it guarantees the
 particular fact. Linux alone, for example, does not guarantee the Linux
 x86-64 System V ABI or a layout derived from it. Refuse the obligation
 with a diagnostic when the required fact cannot be established from the
-declared scope. Apply this rule during proof reuse. Actual build targets,
-package versions, and binding selections cannot implicitly narrow the
+declared scope. Apply this rule during proof reuse. Actual build targets
+and selected bindings cannot implicitly narrow the
 function. Check compatibility and provider conformance separately in
 the selected binding and target context. A portable caller may use the
 public contract of a bound `Read` without the provider's syscall ABI.
@@ -1432,7 +1435,17 @@ and language definition.
 | `profile` | Required repository profile identifier. The current native loader requires `llmlang.spg.tables.v15`. |
 | `language_version` | Required exact dot-separated version tuple for the identified registry snapshot. |
 | `language_component_registry_digest` | Required digest identifying the ordered language component registry snapshot. |
-| `dependencies` | JSON object whose keys are package names and whose values are exact published versions. Each name has one entry. The writer emits an empty object for a package without dependencies, and the loader treats omission as empty. |
+| `dependencies` | JSON object whose keys are package names and whose values are exact published binding versions. Each name has one entry. The writer emits an empty object for a package without dependencies, and the loader treats omission as empty. |
+
+The server's `package.json` descriptor records the package `name` string,
+the exact binding version string in `selection.version`, the optional
+entry point in `selection.entry_point`, and the immutable `snapshot_id`.
+New binding publications in the repository catalog use a label of ASCII
+digits with optional dot separators, matching `[0-9]+(\.[0-9]+)*` across the full string. For example,
+use `1`, `2`, or `0.9.41`. Each label identifies one immutable selection per
+package name. Record feature descriptions in documentation. Historical
+package imports and dependency pins keep their original opaque labels
+and match them exactly.
 
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency
@@ -1453,17 +1466,17 @@ dependency order. Old verification evidence is invalidated. Migration maps the v
 `0.1.0.0.0` under the initial registry. Conversion from v8 removes the
 semantic profile and function-contract signatures and consolidates
 function contracts with identical rules under the same language
-definition. Migration preserves package versions, rebuilds affected
+definition. Migration preserves binding versions, rebuilds affected
 hashes, references, indexes and snapshot IDs, and validates the
 reconstructed dependency graph and bindings before regenerating managed
 packages. Evidence must apply to the migrated identities and semantics.
 
 Server state format 12 converts legacy dependency pins on an offline
 copy of the catalog. It replaces each legacy reference with the
-dependency's selected package version and processes dependencies before
+dependency's selected binding version and processes dependencies before
 dependents. It reconstructs affected call obligations and snapshot IDs,
 regenerates managed packages, and returns the old-to-new snapshot ID
-map. The conversion preserves package version strings and writes managed
+map. The conversion preserves binding version strings and writes managed
 packages in the current repository profile.
 
 Each table in that profile has one binary dump and one companion index, including empty tables. A dump stores the table's Protobuf records in independently compressed frames, initially using LZ4. The index maps each Content Hash to the zero-based byte offset of its frame. The companion dump identifies the data file, and the frame header supplies the compressed length. The loader can consult a validated cache by hash before reading the payload. On a miss, it checks the frame bounds, decodes the record, and verifies its hash. Scanning verified records can reconstruct the index. A fixed repository profile produces identical package bytes for identical logical content.
@@ -1487,7 +1500,7 @@ The Toolchain builds the projection from validated canonical package inputs. Ver
 
 The current native profile predates exact layout bindings. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records and pins exact declarations in canonical record types. The implementation and projection diagram below use that profile. The exact-layout model has its own schema in this section.
 
-In that native profile, the server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected package version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
+In that native profile, the server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected binding version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
 
 In that profile, the canonical signature represents an owned record as `{"struct_impl_hash":"<Hash>"}` and an owned result as `{"result":[<SuccessType>,<ErrorType>]}` with ordered payload descriptors. Result payloads may use exact record pins. Parameter borrow descriptors pair `"borrow":"shared"` or `"borrow":"exclusive"` with a `type` that identifies an exact record or a byte slice `{"slice":"U8"}`. The native backend lowers these to owned records, results, and parameter borrows.
 
@@ -1691,7 +1704,7 @@ The declaration hash derives from the canonical declaration. The
 layout hash derives from the declaration hash, target ABI profile,
 and canonical layout descriptor. The type hash derives from its exact
 layout hash. Use distinct versioned hash domains. Changing a selected
-layout changes the layout and type hashes. Name resolution uses the package version and target
+layout changes the layout and type hashes. Name resolution uses the binding version and target
 profile. Canonical signatures with these type references are
 target-specific. Layout-sensitive code generation, ABI evidence, and
 proofs depend on the exact selected layout. An attached structure
@@ -1705,7 +1718,7 @@ included exports. Follow pins in function signatures and bodies, nested
 layouts, and transitive package dependencies. Multiple paths may select
 the same hash. Different hashes for one pair cause build rejection
 before verification or code generation consumes the closure, including
-when the paths use different package versions or produce the same bytes.
+when the paths use different binding versions or produce the same bytes.
 Report both hashes and the dependency paths that selected them. The
 package catalog may hold alternatives for independent builds. Rows
 outside the resolved closure have no effect on the check.
@@ -1767,7 +1780,7 @@ refer to `VERSIONS` and `INTERFACES`. The required logical `declaration`
 contains the target ABI and external symbol strings and may
 include a C signature with parameter and result overrides.
 `ExportRecord` stores these columns in Protobuf fields 1, 2 and 3.
-The version binding digest includes the selected export rows. The
+The binding version digest includes the selected export rows. The
 ordinary target binding still selects the provider. Changing only the
 export declaration preserves the interface and implementation identities.
 The dump and index are present even when exports are empty.
@@ -1837,7 +1850,7 @@ calling package and its selected dependencies before an exact reference
 is stored. Ambiguous names fail resolution. Constants have no separate
 version or target binding.
 
-An exact package version fixes the dependency context for resolving an
+An exact binding version fixes the dependency context for resolving an
 authored name. The resolved hash pins the declaration itself in canonical
 code and SPG relationships. A new dependency version may declare a
 different enum under the same name, for example by adding a variant.

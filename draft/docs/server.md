@@ -199,7 +199,7 @@ The result has status `running`, `succeeded`, or `failed`, and includes the
 active `version`. After success, use `snapshot_ids` to update exact snapshot
 references and use `tools/list` to refresh the active schemas. The result
 includes `backup_path`. During state conversion it also reports the snapshot ID
-used for the smoke build when a buildable snapshot was available. Package versions and version-based
+used for the smoke build when a buildable snapshot was available. Binding versions and version-based
 dependency pins are preserved. Imported external directories stay at their
 existing paths. Managed packages under `--state-dir` receive new dumps
 and indexes.
@@ -240,7 +240,7 @@ supervisor cannot determine whether it completed, the tool returns
 The current release converts an offline copy of a state directory from
 formats 6 through 11 to format 12 with
 `llmlang-server --state-store json --state-dir PATH --migrate-vN-copy`.
-Format 12 rewrites legacy dependency pins to their selected package
+Format 12 rewrites legacy dependency pins to their selected binding
 versions. It preserves binding scopes and adds empty function target
 columns for formats earlier than v10. Migration from v9 gives the Linux
 syscall implementations and the raw syscall primitive Linux x86-64 scopes.
@@ -283,7 +283,7 @@ Read successful values from `result.structuredContent`. The result also includes
 | `create_package` | `name`, `language_version` | Create a package and open an empty workspace. |
 | `import_package` | `path` | Load and validate a source package and register its snapshot. |
 | `open_workspace` | `snapshot_id` | Open an isolated working revision from a known snapshot. |
-| `inspect_workspace` | `workspace_id` | Read the revision, package version, manifest, exports, and entry point. |
+| `inspect_workspace` | `workspace_id` | Read the revision, binding version, manifest, exports, and entry point. |
 | `inspect_spg` | Optional `snapshot_id` or `workspace_id`, `mode`, `table`, and `key` | List published package snapshots or inspect the SPG tables and call graph for a selected snapshot or workspace. |
 | `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, and affected function identities. |
 | `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. |
@@ -326,12 +326,14 @@ inspector remembers access for 30 days in an HttpOnly, SameSite, Secure
 cookie scoped to `/spg/api`. On later visits, leave **Server token** empty
 to use the cookie. The `/mcp` endpoint still requires the bearer token.
 
-Declare dependencies by package name and exact version in the manifest,
-for example `"dependencies":{"builtin":"0.4.26"}`. Use a Change Set
+Declare dependencies by package name and exact binding version in the
+manifest, for example `"dependencies":{"builtin":"0.4.32"}`. The binding
+version selects the published interface bindings. Each function binding
+supplies the exact implementation hash. Use a Change Set
 operation to add, replace, or remove a dependency.
 
 ```json
-{"op":"pin_dependency","name":"builtin","version":"0.4.26","expected_version":null}
+{"op":"pin_dependency","name":"builtin","version":"0.4.32","expected_version":null}
 ```
 
 Pass the current version as `expected_version` to replace a dependency.
@@ -364,7 +366,7 @@ flowchart LR
 
 ### Verify a scalar workspace
 
-Create package `answer` using `language_version: "0.1.0.0.0"`. Call `apply_change_set` with the arguments below, replacing `WORKSPACE_ID` with the returned ID. The Change Set selects package version `1.0.0` independently of language version `0.1.0.0.0`. The example exports `answer.answer` as a library function.
+Create package `answer` using `language_version: "0.1.0.0.0"`. Call `apply_change_set` with the arguments below, replacing `WORKSPACE_ID` with the returned ID. The Change Set selects binding version `1` independently of language version `0.1.0.0.0`. The example exports `answer.answer` as a library function.
 
 ```json
 {
@@ -372,7 +374,7 @@ Create package `answer` using `language_version: "0.1.0.0.0"`. Call `apply_chang
   "expected_revision": 0,
   "idempotency_key": "answer-v1",
   "operations": [
-    {"op":"set_version","version":"1.0.0","expected_version":null},
+    {"op":"set_version","version":"1","expected_version":null},
     {
       "op":"put_contract","id":"spec",
       "rules":[{"kind":"ensures","predicate":"result == 42"}]
@@ -565,7 +567,7 @@ The native build resolves `<package>.main` through the selected version's bindin
 
 - After a lost `apply_change_set` response, retry with the same workspace, expected revision, key, and operations. The server returns the saved receipt when the original request was applied. Reusing a key for different input produces `Conflict`.
 - On `StaleRevision` or an object precondition conflict, inspect the current workspace and affected objects, reconcile the changes, and send the revised batch with a new key. A rejected batch leaves the workspace revision unchanged.
-- On `MissingDependency`, import the required package version and its transitive dependencies. On a verification failure, inspect the preview report and revise the contract or implementation according to the intended behavior. Check the Boogie and Z3 paths if the report indicates a tool error.
+- On `MissingDependency`, import the required binding version and its transitive dependencies. On a verification failure, inspect the preview report and revise the contract or implementation according to the intended behavior. Check the Boogie and Z3 paths if the report indicates a tool error.
 - After an interrupted commit with `json` or `sqlite`, restart with the same store and directory, then inspect the workspace for `state: "committed"` and its `snapshot_id`. The server recovers pending publication on startup. For further edits, open a workspace from the committed snapshot.
 
 Run the repository's end-to-end check from the root with `BOOGIE` and `Z3` available to the test process. The tests cover scalar editing, verification, publication, and reload, as well as import, build, and execution of native package examples.

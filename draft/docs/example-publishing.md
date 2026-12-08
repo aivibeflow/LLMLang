@@ -28,8 +28,8 @@ rejects the directory when any stored byte disagrees with it.
 | Item | Requirement |
 | --- | --- |
 | Directory name | Equals the package name. The executable entry resolves through the public interface named `<package>.main`, and process cases select the same name. |
-| `package.json` | Written by the commit: `name`, `selection` with the package `version` and `entry_point: null`, and the `snapshot_id`. Keep `entry_point` null — a native executable's entry point is its bound `<package>.main` interface, not a selection field. The `snapshot_id` must be the commit output; import compares it with the recomputed identity. |
-| `manifest.json` | Written by the commit: the storage `profile`, the `language_version`, the language component registry digest, and the exact dependency versions. |
+| `package.json` | Commit writes the package `name`, the binding version in `selection.version`, `selection.entry_point: null`, and the `snapshot_id`. Keep `entry_point` null. A native executable uses its bound `<package>.main` interface. Import compares the stored snapshot ID with the recomputed identity. |
+| `manifest.json` | Commit writes the storage `profile`, the `language_version`, the language component registry digest, and the exact dependency binding versions. |
 | Table dumps | One binary `<table>.dump` (Protobuf/LZ4 frames), one `<table>.index.json` Content Hash index, and one `<table>.json` debug ProtoJSON file per table — server commits enable the text dump by default. Add `.gitattributes` with `*.dump binary` so Git does not mangle the binary dumps. |
 | Interfaces and bindings | The public interface named `<package>.main` and its binding to the entry implementation, plus any library interfaces. |
 | Verification tables | Keep the `verification_obligations` and `verification_runs` tables and indexes emitted by commit. See [evidence lifecycle](#evidence-lifecycle). |
@@ -39,23 +39,23 @@ rejects the directory when any stored byte disagrees with it.
 outcomes. The [Calculator](../examples/0003-calculator/README.md) also
 records outcomes for formal arithmetic contracts.
 
-## Version identity in a shared catalog
+## Binding versions in a shared catalog
 
-Publication is keyed by `(package name, version)`. A version that already
-identifies another snapshot refuses the commit with
-`Conflict: package version already identifies another snapshot`; when the
-directory exists, the refusal is
-`Conflict: package destination already exists` instead (*observed* in the
-recorded run [2026-12-03T14-32-42Z](../reports/2026-12-03T14-32-42Z/report.md),
-whose shared daemon already held a same-named package at version `1.0.0`).
-There is no version-listing tool. The only proactive signal is
-`import_package`: its result carries a `versions` array with the versions
-of the same package name already registered in that server's state, and
-the conflict otherwise surfaces at `commit_workspace`.
+Publication is keyed by `(package name, binding version)`. Each binding
+selects an exact implementation by hash. A commit fails with
+`Conflict: binding version already identifies another snapshot for this package`
+when the pair already identifies another snapshot. A pre-existing destination
+can also produce `Conflict: package destination already exists`.
+`import_package` returns the binding versions registered for that package
+name in its `versions` array.
 
-Before publishing into a shared daemon, pick a version that is unique for
-the run — the recorded run moved to the calendar version `2026.12.3` — or
-publish against a clean state directory: stop the service, move the state
+Use a short numeric binding label for a new publication. ASCII digits
+may be separated by dots, as in `1`, `2`, or `0.9.41`. Describe the
+changes in the package's documentation. Historical imports and their
+dependency pins keep their original labels and match them exactly. When
+publishing into a shared daemon, choose a binding version that is available
+for that package. To publish against a clean state directory, stop the
+service, move the state
 directory aside, and start the service again
 ([the daemon procedure](bootstrap.md#build-install-and-run-the-server-as-a-daemon)
 covers starting and stopping). Never delete directories from a state

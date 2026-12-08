@@ -26,7 +26,7 @@ PK means primary key and FK means foreign key. All fields are required unless ma
 | Field | Purpose |
 |---|---|
 | `version_hash` | PK. Compute `hash(version)` from the version string using the version identity domain. |
-| `version` | Exact string supplied for a published version. Its meaning and uniqueness are scoped to a project catalog. |
+| `version` | Exact string supplied for a published binding version. The package name scopes its meaning and uniqueness in the catalog. |
 | `binding_hash` | Digest identifying the exact binding manifest for the version. The manifest or its canonical inputs must be available so the digest can be verified and the selection reconstructed. |
 
 Publishing a different selection requires a new version string. Reimporting the same version and manifest is idempotent. Reusing a version string with a different manifest is a conflict. Reachability from the selected public bindings through `CALL_SITES` identifies internal dependencies in this profile. An additional build root must be explicitly selected by the build input.

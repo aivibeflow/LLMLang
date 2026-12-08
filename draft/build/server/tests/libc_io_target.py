@@ -15,10 +15,7 @@ READ = "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64"
 
 
 def check_libc_io(executable, root):
-    # The author and import blocks share the suite catalog: importing the
-    # committed snapshots again is idempotent there, and the publish key keeps
-    # this builtin distinct from the other blocks that publish their own
-    # wrapper selections on the catalog.
+    # Import the committed snapshots again in the shared suite catalog.
     with server(executable, root) as client:
         packages = load_libc(client.call, key="libc-io")
         independent = author_independent(client, packages)

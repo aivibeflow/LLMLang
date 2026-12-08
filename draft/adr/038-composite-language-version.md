@@ -138,7 +138,7 @@ v8 migration maps that exact release context to `0.1.0.0.0` under the
 initial registry. It verifies the old snapshot and signature identities,
 rebuilds canonical signatures and their references, refreshes call
 obligations, and regenerates managed packages. The migrated catalog preserves
-package versions, implementation identities, and interface bindings and
+binding versions, implementation identities, and interface bindings and
 returns a mapping for changed snapshot IDs. A profile adopting the new manifest fields rejects
 an old version string without its registry digest. Compatibility evidence
 format, the authority that admits it, and the initial normative component

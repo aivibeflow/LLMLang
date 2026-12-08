@@ -13,10 +13,9 @@ import run_timing
 def check_region_admission(executable, root):
     root = Path(root)
     # The author, builder, and typed blocks share the suite catalog; the
-    # builtin publish keys and the author version suffix keep the repeated
-    # publications distinct on the shared catalog.
+    # binding versions distinguish the publications in that catalog.
     with server(executable, root) as client:
-        primitives = publish(client.call, host_threads=True, key="region-admission")
+        primitives = publish(client.call, host_threads=True)
         published = author(client, primitives["version"])
     with server(executable, root) as client:
         client.call("import_package", {"path": primitives["package_path"]})
@@ -37,7 +36,7 @@ def check_region_admission(executable, root):
                 subprocess.run([fixture], check=True, timeout=10)
 
     with server(executable, root) as client:
-        primitives = publish(client.call, host_threads=True, key="region-admission-typed")
+        primitives = publish(client.call, host_threads=True, version="2")
         mismatched = author(client, primitives["version"], mismatched_mapping=True,
                             version_suffix="typed-mismatched")
         rejected = client.call("build_package", {
