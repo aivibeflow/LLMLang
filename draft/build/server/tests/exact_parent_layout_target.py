@@ -70,11 +70,19 @@ def check_exact_parent_layout(executable, root):
             *exported("write_right_counter", f"(value: {EXCLUSIVE}, next: U32) -> U32",
                       "{ let counter = &mut value.a_right.base.counter; let prior = *counter; *counter = next; prior }",
                       plain, owner=PACKAGE),
+            *exported("read_parent_loan", f"(value: {SHARED}) -> U16",
+                      "{ let right = &value.a_right.base; right.port }", plain, owner=PACKAGE),
+            *exported("write_sibling_parent_loans", f"(value: {EXCLUSIVE}, next: U32) -> U32",
+                      "{ let left = &mut value.z_left.base; let right = &mut value.a_right.base; "
+                      "left.counter = next; let prior = right.counter; right.counter = left.counter; prior }",
+                      plain, owner=PACKAGE),
             *exported("construct_independent_base", f"(value: {SHARED}) -> Structure<{PACKAGE}.Base>",
                       f"{{ record::{PACKAGE}::Base {{ port: value.z_left.base.port, counter: value.z_left.base.counter }} }}",
                       plain, owner=PACKAGE),
         ]))
         ids = authored["identities"]
+        view = {"workspace_id": workspace_id}
+        before_refusals = client.call("inspect_workspace", view)
         for name, signature, body, diagnostic in (
             ("ambiguous_port", f"(value: {SHARED}) -> U16", "{ value.port }",
              "ambiguous inherited field port: qualify z_left.base.port or a_right.base.port"),
@@ -87,6 +95,16 @@ def check_exact_parent_layout(executable, root):
             ("return_parent", f"(value: {OWNED}) -> Structure<{PACKAGE}.Base>", "{ value.z_left.base }",
              "a parent subobject cannot be used as an independent record value"),
             ("bind_parent", f"(value: {SHARED}) -> U16", "{ let parent = value.a_right; parent.base.port }",
+             "a parent subobject cannot be used as an independent record value"),
+            ("shared_parent_loan_write", f"(value: {EXCLUSIVE}, next: U32) -> Unit",
+             "{ let loan = &value.a_right.base; loan.counter = next; }",
+             "exact field assignment requires an exclusive record and scalar field"),
+            ("overlapping_parent_loans", f"(value: {EXCLUSIVE}, next: U32) -> U32",
+             "{ let left = &mut value.z_left.base; let other = &mut value.z_left.base; "
+             "left.counter = next; other.counter }",
+             "more than once at a time"),
+            ("escape_parent_loan", f"(value: {SHARED}) -> Structure<{PACKAGE}.Base>",
+             "{ let loan = &value.a_right.base; loan }",
              "a parent subobject cannot be used as an independent record value"),
             ("implicit_upcast", f"(value: {OWNED}) -> Structure<{PACKAGE}.Left>", "{ value }",
              "exact field value has a different type from its use"),
@@ -111,6 +129,7 @@ def check_exact_parent_layout(executable, root):
                         {"name": "a_right", "options": [{"layout_hash": ids["right_layout"]}]}]},
         ]), succeeds=False)
         assert "does not match declaration" in refused["message"], refused
+        assert client.call("inspect_workspace", view) == before_refusals
         verified = client.call("verify_workspace", scope(authored))
         assert verified["report"]["ok"], verified
         committed = client.call("commit_workspace", scope(authored))
@@ -161,6 +180,7 @@ int main(void)
     assert(llmlang_c_exact_read_left_short(&value) == 0x1234);
     assert(llmlang_c_exact_read_left_tag(&value) == 53);
     assert(llmlang_c_exact_read_right_port(&value) == 0xdcba);
+    assert(llmlang_c_exact_read_parent_loan(&value) == 0xdcba);
     const struct BASE copy = llmlang_c_exact_construct_independent_base(&value);
     assert(ntohs(copy.llmlang_field_port) == 0x1234 && copy.llmlang_field_counter == 17);
 
@@ -182,6 +202,13 @@ int main(void)
     const uint16_t next_tag = 257;
     memcpy(expected + tag_offset, &next_tag, sizeof(next_tag));
     assert(llmlang_c_exact_replace_right_tag(&value, next_tag) == 51);
+    assert(memcmp(expected, &value, sizeof(value)) == 0);
+    const size_t left_counter_offset = offsetof(struct native_diamond, z_left)
+        + offsetof(struct native_left, base) + offsetof(struct native_base, counter);
+    const uint32_t sibling_counter = UINT32_C(0x76543210);
+    memcpy(expected + left_counter_offset, &sibling_counter, sizeof(sibling_counter));
+    memcpy(expected + counter_offset, &sibling_counter, sizeof(sibling_counter));
+    assert(llmlang_c_exact_write_sibling_parent_loans(&value, sibling_counter) == next_counter);
     assert(memcmp(expected, &value, sizeof(value)) == 0);
 }
 """, encoding="utf-8")
