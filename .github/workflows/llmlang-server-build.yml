@@ -38,3 +38,5 @@ jobs:
           if-no-files-found: ignore
       - name: Test attributed CPU intervals
         run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_accounting
+      - name: Replay hosted CPU interval traces
+        run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_trace projection::
