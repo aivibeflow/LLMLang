@@ -312,7 +312,9 @@ fn prove_with_certificate(
         }
     }
     let deadline = deadline + certificates.map_or(Duration::ZERO, |route| route.elapsed());
-    result["solver_check"] = json!(true);
+    if candidate.is_some() {
+        result["solver_check"] = json!(true);
+    }
     match solver.check(&query, &values, false, deadline)? {
         Outcome::Unsat(_) => {
             result["status"] = json!("VERIFIED");

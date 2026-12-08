@@ -49,6 +49,7 @@ def test(executable, root):
     state = root / "state"
     with server(executable, state, state_store="json") as client:
         positive = author(client, "certificate_unsigned", "U64")
+        before_proof = (state / "state.json").read_text()
         ok, fresh = check(client, positive)
         assert ok and fresh["certificate_evidence"]["source"] == "generated", fresh
         assert fresh["solver_check"] is True
@@ -103,6 +104,22 @@ def test(executable, root):
         proof, = failure["verification"]["report"]["report"]["state_construction_checks"]
         assert proof["status"] == "REJECTED" and proof["solver_check"] is True
         assert "verification_run_reuse" not in proof
+
+    # A locally replayed proof can become a local run even when the ordinary
+    # artifact cache is the only evidence present before the first request.
+    replay_state = root / "local-artifact"
+    replay_state.mkdir(mode=0o700)
+    (replay_state / "state.json").write_text(before_proof)
+    replayed_file = replay_state / "proof-cache" / "certificates" / key
+    replayed_file.parent.mkdir(parents=True)
+    replayed_file.write_bytes(payload)
+    with server(executable, replay_state, state_store="json") as client:
+        ok, replay = check(client, positive)
+        assert ok and replay["certificate_evidence"]["source"] == "replayed"
+        assert "verification_run_reuse" not in replay
+        replayed_file.unlink()
+        ok, replay = check(client, positive)
+        assert ok and replay["verification_run_reuse"]["source"] == "local"
 
     missing_producer = str(root / "missing-cvc5")
     for name, checker in (("imported", os.environ.get("LLMLANG_CERTIFICATE_CARCARA", "carcara")),

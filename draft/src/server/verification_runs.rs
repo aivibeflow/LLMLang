@@ -408,7 +408,7 @@ fn project<'a>(
             local_proof_key: (check.status == "VERIFIED" && context.get("certificate_query_digest").is_some())
                 .then(|| check.evidence["local_run_proof_key"].as_str()).flatten(),
             local_certificate: certificate.is_some()
-                && check.evidence["certificate_evidence"]["source"] == "generated",
+                && check.evidence["verification_run_reuse"]["source"] != "package",
             reused_run_id: check.evidence["verification_run_reuse"]["run_id"].as_str(),
         });
         Ok(())
