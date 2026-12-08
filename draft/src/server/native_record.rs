@@ -166,30 +166,76 @@ fn named_record_binding(statement: &syn::Stmt) -> Option<(&Ident, String)> {
     Some((&binding.ident, exact_record_literal(&init.expr)?))
 }
 
-pub(super) fn scope_owned_records(block: &mut Block) -> BTreeSet<String> {
+pub(super) fn scope_owned_records(package: &Package, block: &mut Block) -> Result<BTreeSet<String>> {
     let mut records = BTreeSet::new();
     let Some(first) = block.stmts.iter().position(|statement| named_record_binding(statement).is_some()) else {
-        return records;
+        return Ok(records);
     };
     let mut uses = OwnershipUses::default();
     for statement in block.stmts[first..].iter_mut().rev() {
         if let Some((name, hash)) = named_record_binding(statement) {
-            if !uses.names.contains(&name.unraw().to_string()) {
+            if uses.retains_record(package, name, &hash)? {
                 records.insert(hash);
             }
         }
         uses.visit_stmt_mut(statement);
     }
-    records
+    Ok(records)
 }
 
 #[derive(Default)]
 struct OwnershipUses {
     names: BTreeSet<String>,
+    exclusive_fields: BTreeMap<String, BTreeSet<String>>,
     in_closure: bool,
 }
 
+impl OwnershipUses {
+    fn retains_record(&self, package: &Package, name: &Ident, hash: &str) -> Result<bool> {
+        let name = name.unraw().to_string();
+        if self.names.contains(&name) {
+            return Ok(false);
+        }
+        let Some(fields) = self.exclusive_fields.get(&name) else {
+            return Ok(true);
+        };
+        let record = declaration(package, hash)?;
+        Ok(fields.iter().all(|name| {
+            record.fields.iter().any(|field| field.name == *name && matches!(field.kind, MemberType::Scalar(_)))
+        }))
+    }
+}
+
+fn exclusive_field_place(place: &syn::Expr) -> Option<(&Ident, &Ident)> {
+    let syn::Expr::Field(field) = place else { return None };
+    let Member::Named(member) = &field.member else { return None };
+    let syn::Expr::Paren(base) = field.base.as_ref() else { return None };
+    let syn::Expr::Reference(reference) = base.expr.as_ref() else { return None };
+    reference.mutability.as_ref()?;
+    let syn::Expr::Path(path) = reference.expr.as_ref() else { return None };
+    if path.qself.is_some() {
+        return None;
+    }
+    Some((path.path.get_ident()?, member))
+}
+
 impl VisitMut for OwnershipUses {
+    fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
+        if !self.in_closure {
+            if let syn::Stmt::Expr(syn::Expr::Assign(assignment), Some(_)) = statement {
+                if let Some((owner, field)) = exclusive_field_place(&assignment.left) {
+                    // This loan is confined to the assignment place. Only a
+                    // scalar field may be replaced without changing the drop graph.
+                    self.exclusive_fields.entry(owner.unraw().to_string())
+                        .or_default().insert(field.unraw().to_string());
+                    self.visit_expr_mut(&mut assignment.right);
+                    return;
+                }
+            }
+        }
+        visit_mut::visit_stmt_mut(self, statement);
+    }
+
     fn visit_ident_mut(&mut self, name: &mut Ident) {
         self.names.insert(name.unraw().to_string());
     }

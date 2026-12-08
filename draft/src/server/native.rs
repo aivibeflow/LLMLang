@@ -836,8 +836,13 @@ impl VisitMut for SourceCalls<'_> {
     }
 
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
-        if self.package.is_some() && self.closure_depth == 0 {
-            self.local_cleanup_records.extend(native_record::scope_owned_records(block));
+        if self.closure_depth == 0 {
+            if let Some(package) = self.package {
+                match native_record::scope_owned_records(package, block) {
+                    Ok(records) => self.local_cleanup_records.extend(records),
+                    Err(error) => { self.error.get_or_insert(error); }
+                }
+            }
         }
         visit_mut::visit_block_mut(self, block);
     }

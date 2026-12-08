@@ -108,6 +108,14 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
         def borrowed_scope(record):
             return f"{{ let result = {{ let guard = {record}; let shared = &guard; shared.value }}; result }}"
 
+        def exclusive_scope(record):
+            return f"""{{ let result = {{
+                let mut guard = {record};
+                (&mut guard).value = 13i64;
+                let shared = &guard;
+                shared.value
+            }}; result }}"""
+
         setup = client.call("apply_change_set", apply_request(workspace, 0, "cleanup-effects", [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
@@ -140,18 +148,25 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
             function("borrowed_discard", "() -> I64", borrowed_scope(blocking)), *bind("borrowed_discard"),
             function("move_out", "async () -> Structure<cleanup_effects.Blocking>",
                      f"{{ let guard = {blocking}; guard }}"), *bind("move_out"),
+            function("exclusive_clean", "async () -> I64", exclusive_scope(safe)), *bind("exclusive_clean"),
+            function("exclusive_discard", "() -> I64", exclusive_scope(blocking)), *bind("exclusive_discard"),
+            function("exclusive_move_out", "async () -> Structure<cleanup_effects.Blocking>",
+                     f"{{ let mut guard = {blocking}; (&mut guard).value = 13i64; guard }}"),
+            *bind("exclusive_move_out"),
             function("offloaded", "async () -> I64", """{
-                match builtin::task_offload_i64(move || cleanup_effects::borrowed_discard()).await {
+                match builtin::task_offload_i64(move || cleanup_effects::exclusive_discard()).await {
                     Some(receipt) => receipt.value,
                     None => -3i64,
                 }
             }"""), *bind("offloaded"),
             function("main", "() -> ExitStatus", """{
-                if cleanup_effects::named_discard() != 23i64 || cleanup_effects::borrowed_discard() != 1i64 {
+                if cleanup_effects::named_discard() != 23i64
+                    || cleanup_effects::borrowed_discard() != 1i64
+                    || cleanup_effects::exclusive_discard() != 13i64 {
                     return 1;
                 }
-                match builtin::task_run_pair_i64(cleanup_effects::borrowed_clean(), cleanup_effects::offloaded()) {
-                    Some(pair) if pair.first == 2i64 && pair.second == 1i64 => 0,
+                match builtin::task_run_pair_i64(cleanup_effects::exclusive_clean(), cleanup_effects::offloaded()) {
+                    Some(pair) if pair.first == 13i64 && pair.second == 13i64 => 0,
                     _ => 2,
                 }
             }"""), *bind("main"),
@@ -170,6 +185,10 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
             ("borrowed-stackless", "async () -> I64", borrowed_scope(blocking), ""),
             ("borrowed-stackful", "() -> I64 effects(suspends)", "{ cleanup_effects::borrowed_discard() }",
              "cleanup_effects::borrowed_discard -> "),
+            ("exclusive-stackless", "async () -> I64", exclusive_scope(blocking), ""),
+            ("exclusive-stackful", "() -> I64 effects(suspends)", exclusive_scope(blocking), ""),
+            ("exclusive-helper", "() -> I64 effects(suspends)", "{ cleanup_effects::exclusive_discard() }",
+             "cleanup_effects::exclusive_discard -> "),
             ("stackful", "() -> I64 effects(suspends)", "{ cleanup_effects::discard() }",
              "cleanup_effects::discard -> "),
         ]:
