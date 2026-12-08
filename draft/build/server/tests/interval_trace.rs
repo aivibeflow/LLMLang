@@ -41,7 +41,7 @@ mod projection {
             &self,
             work: Work,
             clock: Clock,
-            cpu_ns: fn() -> Option<u64>,
+            cpu_ns: impl Fn() -> Option<u64>,
             run: impl FnOnce() -> T,
         ) -> T {
             let segment = {
@@ -130,6 +130,103 @@ mod projection {
         let peer = ledger.observe(PEER).total();
         assert_eq!(peer.unavailable_intervals, 1);
         assert_eq!(peer.exact_cpu_ns(), None);
+    }
+
+    #[test]
+    fn cancelled_frame_cleanup_replays_under_the_original_task_lifetime() {
+        use super::__llmlang_local_tasks::{
+            task_cancel, task_cancel_new, task_completion, task_completion_is_ready,
+            task_completion_wait, task_current_cancel_requested, task_run_cancellable_pair_i64,
+            TaskCompletion,
+        };
+        use std::cell::Cell;
+        use std::future::pending;
+        use std::thread::{self, ThreadId};
+
+        // The fixture assigns replay labels only after matching the actual
+        // executor task with its completion view. This samples the destructor,
+        // the surrounding dispatcher work remains outside this capture.
+        struct Cleanup<'a, F: Fn() -> Option<u64>> {
+            capture: &'a Capture,
+            owner: TaskCompletion,
+            worker: ThreadId,
+            cpu_ns: F,
+            finished: &'a Cell<bool>,
+        }
+
+        impl<F: Fn() -> Option<u64>> Drop for Cleanup<'_, F> {
+            fn drop(&mut self) {
+                self.capture.around(Work::Cleanup(READER), HOST, &self.cpu_ns, || {
+                    assert_eq!(self.owner.matches_current_task(), Some(true));
+                    assert_eq!(thread::current().id(), self.worker);
+                    assert_eq!(task_current_cancel_requested(), Some(true));
+                    assert!(!task_completion_is_ready(&self.owner));
+                    assert!(!self.finished.replace(true));
+                });
+            }
+        }
+
+        for measure_cleanup in [true, false] {
+            let capture = Capture::default();
+            let reader = task_cancel_new();
+            let peer = task_cancel_new();
+            let finished = Cell::new(false);
+            let ticks = Cell::new(0);
+            let sample_tick = || {
+                ticks.set(ticks.get() + 10);
+                Some(ticks.get())
+            };
+            let worker = thread::current().id();
+            let pair = task_run_cancellable_pair_i64(
+                &reader,
+                async {
+                    let owner = task_completion(&reader).unwrap();
+                    capture.around(Work::Dispatch(READER), HOST, sample_tick, || {
+                        assert_eq!(owner.matches_current_task(), Some(true));
+                        assert_eq!(thread::current().id(), worker);
+                    });
+                    let _cleanup = Cleanup {
+                        capture: &capture, owner, worker, finished: &finished,
+                        cpu_ns: || if measure_cleanup { sample_tick() } else { None },
+                    };
+                    pending::<i64>().await
+                },
+                &peer,
+                async {
+                    let owner = task_completion(&reader).unwrap();
+                    let peer = task_completion(&peer).unwrap();
+                    capture.around(Work::Dispatch(PEER), HOST, sample_tick, || {
+                        assert_eq!(peer.matches_current_task(), Some(true));
+                        assert_eq!(owner.matches_current_task(), Some(false));
+                        assert!(!finished.get());
+                        assert!(task_cancel(&reader));
+                    });
+                    task_completion_wait(&owner).await;
+                    assert!(finished.get());
+                    19
+                },
+            ).unwrap();
+            assert_eq!((pair.first, pair.second), (None, Some(19)));
+
+            let trace = capture.0.into_inner().unwrap();
+            let cleanup: Vec<_> = trace.iter().filter_map(|event| match event {
+                Boundary::Enter { segment, work: Work::Cleanup(READER), .. } => Some(*segment),
+                _ => None,
+            }).collect();
+            assert_eq!(cleanup.len(), 1);
+            let ledger = replay(trace.iter().copied().chain(trace.iter().copied())).unwrap();
+            let own = ledger.observe(READER).own;
+            let measured = u128::from(measure_cleanup);
+            assert_eq!(own.known_cpu_ns, 10 + 10 * measured);
+            assert_eq!(own.measured_intervals, 1 + measured);
+            assert_eq!(own.unavailable_intervals, 1 - measured);
+            assert_eq!(own.exact_cpu_ns(), measure_cleanup.then_some(20));
+            assert_eq!(ledger.observe(PEER).own.exact_cpu_ns(), Some(10));
+
+            let incomplete = trace.into_iter().filter(|event|
+                !matches!(event, Boundary::Leave { segment, .. } if *segment == cleanup[0]));
+            assert!(matches!(replay(incomplete), Err(Error::LeaveMissing(segment)) if segment == cleanup[0]));
+        }
     }
 
     #[derive(Deserialize)]
