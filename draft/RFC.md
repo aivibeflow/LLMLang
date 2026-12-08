@@ -1423,6 +1423,7 @@ erDiagram
         text status
         hash toolchain_digest
         timestamp checked_at
+        record certificate "optional inline proof certificate"
     }
     VERSIONS ||--o{ BINDINGS : selects
     INTERFACES ||..o{ BINDINGS : "interface hash"
@@ -1883,12 +1884,26 @@ historical outcomes. Detailed diagnostics are available through verifier
 responses and workspace reports. Import and publication use the package
 tables. The obligation table describes what must be checked, not proof
 evidence. The package's only verification outcome history is
-`verification_runs`; receipts, certificates, and reports are not package
-contents, and imported run rows do not populate the proof cache. The proof
-cache and its artifacts stay outside the package.
+`verification_runs`. A run may carry an optional `certificate` object with
+a versioned ASCII `format` identifier and a `payload` of complete certificate
+bytes. For new runs, the local writer stores every produced and checked
+certificate strictly below 10,000 bytes, measured before framing or Base64 encoding. Omit the field
+by default if no certificate was produced or it meets or exceeds the
+cutoff. This is a writer default, not a schema or import limit. Preserve
+larger well-formed certificates when importing and re-exporting packages.
+Neither
+the run status nor the mere presence of a certificate discharges an
+obligation: re-derive the query, validate its premises, and check the
+certificate before reuse. Standalone proof artifacts, cache receipts, and
+reports stay outside the package. Imported run rows do not populate the
+proof cache with accepted results.
 
-The Protobuf field 6 formerly carried a report locator and is now
-reserved. Packages using that record must be migrated or republished
+In the adopting repository profile, `VerificationRunRecord.certificate`
+is Protobuf field 8; its nested `format` is string field 1 and `payload`
+is bytes field 2 (Base64 in ProtoJSON). The certificate is covered by the
+row's content hash but does not change the run ID formula. Existing rows
+without a certificate need no backfill. Protobuf field 6 formerly carried
+a report locator and is reserved. Packages using that record must be migrated or republished
 with regenerated run table indexes and snapshot identities. The
 `--migrate-v11-copy` operation on offline JSON server state verifies
 the old snapshot identities, normalizes run records, and rebuilds

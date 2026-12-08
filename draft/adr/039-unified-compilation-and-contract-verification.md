@@ -93,8 +93,9 @@ Validate the complete candidate SPG during `apply_change_set`. Evaluate
 verification for the exact revision in `verify_workspace` and
 `commit_workspace`. Reuse proofs only after matching the canonical query,
 checking the applicable premises, and validating the relevant toolchain
-path or rechecking the certificate. Run-history rows are not proof
-evidence. The cache remains outside the package.
+path or rechecking the certificate. A run status is not proof evidence.
+An optional small certificate attached to the run is usable only after
+rechecking against the exact query. The cache stays outside the package.
 [Proof cache rules](069-package-verification-run-history.md#proof-cache-outside-packages)
 Run proof search for unresolved obligations and evaluate process
 cases under their execution policy. Publication requires evidence for
