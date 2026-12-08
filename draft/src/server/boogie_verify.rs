@@ -122,6 +122,13 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
             }
         }
     }
+    for runtime_file in ["libhostfxr.so", "libcoreclr.so", "System.Private.CoreLib.dll"] {
+        if !files.iter().any(|path| path.file_name().is_some_and(|name| name == runtime_file)) {
+            return Err(super::ServerError::new(
+                "ToolError", format!("cannot identify Boogie's .NET runtime input {runtime_file}"),
+            ));
+        }
+    }
     let solver = super::z3_solver::Solver::spawn()?;
     let solver = solver.fingerprint.as_ref().ok_or_else(|| {
         super::ServerError::new("ToolError", "cannot fingerprint Boogie's Z3 toolchain")
