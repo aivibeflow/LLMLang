@@ -346,7 +346,12 @@ publishes balances 4 and 9 with the second entry. The mismatched credit
 refuses publication and the next tuple read returns the prior balances
 and journal together. A tuple containing a borrowed field is rejected at
 authoring. The native C client checks both outcomes after fresh import
-at O0 and O3.
+at O0 and O3. The same exact runtime profile can return a copied
+`U64` balance from a bounded read. The C caller sees 7 after the
+candidate publishes and 4 after a mismatched journal credit rolls it
+back. Authoring rejects a borrowed projection, a signed field used
+as the unsigned result, and an unsupported function postcondition without
+advancing the workspace revision.
 
 ## C08. Implement ordered parent subobjects
 

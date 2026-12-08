@@ -97,6 +97,31 @@ def sequence_body(domain, ledger):
     }}'''
 
 
+def scalar_balance_body(domain, ledger):
+    return f"""{{
+        match region_admit("{domain}", "{ledger}", record::{PACKAGE}::Ledger {{
+            source: record::{PACKAGE}::Account {{ balance: 9u64 }},
+            destination: record::{PACKAGE}::Account {{ balance: 4u64 }},
+            journal: record::{PACKAGE}::Journal {{ entries: 0i64, debit: 0u64, credit: 0u64 }},
+            amount: 3u64,
+            journal_credit: if inject_failure {{ 0u64 }} else {{ 3u64 }},
+        }}, [("source", "source"), ("destination", "destination"), ("journal", "journal")]) {{
+            Some(mut region) => {{
+                region_update(&mut region, 1i64, |draft, entries| {{
+                    draft.source.balance = draft.source.balance - draft.amount;
+                    draft.destination.balance = draft.destination.balance + draft.amount;
+                    draft.journal.entries = entries;
+                    draft.journal.debit = draft.amount;
+                    draft.journal.credit = draft.journal_credit;
+                    true
+                }});
+                region_read(&region, |view| view.destination.balance)
+            }},
+            None => 0u64,
+        }}
+    }}"""
+
+
 def check_exact_managed_transfer(executable, root):
     from native_build_e2e import read_package
 
@@ -130,6 +155,30 @@ def check_exact_managed_transfer(executable, root):
             workspace["workspace_id"], contract["revision"], "borrowed-tuple-field", [escaping],
         ), succeeds=False)
         assert "runtime managed reads require an inline field projection" in rejected["message"], rejected
+        scalar = {"op": "put_function", "id": "scalar_balance", "signature": "(inject_failure: Bool) -> U64",
+                  "provided_contract": ids["plain"], "canonical_body": scalar_balance_body(ids["domain"], ids["ledger_type"]),
+                  **target}
+        view = {"workspace_id": workspace["workspace_id"]}
+        before_refusals = client.call("inspect_workspace", view)
+        for key, bad_path, diagnostic in (
+            ("escaping-scalar", "&view.destination.balance", "runtime managed reads require an inline field projection"),
+            ("signed-scalar", "view.journal.entries", "expected `u64`, found `i64`"),
+        ):
+            bad = {**scalar, "canonical_body": scalar["canonical_body"].replace("view.destination.balance", bad_path)}
+            refused = client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], contract["revision"], key, [bad],
+            ), succeeds=False)
+            assert diagnostic in refused["message"], refused
+        refused = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], contract["revision"], "unproved-scalar", [
+                {"op": "put_contract", "id": "unproved", "rules": [
+                    {"kind": "ensures", "predicate": "result == 7"},
+                ]},
+                {**scalar, "provided_contract": local("unproved")},
+            ],
+        ), succeeds=False)
+        assert "exact-layout function proof rules require a supported body" in refused["message"], refused
+        assert client.call("inspect_workspace", view) == before_refusals
         authored = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], contract["revision"], "limited-transfer", [
                 {"op": "put_function", "id": "limited", "provided_contract": ids["plain"], **target,
@@ -147,6 +196,12 @@ def check_exact_managed_transfer(executable, root):
                  "expected_implementation": None, **target},
                 {"op": "put_export", "interface": local("sequence_api"),
                  "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_sequence"}},
+                scalar,
+                {"op": "put_interface", "id": "scalar_api", "name": "transfer_balance", "public_contract": ids["plain"]},
+                {"op": "bind", "interface": local("scalar_api"), "implementation": local("scalar_balance"),
+                 "expected_implementation": None, **target},
+                {"op": "put_export", "interface": local("scalar_api"),
+                 "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_balance"}},
             ],
         ))
         proof = client.call("verify_workspace", scope(authored))["report"]
@@ -154,7 +209,7 @@ def check_exact_managed_transfer(executable, root):
         compatibility = proof["report"]["state_compatibility_checks"]
         deferred = {row["contract_hash"] for row in compatibility if row["status"] == "DEFERRED"}
         assert deferred == {ids["domain"], limit, sequence}, compatibility
-        limited, repeated = (authored["identities"][key] for key in ("limited", "sequence"))
+        limited, repeated, balance = (authored["identities"][key] for key in ("limited", "sequence", "scalar_balance"))
         committed = client.call("commit_workspace", scope(authored))
 
     source = root / "exact-managed-transfer.c"
@@ -186,6 +241,9 @@ int main(void)
     assert(rollback.llmlang_field_status == 4 && rollback.llmlang_field_entries == 1);
     assert(rollback.llmlang_field_source == 6 && rollback.llmlang_field_destination == 7);
     assert(rollback.llmlang_field_debit == 3 && rollback.llmlang_field_credit == 3);
+
+    assert(llmlang_c_managed_transfer_balance(false) == 7);
+    assert(llmlang_c_managed_transfer_balance(true) == 4);
 }
 ''', encoding="utf-8")
     package = Path(committed["package_path"])
@@ -194,7 +252,7 @@ int main(void)
         imported = client.call("import_package", {"path": committed["package_path"]})
         snapshot = imported["snapshot_id"]
         assert snapshot == committed["snapshot_id"], imported
-        for implementation, domain in ((limited, limit), (repeated, sequence)):
+        for implementation, domain in ((limited, limit), (repeated, sequence), (balance, ids["domain"])):
             row = read_object(client, f"llmlang://snapshot/{snapshot}/object/functions/{implementation}")
             assert {edge["uri"].rsplit("/object/", 1)[-1] for edge in row["outgoing"]} >= {
                 f"contracts/{domain}", f'structure_types/{ids["ledger_type"]}',

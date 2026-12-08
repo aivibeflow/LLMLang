@@ -340,10 +340,12 @@ pub(crate) fn lower_exact_runtime(
             native_record::field_ident(parameter["name"].as_str().expect("parameter name"))
         })
         .collect::<Result<BTreeSet<_>>>()?;
-    let result = signature.typed["result"]["type_hash"]
-        .as_str()
-        .ok_or_else(|| validation("runtime managed result requires an owned exact record"))?;
-    check_exact_host_record(package, graph, result)?;
+    let result = &signature.typed["result"];
+    if let Some(pin) = result["type_hash"].as_str() {
+        check_exact_host_record(package, graph, pin)?;
+    } else if result != "U64" {
+        return Err(validation("runtime managed result requires U64 or an owned exact record"));
+    }
 
     #[derive(Default)]
     struct Attributes(bool);
