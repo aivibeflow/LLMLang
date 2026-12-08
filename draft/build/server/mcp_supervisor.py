@@ -6,8 +6,9 @@ client's daemon manager (ensure_daemon): the daemon is shared and detached,
 so several supervisor processes and direct HTTP bridges work against one
 catalog at the same time. Only the JSON state store is managed: the
 supervisor forces LLMLANG_STATE_STORE=json for every daemon and migration
-it starts, because the upgrade journal and the --migrate-vN-copy tooling
-are defined on JSON catalogs.
+it starts, and it refuses to adopt a live daemon whose endpoint does not
+identify the JSON store, because the upgrade journal and the
+--migrate-vN-copy tooling are defined on JSON catalogs.
 
 upgrade_server coordinates a multi-client upgrade.
 
@@ -57,9 +58,8 @@ import time
 import uuid
 
 from mcp_client import (MANAGED_DAEMONS, Client, DEFAULT_TIMEOUT, RpcError,
-                        SUPPORTED_VERSIONS, connect_http, connect_state_dir,
-                        ensure_daemon, endpoint_alive, read_endpoint,
-                        validate_timeout)
+                        SUPPORTED_VERSIONS, connect_http, ensure_daemon,
+                        endpoint_alive, read_endpoint, validate_timeout)
 
 # How long a starting supervisor waits for a foreign upgrade to release the
 # upgrade lock before giving up. A dance includes migration and a smoke
@@ -341,10 +341,17 @@ class Supervisor:
 
         Reuses a live endpoint when one serves the state directory (the
         daemon is shared with other supervisors and direct bridges) and
-        starts the release's binary as a detached daemon otherwise.
+        starts the release's binary as a detached daemon otherwise. The
+        supervisor holds the upgrade lock across every daemon start it
+        performs (startup recovery, a dance, and heal), so the manager's own
+        lock check is bypassed here; every other client is kept out of a
+        dance through that lock. An adopted or started daemon must serve the
+        JSON store: the supervisor refuses anything else.
         """
         binary = self.command(version, root)[0]
-        session = connect_state_dir(root, binary, timeout=DEFAULT_TIMEOUT)
+        url, token = ensure_daemon(root, binary, respect_upgrade_lock=False)
+        self.require_json_daemon(root)
+        session = connect_http(url, token=token, timeout=DEFAULT_TIMEOUT)
         try:
             child = session.__enter__()
             child.request("ping")
@@ -355,6 +362,43 @@ class Supervisor:
         self.connection = session
         self.child = child
         self.tools = [*[tool for tool in tools if tool["name"] != UPGRADE_TOOL["name"]], UPGRADE_TOOL]
+
+    def require_json_daemon(self, root):
+        """Refuse a live daemon the supervisor cannot manage.
+
+        The upgrade journal and the --migrate-vN-copy tooling are defined on
+        state.json catalogs, so every daemon this supervisor adopts must
+        serve the JSON store. The endpoint file names the daemon's store;
+        an endpoint without that field comes from a release that predates
+        store identification, and its store cannot be verified.
+        """
+        try:
+            endpoint = read_endpoint(root)
+        except (OSError, ValueError) as error:
+            raise UpgradeError(
+                "InvalidState",
+                "The daemon's endpoint file is unreadable, so its state store "
+                f"cannot be identified: {error}",
+            ) from None
+        store = endpoint.get("store")
+        if store is None:
+            raise UpgradeError(
+                "InvalidState",
+                "The live daemon's endpoint predates store identification, so "
+                "its state store cannot be verified. The supervisor requires a "
+                "json-store daemon because its upgrade journal and the "
+                "--migrate-vN-copy tooling are defined on state.json catalogs; "
+                "stop the daemon and let the supervisor start its own.",
+            )
+        if store != "json":
+            raise UpgradeError(
+                "InvalidState",
+                f"The live daemon serves the {store!r} state store. The "
+                "supervisor requires a json-store daemon because its upgrade "
+                "journal and the --migrate-vN-copy tooling are defined on "
+                "state.json catalogs; stop the daemon and let the supervisor "
+                "start its own.",
+            )
 
     def stop_child(self):
         session = self.connection
@@ -405,6 +449,11 @@ class Supervisor:
     def recover(self):
         pending = self.journal["pending"]
         if pending is not None:
+            # An interrupted dance can leave a live daemon serving the root,
+            # for example a crash after the replacement daemon started but
+            # before the journal recorded its outcome. Stop it before the
+            # directories move back so no daemon serves a renamed directory.
+            stop_daemon(self.root)
             self.restore_previous(self.operation_dir(pending))
             if not self.root.is_dir():
                 raise UpgradeError("RecoveryFailed", "The previous state directory is missing")
@@ -554,6 +603,12 @@ class Supervisor:
         except Exception as error:
             self.stop_child()
             try:
+                # A dance can fail after the replacement daemon already
+                # serves the new directory; stop it before the directories
+                # move back so no daemon serves a renamed directory. Other
+                # managers cannot restart it meanwhile: they hold no upgrade
+                # lock, and their managers refuse a locked state directory.
+                stop_daemon(self.root)
                 self.restore_previous(work)
                 if not self.root.is_dir():
                     raise UpgradeError("RecoveryFailed", "The previous state directory is missing")
@@ -614,8 +669,9 @@ class Supervisor:
         supervisor's heal) is never racing the restart, then reconnects
         through ensure_daemon. A failed attempt leaves the connection
         dropped, so the next request simply retries the heal. Returns False
-        when an upgrade owns the lock, a dance is pending, or the reconnect
-        fails.
+        when an upgrade owns the lock, a dance is pending, the reconnect
+        fails, or the state directory cannot be adopted (for example an
+        endpoint that does not identify the JSON store).
         """
         try:
             self.acquire_upgrade(0)
@@ -628,7 +684,7 @@ class Supervisor:
             self.stop_child()
             self.start_child(journal["version"], self.root)
             return True
-        except (OSError, ValueError, KeyError, RpcError):
+        except (OSError, ValueError, KeyError, RpcError, UpgradeError):
             return False
         finally:
             self.release_upgrade()

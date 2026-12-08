@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import tempfile
 
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, scope, server, shutdown_suite_daemons
 from libc_fixtures import export, publish_package
 from run_timing import scenario
 from stdlib_io_packages import FILTER_BODY, filter_declarations, iter_declarations, next_declarations
@@ -90,8 +90,11 @@ def main():
     executable = args.server.resolve()
     with tempfile.TemporaryDirectory() as state:
         root = Path(state)
-        with server(executable, root / "author") as client:
-            scenario(check_filter, client, executable, root)
+        try:
+            with server(executable, root / "author") as client:
+                scenario(check_filter, client, executable, root)
+        finally:
+            shutdown_suite_daemons()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-use crate::{parse_message, Adapter, Session, SUPPORTED_VERSIONS};
+use crate::{parse_message, Adapter, Session, StateStore, SUPPORTED_VERSIONS};
 use axum::body::to_bytes;
 use axum::extract::{FromRequest, Request, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
@@ -93,13 +93,14 @@ struct HttpSession {
 /// it without parsing log output. The file holds one JSON object:
 ///
 /// ```json
-/// {"url": "http://<address>/mcp", "pid": 12345, "token": "..." }
+/// {"url": "http://<address>/mcp", "pid": 12345, "store": "json", "token": "..." }
 /// ```
 ///
 /// `url` is the HTTP endpoint of the bound listener, `pid` is the daemon's
-/// process ID, and `token` carries the raw `LLMLANG_MCP_TOKEN` value, or
-/// `null` when the daemon runs without a token. The token is captured before
-/// the variable is removed from the environment.
+/// process ID, `store` names the state store the daemon serves (`memory`,
+/// `json`, or `sqlite`), and `token` carries the raw `LLMLANG_MCP_TOKEN`
+/// value, or `null` when the daemon runs without a token. The token is
+/// captured before the variable is removed from the environment.
 ///
 /// # Contract
 ///
@@ -115,8 +116,13 @@ struct HttpSession {
 /// liveness from `pid` or by connecting to `url`, and the next startup
 /// replaces the file. During graceful shutdown the daemon removes the file on
 /// a best-effort basis.
-fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>) -> io::Result<()> {
-    let payload = json!({"url": url, "pid": process::id(), "token": token});
+fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
+    let store = match store {
+        StateStore::Memory => "memory",
+        StateStore::Json => "json",
+        StateStore::Sqlite => "sqlite",
+    };
+    let payload = json!({"url": url, "pid": process::id(), "store": store, "token": token});
     let payload = serde_json::to_vec(&payload)
         .map_err(|error| io::Error::other(format!("cannot serialize the endpoint file: {error}")))?;
     let temporary = path.with_file_name(format!("{ENDPOINT_FILE}.tmp.{}", process::id()));
@@ -142,7 +148,12 @@ fn remove_endpoint_file(path: &Path) {
     let _ = fs::remove_file(path);
 }
 
-pub(crate) fn serve(adapter: Adapter, address: SocketAddr, state_dir: &Path) -> Result<(), String> {
+pub(crate) fn serve(
+    adapter: Adapter,
+    address: SocketAddr,
+    state_dir: &Path,
+    store: StateStore,
+) -> Result<(), String> {
     let token = env::var("LLMLANG_MCP_TOKEN").map_err(|_| "--daemon requires LLMLANG_MCP_TOKEN")?;
     if token.is_empty() || !token.bytes().all(|byte| byte.is_ascii_graphic()) {
         return Err("LLMLANG_MCP_TOKEN must contain only visible ASCII characters".into());
@@ -190,6 +201,7 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr, state_dir: &Path) -> 
                 &endpoint_path,
                 &format!("http://{local_addr}/mcp"),
                 Some(endpoint_token.as_str()),
+                store,
             )
             .map_err(|error| {
                 io::Error::other(format!("cannot write {}: {error}", endpoint_path.display()))
@@ -500,11 +512,13 @@ mod tests {
     fn endpoint_file_holds_json_with_owner_only_permissions() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
-        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret")).unwrap();
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret"), StateStore::Json)
+            .unwrap();
 
         let endpoint = read_endpoint(&path);
         assert_eq!(endpoint["url"], "http://127.0.0.1:8765/mcp");
         assert_eq!(endpoint["pid"], json!(process::id()));
+        assert_eq!(endpoint["store"], "json");
         assert_eq!(endpoint["token"], "secret");
 
         let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
@@ -514,10 +528,24 @@ mod tests {
     }
 
     #[test]
+    fn endpoint_file_records_each_state_store_label() {
+        let directory = tempfile::tempdir().unwrap();
+        for (store, label) in [
+            (StateStore::Memory, "memory"),
+            (StateStore::Json, "json"),
+            (StateStore::Sqlite, "sqlite"),
+        ] {
+            let path = directory.path().join(ENDPOINT_FILE);
+            write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None, store).unwrap();
+            assert_eq!(read_endpoint(&path)["store"], label);
+        }
+    }
+
+    #[test]
     fn endpoint_file_without_token_records_null() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
-        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None).unwrap();
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None, StateStore::Memory).unwrap();
         assert_eq!(read_endpoint(&path)["token"], Value::Null);
     }
 
@@ -526,12 +554,14 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
         // A leftover file from a previous run.
-        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous")).unwrap();
+        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous"), StateStore::Json)
+            .unwrap();
 
-        write_endpoint_file(&path, "http://127.0.0.1:2/mcp", None).unwrap();
+        write_endpoint_file(&path, "http://127.0.0.1:2/mcp", None, StateStore::Memory).unwrap();
 
         let endpoint = read_endpoint(&path);
         assert_eq!(endpoint["url"], "http://127.0.0.1:2/mcp");
+        assert_eq!(endpoint["store"], "memory");
         assert_eq!(endpoint["token"], Value::Null);
         // No temporary files remain next to the replaced endpoint file.
         assert_eq!(directory_entries(directory.path()), vec![ENDPOINT_FILE]);
@@ -541,7 +571,7 @@ mod tests {
     fn endpoint_file_removal_is_best_effort() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
-        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None).unwrap();
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None, StateStore::Memory).unwrap();
 
         remove_endpoint_file(&path);
         assert!(!path.exists());

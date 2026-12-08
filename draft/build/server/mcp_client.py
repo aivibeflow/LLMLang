@@ -3,6 +3,7 @@ or bridge a stdio client to the daemon's HTTP endpoint."""
 
 import argparse
 from contextlib import contextmanager, suppress
+import fcntl
 import json
 import math
 import os
@@ -19,6 +20,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 SUPPORTED_VERSIONS = ("2025-11-25", "2025-06-18")
 DEFAULT_TIMEOUT = 180
+
+# How many times a manager whose cold-started daemon exited re-reads the
+# endpoint file while a concurrent manager's winning daemon publishes it.
+ENDPOINT_RACE_ATTEMPTS = 20
 
 # Daemons this process started, keyed by pid. The reaper thread polls each
 # handle so an exited daemon is reaped promptly and stops counting as alive
@@ -54,6 +59,16 @@ class RpcError(RuntimeError):
     def __init__(self, error):
         super().__init__(error["message"])
         self.error = error
+
+
+class UpgradeInProgress(RuntimeError):
+    """Another manager holds the state directory's cross-process upgrade lock.
+
+    An upgrade dance stops the daemon, copies the state directory, and swaps
+    directories under the lock, so ensure_daemon refuses to start a daemon
+    against, or adopt an endpoint of, a state directory whose lock is held:
+    such a daemon would race the directory swap or serve stale files.
+    """
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -217,7 +232,11 @@ def read_endpoint(state_dir):
 
     Returns:
         The endpoint object: a dict with a nonempty "url" string, a "pid"
-        integer above zero, and a "token" that is a string or None.
+        integer above zero, and a "token" that is a string or None. A "store"
+        string naming the daemon's state store ("memory", "json", or
+        "sqlite") is present on endpoints published by releases that identify
+        the store; the field may be absent on older endpoint files, and any
+        caller that needs it must treat a missing value as unknown.
 
     Raises:
         FileNotFoundError: the endpoint file does not exist.
@@ -229,7 +248,9 @@ def read_endpoint(state_dir):
     if (not isinstance(endpoint, dict)
             or not isinstance(endpoint.get("url"), str) or not endpoint["url"]
             or type(endpoint.get("pid")) is not int or endpoint["pid"] < 1
-            or not (endpoint.get("token") is None or isinstance(endpoint.get("token"), str))):
+            or not (endpoint.get("token") is None or isinstance(endpoint.get("token"), str))
+            or not (endpoint.get("store") is None
+                    or (isinstance(endpoint.get("store"), str) and endpoint["store"]))):
         raise ValueError(f"Malformed daemon endpoint file: {path}")
     return endpoint
 
@@ -289,7 +310,43 @@ def daemon_log_tail(path, limit=2048):
         return "<no daemon log>"
 
 
-def ensure_daemon(state_dir, server_bin, *, args=()):
+def upgrade_lock_path(state_dir):
+    """Return the path of a state directory's cross-process upgrade lock.
+
+    The MCP supervisor keeps its control directory next to the state
+    directory as `<state-dir>.upgrade` (with the state directory resolved)
+    and serializes its dances through `<control>/upgrade.lock`. Managers
+    reuse the same path so every client arbitrates against the same lock.
+    """
+    state_dir = Path(state_dir).resolve()
+    return state_dir.with_name(f".{state_dir.name}.upgrade") / "upgrade.lock"
+
+
+def check_upgrade_lock(state_dir):
+    """Raise UpgradeInProgress when another manager holds the upgrade lock.
+
+    The check is a non-blocking exclusive flock attempt on the lock file; it
+    never creates the file and releases the lock immediately, so a manager
+    that passes the check leaves no trace. A missing lock file means no
+    manager can hold the lock.
+    """
+    try:
+        lock = open(upgrade_lock_path(state_dir), "r")
+    except FileNotFoundError:
+        return
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise UpgradeInProgress(
+            "another manager is upgrading this state directory; the daemon "
+            "was neither started nor adopted because an upgrade dance owns "
+            "the upgrade lock"
+        ) from None
+    finally:
+        lock.close()
+
+
+def ensure_daemon(state_dir, server_bin, *, args=(), respect_upgrade_lock=True):
     """Ensure a daemon serves the state directory and return its connection data.
 
     Args:
@@ -300,6 +357,11 @@ def ensure_daemon(state_dir, server_bin, *, args=()):
             --state-dir, for example --state-store. They apply only when a
             daemon must be started; an already live endpoint is reused
             whatever arguments it was started with.
+        respect_upgrade_lock: raise UpgradeInProgress instead of starting or
+            adopting a daemon when another manager holds the state
+            directory's cross-process upgrade lock. Pass False only when the
+            caller itself holds that lock, as the MCP supervisor does across
+            every daemon start it performs.
 
     Returns:
         (url, token): the endpoint URL of a live daemon and its bearer token.
@@ -307,24 +369,39 @@ def ensure_daemon(state_dir, server_bin, *, args=()):
     Raises:
         ValueError: a daemon must be started but server_bin is empty, or the
             endpoint file is malformed.
+        UpgradeInProgress: respect_upgrade_lock is set and the state
+            directory's upgrade lock is held by another manager.
         TimeoutError: the started daemon published no endpoint file within
             15 seconds; the message ends with the tail of
             <state-dir>/server.log.
-        OSError: the started daemon exited before publishing its endpoint;
-            the message ends with the tail of <state-dir>/server.log.
+        OSError: the started daemon exited before publishing its endpoint
+            and no concurrent manager's daemon took over the state
+            directory; the message ends with the tail of
+            <state-dir>/server.log.
 
     An already live endpoint is reused as is; a daemon this process started
     is reaped before the liveness check so an exited daemon reads as dead.
-    A started daemon runs detached in its own session and deliberately
-    outlives this process; its output goes to <state-dir>/server.log. A
-    background reaper thread keeps polling the process handles of daemons
-    started here, because a zombie still answers os.kill(pid, 0) and a
-    long-lived manager would otherwise reuse a dead endpoint forever. The
-    bearer token is always freshly generated (secrets.token_urlsafe(32))
-    and passed to the daemon through its environment, so the manager knows
-    the value without trusting an inherited LLMLANG_MCP_TOKEN. The token is
-    never printed.
+    The upgrade lock is checked before the reuse and before the start, so a
+    manager never adopts an endpoint during a dance either. A started daemon
+    runs detached in its own session and deliberately outlives this process;
+    its output goes to <state-dir>/server.log. A background reaper thread
+    keeps polling the process handles of daemons started here, because a
+    zombie still answers os.kill(pid, 0) and a long-lived manager would
+    otherwise reuse a dead endpoint forever. The bearer token is always
+    freshly generated (secrets.token_urlsafe(32)) and passed to the daemon
+    through its environment, so the manager knows the value without trusting
+    an inherited LLMLANG_MCP_TOKEN. The token is never printed.
+
+    Two managers can cold-start daemons for the same empty state directory
+    at once. The server holds an exclusive lock per state directory, so the
+    losing daemon exits reporting the directory as already in use, while the
+    winner publishes its endpoint. When the started daemon exits, the
+    endpoint file is re-read a bounded number of times to adopt the winner
+    before the failure is reported.
     """
+    state_dir = Path(state_dir)
+    if respect_upgrade_lock:
+        check_upgrade_lock(state_dir)
     try:
         endpoint = read_endpoint(state_dir)
     except (FileNotFoundError, ValueError):
@@ -338,7 +415,6 @@ def ensure_daemon(state_dir, server_bin, *, args=()):
 
     if not server_bin:
         raise ValueError("a daemon must be started, but no server binary is set (--server PATH)")
-    state_dir = Path(state_dir)
     os.makedirs(state_dir, mode=0o700, exist_ok=True)
     log_path = state_dir / "server.log"
     token = secrets.token_urlsafe(32)
@@ -360,6 +436,18 @@ def ensure_daemon(state_dir, server_bin, *, args=()):
                 # deliberately as a detached process.
                 return endpoint["url"], endpoint["token"]
             if child.poll() is not None:
+                # A concurrent manager's daemon may have won the state
+                # directory lock ("already in use") and published its own
+                # endpoint. Re-read the endpoint a bounded number of times
+                # to adopt the winner before reporting this child's exit.
+                for _ in range(ENDPOINT_RACE_ATTEMPTS):
+                    try:
+                        endpoint = read_endpoint(state_dir)
+                    except (FileNotFoundError, ValueError):
+                        endpoint = None
+                    if endpoint is not None and endpoint_alive(endpoint):
+                        return endpoint["url"], endpoint["token"]
+                    time.sleep(0.1)
                 raise OSError(
                     f"daemon exited with status {child.returncode}: {daemon_log_tail(log_path)}")
             if time.monotonic() >= deadline:

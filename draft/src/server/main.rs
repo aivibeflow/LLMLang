@@ -928,6 +928,7 @@ fn run(options: Options) -> Result<(), String> {
         adapter,
         options.listen.unwrap_or(([127, 0, 0, 1], 8765).into()),
         state_dir,
+        options.state_store,
     )
 }
 

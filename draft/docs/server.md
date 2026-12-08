@@ -26,15 +26,18 @@ and artifact paths are local to the daemon.
 
 ### Discover the daemon endpoint
 
-When the daemon starts with an explicit `--state-dir PATH`, it writes
-`<state-dir>/endpoint` with owner-only mode `0600` and removes the file on
-graceful shutdown. The file holds one JSON object with the `url` of the
-MCP endpoint, the daemon's `pid`, and the raw bearer `token`. Launchers
-and clients read this file to discover a running daemon instead of
-hard-coding a URL and token, and the owner-only permissions keep the token
-private to the server OS user. Without an explicit `--state-dir` the
-daemon publishes no endpoint file, so hand `--url` and the token to
-clients directly.
+When the daemon starts, it publishes its connection details in its state
+working directory: with an explicit `--state-dir PATH`, the endpoint file is
+`<state-dir>/endpoint`. Without an explicit `--state-dir` the daemon still
+runs in a private temporary directory and publishes the same file there;
+this is harmless because the directory disappears with the process, so hand
+`--url` and the token to clients directly in that case. The file has
+owner-only mode `0600` and is removed on graceful shutdown. It holds one
+JSON object with the `url` of the MCP endpoint, the daemon's `pid`, the
+`store` the daemon serves (`memory`, `json`, or `sqlite`), and the raw
+bearer `token`. Launchers and clients read this file to discover a running
+daemon instead of hard-coding a URL and token, and the owner-only
+permissions keep the token private to the server OS user.
 
 The server verifies scalar contracts with the Boogie and Z3 executables and
 checks floating-point and state obligations through a supervised Z3 SMT-LIB
@@ -143,6 +146,18 @@ because the upgrade journal and the `--migrate-vN-copy` tooling are
 defined on JSON catalogs. Several supervisors and HTTP bridges can serve
 one daemon at the same time.
 
+The supervisor serves daemon-capable initial releases only: a release
+whose daemon publishes the endpoint file and shares it through the bundled
+daemon manager. Older releases whose catalogs still use state formats 6
+through 11 do not satisfy this contract. Convert their catalogs offline
+with `--migrate-vN-copy` on a private copy ([offline state
+conversion](#offline-state-conversion)), place the converted directory at
+the state path, and hand the converted state to the supervisor under the
+current release. The supervisor refuses to adopt a live daemon whose
+endpoint file does not identify the JSON store, so start a state
+directory's daemons through the supervisor or the bundled client rather
+than by hand.
+
 ```sh
 python3 /path/to/LLMLang/draft/build/server/mcp_supervisor.py \
   --state-dir /path/to/private/llmlang-state \
@@ -158,9 +173,9 @@ that can open the state directory on its first managed launch.
 
 ```json
 {
-  "initial_version": "v8",
+  "initial_version": "v11",
   "releases": {
-    "v8": {"binary": "/opt/llmlang/v8/llmlang-server", "state_format": 8},
+    "v11": {"binary": "/opt/llmlang/v11/llmlang-server", "state_format": 11},
     "v12": {"binary": "/opt/llmlang/v12/llmlang-server", "state_format": 12}
   }
 }
@@ -183,51 +198,62 @@ dependency pins are preserved. Imported external directories stay at their
 existing paths. Managed packages under `--state-dir` receive new dumps
 and indexes.
 
-The supervisor pauses package operations, migrates a copy of the catalog,
-checks the new server through MCP, and activates it at the same
-`--state-dir` path. If startup fails before package operations resume,
-it restores the previous binary and directory. A supervisor restart recovers
-an interrupted switch from the adjacent upgrade journal. The retained backup
-contains the previous state and its verification history. An edited in-memory
-scalar workspace or an uncommitted edited native workspace blocks the upgrade.
+During the dance the supervisor serializes against every other manager
+through an exclusive flock on `<state-dir>.upgrade/upgrade.lock`, marks
+the operation pending in the adjacent upgrade journal, stops the shared
+daemon, migrates a copy of the catalog, checks the new server through MCP,
+and activates it at the same `--state-dir` path. If any step fails, it
+stops any daemon the dance started, restores the previous directory and
+release, and restarts their daemon. A supervisor restart recovers an
+interrupted switch from the journal the same way. The retained backup
+contains the previous state and its verification history. A format
+migration route is refused with `UnsavedWork` when any workspace of the
+daemon — including workspaces opened by clients that never connected
+through this supervisor — is edited but uncommitted. Same-format routes
+copy the catalog verbatim, so open workspaces survive them by construction
+and are not refused.
 
 Other clients of the same daemon observe the upgrade through their own
 transports and recover without operator action. While an upgrade is
 pending or running, another supervisor's `upgrade_server` call and its
 forwarded tool traffic report `UpgradeInProgress`, and a direct HTTP
 bridge sees the stopped daemon as connection errors surfaced as JSON-RPC
-`-32000`. After the new daemon activates, the next request from a
-connected client meets HTTP 404 for the lost session and the bundled
-transports re-initialize transparently. The cross-client guard refuses a
-migration route with `UnsavedWork` when any workspace of the daemon —
-including workspaces opened by clients that never connected through this
-supervisor — is edited but uncommitted; same-format routes copy the
-catalog verbatim and keep open workspaces.
+`-32000`. A manager that arrives during a dance is refused with
+`UpgradeInProgress` before it starts or adopts a daemon, because the dance
+holds the upgrade flock. After the new daemon activates, the next request
+from a connected client meets HTTP 404 for the lost session and the bundled
+transports re-initialize transparently.
 
-The current release migrates server state formats 6 through 11 to format
-12. Format 12 rewrites legacy dependency pins to their selected package
-versions.
-It preserves binding scopes and adds empty function target columns for formats
-earlier than v10. Migration from v9 gives the Linux syscall implementations
-and the raw syscall primitive Linux x86-64 scopes. Format 11 writes textual
-package hashes as 64 lowercase hex digits. Migration updates references and
-dependency pins, rebuilds managed packages and invalidates old verification
-evidence. The result maps old snapshot IDs to new snapshot IDs.
+### Offline state conversion
+
+The current release converts an offline copy of a state directory from
+formats 6 through 11 to format 12 with
+`llmlang-server --state-store json --state-dir PATH --migrate-vN-copy`.
+Format 12 rewrites legacy dependency pins to their selected package
+versions. It preserves binding scopes and adds empty function target
+columns for formats earlier than v10. Migration from v9 gives the Linux
+syscall implementations and the raw syscall primitive Linux x86-64 scopes.
+Format 11 writes textual package hashes as 64 lowercase hex digits.
+Conversion updates references and dependency pins, rebuilds managed
+packages, and invalidates old verification evidence. The command prints
+the new snapshot IDs as JSON; update exact snapshot references from that
+map.
 
 For v9 catalogs with the retired `UI8`, `UI16`, `UI32`, or `UI64`
-spellings, migration converts the affected packages and their dependency
+spellings, conversion converts the affected packages and their dependency
 components to language version `1.5.6.0.0`. It updates stored source and
 signatures, regenerates affected identities and call obligations, and
 preserves verification evidence for the original identities in the backup.
-Converted sources are validated against the current native profile before activation.
+Converted sources are validated against the current native profile before
+activation.
 
-Migration recognizes the exact v8 and v9 `0010-balance-transfer`
+Conversion recognizes the exact v8 and v9 `0010-balance-transfer`
 implementations by their archived identities and source digests. The
 converted entry point checks decimal arithmetic before computing it and
 writes the same ASCII report through the Linux byte-write boundary. A
 short write advances the slice, `EINTR` retries it, a negative result
 returns its positive errno, and zero progress returns `EIO`.
-The upgrade regression runs the original and migrated executables and
+The upgrade regression runs the original and converted executables and
 compares exit status, stdout, and stderr for successful transfers,
 insufficient funds, destination and parse overflow, and malformed input.
 

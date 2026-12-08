@@ -241,35 +241,30 @@ pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> sup
         "checks": checks, "boogie_source_sha256":format!("{:x}", Sha256::digest(source.as_bytes())),
         "timeout_seconds":TIMEOUT_SECONDS,
     });
-    let (boogie, z3) = (executable("BOOGIE", "boogie"), executable("Z3", "z3"));
-    if boogie.is_err() || z3.is_err() {
-        let missing = [
-            ("Boogie", "BOOGIE", "boogie", boogie.is_err()),
-            ("Z3", "Z3", "z3", z3.is_err()),
-        ]
-        .into_iter()
-        .filter(|(_, _, _, absent)| *absent)
-        .map(|(label, variable, name, _)| {
-            format!("{label} was not found through the {variable} environment variable or as {name} on PATH")
-        })
-        .collect::<Vec<_>>()
-        .join("; ");
-        return Ok(verdict(
-            report,
-            "ERROR",
-            &format!(
-                "{missing}; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; \
-                 install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` \
-                 and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does"
-            ),
-        ));
-    }
-    let (Ok(boogie), Ok(z3)) = (boogie, z3) else {
-        return Ok(verdict(
-            report,
-            "ERROR",
-            "Boogie and Z3 executables are required",
-        ));
+    let (boogie, z3) = match (executable("BOOGIE", "boogie"), executable("Z3", "z3")) {
+        (Ok(boogie), Ok(z3)) => (boogie, z3),
+        (boogie, z3) => {
+            let missing = [
+                ("Boogie", "BOOGIE", "boogie", boogie.is_err()),
+                ("Z3", "Z3", "z3", z3.is_err()),
+            ]
+            .into_iter()
+            .filter(|(_, _, _, absent)| *absent)
+            .map(|(label, variable, name, _)| {
+                format!("{label} was not found through the {variable} environment variable or as {name} on PATH")
+            })
+            .collect::<Vec<_>>()
+            .join("; ");
+            return Ok(verdict(
+                report,
+                "ERROR",
+                &format!(
+                    "{missing}; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; \
+                     install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` \
+                     and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does"
+                ),
+            ));
+        }
     };
     let mut tools = Map::new();
     for (label, path) in [("Boogie", &boogie), ("Z3", &z3)] {

@@ -66,6 +66,10 @@ def wait_endpoint_gone(state, timeout=10):
 def exercise(executable, state):
     state_args = ["--state-dir", state]
     with daemon(executable, *state_args) as (url, token):
+        # The endpoint file identifies the daemon's state store alongside the
+        # connection details.
+        endpoint = read_endpoint(state)
+        assert endpoint["store"] == "memory", endpoint
         env = {**os.environ, "LLMLANG_MCP_TOKEN": token}
         headers = {
             "Authorization": f"Bearer {token}",
@@ -167,6 +171,7 @@ def check_manager(executable, state):
     first = read_endpoint(state)
     assert endpoint_alive(first), first
     assert first["token"], first
+    assert first["store"] == "memory", first
     assert first["token"] not in result.stdout + result.stderr, "The token must never be printed"
     assert json.loads(result.stdout) == {}, result.stdout
 
@@ -187,6 +192,15 @@ def check_manager(executable, state):
     os.kill(second["pid"], signal.SIGTERM)
     wait_endpoint_gone(state)
     wait_gone(second["pid"])
+
+    # Older daemons publish no store field; the endpoint reader must accept
+    # such a file and surface url, pid, and token unchanged.
+    legacy = {"url": "http://127.0.0.1:9/mcp", "pid": os.getpid(), "token": None}
+    (state / "endpoint").write_text(json.dumps(legacy))
+    try:
+        assert read_endpoint(state) == legacy
+    finally:
+        (state / "endpoint").unlink(missing_ok=True)
 
 
 def check_reconnect(executable, state):
@@ -264,6 +278,7 @@ def check_reconnect(executable, state):
 def check_persistent_restart(executable, state, store):
     args = ["--state-store", store, "--state-dir", state]
     with daemon(executable, *args) as (url, token), connect_http(url, token=token, timeout=5) as client:
+        assert read_endpoint(state)["store"] == store
         created = client.call_tool(
             "create_package", {"name": "durable", "language_version": "0.1.0.0.0"}
         )["structuredContent"]

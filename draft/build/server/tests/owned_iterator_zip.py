@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from libc_fixtures import export, publish_package
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, scope, server, shutdown_suite_daemons
 from run_timing import scenario
 from stdlib_io_packages import ZIP_BODY, iter_declarations, next_declarations, zip_declarations
 
@@ -60,8 +60,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory() as state, server(args.server.resolve(), state) as client:
-        scenario(check_zip, client)
+    with tempfile.TemporaryDirectory() as state:
+        try:
+            with server(args.server.resolve(), state) as client:
+                scenario(check_zip, client)
+        finally:
+            shutdown_suite_daemons()
 
 
 if __name__ == "__main__":

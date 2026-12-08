@@ -165,7 +165,8 @@ Pass `--state-dir PATH --server BIN` instead of `--url` to let the client
 manage the daemon: it reuses the live endpoint discovered through the
 state directory's endpoint file or starts a detached daemon from BIN whose
 output goes to `<state-dir>/server.log`. The endpoint file records the
-URL, process ID, and token with owner-only mode `0600`.
+URL, process ID, state store (`memory`, `json`, or `sqlite`), and token
+with owner-only mode `0600`.
 [Endpoint discovery](../../docs/server.md#discover-the-daemon-endpoint)
 
 Each invocation opens its own MCP session on the same daemon. For related
@@ -1343,18 +1344,20 @@ under `<state-dir>/artifacts/`. Package directories are read-only during
 import and build.
 
 The checked-in packages use repository profile `llmlang.spg.tables.v15`.
-The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) migrates JSON
-state formats 6 through 11 and returns the old-to-new snapshot ID map.
-State format 12 uses dependency versions. For a standalone server, run
-`llmlang-server --state-store json --state-dir PATH --migrate-v11-copy` on a
-private offline copy of a v11 state directory to convert legacy snapshot
-dependency pins. The command rewrites
-the copied catalog and managed packages. For standalone v10 package
-directories, import them with a v10 server in dependency order and place
-copies under `<state-dir>/packages/<name>/<version>/` before migrating the
-offline copy. The command returns the new snapshot IDs as JSON.
-The same command updates older verification run rows in an offline copy
-of a catalog with version-pinned dependencies.
+The [MCP supervisor](../../docs/server.md#upgrade-through-mcp) manages
+daemon-capable releases only: a release whose daemon publishes the
+endpoint file and shares it through the bundled daemon manager. Convert a
+JSON catalog of formats 6 through 11 offline before handing the state
+directory to the supervisor. For example, run
+`llmlang-server --state-store json --state-dir PATH --migrate-v11-copy` on
+a private offline copy of a v11 state directory to convert legacy snapshot
+dependency pins. The command rewrites the copied catalog and managed
+packages. State format 12 uses dependency versions. For standalone v10
+package directories, import them with a v10 server in dependency order and
+place copies under `<state-dir>/packages/<name>/<version>/` before
+migrating the offline copy. The command returns the new snapshot IDs as
+JSON. The same command updates older verification run rows in an offline
+copy of a catalog with version-pinned dependencies.
 
 The native backend collects built-in calls while lowering reachable functions.
 A parameterless entry point reaching `builtin__syscall` can use a Linux
@@ -1530,13 +1533,17 @@ resolution. Compiling the generated header with packed records is rejected
 by its layout assertions. Calls using `int`, `size_t` and `ssize_t`
 exercise negative values and the unsigned upper bound.
 
-For an upgrade test, provide the previous executable, the current executable,
-and the `draft` directory from the previous source checkout. Pass
-`--old-format 6`, `--old-format 7`, or `--old-format 9` for the respective
-fixtures. The default is v8. For the retired unsigned spelling scenario,
-use the executable and fixtures from `dbc3c978` with `--old-format 9 --ui-era`.
+For an upgrade test, provide a daemon-capable executable for the previous
+release, the current executable, and the previous checkout's `draft`
+directory. The suite seeds the catalog through the bundled daemon manager,
+so the previous release must publish the endpoint file. Pass
+`--old-format 11` for the daemon-era route (the default); earlier formats
+migrate offline with `--migrate-vN-copy` and do not seed this suite. When
+no separate previous build is available, pass the current executable and
+the repository's `draft` directory for both positions.
 
 ```sh
 python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \
-  /path/to/v8/llmlang-server draft/build/server/target/debug/llmlang-server /path/to/v8/draft
+  draft/build/server/target/debug/llmlang-server \
+  draft/build/server/target/debug/llmlang-server draft
 ```
