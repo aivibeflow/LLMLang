@@ -13,10 +13,10 @@ from local_tasks_target import bind, function
 from mcp_e2e import apply_request, local, scope, server
 
 
-def author(client, builtin, name, loop_body):
+def author(client, builtin, name, loop_body, version="1"):
     workspace = client.call("create_package", {"name": name, "language_version": EDITION})
     change = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
-        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "set_version", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
         function("countdown", "() -> I64 effects(suspends)", loop_body), *bind("countdown"),
@@ -87,6 +87,13 @@ def generated_policy(capture):
     return [(policy, int(quantum.replace("_", "")) if quantum else None) for policy, quantum in launches]
 
 
+def generated_checkpoints(capture):
+    return re.findall(
+        r"crate\s*::\s*__llmlang_local_tasks\s*::\s*checked_cpu_checkpoint\s*\(",
+        capture.read_text(encoding="utf-8"),
+    )
+
+
 def check_pinned_heavy_loop(executable, root):
     countdown = """{
         let mut remaining: U64 = 2_000_000u64;
@@ -102,6 +109,19 @@ def check_pinned_heavy_loop(executable, root):
         }
         19i64
     }"""
+    two_loops = """{
+        let mut first: U64 = 0u64;
+        while first < 1u64 {
+            first = first + 1u64;
+        }
+        let mut second: U64 = 2_000_000u64;
+        while second > 0u64 {
+            second = second - 1u64;
+        }
+        19i64
+    }"""
+    # Same qualified export, with an independently committed body mutation.
+    changed_second = two_loops.replace("second - 1u64", "second - 2u64")
     wider_step = """{
         let mut counter: U64 = 0u64;
         while counter < 32u64 {
@@ -123,9 +143,12 @@ def check_pinned_heavy_loop(executable, root):
         builtin = publish(client.call, pinned_fiber=True)
         admitted = author(client, builtin, "checked_loop", countdown)
         ascending = author(client, builtin, "ascending_loop", count_up)
+        phases = author(client, builtin, "phases", two_loops)
+        changed = author(client, builtin, "phases", changed_second, version="2")
+        assert phases["snapshot_id"] != changed["snapshot_id"]
         stride = author(client, builtin, "stride_loop", wider_step)
         rejected = author(client, builtin, "borrowed_loop", borrowed)
-        for snapshot in (builtin, admitted, ascending, stride, rejected):
+        for snapshot in (builtin, admitted, ascending, phases, changed, stride, rejected):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
 
@@ -192,11 +215,7 @@ def check_pinned_heavy_loop(executable, root):
                 })
                 assert generated_policy(capture) == [expected]
                 assert generated_quantum(capture) == []
-                inserted_checkpoint = re.search(
-                    r"crate\s*::\s*__llmlang_local_tasks\s*::\s*checked_cpu_checkpoint\s*\(",
-                    capture.read_text(encoding="utf-8"),
-                )
-                assert bool(inserted_checkpoint) == (name != "fifo")
+                assert len(generated_checkpoints(capture)) == (0 if name == "fifo" else 1)
                 assert selected["artifact"] not in artifacts
                 artifacts.add(selected["artifact"])
                 assert subprocess.run([selected["artifact"]], timeout=10).returncode == status
@@ -215,6 +234,25 @@ def check_pinned_heavy_loop(executable, root):
                 **args, "snapshot_id": stride["snapshot_id"], "pinned_heavy_loop": "stride_loop.countdown",
             }, succeeds=False)
             assert "unsupported pinned heavy loop shape" in refusal["message"], refusal
+
+            phases_args = {**args, "pinned_heavy_loop": "phases.countdown"}
+            rotating_phases = client.call("build_package", {**phases_args, "snapshot_id": phases["snapshot_id"]})
+            assert rotating_phases["snapshot_id"] == phases["snapshot_id"]
+            assert len(generated_checkpoints(capture)) == 2
+            phases_artifact = Path(rotating_phases["artifact"])
+            phases_image = phases_artifact.read_bytes()
+            # The first loop stops at 1 and cannot call the clock checkpoint.
+            # The ordinary peer must run during the second loop.
+            subprocess.run([rotating_phases["artifact"]], check=True, timeout=10)
+
+            ordinary_changed = client.call("build_package", {**args, "snapshot_id": changed["snapshot_id"]})
+            assert not generated_checkpoints(capture)
+            assert subprocess.run([ordinary_changed["artifact"]], timeout=10).returncode == 1
+            refusal = client.call("build_package", {
+                **phases_args, "snapshot_id": changed["snapshot_id"],
+            }, succeeds=False)
+            assert "unsupported pinned heavy loop shape" in refusal["message"], refusal
+            assert phases_artifact.read_bytes() == phases_image
 
             args["snapshot_id"] = rejected["snapshot_id"]
             ordinary = client.call("build_package", args)
