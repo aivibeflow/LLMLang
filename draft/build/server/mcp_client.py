@@ -270,7 +270,8 @@ def read_endpoint(state_dir):
         string naming the daemon's state store ("memory", "json", or
         "sqlite") is present on endpoints published by releases that identify
         the store; the field may be absent on older endpoint files, and any
-        caller that needs it must treat a missing value as unknown.
+        caller that needs it must treat a missing value as unknown. New endpoints
+        identify the process instance with "boot_id" and "process_start_ticks".
 
     Raises:
         FileNotFoundError: the endpoint file does not exist.
@@ -286,7 +287,28 @@ def read_endpoint(state_dir):
             or not (endpoint.get("store") is None
                     or (isinstance(endpoint.get("store"), str) and endpoint["store"]))):
         raise ValueError(f"Malformed daemon endpoint file: {path}")
+    if ("process_start_ticks" in endpoint and
+            (type(endpoint["process_start_ticks"]) is not int or endpoint["process_start_ticks"] < 0)):
+        raise ValueError(f"Malformed daemon endpoint file: {path}")
+    if "boot_id" in endpoint and (not isinstance(endpoint["boot_id"], str) or not endpoint["boot_id"]):
+        raise ValueError(f"Malformed daemon endpoint file: {path}")
     return endpoint
+
+
+def endpoint_process_identified(endpoint):
+    return "process_start_ticks" in endpoint and "boot_id" in endpoint
+
+
+def endpoint_process_matches(endpoint):
+    """Match the Linux process incarnation recorded at daemon startup."""
+    try:
+        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        fields = Path(f"/proc/{endpoint['pid']}/stat").read_bytes().rpartition(b") ")[2].split()
+        # The suffix starts at field 3 (state); starttime is field 22.
+        return (boot_id == endpoint["boot_id"] and int(fields[19]) == endpoint["process_start_ticks"]
+                and fields[0] not in {b"Z", b"X"})
+    except (OSError, ValueError, IndexError):
+        return False
 
 
 def endpoint_alive(endpoint):
@@ -310,6 +332,8 @@ def endpoint_alive(endpoint):
     pid = endpoint.get("pid")
     if type(pid) is not int or pid < 1 or not endpoint.get("url"):
         return False
+    if endpoint_process_identified(endpoint):
+        return endpoint_process_matches(endpoint)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

@@ -84,6 +84,24 @@ struct HttpSession {
     last_used: Instant,
 }
 
+fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
+    // The parenthesized process name can itself contain spaces and parentheses.
+    let ticks = stat
+        .iter()
+        .rposition(|&byte| byte == b')')
+        .and_then(|end| {
+            stat[end + 1..]
+                .split(|byte| byte.is_ascii_whitespace())
+                .filter(|field| !field.is_empty())
+                .nth(19) // Field 22, counting from the state at field 3.
+        })
+        .and_then(|field| std::str::from_utf8(field).ok())
+        .and_then(|field| field.parse().ok());
+    ticks.ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidData, "invalid process start time in /proc/self/stat")
+    })
+}
+
 /// Publishes the daemon's connection details in the state directory.
 ///
 /// # Purpose
@@ -93,13 +111,18 @@ struct HttpSession {
 /// it without parsing log output. The file holds one JSON object:
 ///
 /// ```json
-/// {"url": "http://<address>/mcp", "pid": 12345, "store": "json", "token": "..." }
+/// {
+///   "url": "http://<address>/mcp", "pid": 12345, "process_start_ticks": 23456,
+///   "boot_id": "de305d54-75b4-431b-adb2-eb6b9e546014", "store": "json", "token": "..."
+/// }
 /// ```
 ///
 /// `url` is the HTTP endpoint of the bound listener, `pid` is the daemon's
-/// process ID, `store` names the state store the daemon serves (`memory`,
-/// `json`, or `sqlite`), and `token` carries the raw `LLMLANG_MCP_TOKEN`
-/// value, or `null` when the daemon runs without a token. The token is
+/// process ID, `process_start_ticks` identifies its start time in Linux clock
+/// ticks since boot, and `boot_id` is the Linux kernel boot identifier.
+/// `store` names the state store the daemon serves (`memory`, `json`, or
+/// `sqlite`). The `token` carries the raw `LLMLANG_MCP_TOKEN` value or
+/// `null` when no token is supplied to the file writer. The token is
 /// captured before the variable is removed from the environment.
 ///
 /// # Contract
@@ -112,9 +135,9 @@ struct HttpSession {
 ///
 /// A file left behind by a previous run is simply overwritten on the next
 /// successful startup. If the daemon crashes without a graceful shutdown, the
-/// file stays behind as stale; this is acceptable, because clients determine
-/// liveness from `pid` or by connecting to `url`, and the next startup
-/// replaces the file. During graceful shutdown the daemon removes the file on
+/// file stays behind. The process ID, start time, and boot identifier let
+/// clients identify a stale endpoint, and the next startup replaces the file.
+/// During graceful shutdown the daemon removes the file on
 /// a best-effort basis.
 fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
     let store = match store {
@@ -122,7 +145,16 @@ fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: State
         StateStore::Json => "json",
         StateStore::Sqlite => "sqlite",
     };
-    let payload = json!({"url": url, "pid": process::id(), "store": store, "token": token});
+    let process_start_ticks = process_start_ticks(&fs::read("/proc/self/stat")?)?;
+    let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id")?;
+    let payload = json!({
+        "url": url,
+        "pid": process::id(),
+        "process_start_ticks": process_start_ticks,
+        "boot_id": boot_id.trim(),
+        "store": store,
+        "token": token,
+    });
     let payload = serde_json::to_vec(&payload)
         .map_err(|error| io::Error::other(format!("cannot serialize the endpoint file: {error}")))?;
     let temporary = path.with_file_name(format!("{ENDPOINT_FILE}.tmp.{}", process::id()));
@@ -523,6 +555,13 @@ mod tests {
         let endpoint = read_endpoint(&path);
         assert_eq!(endpoint["url"], "http://127.0.0.1:8765/mcp");
         assert_eq!(endpoint["pid"], json!(process::id()));
+        let stat = fs::read("/proc/self/stat").unwrap();
+        assert_eq!(
+            endpoint["process_start_ticks"],
+            json!(process_start_ticks(&stat).unwrap())
+        );
+        let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id").unwrap();
+        assert_eq!(endpoint["boot_id"], boot_id.trim());
         assert_eq!(endpoint["store"], "json");
         assert_eq!(endpoint["token"], "secret");
 
@@ -530,6 +569,18 @@ mod tests {
         assert_eq!(mode, 0o600);
         // The temporary write file must be gone after the rename.
         assert_eq!(directory_entries(directory.path()), vec![ENDPOINT_FILE]);
+    }
+
+    #[test]
+    fn process_start_ticks_skips_the_parenthesized_name() {
+        let stat = b"123 (daemon ) with spaces) S 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 23456 23";
+        assert_eq!(process_start_ticks(stat).unwrap(), 23456);
+    }
+
+    #[test]
+    fn process_start_ticks_rejects_a_truncated_stat_record() {
+        let error = process_start_ticks(b"123 (daemon) S 4 5 6").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
     }
 
     #[test]

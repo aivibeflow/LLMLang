@@ -29,7 +29,7 @@ upgrade_server coordinates a multi-client upgrade.
    catalog verbatim, so open workspaces survive them by construction and
    are not refused.
 3. The dance: upgrade flock -> pending journal mark -> graceful daemon stop
-   (SIGTERM to the endpoint pid, waiting for the endpoint file to disappear)
+   (SIGTERM through a verified pidfd, waiting for the catalog lock to release)
    -> state directory copy -> optional --migrate-vN-copy on the copy ->
    smoke check on a candidate daemon -> directory swap -> a fresh daemon
    through ensure_daemon. Other supervisors refresh their connection when
@@ -57,7 +57,8 @@ import uuid
 
 from mcp_client import (MANAGED_DAEMONS, Client, DEFAULT_TIMEOUT, RpcError,
                         SUPPORTED_VERSIONS, connect_http, ensure_daemon,
-                        endpoint_alive, read_endpoint, validate_timeout)
+                        endpoint_alive, endpoint_process_identified, endpoint_process_matches,
+                        read_endpoint, validate_timeout)
 
 # How long a starting supervisor waits for a foreign upgrade to release the
 # upgrade lock before giving up. A dance includes migration and a smoke
@@ -246,59 +247,62 @@ def catalog_lock_released(state_dir):
 
 
 def stop_daemon(state_dir, *, timeout=30):
-    """Gracefully stop the daemon serving a state directory.
-
-    Wait for the daemon to release the catalog lock before returning, even
-    when it has already withdrawn its endpoint or has not yet published one.
-    Sends SIGTERM once a live endpoint is available, escalating to SIGKILL
-    after `timeout` seconds. A stale endpoint naming a stopped pid is removed.
-    """
+    """Signal the recorded daemon instance and wait for its catalog lock."""
     state_dir = Path(state_dir)
     deadline = time.monotonic() + timeout
-    while True:
+    while not catalog_lock_released(state_dir):
         try:
             endpoint = read_endpoint(state_dir)
         except (FileNotFoundError, ValueError):
             endpoint = None
-        if endpoint_alive(endpoint):
-            break
-        if catalog_lock_released(state_dir):
-            return
-        if time.monotonic() >= deadline:
-            raise TimeoutError(f"Catalog lock remained held without a live endpoint for {state_dir}")
-        time.sleep(0.05)
-
-    pid = endpoint["pid"]
-    try:
-        os.kill(pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    killed = False
-    while True:
-        child = MANAGED_DAEMONS.get(pid)
-        if child is not None:
-            child.poll()  # Reap an exited daemon this process started.
-        alive = endpoint_alive(endpoint)
-        if (not alive or not (state_dir / "endpoint").exists()) and catalog_lock_released(state_dir):
-            break
-        if time.monotonic() >= deadline:
-            if killed or not alive:
-                raise TimeoutError(f"Daemon {pid} did not release the catalog lock")
+        if endpoint is not None and endpoint_alive(endpoint):
+            if not endpoint_process_identified(endpoint):
+                raise UpgradeError("InvalidState", "Stop the legacy daemon manually before upgrading this catalog")
             try:
-                os.kill(pid, signal.SIGKILL)
+                pidfd = os.pidfd_open(endpoint["pid"])
             except ProcessLookupError:
                 pass
-            killed = True
-            deadline = time.monotonic() + 10
-            continue
+            except (AttributeError, OSError) as error:
+                raise UpgradeError("InvalidState", f"Cannot open the daemon pidfd: {error}") from None
+            else:
+                try:
+                    # Check after opening: every subsequent signal targets this handle,
+                    # even if the numeric PID is reassigned after the check.
+                    if endpoint_process_matches(endpoint):
+                        stop_daemon_process(state_dir, endpoint, pidfd, deadline)
+                        return
+                finally:
+                    os.close(pidfd)
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"Catalog lock remained held without a verified daemon endpoint for {state_dir}")
         time.sleep(0.05)
-    try:
-        endpoint = read_endpoint(state_dir)
-    except (FileNotFoundError, ValueError):
-        return
-    if endpoint.get("pid") == pid:
-        # A hard kill cannot withdraw the endpoint file; drop the stale one.
-        (state_dir / "endpoint").unlink(missing_ok=True)
+
+
+def stop_daemon_process(state_dir, endpoint, pidfd, deadline):
+    def send_signal(number):
+        try:
+            signal.pidfd_send_signal(pidfd, number)
+        except ProcessLookupError:
+            pass
+
+    send_signal(signal.SIGTERM)
+    killed = False
+    with selectors.DefaultSelector() as selector:
+        selector.register(pidfd, selectors.EVENT_READ)
+        while True:
+            child = MANAGED_DAEMONS.get(endpoint["pid"])
+            if child is not None:
+                child.poll()
+            exited = bool(selector.select(0))
+            if catalog_lock_released(state_dir) and (exited or not (state_dir / "endpoint").exists()):
+                break
+            if time.monotonic() >= deadline:
+                if killed or exited:
+                    raise TimeoutError(f"Daemon {endpoint['pid']} did not release the catalog lock")
+                send_signal(signal.SIGKILL)
+                killed = True
+                deadline = time.monotonic() + 10
+            time.sleep(0.05)
 
 
 class Supervisor:
@@ -444,6 +448,12 @@ class Supervisor:
                 "journal and the --migrate-vN-copy tooling are defined on "
                 "state.json catalogs; stop the daemon and let the supervisor "
                 "start its own.",
+            )
+        if not endpoint_process_identified(endpoint):
+            raise UpgradeError(
+                "InvalidState",
+                "The daemon endpoint lacks process identity. Stop it manually and use a release "
+                "that publishes the boot ID and process start time.",
             )
         return endpoint
 

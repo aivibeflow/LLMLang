@@ -33,8 +33,8 @@ runs in a private temporary directory and publishes the same file there;
 this is harmless because the directory disappears with the process, so hand
 `--url` and the token to clients directly in that case. The file has
 owner-only mode `0600` and is removed on graceful shutdown. It holds one
-JSON object with the `url` of the MCP endpoint, the daemon's `pid`, the
-`store` the daemon serves (`memory`, `json`, or `sqlite`), and the raw
+JSON object with the `url` of the MCP endpoint, the daemon's `pid`,
+`boot_id`, and `process_start_ticks`, the `store` the daemon serves (`memory`, `json`, or `sqlite`), and the raw
 bearer `token`. Launchers and clients read this file to discover a running
 daemon instead of hard-coding a URL and token, and the owner-only
 permissions keep the token private to the server OS user.
@@ -156,8 +156,11 @@ with `--migrate-vN-copy` on a private copy ([offline state
 conversion](#offline-state-conversion)), place the converted directory at
 the state path, and hand the converted state to the supervisor under the
 current release. The supervisor refuses to adopt a live daemon whose
-endpoint file does not identify the JSON store or whose running executable
-differs from the configured release. Let the supervisor start the daemon,
+endpoint file lacks the JSON store or process identity, or whose running
+executable differs from the configured release. The supervisor uses Linux
+process file descriptors (Linux 5.3 or later) to stop the recorded instance.
+Stop a running daemon from an older endpoint format manually before adopting
+its catalog. Let the supervisor start the daemon,
 or set `LLMLANG_STATE_STORE=json` when starting the configured binary through
 the bundled client.
 

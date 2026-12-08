@@ -1,7 +1,12 @@
 """Check release validation and retry behavior for the MCP supervisor."""
 
+from contextlib import contextmanager
+import fcntl
 import json
+import os
 from pathlib import Path
+import selectors
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
@@ -85,6 +90,102 @@ class UpgradeRetryTest(unittest.TestCase):
         self.assertTrue(result["isError"])
         self.assertEqual(json.loads(result["content"][0]["text"])["code"], "RequestOutcomeUnknown")
         supervisor.child.request.assert_called_once_with("tools/call", **request)
+
+
+@unittest.skipUnless(sys.platform == "linux" and hasattr(os, "pidfd_open"), "requires Linux pidfds")
+class StopDaemonIdentityTest(unittest.TestCase):
+    @contextmanager
+    def lock_holder(self, root):
+        script = """
+import fcntl
+from pathlib import Path
+import signal
+import sys
+import time
+
+root = Path(sys.argv[1])
+
+def shutdown(*_):
+    (root / "endpoint").unlink()
+    time.sleep(0.1)
+    sys.exit(0)
+
+with (root / "lock").open("a") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    signal.signal(signal.SIGTERM, shutdown)
+    print("ready", flush=True)
+    signal.pause()
+"""
+        with subprocess.Popen([sys.executable, "-c", script, str(root)], stdout=subprocess.PIPE,
+                              text=True) as child:
+            try:
+                with selectors.DefaultSelector() as selector:
+                    selector.register(child.stdout, selectors.EVENT_READ)
+                    self.assertTrue(selector.select(5), "lock holder did not start")
+                self.assertEqual(child.stdout.readline(), "ready\n")
+                stat = Path(f"/proc/{child.pid}/stat").read_text()
+                # The command name is parenthesized and can contain spaces.
+                start_ticks = int(stat.rsplit(")", 1)[1].split()[19])
+                yield child, {
+                    "url": "http://127.0.0.1:8765/mcp",
+                    "pid": child.pid,
+                    "token": None,
+                    "store": "json",
+                    "process_start_ticks": start_ticks,
+                    "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                }
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.wait(timeout=5)
+
+    def test_refuses_to_signal_pid_when_endpoint_identity_does_not_match(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            endpoint_path = root / "endpoint"
+            with self.lock_holder(root) as (child, endpoint):
+                stale_fields = {
+                    "process_start_ticks": endpoint["process_start_ticks"] + 1,
+                    "boot_id": "00000000-0000-0000-0000-000000000000",
+                }
+                for field, stale in stale_fields.items():
+                    with self.subTest(field=field):
+                        endpoint_path.write_text(json.dumps({**endpoint, field: stale}))
+                        # Simulate the original process having passed the liveness
+                        # check before its PID was assigned to this child.
+                        with patch.object(mcp_supervisor, "endpoint_alive", return_value=True):
+                            with self.assertRaises(TimeoutError):
+                                mcp_supervisor.stop_daemon(root, timeout=0.1)
+                        self.assertIsNone(child.poll())
+                        self.assertTrue(endpoint_path.exists())
+
+    def test_refuses_to_signal_live_legacy_endpoint_without_identity(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            endpoint_path = root / "endpoint"
+            with self.lock_holder(root) as (child, endpoint):
+                for field in ("process_start_ticks", "boot_id"):
+                    with self.subTest(field=field):
+                        legacy = dict(endpoint)
+                        del legacy[field]
+                        endpoint_path.write_text(json.dumps(legacy))
+                        with self.assertRaises(mcp_supervisor.UpgradeError) as caught:
+                            mcp_supervisor.stop_daemon(root, timeout=0.1)
+                        self.assertEqual(caught.exception.code, "InvalidState")
+                        self.assertIsNone(child.poll())
+                        self.assertTrue(endpoint_path.exists())
+
+    def test_matching_endpoint_stops_process_and_waits_for_catalog_lock(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            endpoint_path = root / "endpoint"
+            with self.lock_holder(root) as (child, endpoint):
+                endpoint_path.write_text(json.dumps(endpoint))
+                mcp_supervisor.stop_daemon(root, timeout=3)
+                self.assertFalse(endpoint_path.exists())
+                with (root / "lock").open("rb") as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertEqual(child.wait(timeout=3), 0)
 
 
 if __name__ == "__main__":
