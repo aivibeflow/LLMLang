@@ -76,6 +76,93 @@ def check_coroutine_host_blocking(executable, root):
             "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
         })
         subprocess.run([artifact["artifact"]], check=True, timeout=10)
+        return builtin
+
+
+def check_coroutine_cleanup_blocking(executable, root, builtin=None):
+    from atomic_builtins import publish
+
+    with server(executable, root) as client:
+        if builtin is None:
+            builtin = publish(client.call, host_threads=True, blocking_offload=True)
+        package = client.call("create_package", {"name": "cleanup_effects", "language_version": EDITION})
+        workspace = package["workspace_id"]
+
+        def record(name, cleanup):
+            qualified = f"cleanup_effects.{name}"
+            return [
+                {"op": "put_structure", "id": name, "name": qualified, "parents": [],
+                 "fields": [{"name": "value", "type": "I64"}], "copy_policy": "forbidden",
+                 "cleanup": cleanup},
+                {"op": "bind_structure", "name": qualified, "structure": local(name),
+                 "expected_structure": None},
+            ]
+
+        blocking = "record::cleanup_effects::Blocking { value: 1i64 }"
+        safe = "record::cleanup_effects::Ordinary { value: 2i64 }"
+        nested = f"record::cleanup_effects::Envelope {{ inner: {blocking} }}"
+        setup = client.call("apply_change_set", apply_request(workspace, 0, "cleanup-effects", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            *record("Blocking", "dispose"), *record("Ordinary", "dispose"),
+            {"op": "put_structure", "id": "envelope", "name": "cleanup_effects.Envelope", "parents": [],
+             "fields": [{"name": "inner", "type": {"struct_impl_hash": local("Blocking")}}],
+             "copy_policy": "forbidden"},
+            {"op": "bind_structure", "name": "cleanup_effects.Envelope", "structure": local("envelope"),
+             "expected_structure": None},
+            function("blocking_dispose", f"safe (self: {borrow('Structure<cleanup_effects.Blocking>', 'exclusive')}) -> Unit",
+                     "{ self.value = cleanup_effects::join_worker(); }"),
+            *publish_as("blocking_dispose", "cleanup_effects.Blocking.dispose"),
+            function("ordinary_dispose", f"safe (self: {borrow('Structure<cleanup_effects.Ordinary>', 'exclusive')}) -> Unit",
+                     "{ self.value = 0i64; }"),
+            *publish_as("ordinary_dispose", "cleanup_effects.Ordinary.dispose"),
+            function("join_worker", "() -> I64", """{
+                match builtin::thread_spawn_i64(move || 23i64) {
+                    Ok(worker) => match builtin::thread_join_i64(worker) {
+                        Ok(value) => value,
+                        Err(_) => -1i64,
+                    },
+                    Err(_) => -2i64,
+                }
+            }"""), *bind("join_worker"),
+            function("discard", "() -> I64", f"{{ ({blocking}); 23i64 }}"), *bind("discard"),
+            function("clean", "async () -> I64", f"{{ let _ = {safe}; 7i64 }}"), *bind("clean"),
+            function("offloaded", "async () -> I64", """{
+                match builtin::task_offload_i64(move || cleanup_effects::discard()).await {
+                    Some(receipt) => receipt.value,
+                    None => -3i64,
+                }
+            }"""), *bind("offloaded"),
+            function("main", "() -> ExitStatus", """{
+                if cleanup_effects::discard() != 23i64 { return 1; }
+                match builtin::task_run_pair_i64(cleanup_effects::clean(), cleanup_effects::offloaded()) {
+                    Some(pair) if pair.first == 7i64 && pair.second == 23i64 => 0,
+                    _ => 2,
+                }
+            }"""), *bind("main"),
+        ]))
+        control = client.call("commit_workspace", scope(setup))
+        build = {"target": "linux-x86_64"}
+        artifact = client.call("build_package", dict(build, snapshot_id=control["snapshot_id"]))
+        subprocess.run([artifact["artifact"]], check=True, timeout=10)
+
+        for label, signature, body, prefix in [
+            ("stackless", "async () -> I64", f"{{ let _ = {blocking}; 1i64 }}", ""),
+            ("nested", "async () -> I64", f"{{ let _ = {nested}; 1i64 }}", ""),
+            ("stackful", "() -> I64 effects(suspends)", "{ cleanup_effects::discard() }",
+             "cleanup_effects::discard -> "),
+        ]:
+            opened = client.call("open_workspace", {"snapshot_id": control["snapshot_id"]})
+            changed = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"], label, [
+                {"op": "set_version", "version": label + "-1", "expected_version": "1"},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                function("bad", signature, body), *bind("bad"),
+            ]))
+            candidate = client.call("commit_workspace", scope(changed))
+            error = client.call("build_package", dict(build, snapshot_id=candidate["snapshot_id"]), succeeds=False)
+            path = prefix + "cleanup cleanup_effects.Blocking.dispose -> cleanup_effects::join_worker -> builtin::thread_join_i64"
+            assert "thread_block" in error["message"] and path in error["message"], error
 
 
 def check_blocking_offload(executable, root):
