@@ -2399,7 +2399,21 @@ acceptance checks.
 
 The proposed runtime uses OS threads and a shared executor interface for
 stackless computations and stackful fibers. It separates wait readiness,
-cancellation requests, and terminal settlement. OS threads own TLS.
+cancellation requests, and terminal settlement. The proposed ordinary
+functions use `WaitUntilSet` for readiness without taking the outcome,
+`WaitFor` for waiting and obtaining the permitted result, and
+`WaitForFast` for the ready path without rescheduling. `take_result`
+claims a unique result once without waiting. `BlockingWait` and
+`BlockingGet` are explicit, restricted to eligible OS-thread contexts;
+coroutine waits suspend instead of blocking their worker. A timeout or
+cancelled waiter leaves the target and its result untouched. When
+observed together, waiter cancellation takes precedence over readiness,
+which takes precedence over timeout. A cancelled target that has
+finished cleanup is ready. Scope settlement cannot be interrupted by
+subsequent cancellation. `Yield` schedules a new interval and
+`SwitchTo` requires eligible placement before resuming on the target
+executor. These API names do not change the accepted memory guarantee
+for observing terminal completion. OS threads own TLS.
 Each task owns stable FLS across suspension and any permitted migration.
 The libc accessor selects task FLS inside a task and thread TLS otherwise.
 The proposed package implementations own thread and task lifecycles,
