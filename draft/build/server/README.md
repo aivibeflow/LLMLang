@@ -977,6 +977,14 @@ origin. It returns the resulting offset and preserves `errno` on
 success. The C header exposes `llmlang_c_lseek(int, off_t, int)`
 with an `off_t` return.
 
+The Linux `pread` adapter reads at a signed 64-bit offset through the
+`pread64` binding. The C header exposes
+`llmlang_c_pread(int, void *, size_t, off_t)`. The caller supplies a
+writable buffer for the requested count. The call preserves the shared
+file offset and returns the byte count, including zero at EOF. Success
+preserves `errno`. Failure returns `-1` and sets the selected slot.
+[Linux pread semantics](https://man7.org/linux/man-pages/man2/pread.2.html)
+
 The Linux `ftruncate` adapter resizes a writable regular file with a
 signed 64-bit length and preserves the open file offset. The C header
 exposes `llmlang_c_ftruncate(int, off_t)`. Success returns `0` and
@@ -1017,7 +1025,7 @@ slot. All three accessors select the same storage. A raw pointer from
 
 Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
-`llmlang_c_write`, `llmlang_c_close`, `llmlang_c_lseek`,
+`llmlang_c_write`, `llmlang_c_pread`, `llmlang_c_close`, `llmlang_c_lseek`,
 `llmlang_c_ftruncate`, `llmlang_c_truncate`, `llmlang_c_dup`, and
 `llmlang_c_dup3`.
 It also provides `llmlang_c_errno_location` and the
@@ -1612,6 +1620,15 @@ body shapes are rejected. Admission checks that the native per-thread
 CPU clock supports the selected budget. Omitting `pinned_heavy_loop`
 selects the ordinary pinned scheduler and preserves its artifact path.
 The alternate budget has a distinct artifact path.
+
+With a selected `pinned_heavy_loop`, `pinned_heavy_policy` accepts
+`fifo`, `uniform`, or `fair-share`. FIFO emits no loop checkpoint and rejects
+an explicit quantum. Uniform and fair-share use the same
+bounded CPU quantum choices. This launcher always uses one pinned
+worker and one heavy permit. Fair-share uses the executor's single
+group with weight one. Each explicit policy has a distinct artifact
+path. Omitting the policy preserves the existing countdown launch
+and artifact path.
 
 ## Native atomics
 

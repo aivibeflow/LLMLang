@@ -1,9 +1,9 @@
 // Hosted local execution of cold stackless computations.
 
 mod __llmlang_local_tasks {
-    #[cfg(llmlang_heavy_policy_probe)]
+    #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
     use crate::heavy_policy::{GrantId, HeavyPolicy, ReadyHeavy};
-    #[cfg(llmlang_heavy_policy_probe)]
+    #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
     use std::collections::BTreeSet;
     use std::any::Any;
     use std::cell::{Cell, OnceCell, RefCell, RefMut, UnsafeCell};
@@ -111,7 +111,7 @@ mod __llmlang_local_tasks {
         cpu_start: Option<u64>,
         last_cpu: u64,
         pause_requested: bool,
-        #[cfg(llmlang_heavy_policy_probe)]
+        #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
         policy_grant: Option<GrantId>,
     }
 
@@ -119,12 +119,12 @@ mod __llmlang_local_tasks {
 
     struct HeavyLane {
         limit: std::num::NonZeroUsize,
-        quantum_cpu_ns: std::num::NonZeroU64,
+        quantum_cpu_ns: Option<std::num::NonZeroU64>,
         live: usize,
         charged_cpu_ns: u128,
         clock_failed: bool,
         drain_on_clock_failure: bool,
-        #[cfg(llmlang_heavy_policy_probe)]
+        #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
         policy: Option<HeavyPolicy>,
     }
 
@@ -202,10 +202,13 @@ mod __llmlang_local_tasks {
         }
 
         fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
-            #[cfg(llmlang_heavy_policy_probe)]
+            #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
             if self.heavy_lane.as_ref().is_some_and(|lane| lane.policy.is_some() && !lane.clock_failed) {
+                #[cfg(llmlang_heavy_policy_probe)]
                 let available = self.policy_workers.clone()
                     .unwrap_or_else(|| [worker as usize].into_iter().collect());
+                #[cfg(not(llmlang_heavy_policy_probe))]
+                let available = [worker as usize].into_iter().collect();
                 return self.dispatch_policy_on(worker, &available);
             }
             self.dispatch_without_policy(worker)
@@ -223,13 +226,17 @@ mod __llmlang_local_tasks {
             Some(self.begin_dispatch(index))
         }
 
-        #[cfg(llmlang_heavy_policy_probe)]
+        #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
         fn dispatch_policy_on(&mut self, worker: Worker, available: &BTreeSet<usize>) -> Option<Interval> {
             let ready = self.runnable.iter().enumerate().filter_map(|(index, &task)| {
                 let slot = &self.slots[task];
                 // The existing queue's positions encode the relative ready order.
+                #[cfg(llmlang_heavy_policy_probe)]
+                let group = slot.policy_group;
+                #[cfg(not(llmlang_heavy_policy_probe))]
+                let group = 0;
                 slot.heavy.then_some(ReadyHeavy {
-                    task, worker: slot.worker as usize, group: slot.policy_group,
+                    task, worker: slot.worker as usize, group,
                     ready_sequence: index as u64,
                 })
             }).collect::<Vec<_>>();
@@ -370,8 +377,8 @@ mod __llmlang_local_tasks {
             let Some(lane) = self.heavy_lane.as_ref().filter(|lane| !lane.clock_failed) else {
                 return false;
             };
-            let quantum = Some(lane.quantum_cpu_ns.get());
-            #[cfg(llmlang_heavy_policy_probe)]
+            let quantum = lane.quantum_cpu_ns.map(std::num::NonZeroU64::get);
+            #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
             let quantum = lane.policy.as_ref().map_or(quantum, HeavyPolicy::quantum_ns);
             let Some(quantum) = quantum else { return false };
             let Some(permit) = self.running_dispatch(interval)
@@ -447,7 +454,7 @@ mod __llmlang_local_tasks {
                 let measured = permit.cpu_start.zip(cpu_ns)
                     .filter(|&(_, finish)| finish >= permit.last_cpu)
                     .map(|(start, finish)| finish - start);
-                #[cfg(llmlang_heavy_policy_probe)]
+                #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
                 if let Some(id) = permit.policy_grant {
                     let policy = lane.policy.as_mut().expect("policy grant owner");
                     if measured.is_none_or(|ns| policy.settle(id, ns).is_err()) {
@@ -2673,13 +2680,50 @@ mod __llmlang_local_tasks {
             };
             unsafe {
                 run_checked_pair_with_clock(
-                    quantum_cpu_ns, select_clock, |_| {}, first_control, first, peer_control, peer,
+                    Some(quantum_cpu_ns), select_clock, |_| {}, first_control, first, peer_control, peer,
+                )
+            }
+        }
+
+        #[cfg(llmlang_pinned_heavy_policy)]
+        pub(crate) unsafe fn run_checked_pinned_pair_with_policy_i64<'a>(
+            policy: crate::heavy_policy::Policy,
+            first_control: &TaskCancel,
+            first: impl FnOnce() -> Option<i64> + 'a,
+            peer_control: &TaskCancel,
+            peer: impl Future<Output = i64> + 'a,
+        ) -> Option<TaskPairOutcomeI64> {
+            use crate::heavy_policy::Policy;
+            use std::num::{NonZeroU32, NonZeroU64};
+
+            let quantum = policy.quantum().and_then(NonZeroU64::new);
+            let select_clock = || {
+                if let Some(budget) = quantum {
+                    if budget < thread_cpu_resolution_ns()? {
+                        return None;
+                    }
+                }
+                Some(thread_cpu_time_ns as CpuClock)
+            };
+            // The checked launcher admits one heavy continuation and an
+            // ordinary peer. Group identity and weight are executor-owned.
+            let weights = if matches!(policy, Policy::FairShare(_)) {
+                [(0, NonZeroU32::MIN)].into_iter().collect()
+            } else {
+                BTreeMap::new()
+            };
+            let heavy_policy = HeavyPolicy::new(policy, NonZeroU32::MIN, weights)
+                .expect("validated single-worker policy");
+            unsafe {
+                run_checked_pair_with_clock(
+                    quantum, select_clock, |lane| lane.policy = Some(heavy_policy),
+                    first_control, first, peer_control, peer,
                 )
             }
         }
 
         unsafe fn run_checked_pair_with_clock<'a>(
-            quantum_cpu_ns: std::num::NonZeroU64,
+            quantum_cpu_ns: Option<std::num::NonZeroU64>,
             select_clock: impl FnOnce() -> Option<CpuClock>,
             configure_lane: impl FnOnce(&mut HeavyLane),
             first_control: &TaskCancel,
@@ -2699,7 +2743,7 @@ mod __llmlang_local_tasks {
                 charged_cpu_ns: 0,
                 clock_failed: false,
                 drain_on_clock_failure: true,
-                #[cfg(llmlang_heavy_policy_probe)]
+                #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
                 policy: None,
             });
             configure_lane(state.heavy_lane.as_mut().unwrap());
@@ -2767,7 +2811,7 @@ mod __llmlang_local_tasks {
             state.policy_workers = Some(both.clone());
             state.heavy_lane = Some(HeavyLane {
                 limit: std::num::NonZeroUsize::MIN,
-                quantum_cpu_ns: quantum,
+                quantum_cpu_ns: Some(quantum),
                 live: 0,
                 charged_cpu_ns: 0,
                 clock_failed: false,
@@ -2908,7 +2952,7 @@ mod __llmlang_local_tasks {
                 let peer = task_cancel_new();
                 let peer_ran = Cell::new(false);
                 let outcome = unsafe {
-                    run_checked_pair_with_clock(quantum, || Some(clock), |lane| {
+                    run_checked_pair_with_clock(Some(quantum), || Some(clock), |lane| {
                         lane.policy = selected_policy.map(|policy| {
                             let weights = if matches!(policy, Policy::FairShare(_)) {
                                 [(0, NonZeroU32::MIN)].into_iter().collect()
@@ -3009,7 +3053,7 @@ mod __llmlang_local_tasks {
             let drops = Cell::new(0);
             assert!(!unsafe { checked_cpu_checkpoint() });
             let result = unsafe {
-                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), |_| {}, &first, || {
+                run_checked_pair_with_clock(Some(10.try_into().unwrap()), || Some(clock), |_| {}, &first, || {
                     let _cleanup = Cleanup(&drops);
                     NOW.set(20);
                     let reads = READS.get();
@@ -3059,7 +3103,7 @@ mod __llmlang_local_tasks {
             let peer_ran = Cell::new(false);
             let resumed = Cell::new(false);
             let result = unsafe {
-                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), |_| {}, &first, || {
+                run_checked_pair_with_clock(Some(10.try_into().unwrap()), || Some(clock), |_| {}, &first, || {
                     assert!(checked_cpu_checkpoint());
                     assert!(peer_ran.get());
                     assert!(!checked_cpu_checkpoint());
@@ -3152,6 +3196,9 @@ mod __llmlang_local_tasks {
     #[cfg(llmlang_stackful)]
     #[allow(unused_imports)]
     pub(crate) use pinned_fiber::{checked_cpu_checkpoint, run_checked_pinned_pair_i64};
+
+    #[cfg(all(llmlang_stackful, llmlang_pinned_heavy_policy))]
+    pub(crate) use pinned_fiber::run_checked_pinned_pair_with_policy_i64;
 
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
@@ -5230,12 +5277,12 @@ mod __llmlang_local_tasks {
             let mut state = State::new(0);
             state.heavy_lane = Some(HeavyLane {
                 limit: 1.try_into().unwrap(),
-                quantum_cpu_ns: 10.try_into().unwrap(),
+                quantum_cpu_ns: Some(10.try_into().unwrap()),
                 live: 0,
                 charged_cpu_ns: 0,
                 clock_failed: false,
                 drain_on_clock_failure: false,
-                #[cfg(llmlang_heavy_policy_probe)]
+                #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
                 policy: None,
             });
             state.admit_task(true);

@@ -339,13 +339,58 @@ loop tests, strides, control transfers, and call targets are rejected.
 The test transports reader-selected rows and concatenates the LLMLang
 emitter's three unchanged Rust outputs. It compares the result with a
 native LLMLang build of those same pinned rows across complete, truncated,
-trailing, and out-of-range record streams. Full validation still needs
-source projection for the opcode dispatch, typed operand and scope state,
-and more general control flow and calls. This test does not rebuild the
-full validator.
+trailing, and out-of-range record streams. This test exercises the
+span helper independently of opcode dispatch and scope state.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_scalar_own_frame_loop_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
+## Project the complete frame validator
+
+The kernel can project its stored `(input: ByteSlice, callee_arity: U8) -> Bool`
+validator and its four exact helper dependencies from indexed SPG source.
+It accepts the checked validator shape, including the header and span
+checks, opcode guards, typed operands, scope cleanup, loop edges, byte
+storage and borrowed reads, and local-call target and argument checks.
+The existing validator body and its SPG pins are unchanged.
+
+Feed one reader-selected function row and its signature row to each
+invocation. Use `project-helper IMPLEMENTATION CONTRACT SIGNATURE` for
+the capacity, offset, and byte-read functions. Use the following mode to
+emit the frame-span loop as a linked helper. Each implementation and
+provided contract pair determines the emitted Rust helper name.
+
+```text
+project-span-helper IMPLEMENTATION CONTRACT SIGNATURE OFFSET_IMPLEMENTATION OFFSET_CONTRACT READ_IMPLEMENTATION READ_CONTRACT
+```
+
+The validator mode checks the complete source token sequence and each
+quoted call pin.
+
+```text
+project-validator IMPLEMENTATION CONTRACT SIGNATURE CAPACITY_IMPLEMENTATION CAPACITY_CONTRACT SPAN_IMPLEMENTATION SPAN_CONTRACT OFFSET_IMPLEMENTATION OFFSET_CONTRACT READ_IMPLEMENTATION READ_CONTRACT
+```
+
+It emits `validate(input: &[u8], callee_arity: u8) -> bool` with the same
+guard and state operations and explicitly adapts each helper's return ABI.
+It rejects unsupported syntax, changed scopes or call targets, and
+mismatched rows or pins. This mode accepts at most 8192 bytes of framed
+source. Earlier modes retain their 1284-byte input limit.
+
+Concatenate the five emitted Rust modules and compile them together.
+The end-to-end differential checks the entire validator against a native
+MCP build of the same five pinned functions. It checks complete and
+malformed streams, including scope escape, wrong operand types, and
+invocation arity and target errors. This covers the frame validator's
+source closure. Rebuilding the entire kernel still requires projecting
+its Rust source emitter, source projection functions, and launch
+arguments and I/O entry point. The test uses the existing native MCP
+build to run the projector.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_validator_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 

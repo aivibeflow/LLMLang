@@ -75,6 +75,18 @@ def generated_quantum(capture):
     return [int(value.replace("_", "")) for value in values]
 
 
+def generated_policy(capture):
+    source = capture.read_text(encoding="utf-8")
+    launches = re.findall(
+        r"crate\s*::\s*__llmlang_local_tasks\s*::\s*run_checked_pinned_pair_with_policy_i64\s*\(\s*"
+        r"crate\s*::\s*heavy_policy\s*::\s*Policy\s*::\s*(Fifo|Uniform|FairShare)"
+        r"(?:\s*\(\s*core\s*::\s*num\s*::\s*NonZeroU64\s*::\s*new\s*\(\s*([0-9_]+)(?:u64)?\s*\)"
+        r"\s*\.\s*unwrap\s*\(\s*\)\s*\))?\s*,",
+        source,
+    )
+    return [(policy, int(quantum.replace("_", "")) if quantum else None) for policy, quantum in launches]
+
+
 def check_pinned_heavy_loop(executable, root):
     countdown = """{
         let mut remaining: U64 = 2_000_000u64;
@@ -113,13 +125,24 @@ def check_pinned_heavy_loop(executable, root):
         error = client.call("build_package", {**base, "pinned_heavy_quantum_ns": 100_000}, succeeds=False)
         assert "requires pinned_heavy_loop" in error["message"], error
 
+        for policy in ("round-robin", "fair_share", "FIFO", None, 1):
+            client.call("build_package", {**heavy_base, "pinned_heavy_policy": policy}, succeeds=False)
+        error = client.call("build_package", {**base, "pinned_heavy_policy": "uniform"}, succeeds=False)
+        assert "pinned_heavy_policy requires pinned_heavy_loop" in error["message"], error
+        error = client.call("build_package", {
+            **heavy_base, "pinned_heavy_policy": "fifo", "pinned_heavy_quantum_ns": 100_000,
+        }, succeeds=False)
+        assert "fifo does not accept pinned_heavy_quantum_ns" in error["message"], error
+
         for optimize in (False, True):
             args = {**base, "optimize": optimize}
             heavy_args = {**heavy_base, "optimize": optimize}
             ordinary = client.call("build_package", args)
             assert generated_quantum(capture) == []
+            assert generated_policy(capture) == []
             heavy = client.call("build_package", heavy_args)
             assert generated_quantum(capture) == [200_000]
+            assert generated_policy(capture) == []
             assert heavy["artifact"] != ordinary["artifact"]
             explicit_default = client.call("build_package", {**heavy_args, "pinned_heavy_quantum_ns": 200_000})
             assert generated_quantum(capture) == [200_000]
@@ -136,6 +159,27 @@ def check_pinned_heavy_loop(executable, root):
             assert subprocess.run([ordinary["artifact"]], timeout=10).returncode == 1
             subprocess.run([heavy["artifact"]], check=True, timeout=10)
             subprocess.run([alternate["artifact"]], check=True, timeout=10)
+
+            artifacts = {ordinary["artifact"], heavy["artifact"], alternate["artifact"]}
+            for name, quantum_args, expected, status in (
+                ("fifo", {}, ("Fifo", None), 1),
+                ("uniform", {"pinned_heavy_quantum_ns": 100_000}, ("Uniform", 100_000), 0),
+                ("fair-share", {}, ("FairShare", 200_000), 0),
+            ):
+                selected = client.call("build_package", {
+                    **heavy_args, **quantum_args, "pinned_heavy_policy": name,
+                })
+                assert generated_policy(capture) == [expected]
+                assert generated_quantum(capture) == []
+                inserted_checkpoint = re.search(
+                    r"crate\s*::\s*__llmlang_local_tasks\s*::\s*checked_cpu_checkpoint\s*\(",
+                    capture.read_text(encoding="utf-8"),
+                )
+                assert bool(inserted_checkpoint) == (name != "fifo")
+                assert selected["artifact"] not in artifacts
+                artifacts.add(selected["artifact"])
+                assert subprocess.run([selected["artifact"]], timeout=10).returncode == status
+            assert default_artifact.read_bytes() == default_image
 
             args["snapshot_id"] = rejected["snapshot_id"]
             ordinary = client.call("build_package", args)

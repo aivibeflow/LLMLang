@@ -31,6 +31,7 @@ enum RecordOrigin {
     Owned,
     Borrowed,
     ParentSubobject,
+    LocalParentBorrow,
 }
 
 #[derive(Clone)]
@@ -42,7 +43,9 @@ enum Kind<'a> {
 
 impl Kind<'_> {
     fn reject_parent_value(&self) -> Result<()> {
-        if matches!(self, Self::Record(place) if place.origin == RecordOrigin::ParentSubobject) {
+        if matches!(self, Self::Record(place)
+            if matches!(place.origin, RecordOrigin::ParentSubobject | RecordOrigin::LocalParentBorrow))
+        {
             return Err(validation("a parent subobject cannot be used as an independent record value"));
         }
         Ok(())
@@ -68,7 +71,7 @@ struct Lower<'a> {
     catalog: &'a native::Catalog,
     locals: BTreeMap<String, Kind<'a>>,
     calls: BTreeSet<ResolvedCall>,
-    borrows_host_field: bool,
+    has_local_field_borrow: bool,
 }
 
 impl<'a> Lower<'a> {
@@ -234,7 +237,11 @@ impl<'a> Lower<'a> {
             MemberType::Structure { .. } => Ok(Kind::Record(Place {
                 record: self.nested_record(place.record.layout, name)?,
                 writable: place.writable,
-                origin: RecordOrigin::Owned,
+                origin: if place.origin == RecordOrigin::LocalParentBorrow {
+                    RecordOrigin::LocalParentBorrow
+                } else {
+                    RecordOrigin::Owned
+                },
             })),
             MemberType::Constant { .. } => Err(validation("unsupported exact-layout field type")),
         }
@@ -265,7 +272,9 @@ impl<'a> Lower<'a> {
                 };
                 let mut kind = self.member_kind(&place, &name)?;
                 if let Kind::Record(projected) = &mut kind {
-                    if place.record.declaration.parents.iter().any(|parent| parent.name == name) {
+                    if projected.origin != RecordOrigin::LocalParentBorrow
+                        && place.record.declaration.parents.iter().any(|parent| parent.name == name)
+                    {
                         projected.origin = RecordOrigin::ParentSubobject;
                     }
                 }
@@ -275,7 +284,7 @@ impl<'a> Lower<'a> {
                 let (value, place) = self.value(&group.expr)?;
                 Ok((parse_quote!((#value)), place))
             }
-            Expr::Reference(reference) if reference.attrs.is_empty() => self.borrow_field(reference),
+            Expr::Reference(reference) if reference.attrs.is_empty() => self.borrow_field(reference, false),
             Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Deref(_)) => {
                 let (reference, kind, _) = self.dereference(&unary.expr)?;
                 Ok((parse_quote!(*#reference), Kind::Scalar(kind)))
@@ -284,7 +293,7 @@ impl<'a> Lower<'a> {
         }
     }
 
-    fn borrow_field(&mut self, reference: &syn::ExprReference) -> Result<(Expr, Kind<'a>)> {
+    fn borrow_field(&mut self, reference: &syn::ExprReference, local_binding: bool) -> Result<(Expr, Kind<'a>)> {
         let Expr::Field(field) = reference.expr.as_ref() else {
             return Err(validation("exact field references require a scalar field of a local record"));
         };
@@ -299,20 +308,32 @@ impl<'a> Lower<'a> {
             return Err(validation("exact field references require a scalar field of a local record"));
         }
         let (base, place, name, kind) = self.field(field)?;
-        let MemberType::Scalar(kind) = kind else {
-            return Err(validation("exact field references require a scalar field"));
-        };
-        if place.record.layout.field_byte_order(&name) != ByteOrder::Host {
-            return Err(validation("ordinary references to exact fields require host byte order"));
-        }
         let mutability = reference.mutability;
         let exclusive = mutability.is_some();
+        let kind = match kind {
+            MemberType::Scalar(kind) => {
+                if place.record.layout.field_byte_order(&name) != ByteOrder::Host {
+                    return Err(validation("ordinary references to exact fields require host byte order"));
+                }
+                Kind::ScalarReference { kind, exclusive }
+            }
+            MemberType::Structure { .. } if local_binding
+                && place.record.declaration.parents.iter().any(|parent| parent.name == name) =>
+            {
+                Kind::Record(Place {
+                    record: self.nested_record(place.record.layout, &name)?,
+                    writable: exclusive,
+                    origin: RecordOrigin::LocalParentBorrow,
+                })
+            }
+            _ => return Err(validation("exact field references require a scalar field")),
+        };
         if exclusive && !place.writable {
             return Err(validation("exclusive field reference requires writable exact record storage"));
         }
         let member = &field.member;
-        self.borrows_host_field = true;
-        Ok((parse_quote!(& #mutability #base.#member), Kind::ScalarReference { kind, exclusive }))
+        self.has_local_field_borrow = true;
+        Ok((parse_quote!(& #mutability #base.#member), kind))
     }
 
     fn dereference(&mut self, expression: &Expr) -> Result<(Expr, String, bool)> {
@@ -637,7 +658,7 @@ pub(super) fn lower(
     }
     let mut lower = Lower {
         graph, package, catalog, locals: BTreeMap::new(), calls: BTreeSet::new(),
-        borrows_host_field: false,
+        has_local_field_borrow: false,
     };
     for parameter in signature["parameters"].as_array().expect("canonical parameters") {
         let name = parameter["name"].as_str().expect("canonical parameter");
@@ -665,17 +686,26 @@ pub(super) fn lower(
                 {
                     return Err(validation("exact-layout locals require a distinct direct binding"));
                 }
-                let (expression, mut kind) = lower.value(&init.expr)?;
-                kind.reject_parent_value()?;
-                if matches!(kind, Kind::ScalarReference { .. }) && !matches!(&*init.expr, Expr::Reference(_)) {
-                    return Err(validation("exact field references require a direct local borrow binding"));
+                let direct_borrow = matches!(&*init.expr, Expr::Reference(reference) if reference.attrs.is_empty());
+                let (expression, mut kind) = match &*init.expr {
+                    Expr::Reference(reference) if direct_borrow => lower.borrow_field(reference, true)?,
+                    _ => lower.value(&init.expr)?,
+                };
+                if !direct_borrow {
+                    kind.reject_parent_value()?;
+                    if matches!(kind, Kind::ScalarReference { .. }) {
+                        return Err(validation("exact field references require a direct local borrow binding"));
+                    }
                 }
                 *init.expr = expression;
                 if let Kind::Record(place) = &mut kind {
-                    if place.origin == RecordOrigin::Borrowed {
-                        return Err(validation("exact field operations require direct record borrows"));
+                    match place.origin {
+                        RecordOrigin::Borrowed => {
+                            return Err(validation("exact field operations require direct record borrows"));
+                        }
+                        RecordOrigin::Owned => place.writable = binding.mutability.is_some(),
+                        _ => {}
                     }
-                    place.writable = binding.mutability.is_some();
                 }
                 lower.locals.insert(name, kind);
             }
@@ -703,7 +733,7 @@ pub(super) fn lower(
         }
     }
     result.check(&expected)?;
-    if lower.borrows_host_field {
+    if lower.has_local_field_borrow {
         if !lower.calls.is_empty() {
             return Err(validation("exact field borrows require a leaf function without calls"));
         }

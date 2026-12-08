@@ -953,13 +953,15 @@ fn tools() -> Vec<Value> {
                   ("pinned_heavy_loop", json!({"type": "string", "description":
                       "Opt in to the experimental pinned countdown for this fully qualified export."})),
                   ("pinned_heavy_quantum_ns", json!({"type": "integer", "enum": [100_000, 200_000],
-                      "description": "CPU nanoseconds for an opted-in pinned countdown, default 200000."})),
+                      "description": "CPU nanoseconds for a rotating pinned countdown, default 200000."})),
+                  ("pinned_heavy_policy", json!({"enum": ["fifo", "uniform", "fair-share"],
+                      "description": "Explicit one-worker policy for an opted-in pinned countdown."})),
                   ("native_archives", json!({
                       "type": "object", "propertyNames": {"pattern": "^[0-9a-f]{64}$"},
                       "additionalProperties": {"type": "string"}
                   }))],
                 &["artifact_kind", "runtime_profile", "optimize", "native_archives",
-                  "pinned_heavy_loop", "pinned_heavy_quantum_ns"],
+                  "pinned_heavy_loop", "pinned_heavy_quantum_ns", "pinned_heavy_policy"],
                 false,
             ),
             record(

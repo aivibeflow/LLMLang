@@ -125,6 +125,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         imports: BTreeMap::new(),
         local_tasks: false,
         stackful: false,
+        pinned_heavy_policy: false,
         requires_state_verification: false,
         hosted_errno: false,
         host_threads: false,

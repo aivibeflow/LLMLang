@@ -8,7 +8,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | Package | Binding version | Dependency pins |
 | --- | --- | --- |
 | [builtin](builtin/README.md) | `0.4.32` | |
-| [libc](libc/README.md) | `53` | `builtin` `0.4.32`, `syscalls` `39`, `stdlib` `0.9.41` |
+| [libc](libc/README.md) | `54` | `builtin` `0.4.32`, `syscalls` `39`, `stdlib` `0.9.41` |
 | [libm](libm/README.md) | `0.6.32` | `builtin` `0.4.32` |
 | [linux_net](linux_net/README.md) | `0.1.2` | |
 | [syscalls](syscalls/README.md) | `39` | `builtin` `0.4.32` |

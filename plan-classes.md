@@ -413,8 +413,19 @@ A projection qualified through one branch reads that branch's network-order
 field even when the final base alias is omitted. The same fixture reads
 a unique tag and writes another through an exclusive scalar borrow.
 The C probe checks the exact bytes and unaffected subobjects at O0 and O3
-after fresh import. Aggregate inheritance and contracted record proofs
-continue to require explicit paths.
+after fresh import. A direct local borrow of a named parent is also
+supported in the contract-free exact profile. It retains that branch's
+layout for scalar reads and writes. The fixture holds exclusive borrows
+of both disjoint base subobjects simultaneously and checks the resulting
+bytes. A second live exclusive borrow of the same subobject, a write
+through a shared parent borrow, and returning the borrow as an independent
+record all fail authoring without advancing the workspace revision.
+The fixture also reborrows both branches through one common exclusive
+parent loan. It checks the independent writes and all other bytes in the
+enclosing record, and rejects both a live ancestor loan overlapping its
+descendant and an attempt to return a transitive loan as an owned value.
+Contracted record proofs continue to require explicit paths and their
+admitted proof models.
 
 ## C11. Integrate production examples and release checks
 
@@ -467,6 +478,14 @@ checks the published Account and journal role pins and the guarded
 function's static proof phases. An imported workspace that rebinds the
 guarded export to a bad journal credit fails verification and commit with
 a concrete ledger witness. The package bytes remain intact.
+
+ADR-032 defines ordinary `main` startup. The exact-layout native
+profile still needs a decision that assigns `LaunchArgs` and
+`ExitStatus` to its checked function signature and lowering rules,
+including how the public interface binds to the hosted startup adapter.
+Legacy `set_entry_point` remains outside the exact operation allowlist.
+The existing System V shared library and C driver provide the supported
+path for the exact managed example while those startup rules are pending.
 
 ### C11 acceptance evidence
 
