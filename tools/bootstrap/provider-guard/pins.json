@@ -1,0 +1,9 @@
+{
+  "interface": "scalar_own_guard_fixture.capacity",
+  "snapshot_id": "bf871e338123b98a2a6ac11256a79ee300daf09d402a7ebacbd9163f009e6256",
+  "implementation_pin": "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90",
+  "contract_pin": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+  "signature_pin": "06628e673b26c4b5b3cba64f573e18b11606b7cf83a4cf640fd44a1536118557",
+  "fields_sha256": "48d470d573332cdcfc2fffc242c892022f6d35b57d72505d6201f24d0a2d0ef4",
+  "rust_sha256": "c9ceb9c39f60d3e63a9ff855cc5dbff546f1bd3280e72790b6c25247b1126116"
+}

@@ -1,32 +1,75 @@
 //! Experimental checkpoint lowering for one pinned scalar countdown.
 
 use super::{native_record::Function, source_symbol, validation, Package, Result};
-use quote::{format_ident, ToTokens};
+use quote::{format_ident, quote, ToTokens};
+use serde::Deserialize;
 use std::{collections::BTreeMap, num::NonZeroU64};
 use syn::{parse_quote, visit_mut::{self, VisitMut}, Block, Expr, ExprCall, Ident, Lit, Pat, Stmt};
+
+#[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum PinnedHeavyPolicy {
+    Fifo,
+    Uniform,
+    FairShare,
+}
+
+impl PinnedHeavyPolicy {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Fifo => "fifo",
+            Self::Uniform => "uniform",
+            Self::FairShare => "fair-share",
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 pub(crate) struct PinnedHeavyLoop<'a> {
     pub(crate) export: &'a str,
-    quantum_ns: NonZeroU64,
+    pub(crate) policy: Option<PinnedHeavyPolicy>,
+    quantum_ns: Option<NonZeroU64>,
 }
 
 impl<'a> PinnedHeavyLoop<'a> {
     pub(crate) const DEFAULT_QUANTUM_NS: u64 = 200_000;
 
-    pub(crate) fn new(export: &'a str, requested_quantum_ns: Option<u64>) -> Result<Self> {
+    pub(crate) fn new(
+        export: &'a str,
+        requested_quantum_ns: Option<u64>,
+        policy: Option<PinnedHeavyPolicy>,
+    ) -> Result<Self> {
+        if policy == Some(PinnedHeavyPolicy::Fifo) {
+            if requested_quantum_ns.is_some() {
+                return Err(validation("fifo does not accept pinned_heavy_quantum_ns"));
+            }
+            return Ok(Self { export, policy, quantum_ns: None });
+        }
         let quantum_ns = requested_quantum_ns.unwrap_or(Self::DEFAULT_QUANTUM_NS);
         if !matches!(quantum_ns, 100_000 | Self::DEFAULT_QUANTUM_NS) {
             return Err(validation("pinned_heavy_quantum_ns supports only 100000 or 200000 CPU nanoseconds"));
         }
         Ok(Self {
             export,
-            quantum_ns: NonZeroU64::new(quantum_ns).expect("admitted positive quantum"),
+            policy,
+            quantum_ns: NonZeroU64::new(quantum_ns),
         })
     }
 
-    pub(crate) fn quantum_ns(self) -> u64 {
-        self.quantum_ns.get()
+    pub(crate) fn quantum_ns(self) -> Option<u64> {
+        self.quantum_ns.map(NonZeroU64::get)
+    }
+
+    fn launch(self) -> (proc_macro2::TokenStream, proc_macro2::TokenStream) {
+        let budget = self.quantum_ns().map(|ns| quote!(core::num::NonZeroU64::new(#ns).unwrap()));
+        let policy = match self.policy {
+            None => return (quote!(crate::__llmlang_local_tasks::run_checked_pinned_pair_i64),
+                budget.expect("implicit rotating policy budget")),
+            Some(PinnedHeavyPolicy::Fifo) => quote!(crate::heavy_policy::Policy::Fifo),
+            Some(PinnedHeavyPolicy::Uniform) => quote!(crate::heavy_policy::Policy::Uniform(#budget)),
+            Some(PinnedHeavyPolicy::FairShare) => quote!(crate::heavy_policy::Policy::FairShare(#budget)),
+        };
+        (quote!(crate::__llmlang_local_tasks::run_checked_pinned_pair_with_policy_i64), policy)
     }
 }
 
@@ -65,20 +108,22 @@ pub(super) fn apply(
         "unsupported pinned heavy loop shape: expected a typed U64 countdown and an I64 literal result",
     ))?;
     let (counter, loop_body) = backedge;
-    // On this edge the only live local is a plain U64. Each iteration
-    // subtracts one with a nonzero guard and the gap is at most 64 iterations.
-    loop_body.stmts.push(parse_quote! {
-        if #counter % 64u64 == 0u64 {
-            unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
-        }
-    });
+    if profile.quantum_ns().is_some() {
+        // On this edge the only live local is a plain U64. Each iteration
+        // subtracts one with a nonzero guard and the gap is at most 64 iterations.
+        loop_body.stmts.push(parse_quote! {
+            if #counter % 64u64 == 0u64 {
+                unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
+            }
+        });
+    }
 
     let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
         .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
     let mut launch = Launch {
         provider: &provider,
         heavy_provider: &heavy_provider,
-        quantum_ns: profile.quantum_ns(),
+        profile,
         matches: 0,
     };
     launch.visit_block_mut(&mut main.item.block);
@@ -138,7 +183,7 @@ fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
 struct Launch<'a> {
     provider: &'a Ident,
     heavy_provider: &'a Ident,
-    quantum_ns: u64,
+    profile: PinnedHeavyLoop<'a>,
     matches: usize,
 }
 
@@ -165,16 +210,14 @@ impl VisitMut for Launch<'_> {
         }
         self.matches += 1;
         let heavy_provider = self.heavy_provider;
-        let quantum_ns = self.quantum_ns;
+        let (launch, budget_or_policy) = self.profile.launch();
         // Evaluate the admitted source arguments outside the generated unsafe block.
         *expression = parse_quote!({
             let (__llmlang_control, __llmlang_entry, __llmlang_peer_control, __llmlang_peer) =
                 (#first_control, || #heavy_provider(), #peer_control, #peer);
             unsafe {
-                crate::__llmlang_local_tasks::run_checked_pinned_pair_i64(
-                    core::num::NonZeroU64::new(#quantum_ns).unwrap(),
-                    __llmlang_control, __llmlang_entry, __llmlang_peer_control, __llmlang_peer,
-                )
+                #launch(#budget_or_policy, __llmlang_control, __llmlang_entry,
+                    __llmlang_peer_control, __llmlang_peer)
             }
         });
     }

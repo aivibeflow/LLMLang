@@ -118,6 +118,8 @@ def make_byte_observer(client, snapshot):
         let second = &b""[..];
         let third = &b""[..];
         let fourth = &b""[..];
+        let fifth = &b""[..];
+        let sixth = &b""[..];
     """, 1)
     body = body.replace(anchor, """
         let mut stdout = match stdlib::io::stdout() {
@@ -515,6 +517,7 @@ def check_selected_binding(artifact, client, snapshot, package, work):
     run_case(artifact, "resolve named Linux binding", b"", 0, expected, args=args)
     run_case(artifact, "resolve with requested pins", b"", 0, expected,
              args=(*args, binding["implHash"], contract))
+    check_selected_fields(artifact, package, name, binding["implHash"], contract, work)
     run_case(artifact, "wrong requested implementation pin", b"", 1,
              args=(*args, "0" * 64, contract))
     run_case(artifact, "wrong requested contract pin", b"", 1,
@@ -571,6 +574,59 @@ def check_selected_binding(artifact, client, snapshot, package, work):
     replace_table(modified, "functions", remaining)
     run_case(artifact, "missing selected implementation with an agreeing index", b"", 1, args=modified_args)
     run_case(artifact, "function table control without selection", b"", 0, args=("package", modified))
+
+
+def check_selected_fields(artifact, package, name, implementation, contract, work):
+    metadata = json.loads((package / "package.json").read_bytes())
+    functions = json.loads((package / "functions.json").read_bytes())
+    signatures = json.loads((package / "function_signatures.json").read_bytes())
+    function, = (row for row in functions if row["implHash"] == implementation)
+    signature_pin = function["functionSignatureHash"]
+    signature, = (row for row in signatures if row["functionSignatureHash"] == signature_pin)
+    function_values = tuple(function[field].encode("utf-8") for field in TYPED_FIELDS["functions"])
+    signature_values = tuple(signature[field].encode("utf-8") for field in TYPED_FIELDS["function_signatures"])
+    expected = field_bytes((*function_values, *signature_values))
+    pins = (name, metadata["snapshot_id"], implementation, contract, signature_pin)
+    args = ("selected-fields", package, *pins)
+    run_case(artifact, "export exact selected fields", b"", 0, expected, args=args)
+    for position, invalid in enumerate((name.rsplit(".", 1)[0] + ".missing", *("0" * 64,) * 4)):
+        bad = (*pins[:position], invalid, *pins[position + 1:])
+        run_case(artifact, f"wrong selected-fields argument {position}", b"", 1,
+                 args=("selected-fields", package, *bad))
+    run_case(artifact, "missing signature argument", b"", 1, args=args[:-1])
+    run_case(artifact, "extra selected-fields argument", b"", 1, args=(*args, signature_pin))
+
+    modified = work / (metadata["name"] + "-export")
+    shutil.copytree(package, modified)
+    modified_args = ("selected-fields", modified, *pins)
+    dump = modified / "functions.dump"
+    records = frames(dump.read_bytes())
+    selected = sorted(row["implHash"] for row in functions).index(implementation)
+    changed_values = (function_values[0], function_values[1] + b"\n", *function_values[2:])
+    raw = b"".join(protobuf_field(tag, value)
+                   for tag, value in zip((2, 4, 5, 6, 7, 8), changed_values, strict=True))
+    changed = records.copy()
+    changed[selected] = typed_dump(raw, "functions", changed_values)[len(MAGIC):]
+    replace_table(modified, "functions", changed)
+    run_case(artifact, "changed function passes its frame hash and index", b"", 0,
+             args=("package", modified))
+    run_case(artifact, "changed selected function fails the snapshot", b"", 1, args=modified_args)
+    replace_table(modified, "functions", records)
+
+    dump = modified / "function_signatures.dump"
+    records = frames(dump.read_bytes())
+    selected = sorted(row["functionSignatureHash"] for row in signatures).index(signature_pin)
+    replace_table(modified, "function_signatures", [record for i, record in enumerate(records) if i != selected])
+    run_case(artifact, "absent selected signature", b"", 1, args=modified_args)
+    replace_table(modified, "function_signatures", records)
+
+    # A late failure must not leak either buffered row.
+    dump = modified / "versions.dump"
+    original = dump.read_bytes()
+    dump.write_bytes(original[:-1])
+    run_case(artifact, "truncated version frame after selected rows", b"", 1, args=modified_args)
+    dump.unlink()
+    run_case(artifact, "missing version table after selected rows", b"", 1, args=modified_args)
 
 
 def logical_dump_row(row):
@@ -723,6 +779,73 @@ def check_syscalls_snapshot(artifact, expected, work):
              args=("snapshot", modified, expected))
 
 
+def structure_binding_frame(row):
+    fields = [(2, "versionHash"), (3, "name"), (4, "structImplHash")]
+    if "arch" in row:
+        fields.extend([(5, "arch"), (6, "os")])
+    raw = b"".join(protobuf_field(tag, row[field].encode("utf-8")) for tag, field in fields)
+    key = f'{row["versionHash"]}:{row["name"]}'
+    if "arch" in row:
+        key += f':{row["arch"]}:{row["os"]}'
+    return frame(literal(raw), len(raw), digest=canonical_row_digest(key, logical_dump_row(row)))
+
+
+def check_stdlib_bindings(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    bindings = json.loads((package / "bindings.json").read_bytes())
+    structures = json.loads((package / "structure_bindings.json").read_bytes())
+    version, = json.loads((package / "versions.json").read_bytes())
+    def v4_digest(structure_rows):
+        function_rows = sorted(bindings, key=lambda row: tuple(
+            row[field] for field in ("versionHash", "interfaceHash", "arch", "os")))
+        structure_rows = sorted(structure_rows, key=lambda row: (row["versionHash"], row["name"]))
+        data = {"bindings": [logical_dump_row(row) for row in function_rows],
+                "structure_bindings": [logical_dump_row(row) for row in structure_rows]}
+        return canonical_row_digest("llmlang-server-bindings-v4", data).hex()
+
+    assert len(bindings) == 42 and len(structures) == 4
+    assert v4_digest(structures) == version["bindingHash"]
+    run_case(artifact, "pinned stdlib binding identity", b"", 0,
+             args=("stdlib-bindings", package, expected))
+    run_case(artifact, "wrong requested stdlib snapshot", b"", 1,
+             args=("stdlib-bindings", package, "0" * 64))
+    run_case(artifact, "missing requested stdlib snapshot", b"", 1,
+             args=("stdlib-bindings", package))
+    run_case(artifact, "stdlib full snapshot remains unsupported", b"", 1,
+             args=("snapshot", package, expected))
+
+    modified = work / "stdlib-bindings"
+    shutil.copytree(package, modified)
+    args = ("stdlib-bindings", modified, expected)
+    table = "structure_bindings"
+    old_frames = frames((package / f"{table}.dump").read_bytes())
+    # Re-encoding the unchanged rows independently must preserve all saved
+    # content digests. Compressed bytes and therefore offsets may differ.
+    structures.sort(key=lambda row: (row["versionHash"], row["name"]))
+    encoded = [structure_binding_frame(row) for row in structures]
+    assert [row[8:40] for row in encoded] == [row[8:40] for row in old_frames]
+    replace_table(modified, table, encoded)
+    run_case(artifact, "independently re-encoded structure bindings", b"", 0, args=args)
+
+    target = next(i for i, row in enumerate(structures) if "arch" in row)
+    altered = {**structures[target], "structImplHash": structures[0]["structImplHash"]}
+    assert altered != structures[target]
+    structures[target] = altered
+    encoded[target] = structure_binding_frame(altered)
+    replace_table(modified, table, encoded)
+    run_case(artifact, "changed structure binding with valid digest and index", b"", 1, args=args)
+
+    # Even a corresponding rehash of the version record cannot replace the
+    # binding identity pinned alongside the trusted release.
+    rebound = {**version, "bindingHash": v4_digest(structures)}
+    assert rebound["bindingHash"] != version["bindingHash"]
+    raw = b"".join(protobuf_field(tag, rebound[field].encode("utf-8")) for tag, field in
+                   ((2, "versionHash"), (3, "version"), (4, "bindingHash")))
+    digest = canonical_row_digest(rebound["versionHash"], logical_dump_row(rebound))
+    replace_table(modified, "versions", [frame(literal(raw), len(raw), digest=digest)])
+    run_case(artifact, "rehashed version cannot replace the pinned binding identity", b"", 1, args=args)
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -792,6 +915,12 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "syscalls-snapshot" / f"constants.{suffix}",
                         bundle / "syscalls" / f"constants.{suffix}")
     run_case(artifact, "valid catalog with changed syscalls content", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "syscalls" / f"constants.{suffix}",
+                        bundle / "syscalls" / f"constants.{suffix}")
+        shutil.copyfile(work / "stdlib-bindings" / f"structure_bindings.{suffix}",
+                        bundle / "stdlib" / f"structure_bindings.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib binding", b"", 1, args=args)
 
 
 def main():
@@ -821,6 +950,7 @@ def main():
                 check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
                 check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
                 check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
+                check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)

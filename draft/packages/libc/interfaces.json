@@ -1,5 +1,6 @@
 [
 {"interfaceHash":"0d6c35c471f9b91913456014bfb67309bc3cbb9d4d1c002f14d70acc271d7d70","name":"fchmod","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"16694fd18e28138087e20c28bca59aa04615cb37ab64221b20614f0855bd21e4","name":"pread","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"217234669afd2d5b24a7b8d576c1022d9c2d641d1ae986841f39f749b74d1e6e","name":"libc.errno_message","publicContractHash":"26dd5509c35bd711c9a34574b7f6037ea07612b32dd3c02d9441e9207fb9d0a4"},
 {"interfaceHash":"2959a6d33d7ff0d6987b389f2430ba1c7e7de0b78b0bf977b1f5a552024b1a40","name":"errno_get","publicContractHash":"e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638"},
 {"interfaceHash":"463d8cb0e027b55324af5426f47d0624fb009a016de4e88f525e60d842eceebc","name":"dup3","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},

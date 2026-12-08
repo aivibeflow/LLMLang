@@ -11,7 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod pinned_heavy_loop;
-pub(super) use pinned_heavy_loop::PinnedHeavyLoop;
+pub(super) use pinned_heavy_loop::{PinnedHeavyLoop, PinnedHeavyPolicy};
 
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote, ToTokens};
@@ -1114,7 +1114,7 @@ impl VisitMut for SourceCalls<'_> {
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && builtin::region_intrinsic(&name)
             {
-                self.thread_block.include(ThreadBlockSummary::Unknown);
+                self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
                 if let Err(error) = super::native_region::lower(
                     self.package.expect("package native source"), &name, call,
                 ) {
@@ -1143,7 +1143,7 @@ impl VisitMut for SourceCalls<'_> {
                 return;
             }
             if let Some(operation) = builtin::resource_intrinsic(&name) {
-                self.thread_block.include(ThreadBlockSummary::Unknown);
+                self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
                 use super::native_resource::{self, Operation};
                 let Some(package) = self.package else {
                     self.error.get_or_insert_with(|| validation("resource contracts require the callable-effects edition"));
@@ -1231,7 +1231,7 @@ impl VisitMut for SourceCalls<'_> {
                             && (name == SLICE_LEN || hosted_storage_operation(&name).is_some())
                 }))
             {
-                self.thread_block.include(ThreadBlockSummary::Unknown);
+                self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
                 if call.args.len() != arity {
                     self.error.get_or_insert_with(|| validation(format!(
                         "{name} requires {arity} operand(s)"
@@ -1246,12 +1246,12 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert(error);
                 }
             } else if register_asm_name(&name) {
-                self.thread_block.include(ThreadBlockSummary::Unknown);
+                self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
                 if let Err(error) = register_asm_template(call, &name, self.language_version) {
                     self.error.get_or_insert(error);
                 }
             } else if name == "c_invoke" && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-                self.thread_block.include(ThreadBlockSummary::Unknown);
+                self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
                 if call.args.is_empty() {
                     self.error.get_or_insert_with(|| invalid("c_invoke requires a function pointer"));
                 } else if self.unsafe_depth == 0 {
@@ -1275,7 +1275,7 @@ impl VisitMut for SourceCalls<'_> {
                 || self.callable_parameters.contains(&name)
             {
                 if self.callable_parameters.contains(&name) {
-                    self.thread_block.include(ThreadBlockSummary::Unknown);
+                    self.thread_block.include(ThreadBlockSummary::Unknown(vec![name.clone()]));
                 }
                 if call.args.len() != 1 {
                     self.error
@@ -1807,6 +1807,20 @@ fn is_direct_safe_i64_identity(callee: &Value, signature: &llmlang_spg::Function
             if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident(name))
 }
 
+// A movable fiber can use the exact scalar identity exception only
+// with closed evidence: the body returns its scalar operand unchanged
+// and contains no nested invocation or resource cleanup.
+fn require_nonparking_scalar_identity(
+    name: &str, callee: &Value, signature: &llmlang_spg::FunctionSignature,
+) -> Result<()> {
+    let evidence = if is_direct_safe_i64_identity(callee, signature) {
+        ThreadBlockSummary::Excludes
+    } else {
+        ThreadBlockSummary::Unknown(vec![name.into()])
+    };
+    evidence.require_exclusion(name)
+}
+
 fn named_nonparking_scalar(
     package: &Package, catalog: &Catalog, target: Target<'_>, path: &syn::Path,
 ) -> Result<bool> {
@@ -1825,7 +1839,7 @@ fn named_nonparking_scalar(
     let (_, implementation) = binding.select(target, functions)?;
     let callee = &functions[implementation];
     let signature = package.function_signature(callee).map_err(validation)?;
-    Ok(is_direct_safe_i64_identity(callee, &signature))
+    Ok(require_nonparking_scalar_identity(&name, callee, &signature).is_ok())
 }
 
 pub(super) fn interface_call<'a>(name: &str, catalog: &'a Catalog) -> Result<&'a InterfaceBinding> {
@@ -1907,7 +1921,7 @@ pub(super) fn implicit_resource_cleanup(package: &Package, row: &Value) -> Resul
 enum ThreadBlockSummary {
     #[default]
     Excludes,
-    Unknown,
+    Unknown(Vec<String>),
     MayBlock(Vec<String>),
 }
 
@@ -1915,20 +1929,36 @@ impl ThreadBlockSummary {
     fn include(&mut self, other: Self) {
         match (&*self, &other) {
             (Self::MayBlock(_), _) => {}
-            (_, Self::MayBlock(_)) | (Self::Excludes, Self::Unknown) => *self = other,
+            (_, Self::MayBlock(_)) | (Self::Excludes, Self::Unknown(_)) => *self = other,
             _ => {}
         }
     }
 
     fn under(self, path: &[String]) -> Self {
+        let prepend = |mut boundary: Vec<String>| {
+            let mut complete = path.to_vec();
+            complete.append(&mut boundary);
+            complete
+        };
         match self {
-            Self::MayBlock(call) => {
-                let mut complete = path.to_vec();
-                complete.extend(call);
-                Self::MayBlock(complete)
-            }
-            other => other,
+            Self::Excludes => Self::Excludes,
+            Self::Unknown(boundary) => Self::Unknown(prepend(boundary)),
+            Self::MayBlock(boundary) => Self::MayBlock(prepend(boundary)),
         }
+    }
+
+    // Only a closed, checked invocation graph may supply exclusion evidence.
+    // Partial native summaries still serve the existing known-block check.
+    fn require_exclusion(&self, operation: &str) -> Result<()> {
+        let (reason, path) = match self {
+            Self::Excludes => return Ok(()),
+            Self::Unknown(path) => ("cannot establish the effect bound", path),
+            Self::MayBlock(path) => ("can block the OS thread", path),
+        };
+        Err(validation(format!(
+            "{operation} requires a no-thread-block guarantee (thread_block): {reason}: {}",
+            path.join(" -> "),
+        )))
     }
 }
 
@@ -2159,7 +2189,7 @@ fn resolve_source_body(
                     _ => false,
                 };
             let scalar_identity = movable && !movable_entry && namespace != BUILTIN
-                && is_direct_safe_i64_identity(callee, &signature);
+                && require_nonparking_scalar_identity(&source_name, callee, &signature).is_ok();
             let scoped_errno_access = movable && !movable_entry
                 && signature.typed["safety"] == "safe"
                 && callee["provided_contract_hash"] == contract.as_str()
@@ -2289,7 +2319,7 @@ fn resolve_source_body(
                     thread_block.include(effect);
                 }
                 Call::Source { .. } => {}
-                _ => thread_block.include(ThreadBlockSummary::Unknown),
+                _ => thread_block.include(ThreadBlockSummary::Unknown(vec![source_name.clone()])),
             }
         }
         calls.insert(source_name, call);
@@ -2364,7 +2394,7 @@ fn summarize_inline_thread_block(
         let callee = package.tables["functions"].get(&implementation)
             .ok_or_else(|| validation("missing inline implementation"))?;
         if llmlang_spg::is_c_import(callee) {
-            summary.include(ThreadBlockSummary::Unknown);
+            summary.include(ThreadBlockSummary::Unknown(path));
             continue;
         }
         let inline = if super::scalar_source::supported_signature(package, callee) {
@@ -3105,6 +3135,7 @@ pub(super) struct Output {
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     pub local_tasks: bool,
     pub stackful: bool,
+    pinned_heavy_policy: bool,
     pub requires_state_verification: bool,
     hosted_errno: bool,
     host_threads: bool,
@@ -4124,12 +4155,18 @@ pub(super) fn lower(
         }
         pinned_heavy_loop::apply(package, exports, profile, &mut functions)?;
     }
+    let pinned_heavy_policy = pinned_heavy_loop.is_some_and(|profile| profile.policy.is_some());
     let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();
     if freestanding {
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
+    if pinned_heavy_policy {
+        translation_unit.push_str("\n#[allow(dead_code)]\nmod heavy_policy {\n");
+        translation_unit.push_str(include_str!("heavy_policy.rs"));
+        translation_unit.push_str("}\n");
+    }
     if target == LINUX_X86_64 && llmlang_spg::supports_simd(&package.manifest.language_version) {
         translation_unit.push_str(include_str!("native_simd.rs"));
     }
@@ -4205,6 +4242,7 @@ pub(super) fn lower(
         imports,
         local_tasks: requirements.local_tasks,
         stackful: requirements.stackful,
+        pinned_heavy_policy,
         requires_state_verification,
         hosted_errno: requirements.libc_errno && !freestanding,
         host_threads: requirements.host_threads,
@@ -4253,6 +4291,9 @@ pub(super) fn compile(
     }
     if output.stackful {
         compiler.args(["--cfg", "llmlang_stackful"]);
+    }
+    if output.pinned_heavy_policy {
+        compiler.args(["--cfg", "llmlang_pinned_heavy_policy"]);
     }
     if c_shared {
         compiler.args(["-C", "panic=abort", "-C", "relocation-model=pic"]);
@@ -4395,12 +4436,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn explicit_exclusion_admits_only_the_proven_scalar_identity() {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let signature = package.stage_function_signature(&json!({
+            "safety": "safe",
+            "parameters": [{"name": "value", "type": "I64"}],
+            "result": "I64",
+        })).unwrap();
+        let mut provider = json!({
+            "function_signature_hash": signature,
+            "canonical_body": "{ return value; }",
+        });
+        let signature = package.function_signature(&provider).unwrap();
+        require_nonparking_scalar_identity("provider", &provider, &signature).unwrap();
+
+        provider["canonical_body"] = json!("{ return helper(value); }");
+        let rejected = require_nonparking_scalar_identity("provider", &provider, &signature).unwrap_err();
+        assert!(rejected.message.contains("cannot establish the effect bound"));
+        assert!(rejected.message.ends_with(": provider"));
+    }
+
+    #[test]
     fn unresolved_invocations_keep_unknown_thread_block_evidence() {
-        let cases: [syn::Block; 2] = [
-            parse_quote!({ callback(0i64); }),
-            parse_quote!({ unsafe { c_invoke(pointer); } }),
+        let cases: [(&str, syn::Block); 2] = [
+            ("callback", parse_quote!({ callback(0i64); })),
+            ("c_invoke", parse_quote!({ unsafe { c_invoke(pointer); } })),
         ];
-        for mut body in cases {
+        for (boundary, mut body) in cases {
             let mut calls = SourceCalls {
                 language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
                 callable_parameters: BTreeSet::from(["callback".into()]),
@@ -4409,12 +4475,16 @@ mod tests {
             calls.visit_block_mut(&mut body);
             assert!(calls.error.is_none());
             calls.thread_block.include(ThreadBlockSummary::Excludes);
-            assert!(matches!(calls.thread_block, ThreadBlockSummary::Unknown));
             let path = ["helper".into()];
+            let unknown = calls.thread_block.clone().under(&path);
+            let rejected = unknown.require_exclusion("provider").unwrap_err();
+            assert!(rejected.message.contains("cannot establish the effect bound"));
+            assert!(rejected.message.ends_with(&format!("helper -> {boundary}")));
             let exact = ThreadBlockSummary::MayBlock(vec!["builtin::thread_join_i64".into()]);
             calls.thread_block.include(exact.under(&path));
-            assert!(matches!(calls.thread_block, ThreadBlockSummary::MayBlock(path)
-                if path == ["helper", "builtin::thread_join_i64"]));
+            let rejected = calls.thread_block.require_exclusion("provider").unwrap_err();
+            assert!(rejected.message.contains("can block the OS thread"));
+            assert!(rejected.message.ends_with("helper -> builtin::thread_join_i64"));
         }
     }
 

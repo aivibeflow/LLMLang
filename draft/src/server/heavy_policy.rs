@@ -19,7 +19,7 @@ pub(crate) enum Policy {
 }
 
 impl Policy {
-    fn quantum(self) -> Option<u64> {
+    pub(crate) fn quantum(self) -> Option<u64> {
         match self {
             Self::Fifo => None,
             Self::Uniform(value) | Self::FairShare(value) => Some(value.get()),

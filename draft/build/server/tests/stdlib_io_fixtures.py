@@ -41,6 +41,12 @@ def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
         f"#[allow(dead_code)]\n#[path = {json.dumps(str(server / (name + '.rs')))}]\nmod {name};"
         for name in ("read_quota", "mediated_read")
     ]
+    modules.append(
+        "#[allow(dead_code, unexpected_cfgs)]\nmod managed_executor {\n"
+        f"include!({json.dumps(str(server / 'native_local_tasks.rs'))});\n"
+        "pub(super) use self::__llmlang_local_tasks::{task_cancel, task_cancel_new, "
+        "task_completion, task_completion_wait, task_offload_i64, task_run_cancellable_pair_i64};\n}"
+    )
     harness.write_text("\n".join([*imports, *modules, (fixtures / "mediated_sync_read.rs").read_text()]))
     executable = work / "mediated_sync_read"
     subprocess.run([
@@ -48,4 +54,4 @@ def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
         "--extern", f"llmlang_native={artifact}", harness, "-o", executable,
     ], check=True, timeout=40)
     (work / "mediated-input").write_bytes(b"\x00\xffABC")
-    subprocess.run([executable], cwd=work, check=True, timeout=10)
+    subprocess.run([executable, "--skip", "managed_executor::"], cwd=work, check=True, timeout=10)

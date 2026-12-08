@@ -274,3 +274,23 @@ fn abandoning_and_starting_the_same_hold_are_mutually_exclusive() {
         outcomes => panic!("expected start or abandonment to win, got {outcomes:?}"),
     }
 }
+
+#[test]
+fn retiring_the_provider_root_refuses_starts_and_keeps_running_receipts() {
+    let (ledger, root) = Ledger::new(5);
+    let child = ledger.child(&root, 5).unwrap();
+    let first = reserve(&ledger, &child, 1, 3);
+    let running = ledger.start(&first).unwrap();
+    let held = reserve(&ledger, &child, 2, 2);
+
+    ledger.retire();
+    assert_eq!(ledger.start(&held).unwrap_err(), Error::ClosedScope);
+    assert_eq!(
+        recorded(&ledger, &child, 3, 0),
+        ReadState::Denied(Denial::ClosedScope)
+    );
+    ledger.abandon(&held).unwrap();
+    ledger.confirm(&running, 2).unwrap();
+    usage(&ledger, &child, 0, 2);
+    usage(&ledger, &root, 0, 2);
+}
