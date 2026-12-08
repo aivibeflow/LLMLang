@@ -4,6 +4,7 @@ import ctypes
 from ctypes.util import find_library
 import hashlib
 import json
+import shutil
 import os
 from pathlib import Path
 import struct
@@ -382,6 +383,79 @@ def check_index_edges(artifact, work):
     run_case(artifact, "missing index file", MAGIC, 2, args=[table, work / "missing.index.json"])
 
 
+def check_package(artifact, snapshot, package):
+    run_case(artifact, f"{package.name} declared inputs", b"", 0, args=("package", package))
+    run_case(artifact, f"{package.name} requested snapshot", b"", 0,
+             args=("package", package, snapshot["snapshot_id"]))
+    run_case(artifact, f"{package.name} wrong requested snapshot", b"", 1,
+             args=("package", package, "0" * 64))
+
+
+def write_metadata(path, content):
+    path.write_text(json.dumps(content, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def check_package_edges(artifact, work):
+    package = work / "package"
+    shutil.copytree(PACKAGE, package)
+    manifest_path = package / "manifest.json"
+    package_path = package / "package.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    declaration = json.loads(package_path.read_bytes())
+    for label, candidate in {
+        "unsupported repository profile": {**manifest, "profile": "llmlang.spg.tables.v17"},
+        "unsupported language edition": {**manifest, "language_version": "2.5.8.1.0"},
+        "wrong registry digest": {**manifest, "language_component_registry_digest": "0" * 64},
+        "missing declared dependency": {**manifest, "dependencies": {"builtin": "0.4.32"}},
+        "wrong declared stdlib pin": {**manifest, "dependencies": {"builtin": "0.4.32", "stdlib": "0.9.40"}},
+        "extra direct dependency": {**manifest, "dependencies": {**manifest["dependencies"], "syscalls": "39"}},
+        "missing profile": {key: value for key, value in manifest.items() if key != "profile"},
+    }.items():
+        write_metadata(manifest_path, candidate)
+        run_case(artifact, label, b"", 1, args=("package", package))
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    run_case(artifact, "noncanonical manifest spelling", b"", 1, args=("package", package))
+    manifest_path.unlink()
+    run_case(artifact, "missing manifest file", b"", 2, args=("package", package))
+    write_metadata(manifest_path, manifest)
+
+    for label, candidate in {
+        "missing snapshot declaration": {key: value for key, value in declaration.items() if key != "snapshot_id"},
+        "malformed snapshot spelling": {**declaration, "snapshot_id": "A" * 64},
+        "invalid selected binding version": {**declaration, "selection": {"version": "..", "entry_point": None}},
+        "missing selected binding version": {**declaration, "selection": {"version": None, "entry_point": None}},
+        "unsupported entry point selection": {**declaration, "selection": {"version": "1", "entry_point": "0" * 64}},
+        "invalid package name": {**declaration, "name": "not/a/name"},
+    }.items():
+        write_metadata(package_path, candidate)
+        run_case(artifact, label, b"", 1, args=("package", package))
+    write_metadata(package_path, declaration)
+
+    functions_index = package / "functions.index.json"
+    functions = functions_index.read_bytes()
+    functions_index.unlink()
+    run_case(artifact, "missing requested functions index", b"", 2, args=("package", package))
+    functions_index.write_bytes(functions)
+
+    signature_index = package / "function_signatures.index.json"
+    signature_dump = package / "function_signatures.dump"
+    signature_row = json.loads((package / "function_signatures.json").read_bytes())[0]
+    key = signature_row["functionSignatureHash"].encode("ascii")
+    altered = signature_row["functionSignatureContent"].encode("utf-8") + b" "
+    raw = protobuf_field(1, key) + protobuf_field(2, altered)
+    dump = typed_dump(raw, "function_signatures", (key, altered))
+    signature_dump.write_bytes(dump)
+    signature_index.write_bytes(index_bytes(projected_index(frames(dump))))
+    run_case(artifact, "altered signature with an agreeing frame and index", dump, 0,
+             args=("function_signatures", signature_index))
+    run_case(artifact, "signature identity does not match the manifest and text", b"", 1,
+             args=("package", package))
+    signature_dump.write_bytes(MAGIC)
+    signature_index.write_bytes(b"{}\n")
+    run_case(artifact, "valid empty signature pair", MAGIC, 0, args=("function_signatures", signature_index))
+    run_case(artifact, "function has no local signature pin", b"", 1, args=("package", package))
+
+
 def main():
     executable = Path(sys.argv[1]).resolve(strict=True)
     extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
@@ -405,10 +479,13 @@ def main():
                 for name, dump in valid.items():
                     run_case(observer, name, dump, 0, raw_records(dump))
                 check_typed(built["artifact"], observer, client, snapshot, PACKAGE)
+                check_package(built["artifact"], snapshot, PACKAGE)
                 check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
+                    check_package(built["artifact"], imported, package)
+                check_package_edges(built["artifact"], Path(directory))
                 check_typed_edges(built["artifact"], observer)
                 check_index_edges(built["artifact"], Path(directory))
         finally:

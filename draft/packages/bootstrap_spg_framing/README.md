@@ -80,10 +80,36 @@ been matched once. The indexed profile accepts at most 192 KiB of index
 bytes and 2,048 entries. Malformed indexes and mismatched pairs return 1.
 An index file that cannot be opened or read returns 2.
 
-Package admission still needs the manifest and snapshot selection, and
-resolution of signature, binding, and dependency pins.
-Compiling the kernel's own source also requires support for its function
-calls, branches, loops, byte slices, buffers, and I/O.
+## Declared kernel package input
+
+Use `package` mode on an existing package directory. The caller can pass a
+requested snapshot ID to compare with the declaration in `package.json`.
+
+```sh
+reader package /path/to/bootstrap_scalar
+reader package /path/to/bootstrap_scalar REQUESTED_SNAPSHOT_ID
+```
+
+This profile checks the exact canonical `manifest.json` bytes for
+`llmlang.spg.tables.v15`, edition `2.5.8.1.1`, the repository registry digest,
+and the compiler kernel's direct pins `builtin` `0.4.32` and `stdlib` `0.9.41`.
+It reads the canonical package declaration with a safe package name and
+selected binding-version label, a null entry-point selection, and a
+64-digit lowercase hexadecimal snapshot ID. Each declaration is limited
+to 1 KiB. The optional snapshot argument checks the declared ID for exact
+agreement.
+
+The reader checks the two named dump/index pairs in that directory, starting
+with `function_signatures`. Each signature key must match the
+[repository signature identity](../../src/library/signature.rs) for the
+signature text, declared edition, and registry. Every `functions` row must
+refer to a signature in that checked local table. The same pair status
+codes apply, and success produces no stdout.
+
+Package-wide admission still needs the other tables, recomputation of the
+snapshot identity, signature grammar checks, binding selection, and
+loading and resolving dependency packages. Compiling the kernel's own source
+also requires lowering its calls, branches, loops, byte buffers, and I/O.
 
 ## Native MCP check
 
@@ -106,5 +132,11 @@ the selected field bytes and presence against MCP `inspect_spg` on imported
 packages. It also independently reconstructs the Content Hash from those
 rows and checks the saved index. The native pair tests exercise altered
 digests and offsets, missing and duplicate entries, and reordered and
-duplicate records. Append another `.dump` file for the LZ4 comparison, or
-a v15 SPG package directory for the typed, digest, and index checks.
+duplicate records. Append another `.dump` file for the LZ4 comparison or
+the companion `bootstrap_scalar` directory for the full regression on the
+kernel's saved inputs.
+
+The package-mode regression checks the reader's own package and any
+supplied kernel package, compares the requested snapshot with MCP import,
+and exercises mismatched pins, missing declarations and tables, and
+signature identity and reference failures with otherwise valid indexes.
