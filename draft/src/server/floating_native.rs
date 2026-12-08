@@ -330,7 +330,7 @@ impl<'a> Job<'a> {
             cache.key(&query).map(|key| (cache, key))
         });
         if let Some((cache, key)) = &public_receipt {
-            if cache.read(key) == Some(json!({"status":"VERIFIED"})) {
+            if super::cache_stats::verdict(cache.read(key).filter(|row| row == &json!({"status":"VERIFIED"}))).is_some() {
                 self.row["reused"] = json!(true);
                 return Ok(status(self.row, "VERIFIED", None));
             }
@@ -640,7 +640,7 @@ impl<'a, 'b> Prover<'a, 'b> {
                     .map(|key| (cache, key))
             });
         if let Some((cache, key)) = &guard_receipt {
-            if cache.read(key).is_some_and(|row| row == json!({"status":"VERIFIED"})) {
+            if super::cache_stats::verdict(cache.read(key).filter(|row| row == &json!({"status":"VERIFIED"}))).is_some() {
                 return run_timing::measure("backend-detail", "reuse floating guard UNSAT", || Ok(None));
             }
         }
@@ -914,7 +914,7 @@ pub(super) fn run(
         };
         let key = cache.as_ref().and_then(|cache| cache.key(job));
         if let (Some(cache), Some(key)) = (&cache, &key) {
-            if let Some(mut proof) = cache.read(key).filter(|row| current_premises(row, &evidence)) {
+            if let Some(mut proof) = super::cache_stats::verdict(cache.read(key).filter(|row| current_premises(row, &evidence))) {
                 let extra_cases = proof.as_object_mut().and_then(|row| row.remove("dense_case_count"))
                     .and_then(|count| count.as_u64()).and_then(|count| u32::try_from(count).ok()).unwrap_or(0);
                 deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases)).min(started + MAX_FAMILY_TIME);
@@ -929,8 +929,9 @@ pub(super) fn run(
         if let (Some(input), Some(cache)) = (&public_input, &cache) {
             let hit = public_queries.get(&input.key)
                 .and_then(|query| cache.key(&query))
-                .and_then(|key| cache.read(&key))
-                .is_some_and(|row| row == json!({"status":"VERIFIED"}));
+                .and_then(|key| super::cache_stats::verdict(cache.read(&key)
+                    .filter(|row| row == &json!({"status":"VERIFIED"}))))
+                .is_some();
             if hit {
                 let proof = input.reused_row(job);
                 remember_verified_body(&mut verified_bodies, &mut public_bodies, &proof);

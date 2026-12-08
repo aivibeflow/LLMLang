@@ -1226,7 +1226,7 @@ pub(super) fn evaluate(
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
             if let (Some(cache), Some(key)) = (&cache, &key) {
-                if let Some(hit) = cache.read(key) {
+                if let Some(hit) = super::cache_stats::verdict(cache.read(key)) {
                     reused += hit.len();
                     rows.extend(hit);
                     continue;

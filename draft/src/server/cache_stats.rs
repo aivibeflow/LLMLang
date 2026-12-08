@@ -1,0 +1,117 @@
+//! Diagnostics for one synchronous workspace verification, never package state.
+
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::cell::Cell;
+
+#[derive(Clone, Copy, Default, Serialize)]
+struct Lookups {
+    hits: u64,
+    misses: u64,
+}
+
+impl Lookups {
+    fn record(&mut self, hit: bool) {
+        if hit {
+            self.hits += 1;
+        } else {
+            self.misses += 1;
+        }
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct Counters {
+    generation: Lookups,
+    verdicts: Lookups,
+}
+
+thread_local! {
+    static CURRENT: Cell<Option<Counters>> = const { Cell::new(None) };
+}
+
+/// Verification runs on the request thread; solver I/O workers do not update
+/// these counters. The guard restores the previous scope on early return.
+pub(super) struct Scope(Option<Counters>);
+
+impl Scope {
+    pub fn start() -> Self {
+        Self(CURRENT.replace(Some(Counters::default())))
+    }
+
+    pub fn report(&self, evidence: &Value) -> Value {
+        let counts = CURRENT.get().unwrap_or_default();
+        let mut generated = 0u64;
+        let mut replayed = 0u64;
+        // Count reported checked certificates, not untrusted package history.
+        for check in evidence.as_object().into_iter().flat_map(|report| report.values())
+            .filter_map(Value::as_array).flatten()
+        {
+            match check["certificate_evidence"]["source"].as_str() {
+                Some("generated") => generated += 1,
+                Some("replayed") => replayed += 1,
+                _ => {}
+            }
+        }
+        json!({
+            "generation": counts.generation,
+            "verdicts": counts.verdicts,
+            "certificates": {"generated": generated, "replayed": replayed},
+        })
+    }
+}
+
+impl Drop for Scope {
+    fn drop(&mut self) {
+        CURRENT.set(self.0);
+    }
+}
+
+fn update(f: impl FnOnce(&mut Counters)) {
+    if let Some(mut stats) = CURRENT.get() {
+        f(&mut stats);
+        CURRENT.set(Some(stats));
+    }
+}
+
+pub(super) fn generation(hit: bool) {
+    update(|stats| stats.generation.record(hit));
+}
+
+pub(super) fn verdict<T>(admitted: Option<T>) -> Option<T> {
+    update(|stats| stats.verdicts.record(admitted.is_some()));
+    admitted
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn statistics_are_request_scoped_and_certificate_sources_are_separate() {
+        const NONE: Option<()> = None;
+        generation(true); // outside an operation
+        let outer = Scope::start();
+        generation(false);
+        verdict(Some(()));
+        {
+            let inner = Scope::start();
+            verdict(NONE);
+            assert_eq!(inner.report(&Value::Null)["verdicts"],
+                       json!({"hits": 0, "misses": 1}));
+        }
+        generation(true);
+        assert_eq!(outer.report(&json!({"state_construction_checks": [
+            {"certificate_evidence": {"source": "generated"}},
+            {"certificate_evidence": {"source": "replayed"}},
+            {"certificate_evidence": {"source": "unchecked"}},
+        ]})), json!({
+            "generation": {"hits": 1, "misses": 1},
+            "verdicts": {"hits": 1, "misses": 0},
+            "certificates": {"generated": 1, "replayed": 1},
+        }));
+        drop(outer);
+        let next = Scope::start();
+        assert_eq!(next.report(&Value::Null)["generation"], json!({"hits": 0, "misses": 0}));
+    }
+}

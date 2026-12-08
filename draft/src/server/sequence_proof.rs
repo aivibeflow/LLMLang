@@ -2817,7 +2817,7 @@ pub(super) fn solve(
                 cache.key(&input).map(|key| (cache, key))
             });
             let result = if receipt.as_ref().is_some_and(|(cache, key)| {
-                cache.read(key) == Some(json!({"status":"VERIFIED"}))
+                cache.reuse(key, |row| (row == json!({"status":"VERIFIED"})).then_some(())).is_some()
             }) {
                 ("VERIFIED", None)
             } else {

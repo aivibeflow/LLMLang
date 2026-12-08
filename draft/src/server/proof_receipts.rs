@@ -40,6 +40,10 @@ impl ProofReceipts {
         (receipt["digest"] == digest(json!([key, proof]))?).then(|| receipt["proof"].clone())
     }
 
+    pub fn reuse<T>(&self, key: &str, accept: impl FnOnce(Value) -> Option<T>) -> Option<T> {
+        super::cache_stats::verdict(self.read(key).and_then(accept))
+    }
+
     pub fn save(&self, key: &str, proof: &Value) {
         let write = || -> io::Result<()> {
             let Some(integrity) = digest(json!([key, proof])) else {

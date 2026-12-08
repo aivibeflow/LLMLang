@@ -352,8 +352,10 @@ pub(super) fn verify(
                 prepared["proof_inputs"][&name],
             ]);
             if let Some(key) = cache.key(&query) {
-                if let Some(proof) = cache.read(&key) {
-                    let (verified, probes) = restore(check, &proof, &mut reused);
+                if let Some((verified, probes)) = cache.reuse(&key, |proof| {
+                    let restored = restore(check, &proof, &mut reused);
+                    (restored != (0, 0)).then_some(restored)
+                }) {
                     reused_verified += verified;
                     reused_probes += probes;
                 }
