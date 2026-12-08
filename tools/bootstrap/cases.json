@@ -1,0 +1,25 @@
+[
+  {
+    "name": "hello-world",
+    "kind": "run",
+    "input": "../../draft/examples/0001-hello-world",
+    "exit": 0,
+    "stdout": "Hello, world!\n",
+    "stderr": ""
+  },
+  {
+    "name": "echo-empty",
+    "kind": "run",
+    "input": "../../draft/examples/0002-echo",
+    "exit": 0,
+    "stdout": "\n",
+    "stderr": ""
+  },
+  {
+    "name": "unsupported-profile",
+    "kind": "reject",
+    "input": "invalid-profile",
+    "exit": 1,
+    "diagnostic": "unsupported repository profile"
+  }
+]
