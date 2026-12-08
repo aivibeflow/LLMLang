@@ -923,6 +923,26 @@ pub(super) fn records_call_from(boundary: &Value, caller: &str) -> bool {
     }))
 }
 
+pub(super) fn attach(boundaries: &[Value], reply: &mut Value, checks: &[Value]) {
+    if checks.iter().any(|check| check["status"] == "REJECTED") {
+        reply["ok"] = json!(false);
+        reply["message"] = if checks.iter().any(|check| {
+            check["status"] == "REJECTED" && check["predicate"] == READ_PREFIX
+        }) {
+            json!("a read writes outside its returned prefix")
+        } else {
+            json!("a syscall outcome domain violates a required contract")
+        };
+        reply["report"]["status"] = json!("REJECTED");
+    }
+    if !boundaries.is_empty() {
+        reply["report"]["syscall_boundaries"] = json!(boundaries);
+    }
+    if !checks.is_empty() {
+        reply["report"]["syscall_checks"] = json!(checks);
+    }
+}
+
 impl Boundaries<'_> {
     pub(super) fn read_prefix_assumption(&self, caller: &str) -> Option<&Value> {
         self.rows.iter().find(|row| {
@@ -930,26 +950,6 @@ impl Boundaries<'_> {
                 && row["syscall_contract"]["successful_buffer_effect"]["kind"] == "returned_prefix"
                 && records_call_from(row, caller)
         })
-    }
-
-    pub(super) fn attach(self, reply: &mut Value, checks: Vec<Value>) {
-        if checks.iter().any(|check| check["status"] == "REJECTED") {
-            reply["ok"] = json!(false);
-            reply["message"] = if checks.iter().any(|check| {
-                check["status"] == "REJECTED" && check["predicate"] == READ_PREFIX
-            }) {
-                json!("a read writes outside its returned prefix")
-            } else {
-                json!("a syscall outcome domain violates a required contract")
-            };
-            reply["report"]["status"] = json!("REJECTED");
-        }
-        if !self.rows.is_empty() {
-            reply["report"]["syscall_boundaries"] = json!(self.rows);
-        }
-        if !checks.is_empty() {
-            reply["report"]["syscall_checks"] = json!(checks);
-        }
     }
 
     // This establishes implication between closed intervals under the recorded

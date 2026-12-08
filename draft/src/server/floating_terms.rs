@@ -278,6 +278,12 @@ impl Formula {
         symbol
     }
 
+    pub fn proof_declarations(&self) -> Vec<(String, Option<&str>)> {
+        self.declarations.iter().map(|(symbol, expression)| {
+            (symbol.sort.to_string(), expression.as_deref())
+        }).collect()
+    }
+
     pub fn specialize_assertions(&self, terms: impl IntoIterator<Item = Symbol>) -> String {
         let terms: Vec<_> = terms.into_iter().collect();
         let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();

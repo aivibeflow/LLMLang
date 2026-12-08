@@ -206,7 +206,7 @@ pub(super) fn specialize(
 }
 
 impl Projection {
-    pub(super) fn aggregate(self, reply: &mut Value) {
+    pub(super) fn aggregate(&self, reply: &mut Value) {
         if self.cases.is_empty() {
             return;
         }

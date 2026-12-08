@@ -33,6 +33,8 @@ mod native_resource;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;
+mod proof_derivations;
+mod proof_platform;
 mod proof_receipts;
 mod process_contract;
 mod run_timing;
@@ -60,7 +62,7 @@ pub use state_storage::StateStore;
 use state_storage::Storage;
 use changes::Selection;
 use fs2::FileExt;
-use llmlang_spg::{Graph, LoadOptions, Manifest, Package, SaveOptions, Tables};
+use llmlang_spg::{Graph, LoadOptions, Manifest, Package, Rows, SaveOptions, Tables};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -219,9 +221,29 @@ struct PendingCommit {
     snapshot_id: String,
 }
 
+struct VerificationPlan {
+    request: Value,
+    generic_projection: generic_arithmetic::Projection,
+    no_behavioral_obligations: Vec<String>,
+    unsupported: Vec<Value>,
+    primitive_boundaries: Vec<Value>,
+    syscall_boundaries: Vec<Value>,
+    syscall_checks: Vec<Value>,
+    sequence_checks: Vec<Value>,
+    pointer_origin_checks: Vec<Value>,
+    no_solver_jobs: bool,
+    platform_premises: Vec<proof_platform::Premise>,
+}
+
 pub struct Server {
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
+    verification_plans: proof_derivations::Derivations<VerificationPlan>,
+    call_projections: proof_derivations::Derivations<Rows>,
+    scalar_projections: proof_derivations::Derivations<scalar_backend::Projection>,
+    boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
+    public_float_queries: proof_derivations::Derivations<Value>,
+    state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
     state: State,
     workspace_prefix: Option<String>,
@@ -310,6 +332,12 @@ impl Server {
             storage,
             root,
             state_solver: std::sync::Mutex::new(None),
+            verification_plans: Default::default(),
+            call_projections: Default::default(),
+            scalar_projections: Default::default(),
+            boogie_queries: Default::default(),
+            public_float_queries: Default::default(),
+            state_compositions: Default::default(),
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -1137,6 +1165,14 @@ impl Server {
     }
 
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
+        let key = self.generator_inputs("llmlang-resolved-calls-input/v1", program, None, None)?;
+        let rows = self.call_projections.get_or_generate(key, || {
+            run_timing::measure("generator", "resolved call obligations", || self.derive_call_rows(program, package))
+        })?;
+        Ok((*rows).clone())
+    }
+
+    fn derive_call_rows(&self, program: &Program, package: &Package) -> Result<Rows> {
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
             return self.exact_call_rows(program, package);
         }
@@ -1271,6 +1307,22 @@ impl Server {
         obligations::rows(package, &calls)
     }
 
+    fn generator_inputs(
+        &self, domain: &str, program: &Program, roots: Option<&BTreeSet<&str>>,
+        call_rows: Option<&Rows>,
+    ) -> Result<String> {
+        // Keep pinned snapshot provenance for routes whose dependencies cannot
+        // yet be projected narrowly. Run history cannot affect the generator.
+        let dependencies = self.dependency_packages(program)?;
+        let tables = program.tables.iter().filter(|(table, _)| {
+            !matches!(table.as_str(), "verification_runs" | "verification_obligations")
+        }).collect::<BTreeMap<_, _>>();
+        let calls = call_rows.map(|rows| rows.values()
+            .filter(|row| row["kind"] == "call_compatibility").collect::<Vec<_>>());
+        hash(&(domain, &program.name, &program.manifest, &program.selection, roots,
+            tables, calls, dependencies.keys().collect::<Vec<_>>()))
+    }
+
     fn backend(
         &self,
         action: &str,
@@ -1278,6 +1330,25 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<Value> {
+        let (domain, step) = if action == "verify" {
+            ("llmlang-backend-obligation-input/v1", "workspace obligations")
+        } else {
+            ("llmlang-backend-validation-input/v1", "workspace validation obligations")
+        };
+        let key = self.generator_inputs(domain, program, roots, Some(&package.tables["verification_obligations"]))?;
+        let plan = self.verification_plans.get_or_generate(key, || {
+            run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
+        })?;
+        self.check_plan(action, &plan, package)
+    }
+
+    fn prepare_backend(
+        &self,
+        action: &str,
+        program: &Program,
+        package: &Package,
+        roots: Option<&BTreeSet<&str>>,
+    ) -> Result<VerificationPlan> {
         let version_hash = program.tables["versions"]
             .values()
             .find(|row| row["version"].as_str() == program.selection.version.as_deref())
@@ -1334,6 +1405,8 @@ impl Server {
         let mut boundaries = primitive_contracts::Boundaries::default();
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
+        let mut no_solver_jobs = false;
+        let mut platform_premises = Vec::new();
         if action == "validate" {
             let current_errno_contracts = pointer_origin::current_errno_contracts(package);
             for (&hash, checks) in &obligations {
@@ -1662,6 +1735,9 @@ impl Server {
                         .map(Vec::as_slice)
                         .unwrap_or_default();
                     if let Some((proof, native_read)) = prefix_proofs.get(hash) {
+                        platform_premises.extend(proof_platform::Premise::from_check(
+                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall,
+                        ));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
                             check["rule_hash"] = rule["rule_hash"].clone();
@@ -1691,8 +1767,16 @@ impl Server {
                     {
                         record_result_jobs.push(job);
                     } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules, &boundaries)? {
+                        if evidence.get("primitive_assumptions").is_some() {
+                            platform_premises.extend(proof_platform::Premise::from_check(
+                                hash, &check, proof_platform::Fact::LinuxX86_64ErrnoStorage,
+                            ));
+                        }
                         pointer_origin_checks.push(evidence);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
+                        platform_premises.extend(proof_platform::Premise::from_check(
+                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall,
+                        ));
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
                         concurrency_verification::job(package, hash, &check, rules, &boundaries, catalog)
@@ -1775,42 +1859,11 @@ impl Server {
                     }));
                 }
             }
-            if !sequence_checks.is_empty() {
-                self.with_z3_solver(|solver| sequence_proof::solve(&mut sequence_checks, solver))?;
-            }
-            if checked.is_empty() && generic_providers.is_empty() && floating_jobs.is_empty() && state_compatibility_jobs.is_empty()
-                && state_composition.is_null()
-                && state_construction_jobs.is_empty()
-                && record_result_jobs.is_empty()
-                && state_mutation_jobs.is_empty()
-                && managed_region_jobs.is_empty()
-                && concurrency_jobs.is_empty()
-            {
-                let mut reply = if unsupported.is_empty() {
-                    let status = if boundaries.rows.is_empty() {
-                        "NO_OBLIGATIONS"
-                    } else {
-                        "ASSUMPTIONS_RECORDED"
-                    };
-                    json!({
-                        "ok": true,
-                        "report": {"status": status, "checks": [],
-                                   "no_behavioral_obligations": no_behavioral_obligations,
-                                   "primitive_boundaries": boundaries.rows},
-                    })
-                } else {
-                    json!({
-                        "ok": false, "message": "required obligations are unsupported",
-                        "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": unsupported,
-                                   "no_behavioral_obligations": no_behavioral_obligations,
-                                   "primitive_boundaries": boundaries.rows},
-                    })
-                };
-                syscalls.attach(&mut reply, syscall_checks);
-                sequence_proof::attach(&mut reply, sequence_checks);
-                pointer_origin::attach(&mut reply, pointer_origin_checks);
-                return Ok(reply);
-            }
+            no_solver_jobs = checked.is_empty() && generic_providers.is_empty() && floating_jobs.is_empty()
+                && state_compatibility_jobs.is_empty() && state_composition.is_null()
+                && state_construction_jobs.is_empty() && record_result_jobs.is_empty()
+                && state_mutation_jobs.is_empty() && managed_region_jobs.is_empty()
+                && concurrency_jobs.is_empty();
         }
         let mut tables = package.tables.clone();
         tables
@@ -1824,7 +1877,18 @@ impl Server {
                 continue;
             }
             let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
-            view["canonical_body"] = scalar_source::body(package, row)?.into_owned();
+            let (body, premises) = scalar_source::proof_body(package, row)?;
+            view["canonical_body"] = body.into_owned();
+            if !premises.is_empty() {
+                view["platform_premises"] = json!(premises);
+                if action == "verify" {
+                    platform_premises.push(proof_platform::Premise {
+                        implementation: hash.into(),
+                        contract: row["provided_contract_hash"].as_str().expect("provided contract").into(),
+                        fact: proof_platform::Fact::LinuxX86_64RecordLayout,
+                    });
+                }
+            }
             if scalar_source::is_total_source(package, row) {
                 view["scalar_total"] = json!(true);
             }
@@ -1864,7 +1928,11 @@ impl Server {
             .as_deref()
             .filter(|hash| tables["functions"].contains_key(*hash));
         let generic_projection = generic_arithmetic::specialize(package, &generic_providers, &mut tables)?;
-        let mut request = json!({
+        tables.retain(|table, _| matches!(table.as_str(),
+            "functions" | "interfaces" | "contracts" | "contract_rules" | "bindings"
+            | "verification_obligations" | "structures"
+        ));
+        let request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},
             "entry_impl_hash": entry,
@@ -1878,21 +1946,69 @@ impl Server {
             "managed_region_jobs": managed_region_jobs,
             "concurrency_jobs": concurrency_jobs,
         });
+        Ok(VerificationPlan {
+            request, generic_projection,
+            no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
+            unsupported, primitive_boundaries: boundaries.rows,
+            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks,
+            pointer_origin_checks, no_solver_jobs, platform_premises,
+        })
+    }
+
+    fn check_plan(&self, action: &str, plan: &VerificationPlan, package: &Package) -> Result<Value> {
+        let mut platform_refusals = Vec::new();
+        for premise in &plan.platform_premises {
+            platform_refusals.extend(premise.refusal(package)?);
+        }
+        if !platform_refusals.is_empty() {
+            return Ok(json!({
+                "ok": false, "message": "function scope does not admit a required platform premise",
+                "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": platform_refusals},
+            }));
+        }
+        let mut sequence_checks = plan.sequence_checks.clone();
+        if !sequence_checks.is_empty() {
+            self.with_z3_solver(|solver| sequence_proof::solve(
+                &mut sequence_checks, solver, &self.root.join("proof-cache"),
+                &plan.request["package"]["manifest"],
+            ))?;
+        }
+        if plan.no_solver_jobs {
+            let mut reply = if plan.unsupported.is_empty() {
+                let status = if plan.primitive_boundaries.is_empty() {
+                    "NO_OBLIGATIONS"
+                } else {
+                    "ASSUMPTIONS_RECORDED"
+                };
+                json!({"ok": true, "report": {"status": status, "checks": [],
+                    "no_behavioral_obligations": plan.no_behavioral_obligations,
+                    "primitive_boundaries": plan.primitive_boundaries}})
+            } else {
+                json!({"ok": false, "message": "required obligations are unsupported",
+                    "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": plan.unsupported,
+                    "no_behavioral_obligations": plan.no_behavioral_obligations,
+                    "primitive_boundaries": plan.primitive_boundaries}})
+            };
+            syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
+            sequence_proof::attach(&mut reply, sequence_checks);
+            pointer_origin::attach(&mut reply, plan.pointer_origin_checks.clone());
+            return Ok(reply);
+        }
+        let mut request = plan.request.clone();
         if action == "verify" {
             request["proof_cache"] = json!({
                 "directory": self.root.join("proof-cache"),
                 "server_digest": verification_runs::server_digest()?,
-                "target": "linux-x86_64",
             });
         }
-        let solve = |_| {
+        let solve = |floating_request: Value| {
             if action == "validate" {
-                floating_native::run(&request, None)
+                floating_native::run(&floating_request, None, &self.public_float_queries)
             } else {
-                self.with_z3_solver(|solver| floating_native::run(&request, Some(solver)))
+                self.with_z3_solver(|solver| floating_native::run(&floating_request, Some(solver), &self.public_float_queries))
             }
         };
-        let mut reply = match scalar_backend::handle(&request, solve, || self.check_state(&request)) {
+        let mut reply = match scalar_backend::handle(&request, &self.scalar_projections, &self.boogie_queries, solve, || self.check_state(&request)) {
             Err(error) if error.code == "ValidationFailed" => json!({
                 "ok": false, "code": error.code, "message": error.message,
             }),
@@ -1913,24 +2029,24 @@ impl Server {
             ));
         }
         if action == "verify" {
-            generic_projection.aggregate(&mut reply);
-            if reply["ok"] == true && !concurrency_jobs.is_empty()
+            plan.generic_projection.aggregate(&mut reply);
+            if reply["ok"] == true && request["concurrency_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
                 && reply["report"]["concurrency_checks"].as_array().is_none_or(|checks| {
-                    checks.len() != concurrency_jobs.len()
+                    checks.len() != request["concurrency_jobs"].as_array().unwrap().len()
                         || checks.iter().any(|check| check["status"] != "VERIFIED")
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required concurrency proofs"));
             }
-            if reply["ok"] == true && !record_result_jobs.is_empty()
+            if reply["ok"] == true && request["record_result_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
                 && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
-                    checks.len() != record_result_jobs.len()
+                    checks.len() != request["record_result_jobs"].as_array().unwrap().len()
                         || checks.iter().any(|check| check["status"] != "VERIFIED")
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));
             }
-            if reply["ok"] == true && managed_region_jobs.iter().any(|job| {
+            if reply["ok"] == true && request["managed_region_jobs"].as_array().into_iter().flatten().any(|job| {
                 !reply["report"]["managed_region_checks"].as_array().is_some_and(|checks| {
                     checks.iter().filter(|check| check["implementation_hash"] == job["implementation_hash"]
                         && check["status"] == "VERIFIED").count()
@@ -1939,33 +2055,33 @@ impl Server {
             }) {
                 return Err(ServerError::new("ToolError", "backend omitted required managed publication proofs"));
             }
-            reply["report"]["no_behavioral_obligations"] = json!(no_behavioral_obligations);
-            if !unsupported.is_empty() {
-                reply["report"]["unsupported"] = json!(unsupported);
+            reply["report"]["no_behavioral_obligations"] = json!(plan.no_behavioral_obligations);
+            if !plan.unsupported.is_empty() {
+                reply["report"]["unsupported"] = json!(plan.unsupported);
                 if reply["ok"] == true {
                     reply["ok"] = json!(false);
                     reply["report"]["status"] = json!("UNSUPPORTED");
                     reply["message"] = json!("required obligations are unsupported");
                 }
-            } else if reply["ok"] == true && !boundaries.rows.is_empty() {
+            } else if reply["ok"] == true && !plan.primitive_boundaries.is_empty() {
                 reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
-            reply["report"]["primitive_boundaries"] = json!(boundaries.rows);
-            syscalls.attach(&mut reply, syscall_checks);
+            reply["report"]["primitive_boundaries"] = json!(plan.primitive_boundaries);
+            syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
             sequence_proof::attach(&mut reply, sequence_checks);
-            pointer_origin::attach(&mut reply, pointer_origin_checks);
+            pointer_origin::attach(&mut reply, plan.pointer_origin_checks.clone());
         }
         Ok(reply)
     }
 
     fn check_state(&self, request: &Value) -> Result<Value> {
-        self.with_z3_solver(|solver| state_solver::evaluate(request, solver))
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions))
     }
 
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {
         let mut state = self.state_solver.lock()
             .map_err(|_| ServerError::new("ToolError", "state solver lock failed"))?;
-        if state.as_ref().is_none_or(z3_solver::Solver::stopped) {
+        if state.as_ref().is_none_or(|solver| solver.stopped() || solver.toolchain_changed()) {
             *state = Some(run_timing::measure("backend-detail", "initialize Z3 solver", z3_solver::Solver::spawn)?);
         }
         let result = operation(state.as_mut().expect("initialized Z3 solver"));

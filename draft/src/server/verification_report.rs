@@ -316,10 +316,19 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             failures.push(failure);
         }
     }
+    for evidence in report["floating_checks"].as_array().into_iter().flatten().filter(|row| {
+        row["status"] == "UNSUPPORTED" && row.get("platform_premise").is_some()
+    }) {
+        failures.push(resolved_failure(
+            package, report, evidence, "unsupported-platform-premise", "provided",
+            field(evidence, "contract_hash")?, evidence,
+        )?);
+    }
     for evidence in report["unsupported"].as_array().into_iter().flatten() {
         let kind = match evidence["kind"].as_str() {
             Some("primitive_conformance") => "primitive-conformance",
             Some("syscall_conformance") => "syscall-conformance",
+            Some("platform_premise") => "unsupported-platform-premise",
             Some("state_contract" | "managed_region_update") if evidence["struct_impl_hash"].is_string() => {
                 let structure = field(evidence, "struct_impl_hash")?;
                 let hash = field(evidence, "implementation_hash")?;

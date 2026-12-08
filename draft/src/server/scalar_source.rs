@@ -125,45 +125,54 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
 }
 
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
+    proof_body(package, row).map(|(body, _)| body)
+}
+
+pub(super) fn proof_body<'a>(package: &Package, row: &'a Value) -> Result<(Cow<'a, Value>, Vec<Value>)> {
+    let mut platform_premises = Vec::new();
     let source = &row["canonical_body"];
     if supported_signature(package, row) {
         if let Some(projected) = super::native_region::exact_guarded_result(package, row) {
-            return lower(&projected, &package.manifest.language_version).map(Cow::Owned);
+            return lower(&projected, &package.manifest.language_version).map(|body| (Cow::Owned(body), platform_premises));
         }
         let text = source
             .as_str()
             .ok_or_else(|| validation("expected function source"))?;
         if is_overflow_option(package, row) {
-            return lower_overflow_option(text).map(Cow::Owned);
+            return lower_overflow_option(text).map(|body| (Cow::Owned(body), platform_premises));
         }
         let mut body = lower(text, &package.manifest.language_version)?;
         if super::native_record::uses_source(&package.manifest.language_version, text) {
             let mut combined = package.clone();
             combined.manifest.dependencies.clear();
             let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
-            resolve_layout_sizes(&mut body, package, &graph)?;
+            resolve_layout_sizes(&mut body, package, &graph, &mut platform_premises)?;
         }
-        return Ok(Cow::Owned(body));
+        return Ok((Cow::Owned(body), platform_premises));
     }
-    Ok(Cow::Borrowed(source))
+    Ok((Cow::Borrowed(source), platform_premises))
 }
 
-fn resolve_layout_sizes(body: &mut Value, package: &Package, graph: &llmlang_spg::Graph) -> Result<()> {
+fn resolve_layout_sizes(
+    body: &mut Value, package: &Package, graph: &llmlang_spg::Graph, premises: &mut Vec<Value>,
+) -> Result<()> {
     if let Some(record) = body.get("exact_layout_size").and_then(Value::as_str) {
         let kind = super::native_record::size_type_hash(package, record)?;
         let layout = graph.c_structure_layout(kind)
             .ok_or_else(|| validation("missing target layout for size_of"))?;
+        premises.push(json!({"abi": llmlang_spg::LINUX_X86_64_C_ABI, "version": 1,
+            "type_hash": kind, "size": layout.size}));
         *body = json!(["u64", layout.size]);
     } else {
         match body {
             Value::Array(values) => {
                 for value in values {
-                    resolve_layout_sizes(value, package, graph)?;
+                    resolve_layout_sizes(value, package, graph, premises)?;
                 }
             }
             Value::Object(values) => {
                 for value in values.values_mut() {
-                    resolve_layout_sizes(value, package, graph)?;
+                    resolve_layout_sizes(value, package, graph, premises)?;
                 }
             }
             _ => {}

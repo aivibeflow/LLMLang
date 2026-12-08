@@ -439,15 +439,17 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     Ok(Projection {
         program,
         boogie_contracts: Value::Object(boogie_contracts),
+        boogie_prepared: Default::default(),
         contract_ir: instances_json(|contract| &contract.ir),
         identities,
         calls,
     })
 }
 
-struct Projection {
+pub(super) struct Projection {
     program: Value,
     boogie_contracts: Value,
+    boogie_prepared: std::sync::OnceLock<Value>,
     contract_ir: Value,
     identities: Map<String, Value>,
     calls: Vec<Value>,
@@ -470,6 +472,8 @@ fn required_list<'a>(value: &'a Value, name: &str) -> Result<&'a [Value]> {
 
 pub(super) fn handle(
     request: &Value,
+    projections: &super::proof_derivations::Derivations<Projection>,
+    boogie_queries: &super::proof_derivations::Derivations<super::boogie_lower::Chunk>,
     solve: impl FnOnce(Value) -> Result<Value>,
     check_state: impl FnOnce() -> Result<Value>,
 ) -> Result<Value> {
@@ -481,12 +485,17 @@ pub(super) fn handle(
     }
     let package = &request["package"];
     let tables = &package["tables"];
-    let projection = super::run_timing::measure("backend-detail", "scalar projection", || {
-        project(
-            tables,
-            &request["version_hash"],
-            &request["entry_impl_hash"],
-        )
+    let projection_key = super::hash(&(
+        "llmlang-scalar-projection-input/v1", &package["manifest"]["language_version"],
+        &package["manifest"]["language_component_registry_digest"],
+        &request["version_hash"], &request["entry_impl_hash"],
+        ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations"]
+            .map(|table| &tables[table]),
+    ))?;
+    let projection = projections.get_or_generate(projection_key, || {
+        super::run_timing::measure("generator", "scalar obligations", || {
+            project(tables, &request["version_hash"], &request["entry_impl_hash"])
+        })
     })?;
     let has_functions = !projection.identities.is_empty();
     let has_float = !list(&request["floating_jobs"])?.is_empty();
@@ -511,7 +520,10 @@ pub(super) fn handle(
         return Ok(json!({"ok": true}));
     }
     let mut report = if has_functions && action == "verify" {
-        boogie_verify::verify(request, &projection.program, &projection.boogie_contracts)?
+        boogie_verify::verify(
+            request, &projection.program, &projection.boogie_contracts,
+            &projection.boogie_prepared, boogie_queries,
+        )?
     } else {
         no_obligations()
     };
@@ -539,7 +551,7 @@ pub(super) fn handle(
             ));
         }
         report["scalar_status"] = report["status"].clone();
-        report["contract_ir"] = projection.contract_ir;
+        report["contract_ir"] = projection.contract_ir.clone();
         if let Some(checks) = report["checks"].as_array_mut() {
             for check in checks {
                 let implementation = check["function"]
@@ -672,8 +684,8 @@ pub(super) fn handle(
         }
     }
     if has_functions {
-        report["identities"] = Value::Object(projection.identities);
-        report["calls"] = Value::Array(projection.calls);
+        report["identities"] = Value::Object(projection.identities.clone());
+        report["calls"] = Value::Array(projection.calls.clone());
     }
     if has_concurrency {
         let (checks, reused) = super::concurrency_checks::run(request)?;

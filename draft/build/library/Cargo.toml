@@ -9,6 +9,7 @@ description = "LLMLang SPG repository package persistence"
 path = "../../src/library/spg.rs"
 
 [dependencies]
+base64 = "0.22"
 hex = "0.4"
 lz4 = "1.28"
 prost = "0.13"

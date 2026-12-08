@@ -507,6 +507,7 @@ table_records! {
         status: (true, "status"),
         toolchain_digest: (true, "toolchainDigest"),
         checked_at: (true, "checkedAt"),
+        certificate: (false, "certificate"),
     },
     "exports" => Export(ExportRecord) [version_hash, interface_hash] {
         version_hash: (true, "versionHash"),

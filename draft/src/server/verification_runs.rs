@@ -1,7 +1,7 @@
 //! Persist verification outcomes for revision-scoped obligations.
 
 use super::{hash, Program, Result, Server, ServerError};
-use llmlang_spg::Rows;
+use llmlang_spg::{Rows, VerificationCertificate};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,10 +21,13 @@ const RUN_COLUMNS: [&str; 5] = [
 pub(super) fn check_layout(program: &Program) -> Result<()> {
     for row in program.tables["verification_runs"].values() {
         let current = row.as_object().is_some_and(|fields| {
-            fields.len() == RUN_COLUMNS.len()
+            fields.len() == RUN_COLUMNS.len() + usize::from(fields.contains_key("certificate"))
                 && RUN_COLUMNS
                     .iter()
                     .all(|field| fields.get(*field).is_some_and(Value::is_string))
+                && fields.get("certificate").is_none_or(|certificate| {
+                    serde_json::from_value::<VerificationCertificate>(certificate.clone()).is_ok()
+                })
         });
         if !current {
             return Err(ServerError::new(
@@ -39,7 +42,7 @@ pub(super) fn check_layout(program: &Program) -> Result<()> {
 pub(super) fn migrate_rows(program: &mut Program) -> Result<()> {
     for row in program.tables.get_mut("verification_runs").unwrap().values_mut() {
         if let Some(fields) = row.as_object_mut() {
-            fields.retain(|field, _| RUN_COLUMNS.contains(&field.as_str()));
+            fields.retain(|field, _| field == "certificate" || RUN_COLUMNS.contains(&field.as_str()));
         }
     }
     check_layout(program)
@@ -456,21 +459,33 @@ pub(super) fn record(
     let runs = program.tables.get_mut("verification_runs").unwrap();
     let mut ids = Vec::new();
     for (obligation_hash, status) in outcomes {
-        let run_id = hash(&(
-            "llmlang-verification-run/v2",
-            &obligation_hash,
-            status,
-            &toolchain_digest,
-            &checked_at,
-        ))?;
-        runs.insert(run_id.clone(), json!({
-            "run_id": run_id, "obligation_hash": obligation_hash, "status": status,
-            "toolchain_digest": toolchain_digest, "checked_at": checked_at,
-        }));
+        // The current verifier routes only report verdicts.
+        let (run_id, row) = run_row(&obligation_hash, status, &toolchain_digest, &checked_at, None)?;
+        runs.insert(run_id.clone(), row);
         ids.push(run_id);
     }
     verification["run_ids"] = json!(ids);
     Ok(())
+}
+
+fn run_row(
+    obligation_hash: &str,
+    status: &str,
+    toolchain_digest: &str,
+    checked_at: &str,
+    certificate: Option<VerificationCertificate>,
+) -> Result<(String, Value)> {
+    let run_id = hash(&(
+        "llmlang-verification-run/v2", obligation_hash, status, toolchain_digest, checked_at,
+    ))?;
+    let mut row = json!({
+        "run_id": run_id, "obligation_hash": obligation_hash, "status": status,
+        "toolchain_digest": toolchain_digest, "checked_at": checked_at,
+    });
+    if let Some(certificate) = certificate {
+        row["certificate"] = serde_json::to_value(certificate)?;
+    }
+    Ok((run_id, row))
 }
 
 pub(super) fn file_digest(path: &Path) -> Result<String> {
@@ -508,4 +523,99 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         result["z3_toolchain"] = json!(state.as_ref().and_then(|solver| solver.fingerprint.as_ref()));
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn local_run_inlines_only_complete_certificates_below_ten_thousand_bytes() {
+        let make_row = |certificate| run_row("obligation", "VERIFIED", "toolchain", "42", certificate).unwrap();
+        let (plain_id, plain) = make_row(None);
+        assert!(plain.get("certificate").is_none());
+        for size in [0, 1, 9_999, 10_000, 10_001] {
+            let raw = vec![0xab; size];
+            let certificate = VerificationCertificate::for_local_run("example-proof/v1", &raw).unwrap();
+            let (id, row) = make_row(certificate);
+            assert_eq!(plain_id, id);
+            if (1..10_000).contains(&size) {
+                assert_eq!(row["certificate"]["format"], "example-proof/v1");
+                let encoded = row["certificate"]["payload"].as_str().unwrap();
+                assert_eq!(encoded.len(), size.div_ceil(3) * 4);
+                assert_ne!(llmlang_spg::content_hash(&id, &row).unwrap(),
+                           llmlang_spg::content_hash(&id, &plain).unwrap());
+            } else {
+                assert_eq!(row, plain);
+            }
+        }
+    }
+
+    #[test]
+    fn imported_verdicts_and_unchecked_certificates_cannot_satisfy_the_commit_gate() {
+        use super::super::{snapshot_id, write_atomic, PackageMetadata, SaveOptions};
+        use super::super::tests::private_state_directory;
+
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unproved-history", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0, "idempotency_key": "approve-nothing",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "c",
+                 "rules": [{"kind": "ensures", "predicate": "exact(result, value)"}]},
+                {"op": "put_function", "id": "wrong", "signature": "(value: F64) -> F64",
+                 "canonical_body": "{ 0.0f64 }", "provided_contract": {"local": "c"}},
+                {"op": "put_interface", "id": "api", "name": "wrong", "public_contract": {"local": "c"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "wrong"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let preview = server.call("verify_workspace", json!({"workspace_id": id, "expected_revision": 1})).unwrap();
+        assert_eq!(preview["report"]["report"]["status"], "REJECTED");
+
+        for format in [None, Some("third-party/v1")] {
+            let mut program = server.state.workspaces[id].program.clone();
+            let runs = program.tables.get_mut("verification_runs").unwrap();
+            let rejected = std::mem::take(runs);
+            for row in rejected.values() {
+                let obligation = row["obligation_hash"].as_str().unwrap();
+                let toolchain = row["toolchain_digest"].as_str().unwrap();
+                let (key, mut forged) = run_row(obligation, "VERIFIED", toolchain, "1", None).unwrap();
+                if let Some(format) = format {
+                    // A well-formed foreign payload above the writer cutoff.
+                    forged["certificate"] = json!({"format": format, "payload": "AQID".repeat(3334)});
+                }
+                runs.insert(key, forged);
+            }
+            assert!(!runs.is_empty());
+            let path = source.path().join(format.is_some().to_string());
+            let snapshot = snapshot_id(&program).unwrap();
+            llmlang_spg::save(&path, &program.package(), SaveOptions::default()).unwrap();
+            write_atomic(&path.join("package.json"), &PackageMetadata {
+                name: program.name.clone(), selection: program.selection.clone(), snapshot_id: snapshot.clone(),
+            }).unwrap();
+
+            let fresh_dir = private_state_directory();
+            let mut fresh = Server::open(fresh_dir.path()).unwrap();
+            let imported = fresh.call("import_package", json!({"path": path})).unwrap();
+            assert_eq!(imported["verification_status"], "unchecked");
+            assert_eq!(fresh.state.snapshots[&snapshot].tables["verification_runs"],
+                       program.tables["verification_runs"]);
+            let opened = fresh.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+            let error = fresh.call("commit_workspace", json!({
+                "workspace_id": opened["workspace_id"], "expected_revision": 0,
+            })).unwrap_err();
+            assert_eq!(error.code, "VerificationFailed");
+            let report = &error.verification.unwrap()["report"]["report"];
+            assert_eq!(report["status"], "REJECTED", "{report}");
+            assert!(rows(report, "floating_checks").all(|row| row["reused"] != true));
+            assert_eq!(std::fs::read_dir(fresh_dir.path().join("packages")).unwrap().count(), 0);
+        }
+    }
+
 }

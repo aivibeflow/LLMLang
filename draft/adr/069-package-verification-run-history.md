@@ -29,7 +29,12 @@ and context. For a bound interface call, the caller-body obligation uses
 the public contract; the provider's conformance and refinement are separate
 obligations. Do not infer platform dependence from `arch` or `os` alone:
 include platform facts in proof identity when the particular obligation
-uses them. A run recorded for an exact target is not, by itself, evidence
+uses them. A function-body obligation can use a platform fact only when
+the function's declared scope guarantees it on every permitted target.
+A historical target, package version, build target, or binding selection
+cannot supply a missing scope guarantee. Binding compatibility and
+provider checks can still use the actual target of the binding.
+A run recorded for an exact target is not, by itself, evidence
 of a portable proof.
 
 Store run history as an ordinary package table. All fields are required
@@ -78,9 +83,10 @@ format. The cutoff is a local writer default, not an import constraint
 or a schema maximum. Accept and preserve a well-formed certificate that
 is at or above the cutoff on import and re-export; do not strip it or
 reject the package on that basis. Ordinary package limits still apply.
-An unsupported format is not reusable. Before
-reuse, re-derive the exact query, validate the applicable premises, and
-check the attached certificate with the current admitted checker. Neither
+An unsupported format is not reusable. Before reuse, obtain the current
+exact query under the generation rules below, validate the applicable
+premises, and check the attached certificate with the current admitted
+checker. Neither
 an imported status nor an unchecked certificate can discharge an
 obligation.
 
@@ -92,11 +98,23 @@ the applicable evidence policy.
 
 ### Proof cache outside packages
 
-Re-derive the applicable obligations for the exact candidate before looking
-up proofs. The cache may replace proof search, not obligation derivation,
-binding validation, or publication checks.
+Obtain the current applicable obligations for the exact candidate
+before looking up proof results. The server keeps two local cache levels
+with independent identities.
 
-1. **Proof input.** Use a versioned digest of the canonical proof query as a
+1. **Generation inputs.** Use a versioned digest of all inputs to the
+   generator. Include canonical code and contracts, the types, semantics
+   and arithmetic modes they use, and the resolved dependencies that
+   affect generation, including applicable invariants and provenance.
+   Preserve exact direct-call pins. For a portable caller at a binding,
+   use the resolved callable signature and public contract. Check the
+   selected provider's compatibility and refinement separately. Compare
+   current inputs and resolution against the same candidate and dependencies
+   used for publication. A match allows reusing locally generated obligations.
+   A miss requires generation. Use a complete fingerprint of the relevant
+   resolved environment or miss when a route cannot enumerate its inputs.
+   An imported obligation table cannot seed the local generation cache.
+2. **Proof input.** Use a versioned digest of the canonical proof query as a
    cache key. The input includes the goal, the assumptions supplied to the
    query, concrete types and arithmetic modes, and the semantics needed to
    interpret them. Initially require exact canonical equality, not inferred
@@ -104,17 +122,21 @@ binding validation, or publication checks.
    dependencies, and targets are not blanket key inputs. Include a target
    property when the proof uses it. The package's `obligation_hash` remains
    the history reference; it is not the proof cache key.
-2. **Premise evidence.** Before reuse, validate that evidence for the
+3. **Premise evidence.** Before reuse, validate that evidence for the
    consumed premises applies to the current obligation. Keep premise
-   evidence separate from the query digest. If the proof route cannot
+   evidence separate from the query digest. Check the declared scope
+   against each consumed platform fact at reuse as well as on a miss. If the proof route cannot
    reliably enumerate the premises it consumes, require evidence for all
    premises supplied. Preserve the distinction between an interface
    caller's proof and the selected provider's compatibility and refinement.
    A provider substitution requires applicable provider evidence, but not
    a new caller proof when its public contract and other premises match.
-3. **Toolchain compatibility.** For a proof certificate, regenerate the
-   query and check the certificate with the current admitted checker. The
-   solver that produced the certificate need not have the same version.
+4. **Toolchain compatibility.** Compare the proof result with the current
+   canonical query even when generation misses. A change confined to the
+   solver or checker can leave the generation entry applicable. For a
+   proof certificate, check it with the current admitted checker against
+   that current query. The solver that produced the certificate need not
+   have the same version.
    For a successful solver verdict without a checkable certificate, match
    the fingerprints of the proof-producing and trusted checking path,
    including the applicable translator, adapter, solver, and relevant
@@ -122,16 +144,24 @@ binding validation, or publication checks.
    broader verifier fingerprint. A cache miss or inapplicable result
    requires checking the obligation through the usual proof route.
 
+Current binding validation, premise evidence validation and publication
+checks still apply on either hit. Run process cases according to the
+requested execution policy.
+
 Only `verification_runs` is published as verification outcome history.
 The optional inline certificate is the sole proof-artifact exception.
 Do not publish standalone proof files, cache receipts, other solver
 evidence, or detailed reports in the package. Package import does not
 populate the proof cache with accepted results. The obligation table
-remains part of the SPG, not proof evidence. The proof cache stays outside
-the package. This decision adds no CI receipt distribution, signing, or
+remains part of the SPG and describes requirements. Both cache levels
+stay outside the package. This decision adds no CI receipt distribution, signing, or
 provenance policy.
 
-Validate reuse with an unchanged caller query and a replacement provider
+Count generation and proof search through the workspace tools. Verify
+that unchanged obligations can skip both, solver changes invalidate
+applicable verdicts independently, and edits to one function can leave
+other generated obligations applicable. Validate reuse with an unchanged
+caller query and a replacement provider
 that has separate admissible evidence. Reject reuse when a used premise
 changes or when a verdict-only entry comes from a different proof path.
 Check a certificate generated by a different solver against the current

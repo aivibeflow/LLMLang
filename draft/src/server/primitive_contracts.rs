@@ -253,6 +253,7 @@ pub(super) fn resolve<'a>(
             let identity = format!("sha256:{identity}");
             result.floating_models.insert(implementation, json!({
                 "outcome": provider.outcome, "contract_hash": identity,
+                "platform_premise": super::proof_platform::Fact::LinuxX86_64GuardedFloating,
             }));
             result.rows.push(json!({
                 "kind": "primitive_conformance", "implementation_hash": implementation,

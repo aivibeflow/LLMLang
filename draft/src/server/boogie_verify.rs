@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 
 const TIMEOUT_SECONDS: u64 = 30;
 static SUMMARY: LazyLock<Regex> =
@@ -33,13 +33,9 @@ fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
         .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
         .collect();
     environment.sort_unstable();
-    let manifest = &request["package"]["manifest"];
     let scope = digest(json!([
-        "llmlang-rust-boogie-proof/v1",
+        "llmlang-rust-boogie-proof/v2",
         settings["server_digest"],
-        settings["target"],
-        manifest["language_version"],
-        manifest["language_component_registry_digest"],
         std::env::consts::ARCH,
         std::env::consts::OS,
         toolchain,
@@ -57,6 +53,7 @@ fn stable_digest(path: &Path) -> super::Result<String> {
         || old.dev() != new.dev()
         || old.len() != new.len()
         || old.modified()? != new.modified()?
+        || (old.ctime(), old.ctime_nsec()) != (new.ctime(), new.ctime_nsec())
     {
         return Err(super::ServerError::new(
             "ToolError",
@@ -95,9 +92,14 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
         if store.is_dir() {
             managed_files(&store, true, &mut files)?;
         }
-        if boogie.with_extension("dll").is_file() {
+        if boogie.with_extension("dll").is_file() || directory.join("BoogieDriver.dll").is_file() {
             managed_files(directory, false, &mut files)?;
         }
+    }
+    // A launcher alone does not identify the managed verifier it runs.
+    // Other layouts are still checked normally, without verdict reuse.
+    if !files.iter().any(|path| path.file_name().is_some_and(|name| name == "BoogieDriver.dll")) {
+        return Err(super::ServerError::new("ToolError", "cannot fingerprint Boogie's managed verifier"));
     }
     let runtime = std::env::var_os("DOTNET_ROOT_X64")
         .or_else(|| std::env::var_os("DOTNET_ROOT"))
@@ -109,32 +111,33 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
                 .map(Path::to_owned)
         });
     if let Some(runtime) = runtime {
-        for (root, names) in [
-            ("host/fxr", &["libhostfxr.so"][..]),
-            (
-                "shared/Microsoft.NETCore.App",
-                &["System.Private.CoreLib.dll", "libcoreclr.so"][..],
-            ),
-        ] {
+        let host = runtime.join("dotnet");
+        if host.is_file() {
+            files.insert(host);
+        }
+        for root in ["host/fxr", "shared/Microsoft.NETCore.App"] {
             let directory = runtime.join(root);
             if directory.is_dir() {
-                for version in directory.read_dir()? {
-                    let version = version?.path();
-                    for name in names {
-                        let file = version.join(name);
-                        if file.is_file() {
-                            files.insert(file);
-                        }
-                    }
-                }
+                managed_files(&directory, true, &mut files)?;
             }
         }
     }
+    for runtime_file in ["libhostfxr.so", "libcoreclr.so", "System.Private.CoreLib.dll"] {
+        if !files.iter().any(|path| path.file_name().is_some_and(|name| name == runtime_file)) {
+            return Err(super::ServerError::new(
+                "ToolError", format!("cannot identify Boogie's .NET runtime input {runtime_file}"),
+            ));
+        }
+    }
+    let solver = super::z3_solver::Solver::spawn()?;
+    let solver = solver.fingerprint.as_ref().ok_or_else(|| {
+        super::ServerError::new("ToolError", "cannot fingerprint Boogie's Z3 toolchain")
+    })?;
     let files = files
         .into_iter()
         .map(|path| Ok((path.to_string_lossy().into_owned(), stable_digest(&path)?)))
         .collect::<super::Result<BTreeMap<_, _>>>()?;
-    Ok(json!([tools, files]))
+    Ok(json!([tools, files, solver]))
 }
 
 fn verified(check: &Value, key: &str) -> bool {
@@ -176,10 +179,12 @@ fn restore(check: &mut Value, proof: &Value, reused: &mut BTreeSet<String>) -> (
             continue;
         };
         let receipt = &proof["domains"][role];
-        if receipt["procedure"] == procedure && receipt["status"] == "inhabited" {
+        if receipt["status"] == "inhabited" && receipt["arguments"].is_object() {
             restored.push(procedure.to_owned());
             probes += 1;
-            check["domains"][role] = receipt.clone();
+            let mut domain = receipt.clone();
+            domain["procedure"] = json!(procedure);
+            check["domains"][role] = domain;
         }
     }
     let mut verified = 0;
@@ -222,14 +227,20 @@ fn tool_error(report: Value, result: &Value) -> Value {
     }
 }
 
-pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> super::Result<Value> {
-    let prepared = run_timing::measure("backend-detail", "lower Boogie obligations", || {
-        boogie_lower::lower(program, contracts)
-    });
-    let prepared = match prepared {
-        Ok(prepared) => prepared,
-        Err(error) => {
-            return Ok(json!({"status":"UNSUPPORTED", "diagnostic":error.message, "checks":[]}))
+pub(super) fn verify(
+    request: &Value, program: &Value, contracts: &Value,
+    prepared: &OnceLock<Value>,
+    queries: &super::proof_derivations::Derivations<boogie_lower::Chunk>,
+) -> super::Result<Value> {
+    let prepared = if let Some(prepared) = prepared.get() {
+        prepared
+    } else {
+        let lowered = run_timing::measure("backend-detail", "assemble Boogie obligations", || {
+            boogie_lower::lower(program, contracts, &request["package"]["manifest"], queries)
+        });
+        match lowered {
+            Ok(lowered) => prepared.get_or_init(|| lowered),
+            Err(error) => return Ok(json!({"status":"UNSUPPORTED", "diagnostic":error.message, "checks":[]})),
         }
     };
     let source = prepared["source"].as_str().expect("prepared Boogie source");
@@ -333,7 +344,14 @@ pub(super) fn verify(request: &Value, program: &Value, contracts: &Value) -> sup
                 .as_str()
                 .expect("typed function check")
                 .to_owned();
-            if let Some(key) = cache.key(&prepared["proof_inputs"][&name]) {
+            let manifest = &request["package"]["manifest"];
+            let query = json!([
+                "llmlang-boogie-query/v2",
+                manifest["language_version"],
+                manifest["language_component_registry_digest"],
+                prepared["proof_inputs"][&name],
+            ]);
+            if let Some(key) = cache.key(&query) {
                 if let Some(proof) = cache.read(&key) {
                     let (verified, probes) = restore(check, &proof, &mut reused);
                     reused_verified += verified;

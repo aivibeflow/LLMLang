@@ -30,6 +30,7 @@ pub(super) struct Solver {
     stopped: bool,
     pub version: String,
     pub fingerprint: Option<Value>,
+    files: BTreeMap<PathBuf, FileIdentity>,
 }
 
 pub(super) enum Outcome {
@@ -83,6 +84,7 @@ impl Solver {
             stopped: false,
             version: String::new(),
             fingerprint: None,
+            files: BTreeMap::new(),
         };
         let version = solver
             .command("(get-info :version)", deadline)?
@@ -93,12 +95,27 @@ impl Solver {
             return Err(tool_error("Z3 returned an invalid version response"));
         }
         solver.version = parts[1].atom()?.to_owned();
-        solver.fingerprint = fingerprint(&program, solver.child.id(), &solver.version).ok();
+        if let Ok((fingerprint, files)) = fingerprint(&program, solver.child.id(), &solver.version) {
+            solver.fingerprint = Some(fingerprint);
+            solver.files = files;
+        }
         Ok(solver)
     }
 
     pub fn stopped(&self) -> bool {
         self.stopped
+    }
+
+    pub fn toolchain_changed(&self) -> bool {
+        if self.fingerprint.is_none() {
+            return false;
+        }
+        let program = env::var_os("Z3").unwrap_or_else(|| "z3".into());
+        let expected = self.fingerprint.as_ref().and_then(|value| value["executable"].as_str());
+        configured_path(&program).ok().as_deref().and_then(Path::to_str) != expected
+            || self.files.iter().any(|(path, identity)| {
+                FileIdentity::read(path).ok().as_ref() != Some(identity)
+            })
     }
 
     fn stop(&mut self) {
@@ -306,12 +323,34 @@ pub(super) fn configured_path(program: &OsStr) -> std::io::Result<PathBuf> {
     Err(std::io::ErrorKind::NotFound.into())
 }
 
-fn fingerprint(program: &OsStr, pid: u32, version: &str) -> Result<Value> {
+#[derive(PartialEq, Eq)]
+struct FileIdentity {
+    device: u64,
+    inode: u64,
+    length: u64,
+    modified: std::time::SystemTime,
+    changed: (i64, i64),
+}
+
+impl FileIdentity {
+    fn read(path: &Path) -> std::io::Result<Self> {
+        let metadata = path.metadata()?;
+        Ok(Self {
+            device: metadata.dev(), inode: metadata.ino(), length: metadata.len(),
+            modified: metadata.modified()?, changed: (metadata.ctime(), metadata.ctime_nsec()),
+        })
+    }
+}
+
+fn fingerprint(
+    program: &OsStr, pid: u32, version: &str,
+) -> Result<(Value, BTreeMap<PathBuf, FileIdentity>)> {
     let proc = PathBuf::from(format!("/proc/{pid}"));
     let image = fs::read_link(proc.join("exe"))?;
     let executable = configured_path(program)?;
     let maps = fs::read_to_string(proc.join("maps"))?;
     let mut files = BTreeMap::<String, String>::new();
+    let mut identities = BTreeMap::new();
     for row in maps.lines() {
         let mut parts = row.split_ascii_whitespace();
         let _ = parts.nth(3);
@@ -329,34 +368,39 @@ fn fingerprint(program: &OsStr, pid: u32, version: &str) -> Result<Value> {
         if files.contains_key(&path) {
             continue;
         }
-        let initial = fs::metadata(&path)?;
-        if initial.ino() != inode {
+        let file = PathBuf::from(&path);
+        let initial = FileIdentity::read(&file)?;
+        if initial.inode != inode {
             return Err(tool_error("a Z3 dependency changed identity"));
         }
-        let digest = file_digest(Path::new(&path))?;
-        let current = fs::metadata(&path)?;
-        if initial.ino() != current.ino()
-            || initial.dev() != current.dev()
-            || initial.len() != current.len()
-            || initial.modified()? != current.modified()?
-        {
+        let digest = file_digest(&file)?;
+        if initial != FileIdentity::read(&file)? {
             return Err(tool_error("a Z3 dependency changed while hashing"));
         }
         files.insert(path, digest);
+        identities.insert(file, initial);
     }
     if !files.contains_key(&image.to_string_lossy().to_string()) {
         return Err(tool_error("could not fingerprint the running Z3 image"));
     }
     let executable_digest = match files.get(executable.to_string_lossy().as_ref()) {
         Some(digest) => digest.clone(),
-        None => file_digest(&executable)?,
+        None => {
+            let initial = FileIdentity::read(&executable)?;
+            let digest = file_digest(&executable)?;
+            if initial != FileIdentity::read(&executable)? {
+                return Err(tool_error("Z3 executable changed while hashing"));
+            }
+            identities.insert(executable.clone(), initial);
+            digest
+        }
     };
-    Ok(json!({
+    Ok((json!({
         "version": version,
         "executable": executable,
         "executable_digest": executable_digest,
         "mapped_files": files,
-    }))
+    }), identities))
 }
 
 enum Sexp {

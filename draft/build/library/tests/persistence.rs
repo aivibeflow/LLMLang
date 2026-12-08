@@ -566,3 +566,44 @@ fn all_tables_round_trip_with_their_own_columns() {
     assert!(error.to_string().contains("functions: unknown column"));
     assert!(!wrong.exists());
 }
+
+#[test]
+fn verification_certificates_round_trip_with_legacy_rows_without_a_writer_cutoff() {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    let area = tempfile::tempdir().unwrap();
+    let mut package = fixture();
+    let runs = package.tables.get_mut("verification_runs").unwrap();
+    for (id, size) in [(FIRST, None), (SECOND, Some(9_999)), (IDENTITY, Some(10_000)), (LAYOUT, Some(10_001))] {
+        let mut row = json!({"run_id": id, "obligation_hash": OBLIGATION, "status": "VERIFIED",
+                             "toolchain_digest": TOOLCHAIN, "checked_at": "42"});
+        if let Some(size) = size {
+            let bytes = (0..size).map(|i| (i % 256) as u8).collect::<Vec<_>>();
+            row["certificate"] = json!({"format":"third-party/v1", "payload":STANDARD.encode(bytes)});
+        }
+        runs.insert(id.into(), row);
+    }
+    let path = area.path().join("source");
+    let reexport = area.path().join("reexport");
+    let options = SaveOptions { write_text_dump: true };
+    save(&path, &package, options).unwrap();
+    let imported = load(&path, VERSIONS, LoadOptions::default()).unwrap();
+    assert_eq!(imported, package);
+    save(&reexport, &imported, options).unwrap();
+    for name in ["verification_runs.dump", "verification_runs.index.json", "verification_runs.json"] {
+        assert_eq!(read(&path, name), read(&reexport, name));
+    }
+
+    for certificate in [
+        json!(null),
+        json!({"format":"", "payload":"AA=="}),
+        json!({"format":"non-ascii-é/v1", "payload":"AA=="}),
+        json!({"format":"external/v1", "payload":"bad!"}),
+        json!({"format":"external/v1"}),
+        json!({"format":"external/v1", "payload":"AA==", "extra":0}),
+    ] {
+        let mut malformed = package.clone();
+        malformed.tables.get_mut("verification_runs").unwrap().get_mut(FIRST).unwrap()
+            ["certificate"] = certificate;
+        assert!(save(&area.path().join("invalid"), &malformed, options).is_err());
+    }
+}

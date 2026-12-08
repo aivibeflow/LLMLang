@@ -75,8 +75,18 @@ inputs and consumed premises are unchanged. Require applicable evidence
 for the replacement provider before admission. Treat `arch` and `os`
 as selection constraints, not as evidence that a proof is platform
 dependent. Include platform facts in proof identity only when the
-obligation relies on them, for example on a foreign ABI. A caller that
-itself relies on such facts still needs applicable evidence for them.
+obligation relies on them, for example on a foreign ABI. A function-body
+obligation can consume a platform fact only if every registered target
+permitted by the function's declared `arch` and `os` guarantees it.
+An empty scope supplies no platform premises. A partial scope suffices
+when it guarantees the particular fact. For example, `os = linux` does
+not establish the Linux x86-64 System V ABI. Refuse the obligation with a
+diagnostic when the fact cannot be established from the declared scope
+and the supported semantics. Build targets, package versions, and
+selected bindings cannot narrow the scope for that proof. Continue to
+check binding compatibility and provider conformance in the selected
+target context. A portable caller can use the public contract of a
+bound `Read` without inheriting the provider's syscall ABI.
 A conservative cache miss does not imply the old proof depended on the
 target, and an existing target-scoped receipt does not become portable
 without validating its premises.
@@ -91,9 +101,21 @@ reject the relevant obligation.
 
 Validate the complete candidate SPG during `apply_change_set`. Evaluate
 verification for the exact revision in `verify_workspace` and
-`commit_workspace`. Reuse proofs only after matching the canonical query,
-checking the applicable premises, and validating the relevant toolchain
-path or rechecking the certificate. A run status is not proof evidence.
+`commit_workspace`. Obtain current obligations for the candidate from
+the local generation cache only when all inputs to the versioned generator
+match the current resolved inputs. Otherwise generate the obligations
+again. Resolve relevant contracts, types, semantics, modes, direct pins,
+and binding premises against the same candidate and dependencies used for
+publication. A portable caller entry uses a binding's callable signature
+and public contract. The selected provider still needs its own applicable
+conformance and refinement evidence.
+
+Look up proofs using a separate key for the exact canonical query.
+Validate current premise evidence, including the declared scope for each
+platform fact the obligation needs. Validate the applicable toolchain
+path or recheck the certificate against that query. A change in the proof
+toolchain can invalidate a verdict while preserving generated obligations.
+A run status is not proof evidence.
 An optional small certificate attached to the run is usable only after
 rechecking against the exact query. The cache stays outside the package.
 [Proof cache rules](069-package-verification-run-history.md#proof-cache-outside-packages)
@@ -162,6 +184,13 @@ semantic models at those boundaries.
 - Use the balance transfer example to check nonnegative balances, journal
   reconciliation, conservation, and unchanged state on refusal. Include a
   mutation that publishes an inconsistent state and require a counterexample.
+- Count obligation generation and proof search through `verify_workspace`
+  and `commit_workspace`. An unchanged admissible verdict can skip both.
+  A proof-tool change can require new proof search with the same generated
+  obligations. An unrelated edit need not invalidate independent obligations.
+- Refuse a record layout obligation with empty scope or `os = linux`
+  alone and accept it under a scope that guarantees the exact layout.
+  Reuse portable proof results for matching queries on different scopes.
 - Select two providers for the same public interface on different targets.
   Preserve a portable caller proof under unchanged premises, check both
   providers separately, and refuse a replacement that does not refine
