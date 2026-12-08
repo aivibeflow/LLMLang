@@ -172,7 +172,7 @@ impl ComparisonCondition {
             Self::Success { comparison } => comparisons
                 .iter()
                 .find_map(|&(name, succeeded)| (name == comparison).then_some(succeeded))
-                .ok_or_else(|| format!("unknown worker result comparison {comparison}")),
+                .ok_or_else(|| format!("unknown result comparison {comparison}")),
             Self::Not { not } => not.evaluate(comparisons).map(|succeeded| !succeeded),
         }
     }
@@ -208,7 +208,7 @@ impl Expression {
                         }
                     })
                 })
-                .ok_or_else(|| format!("unknown worker result read {read}")),
+                .ok_or_else(|| format!("unknown result read {read}")),
             Self::Select {
                 condition,
                 then,
@@ -228,7 +228,7 @@ impl Expression {
                     Arithmetic::Add => left.checked_add(right),
                     Arithmetic::Multiply => left.checked_mul(right),
                 }
-                .ok_or_else(|| "the worker result arithmetic can overflow I64".into())
+                .ok_or_else(|| "the result arithmetic can overflow I64".into())
             }
         }
     }
@@ -456,7 +456,10 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                         Some(order @ (Order::Relaxed | Order::Release | Order::SeqCst)),
                     )
                     | (Access::FetchAdd { .. }, Some(order))
-                    | (Access::Fence, Some(order @ (Order::Release | Order::Acquire))) => {
+                    | (
+                        Access::Fence,
+                        Some(order @ (Order::Release | Order::Acquire | Order::AcqRel | Order::SeqCst)),
+                    ) => {
                         (access, order)
                     }
                     _ => return Err(format!("invalid access order for {}", op.name)),
@@ -489,9 +492,13 @@ pub(super) fn outcomes(execution: &Execution) -> Result<BTreeMap<i64, Option<Wit
                 access
             };
             let location = if matches!(access, Access::Fence) {
-                if order == Order::Release {
+                if op.location.is_some() {
+                    return Err(format!("fence cannot name a location: {}", op.name));
+                }
+                if order.releases() {
                     release_fences |= 1 << current;
-                } else {
+                }
+                if order.acquires() {
                     acquire_fences |= 1 << current;
                 }
                 None
@@ -857,11 +864,13 @@ impl Explorer<'_> {
         if sequential == 0 {
             return Some(Vec::new());
         }
+        let fences = sequential & (self.release_fences | self.acquire_fences);
+        let atomics = sequential & !fences;
         // Strong happens-before includes sequencing, direct SC synchronization,
         // and any happens-before link with a sequencing edge on both sides.
         let mut strong = self.sb.clone();
-        for first in event_indices(sequential) {
-            strong.0[first] |= sw.0[first] & sequential;
+        for first in event_indices(atomics) {
+            strong.0[first] |= sw.0[first] & atomics;
         }
         for (first, &successors) in self.sb.0.iter().enumerate() {
             for intermediate in event_indices(successors) {
@@ -890,7 +899,23 @@ impl Explorer<'_> {
             }
         }
         coherence.closure();
-        strong.union(&coherence);
+        // Project each atomic coherence edge onto every permitted pair of SC
+        // endpoints. A fence can substitute for the corresponding atomic
+        // endpoint when it happens before the first or after the second.
+        for (first, &successors) in coherence.0.iter().enumerate() {
+            if successors == 0 {
+                continue;
+            }
+            let predecessors = event_indices(fences)
+                .filter(|&fence| hb.contains(fence, first))
+                .fold(atomics & (1 << first), |mask, fence| mask | (1 << fence));
+            for second in event_indices(successors) {
+                let following = (atomics & (1 << second)) | (hb.0[second] & fences);
+                for before in event_indices(predecessors) {
+                    strong.0[before] |= following;
+                }
+            }
+        }
         let mut remaining = sequential;
         let mut order = Vec::new();
         while remaining != 0 {
@@ -1423,7 +1448,7 @@ mod tests {
         assert_eq!(strong.keys().copied().collect::<Vec<_>>(), [-7, -1]);
         fixture["threads"][0][0]["weak"] = json!(true);
         assert!(matches!(outcomes(&execution(fixture)), Err(reason) if
-            reason == "the worker result arithmetic can overflow I64"));
+            reason == "the result arithmetic can overflow I64"));
     }
 
     #[test]
@@ -1547,7 +1572,7 @@ mod tests {
         });
         assert!(matches!(
             outcomes(&execution(fixture.clone())), Err(reason) if
-            reason == "the worker result arithmetic can overflow I64"
+            reason == "the result arithmetic can overflow I64"
         ));
 
         let store = fixture["threads"][1][0].clone();
