@@ -60,11 +60,39 @@ operation still returns `None`.
 The native kernel accepts LSX directly on standard input. The committed SPG
 bridge below continues to project LS1. This slice covers the shape of
 scalar early-return checks and typed local aliases in the compiler bodies.
-Compiling those bodies still requires loops and loop exits, mutable locals
-and indexing, byte arrays, slices and vectors, integer widths and casts
-beyond I32, more comparisons and Boolean operators, nested branches and
-joins, pattern matching and other control flow, calls, and stream I/O.
-The package ABI and diagnostics also need integration.
+
+## Experimental LSL loops and mutable locals
+
+LSL uses ASCII `LSL` in the same four-byte header, five-byte records, and
+256-record bound. It extends LSX and keeps its Rust ABI and final I32 result
+rule. LSL adds the following opcodes.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `m` | Earlier I32 index, 0, 0, 0 | Declare a function-scoped mutable I32 local initialized from that operand. |
+| `n` | Earlier Bool index, 0, 0, 0 | Declare a function-scoped mutable Bool local initialized from that operand. |
+| `s` | Earlier mutable destination, earlier value, 0, 0 | Assign a value of the destination's type. The record produces no value. |
+| `w` | Exit index, 0, 0, 0 | Open a loop. The exit index must point to the first record after its closing record. |
+| `x` | Earlier Bool index, exit index, 0, 0 | Break if the condition is true. Its target must match the open loop's exit index. |
+| `e` | Loop opener index, 0, 0, 0 | Close the loop and start its next iteration. Its backedge must name the open loop. |
+
+Each loop must contain at least one conditional exit. It begins with its first
+body record on every iteration. An exit that never becomes true can cause
+nontermination. A loop or guard cannot contain another loop or guard. A loop
+can read and assign function-scoped mutable locals. Its own local values are
+recomputed each iteration and unavailable after the loop. Only initialized,
+visible operands of the required type are admitted. The emitted Rust uses
+`let mut`, a lexical `loop`, and conditional `break`. No skipped instruction
+performs arithmetic.
+
+The standalone kernel accepts LSL on stdin. The committed SPG bridge still
+projects LS1. This slice provides counters, mutable flags, and lexical loop
+exits used by the shape of the kernel's validator. Compiling the kernel itself
+still needs mutable byte arrays and slice and vector indexing, additional
+integer widths and casts, division and remainder, short-circuit Boolean
+operators, nested blocks and value joins, `continue`, returns from loops,
+pattern matching, calls, and stream I/O. Package ABI and diagnostics also
+need integration.
 
 ## Run the source-specific checks
 
@@ -78,6 +106,8 @@ cargo build --locked --manifest-path draft/build/server/Cargo.toml
 python3 -B draft/build/server/tests/bootstrap_scalar_e2e.py \
   draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/bootstrap_scalar_lsx_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsl_e2e.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
