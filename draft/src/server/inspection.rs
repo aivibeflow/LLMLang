@@ -103,7 +103,8 @@ impl Server {
                     continue;
                 }
                 let row = match &inline {
-                    None => llmlang_spg::record_proto_json(name, id, row).map_err(validation)?,
+                    None => llmlang_spg::record_proto_json(&program.manifest, name, id, row)
+                        .map_err(validation)?,
                     Some((package, graph)) => {
                         let node = graph
                             .get(name, &[id])
@@ -163,7 +164,8 @@ fn add_dependency_record(
             .iter()
             .find_map(|(id, dependency)| Some((id, dependency, dependency.tables[table].get(key)?)))
             .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
-        let row = llmlang_spg::record_proto_json(table, key, row).map_err(validation)?;
+        let row = llmlang_spg::record_proto_json(&dependency.manifest, table, key, row)
+            .map_err(validation)?;
         entries.insert(key.into(), json!({
             "package": dependency.name,
             "version": dependency.selection.version,
