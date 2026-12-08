@@ -961,3 +961,42 @@ The receipt accounts for the reduction from 18 to 13 seed-only compiler
 modules. It records host stdio, transport, runtime fixtures, and link
 inputs separately. ELF hashes identify individual builds. Stage 2 still
 requires rebuilding the carried inputs.
+
+### Verify the ten portable launcher projectors in v21
+
+Fetch `77c234a5bfedbaeb95de3520bf6735f345b2eb0a` and prepare its
+authenticated bundle and offline seed. Use the preceding commands with
+snapshot `084ad95c711128a72a86eed0c5917af097be3723a266d5499237eb6bb1c6f3a0`.
+Keep the v16 reader bundle and the v20 scanner proof's `evidence.json`.
+If the scanner receipt is compressed, decompress it and pin the SHA-256
+of the resulting JSON.
+
+```sh
+git fetch --no-tags origin 77c234a5bfedbaeb95de3520bf6735f345b2eb0a
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_portable_projectors \
+  --checkout "$PWD" --bundle-receipt "$work/projector-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --offline-seed-receipt "$work/projector-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-scanner-proof/evidence.json" \
+  --prior-net-sha256 "$scanner_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-projector-proof"
+```
+
+The optional pinned host stdio receipt can supply the O3 archive. Each
+pass checks that the ten projectors' authenticated fields and generated
+Rust match the v20 receipt, and that the linked launcher consumes the
+Rust emitted by its own producer. The generated producer rejects eleven
+wrong inputs with empty output. The launcher and producer missing-module
+controls check each omitted source and required compiler diagnostic.
+
+The receipt names the three remaining Stage 0 modules and records each
+selected source, seed executable, and emitted Rust hash. The launcher
+carries the `row_projector` dispatcher. The entry producer carries the
+`project_command_entry` checker and `lower_command_entry` lowerer. Host
+stdio and the argument transport remain separate. The proof compares
+Rust and process results and records individual ELF hashes. Stage 2
+still requires rebuilding the three carried modules.

@@ -27,6 +27,11 @@ class ScannerAcceptance(NetAcceptance):
     removed_seed_modules = (*NetAcceptance.removed_seed_modules, *SCANNERS)
     previous_launcher_count = 16
     carried_launcher_count = 11
+    prior_revision, prior_tree, prior_snapshot = NET_REVISION, NET_TREE, NET_SNAPSHOT
+    prior_scope = "isolated-authenticated-net-projection"
+    transferred_modules = SCANNERS
+    validator_modes = {name: 0 if name in VALIDATOR_SCANNERS else 1 for name in SCANNERS}
+    validator_receipt_key = "validator_scanner_projection"
 
     @staticmethod
     def profile_arguments(parser):
@@ -37,10 +42,10 @@ class ScannerAcceptance(NetAcceptance):
     def prepare_host_inputs(self, args, receipts, tools):
         host = super().prepare_host_inputs(args, receipts, tools)
         path = args.prior_net_receipt.resolve(strict=True)
-        self.previous_net = load_receipt(path, args.prior_net_sha256, "isolated-authenticated-net-projection")
+        self.previous_net = load_receipt(path, args.prior_net_sha256, self.prior_scope)
         require((self.previous_net["source_revision"], self.previous_net["source_tree"],
-                 self.previous_net["seed_snapshot"]) == (NET_REVISION, NET_TREE, NET_SNAPSHOT),
-                "expected the authenticated v19 baseline receipt")
+                 self.previous_net["seed_snapshot"]) == (self.prior_revision, self.prior_tree, self.prior_snapshot),
+                "expected the pinned authenticated baseline receipt")
         receipts[str(path)] = args.prior_net_sha256
         return host
 
@@ -84,19 +89,22 @@ class ScannerAcceptance(NetAcceptance):
             second = level["passes"][1]["launcher"]["compiler_owned_inputs"]
             old_carried = {name for name, module in old.items() if module["origin"] == "stage0"}
             carried = {name for name, module in second.items() if module["origin"] == "stage0"}
-            require(old_carried - carried == set(SCANNERS) and carried <= old_carried
-                    and (len(old_carried), len(carried)) == (16, 11),
-                    "v19 and v20 launcher lineage does not support the claimed five-module reduction")
-            for name in SCANNERS:
+            require(old_carried - carried == set(self.transferred_modules) and carried <= old_carried
+                    and (len(old_carried), len(carried)) == (self.previous_launcher_count,
+                                                            self.carried_launcher_count),
+                    "observed launcher lineage does not support the claimed module reduction")
+            parent_outputs = self.parent_outputs()
+            for name in self.transferred_modules:
                 prior = old[name]
                 current = second[name]
                 require(prior["source_pins"] == current["source_pins"]
-                        and prior["rust_sha256"] == current["rust_sha256"] == self.suite.PARENT_SCANNER_RUST_SHA256[name],
-                        f"{name}: canonical field pins or emitted Rust differ from v19")
+                        and prior["rust_sha256"] == current["rust_sha256"] == parent_outputs[name],
+                        f"{name}: canonical field pins or emitted Rust differ from the prior receipt")
                 current["previous_stage0_module"] = prior
-                validation = level["validator_scanner_projection"][name]
-                expected_status = int(name not in VALIDATOR_SCANNERS)
-                expected_output = prior["rust_sha256"] if not expected_status else sha256(b"")
+            for name, expected_status in self.validator_modes.items():
+                current = second[name]
+                validation = level[self.validator_receipt_key][name]
+                expected_output = old[name]["rust_sha256"] if not expected_status else sha256(b"")
                 require(validation["argv"][0] == "project-validator-projector"
                         and validation["status"] == expected_status
                         and validation["stdin_sha256"] == current["source_pins"]["fields_sha256"]
@@ -109,6 +117,9 @@ class ScannerAcceptance(NetAcceptance):
                          and call["stderr_sha256"] == sha256(b"") and call["exit"] == expected_status]
                 require(len(calls) == 1, f"{name}: missing observed validator allowlist invocation")
                 validation["executed_request"] = calls[0]
+
+    def parent_outputs(self):
+        return self.suite.PARENT_SCANNER_RUST_SHA256
 
 
 if __name__ == "__main__":

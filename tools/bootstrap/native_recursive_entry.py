@@ -32,6 +32,7 @@ class EntryAcceptance(Acceptance):
     reference_name = "entry"
     measure_name = "measured_generations"
     authenticated_roles = AUTHENTICATED
+    field_limit = 16384
 
     def __init__(self, run, suite, reader, bundle, parent, rustc, linker, bwrap):
         super().__init__(run, suite, reader, bundle, rustc, linker, bwrap)
@@ -68,7 +69,7 @@ class EntryAcceptance(Acceptance):
             bundle = self.parent if parent else self.bundle
             isolated = self.transport(self.reader)
             isolated.commands = self.authentication_calls
-            data, _ = bundle_fields(isolated, self.reader, bundle, snapshot, KERNEL, pins, 16384)
+            data, _ = bundle_fields(isolated, self.reader, bundle, snapshot, KERNEL, pins, self.field_limit)
             require(data == native[name], f"{role}: authenticated bytes differ from the native reference")
             verified[name] = data
             self.authenticated.setdefault(role, []).append({
