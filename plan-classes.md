@@ -369,8 +369,16 @@ records four early returns while initializing two parent subobjects and two
 own fields. The initialized prefix cleans up in reverse order. An early
 return from the last field cleans the completed own field first, then the
 second parent and first parent. The complete owner cleanup runs when all
-fields finish initialization. The trace comes from a pinned native observer
-after fresh package import at O0 and O3.
+fields finish initialization. In the nested case, an outer record's
+second parent fails in its final own initializer. Its initialized own
+field and parent are cleaned in reverse order before the earlier outer
+parent. Neither incomplete owner runs its cleanup operation. A later
+failure after the nested parent completes runs that parent's cleanup
+once before unwinding the earlier outer parent. The full success trace
+checks exactly one cleanup per initialized part in the legacy edition's
+declaration order. The fixture supplies the initializers out of order,
+and a pinned native observer checks the complete traces after fresh
+package import at O0 and O3.
 
 The [composition fixture](draft/build/server/tests/state_composition_target.py)
 checks an exclusive literal write through one explicit parent path. Its
