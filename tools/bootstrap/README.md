@@ -185,3 +185,68 @@ package and fixture file hashes, tools, commands, stdin fingerprints,
 and both programs' emitted Rust and executable identities. The suite
 qualifies the seed-built kernel and reader. Rebuilding the compiler
 from its own complete SPG sources remains a separate milestone.
+
+## Replay the one-interface SPG fixture
+
+The replay CLI takes one absolute package directory. Configure the
+generated reader and kernel with `--reader` and `--kernel`. It writes the
+kernel's Rust bytes to stdout with empty stderr on success. This matches
+the Stage 0 package argument and stream convention and gives a future
+native Stage 1 a concrete CLI boundary to implement.
+
+The [committed MCP fixture](replay/scalar_bridge_fixture) selects version
+1 of `scalar_bridge_fixture.compute`. The function takes two `I32` values
+and evaluates `(left + 1) * (right - -2)` with checked arithmetic. It has
+no dependencies. The [pin file](replay/pins.json) fixes the whole package
+file set and the separately authored [LS1 fixture](replay/compute.ls1).
+For fixture provenance, the canonical package was saved with
+`publish(client, "1", "I32")` from
+`draft/build/server/tests/bootstrap_scalar_bridge_e2e.py`. The tracked
+package files come from that MCP commit.
+
+The adapter sends the original `functions.dump` and
+`function_signatures.dump` bytes to the typed reader, using the matching
+table names as arguments. The typed reader checks both streams and
+returns status without writing decoded rows to stdout. The adapter then
+sends the pinned LS1 bytes to the kernel without transformation. Its host
+logic checks identity and subprocess results. The LS1 bytes are a test
+input produced in advance. Package-to-LS1 decoding, binding resolution,
+and lowering still need a native path before a package-to-Rust compiler
+or Stage 2 can be qualified.
+
+Use artifacts built by the pinned seed. Run the combined seed suite above
+to obtain its `kernel` executable from `d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41`.
+Generate the typed reader from `bootstrap_spg_framing` at
+`68be636212204e1f2856c350455cbe9f260c07bd`, snapshot
+`702a6aa174208fee69b7ce0fb95e440fe732319375650e3de37bfcf650872f62`.
+Use the hosted bundle profile in the Stage 0 guide with the same pinned
+system packages used by the suite. The typed reader's `LaunchArgs`
+entry requires the hosted profile. Pass the explicit Z3 4.13.3 executable
+in `Z3` to Stage 0, and use the same Rust toolchain and linker driver
+to build the generated Rust.
+
+```sh
+"$stage0" "$typed_reader_bundle" > "$work/typed-reader.rs"
+"$rustc" --edition=2021 --target x86_64-unknown-linux-gnu \
+  -C overflow-checks=yes -C "linker=$bootstrap_linker" \
+  "$work/typed-reader.rs" -o "$work/typed-reader"
+
+python3 -B tools/bootstrap/package_replay.py \
+  --reader "$work/typed-reader" --kernel "$suite/kernel" \
+  "$PWD/tools/bootstrap/replay/scalar_bridge_fixture" > "$work/scalar.rs"
+
+python3 -B tools/bootstrap_package_replay_e2e.py \
+  --reader "$work/typed-reader" --kernel "$suite/kernel" \
+  --rustc "$rustc" --linker "$bootstrap_linker" --output "$work/replay-evidence"
+```
+
+A package byte mismatch exits 1 with empty stdout and
+`UnsupportedProfile: package bytes differ from the pinned replay fixture`
+on stderr. The adapter reports reader or kernel failure as
+`ReaderFailed: TABLE: exited with status N` or
+`KernelFailed: exited with status N` for a clean nonzero exit. Unexpected
+child output or an unsuccessful launch also exits 1 with a diagnostic
+and empty stdout. The conformance command checks typed reader rejection,
+compares replay output with direct kernel output and the Rust fixture,
+and runs the compiled arithmetic oracle. Its evidence scope is
+`pinned-package-replay`.
