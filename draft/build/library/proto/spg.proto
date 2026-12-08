@@ -50,6 +50,8 @@ enum ConstantScalar {
   U16 = 7;
   U32 = 8;
   U64 = 9;
+  // Available only to a constant literal in a profile that adopts ADR-067.
+  UTF8 = 10;
 }
 
 message ConstantLiteral {
@@ -58,6 +60,7 @@ message ConstantLiteral {
     bool bool_value = 2;
     sint64 signed_value = 3;
     uint64 unsigned_value = 4;
+    string utf8_value = 5;
   }
 }
 
