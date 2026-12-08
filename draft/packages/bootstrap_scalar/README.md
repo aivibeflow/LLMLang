@@ -713,6 +713,43 @@ checks omit each scanner while preserving the earlier launcher and
 producer link controls. Reports still distinguish each generated
 module's producer from the host transport and linker inputs.
 
+## Regenerate the launcher projector group
+
+Package version 21 routes the ten remaining portable launcher
+projectors through the LLMLang entry producer. They reuse its source
+scanner, native scalar spelling, buffer operations, and exact call
+rewrites. The producer admits each row by its canonical body, scope,
+implementation, signature, contract, and dependency snapshots.
+
+The group covers validator and frame emission, guard parsing,
+offset and indexed-read projection, helper linkage and naming,
+normal launch projection, call projection, and caller parsing.
+Calls to the scanners use their existing local pins. Helper linkage
+calls the validator and emitter through their existing pins.
+The validator projector command keeps its existing allowlist.
+The launcher projector command accepts up to 98,304 input bytes
+to carry the expanded producer's canonical row. Other command
+limits stay as before.
+
+| Compiler-owned modules | Previous cycle | This cycle |
+| --- | --- | --- |
+| Portable launcher projectors | 10 Stage 0-only | 10 regenerated in each pass |
+| Row dispatcher and shared append implementation | 1 Stage 0-only | 1 Stage 0-only |
+| Producer checker and lowerer | 2 Stage 0-only | 2 Stage 0-only |
+| Total Stage 0-only compiler modules | 13 | 3 |
+
+The existing test command deletes both native seeds and the initial Rust
+for the regenerated projectors. Each pass compares their Rust with the
+bytes emitted by package version 20 and links the regenerated replacements.
+The omission controls check every new symbol and retain the existing
+missing-main and missing-field-reader cases. The two launchers then
+exercise validator, emitter, call, and normal-launch parity.
+
+The row dispatcher still owns two mode-specific lowering paths and the
+shared append implementation. The producer checker and lowerer still
+need an authenticated way to admit their own canonical rows. The
+measured cycle retains those three compiler-owned Stage 0 inputs.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
