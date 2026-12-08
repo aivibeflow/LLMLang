@@ -347,3 +347,8 @@ as the Stage 0-built package at
 `MissingNativeCapability` and creates no evidence when either native
 input stage is missing. The control stream is never read in full mode.
 Neither scope qualifies compiler self-compilation.
+
+For the separate native selected-fields handoff, see the
+[LLMLang helper guide](../../draft/packages/bootstrap_selected_fields/README.md).
+It connects the reader's verified pins to canonical observer fields and
+the kernel's own-guard projector.

@@ -1,0 +1,5 @@
+[
+{"functionSignatureContent":"(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice) -> ByteVec","functionSignatureHash":"4b3f0d33899f1876810b69049a097397a8fa50d079aad95e000290842609385a"},
+{"functionSignatureContent":"(input: ByteSlice, start: Usize) -> Usize","functionSignatureHash":"6121931ff48bc84a61d2112fc1c9f15a84833e5cdd1c0beba44aa5454b336585"},
+{"functionSignatureContent":"(args: LaunchArgs) -> ExitStatus","functionSignatureHash":"db81768e3d6e813f315bc28fb67fa8909a31cbbfdd7f181ddf5d7b968f63159d"}
+]
