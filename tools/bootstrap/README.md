@@ -609,3 +609,58 @@ The provider proof reuses that seed for source projection. The saved
 launcher runs independently once it receives a projected frame. It
 refuses both projection arguments and raw canonical fields. Stage 2
 requires source projection in the saved executable.
+
+### Isolate the saved source projector
+
+The source-seam harness admits the canonical package with the generated
+reader. It passes the byte-exact selected fields and pins to one saved
+ELF. Each call runs in a fresh bubblewrap root with a read-only executable
+and three runtime libraries. Only the reader calls mount the canonical
+package. The sandbox exposes neither the host filesystem nor a process
+filesystem. It blocks socket creation and clears the environment. The
+acceptance command takes no native-projector path and uses no fallback.
+It records the mounted executable and exact arguments for each call,
+with input, output and seccomp filter hashes.
+
+The launcher at `f682269b` refuses source projection. Use its production
+receipt from the preceding check to exercise the refusal. Omit
+`--expect-unavailable` to verify the CLI exits 1 and leaves only the
+invocation journal. A refusal never produces Rust or a success receipt.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_seam \
+  --profile record-offset --expect-unavailable \
+  --candidate "$work/saved-launch/projected-launch" --candidate-sha256 "$launch_sha256" \
+  --producer-receipt "$work/saved-launch/producer.json" \
+  --reader-receipt "$work/validator-emitter-proof/evidence.json" \
+  --bwrap-sha256 "$bwrap_sha256" --output "$work/seam-unavailable"
+```
+
+The recursive emitter source at
+`bbc7812ce619fe508f3bb3232f4f94c7fd7673bf` supplies a positive slice.
+Make that Git object and the maintained reader revision available in the
+local repository. The producer preserves the upstream O0 and O3 projectors
+and logs the actual native projector and Rust compiler invocations.
+Prepare the emitter fixture using the publisher from the combined
+validator and emitter proof, retaining the snapshot ID it prints.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_saved_projector_producer \
+  --checkout "$PWD" --output "$work/recursive-projector" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_seam \
+  --profile own-emitter --package "$work/validator-packages/emit" \
+  --source-snapshot "$emitter_snapshot" \
+  --candidate "$work/recursive-projector/projector-O3" \
+  --candidate-sha256 "$projector_sha256" \
+  --producer-receipt "$work/recursive-projector/producer.json" \
+  --reader-receipt "$work/validator-emitter-proof/evidence.json" \
+  --bwrap-sha256 "$bwrap_sha256" --output "$work/seam-emitter"
+```
+
+Supply the SHA-256 of each named executable. The isolated projector
+repeats the same source-to-Rust result and refuses a wrong dependency
+pin. The producer's native seed runs before isolation and remains part
+of the provenance. The positive proof covers the emitter's own canonical
+row. Projecting the full compiler from its canonical sources remains open.
