@@ -1,6 +1,7 @@
 # ADR-063 — Define automatic cleanup for owned structures
 
-- **Status** — Proposed. Edition `2.5.8.1.1` implements the legacy profile below; the adopting edition is not implemented.
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-12-02
 - **Revised** — 2026-12-08
 - **Scope** — Declaration, binding, and deterministic execution of synchronous cleanup for owned structures
@@ -10,7 +11,7 @@
 
 An owner may need to release a descriptor, lock, or other resource when its lifetime ends, including on an early return. A caller may also need to release it explicitly and observe a failure. Ownership-bound cleanup follows moves and composes through fields. A lexical defer follows the scope that registered it, so transferring a resource requires coordinating that registration separately. [Automatic disposal and lifetime](../../research/language-design/RT-04/RESEARCH-SCENARIO-75-AUTOMATIC-DISPOSAL-AND-LIFETIME.md) · [Cleanup failure and ownership transfer](../../research/language-design/RT-04/RESEARCH-SCENARIO-39-CLEANUP-FAILURE-AND-OWNERSHIP-TRANSFER.md)
 
-## Proposal
+## Decision
 
 ### Declaration and binding
 
