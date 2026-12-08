@@ -1,0 +1,4 @@
+[
+{"functionSignatureContent":"(header: ByteSlice) -> Usize","functionSignatureHash":"02a9666d10f094d49ce43b063a3cd68a010ae41cf366f77ed304af566c19ebb1"},
+{"functionSignatureContent":"() -> ExitStatus","functionSignatureHash":"d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c"}
+]
