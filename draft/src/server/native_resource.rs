@@ -8,6 +8,9 @@ use llmlang_spg::{
 use serde_json::Value;
 use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
+#[cfg(test)]
+mod affine;
+
 pub(super) const F_DUPFD_CLOEXEC: u32 = 1030;
 
 pub(super) fn movable_stdio_result(package: &Package, signature: &Value) -> Result<bool> {
