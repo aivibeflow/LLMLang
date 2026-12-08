@@ -1952,8 +1952,9 @@ mod __llmlang_local_tasks {
         [first, second]: [Computation<'_>; 2],
         cooperative_first: Option<TaskCompletion>,
     ) -> TaskPairOutcomeI64 {
-        let [first, second] =
-            drive_pinned_on(queue, Worker::Source, [Some(first), Some(second)], cooperative_first, |_| {});
+        let [first, second] = drive_pinned_on(
+            queue, Worker::Source, [Some(first), Some(second)], [cooperative_first, None], |_| {},
+        );
         TaskPairOutcomeI64 { first, second }
     }
 
@@ -1961,7 +1962,7 @@ mod __llmlang_local_tasks {
         queue: Arc<Queue>,
         worker: Worker,
         mut tasks: [Option<Computation<'_>>; N],
-        cooperative_first: Option<TaskCompletion>,
+        cancellations: [Option<TaskCompletion>; N],
         mut before_handoff_commit: impl FnMut(Interval),
     ) -> [Option<i64>; N] {
         let blocking_pool = Rc::new(OnceCell::new());
@@ -1983,10 +1984,10 @@ mod __llmlang_local_tasks {
             #[cfg(llmlang_stackful)]
             cancellation: None,
         })));
-        let resume_live_first = cooperative_first.is_some();
+        let resume_live = cancellations.each_ref().map(Option::is_some);
         #[cfg(llmlang_stackful)]
-        if let Some(control) = cooperative_first {
-            contexts[0].as_mut().unwrap().cancellation = Some(control);
+        for (context, cancellation) in contexts.iter_mut().zip(cancellations) {
+            context.as_mut().unwrap().cancellation = cancellation;
         }
         let mut results = [None; N];
         let mut pending_exit = [None; N];
@@ -2005,7 +2006,7 @@ mod __llmlang_local_tasks {
             #[cfg(llmlang_stackful)]
             active.context.heavy_dispatch.set(cpu_started.then_some(interval));
             // A started fiber must leave its own stack through ordinary returns.
-            let resume_for_cleanup = resume_live_first && interval.task == 0 && interval.generation > 1;
+            let resume_for_cleanup = resume_live[interval.task] && interval.generation > 1;
             let outcome = if let Some(value) = pending_exit[interval.task].take() {
                 Poll::Ready(value)
             } else if interval.cancel_requested && !resume_for_cleanup {
@@ -2883,7 +2884,7 @@ mod __llmlang_local_tasks {
                     }).unwrap();
                     drive_pinned_on(
                         source_queue, Worker::Source, [Some(Computation::Fiber(Box::pin(fiber))), None],
-                        None, |interval| {
+                        [None, None], |interval| {
                             assert_eq!(interval.worker, Worker::Source);
                             if matches!(interval.generation, 1 | 3) {
                                 // The stack has returned to the dispatcher and
@@ -2916,7 +2917,7 @@ mod __llmlang_local_tasks {
                     }).unwrap();
                     drive_pinned_on(
                         destination_queue, Worker::Destination,
-                        [None, Some(Computation::Fiber(Box::pin(fiber)))], None,
+                        [None, Some(Computation::Fiber(Box::pin(fiber)))], [None, None],
                         |interval| assert_eq!(interval.worker, Worker::Destination),
                     )
                 });
@@ -3027,7 +3028,7 @@ mod __llmlang_local_tasks {
                         }).unwrap();
                         drive_pinned_on(
                             Arc::clone(&source_queue), Worker::Source,
-                            [Some(Computation::Fiber(Box::pin(fiber))), None, None], None,
+                            [Some(Computation::Fiber(Box::pin(fiber))), None, None], [None, None, None],
                             |interval| {
                                 if interval.generation == 1 {
                                     let state = source_queue.state.lock().unwrap();
@@ -3081,7 +3082,7 @@ mod __llmlang_local_tasks {
                             Arc::clone(&destination_queue), Worker::Destination,
                             [None, Some(Computation::Fiber(Box::pin(fiber))),
                              Some(Computation::Stackless(Box::pin(ordinary)))],
-                            None, |_| {},
+                            [None, None, None], |_| {},
                         )
                     });
 
@@ -3097,6 +3098,178 @@ mod __llmlang_local_tasks {
                 assert!(state.slots.iter().all(|slot| slot.permit.is_none()));
                 assert!(!lane.clock_failed);
             }
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn cancelled_secondary_pinned_fiber_cleans_up_before_releasing_its_permit() {
+            use crate::heavy_policy::Policy;
+            use std::num::NonZeroU64;
+            use std::sync::atomic::Ordering;
+
+            const PEER: usize = 0;
+            const CANCELLED: usize = 1;
+            const ORDINARY: usize = 2;
+
+            thread_local! {
+                static CPU_NS: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                Some(CPU_NS.get())
+            }
+
+            struct Cleanup<F: FnOnce()>(Option<F>);
+            impl<F: FnOnce()> Drop for Cleanup<F> {
+                fn drop(&mut self) {
+                    self.0.take().unwrap()();
+                }
+            }
+
+            fn wait_until(mut predicate: impl FnMut() -> bool) {
+                let deadline = Instant::now() + Duration::from_secs(5);
+                while !predicate() {
+                    assert!(Instant::now() < deadline, "timed out waiting for pinned dispatch");
+                    std::hint::spin_loop();
+                }
+            }
+
+            let quantum = NonZeroU64::new(10).unwrap();
+            let source_only = BTreeSet::from([Worker::Source as usize]);
+            let both = BTreeSet::from([Worker::Source as usize, Worker::Destination as usize]);
+            let mut state = State::new(0);
+            state.policy_workers = Some(source_only.clone());
+            state.heavy_lane = Some(HeavyLane {
+                limit: std::num::NonZeroUsize::MIN,
+                quantum_cpu_ns: Some(quantum),
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+                drain_on_clock_failure: false,
+                policy: Some(checked_pinned_policy(Policy::Uniform(quantum))),
+            });
+            state.admit_task(true);
+            state.admit_task(true);
+            state.admit();
+            state.slots[PEER].worker = Worker::Destination;
+            state.slots[ORDINARY].worker = Worker::Destination;
+            let queue = Queue::with_cpu_clock(state, Some(clock));
+            let target = TaskCompletion { queue: Arc::clone(&queue), task: CANCELLED };
+            let (requested, start_destination) = mpsc::channel();
+            let ordinary_waker = Mutex::new(None::<Waker>);
+
+            std::thread::scope(|scope| {
+                let source_queue = Arc::clone(&queue);
+                let source_target = target.clone();
+                let source_waker = &ordinary_waker;
+                let both = &both;
+                let source = scope.spawn(move || {
+                    let _abort = AbortMovableDispatch(&source_queue);
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    let owner = std::thread::current().id();
+                    let cleanup_count = Cell::new(0);
+                    let fiber = Fiber::new(|| {
+                        let _cleanup = Cleanup(Some(|| {
+                            assert_eq!(std::thread::current().id(), owner);
+                            assert!(!task_completion_is_ready(&source_target));
+                            assert_eq!(cleanup_count.replace(cleanup_count.get() + 1), 0);
+                            // Let the ordinary peer check the grant while this
+                            // frame is still dropping. The other heavy body is
+                            // now eligible but must wait for terminal commit.
+                            source_queue.state.lock().unwrap().policy_workers = Some(both.clone());
+                            source_waker.lock().unwrap().take().unwrap().wake();
+                            wait_until(|| {
+                                let state = source_queue.state.lock().unwrap();
+                                state.slots[ORDINARY].execution == Execution::Terminal
+                                    && source_queue.destination_waiting.load(Ordering::Acquire)
+                            });
+                            CPU_NS.set(15);
+                        }));
+                        assert!(!task_fiber_cancel_current());
+                        CPU_NS.set(11);
+                        let switch = prepare_cpu_checkpoint().expect("due checked pause");
+                        source_queue.state.lock().unwrap().policy_workers = Some(both.clone());
+                        requested.send(()).unwrap();
+                        wait_until(|| source_queue.destination_waiting.load(Ordering::Acquire));
+                        unsafe { park(switch) };
+                        assert!(task_fiber_cancel_current());
+                        None
+                    }).unwrap();
+                    let outcomes = drive_pinned_on(
+                        Arc::clone(&source_queue), Worker::Source,
+                        [None, Some(Computation::Fiber(Box::pin(fiber))), None],
+                        [None, Some(source_target.clone()), None],
+                        |interval| {
+                            if interval.generation == 2 {
+                                let state = source_queue.state.lock().unwrap();
+                                assert_eq!(state.slots[CANCELLED].execution, Execution::Cleaning);
+                                assert!(state.slots[CANCELLED].permit.is_some());
+                                assert!(state.slots[PEER].permit.is_none());
+                            }
+                        },
+                    );
+                    assert_eq!(cleanup_count.get(), 1);
+                    outcomes
+                });
+
+                let destination_queue = Arc::clone(&queue);
+                let destination_waker = &ordinary_waker;
+                let destination = scope.spawn(move || {
+                    let _abort = AbortMovableDispatch(&destination_queue);
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    start_destination.recv_timeout(Duration::from_secs(5)).unwrap();
+                    CPU_NS.set(100);
+                    let fiber = Fiber::new(|| {
+                        let state = destination_queue.state.lock().unwrap();
+                        let lane = state.heavy_lane.as_ref().unwrap();
+                        assert_eq!((lane.live, lane.charged_cpu_ns), (1, 15));
+                        assert_eq!(state.slots[CANCELLED].execution, Execution::Terminal);
+                        assert!(state.slots[CANCELLED].permit.is_none());
+                        assert!(state.slots[PEER].permit.unwrap().policy_grant.is_some());
+                        CPU_NS.set(107);
+                        Some(23)
+                    }).unwrap();
+                    let mut requested_cancel = false;
+                    let ordinary = poll_fn(|cx| {
+                        if !requested_cancel {
+                            assert!(request_admitted_task_cancel(&target));
+                            assert!(!request_admitted_task_cancel(&target));
+                            let mut state = destination_queue.state.lock().unwrap();
+                            assert!(state.slots[CANCELLED].permit.unwrap().pause_requested);
+                            assert_eq!(state.heavy_lane.as_ref().unwrap().live, 1);
+                            assert_eq!(state.slots[PEER].execution, Execution::Runnable);
+                            state.policy_workers = Some(source_only.clone());
+                            *destination_waker.lock().unwrap() = Some(cx.waker().clone());
+                            requested_cancel = true;
+                            Poll::Pending
+                        } else {
+                            let state = destination_queue.state.lock().unwrap();
+                            let lane = state.heavy_lane.as_ref().unwrap();
+                            assert_eq!((lane.live, lane.charged_cpu_ns), (1, 11));
+                            assert_eq!(state.slots[CANCELLED].generation, 2);
+                            assert!(state.slots[CANCELLED].permit.unwrap().policy_grant.is_some());
+                            assert_eq!(state.slots[PEER].execution, Execution::Runnable);
+                            assert!(state.slots[PEER].permit.is_none());
+                            Poll::Ready(31)
+                        }
+                    });
+                    drive_pinned_on(
+                        Arc::clone(&destination_queue), Worker::Destination,
+                        [Some(Computation::Fiber(Box::pin(fiber))), None,
+                         Some(Computation::Stackless(Box::pin(ordinary)))],
+                        [None, None, None], |_| {},
+                    )
+                });
+
+                assert_ne!(source.thread().id(), destination.thread().id());
+                assert_eq!(source.join().unwrap(), [None, None, None]);
+                assert_eq!(destination.join().unwrap(), [Some(23), None, Some(31)]);
+            });
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(state.outstanding, 0);
+            assert_eq!((lane.live, lane.charged_cpu_ns), (0, 22));
+            assert!(state.slots.iter().all(|slot| slot.permit.is_none()));
+            assert!(!lane.clock_failed);
         }
 
         #[cfg(llmlang_heavy_policy_probe)]
