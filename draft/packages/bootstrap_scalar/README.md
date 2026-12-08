@@ -750,6 +750,68 @@ shared append implementation. The producer checker and lowerer still
 need an authenticated way to admit their own canonical rows. The
 measured cycle retains those three compiler-owned Stage 0 inputs.
 
+## Regenerate the full row dispatcher
+
+Package version 22 admits the unchanged canonical row dispatcher
+through the LLMLang producer. Its full launcher projection emits
+the shared append implementation and retains the exact dispatcher
+calls. The legacy Stage 0 modes continue to use their existing row
+projection path.
+
+| Compiler-owned inputs | Previous cycle | This cycle |
+| --- | --- | --- |
+| Full row dispatcher and shared append implementation | Stage 0 | Regenerated in both passes |
+| Active producer checker and lowerer | 2 Stage 0-only | 2 Stage 0-only |
+| Total Stage 0-only compiler modules | 3 | 2 |
+
+The same producer admits the exact archived v21 checker row and
+reproduces its previous Rust bytes. A separate probe links that
+regenerated checker to the active lowerer and exercises the archived
+checker’s admissions. Both producer passes continue to use the active
+checker. The test also supplies the active checker row to the portable
+producer and requires rejection. Its frame fits the portable transport.
+
+The active checker’s admission table contains exact implementation
+identities, and the active lowerer embeds exact admitted bodies.
+An attempt to put either active function’s own identity or body
+directly into these tables would change the identity being admitted.
+The remaining cycle needs an authenticated target handoff rooted
+outside those implementation bodies, plus a lowering rule for active
+checker and lowerer rows. The larger lowerer row also requires the
+reader’s separate transport work. The measured run still carries both
+active modules from Stage 0.
+
+## Regenerate the active v22 checker
+
+Package version 23 retains the active v22 checker and its exact
+lowerer dependency. The LLMLang source rewriter emits the checker
+and reproduces its own Rust from authenticated canonical rows.
+The focused test links the two immutable SPG rows as inputs, checks
+the implementation, contract, signature and dependency pins, and
+hands the exact body and signature bytes to the LLMLang rewriter.
+The test host performs byte comparison and transport. The rewriter
+performs source scanning and all Rust emission.
+
+| Compiler-owned inputs | Previous cycle | This cycle |
+| --- | --- | --- |
+| Active v22 checker | Stage 0 | Regenerated before pass 1 and reproduced in each pass |
+| Authenticated source rewriter | Absent | Stage 0 once for warm-up, then regenerated |
+| Exact active v22 lowerer | Stage 0 | Stage 0 in both passes |
+| Total Stage 0-only compiler modules | 2 | 1 |
+
+With the native seeds removed, the warm-up rewriter emits the exact
+checker and its own Rust. The test discards that executable before
+building the first producer. The second producer links the two
+outputs from the first producer. Both emit the same checker Rust as
+v22 and preserve the existing launcher and compiler projections.
+Missing-symbol controls also omit the checker and the rewriter in
+turn. Tampered row bytes and dependency pins are rejected.
+
+The pinned handoff applies to the two measured rows and keeps the
+16,384-byte portable input bound. The active v22 lowerer still
+requires portable transport, source admission, and lowering before
+the same-source rebuild can close.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.

@@ -961,3 +961,155 @@ The receipt accounts for the reduction from 18 to 13 seed-only compiler
 modules. It records host stdio, transport, runtime fixtures, and link
 inputs separately. ELF hashes identify individual builds. Stage 2 still
 requires rebuilding the carried inputs.
+
+### Verify the ten portable launcher projectors in v21
+
+Fetch `77c234a5bfedbaeb95de3520bf6735f345b2eb0a` and prepare its
+authenticated bundle and offline seed. Use the preceding commands with
+snapshot `084ad95c711128a72a86eed0c5917af097be3723a266d5499237eb6bb1c6f3a0`.
+Keep the v16 reader bundle and the v20 scanner proof's `evidence.json`.
+If the scanner receipt is compressed, decompress it and pin the SHA-256
+of the resulting JSON.
+
+```sh
+git fetch --no-tags origin 77c234a5bfedbaeb95de3520bf6735f345b2eb0a
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_portable_projectors \
+  --checkout "$PWD" --bundle-receipt "$work/projector-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --offline-seed-receipt "$work/projector-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-scanner-proof/evidence.json" \
+  --prior-net-sha256 "$scanner_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-projector-proof"
+```
+
+The optional pinned host stdio receipt can supply the O3 archive. Each
+pass checks that the ten projectors' authenticated fields and generated
+Rust match the v20 receipt, and that the linked launcher consumes the
+Rust emitted by its own producer. The generated producer rejects eleven
+wrong inputs with empty output. The launcher and producer missing-module
+controls check each omitted source and required compiler diagnostic.
+
+The receipt names the three remaining Stage 0 modules and records each
+selected source, seed executable, and emitted Rust hash. The launcher
+carries the `row_projector` dispatcher. The entry producer carries the
+`project_command_entry` checker and `lower_command_entry` lowerer. Host
+stdio and the argument transport remain separate. The proof compares
+Rust and process results and records individual ELF hashes. Stage 2
+still requires rebuilding the three carried modules.
+
+### Verify the v22 row dispatcher and archived checker probe
+
+Fetch `fb587274bde200c462db2ff2cacdd25fd4098f7b` and prepare its
+authenticated bundle and offline seed with snapshot
+`a464fc9e37200ef96f923aac7ebcca3d9778d30bacacbb5e42c1401d321b37f8`.
+Keep the v21 projector bundle and proof receipt and the v16 reader bundle.
+
+```sh
+git fetch --no-tags origin fb587274bde200c462db2ff2cacdd25fd4098f7b
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_row_dispatcher \
+  --checkout "$PWD" --bundle-receipt "$work/dispatcher-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --archived-checker-bundle-receipt "$work/projector-bundle/bundle.json" \
+  --offline-seed-receipt "$work/dispatcher-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-projector-proof/evidence.json" \
+  --prior-net-sha256 "$projector_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-dispatcher-proof"
+```
+
+As in v21, the optional pinned host stdio receipt can supply the O3
+archive. Both measured launchers link the `row_projector` Rust emitted
+by their own producer. The dispatcher omission must give E0425 for
+`project_row` and leave no executable. The receipt compares Rust and
+process results across O0 and O3 and records individual ELF hashes.
+
+The reduction from three to two Stage 0 inputs leaves
+`project_command_entry` and `lower_command_entry` active in the entry
+producer. A separately linked probe uses the authenticated v21 checker,
+the carried lowerer, and the current field reader. The probe emits the
+canonical entry and refuses the wrong dependency snapshot and dispatcher
+requests. The receipt excludes this probe from the active closure.
+
+### Run the checked-in Hello World, Echo, and Calculator cases
+
+`bootstrap.native_example_cases` reads all 41 process contracts from
+the three committed v22 example packages. The receipt records raw
+argument and stream bytes as hex, including empty and non-UTF-8 arguments.
+It preserves the exact process exit code and uses the contract's
+capture, broken-pipe, or full stdout sink.
+
+Use the existing executable server and the same host tools as the other
+proof commands. Calculator requires the pinned Boogie 3.5.5 verifier.
+The `--server` run records the results as a native seed baseline.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_example_cases \
+  --checkout "$PWD" --output "$work/example-seed-proof" \
+  --server "$llmlang_server" --boogie "$boogie" \
+  --rustc "$rust_bin/rustc" --linker "$bootstrap_linker" \
+  --z3 "$bootstrap_z3" --cargo-home "$cargo_home"
+```
+
+To exercise the v22 compile gate, add the uncompressed dispatcher
+`--gate-receipt`, its `--gate-sha256`, and the v22
+`--reader-bundle-receipt`. Keep the measured executables and Rust beside
+their recorded paths. The reader attempts exact selected-field export.
+If it refuses, the runner records the refusal and uses the repository's
+native seed byte observer to supply fields for the isolated producer
+gate. The receipt distinguishes seed-observed fields and compile refusals
+from runtime errors such as Calculator's division by zero.
+
+When both stages implement the package-directory-to-Rust interface,
+supply `--stage1` and `--stage2` in place of the server and gate
+arguments. Each compiler receives the same absolute example package
+paths. The same process contracts run on each emitted program, and all
+Rust and observations must match across the two compilers. This mode
+assumes the separate bootstrap proof has already established the two
+compilers' lineage.
+
+### Verify the v23 active checker and rewriter
+
+Fetch `cb4cebb62c554adf10fca660d560b7694b5a69b8` and prepare its
+authenticated bundle and offline seed with snapshot
+`4a08cb8219d370f20832d0bbe219dc69154eeca812798b84b04a55edb77f4585`.
+Use the v22 dispatcher proof as the previous receipt and the v21 bundle
+for the separate archived checker probe.
+
+```sh
+git fetch --no-tags origin cb4cebb62c554adf10fca660d560b7694b5a69b8
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_active_checker \
+  --checkout "$PWD" --bundle-receipt "$work/checker-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --archived-checker-bundle-receipt "$work/projector-bundle/bundle.json" \
+  --offline-seed-receipt "$work/checker-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-dispatcher-proof/evidence.json" \
+  --prior-net-sha256 "$dispatcher_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-checker-proof"
+```
+
+The v23 warmup uses the seed-emitted rewriter and two exact framed rows
+from the generated reader. The host transport pins those frames and
+passes their bodies and signatures to the LLMLang rewriter. The first
+measured producer links the checker and rewriter emitted by that
+warmup. The second measured producer links the corresponding outputs
+of the first. The omission controls require E0425 for each absent
+producer module. Both optimization levels compare the warmup and measured
+producer Rust, launcher Rust, and process results.
+
+The active closure carries only the authenticated v22
+`lower_command_entry`. The separate archived checker probe and the
+one-time seed rewriter warmup have their own provenance. The receipt
+keeps host stdio, frozen transport fixtures, and individual ELF hashes
+separate. This proof covers the reduction from two persistent compiler
+inputs to one.
