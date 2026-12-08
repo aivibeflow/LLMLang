@@ -1,9 +1,15 @@
 # RT-21 — LLMLang Self-Development: Feasibility, Bootstrap, and Migration Roadmap
 
-**Status:** Preliminary feasibility analysis; no implementation architecture is accepted  
+**Status:** Rust bootstrap route accepted; feasibility and cross-stage validation remain research
 **Date:** 2026-11-18  
 **Research area:** RT-21 — Self-development and self-hosting toolchain  
 **Related:** [RT-03 Core Language Semantics](../../language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md), [RT-09 Compiler and IR](../../research-management/RESEARCH-TAXONOMY.md), [RT-10 Runtime](../../runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), [RT-11 Build and cache](../RT-11/SEMANTIC-COMPILATION-CACHE.md), [RT-19 Toolchain Server](../RT-19/RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md), [RT-20 Patch planning](../RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md).
+
+## Accepted decision baseline
+
+[ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) adopts a small Rust Stage 0 compiler, Rust emission for Stage 1 and Stage 2, pinned host inputs, and a same-revision conformance and emitted-source comparison. Acceptance of that route is not proof of self-hosting. Clean/offline rebuild, positive and negative cross-stage conformance, and identical Stage 1/2 emitted Rust remain the evidence gates; a production backend and wider host support remain separate decisions.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Research question
 

@@ -1,10 +1,16 @@
 # Public interfaces — stable names and verified contract refinement
 
-**Status:** Candidate architectural proposal; not adopted language semantics  
+**Status:** Public/provider boundary adopted for the scoped profile; broader model and experimental evidence remain research
 **Date:** 2026-11-24  
 **Research:** RT-05, RT-20; related RT-06/07/11/12/18/23/24/32/33/34/35  
 **Evidence:** Model proposal only; no new executed experiment or checked proof  
 **Integration baseline:** `c0340243ff1a9789278c14e79076b541b3eaa34f` (main after PR #433; same tree as original proposal head `61f434b5e9f3a1cc58876db4b180cedc0ad90780`). Exact source and resulting blobs are retained in Git history.
+
+## Accepted decision baseline
+
+[ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) adopts qualified public names resolved in pinned catalogs, immutable interface revisions with public Contracts, independently owned provider Contracts, and explicit bindings to `ImplHash`. Check the provider body against its own Contract and check refinement against the exact public Contract separately. [ADR-029](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/029-caller-scoped-verification-obligations.md) and [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) further distinguish caller, provider, and binding evidence. The proposal and experiment history below remains intact; generic namespace/lineage, abstract dispatch, and independent review of the broader profiles are still open.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Problem and hypotheses
 
