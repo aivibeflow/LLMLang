@@ -11,6 +11,12 @@ use std::sync::{Arc, Mutex};
 #[derive(Clone, Debug)]
 pub(super) struct Scope(Arc<usize>);
 
+impl Scope {
+    pub(super) fn same_lifetime(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct Reservation {
     scope: Scope,
@@ -101,7 +107,7 @@ impl State {
         let index = *scope.0;
         self.accounts
             .get(index)
-            .filter(|account| Arc::ptr_eq(&account.scope.0, &scope.0))
+            .filter(|account| account.scope.same_lifetime(scope))
             .map(|_| index)
             .ok_or(Error::ForeignScope)
     }

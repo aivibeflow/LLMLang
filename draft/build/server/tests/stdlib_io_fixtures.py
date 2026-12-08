@@ -44,7 +44,7 @@ def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
     harness.write_text("\n".join([*imports, *modules, (fixtures / "mediated_sync_read.rs").read_text()]))
     executable = work / "mediated_sync_read"
     subprocess.run([
-        os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "-C", f"opt-level={opt_level}",
+        os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--test", "-C", f"opt-level={opt_level}",
         "--extern", f"llmlang_native={artifact}", harness, "-o", executable,
     ], check=True, timeout=40)
     (work / "mediated-input").write_bytes(b"\x00\xffABC")
