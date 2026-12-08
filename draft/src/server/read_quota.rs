@@ -6,6 +6,7 @@
 //! This module is exercised by the server's read_quota test target.
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug)]
@@ -135,7 +136,10 @@ impl State {
     }
 }
 
-pub(super) struct Ledger(Mutex<State>);
+pub(super) struct Ledger {
+    state: Mutex<State>,
+    retired: AtomicBool,
+}
 
 impl Ledger {
     pub(super) fn new(ceiling: u64) -> (Self, Scope) {
@@ -145,13 +149,23 @@ impl Ledger {
             accounts: vec![root],
             provider_violated_bound: false,
         };
-        (Self(Mutex::new(state)), scope)
+        (Self { state: Mutex::new(state), retired: AtomicBool::new(false) }, scope)
+    }
+
+    /// Retire this provider's private root during owner cleanup. Taking no
+    /// ledger lock keeps cleanup independent of an in-flight receipt.
+    pub(super) fn retire(&self) {
+        self.retired.store(true, Ordering::Release);
+    }
+
+    fn is_closed(&self, state: &State, leaf: usize) -> bool {
+        state.is_closed(leaf) || self.retired.load(Ordering::Acquire)
     }
 
     pub(super) fn child(&self, parent: &Scope, ceiling: u64) -> Result<Scope, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let parent = state.index(parent)?;
-        if state.is_closed(parent) {
+        if self.is_closed(&state, parent) {
             return Err(Error::ClosedScope);
         }
         let child = Account::new(state.accounts.len(), Some(parent), ceiling);
@@ -161,17 +175,17 @@ impl Ledger {
     }
 
     pub(super) fn observe(&self, scope: &Scope) -> Result<Usage, Error> {
-        let state = self.0.lock().unwrap();
+        let state = self.state.lock().unwrap();
         Ok(state.accounts[state.index(scope)?].usage)
     }
 
     pub(super) fn check_scope_open(&self, scope: &Scope) -> Result<(), Error> {
-        let state = self.0.lock().unwrap();
+        let state = self.state.lock().unwrap();
         let leaf = state.index(scope)?;
         if state.provider_violated_bound {
             return Err(Error::ProviderViolation);
         }
-        if state.is_closed(leaf) {
+        if self.is_closed(&state, leaf) {
             return Err(Error::ClosedScope);
         }
         Ok(())
@@ -179,7 +193,7 @@ impl Ledger {
 
     /// Close admissions and starts in this subtree while retaining all holds.
     pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let leaf = state.index(scope)?;
         state.accounts[leaf].closed = true;
         Ok(())
@@ -193,7 +207,7 @@ impl Ledger {
         invocation: u64,
         maximum: u64,
     ) -> Result<Admission, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let leaf = state.index(scope)?;
         if let Some(read) = state.accounts[leaf].reads.get(&invocation) {
             if read.maximum != maximum {
@@ -205,7 +219,7 @@ impl Ledger {
         let path: Vec<_> = state.ancestors(leaf).collect();
         let outcome = if state.provider_violated_bound {
             ReadState::Denied(Denial::ProviderViolation)
-        } else if state.is_closed(leaf) {
+        } else if self.is_closed(&state, leaf) {
             ReadState::Denied(Denial::ClosedScope)
         } else if path.iter().any(|&index| {
             let account = &state.accounts[index];
@@ -236,12 +250,12 @@ impl Ledger {
     }
 
     pub(super) fn start(&self, reservation: &Reservation) -> Result<RunningRead, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let leaf = state.index(&reservation.scope)?;
         if state.provider_violated_bound {
             return Err(Error::ProviderViolation);
         }
-        if state.is_closed(leaf) {
+        if self.is_closed(&state, leaf) {
             return Err(Error::ClosedScope);
         }
         let read = state.accounts[leaf]
@@ -261,7 +275,7 @@ impl Ledger {
 
     /// The ledger can prove no read started only while the start right is held.
     pub(super) fn abandon(&self, reservation: &Reservation) -> Result<(), Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let leaf = state.index(&reservation.scope)?;
         let invocation = reservation.invocation;
         match state.accounts[leaf].reads[&invocation].state {
@@ -275,7 +289,7 @@ impl Ledger {
     /// Commit only the bytes actually delivered on a matching terminal result.
     /// A conflicting count leaves the original disposition and balances intact.
     pub(super) fn confirm(&self, running: &RunningRead, delivered: u64) -> Result<(), Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let leaf = state.index(&running.scope)?;
         let invocation = running.invocation;
         let read = state.accounts[leaf].reads.get_mut(&invocation).unwrap();

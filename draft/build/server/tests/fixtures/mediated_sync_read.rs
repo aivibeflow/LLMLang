@@ -117,3 +117,70 @@ fn cancelled_waiter_keeps_native_read_unsettled_until_the_receipt() {
     assert!(read_exact(&mut reopened, &mut remaining).is_ok());
     assert_eq!(&remaining, b"BC");
 }
+
+#[test]
+fn cancelled_managed_owner_retires_the_grant_before_peer_completion_wait_returns() {
+    use managed_executor::{
+        task_cancel, task_cancel_new, task_completion, task_completion_wait,
+        task_offload_i64, task_run_cancellable_pair_i64,
+    };
+    use std::future::pending;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let calls = Arc::new(AtomicUsize::new(0));
+    let observed_calls = calls.clone();
+    let mut file = open_input();
+    let (issuer, mut profile) = SyncReadProfile::new(8, move |staging: &mut [u8]| {
+        observed_calls.fetch_add(1, Ordering::Relaxed);
+        native_read(&mut file, staging)
+    });
+    let scope = issuer.scope().clone();
+    let grant = issuer.issue(&scope).unwrap();
+    let mut first = [0; 2];
+    assert_eq!(profile.read_into(Some(&scope), Some(&grant), 1, &mut first), Ok(Ok(2)));
+    assert_eq!(&first, b"\x00\xff");
+
+    let owner = task_cancel_new();
+    let peer = task_cancel_new();
+    let owner_control = &owner;
+    let parked = Cell::new(false);
+    let parked_by_owner = &parked;
+    let parked_by_peer = &parked;
+    let outcome = task_run_cancellable_pair_i64(
+        &owner,
+        async move {
+            let _scope_owner = issuer;
+            parked_by_owner.set(true);
+            pending::<i64>().await
+        },
+        &peer,
+        async move {
+            assert!(parked_by_peer.get());
+            let completion = task_completion(owner_control).unwrap();
+            assert!(task_cancel(owner_control));
+            task_completion_wait(&completion).await;
+
+            // Synchronous provider calls stay on the admitted blocking worker.
+            task_offload_i64(move || {
+                let (_other_ledger, unrelated) = Ledger::new(8);
+                let mut rejected = [0xa5; 2];
+                assert_eq!(
+                    profile.read_into(Some(&unrelated), Some(&grant), 2, &mut rejected),
+                    Err(Error::ScopeMismatch),
+                );
+                assert_eq!(
+                    profile.read_into(Some(&scope), Some(&grant), 2, &mut rejected),
+                    Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
+                );
+                assert_eq!(rejected, [0xa5; 2]);
+                assert_eq!(calls.load(Ordering::Relaxed), 1);
+
+                let mut ordinary = [0; 5];
+                assert_eq!(native_read(&mut open_input(), &mut ordinary), Ok(5));
+                assert_eq!(&ordinary, b"\x00\xffABC");
+                17i64
+            }).await.unwrap().value
+        },
+    ).unwrap();
+    assert_eq!((outcome.first, outcome.second), (None, Some(17)));
+}

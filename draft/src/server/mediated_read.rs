@@ -146,6 +146,12 @@ impl SyncReadIssuer {
     }
 }
 
+impl Drop for SyncReadIssuer {
+    fn drop(&mut self) {
+        self.ledger.retire();
+    }
+}
+
 impl<P> SyncReadProfile<P> {
     /// Establish one trusted provider, ceiling, and scope at the host boundary.
     /// The host retains the issuer. Public reads have no registration here.
