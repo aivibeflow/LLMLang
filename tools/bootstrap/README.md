@@ -636,31 +636,54 @@ PYTHONPATH=tools python3 -B -m bootstrap.native_source_seam \
   --bwrap-sha256 "$bwrap_sha256" --output "$work/seam-unavailable"
 ```
 
-The recursive emitter source at
-`bbc7812ce619fe508f3bb3232f4f94c7fd7673bf` supplies a positive slice.
-Make that Git object and the maintained reader revision available in the
-local repository. The producer preserves the upstream O0 and O3 projectors
-and logs the actual native projector and Rust compiler invocations.
-Prepare the emitter fixture using the publisher from the combined
-validator and emitter proof, retaining the snapshot ID it prints.
+The published recursive-emitter source at
+`1e639543a042a9148a89f78aa54d45bf351e6d8d` supplies a positive slice.
+Its tree `5ac31aaa909050e5fc26b7741e9544e1ca4bdb01` matches the previous
+local source tree. The producer preserves the upstream O0 and O3
+projectors and logs native projector and Rust compiler invocations.
+The maintained reader at `ab3a56d392fc9d2b9dda45acbfe714f942fd8108`
+authenticates the published compiler and all three dependency snapshots.
+It exports the emitter from that bundle by exact implementation,
+provided contract, and signature pins.
 
 ```sh
+git fetch --no-tags origin \
+  1e639543a042a9148a89f78aa54d45bf351e6d8d \
+  ab3a56d392fc9d2b9dda45acbfe714f942fd8108 \
+  c3fc018b12e684ac3b6bed885664cb635ed3224c \
+  24ae2b77297e7eb0850f3a073db3b93af08218c4
+
 PYTHONPATH=tools python3 -B -m bootstrap.native_saved_projector_producer \
   --checkout "$PWD" --output "$work/recursive-projector" \
   --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3"
 
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_bundle \
+  --checkout "$PWD" --output "$work/authenticated-bundle" \
+  --seed-receipt "$work/provider-missing/missing-export-evidence.json" \
+  --toolchain-bin "$rust_bin" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256"
+
 PYTHONPATH=tools python3 -B -m bootstrap.native_source_seam \
-  --profile own-emitter --package "$work/validator-packages/emit" \
-  --source-snapshot "$emitter_snapshot" \
+  --profile own-emitter --bundle-receipt "$work/authenticated-bundle/bundle.json" \
   --candidate "$work/recursive-projector/projector-O3" \
   --candidate-sha256 "$projector_sha256" \
   --producer-receipt "$work/recursive-projector/producer.json" \
-  --reader-receipt "$work/validator-emitter-proof/evidence.json" \
   --bwrap-sha256 "$bwrap_sha256" --output "$work/seam-emitter"
 ```
 
-Supply the SHA-256 of each named executable. The isolated projector
-repeats the same source-to-Rust result and refuses a wrong dependency
-pin. The producer's native seed runs before isolation and remains part
-of the provenance. The positive proof covers the emitter's own canonical
-row. Projecting the full compiler from its canonical sources remains open.
+Use the offline Stage 0 build receipt from the missing-export check above.
+Supply the SHA-256 of each named executable. The projector's generated Rust
+source hash is `553246159863786d54ac818ff8ef8136d5108bbd791e06343927da2c723a51cc`.
+The isolated reader's field stream and the isolated projector's Rust
+match the emitter's [fixture hashes](provider-validator/pins.json).
+Keep the receipts alongside the saved artifacts, since executable hashes
+can vary between build directories. The harness also checks wrong bundle
+snapshot, implementation, and projector dependency pins.
+
+The native seed runs before isolation and remains in producer provenance.
+The positive projection covers one canonical emitter row. For a later
+kernel, bundle preparation accepts explicit `--kernel-revision` and
+`--kernel-snapshot` pins. The reusable `verify_bundle` and `bundle_fields`
+helpers handle authenticated row transport. Projecting the complete
+compiler still requires the remaining source projectors.

@@ -16,10 +16,16 @@ from bootstrap.seed_suite import DEPENDENCIES, PACKAGES
 from bootstrap_conformance import digest, executable, input_files, native_artifact, require
 
 
-RECURSIVE_REVISION = "bbc7812ce619fe508f3bb3232f4f94c7fd7673bf"
+RECURSIVE_REVISION = "1e639543a042a9148a89f78aa54d45bf351e6d8d"
+RECURSIVE_TREE = "5ac31aaa909050e5fc26b7741e9544e1ca4bdb01"
 
 
 def produce(checkout, output, server, rustc, z3):
+    source_tree = subprocess.check_output(
+        ["/usr/bin/git", "-C", checkout, "rev-parse", f"{RECURSIVE_REVISION}^{{tree}}"],
+        text=True, timeout=30,
+    ).strip()
+    require(source_tree == RECURSIVE_TREE, "published recursive-emitter tree differs")
     output.mkdir(mode=0o700)
     source, reader = output / "source", output / "reader"
     source.mkdir()
@@ -89,7 +95,7 @@ def produce(checkout, output, server, rustc, z3):
     require(host_tools == {str(tool): digest(tool) for tool in (server, rustc, z3)}, "producer tool changed")
     receipt = {
         "scope": "recursive-emitter-projector-production",
-        "revision": RECURSIVE_REVISION, "reader_revision": READER_REVISION,
+        "revision": RECURSIVE_REVISION, "source_tree": source_tree, "reader_revision": READER_REVISION,
         "source_inputs": source_inputs, "host_tools": host_tools, "calls": calls,
         "artifacts": copied, "upstream": {"path": str(original), "sha256": digest(original)},
     }

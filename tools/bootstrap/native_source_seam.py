@@ -13,7 +13,8 @@ from bootstrap.native_launch_producer import READER_REVISION, READER_SNAPSHOT
 from bootstrap.native_launch_proof import verify_producer, verify_reader
 from bootstrap.native_package_to_rust import PIN, select_fields, sha256
 from bootstrap.native_provider_proof import RECORD_FIXTURE
-from bootstrap.native_saved_projector_producer import RECURSIVE_REVISION
+from bootstrap.native_saved_projector_producer import RECURSIVE_REVISION, RECURSIVE_TREE
+from bootstrap.native_source_bundle import KERNEL, RECURSIVE_SNAPSHOT, verify_bundle
 from bootstrap.native_validator import EMITTER_DEPENDENCIES, fixture_pins, projection_args
 from bootstrap.seed_suite import SNAPSHOTS
 from bootstrap_conformance import BootstrapError, digest, executable, input_files, native_artifact, require
@@ -29,7 +30,8 @@ GUEST_RUNTIME = (
     "/lib/x86_64-linux-gnu/libc.so.6",
     "/lib/x86_64-linux-gnu/libgcc_s.so.1",
 )
-READER_OPERATIONS = ("package", "snapshot", "resolve", "selected-fields")
+READER_OPERATIONS = ("package", "snapshot", "resolve", "selected-fields", "bundle-fields")
+SOURCE_PINS = ("implementation_pin", "contract_pin", "signature_pin")
 EXECUTABLE = "/program"
 SILENT = sha256(b"")
 
@@ -100,7 +102,8 @@ def verify_candidate(candidate, path):
         return {"revision": receipt["launch_revision"], "native_builds": receipt["native_builds"],
                 "links": receipt["links"]}
     require(receipt["scope"] == "recursive-emitter-projector-production"
-            and receipt["revision"] == RECURSIVE_REVISION and receipt["reader_revision"] == READER_REVISION,
+            and receipt["revision"] == RECURSIVE_REVISION and receipt["source_tree"] == RECURSIVE_TREE
+            and receipt["reader_revision"] == READER_REVISION,
             "unsupported saved executable producer receipt")
     require(all(files == input_files(Path(path)) for path, files in receipt["source_inputs"].items()),
             "recursive projector producer inputs changed")
@@ -128,7 +131,7 @@ def verify_candidate(candidate, path):
             and canonical["stdout_sha256"] == pins["rust_sha256"] and canonical["result_status"] == 0
             and canonical["argv"] == projection_args(candidate, "emit", {"emit": pins})[1:],
             "recursive projector producer used different source bytes or pins")
-    return {"revision": receipt["revision"], "invocations": receipt["calls"],
+    return {"revision": receipt["revision"], "source_tree": receipt["source_tree"], "invocations": receipt["calls"],
             "dependencies": upstream["dependencies"], "kernel_snapshot": upstream["kernel_snapshot"]}
 
 
@@ -141,11 +144,37 @@ def configured_source(args):
     return RECORD_FIXTURE / "package", json.loads((RECORD_FIXTURE / "pins.json").read_bytes()), 1284
 
 
+def bundle_fields(transport, reader, bundle, snapshot, package, pins, limit):
+    identity = [pins[key] for key in SOURCE_PINS]
+    command = ["bundle-fields", bundle, snapshot, package, *identity]
+    fields = transport.call("bundle-fields", reader, *command)
+    require(0 < len(fields) <= limit and sha256(fields) == pins["fields_sha256"],
+            "authenticated source fields differ from pinned fixture")
+    return fields, command
+
+
+def check_bundle_rejections(transport, reader, command):
+    for label, index in (("wrong-bundle-snapshot", 2), ("wrong-bundle-implementation", 4)):
+        rejected = command.copy()
+        rejected[index] = "0" * 64
+        transport.call(label, reader, *rejected, status=1)
+
+
 def prove(args):
     producer_path = args.producer_receipt.resolve(strict=True)
-    reader_path = args.reader_receipt.resolve(strict=True)
+    reader_path = (args.bundle_receipt or args.reader_receipt).resolve(strict=True)
     receipts = {str(path): digest(path) for path in (producer_path, reader_path)}
-    reader = verify_reader(reader_path)
+    bundle = None
+    if args.bundle_receipt:
+        require(args.profile == "own-emitter" and not args.package and not args.source_snapshot,
+                "the authenticated bundle supplies the own-emitter source and snapshot")
+        reader, bundle, provenance = verify_bundle(reader_path)
+        require(provenance["kernel_revision"] == RECURSIVE_REVISION
+                and provenance["kernel_tree"] == RECURSIVE_TREE
+                and provenance["kernel_snapshot"] == RECURSIVE_SNAPSHOT,
+                "own-emitter proof requires the published recursive compiler bundle")
+    else:
+        reader = verify_reader(reader_path)
     candidate = args.candidate.resolve(strict=True)
     artifact = native_artifact(candidate)
     require(PIN.fullmatch(args.candidate_sha256) and artifact["sha256"] == args.candidate_sha256,
@@ -156,19 +185,35 @@ def prove(args):
     hashes = {str(path): digest(Path(path)) for path in (bwrap, *RUNTIME_FILES, reader, candidate)}
     require(PIN.fullmatch(args.bwrap_sha256) and hashes[str(bwrap)] == args.bwrap_sha256,
             "bubblewrap executable differs from its declared SHA-256")
-    package, pins, limit = configured_source(args)
+    if bundle is None:
+        package, pins, limit = configured_source(args)
+    else:
+        package, pins, limit = bundle, fixture_pins()["roles"]["emit"], 12288
     output = args.output.resolve()
     output.mkdir(mode=0o700)
     transport = IsolatedTransport(bwrap, reader, candidate)
     try:
-        fields, selection = select_fields(transport, reader, package, pins["interface"], pins["snapshot_id"],
-                                          pins["signature_pin"], pins["fields_sha256"], limit)
-        identity = ("implementation_pin", "contract_pin", "signature_pin")
-        require(all(selection[key] == pins[key] for key in identity), "reader resolved different source pins")
+        if bundle is None:
+            fields, selection = select_fields(transport, reader, package, pins["interface"], pins["snapshot_id"],
+                                              pins["signature_pin"], pins["fields_sha256"], limit)
+            require(all(selection[key] == pins[key] for key in SOURCE_PINS), "reader resolved different source pins")
+            package_hashes = selection["package_files"]
+        else:
+            package_hashes = provenance["source_inputs"][str(bundle)]
+            fields, command = bundle_fields(transport, reader, bundle, RECURSIVE_SNAPSHOT, KERNEL, pins, limit)
+            check_bundle_rejections(transport, reader, command)
+            selection = {
+                "package": KERNEL, "bundle": str(bundle), "root_snapshot_id": RECURSIVE_SNAPSHOT,
+                "bundle_files": package_hashes, "dependencies": provenance["dependencies"],
+                "kernel_revision": provenance["kernel_revision"], "kernel_tree": provenance["kernel_tree"],
+                "reader_revision": provenance["reader_revision"], "reader_tree": provenance["reader_tree"],
+                "reader_snapshot": provenance["reader_snapshot"],
+                **{key: pins[key] for key in SOURCE_PINS},
+            }
         if args.profile == "own-emitter":
             projection = projection_args(candidate, "emit", {"emit": pins})[1:]
         else:
-            projection = ["project-guard", *(pins[key] for key in identity)]
+            projection = ["project-guard", *(pins[key] for key in SOURCE_PINS)]
         try:
             rust = transport.call("source-project", candidate, *projection, stdin=fields)
         except BootstrapError:
@@ -192,7 +237,7 @@ def prove(args):
             scope = "isolated-saved-source-projector-proof"
         require(hashes == {path: digest(Path(path)) for path in hashes}, "execution input changed")
         require(receipts == {path: digest(Path(path)) for path in receipts}, "source provenance receipt changed")
-        require(selection["package_files"] == input_files(package), "canonical package changed")
+        require(package_hashes == input_files(package), "canonical package or bundle changed")
         evidence = {
             "scope": scope, "profile": args.profile, "selection": selection, "pins": pins,
             "host_files": hashes, "receipts": receipts, "artifact_production_before_isolation": producer_calls,
@@ -210,8 +255,11 @@ def prove(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=("record-offset", "own-emitter"), required=True)
-    for name in ("candidate", "producer-receipt", "reader-receipt", "output"):
+    for name in ("candidate", "producer-receipt", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    reader = parser.add_mutually_exclusive_group(required=True)
+    reader.add_argument("--reader-receipt", type=Path)
+    reader.add_argument("--bundle-receipt", type=Path)
     parser.add_argument("--package", type=Path)
     parser.add_argument("--source-snapshot")
     parser.add_argument("--candidate-sha256", required=True)
