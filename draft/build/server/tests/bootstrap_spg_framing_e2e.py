@@ -7,6 +7,7 @@ import json
 import shutil
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -563,6 +564,90 @@ def check_selected_binding(artifact, client, snapshot, package, work):
     run_case(artifact, "function table control without selection", b"", 0, args=("package", modified))
 
 
+def logical_dump_row(row):
+    return {re.sub(r"[A-Z]", lambda match: "_" + match[0].lower(), key): value for key, value in row.items()}
+
+
+def snapshot_projection(client, snapshot, package):
+    metadata = json.loads((package / "package.json").read_bytes())
+    manifest = json.loads((package / "manifest.json").read_bytes())
+    del manifest["profile"]
+    raw = client.call("inspect_spg", {"snapshot_id": snapshot["snapshot_id"]})["tables"]
+    tables = {}
+    for table in sorted(raw):
+        if table in ("constants", "exports") and not raw[table]:
+            continue
+        rows = {}
+        for key, row in sorted(raw[table].items()):
+            logical = logical_dump_row(row)
+            if table == "contracts":
+                logical.setdefault("review_records", [])
+                logical.setdefault("user_request_texts", [])
+            rows[key] = dict(sorted(logical.items()))
+        tables[table] = rows
+    return {"name": metadata["name"], "selection": metadata["selection"],
+            "manifest": manifest, "tables": tables}
+
+
+def snapshot_hash(program):
+    material = json.dumps(["llmlang-server-snapshot/v1", program],
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(material).hexdigest()
+
+
+def check_snapshot(artifact, client, imported, package, work):
+    program = snapshot_projection(client, imported, package)
+    expected = imported["snapshot_id"]
+    assert snapshot_hash(program) == expected, (package, expected, snapshot_hash(program))
+    run_case(artifact, "recompute real package snapshot", b"", 0, args=("snapshot", package, expected))
+    run_case(artifact, "validate declaration without an external pin", b"", 0, args=("snapshot", package))
+
+    modified = work / (package.name + "-snapshot")
+    shutil.copytree(package, modified)
+    declaration = modified / "package.json"
+    original = declaration.read_bytes()
+    metadata = json.loads(original)
+    declaration.write_bytes(original)
+    changed = {**metadata, "selection": {**metadata["selection"], "version": "other-version"}}
+    write_metadata(declaration, changed)
+    run_case(artifact, "altered selected version", b"", 1, args=("snapshot", modified))
+    run_case(artifact, "selected version syntax control", b"", 0, args=("package", modified))
+
+    renamed = {**metadata, "name": metadata["name"] + "_renamed"}
+    write_metadata(declaration, renamed)
+    run_case(artifact, "canonical declaration whose name no longer matches the ID", b"", 1,
+             args=("snapshot", modified))
+    renamed["snapshot_id"] = snapshot_hash({**program, "name": renamed["name"]})
+    write_metadata(declaration, renamed)
+    run_case(artifact, "independently rehashed declaration", b"", 0,
+             args=("snapshot", modified, renamed["snapshot_id"]))
+    run_case(artifact, "original requested snapshot no longer matches", b"", 1,
+             args=("snapshot", modified, expected))
+    declaration.write_bytes(original)
+
+    # Use a real, valid nonempty table to exercise rejection of unsupported contents.
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"constants.{suffix}", modified / f"constants.{suffix}")
+    assert frames((modified / "constants.dump").read_bytes())
+    run_case(artifact, "unsupported nonempty constants table", b"", 1, args=("snapshot", modified))
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(package / f"constants.{suffix}", modified / f"constants.{suffix}")
+
+    # Change a timestamp while giving the replacement record its correct frame
+    # digest and offset. The unchanged package snapshot must still fail.
+    table = "verification_runs"
+    records = frames((package / f"{table}.dump").read_bytes())
+    row = dict(next(iter(program["tables"][table].values())))
+    row["checked_at"] = str(int(row["checked_at"]) + 1)
+    fields = ("run_id", "obligation_hash", "status", "toolchain_digest", "checked_at")
+    raw = b"".join(protobuf_field(tag, row[key].encode("utf-8"))
+                   for tag, key in zip((2, 3, 4, 5, 7), fields, strict=True))
+    digest = canonical_row_digest(row["run_id"], row)
+    replace_table(modified, table, [frame(literal(raw), len(raw), digest=digest), *records[1:]])
+    run_case(artifact, "changed verification run with a valid frame digest and index", b"", 1,
+             args=("snapshot", modified))
+
+
 def main():
     executable = Path(sys.argv[1]).resolve(strict=True)
     extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
@@ -593,7 +678,9 @@ def main():
                     check_typed(built["artifact"], observer, client, imported, package)
                     check_package(built["artifact"], imported, package)
                     check_selected_binding(built["artifact"], client, imported, package, Path(directory))
+                    check_snapshot(built["artifact"], client, imported, package, Path(directory))
                 check_selected_binding(built["artifact"], client, snapshot, PACKAGE, Path(directory))
+                check_snapshot(built["artifact"], client, snapshot, PACKAGE, Path(directory))
                 check_package_edges(built["artifact"], Path(directory))
                 check_typed_edges(built["artifact"], observer)
                 check_index_edges(built["artifact"], Path(directory))
