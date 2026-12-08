@@ -1,6 +1,7 @@
 //! Supervise one Z3 SMT-LIB session. The executable is the same trusted Z3 used by Boogie.
 
-use super::{run_timing, verification_runs::file_digest, Result, ServerError};
+use super::{run_timing, Result, ServerError};
+use sha2::{Digest, Sha256};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::env;
@@ -12,6 +13,7 @@ use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 const RESPONSE_END: &str = "llmlang-response-end";
@@ -324,7 +326,7 @@ pub(super) fn configured_path(program: &OsStr) -> std::io::Result<PathBuf> {
     Err(std::io::ErrorKind::NotFound.into())
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct FileIdentity {
     device: u64,
     inode: u64,
@@ -335,12 +337,70 @@ struct FileIdentity {
 
 impl FileIdentity {
     fn read(path: &Path) -> std::io::Result<Self> {
-        let metadata = path.metadata()?;
+        Self::from_metadata(&path.metadata()?)
+    }
+
+    fn from_metadata(metadata: &fs::Metadata) -> std::io::Result<Self> {
+        if !metadata.is_file() {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
         Ok(Self {
             device: metadata.dev(), inode: metadata.ino(), length: metadata.len(),
             modified: metadata.modified()?, changed: (metadata.ctime(), metadata.ctime_nsec()),
         })
     }
+}
+
+// Memoize bytes only while the same regular Unix file identity is current.
+// Executable resolution, runtime/dependency discovery and version probes still run.
+const MAX_FILE_DIGESTS: usize = 4096;
+
+#[derive(Default)]
+struct FileDigestCache(Mutex<BTreeMap<PathBuf, (FileIdentity, String)>>);
+
+impl FileDigestCache {
+    fn digest(&self, path: &Path, expected: &FileIdentity) -> Result<String> {
+        self.digest_with(path, expected, |file| {
+            let mut sha = Sha256::new();
+            std::io::copy(file, &mut sha)?;
+            Ok(format!("{:x}", sha.finalize()))
+        })
+    }
+
+    fn digest_with(
+        &self, path: &Path, expected: &FileIdentity,
+        hash: impl FnOnce(&mut fs::File) -> Result<String>,
+    ) -> Result<String> {
+        let changed = || tool_error("solver input changed during fingerprinting");
+        let mut entries = self.0.lock().map_err(|_| tool_error("solver digest cache unavailable"))?;
+        if &FileIdentity::read(path)? != expected {
+            return Err(changed());
+        }
+        if let Some((_, digest)) = entries.get(path).filter(|(identity, _)| identity == expected) {
+            return Ok(digest.clone());
+        }
+        let mut file = fs::File::open(path)?;
+        if &FileIdentity::from_metadata(&file.metadata()?)? != expected {
+            return Err(changed());
+        }
+        let digest = hash(&mut file)?;
+        if &FileIdentity::from_metadata(&file.metadata()?)? != expected
+            || &FileIdentity::read(path)? != expected
+        {
+            return Err(changed());
+        }
+        if entries.len() >= MAX_FILE_DIGESTS {
+            entries.clear();
+        }
+        entries.insert(path.to_owned(), (expected.clone(), digest.clone()));
+        Ok(digest)
+    }
+}
+
+static TOOL_FILE_DIGESTS: LazyLock<FileDigestCache> = LazyLock::new(FileDigestCache::default);
+
+pub(super) fn tracked_file_digest(path: &Path) -> Result<String> {
+    TOOL_FILE_DIGESTS.digest(path, &FileIdentity::read(path)?)
 }
 
 fn fingerprint(
@@ -374,10 +434,7 @@ fn fingerprint(
         if initial.inode != inode {
             return Err(tool_error("a Z3 dependency changed identity"));
         }
-        let digest = file_digest(&file)?;
-        if initial != FileIdentity::read(&file)? {
-            return Err(tool_error("a Z3 dependency changed while hashing"));
-        }
+        let digest = TOOL_FILE_DIGESTS.digest(&file, &initial)?;
         files.insert(path, digest);
         identities.insert(file, initial);
     }
@@ -388,10 +445,7 @@ fn fingerprint(
         Some(digest) => digest.clone(),
         None => {
             let initial = FileIdentity::read(&executable)?;
-            let digest = file_digest(&executable)?;
-            if initial != FileIdentity::read(&executable)? {
-                return Err(tool_error("Z3 executable changed while hashing"));
-            }
+            let digest = TOOL_FILE_DIGESTS.digest(&executable, &initial)?;
             identities.insert(executable.clone(), initial);
             digest
         }
@@ -500,4 +554,43 @@ fn sexp(input: &str) -> Result<Sexp> {
         return Err(tool_error("malformed Z3 response"));
     }
     Ok(root.pop().unwrap())
+}
+
+#[cfg(test)]
+mod fingerprint_tests {
+    use super::*;
+
+    #[test]
+    fn solver_file_digest_reuses_unchanged_files_and_rehashes_replacements() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("solver.dll");
+        let replacement = temp.path().join("replacement");
+        fs::write(&path, b"old").unwrap();
+        let cache = FileDigestCache::default();
+        let old = FileIdentity::read(&path).unwrap();
+        let digest = cache.digest(&path, &old).unwrap();
+        assert_eq!(digest, super::super::verification_runs::file_digest(&path).unwrap());
+        assert_eq!(cache.digest_with(&path, &old, |_| panic!("hashed again")).unwrap(), digest);
+        fs::write(&replacement, b"new").unwrap();
+        fs::rename(&replacement, &path).unwrap();
+        assert!(cache.digest(&path, &old).is_err());
+        let new = FileIdentity::read(&path).unwrap();
+        assert_ne!(cache.digest(&path, &new).unwrap(), digest);
+        fs::remove_file(&path).unwrap();
+        assert!(cache.digest(&path, &new).is_err());
+    }
+
+    #[test]
+    fn solver_file_digest_rejects_changes_during_hashing() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("solver.dll");
+        fs::write(&path, b"old").unwrap();
+        let cache = FileDigestCache::default();
+        let old = FileIdentity::read(&path).unwrap();
+        assert!(cache.digest_with(&path, &old, |_| {
+            fs::write(&path, b"changed length")?;
+            Ok("not a trusted digest".into())
+        }).is_err());
+        assert!(cache.0.lock().unwrap().is_empty());
+    }
 }

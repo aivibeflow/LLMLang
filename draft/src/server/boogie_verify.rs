@@ -4,15 +4,14 @@ use super::{
     boogie_lower, boogie_process, boogie_report,
     proof_receipts::{digest, ProofReceipts},
     run_timing,
-    verification_runs::file_digest,
-    z3_solver::configured_path,
+    z3_solver::{configured_path, tracked_file_digest},
 };
 use regex::Regex;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
-use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, OnceLock};
 
@@ -43,24 +42,6 @@ fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
         environment,
     ]))?;
     Some(ProofReceipts::new(directory, scope))
-}
-
-fn stable_digest(path: &Path) -> super::Result<String> {
-    let old = path.metadata()?;
-    let digest = file_digest(path)?;
-    let new = path.metadata()?;
-    if old.ino() != new.ino()
-        || old.dev() != new.dev()
-        || old.len() != new.len()
-        || old.modified()? != new.modified()?
-        || (old.ctime(), old.ctime_nsec()) != (new.ctime(), new.ctime_nsec())
-    {
-        return Err(super::ServerError::new(
-            "ToolError",
-            "solver input changed during fingerprinting",
-        ));
-    }
-    Ok(digest)
 }
 
 fn executable(variable: &str, default: &str) -> io::Result<PathBuf> {
@@ -135,7 +116,7 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
     })?;
     let files = files
         .into_iter()
-        .map(|path| Ok((path.to_string_lossy().into_owned(), stable_digest(&path)?)))
+        .map(|path| Ok((path.to_string_lossy().into_owned(), tracked_file_digest(&path)?)))
         .collect::<super::Result<BTreeMap<_, _>>>()?;
     Ok(json!([tools, files, solver]))
 }
@@ -312,7 +293,7 @@ pub(super) fn verify(
             ));
         }
         let version = result["stdout"].as_str().unwrap_or_default().trim();
-        let digest = match stable_digest(path) {
+        let digest = match tracked_file_digest(path) {
             Ok(digest) => digest,
             Err(error) => return Ok(verdict(report, "ERROR", &error.message)),
         };

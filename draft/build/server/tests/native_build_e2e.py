@@ -2073,9 +2073,14 @@ def exercise(executable, directory, qemu=None, suite="all"):
         for path in (builtin, dependency, stdlib, libc)
     }
     state = Path(directory, "state")
-    if suite == "concurrency":
+    if suite in ("concurrency", "simd"):
         with server(executable, state) as client:
-            check_native_concurrency(client, directory, capture, executable)
+            if suite == "simd":
+                # Keep the emulated F16C dispatch checks with the SIMD suite.
+                run_timing.scenario(check_libm, client, directory, qemu)
+                run_timing.scenario(check_simd, client, directory, capture, qemu)
+            else:
+                check_native_concurrency(client, directory, capture, executable)
         assert all(read_package(path) == original for path, original in original_dependencies.items())
         return
 
@@ -2366,7 +2371,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
-        run_timing.scenario(check_simd, client, directory, capture, qemu)
+        if suite == "all":
+            run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_errno_message, client)
         if suite == "all":
             check_native_concurrency(client, directory, capture, executable)
@@ -2401,8 +2407,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--qemu", help="Run the SIMD artifact with SSE4a enabled and disabled")
-    parser.add_argument("--suite", choices=("all", "packages", "concurrency"), default="all",
-                        help="Run the whole suite, the package checks, or the native concurrency checks")
+    parser.add_argument("--suite", choices=("all", "packages", "concurrency", "simd"), default="all",
+                        help="Run all scenarios, required package checks, concurrency checks, or SIMD checks")
     args = parser.parse_args()
     label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
     with run_timing.run(label), tempfile.TemporaryDirectory() as directory:

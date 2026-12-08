@@ -55,7 +55,9 @@ def summarise(jobs, results):
     summary = {}
     total = collections.Counter()
     for name, path in jobs:
-        conclusion = results.get(name, {})
+        # Matrix shards are reported separately but the required gate sees
+        # the aggregate reusable workflow result, not its child jobs.
+        conclusion = results.get(name, results.get(name.split("/", 1)[0], {}))
         if isinstance(conclusion, dict):
             conclusion = conclusion.get("result")
         try:

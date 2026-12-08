@@ -152,7 +152,11 @@ jobs:
           CI_JOB_RESULTS: ${{ toJSON(needs) }}
         run: >-
           python3 tools/ci_cache_statistics.py
-          --job llmlang-server=ci-cache-journals/llmlang-cache-statistics-llmlang-server/ci-cache-stats.jsonl
+          --job llmlang-server/authoring=ci-cache-journals/llmlang-cache-statistics-llmlang-server-authoring/ci-cache-stats.jsonl
+          --job llmlang-server/numeric=ci-cache-journals/llmlang-cache-statistics-llmlang-server-numeric/ci-cache-stats.jsonl
+          --job llmlang-server/abi=ci-cache-journals/llmlang-cache-statistics-llmlang-server-abi/ci-cache-stats.jsonl
+          --job llmlang-server/io=ci-cache-journals/llmlang-cache-statistics-llmlang-server-io/ci-cache-stats.jsonl
+          --job llmlang-server/scheduling=ci-cache-journals/llmlang-cache-statistics-llmlang-server-scheduling/ci-cache-stats.jsonl
           --job llmlang-linux-syscalls=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls/ci-cache-stats.jsonl
           --job llmlang-native-concurrency=ci-cache-journals/llmlang-cache-statistics-llmlang-native-concurrency/ci-cache-stats.jsonl
           --output ci-cache-statistics.json

@@ -8,9 +8,45 @@ permissions:
   contents: read
 
 jobs:
-  verification:
+  build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the shared server binary
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Save the server binary for this workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-server-ci-binary
+          path: draft/build/server/target/debug/llmlang-server
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+      - name: Save verification timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-server-timings-build
+          path: draft/build/server/target/timings/*.jsonl
+          if-no-files-found: ignore
+
+  verification:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [authoring, numeric, abi, io, scheduling]
     env:
+      RUSTUP_TOOLCHAIN: "1.85.1"
       LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
     # Allow bounded retries of both cold wide square-root proofs.
     timeout-minutes: 35
@@ -21,10 +57,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check binding versions in the draft catalogs and publishers
-        run: |
-          python -B -m unittest -v draft.build.server.tests.test_binding_catalog
-          python -B draft/build/server/tests/binding_publisher_versions.py
+      - name: Install Rust for generated-program checks
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Download the server binary built for this commit
+        uses: actions/download-artifact@v4
+        with:
+          name: llmlang-server-ci-binary
+          path: draft/build/server/target/debug
+      - name: Restore executable permission
+        run: chmod +x draft/build/server/target/debug/llmlang-server
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
@@ -34,33 +75,44 @@ jobs:
           python -m pip install z3-solver==4.13.3.0
           command -v z3
           echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Check binding versions in the draft catalogs and publishers
+        if: matrix.group == 'authoring'
+        run: |
+          python -B -m unittest -v draft.build.server.tests.test_binding_catalog
+          python -B draft/build/server/tests/binding_publisher_versions.py
       - name: Test the memory model oracle and server tooling unit suites
+        if: matrix.group == 'authoring'
         run: |
           python -B draft/build/server/run_timing.py scalar-unit -- python -B -m unittest -v \
             draft.build.server.tests.test_memory_model \
             draft.build.server.tests.test_mcp_supervisor \
             draft.build.server.tests.test_run_timing
           python3 -B tools/test_ci_cache_statistics.py
-      - name: Exercise package authoring through MCP
+      - name: Exercise MCP transport and cold package certificate replay
+        if: matrix.group == 'authoring'
         run: |
-          rustup toolchain install 1.85.1 --profile minimal
-          python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
           python -B draft/build/server/run_timing.py mcp-transport -- python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server
           python -B draft/build/server/tests/package_certificates_target.py draft/build/server/target/debug/llmlang-server
-          python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server
+      - name: Exercise MCP end-to-end group
+        env:
+          MCP_SUITE: ${{ matrix.group }}
+        run: |
+          python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite "$MCP_SUITE"
 
       - name: Save verification timings
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: llmlang-server-timings
+          name: llmlang-server-timings-${{ matrix.group }}
           path: draft/build/server/target/timings/*.jsonl
           if-no-files-found: ignore
+          overwrite: true
       - name: Save verification cache counters
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: llmlang-cache-statistics-llmlang-server
+          name: llmlang-cache-statistics-llmlang-server-${{ matrix.group }}
           path: ${{ github.workspace }}/ci-cache-stats.jsonl
           if-no-files-found: warn
+          overwrite: true

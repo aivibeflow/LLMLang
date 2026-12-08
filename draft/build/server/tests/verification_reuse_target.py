@@ -121,6 +121,30 @@ def check_scalar_verification_reuse(executable, root):
             assert generations(journal, "Boogie function obligations") == before + 2
 
 
+    stages = {
+        event["step"]
+        for line in journal.read_text().splitlines()
+        for event in [json.loads(line)]
+        if event["category"] == "mcp-stage" and event["status"] == "passed"
+    }
+    # The successful commit, rejected commit, edit and fresh import above
+    # should all publish stage samples through the daemon's timing journal.
+    assert {
+        "apply_change_set/apply operations",
+        "apply_change_set/validate edited program",
+        "apply_change_set/persist state",
+        "commit_workspace/verify revision",
+        "commit_workspace/record verification history",
+        "commit_workspace/write package tables",
+        "commit_workspace/publish package",
+        "commit_workspace/persist rejected state",
+        "import_package/load package tables",
+        "import_package/check snapshot identity",
+        "import_package/validate loaded program",
+        "import_package/persist state",
+    } <= stages, stages
+
+
 def check_public_contract_rebind(executable, state):
     journal = state.with_suffix(".jsonl")
     journal.touch()

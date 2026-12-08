@@ -25,7 +25,7 @@ def make_archive(root, name, source, *flags):
     archive = root / f"lib{name}.a"
     subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-fPIC",
                     *flags, "-c", c_source, "-o", obj], check=True, timeout=30)
-    subprocess.run(["ar", "rcs", archive, obj], check=True, timeout=10)
+    subprocess.run(["ar", "rcs", archive, obj], check=True, timeout=30)
     return archive
 
 

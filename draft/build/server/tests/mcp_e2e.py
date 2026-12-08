@@ -2,8 +2,9 @@
 
 Run with the built server executable as the first argument. Every session
 attaches to a detached daemon that the suite manages for its state directory,
-and the suite stops those daemons when it ends. The blocks share one suite
-catalog: a daemon serves one state directory, so blocks run against the same
+and the suite stops those daemons when it ends. Run a group with
+--suite NAME; the default runs all groups. Within a group, a daemon serves
+one state directory, so blocks run against the same
 daemon when they share a catalog and every session for that directory reuses
 it. Isolated catalogs remain only where a block genuinely needs a different
 daemon argument tuple or a catalog with different contents (the persisted
@@ -2180,7 +2181,7 @@ def check_published_spg_inspection(client):
                         if obligation.get("callerImplHash") == function_id}, row
 
 
-def exercise(executable, root):
+def exercise_authoring(executable, root):
     from verification_reuse_target import check_scalar_verification_reuse, check_public_contract_rebind
     run_timing.scenario(check_scalar_verification_reuse, executable, root)
     run_timing.scenario(check_public_contract_rebind, executable, root / "public-proof-rebind")
@@ -2302,13 +2303,22 @@ def exercise(executable, root):
 
     run_timing.scenario(check_persisted_verification, executable, root / "persisted", tools)
 
-    json_suite = root / "json-suite"
     with server(executable, state) as client:
         run_timing.scenario(check_scalar_source, client)
         run_timing.scenario(check_total_scalar, client, executable, root)
         run_timing.scenario(check_checked_arithmetic_option, client)
         from generic_checked_arithmetic import check_generic_checked_arithmetic
         run_timing.scenario(check_generic_checked_arithmetic, client)
+    with server(executable, state) as client:
+        run_timing.scenario(check_parameterized_constructors, client)
+
+    from libc_errno_origins_target import check_libc_errno_origins
+    with server(executable, state) as client:
+        run_timing.scenario(check_libc_errno_origins, client, root)
+
+
+def exercise_numeric(executable, root):
+    json_suite = root / "json-suite"
     # The narrowing and f80-integer blocks read the catalog's state.json from
     # disk to recover their unproved programs, so they share the json store
     # catalog. Every other shared suite catalog keeps the default memory
@@ -2317,9 +2327,6 @@ def exercise(executable, root):
     with server(executable, json_suite, state_store="json") as client:
         narrowing_seed = run_timing.scenario(
             check_integer_narrowing, client, root, json_suite, executable)
-
-    with server(executable, state) as client:
-        run_timing.scenario(check_parameterized_constructors, client)
 
     from solver_recovery_target import check_floating_solver_recovery
     run_timing.scenario(check_floating_solver_recovery, executable, root)
@@ -2401,6 +2408,11 @@ def exercise(executable, root):
         from errno_provenance_target import check_errno_provenance
         run_timing.scenario(check_errno_provenance, client, root)
 
+    run_timing.scenario(check_unproved_builds, executable, root, integer_state,
+                        (narrowing_seed, f80_seed), proof_cache)
+
+
+def exercise_abi(executable, root):
     from state_composition_target import (
         check_composed_constructor,
         check_composed_parent_observer,
@@ -2446,16 +2458,33 @@ def exercise(executable, root):
     run_timing.scenario(check_region_symbolic_proof, executable, root)
     run_timing.scenario(check_region_checked_transfer, executable, root)
 
+    from associated_operations_target import check_associated_operations
+    run_timing.scenario(check_associated_operations, executable, root)
+    from dependent_record_target import check_dependent_records
+    run_timing.scenario(check_dependent_records, executable, root)
+    from record_layout_size_target import check_record_layout_size
+    run_timing.scenario(check_record_layout_size, executable, root)
+    from sockaddr_target import check_sockaddr_package
+    run_timing.scenario(check_sockaddr_package, executable, root)
+
+    from structure_cleanup_target import check_parent_cleanup, check_structure_cleanup
+    run_timing.scenario(check_structure_cleanup, executable, root)
+    run_timing.scenario(check_parent_cleanup, executable, root)
+
+    from constants_target import check_constants
+    for edition in ("1.5.7.0.0", "2.5.8.1.1"):
+        run_timing.scenario(check_constants, executable, root, edition)
+
+
+def exercise_io(executable, root):
     from libc_io_target import check_libc_io
     run_timing.scenario(check_libc_io, executable, root)
 
     from shared_errno_target import check_shared_errno
     run_timing.scenario(check_shared_errno, executable, root)
 
-    from libc_errno_origins_target import check_libc_errno_origins
-    with server(executable, state) as client:
-        run_timing.scenario(check_libc_errno_origins, client, root)
 
+def exercise_scheduling(executable, root):
     from blocking_offload_target import check_blocking_offload
     run_timing.scenario(check_blocking_offload, executable, root)
 
@@ -2474,27 +2503,21 @@ def exercise(executable, root):
     from pinned_fiber_target import check_pinned_fiber
     run_timing.scenario(check_pinned_fiber, executable, root)
 
-    from associated_operations_target import check_associated_operations
-    run_timing.scenario(check_associated_operations, executable, root)
-    from dependent_record_target import check_dependent_records
-    run_timing.scenario(check_dependent_records, executable, root)
-    from record_layout_size_target import check_record_layout_size
-    run_timing.scenario(check_record_layout_size, executable, root)
-    from sockaddr_target import check_sockaddr_package
-    run_timing.scenario(check_sockaddr_package, executable, root)
 
-    from structure_cleanup_target import check_parent_cleanup, check_structure_cleanup
-    run_timing.scenario(check_structure_cleanup, executable, root)
-    run_timing.scenario(check_parent_cleanup, executable, root)
+# Keep shared catalogs and seeded proof/rejection checks in the same shard.
+SUITE_GROUPS = {
+    "authoring": exercise_authoring,
+    "numeric": exercise_numeric,
+    "abi": exercise_abi,
+    "io": exercise_io,
+    "scheduling": exercise_scheduling,
+}
 
-    from constants_target import check_constants
-    for edition in ("1.5.7.0.0", "2.5.8.1.1"):
-        run_timing.scenario(check_constants, executable, root, edition)
 
-    run_timing.scenario(check_unproved_builds, executable, root, integer_state,
-                        (narrowing_seed, f80_seed), proof_cache)
+def exercise(executable, root):
+    for group in SUITE_GROUPS.values():
+        group(executable, root)
 
-    print("MCP editing, verification, publication, and compilation checks passed")
 
 def check_callable_effects(client, executable, root):
     workspace = client.call("create_package", {
@@ -3527,12 +3550,16 @@ int main(int argc, char **argv) {{
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
+    parser.add_argument("--suite", choices=["all", *SUITE_GROUPS], default="all")
     args = parser.parse_args()
-    with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
+    group = exercise if args.suite == "all" else SUITE_GROUPS[args.suite]
+    label = "mcp-e2e" if args.suite == "all" else f"mcp-e2e-{args.suite}"
+    with run_timing.run(label), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
         root = Path(directory) / "suite"
         root.mkdir(mode=0o700)
         try:
-            exercise(args.executable.resolve(), root)
+            group(args.executable.resolve(), root)
+            print(f"MCP checks passed: {args.suite}")
         finally:
             shutdown_suite_daemons()
 
