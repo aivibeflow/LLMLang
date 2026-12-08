@@ -274,6 +274,45 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_offset_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
+## Project the kernel's own checked opcode read
+
+The validator reads each opcode through a pinned LLMLang helper with
+signature `(input: ByteSlice, offset: I32) -> I32`. It returns the widened
+byte at the supplied offset or `-1` if the offset is negative or outside
+the slice. The validator rejects a negative result before decoding the
+record.
+
+The existing `project-guard` command accepts this signature and the
+helper's stored source shape. It admits a negative-offset guard, a cast
+of offset to Usize, a guard against the slice length, and a single byte
+read widened to I32. Both guards must return the same decimal I32 literal
+with magnitude at most 2,147,483,647. The projector reads that fallback
+from the source, checks the exact selected pins, and emits experimental
+LSR. It rejects differing fallbacks, other comparisons, and unsupported
+indexing syntax.
+
+LSR keeps the existing four-byte header and five-byte records. Its
+header is ASCII `LSR` and the argument count must be 2. Parameter 0 is a
+shared byte slice. Parameter 1 is an I32. The standalone Rust function
+returns `Option<i32>`. LSR uses LSX scalar records and adds one typed
+operation.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `G` | Earlier byte slice, earlier I32 offset, earlier I32 fallback, 0 | Read the indexed byte as I32. Return the fallback for a negative or out-of-range index. |
+
+The indexed reader supplies the exact rows of the stored helper. The
+test compares the emitted Rust to a native build of the same pinned
+implementation on valid, truncated, and out-of-range inputs. It covers
+the guarded opcode read. Slice formation and mutation, general loop and
+call projection, record assembly, and stream I/O remain outside this
+source projection.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_read_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
