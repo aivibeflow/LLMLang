@@ -55,7 +55,7 @@
 - [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Proposed.
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.
-- [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Proposed.
+- [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

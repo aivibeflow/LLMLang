@@ -1,7 +1,7 @@
 # ADR-070 — Declare and check scheduling effects in function contracts
 
-- **Status** — Proposed
-- **Date** — 2026-12-08
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Scope** — Scheduling bounds for callable contracts, coroutine and OS-thread operations, and native syscall evidence
 - **Related decisions** — [Threads, coroutines, and local storage](053-threads-coroutines-and-local-storage.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Language editions](038-composite-language-version.md) · [Native primitives](040-native-primitive-contracts.md) · [Function target scopes](050-function-target-scopes.md) · [Linux syscall result domains](059-linux-syscall-result-domains.md) · [Verification run history](069-package-verification-run-history.md)
 - **Design sources** — [Scheduler fairness and liveness](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-94-SCHEDULER-FAIRNESS-AND-LIVENESS.md)
@@ -14,7 +14,7 @@ A syscall enters the kernel even when the calling thread neither waits
 nor relinquishes execution. Callers need independent control over these
 actions, including when a call goes through a binding or foreign code.
 
-## Proposal
+## Decision
 
 ### Effect vocabulary and boundary
 
@@ -244,6 +244,6 @@ A strictly linear permission syntax alone cannot express a user-space-only
 coroutine, so the ladder is a shorthand over a set with exclusions.
 Trusted boundary evidence is needed for some native operations; ordinary
 API documentation or a successful timing test does not establish a
-negative effect guarantee. This proposal sets no OS fairness, scheduler
+negative effect guarantee. This decision sets no OS fairness, scheduler
 latency, interrupt masking, lock-free progress or syscall authorization
 policy.
