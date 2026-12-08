@@ -518,12 +518,14 @@ fn operation_schema() -> Value {
     let mut function = put("put_function", &[
         ("signature", string()), ("canonical_body", json!({"oneOf": [string(), {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}}]})),
         ("c_import", record(&[
-            ("abi", json!({"const": llmlang_spg::LINUX_X86_64_C_ABI})),
+            ("abi", json!({"enum": [llmlang_spg::LINUX_X86_64_C_ABI, llmlang_spg::MACOS_AARCH64_C_ABI]})),
             ("symbol", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
-            ("linkage", json!({"const": "static_archive"})),
+            ("linkage", json!({"enum": ["static_archive", "system_library"]})),
             ("archive_sha256", json!({"type": "string", "pattern": "^[0-9a-f]{64}$"})),
+            ("library", string()),
+            ("effect", json!({"enum": ["acquire_descriptor", "close_descriptor", "read_prefix"]})),
             ("signature", c_signature_schema()),
-        ], &["signature"], false)),
+        ], &["archive_sha256", "library", "effect", "signature"], false)),
         ("provided_contract", object_ref()),
         ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),
         ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$", "default": ""})),

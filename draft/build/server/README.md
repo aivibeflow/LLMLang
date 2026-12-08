@@ -142,13 +142,15 @@ to publish the Apple Silicon I/O backend.
 
 ```sh
 python3 draft/build/server/stdlib_io_packages.py --target macos-aarch64 \
-  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server
+  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server \
+  --archive /path/to/darwin_io.a
 ```
 
-The publisher imports `builtin`, publishes the `darwin_io` dependency,
-and prints the version and snapshot of `stdlib`. Pin that `stdlib` version
-when authoring a package using `stdlib::io`. Pass `"target": "macos-aarch64"`
-to `build_package` for a hosted Mach-O executable or Rust library.
+The publisher builds the Darwin provider archive if it is missing, imports
+`builtin`, and publishes the `darwin_io` dependency using ordinary C imports.
+Pin the printed `stdlib` version when authoring a package using `stdlib::io`.
+Pass `"target": "macos-aarch64"` and the printed `native_archives` map to
+`build_package` to build a hosted Mach-O executable or Rust library.
 
 Run the file and stream integration checks from the repository root.
 
@@ -745,7 +747,7 @@ The `const_char_ptr` alias spells a `CConstPtr<U8>` as `const char *`.
 
 A checked language failure or panic aborts the process at this boundary.
 
-### Hosted C imports from static archives
+### Hosted C imports
 
 In edition `2.5.8.1.1`, declare a foreign function with `put_function`.
 Supply `c_import` in place of its source body and set `arch` to `x86_64`
@@ -786,6 +788,42 @@ It round-trips mixed 16-byte and nested 24-byte records through the
 System V ABI and runs an executable that imports `abs` from the host
 libc archive. The fixture is part of `mcp_e2e.py`. Shared-library
 imports remain pending.
+
+#### Apple Silicon C imports
+
+Set `arch` to `aarch64`, `os` to `macos`, and `abi` to
+`macos-aarch64-c`. For a system library, use its linker name and symbol.
+The following `c_import` declaration, with signature
+`unsafe (value: I32) -> I32`, binds the ordinary C `abs` function in
+`libSystem`.
+
+```json
+{
+  "abi": "macos-aarch64-c",
+  "linkage": "system_library",
+  "library": "System",
+  "symbol": "abs",
+  "signature": {"parameters": ["int"], "result": "int"}
+}
+```
+
+Use `static_archive` and `archive_sha256` for an arm64 Mach-O archive.
+Pass its path in `build_package.native_archives`. The compiler rejects
+missing, mismatched, and ambiguous providers. The admitted signature types
+include fixed-width integers, `Bool`, `F32`, `F64`, C pointers and
+callbacks, and borrowed byte slices. A borrowed byte slice expands to
+a pointer of the corresponding mutability followed by `size_t`. Return
+types also support `Unit` and `AbiResult` (`intptr_t`). By-value records and
+variadic calls are outside this ABI profile.
+
+A pinned archive may declare one native `effect`. The optional values
+`acquire_descriptor`, `close_descriptor`, and `read_prefix` state that the
+foreign implementation returns a new descriptor on nonnegative success,
+consumes its descriptor argument regardless of outcome, or writes exactly
+the returned prefix on a successful read. The compiler checks the associated
+signature and the verifier records the declared effect as an external
+assumption. Imports with an effect or borrowed byte slice require an
+explicitly unsafe signature.
 
 ### Raw C pointers
 

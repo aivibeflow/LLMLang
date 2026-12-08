@@ -152,6 +152,8 @@ message CImportDeclaration {
   optional string linkage = 3;
   optional string archive_sha256 = 4;
   CSignatureDeclaration signature = 5;
+  optional string library = 6;
+  optional string effect = 7;
 }
 
 // An empty slot selects the native type at this position in the signature.

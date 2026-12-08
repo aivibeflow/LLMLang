@@ -427,7 +427,11 @@ pub(super) fn import_declaration(package: &Package, row: &Value) -> Result<Optio
 }
 
 fn linked_symbol(import: &CImport) -> String {
-    format!("llmlang_import_{}_{}", import.archive_sha256, import.symbol)
+    if import.abi == llmlang_spg::LINUX_X86_64_C_ABI {
+        format!("llmlang_import_{}_{}", import.archive_sha256.as_deref().expect("validated digest"), import.symbol)
+    } else {
+        import.symbol.clone()
+    }
 }
 
 pub(super) fn emit_import(
@@ -443,11 +447,22 @@ pub(super) fn emit_import(
         .expect("parsed signature");
     let mut args = Vec::new();
     let mut declarations = Vec::new();
+    let mut native_parameters = Vec::new();
     for (index, parameter) in parameters.iter().enumerate() {
         let name = format_ident!("arg_{index}");
-        let ty = native::library_type(version, &parameter["type"], true)?;
+        let kind = &parameter["type"];
+        let ty = native::library_type(version, kind, true)?;
         declarations.push(quote!(#name: #ty));
-        args.push(name);
+        if let Some(mutable) = llmlang_spg::c_byte_slice(kind) {
+            let length = format_ident!("len_{index}");
+            let access = if mutable { quote!(*mut u8) } else { quote!(*const u8) };
+            let pointer = if mutable { format_ident!("as_mut_ptr") } else { format_ident!("as_ptr") };
+            native_parameters.extend([quote!(#name: #access), quote!(#length: usize)]);
+            args.extend([quote!(#name.#pointer()), quote!(#name.len())]);
+        } else {
+            native_parameters.push(quote!(#name: #ty));
+            args.push(quote!(#name));
+        }
     }
     let result = native::library_type(version, &signature["result"], false)?;
     let implementation = row["impl_hash"].as_str().expect("implementation hash");
@@ -456,11 +471,13 @@ pub(super) fn emit_import(
     let symbol = linked_symbol(import);
     let public = public.then(|| quote!(pub));
     let safety = native::requires_unsafe_call(version, &signature, row).then(|| quote!(unsafe));
+    let library = import.library.as_ref().map(|name| quote!(#[link(name = #name)]));
     Ok(quote! {
         #public #safety fn #wrapper(#(#declarations),*) -> #result {
+            #library
             extern "C" {
                 #[link_name = #symbol]
-                fn #native(#(#declarations),*) -> #result;
+                fn #native(#(#native_parameters),*) -> #result;
             }
             unsafe { #native(#(#args),*) }
         }
@@ -471,43 +488,22 @@ pub(super) fn stage_archives(
     imports: &BTreeMap<String, CImport>,
     inputs: &BTreeMap<String, PathBuf>,
     directory: &Path,
+    target: native::Target<'_>,
 ) -> Result<Vec<String>> {
+    if target == native::MACOS_AARCH64 {
+        return stage_darwin_archives(imports, inputs, directory);
+    }
     let mut needed = BTreeMap::<_, BTreeMap<_, _>>::new();
     for import in imports.values() {
         needed
-            .entry(&import.archive_sha256)
+            .entry(import.archive_sha256.as_ref().expect("validated Linux archive digest"))
             .or_default()
             .insert(&import.symbol, linked_symbol(import));
     }
     let mut libraries = Vec::new();
     for (digest, symbols) in needed {
-        let path = inputs.get(digest).ok_or_else(|| {
-            ServerError::new("BuildFailed", format!("missing C import archive {digest}"))
-        })?;
         let original = directory.join(format!("provider_{digest}.a"));
-        fs::copy(path, &original).map_err(|error| {
-            ServerError::new(
-                "BuildFailed",
-                format!("cannot read C import archive {digest}: {error}"),
-            )
-        })?;
-        let bytes = fs::read(&original)?;
-        if format!("{:x}", Sha256::digest(&bytes)) != *digest {
-            return Err(ServerError::new(
-                "BuildFailed",
-                format!("C import archive {digest} SHA-256 mismatch"),
-            ));
-        }
-        if !bytes.starts_with(
-            b"!<arch>
-",
-        ) {
-            return Err(ServerError::new(
-                "BuildFailed",
-                "C import requires a regular static archive",
-            ));
-        }
-        drop(bytes);
+        stage_archive(digest, inputs, &original)?;
         let headers = inspect_archive(
             Command::new("readelf")
                 .args(["--file-header", "--syms", "--wide"])
@@ -587,6 +583,93 @@ pub(super) fn stage_archives(
         let library = format!("llmlang_import_{digest}");
         let staged = directory.join(format!("lib{library}.a"));
         inspect_archive(Command::new("ar").arg("rcs").arg(staged).arg(members))?;
+        libraries.push(library);
+    }
+    Ok(libraries)
+}
+
+fn stage_archive(digest: &str, inputs: &BTreeMap<String, PathBuf>, original: &Path) -> Result<()> {
+    let path = inputs.get(digest).ok_or_else(|| {
+        ServerError::new("BuildFailed", format!("missing C import archive {digest}"))
+    })?;
+    fs::copy(path, original).map_err(|error| {
+        ServerError::new(
+            "BuildFailed",
+            format!("cannot read C import archive {digest}: {error}"),
+        )
+    })?;
+    let bytes = fs::read(original)?;
+    if format!("{:x}", Sha256::digest(&bytes)) != digest {
+        return Err(ServerError::new(
+            "BuildFailed",
+            format!("C import archive {digest} SHA-256 mismatch"),
+        ));
+    }
+    if !bytes.starts_with(b"!<arch>\n") {
+        return Err(ServerError::new(
+            "BuildFailed",
+            "C import requires a regular static archive",
+        ));
+    }
+    drop(bytes);
+    Ok(())
+}
+
+fn stage_darwin_archives(
+    imports: &BTreeMap<String, CImport>,
+    inputs: &BTreeMap<String, PathBuf>,
+    directory: &Path,
+) -> Result<Vec<String>> {
+    let mut needed = BTreeMap::<_, BTreeSet<_>>::new();
+    let mut system = BTreeSet::new();
+    for import in imports.values() {
+        if let Some(digest) = &import.archive_sha256 {
+            needed.entry(digest.as_str()).or_default().insert(import.symbol.as_str());
+        } else {
+            system.insert(import.symbol.as_str());
+        }
+    }
+    let mut selected = BTreeMap::new();
+    for (&digest, symbols) in &needed {
+        for &symbol in symbols {
+            if system.contains(symbol) || selected.insert(symbol, digest).is_some() {
+                return Err(ServerError::new("BuildFailed", format!("ambiguous C import symbol {symbol}")));
+            }
+        }
+    }
+    let mut libraries = Vec::new();
+    for (digest, symbols) in needed {
+        let library = format!("llmlang_import_{digest}");
+        let staged = directory.join(format!("lib{library}.a"));
+        stage_archive(digest, inputs, &staged)?;
+        let headers = inspect_archive(Command::new("otool").arg("-hv").arg(&staged))?;
+        let mut headers = headers.lines().filter(|line| line.trim_start().starts_with("MH_")).peekable();
+        if headers.peek().is_none() || headers.any(|line| {
+            let columns: Vec<_> = line.split_ascii_whitespace().collect();
+            !matches!(columns.as_slice(), ["MH_MAGIC_64", "ARM64", "ALL", _, "OBJECT", ..])
+        }) {
+            return Err(ServerError::new("BuildFailed", "C import archive requires arm64 Mach-O relocatable members"));
+        }
+        let names = inspect_archive(Command::new("nm").arg("-gU").arg(&staged))?;
+        let mut definitions = BTreeMap::<_, Vec<_>>::new();
+        for line in names.lines() {
+            let parts: Vec<_> = line.split_ascii_whitespace().collect();
+            if let [_, kind, symbol] = parts.as_slice() {
+                if let Some(symbol) = symbol.strip_prefix('_') {
+                    if system.contains(symbol) || selected.get(symbol).is_some_and(|owner| *owner != digest) {
+                        return Err(ServerError::new("BuildFailed", format!("C import symbol {symbol} is also defined by archive {digest}")));
+                    }
+                    definitions.entry(symbol).or_default().push(*kind);
+                }
+            }
+        }
+        for symbol in symbols {
+            if definitions.get(symbol).map(Vec::as_slice) != Some(&["T"][..]) {
+                return Err(ServerError::new("BuildFailed", format!(
+                    "C import archive {digest} must define function symbol {symbol} exactly once"
+                )));
+            }
+        }
         libraries.push(library);
     }
     Ok(libraries)

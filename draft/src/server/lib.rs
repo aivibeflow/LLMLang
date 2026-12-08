@@ -7,7 +7,6 @@ mod boogie_verify;
 mod boolean_certificates;
 mod cache_stats;
 mod c_abi;
-mod darwin_io;
 mod c_string_proof;
 mod contract_frontend;
 mod bitcast;
@@ -818,9 +817,6 @@ impl Server {
         let mut thread_wrappers = BTreeMap::new();
         for (implementation, function) in &local.tables["functions"] {
             c_abi::import_declaration(package, function)?;
-            if program.name == darwin_io::PACKAGE {
-                darwin_io::wrapper(package, function)?;
-            }
             errno::primitive(package, function, native::LINUX_X86_64)?;
             if let Some(wrapper) = atomic::primitive(package, function, native::LINUX_X86_64)? {
                 atomic_wrappers.insert(implementation.as_str(), wrapper.name);
@@ -1505,8 +1501,8 @@ impl Server {
                     .or_else(|| boundaries.rows.iter().find(|boundary| {
                         boundary["status"] == "ASSUMED"
                             && boundary["target"] == json!({"arch": "aarch64", "os": "macos"})
-                            && boundary["primitive"] == "builtin__darwin_io_read"
-                            && boundary["primitive_contract"]["successful_buffer_effect"]["kind"] == "returned_prefix"
+                            && boundary["primitive"] == "c_import"
+                            && boundary["primitive_contract"]["declaration"]["effect"] == "read_prefix"
                             && syscall_contracts::records_call_from(boundary, implementation)
                     }).map(|boundary| (
                         ResourceProfile::DarwinFileDescriptor, "primitive_contract_hash", boundary,
@@ -1525,7 +1521,15 @@ impl Server {
                     continue;
                 }
                 let row = &package.tables["functions"][implementation];
-                if let Some(proof) = read_prefix::check(package, row, profile)? {
+                let foreign_read = if profile == ResourceProfile::DarwinFileDescriptor {
+                    native::proof_call_names(&program.name, package, row, &catalogs)?
+                        .into_iter()
+                        .find_map(|(name, (implementation, _))|
+                            (native_read["implementation_hash"] == implementation.as_str()).then_some(name))
+                } else {
+                    None
+                };
+                if let Some(proof) = read_prefix::check(package, row, profile, foreign_read.as_deref())? {
                     prefix_proofs.insert(implementation, (proof, premise_kind, native_read, fact));
                 }
             }
@@ -2670,12 +2674,7 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             continue;
         }
         let builtin = if let Some(source) = body.as_str() {
-            if program.name == darwin_io::PACKAGE {
-                builtin::find_builtin(source, |name|
-                    name.starts_with(builtin::PREFIX) && !darwin_io::is_primitive(name))?
-            } else {
-                builtin::referenced_builtin(source)?
-            }
+            builtin::referenced_builtin(source)?
         } else {
             scalar_uses_fail(body).then(|| builtin::FAIL.into())
         };

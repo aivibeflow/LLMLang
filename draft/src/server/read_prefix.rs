@@ -15,7 +15,9 @@ pub(super) enum Proof {
 }
 
 /// The caller checks the intrinsic slice length operation and the exact target boundary.
-pub(super) fn check(package: &Package, row: &Value, profile: ResourceProfile) -> Result<Option<Proof>> {
+pub(super) fn check(
+    package: &Package, row: &Value, profile: ResourceProfile, foreign_read: Option<&str>,
+) -> Result<Option<Proof>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
     if signature.get("callable_kind").is_some()
         || signature.get("type_parameters").is_some()
@@ -23,10 +25,12 @@ pub(super) fn check(package: &Package, row: &Value, profile: ResourceProfile) ->
     {
         return Ok(None);
     }
-    Ok(prove(package, &signature, row, profile))
+    Ok(prove(package, &signature, row, profile, foreign_read))
 }
 
-fn prove(package: &Package, signature: &Value, row: &Value, profile: ResourceProfile) -> Option<Proof> {
+fn prove(
+    package: &Package, signature: &Value, row: &Value, profile: ResourceProfile, foreign_read: Option<&str>,
+) -> Option<Proof> {
     let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
         return None;
     };
@@ -108,8 +112,10 @@ fn prove(package: &Package, signature: &Value, row: &Value, profile: ResourcePro
     let read: Expr = match profile {
         ResourceProfile::LinuxFileDescriptor =>
             parse_quote!(unsafe { syscalls::read(resource::get(file) as U32, dst, count) } as I64),
-        ResourceProfile::DarwinFileDescriptor =>
-            parse_quote!(unsafe { darwin_io::read(resource::get(file), dst) } as I64),
+        ResourceProfile::DarwinFileDescriptor => {
+            let read = syn::parse_str::<syn::Path>(foreign_read?).ok()?;
+            parse_quote!(unsafe { #read(resource::get(file), dst) } as I64)
+        }
     };
     let expected: Block = parse_quote!({
         let count = slice::len(dst);
