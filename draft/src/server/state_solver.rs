@@ -758,12 +758,15 @@ fn evaluate_composed_mutation(
         (0, writes.len())
     };
     let paths = writes.iter().map(|write| &write["path"]).collect::<Vec<_>>();
+    let disjoint_parent_writes = mutation["disjoint_parent_writes"] == true;
+    let write_paths = paths.iter().map(|path| list(path)?.iter().map(text).collect::<Result<Vec<_>>>())
+        .collect::<Result<Vec<_>>>()?;
     let shape = json!({"struct_impl_hash": job["struct_impl_hash"]});
     let mut script = String::new();
     let mut before = BTreeMap::new();
     let mut changes = vec![BTreeMap::new()];
-    for (write, path) in writes.iter().zip(&paths) {
-        let field = list(path)?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
+    for (write, path) in writes.iter().zip(&write_paths) {
+        let field = path.join(".");
         if !before.contains_key(&field) {
             let name = variable(&mut script, format!("before_{}", before.len()), "I64")?;
             before.insert(field.clone(), name);
@@ -815,8 +818,10 @@ fn evaluate_composed_mutation(
             if observation.is_some() {
                 continue;
             } else if rule["check_boundary"] == "write" {
-                for step in 1..=writes.len() {
-                    add_goal(step - 1, step, ComposedBoundary::Write(step))?;
+                for (index, path) in write_paths.iter().enumerate() {
+                    if !disjoint_parent_writes || path.starts_with(&prefix) {
+                        add_goal(index, index + 1, ComposedBoundary::Write(index + 1))?;
+                    }
                 }
             } else {
                 if write_range.is_some_and(|range| scope["component_path"] == range["component_path"]) {
@@ -829,7 +834,7 @@ fn evaluate_composed_mutation(
             writeln!(script, "(assert {invariant})").unwrap();
         }
     }
-    if !staged.is_empty() {
+    if disjoint_parent_writes || !staged.is_empty() {
         guarantees.sort_by_key(|(_, _, _, _, _, boundary)| match *boundary {
             ComposedBoundary::StagedObservation(index) => observation_step(index),
             ComposedBoundary::Write(ordinal) => write_step(ordinal),

@@ -2415,10 +2415,12 @@ def exercise_numeric(executable, root):
 def exercise_abi(executable, root):
     from state_composition_target import (
         check_composed_constructor,
+        check_disjoint_parent_writes,
         check_composed_parent_observer,
         check_parent_path_proof_reuse,
     )
     run_timing.scenario(check_composed_constructor, executable, root)
+    run_timing.scenario(check_disjoint_parent_writes, executable, root)
     run_timing.scenario(check_parent_path_proof_reuse, executable, root)
     run_timing.scenario(check_composed_parent_observer, executable, root)
 

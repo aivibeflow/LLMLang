@@ -536,6 +536,112 @@ def check_composed_constructor(executable, root):
                     subprocess.run([fixture], check=True, timeout=10)
 
 
+def check_disjoint_parent_writes(executable, root):
+    def field(parent):
+        return {"op": "field", "role": "self", "path": [parent, "amount"], "state": "current"}
+
+    cases = (
+        ("accepted", "*right = 2i64; *left = 1i64", None),
+        ("enclosing", "*left = 1i64; *right = 2i64", ([], 1, ["left", "amount"])),
+        ("parent", "*right = 2i64; *left = -1i64", (["left"], 2, ["left", "amount"])),
+    )
+    with server(executable, root / "disjoint-parent-author") as client:
+        for label, writes, failure in cases:
+            name = f"disjoint_parent_{label}"
+            created = client.call("create_package", {"name": name, "language_version": EDITION})
+            workspace_id = created["workspace_id"]
+            record = f"Structure<{name}.Owner>"
+            parent = invariant("parent_rules", ["amount"], "ge")
+            parent["rules"][0]["check_boundary"] = "write"
+            enclosing = invariant("owner_rules", ["left", "amount"], "le")
+            enclosing["state_signature"]["roles"][0]["shape"]["fields"].append({
+                "path": ["right", "amount"], "type": "I64",
+            })
+            exit_rule = enclosing["rules"][0]
+            exit_rule["predicate"]["right"]["value"] = 1
+            enclosing["rules"].append({
+                "kind": "invariant", "check_boundary": "write",
+                "predicate": {"op": "binary", "operator": "le", "left": field("left"), "right": field("right")},
+            })
+            authored = client.call("apply_change_set", apply_request(workspace_id, created["revision"], label, [
+                version("1"), PLAIN, parent, enclosing,
+                {"op": "put_structure", "id": "parent", "name": f"{name}.Parent", "copy_policy": "copyable",
+                 "parents": [], "fields": [{"name": "amount", "type": "I64"}], "contract_hash": local("parent_rules")},
+                {"op": "bind_structure", "name": f"{name}.Parent", "structure": local("parent"),
+                 "expected_structure": None},
+                {"op": "put_structure", "id": "owner", "name": f"{name}.Owner", "copy_policy": "copyable",
+                 "parents": [{"name": side, "struct_impl_hash": local("parent")} for side in ("left", "right")],
+                 "fields": [], "contract_hash": local("owner_rules")},
+                {"op": "bind_structure", "name": f"{name}.Owner", "structure": local("owner"),
+                 "expected_structure": None},
+                function("make", f"() -> {record}", f"""{{
+                    record::{name}::Owner {{
+                        left: record::{name}::Parent {{ amount: 0i64 }},
+                        right: record::{name}::Parent {{ amount: 0i64 }},
+                    }}
+                }}"""),
+                *publish_as("make"),
+                function("update", f"(self: {borrow(record, 'exclusive')}) -> Unit", f"""{{
+                    let left = &mut self.left.amount;
+                    let right = &mut self.right.amount;
+                    {writes};
+                }}"""),
+                *publish_as("update"),
+            ]))
+            verified = client.call("verify_workspace", scope(authored))
+            rows = verified["report"]["report"]["state_mutation_checks"]
+            first = "left" if label == "enclosing" else "right"
+            second = "right" if first == "left" else "left"
+            assert sorted((row.get("step"), row["component_path"]) for row in rows if row["check_boundary"] == "write") == [
+                (1, []), (1, [first]), (2, []), (2, [second]),
+            ], rows
+            for row in rows:
+                assert row["implementation_hash"] == authored["identities"]["update"], row
+                component = row["component_path"]
+                assert row["struct_impl_hash"] == authored["identities"]["parent" if component else "owner"], row
+                if row["check_boundary"] == "write":
+                    assert row["writes"] == [[first if row["step"] == 1 else second, "amount"]], row
+            if failure is None:
+                assert verified["report"]["ok"] and not verified["failures"], verified
+                accepted = client.call("commit_workspace", scope(authored))
+                continue
+            component, step, path = failure
+            rejected, = verified["failures"]
+            evidence = rejected["evidence"]
+            assert rejected["kind"] == "state-contract-on-mutation", rejected
+            assert (evidence["component_path"], evidence["step"], evidence["writes"]) == (component, step, [path]), evidence
+            assert evidence["before"]["right.amount"] == (0 if label == "enclosing" else 2), evidence
+            assert evidence["after"]["left.amount"] == (1 if label == "enclosing" else -1), evidence
+            assert all(row["status"] == "VERIFIED" for row in rows if row != evidence), rows
+            view = {"workspace_id": workspace_id}
+            before = client.call("inspect_workspace", view)
+            refused = client.call("commit_workspace", scope(authored), succeeds=False)
+            assert refused["code"] == "VerificationFailed" and refused["verification"]["failures"] == [rejected], refused
+            assert before["snapshot_id"] is None and client.call("inspect_workspace", view) == before
+
+    source = root / "disjoint-parent-probe.rs"
+    result = root / "disjoint-parent-probe"
+    with server(executable, root / "disjoint-parent-import") as client:
+        restored = client.call("import_package", {"path": accepted["package_path"]})
+        assert restored["snapshot_id"] == accepted["snapshot_id"], restored
+        for level in (0, 3):
+            built = client.call("build_package", {
+                "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
+            })
+            make, update = (built["exports"][f"disjoint_parent_accepted.{name}"] for name in ("make", "update"))
+            source.write_text(f"""fn main() {{
+                let mut owner = llmlang_native::{make}();
+                assert_eq!((owner.left.amount, owner.right.amount), (0, 0));
+                llmlang_native::{update}(&mut owner);
+                assert_eq!((owner.left.amount, owner.right.amount), (1, 2));
+            }}""")
+            subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-C", f"opt-level={level}",
+                            "--extern", f"llmlang_native={built['artifact']}", source, "-o", result],
+                           check=True, timeout=30)
+            with run_timing.step("scenario", f"disjoint parent writes execution O{level}"):
+                subprocess.run([result], check=True, timeout=10)
+
+
 def check_parent_path_proof_reuse(executable, root):
     owner = "proof_cache_parents"
     consumer = "proof_cache_child"

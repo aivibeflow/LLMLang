@@ -418,6 +418,14 @@ negative case blocks commit for a write transition that fails even though
 the operation-exit transition passes. A fresh import executes the accepted
 path at O0 and O3.
 
+Two exclusive scalar loans may also target different named parent paths
+in the composed mutation fixture. Both loans are live before the first
+write. The enclosing write invariant and the rules on that write's
+parent path are checked before the next assignment. Reversing the two
+writes preserves the final values but violates the enclosing rule at
+the first write. A separate negative violates only the left parent's
+rule. Both failures prevent publication.
+
 The proof reuse fixture changes a write from `left.amount` to `right.amount`
 in one workspace. The two imported parents have equal type hashes and
 separate exact contracts. The new path must prove the stronger bound before
