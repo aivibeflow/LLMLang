@@ -183,6 +183,26 @@ A rejected request exits 1 with empty stdout and stderr. A stdout write
 error exits 2. Dependency admission remains the surrounding bundle's
 responsibility.
 
+## Fields from a checked compiler bundle
+
+```sh
+reader bundle-fields BUNDLE ROOT_SNAPSHOT PACKAGE IMPLEMENTATION PROVIDED_CONTRACT SIGNATURE
+```
+
+`PACKAGE` is one of `bootstrap_scalar`, `builtin`, `syscalls`, or `stdlib`.
+The explicit Stage 0 catalog must name the requested root snapshot and the
+same three pinned dependency releases described below. This command supports
+the source-only v15 compiler package with multiple bindings and checks the
+declared selected version against its canonical version row. It can select an
+exact implementation with no public binding, such as a projector helper.
+
+The reader checks all four complete snapshots. It scans the selected package
+last, buffers its two field rows, and writes the standard eight length-prefixed
+fields only after every snapshot, implementation, provided contract, and
+signature pin passes. A rejected request emits nothing. The executable
+consuming these fields still supplies its own projection and linking logic.
+Saved verification verdicts remain package data.
+
 ## Pinned kernel dependency catalog
 
 ```sh
@@ -359,3 +379,11 @@ Program from MCP-loaded rows. It verifies the same snapshot after
 re-encoding a structure table with updated offsets. It also rejects a
 changed verification run with a new canonical ID, frame digest, index,
 and independently recomputed snapshot declaration.
+
+
+Pass `--projector-package /path/to/bootstrap_scalar` to the native MCP
+regression to exercise the version 14 compiler fixture from
+`f682269b5a4f64608e5ab5c26a2290826429e98e`. The test reads the real private
+projector and launch function and one implementation from each dependency.
+It also rejects wrong pins, a wrong index in an unselected dependency, and
+a modified projector row with a recomputed frame digest and index.
