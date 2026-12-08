@@ -466,10 +466,51 @@ output and status at O0 and O3, and compiles and runs an LSC result.
 It also tests refused input and arguments, errors opening or reading
 stdin, and errors opening or writing stdout.
 
-Source projection commands still require the native MCP-built seed.
-The projected executable handles framed program input. A second
-generation rebuild of the same canonical kernel sources and shared
-parity suite remains unverified.
+The projected compiler executable handles framed program input.
+The separate emitter projector below handles its source input.
+
+## Rebuild the emitter through its projected source checker
+
+The seed can lower three unchanged indexed functions from the
+`project-emitter` path. The field reader and emitter body projector
+retain their complete bodies. The shared row checker specializes to
+mode 3 after checking the complete stored source, including the
+branches outside that specialization.
+
+```text
+project-projector IMPLEMENTATION CONTRACT SIGNATURE BUILTIN_SNAPSHOT STDLIB_SNAPSHOT
+```
+
+Supply one function row and its signature row per invocation using
+the indexed reader. This seed command accepts at most 16,384 framed
+bytes. It checks the existing implementation, contract, signature,
+and dependency pins. The LLMLang lowering copies admitted source into
+Rust while adapting slice and vector operations and exact function
+calls. The generated mode-3 checker still validates field bounds,
+target scope, pins, and the candidate emitter body.
+
+The test compiles the three generated modules with an argument and
+byte transport harness. It removes the native seed executables before
+running that projector. The generated projector consumes the
+unchanged emitter row using the existing `project-emitter` arguments
+and reproduces the native emitter Rust. The test links that Rust
+into the projected compiler with the separately generated validator
+and launch modules and verifies process output. The receipt records
+source identities, stdin and stdout digests, executed binary
+digests, and the linked stdio archive at each optimization level.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_recursive_emitter_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout \
+  --receipt /absolute/path/to/emitter-rebuild.json
+```
+
+The seed still initializes the three projector modules and supplies the
+validator and launch projections. Other source modes, linked helper
+emission, the full source-command launcher, and rebuilding the seed
+projection command itself require further source lowering. This run
+rebuilds the emitter used by the normal compiler executable. A
+same-source Stage 2 rebuild and shared parity suite remain unverified.
 
 ## Run the source-specific checks
 
