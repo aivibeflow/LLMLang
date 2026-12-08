@@ -22,7 +22,7 @@ use std::{
     process::Command,
 };
 use syn::{
-    ext::IdentExt, parse_quote,
+    parse_quote,
     visit_mut::{self, VisitMut},
     Expr, Item, Type,
 };
@@ -701,37 +701,6 @@ impl SourceCalls<'_> {
     }
 }
 
-fn exact_record_literal(mut value: &Expr) -> Option<String> {
-    while let Expr::Paren(parenthesized) = value {
-        value = &parenthesized.expr;
-    }
-    let Expr::Struct(record) = value else { return None };
-    native_record::exact_path(&record.path)
-}
-
-fn named_record_binding(statement: &syn::Stmt) -> Option<(&syn::Ident, String)> {
-    let syn::Stmt::Local(local) = statement else { return None };
-    let syn::Pat::Ident(binding) = &local.pat else { return None };
-    let init = local.init.as_ref()?;
-    if binding.by_ref.is_some() || binding.subpat.is_some() || init.diverge.is_some() {
-        return None;
-    }
-    Some((&binding.ident, exact_record_literal(&init.expr)?))
-}
-
-// A fresh owner with no subsequent mention cannot move, be borrowed, or be
-// captured. Scan nested token groups too. Shadowing or any ambiguous mention
-// leaves the binding outside this scope check.
-fn collect_identifiers(tokens: TokenStream, names: &mut BTreeSet<String>) {
-    for token in tokens {
-        match token {
-            TokenTree::Ident(name) => { names.insert(name.unraw().to_string()); }
-            TokenTree::Group(group) => collect_identifiers(group.stream(), names),
-            _ => {}
-        }
-    }
-}
-
 impl VisitMut for SourceCalls<'_> {
     fn visit_expr_unsafe_mut(&mut self, expr: &mut syn::ExprUnsafe) {
         if self.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -868,17 +837,7 @@ impl VisitMut for SourceCalls<'_> {
 
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         if self.package.is_some() && self.closure_depth == 0 {
-            if let Some(first) = block.stmts.iter().position(|statement| named_record_binding(statement).is_some()) {
-                let mut later_names = BTreeSet::new();
-                for statement in block.stmts[first..].iter().rev() {
-                    if let Some((name, hash)) = named_record_binding(statement) {
-                        if !later_names.contains(&name.unraw().to_string()) {
-                            self.local_cleanup_records.insert(hash);
-                        }
-                    }
-                    collect_identifiers(statement.to_token_stream(), &mut later_names);
-                }
-            }
+            self.local_cleanup_records.extend(native_record::scope_owned_records(block));
         }
         visit_mut::visit_block_mut(self, block);
     }
@@ -892,7 +851,7 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 _ => None,
             };
-            self.local_cleanup_records.extend(discarded.and_then(exact_record_literal));
+            self.local_cleanup_records.extend(discarded.and_then(native_record::exact_record_literal));
         }
         visit_mut::visit_stmt_mut(self, statement);
     }
