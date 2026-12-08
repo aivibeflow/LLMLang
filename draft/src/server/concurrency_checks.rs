@@ -97,8 +97,8 @@ pub(super) fn run(request: &Value) -> Result<(Vec<Value>, usize)> {
             ]);
             let key = cache.as_ref().and_then(|cache| cache.key(&query));
             if let (Some(cache), Some(key)) = (&cache, &key) {
-                if let Some(proof) = cache.read(key).filter(|proof| {
-                    proof["status"] == "VERIFIED" && proof["model"] == MODEL_PROFILE
+                if let Some(proof) = cache.reuse(key, |proof| {
+                    (proof["status"] == "VERIFIED" && proof["model"] == MODEL_PROFILE).then_some(proof)
                 }) {
                     checks.push(proof);
                     reused += 1;

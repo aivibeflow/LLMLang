@@ -286,6 +286,29 @@ revision again. A successful commit writes a source-backed package with
 per-table debug ProtoJSON to
 `<state-dir>/packages/<package-name>/<version>`.
 
+Both workspace operations return a `cache_stats` object for this
+verification, with the same keys even when all counts are zero:
+
+```json
+{
+  "generation": {"hits": 3, "misses": 0},
+  "verdicts": {"hits": 1, "misses": 0},
+  "certificates": {"generated": 0, "replayed": 0}
+}
+```
+
+Generation counts lookups of prepared plans, projections and queries.
+Verdicts count configured proof-cache lookups: a hit means the current
+checker path accepted a cached result, possibly a reusable part of a
+Boogie receipt; a miss means no applicable result at that lookup.
+Cache-disabled paths do not count as misses. These are entry lookups, not
+numbers of functions, obligations or solver invocations. Certificate
+counts describe checked evidence reported as newly generated or replayed,
+not raw imports, lookup attempts, or failures. On a rejected commit that
+returns verification evidence, the same object is at
+`verification.cache_stats`. These counters are response diagnostics and
+are not added to package history or carried to the next request.
+
 Each function row points to its canonical signature text in the
 `function_signatures` table. The server stages shared signature rows in the
 same Change Set as their functions and restores typed signatures for
