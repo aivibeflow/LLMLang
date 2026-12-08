@@ -570,14 +570,16 @@ def check_pinned_fiber(executable, root):
     harness = root / "pinned-fiber-runtime.rs"
     harness.write_text(
         f'#[path = "{runtime / "native_fiber_stack.rs"}"]\nmod native_fiber_stack;\n'
-        f'#[path = "{runtime / "native_local_tasks.rs"}"]\nmod native_local_tasks;\n',
+        f'#[path = "{runtime / "native_local_tasks.rs"}"]\nmod native_local_tasks;\n'
+        f'#[path = "{runtime / "heavy_policy.rs"}"]\nmod heavy_policy;\n',
         encoding="utf-8",
     )
     rustc = os.environ.get("RUSTC", "rustc")
     for level in ("0", "3"):
         binary = root / f"pinned-fiber-abi-{level}"
         with run_timing.step("compiler", f"build-pinned-fiber-abi-O{level}"):
-            subprocess.run([rustc, "--edition=2021", "--test", "--cfg", "llmlang_stackful", "-C", f"opt-level={level}",
+            subprocess.run([rustc, "--edition=2021", "--test", "--cfg", "llmlang_stackful",
+                            "--cfg", "llmlang_heavy_policy_probe", "-C", f"opt-level={level}",
                             harness, "-o", binary], check=True, timeout=30)
         with run_timing.step("process", f"run-pinned-fiber-abi-O{level}"):
             subprocess.run([binary], check=True, timeout=15)

@@ -244,6 +244,36 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_guard_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
+## Project the kernel's own record offset
+
+The frame validator calls a pinned record-offset helper for each record in
+the input. Its `(index: I32) -> I32` signature and stored body compute
+`4 + index * 5` for indices from 0 through 255 and return `-1` otherwise.
+The validator rejects a negative result before indexing the input bytes.
+
+The same `project-guard` command and indexed row input accept this second
+source shape. It consists of an `index < 0_i32` guard, a
+`LIMIT < index` guard, and the fallthrough `return BASE + index * STRIDE;`.
+Each guard returns `-1_i32`. The three uppercase placeholders stand for
+nonnegative I32 literals written with decimal digits and the `_i32` suffix.
+The only accepted numeral with a leading zero is zero. The projector
+parses those literals, checks the three selected pins, and uses existing
+LSX guards and checked multiply and add records. The admitted shape is
+independent of whitespace between tokens.
+
+The test transports the exact indexed observer bytes from an isolated
+SPG view of the compiler's stored helper and compares the emitted Rust to
+a native build of that same pinned implementation for all 256 valid
+indices and signed boundary cases. Wrong pins, malformed or overflowing
+literals, unsupported operators, and ambiguous rows are rejected.
+The helper covers the scalar part of record indexing. The validator's
+byte-slice reads, iteration, and calls still need a wider source profile.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_offset_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.

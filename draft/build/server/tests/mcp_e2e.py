@@ -2488,8 +2488,9 @@ def exercise_io(executable, root):
 
 
 def exercise_scheduling(executable, root):
-    from blocking_offload_target import check_blocking_offload, check_coroutine_host_blocking
-    run_timing.scenario(check_coroutine_host_blocking, executable, root)
+    from blocking_offload_target import check_blocking_offload, check_coroutine_cleanup_blocking, check_coroutine_host_blocking
+    builtin = run_timing.scenario(check_coroutine_host_blocking, executable, root)
+    run_timing.scenario(check_coroutine_cleanup_blocking, executable, root, builtin)
     run_timing.scenario(check_blocking_offload, executable, root)
 
     from stackless_handoff_target import check_stackless_handoff
@@ -2506,6 +2507,9 @@ def exercise_scheduling(executable, root):
 
     from pinned_fiber_target import check_pinned_fiber
     run_timing.scenario(check_pinned_fiber, executable, root)
+
+    from pinned_heavy_loop_target import check_pinned_heavy_loop
+    run_timing.scenario(check_pinned_heavy_loop, executable, root)
 
 
 # Keep shared catalogs and seeded proof/rejection checks in the same shard.

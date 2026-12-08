@@ -1,12 +1,16 @@
-//! Checker bookkeeping for one path of an abstract resource contract.
+//! Checker bookkeeping for abstract resource contracts.
 //!
-//! The caller supplies already admitted contract operations. Source contract
-//! admission, result matching, and control-flow joins are outside this model.
+//! The caller supplies admitted operations and reachable branch inputs. Source
+//! admission, result matching, and reachability analysis are outside this model.
 
 use llmlang_spg::structure::ReceiverMode;
-use std::collections::BTreeMap;
+use std::{
+    cell::Cell,
+    collections::{BTreeMap, BTreeSet},
+    rc::Rc,
+};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Resource {
     kind: &'static str,
     acquisition: usize,
@@ -21,12 +25,21 @@ enum AcquisitionOutcome<'a> {
     Empty,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Binding {
     Owner(Resource),
     Loan(Resource, ReceiverMode),
     Moved,
     Consumed,
+}
+
+// A binding is usable only if every reachable path has the same state here.
+type BindingStates = Vec<Option<Binding>>;
+
+#[derive(Clone, Default)]
+struct Scope<'a> {
+    identity: Rc<()>,
+    bindings: BTreeMap<&'a str, BindingStates>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -38,30 +51,71 @@ enum Error {
     InvalidLoanMode,
     ConflictingLoan,
     WrongResourceKind,
-    OutstandingOwner(Resource),
+    DivergentBinding,
+    MismatchedBranchScopes,
+    OutstandingOwners(BTreeSet<Resource>),
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Checker<'a> {
-    scopes: Vec<BTreeMap<&'a str, Binding>>,
-    next_acquisition: usize,
+    scopes: Vec<Scope<'a>>,
+    // Sibling and nested branches share the allocator, never the bindings.
+    next_acquisition: Rc<Cell<usize>>,
 }
 
 impl<'a> Checker<'a> {
     fn enter_scope(&mut self) {
-        self.scopes.push(BTreeMap::new());
+        self.scopes.push(Scope::default());
     }
 
     fn exit_scope(&mut self) -> Result<(), Error> {
-        let scope = self.scopes.last().expect("active checker scope");
-        if let Some(resource) = scope.values().find_map(|binding| match binding {
-            Binding::Owner(resource) => Some(*resource),
-            _ => None,
-        }) {
-            return Err(Error::OutstandingOwner(resource));
+        let outstanding = self
+            .scopes
+            .last()
+            .expect("active checker scope")
+            .bindings
+            .values()
+            .flatten()
+            .filter_map(|binding| match binding {
+                Some(Binding::Owner(resource)) => Some(*resource),
+                _ => None,
+            })
+            .collect::<BTreeSet<_>>();
+        if !outstanding.is_empty() {
+            return Err(Error::OutstandingOwners(outstanding));
         }
         self.scopes.pop();
         Ok(())
+    }
+
+    /// Analyze each reachable incoming arm from the same entry state.
+    /// Arms must end in the entry's lexical scopes. The caller checks exits
+    /// along any arms that leave this control-flow region before the join.
+    fn join<T>(
+        &self,
+        reachable_arms: impl IntoIterator<Item = T>,
+        mut analyze: impl FnMut(&mut Self, T) -> Result<(), Error>,
+    ) -> Result<Option<Self>, Error> {
+        let mut joined: Option<Self> = None;
+        for arm in reachable_arms {
+            let mut branch = self.clone();
+            analyze(&mut branch, arm)?;
+            if branch.scopes.len() != self.scopes.len()
+                || branch.scopes.iter().zip(&self.scopes).any(|(end, entry)| {
+                    !Rc::ptr_eq(&end.identity, &entry.identity)
+                })
+            {
+                return Err(Error::MismatchedBranchScopes);
+            }
+            if let Some(joined) = &mut joined {
+                for (joined, incoming) in joined.scopes.iter_mut().zip(branch.scopes) {
+                    joined.merge(incoming);
+                }
+            } else {
+                joined = Some(branch);
+            }
+        }
+        Ok(joined)
     }
 
     fn acquire(
@@ -73,8 +127,9 @@ impl<'a> Checker<'a> {
             return Ok(());
         };
         self.check_destination(name)?;
-        let resource = Resource { kind: boundary.kind, acquisition: self.next_acquisition };
-        self.next_acquisition += 1;
+        let acquisition = self.next_acquisition.get();
+        self.next_acquisition.set(acquisition + 1);
+        let resource = Resource { kind: boundary.kind, acquisition };
         self.bind(name, Binding::Owner(resource));
         Ok(())
     }
@@ -82,7 +137,7 @@ impl<'a> Checker<'a> {
     fn move_to(&mut self, source: &str, destination: &'a str) -> Result<(), Error> {
         let (scope, resource) = self.unloaned_owner(source)?;
         self.check_destination(destination)?;
-        *self.scopes[scope].get_mut(source).expect("resolved source") = Binding::Moved;
+        self.scopes[scope].set(source, Binding::Moved);
         self.bind(destination, Binding::Owner(resource));
         Ok(())
     }
@@ -123,7 +178,7 @@ impl<'a> Checker<'a> {
         if resource.kind != kind {
             return Err(Error::WrongResourceKind);
         }
-        *self.scopes[scope].get_mut(owner).expect("resolved owner") = Binding::Consumed;
+        self.scopes[scope].set(owner, Binding::Consumed);
         Ok(())
     }
 
@@ -132,8 +187,12 @@ impl<'a> Checker<'a> {
             .iter()
             .enumerate()
             .rev()
-            .find_map(|(index, scope)| scope.get(name).map(|binding| (index, *binding)))
+            .find_map(|(index, scope)| scope.bindings.get(name).map(|states| (index, states)))
             .ok_or(Error::UnknownBinding)
+            .and_then(|(scope, states)| match states.as_slice() {
+                [Some(binding)] => Ok((scope, *binding)),
+                _ => Err(Error::DivergentBinding),
+            })
     }
 
     fn owner(&self, name: &str) -> Result<(usize, Resource), Error> {
@@ -154,23 +213,48 @@ impl<'a> Checker<'a> {
     }
 
     fn loans(&self, resource: Resource) -> impl Iterator<Item = ReceiverMode> + '_ {
-        self.scopes.iter().flat_map(|scope| scope.values()).filter_map(move |binding| {
-            match *binding {
-                Binding::Loan(loaned, mode) if loaned == resource => Some(mode),
+        self.scopes
+            .iter()
+            .flat_map(|scope| scope.bindings.values())
+            .flatten()
+            .filter_map(move |binding| match *binding {
+                Some(Binding::Loan(loaned, mode)) if loaned == resource => Some(mode),
                 _ => None,
-            }
-        })
+            })
     }
 
     fn check_destination(&self, name: &str) -> Result<(), Error> {
-        if self.scopes.last().expect("active checker scope").contains_key(name) {
+        if self.scopes.last().expect("active checker scope").bindings.contains_key(name) {
             return Err(Error::DuplicateBinding);
         }
         Ok(())
     }
 
     fn bind(&mut self, name: &'a str, value: Binding) {
-        self.scopes.last_mut().expect("active checker scope").insert(name, value);
+        self.scopes.last_mut().expect("active checker scope").bindings.insert(name, vec![Some(value)]);
+    }
+}
+
+impl Scope<'_> {
+    fn set(&mut self, name: &str, binding: Binding) {
+        self.bindings.get_mut(name).expect("resolved binding")[0] = Some(binding);
+    }
+
+    fn merge(&mut self, mut incoming: Self) {
+        for (name, states) in &mut self.bindings {
+            let alternatives = incoming.bindings.remove(name).unwrap_or_else(|| vec![None]);
+            for alternative in alternatives {
+                if !states.contains(&alternative) {
+                    states.push(alternative);
+                }
+            }
+        }
+        for (name, mut states) in incoming.bindings {
+            if !states.contains(&None) {
+                states.push(None);
+            }
+            self.bindings.insert(name, states);
+        }
     }
 }
 
@@ -195,7 +279,7 @@ fn acquisition_move_and_consumption_preserve_one_obligation() {
     assert_eq!(checker.move_to("original", "second_move"), Err(Error::Unavailable));
     assert_eq!(checker.consume("original", CANVAS.kind), Err(Error::Unavailable));
     assert_eq!(checker.use_binding("moved"), Ok(resource));
-    assert_eq!(checker.exit_scope(), Err(Error::OutstandingOwner(resource)));
+    assert_eq!(checker.exit_scope(), Err(Error::OutstandingOwners(BTreeSet::from([resource]))));
     assert_eq!(checker.consume("moved", "BrushHandle"), Err(Error::WrongResourceKind));
 
     checker.consume("moved", CANVAS.kind).unwrap();
@@ -266,6 +350,187 @@ fn empty_acquisition_outcome_adds_no_owner() {
     let mut checker = Checker::default();
     checker.enter_scope();
     checker.acquire(&CANVAS, AcquisitionOutcome::Empty).unwrap();
-    assert_eq!(checker.next_acquisition, 0);
+    assert_eq!(checker.next_acquisition.get(), 0);
     checker.exit_scope().unwrap();
+}
+
+#[test]
+fn acquisition_outcomes_join_only_after_accounting_for_the_success_owner() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+
+    for consume_success in [false, true] {
+        let mut acquired = None;
+        let mut joined = entry
+            .join(
+                [AcquisitionOutcome::Acquired("canvas"), AcquisitionOutcome::Empty],
+                |arm, outcome| {
+                    let succeeds = matches!(outcome, AcquisitionOutcome::Acquired(_));
+                    arm.acquire(&CANVAS, outcome)?;
+                    if succeeds {
+                        acquired = Some(arm.use_binding("canvas")?);
+                        if consume_success {
+                            arm.consume("canvas", CANVAS.kind)?;
+                        }
+                    } else {
+                        assert_eq!(arm.use_binding("canvas"), Err(Error::UnknownBinding));
+                    }
+                    Ok(())
+                },
+            )
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(joined.use_binding("canvas"), Err(Error::DivergentBinding));
+        assert_eq!(joined.consume("canvas", CANVAS.kind), Err(Error::DivergentBinding));
+        if consume_success {
+            joined.exit_scope().unwrap();
+        } else {
+            assert_eq!(
+                joined.exit_scope(),
+                Err(Error::OutstandingOwners(BTreeSet::from([acquired.unwrap()]))),
+            );
+        }
+    }
+}
+
+#[test]
+fn join_preserves_distinct_acquisitions_with_equal_displayed_values() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+    let (_, common) = canvas(&mut entry, "common", 7);
+    let mut acquired = BTreeSet::new();
+    let mut joined = entry
+        .join([7, 7], |arm, displayed| {
+            let (display, identity) = canvas(arm, "branch_canvas", displayed);
+            assert_eq!(display, 7);
+            assert!(acquired.insert(identity));
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(joined.use_binding("branch_canvas"), Err(Error::DivergentBinding));
+    assert_eq!(joined.move_to("branch_canvas", "moved"), Err(Error::DivergentBinding));
+    assert_eq!(joined.use_binding("common"), Ok(common));
+    joined.move_to("common", "moved").unwrap();
+    assert_eq!(joined.use_binding("moved"), Ok(common));
+    joined.consume("moved", CANVAS.kind).unwrap();
+    assert_eq!(joined.exit_scope(), Err(Error::OutstandingOwners(acquired)));
+}
+
+#[test]
+fn join_retains_a_preexisting_owner_consumed_on_only_one_path() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+    let (_, common) = canvas(&mut entry, "canvas", 7);
+
+    let mut joined = entry
+        .join([true, false], |arm, consume| {
+            if consume {
+                arm.consume("canvas", CANVAS.kind)?;
+            }
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(joined.use_binding("canvas"), Err(Error::DivergentBinding));
+    assert_eq!(
+        joined.exit_scope(),
+        Err(Error::OutstandingOwners(BTreeSet::from([common]))),
+    );
+}
+
+#[test]
+fn a_possible_loan_blocks_consumption_until_its_scope_ends() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+    let (_, resource) = canvas(&mut entry, "owner", 7);
+    entry.enter_scope();
+
+    let mut joined = entry
+        .join([true, false], |arm, borrow| {
+            if borrow {
+                arm.borrow("owner", "view", ReceiverMode::Shared)?;
+            }
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(joined.use_binding("view"), Err(Error::DivergentBinding));
+    assert_eq!(joined.use_binding("owner"), Ok(resource));
+    assert_eq!(joined.consume("owner", CANVAS.kind), Err(Error::ConflictingLoan));
+    joined.exit_scope().unwrap();
+    assert_eq!(joined.use_binding("view"), Err(Error::UnknownBinding));
+    joined.consume("owner", CANVAS.kind).unwrap();
+    joined.exit_scope().unwrap();
+}
+
+#[test]
+fn nested_joins_keep_identity_and_skip_unreachable_arms() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+    let mut acquired = BTreeSet::new();
+
+    let mut joined = entry
+        .join([Some(7), None].into_iter().flatten(), |outer, displayed| {
+            *outer = outer
+                .join([displayed, displayed], |inner, displayed| {
+                    let (_, identity) = canvas(inner, "canvas", displayed);
+                    assert!(acquired.insert(identity));
+                    Ok(())
+                })?
+                .unwrap();
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(acquired.len(), 2);
+    assert_eq!(joined.exit_scope(), Err(Error::OutstandingOwners(acquired)));
+    assert!(entry.join([], |_, _: ()| unreachable!()).unwrap().is_none());
+}
+
+#[test]
+fn join_rejects_replaced_lexical_scope() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+    let result = entry.join([()], |arm, ()| {
+        arm.exit_scope()?;
+        arm.enter_scope();
+        Ok(())
+    });
+    assert!(matches!(result, Err(Error::MismatchedBranchScopes)));
+}
+
+#[test]
+fn join_retains_one_owner_only_when_all_moves_agree() {
+    let mut entry = Checker::default();
+    entry.enter_scope();
+    let (_, resource) = canvas(&mut entry, "source", 7);
+
+    let mut agreed = entry
+        .join(["moved", "moved"], |arm, destination| {
+            arm.move_to("source", destination)
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(agreed.use_binding("source"), Err(Error::Unavailable));
+    assert_eq!(agreed.use_binding("moved"), Ok(resource));
+    agreed.consume("moved", CANVAS.kind).unwrap();
+    agreed.exit_scope().unwrap();
+
+    let mut diverged = entry
+        .join(["left", "right"], |arm, destination| {
+            arm.move_to("source", destination)
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(diverged.use_binding("left"), Err(Error::DivergentBinding));
+    assert_eq!(diverged.use_binding("right"), Err(Error::DivergentBinding));
+    assert_eq!(
+        diverged.exit_scope(),
+        Err(Error::OutstandingOwners(BTreeSet::from([resource]))),
+    );
 }

@@ -9,7 +9,7 @@ use quote::{format_ident, quote};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use syn::{
-    parse_quote,
+    ext::IdentExt, parse_quote,
     visit_mut::{self, VisitMut},
     Block, ExprStruct, Ident, Member, Path, Type, TypePath,
 };
@@ -146,6 +146,117 @@ pub(super) fn canonicalize(
 pub(super) fn exact_path(path: &Path) -> Option<String> {
     let ident = path.get_ident()?.to_string();
     llmlang_spg::structure::source_record_pin(&ident).map(str::to_owned)
+}
+
+pub(super) fn exact_record_literal(mut value: &syn::Expr) -> Option<String> {
+    while let syn::Expr::Paren(parenthesized) = value {
+        value = &parenthesized.expr;
+    }
+    let syn::Expr::Struct(record) = value else { return None };
+    exact_path(&record.path)
+}
+
+fn named_record_binding(statement: &syn::Stmt) -> Option<(&Ident, String)> {
+    let syn::Stmt::Local(local) = statement else { return None };
+    let syn::Pat::Ident(binding) = &local.pat else { return None };
+    let init = local.init.as_ref()?;
+    if binding.by_ref.is_some() || binding.subpat.is_some() || init.diverge.is_some() {
+        return None;
+    }
+    Some((&binding.ident, exact_record_literal(&init.expr)?))
+}
+
+pub(super) fn scope_owned_records(package: &Package, block: &mut Block) -> Result<BTreeSet<String>> {
+    let mut records = BTreeSet::new();
+    let Some(first) = block.stmts.iter().position(|statement| named_record_binding(statement).is_some()) else {
+        return Ok(records);
+    };
+    let mut uses = OwnershipUses::default();
+    for statement in block.stmts[first..].iter_mut().rev() {
+        if let Some((name, hash)) = named_record_binding(statement) {
+            if uses.retains_record(package, name, &hash)? {
+                records.insert(hash);
+            }
+        }
+        uses.visit_stmt_mut(statement);
+    }
+    Ok(records)
+}
+
+#[derive(Default)]
+struct OwnershipUses {
+    names: BTreeSet<String>,
+    exclusive_fields: BTreeMap<String, BTreeSet<String>>,
+    in_closure: bool,
+}
+
+impl OwnershipUses {
+    fn retains_record(&self, package: &Package, name: &Ident, hash: &str) -> Result<bool> {
+        let name = name.unraw().to_string();
+        if self.names.contains(&name) {
+            return Ok(false);
+        }
+        let Some(fields) = self.exclusive_fields.get(&name) else {
+            return Ok(true);
+        };
+        let record = declaration(package, hash)?;
+        Ok(fields.iter().all(|name| {
+            record.fields.iter().any(|field| field.name == *name && matches!(field.kind, MemberType::Scalar(_)))
+        }))
+    }
+}
+
+fn exclusive_field_place(place: &syn::Expr) -> Option<(&Ident, &Ident)> {
+    let syn::Expr::Field(field) = place else { return None };
+    let Member::Named(member) = &field.member else { return None };
+    let syn::Expr::Paren(base) = field.base.as_ref() else { return None };
+    let syn::Expr::Reference(reference) = base.expr.as_ref() else { return None };
+    reference.mutability.as_ref()?;
+    let syn::Expr::Path(path) = reference.expr.as_ref() else { return None };
+    if path.qself.is_some() {
+        return None;
+    }
+    Some((path.path.get_ident()?, member))
+}
+
+impl VisitMut for OwnershipUses {
+    fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
+        if !self.in_closure {
+            if let syn::Stmt::Expr(syn::Expr::Assign(assignment), Some(_)) = statement {
+                if let Some((owner, field)) = exclusive_field_place(&assignment.left) {
+                    // This loan is confined to the assignment place. Only a
+                    // scalar field may be replaced without changing the drop graph.
+                    self.exclusive_fields.entry(owner.unraw().to_string())
+                        .or_default().insert(field.unraw().to_string());
+                    self.visit_expr_mut(&mut assignment.right);
+                    return;
+                }
+            }
+        }
+        visit_mut::visit_stmt_mut(self, statement);
+    }
+
+    fn visit_ident_mut(&mut self, name: &mut Ident) {
+        self.names.insert(name.unraw().to_string());
+    }
+
+    fn visit_expr_reference_mut(&mut self, reference: &mut syn::ExprReference) {
+        // A direct shared borrow keeps the owner in its drop scope. A closure
+        // can capture the owner by value even if its body only borrows it.
+        if !self.in_closure && reference.mutability.is_none()
+            && matches!(reference.expr.as_ref(), syn::Expr::Path(path)
+                if path.qself.is_none() && path.path.get_ident().is_some())
+        {
+            return;
+        }
+        visit_mut::visit_expr_reference_mut(self, reference);
+    }
+
+    fn visit_expr_closure_mut(&mut self, closure: &mut syn::ExprClosure) {
+        let previous = std::mem::replace(&mut self.in_closure, true);
+        visit_mut::visit_expr_closure_mut(self, closure);
+        self.in_closure = previous;
+    }
 }
 
 /// `size_of` takes one explicit, exact C record type and no value operands.
@@ -395,6 +506,7 @@ pub(super) struct Reachable {
     pins: BTreeSet<String>,
     constants: BTreeSet<String>,
     exact_types: BTreeMap<String, String>,
+    ordinary_exact_types: BTreeSet<String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
@@ -423,6 +535,7 @@ impl Reachable {
                     self.constants.insert(hash.into());
                 }
                 if let (Some(path), Some(hash)) = (exact_source, fields.get("type_hash").and_then(Value::as_str)) {
+                    self.ordinary_exact_types.insert(hash.into());
                     self.exact_types.entry(hash.into()).or_insert_with(|| path.into());
                 }
                 fields.values().for_each(|value| self.add_signature_pins(value, exact_source));
@@ -432,7 +545,18 @@ impl Reachable {
     }
 
     pub fn add_exact_source(&mut self, source: &str, path: &str) -> Result<()> {
+        self.add_exact_source_pins(source, path, false)
+    }
+
+    pub fn add_exact_managed_source(&mut self, source: &str, path: &str) -> Result<()> {
+        self.add_exact_source_pins(source, path, true)
+    }
+
+    fn add_exact_source_pins(&mut self, source: &str, path: &str, managed: bool) -> Result<()> {
         for hash in llmlang_spg::structure::body_record_pins(source).map_err(validation)? {
+            if !managed {
+                self.ordinary_exact_types.insert(hash.clone());
+            }
             self.exact_types.entry(hash).or_insert_with(|| path.into());
         }
         Ok(())
@@ -682,26 +806,32 @@ impl Reachable {
         combined.manifest.dependencies.clear();
         let graph = Graph::from_package(&combined).map_err(validation)?;
         self.check_exact_layouts(&graph)?;
-        let mut pending = self.exact_types.keys().map(|pin| {
-            graph.exact_structure_type(pin).expect("checked type layout").1
-        }).collect::<Vec<_>>();
+        let layout = |pin: &String| graph.exact_structure_type(pin).expect("checked type layout").1;
         let mut emitted = BTreeSet::new();
         let mut definitions = Definitions::new();
         let mut requires_state_verification = false;
-        while let Some(layout) = pending.pop() {
-            if !emitted.insert(layout.layout_hash()) {
-                continue;
+        // Walk ordinary roots first so a layout shared with a managed candidate
+        // still requires the ordinary proof gate.
+        let managed_only = self.exact_types.keys().filter(|pin| !self.ordinary_exact_types.contains(*pin));
+        for (ordinary, mut pending) in [
+            (true, self.ordinary_exact_types.iter().map(layout).collect::<Vec<_>>()),
+            (false, managed_only.map(layout).collect::<Vec<_>>()),
+        ] {
+            while let Some(layout) = pending.pop() {
+                if !emitted.insert(layout.layout_hash()) {
+                    continue;
+                }
+                let declaration = declaration(package, layout.declaration_hash())?;
+                if declaration.cleanup.is_some() || declaration.resource.is_some() {
+                    return Err(validation("exact records with cleanup or resource ownership require layout-aware lowering"));
+                }
+                requires_state_verification |= ordinary && declaration.contract_hash.is_some();
+                let owner = declaration.name.rsplit_once('.').expect("admitted qualified declaration").0;
+                let (name, definition) = exact_record_definition(
+                    &declaration, layout, &graph, &mut pending,
+                )?;
+                definitions.entry(owner.into()).or_default().push((name, definition));
             }
-            let declaration = declaration(package, layout.declaration_hash())?;
-            if declaration.cleanup.is_some() || declaration.resource.is_some() {
-                return Err(validation("exact records with cleanup or resource ownership require layout-aware lowering"));
-            }
-            requires_state_verification |= declaration.contract_hash.is_some();
-            let owner = declaration.name.rsplit_once('.').expect("admitted qualified declaration").0;
-            let (name, definition) = exact_record_definition(
-                &declaration, layout, &graph, &mut pending,
-            )?;
-            definitions.entry(owner.into()).or_default().push((name, definition));
         }
         Ok((definitions, self.constants, requires_state_verification))
     }

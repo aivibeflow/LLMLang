@@ -20,9 +20,11 @@ def rows(client, snapshot, table):
     return client.call("inspect_spg", {"snapshot_id": snapshot, "table": table})["tables"][table]
 
 
-def publish_exact_slice(client, kernel_snapshot):
+def publish_exact_slice(
+    client, kernel_snapshot, *, signature_text=SIGNATURE, interface=INTERFACE, validator_uses=2,
+):
     signatures = rows(client, kernel_snapshot, "function_signatures")
-    signature, = (row for row in signatures.values() if row["functionSignatureContent"] == SIGNATURE)
+    signature, = (row for row in signatures.values() if row["functionSignatureContent"] == signature_text)
     functions = rows(client, kernel_snapshot, "functions")
     source, = (
         row for row in functions.values()
@@ -37,25 +39,25 @@ def publish_exact_slice(client, kernel_snapshot):
     validator, = (
         row for row in functions.values() if row["functionSignatureHash"] == validator_signature
     )
-    assert validator["canonicalBody"].count(implementation) == 2, validator
+    assert validator["canonicalBody"].count(implementation) == validator_uses, validator
 
     workspace = client.call("create_package", {
-        "name": "scalar_own_guard_fixture", "language_version": "2.5.8.1.1",
+        "name": interface.split(".", 1)[0], "language_version": "2.5.8.1.1",
     })
     applied = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], workspace["revision"], "own-capacity", [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {
-                "op": "put_function", "id": "capacity", "signature": signature["functionSignatureContent"],
+                "op": "put_function", "id": "fragment", "signature": signature["functionSignatureContent"],
                 "canonical_body": source["canonicalBody"], "provided_contract": local("plain"),
             },
-            {"op": "put_interface", "id": "api", "name": INTERFACE, "public_contract": local("plain")},
-            {"op": "bind", "interface": local("api"), "implementation": local("capacity"),
+            {"op": "put_interface", "id": "api", "name": interface, "public_contract": local("plain")},
+            {"op": "bind", "interface": local("api"), "implementation": local("fragment"),
              "expected_implementation": None},
         ],
     ))
-    assert applied["identities"]["capacity"] == implementation, applied
+    assert applied["identities"]["fragment"] == implementation, applied
     assert applied["identities"]["plain"] == source["providedContractHash"], applied
     published = client.call("commit_workspace", scope(applied))
     snapshot = published["snapshot_id"]

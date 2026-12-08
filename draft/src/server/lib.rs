@@ -986,7 +986,7 @@ impl Server {
         package: &mut Package,
         target: native::Target<'_>,
     ) -> Result<native::Output> {
-        Ok(self.native_output_for(program, package, target, false, RuntimeProfile::Auto)?.0)
+        Ok(self.native_output_for(program, package, target, false, RuntimeProfile::Auto, None)?.0)
     }
 
     fn native_output_for(
@@ -996,6 +996,7 @@ impl Server {
         target: native::Target<'_>,
         c_shared: bool,
         runtime_profile: RuntimeProfile,
+        pinned_heavy_loop: Option<&str>,
     ) -> Result<(native::Output, Option<String>)> {
         if c_shared && runtime_profile == RuntimeProfile::Independent {
             return Err(ServerError::new(
@@ -1060,6 +1061,7 @@ impl Server {
             &self.native_catalogs(program)?,
             &owners,
             target,
+            pinned_heavy_loop,
         )?;
         if runtime_profile == RuntimeProfile::Independent {
             output.require_independent_runtime()?;
@@ -2458,8 +2460,14 @@ impl Server {
         if target == native::MACOS_AARCH64 && (c_shared || args.runtime_profile == RuntimeProfile::Independent) {
             return Err(ServerError::new("UnsupportedProfile", "macos-aarch64 requires a hosted native artifact"));
         }
-        let (output, header) =
-            self.native_output_for(program, &mut package, target, c_shared, args.runtime_profile)?;
+        if args.pinned_heavy_loop.is_some()
+            && (target != native::LINUX_X86_64 || c_shared || args.runtime_profile == RuntimeProfile::Independent)
+        {
+            return Err(ServerError::new("UnsupportedProfile", "pinned heavy loop requires a hosted Linux x86-64 executable"));
+        }
+        let (output, header) = self.native_output_for(
+            program, &mut package, target, c_shared, args.runtime_profile, args.pinned_heavy_loop.as_deref(),
+        )?;
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
@@ -2469,10 +2477,13 @@ impl Server {
             ));
         }
         let optimization = if args.optimize { "-opt" } else { "" };
+        let heavy_variant = args.pinned_heavy_loop.as_ref()
+            .map(|export| format!("-pinned-heavy-{:x}", Sha256::digest(export.as_bytes())))
+            .unwrap_or_default();
         let name = if c_shared {
             format!("libllmlang_{}{optimization}.so", args.snapshot_id)
         } else if executable {
-            format!("{}-{}{optimization}", args.snapshot_id, args.target)
+            format!("{}-{}{optimization}{heavy_variant}", args.snapshot_id, args.target)
         } else if target == native::MACOS_AARCH64 {
             format!("libllmlang_{}-macos-aarch64{optimization}.rlib", args.snapshot_id)
         } else {
@@ -2875,7 +2886,10 @@ fn safe_name(value: &str) -> Result<()> {
 }
 
 fn managed_boundary_count(job: &Value) -> usize {
+    let component_rules = job["components"].as_array().into_iter().flatten()
+        .flat_map(|component| component["rules"].as_array().expect("extracted managed component rules"));
     job["rules"].as_array().expect("extracted managed rules").iter()
+        .chain(component_rules)
         .map(|rule| 1 + usize::from(rule["kind"] == "invariant"))
         .sum::<usize>()
         + job["arithmetic"].as_array().map_or(0, Vec::len)
@@ -3022,6 +3036,8 @@ struct Build {
     optimize: bool,
     #[serde(default)]
     native_archives: BTreeMap<String, PathBuf>,
+    #[serde(default)]
+    pinned_heavy_loop: Option<String>,
 }
 
 #[derive(Default, Deserialize, PartialEq, Eq)]

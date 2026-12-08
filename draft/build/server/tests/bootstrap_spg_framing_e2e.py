@@ -7,6 +7,7 @@ import json
 import shutil
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -101,14 +102,23 @@ def check_framing(artifact, extra_dumps):
 
 
 def make_byte_observer(client, snapshot):
-    # Publish only in the isolated MCP test workspace. Use the checked-in
-    # entry and the same exact decoder pin, exposing completed records there.
+    # Instrument the checked-in scanner in an isolated MCP test workspace.
+    # Expose decoded bytes while preserving the production decoder pins.
     binding, = json.loads((PACKAGE / "bindings.json").read_text(encoding="utf-8"))
     functions = json.loads((PACKAGE / "functions.json").read_text(encoding="utf-8"))
     entry = next(row for row in functions if row["implHash"] == binding["implHash"])
-    body = entry["canonicalBody"]
     anchor = "payload_used = 0 ;"
-    assert body.count(anchor) == 1, body
+    scan, = [row for row in functions if anchor in row["canonicalBody"]]
+    body = scan["canonicalBody"]
+    assert body.count(anchor) == 1
+    body = body.replace("{", """{
+        let arg_count = slice::len(args);
+        let command = if arg_count > 0 { &args[0][..] } else { &b""[..] };
+        let first = if arg_count > 1 { &args[1][..] } else { &b""[..] };
+        let second = &b""[..];
+        let third = &b""[..];
+        let fourth = &b""[..];
+    """, 1)
     body = body.replace(anchor, """
         let mut stdout = match stdlib::io::stdout() {
             Ok(file) => file,
@@ -563,6 +573,185 @@ def check_selected_binding(artifact, client, snapshot, package, work):
     run_case(artifact, "function table control without selection", b"", 0, args=("package", modified))
 
 
+def logical_dump_row(row):
+    return {re.sub(r"[A-Z]", lambda match: "_" + match[0].lower(), key): value for key, value in row.items()}
+
+
+def snapshot_projection(client, snapshot, package):
+    metadata = json.loads((package / "package.json").read_bytes())
+    manifest = json.loads((package / "manifest.json").read_bytes())
+    del manifest["profile"]
+    raw = client.call("inspect_spg", {"snapshot_id": snapshot["snapshot_id"]})["tables"]
+    tables = {}
+    for table in sorted(raw):
+        if table in ("constants", "exports") and not raw[table]:
+            continue
+        rows = {}
+        for key, row in sorted(raw[table].items()):
+            logical = logical_dump_row(row)
+            if table == "contracts":
+                logical.setdefault("review_records", [])
+                logical.setdefault("user_request_texts", [])
+            if table == "contract_rules":
+                logical["predicate"] = logical["predicate"]["expression"]
+            rows[key] = dict(sorted(logical.items()))
+        tables[table] = rows
+    return {"name": metadata["name"], "selection": metadata["selection"],
+            "manifest": manifest, "tables": tables}
+
+
+def snapshot_hash(program):
+    material = json.dumps(["llmlang-server-snapshot/v1", program],
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(material).hexdigest()
+
+
+def check_snapshot(artifact, client, imported, package, work):
+    program = snapshot_projection(client, imported, package)
+    expected = imported["snapshot_id"]
+    assert snapshot_hash(program) == expected, (package, expected, snapshot_hash(program))
+    run_case(artifact, "recompute real package snapshot", b"", 0, args=("snapshot", package, expected))
+    run_case(artifact, "validate declaration without an external pin", b"", 0, args=("snapshot", package))
+
+    modified = work / (package.name + "-snapshot")
+    shutil.copytree(package, modified)
+    declaration = modified / "package.json"
+    original = declaration.read_bytes()
+    metadata = json.loads(original)
+    declaration.write_bytes(original)
+    changed = {**metadata, "selection": {**metadata["selection"], "version": "other-version"}}
+    write_metadata(declaration, changed)
+    run_case(artifact, "altered selected version", b"", 1, args=("snapshot", modified))
+    run_case(artifact, "selected version syntax control", b"", 0, args=("package", modified))
+
+    renamed = {**metadata, "name": metadata["name"] + "_renamed"}
+    write_metadata(declaration, renamed)
+    run_case(artifact, "canonical declaration whose name no longer matches the ID", b"", 1,
+             args=("snapshot", modified))
+    renamed["snapshot_id"] = snapshot_hash({**program, "name": renamed["name"]})
+    write_metadata(declaration, renamed)
+    run_case(artifact, "independently rehashed declaration", b"", 0,
+             args=("snapshot", modified, renamed["snapshot_id"]))
+    run_case(artifact, "original requested snapshot no longer matches", b"", 1,
+             args=("snapshot", modified, expected))
+    declaration.write_bytes(original)
+
+    # Use a real, valid nonempty table to exercise rejection of unsupported contents.
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"constants.{suffix}", modified / f"constants.{suffix}")
+    assert frames((modified / "constants.dump").read_bytes())
+    run_case(artifact, "unsupported nonempty constants table", b"", 1, args=("snapshot", modified))
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(package / f"constants.{suffix}", modified / f"constants.{suffix}")
+
+    # Change a timestamp while giving the replacement record its correct frame
+    # digest and offset. The unchanged package snapshot must still fail.
+    table = "verification_runs"
+    records = frames((package / f"{table}.dump").read_bytes())
+    row = dict(next(iter(program["tables"][table].values())))
+    row["checked_at"] = str(int(row["checked_at"]) + 1)
+    fields = ("run_id", "obligation_hash", "status", "toolchain_digest", "checked_at")
+    raw = b"".join(protobuf_field(tag, row[key].encode("utf-8"))
+                   for tag, key in zip((2, 3, 4, 5, 7), fields, strict=True))
+    digest = canonical_row_digest(row["run_id"], row)
+    replace_table(modified, table, [frame(literal(raw), len(raw), digest=digest), *records[1:]])
+    run_case(artifact, "changed verification run with a valid frame digest and index", b"", 1,
+             args=("snapshot", modified))
+
+
+
+def check_builtin_snapshot(artifact, client, imported, work):
+    builtin = PACKAGES / "builtin"
+    program = snapshot_projection(client, imported, builtin)
+    expected = imported["snapshot_id"]
+    assert snapshot_hash(program) == expected, (expected, snapshot_hash(program))
+    run_case(artifact, "builtin snapshot", b"", 0, args=("snapshot", builtin, expected))
+    run_case(artifact, "incorrect requested builtin snapshot", b"", 1,
+             args=("snapshot", builtin, "0" * 64))
+
+    modified = work / "builtin-snapshot"
+    shutil.copytree(builtin, modified)
+    table = "contract_rules"
+    records = frames((builtin / f"{table}.dump").read_bytes())
+    key, row = next(iter(program["tables"][table].items()))
+    row = {**row, "predicate": "false"}
+    predicate = protobuf_field(2, row["predicate"].encode("utf-8"))
+    raw = b"".join(protobuf_field(tag, row[field].encode("utf-8"))
+                   for tag, field in ((2, "contract_hash"), (3, "rule_hash"), (4, "kind")))
+    raw += protobuf_field(6, predicate)
+    replace_table(modified, table, [
+        frame(literal(raw), len(raw), digest=canonical_row_digest(key, row)), *records[1:],
+    ])
+    run_case(artifact, "changed builtin rule with a valid frame digest and index", b"", 1,
+             args=("snapshot", modified, expected))
+
+
+def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
+    bundle = work / "reader-bundle"
+    names = ("builtin", "syscalls", "stdlib")
+    for name in names:
+        shutil.copytree(PACKAGES / name, bundle / name)
+    shutil.copytree(kernel, bundle / "bootstrap_scalar")
+    index = {
+        "profile": "llmlang.stage0.linux-x86_64.v1",
+        "package": {"path": "bootstrap_scalar", "snapshot_id": imported["snapshot_id"]},
+        "dependencies": [
+            {"path": name, "snapshot_id": dependencies[name]["snapshot_id"]} for name in names
+        ],
+    }
+    catalog = bundle / "stage0-bundle.json"
+    catalog.write_text(json.dumps(index, indent=2), encoding="utf-8")
+    args = ("catalog", bundle)
+    run_case(artifact, "explicit kernel dependency declarations", b"", 0, args=args)
+
+    for name, entries in (
+        ("missing dependency entry", index["dependencies"][1:]),
+        ("duplicate dependency entry", [index["dependencies"][0]] * 3),
+        ("out of order dependencies", list(reversed(index["dependencies"]))),
+        ("incorrect dependency snapshot pin", [
+            {**index["dependencies"][0], "snapshot_id": "0" * 64}, *index["dependencies"][1:],
+        ]),
+        ("parent directory traversal", [
+            {**index["dependencies"][0], "path": "../builtin"}, *index["dependencies"][1:],
+        ]),
+    ):
+        write_metadata(catalog, {**index, "dependencies": entries})
+        run_case(artifact, name, b"", 1, args=args)
+    write_metadata(catalog, index)
+
+    for field, value in (
+        ("name", "other_syscalls"),
+        ("selection", {"version": "40", "entry_point": None}),
+        ("snapshot_id", "0" * 64),
+    ):
+        path = bundle / "syscalls" / "package.json"
+        original = path.read_bytes()
+        write_metadata(path, {**json.loads(original), field: value})
+        run_case(artifact, f"mismatched dependency declaration {field}", b"", 1, args=args)
+        path.write_bytes(original)
+
+    path = bundle / "stdlib" / "manifest.json"
+    original = path.read_bytes()
+    manifest = json.loads(original)
+    write_metadata(path, {**manifest, "dependencies": {**manifest["dependencies"], "syscalls": "40"}})
+    run_case(artifact, "mismatched transitive dependency version", b"", 1, args=args)
+    path.write_bytes(original)
+    (bundle / "builtin").rename(work / "builtin")
+    run_case(artifact, "missing explicit dependency despite real packages elsewhere", b"", 2, args=args)
+    (work / "builtin").rename(bundle / "builtin")
+    run_case(artifact, "restored explicit dependencies", b"", 0, args=args)
+
+    # Preserve the trusted catalog and declarations while changing validated content.
+    builtin = bundle / "builtin"
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(work / "builtin-snapshot" / f"contract_rules.{suffix}",
+                        builtin / f"contract_rules.{suffix}")
+    run_case(artifact, "valid catalog with changed builtin content", b"", 1, args=args)
+    for name in ("syscalls", "stdlib"):
+        run_case(artifact, f"unsupported {name} snapshot projection", b"", 1,
+                 args=("snapshot", bundle / name, dependencies[name]["snapshot_id"]))
+
+
 def main():
     executable = Path(sys.argv[1]).resolve(strict=True)
     extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
@@ -588,12 +777,17 @@ def main():
                 check_typed(built["artifact"], observer, client, snapshot, PACKAGE)
                 check_package(built["artifact"], snapshot, PACKAGE)
                 check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
+                check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
                     check_package(built["artifact"], imported, package)
                     check_selected_binding(built["artifact"], client, imported, package, Path(directory))
+                    check_snapshot(built["artifact"], client, imported, package, Path(directory))
+                    if package.name == "bootstrap_scalar":
+                        check_kernel_catalog(built["artifact"], imported, package, system, Path(directory))
                 check_selected_binding(built["artifact"], client, snapshot, PACKAGE, Path(directory))
+                check_snapshot(built["artifact"], client, snapshot, PACKAGE, Path(directory))
                 check_package_edges(built["artifact"], Path(directory))
                 check_typed_edges(built["artifact"], observer)
                 check_index_edges(built["artifact"], Path(directory))
