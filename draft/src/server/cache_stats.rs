@@ -43,6 +43,7 @@ impl Scope {
         let counts = CURRENT.get().unwrap_or_default();
         let mut generated = 0u64;
         let mut replayed = 0u64;
+        let (mut package, mut local, mut rechecked, mut avoided) = (0usize, 0usize, 0usize, 0usize);
         // Count reported checked certificates, not untrusted package history.
         for check in evidence.as_object().into_iter().flat_map(|report| report.values())
             .filter_map(Value::as_array).flatten()
@@ -52,11 +53,18 @@ impl Scope {
                 Some("replayed") => replayed += 1,
                 _ => {}
             }
+            let run = &check["verification_run_reuse"];
+            package += usize::from(run["source"] == "package");
+            local += usize::from(run["source"] == "local");
+            rechecked += usize::from(run["certificate_rechecked"] == true);
+            avoided += usize::from(run["solver_check_avoided"] == true);
         }
         json!({
             "generation": counts.generation,
             "verdicts": counts.verdicts,
             "certificates": {"generated": generated, "replayed": replayed},
+            "verification_runs": {"package_rows": package, "local_rows": local,
+                "certificates_rechecked": rechecked, "solver_checks_avoided": avoided},
         })
     }
 }
@@ -109,6 +117,8 @@ mod tests {
             "generation": {"hits": 1, "misses": 1},
             "verdicts": {"hits": 1, "misses": 0},
             "certificates": {"generated": 1, "replayed": 1},
+            "verification_runs": {"package_rows": 0, "local_rows": 0,
+                "certificates_rechecked": 0, "solver_checks_avoided": 0},
         }));
         drop(outer);
         let next = Scope::start();

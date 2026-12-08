@@ -9,7 +9,7 @@ use std::io::{Read, Write};
 use std::os::unix::fs::DirBuilderExt;
 use std::path::Path;
 
-const FORMAT: &str = "llmlang-bool-enumeration/v1";
+pub(super) const FORMAT: &str = "llmlang-bool-enumeration/v1";
 const MAX_VARIABLES: usize = 8;
 const MAX_INPUT: usize = 8192;
 const KEY_BYTES: usize = 64;
@@ -134,13 +134,25 @@ impl Query {
     }
 }
 
+pub(super) fn key(manifest: &Value, wire: &str) -> Option<String> {
+    digest(json!([FORMAT, manifest["language_version"],
+        manifest["language_component_registry_digest"], wire]))
+}
+
+pub(super) fn replay(wire: &str, key: &str, payload: &[u8], report: &mut Value) -> bool {
+    if !Query::parse(wire).is_some_and(|query| query.check(key, payload)) {
+        return false;
+    }
+    annotate(report, key, payload, "replayed");
+    true
+}
+
 /// The query must be freshly lowered by the trusted sequence verifier. A
 /// witness byte selects a false assertion for each valuation, in declaration
 /// order. Complete enumeration rules out every Boolean counterexample.
 pub(super) fn record(directory: &Path, manifest: &Value, wire: &str, report: &mut Value) {
     let Some(query) = Query::parse(wire) else { return };
-    let Some(key) = digest(json!([FORMAT, manifest["language_version"],
-        manifest["language_component_registry_digest"], wire])) else { return };
+    let Some(key) = key(manifest, wire) else { return };
     let directory = directory.join("certificates");
     let file = directory.join(&key);
     let mut cached = Vec::new();
@@ -166,12 +178,16 @@ pub(super) fn record(directory: &Path, manifest: &Value, wire: &str, report: &mu
         let _ = write();
         payload
     };
+    annotate(report, &key, &payload, if replayed { "replayed" } else { "generated" });
+}
+
+fn annotate(report: &mut Value, key: &str, payload: &[u8], source: &str) {
     report["certificate_evidence"] = json!({
         "query_digest": key,
-        "source": if replayed { "replayed" } else { "generated" },
+        "source": source,
         "tools": {"format": FORMAT, "checker": "native-complete-valuation/v1"},
     });
-    if let Ok(Some(certificate)) = VerificationCertificate::for_local_run(FORMAT, &payload) {
+    if let Ok(Some(certificate)) = VerificationCertificate::for_local_run(FORMAT, payload) {
         report["checked_certificate"] = json!(certificate);
     }
 }

@@ -2788,7 +2788,11 @@ fn sequence_job(
 
 pub(super) fn solve(
     checks: &mut [Value], solver: &mut Solver, directory: &FilePath, manifest: &Value,
+    history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<()> {
+    use super::boolean_certificates as boolean;
+    use llmlang_spg::VerificationCertificate;
+
     let mut environment = std::env::vars_os()
         .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
         .collect::<Vec<_>>();
@@ -2800,32 +2804,55 @@ pub(super) fn solve(
     });
     let mut queries = BTreeMap::new();
     for check in checks {
-        let query = check
-            .as_object_mut()
-            .expect("sequence check object")
-            .remove("conditions")
-            .expect("sequence check query");
-        let query = query.as_str().expect("sequence query text");
-        let (status, reason) = if let Some(result) = queries.get(query) {
+        let query = check.as_object_mut().expect("sequence check object")
+            .remove("conditions").expect("sequence check query");
+        let wire = query.as_str().expect("sequence query text");
+        // These provider dependencies are discharged by attach after the solver
+        // reports are assembled. Leave them on the ordinary proof path.
+        let history_key = (check["kind"] == "body_conformance"
+            && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none())
+            .then(|| boolean::key(manifest, wire)).flatten();
+        let history_candidate = history.zip(history_key.as_deref());
+        let receipt = receipts.as_ref().and_then(|cache| {
+            let input = json!([
+                "llmlang-sequence-query/v1", manifest["language_version"],
+                manifest["language_component_registry_digest"], wire, check,
+            ]);
+            cache.key(&input).map(|key| (cache, key))
+        });
+        let mut solver_checked = false;
+        let (status, reason) = if let Some(result) = queries.get(wire) {
             Clone::clone(result)
         } else {
-            let receipt = receipts.as_ref().and_then(|cache| {
-                let input = json!([
-                    "llmlang-sequence-query/v1", manifest["language_version"],
-                    manifest["language_component_registry_digest"], query, check,
-                ]);
-                cache.key(&input).map(|key| (cache, key))
+            let cache_hit = history_candidate.is_some_and(|(history, key)| {
+                history.sequence(check, key).any(|run| {
+                    if let Some(value) = run.get("certificate") {
+                        if value["format"] == boolean::FORMAT
+                            && serde_json::from_value::<VerificationCertificate>(value.clone())
+                                .is_ok_and(|certificate| boolean::replay(wire, key, certificate.payload(), check))
+                        {
+                            history.certificate_hit(check, run);
+                            return true;
+                        }
+                        return false;
+                    }
+                    receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
+                })
             });
-            let result = if receipt.as_ref().is_some_and(|(cache, key)| {
+            let result = if cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
                 cache.reuse(key, |row| (row == json!({"status":"VERIFIED"})).then_some(())).is_some()
             }) {
                 ("VERIFIED", None)
             } else {
+                solver_checked = true;
                 let deadline = Instant::now() + Duration::from_secs(5);
-                match solver.check(query, &[], false, deadline)? {
+                match solver.check(wire, &[], false, deadline)? {
                     Outcome::Unsat(_) => {
-                        if let Some((cache, key)) = receipt {
-                            cache.save(&key, &json!({"status":"VERIFIED"}));
+                        if let Some((cache, key)) = &receipt {
+                            cache.save(key, &json!({"status":"VERIFIED"}));
+                            if history_candidate.is_some() {
+                                check["local_run_proof_key"] = json!(key);
+                            }
                         }
                         ("VERIFIED", None)
                     }
@@ -2833,14 +2860,18 @@ pub(super) fn solve(
                     Outcome::Unknown(reason) => ("UNKNOWN", Some(reason)),
                 }
             };
-            queries.insert(query.to_owned(), result.clone());
+            queries.insert(wire.to_owned(), result.clone());
             result
         };
         check["status"] = json!(status);
-        // Keep the admitted result and premise checks unchanged. A certificate
-        // is exact evidence for this rule, not for the aggregate function row.
-        if status == "VERIFIED" && check["kind"] == "body_conformance" {
-            super::boolean_certificates::record(directory, manifest, query, check);
+        check["solver_check"] = json!(solver_checked);
+        if status == "VERIFIED" && check["kind"] == "body_conformance"
+            && check.get("verification_run_reuse").is_none()
+        {
+            boolean::record(directory, manifest, wire, check);
+        }
+        if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {
+            check["history_query_digest"] = json!(key);
         }
         check["solver"] = json!({"version": solver.version, "fingerprint": solver.fingerprint});
         if let Some(reason) = reason {

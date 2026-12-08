@@ -92,15 +92,14 @@ obligation.
 
 Publish and import run rows through the ordinary package tables. Keep
 detailed diagnostics in verifier responses and workspace reports. The
-server's proof reuse continues to use its separately validated receipts.
-A run row records an outcome. Proof and provider conformance depend on
-the applicable evidence policy.
+server may reuse an applicable run under the admission rules below.
+Proof and provider conformance depend on the applicable evidence policy.
 
-### Proof cache outside packages
+### Proof cache admission
 
-Obtain the current applicable obligations for the exact candidate
-before looking up proof results. The server keeps two local cache levels
-with independent identities.
+Obtain the current applicable obligations for the exact candidate before
+looking up proof results. Keep the generation identity separate from the
+proof identity.
 
 1. **Generation inputs.** Use a versioned digest of all inputs to the
    generator. Include canonical code and contracts, the types, semantics
@@ -144,18 +143,37 @@ with independent identities.
    broader verifier fingerprint. A cache miss or inapplicable result
    requires checking the obligation through the usual proof route.
 
-Current binding validation, premise evidence validation and publication
-checks still apply on either hit. Run process cases according to the
-requested execution policy.
+Both workspace tools can look up `verification_runs` in the current
+candidate after validating it and deriving the applicable obligations.
+Reconstruct the prospective history context as a conservative candidate
+filter. The sequence body route rechecks the Boolean certificate's query
+digest and every valuation against the current wire. The typed QF_LIA
+construction route checks Alethe against its complete current SMT-LIB
+input using the configured Carcara checker. Earlier Alethe rows can
+supply candidates through their scoped state context. A legacy context
+identifies a candidate, and Carcara still checks that proof against the
+current full query. The configured producer is only needed to issue a
+new Alethe certificate. The compiler continues to establish the premises
+needed by each route, and provider obligations with dependencies that
+are discharged later remain on their existing proof path.
+
+For verdict-only sequence runs, record an owner-private marker when the
+local solver proves the exact query. The marker associates a digest of
+the entire run row with the exact local proof key, which covers the
+query, route inputs and current toolchain fingerprint. The stored status
+comes from the run row. Package import preserves history and certificates
+and cannot create a marker. An altered row, absent or inapplicable marker,
+or unusable certificate leaves the obligation on its ordinary proof
+route. Reuse of a recorded row can reference its original run ID. Current
+binding validation, premise validation, process-case policy and
+publication checks still apply.
 
 Only `verification_runs` is published as verification outcome history.
 The optional inline certificate is the sole proof-artifact exception.
-Do not publish standalone proof files, cache receipts, other solver
-evidence, or detailed reports in the package. Package import does not
-populate the proof cache with accepted results. The obligation table
-remains part of the SPG and describes requirements. Both cache levels
-stay outside the package. This decision adds no CI receipt distribution, signing, or
-provenance policy.
+Keep standalone proof files, generation entries, verdict provenance,
+other solver evidence, and detailed reports outside the package. Imported
+obligations cannot seed the local generation cache. This decision adds no
+CI receipt distribution, signing, or provenance policy.
 
 Count generation and proof search through the workspace tools. Verify
 that unchanged obligations can skip both, solver changes invalidate

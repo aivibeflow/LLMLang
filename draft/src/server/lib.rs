@@ -1342,7 +1342,8 @@ impl Server {
         let plan = self.verification_plans.get_or_generate(key, || {
             run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
         })?;
-        self.check_plan(action, &plan, package)
+        let history_program = (action == "verify" && roots.is_none()).then_some(program);
+        self.check_plan(action, &plan, package, history_program)
     }
 
     fn prepare_backend(
@@ -1958,7 +1959,10 @@ impl Server {
         })
     }
 
-    fn check_plan(&self, action: &str, plan: &VerificationPlan, package: &Package) -> Result<Value> {
+    fn check_plan(
+        &self, action: &str, plan: &VerificationPlan, package: &Package,
+        history_program: Option<&Program>,
+    ) -> Result<Value> {
         let mut platform_refusals = Vec::new();
         for premise in &plan.platform_premises {
             platform_refusals.extend(premise.refusal(package)?);
@@ -1969,11 +1973,15 @@ impl Server {
                 "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": platform_refusals},
             }));
         }
+        let uses_run_history = !plan.sequence_checks.is_empty()
+            || plan.request["state_construction_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty());
+        let history = history_program.filter(|_| uses_run_history)
+            .map(|program| verification_runs::History::open(self, program)).transpose()?;
         let mut sequence_checks = plan.sequence_checks.clone();
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(
                 &mut sequence_checks, solver, &self.root.join("proof-cache"),
-                &plan.request["package"]["manifest"],
+                &plan.request["package"]["manifest"], history.as_ref(),
             ))?;
         }
         if plan.no_solver_jobs {
@@ -2011,7 +2019,7 @@ impl Server {
                 self.with_z3_solver(|solver| floating_native::run(&floating_request, Some(solver), &self.public_float_queries))
             }
         };
-        let mut reply = match scalar_backend::handle(&request, &self.scalar_projections, &self.boogie_queries, solve, || self.check_state(&request)) {
+        let mut reply = match scalar_backend::handle(&request, &self.scalar_projections, &self.boogie_queries, solve, || self.check_state(&request, history.as_ref())) {
             Err(error) if error.code == "ValidationFailed" => json!({
                 "ok": false, "code": error.code, "message": error.message,
             }),
@@ -2077,8 +2085,8 @@ impl Server {
         Ok(reply)
     }
 
-    fn check_state(&self, request: &Value) -> Result<Value> {
-        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions))
+    fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>) -> Result<Value> {
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, history))
     }
 
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {

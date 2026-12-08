@@ -13,6 +13,10 @@ pub struct VerificationCertificate {
 }
 
 impl VerificationCertificate {
+    pub fn payload(&self) -> &[u8] {
+        &self.payload
+    }
+
     /// The local publication policy is not a package import validity check.
     pub fn fits_local_run(&self) -> bool {
         fits_local_run(self.payload.len())

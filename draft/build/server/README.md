@@ -99,9 +99,22 @@ each assertion witness before caching or publishing the proof. Other
 queries continue on their ordinary routes; the propositional checker
 does not trust an imported run row.
 
-The shipped `stdlib` dump contains these certificates for iterator
-checks. Validate the archived bytes against the current source and
-check regeneration and local replay through MCP with:
+The shipped `stdlib` dump contains two checked iterator certificates.
+On a fresh daemon, the sequence verifier finds them in the imported
+`verification_runs`, rechecks them against the current queries and
+skips the corresponding Z3 checks. Eligible Alethe construction
+certificates follow the same workspace lookup. Locally solved
+verdict-only sequence checks can also reuse their run rows while
+the owner-private provenance matches the whole row and current proof key.
+
+Both workspace operations report `cache_stats.verification_runs` with
+`package_rows`, `local_rows`, `certificates_rechecked`, and
+`solver_checks_avoided`. The per-check `verification_run_reuse` entry
+identifies the admitted run and the basis for reuse. A failed commit
+reports the counters in its verification details.
+
+Run the MCP regression with Boogie and Z3 installed. It captures Z3's
+input to check which obligations reach the solver:
 
 ```sh
 python3 -B draft/build/server/tests/package_certificates_target.py \
@@ -293,7 +306,8 @@ verification, with the same keys even when all counts are zero:
 {
   "generation": {"hits": 3, "misses": 0},
   "verdicts": {"hits": 1, "misses": 0},
-  "certificates": {"generated": 0, "replayed": 0}
+  "certificates": {"generated": 0, "replayed": 0},
+  "verification_runs": {"package_rows": 0, "local_rows": 1, "certificates_rechecked": 0, "solver_checks_avoided": 1}
 }
 ```
 

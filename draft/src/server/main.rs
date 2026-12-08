@@ -353,6 +353,12 @@ fn cache_stats_schema() -> Value {
         ("generation", lookups()),
         ("verdicts", lookups()),
         ("certificates", record(&[("generated", count()), ("replayed", count())], &[], false)),
+        ("verification_runs", record(&[
+            ("package_rows", count()),
+            ("local_rows", count()),
+            ("certificates_rechecked", count()),
+            ("solver_checks_avoided", count()),
+        ], &[], false)),
     ], &[], false)
 }
 
