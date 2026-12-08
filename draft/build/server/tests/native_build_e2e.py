@@ -387,6 +387,54 @@ int main(void)
     assert read_package(package) == original
 
 
+def check_exact_hosted_startup_boundary(executable, root):
+    with server(executable, root / "exact-hosted-startup") as client:
+        workspace = client.call("create_package", {
+            "name": "exact_hosted_startup", "language_version": "2.5.9.1.1",
+        })
+        workspace_id = workspace["workspace_id"]
+        view = {"workspace_id": workspace_id}
+        function = {
+            "op": "put_function", "id": "control", "signature": "() -> I32",
+            "canonical_body": "{ 0i32 }", "provided_contract": local("plain"),
+            "arch": "x86_64", "os": "linux",
+        }
+        control = client.call("apply_change_set", apply_request(
+            workspace_id, workspace["revision"], "scalar-control", [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                function,
+            ],
+        ))
+        revision = control["revision"]
+        assert revision == workspace["revision"] + 1, control
+        before = client.call("inspect_workspace", view)
+
+        legacy = client.call("apply_change_set", apply_request(
+            workspace_id, revision, "legacy-entry-selection", [{
+                "op": "set_entry_point", "implementation": control["identities"]["control"],
+                "expected_implementation": None,
+            }],
+        ), succeeds=False)
+        assert legacy["code"] == "InvalidArguments", legacy
+        assert legacy["message"] == "operation requires an unsupported exact-layout capability", legacy
+        assert client.call("inspect_workspace", view) == before
+
+        for label, signature in [
+            ("main-without-arguments", "() -> ExitStatus"),
+            ("main-with-launch-arguments", "(args: LaunchArgs) -> ExitStatus"),
+        ]:
+            result = client.call("apply_change_set", apply_request(
+                workspace_id, revision, label, [{
+                    **function, "id": "candidate", "signature": signature,
+                    "provided_contract": control["identities"]["plain"],
+                }],
+            ), succeeds=False)
+            assert result["code"] == "ValidationFailed", result
+            assert result["message"] == "unsupported exact-layout function type", result
+            assert client.call("inspect_workspace", view) == before
+
+
 def check_managed_driver_bundle(executable, root):
     work = root / "managed-driver-bundle"
     work.mkdir()
@@ -2361,6 +2409,7 @@ def check_native_concurrency(client, directory, capture, executable):
 
 
 def check_balance_transfer_deployment(executable, root):
+    run_timing.scenario(check_exact_hosted_startup_boundary, executable, root)
     example = EXAMPLES / "0010-balance-transfer"
     dependencies = [PACKAGES / name for name in ("builtin", "syscalls", "stdlib")]
     originals = {path: read_package(path) for path in [*dependencies, example]}

@@ -500,13 +500,40 @@ function's static proof phases. An imported workspace that rebinds the
 guarded export to a bad journal credit fails verification and commit with
 a concrete ledger witness. The package bytes remain intact.
 
-ADR-032 defines ordinary `main` startup. The exact-layout native
-profile still needs a decision that assigns `LaunchArgs` and
-`ExitStatus` to its checked function signature and lowering rules,
-including how the public interface binds to the hosted startup adapter.
-Legacy `set_entry_point` remains outside the exact operation allowlist.
-The existing System V shared library and C driver provide the supported
-path for the exact managed example while those startup rules are pending.
+### Hosted entry-point decision
+
+[ADR-032](draft/adr/032-program-package-main.md) specifies a public
+package-owned `main` interface with a valid implementation binding in the
+selected snapshot. On Linux, the current hosted adapter drops the executable
+name, passes the ordered Unix argument bytes as `LaunchArgs` (`Vec<Vec<u8>>`
+in generated Rust), and maps `ExitStatus` (currently `i32`) through the
+host process exit call. [ADR-041](draft/adr/041-entry-point-process-cases.md)
+records finite process observations separately from formal proof.
+
+The exact-layout edition `2.5.9.1.1` rejects `main() -> ExitStatus`
+and `main(args: LaunchArgs) -> ExitStatus` during native type checking.
+Exact authoring excludes the legacy `set_entry_point` operation, and
+validation rejects a stored exact selection with that legacy entry pointer.
+The balance-transfer suite exercises both signature refusals and the
+operation refusal against an already accepted exact `() -> I32` function.
+Each refusal preserves the workspace revision and contents.
+
+An adopting profile needs to define the canonical startup type references
+and signature identity, the permitted operations on those types, and the
+hosted adapter's argument and exit-status mappings. It also needs to
+specify how the target-selected public `main` interface pins its
+implementation and contract in the selected snapshot. Replacing the
+baseline requires fresh-import and binding refusal coverage as well as
+process and formal evidence for the selected entry point.
+
+The supported Linux compatibility path uses C `main(int, char **)`
+for argument parsing, reporting, and process status. The driver calls the
+exact snapshot's System V shared-library export with three `U64` values
+and a `Bool`, and reads the generated C record pinned by the transfer
+signature. The managed package retains its Account and journal obligations.
+The historical executable remains the baseline alongside this exact
+managed deployment.
+
 The [managed driver command](draft/examples/0010-balance-transfer/README.md#build-a-relocatable-exact-managed-driver)
 publishes through one local MCP daemon and reimports only the binary
 package files through another. It links the existing C driver against a
