@@ -200,9 +200,11 @@ impl Graph {
     }
 }
 
-// Recognize only the complete wrapper. The native parser remains responsible
-// for arbitrary source bodies and occurrence placement within them.
-fn direct_await_wrapper(source: &str) -> Option<(String, String)> {
+/// Recognize the sole zero-argument direct await in a complete wrapper body.
+///
+/// Return its exact implementation and required-contract pins. Validation of
+/// those pins and the surrounding caller and target belongs to the consumer.
+pub fn direct_await_wrapper(source: &str) -> Option<(String, String)> {
     let mut tokens = source.parse::<TokenStream>().ok()?.into_iter();
     let (Some(TokenTree::Group(body)), None) = (tokens.next(), tokens.next()) else {
         return None;

@@ -2553,6 +2553,7 @@ def check_callable_effects(client, executable, root):
         {"op": "set_version", "version": "1", "expected_version": None}, plain,
         function("ordinary", ordinary),
         function("async_leaf", asynchronous),
+        function("async_zero", "async () -> I64", "{ 43i64 }"),
         function("stackful", suspending),
         *bind("leaf", "async_leaf"),
         function("await_leaf", asynchronous, "{ effects::leaf(input).await }"),
@@ -2581,6 +2582,10 @@ def check_callable_effects(client, executable, root):
             function("bad", asynchronous,
                      f'{{ call("{ids["ordinary"]}", "{ids["plain"]}", input).await }}', ids["plain"])
         ], "await requires an async computation"),
+        ("await-missing-contract", [
+            function("bad", "async () -> I64",
+                     f'{{ call("{ids["async_zero"]}", "{"0" * 64}").await }}', ids["plain"])
+        ], "missing required direct call contract"),
     ]:
         error = client.call("apply_change_set", apply_request(workspace_id, revision, label, rejected_ops),
                             succeeds=False)
@@ -2598,6 +2603,9 @@ def check_callable_effects(client, executable, root):
         function("exact", asynchronous,
                  f'{{ call("{ids["async_leaf"]}", "{ids["plain"]}", input).await }}'),
         *bind("exact", "exact"),
+        function("exact_zero", "async () -> I64",
+                 f'{{ call("{ids["async_zero"]}", "{ids["plain"]}").await }}'),
+        *bind("exact_zero", "exact_zero"),
     ]))
     committed = client.call("commit_workspace", scope(second))
     package = Path(committed["package_path"])
@@ -2613,28 +2621,32 @@ def check_callable_effects(client, executable, root):
         signature_hash = function_row["function_signature_hash"]
         signature_row = read_object(fresh, f"{uri}/function_signatures/{signature_hash}")["row"]
         assert signature_row["function_signature_content"] == asynchronous, signature_row
-        artifact = fresh.call("build_package", {
-            "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
-        })
-    assert before == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
-    paths = artifact["exports"]
-    source = root / "effects-harness.rs"
-    source.write_text(f"""
+        for optimize in (False, True):
+            artifact = fresh.call("build_package", {
+                "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
+                "optimize": optimize,
+            })
+            paths = artifact["exports"]
+            source = root / "effects-harness.rs"
+            source.write_text(f"""
 use std::future::Future;
 use std::task::{{Context, Poll, Waker}};
 fn main() {{
     let mut context = Context::from_waker(Waker::noop());
     let mut named = std::pin::pin!(llmlang_native::{paths['effects.work']}(41));
     let mut exact = std::pin::pin!(llmlang_native::{paths['effects.exact']}(42));
+    let mut zero = std::pin::pin!(llmlang_native::{paths['effects.exact_zero']}());
     assert_eq!(named.as_mut().poll(&mut context), Poll::Ready(41));
     assert_eq!(exact.as_mut().poll(&mut context), Poll::Ready(42));
+    assert_eq!(zero.as_mut().poll(&mut context), Poll::Ready(43));
 }}
 """)
-    harness = root / "effects-harness"
-    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
-                    f"llmlang_native={artifact['artifact']}", "-o", harness, source],
-                   check=True, timeout=30)
-    subprocess.run([harness], check=True, timeout=10)
+            harness = root / "effects-harness"
+            subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+                            f"llmlang_native={artifact['artifact']}", "-o", harness, source],
+                           check=True, timeout=30)
+            subprocess.run([harness], check=True, timeout=10)
+    assert before == {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
 
     proof = client.call("create_package", {"name": "effect_proof", "language_version": "2.5.8.1.1"})
     claim = {"op": "put_contract", "id": "plain",
