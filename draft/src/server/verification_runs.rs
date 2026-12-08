@@ -658,7 +658,11 @@ pub(super) fn server_digest() -> Result<&'static str> {
     Ok(match SERVER_DIGEST.get() {
         Some(digest) => digest,
         None => {
-            let digest = file_digest(Path::new("/proc/self/exe"))?;
+            #[cfg(target_os = "linux")]
+            let executable = Path::new("/proc/self/exe");
+            #[cfg(target_os = "macos")]
+            let executable = &std::env::current_exe()?;
+            let digest = file_digest(executable)?;
             SERVER_DIGEST.get_or_init(|| digest)
         }
     })

@@ -1,11 +1,11 @@
-//! Lower a package to a temporary Rust translation unit for Linux x86-64.
+//! Lower a package to a temporary Rust translation unit for a native target.
 
 use super::{
     builtin::{self, atomic, c_pointer_intrinsic, cpu_feature, errno, host_thread,
         register_asm_name, register_asm_template,
         source_operation, uses_cpu_supports, uses_source_primitive, uses_vector_conversion,
         uses_register_asm, vector_conversion, SourceOperation},
-    bitcast, c_abi, invalid,
+    bitcast, c_abi, darwin_io, invalid,
     native_methods, native_record,
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
@@ -153,6 +153,8 @@ pub(super) fn matches_syscall(
 
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     Ok(row.get("c_import").is_some() || is_syscall_wrapper(owner, row)
+        || (owner == darwin_io::PACKAGE && row["canonical_body"].as_str().is_some_and(|source|
+            builtin::find_builtin(source, darwin_io::is_primitive).is_ok_and(|name| name.is_some())))
         || (owner == BUILTIN
             && builtin::find_builtin(row["canonical_body"].as_str().unwrap_or_default(), |name| {
                 name == builtin::SYSCALL || name.starts_with(atomic::PREFIX) || host_thread::raw_name(name) || name.starts_with(errno::PREFIX)
@@ -189,6 +191,7 @@ pub(super) type Target<'a> = (&'a str, &'a str);
 pub(super) const SLICE_LEN: &str = "slice::len";
 
 pub(super) const LINUX_X86_64: Target<'static> = ("x86_64", "linux");
+pub(super) const MACOS_AARCH64: Target<'static> = ("aarch64", "macos");
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
 pub(super) struct InterfacePin {
@@ -1135,6 +1138,7 @@ impl VisitMut for SourceCalls<'_> {
                     Operation::Release => {
                         self.resource_boundaries.insert("linux::syscalls::close".into(), operation);
                         self.resource_boundaries.insert("syscalls::close".into(), operation);
+                        self.resource_boundaries.insert("darwin_io::close".into(), operation);
                         for argument in &mut call.args {
                             self.visit_expr_mut(argument);
                         }
@@ -1947,13 +1951,23 @@ fn resolve_source(
             return Err(validation("resource cleanup is called only by destruction"));
         }
         if let Some(operation) = source.resource_boundaries.get(&source_name) {
-            if !is_syscall_wrapper(namespace, callee) {
-                return Err(validation("resource ownership requires a native syscall provider"));
+            use super::native_resource::Operation;
+            if target == MACOS_AARCH64 && namespace == darwin_io::PACKAGE {
+                let primitive = darwin_io::wrapper(package, callee)?;
+                if primitive != Some(name)
+                    || !matches!((operation, name), (Operation::Acquire, "open" | "stream") | (Operation::Release, "close"))
+                {
+                    return Err(validation("invalid Darwin descriptor boundary for resource ownership"));
+                }
+            } else {
+                if !is_syscall_wrapper(namespace, callee) {
+                    return Err(validation("resource ownership requires a native syscall provider"));
+                }
+                let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
+                super::syscall_contracts::resource_boundary(
+                    &bindings.syscall_contracts, package, callee, target, &primitive, name, *operation,
+                )?;
             }
-            let (primitive, _) = syscall_target(namespace, package, callee, bindings, target)?;
-            super::syscall_contracts::resource_boundary(
-                &bindings.syscall_contracts, package, callee, target, &primitive, name, *operation,
-            )?;
         }
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
@@ -2169,6 +2183,7 @@ struct RuntimeRequirements {
     local_tasks: bool,
     stackful: bool,
     managed_regions: bool,
+    darwin_io: bool,
     libc_errno: bool,
 }
 
@@ -2812,6 +2827,7 @@ pub(super) struct Output {
     pub source: String,
     pub executable: bool,
     freestanding: bool,
+    darwin_io: bool,
     pub exports: Value,
     pub calls: CallsByCaller,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
@@ -2847,6 +2863,13 @@ fn lower_body(
     exact_graph: Option<&llmlang_spg::Graph>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    if target == MACOS_AARCH64 {
+        if let Some(operation) = darwin_io::wrapper(package, row)? {
+            requirements.darwin_io = true;
+            requirements.requires_std = true;
+            return Ok((darwin_io::lower(package, row, operation)?, BTreeSet::new()));
+        }
+    }
     if let Some(graph) = exact_graph {
         if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
             requirements.requires_std = true;
@@ -3768,13 +3791,13 @@ pub(super) fn lower(
         });
         resolved_calls.insert(implementation, resolved);
     }
-    let freestanding = main.is_some() && requirements.freestanding();
+    let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();
     if freestanding {
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
-    if llmlang_spg::supports_simd(&package.manifest.language_version) {
+    if target == LINUX_X86_64 && llmlang_spg::supports_simd(&package.manifest.language_version) {
         translation_unit.push_str(include_str!("native_simd.rs"));
     }
     if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
@@ -3800,7 +3823,7 @@ pub(super) fn lower(
     if llmlang_spg::float_kind(&package.manifest.language_version, "F16").is_some() {
         translation_unit.push_str(include_str!("native_small_float.rs"));
     }
-    if llmlang_spg::float_kind(&package.manifest.language_version, "F80").is_some() {
+    if target == LINUX_X86_64 && llmlang_spg::float_kind(&package.manifest.language_version, "F80").is_some() {
         translation_unit.push_str(include_str!("native_f80.rs"));
     }
     if package.manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION {
@@ -3834,6 +3857,9 @@ pub(super) fn lower(
             .to_string(),
         );
     }
+    if requirements.darwin_io {
+        translation_unit.push_str(include_str!("native_darwin_io.rs"));
+    }
     translation_unit.push_str(&source);
     if exact_layouts {
         records.resolve_exact_paths(exports, &resolved_calls);
@@ -3844,6 +3870,7 @@ pub(super) fn lower(
         source: translation_unit,
         executable: main.is_some(),
         freestanding,
+        darwin_io: requirements.darwin_io,
         exports: json!(symbols),
         calls: resolved_calls,
         imports,
@@ -3856,7 +3883,7 @@ pub(super) fn lower(
 }
 
 pub(super) fn compile(
-    output: &Output, artifact: &Path, c_shared: bool, optimize: bool,
+    output: &Output, artifact: &Path, target: Target<'_>, c_shared: bool, optimize: bool,
     native_archives: &BTreeMap<String, PathBuf>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
@@ -3868,9 +3895,11 @@ pub(super) fn compile(
     compiler.current_dir(directory.path()).args([
         "--edition=2021",
         "--target",
-        "x86_64-unknown-linux-gnu",
-        "-C",
-        "target-cpu=x86-64",
+        match target {
+            LINUX_X86_64 => "x86_64-unknown-linux-gnu",
+            MACOS_AARCH64 => "aarch64-apple-darwin",
+            _ => return Err(invalid("unsupported native compiler target")),
+        },
         "--crate-name",
         "llmlang_native",
         "--crate-type",
@@ -3878,6 +3907,19 @@ pub(super) fn compile(
         "-C",
         "overflow-checks=yes",
     ]);
+    if target == LINUX_X86_64 {
+        compiler.args(["-C", "target-cpu=x86-64"]);
+    }
+    if output.darwin_io {
+        let c_source = directory.path().join("darwin_io.c");
+        let object = directory.path().join("darwin_io.o");
+        let archive = directory.path().join("libllmlang_darwin_io.a");
+        fs::write(&c_source, include_str!("native_darwin_io.c"))?;
+        run_build_tool(Command::new("clang").args(["-arch", "arm64", "-O2", "-c"])
+            .arg(&c_source).arg("-o").arg(&object))?;
+        run_build_tool(Command::new("ar").arg("crs").arg(&archive).arg(&object))?;
+        compiler.arg("-L").arg(directory.path()).args(["-l", "static=llmlang_darwin_io"]);
+    }
     if !archives.is_empty() {
         compiler.arg("-L").arg(directory.path());
         for archive in archives {
@@ -3887,7 +3929,7 @@ pub(super) fn compile(
             compiler.args(["-C", "link-arg=-Wl,-z,defs"]);
         }
     }
-    if output.executable {
+    if output.executable && target == LINUX_X86_64 {
         compiler.args(["-C", "debuginfo=2"]);
     }
     if output.stackful {

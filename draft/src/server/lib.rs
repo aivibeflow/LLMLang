@@ -7,6 +7,7 @@ mod boogie_verify;
 mod boolean_certificates;
 mod cache_stats;
 mod c_abi;
+mod darwin_io;
 mod c_string_proof;
 mod contract_frontend;
 mod bitcast;
@@ -817,6 +818,9 @@ impl Server {
         let mut thread_wrappers = BTreeMap::new();
         for (implementation, function) in &local.tables["functions"] {
             c_abi::import_declaration(package, function)?;
+            if program.name == darwin_io::PACKAGE {
+                darwin_io::wrapper(package, function)?;
+            }
             errno::primitive(package, function, native::LINUX_X86_64)?;
             if let Some(wrapper) = atomic::primitive(package, function, native::LINUX_X86_64)? {
                 atomic_wrappers.insert(implementation.as_str(), wrapper.name);
@@ -1492,9 +1496,23 @@ impl Server {
                 }) || !has_prefix_rule {
                     continue;
                 }
-                let Some(native_read) = syscalls.read_prefix_assumption(implementation) else {
-                    continue;
-                };
+                use llmlang_spg::structure::ResourceProfile;
+                let premise = syscalls.read_prefix_assumption(implementation)
+                    .map(|boundary| (
+                        ResourceProfile::LinuxFileDescriptor, "syscall_contract_hash", boundary,
+                        proof_platform::Fact::LinuxX86_64Syscall,
+                    ))
+                    .or_else(|| boundaries.rows.iter().find(|boundary| {
+                        boundary["status"] == "ASSUMED"
+                            && boundary["target"] == json!({"arch": "aarch64", "os": "macos"})
+                            && boundary["primitive"] == "builtin__darwin_io_read"
+                            && boundary["primitive_contract"]["successful_buffer_effect"]["kind"] == "returned_prefix"
+                            && syscall_contracts::records_call_from(boundary, implementation)
+                    }).map(|boundary| (
+                        ResourceProfile::DarwinFileDescriptor, "primitive_contract_hash", boundary,
+                        proof_platform::Fact::MacosAarch64DescriptorRead,
+                    )));
+                let Some((profile, premise_kind, native_read, fact)) = premise else { continue };
                 if !catalogs.interfaces.get(implementation).is_some_and(|catalog| {
                     native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
                 }) {
@@ -1507,8 +1525,8 @@ impl Server {
                     continue;
                 }
                 let row = &package.tables["functions"][implementation];
-                if let Some(proof) = read_prefix::check(package, row)? {
-                    prefix_proofs.insert(implementation, (proof, native_read));
+                if let Some(proof) = read_prefix::check(package, row, profile)? {
+                    prefix_proofs.insert(implementation, (proof, premise_kind, native_read, fact));
                 }
             }
             let mut state_checks = BTreeSet::new();
@@ -1760,15 +1778,13 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some((proof, native_read)) = prefix_proofs.get(hash) {
-                        platform_premises.extend(proof_platform::Premise::from_check(
-                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall,
-                        ));
+                    if let Some((proof, premise_kind, native_read, fact)) = prefix_proofs.get(hash) {
+                        platform_premises.extend(proof_platform::Premise::from_check(hash, &check, *fact));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
                             check["rule_hash"] = rule["rule_hash"].clone();
                             check["predicate"] = json!(syscall_contracts::READ_PREFIX);
-                            check["syscall_contract_hash"] = native_read["syscall_contract_hash"].clone();
+                            check[*premise_kind] = native_read[*premise_kind].clone();
                             match proof {
                                 read_prefix::Proof::Proved => {
                                     check["status"] = json!("PROVED_UNDER_ASSUMPTION");
@@ -2399,10 +2415,11 @@ impl Server {
         }
         let target = match args.target.as_str() {
             "linux-x86_64" => native::LINUX_X86_64,
+            "macos-aarch64" => native::MACOS_AARCH64,
             _ => {
                 return Err(ServerError::new(
                     "UnsupportedProfile",
-                    "expected linux-x86_64",
+                    "expected linux-x86_64 or macos-aarch64",
                 ))
             }
         };
@@ -2410,9 +2427,12 @@ impl Server {
         let staged = area.path().join("program");
         let mut package = self.validate(program)?;
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
+        if target == native::MACOS_AARCH64 && (c_shared || args.runtime_profile == RuntimeProfile::Independent) {
+            return Err(ServerError::new("UnsupportedProfile", "macos-aarch64 requires a hosted native artifact"));
+        }
         let (output, header) =
             self.native_output_for(program, &mut package, target, c_shared, args.runtime_profile)?;
-        let runtime = native::compile(&output, &staged, c_shared, args.optimize, &args.native_archives)?;
+        let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -2425,6 +2445,8 @@ impl Server {
             format!("libllmlang_{}{optimization}.so", args.snapshot_id)
         } else if executable {
             format!("{}-{}{optimization}", args.snapshot_id, args.target)
+        } else if target == native::MACOS_AARCH64 {
+            format!("libllmlang_{}-macos-aarch64{optimization}.rlib", args.snapshot_id)
         } else {
             format!("libllmlang_{}{optimization}.rlib", args.snapshot_id)
         };
@@ -2441,7 +2463,7 @@ impl Server {
             fs::rename(&runtime, &destination)?;
             response["runtime_provider"] = json!({"soname": soname, "artifact": destination});
         }
-        if executable {
+        if executable && target == native::LINUX_X86_64 {
             let debug = native::split_debug(&staged, &name)?;
             let destination = artifact.with_file_name(debug.file_name().unwrap());
             // Publish the content-addressed companion first so a previous build keeps its debug link.
@@ -2648,7 +2670,12 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             continue;
         }
         let builtin = if let Some(source) = body.as_str() {
-            builtin::referenced_builtin(source)?
+            if program.name == darwin_io::PACKAGE {
+                builtin::find_builtin(source, |name|
+                    name.starts_with(builtin::PREFIX) && !darwin_io::is_primitive(name))?
+            } else {
+                builtin::referenced_builtin(source)?
+            }
         } else {
             scalar_uses_fail(body).then(|| builtin::FAIL.into())
         };
@@ -2887,19 +2914,38 @@ fn publish_new(staged: &Path, destination: &Path) -> Result<()> {
         .parent()
         .ok_or_else(|| invalid("missing package parent"))?;
     fs::create_dir_all(parent)?;
-    if let Err(error) = rustix::fs::renameat_with(
+    match rename_new(staged, destination) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+            Err(conflict("package destination already exists"))
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn rename_new(staged: &Path, destination: &Path) -> io::Result<()> {
+    rustix::fs::renameat_with(
         rustix::fs::CWD,
         staged,
         rustix::fs::CWD,
         destination,
         rustix::fs::RenameFlags::NOREPLACE,
-    ) {
-        if error == rustix::io::Errno::EXIST {
-            return Err(conflict("package destination already exists"));
-        }
-        return Err(io::Error::from(error).into());
+    ).map_err(io::Error::from)
+}
+
+#[cfg(target_os = "macos")]
+fn rename_new(staged: &Path, destination: &Path) -> io::Result<()> {
+    use std::{ffi::CString, os::unix::ffi::OsStrExt};
+
+    let staged = CString::new(staged.as_os_str().as_bytes())?;
+    let destination = CString::new(destination.as_os_str().as_bytes())?;
+    // Both path pointers are terminated and valid for the synchronous call.
+    if unsafe { libc::renamex_np(staged.as_ptr(), destination.as_ptr(), libc::RENAME_EXCL) } == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
     }
-    Ok(())
 }
 
 #[derive(Deserialize)]

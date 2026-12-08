@@ -134,6 +134,29 @@ against actual attempts; unrelated checks and fixtures in other CI
 suites are not a denominator. Direct Z3 starts exclude Boogie batches.
 Recording and summarizing diagnostic counters do not gate merging.
 
+### Apple Silicon file and stream I/O
+
+Install the macOS Command Line Tools and make the native Rust toolchain,
+Boogie, and Z3 available as described above. Use a server state directory
+to publish the Apple Silicon I/O backend.
+
+```sh
+python3 draft/build/server/stdlib_io_packages.py --target macos-aarch64 \
+  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server
+```
+
+The publisher imports `builtin`, publishes the `darwin_io` dependency,
+and prints the version and snapshot of `stdlib`. Pin that `stdlib` version
+when authoring a package using `stdlib::io`. Pass `"target": "macos-aarch64"`
+to `build_package` for a hosted Mach-O executable or Rust library.
+
+Run the file and stream integration checks from the repository root.
+
+```sh
+python3 draft/build/server/tests/macos_stdlib_io.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation

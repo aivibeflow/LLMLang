@@ -38,7 +38,7 @@ variants with paths such as `constant::stdlib::ReadOutcome::Bytes(count)`.
 Construct options with `record::stdlib::OpenOptions { ... }`.
 `TransferError` carries a package `IoError` and the transferred count.
 
-### Available backend
+### Available backends
 
 `stdlib::checked_add`, `stdlib::checked_sub`, and `stdlib::checked_mul` accept
 the same fixed-width integer type for both operands and return an option.
@@ -57,6 +57,13 @@ backend calls Linux syscall interfaces, uses ABI constants from the
 portable types.
 [builtin 0.4.27](../builtin/README.md) ·
 [syscalls v6.12-34](../syscalls/README.md)
+
+The source publisher also supports hosted Apple Silicon macOS. The macOS
+package implements the same synchronous I/O interfaces with a Darwin
+descriptor provider backed by `libSystem` and the macOS SDK. It accepts
+native byte paths without NUL bytes and uses close-on-exec for owned file and
+stream descriptors. The read-prefix proof depends on the admitted Darwin
+`read` boundary. [Server setup and publication](../../build/server/README.md#apple-silicon-file-and-stream-io)
 
 ## Sequence traversal
 

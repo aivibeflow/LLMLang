@@ -602,7 +602,7 @@ fn operation_schema() -> Value {
             ("cleanup", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
             ("resource", record(&[
                 ("field", string()),
-                ("profile", json!({"enum": ["linux_file_descriptor"]})),
+                ("profile", json!({"enum": ["linux_file_descriptor", "darwin_file_descriptor"]})),
             ], &[], false)),
             ("contract_hash", object_ref()),
         ], &["cleanup", "contract_hash", "resource"]),

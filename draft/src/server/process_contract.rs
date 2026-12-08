@@ -234,7 +234,7 @@ pub(super) fn execute(
     if !output.executable {
         return Err(validation("process cases require an executable"));
     }
-    native::compile(&output, &artifact, false, false, &BTreeMap::new())?;
+    native::compile(&output, &artifact, native::LINUX_X86_64, false, false, &BTreeMap::new())?;
     Ok(Value::Array(
         cases
             .iter()
@@ -268,6 +268,23 @@ fn encode_file(mut file: File) -> Result<String> {
     Ok(encoded)
 }
 
+#[cfg(target_os = "linux")]
+fn broken_stdout() -> std::io::Result<File> {
+    let (read, write) = rustix::pipe::pipe_with(rustix::pipe::PipeFlags::CLOEXEC)
+        .map_err(std::io::Error::from)?;
+    drop(read);
+    Ok(File::from(write))
+}
+
+#[cfg(target_os = "macos")]
+fn broken_stdout() -> std::io::Result<File> {
+    use std::{os::fd::OwnedFd, os::unix::net::UnixStream};
+
+    let (read, write) = UnixStream::pair()?;
+    drop(read);
+    Ok(File::from(OwnedFd::from(write)))
+}
+
 fn observe(artifact: &Path, case: &Case) -> Result<Value> {
     use rustix::process::{kill_process_group, setrlimit, setsid, Pid, Resource, Rlimit, Signal};
     const OUTPUT_LIMIT: u64 = 1024 * 1024;
@@ -282,12 +299,7 @@ fn observe(artifact: &Path, case: &Case) -> Result<Value> {
     let stdout = match case.stdout_sink {
         Sink::Capture => capture.try_clone()?,
         Sink::Full => File::options().write(true).open("/dev/full")?,
-        Sink::BrokenPipe => {
-            let (read, write) = rustix::pipe::pipe_with(rustix::pipe::PipeFlags::CLOEXEC)
-                .map_err(std::io::Error::from)?;
-            drop(read);
-            File::from(write)
-        }
+        Sink::BrokenPipe => broken_stdout()?,
     };
     let arguments = case
         .args
