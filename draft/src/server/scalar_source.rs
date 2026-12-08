@@ -107,6 +107,10 @@ pub(super) fn proof_signature(
 pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
     // Archived scalar SIMD wrappers retain their native identities in the
     // graph. Archive ownership is checked before any functions are combined.
+    if package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION {
+        return super::native_region::exact_guarded_result(package, row).is_some()
+            && proof_signature(package, row).is_ok();
+    }
     if row.get("c_import").is_some() || super::is_archived_scalar_simd(row) {
         return false;
     }
@@ -123,6 +127,9 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
     let source = &row["canonical_body"];
     if supported_signature(package, row) {
+        if let Some(projected) = super::native_region::exact_guarded_result(package, row) {
+            return lower(&projected, &package.manifest.language_version).map(Cow::Owned);
+        }
         let text = source
             .as_str()
             .ok_or_else(|| validation("expected function source"))?;

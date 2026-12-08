@@ -23,6 +23,207 @@ fn package() -> Package {
 }
 
 #[test]
+fn exact_layout_archive_selects_the_adopting_graph() {
+    use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+    use llmlang_spg::{load, LoadOptions, EXACT_LAYOUTS_LANGUAGE_VERSION, LINUX_X86_64_C_ABI};
+
+    let mut exact = package();
+    exact.manifest.language_version = EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+    let declaration = serde_json::from_value(json!({
+        "name": "example.Address", "parents": [], "copy_policy": "copyable",
+        "fields": [{"name": "family", "type": "U16"}, {"name": "port", "type": "U16"}],
+    })).unwrap();
+    let structure = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
+    let structure_hash = structure["struct_impl_hash"].as_str().unwrap().to_owned();
+    let target = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+    let layout = ExactLayout::derive_record(
+        &structure_hash, &declaration, target.clone(),
+        serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(), |_| None,
+    ).unwrap();
+    let hash = layout.layout_hash();
+    let ty = layout.type_hash().unwrap();
+    let host = ExactLayout::derive_record(
+        &structure_hash, &declaration, target.clone(), Default::default(), |_| None,
+    ).unwrap();
+    let host_ty = host.type_hash().unwrap();
+    let version = "a".repeat(64);
+    let key = format!("{version}:example.Address:{LINUX_X86_64_C_ABI}:1");
+    insert(&mut exact, "structures", &structure_hash, structure);
+    insert(&mut exact, "structure_layouts", hash, serde_json::to_value(&layout).unwrap());
+    insert(&mut exact, "structure_types", &ty, json!({"type_hash": ty, "layout_hash": hash}));
+    insert(&mut exact, "structure_layouts", host.layout_hash(), serde_json::to_value(&host).unwrap());
+    insert(&mut exact, "structure_types", &host_ty, json!({
+        "type_hash": host_ty, "layout_hash": host.layout_hash(),
+    }));
+    insert(&mut exact, "versions", &version, json!({
+        "version_hash": version, "version": "1", "binding_hash": "b".repeat(64),
+    }));
+    insert(&mut exact, "structure_bindings", &key, json!({
+        "version_hash": version, "structure_name": "example.Address",
+        "target_abi_profile": target, "type_hash": ty,
+    }));
+    let signature = llmlang_spg::parse_authored_function_signature(
+        &exact.manifest, r#"safe (self: {"borrow":"shared","type":"Structure<example.Address>"}) -> U16"#,
+        |name| {
+            assert_eq!(name, "example.Address");
+            Ok(ty.clone())
+        },
+    ).unwrap();
+    assert_eq!(signature.typed["parameters"][0]["type"]["type"]["type_hash"], ty);
+    let signature_hash = exact.stage_function_signature(&signature.typed).unwrap();
+
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("exact");
+    let supported = [llmlang_spg::LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION];
+    save(&path, &exact, SaveOptions::default()).unwrap();
+    assert_eq!(load(&path, &supported, LoadOptions::default()).unwrap(), exact);
+    let graph = load_graph(&path, &supported, GraphLoadOptions::default()).unwrap();
+    let binding = graph.get("structure_bindings", &[&version, "example.Address", LINUX_X86_64_C_ABI, "1"]).unwrap();
+    let (relation, ty) = binding.outgoing().find(|(relation, _)| *relation == Relation::StructureType).unwrap();
+    assert_eq!(relation, Relation::StructureType);
+    let (relation, layout_node) = ty.outgoing().next().unwrap();
+    assert_eq!(relation, Relation::StructureLayout);
+    let (relation, record) = layout_node.outgoing().next().unwrap();
+    assert_eq!(relation, Relation::Structure);
+    assert_eq!(record.object().storage_key, structure_hash);
+    assert_eq!(graph.exact_structure_layout(hash), Some(&layout));
+    let (definition, selected_layout) = graph.exact_structure_type(ty.object().storage_key.as_str()).unwrap();
+    assert_eq!(definition.struct_impl_hash, structure_hash);
+    assert_eq!(selected_layout, &layout);
+    let signature_node = graph.get("function_signatures", &[&signature_hash]).unwrap();
+    assert!(signature_node.outgoing().any(|(relation, selected)| {
+        relation == Relation::StructureType && selected.object().content_hash == ty.object().content_hash
+    }));
+
+    let mut legacy_package = package();
+    legacy_package.manifest.language_version = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    let legacy_structure = legacy_package.stage_structure(&declaration).unwrap();
+    let legacy_type = legacy_package.tables["structures"][&legacy_structure]["type_hash"]
+        .as_str().unwrap();
+    let legacy = directory.path().join("legacy");
+    let supported = [llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION];
+    save(&legacy, &legacy_package, SaveOptions::default()).unwrap();
+    assert_eq!(load(&legacy, &supported, LoadOptions::default()).unwrap(), legacy_package);
+    let legacy_graph = load_graph(&legacy, &supported, GraphLoadOptions::default()).unwrap();
+    assert_eq!(legacy_graph.c_structure_layout(legacy_type), Some(layout.geometry()));
+
+    let mut client = package();
+    client.manifest.language_version = EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+    client.manifest.dependencies.insert("example".into(), "1".into());
+    let container = serde_json::from_value(json!({
+        "name": "client.Container", "parents": [], "copy_policy": "copyable",
+        "fields": [{"name": "address", "type": {"struct_impl_hash": structure_hash}}],
+    })).unwrap();
+    let container_decl = exact_declaration_row(&container, |pin| {
+        Ok(exact.tables["structures"][pin]["identity_hash"].as_str().unwrap().to_owned())
+    }).unwrap();
+    let container_hash = container_decl["struct_impl_hash"].as_str().unwrap().to_owned();
+    let container_layout = ExactLayout::derive_record(
+        &container_hash, &container,
+        TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 },
+        serde_json::from_value(json!({"address": {"layout_hash": hash}})).unwrap(),
+        |pin| graph.exact_structure_layout(pin),
+    ).unwrap();
+    insert(&mut client, "structures", &container_hash, container_decl);
+    insert(&mut client, "structure_layouts", container_layout.layout_hash(), serde_json::to_value(&container_layout).unwrap());
+    let container_type = container_layout.type_hash().unwrap();
+    insert(&mut client, "structure_types", &container_type, json!({
+        "type_hash": container_type, "layout_hash": container_layout.layout_hash(),
+    }));
+    let client_path = directory.path().join("client");
+    save(&client_path, &client, SaveOptions::default()).unwrap();
+    let linked = load_graph(&client_path, &supported, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("example", "1"), &graph)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
+    let container_node = linked.get("structure_layouts", &[container_layout.layout_hash()]).unwrap();
+    assert!(container_node.outgoing().any(|(relation, nested)| {
+        relation == Relation::StructureLayout && nested.object().storage_key == hash
+    }));
+    linked.check_exact_type_layouts([
+        (container_type.as_str(), "entry -> consumer".into()),
+        (ty.object().storage_key.as_str(), "entry -> network address".into()),
+    ]).unwrap();
+    let conflict = linked.check_exact_type_layouts([
+        (container_type.as_str(), "entry -> consumer".into()),
+        (host_ty.as_str(), "entry -> host address".into()),
+    ]).unwrap_err().to_string();
+    for expected in [hash, host.layout_hash(), "entry -> consumer -> address", "entry -> host address"] {
+        assert!(conflict.contains(expected), "{conflict}");
+    }
+
+    let manifest = fs::read_to_string(path.join("manifest.json")).unwrap();
+    assert!(manifest.contains("llmlang.spg.tables.v16"));
+    fs::write(path.join("manifest.json"), manifest.replace("tables.v16", "tables.v15")).unwrap();
+    assert!(load(&path, &supported, LoadOptions::default()).unwrap_err().to_string()
+        .contains("unsupported repository profile"));
+
+    let mut stale = exact.clone();
+    stale.stage_function_signature(&json!({
+        "parameters": [{"name": "addr", "type": {"type_hash": "e".repeat(64)}}], "result": "U16",
+    })).unwrap();
+    let stale_path = directory.path().join("stale");
+    save(&stale_path, &stale, SaveOptions::default()).unwrap();
+    let error = load(&stale_path, &supported, LoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("missing StructureType target"), "{error}");
+
+    let forged = directory.path().join("forged");
+    exact.tables.get_mut("structure_layouts").unwrap().get_mut(hash).unwrap()
+        ["layout_descriptor"]["array_stride"] = json!(8);
+    save(&forged, &exact, SaveOptions::default()).unwrap();
+    for error in [
+        load(&forged, &supported, LoadOptions::default()).unwrap_err(),
+        load_graph(&forged, &supported, GraphLoadOptions {
+            previous: Some(&graph), ..GraphLoadOptions::default()
+        }).unwrap_err(),
+    ] {
+        assert!(error.to_string().contains("exact structure layout identity or geometry mismatch"), "{error}");
+    }
+}
+
+#[test]
+fn v16_signatures_pin_the_selected_exact_type_and_reject_declaration_pins() {
+    use llmlang_spg::{
+        function_signature_text, parse_authored_function_signature, parse_function_signature,
+        CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION,
+    };
+
+    let mut catalogue = package();
+    catalogue.manifest.language_version = EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+    let first = "a".repeat(64);
+    let second = "b".repeat(64);
+    let authored = r#"(value: Structure<example.Record>) -> {"result":["Structure<example.Record>","I32"]}"#;
+    let mut signatures = Vec::new();
+    for selected in [&first, &second] {
+        let signature = parse_authored_function_signature(&catalogue.manifest, authored, |name| {
+            assert_eq!(name, "example.Record");
+            Ok(selected.clone())
+        }).unwrap();
+        let pin = json!({"type_hash": selected});
+        assert_eq!(signature.typed["parameters"][0]["type"], pin);
+        assert_eq!(signature.typed["result"]["result"][0], pin);
+        let hash = catalogue.stage_function_signature(&signature.typed).unwrap();
+        let text = function_signature_text(&signature.typed).unwrap();
+        assert_eq!(parse_function_signature(&catalogue.manifest, &text).unwrap(), signature);
+        signatures.push((hash, text));
+    }
+    assert_ne!(signatures[0].0, signatures[1].0);
+    let declaration = signatures[0].1.replace("type_hash", "struct_impl_hash");
+    assert!(parse_function_signature(&catalogue.manifest, &declaration).unwrap_err().to_string()
+        .contains("require type hashes"));
+    let invalid_borrow = format!(r#"(arg: {{"borrow":"global","type":{{"type_hash":"{first}"}}}}) -> Unit"#);
+    assert!(parse_function_signature(&catalogue.manifest, &invalid_borrow).unwrap_err().to_string()
+        .contains("shared or exclusive"));
+    let invalid_hash = signatures[0].1.replace(&first, "stale");
+    assert!(parse_function_signature(&catalogue.manifest, &invalid_hash).unwrap_err().to_string()
+        .contains("invalid exact structure type reference"));
+
+    catalogue.manifest.language_version = CALLABLE_EFFECTS_LANGUAGE_VERSION.into();
+    assert!(parse_function_signature(&catalogue.manifest, &signatures[0].1).is_err());
+    assert!(parse_function_signature(&catalogue.manifest, &declaration).is_ok());
+}
+
+#[test]
 fn legacy_system_signature_keeps_its_edition_in_linked_graphs() {
     use llmlang_spg::{CALLABLE_EFFECTS_LANGUAGE_VERSION, SIMD_LANGUAGE_VERSION};
 

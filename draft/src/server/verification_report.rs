@@ -188,10 +188,10 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
         .flat_map(|section| report[section].as_array().into_iter().flatten());
     for evidence in state_checks {
         let kind = match (evidence["kind"].as_str(), evidence["status"].as_str()) {
+            (Some("structure_construction" | "structure_mutation"), Some("REJECTED"))
+                if evidence["check_boundary"] == "observation" => "state-invariant-on-observation",
             (Some("structure_construction"), Some("REJECTED")) => "state-invariant-on-construction",
             (Some("structure_construction"), Some("UNKNOWN")) => "unknown-state-on-construction",
-            (Some("structure_mutation"), Some("REJECTED"))
-                if evidence["check_boundary"] == "observation" => "state-invariant-on-observation",
             (Some("structure_mutation"), Some("REJECTED")) => "state-contract-on-mutation",
             (Some("structure_mutation"), Some("UNKNOWN")) => "unknown-state-on-mutation",
             (Some("managed_region_update"), Some("REJECTED"))

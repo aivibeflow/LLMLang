@@ -354,9 +354,9 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
             assert len(widening) == 3, widening
             sqrt = {implementation for implementation, row in old_builtins.items()
                     if row["canonical_body"] in {
-                        f"{{\n    builtin__sqrt_{suffix}(value)\n}}" for suffix in ("f32", "f16", "e4m3fn", "e5m2")
+                        f"{{\n    builtin__sqrt_{suffix}(value)\n}}" for suffix in ("f64", "f32", "f16", "e4m3fn", "e5m2")
                     }}
-            assert len(sqrt) == 4, sqrt
+            assert len(sqrt) == 5, sqrt
             narrowing = {implementation for implementation, row in old_builtins.items()
                          if row["canonical_body"] in {
                              f"{{\n    builtin__from_f64_{suffix}(value)\n}}" for suffix in ("f16", "e4m3fn", "e5m2")
@@ -401,7 +401,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     retired = ("builtin__position", "builtin__next", "builtin__iter(", "builtin__iter_mut(", "builtin__zip(", "builtin__split(", "builtin__filter(", "builtin__join(", "builtin__unsigned_abs",
                                "builtin__size_of", "builtin__sockaddr_in_loopback",
                                "builtin__checked_add", "builtin__checked_sub", "builtin__checked_mul",
-                               "builtin__sqrt_f32", "builtin__sqrt_f16", "builtin__sqrt_e4m3fn", "builtin__sqrt_e5m2",
+                               "builtin__sqrt_f64", "builtin__sqrt_f32", "builtin__sqrt_f16", "builtin__sqrt_e4m3fn", "builtin__sqrt_e5m2",
                                "builtin__to_vec", "builtin__extend_from_slice", "builtin__push(", "builtin__cstring_from_bytes",
                                "builtin__to_owned", "builtin__push_str", "builtin__to_string", "builtin__errno_message(",
                                "builtin__from_f64_f16", "builtin__from_f64_e4m3fn", "builtin__from_f64_e5m2", "builtin__len(")
@@ -420,7 +420,7 @@ def exercise(old, new, fixtures, directory, old_format, *, ui_era=False):
                     assert not any(f"builtin::from_f64_{suffix}(" in body for body in bodies
                                    for suffix in ("f16", "e4m3fn", "e5m2"))
                     assert not any(f"builtin::sqrt_{suffix}(" in body for body in bodies
-                                   for suffix in ("f32", "f16", "e4m3fn", "e5m2"))
+                                   for suffix in ("f64", "f32", "f16", "e4m3fn", "e5m2"))
                     assert not any(f"builtin::to_f64_{suffix}" in body for body in bodies
                                    for suffix in ("f16", "e4m3fn", "e5m2"))
                     assert not any(re.search(r"builtin\s*::\s*(?:from|to)_bits_", body) for body in bodies)

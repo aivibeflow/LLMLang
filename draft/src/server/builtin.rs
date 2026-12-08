@@ -163,15 +163,6 @@ pub(super) fn lower_core(
             let number = args.next().expect("the syscall arity was checked");
             parse_quote!(unsafe { invoke_syscall(#number, [#(#args),*]) })
         }
-        (_, 1) => {
-            let kind = match name {
-                "sqrt_f80" => "F80",
-                "sqrt_f64" => "f64",
-                _ => return None,
-            };
-            let kind = format_ident!("{kind}");
-            parse_quote!(#kind::sqrt(#args))
-        }
         _ => return None,
     })
 }
@@ -1035,6 +1026,7 @@ pub(super) mod host_thread {
             "Option<TaskCancel>" => parse_quote!(Option<__llmlang_local_tasks::TaskCancel>),
             "TaskCompletion" => parse_quote!(__llmlang_local_tasks::TaskCompletion),
             "TaskCompletionRef" => parse_quote!(&__llmlang_local_tasks::TaskCompletion),
+            "FiberCompletionWaitOutcome" => parse_quote!(__llmlang_local_tasks::FiberCompletionWaitOutcome),
             "MovableFiberCancelRequestRef" => {
                 parse_quote!(&__llmlang_local_tasks::MovableFiberCancelRequest)
             }
@@ -1117,6 +1109,16 @@ pub(super) mod host_thread {
                     "() -> Bool effects(suspends)",
                     "wait_for_fiber_cancellation_and_yield_once_if_already_ready",
                 ),
+                "task_fiber_wait_completion_for" => (
+                    "task_fiber_wait_completion_for", &["completion", "timeout_ms", "force_ready_yield"],
+                    "(completion: TaskCompletionRef, timeout_ms: U32, force_ready_yield: Bool) -> FiberCompletionWaitOutcome effects(suspends)",
+                    "wait_on_completion_readiness_from_a_pinned_fiber_with_deadline_and_cancellation",
+                ),
+                "task_fiber_sleep_for" => (
+                    "task_fiber_sleep_for", &["duration_ms"],
+                    "(duration_ms: U32) -> Bool effects(suspends, movable)",
+                    "park_the_active_fiber_until_a_monotonic_deadline_or_cancellation",
+                ),
                 "task_fiber_cancel_current" => (
                     "task_fiber_cancel_current", &[],
                     "() -> Bool effects(suspends)",
@@ -1146,6 +1148,11 @@ pub(super) mod host_thread {
                     "task_run_movable_fiber_i64", &["entry"],
                     "(entry: FiberEntryI64) -> Option<I64>",
                     "drive_one_checked_movable_fiber",
+                ),
+                "task_run_movable_fiber_with_peer_i64" => (
+                    "task_run_movable_fiber_with_peer_i64", &["entry", "peer"],
+                    "(entry: FiberEntryI64, peer: ComputationI64) -> Option<TaskPairI64>",
+                    "drive_one_checked_movable_fiber_and_one_stackless_peer_on_the_same_executor",
                 ),
                 "task_run_cancellable_movable_fiber_pair_i64" => (
                     "task_run_cancellable_movable_fiber_pair_i64", &["entry", "requester"],
@@ -1447,6 +1454,7 @@ pub(super) mod host_thread {
                     | "task_run_fiber_pair_i64"
                     | "task_run_cancellable_fiber_pair_i64"
                     | "task_run_movable_fiber_i64"
+                    | "task_run_movable_fiber_with_peer_i64"
                     | "task_run_cancellable_movable_fiber_pair_i64"
                     | "task_request_movable_fiber_cancel"
                     | "task_request_movable_fiber_cancel_after_return"
@@ -1464,6 +1472,7 @@ pub(super) mod host_thread {
                     "task_run_fiber_pair_i64"
                         | "task_run_cancellable_fiber_pair_i64"
                         | "task_run_movable_fiber_i64"
+                        | "task_run_movable_fiber_with_peer_i64"
                         | "task_run_cancellable_movable_fiber_pair_i64"
                         | "task_request_movable_fiber_cancel"
                         | "task_request_movable_fiber_cancel_after_return"
@@ -1573,6 +1582,7 @@ pub(super) mod host_thread {
             } else if matches!(
                 self.name,
                 "task_run_movable_fiber_i64" | "task_run_cancellable_movable_fiber_pair_i64"
+                    | "task_run_movable_fiber_with_peer_i64"
             ) {
                 parse_quote!(unsafe { __llmlang_local_tasks::#operation(#(#args),*) })
             } else if self.is_local_task() {

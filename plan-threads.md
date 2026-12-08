@@ -251,8 +251,32 @@ The stackless peer can request cancellation after the recursive fiber
 parks. The fiber exits through the same declared frames, whose
 destructors run once on its owner with its task-local errno before
 settlement. The mixed driver also covers cancellation before body entry
-and normal return after a request. Completion waits and queue switching
-remain open.
+and normal return after a request.
+
+The hosted pinned wait borrows a completion view inside the launch scope
+and shares the stackless registration and deadline protocol. The source
+fixture checks fast and forced waits on a settled stackless task and lets
+a stackless observer wait for the fiber to settle. The native fixture also
+parks the fiber on a pending stackless peer and covers deadline, forced
+yield, and simultaneous cancellation and readiness. Neither wait takes
+the target's result. The builder refuses a completion borrow at movable
+fiber entry and rejects the wait in a synchronous provider. Queue switching
+remains open.
+
+A separate source case waits from a pinned fiber on a pending stackless
+child in a movable scope. The fiber runs on a scoped OS thread. Its local
+stackless peer cancels the target while the fiber is parked, and the fiber
+observes terminal readiness across the executor boundary. The original
+child handle still claims the cancelled outcome.
+
+The optional hosted stackful timer shares the stackless monotonic
+deadline queue. The source fixture sleeps on the pinned worker with a
+live stack-local reference and on a movable fiber after handoff. The
+native fixture injects an early wake, checks that the same timer remains
+armed against the new dispatch interval, and then cancels on the
+destination worker. The timer is gone before terminal readiness, and
+the fiber still sees its original task-local errno. Active task-local
+borrows and foreign frames refuse the timer.
 
 ## T13. Add worker pools and movable stackless tasks
 
@@ -312,6 +336,13 @@ The single-worker local executor test records a pending sleep, a peer
 poll while that timer is armed, and the peer's completion after
 cancellation. A guard around each poll checks that the intervals do
 not overlap.
+The [source fixture](draft/build/server/tests/serialized_executor_target.py)
+drives the local scheduler from an ordinary LLMLang entry point. Its two
+tasks record a six-event trace and check the owner of each marked
+interval. The peer runs while the sleeper is pending on a long timer
+and observes cancellation cleanup. A separate run checks the sleeper's
+normal resumption after a short timer. Both tasks compare Linux thread
+IDs with the driver across their observed intervals.
 
 The local native runtime has a one-slot `I64` channel with a single
 sender and receiver. A blocked send retains its input until the slot
@@ -380,6 +411,16 @@ next listener registered before that notification. The notification
 expires when no such listeners remain. New listeners never receive an
 earlier notification. A ready listener consumes once under the guard.
 
+The [local semaphore publisher](draft/build/server/local_semaphore_package.py)
+implements bounded permits and close in LLMLang over the hosted condition.
+The [MCP fixture](draft/build/server/tests/local_semaphore_target.py)
+publishes and imports the package, then cancels an acquirer while queued
+and after notification but before claiming. Another local task takes
+exactly one permit in each case. Without cancellation, the original
+waiter takes it. The fixture also checks closure with a pending acquirer,
+the permit limit, and rejection of a semaphore borrow in a movable task.
+The package uses one local executor's condition handle.
+
 ## T14. Implement movable stackful fibers on the initial target
 
 **Implement.** Establish a transfer-safe variant of the structured stackful effect. At each potentially suspending call site and park, compute the values and drop obligations live across suspension. Require transferable live state in the current frame and a compatible checked summary for the callee. Propagate this condition through recursive components and callable types so every suspended LLMLang frame is covered. An unknown indirect target cannot supply the summary. Reject unaudited suspending providers, live C frames and OS-thread-affine values. Keep the stack allocation fixed and transfer the continuation only after the old worker releases the execution right. Restore task-local context before resuming. Model TLS as a property of the receiving thread, leaving the target thread pointer under the OS TLS ABI. Validate platform details such as context and unwind metadata, stack protection and applicable hardening. Treat unavailable transfer support as a target capability error.
@@ -415,17 +456,19 @@ worker with `task_fiber_return_worker`. The native gate checks worker
 identities, stable stack and FLS addresses, and cleanup on the original
 worker. A live FLS borrow or foreign frame prevents the return. The
 compiler requires movable direct providers throughout the suspended
-call chain. A call-free nested block before any potential park can borrow
-an existing scalar and return its copied value. The compiler rejects
-an escaping borrow, any call inside that block, and indirect calls.
-The mutable form also permits one write from a scalar literal or local
-before copying the new value out of the block.
-The exact hosted cancellation exit may precede the block because its
-continuing path does not park. Other calls end the allowed prefix.
-The resolver also admits a directly bound synchronous I64 identity
-helper with an explicit safe signature within a movable frame. The source fixture calls it
-after handoff and rejects an ordinary arithmetic helper outside the
-recognized body shape.
+call chain. The scalar borrow checker tracks uses across straight-line
+statements, nested blocks, and both arms of an `if`. The source fixture
+reads through a shared borrow on the destination worker in the arm that
+can still use it, and performs several accesses through an exclusive
+borrow on the original worker before yielding. References cannot escape
+or be passed to a callable. A borrow is unavailable at an `if` join when
+either arm may have suspended. One non-parking call is recognized: a named
+binding whose selected Linux x86-64 implementation is a safe synchronous
+I64 identity. The fixture uses shared and exclusive borrows on both sides
+of an identity call. It rejects the same live borrow across a timer,
+including a timer evaluated as part of the identity's argument, and
+rejects an ordinary arithmetic helper outside the recognized body
+shape. Other calls remain potential suspension boundaries.
 The [C archive fixture](draft/build/server/tests/c_import_target.py)
 rejects a movable C import signature and a call to a bound C import
 from a movable frame. The same archive links for synchronous callers.
@@ -433,7 +476,7 @@ The native test checks worker identities, the address and value of
 task-local errno, and ordered frame destruction on the new worker.
 The source fixture consumes signed integer and Boolean values after
 repeated yields on both sides of the handoff. A pinned entry can use
-a live stack reference after yielding twice. The movable checker
+a live stack reference after a yield and a timed sleep. The movable checker
 rejects the same body, a reference dereferenced after handoff, and
 an indirect callable used after handoff.
 The native probes verify that each yield keeps the current owner, that
@@ -493,11 +536,18 @@ literals or earlier named loads with optional checked I64 literal
 arithmetic. Addition accepts the literal on either side. Subtraction
 takes the load value on the left. The profile also supports literal
 fetch-add in Relaxed, Acquire, Release, AcqRel, and SeqCst order,
-release and acquire fences, and checked scalar result arithmetic. It
+Acquire, Release, AcqRel, and SeqCst fences, and checked scalar result arithmetic. It
 admits at most six atomic events. The fixture checks the acquire and
 release halves of AcqRel fetch-add in separate publication cases. In a
 store-buffering fixture, the SeqCst fetch-add prevents both threads from
 observing the initial values. The AcqRel control permits this outcome.
+The SC fence fixture combines the worker's observation with one I64
+observation the parent copies to a caller-owned scalar before join
+returns. Two SC fences, or one SC fence paired with SC atomics on the
+other thread, exclude the jointly stale result. The AcqRel controls admit
+it. The fixture compares full result sets and witnesses with the
+independent Python memory model and executes freshly imported builds at
+O0 and O3.
 The fixture also checks that a relaxed fetch-add relays a release to an
 acquire and that a
 same-value relaxed store between the release and the fetch-add breaks the

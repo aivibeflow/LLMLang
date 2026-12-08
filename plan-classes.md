@@ -30,6 +30,22 @@ C08 can proceed alongside C07 after their prerequisites pass. The shared ownersh
 
 ## C01. Canonicalize and resolve structure declarations
 
+The v16 structural profile supports authoring a declaration, deriving
+its layout and type, and selecting the type in a versioned target
+binding. The MCP fixture verifies the selected graph, commits and
+imports it fresh, then selects another layout in a new package version.
+The admitting graph checks nested layout pins and rejects forged
+geometry. Native leaf functions pin exact types in their signatures and
+record constructors. The C ABI test exchanges a nested network-order
+record after fresh import at O0 and O3. A dependency catalog may contain
+another layout, and selecting it alongside the nested layout rejects
+the combined graph with both paths. A statically pinned source call to
+a dependency also contributes the layouts reached by its callee body.
+The fixture rejects a conflicting layout through that call and rebuilds
+the accepted call after fresh import. The current managed balance-transfer
+proof uses its existing v15 profile.
+[Exact structure layouts](draft/build/server/README.md#exact-structure-layouts)
+
 **Implement.** Start in [the SPG record mappings](draft/src/library/record.rs), [graph loader](draft/src/library/graph.rs), [signature parser](draft/src/library/signature.rs), and [language version registry](draft/src/library/language_version.rs). Encode the proposed declaration payload using exactly the ADR's named fields, ordered types and parent pins, copy policy and optional structure contract. Use the target C ABI layout for every structure in this edition. Compute structural identity from shape, type identity from shape and exact member types within the edition, and declaration identity from exact named payload and dependencies. Derive target layout separately. Include structure bindings in the version selection digest.
 
 Parse authored names against the selected catalog. Canonicalize them to exact structure references in signatures and body source. Supply golden examples for the chosen hash-reference spelling and round-trip it through declaration, field construction, receiver, and nested types. Pin imported type references in the dependency closure. Keep the rules and grammar edition-gated. A canonical declaration cannot include method implementation pins that would introduce a cycle.
@@ -384,6 +400,42 @@ the initial balances in the arithmetic and publication obligations, and
 reports concrete initial and candidate balances for a journal mismatch.
 The C probe exercises both balance and amount bounds at O0 and O3. The
 general CLI uses the runtime-checked transfer above.
+
+The [exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py)
+replays the guarded transfer in v16 with exact host-layout pins for the
+ledger and its nested accounts and journal. The solver checks the
+logical domain roles and records the exact type and layout alongside
+the initial, arithmetic and publication obligations. An independent C
+client runs the verified transfer at O0 and O3 after fresh import.
+Verification presents a concrete staged journal for a wrong credit and
+blocks publication.
+
+The same v16 fixture exercises runtime publication through the exact host
+layouts. A second runtime domain adds a transition that limits the
+destination balance after commit to 75. A transfer of 25 from balances 100
+and 50 commits at the limit. A transfer of 26 commits under the ordinary
+domain and is refused under the limited domain. Both calls stage a matching
+journal credit without activating fault injection. The refused call returns
+the original balances and empty journal. Both optimization levels use a
+freshly imported snapshot and the build preserves its package bytes.
+
+### C11 acceptance evidence
+
+| Gate | Scenario | Evidence |
+| --- | --- | --- |
+| C01–C03 and C08, declaration and layout round trip | Verify and import the seven v16 declarations, retaining signedness, offsets and nested pins. Reject a journal layout selected for an account member. Exercise same-type parent subobjects in the v15 dependent-record fixture. | [Managed layout migration](draft/build/server/tests/managed_layout_migration.py) · [Dependent record fixture](draft/build/server/tests/dependent_record_target.py) |
+| C04, receiver behavior | Qualified and dot calls select the same provider and evaluate an effectful receiver once. Bound methods retain separate receivers, and incompatible exact revisions fail. | [Associated operations fixture](draft/build/server/tests/associated_operations_target.py) |
+| C05, construction proof | An exact record with a known balance passes its invariant. A negative balance yields a concrete state witness and blocks commit. A dynamic initializer requires additional proof. | [Exact construction fixture](draft/build/server/tests/exact_construction_target.py) |
+| C06, observation and write boundaries | A v15 projected call observes staged state at entry. An invalid midpoint blocks publication even when both exits pass. A separate case fails the caller transition while the narrower callee transition passes. In v16, one typed alias writes to a known owned record before a private observer reads it. Separate violations of the enclosing write transition and the component exit transition report the exact before and after states and block publication. | [Projected call fixture](draft/build/server/tests/state_exclusive_call_target.py) · [Merged PR #927](https://github.com/aivibeflow/LLMLang/pull/927) · [Exact private observer fixture](draft/build/server/tests/exact_private_observation_target.py) |
+| C07 and C11, managed publication | The v15 C client exercises static symbolic balances and a bad journal yields a solver witness. An unsupported static update blocks commit. The v16 C client observes the guarded transfer and both runtime rollback paths at O0 and O3. | [Native package suite](draft/build/server/tests/native_build_e2e.py) · [Static region proof fixture](draft/build/server/tests/region_static_proof_target.py) · [Merged PR #931](https://github.com/aivibeflow/LLMLang/pull/931) · [Exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py) |
+
+The layout migration compares declaration metadata with independently
+compiled C geometry. The exact managed transfer exercises actual calls
+across the System V C ABI and checks the published fields. Its guarded
+proof covers the fixed signed balance profile. Runtime compatibility runs
+the declared domain checks on the unsigned transfer's admitted state and
+candidate. Concurrent readers, suspension and broader receiver effects
+have their own gates in C06 and C07.
 
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 

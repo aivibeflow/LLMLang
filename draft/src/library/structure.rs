@@ -155,12 +155,21 @@ pub enum ReceiverMode {
 }
 
 pub fn receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
-    fn owned(kind: &Value) -> Option<&str> {
+    pinned_receiver_type(kind, "struct_impl_hash")
+}
+
+/// Read a receiver pin using the adopting profile's exact structure type.
+pub fn exact_receiver_type(kind: &Value) -> Option<(&str, ReceiverMode)> {
+    pinned_receiver_type(kind, "type_hash")
+}
+
+fn pinned_receiver_type<'a>(kind: &'a Value, key: &str) -> Option<(&'a str, ReceiverMode)> {
+    let owned = |kind: &'a Value| -> Option<&'a str> {
         kind.as_object()
             .filter(|fields| fields.len() == 1)?
-            .get("struct_impl_hash")?
+            .get(key)?
             .as_str()
-    }
+    };
     if let Some(hash) = owned(kind) {
         return Some((hash, ReceiverMode::Owned));
     }
@@ -305,7 +314,7 @@ impl Declaration {
         })
     }
 
-    fn check_copy_policy(
+    pub(crate) fn check_copy_policy(
         &self,
         mut resolve: impl FnMut(&str) -> Result<Self>,
         mut resolve_constant: impl FnMut(&str) -> Result<super::constant::Declaration>,
@@ -342,7 +351,7 @@ impl Declaration {
         Ok(())
     }
 
-    fn check_inherited_field_names(
+    pub(crate) fn check_inherited_field_names(
         &self,
         mut resolve: impl FnMut(&str) -> Result<Self>,
     ) -> Result<()> {
@@ -373,30 +382,12 @@ impl Declaration {
         Ok(())
     }
 
-    pub(crate) fn rows(
-        &self,
-        mut resolve: impl FnMut(&str) -> Result<(String, String)>,
-    ) -> Result<(Value, Value)> {
+    pub(crate) fn record_members(&self) -> Result<Vec<MemberType>> {
         if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
             return Err(invalid("structure name must be qualified"));
         }
-        if let Some(variants) = &self.variants {
-            if !self.fields.is_empty() || !self.parents.is_empty()
-                || self.cleanup.is_some() || self.resource.is_some() || self.contract_hash.is_some()
-            {
-                return Err(invalid("enum requires variants and cannot declare fields, parents, cleanup, resource, or state contracts"));
-            }
-            validate_variants(variants)?;
-            let payloads: Vec<_> = variants.iter().map(|variant| &variant.payload).collect();
-            let identity_hash = hash("llmlang-structure-shape/v1", &json!(["enum", payloads]))?;
-            let type_hash = hash("llmlang-structure-type/v2", &json!([identity_hash, payloads]))?;
-            let declaration = serde_json::to_value(self)?;
-            let struct_impl_hash = hash("llmlang-structure-declaration/v1", &json!([type_hash, declaration]))?;
-            return Ok((
-                json!({"struct_impl_hash": struct_impl_hash, "type_hash": type_hash, "canonical_declaration": declaration}),
-                json!({"type_hash": type_hash, "identity_hash": identity_hash, "aggregate_kind": "enum",
-                    "ordered_member_types": payloads}),
-            ));
+        if self.variants.is_some() {
+            return Err(invalid("expected a record declaration"));
         }
         if let Some(cleanup) = &self.cleanup {
             if !identifier(cleanup) || self.copy_policy != CopyPolicy::Forbidden {
@@ -433,6 +424,44 @@ impl Declaration {
         if self.fields.is_empty() && self.parents.is_empty() {
             return Err(invalid("C representation requires a nonempty record"));
         }
+        let members: Vec<_> = self.parents.iter().map(|parent| {
+            MemberType::Structure { struct_impl_hash: parent.struct_impl_hash.clone() }
+        }).chain(self.fields.iter().map(|field| field.kind.clone())).collect();
+        for member in &members {
+            if let MemberType::Scalar(kind) = member {
+                if super::c_scalar_type(kind).is_none() {
+                    return Err(invalid(format!("unsupported structure field type {kind}")));
+                }
+            }
+        }
+        Ok(members)
+    }
+
+    pub(crate) fn rows(
+        &self,
+        mut resolve: impl FnMut(&str) -> Result<(String, String)>,
+    ) -> Result<(Value, Value)> {
+        if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
+            return Err(invalid("structure name must be qualified"));
+        }
+        if let Some(variants) = &self.variants {
+            if !self.fields.is_empty() || !self.parents.is_empty()
+                || self.cleanup.is_some() || self.resource.is_some() || self.contract_hash.is_some()
+            {
+                return Err(invalid("enum requires variants and cannot declare fields, parents, cleanup, resource, or state contracts"));
+            }
+            validate_variants(variants)?;
+            let payloads: Vec<_> = variants.iter().map(|variant| &variant.payload).collect();
+            let identity_hash = hash("llmlang-structure-shape/v1", &json!(["enum", payloads]))?;
+            let type_hash = hash("llmlang-structure-type/v2", &json!([identity_hash, payloads]))?;
+            let declaration = serde_json::to_value(self)?;
+            let struct_impl_hash = hash("llmlang-structure-declaration/v1", &json!([type_hash, declaration]))?;
+            return Ok((
+                json!({"struct_impl_hash": struct_impl_hash, "type_hash": type_hash, "canonical_declaration": declaration}),
+                json!({"type_hash": type_hash, "identity_hash": identity_hash, "aggregate_kind": "enum",
+                    "ordered_member_types": payloads}),
+            ));
+        }
         let mut structural_member = |hash: &str| -> Result<MemberIdentity> {
             let (identity, ty) = resolve(hash)?;
             Ok(MemberIdentity {
@@ -441,21 +470,10 @@ impl Declaration {
             })
         };
         let mut members = Vec::new();
-        for parent in &self.parents {
-            members.push(structural_member(&parent.struct_impl_hash)?);
-        }
-        for field in &self.fields {
-            members.push(match &field.kind {
-                MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some() => {
-                    MemberIdentity {
-                        shape: json!(kind),
-                        ty: json!(kind),
-                    }
-                }
-                MemberType::Scalar(kind) => {
-                    return Err(invalid(format!("unsupported structure field type {kind}")))
-                }
-                MemberType::Structure { struct_impl_hash } => structural_member(struct_impl_hash)?,
+        for member in self.record_members()? {
+            members.push(match member {
+                MemberType::Scalar(kind) => MemberIdentity { shape: json!(kind), ty: json!(kind) },
+                MemberType::Structure { struct_impl_hash } => structural_member(&struct_impl_hash)?,
                 MemberType::Constant { constant_hash } => MemberIdentity {
                     shape: json!({"constant_hash": constant_hash}),
                     ty: json!({"constant_hash": constant_hash}),
@@ -577,23 +595,7 @@ pub(crate) fn resolve_graph(
                 ));
             }
             if let Some(hash) = &row.contract_hash {
-                let contract = graph
-                    .get("contracts", &[hash])
-                    .ok_or_else(|| invalid(format!("missing structure contract pin {hash}")))?;
-                let Row::Contract(contract) = &contract.object().row else {
-                    unreachable!()
-                };
-                if contract.contract_kind != "structure" {
-                    return Err(invalid(
-                        "structure attachment requires a structure contract",
-                    ));
-                }
-                let signature: super::state_contract::Signature = serde_json::from_value(
-                    contract.state_signature.clone().unwrap_or(Value::Null),
-                )?;
-                signature.check_self(&declaration, &|pin| {
-                    super::state_contract::declaration(graph, pin)
-                })?;
+                super::state_contract::check_structure_attachment(graph, hash, &declaration)?;
             }
             declarations.insert(&row.struct_impl_hash, (row, declaration));
         }

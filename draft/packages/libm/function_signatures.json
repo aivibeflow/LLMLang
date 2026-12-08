@@ -82,6 +82,7 @@
 {"functionSignatureContent":"(destination: WriteBlock<I16,8>, value: Vector<I16,8>) -> Unit","functionSignatureHash":"ebd0588d97d1a16746a918eb9ec1594d4f392150ca74db4875d0c89cba361352"},
 {"functionSignatureContent":"(source: ReadBlock<I32,4>) -> Vector<I32,4>","functionSignatureHash":"edbd9d32c8b3736653a86c1af471211fb5ac083252eaf36f787fd13c209ca21c"},
 {"functionSignatureContent":"(value: F80) -> Option<U64>","functionSignatureHash":"eea31467b665c21be8f7e782cec59cf78d5c4f394c505e3009cdc871653f5855"},
+{"functionSignatureContent":"(unit: F64, state: U64) -> F64","functionSignatureHash":"ef75f07c7214b88d0d541e9645372845d794af95f48d30f9850a9f063a0245ea"},
 {"functionSignatureContent":"(value: F80) -> I32","functionSignatureHash":"f1fd0577aac0416e97796456b1da3084b6c449500d96bf99980ee0fa122a7e7a"},
 {"functionSignatureContent":"(value: U64) -> F64","functionSignatureHash":"f45cd00e2622f26537d1b45d871a5f6e9cebd03ab1f10efca4cc36026eaf1974"},
 {"functionSignatureContent":"(word: U64, index: U8, length: U8) -> U64","functionSignatureHash":"f93166bf603bea0cab95e9f2acaee3761e9ce7e35ee872c7c90244a8137fcea0"},

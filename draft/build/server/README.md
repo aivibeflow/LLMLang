@@ -235,9 +235,16 @@ for a required interface produces `MissingImplementation`. The compiler emits
 only the functions reachable from the selected public bindings. For native
 programs, the bound interface `<package>.main` selects an executable with
 `main() -> ExitStatus` or `main(args: LaunchArgs) -> ExitStatus`. Launch
-arguments retain their original Unix bytes. The native backend covers the
-built-in library, native syscall package, and native examples. Supported
-interface-only packages produce a Rust `rlib`.
+arguments retain their original Unix bytes. Supported interface-only
+packages produce a Rust `rlib`.
+
+Pass `runtime_profile: "independent"`
+to require a freestanding executable. The build returns `UnsupportedProfile`
+when the resolved program needs hosted facilities such as LLMLang OS
+threads or POSIX thread adapters, or the requested artifact is a shared
+library. With the default `runtime_profile: "auto"`, the backend selects
+the runtime from the reachable functions. The independent profile
+currently initializes only the launching OS thread's TLS.
 
 ### Callable and record declarations
 
@@ -349,6 +356,71 @@ for compatible rules or a set of conflicting rule hashes. A timeout or
 unknown result blocks commit. Runtime compatibility is recorded as
 deferred, and disabled compatibility is recorded as disabled. Each
 individual rule remains due wherever it applies.
+
+### Exact structure layouts
+
+Edition `2.5.9.1.1` uses the v16 repository profile for structural
+packages. Use the existing `put_structure` operation to declare the
+logical record. Then use `put_structure_layout` with its exact
+`structure` reference and `target_abi_profile` set to
+`{"abi":"linux-x86_64-sysv","version":1}`. For example, the
+`fields` array can contain `{"name":"port","options":[{"byte_order":"net"}]}`.
+For an inline component, its option is
+`{"layout_hash":{"local":"component_layout"}}`. Omitting scalar
+options uses host order. The server checks unique field and option names
+and computes the geometry and canonical layout hash.
+
+`put_structure_type` takes the exact `layout` reference.
+`bind_structure_type` selects that type with `chosen_type`, the qualified
+record `name`, and the same `target_abi_profile`. Supply `expected_type`
+as null for an initial selection or the prior exact type hash when
+changing the selection. A local reference can refer to an operation
+later in the same change set. Verification and commit admit the graph
+and publish its typed rows. Reopening an imported workspace shows the
+selected type in `structure_bindings`.
+
+`put_state_contract` also accepts logical declarations in this edition.
+Attach a structure contract with a `self` view through `put_structure`.
+Exact domain role shapes use `struct_impl_hash` to refer to a logical
+declaration, including when a predicate traverses an inline component.
+Verification checks static invariant compatibility for each contract and
+across embedded structures. The declaration and its transition rules survive
+fresh import. Native state transitions and managed regions still require
+the adopting execution model.
+
+In the Linux x86-64 System V native profile, use
+`Structure<package.Record>` in a target-specific signature and
+`record::package::Record` for source construction. The server pins
+the selected type in both places. The checked native profile supports
+copyable records, fixed-width integer and Boolean values, named
+construction, nested reads and scalar stores through an exclusive
+record parameter. Ordinary field references, type mismatches, and
+functions requiring cleanup or callable proofs are rejected.
+On export, a record borrow uses a C pointer and retains
+the selected layout. Valid C calls must supply live, correctly owned
+storage for the duration of a borrow.
+
+A parameterless factory can return one complete record literal with
+attached structure invariants. Complete inline record literals supply the
+logical values for each component and the enclosing record. Verification
+checks each invariant at construction, recording the containing and
+component type and layout pins at the exact component path.
+The build rechecks this evidence before emission and encodes the fields
+according to the selected layout. Computational initializers, stateful
+receivers, and mutation of contracted fields require additional proof.
+
+Use `call("implementation_hash", "required_contract_hash", ...)` to
+call a synchronous source provider selected by a public Linux x86-64
+binding in the caller's catalog, including pinned dependencies.
+The required and provided contracts must be identical and empty.
+Arguments can be scalars or owned copyable records. The derived call
+obligation commits to the selected interface, version and target binding.
+
+Verification and native lowering check selected layouts and their
+inline dependencies for conflicts, including layouts reached only in
+a callee body. The native MCP fixture rebuilds imported packages at O0
+and O3. An independent C client checks the network-order bytes and
+calls an export whose provider constructs a record in a pinned dependency.
 
 ### Qualified structure operations
 
@@ -913,6 +985,37 @@ a sibling after a yield, a parked frame, repeated requests and a normal
 return during cancellation. Scoped join handles and suspending cleanup
 remain pending.
 
+The [serialized execution fixture](tests/serialized_executor_target.py)
+drives the pair from an ordinary LLMLang entry point. It records
+disjoint authored execution intervals, a peer run while a sleeper is
+pending, and either the sleeper's resumption or cleanup after
+cancellation. Each task checks the driver's Linux thread ID through
+`syscalls::gettid`.
+
+### Local semaphores
+
+Publish the hosted builtin with `--host-threads --local-condition`, then
+pass the reported version to `local_semaphore_package.py --builtin-version`.
+Pin the resulting `local_semaphore` package in the consumer.
+
+`local_semaphore::new(initial)` takes a `U32` permit count and returns a
+condition handle for tasks on one local executor. Use the semaphore
+operations for all accesses to that handle. `acquire` waits for a permit
+and takes it under the condition's lock. `try_acquire` checks the same
+count without waiting for a permit. Both return `false` on a closed handle.
+After a successful acquisition, the caller owns the permit and releases it
+when its work settles.
+`release` adds one permit and wakes one waiter. It returns `false` on a
+closed handle or at the `U32` limit. `close` discards available permits and
+wakes pending acquirers. Only the first close returns `true`.
+
+The [MCP fixture](tests/local_semaphore_target.py) cancels a registered
+waiter before and after notification. A competing task takes the only
+published permit after cancellation cleanup. In the control without
+cancellation, the original waiter takes the permit. A native build
+refuses moving a computation that borrows a local semaphore to another
+worker.
+
 ### Pinned stackful tasks
 
 Publish the Linux x86-64 hosted builtin with `atomic_builtins.py
@@ -945,6 +1048,39 @@ Frame destructors see the fiber's own errno on the owning thread. The
 dispatcher releases the task context and guarded stack before publishing
 its outcome in `Option<TaskPairOutcomeI64>`.
 
+A pinned driver can borrow one local completion view with an entry of the
+form `|| package::entry(&view)`. The exact provider takes one
+`TaskCompletionRef` and returns `I64` with `effects(suspends)`. The driver
+keeps the borrow scoped until the fiber settles. Movable entries keep the
+zero-argument form.
+
+`builtin::task_fiber_wait_completion_for(completion, timeout_ms, force_ready_yield)`
+uses the same readiness registration and monotonic deadline as a stackless
+wait. `Ready` wins over `TimedOut` when both are observed together. A
+pending cancellation returns `Cancelled` to the calling fiber, which can
+take its explicit cancellation exit. `Unavailable` covers an inactive or
+foreign fiber context, a movable fiber, or an active task-local borrow.
+The forced-ready option yields once and rechecks before returning. The
+completion view never takes the target's result.
+
+Add `--stackful-timer` to the pinned builtin publisher to enable
+`builtin::task_fiber_sleep_for(duration_ms)`. This suspending operation
+is available in pinned and movable fibers. It starts a monotonic
+millisecond deadline and returns `true` after it expires. Zero can
+complete in the current interval. A pending cancellation returns `false`,
+including after an early wake. An inactive fiber, foreign frame, or live
+task-local borrow also returns `false`. The existing pinned profile
+version remains available without the timer option.
+
+Add `--mixed-movable-fiber` to publish
+`builtin::task_run_movable_fiber_with_peer_i64(|| package::entry(), computation)`.
+The driver takes a checked zero-argument movable entry and a transferable
+stackless computation. It joins both on the two OS workers of one executor and
+returns the fiber's value in `first` and the peer's value in `second`. Each task
+can request its own handoff and keeps its own task-local state after resumption.
+The driver has no cancellation handle. Use `--stackless-handoff` when the peer
+needs to call `builtin::task_switch_worker()`.
+
 A synchronous function can run a movable entry with
 `builtin::task_run_movable_fiber_i64(|| package::entry())`.
 After switching to the destination with `builtin::task_fiber_switch_worker()`,
@@ -954,14 +1090,16 @@ frames admit scalar parameters and results, scalar locals and calls to
 explicitly movable direct providers. A frame can also call a directly
 bound `safe (value: I64) -> I64` provider whose whole body
 returns its parameter as `{ return value; }`.
-Before a call that may park the fiber, an unlabeled
-nested block of the form `{ let borrowed = &value; *borrowed }` may read
-an existing scalar through a shared reference. A mutable reference in
-`{ let borrowed = &mut value; *borrowed = replacement; *borrowed }`
-can write one scalar literal or copy one scalar local. Only the copied
-value leaves either block. The exact `builtin::task_fiber_cancel_current()` may
-precede this block because it either exits the frame or continues without
-parking. Other calls conservatively end the allowed prefix.
+Within the scalar profile, a shared reference to a local can be read with
+`*borrowed`. An exclusive reference can also assign through `*borrowed`.
+The checker follows these uses across statements and nested blocks. Both
+arms of an `if` start with the state after its condition. A use after the
+join requires that neither arm has crossed a potential suspension. This
+lets a reference have its last use before a park even when the binding
+remains in scope. Calls and compound assignments conservatively end the
+availability of existing borrows. References cannot escape through a
+result, alias, or argument. Resource owners, borrowed descriptors, and
+offload receipts keep their separate restrictions.
 `builtin::task_fiber_switch_worker()`
 hands the same stack to the shared movable-task dispatcher. The stack
 resumes on one validated destination OS thread, and the checkpoint
@@ -1272,9 +1410,16 @@ The server extracts one straight-line `thread_run_scoped_i64` call over
 separately declared local `I64` atomic cells for an ordinary result
 guarantee, with at most six atomic events in the two threads. It checks
 named loads, literal stores, fetch-add with a literal delta, strong and
-weak compare exchange with literal operands, standalone release and
-acquire fences, the child's checked result arithmetic, and the declared
-start-failure value. The fetch-add orders in this profile are Relaxed,
+weak compare exchange with literal operands, standalone fences,
+checked result arithmetic, and the declared start-failure value. The
+successful result may also use one named I64 observation copied to a
+caller-owned scalar as the parent closure's last statement. The worker
+must return a named observation in this form. The SC order covers SC
+atomics and fences, including the coherence constraints that connect
+them through weaker atomic operations. The
+[store-buffering fixture](tests/host_threads_target.py) compares exact
+outcome sets and selected witnesses with the Python reference model.
+The fetch-add orders in this profile are Relaxed,
 Acquire, Release, AcqRel, and SeqCst. A fetch-add wraps at 64 bits. Its
 named result observes the immediately preceding write in modification
 order. A successful comparison adds one RMW to modification order. Its

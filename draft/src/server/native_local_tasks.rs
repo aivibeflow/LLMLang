@@ -362,6 +362,14 @@ mod __llmlang_local_tasks {
         task: usize,
     }
 
+    #[derive(Debug, Eq, PartialEq)]
+    pub enum FiberCompletionWaitOutcome {
+        Ready,
+        TimedOut,
+        Cancelled,
+        Unavailable,
+    }
+
     pub struct TaskCancel {
         requested: Cell<bool>,
         target: OnceCell<TaskCompletion>,
@@ -467,6 +475,15 @@ mod __llmlang_local_tasks {
             // A re-poll replaces the old dispatch generation after an unrelated wake.
             state.timers.insert((self.expires, timer), interval);
         }
+
+        fn poll(&mut self) -> Poll<()> {
+            if Instant::now() >= self.expires {
+                Poll::Ready(())
+            } else {
+                self.arm();
+                Poll::Pending
+            }
+        }
     }
 
     impl Drop for TaskDeadline {
@@ -564,15 +581,7 @@ mod __llmlang_local_tasks {
 
     pub async fn task_sleep_for(duration_ms: u32) {
         let mut deadline = TaskDeadline::after(duration_ms);
-        poll_fn(|_| {
-            if Instant::now() >= deadline.expires {
-                Poll::Ready(())
-            } else {
-                deadline.arm();
-                Poll::Pending
-            }
-        })
-        .await;
+        poll_fn(|_| deadline.poll()).await;
     }
 
     #[derive(Debug, Eq, PartialEq)]
@@ -1896,6 +1905,73 @@ mod __llmlang_local_tasks {
         }
 
         #[inline(never)]
+        pub fn task_fiber_sleep_for(duration_ms: u32) -> bool {
+            let switch = ACTIVE_FIBER.get();
+            let Some(context) = ACTIVE_TASK.get() else { return false };
+            if switch.is_null() || FOREIGN.get() || task_has_local_borrow(unsafe { context.as_ref() }) {
+                return false;
+            }
+
+            let mut deadline = TaskDeadline::after(duration_ms);
+            loop {
+                if task_current_cancel_requested() == Some(true) {
+                    return false;
+                }
+                if deadline.poll().is_ready() {
+                    return true;
+                }
+                unsafe { park(switch) };
+            }
+        }
+
+        pub fn task_fiber_wait_completion_for(
+            completion: &TaskCompletion,
+            timeout_ms: u32,
+            mut force_ready_yield: bool,
+        ) -> FiberCompletionWaitOutcome {
+            use FiberCompletionWaitOutcome::{Cancelled, Ready, TimedOut, Unavailable};
+
+            let switch = ACTIVE_FIBER.get();
+            let Some(context) = ACTIVE_TASK.get() else { return Unavailable };
+            if switch.is_null() || FOREIGN.get() || unsafe { context.as_ref() }.placement.get() != Placement::Local
+                || task_has_local_borrow(unsafe { context.as_ref() })
+            {
+                return Unavailable;
+            }
+            let mut wait = CompletionWait {
+                completion,
+                registration: None,
+                deadline: Some(TaskDeadline::after(timeout_ms)),
+            };
+            loop {
+                if task_current_cancel_requested() == Some(true) {
+                    return Cancelled;
+                }
+                let disposition = {
+                    let waker = unsafe { (*switch).waker.as_ref() }.expect("active fiber waker");
+                    wait.poll(&Context::from_waker(waker), Instant::now)
+                };
+                match disposition {
+                    Poll::Pending => unsafe { park(switch) },
+                    Poll::Ready(true) if std::mem::take(&mut force_ready_yield) => {
+                        if !task_fiber_yield() {
+                            return Unavailable;
+                        }
+                    }
+                    Poll::Ready(ready) => {
+                        return if task_current_cancel_requested() == Some(true) {
+                            Cancelled
+                        } else if ready {
+                            Ready
+                        } else {
+                            TimedOut
+                        };
+                    }
+                }
+            }
+        }
+
+        #[inline(never)]
         pub fn task_fiber_cancel_current() -> bool {
             active_cancel_request() == Some(true)
         }
@@ -2043,6 +2119,30 @@ mod __llmlang_local_tasks {
                 true,
                 None,
             ).map(|[value]| value.expect("checked movable fiber has no cancellation exit"))
+        }
+
+        /// Drive a movable fiber and a stackless peer on the same two workers.
+        ///
+        /// # Safety
+        ///
+        /// The entry must have a checked movable call chain and exit through ordinary frame returns.
+        pub unsafe fn task_run_movable_fiber_with_peer_i64<'a>(
+            entry: impl FnOnce() -> Option<i64> + Send + 'static,
+            peer: impl Future<Output = i64> + Send + 'a,
+        ) -> Option<TaskPairI64> {
+            let [second, first] = run_movable(
+                || Some([
+                    MovableTask::new(async move { Some(peer.await) }),
+                    MovableTask::new(MovableFiber(Fiber::new(entry).ok()?)),
+                ]),
+                Some(|| Stack::check_target().is_ok()),
+                true,
+                None,
+            )?;
+            Some(TaskPairI64 {
+                first: first.expect("checked movable fiber has no cancellation exit"),
+                second: second.expect("stackless peer produces a value"),
+            })
         }
 
         /// The checked entry can return `None` after acknowledging a request following handoff.
@@ -2238,15 +2338,84 @@ mod __llmlang_local_tasks {
                 Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
             ], task_completion(first_control)))
         }
+
+        #[cfg(test)]
+        #[test]
+        fn pinned_fiber_completion_wait_observes_deadline_readiness_and_forced_yield() {
+            use FiberCompletionWaitOutcome::{Ready, TimedOut};
+
+            fn generation() -> u64 {
+                let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                context.queue.state.lock().unwrap().slots[context.task].generation
+            }
+
+            let fiber = task_cancel_new();
+            let peer = task_cancel_new();
+            let result = task_run_cancellable_fiber_pair_i64(
+                &fiber,
+                || {
+                    let completion = task_completion(&peer).unwrap();
+                    let first = generation();
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 0, true), TimedOut);
+                    assert_eq!(generation(), first);
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 5000, false), Ready);
+                    assert_eq!(generation(), first + 1);
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 0, true), Ready);
+                    assert_eq!(generation(), first + 2);
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 0, false), Ready);
+                    assert_eq!(generation(), first + 2);
+                    assert!(completion.queue.state.lock().unwrap().timers.is_empty());
+                    Some(7)
+                },
+                &peer,
+                async {
+                    let completion = task_completion(&peer).unwrap();
+                    let state = completion.queue.state.lock().unwrap();
+                    assert_eq!(state.slots[completion.task].completion_waiters.len(), 1);
+                    assert_eq!(state.timers.len(), 1);
+                    11
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(7), second: Some(11) }));
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn cancelling_pinned_completion_wait_keeps_the_target_result() {
+            let fiber = task_cancel_new();
+            let peer = task_cancel_new();
+            let result = task_run_cancellable_fiber_pair_i64(
+                &fiber,
+                || {
+                    let completion = task_completion(&peer).unwrap();
+                    assert_eq!(task_fiber_wait_completion_for(&completion, 5000, false),
+                        FiberCompletionWaitOutcome::Cancelled);
+                    let state = completion.queue.state.lock().unwrap();
+                    assert!(state.timers.is_empty());
+                    assert!(state.slots[completion.task].completion_waiters.is_empty());
+                    drop(state);
+                    assert!(task_fiber_cancel_current());
+                    None
+                },
+                &peer,
+                async {
+                    assert!(task_cancel(&fiber));
+                    43
+                },
+            );
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(43) }));
+        }
     }
 
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,
-        task_fiber_wait_cancel_forced, task_fiber_yield, task_fiber_offload_with_errno_i64,
+        task_fiber_wait_cancel_forced, task_fiber_wait_completion_for, task_fiber_yield,
+        task_fiber_offload_with_errno_i64, task_fiber_sleep_for,
         task_fiber_switch_worker, task_fiber_return_worker, task_run_cancellable_fiber_pair_i64,
         task_request_movable_fiber_cancel, task_request_movable_fiber_cancel_after_return,
         task_run_cancellable_movable_fiber_i64,
         task_run_cancellable_movable_fiber_pair_i64, task_run_fiber_pair_i64, task_run_movable_fiber_i64,
+        task_run_movable_fiber_with_peer_i64,
         MovableFiberCancel, MovableFiberCancelRequest};
 
     pub async fn task_yield() {
@@ -2656,6 +2825,91 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn movable_peer_runs_on_destination_before_deep_fiber_resumes() {
+            thread_local! {
+                static WORKER_VALUE: Cell<i64> = const { Cell::new(0) };
+            }
+
+            #[inline(never)]
+            fn worker_value() -> i64 {
+                WORKER_VALUE.with(Cell::get)
+            }
+
+            #[inline(never)]
+            fn descend(
+                depth: i64,
+                source: std::thread::ThreadId,
+                arrival: &Mutex<Option<(std::thread::ThreadId, usize)>>,
+            ) -> i64 {
+                let mut value = depth;
+                let address = std::ptr::from_mut(std::hint::black_box(&mut value)).addr();
+                let result = if depth != 0 {
+                    descend(depth - 1, source, arrival)
+                } else {
+                    assert_eq!(std::thread::current().id(), source);
+                    assert_eq!(worker_value(), 11);
+                    let errno = current_errno().unwrap();
+                    assert_eq!(unsafe { errno.replace(37) }, 0);
+                    let local = fiber_local_with_i64(|slot| {
+                        assert_eq!(*slot, 0);
+                        *slot = 43;
+                        std::ptr::from_mut(slot).addr()
+                    }).unwrap();
+                    assert!(task_fiber_switch_worker());
+                    let destination = std::thread::current().id();
+                    assert_ne!(destination, source);
+                    let (peer_worker, peer_errno) = arrival.lock().unwrap().expect("peer arrived first");
+                    assert_eq!(destination, peer_worker);
+                    assert_ne!(errno.addr(), peer_errno);
+                    assert_eq!(worker_value(), 77);
+                    assert_eq!(current_errno(), Some(errno));
+                    assert_eq!(unsafe { *errno }, 37);
+                    assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                        Ok((local, 43)));
+                    7
+                };
+                assert_eq!(std::ptr::from_mut(std::hint::black_box(&mut value)).addr(), address);
+                result + value
+            }
+
+            let source = std::thread::current().id();
+            WORKER_VALUE.with(|value| value.set(11));
+            let arrival = Arc::new(Mutex::new(None));
+            let fiber_arrival = Arc::clone(&arrival);
+            let result = unsafe { task_run_movable_fiber_with_peer_i64(
+                move || Some(descend(4, source, &fiber_arrival)),
+                async move {
+                    assert_eq!(std::thread::current().id(), source);
+                    assert_eq!(worker_value(), 11);
+                    let errno = {
+                        let errno = current_errno().unwrap();
+                        assert_eq!(errno.replace(23), 0);
+                        errno.addr()
+                    };
+                    fiber_local_with_i64(|slot| {
+                        assert_eq!(*slot, 0);
+                        *slot = 53;
+                    }).unwrap();
+                    assert!(task_switch_worker().await);
+                    let destination = std::thread::current().id();
+                    assert_ne!(destination, source);
+                    assert_eq!(worker_value(), 0);
+                    let observed_errno = current_errno().unwrap();
+                    assert_eq!(observed_errno.addr(), errno);
+                    assert_eq!(*observed_errno, 23);
+                    assert_eq!(fiber_local_with_i64(|slot| *slot), Ok(53));
+                    WORKER_VALUE.with(|value| value.set(77));
+                    *arrival.lock().unwrap() = Some((destination, errno));
+                    31
+                },
+            ) };
+            assert_eq!(result, Some(TaskPairI64 { first: 17, second: 31 }));
+            assert_eq!(worker_value(), 11);
+            assert_eq!(current_errno(), None);
+        }
 
         #[test]
         fn movable_child_publishes_one_result_after_cleanup_and_a_cancelled_receipt() {
@@ -3313,6 +3567,93 @@ mod __llmlang_local_tasks {
 
         #[cfg(llmlang_stackful)]
         #[test]
+        fn pinned_fiber_sleep_checks_context_and_waits_for_the_deadline() {
+            assert!(!task_fiber_sleep_for(0));
+            let owner = std::thread::current().id();
+            let result = task_run_fiber_pair_i64(|| {
+                let foreign = enter_foreign();
+                assert!(!task_fiber_sleep_for(0));
+                drop(foreign);
+                assert_eq!(fiber_local_with_i64(|_| task_fiber_sleep_for(0)), Ok(false));
+                assert!(task_fiber_sleep_for(0));
+                let start = Instant::now();
+                assert!(task_fiber_sleep_for(2));
+                assert!(start.elapsed() >= Duration::from_millis(2));
+                assert_eq!(std::thread::current().id(), owner);
+                let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
+                assert!(context.queue.state.lock().unwrap().timers.is_empty());
+                Some(13)
+            }, async { 17 });
+            assert_eq!(result, Some(TaskPairI64 { first: 13, second: 17 }));
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn cancelled_movable_sleep_rechecks_an_early_wake_and_removes_its_timer() {
+            fn armed_timer(view: &TaskCompletion, after: u64) -> ((Instant, u64), Interval) {
+                let limit = Instant::now() + Duration::from_secs(5);
+                loop {
+                    let state = view.queue.state.lock().unwrap();
+                    let slot = &state.slots[view.task];
+                    assert_ne!(slot.execution, Execution::Terminal, "fiber sleep returned before cancellation");
+                    if slot.execution == Execution::Waiting && slot.generation > after {
+                        assert!(slot.worker == Worker::Destination);
+                        assert_eq!(state.timers.len(), 1);
+                        let (&key, &interval) = state.timers.iter().next().unwrap();
+                        assert_eq!(interval, slot.interval(view.task));
+                        return (key, interval);
+                    }
+                    drop(state);
+                    assert!(Instant::now() < limit, "destination did not park with its timer armed");
+                    std::thread::yield_now();
+                }
+            }
+
+            let source = std::thread::current().id();
+            let control = Arc::new(MovableFiberCancel::default());
+            let (arrived, destination_arrived) = mpsc::sync_channel(0);
+            std::thread::scope(|scope| {
+                let requester_control = Arc::clone(&control);
+                let requester = scope.spawn(move || {
+                    destination_arrived.recv_timeout(Duration::from_secs(5)).unwrap();
+                    let view = requester_control.completion().unwrap();
+                    let (key, interval) = armed_timer(&view, 0);
+                    assert!(view.queue.state.lock().unwrap().wake(interval));
+                    view.queue.changed.notify_all();
+                    let (rearmed, _) = armed_timer(&view, interval.generation);
+                    assert_eq!(rearmed, key);
+                    assert!(requester_control.request_after_handoff());
+                });
+                let entry_control = Arc::clone(&control);
+                let entry = move || {
+                    let view = entry_control.completion().unwrap();
+                    let errno = current_errno().unwrap();
+                    unsafe { *errno = 47 };
+                    assert!(task_fiber_switch_worker());
+                    let destination = std::thread::current().id();
+                    assert_ne!(destination, source);
+                    arrived.send(()).unwrap();
+                    assert!(!task_fiber_sleep_for(u32::MAX));
+                    assert_eq!(std::thread::current().id(), destination);
+                    assert_eq!(current_errno(), Some(errno));
+                    assert_eq!(unsafe { *errno }, 47);
+                    assert!(!task_fiber_sleep_for(0));
+                    assert!(view.queue.state.lock().unwrap().timers.is_empty());
+                    assert!(!task_completion_is_ready(&view));
+                    assert!(task_fiber_cancel_current());
+                    None
+                };
+                let outcome = unsafe { task_run_cancellable_movable_fiber_i64(&control, entry) };
+                requester.join().unwrap();
+                assert_eq!(outcome, Some(None));
+            });
+            let view = control.completion().unwrap();
+            assert!(task_completion_is_ready(&view));
+            assert!(view.queue.state.lock().unwrap().timers.is_empty());
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
         fn cancelled_movable_fiber_releases_its_frames_before_the_ready_view() {
             type Drops = Mutex<Vec<(u8, std::thread::ThreadId)>>;
 
@@ -3760,6 +4101,69 @@ mod __llmlang_local_tasks {
             assert_eq!(result, Some(7));
             assert_eq!(dropped.load(Ordering::Relaxed), 2);
             assert_eq!(task_run_movable_scope_i64(|_| 11), Some(11));
+        }
+
+        #[test]
+        fn movable_scope_admission_races_cancel_and_join_without_losing_owned_frames() {
+            use std::sync::atomic::{AtomicU8, Ordering::Relaxed};
+            use std::sync::Barrier;
+
+            #[derive(Default)]
+            struct Trace {
+                polls: AtomicU8,
+                task_drops: AtomicU8,
+                producer_drops: AtomicU8,
+            }
+
+            struct Frame(Arc<Trace>);
+
+            impl Drop for Frame {
+                fn drop(&mut self) {
+                    let drops = if current_errno().is_some() {
+                        &self.0.task_drops
+                    } else {
+                        &self.0.producer_drops
+                    };
+                    drops.fetch_add(1, Relaxed);
+                }
+            }
+
+            let submissions = (0..32).map(|_| Arc::new(Trace::default())).collect::<Vec<_>>();
+            let start = Barrier::new(3);
+            let admitted = task_run_movable_scope_i64(|scope| {
+                std::thread::scope(|producers| {
+                    let submit = |batch: &[Arc<Trace>]| {
+                        start.wait();
+                        batch.iter().map(|trace| {
+                            let frame = Frame(Arc::clone(trace));
+                            task_submit_movable_i64(scope, async move {
+                                frame.0.polls.fetch_add(1, Relaxed);
+                                assert!(task_run_movable_scope_i64(|_| panic!("reentrant executor")).is_none());
+                                task_switch_worker().await;
+                                drop(frame);
+                                1
+                            })
+                        }).collect::<Vec<_>>()
+                    };
+                    let (first, second) = submissions.split_at(submissions.len() / 2);
+                    let first = producers.spawn(move || submit(first));
+                    let second = producers.spawn(move || submit(second));
+                    start.wait();
+                    assert!(task_cancel_movable_scope(scope));
+                    assert!(!task_cancel_movable_scope(scope));
+                    let admitted = first.join().unwrap().into_iter().chain(second.join().unwrap());
+                    for (trace, accepted) in submissions.iter().zip(admitted) {
+                        assert_eq!(trace.producer_drops.load(Relaxed), u8::from(!accepted));
+                    }
+                });
+                7
+            });
+            assert_eq!(admitted, Some(7));
+            for trace in &submissions {
+                let task_drops = trace.task_drops.load(Relaxed);
+                assert_eq!(trace.producer_drops.load(Relaxed) + task_drops, 1);
+                assert!(trace.polls.load(Relaxed) <= task_drops);
+            }
         }
 
         #[test]

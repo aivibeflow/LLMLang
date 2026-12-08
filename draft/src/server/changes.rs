@@ -4,6 +4,9 @@ use llmlang_spg::{
     authored_constant_names, authored_structure_names, content_hash,
     parse_authored_function_signature_with_constants, Package,
 };
+use llmlang_spg::structure_layout::{
+    admit_exact_structure_rows, exact_declaration_row, ByteOrder, ExactLayout, TargetAbiProfile,
+};
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use serde::{Deserialize, Serialize};
@@ -40,6 +43,8 @@ enum Table {
     Functions,
     Interfaces,
     Structures,
+    StructureLayouts,
+    StructureTypes,
 }
 
 impl Table {
@@ -50,6 +55,8 @@ impl Table {
             Self::Functions => "functions",
             Self::Interfaces => "interfaces",
             Self::Structures => "structures",
+            Self::StructureLayouts => "structure_layouts",
+            Self::StructureTypes => "structure_types",
         }
     }
 }
@@ -62,6 +69,20 @@ struct Rule {
     error_label: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     predicate: Option<Value>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LayoutField {
+    name: String,
+    options: Vec<LayoutOption>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum LayoutOption {
+    ByteOrder { byte_order: ByteOrder },
+    Nested { layout_hash: Reference },
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
@@ -159,6 +180,24 @@ enum Operation {
         resource: Option<llmlang_spg::structure::Resource>,
         contract_hash: Option<Reference>,
     },
+    PutStructureLayout {
+        id: String,
+        structure: Reference,
+        target_abi_profile: TargetAbiProfile,
+        #[serde(default)]
+        fields: Vec<LayoutField>,
+    },
+    PutStructureType {
+        id: String,
+        layout: Reference,
+    },
+    BindStructureType {
+        name: String,
+        target_abi_profile: TargetAbiProfile,
+        chosen_type: Reference,
+        #[serde(deserialize_with = "Deserialize::deserialize")]
+        expected_type: Option<String>,
+    },
     BindStructure {
         name: String,
         structure: Reference,
@@ -217,6 +256,7 @@ type ConstantCatalog = BTreeMap<String, Vec<Reference>>;
 struct AuthoringCatalog {
     structures: StructureCatalog,
     constants: ConstantCatalog,
+    exact_layouts: bool,
 }
 
 fn invalid(message: impl Into<String>) -> ServerError {
@@ -354,7 +394,7 @@ pub(super) fn interface_identity(name: &str, public: &str) -> Result<String> {
     )
 }
 
-fn version_identity(version: &str) -> Result<String> {
+pub(super) fn version_identity(version: &str) -> Result<String> {
     hash("llmlang-server-version-v1", &json!({"version": version}))
 }
 
@@ -363,14 +403,16 @@ pub(super) fn binding_identity(package: &Package, version_hash: &str) -> Result<
         .values()
         .filter(|row| row["version_hash"] == version_hash)
         .collect();
-    if structure_edition(package) {
+    let exact = exact_layout_edition(package);
+    if structure_edition(package) || exact {
         let structures: Vec<_> = package.tables["structure_bindings"].values()
             .filter(|row| row["version_hash"] == version_hash)
             .collect();
         let native_exports: Vec<_> = package.tables["exports"].values()
             .filter(|row| row["version_hash"] == version_hash).collect();
-        if !native_exports.is_empty() {
-            return hash("llmlang-server-bindings-v5", &json!({
+        if exact || !native_exports.is_empty() {
+            let domain = if exact { "llmlang-server-bindings-v6" } else { "llmlang-server-bindings-v5" };
+            return hash(domain, &json!({
                 "bindings": rows, "structure_bindings": structures,
                 "exports": native_exports,
             }));
@@ -382,6 +424,10 @@ pub(super) fn binding_identity(package: &Package, version_hash: &str) -> Result<
 
 fn structure_edition(package: &Package) -> bool {
     package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+}
+
+fn exact_layout_edition(package: &Package) -> bool {
+    package.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
 }
 
 fn check_expected<T: PartialEq + std::fmt::Debug>(
@@ -473,6 +519,14 @@ fn structure_selections(package: &Package) -> Result<StructureSelections> {
                 return Err(conflict(format!("duplicate structure selection {name}")));
             }
         }
+    } else if exact_layout_edition(package) {
+        for binding in package.tables["structure_bindings"].values() {
+            let name = string(binding, "structure_name")?.to_owned();
+            let key = (name.clone(), "x86_64".into(), "linux".into());
+            if selections.insert(key, string(binding, "type_hash")?.into()).is_some() {
+                return Err(conflict(format!("duplicate exact structure selection {name}")));
+            }
+        }
     }
     Ok(selections)
 }
@@ -491,15 +545,21 @@ fn authoring_catalog(
             Operation::UnbindStructure { name, arch, os, .. } => {
                 local.remove(&(name.clone(), arch.clone(), os.clone()));
             }
+            Operation::BindStructureType { name, chosen_type, .. } => {
+                local.insert((name.clone(), "x86_64".into(), "linux".into()), chosen_type.clone());
+            }
             _ => {}
         }
     }
     let mut catalog = StructureCatalog::new();
     for tables in dependencies {
         for binding in tables["structure_bindings"].values() {
-            let name = string(binding, "name")?;
-            let hash = string(binding, "struct_impl_hash")?;
-            let (arch, os) = llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?;
+            let (name, hash, (arch, os)) = if exact_layout_edition(package) {
+                (string(binding, "structure_name")?, string(binding, "type_hash")?, ("x86_64", "linux"))
+            } else {
+                (string(binding, "name")?, string(binding, "struct_impl_hash")?,
+                 llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?)
+            };
             let bindings = catalog.entry((name.into(), arch.into(), os.into())).or_default();
             let reference = Reference::Hash(hash.into());
             if !bindings.contains(&reference) {
@@ -530,7 +590,7 @@ fn authoring_catalog(
             constants.insert(name.clone(), vec![Reference::Local { local: id.clone() }]);
         }
     }
-    Ok(AuthoringCatalog { structures: catalog, constants })
+    Ok(AuthoringCatalog { structures: catalog, constants, exact_layouts: exact_layout_edition(package) })
 }
 
 fn selected_constant<'a>(catalog: &'a ConstantCatalog, name: &str) -> Result<Option<&'a Reference>> {
@@ -715,6 +775,8 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
         Operation::PutFunction { id, .. } => Some((id, Table::Functions)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
         Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
+        Operation::PutStructureLayout { id, .. } => Some((id, Table::StructureLayouts)),
+        Operation::PutStructureType { id, .. } => Some((id, Table::StructureTypes)),
         Operation::PutConstant { id, .. } | Operation::PutEnum { id, .. } => Some((id, Table::Constants)),
         _ => None,
     }
@@ -793,16 +855,17 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog)
             os,
             ..
         } => {
+            let table = if catalog.exact_layouts { Table::StructureTypes } else { Table::Structures };
             push(provided_contract, Table::Contracts, &mut refs);
             for name in authored_structure_names(signature).map_err(crate::validation)? {
-                push(selected_structure(&catalog.structures, &name, (arch, os))?, Table::Structures, &mut refs);
+                push(selected_structure(&catalog.structures, &name, (arch, os))?, table, &mut refs);
             }
             for name in authored_constant_names(signature).map_err(crate::validation)? {
                 push(required_constant(&catalog.constants, &name)?, Table::Constants, &mut refs);
             }
             if let Some(source) = canonical_body.as_str() {
                 for name in native_record::authored_names(source)? {
-                    push(selected_structure(&catalog.structures, &name, (arch, os))?, Table::Structures, &mut refs);
+                    push(selected_structure(&catalog.structures, &name, (arch, os))?, table, &mut refs);
                 }
                 visit_authored_constants(source, &catalog.constants, &mut |reference| {
                     push(reference, Table::Constants, &mut refs);
@@ -823,6 +886,17 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog)
                 pins(entry, &mut refs)?;
             }
         }
+        Operation::PutStructureLayout { structure, fields, .. } => {
+            push(structure, Table::Structures, &mut refs);
+            for field in fields {
+                for option in &field.options {
+                    if let LayoutOption::Nested { layout_hash } = option {
+                        push(layout_hash, Table::StructureLayouts, &mut refs);
+                    }
+                }
+            }
+        }
+        Operation::PutStructureType { layout, .. } => push(layout, Table::StructureLayouts, &mut refs),
         _ => {}
     }
     Ok(refs)
@@ -831,6 +905,36 @@ fn local_references<'a>(operation: &'a Operation, catalog: &'a AuthoringCatalog)
 struct Locals {
     identities: BTreeMap<String, String>,
     kinds: BTreeMap<String, Table>,
+}
+
+fn exact_row<'a>(
+    package: &'a Package, dependencies: &[&'a llmlang_spg::Tables], table: Table, key: &str,
+) -> Result<&'a Value> {
+    std::iter::once(&package.tables).chain(dependencies.iter().copied())
+        .find_map(|tables| tables[table.table()].get(key))
+        .ok_or_else(|| missing(format!("{} has no object {key}", table.table())))
+}
+
+fn exact_layouts(package: &Package, dependencies: &[&llmlang_spg::Tables]) -> Result<BTreeMap<String, ExactLayout>> {
+    let mut linked = Package::empty(package.manifest.clone());
+    for table in ["structures", "structure_layouts", "structure_types", "contracts", "constants"] {
+        let rows = linked.tables.get_mut(table).unwrap();
+        for source in std::iter::once(&package.tables).chain(dependencies.iter().copied()) {
+            for (key, row) in &source[table] {
+                if let Some(existing) = rows.get(key) {
+                    if existing != row && !(table == "contracts"
+                        && existing["contract_kind"] == row["contract_kind"]
+                        && existing["state_signature"] == row["state_signature"])
+                    {
+                        return Err(conflict(format!("conflicting dependency row {table}/{key}")));
+                    }
+                    continue;
+                }
+                rows.insert(key.clone(), row.clone());
+            }
+        }
+    }
+    admit_exact_structure_rows(&linked.tables).map_err(crate::validation)
 }
 
 impl Locals {
@@ -968,10 +1072,17 @@ fn put(
             if !llmlang_spg::valid_binding_target(arch, os) {
                 return Err(invalid("unregistered function architecture or OS target"));
             }
+            let exact = catalog.exact_layouts;
+            if exact && ((arch.as_str(), os.as_str()) != native::LINUX_X86_64
+                || c_import.is_some() || !canonical_body.is_string())
+            {
+                return Err(invalid("exact-layout functions require a Linux x86-64 source implementation"));
+            }
+            let table = if exact { Table::StructureTypes } else { Table::Structures };
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
             let resolved = authored_structure_names(signature).map_err(crate::validation)?
                 .into_iter().map(|name| {
-                    let hash = locals.resolve(selected_structure(&catalog.structures, &name, (arch, os))?, Table::Structures)?;
+                    let hash = locals.resolve(selected_structure(&catalog.structures, &name, (arch, os))?, table)?;
                     Ok((name, hash))
                 }).collect::<Result<BTreeMap<_, _>>>()?;
             let resolved_constants = authored_constant_names(signature).map_err(crate::validation)?
@@ -1014,7 +1125,7 @@ fn put(
                 }
                 if let Some(name) = super::builtin::find_builtin(source, |name| {
                     matches!(name, "builtin__to_f64_f16" | "builtin__to_f64_e5m2" | "builtin__to_f64_e4m3fn"
-                        | "builtin__sqrt_f16" | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn" | "builtin__sqrt_f32"
+                        | "builtin__sqrt_f16" | "builtin__sqrt_e5m2" | "builtin__sqrt_e4m3fn" | "builtin__sqrt_f32" | "builtin__sqrt_f64" | "builtin__sqrt_f80"
                         | "builtin__from_f64_f16" | "builtin__from_f64_e5m2" | "builtin__from_f64_e4m3fn" | "builtin__copysign_f80"
                         | "builtin__from_f64_f80" | "builtin__from_f32_f80" | "builtin__from_f16_f80"
                         | "builtin__from_e4m3fn_f80" | "builtin__from_e5m2_f80"
@@ -1027,10 +1138,10 @@ fn put(
                 }
             }
             let mut body = canonical_body.clone();
-            if structure_edition(package) {
+            if structure_edition(package) || exact {
                 if let Some(source) = body.as_str() {
                     if let Some(canonical) = native_record::canonicalize(source, &mut |name| {
-                        locals.resolve(selected_structure(&catalog.structures, name, (arch, os))?, Table::Structures)
+                        locals.resolve(selected_structure(&catalog.structures, name, (arch, os))?, table)
                     })? {
                         body = json!(canonical);
                     }
@@ -1044,7 +1155,7 @@ fn put(
                 }
             }
             if let Some(source) = body.as_str() {
-                if parsed.clone().into_scalar().is_ok()
+                if !exact && parsed.clone().into_scalar().is_ok()
                     && !super::builtin::uses_source_primitive(source)
                     && !native::uses_native_operation(source, &package.manifest.language_version)
                     && !native_record::uses_source(&package.manifest.language_version, source)
@@ -1120,9 +1231,62 @@ fn put(
                 declaration["contract_hash"] = json!(locals.resolve(contract, Table::Contracts)?);
             }
             let declaration = serde_json::from_value(declaration)?;
+            if exact_layout_edition(package) {
+                let structure = exact_declaration_row(&declaration, |pin| {
+                    let identity = std::iter::once(&package.tables).chain(dependencies.iter().copied())
+                        .find_map(|tables| tables["structures"].get(pin))
+                        .and_then(|row| row["identity_hash"].as_str())
+                        .ok_or_else(|| llmlang_spg::Error::Invalid(format!("missing structure declaration {pin}")))?;
+                    Ok(identity.to_owned())
+                }).map_err(crate::validation)?;
+                let key = string(&structure, "struct_impl_hash")?.to_owned();
+                insert_row(package, "structures", &key, structure)?;
+                return Ok(key);
+            }
             package
                 .stage_structure_with_dependencies(&declaration, dependencies)
                 .map_err(crate::validation)
+        }
+        Operation::PutStructureLayout { structure, target_abi_profile, fields, .. } => {
+            let pin = locals.resolve(structure, Table::Structures)?;
+            let declaration = serde_json::from_value(exact_row(package, dependencies, Table::Structures, &pin)?
+                ["canonical_declaration"].clone())?;
+            let layouts = exact_layouts(package, dependencies)?;
+            let mut field_options = serde_json::Map::new();
+            for field in fields {
+                let mut options = serde_json::Map::new();
+                for option in &field.options {
+                    let (key, value) = match option {
+                        LayoutOption::ByteOrder { byte_order } => ("byte_order", json!(byte_order)),
+                        LayoutOption::Nested { layout_hash } => {
+                            ("layout_hash", json!(locals.resolve(layout_hash, Table::StructureLayouts)?))
+                        }
+                    };
+                    if options.insert(key.into(), value).is_some() {
+                        return Err(invalid(format!("duplicate layout option {key} for {}", field.name)));
+                    }
+                }
+                if field_options.insert(field.name.clone(), Value::Object(options)).is_some() {
+                    return Err(invalid(format!("duplicate layout field {}", field.name)));
+                }
+            }
+            let layout = ExactLayout::derive_record(
+                &pin, &declaration, target_abi_profile.clone(),
+                serde_json::from_value(Value::Object(field_options))?, |hash| layouts.get(hash),
+            ).map_err(crate::validation)?;
+            let key = layout.layout_hash().to_owned();
+            insert_row(package, "structure_layouts", &key, json!(layout))?;
+            Ok(key)
+        }
+        Operation::PutStructureType { layout, .. } => {
+            let pin = locals.resolve(layout, Table::StructureLayouts)?;
+            let layouts = exact_layouts(package, dependencies)?;
+            let selected = layouts.get(&pin).ok_or_else(|| missing(format!("missing structure layout {pin}")))?;
+            let identity = selected.type_hash().map_err(crate::validation)?;
+            insert_row(package, "structure_types", &identity, json!({
+                "type_hash": identity, "layout_hash": pin,
+            }))?;
+            Ok(identity)
         }
         _ => unreachable!("only creations have local IDs"),
     }
@@ -1208,7 +1372,7 @@ fn references_to(
         let pin = match table {
             Table::Contracts => Some("required_contract_hash"),
             Table::Functions => Some("callee_impl_hash"),
-            Table::Interfaces | Table::Structures | Table::Constants => None,
+            _ => None,
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
@@ -1298,6 +1462,21 @@ pub(crate) fn apply<'a>(
     let baseline = &*package;
     let mut candidate = baseline.clone();
     let mut selected = selection.clone();
+    let exact = exact_layout_edition(&candidate);
+    for operation in &operations {
+        let layout_operation = matches!(operation, Operation::PutStructureLayout { .. }
+            | Operation::PutStructureType { .. } | Operation::BindStructureType { .. });
+        if !exact && layout_operation {
+            return Err(invalid("exact layout operations require the exact layouts edition"));
+        }
+        if exact && !layout_operation && !matches!(operation, Operation::PutStructure { .. } | Operation::PutStateContract { .. }
+            | Operation::SetVersion { .. } | Operation::PinDependency { .. } | Operation::UnpinDependency { .. }
+            | Operation::PutContract { .. } | Operation::PutFunction { .. } | Operation::PutInterface { .. }
+            | Operation::PutExport { .. } | Operation::Bind { .. })
+        {
+            return Err(invalid("operation requires an unsupported exact-layout capability"));
+        }
+    }
     // Collect the candidate dependency selection before resolving structure members.
     for operation in &operations {
         let pins = &mut candidate.manifest.dependencies;
@@ -1314,6 +1493,14 @@ pub(crate) fn apply<'a>(
             }
             _ => {}
         }
+    }
+    if exact {
+        let linked = dependencies(&candidate.manifest)?;
+        let locals = create_objects(&mut candidate, baseline, &operations, &linked)?;
+        select_exact_structures(&mut candidate, &mut selected, &locals, &operations, &linked)?;
+        *package = candidate;
+        *selection = selected;
+        return Ok(ChangeResult { identities: locals.identities, affected_functions: Vec::new() });
     }
     let named_structure_types = operations.iter().any(|op| matches!(op,
         Operation::PutFunction { signature, .. } if signature.contains("Structure<")
@@ -1482,7 +1669,8 @@ pub(crate) fn apply<'a>(
                 expected_hash,
             } => {
                 match table {
-                    Table::Structures => return Err(invalid("retained structure declarations cannot be removed")),
+                    Table::Structures | Table::StructureLayouts | Table::StructureTypes =>
+                        return Err(invalid("retained structure declarations cannot be removed")),
                     Table::Constants => return Err(invalid("retained constant declarations cannot be removed")),
                     _ => {}
                 }
@@ -1548,6 +1736,8 @@ pub(crate) fn apply<'a>(
             | Operation::PutStructure { .. }
             | Operation::PutConstant { .. }
             | Operation::PutEnum { .. } => {}
+            Operation::PutStructureLayout { .. } | Operation::PutStructureType { .. }
+            | Operation::BindStructureType { .. } => unreachable!("checked edition"),
         }
     }
     for ((_, identity), table) in removed {
@@ -1577,11 +1767,85 @@ pub(crate) fn apply<'a>(
     })
 }
 
+fn select_exact_structures(
+    package: &mut Package, selection: &mut Selection, locals: &Locals, operations: &[Operation],
+    dependencies: &[&llmlang_spg::Tables],
+) -> Result<()> {
+    let mut bindings = BTreeMap::new();
+    let mut function_bindings = exports(package)?;
+    for row in package.tables["structure_bindings"].values() {
+        let name = string(row, "structure_name")?.to_owned();
+        let profile: TargetAbiProfile = serde_json::from_value(row["target_abi_profile"].clone())?;
+        bindings.insert((name, profile), string(row, "type_hash")?.to_owned());
+    }
+    for operation in operations {
+        match operation {
+            Operation::SetVersion { version, expected_version } => {
+                super::safe_name(version)?;
+                check_expected(selection.version.as_ref(), expected_version.as_ref(), "package version")?;
+                selection.version = Some(version.clone());
+            }
+            Operation::BindStructureType { name, target_abi_profile, chosen_type, expected_type } => {
+                let key = (name.clone(), target_abi_profile.clone());
+                check_expected(bindings.get(&key), expected_type.as_ref(), "structure type selection")?;
+                let pin = locals.resolve(chosen_type, Table::StructureTypes)?;
+                exact_row(package, dependencies, Table::StructureTypes, &pin)?;
+                bindings.insert(key, pin);
+            }
+            Operation::PutExport { interface, declaration } => {
+                let interface = locals.resolve(interface, Table::Interfaces)?;
+                row(package, Table::Interfaces, &interface)?;
+                let declaration = serde_json::to_value(declaration)?;
+                llmlang_spg::CExport::from_value(&package.manifest, &declaration)
+                    .map_err(crate::validation)?;
+                let native_exports = package.tables.get_mut("exports").unwrap();
+                native_exports.retain(|_, row| row["interface_hash"] != interface);
+                native_exports.insert(
+                    interface.clone(),
+                    json!({"interface_hash": interface, "declaration": declaration}),
+                );
+            }
+            Operation::Bind { interface, implementation, arch, os, expected_implementation } => {
+                if (arch.as_str(), os.as_str()) != native::LINUX_X86_64 {
+                    return Err(invalid("exact-layout function bindings require Linux x86-64"));
+                }
+                let interface = locals.resolve(interface, Table::Interfaces)?;
+                let implementation = locals.resolve(implementation, Table::Functions)?;
+                row(package, Table::Functions, &implementation)?;
+                let name = string(row(package, Table::Interfaces, &interface)?, "name")?;
+                let key = (name.into(), arch.clone(), os.clone());
+                check_expected(function_bindings.get(&key).map(|(_, pin)| pin),
+                               expected_implementation.as_ref(), "function binding")?;
+                function_bindings.insert(key, (interface, implementation));
+            }
+            _ => {}
+        }
+    }
+    let Some(version) = &selection.version else {
+        if !bindings.is_empty() {
+            return Err(invalid("select a version before binding a type"));
+        }
+        return write_selection(package, selection, &function_bindings, &BTreeMap::new());
+    };
+    let version_hash = version_identity(version)?;
+    let rows = package.tables.get_mut("structure_bindings").unwrap();
+    rows.clear();
+    for ((name, target), selected) in bindings {
+        let key = target.binding_key(&version_hash, &name).map_err(crate::validation)?;
+        rows.insert(key, json!({
+            "version_hash": version_hash, "structure_name": name,
+            "target_abi_profile": target, "type_hash": selected,
+        }));
+    }
+    write_selection(package, selection, &function_bindings, &BTreeMap::new())
+}
+
 pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Result<()> {
+    let state_declarations = llmlang_spg::state_contract::supports_declarations(&package.manifest.language_version);
     let mut rules = BTreeMap::<String, BTreeSet<String>>::new();
     for (key, row) in &package.tables["contract_rules"] {
         let contract = string(row, "contract_hash")?;
-        if structure_edition(package) && package.tables["contracts"].get(contract)
+        if state_declarations && package.tables["contracts"].get(contract)
             .is_some_and(|row| matches!(row["contract_kind"].as_str(), Some("structure" | "domain")))
         {
             // The graph resolves state types and checks the edition-specific identities.
@@ -1605,7 +1869,7 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             .insert(identity.into());
     }
     for (key, row) in &package.tables["contracts"] {
-        if structure_edition(package) && matches!(row["contract_kind"].as_str(), Some("structure" | "domain")) {
+        if state_declarations && matches!(row["contract_kind"].as_str(), Some("structure" | "domain")) {
             continue;
         }
         if string(row, "contract_hash")? != key
@@ -1626,6 +1890,24 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         {
             return Err(invalid(format!("invalid interface identity {key}")));
         }
+    }
+    if exact_layout_edition(package) {
+        let Some(version) = selection.version.as_deref() else {
+            return if package.tables["versions"].is_empty() && package.tables["structure_bindings"].is_empty() {
+                Ok(())
+            } else {
+                Err(invalid("package version is required"))
+            };
+        };
+        let version_hash = version_identity(version)?;
+        let binding_hash = binding_identity(package, &version_hash)?;
+        let expected = json!({"version_hash": version_hash, "version": version, "binding_hash": binding_hash});
+        if package.tables["versions"].len() != 1
+            || package.tables["versions"].get(&version_hash) != Some(&expected)
+        {
+            return Err(invalid("invalid identities in versions"));
+        }
+        return Ok(());
     }
     let exports = exports(package)?;
     let structures = structure_selections(package)?;

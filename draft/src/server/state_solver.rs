@@ -363,6 +363,11 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             "writes": [field.split('.').collect::<Vec<_>>()], "arithmetic": arithmetic["value"],
         });
         row[range_key] = job[range_key].clone();
+        for key in ["type_hash", "layout_hash"] {
+            if let Some(value) = job.get(key) {
+                row[key] = value.clone();
+            }
+        }
         prove(solver, &arithmetic_script, guarantee.clone(), models, &mut row, deadline)?;
         if row["status"] == "REJECTED" {
             row["before"] = managed_witness(&job["before"], &row["arguments"])?;
@@ -402,8 +407,10 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             let mut row = base_result(job, rule, "managed_region_update");
             row["phase"] = json!(phase);
             row["role_mapping"] = job["role_mapping"].clone();
-            if let Some(value) = job.get(range_key) {
-                row[range_key] = value.clone();
+            for key in [range_key, "type_hash", "layout_hash"] {
+                if let Some(value) = job.get(key) {
+                    row[key] = value.clone();
+                }
             }
             prove(solver, &script, guarantee, models, &mut row, deadline)?;
             if row["status"] == "REJECTED" {
@@ -556,29 +563,69 @@ fn evaluate_construction(
     for (field, argument) in field_arguments {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
+    let staged_write = job.get("staged_write");
+    let observation = job.get("observation");
+    let mutation = staged_write.filter(|_| observation.is_none());
+    let before = mutation.map(|write| {
+        obj(&write["before"])?.iter()
+            .map(|(field, value)| Ok((field.clone(), constant(value)?)))
+            .collect::<Result<BTreeMap<_, _>>>()
+    }).transpose()?;
     let mut reports = Vec::new();
     for rule in list(&job["rules"])?
         .iter()
-        .filter(|rule| rule["kind"] == "invariant")
+        .filter(|rule| rule["kind"] == "invariant" || mutation.is_some() && rule["kind"] == "transition")
     {
-        let mut result = base_result(job, rule, "structure_construction");
+        let kind = if mutation.is_some() { "structure_mutation" } else { "structure_construction" };
+        let mut result = base_result(job, rule, kind);
+        if let Some(write) = staged_write {
+            for key in ["before", "writes", "callee_impl_hash", "required_contract_hash"] {
+                result[key] = write[key].clone();
+            }
+            if rule["check_boundary"] == "write" {
+                result["step"] = write["step"].clone();
+            }
+            if mutation.is_some() {
+                result["rule_kind"] = rule["kind"].clone();
+            }
+        }
+        if let Some(observation) = observation {
+            result["declared_boundary"] = rule["check_boundary"].clone();
+            result["check_boundary"] = json!("observation");
+            for key in ["callee_impl_hash", "required_contract_hash", "reads", "step"] {
+                result[key] = observation[key].clone();
+            }
+        }
+        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash"] {
+            if let Some(pin) = job.get(key) {
+                result[key] = pin.clone();
+            }
+        }
         let scoped = construction.get("component_path");
         if let Some(path) = scoped {
             result["component_path"] = path.clone();
             result["root_struct_impl_hash"] = construction["root_struct_impl_hash"].clone();
         }
-        let models = if field_arguments.is_empty() {
+        let transition_before = before.as_ref().filter(|_| rule["kind"] == "transition");
+        let models = if let Some(before) = transition_before {
+            result["after"] = fields.clone();
+            vec![("before", before), ("after", &values)]
+        } else if field_arguments.is_empty() {
             result["state"] = fields.clone();
             vec![("state", &values)]
         } else {
             vec![("state", &values), ("arguments", &arguments)]
         };
         let predicate = term(&rule["predicate"], &mut |operand| {
+            let state = match operand["state"].as_str() {
+                Some("before") => transition_before.ok_or_else(|| invalid("missing concrete transition entry state"))?,
+                _ => &values,
+            };
             if scoped.is_some() {
                 let path = list(&operand["path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
-                value_at(&values, &path.join("."))
+                value_at(state, &path.join("."))
             } else {
-                value_at(&values, first_field(operand)?)
+                value_at(state, first_field(operand)?)
             }
         })?;
         prove(solver, &script, predicate, &models, &mut result, deadline)?;

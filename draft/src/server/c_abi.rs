@@ -2,8 +2,9 @@
 
 use super::{native, native_record, scalar_source, validation, Package, Result, ServerError};
 use llmlang_spg::{
-    structure::{CopyPolicy, MemberType},
-    CExport, CImport, CTypeAlias, Graph,
+    structure::{CopyPolicy, MemberType, ReceiverMode},
+    structure_layout::{ByteOrder, ExactLayout},
+    CExport, CImport, CTypeAlias, Graph, RecordLayout, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
 use quote::{format_ident, quote};
 use serde_json::Value;
@@ -19,10 +20,21 @@ use std::{
 const ERRNO_SYMBOL: &str = "llmlang_c_errno_location";
 
 const HEADER: &str = "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n";
+const EXACT_SYSV_TARGET: &str = r#"#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)
+#error "LLMLang C exports require the Linux x86-64 System V LP64 target"
+#endif
+#if !defined(__has_attribute)
+#error "LLMLang C exports require a compiler with the sysv_abi attribute"
+#elif !__has_attribute(__sysv_abi__)
+#error "LLMLang C exports require a compiler with the sysv_abi attribute"
+#endif
+
+"#;
 
 struct Record {
     hash: String,
-    members: Vec<(String, String)>,
+    members: Vec<(String, String, ByteOrder)>,
+    exact_geometry: Option<RecordLayout>,
 }
 
 struct Provider {
@@ -37,6 +49,7 @@ struct Records<'a> {
     checked: BTreeSet<String>,
     definitions: Vec<Record>,
     callbacks: BTreeMap<String, (Vec<String>, String)>,
+    exact_graph: Option<Graph>,
 }
 
 fn tag(hash: &str) -> String {
@@ -56,6 +69,7 @@ impl<'a> Records<'a> {
             checked: BTreeSet::new(),
             definitions: Vec::new(),
             callbacks: BTreeMap::new(),
+            exact_graph: None,
         }
     }
 
@@ -88,6 +102,7 @@ impl<'a> Records<'a> {
                 members.push((
                     parent.name,
                     format!("struct {}", tag(&parent.struct_impl_hash)),
+                    ByteOrder::Host,
                 ));
                 nested.push(parent.struct_impl_hash);
             }
@@ -103,9 +118,70 @@ impl<'a> Records<'a> {
                         return Err(validation("C records do not support enum-typed fields"));
                     }
                 };
-                members.push((field.name, spelling));
+                members.push((field.name, spelling, ByteOrder::Host));
             }
-            work.push(Work::Finish(Record { hash, members }));
+            work.push(Work::Finish(Record { hash, members, exact_geometry: None }));
+            work.extend(nested.into_iter().rev().map(Work::Visit));
+        }
+        Ok(())
+    }
+
+    fn require_exact(&mut self, type_hash: &str) -> Result<()> {
+        if self.exact_graph.is_none() {
+            let mut combined = self.package.clone();
+            combined.manifest.dependencies.clear();
+            self.exact_graph = Some(Graph::from_package(&combined).map_err(validation)?);
+        }
+        let graph = self.exact_graph.as_ref().expect("loaded exact structure graph");
+        let (_, root) = graph.exact_structure_type(type_hash)
+            .ok_or_else(|| validation(format!("missing exact C structure type {type_hash}")))?;
+        enum Work<'a> {
+            Visit(&'a ExactLayout),
+            Finish(Record),
+        }
+        let mut work = vec![Work::Visit(root)];
+        while let Some(step) = work.pop() {
+            let layout = match step {
+                Work::Finish(record) => {
+                    self.definitions.push(record);
+                    continue;
+                }
+                Work::Visit(layout) => layout,
+            };
+            let hash = layout.type_hash().map_err(validation)?;
+            if !self.checked.insert(hash.clone()) {
+                continue;
+            }
+            let node = graph.get("structures", &[layout.declaration_hash()])
+                .expect("admitted exact layout declaration");
+            let Row::ExactStructure(row) = &node.object().row else {
+                unreachable!("exact structure row");
+            };
+            let declaration: llmlang_spg::structure::Declaration =
+                serde_json::from_value(row.canonical_declaration.clone())?;
+            if declaration.copy_policy != CopyPolicy::Copyable {
+                return Err(validation(format!("C record {} requires copy policy copyable", declaration.name)));
+            }
+            let fields = declaration.parents.into_iter().map(|parent| {
+                (parent.name, MemberType::Structure { struct_impl_hash: parent.struct_impl_hash })
+            }).chain(declaration.fields.into_iter().map(|field| (field.name, field.kind)));
+            let mut members = Vec::new();
+            let mut nested = Vec::new();
+            for (name, kind) in fields {
+                let spelling = match kind {
+                    MemberType::Scalar(name) => scalar_type(&name)?.into(),
+                    MemberType::Structure { .. } => {
+                        let member = layout.nested_layout_hash(&name).and_then(|pin| graph.exact_structure_layout(pin))
+                            .ok_or_else(|| validation("missing admitted inline C record layout"))?;
+                        nested.push(member);
+                        format!("struct {}", tag(&member.type_hash().map_err(validation)?))
+                    }
+                    MemberType::Constant { .. } => return Err(validation("C records do not support enum-typed fields")),
+                };
+                let byte_order = layout.field_byte_order(&name);
+                members.push((name, spelling, byte_order));
+            }
+            work.push(Work::Finish(Record { hash, members, exact_geometry: Some(layout.geometry().clone()) }));
             work.extend(nested.into_iter().rev().map(Work::Visit));
         }
         Ok(())
@@ -141,6 +217,17 @@ impl<'a> Records<'a> {
         }
         if let Some(hash) = kind.get("struct_impl_hash").and_then(Value::as_str) {
             self.require(hash)?;
+        }
+        if self.package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION {
+            if let Some((hash, mode)) = llmlang_spg::structure::exact_receiver_type(kind) {
+                self.require_exact(hash)?;
+                let name = tag(hash);
+                return Ok(match mode {
+                    ReceiverMode::Owned => format!("struct {name}"),
+                    ReceiverMode::Shared => format!("const struct {name} *"),
+                    ReceiverMode::Exclusive => format!("struct {name} *"),
+                });
+            }
         }
         boundary_type(kind)
     }
@@ -182,8 +269,16 @@ impl<'a> Records<'a> {
             })
             .collect::<Result<_>>()?;
         let result = &typed["result"];
-        let c_result = self.check_type(result, aliases.and_then(|aliases| aliases.result))?;
-        let checked_scalar = scalar_source::supported_signature(self.package, function)
+        let alias = aliases.and_then(|aliases| aliases.result);
+        let c_result = if self.package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION
+            && result == "Unit" && alias.is_none()
+        {
+            "void".into()
+        } else {
+            self.check_type(result, alias)?
+        };
+        let checked_scalar = self.package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION
+            && scalar_source::supported_signature(self.package, function)
             && !scalar_source::is_total_source(self.package, function);
         if function["canonical_body"]
             .as_str()
@@ -218,21 +313,33 @@ impl<'a> Records<'a> {
         if self.definitions.is_empty() {
             return Ok(());
         }
-        let mut combined = self.package.clone();
-        combined.manifest.dependencies.clear();
-        let graph = Graph::from_package(&combined).map_err(validation)?;
+        let graph = if self.exact_graph.is_none() {
+            let mut combined = self.package.clone();
+            combined.manifest.dependencies.clear();
+            Some(Graph::from_package(&combined).map_err(validation)?)
+        } else {
+            None
+        };
         for record in self.definitions {
             let tag = tag(&record.hash);
             let guard = tag.to_ascii_uppercase();
-            let type_hash = self.package.tables["structures"][&record.hash]["type_hash"]
-                .as_str()
-                .expect("admitted structure type");
-            let layout = graph
-                .c_structure_layout(type_hash)
-                .ok_or_else(|| validation("missing target layout for C export record"))?;
+            let layout = if let Some(layout) = &record.exact_geometry {
+                layout
+            } else {
+                let type_hash = self.package.tables["structures"][&record.hash]["type_hash"]
+                    .as_str().expect("admitted structure type");
+                graph.as_ref().and_then(|graph| graph.c_structure_layout(type_hash))
+                    .ok_or_else(|| validation("missing target layout for C export record"))?
+            };
             writeln!(header, "#ifndef {guard}\n#define {guard}\nstruct {tag} {{").unwrap();
-            for (name, kind) in &record.members {
-                writeln!(header, "    {kind} llmlang_field_{name};").unwrap();
+            for (name, kind, byte_order) in &record.members {
+                let encoding = match byte_order {
+                    ByteOrder::Host => "",
+                    ByteOrder::Le => " /* little-endian bytes */",
+                    ByteOrder::Be => " /* big-endian bytes */",
+                    ByteOrder::Net => " /* network byte order */",
+                };
+                writeln!(header, "    {kind} llmlang_field_{name};{encoding}").unwrap();
             }
             writeln!(header, "}};").unwrap();
             for (expression, expected) in [
@@ -241,7 +348,7 @@ impl<'a> Records<'a> {
             ] {
                 writeln!(header, "_Static_assert({expression} == {expected}, \"LLMLang {tag} layout mismatch\");").unwrap();
             }
-            for ((name, _), offset) in record.members.iter().zip(&layout.field_offsets) {
+            for ((name, _, _), offset) in record.members.iter().zip(&layout.field_offsets) {
                 writeln!(header,
                     "_Static_assert(offsetof(struct {tag}, llmlang_field_{name}) == {offset}, \"LLMLang {tag}.{name} layout mismatch\");"
                 ).unwrap();
@@ -515,10 +622,17 @@ pub(super) fn wrap(
     declarations: &BTreeMap<String, CExport>,
     output: &mut native::Output,
 ) -> Result<String> {
+    let exact = package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION;
+    let calling_convention = syn::LitStr::new(
+        if exact { "sysv64" } else { "C" },
+        proc_macro2::Span::call_site(),
+    );
+    let c_attribute = if exact { "__attribute__((__sysv_abi__)) " } else { "" };
     let mut names = BTreeSet::new();
     let mut records = Records::new(package);
     let mut prototypes = String::new();
     let mut has_pointers = false;
+    let mut has_exact_borrows = false;
     for (index, (name, implementation)) in exports.iter().enumerate() {
         let declaration = &declarations[name];
         if !names.insert(&declaration.symbol) {
@@ -533,6 +647,7 @@ pub(super) fn wrap(
         let mut rust_parameters = Vec::new();
         let mut c_parameters = Vec::new();
         let mut arguments = Vec::new();
+        let mut pointer_checks = Vec::new();
         for (index, parameter) in signature["parameters"]
             .as_array()
             .unwrap()
@@ -541,14 +656,36 @@ pub(super) fn wrap(
         {
             let argument = format_ident!("arg_{index}");
             let kind = &parameter["type"];
-            let rust_type = native::library_type(&package.manifest.language_version, kind, true)?;
-            rust_parameters.push(quote!(#argument: #rust_type));
+            let record_borrow = exact
+                .then(|| llmlang_spg::structure::exact_receiver_type(kind)).flatten()
+                .filter(|(_, mode)| *mode != ReceiverMode::Owned);
+            if let Some((hash, mode)) = record_borrow {
+                let record = native_record::symbol(hash);
+                let exclusive = mode == ReceiverMode::Exclusive;
+                let (raw_type, value) = if exclusive {
+                    (quote!(*mut #record), quote!(unsafe { &mut *#argument }))
+                } else {
+                    (quote!(*const #record), quote!(unsafe { &*#argument }))
+                };
+                rust_parameters.push(quote!(#argument: #raw_type));
+                arguments.push(value);
+                pointer_checks.push(quote! {
+                    if #argument.is_null() || !#argument.is_aligned() {
+                        std::process::abort();
+                    }
+                });
+                has_exact_borrows = true;
+                has_pointers = true;
+            } else {
+                let rust_type = native::library_type(&package.manifest.language_version, kind, true)?;
+                rust_parameters.push(quote!(#argument: #rust_type));
+                arguments.push(quote!(#argument));
+            }
             let c_name = declaration.signature.as_ref()
                 .and_then(|signature| signature.parameters[index].name())
                 .map(str::to_owned)
                 .unwrap_or_else(|| argument.to_string());
             c_parameters.push(format!("{} {c_name}", provider.parameters[index]));
-            arguments.push(argument);
         }
         let result = &signature["result"];
         let rust_result = native::library_type(&package.manifest.language_version, result, false)?;
@@ -558,7 +695,7 @@ pub(super) fn wrap(
         let version = &package.manifest.language_version;
         has_pointers |= llmlang_spg::c_pointer_signature(version, &signature);
         let unsafe_call = native::requires_unsafe_call(version, &signature, row);
-        let safety = unsafe_call.then(|| quote!(unsafe));
+        let safety = (unsafe_call || !pointer_checks.is_empty()).then(|| quote!(unsafe));
         let call = if unsafe_call {
             quote!(unsafe { #symbol_id(#(#arguments),*) })
         } else {
@@ -582,7 +719,11 @@ pub(super) fn wrap(
         output.source.push_str(
             &quote! {
                 #[export_name = #symbol]
-                pub #safety extern "C" fn #wrapper(#(#rust_parameters),*) -> #rust_result { #foreign #body }
+                pub #safety extern #calling_convention fn #wrapper(#(#rust_parameters),*) -> #rust_result {
+                    #foreign
+                    #(#pointer_checks)*
+                    #body
+                }
             }
             .to_string(),
         );
@@ -591,11 +732,21 @@ pub(super) fn wrap(
         } else {
             c_parameters.join(", ")
         };
-        writeln!(prototypes, "{} {symbol}({parameters});", provider.result).unwrap();
+        writeln!(prototypes, "{c_attribute}{} {symbol}({parameters});", provider.result).unwrap();
     }
-    let mut header = HEADER.to_owned();
+    let mut header = String::new();
+    if exact {
+        header.push_str(EXACT_SYSV_TARGET);
+    }
+    header.push_str(HEADER);
     if has_pointers {
         header.push_str("_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n");
+    }
+    if has_exact_borrows {
+        header.push_str(
+            "/* Record pointers must be aligned, non-null, and valid for the call.\n\
+               Mutable record pointers must not alias other arguments during the call. */\n\n",
+        );
     }
     if declarations
         .values()
