@@ -1,6 +1,7 @@
 # ADR-054 — Define structure operations and object behavior
 
-- **Status** — Proposed
+- **Status** — Accepted for the synchronous profile and parameter-type discovery
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — Structure authoring, ordinary calls and parameter-type discovery, initialization and cleanup, state invariants and transitions, composition, and inheritance
 - **Related decisions** — [Exact implementations](020-immutable-objects-and-implhash-calls.md) · [Structure layout](021-structures-and-data-layout.md) · [State contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](028-structure-relational-projection.md) · [Verification obligations](029-caller-scoped-verification-obligations.md) · [MCP authoring](031-llmlang-server-mcp-package-authoring.md) · [Memory model](052-ownership-and-memory-model.md) · [Tasks and local storage](053-threads-coroutines-and-local-storage.md)
@@ -14,7 +15,15 @@ The accepted architecture already defines structure data, target layout, exact d
 
 A class-like structure defines its admissible states and permitted state transitions through its state contract. A domain state contract can constrain several related instances. An ordinary function defines its expected behavior through its function contract, including preconditions, results, errors and effects. A call must satisfy its function contract and establish the applicable state invariants and transition rules for the instances it affects.
 
-## Proposal
+## Decision
+
+Acceptance covers ordinary function calls, parameter-type discovery,
+synchronous structure operations, state obligations and managed
+publication, and ordered parent subobjects. Coroutine-dependent
+observation, suspension, and integration rules remain proposed and
+require a separately accepted runtime decision. This does not claim
+implementation of the adopting edition or discovery query, or general
+interprocedural proof coverage.
 
 ### Structure declarations and field access
 
@@ -52,9 +61,7 @@ adopting edition the chosen ordinary cleanup provider still takes
 exactly one exclusive borrow of the exact owning type and returns
 `Unit`, but its parameter name is not special. This is the adopter-only
 amendment to the cleanup binding's legacy spelling requirement. Preserve
-the old `self`-based checks and exact hashes for legacy packages. When
-adopting this proposal, synchronize the cleanup decision and the edition
-rules in the same change.
+the old `self`-based checks and exact hashes for legacy packages. This amendment applies only to the adopting edition. The cleanup decision must be integrated before this decision; its legacy parameter spelling is unchanged.
 
 Previously published editions retain their current dot, explicit
 qualified and bound-method behavior, signature forms, and hashes.
@@ -127,7 +134,7 @@ or trigger specialization.
 
 Field construction uses a private partially initialized place. Evaluate parent initialization first in declared parent order, then own field initialization in field declaration order. Reject duplicate, missing, or out-of-order initializers. Parent initialization is explicit. It can move an already initialized value from a parent factory into the parent's distinct subobject. An initialized field can be used by later initializers when the access is valid. Initialized subobjects are tracked individually. An incomplete owner cannot escape, be passed as a complete instance, or become visible to a callback. Publish a new instance only after its required contracts have been established.
 
-The ordinary factory is a function returning the structure or a fallible result. Successful construction establishes the invariant before the value crosses the factory boundary. On failure, destroy only initialized parts in reverse order. The broader object model proposes releasing own fields in reverse declaration order, then parents in reverse declaration order. The current native backend destroys initialized members in layout declaration order. Component destruction is recursive. A move transfers ownership of the complete value and its cleanup obligations. Shared borrows preserve their referents when copied. An exclusive borrow transfers its permission when moved.
+The ordinary factory is a function returning the structure or a fallible result. Successful construction establishes the invariant before the value crosses the factory boundary. On failure, destroy only initialized parts in reverse order. For the adopting edition, the cleanup decision releases own fields in reverse declaration order, then parents in reverse declaration order. The current native backend destroys initialized members in layout declaration order. Component destruction is recursive. A move transfers ownership of the complete value and its cleanup obligations. Shared borrows preserve their referents when copied. An exclusive borrow transfers its permission when moved.
 
 The closed native constructor profile also accepts exact composed record literals with `I64` leaves. The proof checks the enclosing invariant and each embedded or parent instance's invariant at its own path, including an instance whose declaration is imported from a dependency. Each obligation records the root revision, component path, component revision and contract. Separate occurrences of the same declaration have separate obligations. The constructor returns the value only after these construction obligations have been proved.
 
@@ -272,6 +279,6 @@ the other version are forbidden.
 
 ## Alternatives and consequences
 
-A class keyword could group storage and methods under one declaration. The proposal gives structure revisions, function implementations and contracts independent identities. Ordinary calls cover both single-instance and multi-instance operations without assigning receiver priority. Tooling supplies discoverability rather than a second call syntax. Composition and verified domain updates still govern mutations that affect several instances.
+A class keyword could group storage and methods under one declaration. The decision gives structure revisions, function implementations and contracts independent identities. Ordinary calls cover both single-instance and multi-instance operations without assigning receiver priority. Tooling supplies discoverability rather than a second call syntax. Composition and verified domain updates still govern mutations that affect several instances.
 
 Exact foreign class layouts, persistent object snapshots, virtual bases, arbitrary custom destruction, distributed transactions and general template constraint resolution require separate decisions.
