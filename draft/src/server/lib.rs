@@ -606,18 +606,25 @@ impl Server {
                         .or_default()
                         .entry(key.clone())
                         .or_insert_with(|| row.clone());
-                    // Contracts share behavior identity across packages. Keep the
-                    // first package's request and review metadata in the combined view.
-                    if stored != row
-                        && !(table == "contracts"
-                            && stored["contract_kind"] == row["contract_kind"]
-                            && stored["state_signature"] == row["state_signature"])
-                        && !(table == "functions" && llmlang_spg::same_imported_function(stored, row).map_err(validation)?)
-                    {
-                        return Err(conflict(format!(
-                            "conflicting dependency row {table}/{key}"
-                        )));
+                    if stored == row {
+                        continue;
                     }
+                    // Keep the first package's request and review metadata for equivalent contracts.
+                    if table == "contracts"
+                        && stored["contract_kind"] == row["contract_kind"]
+                        && stored["state_signature"] == row["state_signature"]
+                    {
+                        continue;
+                    }
+                    if table == "functions"
+                        && llmlang_spg::same_imported_function(stored, row).map_err(validation)?
+                    {
+                        if stored.get("c_import").is_some() && row.get("c_import").is_none() {
+                            *stored = row.clone();
+                        }
+                        continue;
+                    }
+                    return Err(conflict(format!("conflicting dependency row {table}/{key}")));
                 }
             }
         }

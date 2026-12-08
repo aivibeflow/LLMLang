@@ -3886,12 +3886,12 @@ pub(super) fn compile(
     native_archives: &BTreeMap<String, PathBuf>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
-    let archives = c_abi::stage_archives(&output.imports, native_archives, directory.path(), target)?;
+    let link_inputs = c_abi::stage_archives(&output.imports, native_archives, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);
-    compiler.current_dir(directory.path()).args([
+    compiler.current_dir(directory.path()).envs(&link_inputs.environment).args([
         "--edition=2021",
         "--target",
         match target {
@@ -3909,9 +3909,9 @@ pub(super) fn compile(
     if target == LINUX_X86_64 {
         compiler.args(["-C", "target-cpu=x86-64"]);
     }
-    if !archives.is_empty() {
+    if !link_inputs.static_libraries.is_empty() {
         compiler.arg("-L").arg(directory.path());
-        for archive in archives {
+        for archive in link_inputs.static_libraries {
             compiler.arg("-l").arg(format!("static={archive}"));
         }
         if c_shared {

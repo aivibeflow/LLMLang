@@ -3,7 +3,9 @@ or bridge a stdio client to the daemon's HTTP endpoint."""
 
 import argparse
 from contextlib import contextmanager, nullcontext, suppress
+import ctypes
 import fcntl
+from functools import cache
 import json
 import math
 import os
@@ -270,8 +272,9 @@ def read_endpoint(state_dir):
         string naming the daemon's state store ("memory", "json", or
         "sqlite") is present on endpoints published by releases that identify
         the store; the field may be absent on older endpoint files, and any
-        caller that needs it must treat a missing value as unknown. New endpoints
-        identify the process instance with "boot_id" and "process_start_ticks".
+        caller that needs it must treat a missing value as unknown. Linux
+        endpoints identify the process instance with "boot_id" and
+        "process_start_ticks". macOS endpoints use "darwin_process_start_us".
 
     Raises:
         FileNotFoundError: the endpoint file does not exist.
@@ -292,6 +295,9 @@ def read_endpoint(state_dir):
         raise ValueError(f"Malformed daemon endpoint file: {path}")
     if "boot_id" in endpoint and (not isinstance(endpoint["boot_id"], str) or not endpoint["boot_id"]):
         raise ValueError(f"Malformed daemon endpoint file: {path}")
+    if ("darwin_process_start_us" in endpoint and
+            (type(endpoint["darwin_process_start_us"]) is not int or endpoint["darwin_process_start_us"] <= 0)):
+        raise ValueError(f"Malformed daemon endpoint file: {path}")
     return endpoint
 
 
@@ -311,6 +317,62 @@ def endpoint_process_matches(endpoint):
         return False
 
 
+class _DarwinBsdProcessInfo(ctypes.Structure):
+    """The proc_bsdinfo record from Darwin's <sys/proc_info.h>."""
+
+    _fields_ = [
+        ("flags", ctypes.c_uint32),
+        ("status", ctypes.c_uint32),
+        ("exit_status", ctypes.c_uint32),
+        ("pid", ctypes.c_uint32),
+        ("parent_pid", ctypes.c_uint32),
+        ("effective_uid", ctypes.c_uint32),
+        ("effective_gid", ctypes.c_uint32),
+        ("real_uid", ctypes.c_uint32),
+        ("real_gid", ctypes.c_uint32),
+        ("saved_uid", ctypes.c_uint32),
+        ("saved_gid", ctypes.c_uint32),
+        ("reserved", ctypes.c_uint32),
+        ("command", ctypes.c_char * 16),
+        ("name", ctypes.c_char * 32),
+        ("file_count", ctypes.c_uint32),
+        ("group_id", ctypes.c_uint32),
+        ("job_control_count", ctypes.c_uint32),
+        ("terminal_device", ctypes.c_uint32),
+        ("terminal_group_id", ctypes.c_uint32),
+        ("nice", ctypes.c_int32),
+        ("start_seconds", ctypes.c_uint64),
+        ("start_microseconds", ctypes.c_uint64),
+    ]
+
+
+@cache
+def _darwin_proc_pidinfo():
+    proc_pidinfo = ctypes.CDLL("/usr/lib/libSystem.B.dylib").proc_pidinfo
+    proc_pidinfo.argtypes = (
+        ctypes.c_int, ctypes.c_int, ctypes.c_uint64,
+        ctypes.POINTER(_DarwinBsdProcessInfo), ctypes.c_int,
+    )
+    proc_pidinfo.restype = ctypes.c_int
+    return proc_pidinfo
+
+
+def _darwin_process_start_us(pid):
+    if pid > 0x7fff_ffff:
+        return None
+    info = _DarwinBsdProcessInfo()
+    size = ctypes.sizeof(info)
+    proc_pidtbsdinfo = 3  # <sys/proc_info.h>
+    zombie = 5  # SZOMB in <sys/proc.h>
+    try:
+        written = _darwin_proc_pidinfo()(pid, proc_pidtbsdinfo, 0, ctypes.byref(info), size)
+    except (OSError, AttributeError):
+        return None
+    if written != size or info.pid != pid or info.status == zombie:
+        return None
+    return info.start_seconds * 1_000_000 + info.start_microseconds
+
+
 def endpoint_alive(endpoint):
     """Report whether an endpoint object describes a live daemon process.
 
@@ -318,11 +380,9 @@ def endpoint_alive(endpoint):
         endpoint: dict as returned by read_endpoint (or any object).
 
     Returns:
-        True when the object carries a URL and its "pid" names a live
-        process. os.kill(pid, 0) drives the check: ESRCH means the process
-        is gone, while EPERM (a live process this user cannot signal) counts
-        as alive. No HTTP probe is made; the first real call surfaces any
-        connection problem.
+        True when the object carries a URL and identifies a live daemon.
+        macOS requires the recorded process start time. Legacy Linux
+        endpoints fall back to a PID liveness check. No HTTP probe is made.
 
     Raises:
         Nothing; every problem is reported as False.
@@ -332,6 +392,9 @@ def endpoint_alive(endpoint):
     pid = endpoint.get("pid")
     if type(pid) is not int or pid < 1 or not endpoint.get("url"):
         return False
+    if sys.platform == "darwin":
+        started = endpoint.get("darwin_process_start_us")
+        return type(started) is int and started > 0 and started == _darwin_process_start_us(pid)
     if endpoint_process_identified(endpoint):
         return endpoint_process_matches(endpoint)
     try:
@@ -452,6 +515,8 @@ def ensure_daemon(state_dir, server_bin, *, args=(), respect_upgrade_lock=True):
 
     An already live endpoint is reused as is; a daemon this process started
     is reaped before the liveness check so an exited daemon reads as dead.
+    macOS daemons that published a PID without a start time must be stopped
+    before the manager can start a replacement for their state directory.
     The upgrade lock is held from discovery through endpoint publication, so
     a manager never adopts or starts a daemon during a dance. A started daemon
     runs detached in its own session and deliberately outlives this process;

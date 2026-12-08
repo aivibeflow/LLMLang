@@ -178,7 +178,7 @@ int main(void) {
     .unwrap();
     for (level, optimize) in [("-O0", false), ("-O3", true)] {
         let artifact = temporary.path().join(format!("layout{level}.so"));
-        compile(&output, &artifact, true, optimize, &BTreeMap::new()).unwrap();
+        compile(&output, &artifact, LINUX_X86_64, true, optimize, &BTreeMap::new()).unwrap();
         let executable = temporary.path().join(format!("client{level}"));
         let c_result = crate::run_timing::measure("compiler", "exact-layout C client", || {
             Command::new("cc")
