@@ -5,6 +5,8 @@ mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
+mod bootstrap_scalar;
+pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
 mod c_abi;
 mod c_string_proof;

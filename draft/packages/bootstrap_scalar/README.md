@@ -33,12 +33,6 @@ Local names use the two lowercase hexadecimal digits of the instruction
 index. The module is independent of the build path, clock, and process
 environment.
 
-LS1 is an experimental projection boundary for a scalar backend. Connecting
-it to the Stage 1 command requires projecting eligible validated SPG functions
-into these records, matching the emitted function to the package ABI and
-diagnostic conventions, and expanding the profile to cover the kernel's own
-LLMLang source. The package currently builds through the existing Rust server.
-
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
@@ -55,3 +49,56 @@ python3 -B draft/build/server/tests/bootstrap_scalar_e2e.py \
 The test imports the checked-in package through MCP, builds it, executes its
 native entry point against positive and negative inputs, checks exact and
 repeatable emission, and compiles and executes the emitted Rust.
+
+## Emit Rust from a committed scalar package
+
+Build the server as shown above. Import `builtin`, `syscalls`, `stdlib`,
+and this package into the server in that order. Build this package with
+`build_package` for `linux-x86_64` and use its returned artifact as
+`KERNEL`. The bridge consumes an ordinary committed SPG package directory
+and a fully qualified interface name.
+
+```sh
+draft/build/server/target/debug/llmlang-bootstrap-scalar \
+  /path/to/KERNEL /path/to/SPG_PACKAGE package.interface > scalar.rs
+```
+
+The bridge uses canonical package import and verifies snapshot identity and
+scalar types through the existing server admission path. It opens an empty
+catalog, so the input package must have no dependencies. The package's selected
+binding version resolves the named interface for Linux x86-64. The selected
+function must use edition `2.5.8.1.1`, zero to two `I32` parameters, and a
+single `return try_arithmetic(expression);` with an `Option<I32>` result.
+The expression may contain parameters, explicitly typed `i32` literals,
+and binary `+`, `-`, and `*`. Literals use the checked-scalar source
+syntax and operands lower in left-to-right evaluation order. The bridge
+rejects explicit C exports and projections exceeding 256 LS1 records.
+
+The bridge passes the LS1 bytes to the supplied kernel executable. On
+success, stdout is the kernel's standalone Rust module. Its Rust ABI is
+`pub fn scalar(...) -> Option<i32>`, using parameters in signature order.
+An intermediate overflow returns `None`. SPG contracts and package interface
+names remain package metadata. The bridge performs the usual structural
+and type validation during import. Proof of behavioral contracts remains
+the responsibility of the existing verification workflow.
+
+On package admission or projection failure the bridge exits with status 1
+and writes a diagnostic with the server error code to stderr. A kernel
+failure also exits with status 1 and uses the `KernelFailed` diagnostic.
+These failures emit no Rust on stdout. The caller supplies the trusted
+kernel executable built from this package.
+
+The bridge gives Stage 1 an input path for this fixture profile. Compiling
+the kernel itself still requires a profile with byte slices, buffers,
+loops, function calls, and stream I/O, as well as full package ABI and
+diagnostic integration.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_bridge_e2e.py \
+  draft/build/server/target/debug/llmlang-server \
+  draft/build/server/target/debug/llmlang-bootstrap-scalar
+```
+
+The bridge test commits two SPG packages through MCP. It compiles and runs
+Rust emitted from the eligible I32 interface, then checks the diagnostic
+and empty stdout for the equivalent I64 interface.
