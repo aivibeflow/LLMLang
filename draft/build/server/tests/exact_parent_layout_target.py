@@ -11,6 +11,7 @@ PACKAGE = "exact_parents"
 OWNED = f"Structure<{PACKAGE}.Diamond>"
 SHARED = '{"borrow":"shared","type":"' + OWNED + '"}'
 EXCLUSIVE = '{"borrow":"exclusive","type":"' + OWNED + '"}'
+WRAPPED_EXCLUSIVE = '{"borrow":"exclusive","type":"Structure<' + PACKAGE + '.WrappedDiamond>"}'
 
 
 def record(identifier, name, fields, parents=(), order=()):
@@ -43,6 +44,7 @@ def check_exact_parent_layout(executable, root):
             *record("left", "Left", [("left_tag", "U8")], parents=[("base", "base")]),
             *record("right", "Right", [("right_tag", "U16")], parents=[("base", "base")]),
             *record("diamond", "Diamond", [("revision", "U64")], parents=[("z_left", "left"), ("a_right", "right")]),
+            *record("wrapped", "WrappedDiamond", [("stamp", "U32")], parents=[("diamond", "diamond")]),
             *exported("make_diamond", f"(left: U16, right: U16) -> {OWNED}", f"""{{
                 record::{PACKAGE}::Diamond {{
                     revision: 99u64,
@@ -76,6 +78,18 @@ def check_exact_parent_layout(executable, root):
                       "{ let left = &mut value.z_left.base; let right = &mut value.a_right.base; "
                       "left.counter = next; let prior = right.counter; right.counter = left.counter; prior }",
                       plain, owner=PACKAGE),
+            *exported("write_transitive_parent_loans",
+                      f"(value: {WRAPPED_EXCLUSIVE}, left_next: U32, right_next: U32) -> U32", """{
+                let common = &mut value.diamond;
+                let left = &mut common.z_left;
+                let right = &mut common.a_right;
+                let left_base = &mut left.base;
+                let right_base = &mut right.base;
+                let prior = right_base.counter;
+                left_base.counter = left_next;
+                right_base.counter = right_next;
+                prior
+            }""", plain, owner=PACKAGE),
             *exported("construct_independent_base", f"(value: {SHARED}) -> Structure<{PACKAGE}.Base>",
                       f"{{ record::{PACKAGE}::Base {{ port: value.z_left.base.port, counter: value.z_left.base.counter }} }}",
                       plain, owner=PACKAGE),
@@ -105,6 +119,14 @@ def check_exact_parent_layout(executable, root):
              "more than once at a time"),
             ("escape_parent_loan", f"(value: {SHARED}) -> Structure<{PACKAGE}.Base>",
              "{ let loan = &value.a_right.base; loan }",
+             "a parent subobject cannot be used as an independent record value"),
+            ("overlapping_transitive_parent_loans", f"(value: {WRAPPED_EXCLUSIVE}, next: U32) -> U32",
+             "{ let common = &mut value.diamond; let left = &mut common.z_left; "
+             "let nested = &mut common.z_left.base; left.base.counter = next; nested.counter }",
+             "more than once at a time"),
+            ("escape_transitive_parent_loan", f"(value: {WRAPPED_EXCLUSIVE}) -> Structure<{PACKAGE}.Base>",
+             "{ let common = &mut value.diamond; let right = &mut common.a_right; "
+             "let nested = &mut right.base; nested }",
              "a parent subobject cannot be used as an independent record value"),
             ("implicit_upcast", f"(value: {OWNED}) -> Structure<{PACKAGE}.Left>", "{ value }",
              "exact field value has a different type from its use"),
@@ -144,6 +166,7 @@ struct native_base { uint16_t port; uint32_t counter; };
 struct native_left { struct native_base base; uint8_t left_tag; };
 struct native_right { struct native_base base; uint16_t right_tag; };
 struct native_diamond { struct native_left z_left; struct native_right a_right; uint64_t revision; };
+struct native_wrapped { struct native_diamond diamond; uint32_t stamp; };
 
 #define RECORD(generated, native) \
     _Static_assert(sizeof(struct generated) == sizeof(struct native), #native " size"); \
@@ -155,6 +178,7 @@ RECORD(BASE, native_base);
 RECORD(LEFT, native_left);
 RECORD(RIGHT, native_right);
 RECORD(DIAMOND, native_diamond);
+RECORD(WRAPPED, native_wrapped);
 MEMBER(BASE, native_base, port);
 MEMBER(BASE, native_base, counter);
 MEMBER(LEFT, native_left, base);
@@ -164,6 +188,8 @@ MEMBER(RIGHT, native_right, right_tag);
 MEMBER(DIAMOND, native_diamond, z_left);
 MEMBER(DIAMOND, native_diamond, a_right);
 MEMBER(DIAMOND, native_diamond, revision);
+MEMBER(WRAPPED, native_wrapped, diamond);
+MEMBER(WRAPPED, native_wrapped, stamp);
 
 int main(void)
 {
@@ -210,6 +236,20 @@ int main(void)
     memcpy(expected + counter_offset, &sibling_counter, sizeof(sibling_counter));
     assert(llmlang_c_exact_write_sibling_parent_loans(&value, sibling_counter) == next_counter);
     assert(memcmp(expected, &value, sizeof(value)) == 0);
+
+    struct WRAPPED wrapped;
+    memset(&wrapped, 0, sizeof(wrapped));
+    memcpy(&wrapped.llmlang_field_diamond, &value, sizeof(value));
+    wrapped.llmlang_field_stamp = UINT32_C(0xf0e1d2c3);
+    unsigned char wrapped_expected[sizeof(wrapped)];
+    memcpy(wrapped_expected, &wrapped, sizeof(wrapped_expected));
+    const size_t diamond_offset = offsetof(struct native_wrapped, diamond);
+    const uint32_t new_left = UINT32_C(0x7654fedc);
+    const uint32_t new_right = UINT32_C(0x123489ab);
+    memcpy(wrapped_expected + diamond_offset + left_counter_offset, &new_left, sizeof(new_left));
+    memcpy(wrapped_expected + diamond_offset + counter_offset, &new_right, sizeof(new_right));
+    assert(llmlang_c_exact_write_transitive_parent_loans(&wrapped, new_left, new_right) == sibling_counter);
+    assert(memcmp(wrapped_expected, &wrapped, sizeof(wrapped)) == 0);
 }
 """, encoding="utf-8")
     with server(executable, root / "exact-parents-fresh") as client:
@@ -218,6 +258,7 @@ int main(void)
         assert snapshot == committed["snapshot_id"], imported
         uri = f"llmlang://snapshot/{snapshot}/object/structure_layouts"
         for key, selections in (
+            ("wrapped", {"diamond": "diamond"}),
             ("diamond", {"z_left": "left", "a_right": "right"}),
             ("left", {"base": "base"}),
             ("right", {"base": "base"}),
@@ -228,7 +269,7 @@ int main(void)
                 alias: ids[f"{parent}_layout"] for alias, parent in selections.items()
             }, node
         tags = [f'-D{name.upper()}=llmlang_record_{ids[f"{name}_type"]}'
-                for name in ("base", "left", "right", "diamond")]
+                for name in ("base", "left", "right", "diamond", "wrapped")]
         for optimize in (False, True):
             level = 3 if optimize else 0
             built = client.call("build_package", {"snapshot_id": snapshot, "target": "linux-x86_64",

@@ -420,6 +420,10 @@ of both disjoint base subobjects simultaneously and checks the resulting
 bytes. A second live exclusive borrow of the same subobject, a write
 through a shared parent borrow, and returning the borrow as an independent
 record all fail authoring without advancing the workspace revision.
+The fixture also reborrows both branches through one common exclusive
+parent loan. It checks the independent writes and all other bytes in the
+enclosing record, and rejects both a live ancestor loan overlapping its
+descendant and an attempt to return a transitive loan as an owned value.
 Contracted record proofs continue to require explicit paths and their
 admitted proof models.
 
