@@ -1072,9 +1072,14 @@ caller keeps the artifact loaded and the callback code and context
 valid through worker completion. Start success writes a token. Join consumes
 the token, waits for thread cleanup, and publishes the result. The caller
 joins each successful start to release its runtime record. A null result
-output discards the pointer value. Failures return positive POSIX error
-numbers directly. Both adapters preserve the caller's host and LLMLang
-`errno` slots. The hosted owned-thread boundary provides the same typed
+output discards the pointer value. When a worker returns a null pointer
+and the caller supplies an output, a successful join writes that null
+pointer and publishes the worker's writes. The
+[C fixture](tests/fixtures/libc_pthread_null_result.c) checks this with
+the generated libc header at `O0` and `O3`.
+
+Failures return positive POSIX error numbers directly. Both adapters
+preserve the caller's host and LLMLang `errno` slots. The hosted owned-thread boundary provides the same typed
 start and wait to both C adapters and language threads. Self-join
 returns `EDEADLK` and preserves the token for a different joiner.
 The libc package authoring script publishes create policy using a staged hosted

@@ -37,6 +37,7 @@ def check_libc_io(executable, root):
                 run_file_fixture(root, hosted, optimize, operation)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
+            run_file_fixture(root, hosted, optimize, "pthread_null_result")
             run_atomic_pipe_write(root, hosted, optimize)
             level = "O3" if optimize else "O0"
             with step("scenario", f"build independent libc {level}"):
