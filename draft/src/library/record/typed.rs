@@ -426,6 +426,44 @@ impl Column for wire::ProcessExit {
     }
 }
 
+impl wire::SchedulingEffectBound {
+    fn checked_mask(&self) -> Result<u32> {
+        const COROUTINE_SWITCH: u32 = 1 << 1;
+        const COROUTINE_WAIT: u32 = 1 << 2;
+        const KNOWN_EFFECTS: u32 = (1 << 5) - 1;
+
+        let mask = self.allowed_mask.ok_or_else(|| invalid("missing scheduling effect mask"))?;
+        if mask & !KNOWN_EFFECTS != 0 {
+            return Err(invalid("unknown bit in scheduling effect mask"));
+        }
+        if mask & COROUTINE_WAIT != 0 && mask & COROUTINE_SWITCH == 0 {
+            return Err(invalid("coroutine_wait requires coroutine_switch in scheduling effect mask"));
+        }
+        Ok(mask)
+    }
+}
+
+impl Column for wire::SchedulingEffectBound {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let fields = object(value, &["allowed_mask"])?;
+        let allowed_mask = fields.get("allowed_mask").map(|value| {
+            value.as_u64().and_then(|value| u32::try_from(value).ok())
+                .ok_or_else(|| invalid("expected an unsigned 32-bit scheduling effect mask"))
+        }).transpose()?;
+        let bound = Self { allowed_mask };
+        bound.checked_mask()?;
+        Ok(bound)
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        Ok(Some(json!({"allowed_mask": self.checked_mask()?})))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        self.allowed_mask.map(|mask| json!({"allowedMask": mask}))
+    }
+}
+
 impl Column for wire::RulePredicate {
     fn read(value: Option<&Value>) -> Result<Self> {
         use wire::rule_predicate::Kind;
@@ -462,6 +500,10 @@ impl Column for wire::RulePredicate {
             Some(Kind::SyscallBoundary(boundary)) => Ok(Some(json!({
                 "syscall_boundary": boundary.logical()?,
             }))),
+            Some(Kind::SchedulingEffects(bound)) => {
+                bound.checked_mask()?;
+                Err(invalid(super::SCHEDULING_EFFECTS_PROFILE_REQUIRED))
+            }
             None => Err(invalid("missing typed contract predicate")),
         }
     }
@@ -475,6 +517,7 @@ impl Column for wire::RulePredicate {
             Kind::Process(process) => json!({"process": process.proto_json()}),
             Kind::Conversion(conversion) => json!({"conversion": conversion.proto_json()}),
             Kind::SyscallBoundary(boundary) => json!({"syscallBoundary": boundary.proto_json()}),
+            Kind::SchedulingEffects(bound) => json!({"schedulingEffects": bound.proto_json()}),
         })
     }
 }

@@ -1,5 +1,6 @@
 """Exercise LLMLang SPG framing and decoding through native MCP builds."""
 
+import argparse
 import base64
 import ctypes
 from ctypes.util import find_library
@@ -11,7 +12,6 @@ from pathlib import Path
 import re
 import struct
 import subprocess
-import sys
 import tempfile
 
 from mcp_e2e import local, server, shutdown_suite_daemons
@@ -1310,9 +1310,106 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     run_case(artifact, "valid catalog with changed stdlib verification record", b"", 1, args=args)
 
 
+def bundled_fields_row(package, implementation):
+    functions = json.loads((package / "functions.json").read_bytes())
+    function, = (row for row in functions if row["implHash"] == implementation)
+    signature, = (row for row in json.loads((package / "function_signatures.json").read_bytes())
+                  if row["functionSignatureHash"] == function["functionSignatureHash"])
+    function_values = tuple(function[key].encode("utf-8") for key in TYPED_FIELDS["functions"])
+    signature_values = tuple(signature[key].encode("utf-8") for key in TYPED_FIELDS["function_signatures"])
+    return function, field_bytes((*function_values, *signature_values))
+
+
+def check_bundle_fields(artifact, kernel, work):
+    """Exercise private projector code from the actual v14 compiler package."""
+    projector = "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db"
+    launch = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
+    bundle = work / "projector-bundle"
+    roles = ("builtin", "syscalls", "stdlib", "bootstrap_scalar")
+    packages = {role: bundle / role for role in roles}
+    for role, package in packages.items():
+        shutil.copytree(kernel if role == "bootstrap_scalar" else PACKAGES / role, package)
+
+    def catalog_entry(role):
+        return {"path": role, "snapshot_id":
+                json.loads((packages[role] / "package.json").read_bytes())["snapshot_id"]}
+
+    index = {"profile": "llmlang.stage0.linux-x86_64.v1", "package": catalog_entry("bootstrap_scalar"),
+             "dependencies": [catalog_entry(role) for role in roles[:-1]]}
+    write_metadata(bundle / "stage0-bundle.json", index)
+    root = index["package"]["snapshot_id"]
+    assert root == "fce4c37a84e6e462686aa786e99f33c7ed8bdeb622ea5da561ae46ce282d6e2d"
+    bindings = json.loads((kernel / "bindings.json").read_bytes())
+    assert projector not in {row["implHash"] for row in bindings}
+    implementations = {
+        "builtin": json.loads((packages["builtin"] / "functions.json").read_bytes())[0]["implHash"],
+        "syscalls": json.loads((packages["syscalls"] / "functions.json").read_bytes())[0]["implHash"],
+        "stdlib": "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac",
+        "bootstrap_scalar": projector,
+    }
+    prefix = ("bundle-fields", bundle, root)
+
+    def expect_fields(role, implementation):
+        function, expected = bundled_fields_row(packages[role], implementation)
+        args = (*prefix, role, implementation, function["providedContractHash"], function["functionSignatureHash"])
+        run_case(artifact, f"checked {role} implementation fields", b"", 0, expected, args=args)
+        return args
+
+    for role, implementation in implementations.items():
+        expect_fields(role, implementation)
+    launch_args = expect_fields("bootstrap_scalar", launch)
+    args = expect_fields("bootstrap_scalar", projector)
+
+    for position, value in ((2, "0" * 64), (3, "../bootstrap_scalar"), (4, "0" * 64),
+                            (5, "0" * 64), (6, "0" * 64)):
+        changed = (*args[:position], value, *args[position + 1:])
+        run_case(artifact, f"wrong bundle-fields argument {position}", b"", 1, args=changed)
+    run_case(artifact, "incomplete bundle field request", b"", 1, args=args[:-1])
+    run_case(artifact, "internal implementation export requires explicit bundle", b"", 1,
+             args=("implementation-fields", kernel, root, *args[4:]))
+
+    # A nonselected dependency must pass before the selected root emits.
+    path = packages["stdlib"] / "constants.index.json"
+    original = path.read_bytes()
+    changed = json.loads(original)
+    changed[next(iter(changed))] += 1
+    path.write_bytes(index_bytes(changed))
+    run_case(artifact, "nonselected dependency with wrong index offset", b"", 1, args=args)
+    path.write_bytes(original)
+
+    # The catalog pin cannot authenticate a changed, locally rehashed projector.
+    package = packages["bootstrap_scalar"]
+    table = "functions"
+    dump = package / f"{table}.dump"
+    original_dump = dump.read_bytes()
+    original_index = (package / f"{table}.index.json").read_bytes()
+    records = frames(original_dump)
+    functions = sorted(json.loads((package / f"{table}.json").read_bytes()), key=lambda row: row["implHash"])
+    selected = next(i for i, row in enumerate(functions) if row["implHash"] == projector)
+    modified = {**functions[selected], "canonicalBody": functions[selected]["canonicalBody"] + "\n"}
+    values = tuple(modified[field].encode("utf-8") for field in TYPED_FIELDS[table])
+    wire = b"".join(protobuf_field(tag, value) for tag, value in zip((2, 4, 5, 6, 7, 8), values, strict=True))
+    records[selected] = typed_dump(wire, table, values)[len(MAGIC):]
+    replace_table(package, table, records)
+    run_case(artifact, "rehashed projector cannot match the pinned root snapshot", b"", 1, args=args)
+    role = "builtin"
+    function, _ = bundled_fields_row(packages[role], implementations[role])
+    run_case(artifact, "nonselected changed root prevents dependency export", b"", 1,
+             args=(*prefix, role, implementations[role], function["providedContractHash"], function["functionSignatureHash"]))
+    dump.write_bytes(original_dump)
+    (package / f"{table}.index.json").write_bytes(original_index)
+    expect_fields("bootstrap_scalar", projector)
+    return launch_args
+
+
 def main():
-    executable = Path(sys.argv[1]).resolve(strict=True)
-    extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    parser.add_argument("extra", type=Path, nargs="*")
+    parser.add_argument("--projector-package", type=Path)
+    args = parser.parse_args()
+    executable = args.server.resolve(strict=True)
+    extra = [path.resolve(strict=True) for path in args.extra]
     extra_dumps = [path for path in extra if path.is_file()]
     extra_packages = [path for path in extra if path.is_dir()]
     with tempfile.TemporaryDirectory() as directory:
@@ -1357,6 +1454,12 @@ def main():
                 check_package_edges(built["artifact"], Path(directory))
                 check_typed_edges(built["artifact"], observer)
                 check_index_edges(built["artifact"], Path(directory))
+                if args.projector_package:
+                    package = args.projector_package.resolve(strict=True)
+                    projector = client.call("import_package", {"path": str(package)})
+                    program = snapshot_projection(client, projector, package)
+                    assert snapshot_hash(program) == projector["snapshot_id"]
+                    check_bundle_fields(built["artifact"], package, Path(directory))
         finally:
             shutdown_suite_daemons()
     print("bootstrap_spg_framing_e2e: passed")

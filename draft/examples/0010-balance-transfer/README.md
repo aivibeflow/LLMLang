@@ -70,6 +70,34 @@ reconciled entry. The failure fixture stages the two balance changes and a
 mismatched journal credit. The contract refuses publication, so the region
 still holds both original balances and an empty journal.
 
+### Build a relocatable exact managed driver
+
+On Linux x86-64, start two local MCP daemons with separate state
+directories. The author catalog needs a fresh state for managed package
+version `2.0.0`. The build catalog should be fresh so the import and
+native proof path can run independently. Configure the server and
+solvers as in [Build and connect](../../docs/server.md#build-and-connect).
+
+```sh
+work=$(mktemp -d)
+server=draft/build/server/target/debug/llmlang-server
+python3 draft/build/server/mcp_client.py tools/list --server "$server" --state-dir "$work/author" > /dev/null
+python3 draft/build/server/mcp_client.py tools/list --server "$server" --state-dir "$work/build" > /dev/null
+python3 draft/examples/0010-balance-transfer/build_managed.py \
+  --author-state "$work/author" --build-state "$work/build" --output "$work/driver" --optimize
+"$work/driver/managed-transfer" 100 50 30
+```
+
+The command publishes verified exact SPG through MCP, imports only the
+binary dumps, indices and manifests into the build daemon, and links
+`managed-transfer` against the imported snapshot's shared library.
+It prints the snapshot ID, result type hash and output paths as JSON.
+Omit `--optimize` to build at O0. Keep the executable and shared
+library in the same directory when moving the bundle. The example's
+checked-in LLMLang executable remains on its existing edition.
+
+### Author or build the managed package directly
+
 Call `publish(call, exact=True)` with an MCP client method that accepts a tool
 name and argument object. This publishes version `2.0.0` in edition
 `2.5.9.1.1` with exact Linux x86-64 System V layouts. `publish(call)`

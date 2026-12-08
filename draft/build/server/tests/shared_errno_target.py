@@ -300,10 +300,29 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             let host_before = task_errno_callback::host_errno_exchange(92i32);
             let worker_before = task_errno_callback::worker_errno_exchange(199i32);
             let called = task_errno_callback::invoke(161i32, 261i32);
+            let applied = if called && task_errno_callback::host_errno_exchange(92i32) == 92i32 {
+                let captured = 107i32;
+                match builtin::task_offload_libc_i64(move || task_errno_callback::invoke_offloaded(captured)).await {
+                    Some(receipt) if receipt.value > 0i64 && receipt.value != source as I64
+                        && receipt.value != destination as I64 && receipt.errno == captured => {
+                        if task_errno_callback::slot_address() != address || libc::errno_get() != 261i32
+                            || task_errno_callback::worker_errno_exchange(199i32) != 199i32 {
+                            false
+                        } else {
+                            let host_at_receipt = task_errno_callback::host_errno_exchange(92i32);
+                            libc::errno_set(receipt.errno);
+                            let host_after_apply = task_errno_callback::host_errno_exchange(host_at_receipt);
+                            host_after_apply == 92i32 && task_errno_callback::slot_address() == address
+                                && libc::errno_get() == captured
+                        }
+                    }
+                    _ => false,
+                }
+            } else { false };
             let worker_after = task_errno_callback::worker_errno_exchange(worker_before);
-            let host_after = task_errno_callback::host_errno_exchange(host_before);
-            if !called || task_errno_callback::worker_id(0i32) != destination
-                || worker_before != 0i32 || worker_after != 199i32 || host_after != 92i32 {
+            task_errno_callback::host_errno_exchange(host_before);
+            if !applied || task_errno_callback::worker_id(0i32) != destination
+                || worker_before != 0i32 || worker_after != 199i32 {
                 return -5i64;
             }
             address as I64

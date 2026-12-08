@@ -10,11 +10,32 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug)]
-pub(super) struct Scope(Arc<usize>);
+pub(super) struct Scope(Arc<ScopeLifetime>);
+
+#[derive(Debug)]
+struct ScopeLifetime {
+    index: usize,
+    closed: AtomicBool,
+}
 
 impl Scope {
     pub(super) fn same_lifetime(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    fn is_closed(&self) -> bool {
+        self.0.closed.load(Ordering::Acquire)
+    }
+}
+
+/// Owner-only retirement authority. A scope identity alone cannot revoke it.
+pub(super) struct ScopeRetirement(Arc<ScopeLifetime>);
+
+impl ScopeRetirement {
+    /// Close this subtree without waiting on the ledger. Operations that
+    /// already started retain their settlement rights.
+    pub(super) fn retire(&self) {
+        self.0.closed.store(true, Ordering::Release);
     }
 }
 
@@ -98,20 +119,18 @@ struct Account {
     usage: Usage,
     own_deliveries: ReadTotals,
     subtree_operations: u128,
-    closed: bool,
     reads: BTreeMap<u64, Read>,
 }
 
 impl Account {
     fn new(index: usize, parent: Option<usize>, ceiling: u64) -> Self {
         Self {
-            scope: Scope(Arc::new(index)),
+            scope: Scope(Arc::new(ScopeLifetime { index, closed: AtomicBool::new(false) })),
             parent,
             ceiling,
             usage: Usage { held: 0, spent: 0 },
             own_deliveries: ReadTotals::default(),
             subtree_operations: 0,
-            closed: false,
             reads: BTreeMap::new(),
         }
     }
@@ -124,7 +143,7 @@ struct State {
 
 impl State {
     fn index(&self, scope: &Scope) -> Result<usize, Error> {
-        let index = *scope.0;
+        let index = scope.0.index;
         self.accounts
             .get(index)
             .filter(|account| account.scope.same_lifetime(scope))
@@ -137,7 +156,7 @@ impl State {
     }
 
     fn is_closed(&self, leaf: usize) -> bool {
-        self.ancestors(leaf).any(|index| self.accounts[index].closed)
+        self.ancestors(leaf).any(|index| self.accounts[index].scope.is_closed())
     }
 
     fn settle(&mut self, leaf: usize, invocation: u64, terminal: ReadState) {
@@ -166,7 +185,6 @@ impl State {
 
 pub(super) struct Ledger {
     state: Mutex<State>,
-    retired: AtomicBool,
 }
 
 /// Read-only access to one scope lifetime. Holding an observer keeps the
@@ -190,29 +208,29 @@ impl Ledger {
             accounts: vec![root],
             provider_violated_bound: false,
         };
-        (Self { state: Mutex::new(state), retired: AtomicBool::new(false) }, scope)
-    }
-
-    /// Retire this provider's private root during owner cleanup. Taking no
-    /// ledger lock keeps cleanup independent of an in-flight receipt.
-    pub(super) fn retire(&self) {
-        self.retired.store(true, Ordering::Release);
-    }
-
-    fn is_closed(&self, state: &State, leaf: usize) -> bool {
-        state.is_closed(leaf) || self.retired.load(Ordering::Acquire)
+        (Self { state: Mutex::new(state) }, scope)
     }
 
     pub(super) fn child(&self, parent: &Scope, ceiling: u64) -> Result<Scope, Error> {
         let mut state = self.state.lock().unwrap();
         let parent = state.index(parent)?;
-        if self.is_closed(&state, parent) {
+        if state.is_closed(parent) {
             return Err(Error::ClosedScope);
         }
+        let ceiling = ceiling.min(state.accounts[parent].ceiling);
         let child = Account::new(state.accounts.len(), Some(parent), ceiling);
         let scope = child.scope.clone();
         state.accounts.push(child);
         Ok(scope)
+    }
+
+    pub(super) fn owns_scope(&self, scope: &Scope) -> bool {
+        self.state.lock().unwrap().index(scope).is_ok()
+    }
+
+    pub(super) fn retirement(&self, scope: &Scope) -> Result<ScopeRetirement, Error> {
+        self.state.lock().unwrap().index(scope)?;
+        Ok(ScopeRetirement(scope.0.clone()))
     }
 
     pub(super) fn observe(&self, scope: &Scope) -> Result<Usage, Error> {
@@ -248,7 +266,7 @@ impl Ledger {
         if state.provider_violated_bound {
             return Err(Error::ProviderViolation);
         }
-        if self.is_closed(&state, leaf) {
+        if state.is_closed(leaf) {
             return Err(Error::ClosedScope);
         }
         Ok(())
@@ -256,9 +274,7 @@ impl Ledger {
 
     /// Close admissions and starts in this subtree while retaining all holds.
     pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
-        let mut state = self.state.lock().unwrap();
-        let leaf = state.index(scope)?;
-        state.accounts[leaf].closed = true;
+        self.retirement(scope)?.retire();
         Ok(())
     }
 
@@ -282,7 +298,7 @@ impl Ledger {
         let path: Vec<_> = state.ancestors(leaf).collect();
         let outcome = if state.provider_violated_bound {
             ReadState::Denied(Denial::ProviderViolation)
-        } else if self.is_closed(&state, leaf) {
+        } else if state.is_closed(leaf) {
             ReadState::Denied(Denial::ClosedScope)
         } else if path.iter().any(|&index| {
             let account = &state.accounts[index];
@@ -318,7 +334,7 @@ impl Ledger {
         if state.provider_violated_bound {
             return Err(Error::ProviderViolation);
         }
-        if self.is_closed(&state, leaf) {
+        if state.is_closed(leaf) {
             return Err(Error::ClosedScope);
         }
         let read = state.accounts[leaf]
