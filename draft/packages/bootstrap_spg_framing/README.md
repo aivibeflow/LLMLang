@@ -221,12 +221,22 @@ The same table checks are available independently with
 a dump from stdin. Use `snapshot /path/to/syscalls REQUESTED_SNAPSHOT_ID`
 to check the complete pinned syscalls projection.
 
+The catalog also verifies the pinned stdlib 0.9.41 binding identity. The
+same check is available as `reader stdlib-bindings PACKAGE SNAPSHOT`.
+The reader checks the canonical manifest and selected version, the
+indexed function and structure binding rows, and the empty exports table.
+It rebuilds the repository's v4 binding identity from both ordered row
+arrays and compares it with the pinned version's binding hash. This
+profile covers portable and Linux x86-64 structure bindings and requires
+every binding row to name that selected version.
+
 A silent status 0 reports that these checks passed. Status 1 reports an
 unsupported profile or a mismatch, and status 2 reports a missing or
 unreadable input. Full dependency closure still requires authenticating the
-stdlib snapshot against its declaration. That fixture requires additional
-structure and certificate-bearing verification record profiles. Package
-installation and proof replay are separate stages.
+stdlib snapshot against its declaration. Its remaining table profiles
+include stdlib constants, contract rules, structure declarations and types,
+verification obligations, and certificate-bearing verification runs.
+Package installation and proof replay are separate stages.
 
 ## Native MCP check
 
@@ -280,3 +290,9 @@ generated reader's snapshot result with MCP import. It replaces a constant
 with a different valid value, recomputes the constant identity, content
 hash, record ordering and index, and checks that the original snapshot
 pin rejects the changed package.
+
+The stdlib binding regression verifies the real version and its 42
+function bindings and four structure bindings. It independently
+re-encodes all four structure records and checks their original frame
+digests. A changed structure binding is rejected with a recomputed frame
+digest and index, including when the version record is also rehashed.

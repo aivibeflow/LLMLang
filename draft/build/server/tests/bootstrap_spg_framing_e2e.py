@@ -779,6 +779,73 @@ def check_syscalls_snapshot(artifact, expected, work):
              args=("snapshot", modified, expected))
 
 
+def structure_binding_frame(row):
+    fields = [(2, "versionHash"), (3, "name"), (4, "structImplHash")]
+    if "arch" in row:
+        fields.extend([(5, "arch"), (6, "os")])
+    raw = b"".join(protobuf_field(tag, row[field].encode("utf-8")) for tag, field in fields)
+    key = f'{row["versionHash"]}:{row["name"]}'
+    if "arch" in row:
+        key += f':{row["arch"]}:{row["os"]}'
+    return frame(literal(raw), len(raw), digest=canonical_row_digest(key, logical_dump_row(row)))
+
+
+def check_stdlib_bindings(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    bindings = json.loads((package / "bindings.json").read_bytes())
+    structures = json.loads((package / "structure_bindings.json").read_bytes())
+    version, = json.loads((package / "versions.json").read_bytes())
+    def v4_digest(structure_rows):
+        function_rows = sorted(bindings, key=lambda row: tuple(
+            row[field] for field in ("versionHash", "interfaceHash", "arch", "os")))
+        structure_rows = sorted(structure_rows, key=lambda row: (row["versionHash"], row["name"]))
+        data = {"bindings": [logical_dump_row(row) for row in function_rows],
+                "structure_bindings": [logical_dump_row(row) for row in structure_rows]}
+        return canonical_row_digest("llmlang-server-bindings-v4", data).hex()
+
+    assert len(bindings) == 42 and len(structures) == 4
+    assert v4_digest(structures) == version["bindingHash"]
+    run_case(artifact, "pinned stdlib binding identity", b"", 0,
+             args=("stdlib-bindings", package, expected))
+    run_case(artifact, "wrong requested stdlib snapshot", b"", 1,
+             args=("stdlib-bindings", package, "0" * 64))
+    run_case(artifact, "missing requested stdlib snapshot", b"", 1,
+             args=("stdlib-bindings", package))
+    run_case(artifact, "stdlib full snapshot remains unsupported", b"", 1,
+             args=("snapshot", package, expected))
+
+    modified = work / "stdlib-bindings"
+    shutil.copytree(package, modified)
+    args = ("stdlib-bindings", modified, expected)
+    table = "structure_bindings"
+    old_frames = frames((package / f"{table}.dump").read_bytes())
+    # Re-encoding the unchanged rows independently must preserve all saved
+    # content digests. Compressed bytes and therefore offsets may differ.
+    structures.sort(key=lambda row: (row["versionHash"], row["name"]))
+    encoded = [structure_binding_frame(row) for row in structures]
+    assert [row[8:40] for row in encoded] == [row[8:40] for row in old_frames]
+    replace_table(modified, table, encoded)
+    run_case(artifact, "independently re-encoded structure bindings", b"", 0, args=args)
+
+    target = next(i for i, row in enumerate(structures) if "arch" in row)
+    altered = {**structures[target], "structImplHash": structures[0]["structImplHash"]}
+    assert altered != structures[target]
+    structures[target] = altered
+    encoded[target] = structure_binding_frame(altered)
+    replace_table(modified, table, encoded)
+    run_case(artifact, "changed structure binding with valid digest and index", b"", 1, args=args)
+
+    # Even a corresponding rehash of the version record cannot replace the
+    # binding identity pinned alongside the trusted release.
+    rebound = {**version, "bindingHash": v4_digest(structures)}
+    assert rebound["bindingHash"] != version["bindingHash"]
+    raw = b"".join(protobuf_field(tag, rebound[field].encode("utf-8")) for tag, field in
+                   ((2, "versionHash"), (3, "version"), (4, "bindingHash")))
+    digest = canonical_row_digest(rebound["versionHash"], logical_dump_row(rebound))
+    replace_table(modified, "versions", [frame(literal(raw), len(raw), digest=digest)])
+    run_case(artifact, "rehashed version cannot replace the pinned binding identity", b"", 1, args=args)
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -848,6 +915,12 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "syscalls-snapshot" / f"constants.{suffix}",
                         bundle / "syscalls" / f"constants.{suffix}")
     run_case(artifact, "valid catalog with changed syscalls content", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "syscalls" / f"constants.{suffix}",
+                        bundle / "syscalls" / f"constants.{suffix}")
+        shutil.copyfile(work / "stdlib-bindings" / f"structure_bindings.{suffix}",
+                        bundle / "stdlib" / f"structure_bindings.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib binding", b"", 1, args=args)
 
 
 def main():
@@ -877,6 +950,7 @@ def main():
                 check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
                 check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
                 check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
+                check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
