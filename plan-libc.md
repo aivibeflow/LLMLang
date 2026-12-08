@@ -366,6 +366,16 @@ blocking worker's thread ID and selected errno slot. The task resumes on
 the destination with its former slot value and applies the received
 `EBADF` explicitly. Submission before the handoff returns `None`.
 
+The [C function pointer fixture](draft/build/server/tests/fixtures/fls_errno_function_pointer.c)
+invokes the same synchronous callback on both sides of a checked
+stackless handoff. Linux thread IDs distinguish the two workers and
+remain stable within each call. The callback finds the same task
+slot and the value written before the handoff. It preserves each
+worker's fallback slot and restores host C `errno` before returning.
+The driver observes its original TLS slot and value after the pair
+settles. Both optimization modes compile the C archive and build the
+LLMLang executable and shared libc.
+
 The same fixture also links the native movable fiber driver against the
 generated runtime provider and runs the independently compiled C probe
 against the generated libc and observer ELF. The Linux thread ID changes
