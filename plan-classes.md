@@ -1,6 +1,6 @@
 # Implementation tasks for structures and class-like behavior
 
-Implement the proposed [ADR-054](draft/adr/054-structure-operations-and-object-behavior.md) in the current LLMLang package, server, compiler, and verification pipeline. The first deliverable is a real structure and verified operation authored through MCP. The final deliverable adds inherited subobjects and instance-based dynamic dispatch. Structure declarations, function implementations, and contracts keep separate identities.
+Implement the proposed [ADR-054](draft/adr/054-structure-operations-and-object-behavior.md) in the current LLMLang package, server, compiler, and verification pipeline. The first deliverable is a real structure and verified operation authored through MCP. The final deliverable adds inherited subobjects and read-only parameter-type function discovery. Dynamic dispatch is outside this plan. Structure declarations, function implementations, and contracts keep separate identities.
 
 ADR-054 is Proposed. This plan assigns implementation work and does not change the decision's status. Follow the existing [structure layout](draft/adr/021-structures-and-data-layout.md), [state contract](draft/adr/026-structure-contracts-and-invariant-verification.md), and [SPG projection](draft/adr/028-structure-relational-projection.md) decisions. Reuse common ownership and effect work from [plan-threads.md](plan-threads.md) and native ABI work from [plan-libc.md](plan-libc.md). The [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics) distinguishes synchronous object semantics from coroutine-dependent acceptance.
 
@@ -19,9 +19,9 @@ ADR-054 is Proposed. This plan assigns implementation work and does not change t
 | C01 | Versioned records, canonical structure references, and identities | Existing SPG and language-version pipeline |
 | C02 | MCP structure and state-contract operations | C01 |
 | C03 | Record construction, field access, ownership, and layout | C01, C02, shared ownership checks |
-| C04 | Static methods and bound receivers | C03 |
+| C04 | Ordinary structure calls and MCP parameter-type discovery | C03 |
 | C05 | State contract obligations and verifier integration | C02, C03 |
-| C06 | Composition and observation checks | C04, C05, shared effect checks |
+| C06 | Composition and observation checks | Ordinary call and ownership checks, C05, shared effect checks |
 | C07 | Managed regions and atomic publication | C06, synchronization boundary |
 | C08 | Multiple inheritance and explicit parent projections | C03, C05, C06 |
 | C11 | Examples, ABI checks, CI, and release evidence | C01–C08 |
@@ -70,19 +70,13 @@ It observes each parent and the own field separately, checks that their
 values survive a move, and rejects projection from the moved-from record.
 It imports both packages into a fresh server before both native builds.
 
-## C04. Implement receiver operations and bound methods
+## C04. Use ordinary calls and add MCP parameter-type discovery
 
-**Implement.** Resolve associated operations through `<package>.<local-structure-name>.<operation>` in the owning package's selected operation catalog. A value's exact declaration determines the lookup. Check that the first parameter is the matching `self` in shared, exclusive, or owning mode, and lower the dot form to the same typed call as the explicit operation. Evaluate the receiver once, then arguments in order. Keep the resolved `ImplHash` and required contract in the standard call obligations. Build both forms using the ordinary target bindings. Implement explicit bound method values using the exact operation and a captured receiver with the ordinary ownership and lifetime rules. Constructors remain ordinary factories with no receiver.
+**Implement.** Enable a new edition with ordinary function calls and no special receiver. Preserve the existing published method syntax, canonical signatures and hashes in legacy editions. Add the read-only `find_functions_by_parameter_types` Toolchain/MCP query scoped to an exact snapshot or workspace revision and target. Match the entire parameter multiset and keep the original argument list and exact contract and implementation identities in the result. Querying does not go through ChangeSet or alter call resolution.
 
-**Acceptance.** An explicit qualified call and its equivalent dot call have the same selected provider, contract, and result. A receiver expression with a side effect runs once. An owning method consumes the receiver. Reject a stale receiver revision, an incompatible borrow, an ambiguous operation, and a bound method whose receiver borrow escapes. Bind the same code to two separate receivers and verify that mutating one changes only that one. Add a separate case for intentionally shared backing state. [Bound receiver study](research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
+**Acceptance.** For a pinned `A, B` query, find both `(A, B)` and `(B, A)`; reject `(A, B, C)` and `(A, A)`. Check two copies of one type, exact revision mismatch, passing-mode constraints, target and visibility boundaries, stable pagination and stale workspace revisions. The compiler still checks order, ownership, and call contracts when a discovered function is used. Old published packages reimport and build unchanged; the adopting edition rejects dot calls and bound methods. Test the cleanup binding with an arbitrary parameter name while preserving legacy exact signatures.
 
-The [qualified operation profile](draft/build/server/README.md#qualified-structure-operations)
-documents qualified calls, dot calls and local bound values for safe
-synchronous operations. The linked fixture checks exact revisions,
-ownership, and equivalent call obligations after fresh import. Both dot
-and qualified calls evaluate an effectful receiver once, then evaluate
-two effectful arguments in source order. The native fixture checks
-their result and the final mutation trace at both optimization levels.
+The [qualified operation profile](draft/build/server/README.md#qualified-structure-operations) and its fixture are legacy evidence, not evidence that the new query or edition exists.
 
 ## C05. Generate and discharge state obligations
 
@@ -424,7 +418,7 @@ freshly imported snapshot and the build preserves its package bytes.
 | Gate | Scenario | Evidence |
 | --- | --- | --- |
 | C01–C03 and C08, declaration and layout round trip | Verify and import the seven v16 declarations, retaining signedness, offsets and nested pins. Reject a journal layout selected for an account member. Exercise same-type parent subobjects in the v15 dependent-record fixture. | [Managed layout migration](draft/build/server/tests/managed_layout_migration.py) · [Dependent record fixture](draft/build/server/tests/dependent_record_target.py) |
-| C04, receiver behavior | Qualified and dot calls select the same provider and evaluate an effectful receiver once. Bound methods retain separate receivers, and incompatible exact revisions fail. | [Associated operations fixture](draft/build/server/tests/associated_operations_target.py) |
+| C04, legacy call compatibility | Qualified and dot calls select the same legacy provider, evaluate an effectful receiver once, and reject incompatible exact revisions. | [Associated operations fixture](draft/build/server/tests/associated_operations_target.py). The adopting edition and MCP search still need the C04 acceptance tests. |
 | C05, construction proof | An exact record with a known balance passes its invariant. A negative balance yields a concrete state witness and blocks commit. A dynamic initializer requires additional proof. | [Exact construction fixture](draft/build/server/tests/exact_construction_target.py) |
 | C06, observation and write boundaries | A v15 projected call observes staged state at entry. An invalid midpoint blocks publication even when both exits pass. A separate case fails the caller transition while the narrower callee transition passes. In v16, one typed alias writes to a known owned record before a private observer reads it. Separate violations of the enclosing write transition and the component exit transition report the exact before and after states and block publication. | [Projected call fixture](draft/build/server/tests/state_exclusive_call_target.py) · [Merged PR #927](https://github.com/aivibeflow/LLMLang/pull/927) · [Exact private observer fixture](draft/build/server/tests/exact_private_observation_target.py) |
 | C07 and C11, managed publication | The v15 C client exercises static symbolic balances and a bad journal yields a solver witness. An unsupported static update blocks commit. The v16 C client observes the guarded transfer and both runtime rollback paths at O0 and O3. | [Native package suite](draft/build/server/tests/native_build_e2e.py) · [Static region proof fixture](draft/build/server/tests/region_static_proof_target.py) · [Merged PR #931](https://github.com/aivibeflow/LLMLang/pull/931) · [Exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py) |

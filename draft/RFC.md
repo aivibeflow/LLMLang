@@ -2559,8 +2559,26 @@ Verify both sets of obligations for affected instances at the applicable
 check boundaries. Composition and parent subobjects preserve the applicable
 state guarantees. The hosted profile implements bounded examples of checked
 construction, parent writes and managed-region publication. The general
-object model still requires decisions on method syntax, tracking effects and
+object model still requires decisions on tracking effects and
 aliases across calls and suspension, and proof support for implicit cleanup.
+
+The proposed object edition uses ordinary calls without dot-call syntax
+or a special `self` parameter. A structure contract's `self` role remains
+a state predicate binder. Automatic cleanup retains an explicit binding
+to a function taking one exclusive borrow, without a mandated parameter
+name in the adopting edition. Legacy signatures and call behavior stay
+unchanged.
+
+The proposed read-only Toolchain/MCP query
+`find_functions_by_parameter_types` finds visible functions by the exact
+multiset of their full parameter types in a snapshot or workspace
+revision. It compares exact type pins, matches repeated types against
+distinct parameter positions, and can constrain ownership and borrow
+modes. `(A, B)` matches both orders, not a three-argument function.
+Results preserve original argument order and exact signature, contract
+and implementation identities. Discovery never changes resolution or
+verification of a subsequent call. Dynamic dispatch stays outside the
+proposal. The query and adopting syntax are not implemented.
 
 The adopting cleanup edition still requires registration, backend lowering for reverse order on complete owners, and verification of implicit cleanup and its local safety obligations. The implemented descriptor profile does not establish general resource authority or cleanup conformance.
 
