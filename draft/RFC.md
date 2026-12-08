@@ -453,7 +453,7 @@ A checked LLMLang callable used as a parameter, result, or stored value uses the
 
 Binding a concrete function or captured receiver to this type requires compatibility of the resulting callable shape and refinement of the pinned contract. Copying, moving, or forwarding the value preserves the pins and the existing capture permissions. An indirect call obtains its required contract from this checked type. An ordinary function's own caller obligations remain on its separate contract reference, not in its outer signature; only a nested callable's declared type carries the nested interface pins. No change to a C function pointer representation or to the C ABI is implied.
 
-Derive individual caller proofs at each invocation from the canonical body and resolved call context. Reuse existing caller-body and call-compatibility evidence; do not persist a duplicate declaration per call. Bind evidence to the exact caller and applicable signature, required contract and rule, actual call site and operands, selected provider where known, language and target profile, and any scoped premises used. A result for one call site is not evidence for a different use of the same contract. This specifies the semantic proof inputs, not a new verification-run wire format.
+Derive individual caller proofs from the canonical body and call context, including the exact caller, callable signature and required contract, applicable rule, actual call site and operands, language semantics, and premises used. A result for one call site is not evidence for a different use of the same contract. For a call through an interface, use the public contract and check the selected provider separately. Include a target or provider in caller evidence only when the caller proof itself consumes a premise tied to it. Exact direct calls retain their implementation pins. Reuse caller-body and call-compatibility evidence without duplicating declarations per call. This does not change the verification-run wire format.
 
 #### Example
 
@@ -1826,13 +1826,16 @@ its priority. Each provider must match the callable signature and refine the
 public contract on every supported target covered by the row.
 
 An interface call retains its pinned version context, interface revision,
-and required contract until the build selects a binding. The call
-compatibility obligation records the exact `callee_impl_hash`, and its
-verification context identifies the build target, its ABI, and the selected binding.
-Evidence is reusable only when it applies to those inputs. The same source
-snapshot can therefore resolve an interface call to different providers
-when built for different targets. Direct calls retain their exact callee
-across targets.
+and required contract until the build selects a binding. The caller
+proves the public preconditions for its actual arguments and may rely on
+the public guarantees. Separately, the Toolchain checks that the selected
+provider has a compatible signature and refines the public contract in
+the applicable context. The call-compatibility record identifies the
+exact `callee_impl_hash`; this records the checked dependency, not an
+extra premise of the caller's body proof. A change of selected provider
+or target requires applicable binding and provider evidence. It does not
+by itself require reproving the caller if its proof inputs and premises
+are unchanged. Direct calls retain their exact callee pin.
 
 ## Verification, bootstrap, and native artifacts
 
@@ -1851,7 +1854,14 @@ Express caller requirements in the applicable contracts and check portable
 bodies against the language semantics. Correct compilation under those
 semantics and the selected ABI is part of the toolchain trust boundary.
 A platform-specific check identifies the exact implementation and its
-applicable architecture, OS and ABI.
+applicable architecture, OS and ABI. Fields that restrict implementation
+selection do not by themselves make a proof target-dependent. A portable
+caller uses a public interface's preconditions and guarantees, not the
+selected provider's private contract. For example, a caller of a public
+`Read` can prove that a returned count is within the supplied buffer once
+from the public guarantee; Linux and macOS providers separately prove
+that guarantee under their own native assumptions. A caller that itself
+uses a platform fact needs evidence covering that fact.
 
 The package stores verification attempts in `verification_runs`. Each
 row requires a SHA-256 `run_id` as its primary key, a SHA-256

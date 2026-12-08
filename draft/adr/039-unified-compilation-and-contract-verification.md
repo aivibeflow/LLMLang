@@ -48,23 +48,38 @@ flowchart LR
     S --> C["Compile reachable bodies"]
     S --> V["Prove body and call obligations"]
     T["Target and exact bindings"] --> C
-    T --> V
+    T -->|"Target-dependent obligations"| V
     C --> A["Build artifact"]
     V --> R["Evidence for the exact revision"]
 ```
 
-The graph is common to both operations. When verification relies on a
-target-specific implementation, its obligation identifies the exact target,
-resolved binding, and provider used by the build.
+The graph is common to both operations. The exact target, resolved binding,
+and provider identify target-specific binding and conformance checks.
+They are not automatically premises of the caller's body proof.
 
 ### Body conformance
 
 For each function, prove that executions from admitted inputs produce
-outcomes allowed by its provided contract. At each call, prove the required
-precondition for the actual arguments. A caller can use guarantees from
-the exact required contract once the provider has been checked for
-conformance and refinement. Check public refinement at exports and
-applicable invariants at their declared state boundaries.
+outcomes allowed by its provided contract. At a call through an interface, prove the public contract's preconditions
+for the actual arguments, and use only its public guarantees in the
+caller's body proof. Separately, check that the provider selected by
+the binding conforms to its provided contract and refines the public
+contract, including that it requires no stronger preconditions. Check
+public refinement at exports and applicable invariants at their declared
+state boundaries. An exact direct call retains its implementation pin
+and applicable required contract.
+
+A different eligible provider of the same interface does not invalidate
+the caller proof when its callable signature, contract, and other proof
+inputs and consumed premises are unchanged. Require applicable evidence
+for the replacement provider before admission. Treat `arch` and `os`
+as selection constraints, not as evidence that a proof is platform
+dependent. Include platform facts in proof identity only when the
+obligation relies on them, for example on a foreign ABI. A caller that
+itself relies on such facts still needs applicable evidence for them.
+A conservative cache miss does not imply the old proof depended on the
+target, and an existing target-scoped receipt does not become portable
+without validating its premises.
 
 Determine verification support from the typed constructs and available
 evidence. A system-facing primitive needs a model or evidence expressing
@@ -144,6 +159,10 @@ semantic models at those boundaries.
 - Use the balance transfer example to check nonnegative balances, journal
   reconciliation, conservation, and unchanged state on refusal. Include a
   mutation that publishes an inconsistent state and require a counterexample.
+- Select two providers for the same public interface on different targets.
+  Preserve a portable caller proof under unchanged premises, check both
+  providers separately, and refuse a replacement that does not refine
+  the public contract.
 - Verify migrated package references and compare previous and migrated
   executable behavior on the same target.
 

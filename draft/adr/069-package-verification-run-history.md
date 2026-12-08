@@ -25,7 +25,12 @@ semantics and ABI belongs to the toolchain trust boundary. For a
 platform-specific implementation, use the architecture and, where
 applicable, OS and ABI of the selected binding in the verification
 context. A check of provider conformance applies to that exact provider
-and context.
+and context. For a bound interface call, the caller-body obligation uses
+the public contract; the provider's conformance and refinement are separate
+obligations. Do not infer platform dependence from `arch` or `os` alone:
+include platform facts in proof identity when the particular obligation
+uses them. A run recorded for an exact target is not, by itself, evidence
+of a portable proof.
 
 Store run history as an ordinary package table with these required
 fields.
