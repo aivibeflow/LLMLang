@@ -636,6 +636,14 @@ mod __llmlang_local_tasks {
             }
         }
 
+        fn cancel_admitted_tasks(&self) -> bool {
+            let changed = self.state.lock().unwrap().cancel_admitted_tasks();
+            if changed {
+                self.changed.notify_all();
+            }
+            changed
+        }
+
         fn settle(&self, interval: Interval, cpu_ns: Option<u64>) {
             let waiters = self.state.lock().unwrap().settle(interval, cpu_ns);
             self.changed.notify_all();
@@ -3100,6 +3108,15 @@ mod __llmlang_local_tasks {
             }
         }
 
+        #[cfg(all(test, llmlang_heavy_policy_probe))]
+        fn wait_for_pinned_probe(mut predicate: impl FnMut() -> bool) {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while !predicate() {
+                assert!(Instant::now() < deadline, "timed out waiting for pinned dispatch");
+                std::hint::spin_loop();
+            }
+        }
+
         #[cfg(llmlang_heavy_policy_probe)]
         #[test]
         fn cancelled_secondary_pinned_fiber_cleans_up_before_releasing_its_permit() {
@@ -3122,14 +3139,6 @@ mod __llmlang_local_tasks {
             impl<F: FnOnce()> Drop for Cleanup<F> {
                 fn drop(&mut self) {
                     self.0.take().unwrap()();
-                }
-            }
-
-            fn wait_until(mut predicate: impl FnMut() -> bool) {
-                let deadline = Instant::now() + Duration::from_secs(5);
-                while !predicate() {
-                    assert!(Instant::now() < deadline, "timed out waiting for pinned dispatch");
-                    std::hint::spin_loop();
                 }
             }
 
@@ -3177,7 +3186,7 @@ mod __llmlang_local_tasks {
                             // now eligible but must wait for terminal commit.
                             source_queue.state.lock().unwrap().policy_workers = Some(both.clone());
                             source_waker.lock().unwrap().take().unwrap().wake();
-                            wait_until(|| {
+                            wait_for_pinned_probe(|| {
                                 let state = source_queue.state.lock().unwrap();
                                 state.slots[ORDINARY].execution == Execution::Terminal
                                     && source_queue.destination_waiting.load(Ordering::Acquire)
@@ -3189,7 +3198,7 @@ mod __llmlang_local_tasks {
                         let switch = prepare_cpu_checkpoint().expect("due checked pause");
                         source_queue.state.lock().unwrap().policy_workers = Some(both.clone());
                         requested.send(()).unwrap();
-                        wait_until(|| source_queue.destination_waiting.load(Ordering::Acquire));
+                        wait_for_pinned_probe(|| source_queue.destination_waiting.load(Ordering::Acquire));
                         unsafe { park(switch) };
                         assert!(task_fiber_cancel_current());
                         None
@@ -3270,6 +3279,204 @@ mod __llmlang_local_tasks {
             assert_eq!((lane.live, lane.charged_cpu_ns), (0, 22));
             assert!(state.slots.iter().all(|slot| slot.permit.is_none()));
             assert!(!lane.clock_failed);
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn pinned_shutdown_drains_live_queued_and_waiting_tasks() {
+            use crate::heavy_policy::Policy;
+            use std::num::NonZeroU64;
+            use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+            use std::thread;
+
+            const STARTED: usize = 0;
+            const COLD: usize = 1;
+            const WAITING: usize = 2;
+            const TIMEOUT: Duration = Duration::from_secs(5);
+
+            thread_local! {
+                static CPU_NS: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                Some(CPU_NS.get())
+            }
+
+            struct Cleanup<'a> {
+                task: &'a TaskCompletion,
+                drops: &'a AtomicUsize,
+                owner: thread::ThreadId,
+            }
+
+            impl Drop for Cleanup<'_> {
+                fn drop(&mut self) {
+                    assert_eq!(thread::current().id(), self.owner);
+                    assert_eq!(task_current_cancel_requested(), Some(true));
+                    let state = self.task.queue.state.lock().unwrap();
+                    let slot = &state.slots[self.task.task];
+                    let charge = match self.task.task {
+                        STARTED => {
+                            assert_eq!(slot.generation, 2);
+                            assert!(matches!(slot.execution, Execution::Running { .. }));
+                            4
+                        }
+                        COLD => {
+                            assert_eq!(slot.generation, 1);
+                            assert_eq!(slot.execution, Execution::Cleaning);
+                            5
+                        }
+                        WAITING => {
+                            assert_eq!(slot.generation, 2);
+                            assert_eq!(slot.execution, Execution::Cleaning);
+                            0
+                        }
+                        _ => unreachable!(),
+                    };
+                    if slot.heavy {
+                        assert_eq!(state.heavy_lane.as_ref().unwrap().live, 1);
+                        assert!(slot.permit.unwrap().policy_grant.is_some());
+                    } else {
+                        assert!(slot.permit.is_none());
+                    }
+                    CPU_NS.set(CPU_NS.get() + charge);
+                    assert_eq!(self.drops.fetch_add(1, Ordering::Relaxed), 0);
+                }
+            }
+
+            struct NotifyCompletion(usize, mpsc::Sender<usize>);
+            impl Wake for NotifyCompletion {
+                fn wake(self: Arc<Self>) {
+                    self.1.send(self.0).unwrap();
+                }
+            }
+
+            let quantum = NonZeroU64::new(10).unwrap();
+            let mut state = State::new(0);
+            state.admission_open = true;
+            state.policy_workers = Some(BTreeSet::from([Worker::Source as usize, Worker::Destination as usize]));
+            state.heavy_lane = Some(HeavyLane {
+                limit: std::num::NonZeroUsize::MIN,
+                quantum_cpu_ns: Some(quantum),
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+                drain_on_clock_failure: false,
+                policy: Some(checked_pinned_policy(Policy::Uniform(quantum))),
+            });
+            state.admit_task(true);
+            state.admit_task(true);
+            state.admit();
+            state.slots[COLD].worker = Worker::Destination;
+            state.slots[WAITING].worker = Worker::Destination;
+            let queue = Queue::with_cpu_clock(state, Some(clock));
+            let views: [_; 3] = std::array::from_fn(|task| TaskCompletion { queue: Arc::clone(&queue), task });
+            let drops: [_; 3] = std::array::from_fn(|_| AtomicUsize::new(0));
+            let allow_park = AtomicBool::new(false);
+            let (pause, pause_requested) = mpsc::channel();
+            let (finished, completion_events) = mpsc::channel();
+            let wakers: [_; 3] = std::array::from_fn(|task| Waker::from(Arc::new(NotifyCompletion(task, finished.clone()))));
+            let mut waits = views.each_ref().map(|view| Box::pin(task_completion_wait(view)));
+            for (wait, waker) in waits.iter_mut().zip(&wakers) {
+                assert!(wait.as_mut().poll(&mut Context::from_waker(waker)).is_pending());
+            }
+
+            thread::scope(|scope| {
+                let start_queue = Arc::clone(&queue);
+                let started = &views[STARTED];
+                let started_drops = &drops[STARTED];
+                let park_allowed = &allow_park;
+                let source = scope.spawn(move || {
+                    let _abort = AbortMovableDispatch(&start_queue);
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    let fiber = Fiber::new(|| {
+                        let _cleanup = Cleanup { task: started, drops: started_drops, owner: thread::current().id() };
+                        CPU_NS.set(11);
+                        let switch = prepare_cpu_checkpoint().expect("due checked pause");
+                        pause.send(()).unwrap();
+                        wait_for_pinned_probe(|| park_allowed.load(Ordering::Acquire));
+                        unsafe { park(switch) };
+                        assert!(task_fiber_cancel_current());
+                        None
+                    }).unwrap();
+                    drive_pinned_on(
+                        Arc::clone(&start_queue), Worker::Source,
+                        [Some(Computation::Fiber(Box::pin(fiber))), None, None],
+                        [Some(started.clone()), None, None], |_| {},
+                    )
+                });
+
+                let _abort = AbortMovableDispatch(&queue);
+                pause_requested.recv_timeout(TIMEOUT).unwrap();
+                let end_queue = Arc::clone(&queue);
+                let target_views = &views;
+                let target_drops = &drops;
+                let destination = scope.spawn(move || {
+                    let _abort = AbortMovableDispatch(&end_queue);
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    CPU_NS.set(100);
+                    let owner = thread::current().id();
+                    // The cold entry owns this capture before its body ever runs.
+                    let capture = Cleanup { task: &target_views[COLD], drops: &target_drops[COLD], owner };
+                    let cold = Fiber::new(move || {
+                        drop(capture);
+                        panic!("shutdown must not enter the cold heavy body");
+                    }).unwrap();
+                    let waiter = async {
+                        let _cleanup = Cleanup { task: &target_views[WAITING], drops: &target_drops[WAITING], owner };
+                        task_completion_wait(&target_views[STARTED]).await;
+                        panic!("shutdown must retire the waiting future");
+                    };
+                    drive_pinned_on(
+                        Arc::clone(&end_queue), Worker::Destination,
+                        [None, Some(Computation::Fiber(Box::pin(cold))), Some(Computation::Stackless(Box::pin(waiter)))],
+                        [None, None, None], |_| {},
+                    )
+                });
+
+                wait_for_pinned_probe(|| {
+                    let state = queue.state.lock().unwrap();
+                    state.slots[WAITING].execution == Execution::Waiting
+                        && queue.destination_waiting.load(Ordering::Acquire)
+                });
+                assert!(queue.cancel_admitted_tasks());
+                assert!(!queue.cancel_admitted_tasks());
+                // Shutdown must wake the idle dispatcher to retire the waiter,
+                // even before the live heavy continuation acknowledges its pause.
+                assert_eq!(completion_events.recv_timeout(TIMEOUT).unwrap(), WAITING);
+                {
+                    let state = queue.state.lock().unwrap();
+                    assert!(!state.admission_open);
+                    assert_eq!(state.outstanding, 2);
+                    assert!(state.slots.iter().all(|slot| slot.cancel_requested));
+                    assert!(state.slots[STARTED].permit.unwrap().pause_requested);
+                    assert_eq!(state.slots[STARTED].completion_waiters.len(), 1);
+                    assert_eq!(state.slots[COLD].execution, Execution::Runnable);
+                    assert!(state.slots[COLD].permit.is_none());
+                    assert_eq!(state.heavy_lane.as_ref().unwrap().charged_cpu_ns, 0);
+                }
+                allow_park.store(true, Ordering::Release);
+
+                let mut remaining = [(); 2].map(|_| completion_events.recv_timeout(TIMEOUT).unwrap());
+                remaining.sort_unstable();
+                assert_eq!(remaining, [STARTED, COLD]);
+                assert_ne!(source.thread().id(), destination.thread().id());
+                assert_eq!(source.join().unwrap(), [None; 3]);
+                assert_eq!(destination.join().unwrap(), [None; 3]);
+            });
+
+            for (wait, waker) in waits.iter_mut().zip(&wakers) {
+                assert!(wait.as_mut().poll(&mut Context::from_waker(waker)).is_ready());
+            }
+            assert!(completion_events.try_recv().is_err());
+            assert_eq!(drops.map(AtomicUsize::into_inner), [1; 3]);
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(state.outstanding, 0);
+            assert!(state.runnable.is_empty());
+            assert_eq!((lane.live, lane.charged_cpu_ns), (0, 20));
+            assert!(!lane.clock_failed);
+            assert!(state.slots.iter().all(|slot| {
+                slot.execution == Execution::Terminal && slot.permit.is_none() && slot.completion_waiters.is_empty()
+            }));
         }
 
         #[cfg(llmlang_heavy_policy_probe)]
@@ -3907,11 +4114,7 @@ mod __llmlang_local_tasks {
     }
 
     pub fn task_cancel_movable_scope(scope: &MovableScope<'_>) -> bool {
-        let changed = scope.queue.state.lock().unwrap().cancel_admitted_tasks();
-        if changed {
-            scope.queue.changed.notify_all();
-        }
-        changed
+        scope.queue.cancel_admitted_tasks()
     }
 
     pub fn task_run_movable_scope_i64(body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
