@@ -32,6 +32,8 @@ An unsupported or undischarged required obligation blocks publication. If an app
 
 A wrapper may discharge a callee's requirements itself and publish a weaker requirement, including none. An entry point or automatic cleanup routine must be callable from its actual runtime or cleanup context; that context must establish any required conditions. A native boundary without machine-checkable provider evidence retains its explicit, policy-scoped trust boundary.
 
+The synchronous automatic cleanup profile has a narrower binding rule: its implicit caller supplies only the exclusive borrow of a fully initialized owner, and the cleanup provider's public and provided contracts cannot require additional caller premises. This is a restriction on eligible cleanup bindings, not a change to the general callable model. [Automatic cleanup](063-structure-cleanup.md)
+
 The exact contract remains part of existing call and implementation identity relationships. A change to a premise, applicable provider, or verifier context invalidates evidence that depended on it. Do not copy safety conditions into the signature as a second authority.
 
 ### Canonical safety requirements: initial profile

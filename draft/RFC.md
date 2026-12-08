@@ -2433,6 +2433,23 @@ The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the c
 
 Destroying a fully initialized owner calls this operation before structural field cleanup. Moving the value transfers the cleanup obligation. Automatic cleanup has no ordinary failure result. An explicit consuming release can report a result and leave its resource in an inert state so the automatic operation skips release. Native lowering uses Rust drop scopes and field destruction in layout declaration order. Abort carries no cleanup guarantee. Required behavioral or state proof checking reports unsupported when the relevant scope contains automatic structure cleanup.
 
+A proposed cleanup edition separates ordering from the legacy backend.
+Destroy a complete owner by running its synchronous cleanup operation
+once, then recursively destroying own fields in reverse declaration
+order and parent subobjects in reverse parent order. If construction
+fails before the owner is complete, do not call the owner's cleanup
+operation; destroy only members that finished initialization, in
+reverse order of completion. Legacy packages keep their native
+declaration-order behavior for complete owners.
+
+In an edition with contract-based call safety, an automatic cleanup
+provider has no `safe` or `unsafe` prefix and cannot publish or provide
+ordinary preconditions or safety requirements on its caller. The
+implicit call supplies the exact initialized owner through an exclusive
+borrow. The provider discharges its own local safety obligations and
+keeps any admitted native assumptions explicit. This does not enable
+the new ordering or proof support in the current edition.
+
 The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 syscall implementation and raw primitive. Acquisition accepts `openat` or the exact `fcntl` command `F_DUPFD_CLOEXEC` applied to descriptor 0, 1, or 2 with a minimum result descriptor of 3. Release accepts `close`. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
 
 The contract-based callable-safety design is specified, but the current edition still implements the legacy signature policy. Edition and repository profile registration, the compiler implementation, and conformance validation remain open.
