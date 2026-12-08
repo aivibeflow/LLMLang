@@ -164,17 +164,53 @@ room for at most 254 complete records across both bodies.
 | `C` | Target slot 0, first argument index or 0, second argument index or 0, 0 | Call the helper declared by this unit. Each required argument is an earlier, visible I32 record. Unused operand bytes must be zero. |
 
 The helper is the sole target and cannot issue calls. A valid call produces
-an I32 record and can appear inside a guard or loop. The
-kernel validates both bodies and the target, arity, argument types, and
-operand scopes before it writes Rust. The generated module defines a
+an I32 record and can appear inside a guard or loop. The kernel validates
+both bodies and the target, arity, argument types, and operand scopes before
+it writes Rust. The generated module defines a
 private `helper` and exports `scalar`. Both return `Option<i32>`. A called
 helper's checked failure propagates as `None`; a call in a skipped block
 never executes.
 
-The native LSC input uses an exact local slot. Canonical SPG function and
-contract hash projection, calls with Bool, slice or vector arguments and
-results, general call graphs, recursion, dependency binding, and stream I/O
-remain outside this profile. The committed SPG bridge still projects LS1.
+Raw LSC input uses an exact local slot. The projection below covers one
+canonical two-function shape. General SPG function and contract resolution,
+calls with Bool, slice or vector arguments and results, recursion,
+dependency binding, and stream I/O remain outside this profile. The committed SPG bridge still projects LS1.
+
+## Project a canonical pinned call into LSC
+
+Invoke the native kernel with `project-call` to project a narrow canonical
+SPG source pair into existing LSC bytes. Stdin consists of the indexed
+LLMLang reader observer's exact `functions` field output followed by its
+exact `function_signatures` field output. Each field uses the reader's
+four-byte little-endian length and unchanged bytes. No additional framing
+is needed. Feed stdout to the same kernel with no arguments to emit Rust.
+
+The input must contain exactly two portable function rows and one shared
+signature row for `(left: I32, right: I32) -> I32`. In either row order, the
+admitted helper body is `{ return left OP right; }`. The caller has the form
+`{ let delta = call("implementation", "contract", ARG, ARG); return delta OP 1_i32; }`.
+Each `OP` can be `+`, `-`, or `*`, and either argument can be `left`
+or `right`. The projector resolves the two quoted hashes against the
+helper row's implementation and provided contract. It rejects duplicate
+implementation keys, missing or extra signature rows, wrong signature
+pins or types, unsupported syntax, and trailing data before writing output.
+Status 1 means rejection with empty stdout. The existing input limit of
+1,284 bytes applies.
+
+Use the reader and observer fixture from commit
+`f5305f7cdeee17bf8e09a503848df6d743f1bd2e`. The test builds both native
+programs through MCP and obtains the exact canonical bytes from an existing
+two-function SPG call fixture using its real dump and index files.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_call_projection_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
+Package admission and frame/index authentication remain the reader's and
+server's responsibility. The projector checks the provided rows and call
+shape. It does not derive SPG identities, select bindings, prove contract
+refinement, or implement a general LLMLang front end.
 
 ## Run the source-specific checks
 

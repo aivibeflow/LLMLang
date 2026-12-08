@@ -30,7 +30,7 @@ def call(target=0, first=0, second=0):
     return bytes((ord("C"), target, first, second, 0))
 
 
-def check_llmlang_reference(client, work):
+def publish_llmlang_reference(client):
     workspace = client.call("create_package", {
         "name": "scalar_call_fixture", "language_version": "2.5.8.1.1",
     })
@@ -59,7 +59,11 @@ def check_llmlang_reference(client, work):
         {"op": "bind", "interface": local("api"), "implementation": local("compute"),
          "expected_implementation": None},
     ]))
-    snapshot = client.call("commit_workspace", scope(second))
+    return client.call("commit_workspace", scope(second))
+
+
+def check_llmlang_reference(client, work):
+    snapshot = publish_llmlang_reference(client)
     reference = client.call("build_package", {"snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64"})
     symbol = reference["exports"][INTERFACE]
     source = work / "reference.rs"
