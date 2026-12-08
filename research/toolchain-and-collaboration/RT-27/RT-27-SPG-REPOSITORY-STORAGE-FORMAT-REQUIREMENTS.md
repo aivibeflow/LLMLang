@@ -1,11 +1,17 @@
 # RT-27 — SPG Repository Storage Format Requirements
 
-**Status:** Research requirements; no storage format or physical layout selected  
+**Status:** Research requirements; scoped repository format selected, workload and sharding evaluation open
 **Date:** 2026-11-23  
 **Priority:** P0  
 **Related:** [RT-24 — Canonical Semantic Representation, Diff, and Three-Way Merge](../RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md), [Git Representation and Semantic Merge](../RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md), [ADR-017 — Default object format for agent interaction through MCP](../../../docs/adr/017-mcp-agent-object-format.md)
 
 > This document records the requirements and evaluation criteria for the canonical repository/on-disk representation of SPG. It is not an accepted format decision. ADR-017's JSON decision applies only to MCP-facing object exchange and does not constrain this storage format.
+
+## Accepted decision baseline
+
+[ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) choose a versioned per-package, per-table Protobuf dump with independent record framing and indexed lookup. This is the baseline to evaluate against the requirements below, not evidence that reconstruction, Git-history growth, or wider workload targets have passed. Alternative sharding and production workload thresholds remain open. [ADR-017](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/017-mcp-agent-object-format.md) remains a separate MCP interchange decision.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Purpose and scope
 

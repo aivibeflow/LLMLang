@@ -1,8 +1,14 @@
 # Git Representation and Semantic Merge of LLMLang Programs
 
-**Status:** Research proposal  
+**Status:** Git integration direction accepted; merge implementation and platform validation remain research
 **Scope:** Repository representation, Git interoperability, and semantic merge integration.  
 **Normative status:** This document records an architectural direction for investigation. It does not define final LLMLang syntax, serialization, or merge semantics.
+
+## Accepted decision baseline
+
+[ADR-014](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/014-git-semantic-merge.md) adopts Git as authoritative, rebuildable derived stores, separate Git/semantic/action identities, and fail-closed semantic three-way merge with repository-wide validation. [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) choose the scoped repository package representation; the physical-layout alternatives below are historical or follow-up research. A selected layout does not establish merge correctness on untested filesystems or set a production shard key.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Problem
 

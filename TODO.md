@@ -1,6 +1,6 @@
 # LLMLang — Open Questions and Decisions
 
-This file is the project-wide register of unresolved design questions and decisions that require discussion.
+This file is the project-wide register of open design questions and scoped decisions. See the [accepted ADR research crosswalk](research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the accepted baseline and remaining evidence gates.
 
 **Stage 0.2 research-process tracking:** [quality review protocol](research/research-management/QUALITY-REVIEW-PROTOCOL.md) and [warning-only pilot results](research/research-management/RT-00/RT-00-QUALITY-RULES-PILOT-2026-11-23.md) are proposals, not accepted governance decisions. Maintainer acceptance, corpus-wide claim audit, pilot reviewer measurements, and foundational experiment reruns remain open under [PLAN.md §0.2](PLAN.md#02-establish-research-quality-and-decision-rules) / [issue #285](https://github.com/aivibeflow/LLMLang/issues/285). No new LL design-question ID is created for this process implementation task.
 
@@ -99,7 +99,8 @@ Priority is a planning aid, not a measure of correctness:
 
 ### Public interfaces — cross-cutting extension of LL-001, LL-002, LL-003 and LL-008
 
-- **Status:** Open; candidate research, not a decision.
+- **Status:** Core binding and refinement rules accepted; generic identity, namespace and review remain open.
+- **Decision record:** [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) adopts pinned binding and separate body/refinement checks. [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) scopes verification-run evidence.
 - **Priority:** P0 for identity and verification foundations.
 - **Question:** How do stable qualified names resolve to exact public operation revisions, how are providers selected, and how do independent body and refinement obligations establish conformance?
 - **Open:** namespace/alias/lineage rules, operation groups, exact catalog and binding identities, variance, state abstraction, progress/resources, unknown evidence, publication authority, caller-specific stronger contracts, compatible revision migration, separate ABI/source compatibility.
@@ -114,7 +115,8 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#347](https://github.com/aivibeflow/LLMLang/issues/347)
 
-- **Status:** Open
+- **Status:** Repository dump profile decided; cross-profile canonical encoding and migration policy open.
+- **Decision record:** [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md), [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) apply only to repository packages.
 - **Priority:** P0
 - **Question:** What canonical serialization, domain separation, digest format, and hash-algorithm migration policy should LLMLang use?
 - **Context:** Stable content identities are foundational to SPG nodes, dependencies, reproducible builds, and OpHash.
@@ -146,7 +148,8 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#349](https://github.com/aivibeflow/LLMLang/issues/349)
 
-- **Status:** Open
+- **Status:** Scoped artifact projections accepted; general SPG/Store granularity open.
+- **Decision record:** [ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/028-structure-relational-projection.md), [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) describe the adopted profiles.
 - **Priority:** P1
 - **Question:** Which entities must be independently addressable in the first model, and what is the smallest useful reusable unit?
 - **Context:** Candidate entities include operations, interfaces, contracts, types, expressions, implementation components, tests, models, and proofs. Excessive fragmentation can make the graph difficult to manage.
@@ -221,7 +224,8 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#355](https://github.com/aivibeflow/LLMLang/issues/355)
 
-- **Status:** Open
+- **Status:** Repository representation and exact binding dependencies accepted; distribution format and dynamic Provider model open.
+- **Decision record:** [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md), [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md), [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md) govern the repository profile.
 - **Priority:** P1
 - **Question:** What logical content model, human-readable manifest schema, binary index format, compression and sparse-lookup strategy, and provider protocol should support both static packages and dynamically assembled packages?
 - **Context:** Consumers need to inspect package contents and merge indexes efficiently without downloading all objects. A provider should be able to receive exact root Content Hash values and construct an archive from its local content store, including the exact required dependency closure. Indexes may become large enough that whole-file decompression or full in-memory loading is undesirable. An initial TOML manifest schema and package-identity proposal now exist. The archive prototype parses the v1 manifest and recomputes the prototype logical index and Package Content Root Hash; the canonical typed encoding and digest algorithm remain research-only, not normative.
@@ -268,7 +272,8 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#358](https://github.com/aivibeflow/LLMLang/issues/358)
 
-- **Status:** Open
+- **Status:** Decided for synchronous regular-file I/O; wider POSIX interface and conformance remain open.
+- **Decision record:** [ADR-060](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md) selects a typed LLMLang file interface distinct from the descriptor/error conventions of a POSIX compatibility API.
 - **Priority:** P1
 - **Question:** Should the public API mirror POSIX closely, or expose a safer typed façade while preserving a documented mapping to POSIX semantics?
 - **Context:** A direct mapping improves familiarity and portability; a typed façade can make ownership, errors, and capabilities explicit but may change the surface API.
@@ -290,11 +295,12 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#360](https://github.com/aivibeflow/LLMLang/issues/360)
 
-- **Status:** Open
+- **Status:** Accepted for the first native Linux profile; additional architectures need separate evidence.
+- **Decision record:** The [first delivery milestone](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/PLAN.md#L949) selects Linux x86-64. [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md), [ADR-040](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md), [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md), [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) constrain target selection and isolate architecture-specific primitive and syscall boundaries.
 - **Priority:** P2
 - **Question:** Which Linux architectures should be supported first, and how should architecture-specific syscall stubs and ABI details be isolated?
 - **Context:** Native runtime portability depends on keeping architecture-specific mechanics behind explicit target-specific artifacts.
-- **Recommendation:** Begin with one target architecture for the first vertical slice, but define an abstraction boundary that permits additional architectures.
+- **Follow-up:** Keep platform-specific stubs behind exact target bindings; do not infer native AArch64 or RV64 support from a bounded comparison.
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 ### LL-017 — Define the trusted low-level runtime boundary
@@ -336,7 +342,8 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#364](https://github.com/aivibeflow/LLMLang/issues/364)
 
-- **Status:** Open
+- **Status:** Production backend decision open; shared typed semantics and the Rust bootstrap route accepted.
+- **Decision record:** [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md), [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) do not select LLVM or a Debug/Release/JIT split.
 - **Priority:** P1
 - **Question:** Should LLVM be the initial native-code backend, an optional backend among several, or only one implementation of a replaceable backend interface; and what exact semantic guarantees must the LLMLang-to-LLVM lowering preserve?
 - **Context:** LLVM can provide IR processing, optimization, target code generation, object emission, and JIT infrastructure. LLVM IR/bitcode is not the canonical semantic representation of LLMLang, and LLVM's own semantics (including poison/undefined behavior, overflow flags, pointer rules, floating-point flags, and memory ordering) may not match LLMLang semantics.
@@ -370,11 +377,12 @@ Priority is a planning aid, not a measure of correctness:
 
 - **GitHub issue:** [#367](https://github.com/aivibeflow/LLMLang/issues/367)
 
-- **Status:** Discussion
+- **Status:** Architecture accepted; operational validation and broader profiles remain open.
+- **Decision record:** [ADR-015](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/015-toolchain-server-semantic-api.md), [ADR-017](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/017-mcp-agent-object-format.md), [ADR-031](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/031-llmlang-server-mcp-package-authoring.md) adopt the transport-neutral Toolchain, MCP adapter, isolated Workspaces, Change Sets and scoped package-authoring surface.
 - **Priority:** P0
 - **Question:** What transport-neutral Toolchain API, workspace/Change Set lifecycle, storage contract, transaction model, and repository synchronization protocol should LLMLang provide to agents and other clients?
-- **Context:** The Development Engine RFC already makes structured semantic changes the intended machine interface and treats MCP as an optional adapter. It does not yet define durable workspace handles, mutation envelopes, storage/recovery semantics, multi-agent concurrency, or how accepted semantic snapshots are synchronized safely to canonical text files and Git.
-- **Options to investigate:** An in-memory engine with explicit checkpoints; a persistent embedded semantic/workflow store; a shared remote service; MCP-native implementation versus a transport-neutral domain API with MCP/CLI/IDE adapters. Git-visible repository inputs must remain sufficient to reconstruct accepted source meaning under the Proposed ADR-014 direction.
+- **Remaining scope:** Validate the exact transaction and recovery behavior, persistent storage profiles and multi-client synchronization; do not infer that the accepted architecture is fully implemented.
+- **Options to investigate:** An in-memory engine with explicit checkpoints; a persistent embedded semantic/workflow store; a shared remote service; MCP-native implementation versus a transport-neutral domain API with MCP/CLI/IDE adapters. Git-visible repository inputs must remain sufficient to reconstruct accepted source meaning under the accepted ADR-014 direction.
 - **Recommendation:** Start with a modular monolith, transport-neutral typed API, in-memory prototype, and a storage abstraction designed to admit a persistent embedded backend. Keep accepted SPG snapshots immutable; use expected-hash preconditions and optimistic concurrency; separate semantic acceptance, filesystem export, Git commit, and push. Do not make an external database the sole source of truth.
 - **Related:** [RT-19 — Toolchain Server and Semantic Development API](research/toolchain-and-collaboration/RT-19/RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md), [ADR-015](docs/adr/015-toolchain-server-semantic-api.md), [Toolchain Prototype 01](research/toolchain-and-collaboration/PROTOTYPES/TOOLCHAIN-SERVER-01/README.md), [Development Engine RFC](research/toolchain-and-collaboration/RT-14/RFC-DEVELOPMENT-ENGINE.md), [Git semantic repository](research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md), [ADR-014](docs/adr/014-git-semantic-merge.md).
 
