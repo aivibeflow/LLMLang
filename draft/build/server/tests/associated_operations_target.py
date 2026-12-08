@@ -71,6 +71,84 @@ def check_associated_operations(executable, root):
         reject_namespace_collision(fresh, v1)
     assert before == [package_bytes(snapshot) for snapshot in (v1, v2)]
     check_scoped_structures(executable, root)
+    check_bound_method_scheduling(executable, root)
+
+
+def check_bound_method_scheduling(executable, root):
+    from atomic_builtins import publish
+
+    owner = "callback_effects"
+    entry = f"{owner}.Entry"
+    receiver = borrow(f"Structure<{entry}>", "shared")
+
+    def invoke(operation):
+        return f"""{{ let entry = record::{owner}::Entry {{ value: 7i64 }};
+            let bound = bind_method(&entry, "{operation}");
+            call_bound(bound)
+        }}"""
+
+    with server(executable, root) as client:
+        builtin = publish(client.call, host_threads=True, pinned_fiber=True, blocking_offload=True)
+        workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
+        workspace_id = workspace["workspace_id"]
+        edited = client.call("apply_change_set", apply_request(workspace_id, 0, "bound-method-effects", [
+            version("1"), PLAIN,
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            {"op": "put_structure", "id": "entry", "name": entry, "parents": [],
+             "fields": [{"name": "value", "type": "I64"}], "copy_policy": "forbidden"},
+            {"op": "bind_structure", "name": entry, "structure": local("entry"), "expected_structure": None},
+            function("read", f"safe (self: {receiver}) -> I64", "{ self.value }"),
+            *publish_as("read", f"{entry}.read"),
+            function("blocking_read", f"safe (self: {receiver}) -> I64", "{ callback_effects::join_worker() }"),
+            *publish_as("blocking_read", f"{entry}.blocking_read"),
+            function("join_worker", "() -> I64", """{
+                match builtin::thread_spawn_i64(move || 23i64) {
+                    Ok(worker) => match builtin::thread_join_i64(worker) {
+                        Ok(value) => value,
+                        Err(_) => -1i64,
+                    },
+                    Err(_) => -2i64,
+                }
+            }"""), *publish_as("join_worker"),
+            function("host_bound", "() -> I64", invoke("blocking_read")), *publish_as("host_bound"),
+            function("stackless", "async () -> I64", invoke("read")), *publish_as("stackless"),
+            function("fiber", "() -> I64 effects(suspends)", invoke("read")), *publish_as("fiber"),
+            function("offload", "async () -> I64", """{
+                match builtin::task_offload_i64(move || callback_effects::host_bound()).await {
+                    Some(receipt) => receipt.value,
+                    None => -3i64,
+                }
+            }"""), *publish_as("offload"),
+            function("main", "() -> ExitStatus", """{
+                if callback_effects::host_bound() != 23i64 { return 1; }
+                match builtin::task_run_fiber_pair_i64(|| callback_effects::fiber(), callback_effects::stackless()) {
+                    Some(pair) if pair.first == 7i64 && pair.second == 7i64 => {},
+                    _ => return 2,
+                }
+                match builtin::task_run_pair_i64(callback_effects::offload(), callback_effects::stackless()) {
+                    Some(pair) if pair.first == 23i64 && pair.second == 7i64 => 0,
+                    _ => 3,
+                }
+            }"""), *publish_as("main"),
+        ]))
+        revision = edited["revision"]
+        for label, signature in [
+            ("stackless-bound-blocking", "async () -> I64"),
+            ("stackful-bound-blocking", "() -> I64 effects(suspends)"),
+        ]:
+            error = client.call("apply_change_set", apply_request(workspace_id, revision, label, [
+                function("bad", signature, invoke("blocking_read"), edited["identities"]["plain"]),
+            ]), succeeds=False)
+            assert "thread_block" in error["message"], error
+            assert ("callback_effects::Entry::blocking_read -> callback_effects::join_worker"
+                    " -> builtin::thread_join_i64") in error["message"], error
+            assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == revision
+
+        published = client.call("commit_workspace", scope(edited))
+        artifact = client.call("build_package", {
+            "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
+        })
+        subprocess.run([artifact["artifact"]], check=True, timeout=10)
 
 
 def check_scoped_structures(executable, root):
