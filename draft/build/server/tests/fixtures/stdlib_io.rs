@@ -83,6 +83,26 @@ fn check_short_stdin(cause: IoError) {
     assert_eq!(close(input), Ok(()));
 }
 
+#[cfg(all(llmlang_uninstrumented_syscalls, target_os = "linux"))]
+fn check_shared_stdio_position() {
+    let mut input = stdin().unwrap();
+    let mut output = stdout().unwrap();
+    let mut bytes = [0; 2];
+    assert_eq!(seek(&mut input, SeekFrom::Current(0)), Ok(1));
+    assert_eq!(transfer(read_exact(&mut input, &mut bytes)), Ok(()));
+    assert_eq!(&bytes, b"BC");
+    assert_eq!(seek(&mut output, SeekFrom::Current(0)), Ok(3));
+    assert_eq!(transfer(write_all(&mut output, b"xy")), Ok(()));
+    assert_eq!(close(output), Ok(()));
+    assert_eq!(seek(&mut input, SeekFrom::Current(0)), Ok(5));
+    assert_eq!(transfer(read_exact(&mut input, &mut bytes[..1])), Ok(()));
+    assert_eq!(bytes[0], b'-');
+    drop(input);
+    let mut inherited = stdin().unwrap();
+    assert_eq!(seek(&mut inherited, SeekFrom::Current(0)), Ok(6));
+    assert_eq!(read(&mut inherited, &mut bytes), Ok(Eof));
+}
+
 fn main() {
     #[cfg(llmlang_uninstrumented_syscalls)]
     match std::env::args().nth(1).as_deref() {
@@ -98,6 +118,11 @@ fn main() {
         #[cfg(target_os = "linux")]
         Some("--stdin-eof") => {
             check_short_stdin(UnexpectedEof);
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        Some("--stdio-shared-position") => {
+            check_shared_stdio_position();
             return;
         }
         #[cfg(target_os = "macos")]
