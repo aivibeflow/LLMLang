@@ -6,16 +6,19 @@ from pathlib import Path
 import subprocess
 
 from atomic_builtins import publish
-from mcp_e2e import DRAFT, apply_request, local, read_object, scope, server
+from mcp_e2e import DRAFT, apply_request, local, read_object, scope, server, unique_version
 import run_timing
 
 
 def check_region_admission(executable, root):
     root = Path(root)
-    with server(executable, root / "region-admission-author") as client:
-        primitives = publish(client.call, host_threads=True)
+    # The author, builder, and typed blocks share the suite catalog; the
+    # builtin publish keys and the author version suffix keep the repeated
+    # publications distinct on the shared catalog.
+    with server(executable, root) as client:
+        primitives = publish(client.call, host_threads=True, key="region-admission")
         published = author(client, primitives["version"])
-    with server(executable, root / "region-admission-builder") as client:
+    with server(executable, root) as client:
         client.call("import_package", {"path": primitives["package_path"]})
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
@@ -33,9 +36,10 @@ def check_region_admission(executable, root):
             with run_timing.step("scenario", "managed-region mid-edit barrier"):
                 subprocess.run([fixture], check=True, timeout=10)
 
-    with server(executable, root / "typed-region-mismatched") as client:
-        primitives = publish(client.call, host_threads=True)
-        mismatched = author(client, primitives["version"], mismatched_mapping=True)
+    with server(executable, root) as client:
+        primitives = publish(client.call, host_threads=True, key="region-admission-typed")
+        mismatched = author(client, primitives["version"], mismatched_mapping=True,
+                            version_suffix="typed-mismatched")
         rejected = client.call("build_package", {
             "snapshot_id": mismatched["snapshot_id"], "target": "linux-x86_64",
         }, succeeds=False)
@@ -43,7 +47,7 @@ def check_region_admission(executable, root):
         assert "mismatched types" in rejected["message"] and "Region<" in rejected["message"], rejected
 
 
-def author(client, builtin_version, *, mismatched_mapping=False):
+def author(client, builtin_version, *, mismatched_mapping=False, version_suffix=None):
     workspace = client.call("create_package", {"name": "region_admission", "language_version": "2.5.8.1.1"})
 
     def record(id, name, fields):
@@ -59,8 +63,9 @@ def author(client, builtin_version, *, mismatched_mapping=False):
     def binary(operator, left, right):
         return {"op": "binary", "operator": operator, "left": left, "right": right}
 
+    version = unique_version("1", version_suffix) if version_suffix else "1"
     declarations = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "region-types", [
-        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "set_version", "version": version, "expected_version": None},
         {"op": "pin_dependency", "name": "builtin", "version": builtin_version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         record("account", "Account", [{"name": "balance", "type": "I64"}]),

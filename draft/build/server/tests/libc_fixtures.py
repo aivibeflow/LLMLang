@@ -69,18 +69,18 @@ def publish_scoped_errno(call, builtin):
     })
 
 
-def load_libc(call, *, pinned_fiber=False, blocking_offload=False, stackless_handoff=False):
+def load_libc(call, *, key=None, pinned_fiber=False, blocking_offload=False, stackless_handoff=False):
     snapshots = {}
-    for key, directory in (
+    for name, directory in (
         ("catalog_builtin", "builtin"),
         ("syscalls", "syscalls"),
         ("stdlib", "stdlib"),
         ("libc", "libc"),
     ):
         path = str(PACKAGES / directory)
-        snapshots[key] = {**call("import_package", {"path": path}), "package_path": path}
+        snapshots[name] = {**call("import_package", {"path": path}), "package_path": path}
     snapshots["builtin"] = publish_builtins(
         call, host_threads=True, libc=True, pinned_fiber=pinned_fiber,
-        blocking_offload=blocking_offload, stackless_handoff=stackless_handoff,
+        blocking_offload=blocking_offload, stackless_handoff=stackless_handoff, key=key,
     )
     return snapshots

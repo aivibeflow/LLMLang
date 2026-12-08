@@ -10,13 +10,16 @@ from run_timing import step
 
 
 def check_sockaddr_package(executable, root):
+    # All sockaddr blocks share the suite catalog. The negative blocks only
+    # apply rejected change sets, so the single linux_net publication cannot
+    # collide, and their failure assertions do not depend on an empty catalog.
     for field, before, after in (
         ("family", "2u16", "3u16"),
         ("port", "(port - (port / 256u16) * 256u16) * 256u16 + port / 256u16", "port"),
         ("padding_first", "0u32", "1u32"),
     ):
         body = LOOPBACK_BODY.replace(f"{field}: {before}", f"{field}: {after}")
-        with server(executable, root / f"bad-network-{field}") as client:
+        with server(executable, root) as client:
             workspace = client.call("create_package", {"name": PACKAGE, "language_version": EDITION})
             candidate = client.call("apply_change_set", apply_request(
                 workspace["workspace_id"], 0, "wrong-result", operations(loopback_body=body),
@@ -27,7 +30,7 @@ def check_sockaddr_package(executable, root):
             check = next(check for check in report["record_result_checks"] if check["kind"] == "body_conformance")
             assert check["result"][field] != check["expected"][field], check
 
-    with server(executable, root / "bad-network-size") as client:
+    with server(executable, root) as client:
         workspace = client.call("create_package", {"name": PACKAGE, "language_version": EDITION})
         candidate = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], 0, "wrong-size", operations(size=15),
@@ -35,10 +38,10 @@ def check_sockaddr_package(executable, root):
         rejected = client.call("commit_workspace", scope(candidate), succeeds=False)
         assert rejected["verification"]["report"]["report"]["status"] == "REJECTED", rejected
 
-    with server(executable, root / "linux-net-author") as client:
+    with server(executable, root) as client:
         published = publish(client.call)
 
-    with server(executable, root / "linux-net-builder") as client:
+    with server(executable, root) as client:
         restored = client.call("import_package", {"path": published["package_path"]})
         assert restored["snapshot_id"] == published["snapshot_id"], restored
         build = client.call("build_package", {

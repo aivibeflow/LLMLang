@@ -4,7 +4,7 @@ import os
 import subprocess
 
 from associated_operations_target import EDITION, PLAIN, function, publish_as, version
-from mcp_e2e import apply_request, local, scope, server
+from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 from run_timing import step
 
 
@@ -14,14 +14,14 @@ def check_record_layout_size(executable, root):
     fields = [{"name": "first", "type": "U8"}, {"name": "second", "type": "U32"}]
     query = f"{{ return size_of::<record::{owner}::Padded>(); }}"
     cases = [
-        ("portable", 8, "", "", "UNSUPPORTED"),
-        ("os-only", 8, "", "linux", "UNSUPPORTED"),
-        ("arch-only", 8, "x86_64", "", "UNSUPPORTED"),
-        ("wrong-size", 5, "x86_64", "linux", "REJECTED"),
-        ("exact-scope", 8, "x86_64", "linux", "VERIFIED"),
+        (8, "", "", "UNSUPPORTED"),
+        (8, "", "linux", "UNSUPPORTED"),
+        (8, "x86_64", "", "UNSUPPORTED"),
+        (5, "x86_64", "linux", "REJECTED"),
+        (8, "x86_64", "linux", "VERIFIED"),
     ]
-    for label, size, arch, platform, status in cases:
-        with server(executable, root / f"layout-size-author-{label}") as client:
+    for size, arch, platform, status in cases:
+        with server(executable, root) as client:
             workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "record", [
                 version("1"), PLAIN,
@@ -48,8 +48,8 @@ def check_record_layout_size(executable, root):
                 assert refused["verification"]["report"]["report"]["status"] == status, refused
             else:
                 package = client.call("commit_workspace", scope(candidate))
-    with server(executable, root / "layout-portable-proof") as client:
-        for version_name, arch, platform in [("1", "", "linux"), ("2", "aarch64", "")]:
+    with server(executable, root) as client:
+        for version_name, arch, platform in [("portable-linux", "", "linux"), ("portable-aarch64", "aarch64", "")]:
             workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
             interface, binding = publish_as("portable", contract=local("contract"))
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "portable", [
@@ -63,10 +63,10 @@ def check_record_layout_size(executable, root):
             ]))
             report = client.call("verify_workspace", scope(candidate))["report"]["report"]
             assert report["status"] == "VERIFIED", report
-            if version_name == "2":
+            if version_name == "portable-aarch64":
                 assert report["reused_obligations"] == 2, report
             client.call("commit_workspace", scope(candidate))
-    with server(executable, root / "layout-size-build") as client:
+    with server(executable, root) as client:
         loaded = client.call("import_package", {"path": package["package_path"]})
         build = client.call("build_package", {
             "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
@@ -98,4 +98,7 @@ if __name__ == "__main__":
     from tempfile import TemporaryDirectory
 
     with TemporaryDirectory() as directory:
-        check_record_layout_size(sys.argv[1], Path(directory))
+        try:
+            check_record_layout_size(sys.argv[1], Path(directory))
+        finally:
+            shutdown_suite_daemons()

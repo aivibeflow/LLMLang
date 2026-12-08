@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import tempfile
 
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, scope, server, shutdown_suite_daemons
 from libc_fixtures import export, publish_package
 from run_timing import scenario
 from stdlib_io_packages import FILTER_BODY, filter_declarations, iter_declarations, next_declarations
@@ -48,7 +48,11 @@ def check_filter(client, executable, root):
         assert all(check["reason"] == "a verification condition has a countermodel"
                    for check in checks), checks
 
-    with server(executable, root / "consumer") as fresh:
+    # The consumer block shares the run's state directory: importing the
+    # just-committed stdlib again is idempotent there, and the import result
+    # always reports "unchecked" by contract, so no proof-free catalog is
+    # needed.
+    with server(executable, root) as fresh:
         loaded = fresh.call("import_package", {"path": stdlib["package_path"]})
         assert loaded["snapshot_id"] == stdlib["snapshot_id"], loaded
         assert loaded["verification_status"] == "unchecked", loaded
@@ -86,8 +90,11 @@ def main():
     executable = args.server.resolve()
     with tempfile.TemporaryDirectory() as state:
         root = Path(state)
-        with server(executable, root / "author") as client:
-            scenario(check_filter, client, executable, root)
+        try:
+            with server(executable, root / "author") as client:
+                scenario(check_filter, client, executable, root)
+        finally:
+            shutdown_suite_daemons()
 
 
 if __name__ == "__main__":

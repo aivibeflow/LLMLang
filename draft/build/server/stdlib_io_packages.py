@@ -1,4 +1,18 @@
-"""Publish the Linux x86-64 stdlib.io package over the merged syscalls package."""
+"""Publish the Linux x86-64 stdlib.io package over the merged syscalls package.
+
+Run against a daemon through the bundled client's daemon manager:
+`stdlib_io_packages.py --state-dir PATH --server BIN` ensures a daemon for
+the state directory (starting one from BIN when none is running) and
+publishes `stdlib` into its catalog. A manager-started daemon uses the
+default memory store, so the publication lives for that daemon's lifetime
+and this CLI is one-shot per catalog: committing the same stdlib version
+into a catalog that already holds it fails with `Conflict` (the version
+already identifies another snapshot). To publish into a catalog that
+survives daemon restarts, start a persistent daemon yourself
+(`--state-store json` or `sqlite`) and pass its state directory. The
+`publish` function takes a parsed MCP caller and stays the entry point for
+the integration suites.
+"""
 
 import argparse
 
@@ -6,7 +20,7 @@ from decimal_package import stdlib_decimal_declarations
 import json
 from pathlib import Path
 
-from mcp_client import connect_http
+from mcp_client import connect_state_dir
 
 
 DRAFT = Path(__file__).resolve().parents[2]
@@ -904,10 +918,14 @@ def publish(call):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--state-dir", required=True,
+                        help="server state directory whose daemon to ensure and use")
+    parser.add_argument("--server", metavar="PATH",
+                        help="llmlang-server binary used by --state-dir to start a daemon")
     args = parser.parse_args()
-    with connect_http(args.url) as client:
+    with connect_state_dir(args.state_dir, args.server) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             result = json.loads(reply["content"][0]["text"])

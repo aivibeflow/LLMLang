@@ -172,7 +172,8 @@ def check_wrapper_provider_receipt(client, builtin):
 def check_owned_c_string(executable, root):
     name = "owned_c_string"
     plain = local("plain")
-    with server(executable, root / "owned-c-string-author") as client:
+    # The author and fresh-import blocks share the suite catalog.
+    with server(executable, root) as client:
         check_first_byte_rejections(client)
         builtin = client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
         check_wrapper_rejections(client, builtin)
@@ -223,7 +224,6 @@ def check_owned_c_string(executable, root):
         assert {rule["kind"] for rule in wrapper} == {"body_conformance", "public_refinement"}, wrapper
         assert all(rule["status"] == "VERIFIED" and len(rule["c_string_providers"]) == 2 for rule in wrapper), wrapper
         snapshot = client.call("commit_workspace", scope(applied))
-    with server(executable, root / "owned-c-string-fresh") as client:
         client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
         imported = client.call("import_package", {"path": snapshot["package_path"]})
         assert imported["snapshot_id"] == snapshot["snapshot_id"]

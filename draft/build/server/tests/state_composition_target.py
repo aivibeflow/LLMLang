@@ -5,7 +5,9 @@ import os
 import subprocess
 
 from associated_operations_target import EDITION, PLAIN, borrow, function, publish_as, version
-from mcp_e2e import apply_request, local, published_verification_runs, read_object, scope, server
+from mcp_e2e import (
+    apply_request, local, published_verification_runs, read_object, scope, server, unique_version,
+)
 import run_timing
 
 
@@ -109,7 +111,8 @@ def check_state_composition(client):
 
 
 def check_composed_constructor(executable, root):
-    with server(executable, root / "composed-constructor-author") as client:
+    # The author and import blocks share the suite catalog.
+    with server(executable, root) as client:
         dependency = client.call("create_package", {"name": "constructor_part", "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(
             dependency["workspace_id"], 0, "part", [
@@ -485,7 +488,7 @@ def check_composed_constructor(executable, root):
             assert denied["code"] == "VerificationFailed", denied
             assert denied["verification"]["failures"] == verified["failures"], denied
 
-    with server(executable, root / "composed-constructor-import") as client:
+    with server(executable, root) as client:
         for snapshot in (imported, *(row[0] for row in published)):
             restored = client.call("import_package", {"path": snapshot["package_path"]})
             assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
@@ -529,7 +532,11 @@ def check_parent_path_proof_reuse(executable, root):
     consumer = "proof_cache_child"
     owned = f"Structure<{consumer}.Child>"
     signature = f"(self: {borrow(owned, 'exclusive')}) -> Unit"
-    with server(executable, root / "parent-proof-cache-author") as client:
+    # The author and import blocks share the suite catalog. The reuse-count
+    # assertions stay valid: they compare repeated verifications of the same
+    # workspace on one daemon, whose structure obligations are unique to these
+    # packages, and the import block only imports and builds.
+    with server(executable, root) as client:
         workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
         operations = [version("1"), PLAIN]
         for role, name, comparison in (("left", "Weak", "ge"), ("right", "Strong", "gt")):
@@ -630,7 +637,7 @@ def check_parent_path_proof_reuse(executable, root):
             assert reused["reused_state_checks"] == report["reused_state_checks"] + len(checks), reused
             second = client.call("commit_workspace", scope(corrected))
 
-    with server(executable, root / "parent-proof-cache-import") as client:
+    with server(executable, root) as client:
         for snapshot in (provider, first, second):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
@@ -659,12 +666,11 @@ def check_parent_path_proof_reuse(executable, root):
 
 
 def check_composed_parent_observer(executable, root):
+    # Both depths share the suite catalog; the publication versions are keyed
+    # by depth so the two runs cannot collide on one version.
     for chained in (False, True):
-        depth = 2 if chained else 1
-        directory = root / f"parent-observer-depth-{depth}"
-        directory.mkdir()
-        with run_timing.step("scenario", f"parent observer depth {depth}"):
-            _check_composed_parent_observer(executable, directory, chained)
+        with run_timing.step("scenario", f"parent observer depth {2 if chained else 1}"):
+            _check_composed_parent_observer(executable, root, chained)
 
 
 def _check_composed_parent_observer(executable, root, chained):
@@ -672,10 +678,11 @@ def _check_composed_parent_observer(executable, root, chained):
     consumer = "parent_observer_owner"
     parent = f"{provider}.Part"
     owner = f"{consumer}.Owner"
-    with server(executable, root / "parent-observer-author") as client:
+    publication = unique_version("1", "chained" if chained else "flat")
+    with server(executable, root) as client:
         dependency = client.call("create_package", {"name": provider, "language_version": EDITION})
         edited = client.call("apply_change_set", apply_request(dependency["workspace_id"], 0, "part", [
-            version("1"), PLAIN, invariant("part_rules", ["amount"], "ge"),
+            version(publication), PLAIN, invariant("part_rules", ["amount"], "ge"),
             {"op": "put_structure", "id": "part", "name": parent, "copy_policy": "copyable",
              "parents": [], "fields": [{"name": "amount", "type": "I64"}], "contract_hash": local("part_rules")},
             {"op": "bind_structure", "name": parent, "structure": local("part"), "expected_structure": None},
@@ -717,7 +724,7 @@ def _check_composed_parent_observer(executable, root, chained):
         receiver = f"(self: {borrow(state, 'shared')}) -> I64"
         exact_call = f'call("{callee}", "{required}", '
         candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "observe", [
-            version("1"), PLAIN,
+            version(publication), PLAIN,
             {"op": "pin_dependency", "name": provider, "version": dependency["version"], "expected_version": None},
             *branches,
             invariant("owner_rules", ["right", *projection_tail, "amount"], "ge"),
@@ -790,7 +797,7 @@ def _check_composed_parent_observer(executable, root, chained):
         workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
         unsupported = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], workspace["revision"], "unsupported-projection", [
-                version("2", "1"), PLAIN,
+                version("2", publication), PLAIN,
                 function("indirect", receiver, unsupported_body),
             ],
         ))
@@ -807,7 +814,7 @@ def _check_composed_parent_observer(executable, root, chained):
             for row in refused["verification"]["failures"]
         ), refused
 
-    with server(executable, root / "parent-observer-import") as client:
+    with server(executable, root) as client:
         with run_timing.step("scenario", "parent observer fresh import"):
             for snapshot in (dependency, published):
                 restored = client.call("import_package", {"path": snapshot["package_path"]})

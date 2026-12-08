@@ -1,11 +1,25 @@
-"""Publish native Linux x86-64 builtin wrappers through LLMLang MCP."""
+"""Publish native Linux x86-64 builtin wrappers through LLMLang MCP.
+
+Run against a daemon through the bundled client's daemon manager:
+`atomic_builtins.py --state-dir PATH --server BIN` ensures a daemon for the
+state directory (starting one from BIN when none is running) and publishes
+into its catalog. A manager-started daemon uses the default memory store, so
+the publication lives for that daemon's lifetime and this CLI is one-shot
+per catalog: committing the same builtin version into a catalog that
+already holds it fails with `Conflict` (the version already identifies
+another snapshot). To publish into a catalog that survives daemon
+restarts, start a persistent daemon yourself (`--state-store json` or
+`sqlite`) and pass its state directory; the publisher reuses the live
+endpoint and never starts a competing daemon. The `publish` function takes
+a parsed MCP caller and stays the entry point for the integration suites.
+"""
 
 import argparse
 from hashlib import sha256
 import json
 
 from libc_errno_location import slot_specs
-from mcp_client import connect_http
+from mcp_client import connect_state_dir
 
 
 EDITION = "2.5.8.1.1"
@@ -120,7 +134,7 @@ def hosted_thread_wrappers():
            "{ builtin__thread_local_with_i64(initialize, callback) }")
 
 
-def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
+def publish(call, *, key=None, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
             movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
             local_cancel_channel=False, stackful_timer=False, mixed_movable_fiber=False,
             keyed_fiber_local=False):
@@ -178,6 +192,8 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         version += "-local-condition.2"
     if host_threads:
         version += "-completion-wait.3-cancel-query.1-cancel-checkpoint.1-pthread-libc.1"
+    if key:
+        version += f"-{key}"
     # The server accepts package path components of at most 128 bytes.
     version_bytes = version.encode("utf-8")
     if len(version_bytes) > 128:
@@ -331,8 +347,12 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--state-dir", required=True,
+                        help="server state directory whose daemon to ensure and use")
+    parser.add_argument("--server", metavar="PATH",
+                        help="llmlang-server binary used by --state-dir to start a daemon")
     parser.add_argument("--host-threads", action="store_true")
     parser.add_argument("--pinned-fiber", action="store_true")
     parser.add_argument("--stackful-timer", action="store_true")
@@ -369,7 +389,7 @@ def main():
         parser.error("--local-mutex requires hosted threads")
     if args.local_condition and not (args.host_threads or args.pinned_fiber):
         parser.error("--local-condition requires hosted threads")
-    with connect_http(args.url) as client:
+    with connect_state_dir(args.state_dir, args.server) as client:
         def call(name, arguments):
             reply = client.call_tool(name, arguments)
             if reply.get("isError"):

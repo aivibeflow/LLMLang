@@ -1,4 +1,4 @@
-use crate::{parse_message, Adapter, Session, SUPPORTED_VERSIONS};
+use crate::{parse_message, Adapter, Session, StateStore, SUPPORTED_VERSIONS};
 use axum::body::to_bytes;
 use axum::extract::{FromRequest, Request, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
@@ -11,7 +11,12 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::env;
+use std::fs;
+use std::io::{self, Write};
 use std::net::SocketAddr;
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::Path;
+use std::process;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use subtle::ConstantTimeEq;
@@ -25,6 +30,9 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(60 * 60);
 const MAX_SESSIONS: usize = 1024;
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 const SPG_COOKIE_MAX_AGE: u64 = 30 * 24 * 60 * 60;
+
+/// File name, relative to the state directory, of the daemon's endpoint file.
+const ENDPOINT_FILE: &str = "endpoint";
 
 #[derive(Clone)]
 struct HttpState {
@@ -76,7 +84,108 @@ struct HttpSession {
     last_used: Instant,
 }
 
-pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String> {
+fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
+    // The parenthesized process name can itself contain spaces and parentheses.
+    let ticks = stat
+        .iter()
+        .rposition(|&byte| byte == b')')
+        .and_then(|end| {
+            stat[end + 1..]
+                .split(|byte| byte.is_ascii_whitespace())
+                .filter(|field| !field.is_empty())
+                .nth(19) // Field 22, counting from the state at field 3.
+        })
+        .and_then(|field| std::str::from_utf8(field).ok())
+        .and_then(|field| field.parse().ok());
+    ticks.ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidData, "invalid process start time in /proc/self/stat")
+    })
+}
+
+/// Publishes the daemon's connection details in the state directory.
+///
+/// # Purpose
+///
+/// After the HTTP listener binds successfully, the daemon writes
+/// `<state-dir>/endpoint` so launchers and clients can discover how to reach
+/// it without parsing log output. The file holds one JSON object:
+///
+/// ```json
+/// {
+///   "url": "http://<address>/mcp", "pid": 12345, "process_start_ticks": 23456,
+///   "boot_id": "de305d54-75b4-431b-adb2-eb6b9e546014", "store": "json", "token": "..."
+/// }
+/// ```
+///
+/// `url` is the HTTP endpoint of the bound listener, `pid` is the daemon's
+/// process ID, `process_start_ticks` identifies its start time in Linux clock
+/// ticks since boot, and `boot_id` is the Linux kernel boot identifier.
+/// `store` names the state store the daemon serves (`memory`, `json`, or
+/// `sqlite`). The `token` carries the raw `LLMLANG_MCP_TOKEN` value or
+/// `null` when no token is supplied to the file writer. The token is
+/// captured before the variable is removed from the environment.
+///
+/// # Contract
+///
+/// The write is atomic: the payload goes to a temporary file in the same
+/// directory with owner-only mode `0600` (it carries the raw bearer token),
+/// and a rename replaces the endpoint path in one step.
+///
+/// # Stale files and crashes
+///
+/// A file left behind by a previous run is simply overwritten on the next
+/// successful startup. If the daemon crashes without a graceful shutdown, the
+/// file stays behind. The process ID, start time, and boot identifier let
+/// clients identify a stale endpoint, and the next startup replaces the file.
+/// During graceful shutdown the daemon removes the file on
+/// a best-effort basis.
+fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
+    let store = match store {
+        StateStore::Memory => "memory",
+        StateStore::Json => "json",
+        StateStore::Sqlite => "sqlite",
+    };
+    let process_start_ticks = process_start_ticks(&fs::read("/proc/self/stat")?)?;
+    let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id")?;
+    let payload = json!({
+        "url": url,
+        "pid": process::id(),
+        "process_start_ticks": process_start_ticks,
+        "boot_id": boot_id.trim(),
+        "store": store,
+        "token": token,
+    });
+    let payload = serde_json::to_vec(&payload)
+        .map_err(|error| io::Error::other(format!("cannot serialize the endpoint file: {error}")))?;
+    let temporary = path.with_file_name(format!("{ENDPOINT_FILE}.tmp.{}", process::id()));
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .truncate(true)
+        .write(true)
+        // The payload carries the raw bearer token; keep it owner-only.
+        .mode(0o600)
+        .open(&temporary)?;
+    file.write_all(&payload)?;
+    file.flush()?;
+    drop(file);
+    fs::rename(&temporary, path)
+}
+
+/// Removes the endpoint file during graceful shutdown.
+///
+/// Removal is best effort: a missing file is fine, and failures (for example,
+/// a removed state directory) are ignored so shutdown never fails because of
+/// this cleanup.
+fn remove_endpoint_file(path: &Path) {
+    let _ = fs::remove_file(path);
+}
+
+pub(crate) fn serve(
+    adapter: Adapter,
+    address: SocketAddr,
+    state_dir: &Path,
+    store: StateStore,
+) -> Result<(), String> {
     let token = env::var("LLMLANG_MCP_TOKEN").map_err(|_| "--daemon requires LLMLANG_MCP_TOKEN")?;
     if token.is_empty() || !token.bytes().all(|byte| byte.is_ascii_graphic()) {
         return Err("LLMLANG_MCP_TOKEN must contain only visible ASCII characters".into());
@@ -86,10 +195,14 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
     let mut spg_key = Sha256::new();
     spg_key.update(b"LLMLang SPG cookie v1\0");
     spg_key.update(token.as_bytes());
+    let endpoint_token = token;
     // Read the credential before starting threads and keep it out of toolchain subprocesses.
     env::remove_var("LLMLANG_MCP_TOKEN");
-    drop(token);
 
+    let endpoint_path = state_dir
+        .canonicalize()
+        .map_err(|error| error.to_string())?
+        .join(ENDPOINT_FILE);
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -105,6 +218,10 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
             };
             let mut terminate = signal(SignalKind::terminate())?;
             let mut interrupt = signal(SignalKind::interrupt())?;
+            let service = Arc::new(Mutex::new(Service {
+                adapter,
+                sessions: HashMap::new(),
+            }));
             let app = Router::new()
                 .route("/mcp", any(handle))
                 .route("/spg", get(webview))
@@ -112,25 +229,34 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
                 .route("/spg/view.css", get(webview_styles))
                 .route("/spg/api", post(inspect_spg))
                 .with_state(HttpState {
-                    service: Arc::new(Mutex::new(Service {
-                        adapter,
-                        sessions: HashMap::new(),
-                    })),
+                    service: Arc::clone(&service),
                     token_digest,
                     spg_cookie,
                 });
-            eprintln!(
-                "llmlang-server: listening on http://{}/mcp",
-                local_addr
-            );
-            axum::serve(listener, app)
+            write_endpoint_file(
+                &endpoint_path,
+                &format!("http://{local_addr}/mcp"),
+                Some(endpoint_token.as_str()),
+                store,
+            )
+            .map_err(|error| {
+                io::Error::other(format!("cannot write {}: {error}", endpoint_path.display()))
+            })?;
+            drop(endpoint_token);
+            eprintln!("llmlang-server: listening on http://{local_addr}/mcp");
+            let serve_result = axum::serve(listener, app)
                 .with_graceful_shutdown(async move {
                     tokio::select! {
                         _ = terminate.recv() => {}
                         _ = interrupt.recv() => {}
                     }
                 })
-                .await
+                .await;
+            // A disconnected request can still own the service in a blocking task.
+            // Drain that task and retain the catalog lock while withdrawing the endpoint.
+            let _drained = service.lock().await;
+            remove_endpoint_file(&endpoint_path);
+            serve_result
         })
         .map_err(|error| error.to_string())
 }
@@ -396,5 +522,116 @@ impl Service {
             );
         }
         response
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+    use std::os::unix::fs::PermissionsExt;
+
+    fn read_endpoint(path: &Path) -> Value {
+        let bytes = fs::read(path).expect("endpoint file must exist");
+        serde_json::from_slice(&bytes).expect("endpoint file must hold valid JSON")
+    }
+
+    fn directory_entries(directory: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(directory)
+            .expect("state directory must be readable")
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn endpoint_file_holds_json_with_owner_only_permissions() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join(ENDPOINT_FILE);
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret"), StateStore::Json)
+            .unwrap();
+
+        let endpoint = read_endpoint(&path);
+        assert_eq!(endpoint["url"], "http://127.0.0.1:8765/mcp");
+        assert_eq!(endpoint["pid"], json!(process::id()));
+        let stat = fs::read("/proc/self/stat").unwrap();
+        assert_eq!(
+            endpoint["process_start_ticks"],
+            json!(process_start_ticks(&stat).unwrap())
+        );
+        let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id").unwrap();
+        assert_eq!(endpoint["boot_id"], boot_id.trim());
+        assert_eq!(endpoint["store"], "json");
+        assert_eq!(endpoint["token"], "secret");
+
+        let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+        // The temporary write file must be gone after the rename.
+        assert_eq!(directory_entries(directory.path()), vec![ENDPOINT_FILE]);
+    }
+
+    #[test]
+    fn process_start_ticks_skips_the_parenthesized_name() {
+        let stat = b"123 (daemon ) with spaces) S 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 23456 23";
+        assert_eq!(process_start_ticks(stat).unwrap(), 23456);
+    }
+
+    #[test]
+    fn process_start_ticks_rejects_a_truncated_stat_record() {
+        let error = process_start_ticks(b"123 (daemon) S 4 5 6").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn endpoint_file_records_each_state_store_label() {
+        let directory = tempfile::tempdir().unwrap();
+        for (store, label) in [
+            (StateStore::Memory, "memory"),
+            (StateStore::Json, "json"),
+            (StateStore::Sqlite, "sqlite"),
+        ] {
+            let path = directory.path().join(ENDPOINT_FILE);
+            write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None, store).unwrap();
+            assert_eq!(read_endpoint(&path)["store"], label);
+        }
+    }
+
+    #[test]
+    fn endpoint_file_without_token_records_null() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join(ENDPOINT_FILE);
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None, StateStore::Memory).unwrap();
+        assert_eq!(read_endpoint(&path)["token"], Value::Null);
+    }
+
+    #[test]
+    fn endpoint_file_write_replaces_a_stale_file_atomically() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join(ENDPOINT_FILE);
+        // A leftover file from a previous run.
+        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous"), StateStore::Json)
+            .unwrap();
+
+        write_endpoint_file(&path, "http://127.0.0.1:2/mcp", None, StateStore::Memory).unwrap();
+
+        let endpoint = read_endpoint(&path);
+        assert_eq!(endpoint["url"], "http://127.0.0.1:2/mcp");
+        assert_eq!(endpoint["store"], "memory");
+        assert_eq!(endpoint["token"], Value::Null);
+        // No temporary files remain next to the replaced endpoint file.
+        assert_eq!(directory_entries(directory.path()), vec![ENDPOINT_FILE]);
+    }
+
+    #[test]
+    fn endpoint_file_removal_is_best_effort() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join(ENDPOINT_FILE);
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", None, StateStore::Memory).unwrap();
+
+        remove_endpoint_file(&path);
+        assert!(!path.exists());
+        // Removing a missing file must stay silent.
+        remove_endpoint_file(&path);
     }
 }

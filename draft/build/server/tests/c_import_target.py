@@ -60,8 +60,8 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
     alternate = make_archive(root, "alternate_provider", "int transform(int x) { return x + 100; }\n")
     unrelated = make_archive(root, "unrelated_provider", "int different(int x) { return x; }\n")
     foreign_target = make_archive(root, "other_target", "int transform(int x) { return x; }\n", "-m32")
-    state = root / "c-import-author"
-    with server(executable, state) as client:
+    # The author, fresh-import, and system-archive blocks share the suite catalog.
+    with server(executable, root) as client:
         workspace = client.call("create_package", {"name": "c_provider", "language_version": EDITION})
         provider_id = workspace["workspace_id"]
         imported = declaration("transform", "transform", provider)
@@ -103,28 +103,26 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
         missing_symbol = author_consumer(client, dependency, "missing")
         wrong_target = author_consumer(client, dependency, "other_target")
 
-    packages = [Path(snapshot["package_path"]) for snapshot in (dependency, consumer, missing_symbol, wrong_target)]
-    original = [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
-    with server(executable, root / "c-import-fresh") as fresh:
+        packages = [Path(snapshot["package_path"]) for snapshot in (dependency, consumer, missing_symbol, wrong_target)]
+        original = [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
         for path, snapshot in zip(packages, (dependency, consumer, missing_symbol, wrong_target)):
-            imported = fresh.call("import_package", {"path": str(path)})
+            imported = client.call("import_package", {"path": str(path)})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         args = {"snapshot_id": consumer["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared"}
-        verify_failed_build(fresh, args, {}, "missing C import archive")
+        verify_failed_build(client, args, {}, "missing C import archive")
         supplied = {file_digest(provider): str(provider), file_digest(alternate): str(alternate)}
-        verify_failed_build(fresh, args, {**supplied, file_digest(provider): str(unrelated)}, "SHA-256 mismatch")
-        verify_failed_build(fresh, {**args, "snapshot_id": missing_symbol["snapshot_id"]},
+        verify_failed_build(client, args, {**supplied, file_digest(provider): str(unrelated)}, "SHA-256 mismatch")
+        verify_failed_build(client, {**args, "snapshot_id": missing_symbol["snapshot_id"]},
                             {file_digest(unrelated): str(unrelated)}, "must define function symbol transform exactly once")
-        verify_failed_build(fresh, {**args, "snapshot_id": wrong_target["snapshot_id"]},
+        verify_failed_build(client, {**args, "snapshot_id": wrong_target["snapshot_id"]},
                             {file_digest(foreign_target): str(foreign_target)}, "requires x86-64 ELF relocatable")
         for optimize in (False, True):
-            output = fresh.call("build_package", {**args, "optimize": optimize,
+            output = client.call("build_package", {**args, "optimize": optimize,
                                 "native_archives": supplied})
             assert {item["archive_sha256"] for item in output["native_imports"].values()} == set(supplied)
             assert all(item["symbol"] == "transform" for item in output["native_imports"].values())
             check_artifact(root, output)
-    assert original == [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
-    with server(executable, root / "c-import-system") as client:
+        assert original == [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
         check_system_archive(client)
         check_aggregate_imports(client, root)
 

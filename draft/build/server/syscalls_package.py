@@ -26,6 +26,16 @@ Modes:
 - ``--check``: verify the installed ``draft/packages/syscalls`` on a fresh
   server (import, snapshot verification, and a pinned consumer workspace).
 - ``--clone-x86-64``: publish the fixed native clone ABI in a new selection.
+
+Every mode connects through the bundled client's daemon manager:
+``syscalls_package.py --state-dir PATH --server BIN`` ensures a daemon for
+the state directory (starting one from BIN when none is running). A fresh
+empty state directory is the expected target: ``--check`` verifies against
+a fresh catalog, and the authoring modes record the original migration run,
+so committing into a directory that already holds the package fails with
+``Conflict``. A manager-started daemon uses the default memory store, which
+is sufficient for both modes; start a persistent daemon yourself to keep
+the catalog across daemon restarts.
 """
 
 import argparse
@@ -34,7 +44,7 @@ from pathlib import Path
 import re
 import shutil
 
-from mcp_client import connect_http
+from mcp_client import connect_state_dir
 
 
 DRAFT = Path(__file__).resolve().parents[2]
@@ -558,8 +568,12 @@ def dump_mapping(client, destination: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", required=True, help="LLMLang daemon MCP endpoint")
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--state-dir", required=True,
+                        help="server state directory whose daemon to ensure and use")
+    parser.add_argument("--server", metavar="PATH",
+                        help="llmlang-server binary used by --state-dir to start a daemon")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--check", action="store_true",
                        help="verify the published draft/packages/syscalls on a fresh server")
@@ -569,7 +583,7 @@ def main():
                        help="publish the corrected raw clone order beside the historical selection")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
-    with connect_http(args.url, timeout=args.timeout) as client:
+    with connect_state_dir(args.state_dir, args.server, timeout=args.timeout) as client:
         if args.check:
             smoke(client, DRAFT / "packages")
         elif args.dump_mapping:

@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 from associated_operations_target import PLAIN, function, package_bytes, publish_as, version
-from mcp_e2e import apply_request, read_object, scope, server
+from mcp_e2e import apply_request, read_object, scope, server, unique_version
 
 
 PROVIDER = "constants_values"
@@ -22,12 +22,14 @@ def create(client, name, edition):
 
 
 def check_constants(executable, root, edition="2.5.8.1.1"):
-    with server(executable, root / f"constants-{edition}-author") as client:
+    # Both edition runs share the suite catalog; the publication versions are
+    # keyed by edition so the two runs cannot collide on one version.
+    with server(executable, root) as client:
         provider, pins = author_provider(client, edition)
         consumer = author_consumer(client, provider, pins, edition)
     packages = [provider, consumer]
     published_bytes = [package_bytes(package) for package in packages]
-    with server(executable, root / f"constants-{edition}-reload") as client:
+    with server(executable, root) as client:
         for package in packages:
             restored = client.call("import_package", {"path": package["package_path"]})
             assert restored["snapshot_id"] == package["snapshot_id"]
@@ -52,7 +54,7 @@ def author_provider(client, edition):
         ]), succeeds=False)
         assert kind in rejected["message"] or "out of range" in rejected["message"], rejected
     operations = [
-        version("1"), PLAIN,
+        version(unique_version("1", edition)), PLAIN,
         literal("wide", "WIDE", "U64", "18446744073709551615"),
         literal("negative", "NEGATIVE", "I64", "-9223372036854775808"),
         literal("byte", "BYTE", "U8", "255"),
@@ -89,7 +91,7 @@ def author_provider(client, edition):
 def author_consumer(client, provider, pins, edition):
     workspace = create(client, CONSUMER, edition)
     operations = [
-        version("1"), PLAIN,
+        version(unique_version("1", edition)), PLAIN,
         {"op": "pin_dependency", "name": PROVIDER, "version": provider["version"], "expected_version": None},
         function("main", "() -> ExitStatus", f"""{{
             let flag: Bool = constant::{PROVIDER}::ENABLED;
