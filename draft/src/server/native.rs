@@ -457,7 +457,7 @@ struct SourceCalls<'a> {
     fiber_entry_direct: BTreeMap<ResolvedCall, BTreeSet<FiberEntryKind>>,
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
-    blocking_thread_operation: Option<String>,
+    thread_block: ThreadBlockSummary,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -1080,6 +1080,7 @@ impl VisitMut for SourceCalls<'_> {
             if self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 && builtin::region_intrinsic(&name)
             {
+                self.thread_block.include(ThreadBlockSummary::Unknown);
                 if let Err(error) = super::native_region::lower(
                     self.package.expect("package native source"), &name, call,
                 ) {
@@ -1108,6 +1109,7 @@ impl VisitMut for SourceCalls<'_> {
                 return;
             }
             if let Some(operation) = builtin::resource_intrinsic(&name) {
+                self.thread_block.include(ThreadBlockSummary::Unknown);
                 use super::native_resource::{self, Operation};
                 let Some(package) = self.package else {
                     self.error.get_or_insert_with(|| validation("resource contracts require the callable-effects edition"));
@@ -1185,7 +1187,7 @@ impl VisitMut for SourceCalls<'_> {
                 if let Some(message) = message {
                     self.error.get_or_insert_with(|| validation(message));
                 } else {
-                    self.blocking_thread_operation.get_or_insert_with(|| name.clone());
+                    self.thread_block.include(ThreadBlockSummary::MayBlock(vec![name.clone()]));
                 }
             } else if let Some(arity) = collection_operation(&name).map(|(_, arity)| arity)
                 .or_else(|| hosted_storage_operation(&name).map(|(_, arity)| arity))
@@ -1195,6 +1197,7 @@ impl VisitMut for SourceCalls<'_> {
                             && (name == SLICE_LEN || hosted_storage_operation(&name).is_some())
                 }))
             {
+                self.thread_block.include(ThreadBlockSummary::Unknown);
                 if call.args.len() != arity {
                     self.error.get_or_insert_with(|| validation(format!(
                         "{name} requires {arity} operand(s)"
@@ -1209,10 +1212,12 @@ impl VisitMut for SourceCalls<'_> {
                     self.error.get_or_insert(error);
                 }
             } else if register_asm_name(&name) {
+                self.thread_block.include(ThreadBlockSummary::Unknown);
                 if let Err(error) = register_asm_template(call, &name, self.language_version) {
                     self.error.get_or_insert(error);
                 }
             } else if name == "c_invoke" && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                self.thread_block.include(ThreadBlockSummary::Unknown);
                 if call.args.is_empty() {
                     self.error.get_or_insert_with(|| invalid("c_invoke requires a function pointer"));
                 } else if self.unsafe_depth == 0 {
@@ -1235,6 +1240,9 @@ impl VisitMut for SourceCalls<'_> {
             } else if matches!(name.as_str(), "Some" | "Ok" | "Err")
                 || self.callable_parameters.contains(&name)
             {
+                if self.callable_parameters.contains(&name) {
+                    self.thread_block.include(ThreadBlockSummary::Unknown);
+                }
                 if call.args.len() != 1 {
                     self.error
                         .get_or_insert_with(|| invalid(format!("{name} requires one argument")));
@@ -1859,11 +1867,42 @@ pub(super) fn implicit_resource_cleanup(package: &Package, row: &Value) -> Resul
         && super::native_resource::require_consuming_cleanup(row).is_ok())
 }
 
+// Evidence for the tracked call edges. This is not a public function contract
+// or a summary of implicit work outside the native call graph.
+#[derive(Default)]
+enum ThreadBlockSummary {
+    #[default]
+    Excludes,
+    Unknown,
+    MayBlock(Vec<String>),
+}
+
+impl ThreadBlockSummary {
+    fn include(&mut self, other: Self) {
+        match (&*self, &other) {
+            (Self::MayBlock(_), _) => {}
+            (_, Self::MayBlock(_)) | (Self::Excludes, Self::Unknown) => *self = other,
+            _ => {}
+        }
+    }
+
+    fn under(self, path: &[String]) -> Self {
+        match self {
+            Self::MayBlock(call) => {
+                let mut complete = path.to_vec();
+                complete.extend(call);
+                Self::MayBlock(complete)
+            }
+            other => other,
+        }
+    }
+}
+
 struct SourceResolution {
     calls: BTreeMap<String, Call>,
     resolved: BTreeSet<ResolvedCall>,
     inline: Vec<(String, String)>,
-    blocking_thread_operation: Option<String>,
+    thread_block: ThreadBlockSummary,
 }
 
 fn resolve_source_body(
@@ -1887,7 +1926,7 @@ fn resolve_source_body(
     let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
     let mut inline = Vec::new();
-    let mut blocking_thread_operation = source.blocking_thread_operation;
+    let mut thread_block = source.thread_block;
     for pin in &resolved {
         let callee = package.tables["functions"]
             .get(&pin.callee_impl_hash)
@@ -2066,13 +2105,12 @@ fn resolve_source_body(
             let primitive = host_thread::primitive(package, callee, target)?
                 .filter(|primitive| primitive.name == name)
                 .ok_or_else(|| validation(format!("{source_name} requires its exact hosted thread wrapper")))?;
-            if primitive.blocks_current_thread() {
-                if source.callable_kind != llmlang_spg::CallableKind::Synchronous {
-                    return Err(validation(format!(
-                        "{source_name} can block the OS thread and requires a synchronous body"
-                    )));
-                }
-                blocking_thread_operation.get_or_insert_with(|| source_name.clone());
+            if matches!(primitive.thread_block(), host_thread::ThreadBlock::MayBlock)
+                && source.callable_kind != llmlang_spg::CallableKind::Synchronous
+            {
+                return Err(validation(format!(
+                    "{source_name} can block the OS thread and requires a synchronous body"
+                )));
             }
             for arguments in &source.thread_arguments[&source_name] {
                 primitive.check_arguments(arguments)?;
@@ -2131,6 +2169,19 @@ fn resolve_source_body(
                 suspending,
             }
         };
+        if executes_inline {
+            match &call {
+                Call::HostThread(primitive) => {
+                    let effect = match primitive.thread_block() {
+                        host_thread::ThreadBlock::Excludes => ThreadBlockSummary::Excludes,
+                        host_thread::ThreadBlock::MayBlock => ThreadBlockSummary::MayBlock(vec![source_name.clone()]),
+                    };
+                    thread_block.include(effect);
+                }
+                Call::Source { .. } => {}
+                _ => thread_block.include(ThreadBlockSummary::Unknown),
+            }
+        }
         calls.insert(source_name, call);
         resolved.insert(ResolvedCall {
             callee_impl_hash: implementation.into(),
@@ -2147,39 +2198,48 @@ fn resolve_source_body(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
-    Ok(SourceResolution { calls, resolved, inline, blocking_thread_operation })
+    Ok(SourceResolution { calls, resolved, inline, thread_block })
 }
 
 fn resolve_source(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
 ) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
-    let resolution = resolve_source_body(owner, package, row, bindings, target)?;
+    let SourceResolution { calls, resolved, inline, thread_block } =
+        resolve_source_body(owner, package, row, bindings, target)?;
     if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
             != llmlang_spg::CallableKind::Synchronous
     {
-        check_inline_host_blocking(package, bindings, target, &resolution.inline)?;
+        if let ThreadBlockSummary::MayBlock(path) = summarize_inline_thread_block(
+            package, bindings, target, &inline, thread_block,
+        )? {
+            return Err(validation(format!(
+                "inline coroutine call can block the OS thread (thread_block): {}", path.join(" -> "),
+            )));
+        }
     }
-    Ok((resolution.calls, resolution.resolved))
+    Ok((calls, resolved))
 }
 
 // Walk exact source implementations selected for this target. A cold async
 // body and a delegated entry are checked in their own execution contexts.
 // Other native boundaries need separate scheduling effect evidence.
-fn check_inline_host_blocking(
+fn summarize_inline_thread_block(
     package: &Package, bindings: &CallBindings, target: Target<'_>, roots: &[(String, String)],
-) -> Result<()> {
+    mut summary: ThreadBlockSummary,
+) -> Result<ThreadBlockSummary> {
     let mut visited = BTreeSet::new();
     let mut pending: Vec<_> = roots.iter().rev()
         .map(|(name, implementation)| (implementation.clone(), vec![name.clone()]))
         .collect();
-    while let Some((implementation, mut path)) = pending.pop() {
+    while let Some((implementation, path)) = pending.pop() {
         if !visited.insert(implementation.clone()) {
             continue;
         }
         let callee = package.tables["functions"].get(&implementation)
             .ok_or_else(|| validation("missing inline implementation"))?;
         if llmlang_spg::is_c_import(callee) {
+            summary.include(ThreadBlockSummary::Unknown);
             continue;
         }
         let inline = if super::scalar_source::supported_signature(package, callee) {
@@ -2189,11 +2249,9 @@ fn check_inline_host_blocking(
             direct.into_iter().map(|pin| (pin.callee_impl_hash.clone(), pin.callee_impl_hash)).collect()
         } else {
             let resolution = resolve_source_body("", package, callee, bindings, target)?;
-            if let Some(operation) = resolution.blocking_thread_operation {
-                path.push(operation);
-                return Err(validation(format!(
-                    "inline coroutine call can block the OS thread (thread_block): {}", path.join(" -> "),
-                )));
+            summary.include(resolution.thread_block.under(&path));
+            if matches!(summary, ThreadBlockSummary::MayBlock(_)) {
+                return Ok(summary);
             }
             resolution.inline
         };
@@ -2203,7 +2261,7 @@ fn check_inline_host_blocking(
             pending.push((implementation, call_path));
         }
     }
-    Ok(())
+    Ok(summary)
 }
 
 fn authoring_resolution(
@@ -4140,6 +4198,30 @@ mod exact_layout_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unresolved_invocations_keep_unknown_thread_block_evidence() {
+        let cases: [syn::Block; 2] = [
+            parse_quote!({ callback(0i64); }),
+            parse_quote!({ unsafe { c_invoke(pointer); } }),
+        ];
+        for mut body in cases {
+            let mut calls = SourceCalls {
+                language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                callable_parameters: BTreeSet::from(["callback".into()]),
+                ..SourceCalls::default()
+            };
+            calls.visit_block_mut(&mut body);
+            assert!(calls.error.is_none());
+            calls.thread_block.include(ThreadBlockSummary::Excludes);
+            assert!(matches!(calls.thread_block, ThreadBlockSummary::Unknown));
+            let path = ["helper".into()];
+            let exact = ThreadBlockSummary::MayBlock(vec!["builtin::thread_join_i64".into()]);
+            calls.thread_block.include(exact.under(&path));
+            assert!(matches!(calls.thread_block, ThreadBlockSummary::MayBlock(path)
+                if path == ["helper", "builtin::thread_join_i64"]));
+        }
+    }
 
     #[test]
     fn selects_bindings_by_specificity_and_reports_overlapping_partial_matches() {
