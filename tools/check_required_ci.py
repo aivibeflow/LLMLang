@@ -12,6 +12,7 @@ REQUIRED_SUITES = {
     'llmlang-linux-syscalls',
     'llmlang-native-concurrency',
     'llmlang-server',
+    'llmlang-server-build',
     'logos-binding',
     'package-identity',
     'package-index',
@@ -20,6 +21,8 @@ REQUIRED_SUITES = {
     'semantic-dependency-index',
     'toolchain-workspace',
 }
+
+SHARED_SERVER_CONSUMERS = {'llmlang-linux-syscalls', 'llmlang-server'}
 
 
 def validate(workflow):
@@ -60,10 +63,15 @@ def validate(workflow):
 
     for name in sorted(REQUIRED_SUITES):
         job = jobs.get(name, {})
+        needs = ['scope', 'llmlang-server-build'] if name in SHARED_SERVER_CONSUMERS else 'scope'
         if (job.get('if') != "needs.scope.outputs.mode == 'full'"
-                or job.get('needs') != 'scope'
+                or job.get('needs') != needs
                 or job.get('continue-on-error', 'false') != 'false'):
-            errors.append(f'{name} must run in full mode and propagate failure')
+            errors.append(f'{name} must run in full mode, depend on {needs}, and propagate failure')
+        if name in SHARED_SERVER_CONSUMERS and job.get('with') != {'use-shared-server': 'true'}:
+            errors.append(f'{name} must use the server built in the same workflow run')
+    if jobs.get('llmlang-server-build', {}).get('uses') != './.github/workflows/llmlang-server-build.yml':
+        errors.append('required CI must use the shared server build workflow')
 
     return errors
 
