@@ -88,6 +88,46 @@ verified. Run the harness controls independently with
 python3 -B -m unittest discover -s tools -p test_bootstrap_conformance.py -v
 ```
 
+## Pinned live two-pass proof from a fresh checkout
+
+`clean_live_gate.py` materializes the frozen live suite and the separately
+pinned reader tooling from Git objects. It builds the MCP daemon and the
+reference Stage 0 command with locked, offline Cargo in a fresh target
+directory. It then creates the stdio archive, native field reader, observer
+receipt, and LLMLang-authored carrier with the pinned scripts before running
+the existing O0/O3 live proof. The proof still exercises the live exporter,
+authored receiver, and producer pipeline during each generation.
+
+Use a clean, full checkout of the commit containing the gate, Linux x86-64,
+Python 3.12+, Rust and Cargo 1.85.1 installed as real binaries, Z3 4.13.3,
+a GNU C toolchain, binutils, and the system LZ4 shared library. Prepare a
+Cargo home containing registry dependencies for both pinned lockfiles.
+The output parent must exist and have room for two Rust builds. Use a new
+output path outside the repository. Use linker and Z3 digests from your
+declared host tool distribution.
+
+```sh
+python3 -B tools/bootstrap/clean_live_gate.py \
+  --checkout "$PWD" --output "$run" \
+  --toolchain-bin "$toolchain_bin" --cargo-home "$offline_cargo_home" \
+  --linker "$linker" --linker-sha256 "$linker_sha256" \
+  --z3 "$z3" --z3-sha256 "$z3_sha256" \
+  --fetch-missing --preflight-only
+```
+
+`--fetch-missing` fetches only missing pinned Git commits from `origin`.
+After preflight, rerun the command with both `--fetch-missing` and
+`--preflight-only` removed. Preflight checks source objects and host tool
+identities. The build verifies availability of the offline dependencies.
+The run records declared executable hashes, including the system C linker
+used by existing suite commands, and preserves stage stdout and stderr.
+After both O0 and O3 pass, the gate writes
+`clean-checkout-live-cycle.json` with receipt hashes and the server and field
+reader ELF hashes. Use a fresh output path to retry a failed run.
+
+The evidence scope is the pinned live two-pass proof. Language conformance
+and the 41-example suite have their own entry points and receipts.
+
 ## Check the seed-built LS1 kernel
 
 Use a Stage 0 checkout that supports the executable bundle profile and
@@ -1077,6 +1117,36 @@ compilers' lineage.
 Use the [clean-checkout inventory](clean-checkout.md) to verify the pinned
 case inputs independently and identify the remaining admission and lineage
 requirements.
+
+### Authenticate the checked-in Hello World package
+
+`bootstrap.hello_world_fields` builds a separate LLMLang-authored reader
+profile for the exact v22 Hello World package. The runtime takes the
+package directory and an explicit dependency root:
+
+```sh
+hello-reader-O0 selected-fields "$package" 0001-hello-world.main \
+  "$snapshot" "$implementation" "$contract" "$signature" "$dependency_root"
+```
+
+The dependency root contains the archived `builtin`, `syscalls`, and
+`stdlib` directories. The reader verifies the checked-in declarations,
+table dumps, and indexes for all four packages. It decodes the function
+and signature from the authenticated dump buffers and writes their
+existing length-prefixed fields. The native observer supplies the
+independent comparison fingerprint. This exact-byte profile accepts
+only the pinned v15 Hello World fixture and its dependency closure.
+
+Run `PYTHONPATH=tools python3 -B -m bootstrap.hello_world_fields --help`
+for the pin and tool arguments. Use the pre-existing pinned server for
+package publication and Stage 0 for Rust emission. The proof compares
+the O0 and O3 fields with the archived native observer fingerprint and
+exercises integrity and pin refusals. `--baseline JSON SHA256` verifies
+that the four historical portable-producer refusals used those exact
+bytes. `--producer ELF SHA256` repeats the refusal using freshly
+authored fields and a supplied producer. The published reader result
+establishes admission and field export. The package-to-Rust command
+still requires producer support for the Hello World entry.
 
 ### Verify the v23 active checker and rewriter
 
