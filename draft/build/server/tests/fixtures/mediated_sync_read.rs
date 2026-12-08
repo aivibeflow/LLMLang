@@ -1,6 +1,5 @@
-use mediated_read::{read, PartialReadError, ReadCompletion, ReadWaiter, TerminalReceipt};
+use mediated_read::{read, read_into, ReadProgressError};
 use read_quota::{Ledger, Scope, Usage};
-use std::io::ErrorKind;
 use std::sync::Arc;
 
 fn open_input() -> File {
@@ -14,33 +13,13 @@ fn open_input() -> File {
 
 // The existing synchronous provider supplies the exact transferred count on
 // early EOF. Only that prefix is eligible to cross the delivery boundary.
-fn read_receipt(provider: &ReadCompletion, file: &mut File) -> TerminalReceipt {
-    let maximum = usize::try_from(provider.maximum()).unwrap();
-    let mut buffer = vec![0xa5; maximum];
-    let result = match read_exact(file, &mut buffer) {
-        Ok(()) => Ok(buffer),
-        Err(error) => {
-            assert_eq!(error.cause, IoError::UnexpectedEof);
-            let transferred = usize::try_from(error.transferred).unwrap();
-            assert!(transferred < maximum);
-            buffer.truncate(transferred);
-            Err(PartialReadError { cause: ErrorKind::UnexpectedEof, prefix: buffer })
-        }
-    };
-    provider.terminal(result)
-}
-
-fn read_inline(
-    ledger: &Arc<Ledger>,
-    scope: &Scope,
-    invocation: u64,
-    maximum: usize,
-    file: &mut File,
-) -> ReadWaiter {
-    read(ledger, scope, invocation, maximum, |provider| {
-        let receipt = read_receipt(&provider, file);
-        provider.complete(&receipt).unwrap();
-    }).unwrap()
+fn native_read(file: &mut File, buffer: &mut [u8]) -> Result<usize, ReadProgressError<IoError>> {
+    read_exact(file, buffer)
+        .map(|()| buffer.len())
+        .map_err(|error| ReadProgressError {
+            cause: error.cause,
+            transferred: usize::try_from(error.transferred).unwrap(),
+        })
 }
 
 fn usage(ledger: &Ledger, scope: &Scope, held: u64, spent: u64) {
@@ -53,19 +32,25 @@ fn main() {
     let ledger = Arc::new(ledger);
     let mut input = open_input();
 
-    let mut normal = read_inline(&ledger, &scope, 1, 2, &mut input);
-    usage(&ledger, &scope, 2, 0);
-    let delivery = normal.try_take().unwrap().unwrap();
-    assert_eq!(delivery.as_ref().as_deref(), Ok(b"\x00\xff".as_slice()));
+    let mut normal = [0xa5; 2];
+    let outcome = read_into(&ledger, &scope, 1, &mut normal, |staging| {
+        usage(&ledger, &scope, 2, 0);
+        native_read(&mut input, staging)
+    });
+    assert_eq!(outcome, Ok(Ok(2)));
+    assert_eq!(&normal, b"\x00\xff");
     usage(&ledger, &scope, 0, 2);
 
-    let mut short = read_inline(&ledger, &scope, 2, 4, &mut input);
-    usage(&ledger, &scope, 4, 2);
-    let delivery = short.try_take().unwrap().unwrap();
+    let mut short = [0xa5; 4];
+    let outcome = read_into(&ledger, &scope, 2, &mut short, |staging| {
+        usage(&ledger, &scope, 4, 2);
+        native_read(&mut input, staging)
+    });
     assert_eq!(
-        delivery.as_ref(),
-        &Err(PartialReadError { cause: ErrorKind::UnexpectedEof, prefix: b"ABC".to_vec() }),
+        outcome,
+        Ok(Err(ReadProgressError { cause: IoError::UnexpectedEof, transferred: 3 })),
     );
+    assert_eq!(&short, b"ABC\xa5");
     usage(&ledger, &scope, 0, 5);
 
     let mut provider = None;
@@ -78,7 +63,9 @@ fn main() {
 
     let mut reopened = open_input();
     let provider = provider.unwrap();
-    let receipt = read_receipt(&provider, &mut reopened);
+    let mut staging = vec![0; usize::try_from(provider.maximum()).unwrap()];
+    assert_eq!(native_read(&mut reopened, &mut staging), Ok(3));
+    let receipt = provider.terminal(Ok(staging));
     usage(&ledger, &scope, 3, 5);
     provider.complete(&receipt).unwrap();
     provider.complete(&receipt).unwrap();
