@@ -684,3 +684,49 @@ fn movable_delegated_read_preserves_identity_and_shared_capacity() {
         subtree: ReadTotals { bytes: 5, operations: 2 },
     });
 }
+
+#[test]
+fn native_file_lease_moves_only_after_destination_admission() {
+    use live_lease::{Admission, Error as LeaseError, LeaseLedger, Phase};
+
+    let (ledger, [origin, destination]) = LeaseLedger::new(2, [1, 1]);
+    let Admission::Granted(origin_hold) = ledger.reserve(&origin, 1).unwrap() else {
+        panic!("origin must be admitted");
+    };
+    let pending_open = ledger.start(&origin_hold).unwrap();
+    let file = open_input();
+    let original_lease = ledger.acquired(&pending_open).unwrap();
+
+    let Admission::Granted(destination_hold) = ledger.reserve(&destination, 1).unwrap() else {
+        panic!("destination probe must be admitted");
+    };
+    let failed_open = ledger.start(&destination_hold).unwrap();
+    assert_eq!(ledger.transfer(&original_lease, &destination).unwrap_err(), LeaseError::Capacity);
+    assert!(open(b"absent-lease-fixture", OpenOptions {
+        access: FileAccess::ReadOnly,
+        creation: FileCreation::OpenExisting,
+        truncate: false,
+        append: false,
+    }).is_err());
+    ledger.failed(&failed_open).unwrap();
+
+    let destination_lease = ledger.transfer(&original_lease, &destination).unwrap();
+    let (mut adopted, owner) = (file, destination_lease);
+    assert_eq!(ledger.release(&original_lease), Err(LeaseError::StaleLease));
+    assert_eq!((ledger.claimed(&origin), ledger.claimed(&destination)), (Ok(0), Ok(1)));
+    ledger.close(&destination).unwrap();
+    assert!(matches!(
+        ledger.reserve(&destination, 2),
+        Ok(Admission::Recorded(Phase::Denied(LeaseError::ClosedScope))),
+    ));
+
+    let mut bytes = [0; 5];
+    assert!(read_exact(&mut adopted, &mut bytes).is_ok());
+    assert_eq!(&bytes, b"\x00\xffABC");
+    assert_eq!(ledger.claimed(&destination), Ok(1));
+    assert_eq!(close(adopted), Ok(()));
+    assert_eq!(ledger.claimed(&destination), Ok(1));
+    ledger.release(&owner).unwrap();
+    assert_eq!(ledger.release(&owner), Err(LeaseError::StaleLease));
+    assert_eq!(ledger.claimed(&destination), Ok(0));
+}
