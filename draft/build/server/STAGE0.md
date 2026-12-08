@@ -438,3 +438,33 @@ python3 -B tools/bootstrap/stage0_v21_lowerer_carrier.py carry \
 `carry` writes the native target's pinned Rust to stdout. The target
 receipt records the reader and native executable identities. The
 carrier receipt records the bounded-input and pin checks.
+
+## Roundtrip the v21 lowerer row through a portable observer
+
+Use the pinned v17 handoff receipt beside its maintained reader. The
+verification archives the exact v21 revision above and invokes the
+reader for the lowerer field row.
+
+```sh
+python3 -B tools/bootstrap/stage0_v21_portable_observer.py \
+  --checkout "$PWD" --output /absolute/path/to/new-v21-observer-output \
+  --tool-receipt "$bootstrap_v17_receipt" \
+  --tool-receipt-sha256 "$bootstrap_v17_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --linker "$bootstrap_linker"
+```
+
+The portable observer accepts the single invocation recorded in
+`v21-portable-observer.json`. Its arguments are `observe-fields`, the
+snapshot, package, implementation, contract, signature, builtin
+snapshot, and stdlib snapshot, in that order. Stdin is the existing
+raw reader field frame. The observer reads at most 75,336 bytes,
+including one overflow probe, and compares the complete input with
+the authenticated 75,335-byte row embedded at build time. It writes
+the unchanged input on success.
+
+The observer links with Rust's standard library. The O0 and O3
+verification checks byte equality and empty output for truncated,
+over-bound, malformed, changed-body, and wrong-pin requests.
+`project-launcher-projector` remains unsupported by this observer.
+The receipt records the exact reader output, tool hashes, observer
+source and executable hashes, and the command results.
