@@ -128,15 +128,19 @@ impl Server {
             "version": program.selection.version,
             "manifest": program.manifest,
             "tables": tables,
-            "call_graph": call_graph(program, dependencies.values().copied()),
+            "call_graph": call_graph(program, dependencies.values().copied())?,
         });
         if selection.include_record_graph {
-            let graph = self.combined_package(program).and_then(|mut package| resolved_graph(&mut package));
-            match graph {
-                Ok(graph) => result["record_graph"] = record_graph(program, &dependencies, &graph)?,
-                Err(error) if revision.is_some() => result["record_graph_error"] = json!(error.message),
+            let graph = match self.combined_package(program).and_then(|mut package| resolved_graph(&mut package)) {
+                Ok(graph) => Some(graph),
+                Err(error) if revision.is_some() => {
+                    result["record_graph_error"] = json!(error.message);
+                    None
+                }
                 Err(error) => return Err(error),
-            }
+            };
+            result["record_graph"] =
+                record_graph(program, &dependencies, &result["call_graph"], graph.as_ref())?;
         }
         if let Some(revision) = revision {
             result["revision"] = json!(revision);
@@ -145,34 +149,60 @@ impl Server {
     }
 }
 
-fn record_graph(program: &Program, dependencies: &BTreeMap<String, &Program>, graph: &Graph) -> Result<Value> {
+type DependencyRecords = BTreeMap<&'static str, BTreeMap<String, Value>>;
+
+fn add_dependency_record(
+    records: &mut DependencyRecords,
+    dependencies: &BTreeMap<String, &Program>,
+    table: &'static str,
+    key: &str,
+) -> Result<()> {
+    let entries = records.entry(table).or_default();
+    if !entries.contains_key(key) {
+        let (id, dependency, row) = dependencies
+            .iter()
+            .find_map(|(id, dependency)| Some((id, dependency, dependency.tables[table].get(key)?)))
+            .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
+        let row = llmlang_spg::record_proto_json(table, key, row).map_err(validation)?;
+        entries.insert(key.into(), json!({
+            "package": dependency.name,
+            "version": dependency.selection.version,
+            "snapshot_id": id,
+            "row": row,
+        }));
+    }
+    Ok(())
+}
+
+fn record_graph(
+    program: &Program,
+    dependencies: &BTreeMap<String, &Program>,
+    calls: &Value,
+    graph: Option<&Graph>,
+) -> Result<Value> {
     let mut edges = Vec::new();
-    let mut dependency_records: BTreeMap<&str, BTreeMap<&str, Value>> = BTreeMap::new();
-    for source in graph.objects() {
+    let mut dependency_records = DependencyRecords::new();
+    let external_functions: BTreeSet<_> = calls["nodes"]
+        .as_array()
+        .expect("call graph has a node list")
+        .iter()
+        .filter_map(|node| node["id"].as_str())
+        .filter(|key| !program.tables["functions"].contains_key(*key))
+        .collect();
+    for key in &external_functions {
+        add_dependency_record(&mut dependency_records, dependencies, "functions", key)?;
+    }
+    for source in graph.into_iter().flat_map(Graph::objects) {
         let record = source.object();
-        if !program.tables[record.table].contains_key(&record.storage_key) {
+        if !program.tables[record.table].contains_key(&record.storage_key)
+            && !(record.table == "functions" && external_functions.contains(record.storage_key.as_str()))
+        {
             continue;
         }
         for (relation, target) in source.outgoing() {
             let target = target.object();
             if !program.tables[target.table].contains_key(&target.storage_key) {
-                let entries = dependency_records.entry(target.table).or_default();
-                if let std::collections::btree_map::Entry::Vacant(entry) =
-                    entries.entry(&target.storage_key)
-                {
-                    let (id, dependency, row) = dependencies
-                        .iter()
-                        .find_map(|(id, dependency)| Some((id, dependency, dependency.tables[target.table].get(&target.storage_key)?)))
-                        .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
-                    let row = llmlang_spg::record_proto_json(target.table, &target.storage_key, row)
-                        .map_err(validation)?;
-                    entry.insert(json!({
-                        "package": dependency.name,
-                        "version": dependency.selection.version,
-                        "snapshot_id": id,
-                        "row": row,
-                    }));
-                }
+                add_dependency_record(&mut dependency_records, dependencies, target.table, &target.storage_key)?;
             }
             edges.push(json!({
                 "source": {"table": record.table, "key": record.storage_key},
@@ -258,8 +288,48 @@ fn inline_row(package: &Package, program: &Program, node: Node<'_>, row: &Value)
     Ok(row)
 }
 
-fn call_graph<'a>(program: &'a Program, dependencies: impl Iterator<Item = &'a Program>) -> Value {
+fn package_levels(packages: &[&Program]) -> Result<Vec<usize>> {
+    let by_pin: BTreeMap<_, _> = packages
+        .iter()
+        .enumerate()
+        .skip(1)
+        .filter_map(|(index, package)| {
+            Some(((package.name.as_str(), package.selection.version.as_deref()?), index))
+        })
+        .collect();
+    let mut dependents = vec![Vec::new(); packages.len()];
+    let mut remaining = Vec::with_capacity(packages.len());
+    for (index, package) in packages.iter().enumerate() {
+        remaining.push(package.manifest.dependencies.len());
+        for (name, version) in &package.manifest.dependencies {
+            let dependency = *by_pin
+                .get(&(name.as_str(), version.as_str()))
+                .ok_or_else(|| validation(format!("missing package dependency {name} at {version}")))?;
+            dependents[dependency].push(index);
+        }
+    }
+    let mut levels = vec![0; packages.len()];
+    let mut ready: Vec<_> = (0..packages.len()).filter(|&index| remaining[index] == 0).collect();
+    let mut ranked = 0;
+    while let Some(dependency) = ready.pop() {
+        ranked += 1;
+        for &index in &dependents[dependency] {
+            levels[index] = levels[index].max(levels[dependency] + 1);
+            remaining[index] -= 1;
+            if remaining[index] == 0 {
+                ready.push(index);
+            }
+        }
+    }
+    if ranked != packages.len() {
+        return Err(validation("cyclic package dependencies"));
+    }
+    Ok(levels)
+}
+
+fn call_graph<'a>(program: &'a Program, dependencies: impl Iterator<Item = &'a Program>) -> Result<Value> {
     let packages: Vec<_> = std::iter::once(program).chain(dependencies).collect();
+    let levels = package_levels(&packages)?;
     let mut owners = BTreeMap::new();
     for (index, owner) in packages.iter().enumerate() {
         for id in owner.tables["functions"].keys() {
@@ -310,7 +380,7 @@ fn call_graph<'a>(program: &'a Program, dependencies: impl Iterator<Item = &'a P
         .collect();
 
     let mut labels = BTreeMap::new();
-    for owner in packages {
+    for (owner, level) in packages.into_iter().zip(levels) {
         let mut names: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         for (id, name) in owner.tables["bindings"].values().filter_map(|binding| {
             let id = binding["impl_hash"]
@@ -332,10 +402,11 @@ fn call_graph<'a>(program: &'a Program, dependencies: impl Iterator<Item = &'a P
                     "name": names.get(id.as_str()).map(|names| names.iter().copied().collect::<Vec<_>>().join(", "))
                         .unwrap_or_else(|| id.chars().take(12).collect()),
                     "package": owner.name,
+                    "package_level": level,
                 })
             });
         }
     }
     let nodes: Vec<_> = labels.into_values().collect();
-    json!({"nodes": nodes, "edges": edges})
+    Ok(json!({"nodes": nodes, "edges": edges}))
 }

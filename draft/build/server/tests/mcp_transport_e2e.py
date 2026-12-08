@@ -218,12 +218,16 @@ def check_spg_webview(executable, state):
             assert external
             for edge in record_graph["edges"]:
                 source, target = edge["source"], edge["target"]
-                assert source["key"] in raw["tables"][source["table"]]
+                assert (source["key"] in raw["tables"][source["table"]]
+                        or source["key"] in external.get(source["table"], {}))
                 if target["key"] not in raw["tables"][target["table"]]:
                     dependency = external[target["table"]][target["key"]]
                     assert dependency["package"] == "builtin" and dependency["row"]
             graph = raw["call_graph"]
             external_nodes = {node["id"] for node in graph["nodes"] if node["package"] == "builtin"}
+            assert {node["package"]: node["package_level"] for node in graph["nodes"]} == {
+                "builtin": 0, "libm": 1,
+            }
             cross_package_call = next(edge for edge in graph["edges"] if edge["callee"] in external_nodes)
 
             inline = {**selection, "mode": "inline", "table": "functions",
@@ -242,14 +246,28 @@ def check_spg_webview(executable, state):
             assert inspect(snapshot) == (200, calculator_raw)
             graph = calculator_raw["call_graph"]
             names = {node["id"]: node["name"] for node in graph["nodes"]}
+            assert {node["package"]: node["package_level"] for node in graph["nodes"]} == {
+                "builtin": 0, "syscalls": 1, "stdlib": 2, "0003-calculator": 3,
+            }
             edges = {(names[edge["caller"]], names[edge["callee"]]) for edge in graph["edges"]}
             assert ("0003-calculator.main", "stdlib.io.write_all") in edges
             assert ("stdlib.io.write_all", "stdlib.io.write") in edges
             assert ("stdlib.io.write", "syscalls.write") in edges
             assert "stdlib.io.read_exact" not in names.values()
             workspace = call("open_workspace", snapshot)
-            status, open_view = inspect({"workspace_id": workspace["workspace_id"]})
+            status, open_view = inspect({
+                "workspace_id": workspace["workspace_id"], "include_record_graph": True,
+            })
             assert status == 200 and open_view["call_graph"] == graph
+            dependencies = open_view["record_graph"]["dependency_records"]["functions"]
+            assert any(names[key] == "builtin.syscall" for key in dependencies if key in names)
+            for node in graph["nodes"]:
+                key = node["id"]
+                if node["package"] == "0003-calculator":
+                    assert key in open_view["tables"]["functions"]
+                else:
+                    assert dependencies[key]["package"] == node["package"]
+                    assert dependencies[key]["row"]["implHash"] == key
 
 
 def check_store_options(executable, root):

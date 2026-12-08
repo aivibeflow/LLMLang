@@ -15,6 +15,7 @@ const nodeSelect = byId("graph-node");
 const callExpand = byId("call-expand");
 const callDepth = byId("call-depth");
 const callLimit = byId("call-limit");
+const callRouting = byId("call-routing");
 
 let catalogLoaded = false;
 let busy = false;
@@ -24,6 +25,8 @@ let selectedKey;
 let nodes = new Map();
 let recordGraph;
 let activeTab = "record-graph";
+let callZoom = 1;
+let fitCallGraph = false;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -353,7 +356,7 @@ function showTab(tab) {
     byId(name).hidden = name !== activeTab;
     byId(name + "-tab").setAttribute("aria-pressed", String(name === activeTab));
   }
-  if (tab === "graph") centerCallDiagram();
+  if (tab === "graph") refreshCallZoom();
 }
 
 function focusNode(id) {
@@ -365,18 +368,199 @@ function focusNode(id) {
 const callNodeWidth = 208;
 const callNodeHeight = 66;
 const callNodeGap = 24;
+const callLabelWidth = 176;
+const callPortGap = 8;
+const callTrackGap = 12;
+const callZoomStep = 1.25;
+const maxCallZoom = 4;
 
-function centerCallDiagram() {
-  const diagram = byId("call-diagram");
-  if (!diagram) return;
-  diagram.scrollLeft = (diagram.scrollWidth - diagram.clientWidth) / 2;
-  const focusY = Number(diagram.querySelector(".call-node.selected rect").getAttribute("y"));
-  diagram.scrollTop = focusY + (callNodeHeight - diagram.clientHeight) / 2;
+function centerCallDiagram(diagram) {
+  const box = diagram.querySelector(".call-node.selected rect");
+  const view = diagram.querySelector("svg").viewBox.baseVal;
+  const x = (box.x.baseVal.value - view.x + box.width.baseVal.value / 2) * callZoom;
+  const y = (box.y.baseVal.value - view.y + callNodeHeight / 2) * callZoom;
+  diagram.scrollLeft = x - diagram.clientWidth / 2;
+  diagram.scrollTop = y - diagram.clientHeight / 2;
 }
 
-function callDiagramNode(id, x, y, role) {
+function fitCallScale(diagram, view) {
+  return Math.min(Math.max(1, diagram.clientWidth - 16) / view.width,
+    Math.max(1, diagram.clientHeight - 16) / view.height, maxCallZoom);
+}
+
+function scaleCallSvg(svg) {
+  const view = svg.viewBox.baseVal;
+  svg.setAttribute("width", view.width * callZoom);
+  svg.setAttribute("height", view.height * callZoom);
+  byId("call-zoom-level").value = `${Number((callZoom * 100).toFixed(callZoom < .1 ? 2 : 0))}%`;
+}
+
+function refreshCallZoom() {
+  const diagram = byId("call-diagram");
+  if (!diagram?.clientWidth) return;
+  const svg = diagram.querySelector("svg");
+  if (fitCallGraph) callZoom = fitCallScale(diagram, svg.viewBox.baseVal);
+  scaleCallSvg(svg);
+  centerCallDiagram(diagram);
+}
+
+function callViewport(diagram) {
+  const bounds = diagram.getBoundingClientRect();
+  return {left: bounds.left + diagram.clientLeft, top: bounds.top + diagram.clientTop,
+    width: diagram.clientWidth, height: diagram.clientHeight};
+}
+
+function zoomCallAt(requested, pointer, destination) {
+  const diagram = byId("call-diagram");
+  if (!diagram?.clientWidth || !Number.isFinite(requested)) return;
+  const svg = diagram.querySelector("svg");
+  const before = svg.getBoundingClientRect();
+  const viewport = callViewport(diagram);
+  const x = pointer?.x ?? viewport.left + viewport.width / 2;
+  const y = pointer?.y ?? viewport.top + viewport.height / 2;
+  const anchorX = (x - before.left) / before.width;
+  const anchorY = (y - before.top) / before.height;
+  fitCallGraph = false;
+  const minimum = Math.min(.125, fitCallScale(diagram, svg.viewBox.baseVal));
+  callZoom = Math.max(minimum, Math.min(maxCallZoom, requested));
+  scaleCallSvg(svg);
+  const after = svg.getBoundingClientRect();
+  diagram.scrollLeft += after.left + anchorX * after.width - (destination?.x ?? x);
+  diagram.scrollTop += after.top + anchorY * after.height - (destination?.y ?? y);
+}
+
+function setCallMagnifier(active) {
+  byId("call-magnifier").setAttribute("aria-pressed", String(active));
+  byId("call-diagram")?.classList.toggle("magnifying", active);
+}
+
+function bindCallSelection(diagram) {
+  const svg = diagram.querySelector("svg");
+  let selection;
+
+  function pointInGraph(event) {
+    const clip = callViewport(diagram);
+    const chart = svg.getBoundingClientRect();
+    return {
+      x: Math.min(chart.right, clip.left + clip.width, Math.max(chart.left, clip.left, event.clientX)),
+      y: Math.min(chart.bottom, clip.top + clip.height, Math.max(chart.top, clip.top, event.clientY)),
+    };
+  }
+
+  function cancel() {
+    if (!selection) return;
+    const {id, frame} = selection;
+    selection = undefined;
+    frame.remove();
+    if (diagram.hasPointerCapture(id)) diagram.releasePointerCapture(id);
+  }
+
+  diagram.addEventListener("pointerdown", (event) => {
+    if (selection || event.button !== 0 || !diagram.classList.contains("magnifying") ||
+        !event.target.closest("svg")) return;
+    event.preventDefault();
+    diagram.focus({preventScroll: true});
+    const frame = svgElement("rect", {class: "call-zoom-selection", "aria-hidden": "true"});
+    selection = {id: event.pointerId, start: pointInGraph(event), frame};
+    svg.append(frame);
+    diagram.setPointerCapture(event.pointerId);
+  });
+  diagram.addEventListener("pointermove", (event) => {
+    if (selection?.id !== event.pointerId) return;
+    const {start, frame} = selection;
+    const end = pointInGraph(event);
+    const chart = svg.getBoundingClientRect();
+    const view = svg.viewBox.baseVal;
+    const scaleX = view.width / chart.width;
+    const scaleY = view.height / chart.height;
+    frame.setAttribute("x", view.x + (Math.min(start.x, end.x) - chart.left) * scaleX);
+    frame.setAttribute("y", view.y + (Math.min(start.y, end.y) - chart.top) * scaleY);
+    frame.setAttribute("width", Math.abs(start.x - end.x) * scaleX);
+    frame.setAttribute("height", Math.abs(start.y - end.y) * scaleY);
+  });
+  diagram.addEventListener("pointerup", (event) => {
+    if (selection?.id !== event.pointerId) return;
+    const {start} = selection;
+    const end = pointInGraph(event);
+    cancel();
+    const width = Math.abs(start.x - end.x);
+    const height = Math.abs(start.y - end.y);
+    if (width >= 8 && height >= 8) {
+      const clip = callViewport(diagram);
+      const scale = Math.min((clip.width - 16) / width, (clip.height - 16) / height);
+      zoomCallAt(callZoom * scale, {x: (start.x + end.x) / 2, y: (start.y + end.y) / 2},
+        {x: clip.left + clip.width / 2, y: clip.top + clip.height / 2});
+    } else if (width < 8 && height < 8) {
+      zoomCallAt(callZoom * (event.altKey ? 1 / callZoomStep : callZoomStep), start);
+    }
+  });
+  for (const type of ["pointercancel", "lostpointercapture"]) {
+    diagram.addEventListener(type, (event) => {
+      if (selection?.id === event.pointerId) cancel();
+    });
+  }
+  diagram.addEventListener("click", (event) => {
+    if (!diagram.classList.contains("magnifying")) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, {capture: true});
+  return cancel;
+}
+
+function bindCallGestures(diagram) {
+  const cancelSelection = bindCallSelection(diagram);
+  let gesture;
+  const point = (event) => Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
+    ? {x: event.clientX, y: event.clientY} : undefined;
+  diagram.addEventListener("wheel", (event) => {
+    // Chromium and Firefox send a modified wheel event for a trackpad pinch.
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    if (gesture) return;
+    cancelSelection();
+    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? diagram.clientHeight : 1;
+    const delta = Math.max(-100, Math.min(100, event.deltaY * units));
+    zoomCallAt(callZoom * Math.exp(-delta / 100), point(event));
+  }, {passive: false});
+  // WebKit can deliver scale relative to the start of a native pinch.
+  diagram.addEventListener("gesturestart", (event) => {
+    event.preventDefault();
+    cancelSelection();
+    gesture = {scale: callZoom, anchor: point(event)};
+  }, {passive: false});
+  diagram.addEventListener("gesturechange", (event) => {
+    if (!gesture) return;
+    event.preventDefault();
+    if (event.scale > 0) zoomCallAt(gesture.scale * event.scale, gesture.anchor);
+  }, {passive: false});
+  diagram.addEventListener("gestureend", (event) => {
+    event.preventDefault();
+    gesture = undefined;
+  }, {passive: false});
+  diagram.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "+" || event.key === "=" || event.key === "-") {
+      event.preventDefault();
+      zoomCallAt(callZoom * (event.key === "-" ? 1 / callZoomStep : callZoomStep));
+    } else if (event.key === "Escape") {
+      cancelSelection();
+      setCallMagnifier(false);
+    } else if (event.key === "0") {
+      event.preventDefault();
+      resetCallZoom();
+    }
+  });
+}
+
+function resetCallZoom() {
+  fitCallGraph = false;
+  callZoom = 1;
+  refreshCallZoom();
+}
+
+function callDiagramNode(id, x, y, width, role) {
   const label = nodeLabel(id);
-  const owner = nodes.get(id)?.package;
+  const {package: owner, package_level: level} = nodes.get(id) ?? {};
   const focused = role === "Selected function";
   const external = owner && owner !== inspection.name;
   const node = svgElement("g", {
@@ -401,7 +585,7 @@ function callDiagramNode(id, x, y, role) {
   }
   node.append(
     svgElement("title", {}, `${label}\n${owner ?? ""}\n${id}`),
-    svgElement("rect", {x: x - callNodeWidth / 2, y, width: callNodeWidth, height: callNodeHeight, rx: 8}),
+    svgElement("rect", {x: x - width / 2, y, width, height: callNodeHeight, rx: 8}),
   );
   for (const [index, line] of lines.entries()) {
     node.append(svgElement("text", {
@@ -409,7 +593,8 @@ function callDiagramNode(id, x, y, role) {
     }, line));
   }
   if (owner) {
-    node.append(svgElement("text", {x, y: y + 55, class: "call-node-package"}, owner));
+    const caption = level === undefined ? owner : `${owner} · level ${level}`;
+    node.append(svgElement("text", {x, y: y + 55, class: "call-node-package"}, caption));
   }
   return node;
 }
@@ -467,80 +652,303 @@ function expandedCallGraph(id, sourceEdges, expand, maxDepth, maxElements) {
   return {points, links, depthLimited, elementLimited};
 }
 
-function callEdgePath(from, to, width, lane) {
-  if (from.y === to.y) {
-    const y = from.y + callNodeHeight;
-    const start = from === to ? from.x - 26 : from.x;
-    const end = from === to ? to.x + 26 : to.x;
-    const bend = y + 30 + (lane % 3) * 5;
-    return `M ${start} ${y} C ${start} ${bend}, ${end} ${bend}, ${end} ${y}`;
+function callRows(points) {
+  const bands = new Map();
+  for (const point of points) {
+    const packageLevel = nodes.get(point.id)?.package_level ?? 0;
+    if (!bands.has(packageLevel)) bands.set(packageLevel, new Map());
+    const rows = bands.get(packageLevel);
+    if (!rows.has(point.level)) rows.set(point.level, []);
+    rows.get(point.level).push(point);
   }
-  if (to.level - from.level === 1) {
-    const port = Math.max(-84, Math.min(84, (to.x - from.x) * .16));
-    const start = from.x + port;
-    const end = to.x - port;
-    const y = from.y + callNodeHeight;
-    const mid = (y + to.y) / 2;
-    return `M ${start} ${y} C ${start} ${mid}, ${end} ${mid}, ${end} ${to.y}`;
-  }
-  // Route long and backward edges past the intervening ranks.
-  const side = from.x + to.x < width ? -1 : 1;
-  const outside = side < 0 ? 18 + (lane % 4) * 8 : width - 18 - (lane % 4) * 8;
-  const start = from.x + side * callNodeWidth / 2;
-  const end = to.x + side * callNodeWidth / 2;
-  const y = from.y + callNodeHeight / 2;
-  const endY = to.y + callNodeHeight / 2;
-  return `M ${start} ${y} C ${outside} ${y}, ${outside} ${endY}, ${end} ${endY}`;
+  return Array.from(bands).sort(([a], [b]) => b - a).flatMap(([packageLevel, rows]) =>
+    Array.from(rows).sort(([a], [b]) => a - b).map(([depth, points], index) => {
+      points.sort((a, b) => (nodes.get(a.id)?.package ?? "").localeCompare(nodes.get(b.id)?.package ?? "")
+        || nodeLabel(a.id).localeCompare(nodeLabel(b.id)));
+      return {packageLevel, startsBand: index === 0, depth, points};
+    }),
+  );
 }
 
-function callDiagram({points, links}) {
-  const tiers = new Map([[-1, []], [0, []], [1, []]]);
-  for (const point of points) {
-    if (!tiers.has(point.level)) tiers.set(point.level, []);
-    tiers.get(point.level).push(point);
-  }
-  const spacing = callNodeWidth + callNodeGap;
+function placeCallNodes(rows, links) {
+  const positions = new Map();
   let widest = 0;
-  for (const tier of tiers.values()) widest = Math.max(widest, tier.length);
-  const width = Math.max(620, widest * spacing + 96);
-  const center = width / 2;
-  const height = tiers.size * 130 + 30;
+  for (const [rank, row] of rows.entries()) {
+    widest = Math.max(widest, row.points.length);
+    for (const point of row.points) {
+      positions.set(point, {x: 0, rank, top: [], bottom: [], neighbors: []});
+    }
+  }
+
+  let nodeWidth = callNodeWidth;
+  const routes = links.map((link) => {
+    const source = positions.get(link.from);
+    const target = positions.get(link.to);
+    const fromSide = source.rank <= target.rank ? "bottom" : "top";
+    const toSide = source.rank >= target.rank ? "bottom" : "top";
+    const start = {node: source, peer: target, side: fromSide};
+    const end = {node: target, peer: source, side: toSide};
+    source.neighbors.push(target);
+    target.neighbors.push(source);
+    source[fromSide].push(start);
+    target[toSide].push(end);
+    nodeWidth = Math.max(nodeWidth, (Math.max(source[fromSide].length, target[toSide].length) + 3) * callPortGap);
+    return {...link, start, end};
+  });
+
+  const spacing = nodeWidth + callNodeGap;
+  const width = Math.max(620, callLabelWidth + widest * spacing + callNodeGap);
+  const center = (width + callLabelWidth) / 2;
+  const snap = (x) => Math.round(x / callPortGap) * callPortGap;
+  for (const row of rows) {
+    const start = snap(center - (row.points.length - 1) * spacing / 2);
+    row.points.forEach((point, index) => { positions.get(point).x = start + index * spacing; });
+  }
+
+  // Move nodes toward connected rows while retaining the package and depth ranks.
+  for (const direction of [1, -1]) {
+    const sweep = direction > 0 ? rows : rows.slice().reverse();
+    for (const row of sweep) {
+      const preferred = new Map();
+      for (const point of row.points) {
+        const node = positions.get(point);
+        const neighbors = node.neighbors.filter((peer) => (node.rank - peer.rank) * direction > 0);
+        if (neighbors.length) {
+          preferred.set(point, neighbors.reduce((sum, peer) => sum + peer.x, 0) / neighbors.length);
+        }
+      }
+      if (!preferred.size) continue;
+      row.points.sort((a, b) => (preferred.get(a) ?? positions.get(a).x) - (preferred.get(b) ?? positions.get(b).x));
+      let start = 0;
+      for (const [index, point] of row.points.entries()) {
+        start += (preferred.get(point) ?? positions.get(point).x) - index * spacing;
+      }
+      const minX = Math.ceil((callLabelWidth + nodeWidth / 2) / callPortGap) * callPortGap;
+      const maxX = Math.floor((width - callNodeGap - nodeWidth / 2 -
+        (row.points.length - 1) * spacing) / callPortGap) * callPortGap;
+      start = Math.max(minX, Math.min(maxX, snap(start / row.points.length)));
+      row.points.forEach((point, index) => { positions.get(point).x = start + index * spacing; });
+    }
+  }
+  return {positions, routes, width, nodeWidth};
+}
+
+function reserveCallTrack(tracks, min, max, clearance) {
+  let index = tracks.findIndex((ranges) => ranges.every(([low, high]) =>
+    max + clearance < low || min > high + clearance));
+  if (index === -1) {
+    index = tracks.length;
+    tracks.push([]);
+  }
+  tracks[index].push([min, max]);
+  return index;
+}
+
+function nearestCallColumn(minX, maxX, preferred, blocked) {
+  let first = Math.ceil(minX / callPortGap) * callPortGap;
+  const last = Math.floor(maxX / callPortGap) * callPortGap;
+  const preferredColumn = Math.round(preferred / callPortGap) * callPortGap;
+  let best;
+  blocked.push([last + callPortGap, last + callPortGap]);
+  for (const [left, right] of blocked.sort(([a], [b]) => a - b)) {
+    if (first > last) break;
+    if (right < first) continue;
+    const end = Math.min(last, (Math.ceil(left / callPortGap) - 1) * callPortGap);
+    if (first <= end) {
+      const x = Math.max(first, Math.min(end, preferredColumn));
+      if (best === undefined || Math.abs(x - preferred) < Math.abs(best - preferred)) best = x;
+    }
+    first = (Math.floor(right / callPortGap) + 1) * callPortGap;
+  }
+  return best;
+}
+
+function reserveVerticalCallColumn(start, end, [minX, maxX], rows, positions, nodeWidth, gaps, columns) {
+  if (minX > maxX) return undefined;
+  const low = Math.min(start.gap, end.gap);
+  const high = Math.max(start.gap, end.gap);
+  const blocked = rows.slice(low, high).flatMap((row) => row.points.flatMap((point) => {
+    const x = positions.get(point).x;
+    const radius = nodeWidth / 2 + 6;
+    return x + radius < minX || x - radius > maxX ? [] : [[x - radius, x + radius]];
+  }));
+  for (let index = low; index <= high; index++) {
+    for (const port of gaps[index].ports) {
+      if (port !== start && port !== end && port.x + 5 >= minX && port.x - 5 <= maxX) {
+        blocked.push([port.x - 5, port.x + 5]);
+      }
+    }
+  }
+  const preferred = (start.x + end.x) / 2;
+  for (const [x, spans] of columns) {
+    if (x >= minX && x <= maxX && spans.some(([first, last]) => low <= last && high >= first)) {
+      blocked.push([x, x]);
+    }
+  }
+  const best = nearestCallColumn(minX, maxX, preferred, blocked);
+  if (best !== undefined) {
+    if (!columns.has(best)) columns.set(best, []);
+    columns.get(best).push([low, high]);
+  }
+  return best;
+}
+
+function routeCallEdges(rows, {positions, routes, width, nodeWidth}, straight) {
+  const gaps = Array.from({length: rows.length + 1}, () => ({tracks: [], ports: [], y: 0}));
+  for (const node of positions.values()) {
+    for (const [ports, bottom] of [[node.top, false], [node.bottom, true]]) {
+      ports.sort((a, b) => a.peer.x - b.peer.x || a.peer.rank - b.peer.rank);
+      for (const [index, port] of ports.entries()) {
+        // Offset facing ports so vertical leads in the same gap cannot overlap.
+        port.x = node.x + (index - Math.floor(ports.length / 2)) * callPortGap + (bottom ? 2 : -2);
+        port.gap = node.rank + Number(bottom);
+        gaps[port.gap].ports.push(port);
+      }
+    }
+  }
+
+  const sides = [[], []];
+  const verticalColumns = new Map();
+  const reserveColumn = (start, end, bounds) =>
+    reserveVerticalCallColumn(start, end, bounds, rows, positions, nodeWidth, gaps, verticalColumns);
+  const slot = (port, toX) => reserveCallTrack(gaps[port.gap].tracks,
+    Math.min(port.x, toX), Math.max(port.x, toX), 8);
+  if (!straight) {
+    // Reserve straight vertical links before routing links that need bends.
+    for (const route of routes) {
+      const {start, end} = route;
+      if (start.node.rank === end.node.rank) continue;
+      const min = Math.max(start.node.x, end.node.x) - nodeWidth / 2 + 12;
+      const max = Math.min(start.node.x, end.node.x) + nodeWidth / 2 - 12;
+      route.vertical = reserveColumn(start, end, [min, max]);
+    }
+  }
+  for (const route of routes) {
+    const {start, end} = route;
+    if (straight && start.node !== end.node) continue;
+    if (route.vertical !== undefined) continue;
+    if (start.gap === end.gap) {
+      start.track = end.track = slot(start, end.x);
+      continue;
+    }
+    route.trunk = reserveColumn(start, end, [callLabelWidth, width - callPortGap]);
+    if (route.trunk === undefined) {
+      // Use an outer channel only when no column through the intervening rows is free.
+      const side = start.x + end.x < width ? 0 : 1;
+      const track = reserveCallTrack(sides[side], Math.min(start.gap, end.gap),
+        Math.max(start.gap, end.gap), 0);
+      const offset = 18 + track * callTrackGap;
+      route.trunk = side === 0 ? -offset : width + offset;
+    }
+    start.track = slot(start, route.trunk);
+    end.track = slot(end, route.trunk);
+  }
+
+  let height = 0;
+  for (const [index, gap] of gaps.entries()) {
+    gap.y = height + callTrackGap;
+    height += callTrackGap * (gap.tracks.length + 1);
+    if (index < rows.length) {
+      rows[index].y = height + 10;
+      height += callNodeHeight + 20;
+    }
+  }
+  const left = sides[0].length ? 24 + sides[0].length * callTrackGap : 0;
+  const right = sides[1].length ? 24 + sides[1].length * callTrackGap : 0;
+  return {gaps, height, left, right};
+}
+
+function callDiagram({points, links}, straight) {
+  const rows = callRows(points);
+  const layout = placeCallNodes(rows, links);
+  const {positions, routes, width, nodeWidth} = layout;
+  const {gaps, height, left, right} = routeCallEdges(rows, layout, straight);
+  const totalWidth = left + width + right;
   const svg = svgElement("svg", {
-    width, height, viewBox: `0 0 ${width} ${height}`, role: "group", "aria-label": "Directed call graph",
+    width: totalWidth, height, viewBox: `${-left} 0 ${totalWidth} ${height}`,
+    role: "group", "aria-label": "Directed call graph",
   });
   const marker = svgElement("marker", {
-    id: "call-diagram-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
-    markerWidth: 7, markerHeight: 7, orient: "auto",
+    id: "call-diagram-arrow", viewBox: "0 0 10 10", refX: 10, refY: 5,
+    markerWidth: 8, markerHeight: 8, markerUnits: "userSpaceOnUse", orient: "auto",
   });
-  marker.append(svgElement("path", {d: "M 0 0 L 10 5 L 0 10 z"}));
+  marker.append(svgElement("path", {d: "M 0 0 L 10 5 L 0 10 z", fill: "context-stroke"}));
   const defs = svgElement("defs", {});
   defs.append(marker);
   svg.append(defs);
 
   const edges = svgElement("g", {class: "call-diagram-edges"});
-  const cards = svgElement("g", {});
-  const positions = new Map();
-  const levels = Array.from(tiers.keys()).sort((a, b) => a - b);
-  for (const [index, level] of levels.entries()) {
-    const tier = tiers.get(level);
-    const y = 45 + index * 130;
-    const role = level < 0 ? "Caller" : level > 0 ? "Callee" : "Selected function";
-    const heading = level ? `${role}s · depth ${Math.abs(level)} (${tier.length})` : role;
-    cards.append(svgElement("text", {x: center, y: y - 17, class: "call-tier-title"}, heading));
-    if (!tier.length) cards.append(svgElement("text", {x: center, y: y + 34, class: "call-tier-empty"}, "None"));
-    for (const [column, point] of tier.entries()) {
-      const x = center + (column - (tier.length - 1) / 2) * spacing;
-      positions.set(point, {x, y, level});
-      cards.append(callDiagramNode(point.id, x, y, role));
+  const incident = new Map(points.map((point) => [point, new Set()]));
+  const portY = (port) => rows[port.node.rank].y + (port.side === "bottom" ? callNodeHeight : 0);
+  const trackY = (port) => gaps[port.gap].y + port.track * callTrackGap;
+  for (const {from, to, count, start, end, trunk, vertical} of routes) {
+    let d;
+    if (straight && start.node.rank !== end.node.rank) {
+      d = `M ${start.x} ${portY(start)} L ${end.x} ${portY(end)}`;
+    } else if (straight && start.node !== end.node) {
+      const side = Math.sign(end.node.x - start.node.x) * nodeWidth / 2;
+      const y = rows[start.node.rank].y + callNodeHeight / 2;
+      d = `M ${start.node.x + side} ${y} L ${end.node.x - side} ${y}`;
+    } else if (vertical !== undefined) {
+      d = `M ${vertical} ${portY(start)} V ${portY(end)}`;
+    } else {
+      const middle = trunk === undefined ? "" : ` H ${trunk} V ${trackY(end)}`;
+      d = `M ${start.x} ${portY(start)} V ${trackY(start)}${middle} H ${end.x} V ${portY(end)}`;
+    }
+    const edge = svgElement("g", {class: "call-edge"});
+    edge.append(
+      svgElement("title", {}, `${nodeLabel(from.id)} → ${nodeLabel(to.id)} · ${count} recorded ${count === 1 ? "relation" : "relations"}`),
+      svgElement("path", {d, class: "call-edge-halo", "aria-hidden": "true"}),
+      svgElement("path", {d, class: "call-edge-line", "marker-end": "url(#call-diagram-arrow)"}),
+    );
+    incident.get(from).add(edge);
+    incident.get(to).add(edge);
+    edges.append(edge);
+  }
+  svg.append(edges);
+
+  let hovered;
+  let focused;
+  let previous;
+  function highlightCalls() {
+    const active = hovered ?? focused;
+    if (previous === active) return;
+    for (const edge of incident.get(previous) ?? []) edge.classList.remove("connected");
+    for (const edge of incident.get(active) ?? []) edge.classList.add("connected");
+    previous = active;
+  }
+
+  let band;
+  for (const {packageLevel, startsBand, depth, points: row, y} of rows) {
+    if (startsBand) {
+      band = svgElement("g", {"aria-label": `Package level ${packageLevel}`, role: "group"});
+      band.append(svgElement("text", {x: 20, y: y + 19, class: "call-package-level"}, `Package level ${packageLevel}`));
+      svg.append(band);
+    }
+    const role = depth < 0 ? "Caller" : depth > 0 ? "Callee" : "Selected function";
+    const heading = depth ? `${role}s · depth ${Math.abs(depth)} (${row.length})` : role;
+    band.append(svgElement("text", {x: 20, y: y + (startsBand ? 39 : 23), class: "call-tier-title"}, heading));
+    for (const point of row) {
+      const node = callDiagramNode(point.id, positions.get(point).x, y, nodeWidth, role);
+      node.addEventListener("pointerenter", () => {
+        hovered = point;
+        highlightCalls();
+      });
+      node.addEventListener("pointerleave", () => {
+        if (hovered === point) hovered = undefined;
+        highlightCalls();
+      });
+      node.addEventListener("focus", () => {
+        focused = point;
+        highlightCalls();
+      });
+      node.addEventListener("blur", () => {
+        if (focused === point) focused = undefined;
+        highlightCalls();
+      });
+      band.append(node);
     }
   }
-  for (const [lane, {from, to, count}] of links.entries()) {
-    const d = callEdgePath(positions.get(from), positions.get(to), width, lane);
-    const path = svgElement("path", {d, "marker-end": "url(#call-diagram-arrow)"});
-    path.append(svgElement("title", {}, `${nodeLabel(from.id)} → ${nodeLabel(to.id)} · ${count} recorded ${count === 1 ? "relation" : "relations"}`));
-    edges.append(path);
-  }
-  svg.append(edges, cards);
   return svg;
 }
 
@@ -558,6 +966,7 @@ function renderGraphFocus() {
   nodeSelect.disabled = !nodes.size;
   callDepth.disabled = !callExpand.checked;
   const id = nodeSelect.value;
+  byId("call-zoom-tools").hidden = !id;
   if (!id) {
     extent.textContent = "";
     detail.append(element("p", "This package has no functions.", "empty"));
@@ -574,21 +983,22 @@ function renderGraphFocus() {
   flow.tabIndex = 0;
   flow.setAttribute("role", "region");
   flow.setAttribute("aria-label", "Call graph diagram");
-  flow.append(callDiagram(graph));
+  const stage = element("div", undefined, "call-diagram-stage");
+  stage.append(callDiagram(graph, callRouting.value === "straight"));
+  flow.append(stage);
+  flow.classList.toggle("magnifying", byId("call-magnifier").getAttribute("aria-pressed") === "true");
+  bindCallGestures(flow);
   const focus = element("div", undefined, "call-selected");
-  focus.append(element("p", id, "identifier"));
-  if (Object.hasOwn(inspection.tables.functions ?? {}, id)) {
-    focus.append(button("Open function record", () => {
-      tableSelect.value = "functions";
-      recordFilter.value = "";
-      selectedKey = id;
-      renderRows();
-      showTab("records");
-      byId("rows").querySelector('[aria-current="true"]')?.focus();
-    }, "table-reference"));
-  }
+  focus.append(
+    element("p", id, "identifier"),
+    button("Open function record", () => {
+      const endpoint = {table: "functions", key: id};
+      if (!graphRecord(endpoint).dependency) showTab("records");
+      openContentsReference(endpoint);
+    }, "table-reference"),
+  );
   detail.append(flow, focus);
-  centerCallDiagram();
+  refreshCallZoom();
 }
 
 function renderCallTable() {
@@ -940,6 +1350,20 @@ tableSelect.addEventListener("change", () => {
 recordFilter.addEventListener("input", renderRows);
 nodeSelect.addEventListener("change", renderGraphFocus);
 callExpand.addEventListener("change", renderGraphFocus);
+callRouting.addEventListener("change", renderGraphFocus);
+byId("call-zoom-in").addEventListener("click", () => zoomCallAt(callZoom * callZoomStep));
+byId("call-zoom-out").addEventListener("click", () => zoomCallAt(callZoom / callZoomStep));
+byId("call-magnifier").addEventListener("click", (event) => {
+  setCallMagnifier(event.currentTarget.getAttribute("aria-pressed") !== "true");
+});
+byId("call-zoom-fit").addEventListener("click", () => {
+  fitCallGraph = true;
+  refreshCallZoom();
+});
+byId("call-zoom-reset").addEventListener("click", resetCallZoom);
+window.addEventListener("resize", () => {
+  if (fitCallGraph) refreshCallZoom();
+});
 for (const control of [callDepth, callLimit]) {
   control.addEventListener("input", () => {
     if (control.value && control.validity.valid) renderGraphFocus();

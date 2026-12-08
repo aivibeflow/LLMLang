@@ -234,6 +234,9 @@ verification obligations with recorded runs. Pass `table` to narrow the
 returned tables, and add `key` to select one row. The call graph follows
 exact call compatibility obligations from each function in the selected
 package or workspace through reachable callees in pinned dependencies.
+Each node carries its package's load level. Packages with no dependencies
+are at level 0. A dependent package is one level above its deepest
+dependency. The webview places higher package levels above lower ones.
 
 ```json
 {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"inspect_spg","arguments":{"workspace_id":"<workspace-id>","mode":"inline","table":"functions"}}}

@@ -92,7 +92,28 @@
           <label class="prettify"><input id="call-expand" type="checkbox" checked> Expand call chains</label>
           <label>Max depth <input id="call-depth" type="number" min="1" step="1" value="24"></label>
           <label>Max elements <input id="call-limit" type="number" min="1" step="1" value="2000"></label>
+          <label>Arrow routing
+            <select id="call-routing">
+              <option value="straight">Straight</option>
+              <option value="orthogonal">Orthogonal</option>
+            </select>
+          </label>
           <p id="call-graph-extent" role="status"></p>
+        </div>
+        <div id="call-zoom-tools" class="call-zoom-tools" role="group" aria-label="Graph zoom" hidden>
+          <button id="call-zoom-out" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button>
+          <button id="call-zoom-in" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <output id="call-zoom-level" aria-label="Zoom level">100%</output>
+          <button id="call-magnifier" type="button" aria-label="Magnifier" aria-pressed="false"
+                  title="Magnifier · drag to fit a selection; click to zoom in, Option-click to zoom out">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle>
+              <path d="M13 13l4 4"></path>
+            </svg>
+          </button>
+          <button id="call-zoom-fit" type="button">Fit to window</button>
+          <button id="call-zoom-reset" type="button" title="Restore 100% zoom (0)">Actual size</button>
         </div>
         <div id="graph-detail"></div>
         <details id="all-calls">

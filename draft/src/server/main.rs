@@ -654,7 +654,12 @@ fn spg_inspection_tool() -> Value {
         false,
     );
     let node = record(
-        &[("id", string()), ("name", string()), ("package", string())],
+        &[
+            ("id", string()),
+            ("name", string()),
+            ("package", string()),
+            ("package_level", json!({"type": "integer", "minimum": 0})),
+        ],
         &[],
         true,
     );

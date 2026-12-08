@@ -132,28 +132,66 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .call-graph-settings label:has(input[type="number"]) { width: 7.5rem; }
 .call-graph-settings input:disabled { opacity: .55; }
 #call-graph-extent { flex: 1 1 13rem; color: var(--muted); font-size: .87rem; padding-bottom: .65rem; }
+.call-zoom-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-bottom: .65rem; }
+.call-zoom-tools button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  min-height: 2.1rem;
+  padding: .25rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--surface);
+  font-size: .85rem;
+}
+.call-zoom-tools button:hover, .call-zoom-tools button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--accent);
+}
+#call-zoom-level { min-width: 3.1rem; text-align: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .call-diagram {
   overflow: auto;
-  max-height: min(72vh, 48rem);
+  height: min(68vh, 48rem);
+  overscroll-behavior: contain;
   border: 1px solid var(--line);
   border-radius: .5rem;
   background: var(--canvas);
 }
 .call-diagram:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.call-diagram svg { display: block; margin-inline: auto; }
+.call-diagram-stage {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+.call-diagram svg { display: block; }
+.call-diagram.magnifying, .call-diagram.magnifying .call-node[role="button"] { cursor: crosshair; }
+.call-zoom-selection {
+  fill: var(--tint);
+  fill-opacity: .4;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
 .call-diagram text { text-anchor: middle; pointer-events: none; }
-.call-diagram-edges path { fill: none; stroke: #526e98; stroke-width: 1.8; }
-#call-diagram-arrow path { fill: #526e98; }
-.call-tier-title {
+.call-edge path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.call-edge-halo { stroke: var(--canvas); stroke-width: 7; pointer-events: stroke; }
+.call-edge-line { stroke: #526e98; stroke-width: 1.7; }
+.call-diagram-edges:has(.call-edge:is(:hover, .connected)) .call-edge:not(:hover, .connected) { opacity: .3; }
+.call-edge:is(:hover, .connected) .call-edge-line { stroke: var(--accent); stroke-width: 2.6; }
+.call-diagram .call-tier-title, .call-diagram .call-package-level {
   fill: var(--text);
-  stroke: var(--canvas);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  text-anchor: start;
   font-size: 13px;
   font-weight: 650;
 }
-.call-tier-empty, .call-node-package { fill: var(--muted); font-size: 12px; }
+.call-diagram .call-package-level { fill: var(--accent); font-size: 15px; }
+.call-node-package { fill: var(--muted); font-size: 12px; }
 .call-node-label { fill: var(--text); font: 650 12px ui-monospace, monospace; }
 .call-node rect { fill: var(--surface); stroke: #9aabc2; stroke-width: 1.3; }
 .call-node.dependency rect { stroke-dasharray: 5 3; }
