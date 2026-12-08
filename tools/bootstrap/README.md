@@ -827,3 +827,68 @@ the v18 Rust twice and verifies the wrong-main-pin refusal. Pass its new
 receipt as `--offline-seed-receipt` to use the offline-linked reference
 kernel. The observer, stdio, and initial seed projections remain
 separately recorded preparation inputs.
+
+### Verify the two-leaf reduction in seed-only projectors
+
+Fetch the published reduction and prepare a new authenticated bundle with
+`bootstrap.native_source_bundle`. Keep the v16 validator bundle for the
+archived command entry.
+
+```sh
+git fetch --no-tags origin 59732e043ee8d20d2024aad8f5274ace8863fa15
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_source_bundle \
+  --checkout "$PWD" --output "$work/net-bundle" \
+  --kernel-revision 59732e043ee8d20d2024aad8f5274ace8863fa15 \
+  --kernel-snapshot ce0d0c0b10c25024a6aa918986f54020d49b12c745beb1ea5464ea5382ab7f8c \
+  --seed-receipt "$seed_receipt" --reader-build-receipt "$work/validator-bundle/bundle.json" \
+  --toolchain-bin "$rust_bin" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_offline_seed \
+  --checkout "$PWD" --bundle-receipt "$work/net-bundle/bundle.json" \
+  --output "$work/net-offline-seed" \
+  --reuse-stage0-receipt "$work/offline-seed/offline-seed.json" \
+  --cargo-home "$cargo_home" --cargo "$rust_bin/cargo" --rustc "$rust_bin/rustc" \
+  --linker "$bootstrap_linker" --z3 "$bootstrap_z3"
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_net_projection \
+  --checkout "$PWD" --bundle-receipt "$work/net-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --offline-seed-receipt "$work/net-offline-seed/offline-seed.json" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-net-proof"
+```
+
+Use a fresh output directory for each command. The source reader verifies
+seven unchanged field streams, including `field_end` and the implementation
+of `lower_emitter`. The runner verifies the full Rust bytes passed to rustc,
+then ties the linked executable hashes to the actual confined invocations.
+The second producer links the first producer's `field_end` output. Each
+launcher links its own producer's `lower_emitter` output. The link controls
+require E0601 for a missing main and E0425 for each missing projector leaf.
+
+The receipt verifies 16 carried launcher projector modules and two
+producer-only functions, down from 18 and two. It reports host stdio,
+transport, toolchain, and runtime inputs separately. The offline seed emits
+the initial kernel Rust. Native observation and the host stdio archive can
+still use MCP during preparation. Both native reference kernels must be
+retired before the confined measurement.
+
+The O0 and O3 receipts compare assembled Rust, exit status, stdin, stdout,
+and stderr for each producer and launcher pass. They record the ELF hashes
+separately. This proof covers two regenerated leaves with 18 seed-only
+inputs still carried forward. Stage 2 requires rebuilding those inputs.
+
+To reuse the public v14 host archive, take the `stdio-archive.json` and
+sibling `libllmlang_native.rlib` produced by
+`stage0_v14_launcher produce-stdio` from
+`8cc39a975b95f1a127ab82bf705d8999884a68fb`. Add
+`--stdio-receipt "$work/v14-stdio/stdio-archive.json"` and
+`--stdio-receipt-sha256 "$stdio_receipt_sha256"` to the proof command.
+The runner compares the receipt's stdio and dependency files with the
+v19 checkout, checks the rustc and archive identities, and uses that
+archive for O3. O0 still builds its host archive during preparation.
