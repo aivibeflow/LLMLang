@@ -33,6 +33,39 @@ Local names use the two lowercase hexadecimal digits of the instruction
 index. The module is independent of the build path, clock, and process
 environment.
 
+## Experimental LSX guards and typed locals
+
+LSX retains the LS1 layout, I32 parameters, and Rust ABI. Its four-byte header
+begins with ASCII `LSX`. Records retain the five-byte width and zero-based
+index. In both formats the last record must produce an I32 result at function
+scope.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `t` | Boolean value (0 or 1), 0, 0, 0 | Introduce a Bool local. |
+| `i` | Earlier I32 index, 0, 0, 0 | Copy an I32 local to a new I32 local. |
+| `q` | Earlier Bool index, 0, 0, 0 | Copy a Bool local to a new Bool local. |
+| `<`, `=` | Earlier I32 indices, 0, 0 | Compare signed I32 values for less than or equality. The result is Bool. |
+| `b` | Earlier Bool index, fallthrough index, 0, 0 | Open a forward guard. A true condition enters its block. A false condition skips to the fallthrough record. |
+| `r` | Earlier I32 index, 0, 0, 0 | Return that value inside a guard. This must be the record immediately before its fallthrough. |
+
+A guard must contain its return, and its fallthrough must be inside the
+function. Guards can appear in sequence. Each guard opens a scope for its
+locals. Later root instructions can reference only root locals. Nested guards,
+backward edges, and fallthrough from a taken guard are outside LSX. The
+emitted Rust uses a lexical `if` block and `return Some(value)`.
+Operations in skipped blocks never execute. Checked overflow in a reached
+operation still returns `None`.
+
+The native kernel accepts LSX directly on standard input. The committed SPG
+bridge below continues to project LS1. This slice covers the shape of
+scalar early-return checks and typed local aliases in the compiler bodies.
+Compiling those bodies still requires loops and loop exits, mutable locals
+and indexing, byte arrays, slices and vectors, integer widths and casts
+beyond I32, more comparisons and Boolean operators, nested branches and
+joins, pattern matching and other control flow, calls, and stream I/O.
+The package ABI and diagnostics also need integration.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
@@ -44,11 +77,13 @@ Run from the repository root.
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
 python3 -B draft/build/server/tests/bootstrap_scalar_e2e.py \
   draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsx_e2e.py \
+  draft/build/server/target/debug/llmlang-server
 ```
 
-The test imports the checked-in package through MCP, builds it, executes its
-native entry point against positive and negative inputs, checks exact and
-repeatable emission, and compiles and executes the emitted Rust.
+The tests import the checked-in package through MCP, build it, execute its
+native entry point against positive and negative inputs, check exact and
+repeatable emission, and compile and execute the emitted Rust.
 
 ## Emit Rust from a committed scalar package
 
