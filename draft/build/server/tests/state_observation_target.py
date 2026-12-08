@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 
-from mcp_e2e import apply_request, local, read_object, scope, server
+from mcp_e2e import apply_request, local, published_verification_runs, read_object, scope, server
 from state_mutation_target import binary, bind, field, function
 
 
@@ -197,26 +197,53 @@ def check_staged_projected_observation(executable, root):
                 left: record::{package}::Branch {{ base: record::{package}::Leaf {{ lower: 0i64, upper: 0i64 }} }},
             }} }}"""), *bind("make"),
             function("inspect", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.upper }"), *bind("inspect"),
+            function("inspect_lower", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.lower }"),
+            *bind("inspect_lower"),
         ]))
         ids = base["identities"]
         published = client.call("commit_workspace", scope(base))
-        observe = f'call("{ids["inspect"]}", "{ids["plain"]}", &{place});'
+
+        def observe(callee):
+            return f'call("{callee}", "{ids["plain"]}", &{place});'
+
+        def write(path):
+            return f"self.{'.'.join(path)} = 1i64;"
+
         signature = f"(self: {borrow(outer, 'exclusive')}) -> Unit"
         projection = [{"name": name, "struct_impl_hash": ids[pin]} for name, pin in (
             ("left", "branch"), ("base", "leaf"),
         )]
 
-        for kind, first, last, repeat in (
-            ("good", upper, lower, False), ("bad", lower, upper, False),
-            ("multiple", upper, lower, True),
-        ):
+        for kind in ("single", "good", "bad", "opaque"):
             branch = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
-            callbacks = observe * (2 if repeat else 1)
+            first, second = (lower, upper) if kind == "bad" else (upper, lower)
+            first_call = observe(ids["inspect"])
+            last_call = observe(ids["inspect_lower"])
+            if kind == "opaque":
+                opaque = client.call("apply_change_set", apply_request(
+                    branch["workspace_id"], branch["revision"], "opaque-reader", [
+                        PLAIN,
+                        function("opaque", f"(self: {borrow(inner, 'shared')}) -> I64",
+                                 "{ let copy = self.upper; copy }"),
+                    ]))
+                branch = opaque
+                last_call = observe(opaque["identities"]["opaque"])
+
+            writes_in_order = [first, second]
+            statements = [write(first), first_call, write(second)]
+            expected_observations = [(2, "inspect", upper)]
+            expected_write_steps = [1, 3]
+            if kind != "single":
+                # The last two calls see the same state but have distinct source positions.
+                statements += [last_call, last_call, write(second)]
+                writes_in_order.append(second)
+                expected_observations += [(4, "inspect_lower", lower), (5, "inspect_lower", lower)]
+                expected_write_steps.append(6)
+
             candidate = client.call("apply_change_set", apply_request(
                 branch["workspace_id"], branch["revision"], kind, [
                     version(f"2-{kind}", "1"), PLAIN,
-                    function("advance", signature,
-                             f"{{ self.{'.'.join(first)} = 1i64; {callbacks} self.{'.'.join(last)} = 1i64; }}"),
+                    function("advance", signature, "{ " + " ".join(statements) + " }"),
                     *bind("advance"),
                 ]))
             implementation = candidate["identities"]["advance"]
@@ -224,7 +251,7 @@ def check_staged_projected_observation(executable, root):
             report = verified["report"]["report"]
             checks = [item for item in report["state_mutation_checks"]
                       if item["implementation_hash"] == implementation]
-            if repeat:
+            if kind == "opaque":
                 assert report["status"] == "UNSUPPORTED" and not checks, verified
                 refused = client.call("commit_workspace", scope(candidate), succeeds=False)
                 assert refused["code"] == "VerificationFailed", refused
@@ -233,34 +260,53 @@ def check_staged_projected_observation(executable, root):
                            for failure in refused["verification"]["failures"]), refused
                 continue
 
-            assert report["status"] == ("VERIFIED" if kind == "good" else "REJECTED"), verified
+            assert report["status"] == ("REJECTED" if kind == "bad" else "VERIFIED"), verified
             observations = [item for item in checks if item["check_boundary"] == "observation"]
-            assert len(observations) == 3, checks
-            assert all(item["step"] == 2 and item["reads"] == [upper] and item["writes"] == []
-                       and item["component_projection"] == projection and item["root_struct_impl_hash"] == ids["owner"]
-                       and item["callee_impl_hash"] == ids["inspect"] and item["required_contract_hash"] == ids["plain"]
-                       for item in observations), observations
-            assert {(tuple(item["component_path"]), item["struct_impl_hash"], item["contract_hash"])
-                    for item in observations} == {
-                ((), ids["owner"], ids["owner_rules"]),
-                (("left", "base"), ids["leaf"], ids["leaf_rules"]),
-            }, observations
+            assert [item["step"] for item in observations] == [
+                step for step, _, _ in expected_observations for _ in range(3)
+            ], observations
+            for step, callee, read_path in expected_observations:
+                entries = [item for item in observations if item["step"] == step]
+                assert all(item["reads"] == [read_path] and item["writes"] == []
+                           and item["component_projection"] == projection
+                           and item["root_struct_impl_hash"] == ids["owner"]
+                           and item["callee_impl_hash"] == ids[callee]
+                           and item["required_contract_hash"] == ids["plain"]
+                           for item in entries), entries
+                assert {(tuple(item["component_path"]), item["struct_impl_hash"], item["contract_hash"])
+                        for item in entries} == {
+                    ((), ids["owner"], ids["owner_rules"]),
+                    (("left", "base"), ids["leaf"], ids["leaf_rules"]),
+                }, entries
+            assert [item["step"] for item in checks if "step" in item] == sorted(
+                item["step"] for item in checks if "step" in item
+            ), checks
             writes = [item for item in checks if item["check_boundary"] == "write"]
             assert [(item["step"], item["writes"], item["status"]) for item in writes] == [
-                (1, [first], "VERIFIED"), (3, [last], "VERIFIED"),
+                (step, [path], "VERIFIED") for step, path in zip(expected_write_steps, writes_in_order)
             ], writes
             exits = [item for item in checks if item["check_boundary"] == "operation_exit"]
             assert len(exits) == 3 and {item["rule_kind"] for item in exits} == {"invariant", "transition"}, exits
-            assert all(item["writes"] == [first, last] and item["status"] == "VERIFIED" for item in exits), exits
+            assert all(item["writes"] == writes_in_order and item["status"] == "VERIFIED" for item in exits), exits
 
-            if kind == "good":
+            if kind != "bad":
                 assert all(item["status"] == "VERIFIED" for item in observations), observations
-                good = client.call("commit_workspace", scope(candidate))
+                committed = client.call("commit_workspace", scope(candidate))
+                if kind == "good":
+                    good = committed
+                    saved = {(run["obligationHash"], run["status"])
+                             for run, obligation in published_verification_runs(good["package_path"])
+                             if obligation["kind"] == "structure_contract_check"
+                             and obligation["callerImplHash"] == implementation}
+                    assert len(saved) == len(checks), saved
+                    assert all(status == "VERIFIED" for _, status in saved), saved
             else:
                 failure, = verified["failures"]
                 evidence = failure["evidence"]
                 assert failure["kind"] == "state-invariant-on-observation" and evidence in observations, failure
-                assert evidence["component_path"] == [] and evidence["contract_hash"] == ids["owner_rules"], evidence
+                assert evidence["step"] == 2 and evidence["component_path"] == [], evidence
+                assert evidence["contract_hash"] == ids["owner_rules"], evidence
+                assert all(item["status"] == "VERIFIED" for item in observations if item != evidence), observations
                 assert evidence["rule_hash"] == failure["contract"]["rules"][0]["rule_hash"], failure
                 assert evidence["before"] == evidence["after"] == {"left.base.lower": 1, "left.base.upper": 0}, evidence
                 refused = client.call("commit_workspace", scope(candidate), succeeds=False)
