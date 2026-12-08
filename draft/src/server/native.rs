@@ -10,6 +10,8 @@ use super::{
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
+mod pinned_heavy_loop;
+
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote, ToTokens};
 use serde_json::{json, Value};
@@ -3537,6 +3539,7 @@ pub(super) fn lower(
     bindings: &CallBindings,
     owners: &BTreeMap<String, Option<String>>,
     target: Target<'_>,
+    pinned_heavy_loop: Option<&str>,
 ) -> Result<Output> {
     if exports.is_empty() {
         return Err(invalid("package has no public bindings"));
@@ -3870,6 +3873,14 @@ pub(super) fn lower(
             item: parse_quote!(#unsafe_lint #inline #async_prefix #safety fn #symbol #generics (#(#parameters),*) -> #result #body),
         });
         resolved_calls.insert(implementation, resolved);
+    }
+    if let Some(export) = pinned_heavy_loop {
+        if target != LINUX_X86_64 || main.is_none() || !requirements.stackful
+            || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        {
+            return Err(validation("pinned heavy loop requires a Linux x86-64 executable with a pinned launch"));
+        }
+        pinned_heavy_loop::apply(package, exports, export, &mut functions)?;
     }
     let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();

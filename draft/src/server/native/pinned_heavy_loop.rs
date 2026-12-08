@@ -1,0 +1,149 @@
+//! Experimental checkpoint lowering for one pinned scalar countdown.
+
+use super::{native_record::Function, source_symbol, validation, Package, Result};
+use quote::{format_ident, ToTokens};
+use std::collections::BTreeMap;
+use syn::{parse_quote, visit_mut::{self, VisitMut}, Block, Expr, ExprCall, Ident, Lit, Pat, Stmt};
+
+pub(super) fn apply(
+    package: &Package,
+    exports: &BTreeMap<String, String>,
+    export: &str,
+    functions: &mut Vec<Function>,
+) -> Result<()> {
+    let implementation = exports.get(export)
+        .ok_or_else(|| validation("pinned heavy loop requires a selected provider export"))?;
+    let row = &package.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?;
+    if signature.callable_kind() != llmlang_spg::CallableKind::Suspending
+        || signature.is_movable_fiber()
+        || signature.typed["safety"] == "unsafe"
+        || signature.typed.get("type_parameters").is_some()
+        || !signature.typed["parameters"].as_array().is_some_and(Vec::is_empty)
+        || signature.typed["result"] != "I64"
+    {
+        return Err(validation("pinned heavy loop requires a safe zero-argument pinned suspending I64 provider"));
+    }
+
+    let provider = source_symbol(implementation);
+    let ordinary = functions.iter().find(|function| function.name == provider)
+        .ok_or_else(|| validation("pinned heavy loop provider must have a native source body"))?;
+    let heavy_provider = format_ident!("{provider}_pinned_heavy");
+    let mut heavy = Function {
+        owner: ordinary.owner.clone(),
+        name: heavy_provider.clone(),
+        public: false,
+        item: ordinary.item.clone(),
+    };
+    heavy.item.sig.ident = heavy_provider.clone();
+    let backedge = scalar_backedge(&mut heavy.item.block).ok_or_else(|| validation(
+        "unsupported pinned heavy loop shape: expected a typed U64 countdown and an I64 literal result",
+    ))?;
+    let (counter, loop_body) = backedge;
+    // On this edge the only live local is a plain U64. Each iteration
+    // subtracts one with a nonzero guard and the gap is at most 64 iterations.
+    loop_body.stmts.push(parse_quote! {
+        if #counter % 64u64 == 0u64 {
+            unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
+        }
+    });
+
+    let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
+        .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
+    let mut launch = Launch { provider: &provider, heavy_provider: &heavy_provider, matches: 0 };
+    launch.visit_block_mut(&mut main.item.block);
+    if launch.matches != 1 {
+        return Err(validation("pinned heavy loop requires exactly one direct cancellable pinned launch in main"));
+    }
+    // Only this launch reaches the instrumented copy. Ordinary pinned callers
+    // keep the original provider even within the experimental artifact.
+    functions.push(heavy);
+    Ok(())
+}
+
+fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
+    // The normal lowering has already type-checked the provider's declared
+    // effect boundary, resolved all calls and lowered LLMLang U64 to Rust u64.
+    // Compare the complete lowered body against a closed scalar fragment.
+    // This excludes even dead references, foreign calls, and drop-bearing
+    // locals instead of assuming that their liveness can be reconstructed.
+    let [Stmt::Expr(Expr::Call(wrapper), None)] = body.stmts.as_mut_slice() else { return None };
+    let wrapped = wrapper.func.to_token_stream().to_string();
+    if wrapped != quote::quote!(core::option::Option::Some).to_string() {
+        return None;
+    }
+    if wrapper.args.len() != 1 {
+        return None;
+    }
+    let Expr::Block(block) = wrapper.args.first_mut()? else { return None };
+    if !block.attrs.is_empty() || block.label.is_some() {
+        return None;
+    }
+    let [Stmt::Local(local), Stmt::Expr(Expr::While(_), None), Stmt::Expr(Expr::Lit(result), None)] =
+        block.block.stmts.as_slice() else { return None };
+    let Pat::Type(typed) = &local.pat else { return None };
+    let Pat::Ident(binding) = typed.pat.as_ref() else { return None };
+    let Expr::Lit(initial) = local.init.as_ref()?.expr.as_ref() else { return None };
+    let (Lit::Int(initial), Lit::Int(result)) = (&initial.lit, &result.lit) else { return None };
+    if initial.suffix() != "u64" || initial.base10_parse::<u64>().ok()? == 0
+        || result.suffix() != "i64" || result.base10_parse::<i64>().is_err()
+    {
+        return None;
+    }
+    let counter = binding.ident.clone();
+    let expected: Block = parse_quote!({
+        let mut #counter: u64 = #initial;
+        while #counter > 0u64 {
+            #counter = #counter - 1u64;
+        }
+        #result
+    });
+    if expected.to_token_stream().to_string() != block.block.to_token_stream().to_string() {
+        return None;
+    }
+    let Stmt::Expr(Expr::While(loop_expr), None) = &mut block.block.stmts[1] else { return None };
+    Some((counter, &mut loop_expr.body))
+}
+
+struct Launch<'a> {
+    provider: &'a Ident,
+    heavy_provider: &'a Ident,
+    matches: usize,
+}
+
+impl VisitMut for Launch<'_> {
+    fn visit_expr_closure_mut(&mut self, _: &mut syn::ExprClosure) {}
+    fn visit_expr_async_mut(&mut self, _: &mut syn::ExprAsync) {}
+
+    fn visit_expr_mut(&mut self, expression: &mut Expr) {
+        visit_mut::visit_expr_mut(self, expression);
+        let Expr::Call(call) = expression else { return };
+        let Expr::Path(callee) = call.func.as_ref() else { return };
+        let expected: syn::Path = parse_quote!(__llmlang_local_tasks::task_run_cancellable_fiber_pair_i64);
+        if callee.qself.is_some() || callee.path.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+            return;
+        }
+        let arguments = call.args.iter().collect::<Vec<_>>();
+        let [first_control, Expr::Closure(entry), peer_control, peer] =
+            arguments.as_slice() else { return };
+        let Expr::Call(ExprCall { func, args, .. }) = entry.body.as_ref() else { return };
+        if !entry.inputs.is_empty() || !args.is_empty()
+            || !matches!(func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.path.is_ident(self.provider))
+        {
+            return;
+        }
+        self.matches += 1;
+        let heavy_provider = self.heavy_provider;
+        // Evaluate the admitted source arguments outside the generated unsafe block.
+        *expression = parse_quote!({
+            let (__llmlang_control, __llmlang_entry, __llmlang_peer_control, __llmlang_peer) =
+                (#first_control, || #heavy_provider(), #peer_control, #peer);
+            unsafe {
+                crate::__llmlang_local_tasks::run_checked_pinned_pair_i64(
+                    core::num::NonZeroU64::new(200_000).unwrap(),
+                    __llmlang_control, __llmlang_entry, __llmlang_peer_control, __llmlang_peer,
+                )
+            }
+        });
+    }
+}
