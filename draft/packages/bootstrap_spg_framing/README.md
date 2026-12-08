@@ -1,4 +1,4 @@
-# Bootstrap SPG dump framing and LZ4 decoding
+# Bootstrap SPG function and signature input
 
 This prototype checks the framing and decodes the LZ4 blocks of existing
 SPG table dumps in LLMLang. It reads one `.dump` file from stdin using
@@ -24,12 +24,32 @@ payloads decoded successfully. An empty table is valid. Status 1 means
 malformed framing or an invalid LZ4 block, and status 2 means I/O failed.
 The program writes no output.
 
-This step recovers opaque record bytes. A source reader must still decode
-the typed Protobuf row and check its canonical encoding, Content Hash,
-table key order, and index. Building the kernel's own package also requires
-reading its manifest and snapshot selection, resolving binding and
-dependency pins, and lowering the kernel's functions, branches, loops,
-byte slices, buffers, and I/O.
+## Typed function wire input
+
+Pass one table name, `functions` or `function_signatures`, to check the
+corresponding canonical v15 wire records after decompression. The caller
+selects the table from the package, since the dump does not carry a table
+discriminator. With no argument the program checks framing and LZ4 only.
+The typed modes preserve the same exit statuses and silent output.
+
+| Table | Required length-delimited fields in wire order |
+| --- | --- |
+| `functions` | 2 implementation hash, 4 source body, 5 provided contract hash, 6 signature hash, 7 architecture, 8 OS |
+| `function_signatures` | 1 signature hash, 2 signature text |
+
+The typed decoder checks field keys, presence, bounded minimal length
+encodings, UTF-8, and lowercase hexadecimal hash spelling. The six
+function fields cover the source arm of v15 `FunctionRecord`. Foreign
+function bodies, unknown fields, and duplicate or out-of-order fields are
+rejected. Empty target fields must still be present. The decoder keeps
+byte spans into the LZ4 output so the source, signature, and target bytes
+are available exactly as stored.
+
+The next admission steps are checking the record hashes and ordering,
+matching the table indexes, admitting the package manifest and snapshot
+selection, and resolving the signature, binding, and dependency pins.
+Compiling the kernel's own source also requires support for its function
+calls, branches, loops, byte slices, buffers, and I/O.
 
 ## Native MCP check
 
@@ -47,5 +67,7 @@ python3 -B draft/build/server/tests/bootstrap_spg_framing_e2e.py \
 The test imports the canonical package and its pinned dependencies, builds
 through MCP, and pipes real SPG and synthetic fixtures through the native
 artifact. A temporary MCP workspace reuses the same decoder and exposes the
-completed bytes to compare against liblz4. Append a path to another `.dump`
-file, such as the kernel's `functions.dump`, to include it in the comparison.
+completed bytes to compare against liblz4. For typed records it compares
+the selected field bytes and presence against MCP `inspect_spg` on imported
+packages. Append another `.dump` file to the command for the LZ4 comparison,
+or a v15 SPG package directory for the typed function and signature checks.

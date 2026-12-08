@@ -18,6 +18,13 @@ MAGIC = b"LLSPG\x0b\r\n"
 MAX_RAW = 1 << 20
 MAX_COMPRESSED = MAX_RAW + MAX_RAW // 255 + 16
 PACKAGE = PACKAGES / "bootstrap_spg_framing"
+TYPED_FIELDS = {
+    "functions": (
+        "implHash", "canonicalBody", "providedContractHash",
+        "functionSignatureHash", "arch", "os",
+    ),
+    "function_signatures": ("functionSignatureHash", "functionSignatureContent"),
+}
 
 
 def frame(payload, raw=1, *, compressed=None):
@@ -33,8 +40,8 @@ def literal(data):
     return b"\xf0" + b"\xff" * blocks + bytes((tail,)) + data
 
 
-def run_case(artifact, name, data, status, stdout=b""):
-    result = subprocess.run([artifact], input=data, capture_output=True, timeout=10)
+def run_case(artifact, name, data, status, stdout=b"", args=()):
+    result = subprocess.run([artifact, *args], input=data, capture_output=True, timeout=10)
     assert (result.returncode, result.stderr) == (status, b""), (name, result)
     assert result.stdout == stdout, (name, len(result.stdout), len(stdout))
 
@@ -105,9 +112,33 @@ def make_byte_observer(client, snapshot):
             Ok(file) => file,
             Err(_) => return 2,
         };
-        match stdlib::io::write_all(&mut stdout, &raw[..raw_length]) {
-            Ok(()) => (),
-            Err(_) => return 2,
+        if mode == 0 {
+            match stdlib::io::write_all(&mut stdout, &raw[..raw_length]) {
+                Ok(()) => (),
+                Err(_) => return 2,
+            }
+        } else {
+            let end: Usize = if mode == 1 { 48 } else { 16 };
+            let mut base: Usize = 0;
+            while base < end {
+                let mut start: Usize = 0;
+                let mut length: Usize = 0;
+                let mut byte: Usize = 0;
+                while byte < 4 {
+                    start |= (fields[base + byte] as Usize) << (byte * 8);
+                    length |= (fields[base + 4 + byte] as Usize) << (byte * 8);
+                    byte += 1;
+                }
+                match stdlib::io::write_all(&mut stdout, &fields[base + 4..base + 8]) {
+                    Ok(()) => (),
+                    Err(_) => return 2,
+                }
+                match stdlib::io::write_all(&mut stdout, &raw[start..start + length]) {
+                    Ok(()) => (),
+                    Err(_) => return 2,
+                }
+                base += 8;
+            }
         }
     """ + anchor)
     workspace = client.call("open_workspace", {"snapshot_id": snapshot["snapshot_id"]})
@@ -116,8 +147,8 @@ def make_byte_observer(client, snapshot):
         **state,
         "idempotency_key": "observe-decoded-bytes",
         "operations": [
-            {"op": "set_version", "version": "lz4-byte-observer", "expected_version": snapshot["version"]},
-            {"op": "put_function", "id": "observe", "signature": "() -> ExitStatus",
+            {"op": "set_version", "version": "byte-observer", "expected_version": snapshot["version"]},
+            {"op": "put_function", "id": "observe", "signature": "(args: LaunchArgs) -> ExitStatus",
              "canonical_body": body, "provided_contract": entry["providedContractHash"],
              "arch": binding["arch"], "os": binding["os"]},
             {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("observe"),
@@ -154,14 +185,84 @@ def independent_decoder():
     return raw_records
 
 
+def field_bytes(values):
+    return b"".join(struct.pack("<I", len(value)) + value for value in values)
+
+
+def check_typed(artifact, observer, client, snapshot, package):
+    for table, names in TYPED_FIELDS.items():
+        dump = (package / f"{table}.dump").read_bytes()
+        inspected = client.call("inspect_spg", {"snapshot_id": snapshot["snapshot_id"], "table": table})
+        rows = inspected["tables"][table]
+        expected = bytearray()
+        for _, row in sorted(rows.items()):
+            assert set(row) == set(names), (table, row.keys())
+            expected.extend(field_bytes(row[name].encode("utf-8") for name in names))
+        name = f"{package.name} {table}"
+        run_case(artifact, name, dump, 0, args=[table])
+        run_case(observer, name, dump, 0, bytes(expected), args=[table])
+
+
+def protobuf_field(number, value):
+    length = len(value)
+    encoded = bytearray((number << 3 | 2,))
+    while length >= 128:
+        encoded.append(length & 127 | 128)
+        length >>= 7
+    encoded.append(length)
+    encoded.extend(value)
+    return bytes(encoded)
+
+
+def typed_dump(record):
+    return MAGIC + frame(literal(record), len(record))
+
+
+def check_typed_edges(artifact, observer):
+    digest = b"a" * 64
+    source = b"{ /*" + b"x" * 16400 + " e\u0301, é, 🐈 */ }\n".encode("utf-8")
+    values = (digest, source, digest, digest, b"", b"")
+    fields = [protobuf_field(number, value) for number, value in zip((2, 4, 5, 6, 7, 8), values)]
+    record = b"".join(fields)
+    run_case(observer, "exact UTF-8 and present empty selectors", typed_dump(record), 0,
+             field_bytes(values), args=["functions"])
+    run_case(artifact, "wrong table", typed_dump(record), 1, args=["function_signatures"])
+    run_case(artifact, "unknown table argument", MAGIC, 1, args=["constants"])
+    run_case(artifact, "extra table argument", MAGIC, 1, args=["functions", "function_signatures"])
+
+    signature = protobuf_field(1, digest) + protobuf_field(2, b"() -> ExitStatus")
+    cases = {
+        "missing last required function field": (b"".join(fields[:-1]), "functions"),
+        "missing required signature text": (protobuf_field(1, digest), "function_signatures"),
+        "duplicate function body": (b"".join([*fields[:2], fields[1], *fields[2:]]), "functions"),
+        "noncanonical field order": (b"".join([fields[1], fields[0], *fields[2:]]), "functions"),
+        "unsupported foreign function arm": (b"".join([fields[0], *fields[2:], protobuf_field(9, b"\x00")]), "functions"),
+        "extra wire field": (signature + protobuf_field(3, b"x"), "function_signatures"),
+        "wrong wire type": (b"\x08\x01" + protobuf_field(2, b"()"), "function_signatures"),
+        "nonminimal length": (b"\x0a\xc0\x00" + digest + protobuf_field(2, b"()"), "function_signatures"),
+        "truncated length": (protobuf_field(1, digest) + b"\x12\x80", "function_signatures"),
+        "truncated string": (signature[:-1], "function_signatures"),
+        "noncanonical hash spelling": (protobuf_field(1, b"A" * 64) + protobuf_field(2, b"()"), "function_signatures"),
+    }
+    for invalid in (b"\xc0\x80", b"\xed\xa0\x80", b"\xf4\x90\x80\x80", b"\xe2\x82"):
+        cases[f"invalid UTF-8 {invalid.hex()}"] = (
+            b"".join([fields[0], protobuf_field(4, invalid), *fields[2:]]), "functions",
+        )
+    for name, (raw, table) in cases.items():
+        run_case(artifact, name, typed_dump(raw), 1, args=[table])
+
+
 def main():
     executable = Path(sys.argv[1]).resolve(strict=True)
-    extra_dumps = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
+    extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
+    extra_dumps = [path for path in extra if path.is_file()]
+    extra_packages = [path for path in extra if path.is_dir()]
     with tempfile.TemporaryDirectory() as directory:
         try:
             with server(executable, Path(directory) / "state") as client:
+                system = {}
                 for dependency in ("builtin", "syscalls", "stdlib"):
-                    client.call("import_package", {"path": str(PACKAGES / dependency)})
+                    system[dependency] = client.call("import_package", {"path": str(PACKAGES / dependency)})
                 snapshot = client.call("import_package", {"path": str(PACKAGE)})
                 built = client.call("build_package", {
                     "snapshot_id": snapshot["snapshot_id"],
@@ -173,6 +274,12 @@ def main():
                 valid, _ = fixtures(extra_dumps)
                 for name, dump in valid.items():
                     run_case(observer, name, dump, 0, raw_records(dump))
+                check_typed(built["artifact"], observer, client, snapshot, PACKAGE)
+                check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
+                for package in extra_packages:
+                    imported = client.call("import_package", {"path": str(package)})
+                    check_typed(built["artifact"], observer, client, imported, package)
+                check_typed_edges(built["artifact"], observer)
         finally:
             shutdown_suite_daemons()
     print("bootstrap_spg_framing_e2e: passed")
