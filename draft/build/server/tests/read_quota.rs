@@ -359,3 +359,92 @@ fn observes_own_and_subtree_deliveries_without_counting_discarded_results() {
         );
     }
 }
+
+#[test]
+fn revoked_nested_partitions_return_only_proven_free_capacity() {
+    let (ledger, root) = Ledger::new(8);
+    let middle = ledger.child(&root, 6).unwrap();
+    let outside = ledger.child(&root, 8).unwrap();
+    let outer = ledger.partition(&middle, 5).unwrap();
+    let inner = ledger.partition(&outer, 4).unwrap();
+    let leaf = ledger.child(&inner, 4).unwrap();
+
+    let (other, unrelated) = Ledger::new(8);
+    assert!(matches!(ledger.partition(&unrelated, 1), Err(Error::ForeignScope)));
+    assert_eq!(other.close(&outer), Err(Error::ForeignScope));
+    assert!(matches!(ledger.partition(&middle, 2), Err(Error::PartitionCapacity)));
+    assert_eq!(recorded(&ledger, &outside, 1, 4), ReadState::Denied(Denial::Capacity));
+    usage(&ledger, &root, 0, 0);
+
+    let spent = ledger.start(&reserve(&ledger, &leaf, 1, 2)).unwrap();
+    ledger.confirm(&spent, 2).unwrap();
+    let pending = ledger.start(&reserve(&ledger, &leaf, 2, 2)).unwrap();
+    usage(&ledger, &root, 2, 2);
+    ledger.close(&outer).unwrap();
+    ledger.close(&outer).unwrap();
+    assert_eq!(recorded(&ledger, &leaf, 3, 0), ReadState::Denied(Denial::ClosedScope));
+    assert_eq!(recorded(&ledger, &outside, 2, 5), ReadState::Denied(Denial::Capacity));
+    let outside_hold = reserve(&ledger, &outside, 3, 4);
+
+    ledger.confirm(&pending, 1).unwrap();
+    ledger.confirm(&pending, 1).unwrap();
+    ledger.close(&outer).unwrap();
+    usage(&ledger, &outer, 0, 3);
+    usage(&ledger, &root, 4, 3);
+    ledger.abandon(&outside_hold).unwrap();
+    assert_eq!(recorded(&ledger, &outside, 4, 6), ReadState::Denied(Denial::Capacity));
+    let remaining = reserve(&ledger, &outside, 5, 5);
+    ledger.abandon(&remaining).unwrap();
+
+    let fresh = ledger.partition(&middle, 3).unwrap();
+    assert!(!fresh.same_lifetime(&outer));
+    assert_eq!(ledger.check_scope_open(&outer), Err(Error::ClosedScope));
+}
+
+#[test]
+fn an_open_partition_keeps_its_refunds_local_until_retired() {
+    let (ledger, root) = Ledger::new(5);
+    let partition = ledger.partition(&root, 4).unwrap();
+    let sibling = ledger.child(&root, 5).unwrap();
+    let pending = ledger.start(&reserve(&ledger, &partition, 1, 4)).unwrap();
+    ledger.discard(&pending).unwrap();
+    usage(&ledger, &root, 0, 0);
+    assert_eq!(recorded(&ledger, &sibling, 1, 2), ReadState::Denied(Denial::Capacity));
+    ledger.retirement(&partition).unwrap().retire();
+    let available = reserve(&ledger, &sibling, 2, 5);
+    ledger.abandon(&available).unwrap();
+    usage(&ledger, &root, 0, 0);
+}
+
+#[test]
+fn reserved_capacity_matches_the_bounded_reclamation_model() {
+    fn available(ledger: &Ledger, sibling: &Scope, invocation: u64, expected: u64) {
+        let held = reserve(ledger, sibling, invocation, expected);
+        assert_eq!(recorded(ledger, sibling, invocation + 1, 1), ReadState::Denied(Denial::Capacity));
+        ledger.abandon(&held).unwrap();
+    }
+
+    for cap in 1..=6 {
+        for delegated in 1..=cap {
+            for spent in 0..=delegated {
+                for outstanding in 0..=delegated - spent {
+                    for delivered in 0..=outstanding {
+                        let (ledger, root) = Ledger::new(cap);
+                        let partition = ledger.partition(&root, delegated).unwrap();
+                        let sibling = ledger.child(&root, cap).unwrap();
+                        let completed = ledger.start(&reserve(&ledger, &partition, 1, spent)).unwrap();
+                        ledger.confirm(&completed, spent).unwrap();
+                        let pending = ledger.start(&reserve(&ledger, &partition, 2, outstanding)).unwrap();
+
+                        available(&ledger, &sibling, 1, cap - delegated);
+                        ledger.close(&partition).unwrap();
+                        available(&ledger, &sibling, 3, cap - spent - outstanding);
+                        ledger.confirm(&pending, delivered).unwrap();
+                        ledger.close(&partition).unwrap();
+                        available(&ledger, &sibling, 5, cap - spent - delivered);
+                    }
+                }
+            }
+        }
+    }
+}

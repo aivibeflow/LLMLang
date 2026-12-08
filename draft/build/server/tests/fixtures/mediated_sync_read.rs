@@ -445,7 +445,7 @@ fn managed_read_binding_follows_dispatch_and_cancelled_cleanup() {
 }
 
 #[test]
-fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
+fn cancelled_partition_read_holds_ancestor_capacity_until_native_receipt() {
     use managed_executor::{
         task_cancel, task_cancel_new, task_completion, task_completion_wait,
         task_run_cancellable_pair_i64, task_yield,
@@ -483,7 +483,7 @@ fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
             }
         }
     });
-    let cancelled_scope = root.shared_child(5).unwrap();
+    let cancelled_scope = root.reserved_child(4).unwrap();
     let cancelled_totals = cancelled_scope.delivery_observer();
     let sibling_scope = root.shared_child(5).unwrap();
     let sibling_totals = sibling_scope.delivery_observer();
@@ -511,12 +511,14 @@ fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
             assert_eq!(foreign_provider.read(&binding, 1, 3).await, Err(Error::ScopeMismatch));
             assert_eq!(root.usage(), Usage { held: 3, spent: 0 });
             assert_eq!(
-                profile.read(&binding, 1, 3).await,
+                // The worker holds three bytes. A fourth remains reserved
+                // for the partition even though the worker never reserved it.
+                profile.read(&binding, 1, 2).await,
                 Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
             );
             assert!(task_cancel(&owner));
             assert_eq!(
-                profile.read(&binding, 2, 3).await,
+                profile.read(&binding, 2, 2).await,
                 Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
             );
             assert_eq!(root.usage(), Usage { held: 3, spent: 0 });

@@ -81,6 +81,7 @@ pub(super) enum Admission {
 pub(super) enum Error {
     ForeignScope,
     ClosedScope,
+    PartitionCapacity,
     ConflictingRequest,
     ConflictingReceipt,
     InvalidTransition(ReadState),
@@ -116,7 +117,12 @@ struct Account {
     scope: Scope,
     parent: Option<usize>,
     ceiling: u64,
+    // This inclusive observation excludes unused delegated capacity.
     usage: Usage,
+    // Enforcement includes the full charge of each active partition below
+    // this account and excludes a second charge for its contents.
+    charged: u64,
+    unsettled_reads: u128,
     own_deliveries: ReadTotals,
     subtree_operations: u128,
     reads: BTreeMap<u64, Read>,
@@ -129,6 +135,8 @@ impl Account {
             parent,
             ceiling,
             usage: Usage { held: 0, spent: 0 },
+            charged: 0,
+            unsettled_reads: 0,
             own_deliveries: ReadTotals::default(),
             subtree_operations: 0,
             reads: BTreeMap::new(),
@@ -138,6 +146,7 @@ impl Account {
 
 struct State {
     accounts: Vec<Account>,
+    partitions: BTreeMap<usize, u64>,
     provider_violated_bound: bool,
 }
 
@@ -153,6 +162,52 @@ impl State {
 
     fn ancestors(&self, leaf: usize) -> impl Iterator<Item = usize> + '_ {
         std::iter::successors(Some(leaf), |&index| self.accounts[index].parent)
+    }
+
+    fn charge_parent(&self, index: usize) -> Option<usize> {
+        if self.partitions.contains_key(&index) {
+            return None;
+        }
+        self.accounts[index].parent
+    }
+
+    fn can_charge(&self, leaf: usize, amount: u64) -> bool {
+        std::iter::successors(Some(leaf), |&index| self.charge_parent(index)).all(|index| {
+            let account = &self.accounts[index];
+            amount <= account.ceiling - account.charged
+        })
+    }
+
+    fn adjust_charge(&mut self, leaf: usize, adjust: impl Fn(u64) -> u64) {
+        let mut ancestor = Some(leaf);
+        while let Some(index) = ancestor {
+            let charge = &mut self.accounts[index].charged;
+            *charge = adjust(*charge);
+            ancestor = self.charge_parent(index);
+        }
+    }
+
+    fn reclaim_closed_partitions(&mut self) {
+        // Descendant reservations shrink first, so enclosing partitions can
+        // release newly proven unused capacity in the same transaction.
+        let closed: Vec<_> = self.partitions.keys().rev().copied()
+            .filter(|&index| self.is_closed(index))
+            .collect();
+        for index in closed {
+            let (used, spent, unsettled, parent) = {
+                let account = &self.accounts[index];
+                (account.charged, account.usage.spent, account.unsettled_reads, account.parent.unwrap())
+            };
+            let unused = self.partitions[&index] - used;
+            self.adjust_charge(parent, |charged| charged - unused);
+            if unsettled == 0 && used == spent {
+                // The enclosing charge already contains exactly the spend.
+                // Retiring the partition transfers that spend in place.
+                self.partitions.remove(&index);
+            } else {
+                self.partitions.insert(index, used);
+            }
+        }
     }
 
     fn is_closed(&self, leaf: usize) -> bool {
@@ -171,15 +226,18 @@ impl State {
         let own = &mut self.accounts[leaf].own_deliveries;
         own.bytes += delivered;
         own.operations += operations;
+        self.adjust_charge(leaf, |charged| charged - (maximum - delivered));
 
         let mut ancestor = Some(leaf);
         while let Some(index) = ancestor {
             let account = &mut self.accounts[index];
             account.usage.held -= maximum;
             account.usage.spent += delivered;
+            account.unsettled_reads -= 1;
             account.subtree_operations += operations;
             ancestor = account.parent;
         }
+        self.reclaim_closed_partitions();
     }
 }
 
@@ -206,6 +264,7 @@ impl Ledger {
         let scope = root.scope.clone();
         let state = State {
             accounts: vec![root],
+            partitions: BTreeMap::new(),
             provider_violated_bound: false,
         };
         (Self { state: Mutex::new(state) }, scope)
@@ -221,6 +280,31 @@ impl Ledger {
         let child = Account::new(state.accounts.len(), Some(parent), ceiling);
         let scope = child.scope.clone();
         state.accounts.push(child);
+        Ok(scope)
+    }
+
+    /// Reserve a distinct child lifetime without sharing its capacity with
+    /// siblings. Partition admission and its enclosing debit are atomic.
+    pub(super) fn partition(&self, parent: &Scope, capacity: u64) -> Result<Scope, Error> {
+        let mut state = self.state.lock().unwrap();
+        let parent = state.index(parent)?;
+        if state.provider_violated_bound {
+            return Err(Error::ProviderViolation);
+        }
+        if state.is_closed(parent) {
+            return Err(Error::ClosedScope);
+        }
+        state.reclaim_closed_partitions();
+        if !state.can_charge(parent, capacity) {
+            return Err(Error::PartitionCapacity);
+        }
+
+        let index = state.accounts.len();
+        let child = Account::new(index, Some(parent), capacity);
+        let scope = child.scope.clone();
+        state.adjust_charge(parent, |charged| charged + capacity);
+        state.accounts.push(child);
+        state.partitions.insert(index, capacity);
         Ok(scope)
     }
 
@@ -274,7 +358,10 @@ impl Ledger {
 
     /// Close admissions and starts in this subtree while retaining all holds.
     pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
-        self.retirement(scope)?.retire();
+        let mut state = self.state.lock().unwrap();
+        state.index(scope)?;
+        ScopeRetirement(scope.0.clone()).retire();
+        state.reclaim_closed_partitions();
         Ok(())
     }
 
@@ -295,15 +382,12 @@ impl Ledger {
             return Ok(Admission::Recorded(read.state));
         }
 
-        let path: Vec<_> = state.ancestors(leaf).collect();
+        state.reclaim_closed_partitions();
         let outcome = if state.provider_violated_bound {
             ReadState::Denied(Denial::ProviderViolation)
         } else if state.is_closed(leaf) {
             ReadState::Denied(Denial::ClosedScope)
-        } else if path.iter().any(|&index| {
-            let account = &state.accounts[index];
-            maximum > account.ceiling - account.usage.spent - account.usage.held
-        }) {
+        } else if !state.can_charge(leaf, maximum) {
             ReadState::Denied(Denial::Capacity)
         } else {
             ReadState::Held
@@ -319,8 +403,13 @@ impl Ledger {
             return Ok(Admission::Recorded(outcome));
         }
 
-        for index in path {
-            state.accounts[index].usage.held += maximum;
+        state.adjust_charge(leaf, |charged| charged + maximum);
+        let mut ancestor = Some(leaf);
+        while let Some(index) = ancestor {
+            let account = &mut state.accounts[index];
+            account.usage.held += maximum;
+            account.unsettled_reads += 1;
+            ancestor = account.parent;
         }
         Ok(Admission::Granted(Reservation {
             scope: scope.clone(),
