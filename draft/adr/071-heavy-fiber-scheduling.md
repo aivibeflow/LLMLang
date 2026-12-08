@@ -1,6 +1,6 @@
 # ADR-071 — Schedule CPU-heavy stackful tasks with execution permits
 
-- **Status** — Proposed
+- **Status** — Accepted on 2026-12-08
 - **Date** — 2026-12-08
 - **Scope** — CPU-heavy stackful tasks, admission, safe preemption, and executor policies
 - **Depends on** — [ADR-052](052-ownership-and-memory-model.md), [ADR-053](053-threads-coroutines-and-local-storage.md), and [ADR-070](070-scheduling-effect-contracts.md). Use the execution-interval attribution terminology of [ADR-056](056-resource-accounting-and-attribution.md).
@@ -10,9 +10,10 @@
 A stackful task can keep a worker busy indefinitely without calling
 `Yield`, waiting, or initiating a kernel entry. A pool of such tasks
 can starve short callbacks even when no thread is blocked. Blocking
-I/O and blocking foreign calls are separate: do not run them inline
-in coroutines. Use a coroutine-aware wait or delegate the blocking
-operation to a native thread and wait as a coroutine.
+I/O and blocking foreign calls are separate. The inline `thread_block`
+ban applies to all stackless and stackful coroutines, not only heavy
+fibers. Use coroutine-aware I/O or explicitly delegate the blocking
+operation to a native thread and park the coroutine while it is pending.
 
 Add an **opt-in heavy executor** for explicitly admitted CPU-heavy
 stackful work. Its scheduler limits live **execution permits**,
@@ -84,11 +85,15 @@ reduce the number of permits.
 
 ### CPU time and safe points
 
-Charge the delta in a validated per-thread CPU clock between dispatch
-and return to the scheduler. Do not charge ready-queue time, parked
-time, time when the OS descheduled the worker, or time spent running
-other tasks. An observer may request a pause against the current
-dispatch epoch. A wall clock can measure latency but cannot substitute
+Charge each task only for the delta in a validated per-thread CPU clock
+during its own execution interval: start after its task context and
+TLS/FLS are installed and end before removing that context and restoring
+the previous one. Include cleanup executed in that interval. Exclude
+ready-queue time, parked time, time descheduled by the OS, dispatcher
+work outside the interval, and CPU used by other tasks or delegated native
+operations. ADR-056 may aggregate delegated CPU separately; it is not
+charged to this quantum or to heavy scheduler group service. An
+observer may request a pause against the current dispatch epoch. A wall clock can measure latency but cannot substitute
 for the CPU clock. Keep runtime accounting outside leaf regions that
 forbid kernel entry or switching. A clock failure may not grant an
 extra permit or invent usage; drain or fail the affected executor
@@ -96,11 +101,15 @@ explicitly at safe boundaries.
 
 Insert checks at safe loop backedges, recursive edges, or other
 certified boundaries. A bounded work counter may amortize clock
-reads. Instrumented cyclic paths must reach checkpoints. Finite
-uncheckpointed segments, including critical sections and called code,
-need an admitted finite work bound; missing evidence is not a
-responsiveness guarantee. Opaque native code with unbounded runtime
-cannot run in the preemptible heavy profile. Validate that checkpoints
+reads. For the preemptible profiles, admission requires checked finite work
+coverage from entry and from each resume or checkpoint to the next
+permitted handoff checkpoint or exit from the interval. This applies
+transitively to reachable loops, recursion, foreign calls, critical
+sections, and cleanup; an uncheckpointed segment needs an admitted
+finite work bound. A check at a point that cannot hand off does not
+provide that coverage. Reject admission when coverage is unproven.
+Opaque native code with unbounded runtime cannot run in the
+preemptible heavy profile. Validate that checkpoints
 survive optimization and preserve live machine and language state.
 A task can exceed its nominal quantum before a safe point. Charge the
 overrun; do not claim a hard deadline.
@@ -138,14 +147,20 @@ group cannot take multiple free slots before any usage is reported.
 Order groups by `(committed_service + outstanding_estimates) / weight`;
 use exact comparisons or checked bounded arithmetic. Replace the
 estimate with actual usage on settlement. Maintain a normalized
-service floor, initially zero. At each scheduling decision set it
-to the greater of its previous value and the minimum committed
-service divided by weight among groups with ready tasks or live
-permits. If none are active, keep the previous floor. Before adding a new or reactivated group to the set,
-raise its committed service to at least the floor times its weight
-(round up to a CPU nanosecond), without erasing existing debt.
-Break ties by oldest eligible ready event, then stable group identity. Another group may use excess capacity rather
-than leave it idle. Weighted shares are targets under sustained
+service floor, initially zero. A group is active if it has a live permit
+or a ready task that could dispatch on a currently eligible worker
+ignoring only the executor-wide permit ceiling. On each scheduling
+decision, first advance the floor to the greater of its previous value
+and the minimum committed service divided by weight of groups that
+remain active. With no such group, keep the previous floor. Before
+including an entering or re-entering group in the active set or ranking
+it, raise its committed service to at least the current floor times its
+weight (round up to a CPU nanosecond), without erasing existing debt.
+A group whose ready tasks are all affinity-ineligible and that has no
+live permit is inactive and cannot hold down the floor or earn
+catch-up credit. Break ties by oldest eligible ready event, then stable
+group identity. Another group may use excess capacity rather than leave
+it idle. Weighted shares are targets under sustained
 contention, not exact ratios in finite windows or under affinity
 constraints.
 
@@ -198,8 +213,9 @@ gate, not part of the initial implementation.
    TLS/FLS, or cleanup. Ordinary work progresses on reserved workers.
 3. **Policy traces:** cover FIFO order and no forced FIFO rotation,
    equal round-robin quanta, unequal weights and unequal task counts,
-   reactivation debt, two simultaneous grants, affinity constraints,
-   overrun accounting, and work conservation.
+   reactivation debt, two simultaneous grants, and affinity loss and
+   recovery without catch-up credit. Check overrun accounting, exclusion
+   of delegated CPU from the quantum, and work conservation.
 4. **Negative cases:** reject transitive thread blocking and opaque
    unbounded helpers; prohibit handoffs in declared no-switch regions;
    handle unsupported clock and policy restoration; test cancellation
@@ -213,5 +229,5 @@ gate, not part of the initial implementation.
 
 The first version adds accounting and compiler instrumentation but
 does not require stack migration, a signal ABI, or an OS privilege
-change. The proposal and a passing scheduler model alone are not
-evidence that a native target supports the feature.
+change. Acceptance of this decision and a passing scheduler model alone are
+not evidence that a native target supports the feature.

@@ -1,6 +1,7 @@
 # ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — SSE, AVX, AVX2, and AVX-512 instruction forms considered for `builtin`, portable SIMD wrappers, native and emulated paths, and the linked multi-generation executable
 - **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Caller obligations](029-caller-scoped-verification-obligations.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Floating-point proofs](044-floating-point-contract-verification.md) · [SIMD through builtin](049-simd-through-builtin.md) · [Function target scopes](050-function-target-scopes.md)
@@ -8,17 +9,19 @@
 
 ## Context
 
-A single LLMLang executable can use SSE and, under the proposed wider SIMD design, AVX through AVX-512 when the execution environment provides them. It emulates operations with available instructions when the native path is unavailable. The paths can agree on returned values while differing in memory accesses, floating-point flags, faults, or permitted concurrent observations. AVX dispatch also depends on which extended register state the OS enables. A feature check can be correct in source and lose its protection through compiler optimization, a helper call, or link-time code movement. Verification therefore needs separate claims about the public contract, each implementation, the environment check, and the final artifact.
+A single LLMLang executable can use SSE and, where supported, AVX through AVX-512 when the execution environment provides them. It emulates operations with available instructions when the native path is unavailable. The paths can agree on returned values while differing in memory accesses, floating-point flags, faults, or permitted concurrent observations. AVX dispatch also depends on which extended register state the OS enables. A feature check can be correct in source and lose its protection through compiler optimization, a helper call, or link-time code movement. Verification therefore needs separate claims about the public contract, each implementation, the environment check, and the final artifact.
 
-## Proposal
+## Decision
 
 ### Coverage unit and admission
 
 Track each instruction form, including register and memory sources, operand and address widths, immediates, scalar and packed variants, implicit inputs and outputs, relevant execution modes, and alternate encodings where their behavior or feature requirements differ. Mnemonics in the coverage matrix group obligations for review. Every applicable decoded form gets its own evidence. Generate the form inventory from the pinned ISA encoding sources in the appendix and reconcile it with the vendor instruction descriptions. Resolve aliases and feature tags before treating two rows as the same form.
 
-Each inventory entry must associate the decoded form and required capability with applicable rule IDs from this ADR, a semantic contract or an explicit outstanding contract, and the intended `builtin` interface if any. Distinguish forms available in the supported target profiles, forms whose required semantics or equivalent emulation are still open, and legacy forms which need a future execution profile. A version can have verified coverage while some forms in that version remain open. Claim full coverage only when every form is accounted for and every form in the declared availability scope has all required evidence.
+Each inventory entry must associate the decoded form and required capability with applicable rule IDs from this ADR, a semantic contract or an explicit outstanding contract, and the intended `builtin` interface if any. Distinguish forms available in the supported target profiles, forms whose required semantics or equivalent emulation are still open, and legacy forms which need a future execution profile. Report partial coverage explicitly while forms remain open. Claim full coverage only when every form is accounted for and every form in the declared availability scope has all required evidence.
 
 Only the `builtin` package may reference the raw primitive. Register a form for a multi-generation profile once its contract and both applicable paths exist. A native form requiring unavailable privilege, device behavior, or processor state stays unavailable on a profile until the operation has contract-preserving emulation for that profile. A distinctly specified portable operation may expose a narrower set of observations, such as a prefetch hint with no functional effect. Its interface and evidence identify that contract.
+
+Acceptance establishes the per-encoding, per-property verification standard. It does not admit an unverified form or assert that SSE, AVX, or any extension is fully implemented or verified. Required missing evidence blocks the particular form and claim; open forms outside that claim remain open.
 
 ### Common verification obligations
 
@@ -145,7 +148,7 @@ EVEX `VMOVDQU32` as a bit-preserving transfer.
 
 ### Evidence and guarantees presented to users
 
-Reuse the caller-scoped verification and primitive-boundary model. Bind each claim to its exact form and contract clauses, caller or provider, guard, build target and baseline, exact implementation paths, semantic models, validator revisions, and the IR or artifact digests to which the evidence applies. Keep unresolved premises with the claims that depend on them. Invalidate affected evidence when contracts, form models, compiler transformations, profile features, binaries, or linked providers change. This proposal adds no SPG storage schema.
+Reuse the caller-scoped verification and primitive-boundary model. Bind each claim to its exact form and contract clauses, caller or provider, guard, build target and baseline, exact implementation paths, semantic models, validator revisions, and the IR or artifact digests to which the evidence applies. Keep unresolved premises with the claims that depend on them. Invalidate affected evidence when contracts, form models, compiler transformations, profile features, binaries, or linked providers change. This decision adds no SPG storage schema.
 
 For AVX claims, include the decoded VEX or EVEX form, vector length,
 operand and mask mode, required CPUID and XCR0 predicates, and the

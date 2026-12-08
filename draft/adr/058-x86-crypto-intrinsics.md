@@ -1,6 +1,7 @@
 # ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — x86-64 AES-NI, Intel SHA Extensions for SHA-1 and SHA-256, PCLMULQDQ, native and fallback implementations, and functional and leakage verification
 - **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Portable SIMD](049-simd-through-builtin.md) · [Function target scopes](050-function-target-scopes.md) · [SSE and AVX verification](051-verify-sse-intrinsics.md) · [Extended SIMD verification](055-neon-sve-amx-sme-vnni.md)
@@ -10,7 +11,7 @@
 
 AES-NI applies AES round transforms, SHA-NI implements pieces of SHA-1 and SHA-256 compression, and PCLMULQDQ multiplies binary polynomials. They have independent CPU features and distinct byte, word, and bit layouts. A multi-generation executable needs the same operation contracts on native and fallback paths. When callers use secret inputs, value equivalence alone leaves branch, memory-access, and instruction-timing properties to be established independently.
 
-## Proposal
+## Decision
 
 ### Interfaces and target
 
@@ -84,7 +85,7 @@ Enumerate exact forms and encodings from the pinned XED inventory and reconcile 
 
 Apply per-form obligations to caller binding, operand admissibility, native and fallback refinement, defined behavior, memory and state effects, and ABI preservation. Use bit-vector proofs for AES transforms, polynomial coefficients and fixed round groups. Prove schedule invariants, lane permutations, round-group transitions and feed-forward when composing SHA instructions. Check each transition claimed from source to optimized IR to executable. Decode the final linked artifact, including startup, dispatch, fallback, native helpers and LTO clones, and prove the necessary CPU and OS-state facts at each reachable optional instruction. At control-flow joins retain only facts common to all incoming paths.
 
-The initial paths must be suitable for secret operands. Specify a separate leakage contract over the sequence of branch decisions, indirect targets, architectural data addresses and access widths, and loop counts, with public lengths, addresses and features fixed. Treat state, keys, block contents, polynomial inputs, and the runtime selector as secret when proving that property. The functional result and specified destination writes are allowed outputs. Prove equality of the leakage traces for runs that differ only in secrets. Review the final optimized and linked paths, including dispatch and helper expansions, for secret-indexed memory and branches. A secret-indexed AES S-box table would violate this observation contract. Physical timing, speculation, caches beyond the stated address model, power and hardware faults require their own observation models and evidence. Instruction latency assumptions must identify the relevant processors and encodings when used in a timing claim.
+The initial paths must be suitable for secret operands. Specify a separate leakage contract over the sequence of branch decisions, indirect targets, architectural data addresses and access widths, and loop counts, with public lengths, addresses and features fixed. Treat state, keys, block contents, polynomial inputs, and the runtime selector as secret when proving that property. The functional result and specified destination writes are allowed outputs. Prove equality of the leakage traces for runs that differ only in secrets. For a secret-enabled profile, require checked leakage-trace equality for both native and fallback paths reachable in the final optimized and linked artifact, including dispatch and helper expansions. If one path lacks required evidence, eliminate its reachability and use an independently admissible path satisfying the same public contract. If no such path exists, refuse the provider; never select an unchecked secret-dependent fallback. A secret-indexed AES S-box table violates this observation contract. This is an architectural trace guarantee, not a physical constant-time claim. Physical timing, speculation, caches beyond the stated address model, power and hardware faults require their own observation models and evidence. Instruction latency assumptions must identify the relevant processors and encodings when used in a timing claim.
 
 ```mermaid
 flowchart LR
@@ -105,7 +106,7 @@ Bind each claim to its operation, contract and provider digests, decoded forms, 
 2. Compare against independent references and known-answer vectors. Check FIPS 197 byte layout and round composition for AES-128, AES-192 and AES-256, including transformed inverse keys and distinct last rounds. For both hash compressors test arbitrary chaining states as well as standard initial states, byte-asymmetric input blocks, all SHA-1 round functions, SHA-256 implicit operands and feed-forward. Compose padded blocks in the test harness to check standard digests.
 3. Check PCLMULQDQ for all 256 selectors, with visibly different low and high halves, single-bit operands at offsets 0 and 63, zero, and independent polynomial products. Include negative controls for transposed AES layout, byte-swapped SHA words, missing feed-forward, and mistaken integer multiplication or selector bits.
 4. Run the same SSE2-baseline artifact with each feature independently enabled and masked where supported. Compare the selected path, results and effects. Test scalar-aligned full blocks, sentinel bytes and guard pages. Audit optional instruction reachability after optimization and LTO, including negative controls with a missing guard and an optional instruction placed in fallback code.
-5. Verify the defined leakage trace for all admitted paths, including runtime selectors. Include negative controls with secret-indexed loads and secret-dependent dispatch or selector branches. Treat concrete timing measurements as observations for the measured configurations.
+5. Verify the defined leakage trace in the final linked artifact for all admitted secret-enabled paths, including runtime selectors. Withhold native or fallback evidence independently and confirm that no unchecked path remains reachable and that the provider is refused if no checked path remains. Include negative controls with secret-indexed loads and secret-dependent dispatch or selector branches. Treat concrete timing measurements as observations for the measured configurations.
 
 ## Alternatives and consequences
 

@@ -37,26 +37,26 @@
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md) — Accepted on 2026-11-30.
 - [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md) — Accepted on 2026-11-30.
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md) — Accepted on 2026-11-30.
-- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Proposed.
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Accepted on 2026-12-08.
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Accepted on 2026-12-08.
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Accepted.
 - [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Accepted on 2026-12-08 for the synchronous profile and parameter-type discovery; coroutine integration remains proposed.
-- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Proposed.
-- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Proposed.
-- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Proposed.
-- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Proposed.
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Accepted on 2026-12-08.
+- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Accepted on 2026-12-08.
+- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Accepted on 2026-12-08.
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Accepted on 2026-12-08.
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md) — Accepted on 2026-12-01.
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
 - [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Accepted on 2026-12-08.
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md) — Accepted on 2026-12-08.
-- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Proposed.
+- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Accepted on 2026-12-08.
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Accepted on 2026-12-08.
-- [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Proposed.
+- [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Accepted on 2026-12-08.
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
-- [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Proposed.
+- [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Accepted on 2026-12-08.
 - [ADR-072 — Define asynchronous file I/O in stdlib.aio](adr/072-stdlib-aio-async-files.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics

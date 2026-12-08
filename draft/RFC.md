@@ -177,8 +177,14 @@ identity, without a new package schema. A stackless task can submit or
 await a fiber but cannot directly call a stackful-suspending operation.
 A fiber can wait for a submitted stackless task. Foreign synchronous
 calls and callbacks cannot cross suspension or a task cancellation exit.
-Blocking foreign work on cooperative workers requires explicit offload
-unless the executor allows blocking.
+Stackless and stackful coroutine execution intervals implicitly forbid
+inline `thread_block`. No executor or callable permission overrides
+this restriction. Check all reachable callees, bindings, inline or
+reentrant callbacks, and implicit cleanup. A separately admitted
+delegation performs blocking work on an eligible native OS thread,
+without inline fallback; a coroutine awaiting it parks rather than
+blocking its worker. Ordinary synchronous OS threads may still block
+when their own contracts and progress rules allow it.
 
 Executors admit runnable tasks and own scheduling policy. A local
 executor runs on one declared OS thread. A pool schedules eligible
@@ -254,6 +260,72 @@ structured tasks through an explicit runtime entry. It maps their
 outcomes to its own `ExitStatus`. A process case attaches to the selected
 ordinary entry, not to a task; a harness timeout does not request task
 cancellation.
+
+### Scheduling CPU-heavy stackful tasks
+
+An opt-in heavy executor admits explicitly classified work. Bound
+active execution permits separately from admitted but unsettled
+tasks. A grant covers dispatch in flight, an active interval, and
+any pending pause or cancel request. A task may have only one live
+dispatch epoch. Release its permit only after the dispatcher
+confirms the matching saved-state handoff or terminal return.
+A wait returns the permit and receives a new grant before resuming.
+Cancellation and cleanup do not release an active permit early;
+cleaning up a parked task still requires its own live grant.
+Pinned work resumes on its owning worker. Neither a permit nor
+an OS priority supplies a dedicated core or foreground deadline.
+
+The policies are `fifo` (oldest eligible ready event, no time rotation),
+`uniform` (default, per-task round-robin), and `fair_share` (weighted
+groups, oldest eligible task within the chosen group). Select only
+tasks with compatible placement. Set a positive CPU-time quantum for
+rotating policies; charge actual CPU and overruns up to the safe
+handoff. Weighted selection compares settled service and outstanding
+quantum estimates relative to group weight. Sleeping and
+affinity-ineligible groups do not accumulate retrospective credit.
+Priority adjustment is separate, defaults to unchanged, and must
+not let a demoted worker resume ordinary work before restoration.
+
+The initial capability is pinned native execution with checked
+compiler-inserted safe points, not signal delivery or stack migration.
+Budget-driven handoff has `coroutine_switch` and obeys the existing
+suspension and effect bounds. Charge the heavy quantum for the active
+interval only, not for delegated work. Prove bounded work between
+eligible checkpoints for the preemptible profile; never promise a
+hard wall-clock deadline or stop code at a forbidden suspension point.
+Process-wide stop and continue signals are not worker controls.
+
+### Task resource accounting and limits
+
+Resource observations identify their metric, scope, interval,
+provider, fidelity, and coverage. A missing observation is not zero.
+The task's own CPU is sampled from after its task context is installed
+to before it is restored. Count cleanup and add each delegated CPU
+interval once under its original invocation and owning task.
+Exclude time waiting and separate dispatcher CPU from task CPU.
+Self and subtree reports must not double-count the same observation.
+Live bytes, reserved address space and sampled residency describe
+different metrics. The first release requires exact task events and
+mediated logical read bytes; native CPU and other providers require
+separate target evidence.
+
+Scoped authority and a shared admission ledger enforce limits across
+the task's applicable ancestors. Cumulative budgets, live leases,
+rate buckets and deadlines are distinct. A handler proposes an
+action; the broker validates current authority and capacity before
+applying it. Native enforcement claims require provider evidence for
+the actual scope. Execution permits are separate from task or
+operation resource leases and can return before task settlement.
+
+The first strict budget counts the bytes actually delivered by the
+mediated read API, including a prefix delivered on a partial or error
+result. Before execution, atomically reserve the known upper bound
+against every applicable ancestor. Charge the delivered byte count
+and refund the remainder only on the exact matching terminal receipt.
+Cancellation and timeout do not release a pending reservation.
+Only authorized cancellation of a scope closes its admission;
+cancelling one child does not close its siblings' admission. The
+budget is not a bound on physical disk traffic, writes, or throughput.
 
 ### Callable scheduling effect contracts
 
@@ -363,9 +435,9 @@ model.
 | Stackful normal call and deep park | A direct call is not a scheduling action by itself. A suspending callee can park the same fiber through nested frames; propagate its effects to the caller. A user-space machine register/stack switch does not establish `kernel_entry` or `thread_switch`. |
 | `Yield` and successful `SwitchTo` | `coroutine_switch` without an inherent readiness wait. A rejected placement leaves the execution interval unchanged. Resuming a moved task on another worker is a task placement change, not an explicit yield by an OS thread. Account separately for mechanisms the chosen executor actually invokes. |
 | Coroutine `WaitUntilSet`, `WaitFor`, `WaitForFast` | Waiting while unready contributes both task effects. The normal force-yield ready path still has `coroutine_switch`. A proven ready success of `WaitForFast` can omit both; absent that proof take the union of reachable paths. The selected wait machinery may have additional effects. |
-| `BlockingWait`, `BlockingGet`, blocking foreign call | A waiting path contributes `thread_block`, not a LLMLang coroutine switch; add `kernel_entry` if reached. A bound that would allow the effect still cannot override the ban on a blocking wait in coroutine execution or on a worker required by the producer. |
+| `BlockingWait`, `BlockingGet`, blocking foreign call | A waiting path contributes `thread_block`, not a LLMLang coroutine switch; add `kernel_entry` if reached. A bound that would allow the effect still cannot override the ban on inline `thread_block` throughout coroutine execution or the separate rule for a worker required by the producer. |
 | Scope exit and cancellation cleanup | Account for actual settlement, including waits on normal, error and cancellation paths. Coroutine settlement can park; a synchronous driving wrapper can block or run work inline per its contract. A cancellation request alone is not settlement or a switch, but its wakeup path may have effects. |
-| Blocking offload and indirect callbacks | If the submitting task waits cooperatively, charge its task wait effects, not automatically the helper's `thread_block`. Validate the delegated callback and its settlement separately. Inline callbacks and reentrant callbacks are part of the invoking path and must be included. An executor that may execute inline must account for both paths. |
+| Blocking offload and indirect callbacks | If the submitting task waits cooperatively, charge its task wait effects, not automatically the helper's `thread_block`. Validate the delegated callback and its settlement separately. Inline callbacks and reentrant callbacks are part of the invoking path and must be included. An executor that may execute inline must account for both paths; an inline path that can block is inadmissible in a coroutine. |
 | Thread- and fiber-local access and result taking | Access or taking an already available result has no inherent scheduling effect. Include lazy initializers, callbacks, synchronization and disposal. A non-suspending borrowed callback is not automatically non-blocking. |
 | Synchronous FFI and C callbacks | Stay within the permitted synchronous execution interval and do not cross a suspension or task cancellation exit. Classify kernel entry, OS yield and blocking via verified or explicitly admitted boundary evidence; a C signature alone establishes none of these exclusions. |
 
@@ -732,6 +804,26 @@ invalid. A caller may use an operation that replaces a field with a
 valid value. Process abort carries no cleanup guarantee.
 
 Automatic cleanup is synchronous and has no ordinary failure result. An explicit consuming operation can report a result and update the owner's state before release. For a Linux descriptor, take the live descriptor, set the record to an empty state, then call close once. The automatic operation sees the empty state and skips release after either explicit outcome. Resource acquisition, ownership checks, and the meaning of the empty state belong to the resource API.
+
+An affine resource capability is tied to a fresh acquisition
+identity, not to the scalar native handle. Only an admitted
+acquisition result may mint one. Moving the owner transfers
+authority and its cleanup obligation; a borrow grants only the
+operations its contract permits without duplicating authority.
+Aliasing, construction, moves, and control-flow joins must preserve
+the exact owner and each reachable disposition. At release, a
+consuming outcome leaves no authority, a retaining outcome keeps
+the owner in its declared result or location, and an unknown
+outcome prohibits use or release until a profile-defined
+reconciliation of that acquisition. A copy of the handle is not
+evidence of identity or ownership. This model does not add a
+persistent schema or establish general checker conformance.
+
+A synchronous destructor is not necessarily non-blocking. In every
+coroutine, check the selected destructor and recursive member
+cleanup on each reachable exit; do not insert an implicit offload.
+If release may block, explicitly transfer the cleanup obligation to
+an eligible native owner and settle through the declared protocol.
 
 #### Linux file descriptor ownership
 
@@ -1861,6 +1953,35 @@ Text-dump mode emits `constants.json` with the selected
 decimal strings. MCP and the SPG graph expose the logical declaration.
 Repository profile selection is independent of the language edition.
 
+##### UTF-8 constants in an adopting profile
+
+Non-ASCII language text appears only in the `value` of a named
+`Utf8` constant. Other LLMLang text, including comments and decoded
+textual language fields, is printable ASCII (`U+0020`–`U+007E`).
+LF may delimit lines outside tokens; raw tabs, carriage returns and
+other controls are excluded outside the permitted value. External
+documentation and tool metadata retain their own rules. Byte and
+foreign byte operands keep their byte semantics and ASCII escape
+spellings. Read-only constant references carry the exact hash;
+inline or runtime-constructed UTF-8 values require a separate rule.
+
+The existing logical row keeps the same fields. Its literal arm
+also admits `{"kind":"literal","type":"Utf8","value":<JSON string>}`
+in an adopting profile. Decode valid Unicode scalar values before
+hashing; reject invalid UTF-8 and unpaired surrogate escapes.
+Empty text and embedded NUL are valid. Equality and identity use
+the exact decoded UTF-8 bytes, without Unicode normalization;
+different escape spellings of the same value do not change the
+digest. The qualified name and canonical typed value continue to use
+the same constant hash domain and encoding described above.
+
+The version-gated encoding adds `ConstantScalar.UTF8=10` and the
+literal arm `5 utf8_value: string` to `ConstantLiteral`. The arm must
+be present and agree with type `UTF8`, even for empty text. This type
+is not an enum-payload scalar. Existing profiles, including v15,
+retain their field encodings, accepted scalar domains, and hashes.
+Enable the writer only in a registered adopting profile.
+
 ##### Authoring and exact references
 
 Author literals with MCP `put_constant {id, name, type, value}` and
@@ -2881,6 +3002,138 @@ evidence. The outer failures resolve the rejected implementation and
 contracts against the SPG. `commit_workspace` requires successful
 verification for mandatory checks on the published revision.
 
+### Verification by SIMD instruction form
+
+Verification and publication attach to a decoded instruction form,
+contract property, implementation path, and validated layer, not a
+mnemonic or extension name. Register and memory forms receive
+separate coverage, including access width, bounds, faults, flags,
+and preserved state as applicable. Native and fallback paths refine
+the same independent specification. An IR theorem does not prove a
+linked-code claim without validation of downstream passes. An
+unproved hardware or ISA assumption stays scoped and visible;
+unverified forms and claims remain open without blocking separately
+qualified forms. No target availability is implied by accepting the
+standard.
+
+SSE and AVX verification tracks exact operands, CPU features,
+OS state and architectural effects by instruction form. Check detector
+queries and prove that valid feature and state facts dominate every
+reachable optional instruction in the linked artifact, including after
+link-time optimization. A cached choice needs evidence that these
+facts hold through execution and across any permitted migration.
+Exercise the same baseline artifact with features enabled and masked,
+including AVX-512F with optional subsets independently withheld.
+Check missing CPUID leaves, missing OSXSAVE and independently missing
+XCR0 bits. Record detector simulations separately from executions
+that enforce those restrictions. Reports identify the checked layer,
+exact encoding and effect clauses, covered dispatch paths, and any
+remaining ISA or environment assumptions.
+
+### Extended SIMD and matrix providers
+
+Extended SIMD covers Arm NEON, SVE and SVE2, Intel AMX and
+VNNI, and Arm SME on little-endian Linux AArch64 and x86-64. It uses
+typed builtin contracts with exact bindings and baseline fallback.
+NEON reuses fixed-width vector forms for wrapping addition and byte
+saturation. Saturating lowering preserves the caller's floating-point
+status, including sticky QC. The SVE addition kernel uses equal-length
+borrowed `I32` inputs and an exclusive output, wraps the sum in each
+lane, and predicates loads and stores to the remaining elements. Its
+result is independent of the thread's current normal vector length.
+
+The initial VNNI contract adds four unsigned-byte by signed-byte
+products per `I32` accumulator lane and wraps modulo 2³². Its signed
+byte input requires a versioned `Vector<I8,16>` shape. Separate
+saturating forms clamp the full signed sum once. The shared AMX and SME
+integer matrix contract adds signed `I8` row-by-column dot products
+to an initialized exclusive `I32` destination modulo 2³². Matrix views
+carry checked dimensions and row strides. The destination is disjoint
+from the input views, caller padding stays untouched, and zero
+dimensions produce no memory accesses. AMX packs groups of four
+reduction bytes per column for `TDPBSSD`. SME packs corresponding
+groups for the streaming `SMOPA` outer product. Both preserve the
+logical cell mapping, including tails. Scalable vectors, tile
+configuration and data, and SME streaming and ZA state stay internal.
+
+On AArch64, check Linux HWCAPs for each exact form and distinguish the
+calling thread's normal SVE length from its SME streaming length.
+SME verifies the streaming and ZA ABI at entry and exit. Initial
+private regions require non-streaming entry with ZA off. On x86-64,
+AMX requires the instruction features, palette limits, XCR0 tile
+state, and Linux permission for XTILEDATA. Separate OS setup from
+the computation. A runtime opt-in may request process-wide permission, but it does not prove thread-local first-use
+state or normal return. A native region releases tile state before
+returning. With SME, a compatible existing streaming vector length
+does not by itself require a setup syscall. The first native tile
+regions have no callbacks, coroutine suspension or unwind across
+live tile state. VNNI checks
+the exact VEX or EVEX feature and state predicates, including VL for
+narrow EVEX forms that require it. Cached capabilities must remain
+valid throughout use, and thread-local vector lengths stay scoped to
+the executing context.
+
+Native and fallback implementations expose one common public
+contract. Native availability is a provider premise, not an
+extra caller precondition. An inline setup syscall contributes
+`kernel_entry` and cannot satisfy a bound forbidding it.
+If required state is unavailable or unproved, select an
+effect-compatible fallback before caller-visible writes or do
+not admit the profile. Do not recover from a potentially faulting
+native first use by replaying a partially completed operation.
+
+Verification uses per-form contracts for values, access
+footprints, predication, optional fault progress, register state and
+ABI effects. Check native and fallback paths against the same contract,
+including symbolic lengths, strides and tile partitions. Audit linked
+code after optimization and LTO for feature, permission and state
+guards on every optional instruction. Record the checked forms,
+execution profiles, artifact digests and unresolved ISA or OS
+premises. Exercise independent feature masks, vector lengths, denied
+tile permission, guard pages and state cleanup where supported.
+
+### x86 cryptographic primitives
+
+The x86 cryptographic primitives use the same typed
+`builtin` contracts and SSE2 baseline. AES rounds take a state
+and a supplied round key as `Vector<U8,16>`, with byte `4*c+r`
+at row `r`, column `c`. Intermediate encryption rounds apply
+SubBytes, ShiftRows and MixColumns before XOR with the round key.
+Inverse rounds use InvShiftRows, InvSubBytes and InvMixColumns with
+the equivalent-inverse round key. Last rounds omit the column
+transform. SHA-1 and SHA-256 compression take respectively five
+or eight exclusive initialized `U32` state words and one disjoint
+shared 64-byte block. Parse the block as big-endian words, run the
+appropriate schedule and round function, add the original state
+modulo 2³², and write only the state words. These are one-block
+operations with caller-provided chaining state.
+
+The carry-less multiply contract selects one little-endian 64-bit
+word from each of two 16-byte vectors using selector bits 0 and 4.
+It ignores the remaining bits. The output encodes the unreduced
+GF(2) polynomial product in little-endian order. A runtime selector
+uses masked selection or an equivalent fixed-trace path. Any GHASH
+operation needs its own bit mapping and polynomial reduction.
+
+For legacy XMM encodings, AES-NI, SHA-NI, and PCLMULQDQ respectively
+require `CPUID.1:ECX[25]`, `CPUID.7.0:EBX[29]`, and
+`CPUID.1:ECX[1]` plus the baseline XMM guarantee. Wider or alternate
+encodings and native helpers require their exact CPU and OS-state
+predicates. Both native and fallback paths need per-form functional
+and effect proofs and linked-code guard validation. A path may
+accept secret operands only with checked architectural trace equality in the final linked artifact. Hold public inputs and
+features fixed and vary secrets. Compare branch decisions, indirect
+targets, architectural addresses and access widths, and loop counts;
+a runtime selector is secret unless the contract proves otherwise.
+Enforce this separately on every reachable native or fallback path
+that accepts secrets. If no eligible checked path exists in an
+admitted profile, reject secret use instead of weakening the
+contract. Intended functional outputs may differ; public-only
+operations need not claim the secret-mode guarantee. Physical
+timing and other microarchitectural observations require their own models and
+evidence. Exercise known-answer vectors, independent feature masks,
+memory boundaries and negative controls for both results and traces.
+
 ## Boundaries and open work
 
 JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in native binaries belong to different boundaries. They serve agent-facing exchange, repository reconstruction, and native library inspection, respectively. Open work includes the complete language grammar, hash inputs for additional object types, several runtime semantics including nested transactions and reentrancy, full target coverage, and validation of the database implementation and migration. The [draft server](build/server/README.md) supports contract proofs for the checked scalar fragment. The [standalone scalar MVP release] records earlier evidence for the CLI and its Stage 0 compiler. Broader conformance depends on the relevant semantics, implementation and evidence.
@@ -2978,100 +3231,9 @@ fault suppression, and the allowed partial effects and progress mask
 of any gather or scatter. Full-block transfers still cover exactly
 32 or 64 bytes at scalar alignment.
 
-Proposed SSE and AVX verification tracks exact operands, CPU features,
-OS state and architectural effects by instruction form. Check detector
-queries and prove that valid feature and state facts dominate every
-reachable optional instruction in the linked artifact, including after
-link-time optimization. A cached choice needs evidence that these
-facts hold through execution and across any permitted migration.
-Exercise the same baseline artifact with features enabled and masked,
-including AVX-512F with optional subsets independently withheld.
-Check missing CPUID leaves, missing OSXSAVE and independently missing
-XCR0 bits. Record detector simulations separately from executions
-that enforce those restrictions. Reports identify the checked layer,
-exact encoding and effect clauses, covered dispatch paths, and any
-remaining ISA or environment assumptions.
-
-A further SIMD proposal covers Arm NEON, SVE and SVE2, Intel AMX and
-VNNI, and Arm SME on little-endian Linux AArch64 and x86-64. It uses
-typed builtin contracts with exact bindings and baseline fallback.
-NEON reuses fixed-width vector forms for wrapping addition and byte
-saturation. Saturating lowering preserves the caller's floating-point
-status, including sticky QC. The SVE addition kernel uses equal-length
-borrowed `I32` inputs and an exclusive output, wraps the sum in each
-lane, and predicates loads and stores to the remaining elements. Its
-result is independent of the thread's current normal vector length.
-
-The initial VNNI contract adds four unsigned-byte by signed-byte
-products per `I32` accumulator lane and wraps modulo 2³². Its signed
-byte input requires a versioned `Vector<I8,16>` shape. Separate
-saturating forms clamp the full signed sum once. The shared AMX and SME
-integer matrix contract adds signed `I8` row-by-column dot products
-to an initialized exclusive `I32` destination modulo 2³². Matrix views
-carry checked dimensions and row strides. The destination is disjoint
-from the input views, caller padding stays untouched, and zero
-dimensions produce no memory accesses. AMX packs groups of four
-reduction bytes per column for `TDPBSSD`. SME packs corresponding
-groups for the streaming `SMOPA` outer product. Both preserve the
-logical cell mapping, including tails. Scalable vectors, tile
-configuration and data, and SME streaming and ZA state stay internal.
-
-On AArch64, check Linux HWCAPs for each exact form and distinguish the
-calling thread's normal SVE length from its SME streaming length.
-SME verifies the streaming and ZA ABI at entry and exit. Initial
-private regions require non-streaming entry with ZA off. On x86-64,
-AMX requires the instruction features, palette limits, XCR0 tile
-state, and Linux permission for XTILEDATA. A runtime opt-in can
-request the process-wide permission. Denial selects fallback. A
-native region releases its tile state before returning. VNNI checks
-the exact VEX or EVEX feature and state predicates, including VL for
-narrow EVEX forms that require it. Cached capabilities must remain
-valid throughout use, and thread-local vector lengths stay scoped to
-the executing context.
-
-The verification proposal uses per-form contracts for values, access
-footprints, predication, optional fault progress, register state and
-ABI effects. Check native and fallback paths against the same contract,
-including symbolic lengths, strides and tile partitions. Audit linked
-code after optimization and LTO for feature, permission and state
-guards on every optional instruction. Record the checked forms,
-execution profiles, artifact digests and unresolved ISA or OS
-premises. Exercise independent feature masks, vector lengths, denied
-tile permission, guard pages and state cleanup where supported.
-
-The proposed x86 cryptographic primitives use the same typed
-`builtin` contracts and SSE2 baseline. AES rounds take a state
-and a supplied round key as `Vector<U8,16>`, with byte `4*c+r`
-at row `r`, column `c`. Intermediate encryption rounds apply
-SubBytes, ShiftRows and MixColumns before XOR with the round key.
-Inverse rounds use InvShiftRows, InvSubBytes and InvMixColumns with
-the equivalent-inverse round key. Last rounds omit the column
-transform. SHA-1 and SHA-256 compression take respectively five
-or eight exclusive initialized `U32` state words and one disjoint
-shared 64-byte block. Parse the block as big-endian words, run the
-appropriate schedule and round function, add the original state
-modulo 2³², and write only the state words. These are one-block
-operations with caller-provided chaining state.
-
-The carry-less multiply contract selects one little-endian 64-bit
-word from each of two 16-byte vectors using selector bits 0 and 4.
-It ignores the remaining bits. The output encodes the unreduced
-GF(2) polynomial product in little-endian order. A runtime selector
-uses masked selection or an equivalent fixed-trace path. Any GHASH
-operation needs its own bit mapping and polynomial reduction.
-
-For legacy XMM encodings, AES-NI, SHA-NI, and PCLMULQDQ respectively
-require `CPUID.1:ECX[25]`, `CPUID.7.0:EBX[29]`, and
-`CPUID.1:ECX[1]` plus the baseline XMM guarantee. Wider or alternate
-encodings and native helpers require their exact CPU and OS-state
-predicates. Both native and fallback paths need per-form functional
-and effect proofs and linked-code guard validation. For secret
-operands, compare traces of branch decisions, indirect targets,
-architectural data addresses and widths, and loop counts with
-public inputs and features fixed. Physical timing and additional
-microarchitectural observations require their own models and
-evidence. Exercise known-answer vectors, independent feature masks,
-memory boundaries and negative controls for both results and traces.
+Wider SIMD interfaces remain implementation and capability work.
+The accepted form-verification standard does not itself admit any
+new instruction form, target, or published guarantee.
 
 The remaining SIMD work includes a larger instruction-form inventory,
 additional build targets, vector and borrow proof models, foreign ABI
@@ -3124,57 +3286,19 @@ The adopting cleanup edition still requires registration, backend lowering for r
 
 The contract-based callable-safety design is specified, but the current edition still implements the legacy signature policy. Edition and repository profile registration, the compiler implementation, and conformance validation remain open.
 
-The proposed general resource checker tracks a fresh acquisition identity independently of the native handle number. It associates authority with a live owning value, transfers it on a move, and lends only permitted access during a borrow. A release contract describes the ownership disposition of each result branch, including consumption, retention, or profile-specific reconciliation. The checker would cover constructions, writes through aliases, exits, and implicit cleanup. The current native descriptor profile implements a bounded subset, and a general contract encoding remains open.
+The general affine resource authority model still needs a contract
+encoding and checker beyond the bounded descriptor profile. General
+enum proofs, recursive enum declarations, and non-scalar variant
+payloads also remain open. Named UTF-8 constants require registering
+and validating the adopting language and repository profiles;
+runtime text construction and decoding are separate work.
 
-General enum proofs, recursive enum declarations, and non-scalar variant
-payloads remain open.
-
-The proposed UTF-8 value model admits non-ASCII text only in the `value`
-of a named `Utf8` package constant. All other LLMLang text uses printable
-ASCII (`U+0020` through `U+007E`), including names, comments, syntax and
-decoded textual language fields. LF may frame source lines outside
-tokens. Raw tabs, carriage returns and other control characters are
-excluded outside the permitted value. Byte literals and foreign byte
-operands use ASCII spellings and may encode byte data through escapes.
-External Toolchain metadata retains its own formats. A function may use
-read-only references to declared string constants. Inline and dynamically
-constructed UTF-8 values are outside the proposal.
-
-A proposed UTF-8 literal uses the logical declaration
-`{"kind":"literal","type":"Utf8","value":"…"}` in the constants row. The
-value is a valid UTF-8 sequence with no Unicode normalization. The constant
-identity continues to hash the qualified name and canonical typed value.
-Compute SHA-256 over `llmlang-constant/v1`, a zero byte, and canonical
-UTF-8 JSON for `[name, canonical_declaration]`. Different names or typed
-values produce different identities. Different escape spellings for the
-same name and decoded value produce the same identity. Exact references
-store the resulting hash. UTF-8 constants and their language restrictions
-remain proposed and require a compatible language and repository profile.
-
-Resource accounting remains open. The proposed accounting model attributes
-typed metrics to an initiating task or an explicit native scope.
-Execution intervals, delegated work and terminal receipts feed
-self and subtree observations. Metrics retain units, coverage and
-provider fidelity. Live bytes, address space and sampled residency
-have separate meanings. Missing measurements are explicit.
-
-The proposed limits model uses scoped authority and atomic admission
-across the applicable hierarchy. Outstanding reservations survive
-cancellation requests and settle against exact terminal receipts.
-Cumulative budgets, live leases, rate buckets and deadlines have
-separate semantics. Limit handlers propose actions, and the broker
-rechecks current authorization and capacity. Native enforcement
-claims require provider evidence for the actual scope. The initial
-integration targets mediated logical read bytes.
-
-A proposed heavy stackful executor would bound active CPU permits separately
-from unsettled work. Explicitly admitted fibers would retain a live permit
-until a checked safe handoff or terminal return. The executor would offer
-FIFO, per-task round-robin, or weighted group CPU service, with configurable
-CPU-time quanta for rotating policies and no process-wide stop signals.
-The first target would keep pinned stacks and use compiler-inserted safe
-points. Signal-based preemption, runtime promotion, and the platform default
-quantum remain open. No new scheduling guarantee is accepted here.
+Resource accounting and limits still need provider validation and
+integration beyond exact task events and mediated logical read bytes.
+The initial pinned heavy executor needs checked safe-point lowering,
+admission and scheduling conformance, and measured CPU-quantum
+defaults. Signal-based preemption, runtime promotion, and movable
+heavy stacks remain separate capabilities.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
@@ -3217,23 +3341,23 @@ quantum remain open. No new scheduling guarantee is accepted here.
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md)
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
-- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md)
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md)
 - [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md)
 - [ADR-054 — Define structure operations and object behavior (accepted synchronous profile)](adr/054-structure-operations-and-object-behavior.md)
-- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
-- [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
-- [ADR-057 — Enforce hierarchical resource limits and policies (proposed)](adr/057-resource-limits-and-policy.md)
-- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification (proposed)](adr/058-x86-crypto-intrinsics.md)
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md)
+- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md)
+- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md)
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md)
 - [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md)
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
 - [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
 - [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md)
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md)
-- [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
+- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md)
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md)
-- [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
+- [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md)
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md)

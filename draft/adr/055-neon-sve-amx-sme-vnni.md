@@ -1,22 +1,23 @@
 # ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — Arm AArch64 Advanced SIMD (NEON), SVE and SVE2, Arm SME, Intel AMX, Intel VNNI, and verification of their native and emulated paths
-- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Portable SIMD](049-simd-through-builtin.md) · [Function target scopes](050-function-target-scopes.md) · [SSE and AVX verification](051-verify-sse-intrinsics.md)
+- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Portable SIMD](049-simd-through-builtin.md) · [Function target scopes](050-function-target-scopes.md) · [SSE and AVX verification](051-verify-sse-intrinsics.md) · [Scheduling effects](070-scheduling-effect-contracts.md)
 - **Design sources** — [Translation validation](../../research/compiler-and-translation/RT-13/RT-13-ALIVE2-VELLVM-COVERAGE-2026-11-24.md) · [Defined behavior and poison](../../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md) · [Scoped verification assumptions](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 
 ## Context
 
 NEON operates on fixed-width values. SVE uses scalable vectors and predicates whose effective length can differ across threads. VNNI groups byte or word products into fixed-width accumulators. AMX and SME accumulate into architectural matrix state with different layouts, lifetime rules, and OS prerequisites. A shared contract lets the compiler select among these implementations while proving the same value, memory, and state guarantees at the public call.
 
-## Proposal
+## Decision
 
 ### Interface and execution boundaries
 
-Use ordinary typed `builtin` interfaces with registered `source_operation` contracts and exact package bindings. `libm` may wrap the portable operations. Only `builtin` bodies reference raw primitives. Use little-endian Linux AArch64 and Linux x86-64 as the initial target profiles. Each artifact retains its declared baseline and a contract-preserving fallback, with optional encodings confined to guarded code. These profiles and the operations below are proposed.
+Use ordinary typed `builtin` interfaces with registered `source_operation` contracts and exact package bindings. `libm` may wrap the portable operations. Only `builtin` bodies reference raw primitives. Use little-endian Linux AArch64 and Linux x86-64 as the initial target profiles. Each artifact retains its declared baseline and a contract-preserving fallback, with optional encodings confined to guarded code. This decision establishes target and operation contracts; it does not assert that any native provider is implemented or qualified.
 
-The AArch64 provider reuses the admitted fixed-width `Vector<T,N>`, `ReadBlock<T,N>`, and `WriteBlock<T,N>` forms, including `Vector<U8,16>`, `Vector<I16,8>`, and `Vector<I32,4>`. SVE kernels take bounded borrowed memory views. Scalable vectors and predicates stay internal to lowering, and the operation's result is independent of the execution vector length. AMX tile configuration and data, SME streaming state and ZA, and any later SME2 ZT0 state are internal to compiler-owned regions. Call boundaries carry ordinary values or borrowed storage under the baseline ABI. The proposal reuses the existing signature, binding, and evidence records.
+The AArch64 provider reuses the admitted fixed-width `Vector<T,N>`, `ReadBlock<T,N>`, and `WriteBlock<T,N>` forms, including `Vector<U8,16>`, `Vector<I16,8>`, and `Vector<I32,4>`. SVE kernels take bounded borrowed memory views. Scalable vectors and predicates stay internal to lowering, and the operation's result is independent of the execution vector length. AMX tile configuration and data, SME streaming state and ZA, and any later SME2 ZT0 state are internal to compiler-owned regions. Call boundaries carry ordinary values or borrowed storage under the baseline ABI. This decision reuses the existing signature, binding, and evidence records.
 
 ### Initial operation contracts
 
@@ -54,7 +55,7 @@ flowchart LR
     L --> R
 ```
 
-Both paths refine the same logical operation. Linked-code evidence also follows optional state setup and cleanup, even when their effects are internal to the operation.
+All providers refine one public operation contract. Target-specific feature, state, ABI, and permission premises belong to the native provider, not the portable caller. Linked-code evidence also follows optional state setup and cleanup, even when their effects are internal to the operation.
 
 ### Dispatch and execution context
 
@@ -69,6 +70,10 @@ Both paths refine the same logical operation. Linked-code evidence also follows 
 For VEX, the AVX predicate includes XSAVE, OSXSAVE and AVX in `CPUID.1:ECX[26:28]` and `(XCR0 & 0x06) == 0x06`. The AVX-512 predicate additionally requires `CPUID.7.0:EBX[16]` and `(XCR0 & 0xe6) == 0xe6`. AMX uses its own tile-state predicate. Check the maximum AMX palette ID before querying the selected palette and check both tile components in the Linux xstate support and permission masks before tile use.
 
 A process-wide capability cache can retain only facts guaranteed at that scope. Lengths and live state are thread or region facts. For successful Linux length queries, extract bytes with `PR_SVE_VL_LEN_MASK` or `PR_SME_VL_LEN_MASK`. Check the observed length against the selected profile. Kernels preserve the thread's configured VL and SVL. Prove that any cached choice remains valid through execution, including migration and configuration changes, or recheck and fall back.
+
+Prepare and validate OS permissions and execution context separately from the computation region. An actual `prctl` or `arch_prctl` syscall has `kernel_entry`. Do not hide a setup syscall behind a leaf kernel's effect guarantee: if setup runs on the invocation path, the caller-visible scheduling bound must cover it. If that bound forbids the effect, use previously established evidence whose scope still holds, a checked instruction-only guard, or an effect-compatible fallback. AMX and SME compute regions with live private state do not suspend or invoke callbacks. Backend scheduling must not introduce suspension there.
+
+Select a native provider only when its required feature, permission, state, ABI, and resource premises are established for that invocation. Select an effect-compatible fallback before any caller-visible write if a native prerequisite is missing or disallowed. If no provider satisfies the same public contract and effect bound, report the operation unsupported for that invocation profile; never run it on a weaker contract. In particular, process-level AMX permission does not establish per-thread first-use allocation. Record the OS resource premise required for normal return, and do not claim unconditional completion or attempt a transparent fallback after a native signal or a visible write.
 
 ### Instruction-form inventory and verification
 
@@ -92,7 +97,7 @@ Record the exact form, contract and provider digest, target and ABI, path, featu
 2. Use independent scalar oracles for all initial operations. Exercise signed extrema, unsigned values above 127, saturation before narrowing, intermediate overflow and mask edge patterns. Include negative controls for signedness swaps, premature saturation, and replacing a merged lane with zero.
 3. Execute one artifact per architecture with optional paths enabled and masked where supported. Test NEON base versus optional dot products, SVE and SME at the minimum, multiple larger and unequal normal and streaming lengths where supported, and matrix tiles with non-square dimensions, strides, and every reduction remainder modulo four. Exercise denied AMX permission, the configured signal stack policy, absent AMX subfeatures, and independent VNNI variants. Report simulated feature and state cases separately from enforced executions.
 4. Use guard pages and sentinels for zero lengths, short vectors, strides, matrix padding and tails. Verify that inactive or padded caller addresses are untouched. Exercise model-defined first-fault and restart cases when those forms are admitted.
-5. Validate baseline and native linked paths after optimization and LTO. Include negative controls for optional instructions moved before checks, stale length or permission reuse, wrong tile layout, skipped tile release, and SME return with the wrong streaming or ZA state. Test ABI preservation, and exercise signal and context-switch coverage for every such guarantee reported.
+5. Validate baseline and native linked paths after optimization and LTO. Check that prohibited setup effects, unavailable per-thread state, or an unestablished AMX first-use premise select an admissible fallback before caller-visible writes or leave the provider unsupported. Include negative controls for optional instructions moved before checks, stale length or permission reuse, wrong tile layout, skipped tile release, and SME return with the wrong streaming or ZA state. Test ABI preservation, and exercise signal and context-switch coverage for every such guarantee reported.
 
 ## Alternatives and consequences
 

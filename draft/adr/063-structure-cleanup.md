@@ -90,6 +90,15 @@ valid value. Process abort carries no cleanup guarantee.
 
 Automatic cleanup is synchronous and has no ordinary failure result. An explicit consuming operation can report a result and update the owner's state before release. For a Linux descriptor, take the live descriptor, set the record to an empty state, then call close once. The automatic operation sees the empty state and skips release after either explicit outcome. Resource acquisition, ownership checks, and the meaning of the empty state belong to the resource API.
 
+A synchronous cleanup operation is not necessarily non-blocking.
+Where a coroutine can reach destruction, the compiler checks the
+selected cleanup and all recursively destroyed components under the
+coroutine's scheduling-effect bound on every reachable exit.
+Reject a potentially thread-blocking cleanup on that coroutine
+path; synchronous cleanup does not gain an implicit offload.
+Give a blocking cleanup obligation to a suitable native owner
+through an explicit transfer and settlement protocol.
+
 ### Linux file descriptor ownership
 
 The selected `linux_file_descriptor` profile ties the owner to the recorded

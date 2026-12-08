@@ -1,6 +1,6 @@
 # ADR-067 — Declare UTF-8 string values as named constants
 
-- **Status** — Proposed
+- **Status** — Accepted on 2026-12-08
 - **Date** — 2026-12-02
 - **Scope** — UTF-8 language values, constant identity, and compatibility for source and repository packages
 - **Related decisions** — [Package constants and closed enums](066-closed-enums.md) · [Package dumps](030-per-table-package-dumps.md) · [Language editions](038-composite-language-version.md) · [Synchronous I/O](060-stdlib-io-sync-files.md)
@@ -14,7 +14,7 @@ declare the text and a rule for deciding whether two declarations
 identify the same object. Source and wire formats may use UTF-8 as their transport encoding. The
 language needs a separate rule for where non-ASCII text is admitted.
 
-## Proposal
+## Decision
 
 ### Permitted characters
 
@@ -35,7 +35,7 @@ LLMLang text have their own format rules.
 
 ### String declarations and references
 
-In an edition adopting this proposal, every UTF-8 string value originates
+In an edition adopting this decision, every UTF-8 string value originates
 from a named `Utf8` literal in the package's `CONSTANTS` table. Author the
 text in `put_constant`. An ordinary expression can reference the constant
 and pass a read-only `Utf8` view through supported interfaces. It can select
@@ -99,7 +99,7 @@ Changing a name or its typed value changes the exact reference. Existing
 constants retain their hash preimages, and load recomputes the identity
 from the decoded declaration.
 
-### Proposed repository encoding
+### Version-gated repository encoding
 
 In a future repository profile, extend the typed constant record with
 `ConstantScalar.UTF8 = 10` and the literal value oneof arm
@@ -110,12 +110,11 @@ their existing scalar set. All existing field numbers, hash encodings,
 and framing rules carry forward. The logical row and its hashes stay
 independent of the wire representation.
 
-Assign the new repository profile before enabling the writer. Existing
-v14 data retains its current meaning and the v14 decoder retains its
-current accepted scalar set. A reader selects the schema from the
+Assign the new repository profile before enabling the writer. Existing profiles, including v14 and
+v15, retain their current meanings and accepted scalar sets. A reader selects the schema from the
 repository profile and validates text and literal-arm agreement before
-admitting the logical row. The profile extension is a proposal. Current
-writers continue to use their existing profiles.
+admitting the logical row. This decision does not register an adopting profile. Current writers
+continue to use their existing profiles.
 
 ### Edition compatibility and migration
 
@@ -150,5 +149,5 @@ text value that a package introduces.
   tab and carriage return. Accept LF source framing and ASCII escape
   spellings for byte values.
 - Verify compatibility with byte literals, ABI byte operands, external
-  tool metadata, and historic v13 and v14 packages. The old constant hashes
+  tool metadata, and historic v13, v14, and v15 packages. The old constant hashes
   and package identities should agree before and after the reader update.
