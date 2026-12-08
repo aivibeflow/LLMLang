@@ -442,6 +442,7 @@ struct SourceCalls<'a> {
     resource_boundaries: BTreeMap<String, BTreeSet<super::native_resource::Operation>>,
     callable_parameters: BTreeSet<String>,
     catalog: Option<&'a Catalog>,
+    target: Option<Target<'a>>,
     atomic_arguments: BTreeMap<String, Vec<Vec<Option<String>>>>,
     thread_arguments: BTreeMap<String, Vec<Vec<host_thread::ArgumentShape>>>,
     direct: BTreeSet<ResolvedCall>,
@@ -449,11 +450,13 @@ struct SourceCalls<'a> {
     untruncated_names: BTreeSet<String>,
     awaited_names: BTreeSet<String>,
     awaited_direct: BTreeSet<ResolvedCall>,
+    awaited_callbacks: BTreeSet<(String, String)>,
     closure_names: BTreeSet<String>,
     closure_direct: BTreeSet<ResolvedCall>,
     offload_names: BTreeSet<String>,
     offload_direct: BTreeSet<ResolvedCall>,
-    offload_entry: bool,
+    deferred_entry: bool,
+    discarded_callback: bool,
     closure_depth: usize,
     fiber_entry: Option<FiberEntryKind>,
     fiber_entry_names: BTreeMap<String, BTreeSet<FiberEntryKind>>,
@@ -462,7 +465,7 @@ struct SourceCalls<'a> {
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
-    submitted_callbacks: BTreeSet<(String, String)>,
+    submitted_callbacks: BTreeMap<String, BTreeSet<(String, String)>>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -741,6 +744,7 @@ impl VisitMut for SourceCalls<'_> {
                     }
                 } else {
                     self.awaited_names.insert(name);
+                    self.awaited_callbacks.extend(literal_task_callback(operand));
                 }
             }
             _ => {
@@ -846,6 +850,9 @@ impl VisitMut for SourceCalls<'_> {
                     Ok(records) => self.local_cleanup_records.extend(records),
                     Err(error) => { self.error.get_or_insert(error); }
                 }
+                for (executor, callback) in block.stmts.windows(2).filter_map(submitted_local_callback) {
+                    self.submitted_callbacks.entry(executor).or_default().insert(callback);
+                }
             }
         }
         visit_mut::visit_block_mut(self, block);
@@ -861,6 +868,7 @@ impl VisitMut for SourceCalls<'_> {
                 _ => None,
             };
             self.local_cleanup_records.extend(discarded.and_then(native_record::exact_record_literal));
+            self.discarded_callback = discarded.and_then(literal_task_callback).is_some();
         }
         visit_mut::visit_stmt_mut(self, statement);
     }
@@ -1038,7 +1046,8 @@ impl VisitMut for SourceCalls<'_> {
 
     fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
         let fiber_entry = self.fiber_entry.take();
-        let offload_entry = std::mem::take(&mut self.offload_entry);
+        let deferred_entry = std::mem::take(&mut self.deferred_entry);
+        let discarded_callback = std::mem::take(&mut self.discarded_callback);
         if let Expr::Path(path) = call.func.as_ref() {
             let name = call_spelling(&path.path);
             if bitcast::has_type_arguments(&path.path) {
@@ -1082,8 +1091,11 @@ impl VisitMut for SourceCalls<'_> {
                 self.error
                     .get_or_insert_with(|| invalid("LLMLang calls require a direct source name"));
             }
-            if name == "builtin::task_run_pair_i64" {
-                self.submitted_callbacks.extend(call.args.iter().filter_map(submitted_callback));
+            if let Some(slots) = submitted_computation_slots(&name) {
+                let callbacks = slots.into_iter()
+                    .filter_map(|index| call.args.iter().nth(index))
+                    .filter_map(literal_task_callback);
+                self.submitted_callbacks.entry(name.clone()).or_default().extend(callbacks);
             }
             let scoped_callbacks: &[(usize, &str)] = match name.as_str() {
                 "builtin::task_local_with_i64" | "builtin::task_local_with_secondary_i64" => &[(0, "task-local")],
@@ -1192,7 +1204,7 @@ impl VisitMut for SourceCalls<'_> {
                         }
                         if let Some(entry) = fiber_entry {
                             self.fiber_entry_direct.entry(pin.clone()).or_default().insert(entry);
-                        } else if !offload_entry {
+                        } else if !deferred_entry {
                             self.ordinary_direct.insert(pin.clone());
                         }
                         if call.args.len() == 3 && !call.args.iter().nth(2).is_some_and(explicit_f80_truncation) {
@@ -1300,7 +1312,7 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 if let Some(entry) = fiber_entry {
                     self.fiber_entry_names.entry(name.clone()).or_default().insert(entry);
-                } else if !offload_entry {
+                } else if !deferred_entry {
                     self.ordinary_names.insert(name.clone());
                 }
                 if call.args.len() == 1 && !call.args.first().is_some_and(explicit_f80_truncation) {
@@ -1351,6 +1363,14 @@ impl VisitMut for SourceCalls<'_> {
                     }
                 }
             }
+            // A proven discarded computation never invokes its literal callback.
+            // Preserve ordinary treatment in contexts that may poll it.
+            let deferred_callback = discarded_callback
+                && self.callable_kind == llmlang_spg::CallableKind::Async
+                && self.package.zip(self.catalog).zip(self.target)
+                    .is_some_and(|((package, catalog), target)| {
+                        exact_callback_factory(package, catalog, target, &name).unwrap_or(false)
+                    });
             for (index, argument) in call.args.iter_mut().enumerate() {
                 let movable_entry = index == 0 && matches!(name.as_str(),
                     "builtin::task_run_movable_fiber_i64" | "builtin::task_run_cancellable_movable_fiber_pair_i64"
@@ -1361,10 +1381,10 @@ impl VisitMut for SourceCalls<'_> {
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
                     self.visit_fiber_entry(argument, movable_entry);
-                } else if is_offload && index == 0 {
-                    self.offload_entry = true;
+                } else if (is_offload || deferred_callback) && index == 0 {
+                    self.deferred_entry = true;
                     self.visit_expr_mut(argument);
-                    self.offload_entry = false;
+                    self.deferred_entry = false;
                 } else {
                     self.visit_expr_mut(argument);
                 }
@@ -1672,7 +1692,7 @@ fn check_movable_body(
 }
 
 fn source_calls<'a>(
-    owner: &str, package: &'a Package, row: &Value, catalog: &'a Catalog, target: Target<'_>,
+    owner: &str, package: &'a Package, row: &Value, catalog: &'a Catalog, target: Target<'a>,
 ) -> Result<SourceCalls<'a>> {
     let source = row["canonical_body"]
         .as_str()
@@ -1682,6 +1702,7 @@ fn source_calls<'a>(
         archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
         callable_parameters: callable_parameters(&signature.typed),
         catalog: Some(catalog),
+        target: Some(target),
         language_version: &package.manifest.language_version,
         package: (package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).then_some(package),
         constant_package: llmlang_spg::constant::supports(&package.manifest.language_version).then_some(package),
@@ -1962,23 +1983,66 @@ impl ThreadBlockSummary {
     }
 }
 
-fn qualified_call(expr: &Expr) -> Option<(&syn::ExprCall, String)> {
-    let Expr::Call(call) = expr else { return None };
-    let Expr::Path(callee) = call.func.as_ref() else { return None };
+fn qualified_callee(expr: &Expr) -> Option<&syn::Path> {
+    let Expr::Path(callee) = expr else { return None };
     if callee.qself.is_some() || callee.path.leading_colon.is_some()
         || callee.path.segments.len() < 2
         || callee.path.segments.iter().any(|part| !part.arguments.is_empty())
     {
         return None;
     }
-    Some((call, call_spelling(&callee.path)))
+    Some(&callee.path)
 }
 
-// Restrict submitted callbacks to a literal one-argument closure that
+fn submitted_computation_slots(executor: &str) -> Option<[usize; 2]> {
+    match executor {
+        "builtin::task_run_pair_i64" => Some([0, 1]),
+        "builtin::task_run_cancellable_pair_i64" => Some([1, 3]),
+        _ => None,
+    }
+}
+
+// An immutable local initialized immediately before submission has no
+// intervening use or rebinding. Only a bare use in a computation slot
+// of that statement's outer executor call consumes this evidence.
+fn submitted_local_callback(statements: &[syn::Stmt]) -> Option<(String, (String, String))> {
+    let [syn::Stmt::Local(local), next] = statements else { return None };
+    let syn::Pat::Ident(binding) = &local.pat else { return None };
+    if binding.mutability.is_some() || binding.by_ref.is_some() || binding.subpat.is_some() {
+        return None;
+    }
+    let init = local.init.as_ref()?;
+    if !local.attrs.is_empty() || init.diverge.is_some() {
+        return None;
+    }
+    let callback = literal_task_callback(&init.expr)?;
+    let consume = match next {
+        syn::Stmt::Local(local) => local.init.as_ref()?.expr.as_ref(),
+        syn::Stmt::Expr(expr, _) => expr,
+        _ => return None,
+    };
+    let consume = match consume {
+        Expr::Match(expr) => expr.expr.as_ref(),
+        expr => expr,
+    };
+    let Expr::Call(call) = consume else { return None };
+    let executor = call_spelling(qualified_callee(&call.func)?);
+    let slots = submitted_computation_slots(&executor)?;
+    slots.into_iter().any(|index| matches!(call.args.iter().nth(index), Some(Expr::Path(path))
+        if path.qself.is_none() && path.path.is_ident(&binding.ident)))
+        .then_some((executor, callback))
+}
+
+fn literal_task_callback(expr: &Expr) -> Option<(String, String)> {
+    let Expr::Call(task) = expr else { return None };
+    let name = call_spelling(qualified_callee(&task.func)?);
+    Some((name, literal_callback_argument(task.args.first())?))
+}
+
+// Restrict effect tracking to a literal one-argument closure that
 // forwards its operand to an exact qualified source call.
-fn submitted_callback(expr: &Expr) -> Option<(String, String)> {
-    let (task, task_name) = qualified_call(expr)?;
-    let Expr::Closure(callback) = task.args.first()? else { return None };
+fn literal_callback_argument(argument: Option<&Expr>) -> Option<String> {
+    let Expr::Closure(callback) = argument? else { return None };
     if callback.asyncness.is_some() || callback.inputs.len() != 1 {
         return None;
     }
@@ -1986,12 +2050,13 @@ fn submitted_callback(expr: &Expr) -> Option<(String, String)> {
     if parameter.by_ref.is_some() || parameter.subpat.is_some() {
         return None;
     }
-    let (call, callback_name) = qualified_call(&callback.body)?;
+    let Expr::Call(call) = callback.body.as_ref() else { return None };
+    let callback_name = call_spelling(qualified_callee(&call.func)?);
     let Expr::Path(argument) = call.args.first()? else { return None };
     if call.args.len() != 1 || argument.qself.is_some() || !argument.path.is_ident(&parameter.ident) {
         return None;
     }
-    Some((task_name, callback_name))
+    Some(callback_name)
 }
 
 fn invokes_first_task_parameter(package: &Package, row: &Value) -> Result<bool> {
@@ -2014,14 +2079,19 @@ fn invokes_first_task_parameter(package: &Package, row: &Value) -> Result<bool> 
         if path.qself.is_none() && path.path.is_ident(name)))
 }
 
-fn submitted_callback_edges(
+fn exact_callback_factory(
+    package: &Package, catalog: &Catalog, target: Target<'_>, name: &str,
+) -> Result<bool> {
+    let binding = interface_call(name, catalog)?;
+    let functions = &package.tables["functions"];
+    let (_, implementation) = binding.select(target, functions)?;
+    invokes_first_task_parameter(package, &functions[implementation])
+}
+
+fn exact_callback_edges(
     package: &Package, calls: &BTreeMap<String, Call>, candidates: BTreeSet<(String, String)>,
+    path_prefix: &str,
 ) -> Result<Vec<(String, String)>> {
-    if !matches!(calls.get("builtin::task_run_pair_i64"),
-        Some(Call::HostThread(primitive)) if primitive.name == "task_run_pair_i64")
-    {
-        return Ok(Vec::new());
-    }
     let mut edges = Vec::new();
     for (task_name, callback_name) in candidates {
         let Some(Call::Source { implementation: task, .. }) = calls.get(&task_name) else { continue };
@@ -2030,7 +2100,7 @@ fn submitted_callback_edges(
             && package.function_signature(&package.tables["functions"][callback]).map_err(validation)?.callable_kind()
                 == llmlang_spg::CallableKind::Synchronous
         {
-            edges.push((format!("{task_name} callback -> {callback_name}"), callback.clone()));
+            edges.push((format!("{path_prefix}{task_name} callback -> {callback_name}"), callback.clone()));
         }
     }
     Ok(edges)
@@ -2338,9 +2408,18 @@ fn resolve_source_body(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
-    let submitted_callbacks = submitted_callback_edges(package, &calls, source.submitted_callbacks)?;
+    let mut submitted_callbacks = Vec::new();
+    for (executor, candidates) in source.submitted_callbacks {
+        if matches!(calls.get(&executor), Some(Call::HostThread(primitive))
+            if executor.strip_prefix("builtin::") == Some(primitive.name))
+        {
+            submitted_callbacks.extend(exact_callback_edges(package, &calls, candidates, "")?);
+        }
+    }
+    let mut awaited_inline = exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?;
+    awaited_inline.extend(inline);
     Ok(SourceResolution {
-        calls, resolved, inline, thread_block, local_cleanup_records: source.local_cleanup_records,
+        calls, resolved, inline: awaited_inline, thread_block, local_cleanup_records: source.local_cleanup_records,
         submitted_callbacks,
     })
 }
@@ -4458,6 +4537,62 @@ mod tests {
         let rejected = require_nonparking_scalar_identity("provider", &provider, &signature).unwrap_err();
         assert!(rejected.message.contains("cannot establish the effect bound"));
         assert!(rejected.message.ends_with(": provider"));
+    }
+
+    #[test]
+    fn explicit_exclusion_uses_transitive_exact_provider_evidence() {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let signature = package.stage_function_signature(&json!({
+            "parameters": [], "result": "I64",
+        })).unwrap();
+        let outer = "a".repeat(64);
+        let inner = "b".repeat(64);
+        let leaf = "c".repeat(64);
+        let contract = "d".repeat(64);
+        let functions = package.tables.get_mut("functions").unwrap();
+        for (name, target) in [(&outer, &inner), (&inner, &leaf)] {
+            functions.insert(name.clone(), json!({
+                "function_signature_hash": signature,
+                "canonical_body": format!(r#"{{ return call("{target}", "{contract}"); }}"#),
+            }));
+        }
+        let scalar_leaf = json!({
+            "function_signature_hash": signature,
+            "canonical_body": "{ return 17i64; }",
+        });
+        functions.insert(leaf.clone(), scalar_leaf.clone());
+        let root = SourceResolution {
+            calls: BTreeMap::new(),
+            resolved: BTreeSet::new(),
+            inline: Vec::new(),
+            thread_block: ThreadBlockSummary::Excludes,
+            local_cleanup_records: BTreeSet::new(),
+            submitted_callbacks: vec![("submitted callback".into(), outer)],
+        };
+        let bindings = CallBindings::default();
+        let summarize = |package: &Package| {
+            summarize_inline_thread_block(package, &bindings, LINUX_X86_64, None, &root, false)
+                .unwrap()
+                .require_exclusion("callback")
+        };
+        summarize(&package).unwrap();
+
+        let mut foreign_leaf = scalar_leaf;
+        foreign_leaf["c_import"] = json!({
+            "abi": "linux-x86_64-sysv",
+            "linkage": "static_archive",
+            "symbol": "exact_foreign_leaf",
+            "archive_sha256": "e".repeat(64),
+        });
+        package.tables.get_mut("functions").unwrap().insert(leaf.clone(), foreign_leaf);
+        let rejected = summarize(&package).unwrap_err();
+        assert!(rejected.message.contains("cannot establish the effect bound"), "{rejected:?}");
+        assert!(rejected.message.ends_with(&format!("submitted callback -> {inner} -> {leaf}")),
+            "{rejected:?}");
     }
 
     #[test]

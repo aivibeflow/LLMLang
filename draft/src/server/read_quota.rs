@@ -38,6 +38,7 @@ pub(super) enum ReadState {
     Running,
     NeverStarted,
     Delivered(u64),
+    Discarded,
     ProviderViolation(u64),
     Denied(Denial),
 }
@@ -71,6 +72,20 @@ pub(super) struct Usage {
     pub(super) spent: u64,
 }
 
+/// Cumulative results delivered by this mediated provider. A delivered EOF or
+/// error is one operation even when it contributes no bytes.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(super) struct ReadTotals {
+    pub(super) bytes: u64,
+    pub(super) operations: u128,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) struct ReadObservation {
+    pub(super) own: ReadTotals,
+    pub(super) subtree: ReadTotals,
+}
+
 struct Read {
     maximum: u64,
     state: ReadState,
@@ -81,6 +96,8 @@ struct Account {
     parent: Option<usize>,
     ceiling: u64,
     usage: Usage,
+    own_deliveries: ReadTotals,
+    subtree_operations: u128,
     closed: bool,
     reads: BTreeMap<u64, Read>,
 }
@@ -92,6 +109,8 @@ impl Account {
             parent,
             ceiling,
             usage: Usage { held: 0, spent: 0 },
+            own_deliveries: ReadTotals::default(),
+            subtree_operations: 0,
             closed: false,
             reads: BTreeMap::new(),
         }
@@ -121,16 +140,25 @@ impl State {
         self.ancestors(leaf).any(|index| self.accounts[index].closed)
     }
 
-    fn settle(&mut self, leaf: usize, invocation: u64, terminal: ReadState, delivered: u64) {
+    fn settle(&mut self, leaf: usize, invocation: u64, terminal: ReadState) {
         let read = self.accounts[leaf].reads.get_mut(&invocation).unwrap();
         let maximum = read.maximum;
         read.state = terminal;
+
+        let (delivered, operations) = match terminal {
+            ReadState::Delivered(bytes) => (bytes, 1),
+            _ => (0, 0),
+        };
+        let own = &mut self.accounts[leaf].own_deliveries;
+        own.bytes += delivered;
+        own.operations += operations;
 
         let mut ancestor = Some(leaf);
         while let Some(index) = ancestor {
             let account = &mut self.accounts[index];
             account.usage.held -= maximum;
             account.usage.spent += delivered;
+            account.subtree_operations += operations;
             ancestor = account.parent;
         }
     }
@@ -139,6 +167,19 @@ impl State {
 pub(super) struct Ledger {
     state: Mutex<State>,
     retired: AtomicBool,
+}
+
+/// Read-only access to one scope lifetime. Holding an observer keeps the
+/// accounting records available when the issuer retires the scope.
+pub(super) struct ReadDeliveryObserver {
+    ledger: Arc<Ledger>,
+    scope: Scope,
+}
+
+impl ReadDeliveryObserver {
+    pub(super) fn observe(&self) -> ReadObservation {
+        self.ledger.observe_deliveries(&self.scope).expect("observer owns its ledger scope")
+    }
 }
 
 impl Ledger {
@@ -177,6 +218,28 @@ impl Ledger {
     pub(super) fn observe(&self, scope: &Scope) -> Result<Usage, Error> {
         let state = self.state.lock().unwrap();
         Ok(state.accounts[state.index(scope)?].usage)
+    }
+
+    pub(super) fn delivery_observer(
+        self: &Arc<Self>,
+        scope: &Scope,
+    ) -> Result<ReadDeliveryObserver, Error> {
+        self.state.lock().unwrap().index(scope)?;
+        Ok(ReadDeliveryObserver { ledger: self.clone(), scope: scope.clone() })
+    }
+
+    /// Observe this scope's lifetime totals at one ledger snapshot. Pending or
+    /// discarded results and raw reads contribute neither bytes nor operations.
+    pub(super) fn observe_deliveries(&self, scope: &Scope) -> Result<ReadObservation, Error> {
+        let state = self.state.lock().unwrap();
+        let account = &state.accounts[state.index(scope)?];
+        Ok(ReadObservation {
+            own: account.own_deliveries,
+            subtree: ReadTotals {
+                bytes: account.usage.spent,
+                operations: account.subtree_operations,
+            },
+        })
     }
 
     pub(super) fn check_scope_open(&self, scope: &Scope) -> Result<(), Error> {
@@ -279,35 +342,47 @@ impl Ledger {
         let leaf = state.index(&reservation.scope)?;
         let invocation = reservation.invocation;
         match state.accounts[leaf].reads[&invocation].state {
-            ReadState::Held => state.settle(leaf, invocation, ReadState::NeverStarted, 0),
+            ReadState::Held => state.settle(leaf, invocation, ReadState::NeverStarted),
             ReadState::NeverStarted => (),
             other => return Err(Error::InvalidTransition(other)),
         }
         Ok(())
     }
 
-    /// Commit only the bytes actually delivered on a matching terminal result.
-    /// A conflicting count leaves the original disposition and balances intact.
+    /// Commit exactly one delivered API result and its visible bytes.
     pub(super) fn confirm(&self, running: &RunningRead, delivered: u64) -> Result<(), Error> {
+        self.finish(running, Some(delivered))
+    }
+
+    /// Resolve a matching terminal result whose bytes were never delivered.
+    pub(super) fn discard(&self, running: &RunningRead) -> Result<(), Error> {
+        self.finish(running, None)
+    }
+
+    fn finish(&self, running: &RunningRead, delivered: Option<u64>) -> Result<(), Error> {
         let mut state = self.state.lock().unwrap();
         let leaf = state.index(&running.scope)?;
         let invocation = running.invocation;
         let read = state.accounts[leaf].reads.get_mut(&invocation).unwrap();
+        let terminal = match delivered {
+            Some(bytes) if bytes > read.maximum => ReadState::ProviderViolation(bytes),
+            Some(bytes) => ReadState::Delivered(bytes),
+            None => ReadState::Discarded,
+        };
+        let violation = matches!(terminal, ReadState::ProviderViolation(_));
         match read.state {
-            ReadState::Running if delivered <= read.maximum => {
-                state.settle(leaf, invocation, ReadState::Delivered(delivered), delivered);
-                Ok(())
-            }
-            ReadState::Running => {
-                read.state = ReadState::ProviderViolation(delivered);
+            ReadState::Running if violation => {
+                read.state = terminal;
                 state.provider_violated_bound = true;
                 Err(Error::ProviderViolation)
             }
-            ReadState::Delivered(previous) if previous == delivered => Ok(()),
-            ReadState::ProviderViolation(previous) if previous == delivered => {
-                Err(Error::ProviderViolation)
+            ReadState::Running => {
+                state.settle(leaf, invocation, terminal);
+                Ok(())
             }
-            ReadState::Delivered(_) | ReadState::ProviderViolation(_) => {
+            previous if previous == terminal && violation => Err(Error::ProviderViolation),
+            previous if previous == terminal => Ok(()),
+            ReadState::Delivered(_) | ReadState::Discarded | ReadState::ProviderViolation(_) => {
                 Err(Error::ConflictingReceipt)
             }
             other => Err(Error::InvalidTransition(other)),

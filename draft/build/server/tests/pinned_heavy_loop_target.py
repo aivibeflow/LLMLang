@@ -134,6 +134,11 @@ def check_pinned_heavy_loop(executable, root):
         }, succeeds=False)
         assert "fifo does not accept pinned_heavy_quantum_ns" in error["message"], error
 
+        error = client.call("build_package", {
+            **heavy_base, "pinned_heavy_policy": "uniform", "pinned_heavy_workers": 2,
+        }, succeeds=False)
+        assert "unknown field `pinned_heavy_workers`" in error["message"], error
+
         for optimize in (False, True):
             args = {**base, "optimize": optimize}
             heavy_args = {**heavy_base, "optimize": optimize}

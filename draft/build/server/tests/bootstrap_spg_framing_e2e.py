@@ -1,5 +1,6 @@
 """Exercise LLMLang SPG framing and decoding through native MCP builds."""
 
+import base64
 import ctypes
 from ctypes.util import find_library
 import hashlib
@@ -633,6 +634,20 @@ def logical_dump_row(row):
     return {re.sub(r"[A-Z]", lambda match: "_" + match[0].lower(), key): value for key, value in row.items()}
 
 
+def logical_member_type(member):
+    return member["scalar"] if "scalar" in member else logical_dump_row(member)
+
+
+def logical_structure(declaration):
+    logical = logical_dump_row(declaration)
+    logical.setdefault("parents", [])
+    logical["fields"] = [
+        {"name": field["name"], "type": logical_member_type(field["kind"])}
+        for field in declaration["fields"]
+    ]
+    return logical
+
+
 def snapshot_projection(client, snapshot, package):
     metadata = json.loads((package / "package.json").read_bytes())
     manifest = json.loads((package / "manifest.json").read_bytes())
@@ -648,8 +663,25 @@ def snapshot_projection(client, snapshot, package):
             if table == "contracts":
                 logical.setdefault("review_records", [])
                 logical.setdefault("user_request_texts", [])
-            if table == "contract_rules":
+            if table == "contract_rules" and "predicate" in logical:
                 logical["predicate"] = logical["predicate"]["expression"]
+            if table == "constants":
+                enumeration = logical["canonical_declaration"]["enumeration"]
+                logical["canonical_declaration"] = {
+                    "kind": "enum",
+                    "copy_policy": "forbidden" if enumeration.get("copyForbidden") else "copyable",
+                    "variants": [{"name": item["name"], "payload": item.get("payload", [])}
+                                 for item in enumeration["variants"]],
+                }
+            if table == "structures":
+                logical["canonical_declaration"] = logical_structure(logical["canonical_declaration"])
+            if table == "structure_types":
+                logical["ordered_member_types"] = [
+                    logical_member_type(member) for member in logical["ordered_member_types"]
+                ]
+            if table in ("constants", "structures", "structure_types", "verification_runs"):
+                # Match field ordering in nested logical objects as well as the row.
+                logical = json.loads(json.dumps(logical, sort_keys=True))
             rows[key] = dict(sorted(logical.items()))
         tables[table] = rows
     return {"name": metadata["name"], "selection": metadata["selection"],
@@ -811,8 +843,6 @@ def check_stdlib_bindings(artifact, expected, work):
              args=("stdlib-bindings", package, "0" * 64))
     run_case(artifact, "missing requested stdlib snapshot", b"", 1,
              args=("stdlib-bindings", package))
-    run_case(artifact, "stdlib full snapshot remains unsupported", b"", 1,
-             args=("snapshot", package, expected))
 
     modified = work / "stdlib-bindings"
     shutil.copytree(package, modified)
@@ -846,6 +876,343 @@ def check_stdlib_bindings(artifact, expected, work):
     run_case(artifact, "rehashed version cannot replace the pinned binding identity", b"", 1, args=args)
 
 
+def stdlib_constant_record(name, variants):
+    items = []
+    encoded = []
+    for variant in variants:
+        member = protobuf_field(1, variant["name"].encode("utf-8"))
+        payload = variant.get("payload", [])
+        if payload:
+            tags = {"I64": 5, "U64": 9}
+            member += protobuf_field(2, bytes(tags[tag] for tag in payload))
+        encoded.append(protobuf_field(2, member))
+        items.append({"name": variant["name"], "payload": payload})
+    declaration = {"copy_policy": "copyable", "kind": "enum", "variants": items}
+    material = json.dumps([name, declaration], separators=(",", ":")).encode("utf-8")
+    key = hashlib.sha256(b"llmlang-constant/v1\0" + material).hexdigest()
+    row = {"canonical_declaration": declaration, "constant_hash": key, "name": name}
+    raw = protobuf_field(2, key.encode("ascii")) + protobuf_field(3, name.encode("utf-8"))
+    raw += protobuf_field(5, protobuf_field(2, b"".join(encoded)))
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def stdlib_rule_record(contract, kind, error, expression):
+    body = {"kind": kind}
+    if error is not None:
+        body["error_label"] = error
+    if expression is not None:
+        body["predicate"] = expression
+    rule = canonical_row_digest("llmlang-server-rule-v1", body).hex()
+    key = f"{contract}:{rule}"
+    row = {"contract_hash": contract, **body, "rule_hash": rule}
+    raw = b"".join(protobuf_field(tag, value.encode("utf-8")) for tag, value in
+                   ((2, contract), (3, rule), (4, kind)))
+    if error is not None:
+        raw += protobuf_field(5, error.encode("utf-8"))
+    if expression is not None:
+        raw += protobuf_field(6, protobuf_field(2, expression.encode("utf-8")))
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def check_stdlib_records(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    run_case(artifact, "pinned stdlib records", b"", 0, args=("stdlib-records", package, expected))
+    run_case(artifact, "wrong requested stdlib record snapshot", b"", 1,
+             args=("stdlib-records", package, "0" * 64))
+    run_case(artifact, "missing requested stdlib record snapshot", b"", 1,
+             args=("stdlib-records", package))
+
+    consts = json.loads((package / "constants.json").read_bytes())
+    rules = json.loads((package / "contract_rules.json").read_bytes())
+    constant_frames = {}
+    rule_frames = {}
+    assert len(consts) == 5 and len(rules) == 31
+    for row in consts:
+        key, encoded = stdlib_constant_record(row["name"], row["canonicalDeclaration"]["enumeration"]["variants"])
+        assert key == row["constantHash"]
+        constant_frames[key] = encoded
+    for row in rules:
+        key, encoded = stdlib_rule_record(row["contractHash"], row["kind"], row.get("errorLabel"),
+                                         row.get("predicate", {}).get("expression"))
+        assert key == f'{row["contractHash"]}:{row["ruleHash"]}'
+        rule_frames[key] = encoded
+    for table, records in (("constants", constant_frames), ("contract_rules", rule_frames)):
+        saved = frames((package / f"{table}.dump").read_bytes())
+        assert [records[key][8:40] for key in sorted(records)] == [frame[8:40] for frame in saved]
+        assert index_bytes(projected_index(saved)) == (package / f"{table}.index.json").read_bytes()
+        for key, saved_frame in zip(sorted(records), saved, strict=True):
+            records[key] = saved_frame
+
+    changed_constant = work / "stdlib-constant-change"
+    shutil.copytree(package, changed_constant)
+    old = next(row for row in consts if row["name"] == "stdlib.FileAccess")
+    variants = old["canonicalDeclaration"]["enumeration"]["variants"]
+    key, encoded = stdlib_constant_record(old["name"], [{"name": "OpenReadOnly"}, *variants[1:]])
+    assert key != old["constantHash"]
+    del constant_frames[old["constantHash"]]
+    constant_frames[key] = encoded
+    replace_table(changed_constant, "constants", [constant_frames[key] for key in sorted(constant_frames)])
+    run_case(artifact, "new enum identity with a matching frame digest and index", b"", 1,
+             args=("stdlib-records", changed_constant, expected))
+
+    changed_rule = work / "stdlib-rule-change"
+    shutil.copytree(package, changed_rule)
+    old = next(row for row in rules if row["predicate"] == {"expression": "result == value - other"})
+    key, encoded = stdlib_rule_record(old["contractHash"], old["kind"], None, "result == value + other")
+    old_key = f'{old["contractHash"]}:{old["ruleHash"]}'
+    assert key != old_key and key not in rule_frames
+    del rule_frames[old_key]
+    rule_frames[key] = encoded
+    replace_table(changed_rule, "contract_rules", [rule_frames[key] for key in sorted(rule_frames)])
+    run_case(artifact, "new rule identity with a matching frame digest and index", b"", 1,
+             args=("stdlib-records", changed_rule, expected))
+
+
+def stdlib_structure_hash(domain, value):
+    canonical = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(domain.encode("ascii") + b"\0" + b"2.5.8.1.1\0" + canonical).hexdigest()
+
+
+def stdlib_structure_records(declaration):
+    fields = []
+    types = []
+    wire_fields = []
+    for field in declaration["fields"]:
+        kind = field["kind"]
+        if "scalar" in kind:
+            value = kind["scalar"]
+            wire = protobuf_field(1, value.encode("ascii"))
+        else:
+            value = {"constant_hash": kind["constantHash"]}
+            wire = protobuf_field(4, kind["constantHash"].encode("ascii"))
+        fields.append({"name": field["name"], "type": value})
+        types.append(value)
+        wire_fields.append(wire)
+
+    shape = stdlib_structure_hash("llmlang-structure-shape/v1", ["struct", types])
+    type_hash = stdlib_structure_hash("llmlang-structure-type/v2", [shape, types])
+    logical = {"name": declaration["name"], "fields": fields, "parents": [],
+               "copy_policy": declaration["copyPolicy"]}
+    raw = protobuf_field(1, declaration["name"].encode("utf-8"))
+    for field, member in zip(fields, wire_fields, strict=True):
+        raw += protobuf_field(2, protobuf_field(1, field["name"].encode("utf-8")) + protobuf_field(2, member))
+    raw += protobuf_field(4, logical["copy_policy"].encode("ascii"))
+    if "resource" in declaration:
+        logical["cleanup"] = declaration["cleanup"]
+        logical["resource"] = declaration["resource"]
+        resource = declaration["resource"]
+        raw += protobuf_field(6, declaration["cleanup"].encode("ascii"))
+        raw += protobuf_field(7, protobuf_field(1, resource["field"].encode("ascii"))
+                             + protobuf_field(2, resource["profile"].encode("ascii")))
+    impl = stdlib_structure_hash("llmlang-structure-declaration/v1", [type_hash, logical])
+    type_row = {"aggregate_kind": "struct", "identity_hash": shape,
+                "ordered_member_types": types, "type_hash": type_hash}
+    declaration_row = {"canonical_declaration": logical, "struct_impl_hash": impl, "type_hash": type_hash}
+    type_raw = protobuf_field(2, type_hash.encode("ascii")) + protobuf_field(3, shape.encode("ascii"))
+    type_raw += protobuf_field(4, b"struct") + b"".join(protobuf_field(5, member) for member in wire_fields)
+    decl_raw = protobuf_field(2, impl.encode("ascii")) + protobuf_field(3, type_hash.encode("ascii"))
+    decl_raw += protobuf_field(5, raw)
+    type_frame = frame(literal(type_raw), len(type_raw), digest=canonical_row_digest(type_hash, type_row))
+    decl_frame = frame(literal(decl_raw), len(decl_raw), digest=canonical_row_digest(impl, declaration_row))
+    return (impl, decl_frame), (type_hash, type_frame)
+
+
+def check_stdlib_structures(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    run_case(artifact, "pinned stdlib structures and types", b"", 0,
+             args=("stdlib-structures", package, expected))
+    run_case(artifact, "wrong requested structure snapshot", b"", 1,
+             args=("stdlib-structures", package, "0" * 64))
+    run_case(artifact, "missing requested structure snapshot", b"", 1,
+             args=("stdlib-structures", package))
+
+    declarations = json.loads((package / "structures.json").read_bytes())
+    types = json.loads((package / "structure_types.json").read_bytes())
+    assert len(declarations) == 4 and len(types) == 4
+    decl_frames = {}
+    type_frames = {}
+    for row in declarations:
+        (impl, decl_frame), (type_hash, type_frame) = stdlib_structure_records(row["canonicalDeclaration"])
+        assert (impl, type_hash) == (row["structImplHash"], row["typeHash"])
+        decl_frames[impl] = decl_frame
+        type_frames[type_hash] = type_frame
+    assert set(type_frames) == {row["typeHash"] for row in types}
+    for table, records in (("structures", decl_frames), ("structure_types", type_frames)):
+        saved = frames((package / f"{table}.dump").read_bytes())
+        assert [records[key][8:40] for key in sorted(records)] == [frame[8:40] for frame in saved]
+        assert (package / f"{table}.index.json").read_bytes() == index_bytes(projected_index(saved))
+        for key, saved_frame in zip(sorted(records), saved, strict=True):
+            records[key] = saved_frame
+
+    changed_decl = work / "stdlib-structure-change"
+    shutil.copytree(package, changed_decl)
+    row = next(row for row in declarations if row["canonicalDeclaration"]["name"] == "stdlib.TransferError")
+    original = row["canonicalDeclaration"]
+    renamed = {**original, "name": "stdlib.ChangedTransferError"}
+    (impl, encoded), (type_hash, _) = stdlib_structure_records(renamed)
+    assert impl != row["structImplHash"] and type_hash == row["typeHash"]
+    del decl_frames[row["structImplHash"]]
+    decl_frames[impl] = encoded
+    replace_table(changed_decl, "structures", [decl_frames[key] for key in sorted(decl_frames)])
+    run_case(artifact, "rehashed declaration and index cannot replace release", b"", 1,
+             args=("stdlib-structures", changed_decl, expected))
+
+    changed_type = work / "stdlib-type-change"
+    shutil.copytree(package, changed_type)
+    fields = [{**original["fields"][0]}, {"name": "transferred", "kind": {"scalar": "I32"}}]
+    _, (type_hash, encoded) = stdlib_structure_records({**original, "fields": fields})
+    assert type_hash != row["typeHash"] and type_hash not in type_frames
+    del type_frames[row["typeHash"]]
+    type_frames[type_hash] = encoded
+    replace_table(changed_type, "structure_types", [type_frames[key] for key in sorted(type_frames)])
+    run_case(artifact, "rehashed shape and type with a valid index cannot replace release", b"", 1,
+             args=("stdlib-structures", changed_type, expected))
+
+
+def verification_obligation_record(content):
+    material = json.dumps(["llmlang-verification-obligation/v1", content], sort_keys=True,
+                          separators=(",", ":")).encode("ascii")
+    key = hashlib.sha256(material).hexdigest()
+    row = {**content, "obligation_hash": key}
+    fields = ("obligation_hash", "kind", "caller_impl_hash", "callee_impl_hash", "struct_impl_hash",
+              "public_contract_hash", "caller_required_contract_hash", "verification_context_hash")
+    raw = b"".join(protobuf_field(tag, row[field].encode("ascii"))
+                   for tag, field in enumerate(fields, 2) if field in row)
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def verification_run_record(content):
+    fields = ("obligation_hash", "status", "toolchain_digest", "checked_at")
+    values = [content[field] for field in fields]
+    material = json.dumps(["llmlang-verification-run/v2", *values], separators=(",", ":")).encode("ascii")
+    key = hashlib.sha256(material).hexdigest()
+    raw = b"".join(protobuf_field(tag, value.encode("ascii"))
+                   for tag, value in zip((2, 3, 4, 5, 7), [key, *values], strict=True))
+    if "certificate" in content:
+        certificate = content["certificate"]
+        nested = protobuf_field(1, certificate["format"].encode("ascii"))
+        nested += protobuf_field(2, base64.b64decode(certificate["payload"], validate=True))
+        raw += protobuf_field(8, nested)
+    row = {**content, "run_id": key}
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def verify_table_fixture(package, table, key_field, encode, count):
+    rows = json.loads((package / f"{table}.json").read_bytes())
+    saved = frames((package / f"{table}.dump").read_bytes())
+    encoded = {}
+    assert len(rows) == len(saved) == count
+    for row in rows:
+        content = logical_dump_row(row)
+        expected_key = content.pop(key_field)
+        key, record = encode(content)
+        assert key == expected_key
+        encoded[key] = record
+    assert [encoded[key][8:40] for key in sorted(encoded)] == [record[8:40] for record in saved]
+    assert index_bytes(projected_index(saved)) == (package / f"{table}.index.json").read_bytes()
+    return dict(zip(sorted(encoded), saved, strict=True)), rows
+
+
+def check_stdlib_verification(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    args = ("stdlib-verification", package, expected)
+    run_case(artifact, "pinned stdlib obligations and verification runs", b"", 0, args=args)
+    run_case(artifact, "wrong requested verification snapshot", b"", 1, args=(*args[:-1], "0" * 64))
+    run_case(artifact, "missing requested verification snapshot", b"", 1, args=args[:-1])
+
+    table = "verification_obligations"
+    records, rows = verify_table_fixture(package, table, "obligation_hash", verification_obligation_record, 93)
+    modified = work / "stdlib-obligation-change"
+    shutil.copytree(package, modified)
+    row = logical_dump_row(next(row for row in rows if row["kind"] == "public_refinement"))
+    old = row.pop("obligation_hash")
+    key, record = verification_obligation_record({**row, "verification_context_hash": "e" * 64})
+    assert key != old
+    del records[old]
+    records[key] = record
+    replace_table(modified, table, [records[key] for key in sorted(records)])
+    run_case(artifact, "rehashed public obligation and index cannot replace pinned release", b"", 1,
+             args=("stdlib-verification", modified, expected))
+
+    table = "verification_runs"
+    records, rows = verify_table_fixture(package, table, "run_id", verification_run_record, 74)
+    assert sum("certificate" in row for row in rows) == 2
+    modified_run = work / "stdlib-run-change"
+    shutil.copytree(package, modified_run)
+    row = logical_dump_row(next(row for row in rows if "certificate" in row))
+    old = row.pop("run_id")
+    key, record = verification_run_record({**row, "checked_at": str(int(row["checked_at"]) + 1)})
+    assert key != old
+    original_record = records.pop(old)
+    records[key] = record
+    replace_table(modified_run, table, [records[key] for key in sorted(records)])
+    run_case(artifact, "rehashed run identity and index cannot replace pinned release", b"", 1,
+             args=("stdlib-verification", modified_run, expected))
+
+    del records[key]
+    for payload in (b"", b"altered certificate", bytes(10_000)):
+        certificate = {**row["certificate"], "payload": base64.b64encode(payload).decode("ascii")}
+        key, record = verification_run_record({**row, "certificate": certificate})
+        assert key == old and record[8:40] != original_record[8:40]
+        records[key] = record
+        replace_table(modified_run, table, [records[key] for key in sorted(records)])
+        run_case(artifact, f"changed {len(payload)}-byte certificate cannot replace pinned release", b"", 1,
+                 args=("stdlib-verification", modified_run, expected))
+
+
+def check_stdlib_snapshot(artifact, expected, work, program=None):
+    package = PACKAGES / "stdlib"
+    if program is not None:
+        assert snapshot_hash(program) == expected, (expected, snapshot_hash(program))
+    run_case(artifact, "recompute the complete stdlib v15 snapshot", b"", 0,
+             args=("snapshot", package, expected))
+    run_case(artifact, "recompute stdlib snapshot against release declaration", b"", 0,
+             args=("snapshot", package))
+    run_case(artifact, "reject a different requested stdlib snapshot", b"", 1,
+             args=("snapshot", package, "0" * 64))
+
+    modified = work / "stdlib-snapshot-reencoded"
+    shutil.copytree(package, modified)
+    table = "structures"
+    original_index = (package / f"{table}.index.json").read_bytes()
+    records = sorted(stdlib_structure_records(row["canonicalDeclaration"])[0]
+                     for row in json.loads((package / f"{table}.json").read_bytes()))
+    replace_table(modified, table, [record for _, record in records])
+    assert (modified / f"{table}.index.json").read_bytes() != original_index
+    run_case(artifact, "full stdlib snapshot is independent of valid storage encoding", b"", 0,
+             args=("snapshot", modified, expected))
+    run_case(artifact, "release-file diagnostic still checks exact index bytes", b"", 1,
+             args=("stdlib-structures", modified, expected))
+
+    changed = work / "stdlib-snapshot-change"
+    shutil.copytree(modified, changed)
+    table = "verification_runs"
+    records, rows = verify_table_fixture(package, table, "run_id", verification_run_record, 74)
+    row = logical_dump_row(next(row for row in rows if "certificate" in row))
+    old = row.pop("run_id")
+    row["checked_at"] = str(int(row["checked_at"]) + 1)
+    key, record = verification_run_record(row)
+    assert key != old
+    del records[old]
+    records[key] = record
+    replace_table(changed, table, [records[key] for key in sorted(records)])
+    run_case(artifact, "rehashed run cannot match the complete pinned snapshot", b"", 1,
+             args=("snapshot", changed, expected))
+    if program is not None:
+        runs = dict(program["tables"][table])
+        del runs[old]
+        runs[key] = dict(sorted({**row, "run_id": key}.items()))
+        altered = {**program, "tables": {**program["tables"], table: dict(sorted(runs.items()))}}
+        rebound = snapshot_hash(altered)
+        assert rebound != expected
+        metadata = json.loads((changed / "package.json").read_bytes())
+        write_metadata(changed / "package.json", {**metadata, "snapshot_id": rebound})
+        run_case(artifact, "independently rehashed snapshot cannot replace stdlib release", b"", 1,
+                 args=("snapshot", changed))
+        run_case(artifact, "caller cannot substitute a new stdlib release pin", b"", 1,
+                 args=("snapshot", changed, rebound))
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -863,6 +1230,10 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     catalog.write_text(json.dumps(index, indent=2), encoding="utf-8")
     args = ("catalog", bundle)
     run_case(artifact, "explicit kernel dependency declarations", b"", 0, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(work / "stdlib-snapshot-reencoded" / f"structures.{suffix}",
+                        bundle / "stdlib" / f"structures.{suffix}")
+    run_case(artifact, "catalog authenticates equivalent stdlib storage encoding", b"", 0, args=args)
 
     for name, entries in (
         ("missing dependency entry", index["dependencies"][1:]),
@@ -907,8 +1278,6 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "builtin-snapshot" / f"contract_rules.{suffix}",
                         builtin / f"contract_rules.{suffix}")
     run_case(artifact, "valid catalog with changed builtin content", b"", 1, args=args)
-    run_case(artifact, "unsupported stdlib snapshot projection", b"", 1,
-             args=("snapshot", bundle / "stdlib", dependencies["stdlib"]["snapshot_id"]))
     for suffix in ("dump", "index.json"):
         shutil.copyfile(PACKAGES / "builtin" / f"contract_rules.{suffix}",
                         builtin / f"contract_rules.{suffix}")
@@ -921,6 +1290,24 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "stdlib-bindings" / f"structure_bindings.{suffix}",
                         bundle / "stdlib" / f"structure_bindings.{suffix}")
     run_case(artifact, "valid catalog with changed stdlib binding", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"structure_bindings.{suffix}",
+                        bundle / "stdlib" / f"structure_bindings.{suffix}")
+        shutil.copyfile(work / "stdlib-rule-change" / f"contract_rules.{suffix}",
+                        bundle / "stdlib" / f"contract_rules.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib rule", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"contract_rules.{suffix}",
+                        bundle / "stdlib" / f"contract_rules.{suffix}")
+        shutil.copyfile(work / "stdlib-type-change" / f"structure_types.{suffix}",
+                        bundle / "stdlib" / f"structure_types.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib type", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"structure_types.{suffix}",
+                        bundle / "stdlib" / f"structure_types.{suffix}")
+        shutil.copyfile(work / "stdlib-run-change" / f"verification_runs.{suffix}",
+                        bundle / "stdlib" / f"verification_runs.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib verification record", b"", 1, args=args)
 
 
 def main():
@@ -951,6 +1338,12 @@ def main():
                 check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
                 check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
                 check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                check_stdlib_records(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                check_stdlib_structures(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                check_stdlib_verification(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                stdlib_program = snapshot_projection(client, system["stdlib"], PACKAGES / "stdlib")
+                check_stdlib_snapshot(built["artifact"], system["stdlib"]["snapshot_id"],
+                                      Path(directory), stdlib_program)
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)

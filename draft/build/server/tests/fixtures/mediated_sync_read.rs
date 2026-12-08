@@ -1,5 +1,5 @@
-use mediated_read::{read, Error, ReadProgressError, SyncReadProfile};
-use read_quota::{Denial, Ledger, ReadState, Scope, Usage};
+use mediated_read::{read, Error, ReadCompletion, ReadProgressError, ReadWaiter, SyncReadProfile};
+use read_quota::{Denial, Ledger, ReadObservation, ReadState, ReadTotals, Scope, Usage};
 use std::cell::Cell;
 use std::sync::Arc;
 
@@ -25,6 +25,11 @@ fn native_read(file: &mut File, buffer: &mut [u8]) -> Result<usize, ReadProgress
 
 fn usage(ledger: &Ledger, scope: &Scope, held: u64, spent: u64) {
     assert_eq!(ledger.observe(scope), Ok(Usage { held, spent }));
+}
+
+fn root_deliveries(bytes: u64, operations: u128) -> ReadObservation {
+    let totals = ReadTotals { bytes, operations };
+    ReadObservation { own: totals, subtree: totals }
 }
 
 #[test]
@@ -63,6 +68,7 @@ fn scoped_sync_read_profile() {
     assert_eq!(provider_calls.get(), 0);
     assert_eq!(normal, [0xa5; 2]);
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 0 });
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(0, 0));
     assert_eq!(other_issuer.usage(), Usage { held: 0, spent: 0 });
 
     let active = scope.clone();
@@ -70,6 +76,7 @@ fn scoped_sync_read_profile() {
     assert_eq!(profile.read_into(Some(&active), Some(&grant), 1, &mut normal), Ok(Ok(2)));
     assert_eq!(&normal, b"\x00\xff");
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 2 });
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(2, 1));
 
     let mut short = [0xa5; 4];
     assert_eq!(
@@ -79,43 +86,103 @@ fn scoped_sync_read_profile() {
     assert_eq!(&short, b"ABC\xa5");
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 5 });
 
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 2));
+    let mut eof = [0xa5; 2];
+    assert_eq!(
+        profile.read_into(Some(&active), Some(&grant), 3, &mut eof),
+        Ok(Err(ReadProgressError { cause: IoError::UnexpectedEof, transferred: 0 })),
+    );
+    assert_eq!(eof, [0xa5; 2]);
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 3));
+
     issuer.revoke().unwrap();
     assert_eq!(issuer.issue(&active).err(), Some(Error::Quota(read_quota::Error::ClosedScope)));
     let mut expired = [0xa5; 2];
     assert_eq!(
-        profile.read_into(Some(&active), Some(&grant), 3, &mut expired),
+        profile.read_into(Some(&active), Some(&grant), 4, &mut expired),
         Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
     );
-    assert_eq!(provider_calls.get(), 2);
+    assert_eq!(provider_calls.get(), 3);
     assert_eq!(expired, [0xa5; 2]);
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 5 });
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 3));
+}
+
+fn admit_delegated_read(
+    ledger: &Arc<Ledger>,
+    scope: &Scope,
+    invocation: u64,
+    maximum: usize,
+) -> (ReadWaiter, ReadCompletion) {
+    let mut provider = None;
+    let waiter = read(ledger, scope, invocation, maximum, |completion| {
+        provider = Some(completion);
+    }).unwrap();
+    (waiter, provider.unwrap())
+}
+
+fn complete_on_blocking_worker(provider: ReadCompletion) {
+    use managed_executor::{task_offload_i64, task_run_pair_i64};
+
+    let host = std::thread::current().id();
+    let outcome = task_run_pair_i64(
+        async move {
+            task_offload_i64(move || {
+                assert_ne!(std::thread::current().id(), host);
+                let mut file = open_input();
+                let maximum = usize::try_from(provider.maximum()).unwrap();
+                let mut staging = vec![0; maximum];
+                assert_eq!(native_read(&mut file, &mut staging), Ok(maximum));
+                let receipt = provider.terminal(Ok(staging));
+                provider.complete(&receipt).unwrap();
+                provider.complete(&receipt).unwrap();
+                17i64
+            }).await.unwrap().value
+        },
+        async { 23 },
+    ).unwrap();
+    assert_eq!((outcome.first, outcome.second), (17, 23));
 }
 
 #[test]
-fn cancelled_waiter_keeps_native_read_unsettled_until_the_receipt() {
-    let (ledger, scope) = Ledger::new(3);
+fn delegated_receipts_remain_attributed_to_the_originating_scope() {
+    let (ledger, root) = Ledger::new(5);
     let ledger = Arc::new(ledger);
-    let mut provider = None;
-    let mut cancelled = read(&ledger, &scope, 1, 3, |completion| {
-        provider = Some(completion);
-    }).unwrap();
-    assert_eq!(cancelled.try_take(), Ok(None));
+    let child = ledger.child(&root, 5).unwrap();
+    let parent_observer = ledger.delivery_observer(&root).unwrap();
+    let child_observer = ledger.delivery_observer(&child).unwrap();
+
+    let (mut waiter, provider) = admit_delegated_read(&ledger, &child, 1, 3);
+    assert_eq!(waiter.try_take(), Ok(None));
+    complete_on_blocking_worker(provider);
+    assert_eq!(child_observer.observe(), root_deliveries(0, 0));
+    assert_eq!(parent_observer.observe(), root_deliveries(0, 0));
+    usage(&ledger, &child, 3, 0);
+
+    assert_eq!(
+        waiter.try_take().unwrap().unwrap().as_ref().as_deref(),
+        Ok(b"\x00\xffA".as_slice()),
+    );
+    let parent_deliveries = ReadObservation {
+        own: ReadTotals::default(),
+        subtree: ReadTotals { bytes: 3, operations: 1 },
+    };
+    assert_eq!(child_observer.observe(), root_deliveries(3, 1));
+    assert_eq!(parent_observer.observe(), parent_deliveries);
+
+    let (cancelled, provider) = admit_delegated_read(&ledger, &child, 2, 2);
     drop(cancelled);
-    usage(&ledger, &scope, 3, 0);
+    ledger.close(&child).unwrap();
+    usage(&ledger, &child, 2, 3);
+    assert_eq!(
+        read(&ledger, &child, 3, 1, |_| panic!("closed scope started another read")).err(),
+        Some(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
+    );
 
-    let mut reopened = open_input();
-    let provider = provider.unwrap();
-    let mut staging = vec![0; usize::try_from(provider.maximum()).unwrap()];
-    assert_eq!(native_read(&mut reopened, &mut staging), Ok(3));
-    let receipt = provider.terminal(Ok(staging));
-    usage(&ledger, &scope, 3, 0);
-    provider.complete(&receipt).unwrap();
-    provider.complete(&receipt).unwrap();
-    usage(&ledger, &scope, 0, 0);
-
-    let mut remaining = [0; 2];
-    assert!(read_exact(&mut reopened, &mut remaining).is_ok());
-    assert_eq!(&remaining, b"BC");
+    complete_on_blocking_worker(provider);
+    usage(&ledger, &child, 0, 3);
+    assert_eq!(child_observer.observe(), root_deliveries(3, 1));
+    assert_eq!(parent_observer.observe(), parent_deliveries);
 }
 
 #[test]
@@ -136,6 +203,7 @@ fn cancelled_managed_owner_retires_the_grant_before_peer_completion_wait_returns
     });
     let scope = issuer.scope().clone();
     let grant = issuer.issue(&scope).unwrap();
+    let observer = issuer.delivery_observer();
     let mut first = [0; 2];
     assert_eq!(profile.read_into(Some(&scope), Some(&grant), 1, &mut first), Ok(Ok(2)));
     assert_eq!(&first, b"\x00\xff");
@@ -183,4 +251,5 @@ fn cancelled_managed_owner_retires_the_grant_before_peer_completion_wait_returns
         },
     ).unwrap();
     assert_eq!((outcome.first, outcome.second), (None, Some(17)));
+    assert_eq!(observer.observe(), root_deliveries(2, 1));
 }

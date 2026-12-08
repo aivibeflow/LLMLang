@@ -1,6 +1,7 @@
 """Build and run the draft native packages through an independent MCP client."""
 
 import argparse
+import fcntl
 import os
 from pathlib import Path
 import re
@@ -121,6 +122,94 @@ def check_stdlib_write_progress(client, directory, stdlib):
         subprocess.run([built["artifact"]], cwd=work, preexec_fn=limit_file_size,
                        check=True, timeout=10)
         assert destination.read_bytes() == initial + b"\x00\xff", level
+
+
+def check_stdlib_stdout_write_errors(client, stdlib):
+    body = r"""{
+        let mut output = match stdlib::io::stdout() {
+            Ok(output) => output,
+            Err(_) => return 1,
+        };
+        match stdlib::io::write_all(&mut output, b"") {
+            Ok(()) => (),
+            Err(_) => return 2,
+        }
+        match stdlib::io::write_all(&mut output, b"\x00\xffstdout\n") {
+            Ok(()) => 0,
+            Err(progress) => {
+                if progress.transferred != 0u64 { return 3; }
+                match progress.cause {
+                    constant::stdlib::IoError::StorageFull => 4,
+                    constant::stdlib::IoError::Other => 5,
+                    _ => 6,
+                }
+            }
+        }
+    }"""
+    program = publish_package(client.call, "stdlib_stdout_write_errors", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        artifact = built["artifact"]
+        assert execute(artifact) == (0, b"\x00\xffstdout\n"), optimize
+        with open("/dev/full", "wb") as full:
+            assert execute(artifact, stdout=full) == (4, None), optimize
+        read_end, write_end = os.pipe()
+        os.close(read_end)
+        try:
+            # The generated Linux executable starts with SIGPIPE ignored.
+            assert execute(artifact, stdout=write_end) == (5, None), optimize
+        finally:
+            os.close(write_end)
+
+
+def check_stdlib_stdout_nonblocking_progress(client, stdlib):
+    body = """{
+        let mut output = match stdlib::io::stdout() {
+            Ok(output) => output,
+            Err(_) => return 1,
+        };
+        let mut bytes = [90u8; 8192];
+        bytes[0usize] = 0u8;
+        bytes[4095usize] = 255u8;
+        bytes[4096usize] = 88u8;
+        match stdlib::io::write_all(&mut output, &bytes) {
+            Ok(()) => 0,
+            Err(progress) => {
+                if progress.transferred != 4096u64 { return 2; }
+                match progress.cause {
+                    constant::stdlib::IoError::Other => 3,
+                    _ => 4,
+                }
+            }
+        }
+    }"""
+    program = publish_package(client.call, "stdlib_stdout_nonblocking_progress", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    payload = b"\x00" + b"Z" * 4094 + b"\xffX" + b"Z" * 4095
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        artifact = built["artifact"]
+        assert execute(artifact) == (0, payload), optimize
+
+        # Keep the reader open without draining it. The first write fills the
+        # one-page pipe and the next returns EAGAIN before further progress.
+        read_end, write_end = os.pipe2(os.O_NONBLOCK)
+        with os.fdopen(read_end, "rb") as reader:
+            try:
+                assert fcntl.fcntl(write_end, fcntl.F_SETPIPE_SZ, 4096) == 4096
+                assert execute(artifact, stdout=write_end) == (3, None), optimize
+            finally:
+                os.close(write_end)
+            assert reader.read() == payload[:4096], optimize
 
 
 def check_calculator(artifact):
@@ -2663,6 +2752,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_stdlib_write_progress, client, directory, stdlib_catalog)
+        run_timing.scenario(check_stdlib_stdout_write_errors, client, stdlib_catalog)
+        run_timing.scenario(check_stdlib_stdout_nonblocking_progress, client, stdlib_catalog)
         if suite == "all":
             run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_errno_message, client)
@@ -2679,7 +2770,10 @@ def exercise(executable, directory, qemu=None, suite="all"):
     from exact_parent_layout_target import check_exact_parent_layout
     from exact_layout_target import check_exact_layouts
     from exact_managed_transfer_target import check_exact_account_invariant, check_exact_managed_transfer
-    from exact_private_observation_target import check_exact_private_observation
+    from exact_private_observation_target import (
+        check_exact_parent_observation, check_exact_private_observation,
+        check_exact_transitive_parent_observation,
+    )
     from exact_state_contract_target import check_exact_state_contracts
     from managed_layout_migration import check_managed_layout_migration
 
@@ -2691,6 +2785,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_exact_construction, executable, Path(directory))
     run_timing.scenario(check_exact_composed_construction, executable, Path(directory))
     run_timing.scenario(check_exact_private_observation, executable, Path(directory))
+    run_timing.scenario(check_exact_parent_observation, executable, Path(directory))
+    run_timing.scenario(check_exact_transitive_parent_observation, executable, Path(directory))
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
     run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
     run_timing.scenario(check_exact_account_invariant, executable, Path(directory))

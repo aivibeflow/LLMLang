@@ -346,7 +346,18 @@ publishes balances 4 and 9 with the second entry. The mismatched credit
 refuses publication and the next tuple read returns the prior balances
 and journal together. A tuple containing a borrowed field is rejected at
 authoring. The native C client checks both outcomes after fresh import
-at O0 and O3.
+at O0 and O3. The same exact runtime profile can return a copied
+`U64` balance from a bounded read. The C caller sees 7 after the
+candidate publishes and 4 after a mismatched journal credit rolls it
+back. Authoring rejects a borrowed projection, a signed field used
+as the unsigned result, and an unsupported function postcondition without
+advancing the workspace revision. An exact runtime body can also return
+the existing `region_update` Boolean. The native fixture uses a
+journal-only candidate whose runtime domain preserves both balances.
+The caller observes true and a published debit for the matching journal,
+and false and the prior debit for a mismatched credit. The fixture
+rejects an integer result and an unsupported Boolean postcondition
+without advancing the workspace revision.
 
 ## C08. Implement ordered parent subobjects
 
@@ -424,8 +435,18 @@ The fixture also reborrows both branches through one common exclusive
 parent loan. It checks the independent writes and all other bytes in the
 enclosing record, and rejects both a live ancestor loan overlapping its
 descendant and an attempt to return a transitive loan as an owned value.
-Contracted record proofs continue to require explicit paths and their
-admitted proof models.
+A closed exact observation also supports one literal `I64` write
+through an exclusive loan of a named parent of a fresh owned record.
+Each hop of a transitive loan must name a parent and select its exact
+layout. The loan ends before the pinned private observer receives the
+owner. The proof distinguishes equal parent declarations at the left
+and right paths and checks the initial state, the enclosing write
+transition, and the applicable parent and enclosing invariants before
+observation. The fixture rejects a shared write and an overlapping
+ancestor loan at authoring. Separate leaf-parent, intermediate-parent,
+and enclosing violations block commit. Direct and transitive writes run
+after fresh import at
+O0 and O3.
 
 ## C11. Integrate production examples and release checks
 
