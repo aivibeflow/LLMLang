@@ -2445,10 +2445,13 @@ impl Server {
                 ))
             }
         };
-        let pinned_heavy_loop = match (args.pinned_heavy_loop.as_deref(), args.pinned_heavy_quantum_ns) {
-            (Some(export), quantum_ns) => Some(native::PinnedHeavyLoop::new(export, quantum_ns)?),
-            (None, Some(_)) => return Err(validation("pinned_heavy_quantum_ns requires pinned_heavy_loop")),
-            (None, None) => None,
+        let pinned_heavy_loop = match (
+            args.pinned_heavy_loop.as_deref(), args.pinned_heavy_quantum_ns, args.pinned_heavy_policy,
+        ) {
+            (Some(export), quantum_ns, policy) => Some(native::PinnedHeavyLoop::new(export, quantum_ns, policy)?),
+            (None, _, Some(_)) => return Err(validation("pinned_heavy_policy requires pinned_heavy_loop")),
+            (None, Some(_), None) => return Err(validation("pinned_heavy_quantum_ns requires pinned_heavy_loop")),
+            (None, None, None) => None,
         };
         let c_shared = args.artifact_kind == ArtifactKind::CShared;
         if target == native::MACOS_AARCH64 && (c_shared || args.runtime_profile == RuntimeProfile::Independent) {
@@ -2476,8 +2479,12 @@ impl Server {
         let optimization = if args.optimize { "-opt" } else { "" };
         let heavy_variant = pinned_heavy_loop.map(|profile| {
             let mut variant = format!("-pinned-heavy-{:x}", Sha256::digest(profile.export.as_bytes()));
-            let quantum_ns = profile.quantum_ns();
-            if quantum_ns != native::PinnedHeavyLoop::DEFAULT_QUANTUM_NS {
+            if let Some(policy) = profile.policy {
+                variant.push_str(&format!("-policy-{}", policy.name()));
+            }
+            if let Some(quantum_ns) = profile.quantum_ns()
+                .filter(|&quantum| quantum != native::PinnedHeavyLoop::DEFAULT_QUANTUM_NS)
+            {
                 variant.push_str(&format!("-q{quantum_ns}ns"));
             }
             variant
@@ -3037,15 +3044,18 @@ struct Build {
     native_archives: BTreeMap<String, PathBuf>,
     #[serde(default)]
     pinned_heavy_loop: Option<String>,
-    #[serde(default, deserialize_with = "present_cpu_quantum")]
+    #[serde(default, deserialize_with = "present_build_option")]
     pinned_heavy_quantum_ns: Option<u64>,
+    #[serde(default, deserialize_with = "present_build_option")]
+    pinned_heavy_policy: Option<native::PinnedHeavyPolicy>,
 }
 
-fn present_cpu_quantum<'de, D>(deserializer: D) -> std::result::Result<Option<u64>, D::Error>
+fn present_build_option<'de, D, T>(deserializer: D) -> std::result::Result<Option<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
 {
-    u64::deserialize(deserializer).map(Some)
+    T::deserialize(deserializer).map(Some)
 }
 
 #[derive(Default, Deserialize, PartialEq, Eq)]

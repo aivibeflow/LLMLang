@@ -1586,6 +1586,15 @@ CPU clock supports the selected budget. Omitting `pinned_heavy_loop`
 selects the ordinary pinned scheduler and preserves its artifact path.
 The alternate budget has a distinct artifact path.
 
+With a selected `pinned_heavy_loop`, `pinned_heavy_policy` accepts
+`fifo`, `uniform`, or `fair-share`. FIFO emits no loop checkpoint and rejects
+an explicit quantum. Uniform and fair-share use the same
+bounded CPU quantum choices. This launcher always uses one pinned
+worker and one heavy permit. Fair-share uses the executor's single
+group with weight one. Each explicit policy has a distinct artifact
+path. Omitting the policy preserves the existing countdown launch
+and artifact path.
+
 ## Native atomics
 
 Edition `2.5.8.1.1` supports `Atomic<T>` and the shared parameter type

@@ -11,7 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod pinned_heavy_loop;
-pub(super) use pinned_heavy_loop::PinnedHeavyLoop;
+pub(super) use pinned_heavy_loop::{PinnedHeavyLoop, PinnedHeavyPolicy};
 
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote, ToTokens};
@@ -2920,6 +2920,7 @@ pub(super) struct Output {
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     pub local_tasks: bool,
     pub stackful: bool,
+    pinned_heavy_policy: bool,
     pub requires_state_verification: bool,
     hosted_errno: bool,
     host_threads: bool,
@@ -3883,12 +3884,18 @@ pub(super) fn lower(
         }
         pinned_heavy_loop::apply(package, exports, profile, &mut functions)?;
     }
+    let pinned_heavy_policy = pinned_heavy_loop.is_some_and(|profile| profile.policy.is_some());
     let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
     let mut translation_unit = String::new();
     if freestanding {
         translation_unit.push_str("#![no_std]\n#![no_main]\n");
     }
     translation_unit.push_str(include_str!("native_runtime.rs"));
+    if pinned_heavy_policy {
+        translation_unit.push_str("\n#[allow(dead_code)]\nmod heavy_policy {\n");
+        translation_unit.push_str(include_str!("heavy_policy.rs"));
+        translation_unit.push_str("}\n");
+    }
     if target == LINUX_X86_64 && llmlang_spg::supports_simd(&package.manifest.language_version) {
         translation_unit.push_str(include_str!("native_simd.rs"));
     }
@@ -3964,6 +3971,7 @@ pub(super) fn lower(
         imports,
         local_tasks: requirements.local_tasks,
         stackful: requirements.stackful,
+        pinned_heavy_policy,
         requires_state_verification,
         hosted_errno: requirements.libc_errno && !freestanding,
         host_threads: requirements.host_threads,
@@ -4012,6 +4020,9 @@ pub(super) fn compile(
     }
     if output.stackful {
         compiler.args(["--cfg", "llmlang_stackful"]);
+    }
+    if output.pinned_heavy_policy {
+        compiler.args(["--cfg", "llmlang_pinned_heavy_policy"]);
     }
     if c_shared {
         compiler.args(["-C", "panic=abort", "-C", "relocation-model=pic"]);
