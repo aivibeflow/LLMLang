@@ -1224,15 +1224,24 @@ snapshot ID used by workspace and build requests.
 
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
-Verification may reuse a successful result issued by the local verifier
-when the obligation's proof input, consumed premises, and verification
-toolchain match exactly. For scalar proofs, the input covers the generated
-procedures, their domain checks, and required-contract declarations used by
-calls. For floating-point proofs, it covers the complete proof job. The
-server evaluates unresolved obligations and applies the current publication
-policy to the combined results. Imported package statuses require trusted
-evidence before reuse. Explicitly requested process cases still execute
-under the current runtime and harness.
+Re-derive the exact candidate's applicable obligations before looking up
+proofs. Use a versioned digest of the canonical query: the goal, supplied
+assumptions, concrete types and arithmetic modes, and applicable semantics.
+Require exact canonical equality. The complete package, Git revision, and
+target are not blanket cache inputs; include any target property the proof
+uses. Validate evidence for the consumed premises separately. If the route
+cannot reliably identify which premises it used, validate every supplied
+premise. A public-interface call's portable proof can survive a provider
+change with unchanged caller inputs and premises; provider compatibility
+and refinement are checked separately.
+
+A certificate may be reused after the current admitted checker accepts it
+against the regenerated query, without matching the producing solver.
+Without a certificate, reuse a successful verdict only for a matching
+proof toolchain fingerprint: the applicable translator, adapter, solver,
+and settings, or a broader fingerprint where those cannot be isolated.
+Recheck on a miss. Proof reuse does not change publication policy or
+whether a requested process case executes.
 
 ### Repository package format
 
@@ -1872,7 +1881,11 @@ since the Unix epoch. New IDs hash the ordered tuple
 The obligation hash identifies the verification context. Run rows record
 historical outcomes. Detailed diagnostics are available through verifier
 responses and workspace reports. Import and publication use the package
-tables, and proof reuse uses separately validated server receipts.
+tables. The obligation table describes what must be checked, not proof
+evidence. The package's only verification outcome history is
+`verification_runs`; receipts, certificates, and reports are not package
+contents, and imported run rows do not populate the proof cache. The proof
+cache and its artifacts stay outside the package.
 
 The Protobuf field 6 formerly carried a report locator and is now
 reserved. Packages using that record must be migrated or republished

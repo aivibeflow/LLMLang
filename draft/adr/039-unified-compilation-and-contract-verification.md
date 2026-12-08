@@ -91,10 +91,12 @@ reject the relevant obligation.
 
 Validate the complete candidate SPG during `apply_change_set`. Evaluate
 verification for the exact revision in `verify_workspace` and
-`commit_workspace`. The server may reuse a successful local proof result
-when the exact obligation input, consumed premises and verification
-toolchain match. Imported result rows require trusted evidence before
-reuse. Run proof search for unresolved obligations and evaluate process
+`commit_workspace`. Reuse proofs only after matching the canonical query,
+checking the applicable premises, and validating the relevant toolchain
+path or rechecking the certificate. Run-history rows are not proof
+evidence. The cache remains outside the package.
+[Proof cache rules](069-package-verification-run-history.md#proof-cache-outside-packages)
+Run proof search for unresolved obligations and evaluate process
 cases under their execution policy. Publication requires evidence for
 every required obligation under the applicable policy. Preserve the
 prior snapshot and dump when that check fails.
