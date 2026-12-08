@@ -1,0 +1,6 @@
+[
+{"arch":"x86_64","canonicalBody":"{ stdlib::io::stdin() }","functionSignatureHash":"44b786f36d8032fd152ca9bb85da8620c77b0d5653af0e6c9bb2765708b8d9d0","implHash":"952aa0e3e7cd2d164265604fbc3c0bc423139a6b6c58670ab02021cd186dc6d4","os":"linux","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"arch":"x86_64","canonicalBody":"{ stdlib::io::read(file, dst) }","functionSignatureHash":"9e9610983589e01ffab5f14095d7a77cfc12f8c5f4c6f55c6069898ecf0d13d6","implHash":"9f93e948a0a9092f4da954014ba1f279ad62f75cd3d7986e62d44a347b1a4781","os":"linux","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"arch":"x86_64","canonicalBody":"{ stdlib::io::write_all(file, src) }","functionSignatureHash":"e0d017fe3c3759e78280b0c2dbcd34ccbc4b73ff8072975527d17da9325e1ef4","implHash":"b0f456692d30a2ed462096d23ec9088581f13741e661eb65270bc12e2dda3a5f","os":"linux","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"arch":"x86_64","canonicalBody":"{ stdlib::io::stdout() }","functionSignatureHash":"44b786f36d8032fd152ca9bb85da8620c77b0d5653af0e6c9bb2765708b8d9d0","implHash":"dcb2aba0c52cf2cd4fae0f83e1f056e20952d0ea26afa2ed25508897cff58ccb","os":"linux","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
+]
