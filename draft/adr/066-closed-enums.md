@@ -1,6 +1,7 @@
 # ADR-066 — Declare package constants and closed enums
 
-- **Status** — Proposed. Implemented in the draft native backend for edition `2.5.8.1.1`.
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-12-02
 - **Scope** — Immutable package literals, closed nominal enums, exact references, persistence, and native lowering
 - **Related decisions** — [Exact implementations](020-immutable-objects-and-implhash-calls.md) · [Structure layout](021-structures-and-data-layout.md) · [Package dumps](030-per-table-package-dumps.md) · [Structures](054-structure-operations-and-object-behavior.md) · [Synchronous I/O](060-stdlib-io-sync-files.md) · [Static variables](062-package-private-static-variables.md)
@@ -53,6 +54,16 @@ the referenced rows in the build closure. A name resolves among the
 calling package and its selected dependencies before an exact reference
 is stored. Ambiguous names fail resolution. Constants have no separate
 version or target binding.
+
+An exact package version fixes the dependency context for resolving an
+authored name. The resolved hash pins the declaration itself in canonical
+code and SPG relationships. A new dependency version may declare a
+different enum under the same name, for example by adding a variant.
+Changing which declaration the code uses requires explicit resolution and
+validation of the new variant set; an existing canonical reference does
+not silently resolve to the new declaration. A human-readable view can
+render the qualified name while preserving navigation to the exact row.
+
 A record field can use `{constant_hash: Hash}` for the exact enum type.
 An enum field reference must resolve to an enum declaration. The field type
 participates in the record's structural identity and derived layout.
@@ -106,7 +117,12 @@ store the discriminant alone. This layout permits embedding an enum in an
 ordinary record field. Enums cannot serve as parent subobjects or cross the
 supported C ABI by value, including through containing records.
 
-### Implementation boundary
+### Implementation and limits
+
+The draft native backend implements this bounded profile for edition
+`2.5.8.1.1`. The [MCP constants fixture](../build/server/tests/constants_target.py)
+authors named references, checks exact hash pins, reloads the published
+packages, and runs unoptimized and optimized native builds.
 
 Standard library 0.9.0 uses the constants table for `FileAccess`,
 `FileCreation`, `IoError`, `ReadOutcome`, and `SeekFrom`. `OpenOptions` and
