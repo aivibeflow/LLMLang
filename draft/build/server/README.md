@@ -1578,9 +1578,13 @@ closure that directly calls that provider.
 
 The compiler inserts a CPU budget check every 64 iterations. At that
 edge only the scalar counter is live. The experiment uses one pinned
-worker and a 200 microsecond CPU quantum. Other body shapes are rejected
-for this option. Omitting the field selects the ordinary pinned
-scheduler and preserves its artifact path.
+worker. The optional `pinned_heavy_quantum_ns` build field accepts the
+exact integers `100000` and `200000` with a selected `pinned_heavy_loop`.
+The experimental default remains `200000` nanoseconds. Other values and
+body shapes are rejected. Admission checks that the native per-thread
+CPU clock supports the selected budget. Omitting `pinned_heavy_loop`
+selects the ordinary pinned scheduler and preserves its artifact path.
+The alternate budget has a distinct artifact path.
 
 ## Native atomics
 

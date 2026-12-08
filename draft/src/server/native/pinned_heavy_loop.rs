@@ -2,16 +2,41 @@
 
 use super::{native_record::Function, source_symbol, validation, Package, Result};
 use quote::{format_ident, ToTokens};
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, num::NonZeroU64};
 use syn::{parse_quote, visit_mut::{self, VisitMut}, Block, Expr, ExprCall, Ident, Lit, Pat, Stmt};
+
+#[derive(Clone, Copy)]
+pub(crate) struct PinnedHeavyLoop<'a> {
+    pub(crate) export: &'a str,
+    quantum_ns: NonZeroU64,
+}
+
+impl<'a> PinnedHeavyLoop<'a> {
+    pub(crate) const DEFAULT_QUANTUM_NS: u64 = 200_000;
+
+    pub(crate) fn new(export: &'a str, requested_quantum_ns: Option<u64>) -> Result<Self> {
+        let quantum_ns = requested_quantum_ns.unwrap_or(Self::DEFAULT_QUANTUM_NS);
+        if !matches!(quantum_ns, 100_000 | Self::DEFAULT_QUANTUM_NS) {
+            return Err(validation("pinned_heavy_quantum_ns supports only 100000 or 200000 CPU nanoseconds"));
+        }
+        Ok(Self {
+            export,
+            quantum_ns: NonZeroU64::new(quantum_ns).expect("admitted positive quantum"),
+        })
+    }
+
+    pub(crate) fn quantum_ns(self) -> u64 {
+        self.quantum_ns.get()
+    }
+}
 
 pub(super) fn apply(
     package: &Package,
     exports: &BTreeMap<String, String>,
-    export: &str,
+    profile: PinnedHeavyLoop<'_>,
     functions: &mut Vec<Function>,
 ) -> Result<()> {
-    let implementation = exports.get(export)
+    let implementation = exports.get(profile.export)
         .ok_or_else(|| validation("pinned heavy loop requires a selected provider export"))?;
     let row = &package.tables["functions"][implementation];
     let signature = package.function_signature(row).map_err(validation)?;
@@ -50,7 +75,12 @@ pub(super) fn apply(
 
     let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
         .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
-    let mut launch = Launch { provider: &provider, heavy_provider: &heavy_provider, matches: 0 };
+    let mut launch = Launch {
+        provider: &provider,
+        heavy_provider: &heavy_provider,
+        quantum_ns: profile.quantum_ns(),
+        matches: 0,
+    };
     launch.visit_block_mut(&mut main.item.block);
     if launch.matches != 1 {
         return Err(validation("pinned heavy loop requires exactly one direct cancellable pinned launch in main"));
@@ -108,6 +138,7 @@ fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
 struct Launch<'a> {
     provider: &'a Ident,
     heavy_provider: &'a Ident,
+    quantum_ns: u64,
     matches: usize,
 }
 
@@ -134,13 +165,14 @@ impl VisitMut for Launch<'_> {
         }
         self.matches += 1;
         let heavy_provider = self.heavy_provider;
+        let quantum_ns = self.quantum_ns;
         // Evaluate the admitted source arguments outside the generated unsafe block.
         *expression = parse_quote!({
             let (__llmlang_control, __llmlang_entry, __llmlang_peer_control, __llmlang_peer) =
                 (#first_control, || #heavy_provider(), #peer_control, #peer);
             unsafe {
                 crate::__llmlang_local_tasks::run_checked_pinned_pair_i64(
-                    core::num::NonZeroU64::new(200_000).unwrap(),
+                    core::num::NonZeroU64::new(#quantum_ns).unwrap(),
                     __llmlang_control, __llmlang_entry, __llmlang_peer_control, __llmlang_peer,
                 )
             }
