@@ -513,6 +513,12 @@ package files through another. It links the existing C driver against a
 copied shared library using the executable's relative library path. The
 native fixture moves both files, runs the existing CLI cases at O0 and
 O3, and confirms that missing proof tooling leaves no runnable bundle.
+The native suite's `--suite balance-transfer` route checks the historical
+executable, both managed C driver profiles, and the relocated exact bundles
+against the same CLI cases. Isolated publications must reproduce the
+binary source tables, result-type pin and proof outcomes across
+optimization levels on the same toolchain. Each build retains its
+own verified snapshot and run-specific receipts.
 
 ### C11 acceptance evidence
 

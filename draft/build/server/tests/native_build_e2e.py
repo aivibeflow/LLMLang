@@ -391,6 +391,7 @@ def check_managed_driver_bundle(executable, root):
     work = root / "managed-driver-bundle"
     work.mkdir()
     script = EXAMPLES / "0010-balance-transfer" / "build_managed.py"
+    publications = []
 
     for level in (0, 3):
         author_state = work / f"author-O{level}"
@@ -410,13 +411,30 @@ def check_managed_driver_bundle(executable, root):
         assert result["target"] == "linux-x86_64" and result["optimize"] == (level == 3), result
         assert re.fullmatch(r"[0-9a-f]{64}", result["snapshot_id"]), result
         assert re.fullmatch(r"[0-9a-f]{64}", result["result_type"]), result
+        package_file, = (author_state / "packages" / "managed_balance_transfer").glob("*/package.json")
+        published = read_package(package_file.parent)
+        metadata = json.loads(published["package.json"])
+        assert metadata.pop("snapshot_id") == result["snapshot_id"], metadata
+        # Receipt timestamps belong to each verified snapshot. Compare the stable
+        # binary package tables and obligation outcomes across isolated authors.
+        source = {name: data for name, data in published.items()
+                  if not name.startswith("verification_runs.")
+                  and (name == "manifest.json" or name.endswith((".dump", ".index.json")))}
+        outcomes = sorted((row["obligationHash"], row["status"])
+                          for row in json.loads(published["verification_runs.json"]))
+        assert source and outcomes
+        publications.append((result["result_type"], metadata, source, outcomes))
         library = Path(result["library"])
         program = Path(result["executable"])
         assert library.parent == program.parent == output and library.is_file(), result
         dynamic = subprocess.check_output(["readelf", "-d", program], text=True)
         assert f"Shared library: [{library.name}]" in dynamic and "[$ORIGIN]" in dynamic, dynamic
         relocated = output.rename(work / f"relocated O{level}")
-        run_timing.scenario(check_balance_transfer, relocated / program.name)
+        with patch.dict(os.environ):
+            os.environ.pop("LD_LIBRARY_PATH", None)
+            run_timing.scenario(check_balance_transfer, relocated / program.name)
+
+    assert publications[0] == publications[1], "Isolated exact publications differ in source, type pins, or proof outcomes"
 
     author_state = work / "author-rejected"
     build_state = work / "build-rejected"
@@ -2316,7 +2334,30 @@ def check_native_concurrency(client, directory, capture, executable):
     run_timing.scenario(check_host_threads, client, directory, executable)
 
 
+def check_balance_transfer_deployment(executable, root):
+    example = EXAMPLES / "0010-balance-transfer"
+    dependencies = [PACKAGES / name for name in ("builtin", "syscalls", "stdlib")]
+    originals = {path: read_package(path) for path in [*dependencies, example]}
+    with server(executable, root / "historical-balance-transfer") as client:
+        for dependency in dependencies:
+            client.call("import_package", {"path": str(dependency)})
+        imported = client.call("import_package", {"path": str(example)})
+        for level in (0, 3):
+            with run_timing.step("scenario", f"0010 historical CLI O{level}"):
+                build = client.call("build_package", {"snapshot_id": imported["snapshot_id"],
+                                                      "target": "linux-x86_64", "optimize": level == 3})
+                check_balance_transfer(build["artifact"])
+
+    run_timing.scenario(check_managed_balance_transfer, executable, root)
+    run_timing.scenario(check_managed_balance_transfer, executable, root, True)
+    run_timing.scenario(check_managed_driver_bundle, executable, root)
+    assert all(read_package(path) == original for path, original in originals.items())
+
+
 def exercise(executable, directory, qemu=None, suite="all"):
+    if suite == "balance-transfer":
+        run_timing.scenario(check_balance_transfer_deployment, executable, Path(directory))
+        return
     compiler = Path(directory, "rustc")
     capture = Path(directory, "captured.rs")
     compile_tmp = Path(directory, "compiler-tmp")
@@ -2689,8 +2730,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("--qemu", help="Run the SIMD artifact with SSE4a enabled and disabled")
-    parser.add_argument("--suite", choices=("all", "packages", "concurrency", "simd"), default="all",
-                        help="Run all scenarios, required package checks, concurrency checks, or SIMD checks")
+    parser.add_argument("--suite", choices=("all", "packages", "concurrency", "simd", "balance-transfer"), default="all",
+                        help="Select all scenarios, package, concurrency, SIMD, or 0010 deployment checks")
     args = parser.parse_args()
     label = "native-build-e2e" if args.suite == "all" else f"native-build-e2e-{args.suite}"
     with run_timing.run(label), tempfile.TemporaryDirectory() as directory:
