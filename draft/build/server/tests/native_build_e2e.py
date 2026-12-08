@@ -79,6 +79,50 @@ def limit_file_size():
     resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_LIMIT, FILE_LIMIT))
 
 
+def check_stdlib_write_progress(client, directory, stdlib):
+    body = r"""{
+        let options = record::stdlib::OpenOptions {
+            access: constant::stdlib::FileAccess::WriteOnly,
+            creation: constant::stdlib::FileCreation::OpenExisting,
+            truncate: false, append: true,
+        };
+        let mut file = match stdlib::io::open(b"limited-append", options) {
+            Ok(file) => file,
+            Err(_) => return 1,
+        };
+        match stdlib::io::write_all(&mut file, b"\x00\xffXY") {
+            Ok(()) => return 2,
+            Err(progress) => {
+                match progress.cause {
+                    constant::stdlib::IoError::Other => (),
+                    _ => return 3,
+                }
+                if progress.transferred != 2u64 { return 4; }
+            }
+        }
+        0
+    }"""
+    program = publish_package(client.call, "stdlib_write_progress", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    initial = b"p" * (FILE_LIMIT - 2)
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        level = "O3" if optimize else "O0"
+        work = Path(directory, f"stdlib-write-progress-{level}")
+        work.mkdir()
+        destination = work / "limited-append"
+        destination.write_bytes(initial)
+        # RLIMIT_FSIZE allows a two-byte short write. Retrying at the
+        # limit fails with EFBIG, mapped to Other by the public Linux API.
+        subprocess.run([built["artifact"]], cwd=work, preexec_fn=limit_file_size,
+                       check=True, timeout=10)
+        assert destination.read_bytes() == initial + b"\x00\xff", level
+
+
 def check_calculator(artifact):
     corpus = runpy.run_path(str(CLI_CASES))
     cases = [case for case in corpus["CASES"] if case.program == "calculator"]
@@ -1359,6 +1403,76 @@ def check_independent_worker(revised_syscalls, directory):
             subprocess.run([artifact], check=True, timeout=10)
 
 
+def check_stdlib_seek_edit(client, directory, stdlib):
+    body = r"""{
+        let options = record::stdlib::OpenOptions {
+            access: constant::stdlib::FileAccess::ReadWrite,
+            creation: constant::stdlib::FileCreation::OpenExisting,
+            truncate: false, append: false,
+        };
+        let mut file = match stdlib::io::open(b"seek-edit", options) {
+            Ok(file) => file,
+            Err(_) => return 1,
+        };
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(3i64)) {
+            Ok(5u64) => (),
+            _ => return 2,
+        }
+        let mut buffer = [165u8; 5];
+        match stdlib::io::read(&mut file, &mut buffer) {
+            Ok(constant::stdlib::ReadOutcome::Eof) => (),
+            _ => return 3,
+        }
+        if buffer[0usize] != 165u8 || buffer[1usize] != 165u8 || buffer[2usize] != 165u8
+            || buffer[3usize] != 165u8 || buffer[4usize] != 165u8 { return 4; }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Current(0i64)) {
+            Ok(5u64) => (),
+            _ => return 5,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(0i64)) {
+            Ok(2u64) => (),
+            _ => return 6,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Start(5u64)) {
+            Ok(5u64) => (),
+            _ => return 7,
+        }
+        match stdlib::io::write(&mut file, b"\xff") {
+            Ok(1u64) => (),
+            _ => return 8,
+        }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::End(-4i64)) {
+            Ok(2u64) => (),
+            _ => return 9,
+        }
+        match stdlib::io::read(&mut file, &mut buffer) {
+            Ok(constant::stdlib::ReadOutcome::Bytes(4u64)) => (),
+            _ => return 10,
+        }
+        if buffer[0usize] != 0u8 || buffer[1usize] != 0u8 || buffer[2usize] != 0u8
+            || buffer[3usize] != 255u8 || buffer[4usize] != 165u8 { return 11; }
+        match stdlib::io::seek(&mut file, constant::stdlib::SeekFrom::Current(0i64)) {
+            Ok(6u64) => 0,
+            _ => 12,
+        }
+    }"""
+    program = publish_package(client.call, "stdlib_seek_edit", {"stdlib": stdlib}, [
+        *export("main", "() -> ExitStatus", body),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+    for optimize in (False, True):
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+        })
+        level = "O3" if optimize else "O0"
+        work = Path(directory, f"stdlib-seek-edit-{level}")
+        work.mkdir()
+        destination = work / "seek-edit"
+        destination.write_bytes(b"AB")
+        subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+        assert destination.read_bytes() == b"AB\x00\x00\x00\xff", level
+
+
 def check_syscall_words(artifact, exports, directory):
     source = Path(directory, "syscall-words.rs")
     source.write_text(f"""
@@ -1398,6 +1512,43 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
+READ_EXACT_PROGRESS = """{
+    let options = record::stdlib::OpenOptions {
+        access: constant::stdlib::FileAccess::ReadOnly,
+        creation: constant::stdlib::FileCreation::OpenExisting,
+        truncate: false, append: false,
+    };
+    let mut file = match stdlib::io::open(b"short-read", options) {
+        Ok(file) => file,
+        Err(_) => return 1,
+    };
+    let mut buffer = [165u8; 6];
+    match stdlib::io::read_exact(&mut file, &mut buffer[1usize..5usize]) {
+        Err(progress) => {
+            match progress.cause {
+                constant::stdlib::IoError::UnexpectedEof => (),
+                _ => return 2,
+            }
+            if progress.transferred != 2u64 { return 3; }
+        }
+        Ok(()) => return 4,
+    }
+    match stdlib::io::read(&mut file, &mut buffer[1usize..1usize]) {
+        Ok(constant::stdlib::ReadOutcome::EmptyRequest) => (),
+        _ => return 5,
+    }
+    match stdlib::io::read(&mut file, &mut buffer[3usize..5usize]) {
+        Ok(constant::stdlib::ReadOutcome::Eof) => (),
+        _ => return 6,
+    }
+    if buffer[0usize] != 165u8 || buffer[1usize] != 0u8 || buffer[2usize] != 255u8
+        || buffer[3usize] != 165u8 || buffer[4usize] != 165u8 || buffer[5usize] != 165u8 {
+        return 7;
+    }
+    0
+}"""
+
+
 def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_types):
     (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
 
@@ -1429,7 +1580,11 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
         body = body.replace("OpenOptions {", "record::stdlib::OpenOptions {")
-    for version, (arms, succeeds) in enumerate(cases, 1):
+    consumers = [(body.replace("CLOSE_ARMS", arms), succeeds, (False,)) for arms, succeeds in cases]
+    if scoped_types:
+        (work / "short-read").write_bytes(b"\x00\xff")
+        consumers.append((READ_EXACT_PROGRESS, True, (False, True)))
+    for version, (source, succeeds, optimizations) in enumerate(consumers, 1):
         workspace = client.call("create_package", {"name": name, "language_version": edition})
         operations = [
             {"op": "set_version", "version": str(version), "expected_version": None},
@@ -1437,7 +1592,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
              "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-             "canonical_body": body.replace("CLOSE_ARMS", arms), "provided_contract": local("plain")},
+             "canonical_body": source, "provided_contract": local("plain")},
             {"op": "put_interface", "id": "api", "name": "main", "public_contract": local("plain")},
             {"op": "bind", "interface": local("api"), "implementation": local("main"),
              "expected_implementation": None},
@@ -1445,13 +1600,14 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
         ]
         applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
         committed = client.call("commit_workspace", scope(applied))
-        built = client.call("build_package", {
-            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-        }, succeeds=succeeds)
-        if succeeds:
-            subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
-        else:
-            assert "use of moved value" in json.dumps(built), built
+        for optimize in optimizations:
+            built = client.call("build_package", {
+                "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            }, succeeds=succeeds)
+            if succeeds:
+                subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+            else:
+                assert "use of moved value" in json.dumps(built), built
 
 
 def check_linux_io_constants(client):
@@ -2349,11 +2505,13 @@ def exercise(executable, directory, qemu=None, suite="all"):
             else:
                 assert execute(artifact) == (0, b"")
         run_timing.scenario(check_byte_prefix, client)
+        run_timing.scenario(check_stdlib_seek_edit, client, directory, stdlib_catalog)
         run_timing.scenario(check_byte_join, client, stdlib_catalog)
         run_timing.scenario(check_decimal, client, directory)
         run_timing.scenario(check_owned_utf8, client, directory)
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
+        run_timing.scenario(check_stdlib_write_progress, client, directory, stdlib_catalog)
         if suite == "all":
             run_timing.scenario(check_simd, client, directory, capture, qemu)
         run_timing.scenario(check_errno_message, client)
