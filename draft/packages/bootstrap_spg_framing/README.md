@@ -230,6 +230,16 @@ arrays and compares it with the pinned version's binding hash. This
 profile covers portable and Linux x86-64 structure bindings and requires
 every binding row to name that selected version.
 
+The catalog also authenticates the released stdlib constants and
+contract rules. The same check is available as
+`reader stdlib-records PACKAGE SNAPSHOT`. It reuses the constant identity
+check for the copyable enums in stdlib 0.9.41 and recomputes the v1
+identity of each expression ensures, labeled error guard, and error
+declaration. The reader pins the SHA-256 of each committed canonical
+index, then checks every record digest and offset against that index.
+Changing a row and recomputing its identity, frame digest, and index
+cannot replace the release pins.
+
 A silent status 0 reports that these checks passed. Status 1 reports an
 unsupported profile or a mismatch, and status 2 reports a missing or
 unreadable input. Full dependency closure still requires authenticating the
@@ -296,3 +306,9 @@ function bindings and four structure bindings. It independently
 re-encodes all four structure records and checks their original frame
 digests. A changed structure binding is rejected with a recomputed frame
 digest and index, including when the version record is also rehashed.
+
+
+The stdlib record regression independently encodes the five released
+constants and 31 rules and matches every frame digest and saved index.
+It rejects a modified enum and a modified rule after their identities,
+frame digests, and indexes have been recomputed.

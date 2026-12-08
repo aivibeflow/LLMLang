@@ -846,6 +846,98 @@ def check_stdlib_bindings(artifact, expected, work):
     run_case(artifact, "rehashed version cannot replace the pinned binding identity", b"", 1, args=args)
 
 
+def stdlib_constant_record(name, variants):
+    items = []
+    encoded = []
+    for variant in variants:
+        member = protobuf_field(1, variant["name"].encode("utf-8"))
+        payload = variant.get("payload", [])
+        if payload:
+            tags = {"I64": 5, "U64": 9}
+            member += protobuf_field(2, bytes(tags[tag] for tag in payload))
+        encoded.append(protobuf_field(2, member))
+        items.append({"name": variant["name"], "payload": payload})
+    declaration = {"copy_policy": "copyable", "kind": "enum", "variants": items}
+    material = json.dumps([name, declaration], separators=(",", ":")).encode("utf-8")
+    key = hashlib.sha256(b"llmlang-constant/v1\0" + material).hexdigest()
+    row = {"canonical_declaration": declaration, "constant_hash": key, "name": name}
+    raw = protobuf_field(2, key.encode("ascii")) + protobuf_field(3, name.encode("utf-8"))
+    raw += protobuf_field(5, protobuf_field(2, b"".join(encoded)))
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def stdlib_rule_record(contract, kind, error, expression):
+    body = {"kind": kind}
+    if error is not None:
+        body["error_label"] = error
+    if expression is not None:
+        body["predicate"] = expression
+    rule = canonical_row_digest("llmlang-server-rule-v1", body).hex()
+    key = f"{contract}:{rule}"
+    row = {"contract_hash": contract, **body, "rule_hash": rule}
+    raw = b"".join(protobuf_field(tag, value.encode("utf-8")) for tag, value in
+                   ((2, contract), (3, rule), (4, kind)))
+    if error is not None:
+        raw += protobuf_field(5, error.encode("utf-8"))
+    if expression is not None:
+        raw += protobuf_field(6, protobuf_field(2, expression.encode("utf-8")))
+    return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
+
+
+def check_stdlib_records(artifact, expected, work):
+    package = PACKAGES / "stdlib"
+    run_case(artifact, "pinned stdlib records", b"", 0, args=("stdlib-records", package, expected))
+    run_case(artifact, "wrong requested stdlib record snapshot", b"", 1,
+             args=("stdlib-records", package, "0" * 64))
+    run_case(artifact, "missing requested stdlib record snapshot", b"", 1,
+             args=("stdlib-records", package))
+
+    consts = json.loads((package / "constants.json").read_bytes())
+    rules = json.loads((package / "contract_rules.json").read_bytes())
+    constant_frames = {}
+    rule_frames = {}
+    assert len(consts) == 5 and len(rules) == 31
+    for row in consts:
+        key, encoded = stdlib_constant_record(row["name"], row["canonicalDeclaration"]["enumeration"]["variants"])
+        assert key == row["constantHash"]
+        constant_frames[key] = encoded
+    for row in rules:
+        key, encoded = stdlib_rule_record(row["contractHash"], row["kind"], row.get("errorLabel"),
+                                         row.get("predicate", {}).get("expression"))
+        assert key == f'{row["contractHash"]}:{row["ruleHash"]}'
+        rule_frames[key] = encoded
+    for table, records in (("constants", constant_frames), ("contract_rules", rule_frames)):
+        saved = frames((package / f"{table}.dump").read_bytes())
+        assert [records[key][8:40] for key in sorted(records)] == [frame[8:40] for frame in saved]
+        assert index_bytes(projected_index(saved)) == (package / f"{table}.index.json").read_bytes()
+        for key, saved_frame in zip(sorted(records), saved, strict=True):
+            records[key] = saved_frame
+
+    changed_constant = work / "stdlib-constant-change"
+    shutil.copytree(package, changed_constant)
+    old = next(row for row in consts if row["name"] == "stdlib.FileAccess")
+    variants = old["canonicalDeclaration"]["enumeration"]["variants"]
+    key, encoded = stdlib_constant_record(old["name"], [{"name": "OpenReadOnly"}, *variants[1:]])
+    assert key != old["constantHash"]
+    del constant_frames[old["constantHash"]]
+    constant_frames[key] = encoded
+    replace_table(changed_constant, "constants", [constant_frames[key] for key in sorted(constant_frames)])
+    run_case(artifact, "new enum identity with a matching frame digest and index", b"", 1,
+             args=("stdlib-records", changed_constant, expected))
+
+    changed_rule = work / "stdlib-rule-change"
+    shutil.copytree(package, changed_rule)
+    old = next(row for row in rules if row["predicate"] == {"expression": "result == value - other"})
+    key, encoded = stdlib_rule_record(old["contractHash"], old["kind"], None, "result == value + other")
+    old_key = f'{old["contractHash"]}:{old["ruleHash"]}'
+    assert key != old_key and key not in rule_frames
+    del rule_frames[old_key]
+    rule_frames[key] = encoded
+    replace_table(changed_rule, "contract_rules", [rule_frames[key] for key in sorted(rule_frames)])
+    run_case(artifact, "new rule identity with a matching frame digest and index", b"", 1,
+             args=("stdlib-records", changed_rule, expected))
+
+
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
     names = ("builtin", "syscalls", "stdlib")
@@ -921,6 +1013,12 @@ def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
         shutil.copyfile(work / "stdlib-bindings" / f"structure_bindings.{suffix}",
                         bundle / "stdlib" / f"structure_bindings.{suffix}")
     run_case(artifact, "valid catalog with changed stdlib binding", b"", 1, args=args)
+    for suffix in ("dump", "index.json"):
+        shutil.copyfile(PACKAGES / "stdlib" / f"structure_bindings.{suffix}",
+                        bundle / "stdlib" / f"structure_bindings.{suffix}")
+        shutil.copyfile(work / "stdlib-rule-change" / f"contract_rules.{suffix}",
+                        bundle / "stdlib" / f"contract_rules.{suffix}")
+    run_case(artifact, "valid catalog with changed stdlib rule", b"", 1, args=args)
 
 
 def main():
@@ -951,6 +1049,7 @@ def main():
                 check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
                 check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
                 check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
+                check_stdlib_records(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
