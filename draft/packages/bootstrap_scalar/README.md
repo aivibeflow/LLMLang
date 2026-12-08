@@ -750,6 +750,37 @@ shared append implementation. The producer checker and lowerer still
 need an authenticated way to admit their own canonical rows. The
 measured cycle retains those three compiler-owned Stage 0 inputs.
 
+## Regenerate the full row dispatcher
+
+Package version 22 admits the unchanged canonical row dispatcher
+through the LLMLang producer. Its full launcher projection emits
+the shared append implementation and retains the exact dispatcher
+calls. The legacy Stage 0 modes continue to use their existing row
+projection path.
+
+| Compiler-owned inputs | Previous cycle | This cycle |
+| --- | --- | --- |
+| Full row dispatcher and shared append implementation | Stage 0 | Regenerated in both passes |
+| Active producer checker and lowerer | 2 Stage 0-only | 2 Stage 0-only |
+| Total Stage 0-only compiler modules | 3 | 2 |
+
+The same producer admits the exact archived v21 checker row and
+reproduces its previous Rust bytes. A separate probe links that
+regenerated checker to the active lowerer and exercises the archived
+checker’s admissions. Both producer passes continue to use the active
+checker. The test also supplies the active checker row to the portable
+producer and requires rejection. Its frame fits the portable transport.
+
+The active checker’s admission table contains exact implementation
+identities, and the active lowerer embeds exact admitted bodies.
+An attempt to put either active function’s own identity or body
+directly into these tables would change the identity being admitted.
+The remaining cycle needs an authenticated target handoff rooted
+outside those implementation bodies, plus a lowering rule for active
+checker and lowerer rows. The larger lowerer row also requires the
+reader’s separate transport work. The measured run still carries both
+active modules from Stage 0.
+
 ## Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.

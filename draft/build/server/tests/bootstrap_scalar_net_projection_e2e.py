@@ -1,19 +1,22 @@
 """Regenerate the launcher entry and the portable projector dependency group."""
 
 import argparse
+import io
 import json
 import os
 from pathlib import Path
 import runpy
 import subprocess
+import tarfile
 import tempfile
 
 from bootstrap_scalar_call_projection_e2e import corrupt_hash, field_spans
 from bootstrap_scalar_e2e import PACKAGES, kernel, run_rust
 from bootstrap_scalar_lsc_e2e import EXAMPLES
+from bootstrap_scalar_own_guard_e2e import rows
 from bootstrap_scalar_own_launch_e2e import compiler_inputs
 from bootstrap_scalar_own_validator_e2e import observe_functions
-from bootstrap_scalar_recursive_emitter_e2e import compile_rust, digest
+from bootstrap_scalar_recursive_emitter_e2e import compile_rust, digest, pins
 from bootstrap_scalar_recursive_entry_e2e import TRANSPORT, missing_entry_control, prepare_producer, runtime_source
 from bootstrap_scalar_recursive_launcher_e2e import RUNTIME, extract_parent, first_generation
 from bootstrap_scalar_recursive_validator_e2e import run_cases
@@ -43,7 +46,14 @@ PARENT_PROJECTOR_RUST_SHA256 = {
     "project_call": "8e9541a4763d7bd939d17ccdd263fce40c754884b36412a79fe255a6666f8590",
     "parse_caller": "d38994b18dfb276fbd8afa63995b0c8b7048899e3afdfeb320b4b1a1a1f82d46",
 }
-PARENT_RUST_SHA256 = {**PARENT_SCANNER_RUST_SHA256, **PARENT_PROJECTOR_RUST_SHA256}
+ROW_PARENT_COMMIT = "77c234a5bfedbaeb95de3520bf6735f345b2eb0a"
+ROW_RUST_SHA256 = "875a6d0e902857b3ee930c368c05bd8c5040c197b51f4b89a28d0fb5a0300123"
+ARCHIVED_CHECKER = "f44536836c8f7fc68d4860771312e6db07f6774a4ddd5e5a5dcd391b0caefaae"
+ARCHIVED_CHECKER_ROW_SHA256 = "eeda79af1c7a9ecccbe556d35cf92a91aa38849b0e2b4cf1172813d30882857e"
+ARCHIVED_CHECKER_RUST_SHA256 = "71a2f0eabfc0188fc4481bea145a1fc80f4aa0cc788c20b3149f46691fbbc390"
+PARENT_RUST_SHA256 = {
+    **PARENT_SCANNER_RUST_SHA256, **PARENT_PROJECTOR_RUST_SHA256, "row_projector": ROW_RUST_SHA256,
+}
 PORTABLE = ("field_end", "emitter_projector", *PARENT_RUST_SHA256)
 REGENERATED = ("command_main", *PORTABLE)
 
@@ -85,6 +95,43 @@ def portable_requests(observer, receipt):
         ("field-end-wrong-contract", wrong_contract, observed["field_end"], 1),
         ("emitter-projector-altered-source", argv["emitter_projector"],
          emitter[:body.start] + altered + emitter[body.stop:], 1),
+    ]
+
+
+def checker_requests(work, client, observer, receipt):
+    archive = subprocess.check_output(
+        ["git", "archive", ROW_PARENT_COMMIT, "draft/packages/bootstrap_scalar"],
+        cwd=PACKAGES.parent.parent,
+    )
+    directory = work / "checker-parent"
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
+        source.extractall(directory, filter="data")
+    previous_package = directory / "draft/packages/bootstrap_scalar"
+    previous_rows = json.loads((previous_package / "functions.json").read_text())
+    archived, = (row for row in previous_rows if row["implHash"] == ARCHIVED_CHECKER)
+    current = receipt["levels"]["O0"]["entry_producer_stage0_inputs"]["project_command_entry"]["implementation"]
+    current_rows = rows(client, receipt["seed_snapshot"], "functions")
+    archived_pins = pins(archived)
+    active_pins = pins(current_rows[current])
+    historical = observe_functions(observer, previous_package, {"checker": archived_pins})["checker"]
+    active = observe_functions(observer, PACKAGES / "bootstrap_scalar", {"checker": active_pins})["checker"]
+    assert digest(historical) == ARCHIVED_CHECKER_ROW_SHA256
+    assert len(historical) <= 16384 and len(active) <= 16384
+    links = tuple(receipt["dependencies"][name] for name in ("builtin", "stdlib"))
+    old_argv = ("project-launcher-projector", *archived_pins, *links)
+    active_argv = ("project-launcher-projector", *active_pins, *links)
+    call = field_spans(historical)[1]
+    mutated = historical.index(b"if !supported", call.start, call.stop) + len(b"if ")
+    altered = historical[:mutated] + b" " + historical[mutated + 1:]
+    assert historical[mutated:mutated + 1] == b"!"
+    receipt["archived_checker_reference"] = {
+        "commit": ROW_PARENT_COMMIT, "implementation": ARCHIVED_CHECKER,
+        "framed_row_sha256": digest(historical), "rust_sha256": ARCHIVED_CHECKER_RUST_SHA256,
+    }
+    return [
+        ("archived-checker", old_argv, historical, 0),
+        ("archived-checker-altered-body", old_argv, altered, 1),
+        ("active-checker-unadmitted", active_argv, active, 1),
     ]
 
 
@@ -147,6 +194,26 @@ def run_scanner_probe(work, level, generation, replacements):
             "executed_elf_sha256": digest(binary.read_bytes()), "exit_status": proc.returncode}
 
 
+def run_archived_checker(work, level, generation, modules, entry_requests, expected):
+    source = work / f"archived-checker-O{level}-{generation}.rs"
+    binary = source.with_suffix("")
+    source.write_bytes(b"\n".join([*modules, TRANSPORT]))
+    compile_rust(source, binary, level)
+    cases = [
+        (name, argv, data, 1 if name == "row_projector" else status)
+        for name, argv, data, status in entry_requests
+        if name in ("canonical-entry", "entry-bad-snapshot", "row_projector")
+    ]
+    actual = run_cases(binary, cases, cwd=work)
+    assert actual == {"canonical-entry": expected, "entry-bad-snapshot": b"", "row_projector": b""}
+    return {
+        "assembled_rust_sha256": digest(source.read_bytes()),
+        "executed_elf_sha256": digest(binary.read_bytes()),
+        "cases": {name: {"status": status, "stdout_sha256": digest(actual[name])}
+                  for name, _argv, _data, status in cases},
+    }
+
+
 def measure(work, prepared, entry_requests, requests, receipt):
     isolated = work / "seed-free"
     isolated.mkdir()
@@ -166,7 +233,7 @@ def measure(work, prepared, entry_requests, requests, receipt):
             assert expected[name] == stage0[name]["rust_sha256"]
             discarded.unlink()
         assert all(expected[name] == prior for name, prior in PARENT_RUST_SHA256.items()), expected
-        assert set(initial["source_modules"]) == {"row_projector"}
+        assert not initial["source_modules"]
 
         shared = initial["entry_producer"].pop("field_end")
         assert digest(shared) == expected["field_end"]
@@ -196,6 +263,7 @@ def measure(work, prepared, entry_requests, requests, receipt):
             for name in REGENERATED:
                 case = "canonical-entry" if name == "command_main" else name
                 assert digest(produced[case]) == expected[name], (label, name)
+            assert digest(produced["archived-checker"]) == ARCHIVED_CHECKER_RUST_SHA256
             replacements = {"command_main": produced["canonical-entry"],
                             **{name: produced[name] for name in PORTABLE}}
             assert all(not (isolated / f"discarded-{label}-{name}.rs").exists() for name in REGENERATED)
@@ -210,7 +278,8 @@ def measure(work, prepared, entry_requests, requests, receipt):
                 )
                 symbols = {name: name for name in PARENT_RUST_SHA256}
                 symbols.update({"emitter_projector": "lower_emitter",
-                                "validator_emitter": "validator_emit", "frame_emitter": "frame_emit"})
+                                "validator_emitter": "validator_emit", "frame_emitter": "frame_emit",
+                                "row_projector": "project_row"})
                 for name, symbol in symbols.items():
                     remaining = {key: data for key, data in replacements.items() if key != name}
                     controls[f"launcher_without_{name}"] = missing_symbol_control(
@@ -251,6 +320,7 @@ def measure(work, prepared, entry_requests, requests, receipt):
                     },
                     "outputs": {name: {"rust_sha256": digest(data), "producer_elf_sha256": producer_hash}
                                 for name, data in replacements.items()},
+                    "archived_checker_rust_sha256": digest(produced["archived-checker"]),
                     "cases": {name: {"status": status, "argv": argv, "stdin_sha256": digest(data),
                                       "stdout_sha256": digest(produced[name])}
                               for name, argv, data, status in entry_requests},
@@ -266,6 +336,18 @@ def measure(work, prepared, entry_requests, requests, receipt):
                     "matched_compiler_frames": len(initial["frames"]),
                 },
             })
+            passes[-1]["archived_checker_probe"] = {
+                **run_archived_checker(
+                    isolated, level, generation,
+                    (produced["archived-checker"], producer_bootstrap["lower_command_entry"], shared),
+                    entry_requests, produced["canonical-entry"],
+                ),
+                "archived_checker": {"origin": f"producer_pass_{generation}",
+                                     "producer_elf_sha256": producer_hash,
+                                     "rust_sha256": ARCHIVED_CHECKER_RUST_SHA256},
+                "lower_command_entry": producer_dependencies["lower_command_entry"],
+                "field_end": passes[-1]["producer"]["compiler_owned_inputs"]["field_end"],
+            }
             shared = replacements["field_end"]
             field_producer = producer_hash
             producer.unlink()
@@ -277,14 +359,14 @@ def measure(work, prepared, entry_requests, requests, receipt):
             "discarded_stage0_launcher_rust": expected,
             "negative_link_controls": controls,
             "stage0_only_compiler_modules": {
-                "before": {"launcher": 11, "producer_only": 2, "total": 13},
+                "before": {"launcher": 1, "producer_only": 2, "total": 3},
                 "after": {"launcher": len(initial["source_modules"]), "producer_only": len(producer_bootstrap),
                           "total": len(initial["source_modules"]) + len(producer_bootstrap)},
             },
             "host_producer_transport_sha256": digest(TRANSPORT),
             "passes": passes,
         })
-        print(f"{label}: 13→3 Stage 0-only compiler modules, {len(controls)} missing-module controls, "
+        print(f"{label}: 3→2 Stage 0-only compiler modules, {len(controls)} missing-module controls, "
               f"{len(entry_requests)} producer cases and {len(requests)} launcher projections per pass, "
               f"{len(initial['frames'])} compiler frames matched", flush=True)
 
@@ -322,7 +404,7 @@ def main():
                     client, observer, packages, parent, prior["snapshot_id"], prepared, receipt,
                 )
                 portable = portable_requests(observer, receipt)
-                entry_requests += portable
+                entry_requests += portable + checker_requests(work, client, observer, receipt)
                 validator_projectors = {
                     "token", "quoted", "read_i32", "validator_emitter", "frame_emitter",
                     "parse_guard", "project_offset", "project_read", "link_helper", "name_source",
@@ -330,14 +412,14 @@ def main():
                 validator_requests = [
                     (name, ("project-validator-projector", *argv[1:]), framed,
                      0 if name in validator_projectors else 1)
-                    for name, argv, framed, _status in portable if name in PARENT_RUST_SHA256
+                    for name, argv, framed, _status in portable if name in PARENT_RUST_SHA256 and name != "row_projector"
                 ]
-                assert len(validator_requests) == len(PARENT_RUST_SHA256)
+                assert len(validator_requests) == len(PARENT_RUST_SHA256) - 1
                 for level, initial in prepared.items():
                     legacy = run_cases(initial["seed"], validator_requests)
                     assert legacy == {
                         name: initial["source_modules"][name] if name in validator_projectors else b""
-                        for name in PARENT_RUST_SHA256
+                        for name in PARENT_RUST_SHA256 if name != "row_projector"
                     }
                     receipt["levels"][f"O{level}"]["validator_projector_compatibility"] = {
                         name: {"argv": argv, "stdin_sha256": digest(framed), "status": status,
