@@ -3490,7 +3490,8 @@ def main():
     parser.add_argument("executable", type=Path)
     args = parser.parse_args()
     with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
-        root = Path(directory)
+        root = Path(directory) / "suite"
+        root.mkdir(mode=0o700)
         try:
             exercise(args.executable.resolve(), root)
         finally:
