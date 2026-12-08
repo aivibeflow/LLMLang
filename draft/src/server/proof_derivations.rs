@@ -17,6 +17,12 @@ impl<T> Default for Derivations<T> {
 
 impl<T> Derivations<T> {
     pub fn get(&self, key: &str) -> Option<Arc<T>> {
+        let hit = self.lookup(key);
+        super::cache_stats::generation(hit.is_some());
+        hit
+    }
+
+    fn lookup(&self, key: &str) -> Option<Arc<T>> {
         let mut entries = self.0.lock().ok()?;
         let index = entries.iter().position(|(stored, _)| stored == key)?;
         let entry = entries.remove(index)?;

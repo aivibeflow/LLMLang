@@ -4,6 +4,8 @@ mod boogie_lower;
 mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
+mod boolean_certificates;
+mod cache_stats;
 mod c_abi;
 mod c_string_proof;
 mod contract_frontend;
@@ -2093,6 +2095,7 @@ impl Server {
     }
 
     fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
+        let stats = cache_stats::Scope::start();
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
         let mut report = self.backend("verify", program, &package, None)?;
@@ -2136,7 +2139,9 @@ impl Server {
             }
         }
         let failures = verification_report::failures(&package, &report["report"])?;
+        let cache_stats = stats.report(&report["report"]);
         Ok(json!({
+            "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
             "report": report,
@@ -2246,7 +2251,7 @@ impl Server {
         // A stale journal is safe to replay after state and package publication.
         let _ = self.storage.clear_pending();
         Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
-            "revision": args.expected_revision}))
+            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]}))
     }
 
     fn package_path(&self, program: &Program) -> Result<PathBuf> {

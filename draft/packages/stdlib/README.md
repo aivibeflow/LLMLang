@@ -49,7 +49,7 @@ verified contract gives `Some(result)` for a representable result and
 `stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
 The verified `U64` result includes the magnitude of the minimum `I64`.
 
-Binding version `0.9.40` includes the synchronous file and standard-stream backend for hosted
+Binding version `0.9.41` includes the synchronous file and standard-stream backend for hosted
 Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
 Import the Linux backend dependencies before importing this package. The
 backend calls Linux syscall interfaces, uses ABI constants from the
@@ -104,7 +104,7 @@ left by that empty step. It replaces `builtin::next`.
 
 The [earlier source publisher](../../build/server/stdlib_io_packages.py)
 records the authoring workflow for binding version `0.9.21`. Binding version
-`0.9.40` retains the implementations and pins `syscalls` binding version
+`0.9.41` retains the implementations and pins `syscalls` binding version
 `39`. Publication metadata records the actual verification run, so two
 publications can have different snapshot identifiers. Superseded snapshots
 remain recoverable from Git history.

@@ -88,6 +88,26 @@ python3 -B draft/build/server/tests/verification_certificate_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Shipped propositional certificates
+
+The sequence verifier also publishes a bounded native certificate for a
+freshly lowered query containing only supported Boolean declarations and
+assertions. The payload binds the exact query digest and contains one
+witness byte per valuation, indexing an assertion that is false for
+that valuation. The checker validates the digest, complete coverage and
+each assertion witness before caching or publishing the proof. Other
+queries continue on their ordinary routes; the propositional checker
+does not trust an imported run row.
+
+The shipped `stdlib` dump contains these certificates for iterator
+checks. Validate the archived bytes against the current source and
+check regeneration and local replay through MCP with:
+
+```sh
+python3 -B draft/build/server/tests/package_certificates_target.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation
@@ -265,6 +285,29 @@ Workspaces persist across restart. `commit_workspace` verifies the exact
 revision again. A successful commit writes a source-backed package with
 per-table debug ProtoJSON to
 `<state-dir>/packages/<package-name>/<binding-version>`.
+
+Both workspace operations return a `cache_stats` object for this
+verification, with the same keys even when all counts are zero:
+
+```json
+{
+  "generation": {"hits": 3, "misses": 0},
+  "verdicts": {"hits": 1, "misses": 0},
+  "certificates": {"generated": 0, "replayed": 0}
+}
+```
+
+Generation counts lookups of prepared plans, projections and queries.
+Verdicts count configured proof-cache lookups: a hit means the current
+checker path accepted a cached result, possibly a reusable part of a
+Boogie receipt; a miss means no applicable result at that lookup.
+Cache-disabled paths do not count as misses. These are entry lookups, not
+numbers of functions, obligations or solver invocations. Certificate
+counts describe checked evidence reported as newly generated or replayed,
+not raw imports, lookup attempts, or failures. On a rejected commit that
+returns verification evidence, the same object is at
+`verification.cache_stats`. These counters are response diagnostics and
+are not added to package history or carried to the next request.
 
 Each function row points to its canonical signature text in the
 `function_signatures` table. The server stages shared signature rows in the

@@ -41,18 +41,32 @@ def check_scalar_verification_reuse(executable, root):
         with server(executable, root / "preview-first") as client:
             edit = author(client, "preview_first")
             before = generations(journal, "Boogie function obligations")
-            report = client.call("verify_workspace", scope(edit))["report"]
-            assert report["ok"] and count() == 1, report
+            tools = {tool["name"]: tool for tool in client.request("tools/list")["tools"]}
+            verify_schema = tools["verify_workspace"]["outputSchema"]
+            commit_schema = tools["commit_workspace"]["outputSchema"]
+            assert verify_schema["properties"]["cache_stats"] == commit_schema["properties"]["cache_stats"]
+            assert all("cache_stats" in schema["required"] for schema in (verify_schema, commit_schema))
+            preview = client.call("verify_workspace", scope(edit))
+            assert preview["report"]["ok"] and count() == 1, preview
+            cold = preview["cache_stats"]
+            assert cold["generation"]["misses"] > 0 and cold["verdicts"]["misses"] > 0, cold
+            assert cold["verdicts"]["hits"] == 0, cold
+            assert cold["certificates"] == {"generated": 0, "replayed": 0}, cold
             assert generations(journal, "Boogie function obligations") == before + 2
             generated = generations(journal)
             commit = client.call("commit_workspace", scope(edit))
             assert count() == 1, "commit repeated proof search after preview"
             assert generations(journal) == generated, "commit regenerated obligations after preview"
+            warm = commit["cache_stats"]
+            assert warm["generation"]["hits"] > 0 and warm["generation"]["misses"] == 0, warm
+            assert warm["verdicts"]["hits"] > 0 and warm["verdicts"]["misses"] == 0, warm
+            assert warm["certificates"] == cold["certificates"], warm
 
             before = generations(journal, "Boogie function obligations")
             changed = author(client, "changed_body", result=41)
             rejected = client.call("commit_workspace", scope(changed), succeeds=False)
             assert rejected["code"] == "VerificationFailed" and count() == 2, rejected
+            assert rejected["verification"]["cache_stats"]["verdicts"]["misses"] > 0, rejected
             assert generations(journal, "Boogie function obligations") == before + 2
 
             before = generations(journal, "Boogie function obligations")

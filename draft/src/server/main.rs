@@ -346,6 +346,16 @@ fn string() -> Value {
     json!({"type": "string", "minLength": 1})
 }
 
+fn cache_stats_schema() -> Value {
+    let count = || json!({"type": "integer", "minimum": 0});
+    let lookups = || record(&[("hits", count()), ("misses", count())], &[], false);
+    record(&[
+        ("generation", lookups()),
+        ("verdicts", lookups()),
+        ("certificates", record(&[("generated", count()), ("replayed", count())], &[], false)),
+    ], &[], false)
+}
+
 fn revision() -> Value {
     json!({"type": "integer", "minimum": 0})
 }
@@ -827,6 +837,7 @@ fn tools() -> Vec<Value> {
                     ("workspace_id", string()),
                     ("revision", revision()),
                     ("report", object()),
+                    ("cache_stats", cache_stats_schema()),
                     ("run_ids", json!({"type": "array", "items": string()})),
                     (
                         "failures",
@@ -859,6 +870,7 @@ fn tools() -> Vec<Value> {
                     ("version", string()),
                     ("package_path", string()),
                     ("revision", revision()),
+                    ("cache_stats", cache_stats_schema()),
                 ],
                 &[],
                 true,
