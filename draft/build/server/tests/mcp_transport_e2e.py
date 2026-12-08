@@ -2,6 +2,7 @@
 
 import json
 import os
+from http.cookies import SimpleCookie
 from pathlib import Path
 import subprocess
 import sys
@@ -129,6 +130,146 @@ def check_persistent_restart(executable, state, store):
     assert (state / "state.sqlite3").exists() == (store == "sqlite")
 
 
+def check_spg_webview(executable, state):
+    packages = SERVER_DIR.parents[1] / "packages"
+    with daemon(executable, "--state-dir", state) as (mcp_url, token):
+        inspector_url = mcp_url.removesuffix("/mcp") + "/spg"
+
+        def inspection_request(arguments, *, bearer=token, cookie=None, site=None):
+            headers = {"Content-Type": "application/json"}
+            if bearer is not None:
+                headers["Authorization"] = f"Bearer {bearer}"
+            if cookie is not None:
+                headers["Cookie"] = cookie
+            if site is not None:
+                headers["Sec-Fetch-Site"] = site
+            return Request(inspector_url + "/api", data=json.dumps(arguments).encode(),
+                           headers=headers)
+
+        def inspect(arguments, **auth):
+            try:
+                with urlopen(inspection_request(arguments, **auth), timeout=15) as response:
+                    assert response.headers["Cache-Control"] == "no-store"
+                    return response.status, json.load(response)
+            except HTTPError as error:
+                with error:
+                    assert error.headers["Cache-Control"] == "no-store"
+                    return error.code, error.read()
+
+        with urlopen(inspector_url, timeout=5) as response:
+            assert response.headers.get_content_type() == "text/html"
+            assert response.headers["Content-Security-Policy"]
+
+        assert inspect({}, bearer=None)[0] == 401
+        assert inspect({}, bearer="invalid")[0] == 401
+        with urlopen(inspection_request({}), timeout=5) as response:
+            assert response.status == 200 and json.load(response) == {"packages": []}
+            cookies = SimpleCookie(response.headers["Set-Cookie"])
+        cookie, = cookies.values()
+        assert cookie.value != token
+        assert cookie["httponly"] and cookie["secure"] and cookie["samesite"] == "Strict"
+        assert cookie["path"] == "/spg/api" and int(cookie["max-age"]) == 30 * 24 * 60 * 60
+        cookie_header = f"{cookie.key}={cookie.value}"
+        assert inspect({}, bearer=None, cookie=cookie_header, site="same-origin") == (200, {"packages": []})
+        assert inspect({}, bearer="invalid", cookie=cookie_header)[0] == 401
+        assert inspect({}, bearer=None, cookie=f"{cookie.key}=invalid")[0] == 401
+        assert inspect({}, bearer=None, cookie=cookie_header, site="same-site")[0] == 401
+        mcp_request = Request(mcp_url, data=b'{}',
+                              headers={"Content-Type": "application/json", "Cookie": cookie_header})
+        try:
+            urlopen(mcp_request, timeout=5).close()
+        except HTTPError as error:
+            with error:
+                assert error.code == 401
+        else:
+            raise AssertionError("MCP accepted an inspector cookie")
+
+        with connect_http(mcp_url, token=token, timeout=15) as client:
+            def call(name, arguments):
+                result = client.call_tool(name, arguments)
+                assert not result.get("isError"), result
+                return result["structuredContent"]
+
+            call("import_package", {"path": str(packages / "builtin")})
+            imported = call("import_package", {"path": str(packages / "libm")})
+            selection = {"snapshot_id": imported["snapshot_id"]}
+            assert inspect({}) == (200, call("inspect_spg", {}))
+
+            raw = call("inspect_spg", selection)
+            assert inspect(selection) == (200, raw)
+            raw_with_links = {**selection, "include_record_graph": True}
+            view = call("inspect_spg", raw_with_links)
+            assert inspect(raw_with_links) == (200, view)
+            record_graph = view.pop("record_graph")
+            assert view == raw
+            assert inspect({**raw_with_links, "mode": "inline"})[0] == 400
+            assert inspect({**raw_with_links, "table": "functions"})[0] == 400
+            assert any(edge["relation"] == "Signature" for edge in record_graph["edges"])
+            assert any(edge["relation"] == "Obligation" for edge in record_graph["edges"])
+            interface_bindings = {
+                (edge["source"]["key"], edge["target"]["key"])
+                for edge in record_graph["edges"]
+                if edge["source"]["table"] == "bindings" and edge["relation"] == "Interface"
+            }
+            assert interface_bindings == {
+                (key, binding["interfaceHash"]) for key, binding in raw["tables"]["bindings"].items()
+            }
+
+            for name in ("syscalls", "stdlib"):
+                call("import_package", {"path": str(packages / name)})
+            calculator = call("import_package", {
+                "path": str(packages.parent / "examples" / "0003-calculator"),
+            })
+            snapshot = {"snapshot_id": calculator["snapshot_id"]}
+            calculator_raw = call("inspect_spg", snapshot)
+            assert inspect(snapshot) == (200, calculator_raw)
+            graph = calculator_raw["call_graph"]
+            names = {node["id"]: node["name"] for node in graph["nodes"]}
+            assert {node["package"]: node["package_level"] for node in graph["nodes"]} == {
+                "builtin": 0, "syscalls": 1, "stdlib": 2, "0003-calculator": 3,
+            }
+            edges = {(names[edge["caller"]], names[edge["callee"]]) for edge in graph["edges"]}
+            assert ("0003-calculator.main", "stdlib.io.write_all") in edges
+            assert ("stdlib.io.write_all", "stdlib.io.write") in edges
+            assert ("stdlib.io.write", "syscalls.write") in edges
+            assert "stdlib.io.read_exact" not in names.values()
+
+            # Use the calculator to exercise a stable cross-package call.
+            caller = next(edge["caller"] for edge in graph["edges"]
+                          if names[edge["caller"]] == "0003-calculator.main"
+                          and names[edge["callee"]] == "stdlib.io.write_all")
+            inline = {**snapshot, "mode": "inline", "table": "functions", "key": caller}
+            assert inspect(inline) == (200, call("inspect_spg", inline))
+            assert inspect({**snapshot, "mode": "unknown"})[0] == 400
+            assert inspect({**inline, "key": "missing"})[0] == 404
+
+            workspace = call("open_workspace", snapshot)
+            status, open_view = inspect({
+                "workspace_id": workspace["workspace_id"], "include_record_graph": True,
+            })
+            assert status == 200 and open_view["call_graph"] == graph
+            record_graph = open_view["record_graph"]
+            external = record_graph["dependency_records"]
+            assert external
+            for edge in record_graph["edges"]:
+                source, target = edge["source"], edge["target"]
+                assert (source["key"] in open_view["tables"][source["table"]]
+                        or source["key"] in external.get(source["table"], {}))
+                if target["key"] not in open_view["tables"][target["table"]]:
+                    dependency = external[target["table"]][target["key"]]
+                    assert dependency["package"] in {"builtin", "syscalls", "stdlib"}
+                    assert dependency["row"]
+            dependencies = external["functions"]
+            assert any(names[key] == "builtin.syscall" for key in dependencies if key in names)
+            for node in graph["nodes"]:
+                key = node["id"]
+                if node["package"] == "0003-calculator":
+                    assert key in open_view["tables"]["functions"]
+                else:
+                    assert dependencies[key]["package"] == node["package"]
+                    assert dependencies[key]["row"]["implHash"] == key
+
+
 def check_store_options(executable, root):
     def run(*args, store=None):
         env = os.environ.copy()
@@ -170,5 +311,6 @@ if __name__ == "__main__":
         exercise(executable, root / "memory")
         for store in ("json", "sqlite"):
             check_persistent_restart(executable, root / store, store)
+        check_spg_webview(executable, root / "spg")
         check_store_options(executable, root)
-    print("MCP HTTP daemon and client bridge checks passed")
+    print("MCP HTTP daemon, client bridge, and SPG webview checks passed")

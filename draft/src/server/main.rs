@@ -16,7 +16,7 @@ const SUPPORTED_VERSIONS: &[&str] = &[PROTOCOL_VERSION, "2025-06-18"];
 const USAGE: &str = "Usage: llmlang-server [--state-dir PATH]
   --state-store STORE          memory (default), json, or sqlite (env: LLMLANG_STATE_STORE)
   --state-dir PATH             Required for json and sqlite, optional for memory
-  --daemon [--listen IP:PORT]   Serve MCP over Streamable HTTP (default 127.0.0.1:8765)
+  --daemon [--listen IP:PORT]   Serve MCP at /mcp and the SPG inspector at /spg (default 127.0.0.1:8765)
   --stdio                     Serve MCP over stdin/stdout (compatibility default)
   --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state";
 
@@ -621,6 +621,95 @@ fn change_set_schema() -> Value {
     schema
 }
 
+fn spg_inspection_tool() -> Value {
+    let mut input = record(
+        &[
+            ("snapshot_id", string()),
+            ("workspace_id", string()),
+            ("mode", json!({"enum": ["raw", "inline"], "default": "raw"})),
+            ("table", string()),
+            ("key", string()),
+            ("include_record_graph", json!({"type": "boolean", "default": false})),
+        ],
+        &["snapshot_id", "workspace_id", "mode", "table", "key", "include_record_graph"],
+        false,
+    );
+    input["dependentRequired"] = json!({"key": ["table"]});
+    input["oneOf"] = json!([
+        {"not": {"anyOf": [
+            {"required": ["snapshot_id"]},
+            {"required": ["workspace_id"]},
+            {"required": ["table"]},
+        ]}},
+        {"required": ["snapshot_id"], "not": {"required": ["workspace_id"]}},
+        {"required": ["workspace_id"], "not": {"required": ["snapshot_id"]}},
+    ]);
+    let package = record(
+        &[
+            ("name", string()),
+            ("version", string()),
+            ("snapshot_id", string()),
+        ],
+        &[],
+        false,
+    );
+    let node = record(
+        &[
+            ("id", string()),
+            ("name", string()),
+            ("package", string()),
+            ("package_level", json!({"type": "integer", "minimum": 0})),
+        ],
+        &[],
+        true,
+    );
+    let edge = record(
+        &[
+            ("caller", string()),
+            ("callee", string()),
+            ("required_contract_hash", string()),
+        ],
+        &[],
+        true,
+    );
+    let call_graph = record(
+        &[
+            ("nodes", json!({"type": "array", "items": node})),
+            ("edges", json!({"type": "array", "items": edge})),
+        ],
+        &[],
+        true,
+    );
+    let inspection = record(
+        &[
+            ("name", string()),
+            ("version", nullable(string())),
+            ("revision", revision()),
+            ("manifest", json!({"type": "object"})),
+            (
+                "tables",
+                json!({"type": "object", "additionalProperties": {
+                    "type": "object", "additionalProperties": {"type": "object"}
+                }}),
+            ),
+            ("call_graph", call_graph),
+            ("record_graph", json!({"type": "object"})),
+            ("record_graph_error", string()),
+        ],
+        &["revision", "record_graph", "record_graph_error"],
+        true,
+    );
+    tool(
+        "inspect_spg",
+        "List published package snapshots or inspect the SPG tables and call graph of a snapshot or workspace. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
+        input,
+        json!({"type": "object", "oneOf": [
+            record(&[("packages", json!({"type": "array", "items": package}))], &[], false),
+            inspection,
+        ]}),
+    )
+}
+
 fn tools() -> Vec<Value> {
     let workspace = || {
         record(
@@ -697,6 +786,7 @@ fn tools() -> Vec<Value> {
                 true,
             ),
         ),
+        spg_inspection_tool(),
         tool(
             "apply_change_set",
             "Validate and apply a batch to an exact workspace revision.",

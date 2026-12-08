@@ -1,10 +1,13 @@
 use crate::{parse_message, Adapter, Session, SUPPORTED_VERSIONS};
 use axum::body::to_bytes;
-use axum::extract::{Request, State};
+use axum::extract::{FromRequest, Request, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::{routing::any, Json, Router};
-use serde_json::Value;
+use axum::{
+    routing::{any, get, post},
+    Json, Router,
+};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::env;
@@ -21,11 +24,46 @@ const VERSION: &str = "mcp-protocol-version";
 const IDLE_TIMEOUT: Duration = Duration::from_secs(60 * 60);
 const MAX_SESSIONS: usize = 1024;
 const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
+const SPG_COOKIE_MAX_AGE: u64 = 30 * 24 * 60 * 60;
 
 #[derive(Clone)]
 struct HttpState {
     service: Arc<Mutex<Service>>,
     token_digest: [u8; 32],
+    spg_cookie: SpgCookie,
+}
+
+#[derive(Clone)]
+struct SpgCookie {
+    name: String,
+    value: String,
+}
+
+impl SpgCookie {
+    fn accepts(&self, headers: &HeaderMap) -> bool {
+        if headers.get("sec-fetch-site").is_some_and(|site| site != "same-origin") {
+            return false;
+        }
+        headers
+            .get_all(header::COOKIE)
+            .iter()
+            .filter_map(|header| header.to_str().ok())
+            .flat_map(|header| header.split(';'))
+            .filter_map(|item| item.trim().split_once('='))
+            .any(|(name, value)| {
+                name == self.name && bool::from(self.value.as_bytes().ct_eq(value.as_bytes()))
+            })
+    }
+
+    fn set_header(&self) -> HeaderValue {
+        let mut value = HeaderValue::from_str(&format!(
+            "{}={}; Path=/spg/api; Max-Age={SPG_COOKIE_MAX_AGE}; HttpOnly; SameSite=Strict; Secure",
+            self.name, self.value,
+        ))
+        .expect("SPG cookie uses only ASCII characters");
+        value.set_sensitive(true);
+        value
+    }
 }
 
 struct Service {
@@ -44,6 +82,10 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
         return Err("LLMLANG_MCP_TOKEN must contain only visible ASCII characters".into());
     }
     let token_digest = Sha256::digest(token.as_bytes()).into();
+    // Derive a credential for the inspector with its own scope and lifetime in the browser.
+    let mut spg_key = Sha256::new();
+    spg_key.update(b"LLMLang SPG cookie v1\0");
+    spg_key.update(token.as_bytes());
     // Read the credential before starting threads and keep it out of toolchain subprocesses.
     env::remove_var("LLMLANG_MCP_TOKEN");
     drop(token);
@@ -55,20 +97,31 @@ pub(crate) fn serve(adapter: Adapter, address: SocketAddr) -> Result<(), String>
     runtime
         .block_on(async move {
             let listener = TcpListener::bind(address).await?;
+            let local_addr = listener.local_addr()?;
+            spg_key.update(local_addr.port().to_be_bytes());
+            let spg_cookie = SpgCookie {
+                name: format!("llmlang_spg_{}", local_addr.port()),
+                value: format!("{:x}", spg_key.finalize()),
+            };
             let mut terminate = signal(SignalKind::terminate())?;
             let mut interrupt = signal(SignalKind::interrupt())?;
             let app = Router::new()
                 .route("/mcp", any(handle))
+                .route("/spg", get(webview))
+                .route("/spg/view.js", get(webview_script))
+                .route("/spg/view.css", get(webview_styles))
+                .route("/spg/api", post(inspect_spg))
                 .with_state(HttpState {
                     service: Arc::new(Mutex::new(Service {
                         adapter,
                         sessions: HashMap::new(),
                     })),
                     token_digest,
+                    spg_cookie,
                 });
             eprintln!(
                 "llmlang-server: listening on http://{}/mcp",
-                listener.local_addr()?
+                local_addr
             );
             axum::serve(listener, app)
                 .with_graceful_shutdown(async move {
@@ -88,21 +141,8 @@ async fn handle(State(state): State<HttpState>, request: Request) -> Response {
     if headers.contains_key(header::ORIGIN) {
         return (StatusCode::FORBIDDEN, "Browser origins are not supported").into_response();
     }
-    let token = headers
-        .get(header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.split_once(' '))
-        .filter(|(scheme, _)| scheme.eq_ignore_ascii_case("Bearer"));
-    if !token.is_some_and(|(_, token)| {
-        let digest: [u8; 32] = Sha256::digest(token.as_bytes()).into();
-        bool::from(digest.ct_eq(&state.token_digest))
-    }) {
-        return (
-            StatusCode::UNAUTHORIZED,
-            [(header::WWW_AUTHENTICATE, "Bearer")],
-            "A valid bearer token is required",
-        )
-            .into_response();
+    if !authorized(&headers, &state.token_digest) {
+        return unauthorized();
     }
 
     let version = match headers.get(VERSION) {
@@ -173,6 +213,104 @@ async fn handle(State(state): State<HttpState>, request: Request) -> Response {
         Ok(response) => response,
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
+}
+
+fn authorized(headers: &HeaderMap, token_digest: &[u8; 32]) -> bool {
+    headers
+        .get(header::AUTHORIZATION)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split_once(' '))
+        .is_some_and(|(scheme, token)| {
+            if !scheme.eq_ignore_ascii_case("Bearer") {
+                return false;
+            }
+            let digest: [u8; 32] = Sha256::digest(token.as_bytes()).into();
+            bool::from(digest.ct_eq(token_digest))
+        })
+}
+
+fn unauthorized() -> Response {
+    (
+        StatusCode::UNAUTHORIZED,
+        [(header::WWW_AUTHENTICATE, "Bearer")],
+        "A valid bearer token is required",
+    )
+        .into_response()
+}
+
+async fn webview() -> Response {
+    web_asset("text/html; charset=utf-8", include_str!("webview.html"))
+}
+
+async fn webview_script() -> Response {
+    web_asset("text/javascript; charset=utf-8", include_str!("webview.js"))
+}
+
+async fn webview_styles() -> Response {
+    web_asset("text/css; charset=utf-8", include_str!("webview.css"))
+}
+
+fn web_asset(content_type: &'static str, body: &'static str) -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, content_type),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            (header::REFERRER_POLICY, "no-referrer"),
+            (
+                header::CONTENT_SECURITY_POLICY,
+                "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            ),
+        ],
+        body,
+    )
+        .into_response()
+}
+
+async fn inspect_spg(State(state): State<HttpState>, request: Request) -> Response {
+    let headers = request.headers();
+    let bearer = authorized(headers, &state.token_digest);
+    let cookie = !headers.contains_key(header::AUTHORIZATION) && state.spg_cookie.accepts(headers);
+    let mut response = if bearer || cookie {
+        match Json::<Value>::from_request(request, &state).await {
+            Ok(Json(input)) => {
+                let mut service = state.service.lock_owned().await;
+                match tokio::task::spawn_blocking(move || {
+                    service.adapter.server.call("inspect_spg", input)
+                })
+                .await
+                {
+                    Ok(Ok(value)) => Json(value).into_response(),
+                    Ok(Err(error)) => {
+                        let status = match error.code {
+                            "InvalidArguments" => StatusCode::BAD_REQUEST,
+                            "MissingReference" => StatusCode::NOT_FOUND,
+                            _ => StatusCode::INTERNAL_SERVER_ERROR,
+                        };
+                        (
+                            status,
+                            Json(json!({"code": error.code, "message": error.message})),
+                        )
+                            .into_response()
+                    }
+                    Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+                }
+            }
+            Err(error) => error.into_response(),
+        }
+    } else {
+        unauthorized()
+    };
+    if bearer && response.status().is_success() {
+        response.headers_mut().insert(header::SET_COOKIE, state.spg_cookie.set_header());
+    }
+    (
+        [
+            (header::CACHE_CONTROL, "no-store"),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        response,
+    )
+        .into_response()
 }
 
 fn media_type(headers: &HeaderMap, name: header::HeaderName, supported: &[&str]) -> bool {
