@@ -43,12 +43,11 @@ class DispatcherAcceptance(ProjectorAcceptance):
         path = args.archived_checker_bundle_receipt.resolve(strict=True)
         archived_reader, bundle, receipt = verify_bundle(path)
         require((receipt["kernel_revision"], receipt["kernel_tree"], receipt["kernel_snapshot"])
-                == (self.prior_revision, self.prior_tree, self.prior_snapshot)
+                == (PROJECTOR_REVISION, PROJECTOR_TREE, PROJECTOR_SNAPSHOT)
                 and digest(archived_reader) == digest(self.reader),
                 "archived checker bundle pins differ")
-        checker = self.previous_net["levels"]["O0"]["passes"][1]["remaining_stage0_modules"]["project_command_entry"]
-        require(checker["origin"] == "stage0"
-                and checker["source_pins"]["implementation_pin"] == self.suite.ARCHIVED_CHECKER
+        checker = self.archived_checker_record()
+        require(checker["source_pins"]["implementation_pin"] == self.suite.ARCHIVED_CHECKER
                 and checker["rust_sha256"] == self.suite.ARCHIVED_CHECKER_RUST_SHA256,
                 "prior checker receipt does not identify the archived function")
         transport = self.transport(self.reader)
@@ -63,6 +62,11 @@ class DispatcherAcceptance(ProjectorAcceptance):
         }
         return result
 
+    def archived_checker_record(self):
+        record = self.previous_net["levels"]["O0"]["passes"][1]["remaining_stage0_modules"]["project_command_entry"]
+        require(record["origin"] == "stage0", "unexpected archived checker origin")
+        return record
+
     def patch_suite(self, stack, entry, launcher):
         super().patch_suite(stack, entry, launcher)
         checker_requests = self.suite.checker_requests
@@ -70,9 +74,9 @@ class DispatcherAcceptance(ProjectorAcceptance):
             self.suite, "checker_requests", lambda *args: self.checker_requests(checker_requests, *args),
         ))
 
-    def checker_requests(self, original, work, client, observer, receipt):
+    def checker_requests(self, original, *args):
         check_output = subprocess.check_output
-        command = ["git", "archive", self.prior_revision, "draft/packages/bootstrap_scalar"]
+        command = ["git", "archive", PROJECTOR_REVISION, "draft/packages/bootstrap_scalar"]
 
         def archive_from_checkout(argv, **kwargs):
             if argv == command:
@@ -80,22 +84,23 @@ class DispatcherAcceptance(ProjectorAcceptance):
             return check_output(argv, **kwargs)
 
         with patch.object(subprocess, "check_output", archive_from_checkout):
-            requests = original(work, client, observer, receipt)
+            requests = original(*args)
         by_name = {name: (argv, fields, status) for name, argv, fields, status in requests}
         archived = by_name["archived-checker"]
-        active = by_name["active-checker-unadmitted"]
+        active = by_name.get("active-checker-unadmitted")
         require(archived[1] == self.archived_fields and archived[2] == 0
                 and archived[0][1] == self.archived_pins["implementation_pin"],
                 "archived checker case differs from authenticated fields")
-        active_pins = self.authenticated["project_command_entry"][-1]["pins"]
-        require(sha256(active[1]) == active_pins["fields_sha256"] and active[2] == 1
-                and active[0][1] == active_pins["implementation_pin"] != archived[0][1],
-                "active checker refusal differs from its authenticated row")
+        if active is not None:
+            active_pins = self.authenticated["project_command_entry"][-1]["pins"]
+            require(sha256(active[1]) == active_pins["fields_sha256"] and active[2] == 1
+                    and active[0][1] == active_pins["implementation_pin"] != archived[0][1],
+                    "active checker refusal differs from its authenticated row")
         return requests
 
-    def measure(self, original, work, prepared, entry_cases, requests, receipt):
+    def measure(self, original, work, prepared, entry_cases, requests, receipt, *inputs):
         self.warmup_modules = {f"O{level}": data["entry_producer"].copy() for level, data in prepared.items()}
-        super().measure(original, work, prepared, entry_cases, requests, receipt)
+        super().measure(original, work, prepared, entry_cases, requests, receipt, *inputs)
 
     def parent_outputs(self):
         require(self.suite.ROW_PARENT_COMMIT == self.prior_revision, "published dispatcher baseline differs")

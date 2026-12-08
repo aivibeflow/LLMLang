@@ -1036,3 +1036,43 @@ producer. A separately linked probe uses the authenticated v21 checker,
 the carried lowerer, and the current field reader. The probe emits the
 canonical entry and refuses the wrong dependency snapshot and dispatcher
 requests. The receipt excludes this probe from the active closure.
+
+### Verify the v23 active checker and rewriter
+
+Fetch `cb4cebb62c554adf10fca660d560b7694b5a69b8` and prepare its
+authenticated bundle and offline seed with snapshot
+`4a08cb8219d370f20832d0bbe219dc69154eeca812798b84b04a55edb77f4585`.
+Use the v22 dispatcher proof as the previous receipt and the v21 bundle
+for the separate archived checker probe.
+
+```sh
+git fetch --no-tags origin cb4cebb62c554adf10fca660d560b7694b5a69b8
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_active_checker \
+  --checkout "$PWD" --bundle-receipt "$work/checker-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --archived-checker-bundle-receipt "$work/projector-bundle/bundle.json" \
+  --offline-seed-receipt "$work/checker-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-dispatcher-proof/evidence.json" \
+  --prior-net-sha256 "$dispatcher_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-checker-proof"
+```
+
+The v23 warmup uses the seed-emitted rewriter and two exact framed rows
+from the generated reader. The host transport pins those frames and
+passes their bodies and signatures to the LLMLang rewriter. The first
+measured producer links the checker and rewriter emitted by that
+warmup. The second measured producer links the corresponding outputs
+of the first. The omission controls require E0425 for each absent
+producer module. Both optimization levels compare the warmup and measured
+producer Rust, launcher Rust, and process results.
+
+The active closure carries only the authenticated v22
+`lower_command_entry`. The separate archived checker probe and the
+one-time seed rewriter warmup have their own provenance. The receipt
+keeps host stdio, frozen transport fixtures, and individual ELF hashes
+separate. This proof covers the reduction from two persistent compiler
+inputs to one.
