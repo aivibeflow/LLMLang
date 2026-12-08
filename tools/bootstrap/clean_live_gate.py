@@ -15,7 +15,7 @@ from bootstrap_conformance import (  # noqa: E402
     BootstrapError, RUST_COMMIT, RUST_VERSION, TARGET, digest, executable, native_artifact, require,
 )
 
-LIVE = "37f892bddf5784d157f67dae25dbc2eda120424a"
+LIVE = "ddd2d63d21b139cdf26c0b0aba774fa0e1e88779"
 READER_TOOLS = "d083ad2854822d63fdd47c87dd30e4514d8c1f13"
 MCP_READER = "5668d2b4c06369b74b049de9a4818281acb21871"
 PINS = {
