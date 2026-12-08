@@ -1046,7 +1046,7 @@ fn authored_signature(
         &package.manifest, signature,
         |name| Ok(structures[name].clone()),
         |name| Ok(constants[name].clone()),
-    ).map_err(crate::validation)
+    ).map_err(|error| invalid(error.to_string()))
 }
 
 fn put_foreign_function(
