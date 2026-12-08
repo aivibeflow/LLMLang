@@ -115,10 +115,14 @@ Validate current premise evidence, including the declared scope for each
 platform fact the obligation needs. Validate the applicable toolchain
 path or recheck the certificate against that query. A change in the proof
 toolchain can invalidate a verdict while preserving generated obligations.
-A run status is not proof evidence.
-An optional small certificate attached to the run is usable only after
-rechecking against the exact query. The cache stays outside the package.
-[Proof cache rules](069-package-verification-run-history.md#proof-cache-outside-packages)
+Use a matching run from `verification_runs` as a proof candidate.
+Check an attached certificate against the current exact query with the
+admitted checker before calling the solver. A verdict-only run requires
+owner-private confirmation of the exact row, query, and applicable
+toolchain. Missing or inapplicable evidence leaves the obligation on its
+ordinary proof route. Generation entries and verdict provenance stay
+outside the package.
+[Proof cache rules](069-package-verification-run-history.md#proof-cache-admission)
 Run proof search for unresolved obligations and evaluate process
 cases under their execution policy. Publication requires evidence for
 every required obligation under the applicable policy. Preserve the

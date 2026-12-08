@@ -277,7 +277,7 @@ fn prove(
     result: &mut Value,
     deadline: Instant,
 ) -> Result<()> {
-    prove_with_certificate(solver, script, guarantee, models, result, deadline, None)
+    prove_with_certificate(solver, script, guarantee, models, result, deadline, None, None)
 }
 
 fn prove_with_certificate(
@@ -288,6 +288,7 @@ fn prove_with_certificate(
     result: &mut Value,
     deadline: Instant,
     certificates: Option<&super::proof_certificates::Certificates>,
+    history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<()> {
     let query = format!("{script}(assert (not {guarantee}))\n");
     let values = models
@@ -295,11 +296,23 @@ fn prove_with_certificate(
         .flat_map(|(_, fields)| fields.values().map(String::as_str))
         .collect::<Vec<_>>();
     let candidate = certificates.and_then(|route| route.candidate(&query));
-    if candidate.as_ref().is_some_and(|candidate| candidate.replay(result)) {
-        result["status"] = json!("VERIFIED");
-        return Ok(());
+    if let Some(candidate) = &candidate {
+        result["certificate_query_digest"] = json!(candidate.key());
+        let hit = history.is_some_and(|history| history.state(result).any(|run| {
+            if candidate.replay_run(run, result) {
+                history.certificate_hit(result, run);
+                return true;
+            }
+            false
+        }));
+        if hit || candidate.replay(result) {
+            result["status"] = json!("VERIFIED");
+            result["solver_check"] = json!(false);
+            return Ok(());
+        }
     }
     let deadline = deadline + certificates.map_or(Duration::ZERO, |route| route.elapsed());
+    result["solver_check"] = json!(true);
     match solver.check(&query, &values, false, deadline)? {
         Outcome::Unsat(_) => {
             result["status"] = json!("VERIFIED");
@@ -578,6 +591,7 @@ fn evaluate_construction(
     solver: &mut Solver,
     deadline: Instant,
     certificates: Option<&super::proof_certificates::Certificates>,
+    history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Vec<Value>> {
     let construction = &job["construction"];
     let mut script = String::new();
@@ -658,7 +672,7 @@ fn evaluate_construction(
         })?;
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &script, predicate, &models, &mut result, deadline,
-            certificate_route)?;
+            certificate_route, history)?;
         reports.push(result);
     }
     Ok(reports)
@@ -1185,6 +1199,7 @@ fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -
 pub(super) fn evaluate(
     request: &Value, solver: &mut Solver,
     compositions: &super::proof_derivations::Derivations<Value>,
+    history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
     let certificates = list(&request["state_construction_jobs"])?
@@ -1236,7 +1251,7 @@ pub(super) fn evaluate(
                 "state_compatibility_jobs" => {
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
-                "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref())?,
+                "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,

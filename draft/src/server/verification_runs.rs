@@ -1,6 +1,6 @@
 //! Persist verification outcomes for revision-scoped obligations.
 
-use super::{hash, Program, Result, Server, ServerError};
+use super::{hash, proof_receipts::ProofReceipts, Program, Result, Server, ServerError};
 use llmlang_spg::{Rows, VerificationCertificate};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -100,9 +100,165 @@ fn obligation(row: &mut Value, context: &Value, input: &str) -> Result<String> {
     Ok(id)
 }
 
+fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>) -> Result<String> {
+    let tables: BTreeMap<_, _> = program
+        .tables
+        .iter()
+        .filter(|(table, rows)| {
+            !matches!(
+                table.as_str(),
+                "verification_runs" | "verification_obligations"
+            ) && (table.as_str() != "exports" || !rows.is_empty())
+        })
+        .collect();
+    let calls: BTreeMap<_, _> = program.tables["verification_obligations"]
+        .iter()
+        .filter(|(_, row)| row["kind"] == "call_compatibility")
+        .collect();
+    hash(&(
+        "llmlang-verification-input/v1",
+        &program.name,
+        &program.manifest,
+        &program.selection,
+        tables,
+        calls,
+        dependencies.keys().collect::<Vec<_>>(),
+        "linux-x86_64",
+    ))
+}
+
+fn sequence_context(check: &Value, query_digest: &str) -> Value {
+    json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
+        "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest})
+}
+
+fn state_context(check: &Value) -> Value {
+    let mut context = json!({
+        "contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
+        "check_boundary": check["check_boundary"], "check_kind": check["kind"],
+        "callee_impl_hash": check["callee_impl_hash"],
+        "step": check["step"], "writes": check["writes"], "reads": check["reads"],
+    });
+    if let Some(path) = check.get("component_path") {
+        context["component_path"] = path.clone();
+        context["root_struct_impl_hash"] = check["root_struct_impl_hash"].clone();
+    }
+    if check["kind"] == "managed_region_update" {
+        context["phase"] = check["phase"].clone();
+        context["role_mapping"] = check["role_mapping"].clone();
+        for key in ["input_range", "input_ranges"] {
+            if let Some(value) = check.get(key) {
+                context[key] = value.clone();
+            }
+        }
+    }
+    for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+                "parent_projection", "component_projection", "callee_step", "certificate_query_digest"] {
+        if let Some(value) = check.get(key) {
+            context[key] = value.clone();
+        }
+    }
+    context
+}
+
+fn sequence_row(check: &Value) -> Value {
+    json!({"kind": "body_conformance", "caller_impl_hash": check["implementation_hash"]})
+}
+
+fn state_row(check: &Value) -> Value {
+    json!({"kind": "structure_contract_check", "caller_impl_hash": check["implementation_hash"],
+           "struct_impl_hash": check["struct_impl_hash"]})
+}
+
+/// Candidate rows are indexed separately from the solver receipts. The
+/// historical projection scopes the premise environment conservatively.
+pub(super) struct History<'a> {
+    program: &'a Program,
+    input: String,
+    runs: BTreeMap<&'a str, Vec<&'a Value>>,
+    provenance: ProofReceipts,
+}
+
+impl<'a> History<'a> {
+    pub fn open(server: &Server, program: &'a Program) -> Result<Self> {
+        let input = projection_input(program, &server.dependency_packages(program)?)?;
+        let mut runs = BTreeMap::<_, Vec<_>>::new();
+        for row in program.tables["verification_runs"].values() {
+            if row["status"] == "VERIFIED" {
+                if let Some(id) = row["obligation_hash"].as_str() {
+                    runs.entry(id).or_default().push(row);
+                }
+            }
+        }
+        Ok(Self { program, input, runs, provenance: provenance(server) })
+    }
+
+    pub fn sequence(&self, check: &Value, digest: &str) -> impl Iterator<Item = &'a Value> + '_ {
+        self.candidates(sequence_row(check), sequence_context(check, digest))
+    }
+
+    pub fn state(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
+        let row = state_row(check);
+        let exact = state_context(check);
+        // Older Alethe rows have only the scoped state context. They are
+        // candidates for replay; only Carcara can admit them against today's wire.
+        let mut legacy = exact.clone();
+        legacy.as_object_mut().expect("state context").remove("certificate_query_digest");
+        self.candidates(row.clone(), exact).chain(self.candidates(row, legacy))
+    }
+
+    fn candidates(&self, mut row: Value, context: Value) -> impl Iterator<Item = &'a Value> + '_ {
+        let candidates = obligation(&mut row, &context, &self.input).ok().and_then(|key| {
+            (self.program.tables["verification_obligations"].get(&key) == Some(&row))
+                .then(|| self.runs.get(key.as_str())).flatten()
+        });
+        candidates.into_iter().flatten().rev().copied()
+    }
+
+    pub fn certificate_hit(&self, result: &mut Value, run: &Value) {
+        let local = self.marker(run).is_some();
+        report_hit(result, run, if local { "local" } else { "package" }, true);
+    }
+
+    pub fn verdict_hit(&self, result: &mut Value, run: &Value, key: &str) -> bool {
+        if run.get("certificate").is_some() || self.marker(run).as_ref().and_then(|row| row["proof_key"].as_str()) != Some(key) {
+            return false;
+        }
+        let _ = super::cache_stats::verdict(Some(()));
+        report_hit(result, run, "local", false);
+        true
+    }
+
+    fn marker(&self, run: &Value) -> Option<Value> {
+        // Hash the *entire* row, including toolchain, status and any certificate.
+        // A run ID alone does not cover certificate bytes.
+        let id = self.provenance.key(run)?;
+        self.provenance.read(&id)
+    }
+}
+
+fn provenance(server: &Server) -> ProofReceipts {
+    ProofReceipts::new(server.root.join("run-provenance"), "llmlang-local-run/v1".into())
+}
+
+fn report_hit(result: &mut Value, run: &Value, source: &str, certificate: bool) {
+    result["verification_run_reuse"] = json!({
+        "run_id": run["run_id"], "obligation_hash": run["obligation_hash"], "source": source,
+        "certificate_rechecked": certificate, "solver_check_avoided": true,
+    });
+}
+
+struct Attempt<'a> {
+    status: &'a str,
+    certificate: Option<&'a Value>,
+    local_proof_key: Option<&'a str>,
+    local_certificate: bool,
+    reused_run_id: Option<&'a str>,
+}
+
 struct Projection<'a> {
     obligations: Rows,
-    outcomes: BTreeMap<String, (&'a str, Option<&'a Value>)>,
+    outcomes: BTreeMap<String, Attempt<'a>>,
 }
 
 fn project<'a>(
@@ -225,30 +381,7 @@ fn project<'a>(
         }
     }
 
-    let tables: BTreeMap<_, _> = program
-        .tables
-        .iter()
-        .filter(|(table, rows)| {
-            !matches!(
-                table.as_str(),
-                "verification_runs" | "verification_obligations"
-            ) && (table.as_str() != "exports" || !rows.is_empty())
-        })
-        .collect();
-    let calls: BTreeMap<_, _> = program.tables["verification_obligations"]
-        .iter()
-        .filter(|(_, row)| row["kind"] == "call_compatibility")
-        .collect();
-    let input = hash(&(
-        "llmlang-verification-input/v1",
-        &program.name,
-        &program.manifest,
-        &program.selection,
-        tables,
-        calls,
-        dependencies.keys().collect::<Vec<_>>(),
-        "linux-x86_64",
-    ))?;
+    let input = projection_input(program, &dependencies)?;
     let mut obligations = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
     let mut add = |mut row: Value, mut context: Value, check: Check<'a>| -> Result<()> {
@@ -269,7 +402,15 @@ fn project<'a>(
             None
         };
         obligations.insert(id.clone(), row);
-        outcomes.insert(id, (check.status, certificate));
+        outcomes.insert(id, Attempt {
+            status: check.status,
+            certificate,
+            local_proof_key: (check.status == "VERIFIED" && context.get("certificate_query_digest").is_some())
+                .then(|| check.evidence["local_run_proof_key"].as_str()).flatten(),
+            local_certificate: certificate.is_some()
+                && check.evidence["certificate_evidence"]["source"] == "generated",
+            reused_run_id: check.evidence["verification_run_reuse"]["run_id"].as_str(),
+        });
         Ok(())
     };
     for (implementation, check) in &bodies {
@@ -291,21 +432,13 @@ fn project<'a>(
         }
     }
     for check in rows(report, "sequence_checks") {
-        let (Some(implementation), Some(rule), Some(query_digest)) = (
+        let (Some(implementation), Some(digest)) = (
             check["implementation_hash"].as_str(),
-            check["rule_hash"].as_str(),
-            check["certificate_evidence"]["query_digest"].as_str(),
+            check["history_query_digest"].as_str(),
         ) else { continue };
-        if check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
-            && check.get("checked_certificate").is_some()
-            && program.tables["functions"].contains_key(implementation)
-        {
-            add(
-                json!({"kind": "body_conformance", "caller_impl_hash": implementation}),
-                json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
-                    "rule_hash": rule, "certificate_query_digest": query_digest}),
-                Check { status: "VERIFIED", evidence: check },
-            )?;
+        if check["status"] == "VERIFIED" && program.tables["functions"].contains_key(implementation) {
+            add(sequence_row(check), sequence_context(check, digest),
+                Check { status: "VERIFIED", evidence: check })?;
         }
     }
     let unsupported_state = rows(report, "unsupported").filter(|check| {
@@ -320,35 +453,8 @@ fn project<'a>(
             continue;
         };
         if program.tables["functions"].contains_key(implementation) {
-            let mut context = json!({
-                "contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
-                "check_boundary": check["check_boundary"], "check_kind": check["kind"],
-                "callee_impl_hash": check["callee_impl_hash"],
-                "step": check["step"], "writes": check["writes"], "reads": check["reads"],
-            });
-            if let Some(path) = check.get("component_path") {
-                context["component_path"] = path.clone();
-                context["root_struct_impl_hash"] = check["root_struct_impl_hash"].clone();
-            }
-            if check["kind"] == "managed_region_update" {
-                context["phase"] = check["phase"].clone();
-                context["role_mapping"] = check["role_mapping"].clone();
-                for key in ["input_range", "input_ranges"] {
-                    if let Some(value) = check.get(key) {
-                        context[key] = value.clone();
-                    }
-                }
-            }
-            for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
-                        "parent_projection", "component_projection", "callee_step"] {
-                if let Some(value) = check.get(key) {
-                    context[key] = value.clone();
-                }
-            }
             add(
-                json!({"kind": "structure_contract_check", "caller_impl_hash": implementation,
-                       "struct_impl_hash": check["struct_impl_hash"]}),
-                context,
+                state_row(check), state_context(check),
                 Check { status: check["status"].as_str().unwrap_or("UNSUPPORTED"), evidence: check },
             )?;
         }
@@ -445,7 +551,9 @@ fn project<'a>(
         } else {
             "UNKNOWN"
         });
-        outcomes.insert(id.clone(), (status, None));
+        outcomes.insert(id.clone(), Attempt {
+            status, certificate: None, local_proof_key: None, local_certificate: false, reused_run_id: None,
+        });
     }
     Ok(Projection {
         obligations,
@@ -464,6 +572,7 @@ pub(super) fn record(
         outcomes,
     } = project(program, server.dependency_packages(program)?, report)?;
     if outcomes.is_empty() {
+        clear_proof_keys(verification);
         return Ok(());
     }
 
@@ -482,18 +591,40 @@ pub(super) fn record(
         .extend(obligations);
     let runs = program.tables.get_mut("verification_runs").unwrap();
     let mut ids = Vec::new();
-    for (obligation_hash, (status, checked_certificate)) in outcomes {
-        let certificate = checked_certificate
+    let provenance = provenance(server);
+    for (obligation_hash, attempt) in outcomes {
+        if let Some(id) = attempt.reused_run_id.filter(|id| {
+            runs.get(*id).is_some_and(|row| row["status"] == attempt.status
+                && row["obligation_hash"] == obligation_hash)
+        }) {
+            ids.push(id.to_owned());
+            continue;
+        }
+        let certificate = attempt.certificate
             .map(|certificate| serde_json::from_value::<VerificationCertificate>(certificate.clone()))
             .transpose()?;
         let (run_id, row) = run_row(
-            &obligation_hash, status, &toolchain_digest, &checked_at, certificate,
+            &obligation_hash, attempt.status, &toolchain_digest, &checked_at, certificate,
         )?;
+        if attempt.local_proof_key.is_some() || attempt.local_certificate {
+            if let Some(id) = provenance.key(&row) {
+                provenance.save(&id, &json!({"proof_key": attempt.local_proof_key}));
+            }
+        }
         runs.insert(run_id.clone(), row);
         ids.push(run_id);
     }
     verification["run_ids"] = json!(ids);
+    clear_proof_keys(verification);
     Ok(())
+}
+
+fn clear_proof_keys(verification: &mut Value) {
+    if let Some(checks) = verification["report"]["report"].get_mut("sequence_checks").and_then(Value::as_array_mut) {
+        for check in checks {
+            check.as_object_mut().expect("sequence check object").remove("local_run_proof_key");
+        }
+    }
 }
 
 fn run_row(

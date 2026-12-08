@@ -2,12 +2,16 @@
 
 import argparse
 import base64
+import json
 import os
 from pathlib import Path
-import subprocess
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from mcp_e2e import apply_request, local, published_verification_runs, scope, server, shutdown_suite_daemons
+from mcp_e2e import (
+    apply_request, local, published_verification_runs, scope, server,
+    shutdown_suite_daemons, stop_suite_daemon,
+)
 from state_mutation_target import binary, field
 
 
@@ -43,10 +47,11 @@ def check(client, workspace):
 
 def test(executable, root):
     state = root / "state"
-    with server(executable, state) as client:
+    with server(executable, state, state_store="json") as client:
         positive = author(client, "certificate_unsigned", "U64")
         ok, fresh = check(client, positive)
         assert ok and fresh["certificate_evidence"]["source"] == "generated", fresh
+        assert fresh["solver_check"] is True
         original = fresh["checked_certificate"]
         assert original["format"] == "alethe/carcara-qf-lia-v1"
         payload = base64.b64decode(original["payload"], validate=True)
@@ -54,37 +59,67 @@ def test(executable, root):
         key = fresh["certificate_evidence"]["query_digest"]
         cached = state / "proof-cache" / "certificates" / key
         assert cached.read_bytes() == payload
+        cached.unlink()
 
         ok, replay = check(client, positive)
-        assert ok and replay["certificate_evidence"]["source"] == "replayed"
+        assert ok and replay["certificate_evidence"]["source"] == "replayed", replay
         assert replay["checked_certificate"] == original
-
-        # Substitute a valid certificate for a different exact query.
-        other_query = root / "other.smt2"
-        other_query.write_text("(set-logic QF_LIA)\n(declare-const x Int)\n(assert (= x 5))\n"
-                               "(assert (not (= x 5)))\n(check-sat)\n(exit)\n")
-        cvc5 = os.environ.get("LLMLANG_CERTIFICATE_CVC5", "cvc5")
-        tool = subprocess.run([cvc5, "--produce-proofs", "--proof-format-mode=alethe",
-                               "--proof-alethe-res-pivots", "--dump-proofs", str(other_query)],
-                              check=True, capture_output=True, timeout=5)
-        assert tool.stdout.startswith(b"unsat\n(\n") and tool.stdout.endswith(b")\n")
-        cached.write_bytes(tool.stdout[len(b"unsat\n(\n"):-2])
-        ok, repaired = check(client, positive)
-        assert ok and repaired["certificate_evidence"]["source"] == "generated", repaired
-        assert repaired["checked_certificate"] == original
+        assert replay["verification_run_reuse"]["source"] == "local"
+        assert replay["solver_check"] is False
 
         committed = client.call("commit_workspace", scope(positive))
+        assert committed["cache_stats"]["verification_runs"] == {
+            "local_rows": 1, "package_rows": 0, "certificates_rechecked": 1, "solver_checks_avoided": 1,
+        }
         published = [(run, obligation) for run, obligation in published_verification_runs(committed["package_path"])
                      if obligation["kind"] == "structure_contract_check"]
-        assert len(published) == 4, published
-        assert all(run["status"] == "VERIFIED" and run["certificate"] == original
-                   and obligation["callerImplHash"] == positive["identities"]["make"]
-                   for run, obligation in published), published
+        (run, obligation), = published
+        assert run["status"] == "VERIFIED" and run["certificate"] == original
+        assert replay["verification_run_reuse"]["run_id"] == run["runId"]
+        assert obligation["callerImplHash"] == positive["identities"]["make"]
 
+        # Change the state input range from U64 to I64. Derivation must use the
+        # current signed range, which can violate the nonnegative invariant.
         negative = author(client, "certificate_signed", "I64")
         ok, rejected = check(client, negative)
-        assert not ok and rejected["status"] == "REJECTED" and "checked_certificate" not in rejected
-        assert client.call("commit_workspace", scope(negative), succeeds=False)["code"] == "VerificationFailed"
+        assert not ok and rejected["status"] == "REJECTED" and rejected["solver_check"] is True
+        assert rejected["certificate_query_digest"] != key
+
+    # Even with a matching history index, a certificate depending on the old
+    # range is inapplicable. Use a fresh daemon so no local receipt can help.
+    stop_suite_daemon(state)
+    seed = json.loads((state / "state.json").read_text())
+    work = seed["workspaces"][negative["workspace_id"]]["program"]
+    obligations = work["tables"]["verification_obligations"]
+    wrong_range, = (row for row in work["tables"]["verification_runs"].values()
+                    if obligations[row["obligation_hash"]]["kind"] == "structure_contract_check")
+    wrong_range.update(status="VERIFIED", certificate=original)
+    seeded = root / "wrong-range"
+    seeded.mkdir(mode=0o700)
+    (seeded / "state.json").write_text(json.dumps(seed))
+    with server(executable, seeded, state_store="json") as client:
+        failure = client.call("commit_workspace", scope(negative), succeeds=False)
+        assert failure["code"] == "VerificationFailed", failure
+        proof, = failure["verification"]["report"]["report"]["state_construction_checks"]
+        assert proof["status"] == "REJECTED" and proof["solver_check"] is True
+        assert "verification_run_reuse" not in proof
+
+    missing_producer = str(root / "missing-cvc5")
+    for name, checker in (("imported", os.environ.get("LLMLANG_CERTIFICATE_CARCARA", "carcara")),
+                          ("incorrect-checker", "false")):
+        # Replaying an existing certificate needs the checker only.
+        with patch.dict(os.environ, LLMLANG_CERTIFICATE_CVC5=missing_producer, LLMLANG_CERTIFICATE_CARCARA=checker):
+            with server(executable, root / name) as client:
+                imported = client.call("import_package", {"path": committed["package_path"]})
+                workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+                ok, proof = check(client, workspace)
+                assert ok, proof
+                if name == "imported":
+                    assert proof["solver_check"] is False and proof["checked_certificate"] == original
+                    evidence = proof["verification_run_reuse"]
+                    assert evidence["source"] == "package" and evidence["run_id"] == run["runId"], evidence
+                else:
+                    assert proof["solver_check"] is True and "verification_run_reuse" not in proof, proof
 
 
 if __name__ == "__main__":
