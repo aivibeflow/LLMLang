@@ -11,7 +11,7 @@
 
 Kernels for pixels, audio samples, and fixed-width integer buffers often apply the same operation to independent elements. SSE2 can perform several of those operations in one XMM instruction. Packed addition with unsigned saturation, for example, clamps each of sixteen byte sums independently. A scalar loop can express the same arithmetic, but selection of the packed instruction depends on whether the backend recognizes the pattern.
 
-The accepted builtin visibility rule reserves direct references and calls to compiler primitives for bodies owned by the `builtin` package. The toolchain already checks implementation ownership during ChangeSet validation and package import, including dependency and unbound bodies. The original SIMD primitives used this rule. LLMLang also resolves calls against a package version, exact implementation, and contract before lowering. This lets verification reports identify the implementation and assumptions after inlining. [ADR-034](034-built-in-function-prefix.md)
+The accepted builtin visibility rule reserves direct references and calls to compiler primitives for bodies owned by the `builtin` package. The toolchain already checks implementation ownership during ChangeSet validation and package import, including dependency and unbound bodies. The original SIMD primitives used this rule. LLMLang also resolves calls against a binding version, exact implementation, and contract before lowering. This lets verification reports identify the implementation and assumptions after inlining. [ADR-034](034-built-in-function-prefix.md)
 
 ## Decision
 

@@ -211,8 +211,8 @@ function renderInspection() {
   const previousNode = nodeSelect.value;
   nodes = new Map(inspection.call_graph.nodes.map((node) => [node.id, node]));
   byId("package-heading").textContent = inspection.name;
-  const version = byId("package-version");
-  version.textContent = inspection.version;
+  const version = byId("binding-version");
+  version.textContent = inspection.version ? `Binding version ${inspection.version}` : "";
   version.hidden = !inspection.version;
   byId("package-selection").textContent = shownSelection.workspace_id
     ? `Workspace ${shownSelection.workspace_id}${inspection.revision == null ? "" : ` · revision ${inspection.revision}`}`

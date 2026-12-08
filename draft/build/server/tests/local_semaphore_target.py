@@ -98,6 +98,7 @@ def check_local_semaphore(executable, root):
     with server(executable, root / "semaphore-author") as client:
         builtin = publish_builtin(client.call, host_threads=True, local_condition=True, stackless_handoff=True)
         semaphore = publish_semaphore(client.call, builtin["version"])
+        assert semaphore["version"] == f"1.{builtin['version']}", semaphore
         app = author(client, builtin, semaphore)
         refused = publish_package(client.call, "semaphore_movable_refusal", {
             "builtin": builtin, "local_semaphore": semaphore,

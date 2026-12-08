@@ -264,7 +264,7 @@ impl<'a> Node<'a> {
 #[derive(Default)]
 pub struct GraphLoadOptions<'a> {
     pub previous: Option<&'a Graph>,
-    /// Verified graphs keyed by package name and selected package version.
+    /// Verified graphs keyed by package name and selected binding version.
     pub dependencies: BTreeMap<(&'a str, &'a str), &'a Graph>,
 }
 

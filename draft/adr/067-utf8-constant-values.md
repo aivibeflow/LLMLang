@@ -130,7 +130,7 @@ explicit name and replace the expression with a constant reference.
 Convert source framing to LF and replace non-ASCII syntax, comments and
 other language text outside constant values with their permitted ASCII forms.
 Store the migrated function as a new revision with its new exact
-dependency. Existing package versions and snapshots retain their original
+dependency. Existing binding versions and snapshots retain their original
 bodies and identities. The restriction adds a named declaration for each
 text value that a package introduces.
 

@@ -48,7 +48,7 @@ fn restore_archived_syscall_copy(implementation: &str, body: &str) -> Option<&'s
 // only while converting an offline copy, then persist the selected version.
 fn legacy_dependency_id(server: &Server, name: &str, pin: &str) -> Result<String> {
     if let Some(program) = server.state.snapshots.get(pin) {
-        if program.name == name && program.selection.version.is_some() {
+        if program.name == name && program.selection.binding_version.is_some() {
             return Ok(pin.to_owned());
         }
     }
@@ -117,7 +117,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         {
             *version = old.snapshots[dependency_id]
                 .selection
-                .version
+                .binding_version
                 .as_ref()
                 .expect("legacy lookup selected a published version")
                 .clone();
@@ -164,7 +164,7 @@ pub(super) fn migrate(server: &mut Server, format: u8) -> Result<Value> {
         verification_runs::migrate_rows(&mut program)?;
         server.validate_edit(&mut program)?;
         let id = snapshot_id(&program)?;
-        server.check_version(&program, &id)?;
+        server.check_binding_version(&program, &id)?;
 
         if !smoke_executable && !program.tables["bindings"].is_empty() {
             let mut package = server.combined_package(&program)?;
@@ -731,7 +731,7 @@ fn regenerate_packages(
                 .ok_or_else(|| validation("saved package is missing from the snapshot catalog"))?;
             if server.package_path(previous)? != version.path()
                 || metadata.name != previous.name
-                || metadata.selection.version != previous.selection.version
+                || metadata.selection.binding_version != previous.selection.binding_version
                 || metadata.selection.entry_point != previous.selection.entry_point
             {
                 return Err(validation(

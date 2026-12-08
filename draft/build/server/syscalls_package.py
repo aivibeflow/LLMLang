@@ -51,7 +51,7 @@ DRAFT = Path(__file__).resolve().parents[2]
 EDITION = "2.5.8.1.1"
 NAME = "syscalls"
 VERSION = "v6.12-6"
-CLONE_X86_64_VERSION = "v6.12-39-clone-x86-64"
+CLONE_X86_64_VERSION = "40"
 LEGACY_WRAPPERS = DRAFT / "packages" / "linux.syscalls"
 LEGACY_CONSTANTS = DRAFT / "packages" / "linux.syscalls.constants"
 TARGET = {"arch": "x86_64", "os": "linux"}
@@ -164,11 +164,11 @@ The registry records source discrepancies, including the
 `io_cancel` completion path, `brk` interruption, and `move_mount`
 automount flags. The historical clone declaration retained the
 32-bit x86 ordering for the last two words. Publish the corrected
-`v6.12-39-clone-x86-64` selection through MCP when using the native x86-64
+binding version `40` through MCP when using the native x86-64
 clone declaration.
 
 ```sh
-python -B draft/build/server/syscalls_package.py --url http://127.0.0.1:8765/mcp --clone-x86-64
+python -B draft/build/server/syscalls_package.py --state-dir PATH --server BIN --clone-x86-64
 ```
 
 Pin the returned version for new callers. The corrected declaration takes

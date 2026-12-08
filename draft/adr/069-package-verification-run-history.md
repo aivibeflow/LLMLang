@@ -31,7 +31,7 @@ obligations. Do not infer platform dependence from `arch` or `os` alone:
 include platform facts in proof identity when the particular obligation
 uses them. A function-body obligation can use a platform fact only when
 the function's declared scope guarantees it on every permitted target.
-A historical target, package version, build target, or binding selection
+A historical target, binding version, build target, or binding selection
 cannot supply a missing scope guarantee. Binding compatibility and
 provider checks can still use the actual target of the binding.
 A run recorded for an exact target is not, by itself, evidence

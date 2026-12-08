@@ -58,7 +58,7 @@ impl Server {
                     .snapshots
                     .iter()
                     .filter_map(|(id, program)| {
-                        Some((&program.name, program.selection.version.as_deref()?, id))
+                        Some((&program.name, program.selection.binding_version.as_deref()?, id))
                     })
                     .collect();
                 packages.sort_unstable();
@@ -126,7 +126,7 @@ impl Server {
         let dependencies = self.dependency_packages(program)?;
         let mut result = json!({
             "name": program.name,
-            "version": program.selection.version,
+            "version": program.selection.binding_version,
             "manifest": program.manifest,
             "tables": tables,
             "call_graph": call_graph(program, dependencies.values().copied())?,
@@ -168,7 +168,7 @@ fn add_dependency_record(
             .map_err(validation)?;
         entries.insert(key.into(), json!({
             "package": dependency.name,
-            "version": dependency.selection.version,
+            "version": dependency.selection.binding_version,
             "snapshot_id": id,
             "row": row,
         }));
@@ -296,7 +296,7 @@ fn package_levels(packages: &[&Program]) -> Result<Vec<usize>> {
         .enumerate()
         .skip(1)
         .filter_map(|(index, package)| {
-            Some(((package.name.as_str(), package.selection.version.as_deref()?), index))
+            Some(((package.name.as_str(), package.selection.binding_version.as_deref()?), index))
         })
         .collect();
     let mut dependents = vec![Vec::new(); packages.len()];

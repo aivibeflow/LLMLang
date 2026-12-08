@@ -119,11 +119,11 @@ Return `{matches: Match[], next_cursor?: String}`. Each match contains
 `impl_hash: Hash`, `function_signature_hash: Hash`,
 `function_signature_content: String` in its **original argument order**,
 `package_name: String`, `contract_hash: Hash`, and optionally
-`package_version: String` and `interface_name: String`. For an interface
+`binding_version: String` and `interface_name: String`. For an interface
 match, the contract is its public contract; for a visible local exact
 function it is its provided contract. Keep distinct visible interface
 bindings distinct even when they select the same implementation. Sort
-by package name, version and interface (absence first), then implementation
+by package name, binding version and interface (absence first), then implementation
 and signature hash. Use exact signature enumeration or a rebuildable
 index; there is no new persisted SPG data. A result is a candidate for use,
 not proof that its contracts, effects or argument permissions hold at a
@@ -215,7 +215,7 @@ The proposed structure declaration payload has these complete logical fields. Li
 
 | Payload field | Logical type and constraints |
 | --- | --- |
-| `name` | Required qualified identifier. Each package version and target scope can select one revision for the name. |
+| `name` | Required qualified identifier. Each binding version and target scope can select one revision for the name. |
 | `fields` | Required ordered list of entries `{name: Identifier, type: TypeDescriptor}`. Own names are unique. The descriptor is canonical for the edition and contains exact nested structure references where needed. |
 | `parents` | Required ordered list `{name: Identifier, struct_impl_hash: Hash}`. Aliases are unique and do not collide with own fields. Parents must resolve, have an acyclic by-value graph and satisfy representation constraints. |
 | `variants` | Optional closed-enum form. Its presence selects the declaration rules in [ADR-066](066-closed-enums.md). |
@@ -226,7 +226,7 @@ The proposed structure declaration payload has these complete logical fields. Li
 
 The type row derives ordered member types from parent subobjects followed by own fields. Structural identity excludes names and contracts. The declaration hash includes the derived type hash, canonical payload and its semantic pins. Concrete type identity used by operations includes the exact declaration reference. A C layout is derived for the build target and validated on reuse.
 
-`STRUCTURE_BINDINGS` stores the required columns `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier`, and `struct_impl_hash: Hash` referencing `STRUCTURES`. The name equals the selected declaration's name. Optional `arch: String` and `os: String` are both absent for a portable selection, whose key is `(version_hash, name)`. They are both present for a target selection, whose key adds `arch` and `os`. One dimension can be empty to match any registered value in that dimension. At least one dimension is present and nonempty. The version binding digest covers structure selections alongside function selections.
+`STRUCTURE_BINDINGS` stores the required columns `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier`, and `struct_impl_hash: Hash` referencing `STRUCTURES`. The name equals the selected declaration's name. Optional `arch: String` and `os: String` are both absent for a portable selection, whose key is `(version_hash, name)`. They are both present for a target selection, whose key adds `arch` and `os`. One dimension can be empty to match any registered value in that dimension. At least one dimension is present and nonempty. The binding version digest covers structure selections alongside function selections.
 
 For authoring, an exact target selection takes precedence over either matching partial selection. Conflicting architecture-only and OS-only matches require an exact selection. The portable selection is the fallback. A function without a target constraint can author names through portable selections. A partially constrained function can use the selection for that dimension or the portable fallback. After authoring, the compiler uses the resolved pin. A target selection never alters an existing canonical reference.
 

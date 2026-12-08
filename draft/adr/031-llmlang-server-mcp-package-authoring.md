@@ -14,8 +14,8 @@ The standalone scalar compiler and verifier exercised typed functions and exact 
 
 `llmlang-server` shall expose a transport-neutral Toolchain API for package authoring and an MCP adapter for that API. The first profile shall support scalar `Bool` and `I64`, typed functions, local bindings, branching, checked arithmetic, explicit error outcomes, and acyclic direct calls. It shall support packages that export callable interfaces and executable packages that select an entry point supported by the target profile. A package can contain private implementations referenced by exact call pins.
 
-A **snapshot** identifies an immutable program state. A **workspace** is an isolated working state rooted at a snapshot. Its revision changes when a mutation succeeds. A **Change Set** groups typed semantic edits applied to one workspace revision. A **package version** names a published selection of interfaces, implementations, and entry points within the package catalog. The manifest holds the exact `language_version` and dependency package pins. Package version and language version are independent. The manifest's `dependencies` object maps each package name to one exact
-published version string. The Toolchain resolves the pair through its
+A **snapshot** identifies an immutable program state. A **workspace** is an isolated working state rooted at a snapshot. Its revision changes when a mutation succeeds. A **Change Set** groups typed semantic edits applied to one workspace revision. A package has a name. A **binding version** names a published selection of interfaces, implementations, and entry points within that package. Each function binding selects an exact provider by implementation hash. The manifest holds the exact `language_version` and dependency package pins. Binding version and language version are independent. The manifest's `dependencies` object maps each package name to one exact
+published binding version string. The Toolchain resolves the pair through its
 catalog and uses the selected version's bindings. Snapshot IDs address
 immutable server state for workspace and build requests.
 
@@ -26,7 +26,7 @@ The MCP adapter shall expose the following tools. Tool discovery shall provide i
 | Tool | Required input | Required result or effect |
 |---|---|---|
 | `create_package` | Package name, exact language version, and supported semantic profile | Create an empty base snapshot and return an open workspace handle, base snapshot ID, and initial revision. |
-| `import_package` | Package location and applicable dependency resolution context | Validate the manifest, table dumps, indexes, semantic references, and declared pins. Return the reconstructed snapshot ID, its selected version, and available package versions. |
+| `import_package` | Package location and applicable dependency resolution context | Validate the manifest, table dumps, indexes, semantic references, and declared pins. Return the reconstructed snapshot ID, its selected version, and available binding versions. |
 | `open_workspace` | Base snapshot ID | Return an isolated workspace handle, base snapshot ID, and initial revision. |
 | `inspect_workspace` | Workspace handle | Return its state, revision, manifest, dependencies, exports, entry points, and Resource references for object and diagnostic views. |
 | `apply_change_set` | Workspace handle, expected revision, idempotency key, and typed operations | Return the new revision, final identities for newly created objects, and affected dependent functions. Validate the resulting candidate and apply all operations atomically only if validation succeeds. |
@@ -40,21 +40,23 @@ Object views shall support lookup by scoped ID and navigation of direct referenc
 
 | Operation family | Required behavior |
 |---|---|
-| Package selection | Set a package version, set or clear an executable entry point, and add, replace, or remove a dependency on an exact package version. |
+| Package selection | Set a binding version, set or clear an executable entry point, and add, replace, or remove a dependency on an exact binding version. |
 | Contracts | Create a contract or a new revision with typed preconditions, postconditions, declared errors, and applicable error guards. |
 | Implementations | Create a function with a typed signature, canonical body, and provided contract. Editing produces a new immutable implementation with a server-computed `ImplHash`. |
 | Interfaces and exports | Create a named interface with a public contract. Add, replace, or remove a version-selected binding to an exact implementation. A changed declaration produces a new interface revision. |
 | Calls | Specify an exact callee implementation and a required contract in each resolved call. Changing the selected implementation or public interface requires an explicit call edit to change existing pins. |
 | Removal | Remove a selection or an object from the candidate package when no retained reference requires it. Return the remaining references on conflict. Accepted snapshots retain their objects. |
 
-`pin_dependency` takes `name`, `version`, and `expected_version`.
+`set_version` sets the binding version using the `version` field.
+`pin_dependency` takes the package `name`, its selected binding `version`,
+and `expected_version`.
 An addition requires `expected_version: null`. A replacement uses the
 current version string as its precondition. `unpin_dependency` takes
 `name` and the current `expected_version`.
 
 Mutations shall require the expected workspace revision and, for edits to existing objects or selections, the expected Content Hash or current binding identity. Additions shall have an explicit absence precondition where they occupy a unique key. A batch may refer to new objects through identifiers scoped to that request. The server shall resolve these references and compute canonical identities before validating the candidate. Every application attempt shall check types, references, call pins, dependencies, exports, and entry points for the complete candidate before advancing the revision. It shall reject unresolved or cyclic identity dependencies, stale preconditions, and invalid candidate references without advancing the workspace revision.
 
-The server shall record the principal and operation provenance. The same idempotency key and request in the same workspace shall return the stored result on retry. Reusing the key with a different request shall return a conflict. An accepted package version and its selection are immutable. A different selection requires a different package version.
+The server shall record the principal and operation provenance. The same idempotency key and request in the same workspace shall return the stored result on retry. Reusing the key with a different request shall return a conflict. An accepted package name and binding version pair identifies an immutable selection. A different selection requires a different binding version within the package.
 
 ### Verification, persistence, and export
 
@@ -96,6 +98,6 @@ The first profile targets scalar authoring and a single coherent Toolchain versi
 
 1. Through an independent MCP client, create a package at a supported language version with no preseeded program objects. Add a private `add` function, an exported `main`, contracts, an interface, a binding, and an entry point in one Change Set. Verify the pinned call and inspect both direct dependencies and dependents.
 2. For a persistable source-backed workspace, commit without a prior standalone verification call. Verify that the commit returns a snapshot ID and a package location with binary dumps, indexes, and per-table debug ProtoJSON enabled by default. Build the committed snapshot. Import the exported directory in a fresh server process. Verify that the manifest, graph identities, exports, and exact pins match. Compare the canonical package bytes with those from another write of the same snapshot.
-3. For a persistable source-backed workspace, open a workspace after import. Change `add`, explicitly repin the call in `main`, and commit a new package version. Verify that both accepted versions remain addressable with their original bindings, and that the package directories written by the two commits round-trip independently.
+3. For a persistable source-backed workspace, open a workspace after import. Change `add`, explicitly repin the call in `main`, and commit a new binding version. Verify that both accepted versions remain addressable with their original bindings, and that the package directories written by the two commits round-trip independently.
 4. Check that stale revisions, stale object hashes, an invalid type, a dangling reference, an unresolved dependency pin, and a reused request key with different inputs fail without partial mutation. Retry a successful request within the workspace lifetime and verify that it creates no second mutation.
 5. Check that a passing preview for an earlier revision cannot authorize a commit and that a failed commit-time verification leaves the accepted catalog unchanged. Check that an unauthorized caller cannot edit or commit a workspace and that an interrupted or conflicting package write leaves the prior destination and accepted catalog intact.

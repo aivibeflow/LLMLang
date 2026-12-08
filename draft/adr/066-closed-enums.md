@@ -55,7 +55,7 @@ calling package and its selected dependencies before an exact reference
 is stored. Ambiguous names fail resolution. Constants have no separate
 version or target binding.
 
-An exact package version fixes the dependency context for resolving an
+An exact binding version fixes the dependency context for resolving an
 authored name. The resolved hash pins the declaration itself in canonical
 code and SPG relationships. A new dependency version may declare a
 different enum under the same name, for example by adding a variant.

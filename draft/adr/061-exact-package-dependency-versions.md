@@ -1,4 +1,4 @@
-# ADR-061 — Select package dependencies by exact version
+# ADR-061 — Select package dependencies by exact binding version
 
 - **Status** — Accepted
 - **Accepted** — 2026-12-01
@@ -9,17 +9,17 @@
 
 ## Context
 
-A package can retain function implementations from earlier releases. To
-select a release, a consumer needs the published interface bindings for
-that version. Previous server releases also accepted snapshot IDs in
+A package can retain multiple implementations. A binding version selects a
+published set of interface bindings and their exact implementations within
+that package. Previous server releases also accepted snapshot IDs in
 dependency declarations. The ID identified a full catalog record and
 changed when the record's representation changed during migration.
 
 ## Decision
 
 The `dependencies` manifest field is a JSON object. Each key is a package
-name string and each value is one exact published version string of that
-package. The object can be empty, and each package name has at most one
+name string and each value is one exact published binding version string
+within that package. The object can be empty, and each package name has at most one
 entry in a manifest.
 
 ```json
@@ -31,7 +31,7 @@ entry in a manifest.
 }
 ```
 
-The pair `(package name, version)` is the only dependency selector. The
+The pair `(package name, binding version)` is the only dependency selector. The
 Toolchain resolves it in the imported package catalog and uses that
 version's interface bindings. A published pair has one immutable
 selection. Under ordinary import and publication, a conflicting selection
@@ -79,10 +79,10 @@ to identify implementations within the SPG.
 
 ```mermaid
 flowchart LR
-    D["Manifest entry: package name and version"] --> C["Imported catalog"]
-    C --> V["Exact published version"]
+    D["Manifest entry: package name and binding version"] --> C["Imported catalog"]
+    C --> V["Exact published binding version"]
     V --> B["Public interface and target binding"]
-    B --> I["Implementation and required contract"]
+    B --> I["Exact implementation hash and required contract"]
     C -->|"No matching pair"| E["MissingDependency"]
 ```
 
@@ -104,7 +104,7 @@ alongside the snapshot ID.
 
 Server state format 12 uses version-only dependencies. On an offline
 copy of a legacy catalog, migration reads each old reference and replaces
-it with the selected package version. It processes dependencies before
+it with the selected binding version. It processes dependencies before
 dependents, reconstructs the affected call obligations and snapshot IDs,
 and regenerates managed package directories. Package names and published
 version strings are preserved. The migration returns the old-to-new

@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 import json
+import re
 
 from atomic_builtins import EDITION
 from mcp_client import connect_http
@@ -52,8 +53,13 @@ def declarations():
     }"""
 
 
-def publish(call, builtin_version):
-    version = f"0.1.0-builtin.{sha256(builtin_version.encode()).hexdigest()[:16]}"
+def publish(call, builtin_version, *, version=None):
+    if version is None:
+        if re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", builtin_version):
+            version = f"1.{builtin_version}"
+        else:
+            # Preserve the existing selector for callers with a legacy builtin pin.
+            version = f"0.1.0-builtin.{sha256(builtin_version.encode()).hexdigest()[:16]}"
     workspace = call("create_package", {"name": PACKAGE, "language_version": EDITION})
     plain = {"local": "plain"}
     operations = [
@@ -80,7 +86,9 @@ def publish(call, builtin_version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8765/mcp")
-    parser.add_argument("--builtin-version", required=True, help="Published builtin version with local condition operations")
+    parser.add_argument("--builtin-version", required=True,
+                        help="Builtin binding version with local condition operations")
+    parser.add_argument("--version", help="Explicit semaphore binding version")
     args = parser.parse_args()
     with connect_http(args.url) as client:
         def call(name, arguments):
@@ -89,7 +97,7 @@ def main():
                 raise RuntimeError(reply["content"][0]["text"])
             return reply["structuredContent"]
 
-        print(json.dumps(publish(call, args.builtin_version), indent=2))
+        print(json.dumps(publish(call, args.builtin_version, version=args.version), indent=2))
 
 
 if __name__ == "__main__":

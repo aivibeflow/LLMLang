@@ -19,7 +19,7 @@ Store the optional operation name in `STRUCTURES.canonical_declaration`. The tab
 
 | Payload field | Type and constraints |
 | --- | --- |
-| `name` | Required qualified identifier selected by the package version's structure binding. |
+| `name` | Required qualified identifier selected by the binding version's structure binding. |
 | `fields` | Required ordered list of `{name: Identifier, type: TypeDescriptor}`. Member types are supported scalars or exact structure references of the form `{struct_impl_hash: Hash}`. |
 | `parents` | Required ordered list of `{name: Identifier, struct_impl_hash: Hash}`. Each hash resolves to an exact parent. Field and parent names are distinct, and the by-value dependency graph is acyclic. The combined member list is nonempty. |
 | `copy_policy` | Required enum `copyable` or `forbidden`. Copyable records require copyable members. Cleanup requires `forbidden`. |

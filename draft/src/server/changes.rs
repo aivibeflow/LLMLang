@@ -18,7 +18,9 @@ type Result<T> = std::result::Result<T, ServerError>;
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Selection {
-    pub version: Option<String>,
+    /// Version label of the selected binding set.
+    #[serde(rename = "version")]
+    pub binding_version: Option<String>,
     pub entry_point: Option<String>,
 }
 
@@ -715,7 +717,7 @@ fn write_selection(
     if structure_edition(package) {
         package.tables.get_mut("structure_bindings").unwrap().clear();
     }
-    if let Some(version) = &selection.version {
+    if let Some(version) = &selection.binding_version {
         let version_hash = version_identity(version)?;
         for ((_, arch, os), (interface, implementation)) in exports {
             let key = format!("{version_hash}:{interface}:{arch}:{os}");
@@ -757,7 +759,7 @@ fn write_selection(
     } else if !exports.is_empty() || !structures.is_empty() || selection.entry_point.is_some()
         || !package.tables["exports"].is_empty() {
         return Err(invalid(
-            "set a package version before selecting exports or an entry point",
+            "set a binding version before selecting exports or an entry point",
         ));
     }
     Ok(())
@@ -1550,11 +1552,11 @@ pub(crate) fn apply<'a>(
             } => {
                 require_text(&version, "version")?;
                 check_expected(
-                    selected.version.as_ref(),
+                    selected.binding_version.as_ref(),
                     expected_version.as_ref(),
-                    "package version",
+                    "binding version",
                 )?;
-                selected.version = Some(version);
+                selected.binding_version = Some(version);
             }
             Operation::PinDependency { .. } | Operation::UnpinDependency { .. } => {}
             Operation::PutExport { interface, declaration } => {
@@ -1782,8 +1784,8 @@ fn select_exact_structures(
         match operation {
             Operation::SetVersion { version, expected_version } => {
                 super::safe_name(version)?;
-                check_expected(selection.version.as_ref(), expected_version.as_ref(), "package version")?;
-                selection.version = Some(version.clone());
+                check_expected(selection.binding_version.as_ref(), expected_version.as_ref(), "binding version")?;
+                selection.binding_version = Some(version.clone());
             }
             Operation::BindStructureType { name, target_abi_profile, chosen_type, expected_type } => {
                 let key = (name.clone(), target_abi_profile.clone());
@@ -1821,7 +1823,7 @@ fn select_exact_structures(
             _ => {}
         }
     }
-    let Some(version) = &selection.version else {
+    let Some(version) = &selection.binding_version else {
         if !bindings.is_empty() {
             return Err(invalid("select a version before binding a type"));
         }
@@ -1892,11 +1894,11 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         }
     }
     if exact_layout_edition(package) {
-        let Some(version) = selection.version.as_deref() else {
+        let Some(version) = selection.binding_version.as_deref() else {
             return if package.tables["versions"].is_empty() && package.tables["structure_bindings"].is_empty() {
                 Ok(())
             } else {
-                Err(invalid("package version is required"))
+                Err(invalid("binding version is required"))
             };
         };
         let version_hash = version_identity(version)?;

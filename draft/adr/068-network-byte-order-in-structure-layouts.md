@@ -29,7 +29,7 @@ code generation, and verification rules.
 The package declares the structure first, then declares one or more
 layouts for it. Each layout selects an exact `struct_impl_hash` and
 specifies byte order by field name. A structure type selects one
-exact layout. The package binds a published name in a package version
+exact layout. The package binds a published name in a binding version
 and target ABI profile to that type. This decision amends ADR-021's
 layout identity and ADR-028's structure projection and exact
 signature references in the language edition and repository profile
@@ -119,7 +119,7 @@ Multiple references to the same hash are valid. If two reachable paths select di
 hashes for the same pair, reject the build before verification or code
 generation consumes that closure. Report both hashes and the
 dependency paths that selected them. Preserve the exact pins from
-both paths regardless of package version or byte-level equivalence.
+both paths regardless of binding version or byte-level equivalence.
 
 The package catalog can retain different layouts for the same pair.
 Independent builds may select different layouts, and different
@@ -129,7 +129,7 @@ build closure have no effect on the check.
 ### Function signatures and contracts
 
 A name in an authored function signature resolves against the binding
-for the selected package version and target profile. The canonical
+for the selected binding version and target profile. The canonical
 structure argument or result uses `{"type_hash": "…"}`. A shared or
 exclusive borrow wraps that same type reference. The function
 signature hash commits to the chosen type, so signatures that use

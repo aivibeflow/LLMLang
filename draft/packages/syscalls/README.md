@@ -13,13 +13,13 @@ bodies, signatures, and the empty provided function contract transfer
 unchanged from the historical packages; their content hashes differ because
 the edition participates in the contract, signature, and implementation
 identities. Each implementation carries `arch: "x86_64", os: "linux"` and
-every binding references version `v6.12-39` with the same target.
+every binding references binding version `39` with the same target.
 
 The function table contains the same 358 native declarations as the
 historical package, from the pinned
 [archived provider source](https://github.com/aivibeflow/LLMLang/blob/744aaf3f98e357a5375b55a67a538d7295d3608c/packages/linux.syscalls/provider/src/native.llmlang),
 each `canonicalBody` a call to `builtin::syscall`.
-Version `v6.12-39` pins [builtin](../builtin/README.md) `0.4.32`. The `stackless`,
+Binding version `39` pins [builtin](../builtin/README.md) `0.4.32`. The `stackless`,
 `restorer`, and `kernel` entries remain unbound because they use dedicated
 continuation profiles. The 355 unsafe interfaces bind directly to those
 implementations; during lowering, the server converts typed operands to ABI
@@ -84,11 +84,11 @@ The registry records source discrepancies, including the
 `io_cancel` completion path, `brk` interruption, and `move_mount`
 automount flags. The historical `v6.12-38` clone declaration retained the
 32-bit x86 ordering for the last two words. Publish the corrected
-`v6.12-39-clone-x86-64` selection through MCP when using the native x86-64
+binding version `40` through MCP when using the native x86-64
 clone declaration.
 
 ```sh
-python -B draft/build/server/syscalls_package.py --url http://127.0.0.1:8765/mcp --clone-x86-64
+python -B draft/build/server/syscalls_package.py --state-dir PATH --server BIN --clone-x86-64
 ```
 
 Pin the returned version for new callers. The corrected declaration takes

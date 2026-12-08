@@ -33,7 +33,7 @@ All columns in `BINDINGS` are required.
 
 | Column | Logical type | Key and meaning |
 | --- | --- | --- |
-| `version_hash` | Hash | Part of the primary key and foreign key to `VERSIONS.version_hash`. Selects the package version. |
+| `version_hash` | Hash | Part of the primary key and foreign key to `VERSIONS.version_hash`. Selects the binding version. |
 | `interface_hash` | Hash | Part of the primary key and foreign key to `INTERFACES.interface_hash`. Selects the exact interface revision and its public contract. |
 | `platform` | ASCII string | Part of the primary key. The empty string `""` denotes a platform-independent implementation. A nonempty value identifies one canonical target platform. |
 | `impl_hash` | Hash | Foreign key to `FUNCTIONS.impl_hash`. Identifies the exact implementation selected by the row. |
@@ -57,7 +57,7 @@ refine the same public contract with a different implementation.
 
 ### Select a binding at build time
 
-Given the exact interface revision, pinned package version, and target:
+Given the exact interface revision, pinned binding version, and target:
 
 1. Select the row whose `platform` exactly equals the canonical target
    platform identifier, if present.
@@ -127,9 +127,9 @@ graph and gives each platform-specific provider its own contract evidence.
 The package must supply a portable implementation or an explicit variant for
 each intended target.
 
-Encoding the platform in the package version would let versions select
-providers with the existing key. A separate platform column lets one package
-version express several target bindings and lets callers retain a single
+Encoding the platform in the binding version would let versions select
+providers with the existing key. A separate platform column lets one
+binding version express several target bindings and lets callers retain a single
 version pin.
 
 ## Implementation validation

@@ -24,10 +24,7 @@ def check_shared_errno(executable, root):
     migrated["signature"] = "(expected: I32, worker_errno: I32) -> U64"
     migrated["c_import"].pop("signature")
 
-    # The author and import blocks share the suite catalog: importing the
-    # committed snapshots again is idempotent there, and the publish key keeps
-    # this builtin distinct from the unkeyed runtime publication of the errno
-    # origins block, which selects the same wrapper set.
+    # This profile includes the libc slot wrappers in the shared suite catalog.
     with server(executable, root) as client:
         packages = load_libc(client.call, key="shared-errno",
                              pinned_fiber=True, stackless_handoff=True, blocking_offload=True)
