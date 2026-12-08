@@ -43,6 +43,9 @@ def check_submitted_callback_blocking(client, builtin):
                 Err(_) => -2i64,
             }
         }"""), *bind("blocking"),
+        function("selected", "(value: I64) -> I64", "{ task_callback::ordinary(value) }"), *bind("selected"),
+        function("selected_blocking", "(value: I64) -> I64", "{ task_callback::blocking(value) }"),
+        function("forward", "(value: I64) -> I64", "{ task_callback::selected(value) }"), *bind("forward"),
         function("offloaded", "async () -> I64", """{
             match builtin::task_offload_i64(move || task_callback::blocking(31i64)).await {
                 Some(receipt) => receipt.value,
@@ -53,7 +56,7 @@ def check_submitted_callback_blocking(client, builtin):
             if task_callback::blocking(23i64) != 23i64 { return 1; }
             let _cold = task_callback::apply(move |value| task_callback::blocking(value), 29i64);
             match builtin::task_run_pair_i64(
-                task_callback::apply(move |value| task_callback::ordinary(value), 17i64),
+                task_callback::apply(move |value| task_callback::forward(value), 17i64),
                 task_callback::offloaded()
             ) {
                 Some(pair) if pair.first == 17i64 && pair.second == 31i64 => 0,
@@ -74,6 +77,19 @@ def check_submitted_callback_blocking(client, builtin):
     assert "thread_block" in rejected["message"], rejected
     assert ("task_callback::apply callback -> task_callback::blocking"
             " -> builtin::thread_join_i64") in rejected["message"], rejected
+    assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
+
+    identities = edited["identities"]
+    rebound = client.call("apply_change_set", apply_request(
+        workspace_id, edited["revision"], "blocking-transitive-callback-rebind", [
+            {"op": "bind", "interface": identities["selected_api"],
+             "implementation": identities["selected_blocking"],
+             "expected_implementation": identities["selected"]},
+        ],
+    ), succeeds=False)
+    assert "thread_block" in rebound["message"], rebound
+    assert ("task_callback::apply callback -> task_callback::forward -> task_callback::selected"
+            " -> task_callback::blocking -> builtin::thread_join_i64") in rebound["message"], rebound
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
 
     published = client.call("commit_workspace", scope(edited))

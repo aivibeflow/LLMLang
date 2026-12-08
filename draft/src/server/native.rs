@@ -4449,6 +4449,62 @@ mod tests {
     }
 
     #[test]
+    fn explicit_exclusion_uses_transitive_exact_provider_evidence() {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let signature = package.stage_function_signature(&json!({
+            "parameters": [], "result": "I64",
+        })).unwrap();
+        let outer = "a".repeat(64);
+        let inner = "b".repeat(64);
+        let leaf = "c".repeat(64);
+        let contract = "d".repeat(64);
+        let functions = package.tables.get_mut("functions").unwrap();
+        for (name, target) in [(&outer, &inner), (&inner, &leaf)] {
+            functions.insert(name.clone(), json!({
+                "function_signature_hash": signature,
+                "canonical_body": format!(r#"{{ return call("{target}", "{contract}"); }}"#),
+            }));
+        }
+        let scalar_leaf = json!({
+            "function_signature_hash": signature,
+            "canonical_body": "{ return 17i64; }",
+        });
+        functions.insert(leaf.clone(), scalar_leaf.clone());
+        let root = SourceResolution {
+            calls: BTreeMap::new(),
+            resolved: BTreeSet::new(),
+            inline: Vec::new(),
+            thread_block: ThreadBlockSummary::Excludes,
+            local_cleanup_records: BTreeSet::new(),
+            submitted_callbacks: vec![("submitted callback".into(), outer)],
+        };
+        let bindings = CallBindings::default();
+        let summarize = |package: &Package| {
+            summarize_inline_thread_block(package, &bindings, LINUX_X86_64, None, &root, false)
+                .unwrap()
+                .require_exclusion("callback")
+        };
+        summarize(&package).unwrap();
+
+        let mut foreign_leaf = scalar_leaf;
+        foreign_leaf["c_import"] = json!({
+            "abi": "linux-x86_64-sysv",
+            "linkage": "static_archive",
+            "symbol": "exact_foreign_leaf",
+            "archive_sha256": "e".repeat(64),
+        });
+        package.tables.get_mut("functions").unwrap().insert(leaf.clone(), foreign_leaf);
+        let rejected = summarize(&package).unwrap_err();
+        assert!(rejected.message.contains("cannot establish the effect bound"), "{rejected:?}");
+        assert!(rejected.message.ends_with(&format!("submitted callback -> {inner} -> {leaf}")),
+            "{rejected:?}");
+    }
+
+    #[test]
     fn unresolved_invocations_keep_unknown_thread_block_evidence() {
         let cases: [(&str, syn::Block); 2] = [
             ("callback", parse_quote!({ callback(0i64); })),
