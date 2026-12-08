@@ -2,6 +2,7 @@ use crate::{invalid, Error, Result};
 use prost::Message;
 
 mod typed;
+pub use typed::{SchedulingEffectEvidence, SchedulingExclusionCheck};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 

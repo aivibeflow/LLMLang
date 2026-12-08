@@ -428,15 +428,70 @@ impl Column for wire::ProcessExit {
 
 const COROUTINE_SWITCH: u32 = 1 << 1;
 const COROUTINE_WAIT: u32 = 1 << 2;
+const THREAD_SWITCH: u32 = 1 << 3;
+const THREAD_BLOCK: u32 = 1 << 4;
 const KNOWN_SCHEDULING_EFFECTS: u32 = (1 << 5) - 1;
 
-#[derive(Debug, PartialEq, Eq)]
-struct SchedulingEffectEvidence {
+/// Normalized ADR-070 evidence for checked invocation paths.
+///
+/// Other bits are proven absent at the modeled boundary. An explicit empty
+/// summary uses two zero masks. A caller with no evidence leaves all bits unknown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SchedulingEffectEvidence {
     known_may_mask: u32,
     unknown_mask: u32,
 }
 
+/// The result of checking a request to exclude effects at a verified boundary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SchedulingExclusionCheck {
+    Satisfied,
+    /// Known conflicting bits in the expanded exclusion.
+    Disallowed(u32),
+    /// Bits in the expanded exclusion whose absence is unproven.
+    Unresolved(u32),
+}
+
 impl SchedulingEffectEvidence {
+    /// Build evidence from known possible effects and unresolved effects.
+    pub fn from_masks(known_may_mask: u32, unknown_mask: u32) -> Result<Self> {
+        Self { known_may_mask, unknown_mask }.normalized()
+    }
+
+    /// Union effects from reachable paths on the same invocation boundary.
+    pub fn merge(self, other: Self) -> Self {
+        let known_may_mask = self.known_may_mask | other.known_may_mask;
+        let unknown_mask = (self.unknown_mask | other.unknown_mask) & !known_may_mask;
+        Self { known_may_mask, unknown_mask }
+    }
+
+    /// Check the policy closure of an explicit ADR-070 exclusion.
+    ///
+    /// Report a known conflict first if the exclusion also intersects unknown bits.
+    pub fn check_exclusions(self, requested: u32) -> Result<SchedulingExclusionCheck> {
+        if requested & !KNOWN_SCHEDULING_EFFECTS != 0 {
+            return Err(invalid("unknown bit in scheduling effect exclusion mask"));
+        }
+
+        let mut excluded = requested;
+        if requested & COROUTINE_SWITCH != 0 {
+            excluded |= COROUTINE_WAIT | THREAD_SWITCH | THREAD_BLOCK;
+        }
+        if requested & THREAD_SWITCH != 0 {
+            excluded |= THREAD_BLOCK;
+        }
+
+        let known_conflicts = self.known_may_mask & excluded;
+        let unresolved = self.unknown_mask & excluded;
+        if known_conflicts != 0 {
+            Ok(SchedulingExclusionCheck::Disallowed(known_conflicts))
+        } else if unresolved != 0 {
+            Ok(SchedulingExclusionCheck::Unresolved(unresolved))
+        } else {
+            Ok(SchedulingExclusionCheck::Satisfied)
+        }
+    }
+
     fn normalized(self) -> Result<Self> {
         let with_implications = |mask| {
             if mask & COROUTINE_WAIT != 0 {
@@ -459,7 +514,7 @@ impl SchedulingEffectEvidence {
 impl wire::SchedulingEffectBound {
     fn checked_mask(&self) -> Result<u32> {
         let mask = self.allowed_mask.ok_or_else(|| invalid("missing scheduling effect mask"))?;
-        let normalized = SchedulingEffectEvidence { known_may_mask: mask, unknown_mask: 0 }.normalized()?;
+        let normalized = SchedulingEffectEvidence::from_masks(mask, 0)?;
         if normalized.known_may_mask != mask {
             return Err(invalid("coroutine_wait requires coroutine_switch in scheduling effect mask"));
         }
@@ -897,6 +952,46 @@ mod scheduling_evidence_tests {
             assert_eq!(evidence.known_may_mask, implied, "{label}");
             assert_eq!(evidence.unknown_mask, KNOWN_SCHEDULING_EFFECTS & !implied, "{label}");
         }
+    }
+
+    #[test]
+    fn exclusions_check_known_unknown_and_absent_evidence_for_each_effect() {
+        use SchedulingExclusionCheck::{Disallowed, Satisfied, Unresolved};
+
+        let known = SchedulingEffectEvidence::from_masks(KNOWN_SCHEDULING_EFFECTS, 0).unwrap();
+        let unknown = SchedulingEffectEvidence::from_masks(0, KNOWN_SCHEDULING_EFFECTS).unwrap();
+        let empty = SchedulingEffectEvidence::from_masks(0, 0).unwrap();
+        for (requested, expanded) in [
+            (1, 1),
+            (COROUTINE_SWITCH, COROUTINE_SWITCH | COROUTINE_WAIT | THREAD_SWITCH | THREAD_BLOCK),
+            (COROUTINE_WAIT, COROUTINE_WAIT),
+            (THREAD_SWITCH, THREAD_SWITCH | THREAD_BLOCK),
+            (THREAD_BLOCK, THREAD_BLOCK),
+        ] {
+            assert_eq!(known.check_exclusions(requested).unwrap(), Disallowed(expanded));
+            assert_eq!(unknown.check_exclusions(requested).unwrap(), Unresolved(expanded));
+            assert_eq!(empty.check_exclusions(requested).unwrap(), Satisfied);
+            let unrelated = SchedulingEffectEvidence::from_masks(0, KNOWN_SCHEDULING_EFFECTS & !expanded).unwrap();
+            assert_eq!(unrelated.check_exclusions(requested).unwrap(), Satisfied);
+            let checked_callee = SchedulingEffectEvidence::from_masks(requested, 0).unwrap();
+            assert_eq!(checked_callee.merge(unknown).check_exclusions(requested).unwrap(), Disallowed(requested));
+        }
+        assert_eq!(unknown.check_exclusions(0).unwrap(), Satisfied);
+        assert!(empty.check_exclusions(1 << 5).is_err());
+    }
+
+    #[test]
+    fn merging_exact_callees_keeps_wait_implication_and_unresolved_thread_effects() {
+        use SchedulingExclusionCheck::{Disallowed, Unresolved};
+
+        let waiting = SchedulingEffectEvidence::from_masks(COROUTINE_WAIT, THREAD_SWITCH).unwrap();
+        let syscall = SchedulingEffectEvidence::from_masks(1, THREAD_BLOCK).unwrap();
+        let merged = waiting.merge(syscall);
+        assert_eq!(merged, syscall.merge(waiting));
+        assert_eq!(merged.known_may_mask, 1 | COROUTINE_WAIT | COROUTINE_SWITCH);
+        assert_eq!(merged.unknown_mask, THREAD_SWITCH | THREAD_BLOCK);
+        assert_eq!(merged.check_exclusions(COROUTINE_SWITCH).unwrap(), Disallowed(COROUTINE_SWITCH | COROUTINE_WAIT));
+        assert_eq!(merged.check_exclusions(THREAD_SWITCH).unwrap(), Unresolved(THREAD_SWITCH | THREAD_BLOCK));
     }
 
     #[test]
