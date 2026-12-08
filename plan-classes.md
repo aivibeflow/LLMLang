@@ -410,6 +410,14 @@ declaration. The update runs after fresh import at O0 and O3. Unknown
 aliases and omitted intermediate steps leave the required proof unsupported
 and prevent publication.
 
+The composition fixture also checks two literal assignments through one
+exclusive scalar loan of a transitive parent field. The verifier checks
+each write transition against its immediate before-state and checks the
+operation-exit transition against the entry and final states. A matching
+negative case blocks commit for a write transition that fails even though
+the operation-exit transition passes. A fresh import executes the accepted
+path at O0 and O3.
+
 The proof reuse fixture changes a write from `left.amount` to `right.amount`
 in one workspace. The two imported parents have equal type hashes and
 separate exact contracts. The new path must prove the stronger bound before

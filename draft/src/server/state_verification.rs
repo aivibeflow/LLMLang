@@ -383,20 +383,17 @@ pub(super) fn composed_mutation(
         }
         return composed_exclusive_call(package, implementation, root, call, pins, rules_by_contract, surrounding);
     }
-    let (first, second) = match body.stmts.as_slice() {
-        [Stmt::Expr(Expr::Assign(_), _), Stmt::Expr(Expr::Assign(second), _)] => (&body.stmts[..1], Some(second)),
-        statements => (statements, None),
-    };
-    let Some((place, rhs)) = composed_assignment(first) else { return Ok(None) };
-    let Some(write_path) = composed_write_path(package, root, place)? else { return Ok(None) };
-    let Some(value) = literal("I64", rhs) else { return Ok(None) };
-    let mut writes = vec![json!({"path": write_path, "value": value})];
-    if let Some(second) = second {
-        let Some(path) = composed_write_path(package, root, &second.left)? else { return Ok(None) };
-        if path[..path.len() - 1] != write_path[..write_path.len() - 1] {
+    let Some(assignments) = composed_assignments(&body.stmts) else { return Ok(None) };
+    let mut writes = Vec::new();
+    let mut write_path = Vec::new();
+    for (place, rhs) in assignments {
+        let Some(path) = composed_write_path(package, root, place)? else { return Ok(None) };
+        if write_path.is_empty() {
+            write_path = path.clone();
+        } else if path[..path.len() - 1] != write_path[..write_path.len() - 1] {
             return Ok(None);
         }
-        let Some(value) = literal("I64", &second.right) else { return Ok(None) };
+        let Some(value) = literal("I64", rhs) else { return Ok(None) };
         writes.push(json!({"path": path, "value": value}));
     }
     let Some(scopes) = composed_invariant_scopes(package, root, rules_by_contract, Some(&write_path))? else { return Ok(None) };
@@ -705,24 +702,36 @@ fn composed_invariant_scopes(
     Ok(Some(scopes))
 }
 
-fn composed_assignment(statements: &[Stmt]) -> Option<(&Expr, &Expr)> {
-    match statements {
-        [Stmt::Expr(Expr::Assign(write), _)] => Some((&write.left, &write.right)),
-        [Stmt::Local(local), Stmt::Expr(Expr::Assign(write), _)] => {
-            let Pat::Ident(binding) = &local.pat else { return None };
-            let initializer = local.init.as_ref()?;
-            let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
-            if binding.ident == "self" || binding.by_ref.is_some() || binding.mutability.is_some()
-                || binding.subpat.is_some() || initializer.diverge.is_some()
-                || reference.mutability.is_none() || dereference(&write.left)? != binding.ident.to_string()
-            {
-                return None;
-            }
-            // Borrowing the place has no state effect and this shape has no other uses of the loan.
-            Some((&reference.expr, &write.right))
-        }
-        _ => None,
+fn composed_assignments(statements: &[Stmt]) -> Option<Vec<(&Expr, &Expr)>> {
+    let (loan, assignments) = match statements {
+        [Stmt::Local(local), assignments @ ..] => (Some(local), assignments),
+        assignments => (None, assignments),
+    };
+    if !(1..=2).contains(&assignments.len()) {
+        return None;
     }
+    let borrowed = if let Some(local) = loan {
+        let Pat::Ident(binding) = &local.pat else { return None };
+        let initializer = local.init.as_ref()?;
+        let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
+        if binding.ident == "self" || binding.by_ref.is_some() || binding.mutability.is_some()
+            || binding.subpat.is_some() || initializer.diverge.is_some() || reference.mutability.is_none()
+        {
+            return None;
+        }
+        Some((binding.ident.to_string(), reference.expr.as_ref()))
+    } else {
+        None
+    };
+    assignments.iter().map(|statement| {
+        let Stmt::Expr(Expr::Assign(write), _) = statement else { return None };
+        let place = match &borrowed {
+            Some((binding, place)) if &dereference(&write.left)? == binding => *place,
+            Some(_) => return None,
+            None => write.left.as_ref(),
+        };
+        Some((place, write.right.as_ref()))
+    }).collect()
 }
 
 fn composed_write_path(package: &Package, root: &str, expression: &Expr) -> Result<Option<Vec<String>>> {

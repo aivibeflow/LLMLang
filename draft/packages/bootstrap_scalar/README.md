@@ -564,7 +564,7 @@ snapshots before specializing out the two Stage 0 projector modes.
 project-launcher-projector IMPLEMENTATION CONTRACT SIGNATURE BUILTIN_SNAPSHOT STDLIB_SNAPSHOT
 ```
 
-This mode accepts up to 16,384 framed bytes. It also lowers the actual
+This mode accepts up to 32,768 framed bytes. It also lowers the actual
 local-call and launch projector dependencies and the shared row
 checker. The resulting executable supports the existing source
 commands and normal framed program input. It uses the pinned stdio
@@ -637,6 +637,50 @@ The bootstrap projectors and the two producer modules still require
 Stage 0. The measured launcher keeps the existing source-command
 profile. A same-source Stage 2 rebuild and its shared parity suite
 remain unverified.
+
+## Regenerate the field reader and emitter projector
+
+The entry producer also accepts the unchanged portable `field_end`
+and `lower_emitter` rows. It checks each row's scope, implementation,
+contract, signature, dependency snapshots, and exact canonical body.
+It emits their Rust through the existing source scanner and the
+portable leaf lowering rules. The seed's existing projector
+commands share this path for these two rows.
+
+The first producer starts with the Stage 0 field reader. With both
+native seeds removed, it regenerates the command entry and both
+portable modules. The first rebuilt launcher uses all three outputs.
+The second producer links the regenerated field reader and
+reproduces all three modules. The second launcher uses that output
+and the previous launcher's regenerated validator, helper, emitter,
+and normal-launch Rust.
+
+| Compiler-owned module | Previous run | This run |
+| --- | --- | --- |
+| `command_main` | Generated producer | Generated producer |
+| `field_end` | Stage 0 in both passes | Initial producer input from Stage 0, regenerated for both launchers and the second producer |
+| `lower_emitter` | Stage 0 in both passes | Generated producer |
+| Other launcher projector modules | 16 Stage 0-only | 16 Stage 0-only |
+| Producer checker and lowerer | Two Stage 0-only | Two Stage 0-only |
+| Total Stage 0-only compiler modules | 20 | 18 |
+
+The test removes the Stage 0 Rust for all three regenerated modules.
+It verifies the missing-main error, the launcher's missing-emitter
+projector error, and the second producer's missing-field-reader
+error before linking the regenerated replacements. The receipts
+record each Rust module's producer ELF and Rust hashes separately
+from the stdio archive and host transport.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_net_projection_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout \
+  --receipt /absolute/path/to/net-projection.json
+```
+
+The bootstrap commands and the remaining compiler-owned projector
+modules still require Stage 0. The stdio archive, transport, and
+Rust linker remain host inputs. A same-source Stage 2 rebuild and
+its shared parity suite remain unverified.
 
 ## Run the source-specific checks
 

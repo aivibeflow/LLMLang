@@ -23,6 +23,7 @@ pub(super) enum Phase {
     Running,
     Failed,
     Live,
+    Cleaning,
     Released,
     Denied(Error),
 }
@@ -51,9 +52,55 @@ pub(super) struct Lease {
     generation: Arc<()>,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum CloseOutcome {
+    Confirmed,
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum CleanupSettlement {
+    Pending,
+    Released,
+}
+
+pub(super) struct CleanupReceipt {
+    request: Request,
+    generation: Arc<()>,
+    outcome: CloseOutcome,
+}
+
+/// The sole close right for this resource and ownership generation.
+pub(super) struct CleanupAttempt<R> {
+    request: Request,
+    generation: Arc<()>,
+    resource: R,
+}
+
+impl<R> CleanupAttempt<R> {
+    pub(super) fn unknown_receipt(&self) -> CleanupReceipt {
+        CleanupReceipt {
+            request: self.request.clone(),
+            generation: self.generation.clone(),
+            outcome: CloseOutcome::Unknown,
+        }
+    }
+
+    /// The trusted provider observes the result of its one consuming attempt.
+    pub(super) fn run(self, close: impl FnOnce(R) -> CloseOutcome) -> CleanupReceipt {
+        CleanupReceipt {
+            request: self.request,
+            generation: self.generation,
+            outcome: close(self.resource),
+        }
+    }
+}
+
 enum Status {
     Acquisition(Phase),
     Live { owner: usize, generation: Arc<()> },
+    Cleaning { owner: usize, generation: Arc<()> },
+    Cleaned { generation: Arc<()> },
 }
 
 impl Status {
@@ -61,6 +108,8 @@ impl Status {
         match self {
             Self::Acquisition(phase) => *phase,
             Self::Live { .. } => Phase::Live,
+            Self::Cleaning { .. } => Phase::Cleaning,
+            Self::Cleaned { .. } => Phase::Released,
         }
     }
 }
@@ -225,6 +274,38 @@ impl LeaseLedger {
         Ok(Lease { request: lease.request.clone(), generation })
     }
 
+    pub(super) fn begin_cleanup<R>(&self, lease: &Lease, resource: R)
+        -> Result<CleanupAttempt<R>, (R, Error)>
+    {
+        let mut state = self.0.lock().unwrap();
+        let (key, owner) = match state.current_lease(lease) {
+            Ok(current) => current,
+            Err(error) => return Err((resource, error)),
+        };
+        let generation = lease.generation.clone();
+        state.requests.insert(key, Status::Cleaning { owner, generation: generation.clone() });
+        Ok(CleanupAttempt { request: lease.request.clone(), generation, resource })
+    }
+
+    pub(super) fn settle_cleanup(&self, receipt: &CleanupReceipt) -> Result<CleanupSettlement, Error> {
+        let mut state = self.0.lock().unwrap();
+        let key = state.key(&receipt.request)?;
+        let owner = match state.requests.get(&key) {
+            Some(Status::Cleaning { owner, generation }) if Arc::ptr_eq(generation, &receipt.generation) => *owner,
+            Some(Status::Cleaned { generation }) if Arc::ptr_eq(generation, &receipt.generation) => {
+                return Ok(CleanupSettlement::Released);
+            }
+            _ => return Err(Error::StaleLease),
+        };
+
+        if receipt.outcome == CloseOutcome::Unknown {
+            return Ok(CleanupSettlement::Pending);
+        }
+        state.accounts[owner].claimed -= 1;
+        state.requests.insert(key, Status::Cleaned { generation: receipt.generation.clone() });
+        Ok(CleanupSettlement::Released)
+    }
+
     /// Call only after the current owner's resource cleanup is confirmed.
     pub(super) fn release(&self, lease: &Lease) -> Result<(), Error> {
         let mut state = self.0.lock().unwrap();
@@ -234,3 +315,7 @@ impl LeaseLedger {
         Ok(())
     }
 }
+
+#[cfg(all(test, llmlang_managed_read_fixture))]
+#[path = "managed_live_lease.rs"]
+pub(super) mod managed;

@@ -104,18 +104,22 @@ pub(super) fn apply(
         item: ordinary.item.clone(),
     };
     heavy.item.sig.ident = heavy_provider.clone();
-    let backedge = scalar_backedge(&mut heavy.item.block).ok_or_else(|| validation(
-        "unsupported pinned heavy loop shape: expected a typed U64 countdown or bounded unit-step count-up and an I64 literal result",
+    // Certify all edges in the same copy that will be emitted before inserting any check.
+    let backedges = scalar_backedges(&mut heavy.item.block).ok_or_else(|| validation(
+        "unsupported pinned heavy loop shape: expected one or two typed U64 countdowns or bounded unit-step count-ups and an I64 literal result",
     ))?;
-    let (counter, loop_body) = backedge;
     if profile.quantum_ns().is_some() {
-        // On this edge the only live local is a plain U64. Each iteration
-        // changes it by one without wrapping, so the gap is at most 64 iterations.
-        loop_body.stmts.push(parse_quote! {
-            if #counter % 64u64 == 0u64 {
-                unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
-            }
-        });
+        for (counter, loop_body) in backedges {
+            // Only plain U64 locals can be live here. Each iteration changes its
+            // counter by one without wrapping. A loop transition adds at most
+            // 63 trailing iterations and the next counter's initialization to
+            // the usual bound of 64 iterations before a check or exit.
+            loop_body.stmts.push(parse_quote! {
+                if #counter % 64u64 == 0u64 {
+                    unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
+                }
+            });
+        }
     }
 
     let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
@@ -136,7 +140,7 @@ pub(super) fn apply(
     Ok(())
 }
 
-fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
+fn scalar_backedges(body: &mut Block) -> Option<Vec<(Ident, &mut Block)>> {
     // The normal lowering has already type-checked the provider's declared
     // effect boundary, resolved all calls and lowered LLMLang U64 to Rust u64.
     // Compare the complete lowered body against a closed scalar fragment.
@@ -147,25 +151,35 @@ fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
     if wrapped != quote::quote!(core::option::Option::Some).to_string() {
         return None;
     }
-    if wrapper.args.len() != 1 {
+    if !wrapper.attrs.is_empty() || wrapper.args.len() != 1 {
         return None;
     }
     let Expr::Block(block) = wrapper.args.first_mut()? else { return None };
     if !block.attrs.is_empty() || block.label.is_some() {
         return None;
     }
-    let [Stmt::Local(local), Stmt::Expr(Expr::While(loop_expr), None), Stmt::Expr(Expr::Lit(result), None)] =
-        block.block.stmts.as_slice() else { return None };
+    let [loops @ .., Stmt::Expr(Expr::Lit(result), None)] =
+        block.block.stmts.as_mut_slice() else { return None };
+    let Lit::Int(literal) = &result.lit else { return None };
+    if !matches!(loops.len(), 2 | 4) || !result.attrs.is_empty()
+        || literal.suffix() != "i64" || literal.base10_parse::<i64>().is_err()
+    {
+        return None;
+    }
+    loops.chunks_exact_mut(2).map(scalar_backedge).collect()
+}
+
+fn scalar_backedge(stmts: &mut [Stmt]) -> Option<(Ident, &mut Block)> {
+    let [Stmt::Local(local), Stmt::Expr(Expr::While(loop_expr), None)] =
+        &*stmts else { return None };
     let Pat::Type(typed) = &local.pat else { return None };
     let Pat::Ident(binding) = typed.pat.as_ref() else { return None };
     let Expr::Lit(initial) = local.init.as_ref()?.expr.as_ref() else { return None };
-    let (Lit::Int(initial), Lit::Int(result)) = (&initial.lit, &result.lit) else { return None };
+    let Lit::Int(initial) = &initial.lit else { return None };
     let Expr::Binary(condition) = loop_expr.cond.as_ref() else { return None };
     let Expr::Lit(bound) = condition.right.as_ref() else { return None };
     let Lit::Int(bound) = &bound.lit else { return None };
-    if initial.suffix() != "u64" || bound.suffix() != "u64"
-        || result.suffix() != "i64" || result.base10_parse::<i64>().is_err()
-    {
+    if initial.suffix() != "u64" || bound.suffix() != "u64" {
         return None;
     }
     let start = initial.base10_parse::<u64>().ok()?;
@@ -184,12 +198,13 @@ fn scalar_backedge(body: &mut Block) -> Option<(Ident, &mut Block)> {
         while #counter #comparison #bound {
             #counter = #counter #step 1u64;
         }
-        #result
     });
-    if expected.to_token_stream().to_string() != block.block.to_token_stream().to_string() {
+    let actual = &*stmts;
+    let expected = &expected.stmts;
+    if quote!(#(#expected)*).to_string() != quote!(#(#actual)*).to_string() {
         return None;
     }
-    let Stmt::Expr(Expr::While(loop_expr), None) = &mut block.block.stmts[1] else { return None };
+    let Stmt::Expr(Expr::While(loop_expr), None) = &mut stmts[1] else { return None };
     Some((counter, &mut loop_expr.body))
 }
 
@@ -252,7 +267,28 @@ mod tests {
                     19i64
                 })
             });
-            assert_eq!(scalar_backedge(&mut body).is_some(), admitted);
+            assert_eq!(scalar_backedges(&mut body).is_some(), admitted);
+        }
+    }
+
+    #[test]
+    fn scalar_loops_require_proof_for_each_backedge() {
+        for (step, expected) in [(1u64, Some(2)), (2u64, None)] {
+            let step = syn::LitInt::new(&format!("{step}u64"), proc_macro2::Span::call_site());
+            let mut body = parse_quote!({
+                core::option::Option::Some({
+                    let mut first: u64 = 64u64;
+                    while first > 0u64 {
+                        first = first - 1u64;
+                    }
+                    let mut second: u64 = 1u64;
+                    while second < 129u64 {
+                        second = second + #step;
+                    }
+                    19i64
+                })
+            });
+            assert_eq!(scalar_backedges(&mut body).map(|edges| edges.len()), expected);
         }
     }
 }
