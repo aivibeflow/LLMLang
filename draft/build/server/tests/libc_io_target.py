@@ -2,7 +2,9 @@
 
 from pathlib import Path
 import json
+import os
 import re
+from shutil import copyfile
 import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
@@ -189,6 +191,38 @@ def check_export_artifacts(root, client, original, renamed, erased, optimize):
         subprocess.run([
             binary, original["artifact"], renamed_output["artifact"], erased_output["artifact"],
         ], check=True, timeout=10)
+
+    run_relocated_libc(root, original, renamed_output, level)
+
+
+def run_relocated_libc(root, original, renamed, level):
+    source = Path(__file__).with_name("fixtures") / "libc_relocated_errno.c"
+    binary = root / f"libc_relocated_errno_{level}"
+    with step("compiler", f"cc-libc-relocated-errno-{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}",
+            source, "-ldl", "-o", binary,
+        ], check=True, timeout=30)
+
+    relocation = root / f"libc_relocated_{level}"
+    relocation.mkdir()
+    original_path = copyfile(original["artifact"], relocation / "original.so")
+    renamed_path = copyfile(renamed["artifact"], relocation / "renamed.so")
+    provider = original["runtime_provider"]
+    soname = provider["soname"]
+    assert renamed["runtime_provider"]["soname"] == soname
+    provider_path = relocation / soname
+    command = [binary, original_path, renamed_path, provider_path]
+
+    # Exercise the artifact's own loader paths regardless of local overrides.
+    env = {key: value for key, value in os.environ.items()
+           if key not in {"LD_LIBRARY_PATH", "LD_PRELOAD", "LD_AUDIT"}}
+    with step("command", f"run-libc-relocated-errno-without-provider-{level}"):
+        missing = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10)
+        assert missing.returncode == 1 and f"{soname}:" in missing.stderr, missing
+    copyfile(provider["artifact"], provider_path)
+    with step("command", f"run-libc-relocated-errno-{level}"):
+        subprocess.run(command, env=env, check=True, timeout=10)
 
 
 def author_shared_observer(client, libc):

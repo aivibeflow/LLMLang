@@ -1026,7 +1026,14 @@ link a common runtime provider. The `runtime_provider` build result
 gives its ELF SONAME and artifact path. Keep the provider beside the
 generated artifact when moving it. Each ordinary OS thread starts with
 a zeroed slot and sees a stable address while the thread and provider
-are live. When the dispatcher enters a stackless task or a pinned
+are live. The [relocation fixture](tests/fixtures/libc_relocated_errno.c)
+uses an independently compiled C loader at `O0` and `O3`. It checks
+that loading fails if the provider is missing and that two relocated
+libc shared objects use the same thread slot with the provider beside
+them. The slot remains available through the second object after the
+first object closes.
+
+When the dispatcher enters a stackless task or a pinned
 fiber, the provider selects that computation's slot.
 LLMLang code and the generated C export see the same slot across a
 synchronous callback through an independently linked library.
