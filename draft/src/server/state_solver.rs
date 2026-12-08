@@ -716,6 +716,7 @@ fn assign_field(
 #[derive(Clone, Copy)]
 enum ComposedBoundary {
     Observation,
+    StagedObservation(usize),
     Write(usize),
     CallExit,
     OperationExit,
@@ -731,6 +732,18 @@ fn evaluate_composed_mutation(
     let observation = mutation.get("observe");
     let exclusive_call = mutation.get("exclusive_call");
     let writes = if observation.is_some() { &[] } else { list(&mutation["writes"])? };
+    let mut staged = Vec::new();
+    if let Some(observations) = mutation.get("observations") {
+        for call in list(observations)? {
+            let at = call["after_write"].as_u64().and_then(|value| usize::try_from(value).ok())
+                .filter(|at| *at > 0 && *at < writes.len())
+                .filter(|at| staged.last().is_none_or(|(_, prior)| prior <= at))
+                .ok_or_else(|| invalid("shared observations require ordered positions between writes"))?;
+            staged.push((call, at));
+        }
+    }
+    let observation_step = |index: usize| staged[index].1 + index + 1;
+    let write_step = |ordinal: usize| ordinal + staged.partition_point(|(_, at)| *at < ordinal);
     let write_range = exclusive_call.and_then(|call| call.get("write_range"));
     let (call_start, call_end) = if let Some(range) = write_range {
         let index = |key: &str| range[key].as_u64().and_then(|value| usize::try_from(value).ok());
@@ -791,8 +804,13 @@ fn evaluate_composed_mutation(
                 guarantees.push((scope, rule, guarantee, before, after, boundary));
                 Ok(())
             };
-            if observation.is_some() || (exclusive_call.is_some() && rule["kind"] == "invariant") {
-                add_goal(call_start, call_start, ComposedBoundary::Observation)?;
+            if rule["kind"] == "invariant" {
+                if observation.is_some() || exclusive_call.is_some() {
+                    add_goal(call_start, call_start, ComposedBoundary::Observation)?;
+                }
+                for (index, (_, at)) in staged.iter().enumerate() {
+                    add_goal(*at, *at, ComposedBoundary::StagedObservation(index))?;
+                }
             }
             if observation.is_some() {
                 continue;
@@ -810,6 +828,13 @@ fn evaluate_composed_mutation(
         for invariant in invariants {
             writeln!(script, "(assert {invariant})").unwrap();
         }
+    }
+    if !staged.is_empty() {
+        guarantees.sort_by_key(|(_, _, _, _, _, boundary)| match *boundary {
+            ComposedBoundary::StagedObservation(index) => observation_step(index),
+            ComposedBoundary::Write(ordinal) => write_step(ordinal),
+            _ => usize::MAX,
+        });
     }
     let states = changes.into_iter().map(|changes| {
         let mut state = before.clone();
@@ -833,31 +858,37 @@ fn evaluate_composed_mutation(
             ComposedBoundary::Observation => {
                 result["declared_boundary"] = rule["check_boundary"].clone();
                 result["check_boundary"] = json!("observation");
-                observation.or(exclusive_call)
+                observation.or(exclusive_call).map(|call| (call, call_start + 1))
+            }
+            ComposedBoundary::StagedObservation(index) => {
+                result["declared_boundary"] = rule["check_boundary"].clone();
+                result["check_boundary"] = json!("observation");
+                Some((staged[index].0, observation_step(index)))
             }
             ComposedBoundary::Write(ordinal) if exclusive_call.is_some() && (call_start < ordinal && ordinal <= call_end) => {
                 result["callee_step"] = json!(ordinal - call_start);
-                exclusive_call
+                exclusive_call.map(|call| (call, call_start + 1))
             }
             ComposedBoundary::Write(ordinal) => {
                 let ordinal = if exclusive_call.is_some() && ordinal > call_end {
                     ordinal - (call_end - call_start) + 1
                 } else {
-                    ordinal
+                    write_step(ordinal)
                 };
                 result["step"] = json!(ordinal);
                 None
             }
-            ComposedBoundary::CallExit => exclusive_call,
-            ComposedBoundary::OperationExit => exclusive_call.filter(|_| write_range.is_none()),
+            ComposedBoundary::CallExit => exclusive_call.map(|call| (call, call_start + 1)),
+            ComposedBoundary::OperationExit => exclusive_call.filter(|_| write_range.is_none())
+                .map(|call| (call, call_start + 1)),
         };
-        if let Some(call) = call {
+        if let Some((call, step)) = call {
             for key in ["reads", "parent_projection", "component_projection", "callee_impl_hash", "required_contract_hash"] {
                 if let Some(value) = call.get(key) {
                     result[key] = value.clone();
                 }
             }
-            result["step"] = json!(call_start + 1);
+            result["step"] = json!(step);
         }
         match &entry {
             Outcome::Unknown(reason) => unknown(&mut result, reason.clone()),

@@ -1,0 +1,606 @@
+"""Exercise LLMLang SPG framing and decoding through native MCP builds."""
+
+import ctypes
+from ctypes.util import find_library
+import hashlib
+import json
+import shutil
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+
+from mcp_e2e import local, server, shutdown_suite_daemons
+
+
+PACKAGES = Path(__file__).resolve().parents[3] / "packages"
+MAGIC = b"LLSPG\x0b\r\n"
+MAX_RAW = 1 << 20
+MAX_COMPRESSED = MAX_RAW + MAX_RAW // 255 + 16
+PACKAGE = PACKAGES / "bootstrap_spg_framing"
+TYPED_FIELDS = {
+    "functions": (
+        "implHash", "canonicalBody", "providedContractHash",
+        "functionSignatureHash", "arch", "os",
+    ),
+    "function_signatures": ("functionSignatureHash", "functionSignatureContent"),
+}
+
+
+def frame(payload, raw=1, *, compressed=None, digest=bytes(32)):
+    length = len(payload) if compressed is None else compressed
+    return struct.pack("<II", length, raw) + digest + payload
+
+
+def literal(data):
+    length = len(data)
+    if length < 15:
+        return bytes((length << 4,)) + data
+    blocks, tail = divmod(length - 15, 255)
+    return b"\xf0" + b"\xff" * blocks + bytes((tail,)) + data
+
+
+def run_case(artifact, name, data, status, stdout=b"", args=()):
+    result = subprocess.run([artifact, *args], input=data, capture_output=True, timeout=10)
+    assert (result.returncode, result.stderr) == (status, b""), (name, result)
+    assert result.stdout == stdout, (name, len(result.stdout), len(stdout))
+
+
+def fixtures(extra_dumps):
+    # The second header starts at offset 4095 and its payload spans another read.
+    split = MAGIC + frame(literal(b"a" * 4030), 4030) + frame(literal(b"b" * 4096), 4096)
+    valid = {
+        "empty table": MAGIC,
+        "literal-only block": MAGIC + frame(literal(b"hello"), 5),
+        "overlapping match with extended length": MAGIC + frame(b"\x1fa\x01\x00\xff\x00\x50world", 280),
+        "header and payload across read boundaries": split,
+        "maximum decoded length": MAGIC + frame(literal(bytes(MAX_RAW)), MAX_RAW),
+    }
+    for dump in (PACKAGE / "functions.dump", PACKAGES / "stdlib" / "functions.dump", *extra_dumps):
+        valid[str(dump)] = dump.read_bytes()
+    invalid = {
+        "empty input": b"",
+        "short magic": MAGIC[:-1],
+        "wrong magic": MAGIC[:5] + b"\x0c" + MAGIC[6:],
+        "short frame header": MAGIC + frame(b"")[:-1],
+        "zero compressed length": MAGIC + frame(b""),
+        "zero raw length": MAGIC + frame(b"x", 0),
+        "oversized compressed length": MAGIC + frame(b"", compressed=MAX_COMPRESSED + 1),
+        "oversized raw length": MAGIC + frame(b"x", MAX_RAW + 1),
+        "maximum unsigned length field": MAGIC + frame(b"", compressed=0xFFFFFFFF),
+        "truncated payload at read boundary": split[:-1],
+        "trailing partial frame": split + b"x",
+        "truncated literal extension": MAGIC + frame(b"\xf0\xff", 300),
+        "truncated literal run": MAGIC + frame(b"\x50ab", 5),
+        "truncated match offset": MAGIC + frame(b"\x10a\x01", 24),
+        "truncated match extension": MAGIC + frame(b"\x1fa\x01\x00\xff", 300),
+        "zero match offset": MAGIC + frame(b"\x1fa\x00\x00\xff\x00\x50world", 280),
+        "match before first output": MAGIC + frame(b"\x1fa\x02\x00\xff\x00\x50world", 280),
+        "decoded size mismatch": MAGIC + frame(literal(b"hi"), 3),
+        "match exceeds output capacity": MAGIC + frame(b"\x1fa\x01\x00\xff\x00\x50world", 25),
+        "short final literal run after match": MAGIC + frame(b"\x18a\x01\x00\x40tail", 17),
+    }
+    return valid, invalid
+
+
+def check_framing(artifact, extra_dumps):
+    valid, invalid = fixtures(extra_dumps)
+    for name, data in valid.items():
+        run_case(artifact, name, data, 0)
+    for name, data in invalid.items():
+        run_case(artifact, name, data, 1)
+
+    directory = os.open(PACKAGES, os.O_RDONLY)
+    try:
+        failure = subprocess.run([artifact], stdin=directory, capture_output=True, timeout=10)
+    finally:
+        os.close(directory)
+    assert (failure.returncode, failure.stdout, failure.stderr) == (2, b"", b""), failure
+
+
+def make_byte_observer(client, snapshot):
+    # Publish only in the isolated MCP test workspace. Use the checked-in
+    # entry and the same exact decoder pin, exposing completed records there.
+    binding, = json.loads((PACKAGE / "bindings.json").read_text(encoding="utf-8"))
+    functions = json.loads((PACKAGE / "functions.json").read_text(encoding="utf-8"))
+    entry = next(row for row in functions if row["implHash"] == binding["implHash"])
+    body = entry["canonicalBody"]
+    anchor = "payload_used = 0 ;"
+    assert body.count(anchor) == 1, body
+    body = body.replace(anchor, """
+        let mut stdout = match stdlib::io::stdout() {
+            Ok(file) => file,
+            Err(_) => return 2,
+        };
+        if mode == 0 {
+            match stdlib::io::write_all(&mut stdout, &raw[..raw_length]) {
+                Ok(()) => (),
+                Err(_) => return 2,
+            }
+        } else {
+            let end: Usize = if mode == 1 { 48 } else { 16 };
+            let mut base: Usize = 0;
+            while base < end {
+                let mut start: Usize = 0;
+                let mut length: Usize = 0;
+                let mut byte: Usize = 0;
+                while byte < 4 {
+                    start |= (fields[base + byte] as Usize) << (byte * 8);
+                    length |= (fields[base + 4 + byte] as Usize) << (byte * 8);
+                    byte += 1;
+                }
+                match stdlib::io::write_all(&mut stdout, &fields[base + 4..base + 8]) {
+                    Ok(()) => (),
+                    Err(_) => return 2,
+                }
+                match stdlib::io::write_all(&mut stdout, &raw[start..start + length]) {
+                    Ok(()) => (),
+                    Err(_) => return 2,
+                }
+                base += 8;
+            }
+        }
+    """ + anchor)
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot["snapshot_id"]})
+    state = {"workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"]}
+    observed = client.call("apply_change_set", {
+        **state,
+        "idempotency_key": "observe-decoded-bytes",
+        "operations": [
+            {"op": "set_version", "version": "byte-observer", "expected_version": snapshot["version"]},
+            {"op": "put_function", "id": "observe", "signature": "(args: LaunchArgs) -> ExitStatus",
+             "canonical_body": body, "provided_contract": entry["providedContractHash"],
+             "arch": binding["arch"], "os": binding["os"]},
+            {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("observe"),
+             "expected_implementation": binding["implHash"], "arch": binding["arch"], "os": binding["os"]},
+        ],
+    })
+    published = client.call("commit_workspace", {**state, "expected_revision": observed["revision"]})
+    return client.call("build_package", {
+        "snapshot_id": published["snapshot_id"],
+        "target": "linux-x86_64",
+    })["artifact"]
+
+
+def independent_decoder():
+    library = find_library("lz4")
+    assert library, "liblz4 is required for the independent byte oracle"
+    decode = ctypes.CDLL(library).LZ4_decompress_safe
+    decode.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_int]
+    decode.restype = ctypes.c_int
+
+    def raw_records(dump):
+        output = bytearray()
+        offset = len(MAGIC)
+        while offset < len(dump):
+            compressed, raw = struct.unpack_from("<II", dump, offset)
+            offset += 40
+            record = ctypes.create_string_buffer(raw)
+            assert decode(dump[offset:offset + compressed], record, compressed, raw) == raw
+            output.extend(record.raw)
+            offset += compressed
+        assert offset == len(dump)
+        return bytes(output)
+
+    return raw_records
+
+
+def field_bytes(values):
+    return b"".join(struct.pack("<I", len(value)) + value for value in values)
+
+
+def digest_material(table, values):
+    names = {
+        "functions": (
+            "impl_hash", "canonical_body", "provided_contract_hash",
+            "function_signature_hash", "arch", "os",
+        ),
+        "function_signatures": ("function_signature_hash", "function_signature_content"),
+    }
+    row = {name: value.decode("utf-8") for name, value in zip(names[table], values)}
+    logical = {"content": row, "key": values[0].decode("utf-8")}
+    return b"llmlang-spg-content/v1\0" + json.dumps(
+        logical, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def check_typed(artifact, observer, client, snapshot, package):
+    for table, names in TYPED_FIELDS.items():
+        dump = (package / f"{table}.dump").read_bytes()
+        inspected = client.call("inspect_spg", {"snapshot_id": snapshot["snapshot_id"], "table": table})
+        rows = inspected["tables"][table]
+        expected = bytearray()
+        index = {}
+        offset = len(MAGIC)
+        for key, row in sorted(rows.items()):
+            assert set(row) == set(names) and row[names[0]] == key, (table, row)
+            values = tuple(row[name].encode("utf-8") for name in names)
+            expected.extend(field_bytes(values))
+            digest = hashlib.sha256(digest_material(table, values)).digest()
+            assert dump[offset + 8:offset + 40] == digest, (table, offset, digest.hex())
+            index[digest.hex()] = offset
+            compressed, = struct.unpack_from("<I", dump, offset)
+            offset += 40 + compressed
+        assert offset == len(dump), (table, offset, len(dump))
+        index_path = package / f"{table}.index.json"
+        assert index == json.loads(index_path.read_text(encoding="utf-8"))
+        name = f"{package.name} {table}"
+        run_case(artifact, name, dump, 0, args=[table])
+        run_case(artifact, f"{name} with saved index", dump, 0, args=[table, index_path])
+        run_case(observer, name, dump, 0, bytes(expected), args=[table, index_path])
+        if rows:
+            corrupted = bytearray(dump)
+            corrupted[len(MAGIC) + 8] ^= 1
+            run_case(artifact, f"{name} frame digest mismatch", corrupted, 1, args=[table, index_path])
+            run_case(artifact, f"{name} framing-only control", corrupted, 0)
+
+
+def protobuf_field(number, value):
+    length = len(value)
+    encoded = bytearray((number << 3 | 2,))
+    while length >= 128:
+        encoded.append(length & 127 | 128)
+        length >>= 7
+    encoded.append(length)
+    encoded.extend(value)
+    return bytes(encoded)
+
+
+def typed_dump(record, table, values):
+    digest = hashlib.sha256(digest_material(table, values)).digest()
+    return MAGIC + frame(literal(record), len(record), digest=digest)
+
+
+def check_typed_edges(artifact, observer):
+    digest = b"a" * 64
+    source = b"{ /*" + b"x" * 16400 + bytes(range(32)) + b'"\\' + " e\u0301, é, 🐈 */ }\n".encode("utf-8")
+    values = (digest, source, digest, digest, b"", b"")
+    fields = [protobuf_field(number, value) for number, value in zip((2, 4, 5, 6, 7, 8), values)]
+    record = b"".join(fields)
+    dump = typed_dump(record, "functions", values)
+    run_case(observer, "exact UTF-8, JSON escapes and present empty selectors", dump, 0,
+             field_bytes(values), args=["functions"])
+    run_case(artifact, "wrong table", dump, 1, args=["function_signatures"])
+    run_case(artifact, "unknown table argument", MAGIC, 1, args=["constants"])
+    run_case(artifact, "extra table argument", MAGIC, 1, args=["functions", "function_signatures", "extra"])
+
+    signature_values = (digest, b"() -> ExitStatus")
+    signature = protobuf_field(1, digest) + protobuf_field(2, signature_values[1])
+    base_length = len(digest_material("function_signatures", signature_values))
+    for boundary in (55, 56, 63, 0):
+        padded = signature_values[1] + b" " * ((boundary - base_length) % 64)
+        candidate = protobuf_field(1, digest) + protobuf_field(2, padded)
+        dump = typed_dump(candidate, "function_signatures", (digest, padded))
+        run_case(artifact, f"SHA-256 padding at {boundary} bytes", dump, 0, args=["function_signatures"])
+    cases = {
+        "missing last required function field": (b"".join(fields[:-1]), "functions"),
+        "missing required signature text": (protobuf_field(1, digest), "function_signatures"),
+        "duplicate function body": (b"".join([*fields[:2], fields[1], *fields[2:]]), "functions"),
+        "noncanonical field order": (b"".join([fields[1], fields[0], *fields[2:]]), "functions"),
+        "unsupported foreign function arm": (b"".join([fields[0], *fields[2:], protobuf_field(9, b"\x00")]), "functions"),
+        "extra wire field": (signature + protobuf_field(3, b"x"), "function_signatures"),
+        "wrong wire type": (b"\x08\x01" + protobuf_field(2, b"()"), "function_signatures"),
+        "nonminimal length": (b"\x0a\xc0\x00" + digest + protobuf_field(2, b"()"), "function_signatures"),
+        "truncated length": (protobuf_field(1, digest) + b"\x12\x80", "function_signatures"),
+        "truncated string": (signature[:-1], "function_signatures"),
+        "noncanonical hash spelling": (protobuf_field(1, b"A" * 64) + protobuf_field(2, b"()"), "function_signatures"),
+    }
+    for invalid in (b"\xc0\x80", b"\xed\xa0\x80", b"\xf4\x90\x80\x80", b"\xe2\x82"):
+        cases[f"invalid UTF-8 {invalid.hex()}"] = (
+            b"".join([fields[0], protobuf_field(4, invalid), *fields[2:]]), "functions",
+        )
+    for name, (raw, table) in cases.items():
+        valid_values = values if table == "functions" else signature_values
+        run_case(artifact, name, typed_dump(raw, table, valid_values), 1, args=[table])
+
+
+def index_bytes(entries):
+    return (json.dumps(entries, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+
+
+def frames(dump):
+    result = []
+    offset = len(MAGIC)
+    while offset < len(dump):
+        compressed, = struct.unpack_from("<I", dump, offset)
+        end = offset + 40 + compressed
+        result.append(dump[offset:end])
+        offset = end
+    assert offset == len(dump)
+    return result
+
+
+def projected_index(dump_frames):
+    offset = len(MAGIC)
+    index = {}
+    for record in dump_frames:
+        digest = record[8:40].hex()
+        assert digest not in index
+        index[digest] = offset
+        offset += len(record)
+    return index
+
+
+def check_index_edges(artifact, work):
+    table = "functions"
+    dump = (PACKAGE / f"{table}.dump").read_bytes()
+    records = frames(dump)
+    entries = projected_index(records)
+    first, second = list(entries)[:2]
+    original = index_bytes(entries)
+    cases = {
+        "wrong frame offset": index_bytes({**entries, first: entries[second]}),
+        "missing digest entry": index_bytes({key: value for key, value in entries.items() if key != first}),
+        "unmatched extra digest entry": index_bytes({**entries, "0" * 64: len(MAGIC)}),
+        "duplicate digest entry": original.replace(
+            f'"{first}":{entries[first]}'.encode(),
+            f'"{first}":{entries[first]},"{first}":{entries[first]}'.encode(),
+        ),
+        "offset before first frame": index_bytes({**entries, first: len(MAGIC) - 1}),
+        "offset overflows u64": index_bytes({**entries, first: 1 << 64}),
+        "decimal offset with leading zero": original.replace(
+            f'"{first}":{entries[first]}'.encode(), f'"{first}":0{entries[first]}'.encode(),
+        ),
+        "noncanonical index key order": (
+            json.dumps(dict(reversed(sorted(entries.items()))), separators=(",", ":")) + "\n"
+        ).encode("ascii"),
+        "trailing whitespace": original[:-1] + b" \n",
+        "missing final newline": original[:-1],
+        "index byte limit": b" " * 196609,
+        "index entry limit": index_bytes({f"{i:064x}": 8 for i in range(2049)}),
+    }
+    index_path = work / "test.index.json"
+    for name, data in cases.items():
+        index_path.write_bytes(data)
+        run_case(artifact, name, dump, 1, args=[table, index_path])
+
+    # Each record has a valid digest, and the synthetic index has the correct
+    # offsets for the reversed order. The key order alone must fail.
+    unordered = list(reversed(records))
+    index_path.write_bytes(index_bytes(projected_index(unordered)))
+    run_case(artifact, "unordered record keys with matched index offsets",
+             MAGIC + b"".join(unordered), 1, args=[table, index_path])
+    run_case(artifact, "unordered record keys", MAGIC + b"".join(unordered), 1, args=[table])
+
+    # These records have the same key but different valid content digests.
+    table = "function_signatures"
+    key = b"a" * 64
+    duplicate = [
+        typed_dump(protobuf_field(1, key) + protobuf_field(2, text), table, (key, text))[len(MAGIC):]
+        for text in (b"() -> I32", b"() -> I64")
+    ]
+    index_path.write_bytes(index_bytes(projected_index(duplicate)))
+    run_case(artifact, "duplicate record keys with distinct indexed digests",
+             MAGIC + b"".join(duplicate), 1, args=[table, index_path])
+    run_case(artifact, "duplicate record keys", MAGIC + b"".join(duplicate), 1, args=[table])
+
+    index_path.write_bytes(b"{}\n")
+    run_case(artifact, "empty dump and canonical index", MAGIC, 0, args=[table, index_path])
+    index_path.write_bytes(index_bytes({first: 8}))
+    run_case(artifact, "empty dump and nonempty index", MAGIC, 1, args=[table, index_path])
+    run_case(artifact, "missing index file", MAGIC, 2, args=[table, work / "missing.index.json"])
+
+
+def check_package(artifact, snapshot, package):
+    run_case(artifact, f"{package.name} declared inputs", b"", 0, args=("package", package))
+    run_case(artifact, f"{package.name} requested snapshot", b"", 0,
+             args=("package", package, snapshot["snapshot_id"]))
+    run_case(artifact, f"{package.name} wrong requested snapshot", b"", 1,
+             args=("package", package, "0" * 64))
+
+
+def write_metadata(path, content):
+    path.write_text(json.dumps(content, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def check_package_edges(artifact, work):
+    package = work / "package"
+    shutil.copytree(PACKAGE, package)
+    manifest_path = package / "manifest.json"
+    package_path = package / "package.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    declaration = json.loads(package_path.read_bytes())
+    for label, candidate in {
+        "unsupported repository profile": {**manifest, "profile": "llmlang.spg.tables.v17"},
+        "unsupported language edition": {**manifest, "language_version": "2.5.8.1.0"},
+        "wrong registry digest": {**manifest, "language_component_registry_digest": "0" * 64},
+        "missing declared dependency": {**manifest, "dependencies": {"builtin": "0.4.32"}},
+        "wrong declared stdlib pin": {**manifest, "dependencies": {"builtin": "0.4.32", "stdlib": "0.9.40"}},
+        "extra direct dependency": {**manifest, "dependencies": {**manifest["dependencies"], "syscalls": "39"}},
+        "missing profile": {key: value for key, value in manifest.items() if key != "profile"},
+    }.items():
+        write_metadata(manifest_path, candidate)
+        run_case(artifact, label, b"", 1, args=("package", package))
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    run_case(artifact, "noncanonical manifest spelling", b"", 1, args=("package", package))
+    manifest_path.unlink()
+    run_case(artifact, "missing manifest file", b"", 2, args=("package", package))
+    write_metadata(manifest_path, manifest)
+
+    for label, candidate in {
+        "missing snapshot declaration": {key: value for key, value in declaration.items() if key != "snapshot_id"},
+        "malformed snapshot spelling": {**declaration, "snapshot_id": "A" * 64},
+        "invalid selected binding version": {**declaration, "selection": {"version": "..", "entry_point": None}},
+        "missing selected binding version": {**declaration, "selection": {"version": None, "entry_point": None}},
+        "unsupported entry point selection": {**declaration, "selection": {"version": "1", "entry_point": "0" * 64}},
+        "invalid package name": {**declaration, "name": "not/a/name"},
+    }.items():
+        write_metadata(package_path, candidate)
+        run_case(artifact, label, b"", 1, args=("package", package))
+    write_metadata(package_path, declaration)
+
+    functions_index = package / "functions.index.json"
+    functions = functions_index.read_bytes()
+    functions_index.unlink()
+    run_case(artifact, "missing requested functions index", b"", 2, args=("package", package))
+    functions_index.write_bytes(functions)
+
+    signature_index = package / "function_signatures.index.json"
+    signature_dump = package / "function_signatures.dump"
+    signature_row = json.loads((package / "function_signatures.json").read_bytes())[0]
+    key = signature_row["functionSignatureHash"].encode("ascii")
+    altered = signature_row["functionSignatureContent"].encode("utf-8") + b" "
+    raw = protobuf_field(1, key) + protobuf_field(2, altered)
+    dump = typed_dump(raw, "function_signatures", (key, altered))
+    signature_dump.write_bytes(dump)
+    signature_index.write_bytes(index_bytes(projected_index(frames(dump))))
+    run_case(artifact, "altered signature with an agreeing frame and index", dump, 0,
+             args=("function_signatures", signature_index))
+    run_case(artifact, "signature identity does not match the manifest and text", b"", 1,
+             args=("package", package))
+    signature_dump.write_bytes(MAGIC)
+    signature_index.write_bytes(b"{}\n")
+    run_case(artifact, "valid empty signature pair", MAGIC, 0, args=("function_signatures", signature_index))
+    run_case(artifact, "function has no local signature pin", b"", 1, args=("package", package))
+
+
+def selected_pins(client, snapshot, package):
+    def rows(table):
+        return client.call("inspect_spg", {
+            "snapshot_id": snapshot["snapshot_id"],
+            "table": table,
+        })["tables"][table].values()
+
+    metadata = json.loads((package / "package.json").read_bytes())
+    name = metadata["name"] + ".main"
+    version, = [row for row in rows("versions") if row["version"] == metadata["selection"]["version"]]
+    interface, = [row for row in rows("interfaces") if row["name"] == name]
+    binding, = [
+        row for row in rows("bindings")
+        if (row["versionHash"], row["interfaceHash"], row["arch"], row["os"])
+        == (version["versionHash"], interface["interfaceHash"], "x86_64", "linux")
+    ]
+    contract = interface["publicContractHash"]
+    assert any(row["contractHash"] == contract and row["contractKind"] == "function"
+               for row in rows("contracts"))
+    return name, binding, contract
+
+
+def canonical_row_digest(key, content):
+    material = json.dumps({"key": key, "content": content}, sort_keys=True,
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(b"llmlang-spg-content/v1\0" + material).digest()
+
+
+def binding_frame(binding):
+    names = ("version_hash", "interface_hash", "impl_hash", "arch", "os")
+    values = tuple(binding[name] for name in ("versionHash", "interfaceHash", "implHash", "arch", "os"))
+    key = ":".join(values[i] for i in (0, 1, 3, 4))
+    digest = canonical_row_digest(key, dict(zip(names, values)))
+    raw = b"".join(protobuf_field(i, value.encode("utf-8")) for i, value in zip((2, 3, 4, 6, 7), values))
+    return frame(literal(raw), len(raw), digest=digest)
+
+
+def replace_table(package, name, records):
+    (package / f"{name}.dump").write_bytes(MAGIC + b"".join(records))
+    (package / f"{name}.index.json").write_bytes(index_bytes(projected_index(records)))
+
+
+def check_selected_binding(artifact, client, snapshot, package, work):
+    name, binding, contract = selected_pins(client, snapshot, package)
+    args = ("resolve", package, name)
+    expected = (binding["implHash"] + "\n" + contract + "\n").encode("ascii")
+    run_case(artifact, "resolve named Linux binding", b"", 0, expected, args=args)
+    run_case(artifact, "resolve with requested pins", b"", 0, expected,
+             args=(*args, binding["implHash"], contract))
+    run_case(artifact, "wrong requested implementation pin", b"", 1,
+             args=(*args, "0" * 64, contract))
+    run_case(artifact, "wrong requested contract pin", b"", 1,
+             args=(*args, binding["implHash"], "0" * 64))
+    namespace = name.rsplit(".", 1)[0]
+    run_case(artifact, "absent named interface", b"", 1,
+             args=("resolve", package, namespace + ".missing"))
+
+    modified = work / (package.name + "-selected")
+    shutil.copytree(package, modified)
+    modified_args = ("resolve", modified, name)
+    metadata = modified / "package.json"
+    original = metadata.read_bytes()
+    changed = json.loads(original)
+    changed["selection"]["version"] = "missing-version"
+    write_metadata(metadata, changed)
+    run_case(artifact, "missing selection row", b"", 1, args=modified_args)
+    run_case(artifact, "declaration scan control", b"", 0, args=("package", modified))
+    metadata.write_bytes(original)
+
+    dump = modified / "bindings.dump"
+    index = modified / "bindings.index.json"
+    originals = (dump.read_bytes(), index.read_bytes())
+    wrong_index = json.loads(originals[1])
+    wrong_index[next(iter(wrong_index))] += 1
+    index.write_bytes(index_bytes(wrong_index))
+    run_case(artifact, "selected binding has a wrong saved index offset", b"", 1, args=modified_args)
+
+    functions = json.loads((package / "functions.json").read_bytes())
+    alternative = next(row["implHash"] for row in functions if row["implHash"] != binding["implHash"])
+    replace_table(modified, "bindings", [binding_frame({**binding, "implHash": alternative})])
+    run_case(artifact, "changed binding with valid frame digest and index", b"", 1, args=modified_args)
+    dump.write_bytes(originals[0])
+    index.write_bytes(originals[1])
+
+    replace_table(modified, "contracts", [])
+    run_case(artifact, "missing required contract with an agreeing empty index", b"", 1, args=modified_args)
+    shutil.copyfile(package / "contracts.dump", modified / "contracts.dump")
+    shutil.copyfile(package / "contracts.index.json", modified / "contracts.index.json")
+
+    source_frames = frames((package / "functions.dump").read_bytes())
+    sorted_functions = sorted(functions, key=lambda row: row["implHash"])
+    selected = next(i for i, row in enumerate(sorted_functions) if row["implHash"] == binding["implHash"])
+    altered = {**sorted_functions[selected], "providedContractHash": "0" * 64}
+    values = tuple(altered[field].encode("utf-8") for field in TYPED_FIELDS["functions"])
+    raw = b"".join(protobuf_field(i, value) for i, value in zip((2, 4, 5, 6, 7, 8), values))
+    changed_frames = source_frames.copy()
+    changed_frames[selected] = typed_dump(raw, "functions", values)[len(MAGIC):]
+    replace_table(modified, "functions", changed_frames)
+    run_case(artifact, "provided contract differs from the required pin", b"", 1, args=modified_args)
+    run_case(artifact, "altered function frame and index control", b"", 0, args=("package", modified))
+
+    remaining = [record for i, record in enumerate(source_frames) if i != selected]
+    replace_table(modified, "functions", remaining)
+    run_case(artifact, "missing selected implementation with an agreeing index", b"", 1, args=modified_args)
+    run_case(artifact, "function table control without selection", b"", 0, args=("package", modified))
+
+
+def main():
+    executable = Path(sys.argv[1]).resolve(strict=True)
+    extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
+    extra_dumps = [path for path in extra if path.is_file()]
+    extra_packages = [path for path in extra if path.is_dir()]
+    with tempfile.TemporaryDirectory() as directory:
+        try:
+            with server(executable, Path(directory) / "state") as client:
+                system = {}
+                for dependency in ("builtin", "syscalls", "stdlib"):
+                    system[dependency] = client.call("import_package", {"path": str(PACKAGES / dependency)})
+                snapshot = client.call("import_package", {"path": str(PACKAGE)})
+                built = client.call("build_package", {
+                    "snapshot_id": snapshot["snapshot_id"],
+                    "target": "linux-x86_64",
+                })
+                check_framing(built["artifact"], extra_dumps)
+                observer = make_byte_observer(client, snapshot)
+                raw_records = independent_decoder()
+                valid, _ = fixtures(extra_dumps)
+                for name, dump in valid.items():
+                    run_case(observer, name, dump, 0, raw_records(dump))
+                check_typed(built["artifact"], observer, client, snapshot, PACKAGE)
+                check_package(built["artifact"], snapshot, PACKAGE)
+                check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
+                for package in extra_packages:
+                    imported = client.call("import_package", {"path": str(package)})
+                    check_typed(built["artifact"], observer, client, imported, package)
+                    check_package(built["artifact"], imported, package)
+                    check_selected_binding(built["artifact"], client, imported, package, Path(directory))
+                check_selected_binding(built["artifact"], client, snapshot, PACKAGE, Path(directory))
+                check_package_edges(built["artifact"], Path(directory))
+                check_typed_edges(built["artifact"], observer)
+                check_index_edges(built["artifact"], Path(directory))
+        finally:
+            shutdown_suite_daemons()
+    print("bootstrap_spg_framing_e2e: passed")
+
+
+if __name__ == "__main__":
+    main()

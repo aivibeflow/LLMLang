@@ -1,0 +1,3 @@
+[
+{"arch":"","canonicalBody":"{ return try_arithmetic((left + 1_i32) * (right - -2_i32)); }","functionSignatureHash":"1cb6ded426ce8190e99fcab15fb67d616d82846167ebc15452b9db0f17b761bd","implHash":"52abffe1b30bf975312162be7f46107b38cfcb0e0efb757241bb0b212ebcd683","os":"","providedContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
+]

@@ -1,6 +1,8 @@
-"""Shared runtime checks for the standard-stream I/O fixture."""
+"""Runtime checks for stdlib I/O fixtures."""
 
+import json
 import os
+from pathlib import Path
 import subprocess
 
 
@@ -23,3 +25,27 @@ def check_stdio_fixture(executable):
         os.close(write_end)
         if path_only is not None:
             os.close(path_only)
+
+
+def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
+    """Exercise scoped delivery using the published Linux read_exact export."""
+    fixtures = Path(__file__).with_name("fixtures")
+    server = Path(__file__).resolve().parents[3] / "src" / "server"
+    harness = work / "mediated_sync_read.rs"
+    imports = [f"use llmlang_native::{exports[name]} as {name};" for name in ("open", "read_exact")]
+    imports.extend(
+        f"use llmlang_native::{aliases[name]} as {name};"
+        for name in ("File", "FileAccess", "FileCreation", "IoError", "OpenOptions")
+    )
+    modules = [
+        f"#[allow(dead_code)]\n#[path = {json.dumps(str(server / (name + '.rs')))}]\nmod {name};"
+        for name in ("read_quota", "mediated_read")
+    ]
+    harness.write_text("\n".join([*imports, *modules, (fixtures / "mediated_sync_read.rs").read_text()]))
+    executable = work / "mediated_sync_read"
+    subprocess.run([
+        os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "-C", f"opt-level={opt_level}",
+        "--extern", f"llmlang_native={artifact}", harness, "-o", executable,
+    ], check=True, timeout=40)
+    (work / "mediated-input").write_bytes(b"\x00\xffABC")
+    subprocess.run([executable], cwd=work, check=True, timeout=10)

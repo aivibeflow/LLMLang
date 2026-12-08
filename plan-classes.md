@@ -192,7 +192,17 @@ checks a whole-receiver shared reborrow at an exact synchronous call in a flat
 exclusive update. The callee projects a scalar field directly. The verifier
 keeps its implementation and required contract pins, checks invariants at the
 observation, and reports the invalid midpoint even when both endpoint rules
-pass. Other call shapes remain outside this proof fragment.
+pass. The same fixture checks a synchronous v15 exclusive update with
+direct literal `I64` writes and one or more exact shared reads of the
+same nested component. The sequence starts and ends with a write.
+Each call checks the component and enclosing invariants at its source
+position. Even consecutive calls with identical pins have separate
+proof evidence. The fixture verifies and commits the upper-first order
+and executes it at O0 and O3 after reimport. The lower-first order reports
+the enclosing invariant failure at the first observation `[1,0]`, while
+the later observations and exit rules pass. Evidence identifies each
+call, its projection and read path, and the write positions. Unmodeled
+callees and borrowed write paths remain outside this profile.
 
 The [projected exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 checks a sole exact call through mutable parent and embedded projections to
@@ -327,6 +337,17 @@ covers insufficient funds, a credit overflow after earlier staged writes,
 negation overflow, and short-circuit Boolean expressions. It compares all
 published fields after refusal.
 
+The [exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py)
+also reads balances and journal fields as one tuple of copied projections
+from a single v16 publication. On the same handle, a successful transfer
+publishes balances 6 and 7 and the first journal entry. A second edit
+stages both balance writes and a new journal entry. The matching credit
+publishes balances 4 and 9 with the second entry. The mismatched credit
+refuses publication and the next tuple read returns the prior balances
+and journal together. A tuple containing a borrowed field is rejected at
+authoring. The native C client checks both outcomes after fresh import
+at O0 and O3.
+
 ## C08. Implement ordered parent subobjects
 
 **Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields, and observe the reverse order during destruction. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
@@ -348,8 +369,16 @@ records four early returns while initializing two parent subobjects and two
 own fields. The initialized prefix cleans up in reverse order. An early
 return from the last field cleans the completed own field first, then the
 second parent and first parent. The complete owner cleanup runs when all
-fields finish initialization. The trace comes from a pinned native observer
-after fresh package import at O0 and O3.
+fields finish initialization. In the nested case, an outer record's
+second parent fails in its final own initializer. Its initialized own
+field and parent are cleaned in reverse order before the earlier outer
+parent. Neither incomplete owner runs its cleanup operation. A later
+failure after the nested parent completes runs that parent's cleanup
+once before unwinding the earlier outer parent. The full success trace
+checks exactly one cleanup per initialized part in the legacy edition's
+declaration order. The fixture supplies the initializers out of order,
+and a pinned native observer checks the complete traces after fresh
+package import at O0 and O3.
 
 The [composition fixture](draft/build/server/tests/state_composition_target.py)
 checks an exclusive literal write through one explicit parent path. Its
@@ -375,6 +404,17 @@ in one workspace. The two imported parents have equal type hashes and
 separate exact contracts. The new path must prove the stronger bound before
 commit. Both the original and corrected versions execute after fresh import
 at O0 and O3.
+
+The [exact v16 parent-layout fixture](draft/build/server/tests/exact_parent_layout_target.py)
+resolves a uniquely inherited scalar through the selected parent layouts
+in contract-free exact field operations. A diamond reports both
+`z_left.base.port` and `a_right.base.port` for an unqualified `port`.
+A projection qualified through one branch reads that branch's network-order
+field even when the final base alias is omitted. The same fixture reads
+a unique tag and writes another through an exclusive scalar borrow.
+The C probe checks the exact bytes and unaffected subobjects at O0 and O3
+after fresh import. Aggregate inheritance and contracted record proofs
+continue to require explicit paths.
 
 ## C11. Integrate production examples and release checks
 
@@ -419,6 +459,14 @@ domain and is refused under the limited domain. Both calls stage a matching
 journal credit without activating fault injection. The refused call returns
 the original balances and empty journal. Both optimization levels use a
 freshly imported snapshot and the build preserves its package bytes.
+
+The native suite also rebuilds the exact managed example from binary SPG
+dumps, indices and manifests in a fresh server. The ordinary CLI and
+journal probe run at O0 and O3. Verification from the imported snapshot
+checks the published Account and journal role pins and the guarded
+function's static proof phases. An imported workspace that rebinds the
+guarded export to a bad journal credit fails verification and commit with
+a concrete ledger witness. The package bytes remain intact.
 
 ### C11 acceptance evidence
 

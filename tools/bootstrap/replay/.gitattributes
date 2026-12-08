@@ -1,0 +1,4 @@
+*.dump binary
+*.ls1 binary
+*.json text eol=lf
+*.rs text eol=lf

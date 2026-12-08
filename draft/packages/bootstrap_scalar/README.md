@@ -1,7 +1,7 @@
 # Bootstrap scalar Rust emitter
 
 This experimental ADR-016 compiler kernel is an LLMLang-native package.
-Its three function bodies are stored in the SPG tables and readable in
+Its function bodies are stored in the SPG tables and readable in
 [functions.json](functions.json). The entry reads standard input to EOF,
 validates the entire input, and then emits a Rust module to standard output.
 The kernel uses the existing LLMLang compiler and the standard Linux x86-64
@@ -87,12 +87,162 @@ performs arithmetic.
 
 The standalone kernel accepts LSL on stdin. The committed SPG bridge still
 projects LS1. This slice provides counters, mutable flags, and lexical loop
-exits used by the shape of the kernel's validator. Compiling the kernel itself
-still needs mutable byte arrays and slice and vector indexing, additional
-integer widths and casts, division and remainder, short-circuit Boolean
-operators, nested blocks and value joins, `continue`, returns from loops,
-pattern matching, calls, and stream I/O. Package ABI and diagnostics also
-need integration.
+exits used by the shape of the kernel's validator.
+
+## Experimental LSB byte storage
+
+LSB uses ASCII `LSB` in the same four-byte header and keeps the 256-record
+bound, LSL operations, and standalone Rust ABI. Storage uses fixed, owned U8
+arrays with zero initialization. U8 is distinct from I32 and Bool. Array
+operands must name an array declaration.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `a` | Length minus one, 0, 0, 0 | Declare a function-scoped mutable byte array initialized to zero. Length is 1 through 256. |
+| `u` | Byte value, 0, 0, 0 | Introduce a U8 literal local. |
+| `j` | Earlier I32 index, 0, 0, 0 | Narrow the value to U8. Return `None` if the value is outside 0 through 255. |
+| `k` | Earlier U8 index, 0, 0, 0 | Widen the byte value to I32. |
+| `R` | Earlier array, earlier I32 index, 0, 0 | Read a byte and produce a U8 local. |
+| `W` | Earlier array, earlier I32 index, earlier U8 value, 0 | Write one byte. The record produces no value. |
+
+The LLMLang kernel checks that array operands name visible declarations,
+indices have type I32, and writes use initialized U8 values. The emitted
+code checks index conversion and array bounds before each read or write.
+An executed access with a negative index or an index at least the array
+length returns `None`. Checked I32 overflow still returns `None`. All bytes
+are initialized at declaration. Array declarations are function-scoped, and
+reads and writes can occur inside permitted loop and guard bodies. The
+profile has no array aliases, slicing, resizing, whole-array copies, or U8
+arithmetic.
+
+The standalone kernel accepts LSB on stdin. The committed SPG bridge still
+projects LS1.
+
+## Experimental LSW wide byte arrays and cursor advance
+
+LSW uses ASCII `LSW` and inherits the LSB record format, operations,
+256-record limit, and standalone Rust ABI. It adds a capacity encoding with
+an exact upper bound of 1,285 bytes per array. The original LSB array opcode
+keeps its 256-byte limit. All storage still consists of zero-initialized
+fixed-size arrays.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `A` | Capacity high byte, capacity low byte, 0, 0 | Declare a function-scoped U8 array with a big-endian capacity from 1 through 1,285. |
+| `l` | Earlier array index, 0, 0, 0 | Return the array length as an I32. |
+| `d` | Earlier array index, earlier I32 cursor, earlier I32 count, 0 | Add a nonnegative count to a nonnegative cursor with checked I32 arithmetic. Return `None` if either operand is negative, addition overflows, or the result exceeds the array length. |
+
+A cursor may equal the array length as a full-buffer sentinel. Reads and
+writes still require an index strictly below the length and return `None`
+for the sentinel. The LLMLang validator checks the static capacity and
+operand types before emitting Rust. The generated code checks cursor
+arithmetic and executed accesses. The standalone kernel accepts LSW on
+stdin. The committed SPG bridge continues to project LS1.
+
+The kernel's `[0_u8; 1285]` input buffer, byte accesses, and the bounded
+cursor and full-buffer test can now be represented with an I32 cursor. Its
+validator's zeroed U8 kind table and bounded byte offsets also fit this
+profile. The source's Usize and U64 values, Bool array, division and
+remainder, short-circuit operators, nested control flow, branch joins,
+`continue`, loop returns, and pattern matching still need lowering.
+The kernel also needs slices and vectors, SPG hash-pinned calls and
+dependency bindings, stream reads and writes, and package ABI and diagnostic
+support.
+
+## Experimental LSC exact local calls
+
+An LSC input is a complete two-function unit. It starts with ASCII `LSC`,
+then a two-byte big-endian helper length, the complete helper body, and
+the complete caller body. Both bodies have their own `LSW` header,
+parameter count, and five-byte records. Each takes zero to two I32
+parameters and produces an I32 result when execution succeeds. The whole
+unit fits the existing 1,285-byte read buffer. Its 13 header bytes leave
+room for at most 254 complete records across both bodies.
+
+| Additional caller opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `C` | Target slot 0, first argument index or 0, second argument index or 0, 0 | Call the helper declared by this unit. Each required argument is an earlier, visible I32 record. Unused operand bytes must be zero. |
+
+The helper is the sole target and cannot issue calls. A valid call produces
+an I32 record and can appear inside a guard or loop. The kernel validates
+both bodies and the target, arity, argument types, and operand scopes before
+it writes Rust. The generated module defines a
+private `helper` and exports `scalar`. Both return `Option<i32>`. A called
+helper's checked failure propagates as `None`; a call in a skipped block
+never executes.
+
+Raw LSC input uses an exact local slot. The projection below covers one
+canonical two-function shape. General SPG function and contract resolution,
+calls with Bool, slice or vector arguments and results, recursion,
+dependency binding, and stream I/O remain outside this profile. The committed SPG bridge still projects LS1.
+
+## Project a canonical pinned call into LSC
+
+Invoke the native kernel with `project-call` to project a narrow canonical
+SPG source pair into existing LSC bytes. Stdin consists of the indexed
+LLMLang reader observer's exact `functions` field output followed by its
+exact `function_signatures` field output. Each field uses the reader's
+four-byte little-endian length and unchanged bytes. No additional framing
+is needed. Feed stdout to the same kernel with no arguments to emit Rust.
+
+The input must contain exactly two portable function rows and one shared
+signature row for `(left: I32, right: I32) -> I32`. In either row order, the
+admitted helper body is `{ return left OP right; }`. The caller has the form
+`{ let delta = call("implementation", "contract", ARG, ARG); return delta OP 1_i32; }`.
+Each `OP` can be `+`, `-`, or `*`, and either argument can be `left`
+or `right`. The projector resolves the two quoted hashes against the
+helper row's implementation and provided contract. It rejects duplicate
+implementation keys, missing or extra signature rows, wrong signature
+pins or types, unsupported syntax, and trailing data before writing output.
+Status 1 means rejection with empty stdout. The existing input limit of
+1,284 bytes applies.
+
+Use the reader and observer fixture from commit
+`f5305f7cdeee17bf8e09a503848df6d743f1bd2e`. The test builds both native
+programs through MCP and obtains the exact canonical bytes from an existing
+two-function SPG call fixture using its real dump and index files.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_call_projection_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
+
+Package admission and frame/index authentication remain the reader's and
+server's responsibility. The projector checks the provided rows and call
+shape. It does not derive SPG identities, select bindings, prove contract
+refinement, or implement a general LLMLang front end.
+
+## Project the kernel's own capacity check
+
+The kernel's frame validator calls a pinned, portable LLMLang capacity
+helper. The helper takes `(length: I32, capacity: I32) -> I32` and returns
+zero when capacity is less than length, or one otherwise. The validator
+uses it for both frame length bounds and checks record width separately.
+
+Invoke the native kernel with `project-guard IMPLEMENTATION CONTRACT SIGNATURE`.
+The three arguments are exact lowercase hexadecimal SPG hashes. Supply one
+`functions` row followed by one `function_signatures` row from the indexed
+LLMLang reader observer, using the same field bytes as `project-call`.
+The selected function must be portable, use the exact I32 signature above,
+and have the form `{ if ARG < ARG { return BIT; } return BIT; }`, where each
+argument is `length` or `capacity` and each result is `0_i32` or `1_i32`.
+The projector checks the pins and complete source before emitting existing
+LSX instructions. Feed those bytes to the native kernel without arguments
+to obtain Rust.
+
+The test extracts the actual helper's stored body and exact pins into an
+isolated canonical SPG view, checks that the frame validator refers to it,
+and compares the projected Rust against a native build of that same
+implementation. The indexed reader observer provides the projection input.
+Unknown pins, unsupported guards, duplicate rows, and truncated input fail
+with status 1 and empty stdout. This covers the scalar capacity seam.
+The frame validator's byte-slice input, loop, broader control flow, and
+calls still require additional profile work.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_guard_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
 
 ## Run the source-specific checks
 
@@ -109,11 +259,20 @@ python3 -B draft/build/server/tests/bootstrap_scalar_lsx_e2e.py \
   draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/bootstrap_scalar_lsl_e2e.py \
   draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsb_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsw_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsc_e2e.py \
+  draft/build/server/target/debug/llmlang-server
 ```
 
 The tests import the checked-in package through MCP, build it, execute its
 native entry point against positive and negative inputs, check exact and
 repeatable emission, and compile and execute the emitted Rust.
+The LSC test runs the same argument-order and overflow cases through the
+emitted Rust and a reference SPG package authored with an exact pinned
+LLMLang call.
 
 ## Emit Rust from a committed scalar package
 

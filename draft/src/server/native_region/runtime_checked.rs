@@ -26,28 +26,36 @@ impl Runtime<'_> {
         for statement in &mut body.stmts {
             match statement {
                 Stmt::Local(statement) => {
-                    let Pat::Ident(binding) = &statement.pat else {
-                        return Err(validation(
-                            "managed locals require a direct initialized binding",
-                        ));
-                    };
                     let initializer = statement
                         .init
                         .as_mut()
                         .filter(|value| value.diverge.is_none())
-                        .ok_or_else(|| {
-                            validation("managed locals require a direct initialized binding")
-                        })?;
-                    if binding.by_ref.is_some()
-                        || binding.mutability.is_some()
-                        || binding.subpat.is_some()
-                        || locals.contains(&binding.ident)
-                        || active == Some(&binding.ident)
-                    {
-                        return Err(validation("managed local must bind a new ordinary value"));
+                        .ok_or_else(|| validation("managed locals require an initialized binding"))?;
+                    let patterns = match &statement.pat {
+                        Pat::Tuple(tuple) if snapshot_arity(&initializer.expr) == Some(tuple.elems.len()) => {
+                            tuple.elems.iter().collect::<Vec<_>>()
+                        }
+                        pattern => vec![pattern],
+                    };
+                    let mut bindings = BTreeSet::new();
+                    for pattern in patterns {
+                        let Pat::Ident(binding) = pattern else {
+                            return Err(validation(
+                                "managed locals require direct bindings or a tuple from one managed read",
+                            ));
+                        };
+                        if binding.by_ref.is_some()
+                            || binding.mutability.is_some()
+                            || binding.subpat.is_some()
+                            || locals.contains(&binding.ident)
+                            || active == Some(&binding.ident)
+                            || !bindings.insert(binding.ident.clone())
+                        {
+                            return Err(validation("managed local must bind a new ordinary value"));
+                        }
                     }
                     self.value(&mut initializer.expr, &locals, active)?;
-                    locals.insert(binding.ident.clone());
+                    locals.extend(bindings);
                 }
                 Stmt::Expr(value, _) => self.value(value, &locals, active)?,
                 _ => return Err(validation("unsupported runtime managed statement")),
@@ -225,7 +233,7 @@ impl Runtime<'_> {
                 .ok()
                 .ok_or_else(|| validation("invalid runtime managed read argument count"))?;
             require_region(region, active, false)?;
-            if !matches!(projection, Expr::Closure(closure) if simple_projection(closure)) {
+            if !matches!(projection, Expr::Closure(closure) if bounded_projection(closure)) {
                 return Err(validation(
                     "runtime managed reads require an inline field projection",
                 ));
@@ -250,13 +258,20 @@ fn require_region(region: &Expr, name: &Ident, exclusive: bool) -> Result<()> {
     }
 }
 
-fn simple_projection(closure: &ExprClosure) -> bool {
+fn snapshot_arity(expression: &Expr) -> Option<usize> {
+    let read = direct_call(expression, "region_read")?;
+    let Expr::Closure(callback) = read.args.iter().nth(1)? else { return None };
+    let Expr::Tuple(fields) = callback.body.as_ref() else { return None };
+    Some(fields.elems.len())
+}
+
+fn bounded_projection(closure: &ExprClosure) -> bool {
     closure.capture.is_none()
         && closure.constness.is_none()
         && closure.movability.is_none()
         && closure.lifetimes.is_none()
         && callback_arguments(closure, 1)
-            .is_some_and(|args| super::projection(&closure.body, args[0]))
+            .is_some_and(|args| super::field_projections(&closure.body, args[0]))
 }
 
 fn safe_scalar_operator(binary: &syn::ExprBinary) -> bool {

@@ -262,7 +262,7 @@ type StructureSelections = BTreeMap<StructureKey, String>;
 type StructureCatalog = BTreeMap<StructureKey, Vec<Reference>>;
 type ConstantCatalog = BTreeMap<String, Vec<Reference>>;
 
-struct AuthoringCatalog {
+pub(super) struct AuthoringCatalog {
     structures: StructureCatalog,
     constants: ConstantCatalog,
     exact_layouts: bool,
@@ -622,6 +622,33 @@ fn authoring_catalog(
         }
     }
     Ok(AuthoringCatalog { structures: catalog, constants, exact_layouts: exact_layout_edition(package) })
+}
+
+impl AuthoringCatalog {
+    pub(super) fn for_discovery(package: &Package, dependencies: &[&llmlang_spg::Tables]) -> Result<Self> {
+        authoring_catalog(package, &[], dependencies)
+    }
+
+    pub(super) fn discovery_type(
+        &self, package: &Package, name: &str, scope: native::Target<'_>,
+    ) -> Result<Value> {
+        let structure = match selected_structure(&self.structures, name, scope) {
+            Ok(reference) => Some(reference),
+            Err(error) if error.code == "MissingReference" => None,
+            Err(error) => return Err(error),
+        };
+        let constant = selected_constant(&self.constants, name)?.filter(|reference| {
+            matches!(reference, Reference::Hash(pin)
+                if package.tables["constants"][pin]["canonical_declaration"]["kind"] == "enum")
+        });
+        match (structure, constant) {
+            (Some(_), Some(_)) => Err(conflict(format!("ambiguous named type {name}"))),
+            (Some(Reference::Hash(pin)), None) if self.exact_layouts => Ok(json!({"type_hash": pin})),
+            (Some(Reference::Hash(pin)), None) => Ok(json!({"struct_impl_hash": pin})),
+            (None, Some(Reference::Hash(pin))) => Ok(json!({"constant_hash": pin})),
+            _ => Err(missing(format!("no selected type {name} for target scope {scope:?}"))),
+        }
+    }
 }
 
 fn selected_constant<'a>(catalog: &'a ConstantCatalog, name: &str) -> Result<Option<&'a Reference>> {
