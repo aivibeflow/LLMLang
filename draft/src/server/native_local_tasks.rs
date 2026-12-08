@@ -2037,7 +2037,7 @@ mod __llmlang_local_tasks {
         // The runtime can additionally reject known forbidden contexts.
         #[allow(dead_code)]
         #[inline(never)]
-        unsafe fn checked_cpu_checkpoint() -> bool {
+        pub(crate) unsafe fn checked_cpu_checkpoint() -> bool {
             let switch = ACTIVE_FIBER.get();
             if switch.is_null() || FOREIGN.get() {
                 return false;
@@ -2561,7 +2561,7 @@ mod __llmlang_local_tasks {
         // peer. The caller proves checkpoint coverage, admissible effects, and
         // switch-safe live state. Source-level admission needs compiler lowering.
         #[allow(dead_code)]
-        unsafe fn run_checked_pinned_pair_i64<'a>(
+        pub(crate) unsafe fn run_checked_pinned_pair_i64<'a>(
             quantum_cpu_ns: std::num::NonZeroU64,
             first_control: &TaskCancel,
             first: impl FnOnce() -> Option<i64> + 'a,
@@ -2852,6 +2852,10 @@ mod __llmlang_local_tasks {
             assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(43) }));
         }
     }
+
+    #[cfg(llmlang_stackful)]
+    #[allow(unused_imports)]
+    pub(crate) use pinned_fiber::{checked_cpu_checkpoint, run_checked_pinned_pair_i64};
 
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,

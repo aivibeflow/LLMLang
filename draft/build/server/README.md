@@ -1560,6 +1560,23 @@ For executables, `build_package` returns `debug_artifact` alongside
 debug file. Set `OBJCOPY` to select another executable providing GNU
 `objcopy` options. The native integration test also uses `readelf`.
 
+#### Experimental pinned countdown
+
+On hosted Linux x86-64, the optional `pinned_heavy_loop` field of
+`build_package` names a fully qualified provider export. The provider
+must be a zero-argument pinned `I64 effects(suspends)` body containing a
+typed positive `U64` countdown, a `while counter > 0u64` loop whose
+only statement assigns `counter - 1u64` to the counter, and an `I64`
+literal result. Launch it once from `main` with
+`builtin::task_run_cancellable_fiber_pair_i64` and a zero-argument
+closure that directly calls that provider.
+
+The compiler inserts a CPU budget check every 64 iterations. At that
+edge only the scalar counter is live. The experiment uses one pinned
+worker and a 200 microsecond CPU quantum. Other body shapes are rejected
+for this option. Omitting the field selects the ordinary pinned
+scheduler and preserves its artifact path.
+
 ## Native atomics
 
 Edition `2.5.8.1.1` supports `Atomic<T>` and the shared parameter type

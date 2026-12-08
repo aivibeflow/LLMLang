@@ -908,11 +908,13 @@ fn tools() -> Vec<Value> {
                   ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
                   ("runtime_profile", json!({"enum": ["auto", "independent"]})),
                   ("optimize", json!({"type": "boolean"})),
+                  ("pinned_heavy_loop", json!({"type": "string", "description":
+                      "Opt in to the experimental pinned countdown for this fully qualified export."})),
                   ("native_archives", json!({
                       "type": "object", "propertyNames": {"pattern": "^[0-9a-f]{64}$"},
                       "additionalProperties": {"type": "string"}
                   }))],
-                &["artifact_kind", "runtime_profile", "optimize", "native_archives"],
+                &["artifact_kind", "runtime_profile", "optimize", "native_archives", "pinned_heavy_loop"],
                 false,
             ),
             record(

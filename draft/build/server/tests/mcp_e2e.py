@@ -2504,6 +2504,9 @@ def exercise_scheduling(executable, root):
     from pinned_fiber_target import check_pinned_fiber
     run_timing.scenario(check_pinned_fiber, executable, root)
 
+    from pinned_heavy_loop_target import check_pinned_heavy_loop
+    run_timing.scenario(check_pinned_heavy_loop, executable, root)
+
 
 # Keep shared catalogs and seeded proof/rejection checks in the same shard.
 SUITE_GROUPS = {
