@@ -423,7 +423,16 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
         writeln!(arithmetic_script, "(assert {guarantee})").unwrap();
     }
     let publication_safe = evidence.iter().all(|row| row["status"] == "VERIFIED");
-    for rule in list(&job["rules"])? {
+    let domain_rules = list(&job["rules"])?.iter().map(|rule| (rule, None));
+    let mut component_rules = Vec::new();
+    if let Some(components) = job.get("components") {
+        for component in list(components)? {
+            for rule in list(&component["rules"])? {
+                component_rules.push((rule, Some(component)));
+            }
+        }
+    }
+    for (rule, component) in domain_rules.chain(component_rules) {
         for phase in ["admission", "publication"] {
             if (phase == "admission" && rule["kind"] != "invariant")
                 || (phase == "publication" && !publication_safe)
@@ -432,7 +441,14 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
             }
             let guarantee = term(&rule["predicate"], &mut |operand| {
                 let role = text(&operand["role"])?;
-                let member = text(&job["role_mapping"][role])?;
+                let member = if let Some(component) = component {
+                    if role != "self" {
+                        return Err(invalid("managed component invariant requires its self role"));
+                    }
+                    text(&component["component_path"][0])?
+                } else {
+                    text(&job["role_mapping"][role])?
+                };
                 let mut path = member.to_owned();
                 for part in list(&operand["path"])? {
                     path.push('.');
@@ -452,6 +468,18 @@ fn evaluate_managed_update(job: &Value, solver: &mut Solver, deadline: Instant) 
                 if let Some(value) = job.get(key) {
                     row[key] = value.clone();
                 }
+            }
+            if let Some(component) = component {
+                for (root, local) in [
+                    ("root_struct_impl_hash", "struct_impl_hash"),
+                    ("root_type_hash", "type_hash"),
+                    ("root_layout_hash", "layout_hash"),
+                ] {
+                    row[root] = job[local].clone();
+                    row[local] = component[local].clone();
+                }
+                row["contract_hash"] = component["contract_hash"].clone();
+                row["component_path"] = component["component_path"].clone();
             }
             prove(solver, &script, guarantee, models, &mut row, deadline)?;
             if row["status"] == "REJECTED" {

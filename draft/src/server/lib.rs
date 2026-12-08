@@ -2871,7 +2871,10 @@ fn safe_name(value: &str) -> Result<()> {
 }
 
 fn managed_boundary_count(job: &Value) -> usize {
+    let component_rules = job["components"].as_array().into_iter().flatten()
+        .flat_map(|component| component["rules"].as_array().expect("extracted managed component rules"));
     job["rules"].as_array().expect("extracted managed rules").iter()
+        .chain(component_rules)
         .map(|rule| 1 + usize::from(rule["kind"] == "invariant"))
         .sum::<usize>()
         + job["arithmetic"].as_array().map_or(0, Vec::len)

@@ -486,6 +486,20 @@ the declared domain checks on the unsigned transfer's admitted state and
 candidate. Concurrent readers, suspension and broader receiver effects
 have their own gates in C06 and C07.
 
+The v16 guarded path also checks a declaration-attached Account invariant
+on each mapped direct member. The fixture uses flat host-layout `I64`
+accounts and a static `transaction_commit` balance cap of 150. It proves
+admission and publication for each component with its own path and exact
+declaration, type, layout and contract pins. A binary-only reimport
+replays these proofs, and the System V C client exercises the guarded
+transfer at O0 and O3. Increasing the starting destination balance from
+50 to 51 preserves admission and journal reconciliation. The verifier
+rejects publication at destination balance 151 for a transfer of 100 and
+refuses to commit the revision. This slice leaves deeper, unmapped,
+runtime-compatible and non-transaction attachments outside the managed
+profile. The checked-in CLI still requires the adopting exact-layout
+entry-point model before it can use the managed package.
+
 Use the existing suites as entry points. Build the server before running the Python integration clients.
 
 ```sh
