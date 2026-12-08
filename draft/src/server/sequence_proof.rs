@@ -1565,7 +1565,7 @@ pub(super) fn proof_provider<'a>(
     let (_, implementation) = pin.select(super::native::LINUX_X86_64, &package.tables["functions"])?;
     let function = &package.tables["functions"][implementation];
     let provided = &function["provided_contract_hash"];
-    if provided != pin.pin.required_contract_hash.as_str() || function.get("c_import").is_some() {
+    if provided != pin.pin.required_contract_hash.as_str() || llmlang_spg::is_c_import(function) {
         return Err(unsupported());
     }
     let mut rules = package.tables["contract_rules"]
@@ -2420,7 +2420,7 @@ pub(super) fn job(
             Some("body_conformance" | "public_refinement" | "call_refinement")
         )
         || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        || row.get("c_import").is_some()
+        || llmlang_spg::is_c_import(row)
     {
         return Ok(None);
     }

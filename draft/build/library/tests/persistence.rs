@@ -607,3 +607,135 @@ fn verification_certificates_round_trip_with_legacy_rows_without_a_writer_cutoff
         assert!(save(&area.path().join("invalid"), &malformed, options).is_err());
     }
 }
+
+fn legacy_import_fixture() -> (Package, String) {
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: BTreeMap::new(),
+    };
+    let mut package = Package::empty(manifest);
+    let signature = parse_function_signature(&package.manifest, "unsafe (value: I32) -> I32").unwrap();
+    let signature = package.stage_function_signature(&signature.typed).unwrap();
+    let declaration = json!({
+        "abi": "macos-aarch64-c", "symbol": "abs", "linkage": "system_library", "library": "System",
+    });
+    let row = json!({
+        "impl_hash": FIRST, "function_signature_hash": signature, "provided_contract_hash": PROVIDED,
+        "arch": "aarch64", "os": "macos", "c_import": declaration,
+    });
+    package.tables.get_mut("contracts").unwrap().insert(PROVIDED.into(), json!({
+        "contract_hash": PROVIDED, "contract_kind": "function", "user_request_texts": [], "review_records": [],
+    }));
+    package.tables.get_mut("functions").unwrap().insert(FIRST.into(), row);
+    (package, signature)
+}
+
+#[test]
+fn preserves_legacy_imports_and_round_trips_v17_symbol_references() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut package, signature) = legacy_import_fixture();
+    let legacy = root.path().join("legacy");
+    let editions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    save(&legacy, &package, SaveOptions::default()).unwrap();
+    assert_eq!(load(&legacy, editions, LoadOptions::default()).unwrap(), package);
+
+    let provider = CImportProvider {
+        abi: MACOS_AARCH64_C_ABI.into(), linkage: CImportLinkage::SystemLibrary,
+        archive_sha256: None, library: Some("System".into()),
+    };
+    let pin = package.stage_c_import(&provider).unwrap();
+    assert_eq!(package.stage_c_import(&provider).unwrap(), pin);
+    let function = package.tables.get_mut("functions").unwrap().get_mut(FIRST).unwrap();
+    let fields = function.as_object_mut().unwrap();
+    fields.remove("c_import");
+    fields.insert("canonical_body".into(), json!({"foreign": {"import_hash": pin, "symbol": "abs"}}));
+    let current = root.path().join("current");
+    save(&current, &package, SaveOptions { write_text_dump: true }).unwrap();
+    assert_eq!(load(&current, editions, LoadOptions::default()).unwrap(), package);
+
+    let graph = load_graph(&current, editions, GraphLoadOptions::default()).unwrap();
+    let (_, import) = graph.get("functions", &[FIRST]).unwrap().outgoing()
+        .find(|(relation, _)| *relation == Relation::Import).unwrap();
+    assert_eq!(import.object().storage_key, pin);
+    assert!(graph.get("functions", &[FIRST]).unwrap().outgoing().any(|(relation, node)|
+        relation == Relation::Signature && node.object().storage_key == signature));
+
+    let parsed: serde_json::Value = serde_json::from_slice(&read(&current, "functions.json")).unwrap();
+    assert_eq!(parsed[0]["canonicalBody"], json!({"foreign": {"importHash": pin, "symbol": "abs"}}));
+    assert!(parsed[0].get("cImport").is_none());
+
+    let legacy_graph = load_graph(&legacy, editions, GraphLoadOptions::default()).unwrap();
+    let mut linked = package.clone();
+    linked.manifest.dependencies.insert("legacy".into(), "1".into());
+    let mixed = root.path().join("mixed");
+    save(&mixed, &linked, SaveOptions::default()).unwrap();
+    let graph = load_graph(&mixed, editions, GraphLoadOptions {
+        dependencies: BTreeMap::from([(("legacy", "1"), &legacy_graph)]),
+        ..GraphLoadOptions::default()
+    }).unwrap();
+    assert!(graph.get("functions", &[FIRST]).unwrap().outgoing()
+        .any(|(relation, _)| relation == Relation::Import));
+
+    let current_graph = load_graph(&current, editions, GraphLoadOptions::default()).unwrap();
+    let current_hash = current_graph.get("functions", &[FIRST]).unwrap().object().content_hash.clone();
+    let mut consumer = Package::empty(package.manifest.clone());
+    consumer.manifest.dependencies = BTreeMap::from([
+        ("first".into(), "1".into()),
+        ("second".into(), "1".into()),
+    ]);
+    let consumer_path = root.path().join("consumer");
+    save(&consumer_path, &consumer, SaveOptions::default()).unwrap();
+    for (first, second) in [(&legacy_graph, &current_graph), (&current_graph, &legacy_graph)] {
+        let graph = load_graph(&consumer_path, editions, GraphLoadOptions {
+            dependencies: BTreeMap::from([(("first", "1"), first), (("second", "1"), second)]),
+            ..GraphLoadOptions::default()
+        }).unwrap();
+        let function = graph.by_content_hash("functions", &current_hash).unwrap();
+        assert_eq!(function.object().storage_key, FIRST);
+        assert!(function.outgoing().any(|(relation, node)|
+            relation == Relation::Import && node.object().storage_key == pin));
+    }
+
+    let mut ambiguous = package.clone();
+    ambiguous.tables.get_mut("functions").unwrap().get_mut(FIRST).unwrap()
+        ["canonical_body"]["source"] = json!("{ 1 }");
+    assert!(save(&root.path().join("two-variants"), &ambiguous, SaveOptions::default())
+        .unwrap_err().to_string().contains("select one implementation"));
+
+    package.tables.get_mut("imports").unwrap().remove(&pin);
+    assert!(Graph::from_package(&package).is_err());
+}
+
+#[test]
+fn foreign_functions_resolve_signatures_from_dependencies() {
+    let root = tempfile::tempdir().unwrap();
+    let (mut legacy, signature) = legacy_import_fixture();
+    let mut dependency = Package::empty(legacy.manifest.clone());
+    let signature_row = legacy.tables.get_mut("function_signatures").unwrap().remove(&signature).unwrap();
+    dependency.tables.get_mut("function_signatures").unwrap().insert(signature.clone(), signature_row);
+    let dependency_graph = Graph::from_package(&dependency).unwrap();
+    legacy.manifest.dependencies.insert("dependency".into(), "1".into());
+
+    let mut current = legacy.clone();
+    let pin = current.stage_c_import(&CImportProvider {
+        abi: MACOS_AARCH64_C_ABI.into(), linkage: CImportLinkage::SystemLibrary,
+        archive_sha256: None, library: Some("System".into()),
+    }).unwrap();
+    let fields = current.tables.get_mut("functions").unwrap().get_mut(FIRST).unwrap().as_object_mut().unwrap();
+    fields.remove("c_import");
+    fields.insert("canonical_body".into(), json!({"foreign": {"import_hash": pin, "symbol": "abs"}}));
+
+    let editions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    for (name, package) in [("legacy", legacy), ("current", current)] {
+        let path = root.path().join(name);
+        save(&path, &package, SaveOptions::default()).unwrap();
+        assert_eq!(load(&path, editions, LoadOptions::default()).unwrap(), package);
+        let graph = load_graph(&path, editions, GraphLoadOptions {
+            dependencies: BTreeMap::from([(("dependency", "1"), &dependency_graph)]),
+            ..GraphLoadOptions::default()
+        }).unwrap();
+        assert!(graph.get("functions", &[FIRST]).unwrap().outgoing().any(|(relation, node)|
+            relation == Relation::Signature && node.object().storage_key == signature));
+    }
+}

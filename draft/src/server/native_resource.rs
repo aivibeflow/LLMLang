@@ -39,7 +39,7 @@ pub(super) fn movable_stdio_result(package: &Package, signature: &Value) -> Resu
         && is_enum(error))
 }
 
-#[derive(Clone, Copy, Eq, PartialEq)]
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
 pub(super) enum Operation {
     Acquire,
     Get,
@@ -56,35 +56,19 @@ impl Operation {
             Self::Acquire => matches!(&call.args[0], Expr::Struct(_))
                 && Self::acquisition_source(&call.args[1]).is_some(),
             Self::Get => true,
-            Self::Release => match &call.args[1] {
-                Expr::Closure(closure) if closure.inputs.len() == 1 => {
-                    let parameter = &closure.inputs[0];
-                    let syscall = Self::syscall_expression(&closure.body, &["linux::syscalls::close", "syscalls::close"]);
-                    matches!((parameter, syscall),
-                        (Pat::Ident(parameter), Some(syscall))
-                            if parameter.attrs.is_empty() && parameter.by_ref.is_none()
-                                && parameter.mutability.is_none() && parameter.subpat.is_none()
-                                && syscall.args.len() == 1
-                                && matches!(&syscall.args[0], Expr::Path(path)
-                                    if path.qself.is_none() && path.path.is_ident(&parameter.ident)))
-                }
-                _ => false,
-            },
+            Self::Release => Self::release_source(&call.args[1]).is_some(),
         };
         if !valid_arguments {
             return Err(validation(
-                "resource acquisition requires a record and direct unsafe openat or F_DUPFD_CLOEXEC for stdin, stdout, or stderr. Resource release requires a closure that directly closes its only parameter",
+                "resource acquisition requires a record and a direct unsafe descriptor acquisition for a path or standard stream. Resource release requires a closure that directly closes its only parameter",
             ));
         }
         Ok(())
     }
 
     pub(super) fn acquisition_source(expression: &Expr) -> Option<String> {
-        let names = ["linux::syscalls::openat", "syscalls::openat", "syscalls::fcntl"];
-        let call = Self::syscall_expression(expression, &names)?;
-        let Expr::Path(path) = call.func.as_ref() else { return None };
-        let spelling = native::call_spelling(&path.path);
-        if spelling == "syscalls::fcntl" {
+        let (call, spelling) = Self::unsafe_call(expression)?;
+        if matches!(spelling.as_str(), "fcntl" | "syscalls::fcntl" | "linux::syscalls::fcntl") {
             let mut args = call.args.iter();
             match (args.next(), args.next(), args.next(), args.next()) {
                 (Some(fd), Some(command), Some(minimum), None)
@@ -106,17 +90,30 @@ impl Operation {
         None
     }
 
-    fn syscall_expression<'a>(expression: &'a Expr, expected: &[&str]) -> Option<&'a ExprCall> {
-        let Expr::Unsafe(unsafe_block) = expression else {
-            return None;
-        };
+    pub(super) fn release_source(expression: &Expr) -> Option<String> {
+        let Expr::Closure(closure) = expression else { return None };
+        let mut inputs = closure.inputs.iter();
+        let (Some(Pat::Ident(parameter)), None) = (inputs.next(), inputs.next()) else { return None };
+        let (call, spelling) = Self::unsafe_call(&closure.body)?;
+        let forwarded = call.args.len() == 1
+            && matches!(&call.args[0], Expr::Path(path)
+                if path.qself.is_none() && path.path.is_ident(&parameter.ident));
+        (parameter.attrs.is_empty() && parameter.by_ref.is_none() &&
+            parameter.mutability.is_none() && parameter.subpat.is_none() && forwarded).then_some(spelling)
+    }
+
+    fn unsafe_call(expression: &Expr) -> Option<(&ExprCall, String)> {
+        let Expr::Unsafe(unsafe_block) = expression else { return None };
         let [Stmt::Expr(Expr::Call(call), None)] = unsafe_block.block.stmts.as_slice() else {
             return None;
         };
         let Expr::Path(path) = call.func.as_ref() else { return None };
-        let spelling = native::call_spelling(&path.path);
-        (path.qself.is_none() && path.path.leading_colon.is_none()
-            && expected.contains(&spelling.as_str())).then_some(call)
+        if path.qself.is_some() || path.path.leading_colon.is_some() || path.path.is_ident("call")
+            || path.path.segments.iter().any(|part| !part.arguments.is_empty())
+        {
+            return None;
+        }
+        Some((call, native::call_spelling(&path.path)))
     }
 }
 

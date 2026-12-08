@@ -134,6 +134,35 @@ against actual attempts; unrelated checks and fixtures in other CI
 suites are not a denominator. Direct Z3 starts exclude Boogie batches.
 Recording and summarizing diagnostic counters do not gate merging.
 
+### Apple Silicon file and stream I/O
+
+Install the macOS Command Line Tools and make the native Rust toolchain,
+Boogie, and Z3 available as described above. Use a server state directory
+to publish the Apple Silicon I/O backend.
+
+```sh
+python3 draft/build/server/stdlib_io_packages.py --target macos-aarch64 \
+  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server \
+  --archive /path/to/darwin_io.a
+```
+
+The publisher builds the Darwin provider archive if it is missing, imports
+`builtin`, and publishes the `darwin_io` dependency using ordinary C imports.
+Pin the printed `stdlib` version when authoring a package using `stdlib::io`.
+Pass `"target": "macos-aarch64"` and the printed `native_archives` map to
+`build_package` to build a hosted Mach-O executable or Rust library.
+
+If a preview daemon published an endpoint with only a PID, stop it before
+running the updated client against that state directory. The replacement
+publishes its process start time so the client can detect stale endpoints.
+
+Run the file and stream integration checks from the repository root.
+
+```sh
+python3 draft/build/server/tests/macos_stdlib_io.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation
@@ -722,27 +751,28 @@ The `const_char_ptr` alias spells a `CConstPtr<U8>` as `const char *`.
 
 A checked language failure or panic aborts the process at this boundary.
 
-### Hosted C imports from static archives
+### Hosted C imports
 
-In edition `2.5.8.1.1`, declare a foreign function with `put_function`.
-Supply `c_import` in place of its source body and set `arch` to `x86_64`
-and `os` to `linux`. Bind the implementation to a regular interface
-and call it through that interface in a synchronous body. The initial
-profile supports concrete signatures with `Bool`, fixed-width integers,
-and the same by-value C records as exports.
-
+In edition `2.5.8.1.1`, use `put_import` to declare a library provider.
+Author a function with a LLMLang `signature`, target, provided contract,
+and `canonical_body.foreign` containing an import reference and a symbol.
+Bind the implementation to a regular interface and call it in a
+synchronous body. The Linux x86-64 System V profile supports concrete
+signatures with `Bool`, fixed-width integers, and the same by-value C
+records as exports. The server also accepts the earlier
+`put_function.c_import` authoring form and validates its C type aliases
+before storing the provider and foreign body.
+[Import table and identity](../library/README.md#imports-and-function-bodies)
 ```json
 {
   "abi": "linux-x86_64-sysv",
   "linkage": "static_archive",
-  "symbol": "transform",
-  "archive_sha256": "<64 lowercase hexadecimal digits>",
-  "signature": {"parameters": ["int"], "result": "int"}
+  "archive_sha256": "<64 lowercase hexadecimal digits>"
 }
 ```
 
-The optional `signature` maps C integer aliases to LLMLang types under
-the selected ABI. The example uses `(value: I32) -> I32`. The library
+For a library symbol named `transform`, declare that name in the foreign body.
+A C `int transform(int value)` prototype uses `(value: I32) -> I32`. The library
 author supplies the matching C prototype and ensures the foreign call
 observes its contract and returns without unwinding across the ABI.
 Verification records the foreign boundary as an assumption.
@@ -763,6 +793,59 @@ It round-trips mixed 16-byte and nested 24-byte records through the
 System V ABI and runs an executable that imports `abs` from the host
 libc archive. The fixture is part of `mcp_e2e.py`. Shared-library
 imports remain pending.
+
+#### Apple Silicon C imports
+
+The `macos-aarch64-c` ABI selects the Apple Silicon target. These Change
+Set operations share a provider declaration with any other functions from
+`libSystem` and bind its C symbol `abs`.
+
+```json
+[
+  {
+    "op": "put_import",
+    "id": "system",
+    "provider": {
+      "abi": "macos-aarch64-c",
+      "linkage": "system_library",
+      "library": "System"
+    }
+  },
+  {
+    "op": "put_function",
+    "id": "abs",
+    "signature": "unsafe (value: I32) -> I32",
+    "arch": "aarch64",
+    "os": "macos",
+    "canonical_body": {"foreign": {"import": {"local": "system"}, "symbol": "abs"}},
+    "provided_contract": {"local": "plain"}
+  }
+]
+```
+
+Use `static_archive` and `archive_sha256` for an arm64 Mach-O archive.
+Pass its path in `build_package.native_archives`. The compiler rejects
+missing, mismatched, and ambiguous providers, including symbols referenced
+by one archive and defined by another. For a `system_library`, the compiler
+checks the symbol against that library in the macOS SDK. The generated
+wrapper resolves the symbol from the same library at runtime.
+
+The admitted signature types
+include fixed-width integers, `Bool`, `F32`, `F64`, C pointers and
+callbacks, and borrowed byte slices. A borrowed byte slice expands to
+a pointer of the corresponding mutability followed by `size_t`. Return
+types also support `Unit` and `AbiResult` (`intptr_t`). By-value records and
+variadic calls are outside this ABI profile.
+
+A function imported from a pinned archive may declare one
+`foreign_effect` rule in its provided contract. The predicates
+`acquire_descriptor`, `close_descriptor`, and `read_prefix` state that the
+foreign implementation returns a new descriptor on nonnegative success,
+consumes its descriptor argument regardless of outcome, or writes exactly
+the returned prefix on a successful read. The compiler checks the associated
+signature and the verifier records the declared effect as an external
+assumption. Imports with an effect or borrowed byte slice require an
+explicitly unsafe signature.
 
 ### Raw C pointers
 

@@ -44,8 +44,10 @@ rows! {
         interface_hash: String, name: String, public_contract_hash: String,
     },
     "exports" => Export { version_hash: String, interface_hash: String, declaration: Value },
+    "imports" => Import { import_hash: String, provider: Value },
     "functions" => Function {
-        impl_hash: String, function_signature_hash: String, canonical_body: Option<Value>, c_import: Option<Value>, provided_contract_hash: String,
+        impl_hash: String, function_signature_hash: String, canonical_body: Option<Value>, c_import: Option<Value>,
+        provided_contract_hash: String,
         arch: String, os: String,
     },
     "function_signatures" => SignatureRow { function_signature_hash: String, function_signature_content: String },
@@ -118,6 +120,7 @@ pub enum Relation {
     PublicContract,
     ProvidedContract,
     Signature,
+    Import,
     RequiredContract,
     OwningContract,
     ManagedDomain,
@@ -149,6 +152,16 @@ pub struct Graph {
     c_structure_layouts: BTreeMap<String, super::RecordLayout>,
     exact_structure_layouts: BTreeMap<String, ExactLayout>,
     legacy_signatures: BTreeSet<String>,
+}
+
+impl Function {
+    fn foreign(&self) -> Result<Option<super::c_abi::ForeignFunctionBody>> {
+        self.canonical_body.as_ref().map(super::c_abi::foreign_body).transpose().map(Option::flatten)
+    }
+
+    fn is_foreign(&self) -> bool {
+        self.c_import.is_some() || self.canonical_body.as_ref().is_some_and(|body| body.get("foreign").is_some())
+    }
 }
 
 impl Graph {
@@ -273,8 +286,7 @@ pub fn load_graph(
     supported_versions: &[&str],
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
-    let manifest = read_manifest(path, supported_versions)?;
-    let profile = WireProfile::for_manifest(&manifest);
+    let (manifest, profile) = read_manifest(path, supported_versions)?;
     let mut graph = Graph::empty(manifest);
 
     let mut dependencies = Vec::new();
@@ -293,7 +305,7 @@ pub fn load_graph(
                     }
                     Row::Structure(_) | Row::StructureType(_) | Row::StructureLayout(_)
                     | Row::StructureBinding(_) | Row::Export(_) | Row::Constant(_)
-                    | Row::VerificationRun(_) => {
+                    | Row::VerificationRun(_) | Row::Import(_) => {
                         return Err(invalid(format!(
                             "legacy system dependency {name} has an unsupported {} row", object.table,
                         )));
@@ -301,7 +313,7 @@ pub fn load_graph(
                     Row::Contract(row) if row.contract_kind != "function" => {
                         return Err(invalid(format!("legacy system dependency {name} has a state contract")));
                     }
-                    Row::Function(row) if row.c_import.is_some() => {
+                    Row::Function(row) if row.is_foreign() => {
                         return Err(invalid(format!("legacy system dependency {name} has a C import")));
                     }
                     Row::VerificationObligation(row) if row.kind != "call_compatibility" => {
@@ -320,7 +332,7 @@ pub fn load_graph(
         dependencies.push(dependency);
     }
     let mut constants = BTreeSet::new();
-    for table in TABLES {
+    for table in profile.tables() {
         let mut entries: Vec<_> = read_index(path, table)?.into_iter().collect();
         entries.sort_unstable_by_key(|(_, offset)| *offset);
         if entries
@@ -361,7 +373,7 @@ pub fn load_graph(
                 }
                 let (reader, size) = dump.as_mut().unwrap();
                 reader.seek(SeekFrom::Start(*offset))?;
-                let frame = read_frame(reader, &graph.manifest, *offset, *size, table)?;
+                let frame = read_frame(reader, &graph.manifest, profile, *offset, *size, table)?;
                 let next = entries.get(position + 1).map_or(*size, |entry| entry.1);
                 if hex::encode(frame.hash) != *hash || frame.next != next {
                     return Err(invalid(format!(
@@ -391,6 +403,11 @@ pub fn load_graph(
                 }
             }
             if let Row::Function(row) = &object.row {
+                if (row.c_import.is_some() && profile != WireProfile::V15)
+                    || (row.foreign()?.is_some() && profile != WireProfile::V17)
+                {
+                    return Err(invalid("cached function import does not match the storage profile"));
+                }
                 if graph.legacy_signatures.contains(&row.function_signature_hash) {
                     return Err(invalid("local function signature uses a dependency language edition"));
                 }
@@ -441,13 +458,13 @@ impl Graph {
                 "resolve package dependencies before building the in-memory graph",
             ));
         }
-        if package.tables.len() != TABLES.len() {
+        if !super::valid_table_layout(&package.tables) {
             return Err(invalid("expected the declared SPG tables"));
         }
         let mut graph = Self::empty(package.manifest.clone());
         let profile = WireProfile::for_manifest(&package.manifest);
         graph.legacy_signatures.clone_from(&package.legacy_signatures);
-        for table in TABLES {
+        for table in TABLES.into_iter().chain(package.tables.contains_key("imports").then_some("imports")) {
             let rows = package
                 .tables
                 .get(table)
@@ -501,6 +518,29 @@ impl Graph {
                     return Ok(());
                 }
             }
+            if let (Row::Function(left), Row::Function(right)) = (&self.objects[existing].row, &object.row) {
+                if left.function_signature_hash == right.function_signature_hash
+                    && left.provided_contract_hash == right.provided_contract_hash
+                    && (&left.arch, &left.os) == (&right.arch, &right.os)
+                    && left.is_foreign() && right.is_foreign()
+                {
+                    let null = Value::Null;
+                    let pin = |row: &Function| super::c_abi::foreign_symbol_key(
+                        row.canonical_body.as_ref().unwrap_or(&null), row.c_import.as_ref(),
+                    );
+                    if let Some(left_pin) = pin(left)? {
+                        if pin(right)? == Some(left_pin) {
+                            if left.c_import.is_some() && right.c_import.is_none() {
+                                // Keep the explicit provider reference regardless of dependency order.
+                                table.remove(&self.objects[existing].content_hash);
+                                table.insert(object.content_hash.clone(), existing);
+                                self.objects[existing] = object;
+                            }
+                            return Ok(());
+                        }
+                    }
+                }
+            }
             return Err(invalid(format!(
                 "{}: conflicting primary key {:?}",
                 object.table, primary_key.1
@@ -527,6 +567,17 @@ impl Graph {
         self.incoming.resize_with(self.objects.len(), Vec::new);
         let mut bound_names = BTreeMap::new();
         let mut obligation_calls = Vec::new();
+        let mut foreign_effects = BTreeMap::new();
+        for object in &self.objects {
+            if let Row::ContractRule(row) = &object.row {
+                if row.kind == super::FOREIGN_EFFECT_RULE {
+                    super::c_abi::read_effect(
+                        foreign_effects.entry(row.contract_hash.as_str()).or_default(),
+                        row.predicate.as_ref().ok_or_else(|| invalid("missing foreign effect"))?,
+                    )?;
+                }
+            }
+        }
         for (source, object) in self.objects.iter().enumerate() {
             if let Row::Constant(row) = &object.row {
                 super::check_semantic_record(
@@ -573,9 +624,31 @@ impl Graph {
                 }
             }
             let import = match &object.row {
-                Row::Function(function) => function.c_import.as_ref()
-                    .map(|value| super::CImport::from_value(&self.manifest, value, (&function.arch, &function.os)))
-                    .transpose()?,
+                Row::Import(row) => {
+                    super::c_abi::check_import_row(&self.manifest, &row.import_hash, &row.provider)?;
+                    None
+                }
+                Row::Function(function) => {
+                    let scope = (&*function.arch, &*function.os);
+                    let effect = foreign_effects.get(function.provided_contract_hash.as_str()).copied().flatten();
+                    if let Some(body) = function.foreign()? {
+                        if function.c_import.is_some() {
+                            return Err(invalid("imported function also declares an inline import"));
+                        }
+                        let Some(Row::Import(row)) = self.get("imports", &[&body.import_hash]).map(|node| &node.object().row) else {
+                            return Err(invalid(format!("missing C import {}", body.import_hash)));
+                        };
+                        let provider = super::c_abi::check_import_row(&self.manifest, &row.import_hash, &row.provider)?;
+                        Some(super::CImport::resolve(&self.manifest, provider, body.symbol, effect, scope)?)
+                    } else if let Some(value) = &function.c_import {
+                        Some(super::CImport::from_value(&self.manifest, value, scope)?)
+                    } else {
+                        if effect.is_some() {
+                            return Err(invalid("foreign effects require an imported implementation"));
+                        }
+                        None
+                    }
+                }
                 _ => None,
             };
             let mut outgoing = Vec::new();
@@ -745,7 +818,7 @@ impl Graph {
         }
         for object in &self.objects {
             let value = match &object.row {
-                Row::Function(row) if row.c_import.is_some() => {
+                Row::Function(row) if row.is_foreign() => {
                     return Err(invalid("C imports require an exact-layout foreign admission model"));
                 }
                 Row::ExactStructure(row) => {
@@ -791,6 +864,7 @@ impl Row {
             Self::Constant(r) => vec![&r.constant_hash],
             Self::Export(r) => vec![&r.version_hash, &r.interface_hash],
             Self::Function(r) => vec![&r.impl_hash],
+            Self::Import(r) => vec![&r.import_hash],
             Self::SignatureRow(r) => vec![&r.function_signature_hash],
             Self::Contract(r) => vec![&r.contract_hash],
             Self::ContractRule(r) => vec![&r.contract_hash, &r.rule_hash],
@@ -831,7 +905,13 @@ impl Row {
                 add(Version, "versions", &r.version_hash);
                 add(Interface, "interfaces", &r.interface_hash);
             }
+            Self::Import(_) => {}
             Self::Function(r) => {
+                if let Some(import) = r.canonical_body.as_ref()
+                    .and_then(|body| body["foreign"]["import_hash"].as_str())
+                {
+                    add(Import, "imports", import);
+                }
                 add(ProvidedContract, "contracts", &r.provided_contract_hash);
                 add(Signature, "function_signatures", &r.function_signature_hash);
                 if let Some(body) = &r.canonical_body {

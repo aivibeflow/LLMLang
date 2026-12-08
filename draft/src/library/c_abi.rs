@@ -1,10 +1,25 @@
-//! Declarations for the initial hosted System V AMD64 C boundary.
+//! Declarations for hosted C ABI boundaries.
 
 use super::{invalid, Manifest, Result, CALLABLE_EFFECTS_LANGUAGE_VERSION};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub const LINUX_X86_64_C_ABI: &str = "linux-x86_64-sysv";
+pub const MACOS_AARCH64_C_ABI: &str = "macos-aarch64-c";
+
+/// Mutability of a borrowed byte slice passed to C as pointer and length.
+pub fn c_byte_slice(kind: &Value) -> Option<bool> {
+    match kind.as_str() {
+        Some("ByteSlice" | "&[U8]") => Some(false),
+        Some("&mut [U8]") => Some(true),
+        _ if kind["type"]["slice"] == "U8" => match kind["borrow"].as_str() {
+            Some("shared") => Some(false),
+            Some("exclusive") => Some(true),
+            _ => None,
+        },
+        _ => None,
+    }
+}
 
 pub fn c_pointer_constructor(name: &str) -> bool {
     matches!(name, "CConstPtr" | "CMutPtr")
@@ -74,38 +89,152 @@ pub struct CImport {
     pub abi: String,
     pub symbol: String,
     pub linkage: CImportLinkage,
-    pub archive_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub library: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect: Option<CImportEffect>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature: Option<CSignature>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CImportProvider {
+    pub abi: String,
+    pub linkage: CImportLinkage,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub library: Option<String>,
+}
+
+impl CImportProvider {
+    pub fn target(&self) -> Result<(&'static str, &'static str)> {
+        import_target(&self.abi)
+    }
+
+    pub fn validate(&self, manifest: &Manifest) -> Result<()> {
+        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
+            return Err(invalid("C imports require the callable-effects edition"));
+        }
+        self.target()?;
+        match (self.linkage, self.archive_sha256.as_deref(), self.library.as_deref()) {
+            (CImportLinkage::StaticArchive, Some(digest), None) =>
+                super::check_hash(digest).map_err(|_| invalid("invalid C import archive SHA-256")),
+            (CImportLinkage::SystemLibrary, None, Some(library))
+                if self.abi == MACOS_AARCH64_C_ABI && !library.is_empty()
+                    && library.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') => Ok(()),
+            _ => Err(invalid("C import requires a static archive digest or an admitted system library name")),
+        }
+    }
+}
+
+fn import_target(abi: &str) -> Result<(&'static str, &'static str)> {
+    match abi {
+        LINUX_X86_64_C_ABI => Ok(("x86_64", "linux")),
+        MACOS_AARCH64_C_ABI => Ok(("aarch64", "macos")),
+        _ => Err(invalid("unknown C import ABI")),
+    }
+}
+
+fn validate_symbol(symbol: &str) -> Result<()> {
+    let mut bytes = symbol.bytes();
+    if bytes.next().is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    {
+        Ok(())
+    } else {
+        Err(invalid("invalid C import symbol"))
+    }
+}
+
+pub const FOREIGN_EFFECT_RULE: &str = "foreign_effect";
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ForeignFunctionBody {
+    pub import_hash: String,
+    pub symbol: String,
+}
+
+pub(crate) fn foreign_body(body: &Value) -> Result<Option<ForeignFunctionBody>> {
+    let Some(value) = body.get("foreign") else { return Ok(None) };
+    if body.as_object().is_none_or(|fields| fields.len() != 1) {
+        return Err(invalid("canonical body must select one implementation"));
+    }
+    let foreign: ForeignFunctionBody = serde_json::from_value(value.clone())?;
+    super::check_hash(&foreign.import_hash)?;
+    validate_symbol(&foreign.symbol)?;
+    Ok(Some(foreign))
+}
+
+pub(crate) fn read_effect(slot: &mut Option<CImportEffect>, predicate: &Value) -> Result<()> {
+    let value = serde_json::from_value::<CImportEffect>(predicate.clone())?;
+    if slot.replace(value).is_some() {
+        return Err(invalid("a foreign contract may declare one C import effect"));
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CImportLinkage {
     StaticArchive,
+    SystemLibrary,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CImportEffect {
+    AcquireDescriptor,
+    CloseDescriptor,
+    ReadPrefix,
 }
 
 impl CImport {
+    pub fn target(&self) -> Result<(&'static str, &'static str)> {
+        import_target(&self.abi)
+    }
+
+    pub fn provider(&self) -> CImportProvider {
+        CImportProvider {
+            abi: self.abi.clone(), linkage: self.linkage,
+            archive_sha256: self.archive_sha256.clone(), library: self.library.clone(),
+        }
+    }
+
+    pub(crate) fn resolve(
+        manifest: &Manifest, provider: CImportProvider, symbol: String,
+        effect: Option<CImportEffect>, scope: (&str, &str),
+    ) -> Result<Self> {
+        let import = Self {
+            abi: provider.abi, symbol, linkage: provider.linkage,
+            archive_sha256: provider.archive_sha256, library: provider.library,
+            effect, signature: None,
+        };
+        import.validate(manifest, scope)?;
+        Ok(import)
+    }
+
+    fn validate(&self, manifest: &Manifest, scope: (&str, &str)) -> Result<()> {
+        self.provider().validate(manifest)?;
+        if self.target()? != scope {
+            return Err(invalid("C imports require an admitted ABI and its exact function target"));
+        }
+        validate_symbol(&self.symbol)?;
+        if self.effect.is_some() && (self.abi != MACOS_AARCH64_C_ABI
+            || !matches!(self.linkage, CImportLinkage::StaticArchive))
+        {
+            return Err(invalid("C import effects require a pinned macOS aarch64 C provider"));
+        }
+        Ok(())
+    }
+
     pub fn from_value(manifest: &Manifest, value: &Value, scope: (&str, &str)) -> Result<Self> {
         let import: Self = serde_json::from_value(value.clone())?;
-        if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
-            return Err(invalid("C imports require the callable-effects edition"));
-        }
-        if import.abi != LINUX_X86_64_C_ABI || scope != ("x86_64", "linux") {
-            return Err(invalid(
-                "C imports require Linux x86-64 System V and its exact function target",
-            ));
-        }
-        let mut bytes = import.symbol.bytes();
-        if !bytes
-            .next()
-            .is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
-            || !bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-        {
-            return Err(invalid("invalid C import symbol"));
-        }
-        super::check_hash(&import.archive_sha256)
-            .map_err(|_| invalid("invalid C import archive SHA-256"))?;
+        import.validate(manifest, scope)?;
         if let Some(signature) = &import.signature {
             signature.validate_parameter_names()?;
         }
@@ -129,21 +258,33 @@ impl CImport {
                 "C import parameter count does not match the signature",
             ));
         }
-        let check_type = |kind: &Value, alias: Option<CTypeAlias>| -> Result<()> {
+        let darwin = self.abi == MACOS_AARCH64_C_ABI;
+        let check_type = |kind: &Value, alias: Option<CTypeAlias>, parameter: bool| -> Result<()> {
             let name = kind.as_str();
             if let Some(alias) = alias {
-                let (spelling, expected) = alias.linux_x86_64();
-                if name != Some(expected) {
-                    return Err(invalid(format!(
-                        "C type {spelling} requires LLMLang {expected} for Linux x86-64 System V"
-                    )));
+                let (spelling, expected) = if darwin && matches!(alias, CTypeAlias::ModeT) {
+                    ("mode_t", "U16")
+                } else {
+                    alias.linux_x86_64()
+                };
+                if name == Some(expected) {
+                    return Ok(());
                 }
-            } else if !name.is_some_and(|name| {
+                return Err(invalid(format!("C type {spelling} requires LLMLang {expected} for {}", self.abi)));
+            }
+            let scalar = name.is_some_and(|name| {
                 name == "Bool"
                     || super::scalar_integer_kind(name).is_some()
                     || is_c_indirect_type(CALLABLE_EFFECTS_LANGUAGE_VERSION, name)
-            }) && !kind.get("struct_impl_hash").is_some_and(Value::is_string)
-            {
+            });
+            let supported = if darwin {
+                scalar || matches!(name, Some("F32" | "F64"))
+                    || (parameter && c_byte_slice(kind).is_some())
+                    || (!parameter && matches!(name, Some("AbiResult" | "Unit")))
+            } else {
+                scalar || kind.get("struct_impl_hash").is_some_and(Value::is_string)
+            };
+            if !supported {
                 return Err(invalid(format!("unsupported C import type {kind}")));
             }
             Ok(())
@@ -152,12 +293,28 @@ impl CImport {
             check_type(
                 &parameter["type"],
                 aliases.and_then(|aliases| aliases.parameters[index].alias()),
+                true,
             )?;
         }
-        check_type(
-            &signature.typed["result"],
-            aliases.and_then(|aliases| aliases.result),
-        )
+        let result = &signature.typed["result"];
+        check_type(result, aliases.and_then(|aliases| aliases.result), false)?;
+        let mutable_slices = parameters.iter()
+            .filter(|parameter| c_byte_slice(&parameter["type"]) == Some(true)).count();
+        let has_slice = parameters.iter().any(|parameter| c_byte_slice(&parameter["type"]).is_some());
+        if (has_slice || self.effect.is_some()) && signature.typed["safety"] != "unsafe" {
+            return Err(invalid("C imports with borrowed slices or native effects must be explicitly unsafe"));
+        }
+        let valid_effect = match self.effect {
+            None => true,
+            Some(CImportEffect::AcquireDescriptor) => result == "AbiResult",
+            Some(CImportEffect::CloseDescriptor) => result == "AbiResult"
+                && matches!(parameters.as_slice(), [fd] if fd["type"] == "I32"),
+            Some(CImportEffect::ReadPrefix) => result == "AbiResult" && mutable_slices == 1,
+        };
+        if !valid_effect {
+            return Err(invalid("C import signature does not match the declared effect"));
+        }
+        Ok(())
     }
 }
 
@@ -364,4 +521,93 @@ pub(crate) fn record_layout(fields: impl IntoIterator<Item = (u64, u64)>) -> Res
         trailing_padding: size - end,
         array_stride: size,
     })
+}
+
+pub(crate) fn import_hash(provider: &Value) -> Result<String> {
+    super::content_hash("llmlang-c-import-provider/v1", provider)
+}
+
+pub(crate) fn check_import_row(manifest: &Manifest, hash: &str, provider: &Value) -> Result<CImportProvider> {
+    let decoded: CImportProvider = serde_json::from_value(provider.clone())?;
+    decoded.validate(manifest)?;
+    if serde_json::to_value(&decoded)? != *provider || import_hash(provider)? != hash {
+        return Err(invalid("C import provider or identity is not canonical"));
+    }
+    Ok(decoded)
+}
+
+impl super::Package {
+    pub fn stage_c_import(&mut self, provider: &CImportProvider) -> Result<String> {
+        provider.validate(&self.manifest)?;
+        let provider = serde_json::to_value(provider)?;
+        let hash = import_hash(&provider)?;
+        let rows = self.tables.entry("imports".into()).or_default();
+        let row = serde_json::json!({"import_hash": hash, "provider": provider});
+        if rows.entry(hash.clone()).or_insert_with(|| row.clone()) != &row {
+            return Err(invalid("conflicting C import identity"));
+        }
+        Ok(hash)
+    }
+
+    pub fn foreign_effect(&self, contract: &str) -> Result<Option<CImportEffect>> {
+        let prefix = format!("{contract}:");
+        let mut effect = None;
+        for (_, row) in self.tables["contract_rules"].range(prefix.clone()..)
+            .take_while(|(key, _)| key.starts_with(&prefix))
+        {
+            if row["kind"] == FOREIGN_EFFECT_RULE {
+                read_effect(&mut effect, &row["predicate"])?;
+            }
+        }
+        Ok(effect)
+    }
+
+    /// Resolve an exact provider and symbol. v15 snapshots keep the inline declaration.
+    pub fn c_import(&self, function: &Value) -> Result<Option<CImport>> {
+        if let Some(foreign) = foreign_body(&function["canonical_body"])? {
+            if function.get("c_import").is_some() {
+                return Err(invalid("imported function also declares an inline import"));
+            }
+            let scope = super::target_scope(function)?;
+            let row = self.tables.get("imports").and_then(|rows| rows.get(&foreign.import_hash))
+                .ok_or_else(|| invalid(format!("missing C import {}", foreign.import_hash)))?;
+            let provider = check_import_row(&self.manifest, &foreign.import_hash, &row["provider"])?;
+            let contract = function["provided_contract_hash"].as_str()
+                .ok_or_else(|| invalid("missing C import provided contract"))?;
+            let effect = self.foreign_effect(contract)?;
+            return CImport::resolve(&self.manifest, provider, foreign.symbol, effect, scope).map(Some);
+        }
+        function.get("c_import").map(|value| {
+            CImport::from_value(&self.manifest, value, super::target_scope(function)?)
+        }).transpose()
+    }
+}
+
+pub fn is_c_import(function: &Value) -> bool {
+    function["canonical_body"].get("foreign").is_some() || function.get("c_import").is_some()
+}
+
+pub(crate) fn foreign_symbol_key(body: &Value, legacy: Option<&Value>) -> Result<Option<(String, String)>> {
+    if let Some(foreign) = foreign_body(body)? {
+        return Ok(Some((foreign.import_hash, foreign.symbol)));
+    }
+    let Some(value) = legacy else { return Ok(None) };
+    let import: CImport = serde_json::from_value(value.clone())?;
+    if import.signature.is_some() || import.effect.is_some() {
+        return Ok(None);
+    }
+    Ok(Some((import_hash(&serde_json::to_value(import.provider())?)?, import.symbol)))
+}
+
+/// An inline v15 import and an exact v17 reference can name the same implementation.
+pub fn same_imported_function(left: &Value, right: &Value) -> Result<bool> {
+    if !is_c_import(left) || !is_c_import(right)
+        || ["impl_hash", "function_signature_hash", "provided_contract_hash", "arch", "os"]
+            .iter().any(|&field| left[field] != right[field])
+    {
+        return Ok(false);
+    }
+    let pin = |row: &Value| foreign_symbol_key(&row["canonical_body"], row.get("c_import"));
+    let Some(key) = pin(left)? else { return Ok(false) };
+    Ok(pin(right)? == Some(key))
 }

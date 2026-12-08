@@ -29,7 +29,7 @@ def check_resource_ownership(client, stdlib_version, syscalls_version, package_e
          "resource::acquire", "apply"),
         ("invented-acquisition", acquire.replace(
             'syscalls::openat(-100i32, c"/dev/null", 0i32, 0u16)', "3i32"),
-         "direct unsafe openat", "apply"),
+         "direct unsafe descriptor acquisition", "apply"),
         ("implicit-call", open_file + "stdlib::File::dispose(&mut file);",
          "resource cleanup is called only by destruction", "apply"),
         ("raw-write", open_file + "file.fd = 3i32;", "private", "build"),

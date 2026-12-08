@@ -103,7 +103,7 @@ impl Server {
                     continue;
                 }
                 let row = match &inline {
-                    None => llmlang_spg::record_proto_json(&program.manifest, name, id, row)
+                    None => llmlang_spg::package_record_proto_json(&program.manifest, &program.tables, name, id, row)
                         .map_err(validation)?,
                     Some((package, graph)) => {
                         let node = graph
@@ -162,9 +162,9 @@ fn add_dependency_record(
     if !entries.contains_key(key) {
         let (id, dependency, row) = dependencies
             .iter()
-            .find_map(|(id, dependency)| Some((id, dependency, dependency.tables[table].get(key)?)))
+            .find_map(|(id, dependency)| Some((id, dependency, dependency.tables.get(table)?.get(key)?)))
             .ok_or_else(|| validation("record graph target is missing from dependencies"))?;
-        let row = llmlang_spg::record_proto_json(&dependency.manifest, table, key, row)
+        let row = llmlang_spg::package_record_proto_json(&dependency.manifest, &dependency.tables, table, key, row)
             .map_err(validation)?;
         entries.insert(key.into(), json!({
             "package": dependency.name,
@@ -196,14 +196,14 @@ fn record_graph(
     }
     for source in graph.into_iter().flat_map(Graph::objects) {
         let record = source.object();
-        if !program.tables[record.table].contains_key(&record.storage_key)
+        if !program.tables.get(record.table).is_some_and(|rows| rows.contains_key(&record.storage_key))
             && !(record.table == "functions" && external_functions.contains(record.storage_key.as_str()))
         {
             continue;
         }
         for (relation, target) in source.outgoing() {
             let target = target.object();
-            if !program.tables[target.table].contains_key(&target.storage_key) {
+            if !program.tables.get(target.table).is_some_and(|rows| rows.contains_key(&target.storage_key)) {
                 add_dependency_record(&mut dependency_records, dependencies, target.table, &target.storage_key)?;
             }
             edges.push(json!({
@@ -254,6 +254,7 @@ fn inline_row(package: &Package, program: &Program, node: Node<'_>, row: &Value)
                 });
                 continue;
             }
+            Relation::Import => "import",
             Relation::ProvidedContract => "provided_contract",
             Relation::PublicContract => "public_contract",
             Relation::RequiredContract if node.object().table == "verification_obligations" => {

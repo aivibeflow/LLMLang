@@ -1,8 +1,8 @@
 # ADR-046 — Define parametric user functions
 
-- **Status** — Proposed
+- **Status** — Accepted on 2026-12-08
 - **Date** — 2026-11-29
-- **Scope** — User-defined generic functions, local inference, static specialization, and contracts
+- **Scope** — User-defined generic functions, explicit type arguments, static specialization, and contracts
 - **Related decisions** — [Exact implementation calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Signature storage](033-function-signature-storage.md) · [Language versions](038-composite-language-version.md) · [Generic builtin interfaces](045-generic-builtin-interfaces.md)
 - **Design sources** — [RT-04 generics and dispatch](../../research/language-design/RT-04/RESEARCH-SCENARIO-42-GENERICS-CONSTRAINTS-AND-DISPATCH.md) · [RT-04 inference scope](../../research/language-design/RT-04/RESEARCH-SCENARIO-60-TYPE-INFERENCE-SCOPE-AND-ANNOTATIONS.md) · [RT-04 coherence](../../research/language-design/RT-04/RESEARCH-SCENARIO-71-INTERFACE-IMPLEMENTATION-OWNERSHIP-AND-COHERENCE.md) · [RT-05 provider binding](../../research/semantic-representation/RT-05/RT-05-GENERIC-PROVIDER-BINDING-2026-11-25.md) · [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md)
 
@@ -14,7 +14,7 @@ type checking in LLMLang lets source programs and their proofs use the
 same rules across backends. It also gives package clients a stable
 declaration to check independently of the provider's body.
 
-## Proposal
+## Decision
 
 ### Declarations and type checking
 
@@ -63,7 +63,7 @@ types for compatibility by binder position after resolving exact type
 references. Type variables are independent of interface names and
 platform binding selection.
 
-### Calls and inference
+### Calls and explicit type arguments
 
 Resolve an ordinary interface or direct implementation pin under the
 existing lookup rules. Freeze the exact selected `ImplHash` and required
@@ -73,29 +73,28 @@ types do not select a more specific binding. Providers need a compatible
 quantified signature. Their preconditions and outcomes must satisfy
 the attached contract obligations over the admitted instantiations.
 
-The proposed syntax supplies explicit arguments as
+Supply type arguments explicitly as
 `numbers::or_else::<I64>(value, fallback)` or
 `call::<I64>("impl_hash", "required_contract_hash", value, fallback)`.
-An explicit list supplies every argument in declaration order. Inside
-another generic function, that list may contain its declared type
-variables. Omitted arguments are inferred only at the current call:
+Every call to a user-defined generic function supplies a complete
+type-argument list in declaration order. Inside another generic
+function, the list may refer to that function's declared type
+parameters. Resolve each listed argument in the caller's exact type
+environment and substitute it in the chosen provider's checked
+signature, body, and contracts. After substitution, apply the
+ordinary argument, conversion, ownership, and result checks.
 
-1. Form type equations between the value arguments and their
-   parameter types. Add the result equation if the surrounding annotation,
-   argument position or return position supplies an expected type.
-2. Unify by declaration identity and type structure. A repeated
-   variable must resolve to one canonical type. After substitution,
-   apply ordinary argument, conversion, ownership and result checks.
-3. Accept one complete substitution. Reject inconsistent or incomplete
-   substitutions at the call site. A complete explicit list or a
-   local type annotation can resolve missing information. Contracts,
-   backend coercions and unrelated statements supply no inference inputs.
+Reject a missing, partial, excess, or unresolved list. Do not infer
+type arguments from value arguments, an expected result type, a
+surrounding annotation, a contract, or the backend. A mismatch with
+the explicit substitution is an error, not a reason to select a
+different substitution or provider. This rule does not change the
+separate typing or calling rules of builtins.
 
-For example, for a function with signature `<T>() -> Option<T>` and
-body `{ None }`, a call in the initializer of
-`let value: Option<I64> = options::empty();` can infer `I64`.
-`options::empty::<I64>()` also fixes the argument. A call with neither
-an expected type nor explicit arguments is ambiguous.
+For example, with signature `<T>() -> Option<T>` and body `{ None }`,
+`options::empty::<I64>()` is valid.
+`let value: Option<I64> = options::empty();` is rejected even though
+the annotation identifies a compatible result type.
 
 ### Specialization and evidence
 
@@ -116,7 +115,7 @@ and verification context hash. Add the ordered resolved type arguments
 to the canonical material for that context hash. Include the existing
 language, target, binding and contract provenance. Distinct argument
 tuples at the same callee produce distinguishable obligations. This
-proposal adds context material and keeps the existing table columns.
+decision adds context material and keeps the existing table columns.
 
 Build and verification reuse must be scoped to the exact instantiation.
 When a build specializes or inlines provider code, the result depends
@@ -133,12 +132,12 @@ tuple. A public generic guarantee across all admitted tuples requires
 parametric evidence or a separately justified exhaustive domain.
 An unsupported mandatory proof blocks publication under the existing
 verification policy. Generic native ABI exports, dynamic dispatch and
-unchecked runtime assertion insertion are outside this proposal.
+unchecked runtime assertion insertion are outside this decision.
 
 ```mermaid
 flowchart LR
     D["Check the generic declaration"] --> C["Resolve a call and its contract"]
-    C --> I["LLMLang resolves the type arguments"]
+    C --> I["Resolve the complete explicit type list"]
     I --> S["Specialize the checked body"]
     I --> V["Instantiate the proof obligations"]
 ```
@@ -158,18 +157,19 @@ calls before enabling public generic exports with parametric proofs.
 
 ## Alternatives and validation
 
-Requiring every type argument would bound inference further and add
-annotations to routine calls. Cross-module inference would make API
-types depend on unrelated source. Local call-site inference preserves
-explicit public signatures and supports typed result contexts.
-Nominal bounds and witness-based dispatch can extend the proposed
-model after their coherence, ownership and proof rules are defined.
+Explicit arguments add annotations to routine calls, but make the
+specialization inspectable at the call site and independent of an
+enclosing type annotation. Local and cross-module inference are not
+admitted. Nominal bounds and witness-based dispatch remain separate
+work, subject to coherence, ownership, and proof rules.
 
-Before adoption, check canonical signature round trips, multiple
-instantiations of one declaration, ambiguous result-only calls,
-conflicting occurrences of `T`, and abstract operations that lack
-typing rules. Check provider changes at fixed signatures, platform
-binding, dependency versions, recursive specialization, and proof
-isolation between concrete tuples. Compare emitted execution and
-verified obligations on the same checked instances. These are
-validation criteria for the proposal.
+Before claiming support, check canonical signature and explicit call
+round trips, multiple concrete instantiations of one declaration,
+missing and incomplete type lists even with a fully expected result,
+excess and unresolved arguments, type mismatches after substitution,
+and abstract operations without typing rules. Check provider changes
+at fixed signatures, platform binding, dependency versions, recursive
+specialization, and proof isolation between concrete tuples. Compare
+execution and verification on the same checked instances. Acceptance
+of this decision does not register an adopting edition or claim native
+implementation or verification support.

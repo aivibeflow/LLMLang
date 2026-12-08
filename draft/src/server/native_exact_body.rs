@@ -314,7 +314,7 @@ impl<'a> Lower<'a> {
         let signature = self.package.function_signature(callee).map_err(validation)?;
         if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
             || signature.typed["safety"] == "unsafe" || signature.typed.get("type_parameters").is_some()
-            || callee.get("c_import").is_some()
+            || llmlang_spg::is_c_import(callee)
         {
             return Err(validation("exact calls require an ordinary synchronous source provider"));
         }
@@ -541,7 +541,7 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     }
     let pin = native::direct_pin(call)?;
     let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
-    if callee["provided_contract_hash"] != pin.required_contract_hash || callee.get("c_import").is_some()
+    if callee["provided_contract_hash"] != pin.required_contract_hash || llmlang_spg::is_c_import(callee)
         || package.tables["contracts"][&pin.required_contract_hash]["contract_kind"] != "function"
         || package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == pin.required_contract_hash)
         || package.tables["bindings"].values().any(|row| row["impl_hash"] == pin.callee_impl_hash)

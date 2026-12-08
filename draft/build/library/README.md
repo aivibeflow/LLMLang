@@ -77,8 +77,8 @@ Store the signature hash as 64 lowercase SHA-256 hex digits. Hash the domain
 ASCII literal `sha256:` and the registry digest, a NUL byte, and the UTF-8
 signature text, in that order. The literal preserves the v2 hash input.
 
-`FunctionRecord.canonical_body` is a Protobuf `string`.
-In the debug dump, `canonicalBody` is a JSON string containing the original body block.
+In v15 and v16, `FunctionRecord.canonical_body` is a Protobuf `string`.
+In those debug dumps, `canonicalBody` contains the original body block as a JSON string.
 The server renders structured Change Set shorthand to source before storing the function.
 
 ## Platform-specific bindings
@@ -96,8 +96,10 @@ The draft specifies the storage contract and leaves the physical encoding to a
 repository profile. The profile is independent of the language edition.
 Textual SHA-256 digests are exactly 64 lowercase hexadecimal digits.
 
-The reader and writer use `llmlang.spg.tables.v15` for all 15 tables.
-The reader rejects an older profile before opening table files.
+The v15 profile stores the 15 baseline tables. The v16 profile selects
+the exact-layout encodings. The v17 profile adds the `imports` table and selects typed function
+bodies for callable-effects packages. The reader validates the
+declared profile before opening table files.
 
 - `manifest.json` contains `profile`, `language_version`, `language_component_registry_digest`, and a `dependencies` map from package names to exact versions.
 - Each physical table has a lowercase `<table>.dump` and
@@ -121,6 +123,41 @@ The reader rejects an older profile before opening table files.
   recursively. It is independent of framing and compression.
 - Optional `<table>.json` files contain ProtoJSON messages in frame order.
   They are never read as package inputs.
+
+## Imports and function bodies
+
+An import identifies a native library provider. All functions bound to
+symbols from the same provider can share one import row.
+
+| Column | Type | Constraint |
+| --- | --- | --- |
+| `import_hash` | SHA-256 hex string | Primary key. Compute the SPG Content Hash under key `llmlang-c-import-provider/v1` over the provider object. |
+| `provider` | `CImportProvider` | Required. Contains `abi` and `linkage`. Archive linkage requires `archive_sha256`. System linkage requires `library`. The two provider-specific fields are mutually exclusive. |
+
+The ABI selects an exact architecture and OS. The build request maps an
+archive digest to its local path. A symbol name and function signature
+have no effect on the import identity.
+
+The v17 Protobuf `canonical_body` has a `oneof` with two variants. The
+`source` variant stores a source block string. The `foreign` variant
+requires two strings, `import_hash` and `symbol`. Its import hash is a
+foreign key to `imports` in the package. The function still pins its
+LLMLang signature in `function_signatures` and its provided contract in
+`contracts`. The verifier interprets any `foreign_effect` rule on that
+contract as an external assumption for the selected symbol.
+
+The ProtoJSON view of a source body is `{"canonicalBody":{"source":"{ ... }"}}`.
+The view of a foreign body is
+`{"canonicalBody":{"foreign":{"importHash":"<hash>","symbol":"abs"}}}`.
+The graph links the function independently to its import, signature, and
+provided contract.
+
+The reader preserves published v15 snapshots with inline declarations.
+An edit can materialize v15 declarations that carry only provider and
+symbol information while retaining their function identities. Legacy
+aliases and embedded effects stay readable under v15. To publish those
+legacy functions in v17, author the ABI types and effects explicitly
+through the signature and contract.
 
 The directory publication implementation is tested on Linux.
 

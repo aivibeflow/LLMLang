@@ -1,6 +1,7 @@
 // Included as source in the temporary translation unit.
 #![allow(dead_code, non_camel_case_types)]
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 use core::arch::asm;
 
 trait LlmlangChecked: Sized {
@@ -70,6 +71,7 @@ struct pollfd {
     revents: i16,
 }
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 unsafe fn invoke_syscall(number: Usize, words: [Usize; 6]) -> AbiResult {
     if matches!(number, 15 | 58 | 335) {
         return -38; // ENOSYS: these calls need dedicated continuation profiles.
@@ -77,6 +79,7 @@ unsafe fn invoke_syscall(number: Usize, words: [Usize; 6]) -> AbiResult {
     unsafe { raw_syscall(number, words) }
 }
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 unsafe fn raw_syscall(number: usize, args: [usize; 6]) -> isize {
     let mut result = number as isize;
     unsafe {
@@ -91,6 +94,7 @@ unsafe fn raw_syscall(number: usize, args: [usize; 6]) -> isize {
     result
 }
 
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 fn llmlang_write_fd(fd: I32, bytes: &[u8]) -> AbiResult {
     // The slice keeps its initialized bytes readable for this synchronous syscall.
     unsafe { raw_syscall(1, [fd as usize, bytes.as_ptr() as usize, bytes.len(), 0, 0, 0]) }

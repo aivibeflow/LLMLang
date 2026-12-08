@@ -288,6 +288,7 @@ impl Column for wire::ConstantDeclaration {
 pub(crate) enum WireProfile {
     V15,
     V16,
+    V17,
 }
 
 impl WireProfile {
@@ -299,11 +300,33 @@ impl WireProfile {
         }
     }
 
+    fn record_profile(self, table: &str) -> Self {
+        if self == Self::V17 && table != "functions" { Self::V15 } else { self }
+    }
+
+    pub(crate) fn tables(self) -> impl Iterator<Item = &'static str> {
+        crate::TABLES.into_iter().chain((self == Self::V17).then_some("imports"))
+    }
+
     pub(crate) fn name(self) -> &'static str {
         match self {
             Self::V15 => "llmlang.spg.tables.v15",
             Self::V16 => "llmlang.spg.tables.v16",
+            Self::V17 => "llmlang.spg.tables.v17",
         }
+    }
+}
+
+pub(crate) fn validate_function_storage(profile: WireProfile, row: &Value) -> Result<()> {
+    match (row.get("canonical_body"), row.get("c_import")) {
+        (Some(Value::String(source)), None) => super::signature::validate_block(source),
+        (Some(body), None) if profile == WireProfile::V17 => {
+            super::c_abi::foreign_body(body)?.ok_or_else(|| invalid("invalid imported function body"))?;
+            Ok(())
+        }
+        (Some(_), None) => Err(invalid("canonical body must be source text")),
+        (None, Some(_)) if profile == WireProfile::V15 => Ok(()),
+        _ => Err(invalid("function implementation does not match the storage profile")),
     }
 }
 
@@ -322,7 +345,7 @@ macro_rules! table_records {
 
         impl TableRecord {
             fn key(profile: WireProfile, table: &str, row: &Value) -> Result<String> {
-                match (table, profile) {
+                match (table, profile.record_profile(table)) {
                     $(($table, profile_pattern!($($profile)?)) => {
                         let parts = [$(
                             row[stringify!($primary)].as_str()
@@ -366,7 +389,7 @@ macro_rules! table_records {
                 for value in fields.values() {
                     validate_logical_value(value, 0)?;
                 }
-                match (table, profile) {
+                match (table, profile.record_profile(table)) {
                     $(($table, profile_pattern!($($profile)?)) => {
                         for field in fields.keys() {
                             if ![$(stringify!($field)),*].contains(&field.as_str()) {
@@ -383,12 +406,7 @@ macro_rules! table_records {
                             }
                         }
                         if table == "functions" {
-                            match (fields.get("canonical_body"), fields.get("c_import")) {
-                                (Some(source), None) => super::signature::validate_block(source.as_str()
-                                    .ok_or_else(|| invalid("canonical body must be source text"))?)?,
-                                (None, Some(_)) => {}
-                                _ => return Err(invalid("a function requires exactly one source body or C import declaration")),
-                            }
+                            validate_function_storage(profile, row)?;
                         }
                         if key != Self::key(profile, table, row)? {
                             return Err(invalid(format!("{table}: row key does not match primary key columns")));
@@ -413,7 +431,7 @@ macro_rules! table_records {
             }
 
             pub(crate) fn parse_for(profile: WireProfile, table: &str, raw: &[u8]) -> Result<(Self, String, Value)> {
-                match (table, profile) {
+                match (table, profile.record_profile(table)) {
                     $(($table, profile_pattern!($($profile)?)) => {
                         let record = wire::$name::decode(raw).map_err(Error::Protobuf)?;
                         let mut fields = Map::new();
@@ -513,6 +531,18 @@ table_records! {
         version_hash: (true, "versionHash"),
         interface_hash: (true, "interfaceHash"),
         declaration: (true, "declaration"),
+    },
+    "imports" => Import(ImportRecord) [import_hash] {
+        import_hash: (true, "importHash"),
+        provider: (true, "provider"),
+    },
+    "functions" / V17 => FunctionV17(FunctionRecordV17) [impl_hash] {
+        impl_hash: (true, "implHash"),
+        function_signature_hash: (true, "functionSignatureHash"),
+        canonical_body: (true, "canonicalBody"),
+        provided_contract_hash: (true, "providedContractHash"),
+        arch: (true, "arch"),
+        os: (true, "os"),
     },
     "functions" => Function(FunctionRecord) [impl_hash] {
         impl_hash: (true, "implHash"),

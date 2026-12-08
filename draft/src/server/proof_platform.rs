@@ -7,6 +7,7 @@ use serde::Serialize;
 pub(super) enum Fact {
     LinuxX86_64RecordLayout,
     LinuxX86_64Syscall,
+    MacosAarch64DescriptorRead,
     LinuxX86_64ErrnoStorage,
     LinuxX86_64GuardedFloating,
 }
@@ -16,6 +17,7 @@ impl Fact {
         match self {
             Self::LinuxX86_64RecordLayout => "Linux x86-64 System V record layout",
             Self::LinuxX86_64Syscall => "Linux x86-64 syscall semantics",
+            Self::MacosAarch64DescriptorRead => "macOS aarch64 descriptor read semantics",
             Self::LinuxX86_64ErrnoStorage => "Linux x86-64 native errno storage",
             Self::LinuxX86_64GuardedFloating => {
                 "Linux x86-64 guarded floating-point provider semantics"
@@ -29,6 +31,7 @@ impl Fact {
             | Self::LinuxX86_64Syscall
             | Self::LinuxX86_64ErrnoStorage
             | Self::LinuxX86_64GuardedFloating => target == native::LINUX_X86_64,
+            Self::MacosAarch64DescriptorRead => target == native::MACOS_AARCH64,
         }
     }
 
