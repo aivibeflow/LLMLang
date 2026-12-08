@@ -87,9 +87,16 @@ The [qualified operation profile](draft/build/server/README.md#qualified-structu
 The [MCP regression](draft/build/server/tests/mcp_e2e.py) checks an
 invariant proof for a flat constructor with literal fields, rejection
 with the actual violating initial state, and native compilation only
-after verification. It checks unsupported proof reports for a constructor
-using a local value, an embedded contracted record, and a call that receives
-contracted state. The [transition fixture](draft/build/server/tests/state_mutation_target.py)
+after verification. For a flat v15 constructor, an immutable scalar local
+can copy a typed literal, a matching parameter, or a previously resolved
+local into the returned record. Verification uses the resolved values
+without assuming an invariant at entry. The fixture proves and commits a
+positive value, reports the negative balance and exact rule before refusing
+commit, and checks symbolic signed and unsigned parameter copies. Mutable
+locals, shadowing, calls in initializers, and computed expressions remain
+outside this constructor profile. The fixture also checks unsupported proof
+reports for an embedded contracted record and a call that receives contracted
+state. The [transition fixture](draft/build/server/tests/state_mutation_target.py)
 checks invariant preservation and before/after transition rules for
 sequential direct writes through an exclusive receiver. It compares read and
 write paths, observes the proven provider after fresh import, and

@@ -3054,10 +3054,66 @@ def check_state_contracts(client, executable, root):
                 failure, = blocked["verification"]["failures"]
                 assert failure["evidence"]["callee_impl_hash"] == candidate["identities"]["construct"], failure
 
+        check_local_state_constructors(fresh, imported, ids)
+
+
+def check_local_state_constructors(client, base, ids):
+    for version, setup, expected, balance in (
+        ("local-proved", "let seed = 21i64; let balance = seed;", "VERIFIED", 21),
+        ("local-rejected", "let seed = -1i64; let balance = seed;", "REJECTED", -1),
+        ("local-mutable", "let mut balance = 21i64; balance = -1i64;", "UNSUPPORTED", None),
+        ("local-shadow", "let balance = 21i64; let r#balance = -1i64;", "UNSUPPORTED", None),
+    ):
+        branch = client.call("open_workspace", {"snapshot_id": base["snapshot_id"]})
+        edited = client.call("apply_change_set", apply_request(
+            branch["workspace_id"], branch["revision"], version, [
+                {"op": "set_version", "version": version, "expected_version": "1"},
+                {"op": "put_function", "id": "construct", "signature": "() -> Structure<state_rules.Account>",
+                 "canonical_body": f"{{ {setup} record::state_rules::Account {{ balance }} }}",
+                 "provided_contract": ids["plain"]},
+                {"op": "put_interface", "id": "construct_api", "name": "construct",
+                 "public_contract": ids["plain"]},
+                {"op": "bind", "interface": local("construct_api"), "implementation": local("construct"),
+                 "expected_implementation": None},
+            ]))
+        verification = client.call("verify_workspace", scope(edited))
+        report = verification["report"]["report"]
+        if expected == "UNSUPPORTED":
+            assert report["status"] == expected, verification
+            assert not report["state_construction_checks"], verification
+        else:
+            evidence, = report["state_construction_checks"]
+            assert evidence["status"] == expected, evidence
+            assert evidence["state"] == {"balance": balance}, evidence
+            assert evidence["implementation_hash"] == edited["identities"]["construct"], evidence
+            assert evidence["struct_impl_hash"] == ids["account"], evidence
+            assert evidence["contract_hash"] == ids["account_contract"], evidence
+            assert evidence["check_boundary"] == "operation_exit", evidence
+        if expected == "VERIFIED":
+            assert client.call("commit_workspace", scope(edited))["snapshot_id"]
+        else:
+            refused = client.call("commit_workspace", scope(edited), succeeds=False)
+            assert refused["code"] == "VerificationFailed", refused
+            failure, = refused["verification"]["failures"]
+            assert failure["function"]["impl_hash"] == edited["identities"]["construct"], failure
+            assert failure["structure"]["struct_impl_hash"] == ids["account"], failure
+            assert failure["contract"]["contract_hash"] == ids["account_contract"], failure
+            if expected == "REJECTED":
+                assert failure["kind"] == "state-invariant-on-construction", failure
+                assert failure["evidence"]["state"] == {"balance": -1}, failure
+                assert failure["evidence"]["rule_hash"] == failure["contract"]["rules"][0]["rule_hash"], failure
+            else:
+                assert failure["kind"] == "unsupported-state-contract", failure
+
 
 def check_parameterized_constructors(client):
-    for kind, expected in (("I64", "REJECTED"), ("U64", "VERIFIED")):
-        package = f"account_{kind.lower()}"
+    for kind, expected, copy in (
+        ("I64", "REJECTED", False), ("U64", "VERIFIED", False),
+        ("I64", "REJECTED", True), ("U64", "VERIFIED", True),
+    ):
+        package = f"account_{kind.lower()}" + ("_copy" if copy else "")
+        setup = "let balance = amount; " if copy else ""
+        initializer = "balance" if copy else "balance: amount"
         record = f"{package}.Account"
         workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
         candidate = client.call("apply_change_set", apply_request(
@@ -3078,7 +3134,7 @@ def check_parameterized_constructors(client):
                 {"op": "bind_structure", "name": record, "structure": local("account"),
                  "expected_structure": None},
                 {"op": "put_function", "id": "make", "signature": f"(amount: {kind}) -> Structure<{record}>",
-                 "canonical_body": f"{{ record::{package}::Account {{ balance: amount }} }}",
+                 "canonical_body": f"{{ {setup}record::{package}::Account {{ {initializer} }} }}",
                  "provided_contract": local("plain")},
                 {"op": "put_interface", "id": "make_api", "name": "make", "public_contract": local("plain")},
                 {"op": "bind", "interface": local("make_api"), "implementation": local("make"),
