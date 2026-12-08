@@ -678,10 +678,11 @@ mod __llmlang_local_tasks {
         task: usize,
     }
 
-    #[cfg(all(test, llmlang_managed_read_fixture))]
+    #[cfg(test)]
     impl TaskCompletion {
         /// Capture the executor-owned task identity for the hosted fixture.
         /// The movable fixed pair does not expose an admission handle.
+        #[cfg(llmlang_managed_read_fixture)]
         #[inline(never)]
         pub(crate) fn current_for_read_fixture() -> Option<Self> {
             if FOREIGN.get() {

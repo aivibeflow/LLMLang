@@ -125,7 +125,9 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
                 "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
                 "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
             })
-            run_independent_c(root, output, optimize)
+            level = 3 if optimize else 0
+            run_independent_c(root, output, level)
+            check_explicit_sysv_callbacks(root, output, level)
 
 
 def reject_owned_buffer_signatures(client, workspace_id, archive):
@@ -191,14 +193,13 @@ def check_arity_rejected(client):
     assert rejected["code"] == "BuildFailed" and "mismatched types" in rejected["message"], rejected
 
 
-def run_independent_c(root, output, optimize):
+def run_independent_c(root, output, level):
     header = Path(output["header"])
     library = Path(output["artifact"])
     text = header.read_text()
-    assert text.count("typedef int32_t (*llmlang_c_fn_CFunction_I32_I32_I32_)") == 1
+    assert text.count("*llmlang_c_fn_CFunction_I32_I32_I32_)(") == 1
     assert "LLMLang C function pointer ABI mismatch" in text
-    level = "O3" if optimize else "O0"
-    source = root / f"callback_consumer_{level}.c"
+    source = root / f"callback_consumer_O{level}.c"
     source.write_text(f"""
 #include "{header.name}"
 #include "{header.name}"
@@ -265,7 +266,57 @@ int main(void) {{
     check_c_owned_buffer();
 }}
 """)
-    binary = root / f"callback_consumer_{level}"
-    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}", "-I", header.parent,
+    binary = root / f"callback_consumer_O{level}"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-I", header.parent,
                     source, library, "-o", binary], check=True, timeout=30)
+    subprocess.run([binary], check=True, timeout=10)
+
+
+def check_explicit_sysv_callbacks(root, output, level):
+    bridge = root / "callback_sysv_bridge.c"
+    bridge.write_text("""
+typedef int32_t (__attribute__((__sysv_abi__)) *Transform)(int32_t, int32_t);
+typedef int32_t (__attribute__((__sysv_abi__)) *Reader)(const int32_t *);
+typedef void (__attribute__((__sysv_abi__)) *Action)(void);
+typedef Transform (__attribute__((__sysv_abi__)) *Pick)(int32_t);
+typedef int32_t (__attribute__((__sysv_abi__)) *Relay)(Transform, int32_t, int32_t);
+
+_Static_assert(__builtin_types_compatible_p(Transform, llmlang_c_fn_CFunction_I32_I32_I32_),
+               "callback typedef must declare System V");
+_Static_assert(__builtin_types_compatible_p(Pick, __typeof__(&llmlang_c_pick)),
+               "callback-returning export must declare System V");
+_Static_assert(__builtin_types_compatible_p(Relay, __typeof__(&llmlang_c_relay)),
+               "callback-taking export must declare System V");
+_Static_assert(__builtin_types_compatible_p(Transform, __typeof__(&llmlang_c_feedback)),
+               "export used as a callback must declare System V");
+
+static int calls;
+static __attribute__((__sysv_abi__)) void mark(void) { ++calls; }
+static __attribute__((__sysv_abi__)) int32_t read_value(const int32_t *value) { return *value; }
+
+__attribute__((__sysv_abi__)) int check_callbacks(void)
+{
+    const int32_t value = 37;
+    Transform transform = llmlang_c_pick(1);
+    Reader reader = read_value;
+    Action action = mark;
+    if (!transform || transform(19, 4) != 15 || llmlang_c_pick(0) != NULL)
+        return 1;
+    if (llmlang_c_relay(llmlang_c_feedback, 20, 3) != 44)
+        return 2;
+    if (llmlang_c_read_via(reader, &value) != value)
+        return 3;
+    if (!llmlang_c_notify(action) || calls != 1 || llmlang_c_notify(NULL))
+        return 4;
+    return 0;
+}
+""", encoding="utf-8")
+    main = root / "callback_sysv_main.c"
+    main.write_text("extern int check_callbacks(void);\nint main(void) { return check_callbacks(); }\n",
+                    encoding="utf-8")
+    adapter = root / f"callback_sysv_O{level}.o"
+    binary = root / f"callback_sysv_O{level}"
+    subprocess.run(["gcc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-mabi=ms",
+                    "-include", output["header"], "-c", bridge, "-o", adapter], check=True, timeout=30)
+    subprocess.run(["cc", f"-O{level}", main, adapter, output["artifact"], "-o", binary], check=True, timeout=30)
     subprocess.run([binary], check=True, timeout=10)

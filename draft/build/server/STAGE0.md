@@ -322,3 +322,48 @@ archive. The build compares O0 and O3 generated Rust, exercises frame
 and process failures, and checks source-command output and rejection.
 `v17-launcher-handoff.json` records the actual Rust hashes, producer
 ELFs, host archive pin, toolchain, and linked ELFs.
+
+## Check recursive-entry admission against the current command rows
+
+Fetch the recursive-entry revision
+`57235debb158ea330da22c98fd000dab9c65963a` alongside v16, v17,
+and the maintained reader revision. Use an archived Cargo seed
+receipt from the v14 build beside its pinned `llmlang-stage0`, plus the
+host stdio archive receipt beside its archive.
+
+```sh
+python3 -B tools/bootstrap/stage0_recursive_entry_gate.py \
+  --checkout "$PWD" --output /absolute/path/to/new-entry-check \
+  --rustc "$bootstrap_rustc" --rustc-sha256 "$bootstrap_rustc_sha256" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256" \
+  --seed-receipt "$bootstrap_stage0_receipt" \
+  --seed-receipt-sha256 "$bootstrap_stage0_receipt_sha256" \
+  --stdio-receipt "$bootstrap_stdio_receipt" \
+  --stdio-receipt-sha256 "$bootstrap_stdio_receipt_sha256"
+```
+
+The maintained reader authenticates all three public command rows.
+The v18 driver freshly projects the recursive-entry producer's three
+modules. Its archived transport and modules form the O0 and O3
+producer executables. Each native driver and projected producer must
+emit the same Rust for the explicit v16 control. They must refuse the
+v17 and v18 rows, a v17 row presented with the v16 implementation pin,
+and reversed dependency pins.
+
+
+The v17 target extends the existing projector's exact implementation
+and body checks and adds link targets for the two additional recursive
+calls. The projector keeps the v17 dispatch in the emitted entry.
+Rustc links that entry with the three seed-carried projector modules,
+the pinned host stdio archive, and a library from the freshly emitted
+v17 Stage 0 translation. The library's ABI exports supply the existing
+compiler functions called by the entry.
+
+The linked target must project the exact v17 row again and emit the
+same Rust. In this target, the full entry mode admits only v17. It
+refuses the v16 control row, a wrong implementation or dependency
+pin, and a changed v17 body. The O0 and O3 launchers must match the
+native frame and process-failure fixture. `recursive-entry-gate.json`
+records the published-profile controls, the v17 target, the carried
+native translation, and the separate archive, Rust, and ELF hashes.

@@ -48,6 +48,7 @@ class Acceptance:
         self.phase = "prepare-native-reference"
         self.kernel_snapshot = SNAPSHOT
         self.offline_seeds = {}
+        self.host_builds = {}
         self.mcp_builds = []
         self.measured_build_start = 0
 
@@ -66,6 +67,10 @@ class Acceptance:
                 if method == "build_package" and arguments.get("snapshot_id") == acceptance.kernel_snapshot and acceptance.offline_seeds:
                     level = 3 if arguments.get("optimize") else 0
                     return {"artifact": str(acceptance.offline_seeds[level])}
+                if method == "build_package":
+                    host_build = acceptance.host_builds.get(json.dumps(arguments, sort_keys=True))
+                    if host_build is not None:
+                        return host_build
                 result = self.client.call(method, arguments, **kwargs)
                 if method == "build_package":
                     path = Path(result["artifact"])

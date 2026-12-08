@@ -3357,12 +3357,34 @@ def check_c_exports(client, executable, root):
         "abi": "linux-x86_64-sysv", "symbol": "llmlang_c_increment",
         "signature": {"parameters": ["int_ptr"], "result": "int"},
     }}
+    sum_api = local("sum_api")
+    sum_interface = {**interface, "id": "sum_api", "name": "sum_sizes"}
+    sum_binding = {**bind, "interface": sum_api, "implementation": local("sum_sizes")}
+    sum_provider = {**provider, "id": "sum_sizes", "signature": "(base: U64, count: U64) -> U64",
+                    "canonical_body": "{ return base + count; }"}
+    sum_export = {"op": "put_export", "interface": sum_api, "declaration": {
+        "abi": "linux-x86_64-sysv", "symbol": "llmlang_c_sum_sizes",
+        "signature": {"parameters": [{"name": "base", "alias": "size_t"},
+                                     {"name": "size_t", "alias": "size_t"}], "result": "size_t"},
+    }}
+    shadowing_sum = {**sum_export, "declaration": {**sum_export["declaration"], "signature": {
+        "parameters": [{"name": "size_t", "alias": "size_t"}, "size_t"], "result": "size_t",
+    }}}
+    shadowing_pointer = {**export, "declaration": {**export["declaration"], "signature": {
+        "parameters": [{"name": "int32_t", "alias": "int"}, None], "result": "int",
+    }}}
+    pointer_provider = {**provider, "signature": "(value: I32, p: CConstPtr<I32>) -> I32",
+                        "canonical_body": "{ unsafe { value + *p } }"}
     version = {"op": "set_version", "version": "1", "expected_version": None}
     for name, changes, message in [
         ("async", [export, bind, {**provider, "signature": "async " + provider["signature"]}],
          "ordinary synchronous signature"),
         ("unsupported", [export, bind, {**provider, "signature": "() -> F64", "canonical_body": "{ 1.0 }"}],
          "no supported C export representation"),
+        ("size-typedef-shadow", [sum_interface, sum_binding, sum_provider, shadowing_sum],
+         'C export parameter "size_t" shadows a typedef used by a later parameter'),
+        ("pointer-typedef-shadow", [shadowing_pointer, bind, pointer_provider],
+         'C export parameter "int32_t" shadows a typedef used by a later parameter'),
         ("abi", [{**export, "declaration": {**export["declaration"], "abi": "win64"}}],
          "unsupported C export ABI"),
         ("removed-inline-field", [{**interface, "c_export": export["declaration"]}],
@@ -3374,6 +3396,7 @@ def check_c_exports(client, executable, root):
         assert message in error["message"], error
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "C", [
         version, plain, interface, export, bind, provider,
+        sum_interface, sum_binding, sum_provider, sum_export,
         {"op": "put_function", "id": "increment", "signature": "unsafe (value: CMutPtr<I32>) -> I32",
          "canonical_body": "{ unsafe { *value + 1i32 } }", "provided_contract": local("plain")},
         {**interface, "id": "pointer_api", "name": "increment"},
@@ -3403,11 +3426,15 @@ def check_c_exports(client, executable, root):
             assert artifact["exports"] == {
                 "c_interface.twice": "llmlang_c_twice",
                 "c_interface.increment": "llmlang_c_increment",
+                "c_interface.sum_sizes": "llmlang_c_sum_sizes",
             }, artifact
             library = Path(artifact["artifact"])
             header = Path(artifact["header"])
             symbols = subprocess.check_output(["readelf", "--dyn-syms", "--wide", library], text=True)
-            assert {"llmlang_c_twice", "llmlang_c_increment"} == set(re.findall(r"\bllmlang_c_\w+", symbols)), symbols
+            assert {"llmlang_c_twice", "llmlang_c_increment", "llmlang_c_sum_sizes"} == set(
+                re.findall(r"\bllmlang_c_\w+", symbols)
+            ), symbols
+            assert "llmlang_c_sum_sizes(size_t base, size_t size_t);" in header.read_text()
             flags = subprocess.check_output(["readelf", "--dynamic", "--wide", library], text=True)
             assert "(NEEDED)" in flags and "TEXTREL" not in flags
             consumer = root / "c-consumer.c"
@@ -3422,6 +3449,8 @@ int main(int argc, char **argv)
     int value = 41;
     assert(llmlang_c_twice(INT64_C(21)) == INT64_C(42));
     assert(llmlang_c_increment(&value) == 42);
+    size_t (*sum_sizes)(size_t, size_t) = llmlang_c_sum_sizes;
+    assert(sum_sizes(21, 22) == 43);
     if (argc == 1)
         return 0;
 

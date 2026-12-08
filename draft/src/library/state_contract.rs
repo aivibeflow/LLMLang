@@ -138,28 +138,21 @@ enum Sort {
 
 type Resolve<'a> = dyn Fn(&str) -> Result<Declaration> + 'a;
 
+fn member_type(declaration: &Declaration, name: &str) -> Option<MemberType> {
+    if let Some(parent) = declaration.parents.iter().find(|parent| parent.name == name) {
+        return Some(MemberType::Structure { struct_impl_hash: parent.struct_impl_hash.clone() });
+    }
+    declaration.fields.iter().find(|field| field.name == name).map(|field| field.kind.clone())
+}
+
 fn path_type(
     resolve: &Resolve<'_>,
     mut declaration: Declaration,
     path: &[String],
 ) -> Result<MemberType> {
     for (index, member) in path.iter().enumerate() {
-        let kind = if let Some(parent) = declaration
-            .parents
-            .iter()
-            .find(|parent| parent.name == *member)
-        {
-            MemberType::Structure {
-                struct_impl_hash: parent.struct_impl_hash.clone(),
-            }
-        } else {
-            declaration
-                .fields
-                .into_iter()
-                .find(|field| field.name == *member)
-                .ok_or_else(|| invalid(format!("unknown state field path {}", path.join("."))))?
-                .kind
-        };
+        let kind = member_type(&declaration, member)
+            .ok_or_else(|| invalid(format!("unknown state field path {}", path.join("."))))?;
         if index + 1 == path.len() {
             return Ok(kind);
         }
@@ -413,6 +406,35 @@ pub(crate) fn declaration(graph: &Graph, hash: &str) -> Result<Declaration> {
         _ => unreachable!(),
     };
     Ok(serde_json::from_value(declaration.clone())?)
+}
+
+/// Validate a typed managed handle against the exact declarations in the linked graph.
+pub(crate) fn check_managed_role_mapping(graph: &Graph, handle: &super::ManagedReadType<'_>) -> Result<()> {
+    let domain = graph.get("contracts", &[handle.domain])
+        .ok_or_else(|| invalid(format!("missing managed domain pin {}", handle.domain)))?;
+    let Row::Contract(contract) = &domain.object().row else { unreachable!() };
+    if contract.contract_kind != "domain" {
+        return Err(invalid("managed region reference requires a domain contract"));
+    }
+    let signature: Signature = serde_json::from_value(
+        contract.state_signature.clone().unwrap_or(serde_json::Value::Null),
+    )?;
+    let record = declaration(graph, handle.record)?;
+    for role in &signature.roles {
+        let name = &role.name;
+        let member = handle.mapping.get(name).and_then(serde_json::Value::as_str)
+            .ok_or_else(|| invalid(format!("unmapped managed role {name}")))?;
+        let Some(MemberType::Structure { struct_impl_hash }) = member_type(&record, member) else {
+            return Err(invalid(format!("managed role {name} requires a record member")));
+        };
+        if !matches!(&role.shape, Shape::Exact { struct_impl_hash: expected } if expected == &struct_impl_hash) {
+            return Err(invalid(format!("managed role {name} requires its exact record revision")));
+        }
+    }
+    if handle.mapping.len() != signature.roles.len() {
+        return Err(invalid("unknown managed region role"));
+    }
+    Ok(())
 }
 
 pub(crate) fn check_structure_attachment(

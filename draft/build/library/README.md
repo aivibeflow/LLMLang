@@ -156,6 +156,48 @@ wrapper and raw-provider evidence for the archived routes. A name match,
 foreign signature or unresolved dynamic target supplies no scheduling
 evidence.
 
+#### Native direct-await evidence handoff (planned)
+
+The staged SPG checker recognizes a complete zero-argument pinned await
+wrapper and accepts separately supplied native evidence for other bodies.
+The following handoff extends the existing callable-effects edition in
+memory. It leaves persisted call obligations and edition admission alone.
+
+1. In [the native source visitor](../../src/server/native.rs),
+   `visit_expr_await_mut` checks the caller kind and closure depth, strips
+   operand parentheses and uses `direct_pin` to read the implementation
+   and required-contract hashes. Keep one entry per direct await in visitor
+   order, together with that pair. Use the index in that list as a site
+   identifier within this body resolution. A span from the prepared AST
+   can help diagnostics. Spans and site indices can repeat across bodies
+   or preparations, so carry the caller implementation and selected
+   target with the evidence and keep it within the same resolution.
+2. In `resolve_source_body`, attach the sites to `SourceResolution`
+   after validating the direct calls. Check the full pair against
+   `source.direct` before transferring a site. Reuse existing provider,
+   required-contract, target, safety and async-signature checks. This
+   validates the binding and callable kinds. Consume it as fully typed
+   occurrence evidence only after native lowering and argument type
+   checks succeed. Keep sites separate from compatibility obligation rows.
+3. Project the validated sites to the SPG check for this caller only. The
+   SPG call link checks the exact pair but may deduplicate occurrences.
+   One activated occurrence contributes its inline path even if the same
+   pair also has cold occurrences. Another body using that pair needs its
+   own evidence. Keep argument evaluation, potential wait and cleanup in
+   caller evidence. Leave aliases, dynamic or foreign implementations,
+   unselected providers and unsupported placement unresolved. Keep the
+   existing native rejection for malformed or disallowed source.
+
+First test the native visitor and resolver with two direct awaits and a
+cold construction sharing the same pins in one body, then reuse the pair
+in a second cold-only body. The first resolution should carry two distinct
+sites, and the second should carry none. Exercise a synchronous callee and
+an unmatched required-contract pin as refusal cases. The existing
+`check_callable_effects` MCP fixture provides admission controls for
+direct await and synchronous-callee rejection. The staged SPG regression
+checks that evidence stays with its caller even when the graph links
+both callers to the very same provider and contract.
+
 ## Imports and function bodies
 
 An import identifies a native library provider. All functions bound to
