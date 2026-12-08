@@ -282,3 +282,43 @@ Stage 0-built kernel with the v14 frame and process-failure fixture.
 `launcher-handoff.json` records the two receipt pins, field and Rust
 hashes, archive hash, tools and launcher ELF separately. This covers
 the v14 launch profile and its declared stdio bridge.
+
+## Build the v17 source-command launcher
+
+The v17 handoff uses compiler revision
+`4f43fe264395233932d6cca431737b7cc0bc01de`, snapshot
+`28c5822b033f9c0636a000cc4c12c3939aebcabb9f298f8a29130bdd60e80dbf`.
+Stage 0 selects the v17 `main` and `run_frame` bindings. The public
+recursive-launcher fixture defines the projected command entry from
+the v16 parent `c8298b23db9e15d996271d31e2bd8bbd71ef6526`. Its fixed
+projector accepts that parent entry. The v17 entry is used to drive the
+initial projection.
+
+Fetch those two source objects and the pinned Rust seed and maintained
+reader revisions listed above. Use the stdio archive receipt produced
+by `produce-stdio`. The v17 command checks that the archive's package
+inputs match the archived v17 stdio package and dependencies byte for
+byte.
+
+```sh
+python3 -B tools/bootstrap/stage0_v17_launcher.py \
+  --checkout "$PWD" --output /absolute/path/to/new-v17-output \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-offline-cargo-home \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256" \
+  --stdio-receipt "$bootstrap_stdio_receipt" \
+  --stdio-receipt-sha256 "$bootstrap_stdio_receipt_sha256"
+```
+
+A dedicated `--cargo-target` allows Cargo to revalidate a build cache.
+For a previously verified build of the exact Rust seed, use
+`--cached-seed` with its recorded `--cached-seed-sha256`.
+
+Both v17 source-command drivers project the launcher from authenticated
+field records through the archived fixture's commands. The assembler
+uses the fixture's link module and links the verified host stdio
+archive. The build compares O0 and O3 generated Rust, exercises frame
+and process failures, and checks source-command output and rejection.
+`v17-launcher-handoff.json` records the actual Rust hashes, producer
+ELFs, host archive pin, toolchain, and linked ELFs.

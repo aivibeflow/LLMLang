@@ -46,6 +46,7 @@ class Acceptance:
         self.rustc, self.linker, self.bwrap = rustc, linker, bwrap
         self.producer_calls, self.measured_calls, self.builds = [], [], []
         self.phase = "prepare-native-reference"
+        self.kernel_snapshot = SNAPSHOT
         self.offline_seeds = {}
         self.mcp_builds = []
         self.measured_build_start = 0
@@ -62,7 +63,7 @@ class Acceptance:
                 return getattr(self.client, name)
 
             def call(self, method, arguments, **kwargs):
-                if method == "build_package" and arguments.get("snapshot_id") == SNAPSHOT and acceptance.offline_seeds:
+                if method == "build_package" and arguments.get("snapshot_id") == acceptance.kernel_snapshot and acceptance.offline_seeds:
                     level = 3 if arguments.get("optimize") else 0
                     return {"artifact": str(acceptance.offline_seeds[level])}
                 result = self.client.call(method, arguments, **kwargs)

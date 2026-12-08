@@ -2,7 +2,7 @@
 fn managed_file_lease_handoff_and_terminal_cleanup() {
     use live_lease::managed::{Error as ManagedError, ManagedLease, TaskScope};
     use live_lease::{
-        Admission, CleanupReceipt, CleanupSettlement, CloseOutcome, Error as LeaseError,
+        Admission, CleanupProvider, CleanupReceipt, CleanupSettlement, CloseOutcome, Error as LeaseError,
         LeaseLedger, Phase, Scope,
     };
     use managed_executor::{
@@ -18,6 +18,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
         scope: &'fixture Scope,
         terminal_cleanup: &'fixture Cell<bool>,
         closes: &'fixture Cell<u32>,
+        provider: &'fixture CleanupProvider<File>,
         provider_receipt: &'fixture RefCell<Option<CleanupReceipt>>,
     }
 
@@ -31,13 +32,10 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
             assert!(owner.is_current_owner());
             let attempt = owner.begin_cleanup().unwrap();
             let unknown = attempt.unknown_receipt();
-            let terminal = attempt.run(|file| {
-                assert_eq!(self.ledger.claimed(self.scope), Ok(1));
-                let outcome = close(file);
-                assert_eq!(self.ledger.claimed(self.scope), Ok(1));
-                self.closes.set(self.closes.get() + 1);
-                if outcome.is_ok() { CloseOutcome::Confirmed } else { CloseOutcome::Unknown }
-            });
+            assert_eq!(self.ledger.claimed(self.scope), Ok(1));
+            let terminal = self.provider.close(attempt).ok().unwrap();
+            assert_eq!(self.ledger.claimed(self.scope), Ok(1));
+            self.closes.set(self.closes.get() + 1);
             // The host has not received the provider's terminal reply yet.
             assert_eq!(self.ledger.settle_cleanup(&unknown), Ok(CleanupSettlement::Pending));
             assert_eq!(self.ledger.claimed(self.scope), Ok(1));
@@ -48,7 +46,10 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
     }
 
     for cancel_before_accept in [false, true] {
-        let (ledger, [source, destination]) = LeaseLedger::new(1, [1, 1]);
+        let (ledger, [source, destination], provider) =
+            LeaseLedger::with_cleanup_provider(1, [1, 1], |file| {
+                if close(file).is_ok() { CloseOutcome::Confirmed } else { CloseOutcome::Unknown }
+            });
         let source_control = task_cancel_new();
         let destination_control = task_cancel_new();
         let source_lease = RefCell::new(None::<ManagedLease<'_, File>>);
@@ -77,7 +78,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
                 let _cleanup = Cleanup {
                     held: &source_lease, ledger: &ledger, scope: &source,
                     terminal_cleanup: &source_cleanup, closes: &closes,
-                    provider_receipt: &provider_receipt,
+                    provider: &provider, provider_receipt: &provider_receipt,
                 };
                 while recipient.borrow().is_none() {
                     task_yield().await;
@@ -126,7 +127,7 @@ fn managed_file_lease_handoff_and_terminal_cleanup() {
                 let _cleanup = Cleanup {
                     held: &destination_lease, ledger: &ledger, scope: &destination,
                     terminal_cleanup: &destination_cleanup, closes: &closes,
-                    provider_receipt: &provider_receipt,
+                    provider: &provider, provider_receipt: &provider_receipt,
                 };
                 while !offered.get() {
                     task_yield().await;

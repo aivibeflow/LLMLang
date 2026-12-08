@@ -26,6 +26,8 @@ def record(identifier, name, fields, nested=None):
 
 def check_exact_c_abi(executable, root):
     plain = local("plain")
+    shared = '{"borrow":"shared","type":"Structure<exact_sysv.Packet>"}'
+    exclusive = '{"borrow":"exclusive","type":"Structure<exact_sysv.Packet>"}'
     with server(executable, root / "exact-sysv-author") as client:
         workspace = client.call("create_package", {"name": PACKAGE, "language_version": EDITION})
         authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "sysv", [
@@ -43,6 +45,9 @@ def check_exact_c_abi(executable, root):
                       " -> Structure<exact_sysv.Packet>",
                       """{ record::exact_sysv::Packet { pair: input.pair, marker: marker, cookie: cookie } }""",
                       plain, owner=PACKAGE),
+            *exported("packet_marker", f"(input: {shared}) -> U64", "{ input.marker }", plain, owner=PACKAGE),
+            *exported("store_packet", f"(marker: U64, output: {exclusive}, cookie: U64) -> Unit",
+                      "{ output.marker = marker; output.cookie = cookie; }", plain, owner=PACKAGE),
         ]))
         ids = authored["identities"]
         verified = client.call("verify_workspace", scope(authored))
@@ -54,17 +59,39 @@ def check_exact_c_abi(executable, root):
 _Static_assert(sizeof(struct PAIR) == 16, "register aggregate size");
 _Static_assert(sizeof(struct PACKET) == 32, "memory aggregate size");
 
+typedef uint64_t (__attribute__((__sysv_abi__)) *read_packet_fn)(const struct PACKET *);
+typedef void (__attribute__((__sysv_abi__)) *store_packet_fn)(uint64_t, struct PACKET *, uint64_t);
+_Static_assert(__builtin_types_compatible_p(__typeof__(&llmlang_c_exact_packet_marker), read_packet_fn),
+               "shared borrow must use a const pointer and the System V ABI");
+_Static_assert(__builtin_types_compatible_p(__typeof__(&llmlang_c_exact_store_packet), store_packet_fn),
+               "exclusive borrow must use a writable pointer and the System V ABI");
+
 __attribute__((__sysv_abi__)) int check_exact_abi(void)
 {
     struct PAIR input = { 11, 22, 33 };
     struct PAIR pair = llmlang_c_exact_swap_pair(input, 44);
     struct PACKET packet = { pair, 55, 66 };
     struct PACKET result = llmlang_c_exact_replace_packet(77, packet, 88);
-    return result.llmlang_field_pair.llmlang_field_first != 22
+    if (result.llmlang_field_pair.llmlang_field_first != 22
         || result.llmlang_field_pair.llmlang_field_second != 11
         || result.llmlang_field_pair.llmlang_field_third != 44
         || result.llmlang_field_marker != 77
-        || result.llmlang_field_cookie != 88;
+        || result.llmlang_field_cookie != 88)
+        return 1;
+
+    const struct PACKET snapshot = packet;
+    if (llmlang_c_exact_packet_marker(&snapshot) != 55)
+        return 2;
+
+    llmlang_c_exact_store_packet(99, &packet, 111);
+    if (llmlang_c_exact_packet_marker(&packet) != 99
+        || packet.llmlang_field_marker != 99
+        || packet.llmlang_field_cookie != 111
+        || packet.llmlang_field_pair.llmlang_field_first != 22
+        || packet.llmlang_field_pair.llmlang_field_second != 11
+        || packet.llmlang_field_pair.llmlang_field_third != 44)
+        return 3;
+    return 0;
 }
 """, encoding="utf-8")
     main = root / "exact-sysv-main.c"

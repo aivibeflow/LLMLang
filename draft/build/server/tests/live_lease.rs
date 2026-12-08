@@ -111,14 +111,19 @@ fn deferred_transfer_matches_the_bounded_capacity_model() {
 fn cleanup_receipt_recovers_the_exact_transferred_generation() {
     use live_lease::{CleanupSettlement, CloseOutcome};
 
-    let (ledger, [source, target]) = LeaseLedger::new(1, [1, 1]);
-    let (foreign, _) = LeaseLedger::new(1, [1, 1]);
+    let (ledger, [source, target], provider) =
+        LeaseLedger::with_cleanup_provider(1, [1, 1], |()| CloseOutcome::Confirmed);
+    let (foreign, _, wrong_provider) =
+        LeaseLedger::with_cleanup_provider(1, [1, 1], |()| panic!("foreign close callback ran"));
     let acquired = ledger.start(&reserve(&ledger, &source, 1)).unwrap();
     let original = ledger.acquired(&acquired).unwrap();
     let owner = ledger.transfer(&original, &target).unwrap();
     assert_eq!(ledger.begin_cleanup(&original, ()).err(), Some(((), Error::StaleLease)));
 
+    assert_eq!(ledger.release(&owner), Err(Error::CleanupProviderRequired));
     let attempt = ledger.begin_cleanup(&owner, ()).unwrap();
+    let (attempt, error) = wrong_provider.close(attempt).err().unwrap();
+    assert_eq!(error, Error::WrongCleanupProvider);
     let unknown = attempt.unknown_receipt();
     assert_eq!(ledger.settle_cleanup(&unknown), Ok(CleanupSettlement::Pending));
     assert!(matches!(ledger.reserve(&source, 1), Ok(Admission::Recorded(Phase::Cleaning))));
@@ -128,7 +133,7 @@ fn cleanup_receipt_recovers_the_exact_transferred_generation() {
     assert_eq!(ledger.begin_cleanup(&owner, ()).err(), Some(((), Error::StaleLease)));
     assert_eq!((ledger.claimed(&source), ledger.claimed(&target)), (Ok(0), Ok(1)));
 
-    let terminal = attempt.run(|()| CloseOutcome::Confirmed);
+    let terminal = provider.close(attempt).ok().unwrap();
     assert_eq!(ledger.settle_cleanup(&terminal), Ok(CleanupSettlement::Released));
     let newer = reserve(&ledger, &target, 2);
     assert_eq!(ledger.settle_cleanup(&terminal), Ok(CleanupSettlement::Released));
@@ -141,11 +146,12 @@ fn cleanup_receipt_recovers_the_exact_transferred_generation() {
 fn unknown_provider_outcome_never_returns_capacity_or_a_close_right() {
     use live_lease::{CleanupSettlement, CloseOutcome};
 
-    let (ledger, [owner, sibling]) = LeaseLedger::new(1, [1, 1]);
+    let (ledger, [owner, sibling], provider) =
+        LeaseLedger::with_cleanup_provider(1, [1, 1], |()| CloseOutcome::Unknown);
     let acquisition = ledger.start(&reserve(&ledger, &owner, 1)).unwrap();
     let lease = ledger.acquired(&acquisition).unwrap();
     let attempt = ledger.begin_cleanup(&lease, ()).unwrap();
-    let unknown = attempt.run(|()| CloseOutcome::Unknown);
+    let unknown = provider.close(attempt).ok().unwrap();
     ledger.close(&owner).unwrap();
     assert_eq!(ledger.settle_cleanup(&unknown), Ok(CleanupSettlement::Pending));
     assert_eq!(ledger.settle_cleanup(&unknown), Ok(CleanupSettlement::Pending));
@@ -154,5 +160,15 @@ fn unknown_provider_outcome_never_returns_capacity_or_a_close_right() {
         Ok(Admission::Recorded(Phase::Denied(Error::Capacity)))
     ));
     assert_eq!(ledger.begin_cleanup(&lease, ()).err(), Some(((), Error::StaleLease)));
+    assert_eq!(ledger.claimed(&owner), Ok(1));
+}
+
+#[test]
+fn ledger_without_provider_cannot_issue_a_close_attempt() {
+    let (ledger, [owner, _]) = LeaseLedger::new(1, [1, 1]);
+    let acquisition = ledger.start(&reserve(&ledger, &owner, 1)).unwrap();
+    let lease = ledger.acquired(&acquisition).unwrap();
+
+    assert_eq!(ledger.begin_cleanup(&lease, 17).err(), Some((17, Error::CleanupProviderRequired)));
     assert_eq!(ledger.claimed(&owner), Ok(1));
 }
