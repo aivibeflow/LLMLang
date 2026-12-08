@@ -1,6 +1,10 @@
 //! Staged ADR-070 verification over typed call boundaries.
 
-use super::super::{CallableKind, Result, SchedulingEffectEvidence, SchedulingExclusionCheck};
+use super::super::{
+    signature::resolve_linked_signature, CallableKind, Result, SchedulingEffectEvidence,
+    SchedulingExclusionCheck, CALLABLE_EFFECTS_LANGUAGE_VERSION,
+};
+use super::{Graph, Row};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The target of an invocation.
@@ -50,13 +54,124 @@ impl<'a> SchedulingBoundary<'a> {
 
 /// Evidence for an exact callable and the work it invokes inline.
 #[derive(Clone, Copy, Debug)]
-pub struct SchedulingNode<'a> {
+pub struct SchedulingNode<'edges, 'a> {
     /// Effects and unknowns from work at this node. Include argument and capture
     /// evaluation, submission, waits, and any caller-side failure handling
     /// whose effects are not represented by a separate edge.
     pub local_evidence: SchedulingEffectEvidence,
     /// All relevant invocations and implicit cleanup edges known to the caller.
-    pub boundaries: &'a [SchedulingBoundary<'a>],
+    pub boundaries: &'edges [SchedulingBoundary<'a>],
+}
+
+/// Checked source facts for one exact implementation in a selected context.
+#[derive(Clone, Copy, Debug)]
+pub struct PinnedSchedulingBody<'a> {
+    /// Local effects, including unknown for any unpinned execution the caller
+    /// cannot account for (for example a dynamic call or unselected cleanup).
+    pub local_evidence: SchedulingEffectEvidence,
+    /// Pairs of implementation and required-contract hashes for which the
+    /// caller proved that every relevant occurrence is an ordinary call.
+    pub ordinary_calls: &'a [(&'a str, &'a str)],
+    /// Implementation and required-contract pairs observed at admitted direct
+    /// await occurrences in this body (the native resolver's `awaited_direct`).
+    /// Supply these even when the same computation is also constructed cold.
+    pub awaited_direct_calls: &'a [(&'a str, &'a str)],
+}
+
+impl Graph {
+    /// Verify an exclusion using staged body evidence and the graph's linked call pins.
+    ///
+    /// Call references can come from compatibility obligations and only attest
+    /// to the presence of a linked pair. They carry neither occurrence-level
+    /// placement nor a checked effect bound. This entry point classifies
+    /// caller-proven ordinary uses and admitted direct await occurrences using
+    /// linked signatures. Direct await conservatively includes a possible task
+    /// wait. An unmatched pin in either direction is unresolved. Foreign
+    /// functions and functions without checked bodies remain unresolved on
+    /// execution.
+    ///
+    /// The caller must supply complete local evidence for the selected context,
+    /// including the selected wait machinery and any opaque activation, offload
+    /// or cleanup. The graph does not recover those facts from call links.
+    pub fn check_pinned_scheduling_exclusions<'a>(
+        &'a self,
+        root: &'a str,
+        bodies: &BTreeMap<&'a str, PinnedSchedulingBody<'a>>,
+        requested: u32,
+    ) -> Result<Option<SchedulingViolation<'a>>> {
+        let mut projected = Vec::new();
+        for (&id, body) in bodies {
+            let Some(caller) = self.get("functions", &[id]) else {
+                continue;
+            };
+            let Row::Function(function) = &caller.object().row else {
+                unreachable!("linked function row");
+            };
+            if function.is_foreign() || function.canonical_body.is_none() {
+                continue;
+            }
+
+            let mut evidence = body.local_evidence;
+            let mut ordinary: BTreeSet<_> = body.ordinary_calls.iter().copied().collect();
+            let mut awaited: BTreeSet<_> = body.awaited_direct_calls.iter().copied().collect();
+            let async_caller = !awaited.is_empty()
+                && self.manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
+                && self.pinned_callable_kind(&function.function_signature_hash)? == CallableKind::Async;
+            let mut boundaries = Vec::new();
+            for (callee, required) in caller.calls() {
+                let Row::Function(function) = &callee.object().row else {
+                    unreachable!("linked callee row");
+                };
+                let impl_hash = function.impl_hash.as_str();
+                let pair = (impl_hash, required.object().storage_key.as_str());
+                let ordinary_use = ordinary.remove(&pair);
+                let awaited_use = awaited.remove(&pair);
+                let boundary = if function.is_foreign() || !(ordinary_use || awaited_use) {
+                    SchedulingBoundary::Unclassified(impl_hash)
+                } else {
+                    let kind = self.pinned_callable_kind(&function.function_signature_hash)?;
+                    let target = SchedulingCall::Exact(impl_hash);
+                    if !awaited_use {
+                        SchedulingBoundary::ordinary(kind, target)
+                    } else if async_caller && kind == CallableKind::Async {
+                        evidence = evidence.merge(SchedulingEffectEvidence::POTENTIAL_COROUTINE_WAIT);
+                        SchedulingBoundary::Inline(target)
+                    } else {
+                        SchedulingBoundary::Unclassified(impl_hash)
+                    }
+                };
+                boundaries.push(boundary);
+            }
+            boundaries.extend(
+                ordinary
+                    .union(&awaited)
+                    .map(|(id, _)| SchedulingBoundary::Unclassified(id)),
+            );
+            projected.push((id, evidence, boundaries));
+        }
+
+        let nodes = projected
+            .iter()
+            .map(|(id, local_evidence, boundaries)| {
+                (*id, SchedulingNode { local_evidence: *local_evidence, boundaries })
+            })
+            .collect();
+        check_scheduling_exclusions(root, &nodes, requested)
+    }
+
+    fn pinned_callable_kind(&self, hash: &str) -> Result<CallableKind> {
+        let signature = self.get("function_signatures", &[hash]).expect("linked function signature");
+        let Row::SignatureRow(signature) = &signature.object().row else {
+            unreachable!("linked signature row");
+        };
+        Ok(resolve_linked_signature(
+            &self.manifest,
+            self.legacy_signatures.contains(hash),
+            hash,
+            &signature.function_signature_content,
+        )?
+        .callable_kind())
+    }
 }
 
 /// A witness showing where an exclusion could not be satisfied.
@@ -79,7 +194,7 @@ pub struct SchedulingViolation<'a> {
 /// kind, the shortest witness wins, with ties in supplied edge order.
 pub fn check_scheduling_exclusions<'a>(
     root: &'a str,
-    nodes: &BTreeMap<&'a str, SchedulingNode<'a>>,
+    nodes: &BTreeMap<&'a str, SchedulingNode<'_, 'a>>,
     requested: u32,
 ) -> Result<Option<SchedulingViolation<'a>>> {
     let unknown = SchedulingEffectEvidence::UNRESOLVED.check_exclusions(requested)?;
@@ -158,7 +273,7 @@ mod tests {
     const COROUTINE_WAIT: u32 = 1 << 2;
     const THREAD_BLOCK: u32 = 1 << 4;
 
-    fn node<'a>(effects: u32, calls: &'a [SchedulingBoundary<'a>]) -> SchedulingNode<'a> {
+    fn node<'a>(effects: u32, calls: &'a [SchedulingBoundary<'a>]) -> SchedulingNode<'a, 'a> {
         SchedulingNode {
             local_evidence: SchedulingEffectEvidence::from_masks(effects, 0).unwrap(),
             boundaries: calls,
@@ -321,4 +436,183 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn graph_check_requires_the_exact_ordinary_pair_and_linked_callable_kind() {
+        use crate::{language_component_registry_digest, Manifest, Package, CALLABLE_EFFECTS_LANGUAGE_VERSION};
+        use serde_json::json;
+
+        let root = "a".repeat(64);
+        let worker = "b".repeat(64);
+        let required = "c".repeat(64);
+        let other = "d".repeat(64);
+        let obligation = "e".repeat(64);
+        let context = "f".repeat(64);
+        let empty = SchedulingEffectEvidence::from_masks(0, 0).unwrap();
+        let blocking = SchedulingEffectEvidence::from_masks(THREAD_BLOCK, 0).unwrap();
+
+        for kind in [None, Some("async")] {
+            let mut package = Package::empty(Manifest {
+                language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+                language_component_registry_digest: language_component_registry_digest(),
+                dependencies: Default::default(),
+            });
+            let synchronous = json!({"parameters": [], "result": "I64"});
+            let root_signature = package.stage_function_signature(&synchronous).unwrap();
+            let mut signature = synchronous.clone();
+            if let Some(kind) = kind {
+                signature["callable_kind"] = json!(kind);
+            }
+            let worker_signature = package.stage_function_signature(&signature).unwrap();
+            for hash in [&required, &other] {
+                package.tables.get_mut("contracts").unwrap().insert(hash.clone(), json!({
+                    "contract_hash": hash, "contract_kind": "function",
+                    "user_request_texts": [], "review_records": [],
+                }));
+            }
+            for (id, signature, body) in [
+                (&root, root_signature, "{ work() }"),
+                (&worker, worker_signature, "{ 1 }"),
+            ] {
+                package.tables.get_mut("functions").unwrap().insert(id.clone(), json!({
+                    "impl_hash": id, "function_signature_hash": signature,
+                    "canonical_body": body, "provided_contract_hash": required,
+                    "arch": "", "os": "",
+                }));
+            }
+            package.tables.get_mut("verification_obligations").unwrap().insert(obligation.clone(), json!({
+                "obligation_hash": obligation, "kind": "call_compatibility",
+                "caller_impl_hash": root, "callee_impl_hash": worker,
+                "caller_required_contract_hash": required, "verification_context_hash": context,
+            }));
+            let graph = Graph::from_package(&package).unwrap();
+
+            let exact = [(worker.as_str(), required.as_str())];
+            let wrong_contract = [(worker.as_str(), other.as_str())];
+            let wrong_target = [(root.as_str(), required.as_str())];
+            for (pins, verdict) in [
+                (exact.as_slice(), kind.is_none().then_some(Disallowed(THREAD_BLOCK))),
+                (wrong_contract.as_slice(), Some(UnknownEffects(THREAD_BLOCK))),
+                (wrong_target.as_slice(), Some(UnknownEffects(THREAD_BLOCK))),
+                (&[][..], Some(UnknownEffects(THREAD_BLOCK))),
+            ] {
+                let bodies = BTreeMap::from([
+                    (root.as_str(), PinnedSchedulingBody { local_evidence: empty, ordinary_calls: pins, awaited_direct_calls: &[] }),
+                    (worker.as_str(), PinnedSchedulingBody { local_evidence: blocking, ordinary_calls: &[], awaited_direct_calls: &[] }),
+                ]);
+                let violation = graph.check_pinned_scheduling_exclusions(&root, &bodies, THREAD_BLOCK).unwrap();
+                assert_eq!(violation, verdict.map(|check| SchedulingViolation {
+                    path: vec![root.as_str(), worker.as_str()],
+                    check,
+                }));
+            }
+
+            // The graph contains the worker but has no body evidence for it.
+            let bodies = BTreeMap::from([
+                (root.as_str(), PinnedSchedulingBody { local_evidence: empty, ordinary_calls: &exact, awaited_direct_calls: &[] }),
+            ]);
+            let violation = graph.check_pinned_scheduling_exclusions(&root, &bodies, THREAD_BLOCK).unwrap();
+            assert_eq!(violation.map(|witness| witness.check), kind.is_none().then_some(UnknownEffects(THREAD_BLOCK)));
+        }
+    }
+    #[test]
+    fn linked_direct_await_activates_only_the_exact_async_provider() {
+        use crate::{language_component_registry_digest, Manifest, Package};
+        use serde_json::json;
+
+        let root = "1".repeat(64);
+        let worker = "2".repeat(64);
+        let required = "3".repeat(64);
+        let other = "4".repeat(64);
+        let obligation = "5".repeat(64);
+        let context = "6".repeat(64);
+        let mut package = Package::empty(Manifest {
+            language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let synchronous = package.stage_function_signature(
+            &json!({"parameters": [], "result": "I64"}),
+        ).unwrap();
+        let asynchronous = package.stage_function_signature(
+            &json!({"parameters": [], "result": "I64", "callable_kind": "async"}),
+        ).unwrap();
+        for contract in [&required, &other] {
+            package.tables.get_mut("contracts").unwrap().insert(contract.clone(), json!({
+                "contract_hash": contract, "contract_kind": "function",
+                "user_request_texts": [], "review_records": [],
+            }));
+        }
+        for (id, body) in [(&root, "{ 0 }"), (&worker, "{ 1 }")] {
+            package.tables.get_mut("functions").unwrap().insert(id.clone(), json!({
+                "impl_hash": id, "function_signature_hash": asynchronous,
+                "canonical_body": body, "provided_contract_hash": required,
+                "arch": "", "os": "",
+            }));
+        }
+        package.tables.get_mut("verification_obligations").unwrap().insert(obligation.clone(), json!({
+            "obligation_hash": obligation, "kind": "call_compatibility",
+            "caller_impl_hash": root, "callee_impl_hash": worker,
+            "caller_required_contract_hash": required, "verification_context_hash": context,
+        }));
+        let pinned_call = format!("call({worker:?}, {required:?})");
+        let exact = [(worker.as_str(), required.as_str())];
+        let wrong_provider = [(root.as_str(), required.as_str())];
+        let wrong_contract = [(worker.as_str(), other.as_str())];
+        let empty = SchedulingEffectEvidence::from_masks(0, 0).unwrap();
+        let blocking = SchedulingEffectEvidence::from_masks(THREAD_BLOCK, 0).unwrap();
+        let check = |graph: &Graph, ordinary, awaited, provider, requested| {
+            let bodies = BTreeMap::from([
+                (root.as_str(), PinnedSchedulingBody {
+                    local_evidence: empty, ordinary_calls: ordinary, awaited_direct_calls: awaited,
+                }),
+                (worker.as_str(), PinnedSchedulingBody {
+                    local_evidence: provider, ordinary_calls: &[], awaited_direct_calls: &[],
+                }),
+            ]);
+            graph.check_pinned_scheduling_exclusions(&root, &bodies, requested)
+                .unwrap()
+                .map(|witness| (witness.path.join(" -> "), witness.check))
+        };
+
+        package.tables.get_mut("functions").unwrap().get_mut(&root).unwrap()["canonical_body"]
+            = json!(format!("{{ let cold = {pinned_call}; 0 }}"));
+        let cold = Graph::from_package(&package).unwrap();
+        assert_eq!(check(&cold, &exact, &[], blocking, THREAD_BLOCK), None);
+        assert_eq!(check(&cold, &exact, &[], blocking, COROUTINE_WAIT), None);
+
+        package.tables.get_mut("functions").unwrap().get_mut(&root).unwrap()["canonical_body"]
+            = json!(format!("{{ let cold = {pinned_call}; {pinned_call}.await }}"));
+        let active = Graph::from_package(&package).unwrap();
+        assert_eq!(
+            check(&active, &exact, &exact, blocking, THREAD_BLOCK),
+            Some((format!("{root} -> {worker}"), Disallowed(THREAD_BLOCK))),
+        );
+        assert_eq!(check(&active, &exact, &exact, empty, THREAD_BLOCK), None);
+        assert_eq!(
+            check(&active, &exact, &exact, empty, COROUTINE_WAIT),
+            Some((root.clone(), Disallowed(COROUTINE_WAIT))),
+        );
+        for awaited in [&wrong_provider[..], &wrong_contract[..], &[][..]] {
+            assert_eq!(
+                check(&active, &[], awaited, blocking, THREAD_BLOCK)
+                    .map(|(_, check)| check),
+                Some(UnknownEffects(THREAD_BLOCK)),
+            );
+        }
+
+        for id in [&root, &worker] {
+            let functions = package.tables.get_mut("functions").unwrap();
+            functions.get_mut(id).unwrap()["function_signature_hash"] = json!(synchronous);
+            let incompatible = Graph::from_package(&package).unwrap();
+            assert_eq!(
+                check(&incompatible, &exact, &exact, blocking, THREAD_BLOCK)
+                    .map(|(_, check)| check),
+                Some(UnknownEffects(THREAD_BLOCK)),
+            );
+            package.tables.get_mut("functions").unwrap().get_mut(id).unwrap()["function_signature_hash"]
+                = json!(asynchronous);
+        }
+    }
+
 }

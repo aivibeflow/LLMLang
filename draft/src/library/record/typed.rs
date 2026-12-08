@@ -458,6 +458,11 @@ impl SchedulingEffectEvidence {
         unknown_mask: KNOWN_SCHEDULING_EFFECTS,
     };
 
+    pub(crate) const POTENTIAL_COROUTINE_WAIT: Self = Self {
+        known_may_mask: COROUTINE_WAIT | COROUTINE_SWITCH,
+        unknown_mask: 0,
+    };
+
     /// Build evidence from known possible effects and unresolved effects.
     pub fn from_masks(known_may_mask: u32, unknown_mask: u32) -> Result<Self> {
         Self { known_may_mask, unknown_mask }.normalized()

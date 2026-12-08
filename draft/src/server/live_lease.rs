@@ -15,6 +15,8 @@ pub(super) enum Error {
     Capacity,
     WrongPhase,
     StaleLease,
+    CleanupProviderRequired,
+    WrongCleanupProvider,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -65,6 +67,7 @@ pub(super) enum CleanupSettlement {
 }
 
 pub(super) struct CleanupReceipt {
+    provider: Arc<()>,
     request: Request,
     generation: Arc<()>,
     outcome: CloseOutcome,
@@ -72,6 +75,7 @@ pub(super) struct CleanupReceipt {
 
 /// The sole close right for this resource and ownership generation.
 pub(super) struct CleanupAttempt<R> {
+    provider: Arc<()>,
     request: Request,
     generation: Arc<()>,
     resource: R,
@@ -80,19 +84,35 @@ pub(super) struct CleanupAttempt<R> {
 impl<R> CleanupAttempt<R> {
     pub(super) fn unknown_receipt(&self) -> CleanupReceipt {
         CleanupReceipt {
+            provider: self.provider.clone(),
             request: self.request.clone(),
             generation: self.generation.clone(),
             outcome: CloseOutcome::Unknown,
         }
     }
 
-    /// The trusted provider observes the result of its one consuming attempt.
-    pub(super) fn run(self, close: impl FnOnce(R) -> CloseOutcome) -> CleanupReceipt {
-        CleanupReceipt {
-            request: self.request,
-            generation: self.generation,
-            outcome: close(self.resource),
+}
+
+/// The fixture host installs one consuming close callback with the ledger.
+/// A holder of an attempt cannot substitute a different provider.
+pub(super) struct CleanupProvider<R> {
+    identity: Arc<()>,
+    close: Box<dyn Fn(R) -> CloseOutcome + Send + Sync>,
+}
+
+impl<R> CleanupProvider<R> {
+    pub(super) fn close(&self, attempt: CleanupAttempt<R>)
+        -> Result<CleanupReceipt, (CleanupAttempt<R>, Error)>
+    {
+        if !Arc::ptr_eq(&self.identity, &attempt.provider) {
+            return Err((attempt, Error::WrongCleanupProvider));
         }
+        Ok(CleanupReceipt {
+            provider: attempt.provider,
+            request: attempt.request,
+            generation: attempt.generation,
+            outcome: (self.close)(attempt.resource),
+        })
     }
 }
 
@@ -172,7 +192,10 @@ impl State {
     }
 }
 
-pub(super) struct LeaseLedger(Mutex<State>);
+pub(super) struct LeaseLedger {
+    state: Mutex<State>,
+    cleanup_provider: Option<Arc<()>>,
+}
 
 impl LeaseLedger {
     pub(super) fn new(shared_ceiling: u64, ceilings: [u64; 2]) -> (Self, [Scope; 2]) {
@@ -183,23 +206,35 @@ impl LeaseLedger {
             closed: false,
         });
         let scopes = std::array::from_fn(|index| accounts[index].scope.clone());
-        (Self(Mutex::new(State { shared_ceiling, accounts, requests: BTreeMap::new() })), scopes)
+        let state = Mutex::new(State { shared_ceiling, accounts, requests: BTreeMap::new() });
+        (Self { state, cleanup_provider: None }, scopes)
+    }
+
+    pub(super) fn with_cleanup_provider<R>(
+        shared_ceiling: u64,
+        ceilings: [u64; 2],
+        close: impl Fn(R) -> CloseOutcome + Send + Sync + 'static,
+    ) -> (Self, [Scope; 2], CleanupProvider<R>) {
+        let (mut ledger, scopes) = Self::new(shared_ceiling, ceilings);
+        let identity = Arc::new(());
+        ledger.cleanup_provider = Some(identity.clone());
+        (ledger, scopes, CleanupProvider { identity, close: Box::new(close) })
     }
 
     pub(super) fn claimed(&self, scope: &Scope) -> Result<u64, Error> {
-        let state = self.0.lock().unwrap();
+        let state = self.state.lock().unwrap();
         Ok(state.accounts[state.index(scope)?].claimed)
     }
 
     pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let index = state.index(scope)?;
         state.accounts[index].closed = true;
         Ok(())
     }
 
     pub(super) fn reserve(&self, scope: &Scope, invocation: u64) -> Result<Admission, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let index = state.index(scope)?;
         let key = (index, invocation);
         if let Some(status) = state.requests.get(&key) {
@@ -223,7 +258,7 @@ impl LeaseLedger {
     }
 
     pub(super) fn start(&self, reservation: &Reservation) -> Result<Acquisition, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let key = state.acquisition(&reservation.0, Phase::Held)?;
         if state.accounts[key.0].closed {
             return Err(Error::ClosedScope);
@@ -234,7 +269,7 @@ impl LeaseLedger {
 
     /// The provider confirms that the exact invocation acquired one resource.
     pub(super) fn acquired(&self, acquisition: &Acquisition) -> Result<Lease, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let request = &acquisition.0;
         let key = state.acquisition(request, Phase::Running)?;
         let generation = Arc::new(());
@@ -243,7 +278,7 @@ impl LeaseLedger {
     }
 
     fn no_resource(&self, request: &Request, expected: Phase) -> Result<(), Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let key = state.acquisition(request, expected)?;
         state.requests.insert(key, Status::Acquisition(Phase::Failed));
         state.accounts[key.0].claimed -= 1;
@@ -259,7 +294,7 @@ impl LeaseLedger {
     }
 
     pub(super) fn transfer(&self, lease: &Lease, destination: &Scope) -> Result<Lease, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let (key, owner) = state.current_lease(lease)?;
         let target = state.index(destination)?;
         if target == owner {
@@ -277,19 +312,27 @@ impl LeaseLedger {
     pub(super) fn begin_cleanup<R>(&self, lease: &Lease, resource: R)
         -> Result<CleanupAttempt<R>, (R, Error)>
     {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let (key, owner) = match state.current_lease(lease) {
             Ok(current) => current,
             Err(error) => return Err((resource, error)),
         };
+        let Some(provider) = self.cleanup_provider.clone() else {
+            return Err((resource, Error::CleanupProviderRequired));
+        };
         let generation = lease.generation.clone();
         state.requests.insert(key, Status::Cleaning { owner, generation: generation.clone() });
-        Ok(CleanupAttempt { request: lease.request.clone(), generation, resource })
+        Ok(CleanupAttempt { provider, request: lease.request.clone(), generation, resource })
     }
 
     pub(super) fn settle_cleanup(&self, receipt: &CleanupReceipt) -> Result<CleanupSettlement, Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let key = state.key(&receipt.request)?;
+        let authorized = self.cleanup_provider.as_ref()
+            .is_some_and(|provider| Arc::ptr_eq(provider, &receipt.provider));
+        if !authorized {
+            return Err(Error::WrongCleanupProvider);
+        }
         let owner = match state.requests.get(&key) {
             Some(Status::Cleaning { owner, generation }) if Arc::ptr_eq(generation, &receipt.generation) => *owner,
             Some(Status::Cleaned { generation }) if Arc::ptr_eq(generation, &receipt.generation) => {
@@ -306,10 +349,13 @@ impl LeaseLedger {
         Ok(CleanupSettlement::Released)
     }
 
-    /// Call only after the current owner's resource cleanup is confirmed.
+    /// Ledger-only control for fixtures without an installed close provider.
     pub(super) fn release(&self, lease: &Lease) -> Result<(), Error> {
-        let mut state = self.0.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
         let (key, owner) = state.current_lease(lease)?;
+        if self.cleanup_provider.is_some() {
+            return Err(Error::CleanupProviderRequired);
+        }
         state.requests.insert(key, Status::Acquisition(Phase::Released));
         state.accounts[owner].claimed -= 1;
         Ok(())

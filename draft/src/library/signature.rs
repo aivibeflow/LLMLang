@@ -47,6 +47,7 @@ pub fn managed_read_type(kind: &Value) -> Result<Option<ManagedReadType<'_>>> {
                 && member.as_str().is_some_and(super::structure::identifier)
         })
     }).ok_or_else(invalid_type)?;
+    check_distinct_managed_members(mapping)?;
     Ok(Some(ManagedReadType {
         domain: region["domain_contract_hash"].as_str().unwrap(),
         record: region["record"]["struct_impl_hash"].as_str().unwrap(),
@@ -71,6 +72,25 @@ fn contains_managed_region(kind: &Value) -> bool {
             || fields.values().any(contains_managed_region),
         Value::Array(values) => values.iter().any(contains_managed_region),
         _ => false,
+    }
+}
+
+fn check_distinct_managed_members(mapping: &serde_json::Map<String, Value>) -> Result<()> {
+    let mut members = BTreeSet::new();
+    if mapping.values().filter_map(Value::as_str).any(|member| !members.insert(member)) {
+        return Err(invalid("managed region roles must map to distinct record members"));
+    }
+    Ok(())
+}
+
+fn check_rendered_managed_mappings(kind: &Value) -> Result<()> {
+    if let Some(mapping) = kind.pointer("/managed_region/role_mapping").and_then(Value::as_object) {
+        check_distinct_managed_members(mapping)?;
+    }
+    match kind {
+        Value::Object(fields) => fields.values().try_for_each(check_rendered_managed_mappings),
+        Value::Array(items) => items.iter().try_for_each(check_rendered_managed_mappings),
+        _ => Ok(()),
     }
 }
 
@@ -197,6 +217,7 @@ fn type_text(kind: &Value) -> Result<String> {
     if matches!(kind.as_str(), Some("i64" | "bool")) {
         return Err(invalid("scalar signature types are spelled I64 and Bool"));
     }
+    check_rendered_managed_mappings(kind)?;
     render_type(kind)
 }
 
@@ -916,4 +937,81 @@ pub(crate) fn validate_block(source: &str) -> Result<()> {
         return Err(invalid("expected a body-only block"));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn managed_signatures_require_distinct_role_members() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let mut package = Package::empty(manifest.clone());
+        let member_error = "managed region roles must map to distinct record members";
+        for mode in ["shared", "owned"] {
+            let mut handle = json!({
+                "managed_region": {
+                    "mode": mode,
+                    "domain_contract_hash": "a".repeat(64),
+                    "record": {"struct_impl_hash": "b".repeat(64)},
+                    "role_mapping": {"source": "left", "destination": "right"},
+                }
+            });
+            let reader = |handle: &Value| json!({
+                "parameters": [{"name": "region", "type": handle}], "result": "I64",
+            });
+            let factory = |handle: &Value| json!({"parameters": [], "result": {"option": handle}});
+            let mut signatures = vec![reader(&handle)];
+            if mode == "owned" {
+                signatures.push(factory(&handle));
+            }
+            for signature in signatures {
+                let previous_text = render_signature(&signature, render_type).unwrap();
+                let text = function_signature_text(&signature).unwrap();
+                assert_eq!(text, previous_text);
+                let hash = package.stage_function_signature(&signature).unwrap();
+                assert_eq!(hash, digest(&manifest, &previous_text));
+                let decoded = resolve_function_signature(&manifest, &hash, &text).unwrap();
+                assert_eq!(decoded.typed, signature);
+                let authored = parse_authored_function_signature(&manifest, &text, |_| unreachable!()).unwrap();
+                assert_eq!(authored, decoded);
+                let duplicate_role = text.replace("\"source\":\"left\"", "\"source\":\"left\",\"source\":\"left\"");
+                assert_ne!(duplicate_role, text);
+                let error = parse_authored_function_signature(&manifest, &duplicate_role, |_| unreachable!()).unwrap_err();
+                assert_eq!(error.to_string(), "noncanonical function signature text");
+            }
+
+            let mut named = reader(&handle);
+            named["parameters"][0]["type"]["managed_region"]["record"] = json!("Structure<ledger.Owner>");
+            let text = function_signature_text(&named).unwrap();
+            let authored = parse_authored_function_signature(&manifest, &text, |name| {
+                assert_eq!(name, "ledger.Owner");
+                Ok("b".repeat(64))
+            }).unwrap();
+            assert_eq!(authored.typed, reader(&handle));
+
+            handle["managed_region"]["role_mapping"]["destination"] = json!("left");
+            let mut signatures = vec![reader(&handle)];
+            if mode == "owned" {
+                signatures.push(factory(&handle));
+            }
+            for signature in signatures {
+                let text = render_signature(&signature, render_type).unwrap();
+                let before = package.tables["function_signatures"].len();
+                let imported = resolve_function_signature(&manifest, &digest(&manifest, &text), &text).unwrap_err();
+                let authored = parse_authored_function_signature(&manifest, &text, |_| unreachable!()).unwrap_err();
+                let staged = package.stage_function_signature(&signature).unwrap_err();
+                assert_eq!(imported.to_string(), member_error);
+                assert_eq!(authored.to_string(), member_error);
+                assert_eq!(staged.to_string(), member_error);
+                assert_eq!(package.tables["function_signatures"].len(), before);
+                let rendered = function_signature_text(&signature).unwrap_err();
+                assert_eq!(rendered.to_string(), member_error);
+            }
+        }
+    }
 }
