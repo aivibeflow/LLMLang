@@ -183,3 +183,52 @@ and expects status 1. Both cases must produce empty stdout and stderr.
 These checks cover the seed-built reader's dump framing and decoding.
 Stage 2 additionally requires typed row and snapshot admission, binding
 resolution, and compiler lowering.
+
+## Build the pinned v14 projector inputs
+
+`tools/bootstrap/stage0_v14_artifacts.py` archives the three exact Git
+revisions below. It builds the Rust seed from the archived server with
+Cargo's locked offline mode, then asks that seed to emit and link the
+hosted v14 `bootstrap_scalar` kernel and maintained
+`bootstrap_spg_framing` reader. The kernel selects the exact public
+`main` and `run_frame` bindings.
+
+From a clean checkout of this command, fetch the source revisions before
+starting the offline build:
+
+```sh
+git fetch --no-tags origin \
+  5a95f3af4a00548e2e7c38e25a858613a85eacc2 \
+  f682269b5a4f64608e5ab5c26a2290826429e98e \
+  ab3a56d392fc9d2b9dda45acbfe714f942fd8108
+
+python3 -B tools/bootstrap/stage0_v14_artifacts.py \
+  --checkout "$PWD" --output /absolute/path/to/new-output \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-offline-cargo-home \
+  --linker /absolute/path/to/linker --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 /absolute/path/to/z3 --z3-sha256 "$bootstrap_z3_sha256"
+```
+
+Use Linux x86-64, Python 3.12 or newer, Z3 4.13.3, and a Cargo home
+populated for the archived lockfile. Supply the linker and solver hashes
+from the artifacts you intend to use. The output directory must be new.
+For repeated runs, `--cargo-target` can name a dedicated reusable target
+outside the checkout. Cargo checks the archived manifest and lockfile on
+each run, and the receipt records whether it reported the seed as fresh.
+
+The backend/harness can consume `kernel` and `reader` from the output
+directory. The receipt `stage0-v14-artifacts.json` records source archive,
+file, generated Rust, and executable SHA-256 hashes, alongside ELF
+type, interpreter, and shared libraries. Each seed emission must match
+a second emission byte-for-byte. The reader's `bundle-fields` output
+feeds the kernel's `project-launch` entry point and both outputs are
+checked against the pinned v14 bytes. The command also checks a framed
+arithmetic case, malformed frames, and wrong snapshot and stdio pins.
+
+This command covers the initial projector executables and their launch
+source. ELF hashes are specific to the actual Rust toolchain and linker
+build, and the two executables use the hosted runtime. The projected
+launcher still needs the separately produced pinned
+`bootstrap_scalar_stdio` archive and its projected support functions
+when an executable is linked.
