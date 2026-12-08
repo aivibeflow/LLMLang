@@ -142,6 +142,8 @@ mod __llmlang_local_tasks {
         runnable: VecDeque<usize>,
         outstanding: usize,
         heavy_lane: Option<HeavyLane>,
+        #[cfg(llmlang_heavy_policy_probe)]
+        policy_workers: Option<BTreeSet<usize>>,
         next_invocation: u64,
         dispatch_aborted: bool,
         next_completion_wait: u64,
@@ -157,6 +159,8 @@ mod __llmlang_local_tasks {
                 runnable: VecDeque::with_capacity(count),
                 outstanding: 0,
                 heavy_lane: None,
+                #[cfg(llmlang_heavy_policy_probe)]
+                policy_workers: None,
                 next_invocation: 0,
                 dispatch_aborted: false,
                 next_completion_wait: 0,
@@ -200,8 +204,9 @@ mod __llmlang_local_tasks {
         fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
             #[cfg(llmlang_heavy_policy_probe)]
             if self.heavy_lane.as_ref().is_some_and(|lane| lane.policy.is_some() && !lane.clock_failed) {
-                // The activated native probe uses the existing one-worker pinned runner.
-                return self.dispatch_policy_on(worker, &[worker as usize].into_iter().collect());
+                let available = self.policy_workers.clone()
+                    .unwrap_or_else(|| [worker as usize].into_iter().collect());
+                return self.dispatch_policy_on(worker, &available);
             }
             self.dispatch_without_policy(worker)
         }
@@ -1928,7 +1933,16 @@ mod __llmlang_local_tasks {
         [first, second]: [Computation<'_>; 2],
         cooperative_first: Option<TaskCompletion>,
     ) -> TaskPairOutcomeI64 {
-        let mut tasks = [Some(first), Some(second)];
+        drive_pinned_on(queue, Worker::Source, [Some(first), Some(second)], cooperative_first, |_| {})
+    }
+
+    fn drive_pinned_on(
+        queue: Arc<Queue>,
+        worker: Worker,
+        mut tasks: [Option<Computation<'_>>; 2],
+        cooperative_first: Option<TaskCompletion>,
+        mut before_handoff_commit: impl FnMut(Interval),
+    ) -> TaskPairOutcomeI64 {
         let blocking_pool = Rc::new(OnceCell::new());
         // Each live context stays at a fixed address until its task settles.
         let mut contexts = Box::new([0, 1].map(|task| Some(TaskContext {
@@ -1955,7 +1969,10 @@ mod __llmlang_local_tasks {
         }
         let mut results = [None; 2];
         let mut pending_exit = [None; 2];
-        while let Some(interval) = queue.next() {
+        while let Some(interval) = match worker {
+            Worker::Source => queue.next(),
+            Worker::Destination => queue.next_on(worker),
+        } {
             let task = &mut tasks[interval.task];
             let context = &mut contexts[interval.task];
             let active = context.as_ref().expect("runnable task has a context").enter();
@@ -1993,12 +2010,14 @@ mod __llmlang_local_tasks {
                     drop(active);
                     drop(context.take());
                     results[interval.task] = value;
+                    before_handoff_commit(interval);
                     queue.settle(interval, cpu_ns);
                 }
                 Poll::Pending => {
                     let end = active.context.dispatch_end.get();
                     let cpu_ns = if cpu_started { queue.sample_cpu() } else { None };
                     drop(active);
+                    before_handoff_commit(interval);
                     queue.state.lock().unwrap().finish_pending(interval, end, None, cpu_ns);
                 }
             }
@@ -2726,6 +2745,144 @@ mod __llmlang_local_tasks {
             Some(drive_pair(queue, [
                 Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
             ], task_completion(first_control)))
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn two_pinned_workers_conserve_the_grant_through_affinity_reentry() {
+            use crate::heavy_policy::Policy;
+            use std::num::{NonZeroU32, NonZeroU64};
+
+            thread_local! {
+                static CPU_NS: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> { Some(CPU_NS.get()) }
+            fn peer_service(state: &State) -> u64 {
+                state.heavy_lane.as_ref().unwrap().policy.as_ref().unwrap().committed_service(1).unwrap()
+            }
+
+            let quantum = NonZeroU64::new(10).unwrap();
+            let both = [Worker::Source as usize, Worker::Destination as usize].into_iter().collect::<BTreeSet<_>>();
+            let mut state = State::new(0);
+            state.policy_workers = Some(both.clone());
+            state.heavy_lane = Some(HeavyLane {
+                limit: std::num::NonZeroUsize::MIN,
+                quantum_cpu_ns: quantum,
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+                drain_on_clock_failure: false,
+                policy: Some(HeavyPolicy::new(
+                    Policy::FairShare(quantum),
+                    NonZeroU32::MIN,
+                    [(0, NonZeroU32::MIN), (1, NonZeroU32::new(3).unwrap())].into_iter().collect(),
+                ).unwrap()),
+            });
+            state.admit_task(true);
+            state.admit_task(true);
+            state.slots[1].worker = Worker::Destination;
+            state.slots[1].policy_group = 1;
+            let queue = Queue::with_cpu_clock(state, Some(clock));
+            let timeout = Duration::from_secs(5);
+            let (source_at_gate, source_gates) = mpsc::channel();
+            let (release_source, source_release) = mpsc::channel();
+            let (sample_destination, destination_requests) = mpsc::channel();
+            let (destination_sample, destination_samples) = mpsc::channel();
+
+            std::thread::scope(|scope| {
+                let source_queue = Arc::clone(&queue);
+                let source = scope.spawn(move || {
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    CPU_NS.set(0);
+                    let owner = std::thread::current().id();
+                    let fiber = Fiber::new(|| {
+                        let mut value = 3i64;
+                        let address = std::ptr::addr_of!(value);
+                        for sample in [12, 31] {
+                            value += sample;
+                            CPU_NS.set(sample as u64);
+                            assert!(unsafe { checked_cpu_checkpoint() });
+                            assert_eq!(std::thread::current().id(), owner);
+                            assert_eq!(std::ptr::addr_of!(value), address);
+                        }
+                        CPU_NS.set(44);
+                        Some(value)
+                    }).unwrap();
+                    drive_pinned_on(
+                        source_queue, Worker::Source, [Some(Computation::Fiber(Box::pin(fiber))), None],
+                        None, |interval| {
+                            assert_eq!(interval.worker, Worker::Source);
+                            if matches!(interval.generation, 1 | 3) {
+                                // The stack has returned to the dispatcher and
+                                // the task context has already been restored.
+                                source_at_gate.send(interval.generation).unwrap();
+                                source_release.recv_timeout(timeout).unwrap();
+                            }
+                        },
+                    )
+                });
+
+                let destination_queue = Arc::clone(&queue);
+                let destination = scope.spawn(move || {
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    CPU_NS.set(100);
+                    let owner = std::thread::current().id();
+                    for _ in 0..2 {
+                        destination_requests.recv_timeout(timeout).unwrap();
+                        let mut state = destination_queue.state.lock().unwrap();
+                        // This is the normal dispatcher selection on worker B.
+                        // Its affinity is eligible at both attempted grants.
+                        assert!(state.dispatch_on(Worker::Destination).is_none());
+                        let lane = state.heavy_lane.as_ref().unwrap();
+                        destination_sample.send((lane.live, lane.charged_cpu_ns, peer_service(&state))).unwrap();
+                    }
+                    let fiber = Fiber::new(|| {
+                        assert_eq!(std::thread::current().id(), owner);
+                        CPU_NS.set(107);
+                        Some(23)
+                    }).unwrap();
+                    drive_pinned_on(
+                        destination_queue, Worker::Destination,
+                        [None, Some(Computation::Fiber(Box::pin(fiber)))], None,
+                        |interval| assert_eq!(interval.worker, Worker::Destination),
+                    )
+                });
+
+                let _abort_on_panic = AbortMovableDispatch(&queue);
+                // A has saved its stack in response to a quantum request.
+                // Until the dispatcher commits that handoff, B cannot run.
+                assert_eq!(source_gates.recv_timeout(timeout).unwrap(), 1);
+                assert!(queue.state.lock().unwrap().slots[0].permit.unwrap().pause_requested);
+                sample_destination.send(()).unwrap();
+                assert_eq!(destination_samples.recv_timeout(timeout).unwrap(), (1, 0, 0));
+                queue.state.lock().unwrap().policy_workers = Some([Worker::Source as usize].into_iter().collect());
+                release_source.send(()).unwrap();
+
+                assert_eq!(source_gates.recv_timeout(timeout).unwrap(), 3);
+                {
+                    let mut state = queue.state.lock().unwrap();
+                    assert_eq!(peer_service(&state), 0);
+                    assert_eq!(state.slots[0].execution, Execution::Cleaning);
+                    assert_eq!(state.heavy_lane.as_ref().unwrap().charged_cpu_ns, 31);
+                    state.policy_workers = Some(both);
+                }
+                sample_destination.send(()).unwrap();
+                // Reentry lifts B's group to 31 * 3. That floor adjustment
+                // contributes zero to the measured worker CPU total.
+                assert_eq!(destination_samples.recv_timeout(timeout).unwrap(), (1, 31, 93));
+                release_source.send(()).unwrap();
+
+                assert_ne!(source.thread().id(), destination.thread().id());
+                assert_eq!(source.join().unwrap(), TaskPairOutcomeI64 { first: Some(46), second: None });
+                assert_eq!(destination.join().unwrap(), TaskPairOutcomeI64 { first: None, second: Some(23) });
+            });
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(state.outstanding, 0);
+            assert_eq!(lane.live, 0);
+            assert_eq!(lane.charged_cpu_ns, 51);
+            assert_eq!(peer_service(&state), 100);
+            assert!(!lane.clock_failed);
         }
 
         #[cfg(llmlang_heavy_policy_probe)]
