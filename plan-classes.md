@@ -460,6 +460,14 @@ journal credit without activating fault injection. The refused call returns
 the original balances and empty journal. Both optimization levels use a
 freshly imported snapshot and the build preserves its package bytes.
 
+The native suite also rebuilds the exact managed example from binary SPG
+dumps, indices and manifests in a fresh server. The ordinary CLI and
+journal probe run at O0 and O3. Verification from the imported snapshot
+checks the published Account and journal role pins and the guarded
+function's static proof phases. An imported workspace that rebinds the
+guarded export to a bad journal credit fails verification and commit with
+a concrete ledger witness. The package bytes remain intact.
+
 ### C11 acceptance evidence
 
 | Gate | Scenario | Evidence |
