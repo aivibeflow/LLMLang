@@ -114,7 +114,9 @@ def author(client, variant, initial=9, credit=7, arithmetic=False, *,
 
 
 def check_region_static_proof(executable, root):
-    with server(executable, root / "managed-static-author") as client:
+    # The author and import blocks share the suite catalog; the proofs reused
+    # by the repeated verifies belong to the same workspaces.
+    with server(executable, root) as client:
         for variant, options, status, phase in (
             ("good", {}, "VERIFIED", None),
             ("bad_publish", {"credit": 6}, "REJECTED", "publication"),
@@ -158,6 +160,8 @@ def check_region_static_proof(executable, root):
                 assert rejected["code"] == "VerificationFailed", rejected
                 assert rejected["verification"]["failures"] == [failure], rejected
 
+    # The solver-free catalog needs a daemon that inherited the unavailable
+    # Z3 at startup.
     with patch.dict(os.environ, Z3=str(root / "unavailable-z3")):
         with server(executable, root / "managed-static-no-solver") as client:
             reloaded = client.call("import_package", {"path": published["package_path"]})
@@ -166,7 +170,7 @@ def check_region_static_proof(executable, root):
             }, succeeds=False)
             assert rejected["code"] == "ToolError" and "Z3 is required" in rejected["message"], rejected
 
-    with server(executable, root / "managed-static-import") as client:
+    with server(executable, root) as client:
         reloaded = client.call("import_package", {"path": published["package_path"]})
         assert reloaded["snapshot_id"] == published["snapshot_id"], reloaded
         for optimize in (False, True):
@@ -179,7 +183,9 @@ def check_region_static_proof(executable, root):
 
 
 def check_region_symbolic_proof(executable, root):
-    with server(executable, root / "managed-symbolic-author") as client:
+    # The author and import blocks share the suite catalog; the proofs reused
+    # by the repeated verifies belong to the same workspaces.
+    with server(executable, root) as client:
         for variant, options, status in (
             ("symbolic_good", {"input_range": (4, 7)}, "VERIFIED"),
             ("symbolic_weak", {"input_range": (3, 7)}, "REJECTED"),
@@ -222,7 +228,7 @@ def check_region_symbolic_proof(executable, root):
             assert rejected["code"] == "VerificationFailed", rejected
             assert rejected["verification"]["failures"] == failures, rejected
 
-    with server(executable, root / "managed-symbolic-import") as client:
+    with server(executable, root) as client:
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
         for optimize in (False, True):
@@ -244,7 +250,9 @@ def _solver_calls():
 def check_region_checked_transfer(executable, root):
     maximum = 2**63 - 1
     accepted = []
-    with server(executable, root / "managed-transfer-author") as client:
+    # The author block shares the suite catalog; its transfer publications use
+    # package names unique across the suite, so no version keys are needed.
+    with server(executable, root) as client:
         for variant, options, status in (
             ("transfer_exact", {"input_range": (1, 3)}, "VERIFIED"),
             ("transfer_overflow", {"input_range": (1, 2), "opening_credit": maximum - 1}, "REJECTED"),
@@ -305,7 +313,11 @@ def check_region_checked_transfer(executable, root):
             assert rejected["code"] == "VerificationFailed", rejected
             assert rejected["verification"]["failures"] == [failure], rejected
 
-    with server(executable, root / "managed-transfer-import") as client:
+    # The import block counts solver calls during each build: the first
+    # (unoptimized) build must re-verify the imported proofs, so it needs a
+    # catalog without receipts for these obligations. It shares the proof-free
+    # reload catalog with the other proof-free import blocks.
+    with server(executable, root / "reload") as client:
         for variant, proof_count, published in accepted:
             imported = client.call("import_package", {"path": published["package_path"]})
             assert imported["snapshot_id"] == published["snapshot_id"], imported

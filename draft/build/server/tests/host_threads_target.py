@@ -107,7 +107,9 @@ def check_host_threads(client, directory, executable):
     assert "requires its exact registered Linux x86-64 declaration" in forged["message"], forged
     committed = client.call("commit_workspace", scope(edited))
     compiler = os.environ.get("LLMLANG_REAL_RUSTC", "rustc")
-    with server(executable, directory / "threads-import") as fresh:
+    # The import blocks share the suite state directory; importing the
+    # just-committed snapshots again is idempotent there.
+    with server(executable, directory / "state") as fresh:
         for snapshot in (primitives, committed):
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"]

@@ -1,7 +1,16 @@
 """Exercise llmlang-server through MCP Streamable HTTP.
 
-Run with the built server executable as the first argument. The server process
-inherits the verifier and compiler tool paths from the test environment.
+Run with the built server executable as the first argument. Every session
+attaches to a detached daemon that the suite manages for its state directory,
+and the suite stops those daemons when it ends. The blocks share one suite
+catalog: a daemon serves one state directory, so blocks run against the same
+daemon when they share a catalog and every session for that directory reuses
+it. Isolated catalogs remain only where a block genuinely needs a different
+daemon argument tuple or a catalog with different contents (the persisted
+restart catalog on the json store, the proof-free reload catalog, the seeded
+unproved-build and json-store catalogs, the solver-recovery, solver-free, and
+wrapped-compiler catalogs). The server process inherits
+the verifier and compiler tool paths from the test environment.
 """
 
 import argparse
@@ -16,13 +25,19 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
-from mcp_client import DEFAULT_TIMEOUT, RpcError, connect_http
+from mcp_client import DEFAULT_TIMEOUT, RpcError, connect_http, ensure_daemon, read_endpoint
 from mcp_test_daemon import daemon
 import run_timing
+
+if __name__ == "__main__":
+    # The target modules import this file by name. Reuse the running script
+    # module so every block shares one suite daemon registry.
+    sys.modules.setdefault("mcp_e2e", sys.modules[__name__])
 
 
 class TestSession:
@@ -45,10 +60,98 @@ class TestSession:
             return json.loads(result["content"][0]["text"])
 
 
+SUITE_DAEMONS = {}
+DAEMON_STOP_TIMEOUT = 10.0
+
+
+def suite_daemon(executable, state_dir, state_store="memory"):
+    """Ensure a suite-owned daemon serves the state directory and connect to it.
+
+    The suite registry keys detached daemons by resolved state directory.
+    Every session for that directory reuses one daemon through ensure_daemon,
+    and the suite terminates all registered daemons when it finishes. A block
+    that must observe a different daemon argument tuple (a different state
+    store, a broken solver in the environment, a wrapped compiler) or a
+    catalog with different contents keeps its own state directory and
+    therefore its own registered daemon.
+    """
+    key = str(Path(state_dir).resolve())
+    registered = SUITE_DAEMONS.get(key)
+    assert registered is None or registered["store"] == state_store, (
+        key, registered and registered["store"], state_store)
+    url, token = ensure_daemon(state_dir, executable, args=("--state-store", state_store))
+    endpoint = read_endpoint(state_dir)
+    SUITE_DAEMONS[key] = {
+        "path": Path(state_dir), "pid": endpoint["pid"], "store": state_store,
+    }
+    return url, token
+
+
+def stop_daemon(entry, timeout=DAEMON_STOP_TIMEOUT):
+    """Terminate one suite daemon gracefully and confirm its endpoint removal."""
+    path, pid = entry["path"], entry["pid"]
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not (path / "endpoint").exists():
+            break
+        time.sleep(0.05)
+    else:
+        os.kill(pid, signal.SIGKILL)
+        raise AssertionError(f"Daemon {pid} kept its endpoint file in {path} for over {timeout}s")
+    while time.monotonic() < deadline:
+        try:
+            done, _ = os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            return  # Not a child of this process; nothing left to reap.
+        if done == pid:
+            return
+        time.sleep(0.05)
+    os.kill(pid, signal.SIGKILL)
+    try:
+        os.waitpid(pid, 0)
+    except ChildProcessError:
+        return
+    raise AssertionError(f"Daemon {pid} in {path} ignored SIGTERM for over {timeout}s")
+
+
+def stop_suite_daemon(state_dir):
+    """Stop one registered suite daemon early and forget it.
+
+    Blocks that must restart their daemon (persisted-verification history)
+    stop the suite-owned process before starting a replacement; the
+    replacement manages its own lifetime.
+    """
+    entry = SUITE_DAEMONS.pop(str(Path(state_dir).resolve()), None)
+    if entry is not None:
+        stop_daemon(entry)
+
+
+def shutdown_suite_daemons():
+    """Stop every daemon the suite started; report without masking failures."""
+    failures = []
+    for key, entry in SUITE_DAEMONS.items():
+        try:
+            stop_daemon(entry)
+        except (AssertionError, OSError) as error:
+            failures.append(f"{key}: {error}")
+    SUITE_DAEMONS.clear()
+    if not failures:
+        return
+    message = "Suite daemon shutdown failures:\n" + "\n".join(failures)
+    if sys.exc_info()[0] is not None:
+        print(f"mcp_e2e: {message}", file=sys.stderr)
+    else:
+        raise AssertionError(message)
+
+
 @contextmanager
 def server(executable, state_dir, *, state_store="memory", timeout=DEFAULT_TIMEOUT):
-    args = ["--state-store", state_store, "--state-dir", state_dir]
-    with daemon(executable, *args) as (url, token), connect_http(url, token=token, timeout=timeout) as client:
+    url, token = suite_daemon(executable, state_dir, state_store)
+    with connect_http(url, token=token, timeout=timeout) as client:
         assert {"tools", "resources"} <= client.server["capabilities"].keys(), client.server
         assert client.request("ping") == {}
         yield TestSession(client)
@@ -56,6 +159,18 @@ def server(executable, state_dir, *, state_store="memory", timeout=DEFAULT_TIMEO
 
 def local(name):
     return {"local": name}
+
+
+def unique_version(base, block_key):
+    """Deterministic publication version for blocks that share one catalog.
+
+    commit_workspace renames a package into packages/<name>/<version> and
+    rejects an existing directory even when the snapshot is identical, so two
+    blocks publishing the same package name into one shared catalog must not
+    reuse a version. The deterministic block-key suffix keeps every
+    publication unique without reordering blocks.
+    """
+    return f"{base}-{block_key}"
 
 
 SIGNATURE = "() -> I64"
@@ -866,7 +981,13 @@ def check_committed_library(client, executable, root):
         payload = ["llmlang-verification-run/v2", run["obligationHash"], run["status"],
                    run["toolchainDigest"], run["checkedAt"]]
         assert run["runId"] == hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
-    with server(executable, root / "reloaded") as fresh:
+    # The reload catalog must be proof-free: importing the package reports
+    # "unchecked" and the first verification of the imported workspace reports
+    # no reused checks only in a catalog that has not verified these
+    # obligations before, so this block shares the reload catalog with the
+    # other proof-free import blocks instead of the suite catalog that
+    # committed the package.
+    with server(executable, root / "reload") as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         assert loaded["verification_status"] == "unchecked"
@@ -927,7 +1048,12 @@ def check_total_scalar(client, executable, root):
     assert proof["status"] == "VERIFIED" and len(proof["checks"]) == 1, proof
     assert all(row["body"] == row["refinement"] == "verified" for row in proof["checks"]), proof
     committed = client.call("commit_workspace", scope(edited))
-    with server(executable, root / "total-scalar-fresh") as fresh:
+    # The consumer catalog must be proof-free: importing the just-committed
+    # provider reports "unchecked" only where the suite catalog has no
+    # verification history for it, so this block shares the reload catalog
+    # with the other proof-free import blocks. Its own publication (absolute)
+    # shares obligations with no other reload block.
+    with server(executable, root / "reload") as fresh:
         loaded = fresh.call("import_package", {"path": committed["package_path"]})
         assert loaded["verification_status"] == "unchecked", loaded
         caller = fresh.call("create_package", {"name": "absolute", "language_version": "2.5.8.1.1"})
@@ -1181,25 +1307,12 @@ fn main() {{
     assert (unsigned["source_type"], unsigned["target"], unsigned["observed_value"]) == ("I8", "U32", -1), unsigned
     assert [row["required_contract_hash"] for row in weak["caller_requirements"]] == [ids["weak"]]
 
-    # A structurally valid snapshot can be available without a successful commit proof.
-    # Seed the exact snapshot in a separate catalog to exercise the compiler boundary.
+    # A structurally valid snapshot can be available without a successful commit
+    # proof. Return the unproved program; check_unproved_builds seeds it into
+    # one synthetic catalog together with the other unproved programs and
+    # exercises the compiler boundary there.
     stored = json.loads((state / "state.json").read_bytes())
-    program = stored["workspaces"][workspace["workspace_id"]]["program"]
-    identity = hashlib.sha256(json.dumps(
-        ["llmlang-server-snapshot/v1", program], ensure_ascii=False, separators=(",", ":"),
-    ).encode()).hexdigest()
-    unchecked = root / "unchecked-narrowing"
-    unchecked.mkdir(mode=0o700)
-    (unchecked / "state.json").write_text(json.dumps({
-        "sequence": 0, "snapshots": {identity: program}, "workspaces": {},
-    }))
-    with server(executable, unchecked, state_store="json") as fresh:
-        error = fresh.call("build_package", {
-            "snapshot_id": identity, "target": "linux-x86_64",
-        }, succeeds=False)
-        assert error["code"] == "VerificationFailed", error
-        assert error["verification"]["report"]["report"]["status"] == "REJECTED", error
-    assert not list((unchecked / "artifacts").iterdir())
+    return stored["workspaces"][workspace["workspace_id"]]["program"]
 
 
 def check_float_bitcasts(client):
@@ -1584,7 +1697,7 @@ fn main() {
     assert "F80 literal overflows" in rejected["message"], rejected
 
 
-def check_f80_integer(client, executable, root, state, proof_cache=None):
+def check_f80_integer(client, state):
     workspace = client.call("create_package", {"name": "integral", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1628,7 +1741,7 @@ def check_f80_integer(client, executable, root, state, proof_cache=None):
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "integral", operations))
     committed = client.call("commit_workspace", scope(applied))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
-    harness = root / "f80-integer.rs"
+    harness = state / "f80-integer.rs"
     imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
                for name, symbol in built["exports"].items()]
     harness.write_text("\n".join(imports) + """
@@ -1645,7 +1758,7 @@ fn main() {
     assert_eq!(runtime(infinite()), None);
 }
 """)
-    program = root / "f80-integer"
+    program = state / "f80-integer"
     subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
                     f"llmlang_native={built['artifact']}", "-o", program, harness], check=True, timeout=30)
     subprocess.run([program], check=True, timeout=10)
@@ -1682,21 +1795,44 @@ fn main() {
     assert failure["kind"] == "callee-precondition", failure
     assert failure["evidence"]["predicate"] == "fits_i8(value)", failure
 
+    # Return the unproved program; check_unproved_builds seeds it into one
+    # synthetic catalog with the other unproved programs.
     stored = json.loads((state / "state.json").read_bytes())
-    unproved = stored["workspaces"][workspace_id]["program"]
-    identity = hashlib.sha256(json.dumps(
-        ["llmlang-server-snapshot/v1", unproved], ensure_ascii=False, separators=(",", ":"),
-    ).encode()).hexdigest()
-    stored["snapshots"][identity] = unproved
+    return stored["workspaces"][workspace_id]["program"]
+
+
+def check_unproved_builds(executable, root, state, programs, proof_cache=None):
+    """Build structurally valid but unproved snapshots in one seeded catalog.
+
+    The json suite catalog holds committed proofs, so the unproved programs
+    are seeded into a synthetic state directory: the json suite catalog's
+    snapshots (dependency packages included) plus the unproved programs,
+    without any workspaces. The catalog must be a json store: the suite hands
+    the seeded state.json to the server on disk. One daemon serves every
+    seeded snapshot: each build must refuse the snapshot for its failed
+    verification and must not leave artifacts behind.
+    """
+    stored = json.loads((state / "state.json").read_bytes())
     stored["workspaces"] = {}
-    unchecked = root / "unchecked-f80-integer"
+    identities = []
+    for program in programs:
+        identity = hashlib.sha256(json.dumps(
+            ["llmlang-server-snapshot/v1", program], ensure_ascii=False, separators=(",", ":"),
+        ).encode()).hexdigest()
+        stored["snapshots"][identity] = program
+        identities.append(identity)
+    unchecked = root / "unchecked-builds"
     unchecked.mkdir(mode=0o700)
     (unchecked / "state.json").write_text(json.dumps(stored))
     if proof_cache is not None and proof_cache.is_dir():
         copytree(proof_cache, unchecked / "proof-cache")
     with server(executable, unchecked, state_store="json", timeout=360) as fresh:
-        error = fresh.call("build_package", {"snapshot_id": identity, "target": "linux-x86_64"}, succeeds=False)
-        assert error["code"] == "VerificationFailed", error
+        for identity in identities:
+            error = fresh.call("build_package", {
+                "snapshot_id": identity, "target": "linux-x86_64",
+            }, succeeds=False)
+            assert error["code"] == "VerificationFailed", error
+            assert error["verification"]["report"]["report"]["status"] == "REJECTED", error
     assert not list((unchecked / "artifacts").iterdir())
 
 
@@ -1911,6 +2047,12 @@ def check_persisted_verification(executable, state, tools):
         preview = client.call("verify_workspace", scope(applied))["report"]["report"]
         assert preview["status"] == "REJECTED", preview
 
+    # The restart is the point of this block: the verification history must
+    # survive a daemon restart on the json store. Stop the suite-owned daemon
+    # first so the restarted process serves the directory alone; the restarted
+    # daemon terminates itself when the block ends and is not suite-managed.
+    stop_suite_daemon(state)
+
     args = ["--state-store", "json", "--state-dir", state]
     with daemon(executable, *args) as (url, token):
         with connect_http(url, token=token) as connected:
@@ -2005,7 +2147,7 @@ def check_published_spg_inspection(client):
 def exercise(executable, root):
     with server(executable, root / "spg-inspection") as client:
         run_timing.scenario(check_published_spg_inspection, client)
-    state = root / "author"
+    state = root
     with server(executable, state) as client:
         run_timing.scenario(check_documentation, client)
         run_timing.scenario(check_program_contracts, client, state)
@@ -2121,17 +2263,23 @@ def exercise(executable, root):
 
     run_timing.scenario(check_persisted_verification, executable, root / "persisted", tools)
 
-    narrowing_state = root / "narrowing-state"
-    with server(executable, root / "source-state") as client:
+    json_suite = root / "json-suite"
+    with server(executable, state) as client:
         run_timing.scenario(check_scalar_source, client)
         run_timing.scenario(check_total_scalar, client, executable, root)
         run_timing.scenario(check_checked_arithmetic_option, client)
         from generic_checked_arithmetic import check_generic_checked_arithmetic
         run_timing.scenario(check_generic_checked_arithmetic, client)
-    with server(executable, narrowing_state, state_store="json") as client:
-        run_timing.scenario(check_integer_narrowing, client, root, narrowing_state, executable)
+    # The narrowing and f80-integer blocks read the catalog's state.json from
+    # disk to recover their unproved programs, so they share the json store
+    # catalog. Every other shared suite catalog keeps the default memory
+    # store: a shared catalog is valid while its blocks run through one
+    # long-lived daemon, and the memory store covers that.
+    with server(executable, json_suite, state_store="json") as client:
+        narrowing_seed = run_timing.scenario(
+            check_integer_narrowing, client, root, json_suite, executable)
 
-    with server(executable, root / "constructors-state") as client:
+    with server(executable, state) as client:
         run_timing.scenario(check_parameterized_constructors, client)
 
     from solver_recovery_target import check_floating_solver_recovery
@@ -2199,7 +2347,7 @@ def exercise(executable, root):
         if proof_cache.is_dir():
             copytree(proof_cache, integer_state / "proof-cache")
         with server(executable, integer_state, state_store="json", timeout=360) as integer_client:
-            run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state, proof_cache)
+            f80_seed = run_timing.scenario(check_f80_integer, integer_client, integer_state)
         run_timing.scenario(check_function_targets, client)
         run_timing.scenario(check_callable_effects, client, executable, root)
         run_timing.scenario(check_structure_declarations, client, executable, root)
@@ -2266,7 +2414,7 @@ def exercise(executable, root):
     run_timing.scenario(check_shared_errno, executable, root)
 
     from libc_errno_origins_target import check_libc_errno_origins
-    with server(executable, root / "libc-errno-origins") as client:
+    with server(executable, state) as client:
         run_timing.scenario(check_libc_errno_origins, client, root)
 
     from blocking_offload_target import check_blocking_offload
@@ -2303,6 +2451,9 @@ def exercise(executable, root):
     from constants_target import check_constants
     for edition in ("1.5.7.0.0", "2.5.8.1.1"):
         run_timing.scenario(check_constants, executable, root, edition)
+
+    run_timing.scenario(check_unproved_builds, executable, root, integer_state,
+                        (narrowing_seed, f80_seed), proof_cache)
 
     print("MCP editing, verification, publication, and compilation checks passed")
 
@@ -2378,7 +2529,10 @@ def check_callable_effects(client, executable, root):
     committed = client.call("commit_workspace", scope(second))
     package = Path(committed["package_path"])
     before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
-    with server(executable, root / "effects-import") as fresh:
+    # The fresh-import blocks below share the suite catalog: importing a
+    # just-published package again is idempotent there, and the read-only
+    # package-bytes assertions are unaffected by the other catalog contents.
+    with server(executable, root) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"], loaded
         uri = f"llmlang://snapshot/{loaded['snapshot_id']}/object"
@@ -2572,7 +2726,7 @@ def check_structure_declarations(client, executable, root):
          "expected_implementation": None},
     ]))
     external = client.call("commit_workspace", scope(edits))
-    with server(executable, root / "records-import") as fresh:
+    with server(executable, root) as fresh:
         for commit, pin in [(committed, ids["pair"]), (published, new_pin)]:
             path = Path(commit["package_path"])
             loaded = fresh.call("import_package", {"path": str(path)})
@@ -2694,7 +2848,7 @@ def check_state_contracts(client, executable, root):
     assert compatibility["status"] == "VERIFIED", compatibility
     assert int(compatibility["witness"][0]["value"]) >= 0, compatibility
     committed = client.call("commit_workspace", scope(good))
-    with server(executable, root / "state-contract-import") as fresh:
+    with server(executable, root) as fresh:
         imported = fresh.call("import_package", {"path": committed["package_path"]})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         uri = f"llmlang://snapshot/{imported['snapshot_id']}/object"
@@ -2809,7 +2963,7 @@ def check_state_contracts(client, executable, root):
             else:
                 assert evidence["status"] == "VERIFIED", evidence
                 proven = fresh.call("commit_workspace", scope(candidate))
-                with server(executable, root / "state-constructor-import") as builder:
+                with server(executable, root) as builder:
                     restored = builder.call("import_package", {"path": proven["package_path"]})
                     assert restored["snapshot_id"] == proven["snapshot_id"], restored
                     for optimize in (False, True):
@@ -2989,7 +3143,7 @@ def check_native_records(client, executable, root):
         assert message in rejected["message"], rejected
 
     committed = client.call("commit_workspace", scope(applied))
-    with server(executable, root / "native-records-import") as fresh:
+    with server(executable, root) as fresh:
         imported = fresh.call("import_package", {"path": committed["package_path"]})
         assert imported["snapshot_id"] == committed["snapshot_id"]
         source = root / "record-harness.rs"
@@ -3108,7 +3262,7 @@ def check_c_exports(client, executable, root):
     committed = client.call("commit_workspace", scope(applied))
     package = Path(committed["package_path"])
     before = {path.name: path.read_bytes() for path in package.iterdir() if path.is_file()}
-    with server(executable, root / "c-interface-import") as fresh:
+    with server(executable, root) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         for optimize in (False, True):
@@ -3262,7 +3416,7 @@ def check_c_aggregate_exports(client, executable, root):
     ids = applied["identities"]
     mix_tag = f"llmlang_record_{ids['mixed']}"
     packet_tag = f"llmlang_record_{ids['packet']}"
-    with server(executable, root / "c-records-import") as fresh:
+    with server(executable, root) as fresh:
         loaded = fresh.call("import_package", {"path": str(package)})
         assert loaded["snapshot_id"] == committed["snapshot_id"]
         for optimized in (False, True):
@@ -3336,8 +3490,12 @@ def main():
     parser.add_argument("executable", type=Path)
     args = parser.parse_args()
     with run_timing.run("mcp-e2e"), tempfile.TemporaryDirectory(prefix="llmlang-mcp-e2e-") as directory:
-        root = Path(directory)
-        exercise(args.executable.resolve(), root)
+        root = Path(directory) / "suite"
+        root.mkdir(mode=0o700)
+        try:
+            exercise(args.executable.resolve(), root)
+        finally:
+            shutdown_suite_daemons()
 
 
 if __name__ == "__main__":

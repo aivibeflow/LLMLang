@@ -143,5 +143,6 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
 
 An idle session expires after one hour and a lost session answers HTTP 404;
 initialize a fresh one. [Client CLI and API](../build/server/README.md#python-mcp-client)
-documents the full CLI surface, the `--timeout` default, and the stdio
-bridge.
+documents the full CLI surface, the `--timeout` default, the stdio bridge,
+and the `--state-dir` daemon manager that starts or reuses the daemon for
+a state directory.

@@ -31,7 +31,8 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         "op": "bind_structure", "name": structure, "structure": local("descriptor"),
         "expected_structure": None,
     }
-    with server(executable, root / "structure-cleanup-author") as client:
+    # The author and import blocks share the suite catalog.
+    with server(executable, root) as client:
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         workspace_id = workspace["workspace_id"]
         denied = client.call("apply_change_set", apply_request(workspace_id, 0, "copyable", [
@@ -110,7 +111,6 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         ])
         edited = client.call("apply_change_set", apply_request(workspace_id, 0, "release", operations))
         snapshot = client.call("commit_workspace", scope(edited))
-    with server(executable, root / "structure-cleanup-import") as client:
         restored = client.call("import_package", {"path": snapshot["package_path"]})
         for optimize in (False, True):
             built = client.call("build_package", {
@@ -153,7 +153,8 @@ int take_trace(int unused)
     part = f"{package}.Part"
     owner = f"{package}.Owner"
     part_type = {"struct_impl_hash": local("part")}
-    with server(executable, root / "parent-cleanup-author") as client:
+    # The author and import blocks share the suite catalog.
+    with server(executable, root) as client:
         workspace = client.call("create_package", {"name": package, "language_version": "2.5.8.1.1"})
         edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "cleanup", [
             version("1"), PLAIN,
@@ -211,13 +212,12 @@ int take_trace(int unused)
         ]))
         snapshot = client.call("commit_workspace", scope(edited))
 
-    with server(executable, root / "parent-cleanup-import") as fresh:
-        restored = fresh.call("import_package", {"path": snapshot["package_path"]})
+        restored = client.call("import_package", {"path": snapshot["package_path"]})
         assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
         for optimize in (False, True):
             level = 3 if optimize else 0
             with run_timing.step("scenario", f"parent-cleanup/build O{level}"):
-                built = fresh.call("build_package", {
+                built = client.call("build_package", {
                     "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
                     "native_archives": {file_digest(archive): str(archive)},
                 })

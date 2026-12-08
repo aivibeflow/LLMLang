@@ -45,7 +45,10 @@ def check_pthread_policies(executable, root):
          "publish_output"),
         ("wrong-join-denial", declarations(denial="{ total_scalar({ return 3i32; }) }"), "join_claim_denial"),
     )
-    with server(executable, root / "pthread-policy") as client:
+    # The policy probes share the suite catalog: the scalar-policies
+    # publication has a suite-unique name, and the three negative probes
+    # refuse their commits by design, so nothing is published for them.
+    with server(executable, root) as client:
         for name, rules, mutant in candidates:
             workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [

@@ -232,7 +232,9 @@ def check_atomics(client, directory, capture, executable):
     selected = json.loads((package / "manifest.json").read_text())
     assert selected["dependencies"] == {"builtin": primitives["version"]}
     compiler = os.environ["LLMLANG_REAL_RUSTC"]
-    with server(executable, directory / "atomic-import") as fresh:
+    # The import block shares the suite state directory; importing the
+    # just-committed snapshots again is idempotent there.
+    with server(executable, directory / "state") as fresh:
         builtin = fresh.call("import_package", {"path": primitives["package_path"]})
         assert builtin["snapshot_id"] == primitives["snapshot_id"]
         loaded = fresh.call("import_package", {"path": str(package)})

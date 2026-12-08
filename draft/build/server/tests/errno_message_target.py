@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 
 from libc_errno_message import ERRNO_MESSAGE_BODY, ERRNO_MESSAGE_CONTRACT, errno_message_declarations
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, scope, server, shutdown_suite_daemons
 from run_timing import run, scenario
 
 
@@ -79,5 +79,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work, run("errno-message-proof"):
         root = Path(work)
-        with server(args.server.resolve(), root / "state") as client:
-            scenario(check_errno_message, client)
+        try:
+            with server(args.server.resolve(), root / "state") as client:
+                scenario(check_errno_message, client)
+        finally:
+            shutdown_suite_daemons()

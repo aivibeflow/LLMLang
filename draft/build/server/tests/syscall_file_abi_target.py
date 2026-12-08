@@ -42,9 +42,12 @@ BODY = """{
 }"""
 
 
-def check_syscall_file_abi(executable, root, edition="2.5.8.1.1", packages=PACKAGES):
+def check_syscall_file_abi(executable, root, state, edition="2.5.8.1.1", packages=PACKAGES):
     dependencies = ("builtin", "syscalls", "stdlib")
-    with server(executable, root / "syscall-file-abi") as client:
+    # The author and reload blocks share the run's state directory: the
+    # reload import of the just-committed snapshot is idempotent there, and
+    # the snapshot equality assert compares content hashes, not catalogs.
+    with server(executable, state) as client:
         operations = [
             {"op": "set_version", "version": "1", "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
@@ -68,7 +71,7 @@ def check_syscall_file_abi(executable, root, edition="2.5.8.1.1", packages=PACKA
     payload = b"\x00A\xffB\nC"
     with open(path, "wb") as target:
         target.write(payload)
-    with server(executable, root / "syscall-file-abi-reload") as client:
+    with server(executable, state) as client:
         for name in dependencies:
             client.call("import_package", {"path": str(packages / name)})
         reloaded = client.call("import_package", {"path": snapshot["package_path"]})

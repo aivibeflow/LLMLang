@@ -4,8 +4,8 @@ mod http;
 use llmlang_server::{Server, ServerError, StateStore};
 use serde_json::{json, Map, Value};
 use std::env;
+use std::ffi::OsString;
 use std::fs::Permissions;
-use std::io::{self, BufRead, Write};
 use std::net::SocketAddr;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
@@ -17,15 +17,18 @@ const USAGE: &str = "Usage: llmlang-server [--state-dir PATH]
   --state-store STORE          memory (default), json, or sqlite (env: LLMLANG_STATE_STORE)
   --state-dir PATH             Required for json and sqlite, optional for memory
   --daemon [--listen IP:PORT]   Serve MCP at /mcp and the SPG inspector at /spg (default 127.0.0.1:8765)
-  --stdio                     Serve MCP over stdin/stdout (compatibility default)
-  --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state";
+  --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state
 
+Exactly one mode flag is required: --daemon serves MCP over HTTP, while the
+--migrate-vN-copy flags migrate an offline copy of the state and exit.";
+
+#[derive(Debug)]
 enum Mode {
     Daemon,
-    Stdio,
     Migrate(u8),
 }
 
+#[derive(Debug)]
 struct Options {
     state_dir: Option<PathBuf>,
     state_store: StateStore,
@@ -35,11 +38,15 @@ struct Options {
 
 impl Options {
     fn parse() -> Result<Option<Self>, String> {
+        Self::parse_from(env::args_os().skip(1))
+    }
+
+    fn parse_from(args: impl IntoIterator<Item = OsString>) -> Result<Option<Self>, String> {
+        let mut args = args.into_iter();
         let mut state_dir = None;
         let mut state_store = None;
         let mut mode = None;
         let mut listen = None;
-        let mut args = env::args_os().skip(1);
         while let Some(flag) = args.next() {
             match flag.to_str() {
                 Some("--help" | "-h") => return Ok(None),
@@ -51,7 +58,6 @@ impl Options {
                     state_store = Some(parse_state_store(value.to_str())?);
                 }
                 Some("--daemon") if mode.is_none() => mode = Some(Mode::Daemon),
-                Some("--stdio") if mode.is_none() => mode = Some(Mode::Stdio),
                 Some("--listen") if listen.is_none() => {
                     listen = Some(
                         args.next()
@@ -88,10 +94,12 @@ impl Options {
         if state_store != StateStore::Memory && state_dir.is_none() {
             return Err("--state-dir is required for json and sqlite".into());
         }
+        let mode =
+            mode.ok_or("no mode selected: pass --daemon (HTTP transport) or --migrate-vN-copy")?;
         Ok(Some(Self {
             state_dir,
             state_store,
-            mode: mode.unwrap_or(Mode::Stdio),
+            mode,
             listen,
         }))
     }
@@ -912,33 +920,16 @@ fn run(options: Options) -> Result<(), String> {
     };
     let server = Server::open_with_store(state_dir, options.state_store)
         .map_err(|error| format!("{}: {}", error.code, error.message))?;
-    let mut adapter = Adapter {
+    let adapter = Adapter {
         server,
         tools: tools(),
     };
-    if let Mode::Daemon = options.mode {
-        return http::serve(
-            adapter,
-            options.listen.unwrap_or(([127, 0, 0, 1], 8765).into()),
-        );
-    }
-    let mut session = Session::default();
-    let mut stdout = io::stdout().lock();
-    for line in io::stdin().lock().split(b'\n') {
-        let line = line.map_err(|error| error.to_string())?;
-        let reply = match parse_message(&line) {
-            Ok(message) => adapter.request(&mut session, message),
-            Err(error) => Some(error),
-        };
-        if let Some(reply) = reply {
-            serde_json::to_writer(&mut stdout, &reply).map_err(|error| error.to_string())?;
-            stdout
-                .write_all(b"\n")
-                .and_then(|()| stdout.flush())
-                .map_err(|error| error.to_string())?;
-        }
-    }
-    Ok(())
+    http::serve(
+        adapter,
+        options.listen.unwrap_or(([127, 0, 0, 1], 8765).into()),
+        state_dir,
+        options.state_store,
+    )
 }
 
 fn main() -> ExitCode {
@@ -957,6 +948,89 @@ fn main() -> ExitCode {
         Err(error) => {
             eprintln!("llmlang-server: {error}\n{USAGE}");
             ExitCode::from(2)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn options(args: &[&str]) -> Result<Option<Options>, String> {
+        Options::parse_from(args.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn bare_invocation_is_rejected() {
+        let error = options(&[]).unwrap_err();
+        assert!(
+            error.contains("no mode selected: pass --daemon (HTTP transport) or --migrate-vN-copy"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn stdio_flag_is_unknown() {
+        let error = options(&["--stdio", "--state-dir", "state"]).unwrap_err();
+        assert!(error.contains("unexpected argument --stdio"), "{error}");
+    }
+
+    #[test]
+    fn listen_requires_daemon() {
+        let error = options(&["--state-dir", "state", "--listen", "127.0.0.1:9000"]).unwrap_err();
+        assert!(error.contains("--listen requires --daemon"), "{error}");
+    }
+
+    #[test]
+    fn daemon_defaults_to_the_memory_store_without_a_state_dir() {
+        let parsed = options(&["--daemon"]).unwrap().unwrap();
+        assert!(matches!(parsed.mode, Mode::Daemon));
+        assert_eq!(parsed.state_dir, None);
+        assert_eq!(parsed.state_store, StateStore::Memory);
+    }
+
+    #[test]
+    fn daemon_mode_parses_without_listen_address() {
+        let parsed = options(&["--daemon", "--state-dir", "state"])
+            .unwrap()
+            .unwrap();
+        assert!(matches!(parsed.mode, Mode::Daemon));
+        assert_eq!(parsed.listen, None);
+    }
+
+    #[test]
+    fn daemon_mode_parses_listen_address() {
+        let parsed = options(&[
+            "--state-dir",
+            "state",
+            "--daemon",
+            "--listen",
+            "127.0.0.1:9000",
+        ])
+        .unwrap()
+        .unwrap();
+        assert!(matches!(parsed.mode, Mode::Daemon));
+        assert_eq!(
+            parsed.listen,
+            Some(SocketAddr::from(([127, 0, 0, 1], 9000)))
+        );
+    }
+
+    #[test]
+    fn migrate_modes_parse() {
+        for (flag, format) in [
+            ("--migrate-v6-copy", 6u8),
+            ("--migrate-v7-copy", 7),
+            ("--migrate-v8-copy", 8),
+            ("--migrate-v9-copy", 9),
+            ("--migrate-v10-copy", 10),
+            ("--migrate-v11-copy", 11),
+        ] {
+            let parsed = options(&[flag, "--state-dir", "state"]).unwrap().unwrap();
+            assert!(
+                matches!(parsed.mode, Mode::Migrate(actual) if actual == format),
+                "{flag}"
+            );
         }
     }
 }

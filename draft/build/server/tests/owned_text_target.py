@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from libc_fixtures import publish_package
-from mcp_e2e import apply_request, scope, server
+from mcp_e2e import apply_request, scope, server, shutdown_suite_daemons
 from run_timing import run, scenario
 from decimal_package import stdlib_decimal_declarations
 from stdlib_io_packages import APPEND_TEXT_BODY, OWN_TEXT_BODY, PUSH_CHAR_BODY, copy_bytes_declarations, text_declarations
@@ -52,5 +52,8 @@ if __name__ == "__main__":
     arguments = parser.parse_args()
     with tempfile.TemporaryDirectory() as work, run("owned-text-verification"):
         root = Path(work)
-        with server(arguments.server.resolve(), root / "state") as client:
-            scenario(check_owned_text, client)
+        try:
+            with server(arguments.server.resolve(), root / "state") as client:
+                scenario(check_owned_text, client)
+        finally:
+            shutdown_suite_daemons()

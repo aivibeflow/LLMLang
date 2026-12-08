@@ -9,12 +9,15 @@ from run_timing import step
 
 
 def check_record_layout_size(executable, root):
+    # The author loop and the build block share the suite catalog. The size-5
+    # author commit is rejected, so only the size-8 run publishes the package
+    # and the versions cannot collide.
     owner = "record_layout_size"
     record = f"{owner}.Padded"
     fields = [{"name": "first", "type": "U8"}, {"name": "second", "type": "U32"}]
     query = f"{{ return size_of::<record::{owner}::Padded>(); }}"
     for size in (5, 8):
-        with server(executable, root / f"layout-size-author-{size}") as client:
+        with server(executable, root) as client:
             workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "record", [
                 version("1"), PLAIN,
@@ -35,7 +38,7 @@ def check_record_layout_size(executable, root):
             else:
                 assert report["status"] == "VERIFIED", report
                 package = client.call("commit_workspace", scope(candidate))
-    with server(executable, root / "layout-size-build") as client:
+    with server(executable, root) as client:
         loaded = client.call("import_package", {"path": package["package_path"]})
         build = client.call("build_package", {
             "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",

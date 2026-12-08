@@ -29,7 +29,8 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
     return callback ? callback(left, right) + 1 : -2;
 }
 """)
-    with server(executable, root / "c-callback-author") as client:
+    # The author and fresh-import blocks share the suite catalog.
+    with server(executable, root) as client:
         workspace = client.call("create_package", {"name": "callback_abi", "language_version": EDITION})
         workspace_id = workspace["workspace_id"]
         definitions = [VERSION, PLAIN]
@@ -100,11 +101,10 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
         assert {row["primitive"] for row in verification["primitive_boundaries"]} == {"c_import", "unsafe_source"}
         snapshot = client.call("commit_workspace", scope(updated))
         check_arity_rejected(client)
-    with server(executable, root / "c-callback-fresh") as fresh:
-        loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
+        loaded = client.call("import_package", {"path": snapshot["package_path"]})
         assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
-            output = fresh.call("build_package", {
+            output = client.call("build_package", {
                 "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
                 "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
             })

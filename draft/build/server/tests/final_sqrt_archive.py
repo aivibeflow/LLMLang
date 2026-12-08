@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 import f80_copysign_archive as archive
-from mcp_e2e import server
+from mcp_e2e import server, stop_suite_daemon
 
 
 COHORTS = {
@@ -57,7 +57,8 @@ def exercise(revision, executable, source):
         print(f"v{COHORTS[revision]} {revision}: hydrated authenticated input and shared aliases")
         return
     with TemporaryDirectory(prefix="llmlang-ieee-sqrt-archive-") as directory:
-        path = Path(directory)
+        path = Path(directory) / "state"
+        path.mkdir(mode=0o700)
         state_file = path / "state.json"
         (path / "packages").mkdir()
         state_file.write_text(json.dumps({
@@ -82,8 +83,11 @@ def exercise(revision, executable, source):
                 assert bodies[first] == source[kind] and bindings[first] != before[first], (revision, kind)
             else:
                 assert bodies[first] == archive.exports(libm)[first], (revision, kind)
-        with server(executable, path, state_store="json") as client:
-            built = client.call("build_package", {"snapshot_id": ids[libm_id], "target": "linux-x86_64"})
+        try:
+            with server(executable, path, state_store="json") as client:
+                built = client.call("build_package", {"snapshot_id": ids[libm_id], "target": "linux-x86_64"})
+        finally:
+            stop_suite_daemon(path)
         assert Path(built["artifact"]).is_file(), built
         assert set(built["exports"]) == alias_names, built
         for arity_name, c_name in aliases.values():

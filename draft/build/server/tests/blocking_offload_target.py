@@ -16,8 +16,10 @@ def check_blocking_offload(executable, root):
     source = Path(__file__).with_name("fixtures") / "blocking_offload.c"
     with step("command", "compile-blocking-offload-c"):
         archive = make_archive(root, "blocking_offload", source.read_text(), "-pthread", "-O2")
-    with server(executable, root / "offload-author") as client:
-        packages = load_libc(client.call, blocking_offload=True)
+    # The author and import blocks share the suite catalog: importing the
+    # committed snapshots again is idempotent there.
+    with server(executable, root) as client:
+        packages = load_libc(client.call, key="blocking-offload", blocking_offload=True)
         builtin = packages["builtin"]
         workspace = client.call("create_package", {"name": "blocking_offload", "language_version": EDITION})
         frame = "blocking_offload.OffloadFrame"
@@ -213,16 +215,15 @@ def check_blocking_offload(executable, root):
             assert contract["operation"].endswith(f"_{errno}_errno_receipt")
         application = client.call("commit_workspace", scope(edited))
 
-    with server(executable, root / "offload-fresh") as fresh:
         for snapshot in (*packages.values(), application):
-            imported = fresh.call("import_package", {"path": snapshot["package_path"]})
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
             target = {"target": "linux-x86_64", "optimize": optimize}
-            library = fresh.call("build_package", {
+            library = client.call("build_package", {
                 **target, "snapshot_id": packages["libc"]["snapshot_id"], "artifact_kind": "c_shared",
             })
-            output = fresh.call("build_package", {
+            output = client.call("build_package", {
                 **target, "snapshot_id": application["snapshot_id"],
                 "native_archives": {file_digest(archive): str(archive)},
             })

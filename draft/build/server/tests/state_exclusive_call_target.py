@@ -22,11 +22,10 @@ def exact_write(implementation, contract):
 
 
 def check_state_exclusive_call(executable, root):
-    state = root / "state-exclusive-call-author"
-    with server(executable, state) as client:
+    # The author and builder blocks share the suite catalog: the builder
+    # imports the package the author committed into the same directory.
+    with server(executable, root) as client:
         published = author(client)
-
-    with server(executable, root / "state-exclusive-call-builder") as client:
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
         for optimize in (False, True):

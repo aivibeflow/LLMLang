@@ -18,7 +18,8 @@ def check_c_pointers(executable, root):
 int32_t get_slot(const int32_t *p) { return p == 0 ? -1 : *p; }
 int32_t *next_slot(int32_t *p) { return p == 0 ? 0 : p + 1; }
 """)
-    with server(executable, root / "c-pointer-author") as client:
+    # The author and fresh-import blocks share the suite catalog.
+    with server(executable, root) as client:
         package = "pointer_abi"
         workspace = client.call("create_package", {"name": package, "language_version": EDITION})
         provider = []
@@ -80,18 +81,17 @@ int32_t *next_slot(int32_t *p) { return p == 0 ? 0 : p + 1; }
         assert "calls to unsafe functions require an unsafe block" in indirect["message"], indirect
         main = client.call("commit_workspace", scope(edited))
         check_invalid_dereferences(client)
-    path = Path(main["package_path"])
-    before = {item.name: item.read_bytes() for item in path.iterdir() if item.is_file()}
-    with server(executable, root / "c-pointer-fresh") as fresh:
-        loaded = fresh.call("import_package", {"path": str(path)})
+        path = Path(main["package_path"])
+        before = {item.name: item.read_bytes() for item in path.iterdir() if item.is_file()}
+        loaded = client.call("import_package", {"path": str(path)})
         assert loaded["snapshot_id"] == main["snapshot_id"]
         for optimize in (False, True):
-            output = fresh.call("build_package", {
+            output = client.call("build_package", {
                 "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
                 "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
             })
             check_pointer_artifact(root, output)
-    assert before == {item.name: item.read_bytes() for item in path.iterdir() if item.is_file()}
+        assert before == {item.name: item.read_bytes() for item in path.iterdir() if item.is_file()}
 
 
 def check_invalid_dereferences(client):
