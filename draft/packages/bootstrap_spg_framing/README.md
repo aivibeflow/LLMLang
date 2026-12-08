@@ -106,10 +106,37 @@ signature text, declared edition, and registry. Every `functions` row must
 refer to a signature in that checked local table. The same pair status
 codes apply, and success produces no stdout.
 
-Package-wide admission still needs the other tables, recomputation of the
-snapshot identity, signature grammar checks, binding selection, and
-loading and resolving dependency packages. Compiling the kernel's own source
-also requires lowering its calls, branches, loops, byte buffers, and I/O.
+## Exact selected binding
+
+Use `resolve` with the package directory and its fully qualified interface
+name. An optional implementation and required-contract hash pair checks
+the two resolved pins against a caller's expectations.
+
+```sh
+reader resolve /path/to/bootstrap_scalar bootstrap_scalar.main
+reader resolve /path/to/bootstrap_scalar bootstrap_scalar.main IMPL_HASH CONTRACT_HASH
+```
+
+The reader takes the selected version label from `package.json`. It checks
+the indexed `versions`, `interfaces`, `bindings`, and `contracts` dumps,
+recomputes the version and interface identities, and checks the singleton
+v4 binding digest and rule-free function contract identity. This profile
+requires one row in each of those four tables, an exact `x86_64:linux`
+binding, and empty indexed `structure_bindings`, `exports`, and
+`contract_rules` tables. The selected implementation must exist locally,
+be applicable to Linux x86-64, and provide the same contract pin required
+by the interface.
+
+Success writes the implementation hash and then the required contract
+hash, each followed by a newline. Rejected selections produce no output.
+This profile covers the kernel's singleton binding layout. Broader target
+fallback, multiple binding versions, and contract refinement remain open.
+
+Package-wide admission still needs the remaining tables, snapshot
+recomputation, signature grammar checks, implementation identity checks,
+and loading and resolving dependency packages. Compiling the kernel's own
+source also requires lowering its calls, branches, loops, byte buffers, and
+I/O.
 
 ## Native MCP check
 
@@ -140,3 +167,8 @@ The package-mode regression checks the reader's own package and any
 supplied kernel package, compares the requested snapshot with MCP import,
 and exercises mismatched pins, missing declarations and tables, and
 signature identity and reference failures with otherwise valid indexes.
+
+The selected-binding regression compares the two emitted pins with the
+MCP-loaded tables. It checks rejections for missing versions, interfaces,
+implementations and contracts, incorrect requested pins, and altered
+binding records or offsets.

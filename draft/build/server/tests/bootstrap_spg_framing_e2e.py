@@ -456,6 +456,113 @@ def check_package_edges(artifact, work):
     run_case(artifact, "function has no local signature pin", b"", 1, args=("package", package))
 
 
+def selected_pins(client, snapshot, package):
+    def rows(table):
+        return client.call("inspect_spg", {
+            "snapshot_id": snapshot["snapshot_id"],
+            "table": table,
+        })["tables"][table].values()
+
+    metadata = json.loads((package / "package.json").read_bytes())
+    name = metadata["name"] + ".main"
+    version, = [row for row in rows("versions") if row["version"] == metadata["selection"]["version"]]
+    interface, = [row for row in rows("interfaces") if row["name"] == name]
+    binding, = [
+        row for row in rows("bindings")
+        if (row["versionHash"], row["interfaceHash"], row["arch"], row["os"])
+        == (version["versionHash"], interface["interfaceHash"], "x86_64", "linux")
+    ]
+    contract = interface["publicContractHash"]
+    assert any(row["contractHash"] == contract and row["contractKind"] == "function"
+               for row in rows("contracts"))
+    return name, binding, contract
+
+
+def canonical_row_digest(key, content):
+    material = json.dumps({"key": key, "content": content}, sort_keys=True,
+                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(b"llmlang-spg-content/v1\0" + material).digest()
+
+
+def binding_frame(binding):
+    names = ("version_hash", "interface_hash", "impl_hash", "arch", "os")
+    values = tuple(binding[name] for name in ("versionHash", "interfaceHash", "implHash", "arch", "os"))
+    key = ":".join(values[i] for i in (0, 1, 3, 4))
+    digest = canonical_row_digest(key, dict(zip(names, values)))
+    raw = b"".join(protobuf_field(i, value.encode("utf-8")) for i, value in zip((2, 3, 4, 6, 7), values))
+    return frame(literal(raw), len(raw), digest=digest)
+
+
+def replace_table(package, name, records):
+    (package / f"{name}.dump").write_bytes(MAGIC + b"".join(records))
+    (package / f"{name}.index.json").write_bytes(index_bytes(projected_index(records)))
+
+
+def check_selected_binding(artifact, client, snapshot, package, work):
+    name, binding, contract = selected_pins(client, snapshot, package)
+    args = ("resolve", package, name)
+    expected = (binding["implHash"] + "\n" + contract + "\n").encode("ascii")
+    run_case(artifact, "resolve named Linux binding", b"", 0, expected, args=args)
+    run_case(artifact, "resolve with requested pins", b"", 0, expected,
+             args=(*args, binding["implHash"], contract))
+    run_case(artifact, "wrong requested implementation pin", b"", 1,
+             args=(*args, "0" * 64, contract))
+    run_case(artifact, "wrong requested contract pin", b"", 1,
+             args=(*args, binding["implHash"], "0" * 64))
+    namespace = name.rsplit(".", 1)[0]
+    run_case(artifact, "absent named interface", b"", 1,
+             args=("resolve", package, namespace + ".missing"))
+
+    modified = work / (package.name + "-selected")
+    shutil.copytree(package, modified)
+    modified_args = ("resolve", modified, name)
+    metadata = modified / "package.json"
+    original = metadata.read_bytes()
+    changed = json.loads(original)
+    changed["selection"]["version"] = "missing-version"
+    write_metadata(metadata, changed)
+    run_case(artifact, "missing selection row", b"", 1, args=modified_args)
+    run_case(artifact, "declaration scan control", b"", 0, args=("package", modified))
+    metadata.write_bytes(original)
+
+    dump = modified / "bindings.dump"
+    index = modified / "bindings.index.json"
+    originals = (dump.read_bytes(), index.read_bytes())
+    wrong_index = json.loads(originals[1])
+    wrong_index[next(iter(wrong_index))] += 1
+    index.write_bytes(index_bytes(wrong_index))
+    run_case(artifact, "selected binding has a wrong saved index offset", b"", 1, args=modified_args)
+
+    functions = json.loads((package / "functions.json").read_bytes())
+    alternative = next(row["implHash"] for row in functions if row["implHash"] != binding["implHash"])
+    replace_table(modified, "bindings", [binding_frame({**binding, "implHash": alternative})])
+    run_case(artifact, "changed binding with valid frame digest and index", b"", 1, args=modified_args)
+    dump.write_bytes(originals[0])
+    index.write_bytes(originals[1])
+
+    replace_table(modified, "contracts", [])
+    run_case(artifact, "missing required contract with an agreeing empty index", b"", 1, args=modified_args)
+    shutil.copyfile(package / "contracts.dump", modified / "contracts.dump")
+    shutil.copyfile(package / "contracts.index.json", modified / "contracts.index.json")
+
+    source_frames = frames((package / "functions.dump").read_bytes())
+    sorted_functions = sorted(functions, key=lambda row: row["implHash"])
+    selected = next(i for i, row in enumerate(sorted_functions) if row["implHash"] == binding["implHash"])
+    altered = {**sorted_functions[selected], "providedContractHash": "0" * 64}
+    values = tuple(altered[field].encode("utf-8") for field in TYPED_FIELDS["functions"])
+    raw = b"".join(protobuf_field(i, value) for i, value in zip((2, 4, 5, 6, 7, 8), values))
+    changed_frames = source_frames.copy()
+    changed_frames[selected] = typed_dump(raw, "functions", values)[len(MAGIC):]
+    replace_table(modified, "functions", changed_frames)
+    run_case(artifact, "provided contract differs from the required pin", b"", 1, args=modified_args)
+    run_case(artifact, "altered function frame and index control", b"", 0, args=("package", modified))
+
+    remaining = [record for i, record in enumerate(source_frames) if i != selected]
+    replace_table(modified, "functions", remaining)
+    run_case(artifact, "missing selected implementation with an agreeing index", b"", 1, args=modified_args)
+    run_case(artifact, "function table control without selection", b"", 0, args=("package", modified))
+
+
 def main():
     executable = Path(sys.argv[1]).resolve(strict=True)
     extra = [Path(arg).resolve(strict=True) for arg in sys.argv[2:]]
@@ -485,6 +592,8 @@ def main():
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)
                     check_package(built["artifact"], imported, package)
+                    check_selected_binding(built["artifact"], client, imported, package, Path(directory))
+                check_selected_binding(built["artifact"], client, snapshot, PACKAGE, Path(directory))
                 check_package_edges(built["artifact"], Path(directory))
                 check_typed_edges(built["artifact"], observer)
                 check_index_edges(built["artifact"], Path(directory))
