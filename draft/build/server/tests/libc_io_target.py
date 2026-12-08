@@ -35,7 +35,7 @@ def check_libc_io(executable, root):
                 "artifact_kind": "c_shared", "optimize": optimize,
             })
             run_hosted(root, hosted, optimize)
-            for operation in ("seek", "openat", "truncate", "dup", "fchmod", "pread", "pwrite", "pipe2"):
+            for operation in ("seek", "openat", "truncate", "dup", "fchmod", "pread", "pwrite", "pipe2", "fsync"):
                 run_file_fixture(root, hosted, optimize, operation)
             run_interrupted_io(root, hosted, optimize)
             run_posix_cancellation_control(root, hosted, optimize)
@@ -399,6 +399,9 @@ def author_independent(client, packages):
             if syscalls::pipe2(ends, -1i32) as I64 != -22i64 || *slot != 34i32 { return 45; }
             if libc::pipe2(ends, -1i32) != -1i32 || *slot != 22i32 { return 46; }
             if pipe[0] != -1i32 || pipe[1] != -2i32 { return 47; }
+            *slot = 34i32;
+            if syscalls::fsync(-1i32 as U32) as I64 != -9i64 || *slot != 34i32 { return 48; }
+            if libc::fsync(-1i32) != -1i32 || *slot != 9i32 { return 49; }
         }
         0
     }"""
@@ -423,7 +426,7 @@ def author_independent(client, packages):
     }
     assert syscall_numbers == {
         "read": 0, "write": 1, "close": 3, "lseek": 8, "pread64": 17, "pwrite64": 18, "dup": 32,
-        "truncate": 76, "ftruncate": 77, "fchmod": 91, "openat": 257, "dup3": 292, "pipe2": 293,
+        "fsync": 74, "truncate": 76, "ftruncate": 77, "fchmod": 91, "openat": 257, "dup3": 292, "pipe2": 293,
     }, syscall_numbers
     assert {"builtin__libc_task_errno_slot", "builtin__libc_thread_errno_slot"} <= assumed.keys(), assumed
     return client.call("commit_workspace", scope(edited))
@@ -456,6 +459,7 @@ def run_hosted(root, output, optimize):
         "pwrite": ("fd", "buf", "count", "offset"),
         "close": ("fd",),
         "pipe2": ("pipefd", "flags"),
+        "fsync": ("fd",),
         "errno_location": (),
         "lseek": ("fd", "offset", "whence"),
         "openat": ("dirfd", "path", "flags", "mode"),

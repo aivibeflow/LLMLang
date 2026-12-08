@@ -967,7 +967,8 @@ selects the current slot and provides ordinary scalar access.
 
 Pin the published `libc` snapshot to call `libc::openat`, `libc::read`,
 `libc::write`, `libc::pread`, `libc::pwrite`, `libc::close`, `libc::dup`,
-`libc::dup3`, `libc::pipe2`, `libc::lseek`, `libc::ftruncate`, `libc::truncate`, or
+`libc::dup3`, `libc::pipe2`, `libc::lseek`, `libc::ftruncate`, `libc::truncate`,
+`libc::fsync`, or
 `libc::errno_location` from an unsafe block. `syscalls` returns the raw kernel value. The libc bodies
 convert an encoded error to positive `errno` and return `-1`. Success,
 including a short transfer or EOF, preserves `errno`.
@@ -1027,6 +1028,15 @@ requested nonblocking and close-on-exec flags in the same syscall.
 On error it returns `-1`, sets the active errno slot and leaves the
 array unchanged. [Linux pipe2 semantics](https://man7.org/linux/man-pages/man2/pipe.2.html)
 
+The Linux `fsync` adapter borrows a descriptor. The C header exposes
+`llmlang_c_fsync(int)`. The adapter issues one synchronous syscall to
+request file data and metadata synchronization. It returns zero and
+preserves errno on success. An error returns `-1` and sets the selected
+slot. File offsets and ownership remain with the caller. A caller using
+buffered C I/O must flush its stream separately. Synchronizing the
+file's directory entry requires a separate directory operation.
+[Linux fsync semantics](https://man7.org/linux/man-pages/man2/fsync.2.html)
+
 Use `libc::errno_get()` and `libc::errno_set(value)` to read and write
 the current slot without exposing a pointer. In an artifact that runs
 the hosted local executor, each task starts with a zeroed slot and
@@ -1039,7 +1049,7 @@ Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
 `llmlang_c_write`, `llmlang_c_pread`, `llmlang_c_pwrite`, `llmlang_c_close`, `llmlang_c_lseek`,
 `llmlang_c_ftruncate`, `llmlang_c_truncate`, `llmlang_c_dup`,
-`llmlang_c_dup3`, and `llmlang_c_pipe2`.
+`llmlang_c_dup3`, `llmlang_c_pipe2`, and `llmlang_c_fsync`.
 It also provides `llmlang_c_errno_location` and the
 `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header

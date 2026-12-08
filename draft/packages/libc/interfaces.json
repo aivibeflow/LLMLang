@@ -5,6 +5,7 @@
 {"interfaceHash":"2959a6d33d7ff0d6987b389f2430ba1c7e7de0b78b0bf977b1f5a552024b1a40","name":"errno_get","publicContractHash":"e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638"},
 {"interfaceHash":"463d8cb0e027b55324af5426f47d0624fb009a016de4e88f525e60d842eceebc","name":"dup3","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"494fd306bb706a5a02eb47d8e38c3143ee30a0dbb58a5685b28e0105576a25b4","name":"errno_set","publicContractHash":"af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083"},
+{"interfaceHash":"4f8108a790c663c75dea8493755066ea48a6c2f7f8d13963e2d5b25777bc1b54","name":"fsync","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"543b83f8bb9daf67d7c46c25a0ed05af1abf9fd45163faa151ed08432d997572","name":"errno_location","publicContractHash":"eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35"},
 {"interfaceHash":"72630de517bc4712caf4bdaadeb028cbcd40782cb9398b753e48683de59a1479","name":"dup","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"8137dc12bf967b8581fe3171642a43f7761d0ab446392fa0c1a2645eaba21b8a","name":"read","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},

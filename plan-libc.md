@@ -130,6 +130,14 @@ preservation, and unchanged output on `EINVAL` and `EMFILE`. Leaving
 only one descriptor slot free checks that failure releases any partial
 allocation. [RT-10 descriptor feature coverage](research/runtime-and-systems/RT-10/RT-10-POSIX-EDITION-DESCRIPTORS-2026-11-25.md)
 
+The Linux x86-64 `fsync` adapter uses the checked descriptor syscall.
+The [C fixture](draft/build/server/tests/fixtures/libc_fsync.c) checks
+success, a usable duplicate with an unchanged shared offset, and the
+`EBADF` and `EINVAL` results for an invalid descriptor and a pipe.
+Both C providers run at `O0` and `O3` and expose separate errno slots.
+Persistence after a crash needs a storage-specific test.
+[RT-10 synchronous file I/O](research/runtime-and-systems/RT-10/RT-10-SYNCHRONOUS-FILE-IO.md)
+
 **Success criteria**
 
 - C and LLMLang exercise the same operation bodies. A successful or short I/O operation returns its byte count. A failed operation such as `read(-1, buffer, count)` returns `-1` and sets `EBADF`. Success preserves a preloaded `errno`.
