@@ -410,3 +410,62 @@ stops at its earlier native check. Once the provider is implemented,
 the same command can qualify the native own-guard path. A successful
 own-guard path covers one selected interface. Rebuilding the compiler
 from its complete package remains the Stage 2 milestone.
+
+### Build and prove the provider path from a clean checkout
+
+The proof runner archives the Stage 0 and kernel sources from
+`24ae2b77297e7eb0850f3a073db3b93af08218c4` and the reader package from
+an explicitly supplied full Git commit. It requires the reader's
+independent SPG snapshot pin. It builds the seed offline, supplies
+explicit dependency bundles, and checks repeated Rust emission before
+linking the reader and kernel.
+
+For the known missing-export check, fetch the following commits if they
+are absent from the local Git object store. Use a clean checkout and
+prepared dependencies under an external Cargo home.
+
+```sh
+git fetch --no-tags origin \
+  24ae2b77297e7eb0850f3a073db3b93af08218c4 \
+  d0e9833206a9f00d34a766acf697d729c93af06b
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_provider_proof \
+  --checkout "$PWD" --output "$work/provider-missing" \
+  --cargo-target "$work/provider-target" \
+  --toolchain-bin "$rust_bin" --cargo-home "$cargo_home" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256" \
+  --reader-revision d0e9833206a9f00d34a766acf697d729c93af06b \
+  --reader-snapshot b9f3077274bc9f56e3a79833de44caf35f9235dad0ca3f0968bae9b2bee987e4 \
+  --expect-missing-export
+```
+
+This check expects the command to reject an absent interface and a
+wrong snapshot, then reach the unavailable export for the valid fixture
+with empty stdout and no driver success receipt. It records the
+separate scope `verified-missing-provider-export`.
+
+When the maintainer publishes the export, fetch that exact commit, pass
+its commit and package snapshot pins, omit `--expect-missing-export`,
+and use fresh output and target directories. The full run checks the
+selected implementation, contract, and signature in the native
+command arguments. It compares field, LSX, and Rust handoff hashes,
+repeats the package-to-Rust command, and runs the arithmetic oracle
+against the generated Rust. A wrong signature must fail without a
+success receipt. The successful scope is `native-guard-provider-proof`
+for the one fixture interface. Compiler self-compilation remains the
+Stage 2 milestone.
+
+The maintained export revision for the positive guard fixture is
+`c3fc018b12e684ac3b6bed885664cb635ed3224c` with reader package snapshot
+`f2683c564fd1ef2fd3d307186256cbd0e8ce0613ba720b3a4fb793c268054b44`.
+Pass these as `--reader-revision` and `--reader-snapshot` in the command
+above. The positive proof also checks that the reader rejects direct
+export requests with wrong implementation or contract pins.
+
+To reuse the seed from a completed clean run with the same frozen source,
+pass that run's evidence JSON as `--seed-receipt` in place of
+`--cargo-target`. The proof checks the recorded offline build, archived
+seed source hashes, host-tool hashes, and Stage 0 executable before
+generating fresh reader and kernel artifacts. The new receipt includes
+the seed receipt's SHA-256.

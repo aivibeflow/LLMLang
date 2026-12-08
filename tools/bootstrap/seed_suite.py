@@ -27,14 +27,17 @@ SEED_MANIFEST = Path("draft/build/server/Cargo.toml")
 SEED_SOURCES = (Path("draft/build/library"), Path("draft/src"), Path("language-components.toml"))
 
 
-def write_bundle(bundle: Path, sources: Path, name: str, profile: str) -> None:
+def write_bundle(bundle: Path, sources: Path, name: str, profile: str,
+                 *, snapshots: dict[str, str] | None = None) -> None:
+    if snapshots is None:
+        snapshots = SNAPSHOTS
     def copy(package: str) -> dict[str, str]:
         source = sources / PACKAGES / package
         metadata = json.loads((source / "package.json").read_text(encoding="utf-8"))
-        if metadata["name"] != package or metadata["snapshot_id"] != SNAPSHOTS[package]:
+        if metadata["name"] != package or metadata["snapshot_id"] != snapshots[package]:
             raise ValueError(f"unexpected SPG package identity: {source}")
         shutil.copytree(source, bundle / package)
-        return {"path": package, "snapshot_id": SNAPSHOTS[package]}
+        return {"path": package, "snapshot_id": snapshots[package]}
 
     bundle.mkdir()
     index = {
