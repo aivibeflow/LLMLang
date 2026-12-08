@@ -87,3 +87,43 @@ verified. Run the harness controls independently with
 ```sh
 python3 -B -m unittest discover -s tools -p test_bootstrap_conformance.py -v
 ```
+
+## Pinned live two-pass proof from a fresh checkout
+
+`clean_live_gate.py` materializes the frozen live suite and the separately
+pinned reader tooling from Git objects. It builds the MCP daemon and the
+reference Stage 0 command with locked, offline Cargo in a fresh target
+directory. It then creates the stdio archive, native field reader, observer
+receipt, and LLMLang-authored carrier with the pinned scripts before running
+the existing O0/O3 live proof. The proof still exercises the live exporter,
+authored receiver, and producer pipeline during each generation.
+
+Use a clean, full checkout of the commit containing the gate, Linux x86-64,
+Python 3.12+, Rust and Cargo 1.85.1 installed as real binaries, Z3 4.13.3,
+a GNU C toolchain, binutils, and the system LZ4 shared library. Prepare a
+Cargo home containing registry dependencies for both pinned lockfiles.
+The output parent must exist and have room for two Rust builds. Use a new
+output path outside the repository. Use linker and Z3 digests from your
+declared host tool distribution.
+
+```sh
+python3 -B tools/bootstrap/clean_live_gate.py \
+  --checkout "$PWD" --output "$run" \
+  --toolchain-bin "$toolchain_bin" --cargo-home "$offline_cargo_home" \
+  --linker "$linker" --linker-sha256 "$linker_sha256" \
+  --z3 "$z3" --z3-sha256 "$z3_sha256" \
+  --fetch-missing --preflight-only
+```
+
+`--fetch-missing` fetches only missing pinned Git commits from `origin`.
+After preflight, rerun the command with both `--fetch-missing` and
+`--preflight-only` removed. Preflight checks source objects and host tool
+identities. The build verifies availability of the offline dependencies.
+The run records declared executable hashes, including the system C linker
+used by existing suite commands, and preserves stage stdout and stderr.
+After both O0 and O3 pass, the gate writes
+`clean-checkout-live-cycle.json` with receipt hashes and the server and field
+reader ELF hashes. Use a fresh output path to retry a failed run.
+
+The evidence scope is the pinned live two-pass proof. Language conformance
+and the 41-example suite have their own entry points and receipts.
