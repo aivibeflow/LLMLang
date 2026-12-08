@@ -234,7 +234,8 @@ mod __llmlang_local_tasks {
             let lane = self.heavy_lane.as_mut().unwrap();
             let policy = lane.policy.as_mut().unwrap();
             let selected = match policy.choose(worker as usize, available, &ready) {
-                Ok(selected) => selected,
+                Ok(selected) if lane.live < lane.limit.get() => selected,
+                Ok(_) => None,
                 Err(_) => {
                     lane.clock_failed = true;
                     return available.contains(&(worker as usize))
@@ -5020,7 +5021,8 @@ mod __llmlang_local_tasks {
             let lane = state.heavy_lane.as_mut().unwrap();
             lane.policy = Some(HeavyPolicy::new(
                 Policy::FairShare(NonZeroU64::new(10).unwrap()),
-                NonZeroU32::MIN,
+                // Exercise the dispatcher ceiling independently of policy capacity.
+                NonZeroU32::new(2).unwrap(),
                 [(0, NonZeroU32::MIN), (1, NonZeroU32::new(3).unwrap())].into_iter().collect(),
             ).unwrap());
             state.slots[1].policy_group = 1;
