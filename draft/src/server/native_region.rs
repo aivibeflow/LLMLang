@@ -198,16 +198,23 @@ fn check_exact_candidate<'a>(package: &Package, graph: &'a Graph, pin: &str) -> 
 }
 
 fn check_exact_host_record<'a>(package: &Package, graph: &'a Graph, pin: &str) -> Result<&'a ExactLayout> {
+    check_exact_host_record_at_members(package, graph, pin, &BTreeSet::new())
+}
+
+fn check_exact_host_record_at_members<'a>(
+    package: &Package, graph: &'a Graph, pin: &str, attached: &BTreeSet<String>,
+) -> Result<&'a ExactLayout> {
     let (_, root) = graph.exact_structure_type(pin)
         .ok_or_else(|| validation(format!("missing exact managed record type {pin}")))?;
-    let mut pending = vec![root];
+    let mut pending = vec![(root, true, false)];
     let mut seen = BTreeSet::new();
-    while let Some(layout) = pending.pop() {
-        if !seen.insert(layout.layout_hash()) {
+    while let Some((layout, is_root, permit_attachment)) = pending.pop() {
+        if !seen.insert((layout.layout_hash(), permit_attachment)) {
             continue;
         }
         let declaration = native_record::declaration(package, layout.declaration_hash())?;
-        if declaration.copy_policy != CopyPolicy::Copyable || declaration.contract_hash.is_some()
+        if declaration.copy_policy != CopyPolicy::Copyable
+            || (declaration.contract_hash.is_some() && !permit_attachment)
             || declaration.variants.is_some() || declaration.cleanup.is_some() || declaration.resource.is_some()
         {
             return Err(validation("exact managed records require copyable records without state attachments, variants, cleanup or resource ownership"));
@@ -217,7 +224,7 @@ fn check_exact_host_record<'a>(package: &Package, graph: &'a Graph, pin: &str) -
             .ok_or_else(|| validation("missing exact nested managed layout"));
         for parent in &declaration.parents {
             native_record::field_ident(&parent.name)?;
-            pending.push(nested(&parent.name)?);
+            pending.push((nested(&parent.name)?, false, false));
         }
         for field in &declaration.fields {
             native_record::field_ident(&field.name)?;
@@ -225,7 +232,9 @@ fn check_exact_host_record<'a>(package: &Package, graph: &'a Graph, pin: &str) -
                 return Err(validation("exact managed regions require host byte order throughout the record"));
             }
             match &field.kind {
-                MemberType::Structure { .. } => pending.push(nested(&field.name)?),
+                MemberType::Structure { .. } => {
+                    pending.push((nested(&field.name)?, false, is_root && attached.contains(&field.name)));
+                }
                 MemberType::Scalar(kind) if kind == "Bool" || llmlang_spg::scalar_integer_kind(kind).is_some() => {}
                 _ => return Err(validation("exact managed records only support fixed-width integer, Boolean and nested record fields")),
             }
@@ -297,6 +306,71 @@ fn roles(signature: &Value, declaration: &Declaration, mut members: BTreeMap<Str
         return Err(validation("unknown managed region role"));
     }
     Ok(resolved)
+}
+
+struct StaticComponent<'a> {
+    member: Ident,
+    contract: String,
+    layout: &'a ExactLayout,
+    rules: Vec<&'a Value>,
+}
+
+impl StaticComponent<'_> {
+    fn proof_input(&self) -> Result<Value> {
+        Ok(json!({
+            "component_path": [self.member.unraw().to_string()],
+            "struct_impl_hash": self.layout.declaration_hash(),
+            "type_hash": self.layout.type_hash().map_err(validation)?,
+            "layout_hash": self.layout.layout_hash(),
+            "contract_hash": self.contract,
+            "rules": self.rules,
+        }))
+    }
+}
+
+/// Attach static invariants only to exact, mapped, flat I64 members.
+fn check_exact_static_candidate<'a>(
+    package: &'a Package, graph: &'a Graph, pin: &str, roles: &Roles,
+) -> Result<(&'a ExactLayout, Vec<StaticComponent<'a>>)> {
+    let (_, layout) = graph.exact_structure_type(pin)
+        .ok_or_else(|| validation(format!("missing exact managed record type {pin}")))?;
+    let root = native_record::declaration(package, layout.declaration_hash())?;
+    let mut allowed = BTreeSet::new();
+    let mut components = Vec::new();
+    for (member, pin) in roles.values() {
+        let declaration = native_record::declaration(package, pin)?;
+        let Some(contract) = declaration.contract_hash else { continue };
+        let name = member.unraw().to_string();
+        let type_supported = root.fields.iter().any(|field| field.name == name)
+            && declaration.parents.is_empty()
+            && declaration.fields.iter().all(|field| {
+                matches!(&field.kind, MemberType::Scalar(kind) if kind == "I64")
+            });
+        let Some(row) = package.tables["contracts"].get(&contract) else {
+            return Err(validation("missing managed component contract"));
+        };
+        let rules = package.tables["contract_rules"].values()
+            .filter(|rule| rule["contract_hash"] == contract).collect::<Vec<_>>();
+        if !type_supported || row["contract_kind"] != "structure"
+            || row["state_signature"]["compatibility"] != "static" || rules.is_empty()
+            || rules.iter().any(|rule| rule["kind"] != "invariant"
+                || rule["check_boundary"] != "transaction_commit")
+        {
+            return Err(validation(
+                "managed component contracts require static transaction_commit invariants on mapped flat I64 fields",
+            ));
+        }
+        let nested = layout.nested_layout_hash(&name)
+            .and_then(|hash| graph.exact_structure_layout(hash))
+            .ok_or_else(|| validation("missing exact managed component layout"))?;
+        if nested.declaration_hash() != pin {
+            return Err(validation("managed component layout must match its exact role revision"));
+        }
+        allowed.insert(name);
+        components.push(StaticComponent { member: member.clone(), contract, layout: nested, rules });
+    }
+    check_exact_host_record_at_members(package, graph, pin, &allowed)?;
+    Ok((layout, components))
 }
 
 fn field(package: &Package, value: &Value, roles: &Roles, transition: bool) -> Result<TokenStream> {
@@ -571,9 +645,9 @@ fn admit(
         ));
     }
     let logical = if let Some(graph) = graph {
-        check_exact_candidate(package, graph, &root)?.declaration_hash()
+        graph.exact_structure_type(&root)
+            .ok_or_else(|| validation("missing exact managed record type"))?.1.declaration_hash()
     } else {
-        check_candidate(package, &root)?;
         &root
     };
     let declaration = native_record::declaration(package, logical)?;
@@ -582,6 +656,20 @@ fn admit(
     let roles = roles(signature, &declaration, mapping)?;
     let mut invariants = Vec::new();
     let mut transitions = Vec::new();
+    match graph {
+        Some(graph) if signature["compatibility"] == "static" => {
+            let (_, components) = check_exact_static_candidate(package, graph, &root, &roles)?;
+            for component in components {
+                let mapped = Roles::from([("self".to_owned(),
+                    (component.member, component.layout.declaration_hash().to_owned()))]);
+                for rule in component.rules {
+                    invariants.push(predicate(package, &rule["predicate"], &mapped, false)?);
+                }
+            }
+        }
+        Some(graph) => { check_exact_candidate(package, graph, &root)?; }
+        None => check_candidate(package, &root)?,
+    }
     for rule in package.tables["contract_rules"]
         .values()
         .filter(|rule| rule["contract_hash"] == domain)
@@ -1084,11 +1172,6 @@ fn static_update_job_in_graph(
     revision: &str,
     rules: &[&Value],
 ) -> Option<Value> {
-    let exact = if let Some(graph) = graph {
-        Some((graph, check_exact_candidate(package, graph, revision).ok()?))
-    } else {
-        None
-    };
     let signature = package.function_signature(row).ok()?.typed;
     if signature["result"] != "Bool" || signature.get("callable_kind").is_some()
         || signature["safety"] == "unsafe" || rules.is_empty()
@@ -1121,7 +1204,7 @@ fn static_update_job_in_graph(
     let [success, failure] = branch.arms.as_slice() else { return None };
     let Pat::TupleStruct(some) = &success.pat else { return None };
     let Pat::Ident(receiver) = some.elems.first()? else { return None };
-    if exact.is_some() && inputs.contains_key(&receiver.ident.unraw().to_string()) {
+    if graph.is_some() && inputs.contains_key(&receiver.ident.unraw().to_string()) {
         return None;
     }
     let missing = match &failure.pat {
@@ -1141,6 +1224,15 @@ fn static_update_job_in_graph(
         return None;
     }
     let mapping = literal_mapping(&admit.args[3]).ok()?;
+    let (exact, components) = if let Some(graph) = graph {
+        let (_, layout) = graph.exact_structure_type(revision)?;
+        let declaration = native_record::declaration(package, layout.declaration_hash()).ok()?;
+        let roles = roles(domain_signature(package, domain).ok()?, &declaration, mapping.clone()).ok()?;
+        let (layout, components) = check_exact_static_candidate(package, graph, revision, &roles).ok()?;
+        (Some((graph, layout)), components)
+    } else {
+        (None, Vec::new())
+    };
     let mut before = BTreeMap::new();
     record_snapshot(package, &admit.args[2], revision, exact, "", &mut before, &|value| {
         i64_literal(value).map(|literal| json!(literal))
@@ -1213,6 +1305,10 @@ fn static_update_job_in_graph(
     if let Some((_, layout)) = exact {
         job["type_hash"] = json!(revision);
         job["layout_hash"] = json!(layout.layout_hash());
+    }
+    if !components.is_empty() {
+        job["components"] = json!(components.iter().map(StaticComponent::proof_input)
+            .collect::<Result<Vec<_>>>().ok()?);
     }
     let ranges: Vec<_> = inputs.iter().map(|(name, (low, high))| {
         json!({"parameter": name, "minimum": low, "maximum": high})

@@ -211,3 +211,133 @@ int main(void)
             with step("process", f"independent exact managed transfer C O{level}"):
                 subprocess.run([binary], check=True, timeout=10)
     assert read_package(package) == original
+
+
+def check_exact_account_invariant(executable, root):
+    from native_build_e2e import read_package
+
+    root = root / "exact-account-invariant"
+    root.mkdir()
+    example = Path(__file__).resolve().parents[3] / "examples" / "0010-balance-transfer" / "managed.py"
+    managed = runpy.run_path(str(example))
+    records = [op for op in managed["declarations"](exact=True)
+               if (op.get("id") or op.get("name", "").rsplit(".", 1)[-1]).startswith(("guarded_", "Guarded"))]
+    account = next(op for op in records if op.get("id") == "guarded_account")
+    account["contract_hash"] = local("account_invariant")
+    invariant = {
+        "op": "put_state_contract", "id": "account_invariant", "kind": "structure",
+        "state_signature": {"compatibility": "static", "roles": [{
+            "name": "self", "shape": {"fields": [{"path": ["balance"], "type": "I64"}]},
+        }]},
+        "rules": [{"kind": "invariant", "check_boundary": "transaction_commit", "predicate":
+                   managed["binary"]("le", managed["field"]("self", "balance"), managed["integer"](150))}],
+    }
+    target = {"arch": "x86_64", "os": "linux"}
+    with server(executable, root / "author") as client:
+        workspace = client.call("create_package", {"name": PACKAGE, "language_version": managed["EXACT_EDITION"]})
+        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "account-invariant", [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            invariant, *records, managed["transfer_contract"](guarded=True),
+            {"op": "put_contract", "id": "behavior", "rules": [
+                {"kind": "ensures", "predicate": "result == (amount >= 1 and amount <= 100)"},
+            ]},
+        ]))
+        ids = authored["identities"]
+        transfer = {
+            "op": "put_function", "id": "transfer", "signature": "(amount: I64) -> Bool",
+            "provided_contract": ids["behavior"], **target,
+            "canonical_body": managed["guarded_transfer_body"](ids["guarded_domain"], ids["guarded_ledger_type"], "request"),
+        }
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], authored["revision"], "transfer", [
+            transfer,
+            {"op": "put_interface", "id": "api", "name": "transfer_guarded", "public_contract": ids["behavior"]},
+            {"op": "bind", "interface": local("api"), "implementation": local("transfer"),
+             "expected_implementation": None, **target},
+            {"op": "put_export", "interface": local("api"),
+             "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_guarded"}},
+        ]))
+        ids.update(edited["identities"])
+        verified = client.call("verify_workspace", scope(edited))
+        assert verified["report"]["ok"] and not verified["failures"], verified
+        committed = client.call("commit_workspace", scope(edited))
+
+    pins = {
+        "contract_hash": ids["account_invariant"], "struct_impl_hash": ids["guarded_account"],
+        "type_hash": ids["guarded_account_type"], "layout_hash": ids["guarded_account_layout"],
+        "root_struct_impl_hash": ids["guarded_ledger"], "root_type_hash": ids["guarded_ledger_type"],
+        "root_layout_hash": ids["guarded_ledger_layout"],
+    }
+    package = Path(committed["package_path"])
+    before = read_package(package)
+    dump = root / "dump"
+    dump.mkdir()
+    for name, data in before.items():
+        if name.endswith((".dump", ".index.json")) or name in {"manifest.json", "package.json"}:
+            (dump / name).write_bytes(data)
+    dump_before = read_package(dump)
+    probe = root / "account.c"
+    probe.write_text(
+        "#include <assert.h>\n"
+        "int main(void) {\n"
+        "    for (int amount = 1; amount <= 100; ++amount)\n"
+        "        assert(llmlang_c_managed_transfer_guarded(amount));\n"
+        "    assert(!llmlang_c_managed_transfer_guarded(0));\n"
+        "    assert(!llmlang_c_managed_transfer_guarded(101));\n"
+        "}\n", encoding="utf-8",
+    )
+    with server(executable, root / "fresh") as client:
+        imported = client.call("import_package", {"path": str(dump)})
+        assert imported["snapshot_id"] == committed["snapshot_id"], imported
+        workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+        replay = client.call("verify_workspace", scope(workspace))
+        for proof in (verified, replay):
+            report = proof["report"]["report"]
+            assert proof["report"]["ok"] and not proof["failures"], proof
+            checks = [row for row in report["managed_region_checks"] if row.get("component_path")]
+            assert len(checks) == 4 and {(row["component_path"][0], row["phase"]) for row in checks} == {
+                (member, phase) for member in ("source", "destination") for phase in ("admission", "publication")
+            }, checks
+            for row in checks:
+                assert row["status"] == "VERIFIED" and row["implementation_hash"] == ids["transfer"], row
+                assert {key: row[key] for key in pins} == pins, row
+            body, = report["checks"]
+            assert body["body"] == body["refinement"] == "verified" and body["managed_publication"]["verified"], body
+        bad = {**transfer, "canonical_body": transfer["canonical_body"].replace("balance: 50i64", "balance: 51i64", 1)}
+        assert bad["canonical_body"] != transfer["canonical_body"]
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], workspace["revision"], "bad", [
+            {"op": "set_version", "version": "2", "expected_version": "1"},
+            bad,
+            {"op": "bind", "interface": ids["api"], "implementation": local("transfer"),
+             "expected_implementation": ids["transfer"], **target},
+        ]))
+        rejected = client.call("verify_workspace", scope(edited))
+        report = rejected["report"]["report"]
+        assert report["status"] == "REJECTED", rejected
+        failure, = rejected["failures"]
+        assert failure["kind"] == "managed-publication-rejected", failure
+        row = failure["evidence"]
+        assert row["implementation_hash"] == edited["identities"]["transfer"], row
+        assert {key: row[key] for key in pins} == pins, row
+        assert row["phase"] == "publication" and row["component_path"] == ["destination"], row
+        assert row["arguments"] == {"amount": 100}, row
+        assert row["before"] == {"source.balance": 100, "destination.balance": 51,
+                                 "journal.entries": 0, "journal.debit": 0, "journal.credit": 0}, row
+        assert row["after"] == {"source.balance": 0, "destination.balance": 151,
+                                "journal.entries": 1, "journal.debit": 100, "journal.credit": 100}, row
+        body, = [check for check in report["checks"]
+                 if report["identities"][check["function"]]["implementation_hash"] == row["implementation_hash"]]
+        assert body["body"] == "conditional" and not body["managed_publication"]["verified"], body
+        refused = client.call("commit_workspace", scope(edited), succeeds=False)
+        assert refused["code"] == "VerificationFailed" and refused["verification"]["failures"] == [failure], refused
+        state = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+        assert state["state"] == "open" and state["revision"] == edited["revision"], state
+        assert state["snapshot_id"] is None, state
+
+        for level in (0, 3):
+            built = client.call("build_package", {"snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                                                  "artifact_kind": "c_shared", "optimize": level == 3})
+            binary = root / f"account-O{level}"
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-include", built["header"],
+                            probe, built["artifact"], "-o", binary], check=True, timeout=30)
+            subprocess.run([binary], check=True, timeout=10)
+    assert read_package(dump) == dump_before and read_package(package) == before

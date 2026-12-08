@@ -395,6 +395,7 @@ pub(super) struct Reachable {
     pins: BTreeSet<String>,
     constants: BTreeSet<String>,
     exact_types: BTreeMap<String, String>,
+    ordinary_exact_types: BTreeSet<String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
@@ -423,6 +424,7 @@ impl Reachable {
                     self.constants.insert(hash.into());
                 }
                 if let (Some(path), Some(hash)) = (exact_source, fields.get("type_hash").and_then(Value::as_str)) {
+                    self.ordinary_exact_types.insert(hash.into());
                     self.exact_types.entry(hash.into()).or_insert_with(|| path.into());
                 }
                 fields.values().for_each(|value| self.add_signature_pins(value, exact_source));
@@ -432,7 +434,18 @@ impl Reachable {
     }
 
     pub fn add_exact_source(&mut self, source: &str, path: &str) -> Result<()> {
+        self.add_exact_source_pins(source, path, false)
+    }
+
+    pub fn add_exact_managed_source(&mut self, source: &str, path: &str) -> Result<()> {
+        self.add_exact_source_pins(source, path, true)
+    }
+
+    fn add_exact_source_pins(&mut self, source: &str, path: &str, managed: bool) -> Result<()> {
         for hash in llmlang_spg::structure::body_record_pins(source).map_err(validation)? {
+            if !managed {
+                self.ordinary_exact_types.insert(hash.clone());
+            }
             self.exact_types.entry(hash).or_insert_with(|| path.into());
         }
         Ok(())
@@ -682,26 +695,32 @@ impl Reachable {
         combined.manifest.dependencies.clear();
         let graph = Graph::from_package(&combined).map_err(validation)?;
         self.check_exact_layouts(&graph)?;
-        let mut pending = self.exact_types.keys().map(|pin| {
-            graph.exact_structure_type(pin).expect("checked type layout").1
-        }).collect::<Vec<_>>();
+        let layout = |pin: &String| graph.exact_structure_type(pin).expect("checked type layout").1;
         let mut emitted = BTreeSet::new();
         let mut definitions = Definitions::new();
         let mut requires_state_verification = false;
-        while let Some(layout) = pending.pop() {
-            if !emitted.insert(layout.layout_hash()) {
-                continue;
+        // Walk ordinary roots first so a layout shared with a managed candidate
+        // still requires the ordinary proof gate.
+        let managed_only = self.exact_types.keys().filter(|pin| !self.ordinary_exact_types.contains(*pin));
+        for (ordinary, mut pending) in [
+            (true, self.ordinary_exact_types.iter().map(layout).collect::<Vec<_>>()),
+            (false, managed_only.map(layout).collect::<Vec<_>>()),
+        ] {
+            while let Some(layout) = pending.pop() {
+                if !emitted.insert(layout.layout_hash()) {
+                    continue;
+                }
+                let declaration = declaration(package, layout.declaration_hash())?;
+                if declaration.cleanup.is_some() || declaration.resource.is_some() {
+                    return Err(validation("exact records with cleanup or resource ownership require layout-aware lowering"));
+                }
+                requires_state_verification |= ordinary && declaration.contract_hash.is_some();
+                let owner = declaration.name.rsplit_once('.').expect("admitted qualified declaration").0;
+                let (name, definition) = exact_record_definition(
+                    &declaration, layout, &graph, &mut pending,
+                )?;
+                definitions.entry(owner.into()).or_default().push((name, definition));
             }
-            let declaration = declaration(package, layout.declaration_hash())?;
-            if declaration.cleanup.is_some() || declaration.resource.is_some() {
-                return Err(validation("exact records with cleanup or resource ownership require layout-aware lowering"));
-            }
-            requires_state_verification |= declaration.contract_hash.is_some();
-            let owner = declaration.name.rsplit_once('.').expect("admitted qualified declaration").0;
-            let (name, definition) = exact_record_definition(
-                &declaration, layout, &graph, &mut pending,
-            )?;
-            definitions.entry(owner.into()).or_default().push((name, definition));
         }
         Ok((definitions, self.constants, requires_state_verification))
     }

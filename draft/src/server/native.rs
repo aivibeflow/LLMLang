@@ -3775,7 +3775,13 @@ pub(super) fn lower(
         let source = row["canonical_body"].as_str().expect("native function source");
         if exact_layouts {
             records.add_exact_signature(&signature, &implementation);
-            records.add_exact_source(source, &implementation)?;
+            if super::native_region::static_admission(package, row)?.is_some() {
+                // Successful exact static lowering has checked the complete
+                // candidate shape. Native build separately requires its proofs.
+                records.add_exact_managed_source(source, &implementation)?;
+            } else {
+                records.add_exact_source(source, &implementation)?;
+            }
         } else {
             records.add_signature(&signature);
             if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
