@@ -1985,12 +1985,13 @@ def check_published_spg_inspection(client):
     raw = client.call("inspect_spg", selector)
     proto_functions = json.loads((libm_path / "functions.json").read_text())
     assert raw["tables"]["functions"] == {row["implHash"]: row for row in proto_functions}
-    graph = raw["call_graph"]
-    assert any(node["package"] == "builtin" for node in graph["nodes"]), graph
-
     records = published_verification_runs(libm_path)
-    function_id = next(obligation["callerImplHash"] for _, obligation in records
-                       if obligation["kind"] == "call_compatibility")
+    call = next(obligation for _, obligation in records
+                if obligation["kind"] == "call_compatibility")
+    function_id = call["callerImplHash"]
+    graph = raw["call_graph"]
+    assert {"caller": function_id, "callee": call["calleeImplHash"],
+            "required_contract_hash": call["callerRequiredContractHash"]} in graph["edges"]
     inline = client.call("inspect_spg", {**selector, "mode": "inline", "key": function_id})
     row = inline["tables"]["functions"][function_id]
     evidence = {run["run_id"] for item in row["verifications"] for run in item["runs"]}
