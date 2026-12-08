@@ -1895,18 +1895,22 @@ def check_floating_calls(client):
         ]), succeeds=False)
         assert message in denied["message"], denied
 
-    def export(name, signature, body, rules):
+    def export(name, signature, body, rules, **target):
         return [
             {"op": "put_contract", "id": f"{name}_contract", "rules": rules},
             {"op": "put_function", "id": name, "signature": signature, "canonical_body": body,
-             "provided_contract": local(f"{name}_contract")},
+             "provided_contract": local(f"{name}_contract"), **target},
             {"op": "put_interface", "id": f"{name}_api", "name": f"floatcalls.{name}",
              "public_contract": local(f"{name}_contract")},
             {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
-             "expected_implementation": None},
+             "expected_implementation": None, **target},
         ]
 
     guarded = f'{{ if x == 4.0 {{ call("{callee}", "{required}", x) }} else {{ 2.0f32 }} }}'
+    half_rules = [
+        {"kind": "requires", "predicate": "bits(x) == 0x4000"},
+        {"kind": "ensures", "predicate": "bits(result) == 0x3da8"},
+    ]
     applied = client.call("apply_change_set", apply_request(workspace_id, 1, "verified-calls", [
         *export("guarded", "(x: F32) -> F32", guarded,
                 [{"kind": "ensures", "predicate": "result == 2"}]),
@@ -1914,10 +1918,8 @@ def check_floating_calls(client):
             {"kind": "requires", "predicate": "x == 16"},
             {"kind": "ensures", "predicate": "result == 4"},
         ]),
-        *export("half_root", "(x: F16) -> F16", "{ libm::sqrt_f16(x) }", [
-            {"kind": "requires", "predicate": "bits(x) == 0x4000"},
-            {"kind": "ensures", "predicate": "bits(result) == 0x3da8"},
-        ]),
+        *export("half_root", "(x: F16) -> F16", "{ libm::sqrt_f16(x) }", half_rules,
+                arch="x86_64", os="linux"),
         *export("fp8_root", "(x: F8E4M3FN) -> F8E4M3FN", "{ libm::sqrt_e4m3fn(x) }", [
             {"kind": "requires", "predicate": "is_finite(x) and (bits(x) & 0x80) == 0"},
             {"kind": "ensures", "predicate": "is_finite(result) and bits(result) == bits(sqrt(x))"},
@@ -1961,6 +1963,21 @@ def check_floating_calls(client):
     committed = client.call("commit_workspace", scope(applied))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
     assert len(built["exports"]) == 5, built
+
+    workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+    # The published sqrt_f16 interface has an empty contract. This
+    # stronger result therefore needs the scoped guarded-provider model.
+    unscoped = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unscoped-half-root", [
+        {"op": "set_version", "version": "unscoped-half-root", "expected_version": "1"},
+        *export("portable_half_root", "(x: F16) -> F16", "{ libm::sqrt_f16(x) }", half_rules),
+    ]))
+    preview = client.call("verify_workspace", scope(unscoped))
+    assert not preview["report"]["ok"], preview
+    refusal = client.call("commit_workspace", scope(unscoped), succeeds=False)
+    for failures in (preview["failures"], refusal["verification"]["failures"]):
+        assert any(row["kind"] == "unsupported-platform-premise"
+                   and row["function"]["impl_hash"] == unscoped["identities"]["portable_half_root"]
+                   for row in failures), failures
 
     workspace = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
     bad_source = f'{{\n    call("{callee}", "{required}", x)\n}}'
