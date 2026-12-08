@@ -12,12 +12,49 @@ const SYS_ARCH_PRCTL: isize = 158;
 const ARCH_SHSTK_STATUS: isize = 0x5005;
 
 extern "C" {
+    fn clock_gettime(clock: i32, time: *mut CpuTimespec) -> i32;
+    fn clock_getres(clock: i32, time: *mut CpuTimespec) -> i32;
     fn getpagesize() -> i32;
     fn mmap(address: *mut c_void, len: usize, prot: i32, flags: i32, fd: i32, offset: i64)
         -> *mut c_void;
     fn mprotect(address: *mut c_void, len: usize, prot: i32) -> i32;
     fn munmap(address: *mut c_void, len: usize) -> i32;
     fn syscall(number: isize, ...) -> isize;
+}
+
+// Linux x86-64 uses two signed 64-bit fields in the native timespec.
+#[repr(C)]
+#[derive(Default)]
+struct CpuTimespec {
+    seconds: i64,
+    nanoseconds: i64,
+}
+
+const CLOCK_THREAD_CPUTIME_ID: i32 = 3;
+const NANOSECONDS_PER_SECOND: u64 = 1_000_000_000;
+
+fn thread_cpu_ns(
+    read: unsafe extern "C" fn(i32, *mut CpuTimespec) -> i32,
+) -> Option<u64> {
+    let mut time = CpuTimespec::default();
+    if unsafe { read(CLOCK_THREAD_CPUTIME_ID, &mut time) } != 0 {
+        return None;
+    }
+    let nanos = u64::try_from(time.nanoseconds).ok()?;
+    if nanos >= NANOSECONDS_PER_SECOND {
+        return None;
+    }
+    u64::try_from(time.seconds).ok()?
+        .checked_mul(NANOSECONDS_PER_SECOND)?
+        .checked_add(nanos)
+}
+
+pub(super) fn thread_cpu_time_ns() -> Option<u64> {
+    thread_cpu_ns(clock_gettime)
+}
+
+pub(super) fn thread_cpu_resolution_ns() -> Option<std::num::NonZeroU64> {
+    std::num::NonZeroU64::new(thread_cpu_ns(clock_getres)?)
 }
 
 pub(super) struct Stack {

@@ -79,6 +79,7 @@ mod __llmlang_local_tasks {
                 task,
                 generation: self.generation,
                 worker: self.worker,
+                heavy: self.heavy,
                 cancel_requested: self.cancel_requested,
                 returned_to_source: self.returned_to_source,
             }
@@ -94,6 +95,7 @@ mod __llmlang_local_tasks {
         task: usize,
         generation: u64,
         worker: Worker,
+        heavy: bool,
         cancel_requested: bool,
         returned_to_source: bool,
     }
@@ -105,12 +107,15 @@ mod __llmlang_local_tasks {
         pause_requested: bool,
     }
 
+    type CpuClock = fn() -> Option<u64>;
+
     struct HeavyLane {
         limit: std::num::NonZeroUsize,
         quantum_cpu_ns: std::num::NonZeroU64,
         live: usize,
         charged_cpu_ns: u128,
         clock_failed: bool,
+        drain_on_clock_failure: bool,
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -160,7 +165,7 @@ mod __llmlang_local_tasks {
         }
 
         fn admit_task(&mut self, heavy: bool) {
-            assert!(!heavy || self.heavy_lane.is_some());
+            assert!(!heavy || self.heavy_lane.as_ref().is_some_and(|lane| !lane.clock_failed));
             self.runnable.push_back(self.slots.len());
             self.slots.push(Slot {
                 generation: 0,
@@ -182,7 +187,9 @@ mod __llmlang_local_tasks {
 
         fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
             let heavy_available = self.heavy_lane.as_ref()
-                .is_some_and(|lane| !lane.clock_failed && lane.live < lane.limit.get());
+                .is_some_and(|lane| {
+                    lane.live < lane.limit.get() && (!lane.clock_failed || lane.drain_on_clock_failure)
+                });
             let index = self.runnable.iter().position(|&task| {
                 let slot = &self.slots[task];
                 slot.worker == worker && (!slot.heavy || heavy_available)
@@ -262,9 +269,10 @@ mod __llmlang_local_tasks {
             self.running_dispatch(interval).expect("current running dispatch")
         }
 
-        // The native heavy driver will sample after entering task context.
-        #[allow(dead_code)]
         fn start_cpu(&mut self, interval: Interval, cpu_ns: Option<u64>) -> bool {
+            if self.heavy_lane.as_ref().is_some_and(|lane| lane.clock_failed) {
+                return false;
+            }
             let Some(permit) = self.running_dispatch(interval)
                 .and_then(|slot| slot.permit.as_mut())
             else {
@@ -284,7 +292,7 @@ mod __llmlang_local_tasks {
 
         // This is only a request. The dispatcher still owns the grant until
         // the matching continuation returns with saved state or finishes.
-        #[allow(dead_code)]
+        #[cfg(any(llmlang_stackful, test))]
         fn request_quantum_pause(&mut self, interval: Interval, cpu_ns: Option<u64>) -> bool {
             let Some(lane) = self.heavy_lane.as_ref().filter(|lane| !lane.clock_failed) else {
                 return false;
@@ -365,7 +373,8 @@ mod __llmlang_local_tasks {
                 {
                     lane.charged_cpu_ns += u128::from(finish - start);
                 } else {
-                    // Keep live grants until their own handoffs and refuse new ones.
+                    // Keep each live grant until its own handoff. The fixed native
+                    // pair can drain already admitted work within the same cap.
                     lane.clock_failed = true;
                 }
             }
@@ -377,8 +386,14 @@ mod __llmlang_local_tasks {
             Some(waiters)
         }
 
-        fn finish_pending(&mut self, interval: Interval, end: DispatchEnd, move_to: Option<Worker>) {
-            self.commit_dispatch(interval, end, move_to, None)
+        fn finish_pending(
+            &mut self,
+            interval: Interval,
+            end: DispatchEnd,
+            move_to: Option<Worker>,
+            cpu_ns: Option<u64>,
+        ) {
+            self.commit_dispatch(interval, end, move_to, cpu_ns)
                 .expect("current suspended dispatch");
         }
 
@@ -389,7 +404,7 @@ mod __llmlang_local_tasks {
         fn cleanup_when_settled(&mut self, interval: Interval) -> bool {
             let slot = self.running_slot(interval);
             if slot.blocking_pending() {
-                self.finish_pending(interval, DispatchEnd::DeferredExit, None);
+                self.finish_pending(interval, DispatchEnd::DeferredExit, None, None);
                 return false;
             }
             slot.blocking = None;
@@ -399,7 +414,7 @@ mod __llmlang_local_tasks {
 
         fn start_blocking(&mut self, task: usize) -> Option<u64> {
             let slot = &mut self.slots[task];
-            if slot.blocking.is_some() || slot.cancel_requested
+            if slot.heavy || slot.blocking.is_some() || slot.cancel_requested
                 || !matches!(slot.execution, Execution::Running { .. })
             {
                 return None;
@@ -439,8 +454,8 @@ mod __llmlang_local_tasks {
             Poll::Ready(receipt)
         }
 
-        fn settle(&mut self, interval: Interval) -> BTreeMap<u64, Waker> {
-            self.commit_dispatch(interval, DispatchEnd::Terminal, None, None)
+        fn settle(&mut self, interval: Interval, cpu_ns: Option<u64>) -> BTreeMap<u64, Waker> {
+            self.commit_dispatch(interval, DispatchEnd::Terminal, None, cpu_ns)
                 .expect("current terminal dispatch")
         }
 
@@ -459,6 +474,7 @@ mod __llmlang_local_tasks {
     struct Queue {
         state: Mutex<State>,
         changed: Condvar,
+        cpu_clock: Option<CpuClock>,
     }
 
     impl Queue {
@@ -467,10 +483,19 @@ mod __llmlang_local_tasks {
         }
 
         fn with_state(state: State) -> Arc<Self> {
+            Self::with_cpu_clock(state, None)
+        }
+
+        fn with_cpu_clock(state: State, cpu_clock: Option<CpuClock>) -> Arc<Self> {
             Arc::new(Self {
                 state: Mutex::new(state),
                 changed: Condvar::new(),
+                cpu_clock,
             })
+        }
+
+        fn sample_cpu(&self) -> Option<u64> {
+            (self.cpu_clock?)()
         }
 
         fn next(&self) -> Option<Interval> {
@@ -507,8 +532,8 @@ mod __llmlang_local_tasks {
             }
         }
 
-        fn settle(&self, interval: Interval) {
-            let waiters = self.state.lock().unwrap().settle(interval);
+        fn settle(&self, interval: Interval, cpu_ns: Option<u64>) {
+            let waiters = self.state.lock().unwrap().settle(interval, cpu_ns);
             self.changed.notify_all();
             for waiter in waiters.into_values() {
                 waiter.wake();
@@ -1342,7 +1367,9 @@ mod __llmlang_local_tasks {
     }
 
     struct TaskContext {
-        yielded: Cell<bool>,
+        dispatch_end: Cell<DispatchEnd>,
+        #[cfg(llmlang_stackful)]
+        heavy_dispatch: Cell<Option<Interval>>,
         errno: TaskErrno,
         locals: TaskLocals,
         queue: Arc<Queue>,
@@ -1568,16 +1595,8 @@ mod __llmlang_local_tasks {
     }
 
     impl TaskContext {
-        fn pending_end(&self) -> DispatchEnd {
-            if self.yielded.replace(false) {
-                DispatchEnd::Yield
-            } else {
-                DispatchEnd::Wait
-            }
-        }
-
         fn enter(&self) -> ActiveTask<'_> {
-            self.yielded.set(false);
+            self.dispatch_end.set(DispatchEnd::Wait);
             ActiveTask {
                 previous: ACTIVE_TASK.replace(Some(NonNull::from(self))),
                 #[cfg(llmlang_shared_context)]
@@ -1792,15 +1811,23 @@ mod __llmlang_local_tasks {
     }
 
     fn cancellable_pair(first_control: &TaskCancel, second_control: &TaskCancel) -> Option<Arc<Queue>> {
+        cancellable_pair_on(|| Queue::new(2), first_control, second_control)
+    }
+
+    fn cancellable_pair_on(
+        make_queue: impl FnOnce() -> Arc<Queue>,
+        first_control: &TaskCancel,
+        second_control: &TaskCancel,
+    ) -> Option<Arc<Queue>> {
+        // Validate both controls before attaching either one.
         if std::ptr::eq(first_control, second_control)
             || first_control.target.get().is_some()
             || second_control.target.get().is_some()
         {
             return None;
         }
-        let queue = Queue::new(2);
-        // Controls are local to the dispatcher thread. Both are validated before
-        // either is attached or either future is polled.
+        let queue = make_queue();
+        // Controls are local to the dispatcher thread.
         for (task, control) in [first_control, second_control].into_iter().enumerate() {
             assert!(control
                 .target
@@ -1825,7 +1852,9 @@ mod __llmlang_local_tasks {
         let blocking_pool = Rc::new(OnceCell::new());
         // Each live context stays at a fixed address until its task settles.
         let mut contexts = Box::new([0, 1].map(|task| Some(TaskContext {
-            yielded: Cell::new(false),
+            dispatch_end: Cell::new(DispatchEnd::Wait),
+            #[cfg(llmlang_stackful)]
+            heavy_dispatch: Cell::new(None),
             errno: TaskErrno::default(),
             locals: TaskLocals::default(),
             placement: Cell::new(Placement::Local),
@@ -1850,6 +1879,13 @@ mod __llmlang_local_tasks {
             let task = &mut tasks[interval.task];
             let context = &mut contexts[interval.task];
             let active = context.as_ref().expect("runnable task has a context").enter();
+            // Read the executing thread's clock after installing the task context.
+            let cpu_started = interval.heavy && {
+                let cpu_ns = queue.sample_cpu();
+                queue.state.lock().unwrap().start_cpu(interval, cpu_ns)
+            };
+            #[cfg(llmlang_stackful)]
+            active.context.heavy_dispatch.set(cpu_started.then_some(interval));
             // A started fiber must leave its own stack through ordinary returns.
             let resume_for_cleanup = resume_live_first && interval.task == 0 && interval.generation > 1;
             let outcome = if let Some(value) = pending_exit[interval.task].take() {
@@ -1873,15 +1909,17 @@ mod __llmlang_local_tasks {
                     }
                     drop(task.take());
                     active.context.locals.clear();
+                    let cpu_ns = if cpu_started { queue.sample_cpu() } else { None };
                     drop(active);
                     drop(context.take());
                     results[interval.task] = value;
-                    queue.settle(interval);
+                    queue.settle(interval, cpu_ns);
                 }
                 Poll::Pending => {
-                    let end = active.context.pending_end();
+                    let end = active.context.dispatch_end.get();
+                    let cpu_ns = if cpu_started { queue.sample_cpu() } else { None };
                     drop(active);
-                    queue.state.lock().unwrap().finish_pending(interval, end, None);
+                    queue.state.lock().unwrap().finish_pending(interval, end, None, cpu_ns);
                 }
             }
         }
@@ -1892,7 +1930,10 @@ mod __llmlang_local_tasks {
     #[cfg(llmlang_stackful)]
     mod pinned_fiber {
         use super::*;
-        use crate::native_fiber_stack::{__llmlang_fiber_switch, Context as FiberContext, Stack};
+        use crate::native_fiber_stack::{
+            __llmlang_fiber_switch, thread_cpu_resolution_ns, thread_cpu_time_ns,
+            Context as FiberContext, Stack,
+        };
         use std::{ffi::c_void, io};
 
         struct Switch {
@@ -1989,6 +2030,36 @@ mod __llmlang_local_tasks {
                     &raw mut (*switch).fiber, &raw const (*switch).scheduler,
                 );
             }
+        }
+
+        // The eventual lowering must certify finite work between checkpoints
+        // and prove that this location can switch with all live state.
+        // The runtime can additionally reject known forbidden contexts.
+        #[allow(dead_code)]
+        #[inline(never)]
+        unsafe fn checked_cpu_checkpoint() -> bool {
+            let switch = ACTIVE_FIBER.get();
+            if switch.is_null() || FOREIGN.get() {
+                return false;
+            }
+            {
+                let Some(context) = ACTIVE_TASK.get() else { return false };
+                // The dispatcher retains the active context across this call.
+                let context = unsafe { context.as_ref() };
+                if context.placement.get() != Placement::Local || task_has_local_borrow(context) {
+                    return false;
+                }
+                let Some(interval) = context.heavy_dispatch.get() else { return false };
+                let cpu_ns = context.queue.sample_cpu();
+                if !context.queue.state.lock().unwrap().request_quantum_pause(interval, cpu_ns) {
+                    return false;
+                }
+                context.dispatch_end.set(DispatchEnd::Quantum);
+            }
+            // Leave the fiber stack before the dispatcher checks and releases
+            // its matching permit. No scheduler lock or context borrow crosses it.
+            unsafe { park(switch) };
+            true
         }
 
         // Fiber entry points resolve TLS independently in each execution interval.
@@ -2486,6 +2557,67 @@ mod __llmlang_local_tasks {
             });
         }
 
+        // Internal Linux x86-64 entry for a checked pinned body and an ordinary
+        // peer. The caller proves checkpoint coverage, admissible effects, and
+        // switch-safe live state. Source-level admission needs compiler lowering.
+        #[allow(dead_code)]
+        unsafe fn run_checked_pinned_pair_i64<'a>(
+            quantum_cpu_ns: std::num::NonZeroU64,
+            first_control: &TaskCancel,
+            first: impl FnOnce() -> Option<i64> + 'a,
+            peer_control: &TaskCancel,
+            peer: impl Future<Output = i64> + 'a,
+        ) -> Option<TaskPairOutcomeI64> {
+            let select_clock = || {
+                (quantum_cpu_ns >= thread_cpu_resolution_ns()?)
+                    .then_some(thread_cpu_time_ns as CpuClock)
+            };
+            unsafe {
+                run_checked_pair_with_clock(
+                    quantum_cpu_ns, select_clock, first_control, first, peer_control, peer,
+                )
+            }
+        }
+
+        unsafe fn run_checked_pair_with_clock<'a>(
+            quantum_cpu_ns: std::num::NonZeroU64,
+            select_clock: impl FnOnce() -> Option<CpuClock>,
+            first_control: &TaskCancel,
+            first: impl FnOnce() -> Option<i64> + 'a,
+            peer_control: &TaskCancel,
+            peer: impl Future<Output = i64> + 'a,
+        ) -> Option<TaskPairOutcomeI64> {
+            let _execution = ExecutionGuard::enter()?;
+            let clock = select_clock()?;
+            clock()?;
+            let fiber = Fiber::new(first).ok()?;
+            let mut state = State::new(0);
+            state.heavy_lane = Some(HeavyLane {
+                limit: std::num::NonZeroUsize::MIN,
+                quantum_cpu_ns,
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+                drain_on_clock_failure: true,
+            });
+            state.admit_task(true);
+            state.admit();
+            let queue = cancellable_pair_on(
+                || Queue::with_cpu_clock(state, Some(clock)), first_control, peer_control,
+            )?;
+            let outcomes = drive_pair(queue.clone(), [
+                Computation::Fiber(Box::pin(fiber)),
+                Computation::Stackless(Box::pin(peer)),
+            ], task_completion(first_control));
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(state.outstanding, 0);
+            assert_eq!(lane.live, 0);
+            // The fixed, already admitted pair has drained on the same worker.
+            // With an invalid reading the executor must not report success.
+            (!lane.clock_failed).then_some(outcomes)
+        }
+
         pub fn task_run_fiber_pair_i64<'a>(
             first: impl FnOnce() -> Option<i64> + 'a,
             second: impl Future<Output = i64> + 'a,
@@ -2510,6 +2642,147 @@ mod __llmlang_local_tasks {
             Some(drive_pair(queue, [
                 Computation::Fiber(Box::pin(fiber)), Computation::Stackless(Box::pin(second)),
             ], task_completion(first_control)))
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn native_cpu_checkpoint_runs_peer_and_resumes_pinned_stack() {
+            use std::hint::black_box;
+
+            let owner = std::thread::current().id();
+            let peer_ran = Cell::new(false);
+            let first = task_cancel_new();
+            let peer = task_cancel_new();
+            let result = unsafe {
+                run_checked_pinned_pair_i64(200_000.try_into().unwrap(), &first, || {
+                    let mut stack_value = 17_u64;
+                    let stack_address = std::ptr::addr_of!(stack_value);
+                    fiber_local_with_i64(|value| *value = 91).unwrap();
+                    let slot = current_errno().unwrap();
+                    // At this loop checkpoint only owned scalars and stable
+                    // addresses are live. It bounds work even if the clock fails.
+                    for iteration in 0..2_000_000 {
+                        stack_value = black_box(stack_value).wrapping_add(1);
+                        if iteration % 64 == 63 && checked_cpu_checkpoint() {
+                            assert!(peer_ran.get());
+                            assert_eq!(std::thread::current().id(), owner);
+                            assert_eq!(std::ptr::addr_of!(stack_value), stack_address);
+                            assert_eq!(stack_value, 18 + iteration);
+                            assert_eq!(current_errno(), Some(slot));
+                            assert_eq!(fiber_local_with_i64(|value| *value), Ok(91));
+                            return Some(23);
+                        }
+                    }
+                    None
+                }, &peer, async {
+                    assert_eq!(std::thread::current().id(), owner);
+                    assert_eq!(fiber_local_with_i64(|value| *value), Ok(0));
+                    peer_ran.set(true);
+                    29
+                })
+            };
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(23), second: Some(29) }));
+            let completion = task_completion(&first).unwrap();
+            let state = completion.queue.state.lock().unwrap();
+            assert!(state.heavy_lane.as_ref().unwrap().charged_cpu_ns >= 200_000);
+            assert_eq!(state.slots[completion.task].generation, 2);
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn checked_checkpoint_defers_in_forbidden_contexts_and_charges_cancel_cleanup() {
+            thread_local! {
+                static NOW: Cell<u64> = const { Cell::new(10) };
+                static READS: Cell<usize> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                READS.set(READS.get() + 1);
+                Some(NOW.get())
+            }
+            struct Cleanup<'a>(&'a Cell<usize>);
+            impl Drop for Cleanup<'_> {
+                fn drop(&mut self) {
+                    assert!(current_errno().is_some());
+                    NOW.set(NOW.get() + 3);
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let first = task_cancel_new();
+            let peer = task_cancel_new();
+            let drops = Cell::new(0);
+            assert!(!unsafe { checked_cpu_checkpoint() });
+            let result = unsafe {
+                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), &first, || {
+                    let _cleanup = Cleanup(&drops);
+                    NOW.set(20);
+                    let reads = READS.get();
+                    {
+                        let _foreign = enter_foreign();
+                        assert!(!checked_cpu_checkpoint());
+                    }
+                    assert_eq!(fiber_local_with_i64(|_| checked_cpu_checkpoint()), Ok(false));
+                    assert_eq!(READS.get(), reads);
+                    assert!(checked_cpu_checkpoint());
+                    assert!(task_fiber_cancel_current());
+                    NOW.set(1003);
+                    None
+                }, &peer, async {
+                    assert_eq!(drops.get(), 0);
+                    assert!(!checked_cpu_checkpoint());
+                    NOW.set(1000);
+                    assert!(task_cancel(&first));
+                    31
+                })
+            };
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(31) }));
+            assert_eq!(drops.get(), 1);
+            assert_eq!(READS.get(), 6);
+            let completion = task_completion(&first).unwrap();
+            let state = completion.queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(lane.charged_cpu_ns, 16);
+            assert_eq!(lane.live, 0);
+            assert_eq!(state.slots[completion.task].execution, Execution::Terminal);
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn failed_cpu_sample_after_saved_handoff_drains_the_pinned_pair() {
+            thread_local! {
+                static READS: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                let index = READS.get();
+                READS.set(index + 1);
+                (index != 3).then_some(index * 10)
+            }
+
+            let first = task_cancel_new();
+            let peer = task_cancel_new();
+            let peer_ran = Cell::new(false);
+            let resumed = Cell::new(false);
+            let result = unsafe {
+                run_checked_pair_with_clock(10.try_into().unwrap(), || Some(clock), &first, || {
+                    assert!(checked_cpu_checkpoint());
+                    assert!(peer_ran.get());
+                    assert!(!checked_cpu_checkpoint());
+                    resumed.set(true);
+                    Some(3)
+                }, &peer, async {
+                    peer_ran.set(true);
+                    5
+                })
+            };
+            assert_eq!(result, None);
+            assert!(resumed.get());
+            let completion = task_completion(&first).unwrap();
+            let state = completion.queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert!(lane.clock_failed);
+            assert_eq!(lane.charged_cpu_ns, 0);
+            assert_eq!(lane.live, 0);
+            assert_eq!(state.outstanding, 0);
         }
 
         #[cfg(test)]
@@ -2594,7 +2867,7 @@ mod __llmlang_local_tasks {
     fn mark_voluntary_yield() {
         if let Some(context) = ACTIVE_TASK.get() {
             // The dispatch guard retains this task context until the poll returns.
-            unsafe { context.as_ref() }.yielded.set(true);
+            unsafe { context.as_ref() }.dispatch_end.set(DispatchEnd::Yield);
         }
     }
 
@@ -2660,7 +2933,9 @@ mod __llmlang_local_tasks {
             let MovableTask { mut computation, errno, locals, deferred_exit, receipt } =
                 tasks.lock().unwrap()[interval.task].take().expect("runnable task owns a frame");
             let context = TaskContext {
-                yielded: Cell::new(false),
+                dispatch_end: Cell::new(DispatchEnd::Wait),
+                #[cfg(llmlang_stackful)]
+                heavy_dispatch: Cell::new(None),
                 errno: TaskErrno::Movable(errno),
                 locals,
                 placement: Cell::new(if interval.returned_to_source { Placement::ReturnedSource } else { placement }),
@@ -2712,7 +2987,7 @@ mod __llmlang_local_tasks {
                     } else {
                         value
                     };
-                    queue.settle(interval);
+                    queue.settle(interval, None);
                     if let Some(value) = value {
                         complete(interval.task, value);
                     }
@@ -2721,7 +2996,7 @@ mod __llmlang_local_tasks {
             }
 
             drop(active);
-            let end = context.pending_end();
+            let end = context.dispatch_end.get();
             let TaskErrno::Movable(errno) = context.errno else {
                 unreachable!("movable task owns its errno slot");
             };
@@ -2747,7 +3022,7 @@ mod __llmlang_local_tasks {
             match outcome {
                 Poll::Ready(_) => assert!(!state.cleanup_when_settled(interval)),
                 Poll::Pending => {
-                    state.finish_pending(interval, end, move_to);
+                    state.finish_pending(interval, end, move_to, None);
                     let notify = move_to.is_some() || state.heavy_lane.is_some();
                     drop(state);
                     if notify {
@@ -4601,6 +4876,7 @@ mod __llmlang_local_tasks {
                 live: 0,
                 charged_cpu_ns: 0,
                 clock_failed: false,
+                drain_on_clock_failure: false,
             });
             state.admit_task(true);
             state.admit_task(true);
@@ -4694,7 +4970,7 @@ mod __llmlang_local_tasks {
             let ordinary = state.dispatch_on(Worker::Destination).unwrap();
             assert_eq!(ordinary.task, 2);
             state.begin_cleanup(ordinary);
-            state.settle(ordinary);
+            state.settle(ordinary, None);
 
             clock.advance(2);
             let wrong_worker = Interval { worker: Worker::Destination, ..first };
@@ -4743,26 +5019,26 @@ mod __llmlang_local_tasks {
             let first = state.dispatch().unwrap();
             assert!(!state.wake(first));
             assert!(!state.wake(first));
-            state.finish_pending(first, DispatchEnd::Wait, None);
+            state.finish_pending(first, DispatchEnd::Wait, None, None);
             let second = state.dispatch().unwrap();
-            state.finish_pending(second, DispatchEnd::Wait, None);
+            state.finish_pending(second, DispatchEnd::Wait, None, None);
             let resumed = state.dispatch().unwrap();
             assert_eq!(resumed.task, first.task);
             assert!(!state.wake(first));
             assert!(state.wake(second));
             assert!(!state.wake(second));
-            state.finish_pending(resumed, DispatchEnd::Wait, None);
+            state.finish_pending(resumed, DispatchEnd::Wait, None, None);
             let next = state.dispatch().unwrap();
             assert_eq!(next.task, second.task);
             assert!(!state.wake(second));
             state.begin_cleanup(next);
-            state.settle(next);
+            state.settle(next, None);
             assert!(!state.wake(next));
             assert!(state.dispatch().is_none());
             assert!(state.wake(resumed));
             let final_interval = state.dispatch().unwrap();
             state.begin_cleanup(final_interval);
-            state.settle(final_interval);
+            state.settle(final_interval, None);
             assert_eq!(state.outstanding, 0);
             assert!(state.dispatch().is_none());
         }
@@ -4773,7 +5049,7 @@ mod __llmlang_local_tasks {
             let interval = state.dispatch().unwrap();
             state.wake(interval);
             state.begin_cleanup(interval);
-            state.settle(interval);
+            state.settle(interval, None);
             assert!(!state.wake(interval));
             assert_eq!(state.outstanding, 0);
             assert!(state.dispatch().is_none());
@@ -4808,7 +5084,7 @@ mod __llmlang_local_tasks {
             queue.state.lock().unwrap().begin_cleanup(interval);
             let mut context = Context::from_waker(&new_waker);
             assert!(wait.as_mut().poll(&mut context).is_pending());
-            queue.settle(interval);
+            queue.settle(interval, None);
             assert_eq!(first.1.load(Ordering::Relaxed), 1);
             assert_eq!(current.1.load(Ordering::Relaxed), 1);
             assert!(wait.as_mut().poll(&mut context).is_ready());
@@ -4873,7 +5149,7 @@ mod __llmlang_local_tasks {
             assert_eq!(wait.poll(&context, || expires), Poll::Ready(false));
             assert!(wait.poll(&context, Instant::now).is_pending());
             let mut state = queue.state.lock().unwrap();
-            state.finish_pending(waiter, DispatchEnd::Wait, None);
+            state.finish_pending(waiter, DispatchEnd::Wait, None, None);
             let target = state.dispatch().unwrap();
             assert!(state.wake(waiter));
             let resumed = state.dispatch().unwrap();
@@ -4881,12 +5157,12 @@ mod __llmlang_local_tasks {
             drop(state);
             assert!(wait.poll(&context, Instant::now).is_pending());
             let mut state = queue.state.lock().unwrap();
-            state.finish_pending(resumed, DispatchEnd::Wait, None);
+            state.finish_pending(resumed, DispatchEnd::Wait, None, None);
             state.wake_expired(expires);
             assert!(state.timers.is_empty());
             assert_eq!(state.dispatch().unwrap().task, waiter.task);
             state.begin_cleanup(target);
-            assert_eq!(state.settle(target).len(), 1);
+            assert_eq!(state.settle(target, None).len(), 1);
             drop(state);
             assert_eq!(wait.poll(&context, || expires), Poll::Ready(true));
         }
@@ -5644,7 +5920,7 @@ mod __llmlang_local_tasks {
         fn external_wake_after_park_and_false_notifications() {
             let queue = Queue::new(1);
             let interval = queue.next().unwrap();
-            queue.state.lock().unwrap().finish_pending(interval, DispatchEnd::Wait, None);
+            queue.state.lock().unwrap().finish_pending(interval, DispatchEnd::Wait, None, None);
             queue.changed.notify_one();
             let remote_queue = Arc::downgrade(&queue);
             let worker = std::thread::spawn(move || {
@@ -5662,7 +5938,7 @@ mod __llmlang_local_tasks {
             {
                 let mut state = queue.state.lock().unwrap();
                 state.begin_cleanup(resumed);
-                state.settle(resumed);
+                state.settle(resumed, None);
             }
             assert!(queue.next().is_none());
         }
