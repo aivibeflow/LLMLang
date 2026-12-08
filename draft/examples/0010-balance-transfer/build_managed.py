@@ -32,12 +32,12 @@ def read_row(client, snapshot, table, identity):
     return json.loads(response["contents"][0]["text"])["row"]
 
 
-def replay_result_type(client, snapshot):
+def verify_imported_result_type(client, snapshot):
     workspace = call_tool(client, "open_workspace", {"snapshot_id": snapshot})
     workspace_id = workspace["workspace_id"]
     view = call_tool(client, "inspect_workspace", {"workspace_id": workspace_id})
     if view["package"] != PACKAGE or view["manifest"]["language_version"] != EXACT_EDITION:
-        raise ValueError("Replay requires the exact managed balance-transfer package")
+        raise ValueError("The import must be the exact managed balance-transfer package")
     implementations = {row["name"]: row["impl_hash"] for row in view["exports"]
                        if (row["arch"], row["os"]) == ("x86_64", "linux")}
     expected = {"transfer", "transfer_guarded", "transfer_symbolic"}
@@ -86,10 +86,13 @@ def build(build_state, output, *, author_state=None, package=None, snapshot=None
         bundle = Path(directory) / "bundle"
         dump = bundle / "package"
         dump.mkdir(parents=True)
+        authored_result_type = None
         if author_state is not None:
             with connect_state_dir(author_state, None) as author:
-                committed, result_type = publish(lambda name, args: call_tool(author, name, args), exact=True)
-            if re.fullmatch(r"[0-9a-f]{64}", result_type) is None:
+                committed, authored_result_type = publish(
+                    lambda name, args: call_tool(author, name, args), exact=True,
+                )
+            if re.fullmatch(r"[0-9a-f]{64}", authored_result_type) is None:
                 raise ValueError("Managed transfer result is missing its exact type hash")
             package, snapshot = Path(committed["package_path"]), committed["snapshot_id"]
         for source in package.iterdir():
@@ -99,8 +102,9 @@ def build(build_state, output, *, author_state=None, package=None, snapshot=None
             imported = call_tool(builder, "import_package", {"path": str(dump)})
             if imported["snapshot_id"] != snapshot:
                 raise RuntimeError("The binary import did not preserve the requested snapshot")
-            if author_state is None:
-                result_type = replay_result_type(builder, snapshot)
+            result_type = verify_imported_result_type(builder, snapshot)
+            if authored_result_type is not None and result_type != authored_result_type:
+                raise RuntimeError("The imported transfer result type differs from the authored type")
             built = call_tool(builder, "build_package", {
                 "snapshot_id": snapshot, "target": TARGET, "artifact_kind": "c_shared", "optimize": optimize,
             })

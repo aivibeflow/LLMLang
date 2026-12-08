@@ -15,11 +15,17 @@ from bootstrap_conformance import (  # noqa: E402
     BootstrapError, RUST_COMMIT, RUST_VERSION, TARGET, digest, executable, native_artifact, require,
 )
 
-LIVE = "ddd2d63d21b139cdf26c0b0aba774fa0e1e88779"
+LIVE = "834d1a6524bc5b40b263ae459902d0555a95d320"
+DETERMINISTIC = "ddd2d63d21b139cdf26c0b0aba774fa0e1e88779"
+UNIFIED_TOOLS = "675e644e0f5aa1ae55420be05a040ac0f3e152fe"
+ECHO_TOOLS = "746b32546948ec659ae2f5cbcf9746220bd291ab"
 READER_TOOLS = "d083ad2854822d63fdd47c87dd30e4514d8c1f13"
 MCP_READER = "5668d2b4c06369b74b049de9a4818281acb21871"
 PINS = {
     "live_suite": LIVE,
+    "deterministic_assembly": DETERMINISTIC,
+    "unified_package_tools": UNIFIED_TOOLS,
+    "echo_publication_tools": ECHO_TOOLS,
     "reader_tools": READER_TOOLS,
     "mcp_reader": MCP_READER,
     "stage0_seed": "5a95f3af4a00548e2e7c38e25a858613a85eacc2",
@@ -221,11 +227,33 @@ def checkout_sources(run, root, label, revision, paths):
     return destination
 
 
+def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, reader, references):
+    root = run.output / "package-suite"
+    run.step("unified-package-proof", run.tool("python"), "-B", "-c",
+             'import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); '
+             'runpy.run_path(sys.argv.pop(1), run_name="__main__")',
+             tools / "tools", Path(__file__).resolve().with_name("cold_package_suite.py"),
+             "--checkout", checkout, "--output", root, "--captures", captures,
+             "--cycle-receipt", live, "--sha-rust", carrier.parent / "authored.rs",
+             "--frame-parity", captures / "frame-parity.json", "--server", server, "--reader", reader,
+             "--echo-tools", echo, "--reference-receipts", references,
+             *(arg for name in ("rustc", "linker", "z3") for arg in (f"--{name}", run.tool(name))))
+    suite = root / "unified-package-cycle.json"
+    inputs = root / "cold-input-provenance.json"
+    report = read_receipt(inputs, "adr016-cold-unified-package-inputs")
+    require(report["unified_receipt_sha256"] == digest(suite)
+            and report["live_receipt_sha256"] == digest(live), "wrong same-run unified package receipt")
+    return suite, inputs
+
+
 def prove(checkout, output, plan):
+    require(plan["reference_receipts"] is not None, "the unified run needs the four pinned comparison receipts")
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))
     helper = checkout_sources(run, checkout, "reader-tools", READER_TOOLS, ("tools", str(TESTS)))
+    unified_tools = checkout_sources(run, checkout, "unified-tools", UNIFIED_TOOLS, ("tools",))
+    echo_tools = checkout_sources(run, checkout, "echo-tools", ECHO_TOOLS, ("tools",))
     reader = output / "mcp-reader"
     archive = run.step("archive-mcp-reader", GIT, "-C", checkout, "archive", MCP_READER,
                        "draft/packages/bootstrap_spg_framing", TESTS / "bootstrap_spg_framing_e2e.py")
@@ -265,18 +293,22 @@ def prove(checkout, output, plan):
     field_reader = handoff.parent / "reader"
     native_artifact(field_reader)
     live = output / "live-cycle.json"
+    captures = output / "live-captures"
     run.step("live-two-pass", python, "-B", live_source / TESTS / "bootstrap_scalar_net_projection_e2e.py",
-             server, reader, "--receipt", live, "--live-field-reader", field_reader,
+             server, reader, "--receipt", live, "--capture-directory", captures,
+             "--live-field-reader", field_reader,
              *stamped("live-lowerer-receiver", receiver), *stamped("authored-lowerer-input-receipt", carrier),
              cwd=live_source)
     check_live(json.loads(live.read_text(encoding="utf-8")))
+    suite, suite_inputs = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
+                                         field_reader, Path(plan["reference_receipts"]))
     for name, tool in run.tools.items():
         require(digest(Path(tool["path"])) == tool["sha256"], f"{name} changed during the proof")
 
     evidence = {
         "scope": "adr016-pinned-clean-checkout-live-two-pass", "inputs": plan, "commands": run.commands,
         "receipts": {str(path.relative_to(output)): digest(path)
-                     for path in (stdio, handoff, observer, carrier, live)},
+                     for path in (stdio, handoff, observer, carrier, live, suite, suite_inputs)},
         "artifacts": {"server_elf_sha256": digest(server), "field_reader_elf_sha256": digest(field_reader),
                       "live_receiver_rust_sha256": digest(receiver)},
     }
@@ -296,10 +328,20 @@ def main():
     for name in ("linker", "z3"):
         parser.add_argument(f"--{name}-sha256", required=True)
     parser.add_argument("--fetch-missing", action="store_true", help="fetch missing exact commits from origin")
+    parser.add_argument("--reference-receipts", type=Path,
+                        help="directory containing the four pinned comparison receipts (required for the proof)")
     parser.add_argument("--preflight-only", action="store_true", help="verify inputs without building")
     args = parser.parse_args()
     try:
+        from cold_package_suite import reference_paths
+
         checkout, output, plan = preflight(args)
+        references = args.reference_receipts
+        plan["reference_receipts"] = None
+        if references is not None:
+            references = references.resolve(strict=True)
+            plan["reference_receipts"] = str(references)
+            plan["reference_sha256"] = {key: digest(path) for key, path in reference_paths(references).items()}
         print(json.dumps(plan, indent=2, sort_keys=True) if args.preflight_only else prove(checkout, output, plan))
     except (BootstrapError, subprocess.SubprocessError, OSError, KeyError, TypeError, ValueError) as exc:
         parser.exit(1, f"clean live gate: {exc}\n")

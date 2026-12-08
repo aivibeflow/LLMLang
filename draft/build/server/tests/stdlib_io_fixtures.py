@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryFile
 
 
 def check_stdio_fixture(executable):
@@ -13,6 +14,16 @@ def check_stdio_fixture(executable):
         assert (result.returncode, result.stdout, result.stderr) == (0, payload, b"diagnostic\n"), result
 
     if sys.platform == "linux":
+        with TemporaryFile() as shared:
+            shared.write(b"ABCD--")
+            shared.seek(1)
+            result = subprocess.run([executable, "--stdio-shared-position"], stdin=shared, stdout=shared,
+                                    stderr=subprocess.PIPE, timeout=10)
+            assert (result.returncode, result.stderr) == (0, b""), result
+            assert shared.tell() == 6
+            shared.seek(0)
+            assert shared.read() == b"ABCxy-"
+
         for eof in (False, True):
             read_end, write_end = os.pipe2(os.O_NONBLOCK)
             with os.fdopen(read_end, "rb") as reader, os.fdopen(write_end, "wb", buffering=0) as writer:

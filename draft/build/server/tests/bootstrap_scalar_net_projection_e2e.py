@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -628,7 +629,8 @@ def check_generation_links(preparation, passes, targets, retained, retired):
     return sorted(executions)
 
 
-def measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier, live_receiver, field_reader):
+def measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier, live_receiver, field_reader,
+            captures=None):
     isolated = work / "seed-free"
     isolated.mkdir()
     auth_requests, auth_negatives, signatures = authenticated
@@ -650,9 +652,14 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
         initial["seed"].unlink()
     assert all(not initial["seed"].exists() for initial in prepared.values())
 
+    frame_parity = None
     for level, initial in prepared.items():
         label = f"O{level}"
         proof = receipt["levels"][label]
+        if captures is not None:
+            archive = initial["archive"]
+            shutil.copyfile(archive, captures / archive.name)
+            assert digest(archive.read_bytes()) == proof["host_link_inputs"]["stdio_archive_sha256"]
         level_requests = auth_requests
         live_runner = None
         live_archive = None
@@ -787,8 +794,19 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
             }
             projected = run_cases(binary, requests, cwd=isolated)
             assert projected == initial["baseline"]
+            frames = {}
             for name, (data, status) in compiler_inputs().items():
-                assert kernel(binary, data, status=status) == initial["frames"][name], name
+                observed = kernel(binary, data, status=status)
+                assert observed == initial["frames"][name], name
+                if captures is not None:
+                    frames[name] = {"stdin_sha256": digest(data), "status": status,
+                                    "stdout_sha256": digest(observed), "stderr_sha256": digest(b"")}
+            if captures is not None and generation in (1, 2):
+                if frame_parity is None:
+                    frame_parity = frames
+                assert frame_parity == frames, "compiler frame parity diverged across measurements"
+                for rust in (producer_source, source):
+                    shutil.copyfile(rust, captures / rust.name)
             run_rust(isolated, kernel(binary, projected["call"]), EXAMPLES)
             elf = binary.read_bytes()
             assert elf.startswith(bytes((0x7F,)) + b"ELF")
@@ -883,11 +901,19 @@ def measure(work, prepared, entry_requests, requests, receipt, authenticated, ca
               f"{len(initial['frames'])} compiler frames matched", flush=True)
 
 
+    if captures is not None:
+        parity = captures / "frame-parity.json"
+        parity.write_text(json.dumps({"cases": frame_parity}, indent=2, sort_keys=True) + "\n")
+        receipt["hello_capture"] = {item.name: digest(item.read_bytes()) for item in sorted(captures.iterdir())}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("reader_checkout", type=Path)
     parser.add_argument("--receipt", type=Path, help="write the verified execution receipt as JSON")
+    parser.add_argument("--capture-directory", type=Path,
+                        help="new directory for measured Rust and host stdio for the Hello proof")
     parser.add_argument("--host-fed-lowerer", action="store_true",
                         help="link the exact lowerer SPG row as a host-fed test fixture")
     parser.add_argument("--authored-lowerer-input-receipt", type=Path,
@@ -915,6 +941,12 @@ def main():
                 and args.authored_lowerer_input_receipt_sha256):
             parser.error("the authored reader requires a lowerer mode and both receipt arguments")
         carrier = (args.authored_lowerer_input_receipt.resolve(), args.authored_lowerer_input_receipt_sha256)
+    captures = None
+    if args.capture_directory is not None:
+        if live_receiver is None or args.receipt is None:
+            parser.error("--capture-directory requires the live lowerer mode and a receipt")
+        captures = args.capture_directory.resolve()
+        captures.mkdir(mode=0o700)
     reader = args.reader_checkout.resolve()
     observer_factory = runpy.run_path(
         str(reader / "draft/build/server/tests/bootstrap_spg_framing_e2e.py")
@@ -976,7 +1008,8 @@ def main():
                 ).strip()
         finally:
             shutdown_suite_daemons()
-        measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier, live_receiver, field_reader)
+        measure(work, prepared, entry_requests, requests, receipt, authenticated, carrier, live_receiver, field_reader,
+                captures=captures)
     if args.receipt is not None:
         args.receipt.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     print("bootstrap_scalar_net_projection_e2e: passed")

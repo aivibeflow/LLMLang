@@ -128,6 +128,27 @@ reader ELF hashes. Use a fresh output path to retry a failed run.
 The evidence scope is the pinned live two-pass proof. Language conformance
 and the 41-example suite have their own entry points and receipts.
 
+### Run the unified package suite
+
+The clean gate runs the pinned unified verifier after the live cycle.
+One compiler per generation and optimization level must compile all three
+checked-in package directories. The gate verifies the complete
+Hello World, Echo, and Calculator Rust output, the 41 raw process
+contracts, all live generation captures, and each package module's
+fresh production and linkage. The source-command suite and its omission
+controls still run before the package suite.
+
+For a full run, add `--reference-receipts "$reference_receipts"` to the
+command above. The directory must contain the four unmodified comparison
+receipts from the pinned unified proof, named `hello-stage-cycle.json`,
+`echo-stage-cycle.json`, `calculator-stage-cycle.json`, and
+`native-baseline.json`. Preflight checks their exact hashes when this
+directory is supplied. The cold run publishes the three portable SPG
+packages again using the fresh daemon and pairs them with the pinned
+comparisons. It uses only the producer and launcher Rust and host stdio
+captured during the current run. The report distinguishes historical
+native observations from any replay of a retained native ELF.
+
 ## Check the seed-built LS1 kernel
 
 Use a Stage 0 checkout that supports the executable bundle profile and
