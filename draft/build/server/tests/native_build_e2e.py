@@ -1398,6 +1398,43 @@ fn main() {{
     assert output_file.read_bytes() == b"abc"
 
 
+READ_EXACT_PROGRESS = """{
+    let options = record::stdlib::OpenOptions {
+        access: constant::stdlib::FileAccess::ReadOnly,
+        creation: constant::stdlib::FileCreation::OpenExisting,
+        truncate: false, append: false,
+    };
+    let mut file = match stdlib::io::open(b"short-read", options) {
+        Ok(file) => file,
+        Err(_) => return 1,
+    };
+    let mut buffer = [165u8; 6];
+    match stdlib::io::read_exact(&mut file, &mut buffer[1usize..5usize]) {
+        Err(progress) => {
+            match progress.cause {
+                constant::stdlib::IoError::UnexpectedEof => (),
+                _ => return 2,
+            }
+            if progress.transferred != 2u64 { return 3; }
+        }
+        Ok(()) => return 4,
+    }
+    match stdlib::io::read(&mut file, &mut buffer[1usize..1usize]) {
+        Ok(constant::stdlib::ReadOutcome::EmptyRequest) => (),
+        _ => return 5,
+    }
+    match stdlib::io::read(&mut file, &mut buffer[3usize..5usize]) {
+        Ok(constant::stdlib::ReadOutcome::Eof) => (),
+        _ => return 6,
+    }
+    if buffer[0usize] != 165u8 || buffer[1usize] != 0u8 || buffer[2usize] != 255u8
+        || buffer[3usize] != 165u8 || buffer[4usize] != 165u8 || buffer[5usize] != 165u8 {
+        return 7;
+    }
+    0
+}"""
+
+
 def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_types):
     (work / os.fsdecode(b"data-\xff")).write_bytes(b"x")
 
@@ -1429,7 +1466,11 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
         for kind in ("FileAccess", "FileCreation", "ReadOutcome"):
             body = body.replace(f"{kind}::", f"constant::stdlib::{kind}::")
         body = body.replace("OpenOptions {", "record::stdlib::OpenOptions {")
-    for version, (arms, succeeds) in enumerate(cases, 1):
+    consumers = [(body.replace("CLOSE_ARMS", arms), succeeds, (False,)) for arms, succeeds in cases]
+    if scoped_types:
+        (work / "short-read").write_bytes(b"\x00\xff")
+        consumers.append((READ_EXACT_PROGRESS, True, (False, True)))
+    for version, (source, succeeds, optimizations) in enumerate(consumers, 1):
         workspace = client.call("create_package", {"name": name, "language_version": edition})
         operations = [
             {"op": "set_version", "version": str(version), "expected_version": None},
@@ -1437,7 +1478,7 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
              "expected_version": None},
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-             "canonical_body": body.replace("CLOSE_ARMS", arms), "provided_contract": local("plain")},
+             "canonical_body": source, "provided_contract": local("plain")},
             {"op": "put_interface", "id": "api", "name": "main", "public_contract": local("plain")},
             {"op": "bind", "interface": local("api"), "implementation": local("main"),
              "expected_implementation": None},
@@ -1445,13 +1486,14 @@ def check_stdlib_io_consumers(client, work, stdlib_version, edition, *, scoped_t
         ]
         applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
         committed = client.call("commit_workspace", scope(applied))
-        built = client.call("build_package", {
-            "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-        }, succeeds=succeeds)
-        if succeeds:
-            subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
-        else:
-            assert "use of moved value" in json.dumps(built), built
+        for optimize in optimizations:
+            built = client.call("build_package", {
+                "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            }, succeeds=succeeds)
+            if succeeds:
+                subprocess.run([built["artifact"]], cwd=work, check=True, timeout=10)
+            else:
+                assert "use of moved value" in json.dumps(built), built
 
 
 def check_linux_io_constants(client):
