@@ -17,6 +17,8 @@ pub(super) type ReadResult = Result<Vec<u8>, PartialReadError>;
 pub(super) enum Error {
     Quota(read_quota::Error),
     Recorded(ReadState),
+    ScopeUnavailable,
+    ScopeMismatch,
     ForeignReceipt,
     ConflictingReceipt,
     OversizedResult,
@@ -102,30 +104,56 @@ pub(super) struct ReadProgressError<E> {
     pub(super) transferred: usize,
 }
 
-/// Opt-in synchronous delivery under an explicit scope. The trusted provider
-/// reports the initialized prefix on both success and error. The caller's
-/// destination is only exposed to that prefix after settlement succeeds.
-/// A malformed count leaves the invocation unsettled.
-pub(super) fn read_into<E>(
-    ledger: &Ledger,
-    scope: &Scope,
-    invocation: u64,
-    destination: &mut [u8],
-    provider: impl FnOnce(&mut [u8]) -> Result<usize, ReadProgressError<E>>,
-) -> Result<Result<usize, ReadProgressError<E>>, Error> {
-    let running = admit(ledger, scope, invocation, destination.len())?;
-    let mut staging = vec![0; destination.len()];
-    let outcome = provider(&mut staging);
-    let delivered = match &outcome {
-        Ok(count) => *count,
-        Err(error) => error.transferred,
-    };
-    if delivered > destination.len() {
-        return Err(Error::OversizedResult);
+/// Binding created by the trusted issuer for one synchronous read provider and
+/// one scope lifetime. Only the native test profile can issue this binding.
+pub(super) struct SyncReadProfile<'a, P> {
+    ledger: &'a Ledger,
+    scope: &'a Scope,
+    provider: P,
+}
+
+impl<'a, P> SyncReadProfile<'a, P> {
+    #[cfg(test)]
+    pub(super) fn for_test(
+        ledger: &'a Ledger,
+        scope: &'a Scope,
+        provider: P,
+    ) -> Result<Self, Error> {
+        ledger.observe(scope).map_err(Error::Quota)?;
+        Ok(Self { ledger, scope, provider })
     }
-    ledger.confirm(&running, delivered as u64).map_err(Error::Quota)?;
-    destination[..delivered].copy_from_slice(&staging[..delivered]);
-    Ok(outcome)
+
+    /// The caller presents its active scope. Check the exact lifetime before
+    /// reserving or invoking the bound provider. The ledger checks closure
+    /// during admission and again before issuing the start right.
+    pub(super) fn read_into<E>(
+        &mut self,
+        active_scope: Option<&Scope>,
+        invocation: u64,
+        destination: &mut [u8],
+    ) -> Result<Result<usize, ReadProgressError<E>>, Error>
+    where
+        P: FnMut(&mut [u8]) -> Result<usize, ReadProgressError<E>>,
+    {
+        let active_scope = active_scope.ok_or(Error::ScopeUnavailable)?;
+        if !self.scope.same_lifetime(active_scope) {
+            return Err(Error::ScopeMismatch);
+        }
+
+        let running = admit(self.ledger, self.scope, invocation, destination.len())?;
+        let mut staging = vec![0; destination.len()];
+        let outcome = (self.provider)(&mut staging);
+        let delivered = match &outcome {
+            Ok(count) => *count,
+            Err(error) => error.transferred,
+        };
+        if delivered > destination.len() {
+            return Err(Error::OversizedResult);
+        }
+        self.ledger.confirm(&running, delivered as u64).map_err(Error::Quota)?;
+        destination[..delivered].copy_from_slice(&staging[..delivered]);
+        Ok(outcome)
+    }
 }
 
 fn result_len(result: &ReadResult) -> u64 {
