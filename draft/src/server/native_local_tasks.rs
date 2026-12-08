@@ -56,8 +56,11 @@ mod __llmlang_local_tasks {
     }
 
     struct Slot {
+        // Also serves as the wait generation for this poll or stack resume.
         generation: u64,
         execution: Execution,
+        heavy: bool,
+        permit: Option<HeavyPermit>,
         cancel_requested: bool,
         blocking: Option<BlockingCall>,
         worker: Worker,
@@ -75,6 +78,7 @@ mod __llmlang_local_tasks {
             Interval {
                 task,
                 generation: self.generation,
+                worker: self.worker,
                 cancel_requested: self.cancel_requested,
                 returned_to_source: self.returned_to_source,
             }
@@ -89,14 +93,40 @@ mod __llmlang_local_tasks {
     struct Interval {
         task: usize,
         generation: u64,
+        worker: Worker,
         cancel_requested: bool,
         returned_to_source: bool,
+    }
+
+    #[derive(Clone, Copy, Default)]
+    struct HeavyPermit {
+        cpu_start: Option<u64>,
+        last_cpu: u64,
+        pause_requested: bool,
+    }
+
+    struct HeavyLane {
+        limit: std::num::NonZeroUsize,
+        quantum_cpu_ns: std::num::NonZeroU64,
+        live: usize,
+        charged_cpu_ns: u128,
+        clock_failed: bool,
+    }
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum DispatchEnd {
+        Wait,
+        Yield,
+        Quantum,
+        DeferredExit,
+        Terminal,
     }
 
     struct State {
         slots: Vec<Slot>,
         runnable: VecDeque<usize>,
         outstanding: usize,
+        heavy_lane: Option<HeavyLane>,
         next_invocation: u64,
         dispatch_aborted: bool,
         next_completion_wait: u64,
@@ -111,6 +141,7 @@ mod __llmlang_local_tasks {
                 slots: Vec::with_capacity(count),
                 runnable: VecDeque::with_capacity(count),
                 outstanding: 0,
+                heavy_lane: None,
                 next_invocation: 0,
                 dispatch_aborted: false,
                 next_completion_wait: 0,
@@ -125,10 +156,17 @@ mod __llmlang_local_tasks {
         }
 
         fn admit(&mut self) {
+            self.admit_task(false);
+        }
+
+        fn admit_task(&mut self, heavy: bool) {
+            assert!(!heavy || self.heavy_lane.is_some());
             self.runnable.push_back(self.slots.len());
             self.slots.push(Slot {
                 generation: 0,
                 execution: Execution::Runnable,
+                heavy,
+                permit: None,
                 cancel_requested: false,
                 blocking: None,
                 worker: Worker::Source,
@@ -143,14 +181,24 @@ mod __llmlang_local_tasks {
         }
 
         fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
-            let index = self.runnable.iter().position(|&task| self.slots[task].worker == worker)?;
+            let heavy_available = self.heavy_lane.as_ref()
+                .is_some_and(|lane| !lane.clock_failed && lane.live < lane.limit.get());
+            let index = self.runnable.iter().position(|&task| {
+                let slot = &self.slots[task];
+                slot.worker == worker && (!slot.heavy || heavy_available)
+            })?;
             let task = self.runnable.remove(index).expect("runnable index");
             let slot = &mut self.slots[task];
             assert_eq!(slot.execution, Execution::Runnable);
+            if slot.heavy {
+                assert!(slot.permit.is_none());
+                self.heavy_lane.as_mut().unwrap().live += 1;
+                slot.permit = Some(HeavyPermit::default());
+            }
             slot.generation = slot
                 .generation
                 .checked_add(1)
-                .expect("wait generation exhausted");
+                .expect("dispatch epoch exhausted");
             slot.execution = Execution::Running {
                 pending_wake: false,
             };
@@ -159,7 +207,9 @@ mod __llmlang_local_tasks {
 
         // Return whether a parked task became newly runnable.
         fn wake(&mut self, interval: Interval) -> bool {
-            let slot = &mut self.slots[interval.task];
+            let Some(slot) = self.slots.get_mut(interval.task) else {
+                return false;
+            };
             if slot.generation != interval.generation {
                 return false;
             }
@@ -197,25 +247,139 @@ mod __llmlang_local_tasks {
             changed
         }
 
-        fn running_slot(&mut self, interval: Interval) -> &mut Slot {
-            let slot = &mut self.slots[interval.task];
-            assert_eq!(slot.generation, interval.generation);
-            assert!(matches!(slot.execution, Execution::Running { .. }));
-            slot
+        fn dispatch_slot(&mut self, interval: Interval) -> Option<&mut Slot> {
+            self.slots.get_mut(interval.task).filter(|slot| {
+                slot.generation == interval.generation && slot.worker == interval.worker
+            })
         }
 
-        fn finish_pending(&mut self, interval: Interval) {
-            let slot = self.running_slot(interval);
-            let requeue = (slot.cancel_requested && !slot.blocking_pending())
-                || slot.execution == (Execution::Running { pending_wake: true });
-            slot.execution = if requeue {
-                Execution::Runnable
-            } else {
-                Execution::Waiting
+        fn running_dispatch(&mut self, interval: Interval) -> Option<&mut Slot> {
+            self.dispatch_slot(interval)
+                .filter(|slot| matches!(slot.execution, Execution::Running { .. }))
+        }
+
+        fn running_slot(&mut self, interval: Interval) -> &mut Slot {
+            self.running_dispatch(interval).expect("current running dispatch")
+        }
+
+        // The native heavy driver will sample after entering task context.
+        #[allow(dead_code)]
+        fn start_cpu(&mut self, interval: Interval, cpu_ns: Option<u64>) -> bool {
+            let Some(permit) = self.running_dispatch(interval)
+                .and_then(|slot| slot.permit.as_mut())
+            else {
+                return false;
             };
-            if requeue {
-                self.runnable.push_back(interval.task);
+            if permit.cpu_start.is_some() {
+                return false;
             }
+            let Some(cpu_ns) = cpu_ns else {
+                self.heavy_lane.as_mut().unwrap().clock_failed = true;
+                return false;
+            };
+            permit.cpu_start = Some(cpu_ns);
+            permit.last_cpu = cpu_ns;
+            true
+        }
+
+        // This is only a request. The dispatcher still owns the grant until
+        // the matching continuation returns with saved state or finishes.
+        #[allow(dead_code)]
+        fn request_quantum_pause(&mut self, interval: Interval, cpu_ns: Option<u64>) -> bool {
+            let Some(lane) = self.heavy_lane.as_ref().filter(|lane| !lane.clock_failed) else {
+                return false;
+            };
+            let quantum = lane.quantum_cpu_ns.get();
+            let Some(permit) = self.running_dispatch(interval)
+                .and_then(|slot| slot.permit.as_mut())
+            else {
+                return false;
+            };
+            if permit.pause_requested {
+                return false;
+            }
+            let Some((start, now)) = permit.cpu_start.zip(cpu_ns)
+                .filter(|&(_, now)| now >= permit.last_cpu)
+            else {
+                permit.cpu_start = None;
+                self.heavy_lane.as_mut().unwrap().clock_failed = true;
+                return false;
+            };
+            permit.last_cpu = now;
+            permit.pause_requested = now - start >= quantum;
+            permit.pause_requested
+        }
+
+        // Called on the dispatcher after the frame is saved, or after
+        // terminal cleanup. A cancelled task can still own a live grant.
+        // The caller takes the exit CPU sample before leaving task context.
+        fn commit_dispatch(
+            &mut self,
+            interval: Interval,
+            end: DispatchEnd,
+            move_to: Option<Worker>,
+            cpu_ns: Option<u64>,
+        ) -> Option<BTreeMap<u64, Waker>> {
+            let slot = self.dispatch_slot(interval)?;
+            let pending_wake = match (end, slot.execution) {
+                (DispatchEnd::Terminal, Execution::Cleaning) => false,
+                (DispatchEnd::Terminal, _) => return None,
+                (_, Execution::Running { pending_wake }) => pending_wake,
+                _ => return None,
+            };
+            match end {
+                DispatchEnd::Quantum if !slot.permit.is_some_and(|permit| permit.pause_requested) => {
+                    return None;
+                }
+                DispatchEnd::DeferredExit if !slot.blocking_pending() => return None,
+                _ => {}
+            }
+
+            let mut waiters = BTreeMap::new();
+            let next = match end {
+                DispatchEnd::Terminal => {
+                    waiters = std::mem::take(&mut slot.completion_waiters);
+                    Execution::Terminal
+                }
+                DispatchEnd::DeferredExit => Execution::Waiting,
+                DispatchEnd::Quantum => Execution::Runnable,
+                // Voluntary yield still uses the existing self-wake protocol.
+                DispatchEnd::Wait | DispatchEnd::Yield => {
+                    if pending_wake || (slot.cancel_requested && !slot.blocking_pending()) {
+                        Execution::Runnable
+                    } else {
+                        Execution::Waiting
+                    }
+                }
+            };
+            if let Some(worker) = move_to {
+                slot.worker = worker;
+                slot.returned_to_source |= worker == Worker::Source;
+            }
+            slot.execution = next;
+            if let Some(permit) = slot.permit.take() {
+                let lane = self.heavy_lane.as_mut().unwrap();
+                lane.live -= 1;
+                if let Some((start, finish)) = permit.cpu_start.zip(cpu_ns)
+                    .filter(|&(_, finish)| finish >= permit.last_cpu)
+                {
+                    lane.charged_cpu_ns += u128::from(finish - start);
+                } else {
+                    // Keep live grants until their own handoffs and refuse new ones.
+                    lane.clock_failed = true;
+                }
+            }
+            if next == Execution::Runnable {
+                self.runnable.push_back(interval.task);
+            } else if next == Execution::Terminal {
+                self.outstanding -= 1;
+            }
+            Some(waiters)
+        }
+
+        fn finish_pending(&mut self, interval: Interval, end: DispatchEnd, move_to: Option<Worker>) {
+            self.commit_dispatch(interval, end, move_to, None)
+                .expect("current suspended dispatch");
         }
 
         fn begin_cleanup(&mut self, interval: Interval) {
@@ -225,7 +389,7 @@ mod __llmlang_local_tasks {
         fn cleanup_when_settled(&mut self, interval: Interval) -> bool {
             let slot = self.running_slot(interval);
             if slot.blocking_pending() {
-                slot.execution = Execution::Waiting;
+                self.finish_pending(interval, DispatchEnd::DeferredExit, None);
                 return false;
             }
             slot.blocking = None;
@@ -276,12 +440,8 @@ mod __llmlang_local_tasks {
         }
 
         fn settle(&mut self, interval: Interval) -> BTreeMap<u64, Waker> {
-            let slot = &mut self.slots[interval.task];
-            assert_eq!(slot.generation, interval.generation);
-            assert_eq!(slot.execution, Execution::Cleaning);
-            slot.execution = Execution::Terminal;
-            self.outstanding -= 1;
-            std::mem::take(&mut slot.completion_waiters)
+            self.commit_dispatch(interval, DispatchEnd::Terminal, None, None)
+                .expect("current terminal dispatch")
         }
 
         fn wake_expired(&mut self, now: Instant) {
@@ -1182,6 +1342,7 @@ mod __llmlang_local_tasks {
     }
 
     struct TaskContext {
+        yielded: Cell<bool>,
         errno: TaskErrno,
         locals: TaskLocals,
         queue: Arc<Queue>,
@@ -1388,7 +1549,7 @@ mod __llmlang_local_tasks {
         ReturnedSource,
     }
 
-    #[derive(Clone, Copy, PartialEq, Eq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     enum Worker {
         Source,
         Destination,
@@ -1407,7 +1568,16 @@ mod __llmlang_local_tasks {
     }
 
     impl TaskContext {
+        fn pending_end(&self) -> DispatchEnd {
+            if self.yielded.replace(false) {
+                DispatchEnd::Yield
+            } else {
+                DispatchEnd::Wait
+            }
+        }
+
         fn enter(&self) -> ActiveTask<'_> {
+            self.yielded.set(false);
             ActiveTask {
                 previous: ACTIVE_TASK.replace(Some(NonNull::from(self))),
                 #[cfg(llmlang_shared_context)]
@@ -1655,6 +1825,7 @@ mod __llmlang_local_tasks {
         let blocking_pool = Rc::new(OnceCell::new());
         // Each live context stays at a fixed address until its task settles.
         let mut contexts = Box::new([0, 1].map(|task| Some(TaskContext {
+            yielded: Cell::new(false),
             errno: TaskErrno::default(),
             locals: TaskLocals::default(),
             placement: Cell::new(Placement::Local),
@@ -1708,8 +1879,9 @@ mod __llmlang_local_tasks {
                     queue.settle(interval);
                 }
                 Poll::Pending => {
+                    let end = active.context.pending_end();
                     drop(active);
-                    queue.state.lock().unwrap().finish_pending(interval);
+                    queue.state.lock().unwrap().finish_pending(interval, end, None);
                 }
             }
         }
@@ -1829,6 +2001,7 @@ mod __llmlang_local_tasks {
             if ACTIVE_TASK.get().is_some_and(|context| task_has_local_borrow(unsafe { context.as_ref() })) {
                 return false;
             }
+            mark_voluntary_yield();
             unsafe {
                 (*switch).waker.as_ref().expect("active fiber waker").wake_by_ref();
                 park(switch);
@@ -2418,10 +2591,18 @@ mod __llmlang_local_tasks {
         task_run_movable_fiber_with_peer_i64,
         MovableFiberCancel, MovableFiberCancelRequest};
 
+    fn mark_voluntary_yield() {
+        if let Some(context) = ACTIVE_TASK.get() {
+            // The dispatch guard retains this task context until the poll returns.
+            unsafe { context.as_ref() }.yielded.set(true);
+        }
+    }
+
     pub async fn task_yield() {
         let mut first = true;
         poll_fn(|context| {
             if std::mem::take(&mut first) {
+                mark_voluntary_yield();
                 context.waker().wake_by_ref();
                 Poll::Pending
             } else {
@@ -2479,6 +2660,7 @@ mod __llmlang_local_tasks {
             let MovableTask { mut computation, errno, locals, deferred_exit, receipt } =
                 tasks.lock().unwrap()[interval.task].take().expect("runnable task owns a frame");
             let context = TaskContext {
+                yielded: Cell::new(false),
                 errno: TaskErrno::Movable(errno),
                 locals,
                 placement: Cell::new(if interval.returned_to_source { Placement::ReturnedSource } else { placement }),
@@ -2539,6 +2721,7 @@ mod __llmlang_local_tasks {
             }
 
             drop(active);
+            let end = context.pending_end();
             let TaskErrno::Movable(errno) = context.errno else {
                 unreachable!("movable task owns its errno slot");
             };
@@ -2564,14 +2747,10 @@ mod __llmlang_local_tasks {
             match outcome {
                 Poll::Ready(_) => assert!(!state.cleanup_when_settled(interval)),
                 Poll::Pending => {
-                    if let Some(worker) = move_to {
-                        let slot = state.running_slot(interval);
-                        slot.worker = worker;
-                        slot.returned_to_source |= worker == Worker::Source;
-                    }
-                    state.finish_pending(interval);
+                    state.finish_pending(interval, end, move_to);
+                    let notify = move_to.is_some() || state.heavy_lane.is_some();
                     drop(state);
-                    if move_to.is_some() {
+                    if notify {
                         queue.changed.notify_all();
                     }
                 }
@@ -4414,21 +4593,165 @@ mod __llmlang_local_tasks {
             assert_eq!(state.blocking_receipt(interval.task, current), Poll::Pending);
         }
 
+        fn heavy_dispatch_state() -> State {
+            let mut state = State::new(0);
+            state.heavy_lane = Some(HeavyLane {
+                limit: 1.try_into().unwrap(),
+                quantum_cpu_ns: 10.try_into().unwrap(),
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+            });
+            state.admit_task(true);
+            state.admit_task(true);
+            state.slots[1].worker = Worker::Destination;
+            state
+        }
+
+        #[derive(Default)]
+        struct FakeCpuClock(Cell<u64>);
+
+        impl FakeCpuClock {
+            fn sample(&self) -> Option<u64> {
+                Some(self.0.get())
+            }
+
+            fn advance(&self, cpu_ns: u64) {
+                self.0.set(self.0.get() + cpu_ns);
+            }
+        }
+
+        #[test]
+        fn heavy_pause_keeps_grant_through_wake_and_cancel() {
+            // Both orderings linearize under the same state lock in production.
+            for cancel_first in [false, true] {
+                let mut state = heavy_dispatch_state();
+                let clock = FakeCpuClock::default();
+                let first = state.dispatch().unwrap();
+                assert!(state.dispatch_on(Worker::Destination).is_none());
+                assert!(state.start_cpu(first, clock.sample()));
+
+                clock.advance(9);
+                assert!(!state.request_quantum_pause(first, clock.sample()));
+                assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, clock.sample()).is_none());
+                clock.advance(1);
+                assert!(state.request_quantum_pause(first, clock.sample()));
+                assert!(!state.request_quantum_pause(first, clock.sample()));
+                if cancel_first {
+                    assert_eq!(state.request_cancel(first.task), Some(false));
+                }
+                assert!(!state.wake(first));
+                assert!(!state.wake(first));
+                if !cancel_first {
+                    assert_eq!(state.request_cancel(first.task), Some(false));
+                }
+                assert_eq!(state.request_cancel(first.task), None);
+                assert!(state.dispatch_on(Worker::Destination).is_none());
+                assert_eq!(state.heavy_lane.as_ref().unwrap().live, 1);
+
+                clock.advance(4);
+                assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, clock.sample()).is_some());
+                assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, clock.sample()).is_none());
+                let peer = state.dispatch_on(Worker::Destination).unwrap();
+                assert!(state.start_cpu(peer, clock.sample()));
+                assert!(state.dispatch().is_none());
+                assert_eq!(state.runnable.iter().copied().collect::<Vec<_>>(), [first.task]);
+
+                clock.advance(2);
+                state.begin_cleanup(peer);
+                assert!(state.dispatch().is_none());
+                assert!(state.commit_dispatch(peer, DispatchEnd::Terminal, None, clock.sample()).is_some());
+                let cleanup = state.dispatch().unwrap();
+                assert!(cleanup.cancel_requested);
+                assert_ne!(cleanup.generation, first.generation);
+                assert!(state.start_cpu(cleanup, clock.sample()));
+                assert!(!state.request_quantum_pause(first, None));
+                assert!(state.commit_dispatch(first, DispatchEnd::Wait, None, None).is_none());
+                assert!(!state.wake(first));
+                assert!(state.commit_dispatch(cleanup, DispatchEnd::Terminal, None, clock.sample()).is_none());
+                state.begin_cleanup(cleanup);
+                assert!(state.commit_dispatch(first, DispatchEnd::Terminal, None, None).is_none());
+                clock.advance(3);
+                assert!(state.commit_dispatch(cleanup, DispatchEnd::Terminal, None, clock.sample()).is_some());
+                assert!(state.commit_dispatch(cleanup, DispatchEnd::Terminal, None, clock.sample()).is_none());
+                let lane = state.heavy_lane.unwrap();
+                assert_eq!(lane.live, 0);
+                assert_eq!(lane.charged_cpu_ns, 19);
+                assert!(!lane.clock_failed);
+                assert_eq!(state.outstanding, 0);
+            }
+        }
+
+        #[test]
+        fn heavy_wait_releases_after_handoff_and_reacquires_for_cancelled_cleanup() {
+            let mut state = heavy_dispatch_state();
+            state.admit();
+            let clock = FakeCpuClock::default();
+            let first = state.dispatch().unwrap();
+            assert!(state.start_cpu(first, clock.sample()));
+            // An ordinary dispatch on an eligible worker does not need a heavy grant.
+            state.slots[2].worker = Worker::Destination;
+            let ordinary = state.dispatch_on(Worker::Destination).unwrap();
+            assert_eq!(ordinary.task, 2);
+            state.begin_cleanup(ordinary);
+            state.settle(ordinary);
+
+            clock.advance(2);
+            let wrong_worker = Interval { worker: Worker::Destination, ..first };
+            assert!(!state.request_quantum_pause(wrong_worker, None));
+            assert!(state.commit_dispatch(wrong_worker, DispatchEnd::Wait, None, None).is_none());
+            assert!(state.dispatch_on(Worker::Destination).is_none());
+            assert!(state.commit_dispatch(first, DispatchEnd::Wait, None, clock.sample()).is_some());
+            assert_eq!(state.slots[first.task].execution, Execution::Waiting);
+            assert_eq!(state.heavy_lane.as_ref().unwrap().live, 0);
+
+            // Time spent parked is excluded, even when the same worker resumes the task.
+            clock.advance(100);
+            assert_eq!(state.request_cancel(first.task), Some(true));
+            assert!(!state.wake(first));
+            let resumed = state.dispatch().unwrap();
+            assert!(resumed.cancel_requested);
+            assert!(state.start_cpu(resumed, clock.sample()));
+            assert!(state.dispatch_on(Worker::Destination).is_none());
+            clock.advance(4);
+            state.begin_cleanup(resumed);
+            assert!(state.commit_dispatch(resumed, DispatchEnd::Terminal, None, clock.sample()).is_some());
+            assert_eq!(state.heavy_lane.as_ref().unwrap().charged_cpu_ns, 6);
+            assert!(state.dispatch_on(Worker::Destination).is_some());
+        }
+
+        #[test]
+        fn heavy_clock_failure_keeps_the_live_grant_until_dispatcher_return() {
+            let mut state = heavy_dispatch_state();
+            let first = state.dispatch().unwrap();
+            assert!(state.start_cpu(first, Some(20)));
+            assert!(!state.request_quantum_pause(first, Some(19)));
+            assert!(state.heavy_lane.as_ref().unwrap().clock_failed);
+            assert_eq!(state.heavy_lane.as_ref().unwrap().live, 1);
+            assert!(state.dispatch_on(Worker::Destination).is_none());
+            state.begin_cleanup(first);
+            assert!(state.commit_dispatch(first, DispatchEnd::Terminal, None, Some(21)).is_some());
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(lane.live, 0);
+            assert_eq!(lane.charged_cpu_ns, 0);
+            assert!(state.dispatch_on(Worker::Destination).is_none());
+        }
+
         #[test]
         fn early_late_duplicate_and_stale_wakes() {
             let mut state = State::new(2);
             let first = state.dispatch().unwrap();
             assert!(!state.wake(first));
             assert!(!state.wake(first));
-            state.finish_pending(first);
+            state.finish_pending(first, DispatchEnd::Wait, None);
             let second = state.dispatch().unwrap();
-            state.finish_pending(second);
+            state.finish_pending(second, DispatchEnd::Wait, None);
             let resumed = state.dispatch().unwrap();
             assert_eq!(resumed.task, first.task);
             assert!(!state.wake(first));
             assert!(state.wake(second));
             assert!(!state.wake(second));
-            state.finish_pending(resumed);
+            state.finish_pending(resumed, DispatchEnd::Wait, None);
             let next = state.dispatch().unwrap();
             assert_eq!(next.task, second.task);
             assert!(!state.wake(second));
@@ -4550,7 +4873,7 @@ mod __llmlang_local_tasks {
             assert_eq!(wait.poll(&context, || expires), Poll::Ready(false));
             assert!(wait.poll(&context, Instant::now).is_pending());
             let mut state = queue.state.lock().unwrap();
-            state.finish_pending(waiter);
+            state.finish_pending(waiter, DispatchEnd::Wait, None);
             let target = state.dispatch().unwrap();
             assert!(state.wake(waiter));
             let resumed = state.dispatch().unwrap();
@@ -4558,7 +4881,7 @@ mod __llmlang_local_tasks {
             drop(state);
             assert!(wait.poll(&context, Instant::now).is_pending());
             let mut state = queue.state.lock().unwrap();
-            state.finish_pending(resumed);
+            state.finish_pending(resumed, DispatchEnd::Wait, None);
             state.wake_expired(expires);
             assert!(state.timers.is_empty());
             assert_eq!(state.dispatch().unwrap().task, waiter.task);
@@ -5321,7 +5644,7 @@ mod __llmlang_local_tasks {
         fn external_wake_after_park_and_false_notifications() {
             let queue = Queue::new(1);
             let interval = queue.next().unwrap();
-            queue.state.lock().unwrap().finish_pending(interval);
+            queue.state.lock().unwrap().finish_pending(interval, DispatchEnd::Wait, None);
             queue.changed.notify_one();
             let remote_queue = Arc::downgrade(&queue);
             let worker = std::thread::spawn(move || {
