@@ -56,6 +56,13 @@ def check_exact_parent_layout(executable, root):
             }}""", plain, owner=PACKAGE),
             *exported("read_left_port", f"(value: {SHARED}) -> U16",
                       "{ value.z_left.base.port }", plain, owner=PACKAGE),
+            *exported("read_left_short", f"(value: {SHARED}) -> U16",
+                      "{ value.z_left.port }", plain, owner=PACKAGE),
+            *exported("read_left_tag", f"(value: {SHARED}) -> U8",
+                      "{ value.left_tag }", plain, owner=PACKAGE),
+            *exported("replace_right_tag", f"(value: {EXCLUSIVE}, next: U16) -> U16",
+                      "{ let tag = &mut value.right_tag; let prior = *tag; *tag = next; prior }",
+                      plain, owner=PACKAGE),
             *exported("read_right_port", f"(value: {SHARED}) -> U16",
                       "{ value.a_right.base.port }", plain, owner=PACKAGE),
             *exported("write_left_port", f"(value: {EXCLUSIVE}, port: U16) -> Unit",
@@ -69,7 +76,14 @@ def check_exact_parent_layout(executable, root):
         ]))
         ids = authored["identities"]
         for name, signature, body, diagnostic in (
-            ("ambiguous_port", f"(value: {SHARED}) -> U16", "{ value.port }", "unknown exact record field port"),
+            ("ambiguous_port", f"(value: {SHARED}) -> U16", "{ value.port }",
+             "ambiguous inherited field port: qualify z_left.base.port or a_right.base.port"),
+            ("ambiguous_counter", f"(value: {EXCLUSIVE}) -> U32", "{ let field = &mut value.counter; *field }",
+             "ambiguous inherited field counter: qualify z_left.base.counter or a_right.base.counter"),
+            ("unknown_field", f"(value: {SHARED}) -> U16", "{ value.missing_port }",
+             "unknown exact record field missing_port"),
+            ("shared_write", f"(value: {SHARED}, next: U16) -> Unit", "{ value.right_tag = next; }",
+             "exact field assignment requires an exclusive record and scalar field"),
             ("return_parent", f"(value: {OWNED}) -> Structure<{PACKAGE}.Base>", "{ value.z_left.base }",
              "a parent subobject cannot be used as an independent record value"),
             ("bind_parent", f"(value: {SHARED}) -> U16", "{ let parent = value.a_right; parent.base.port }",
@@ -78,6 +92,8 @@ def check_exact_parent_layout(executable, root):
              "exact field value has a different type from its use"),
             ("borrow_fixed", f"(value: {SHARED}) -> U16",
              "{ let field = &value.a_right.base.port; *field }", "require host byte order"),
+            ("borrow_inherited_fixed", f"(value: {SHARED}) -> U16",
+             "{ let field = &value.z_left.port; *field }", "require host byte order"),
         ):
             refused = client.call("apply_change_set", apply_request(workspace_id, authored["revision"], name, [
                 *exported(name, signature, body, ids["plain"], owner=PACKAGE, c_symbol=False),
@@ -142,6 +158,8 @@ int main(void)
     mirror.a_right.base.port = htons(0xdcba);
     memcpy(&value, &mirror, sizeof(value));
     assert(llmlang_c_exact_read_left_port(&value) == 0x1234);
+    assert(llmlang_c_exact_read_left_short(&value) == 0x1234);
+    assert(llmlang_c_exact_read_left_tag(&value) == 53);
     assert(llmlang_c_exact_read_right_port(&value) == 0xdcba);
     const struct BASE copy = llmlang_c_exact_construct_independent_base(&value);
     assert(ntohs(copy.llmlang_field_port) == 0x1234 && copy.llmlang_field_counter == 17);
@@ -159,6 +177,11 @@ int main(void)
     const uint32_t next_counter = UINT32_C(0xfedcba98);
     memcpy(expected + counter_offset, &next_counter, sizeof(next_counter));
     assert(llmlang_c_exact_write_right_counter(&value, next_counter) == 42);
+    assert(memcmp(expected, &value, sizeof(value)) == 0);
+    const size_t tag_offset = offsetof(struct native_diamond, a_right) + offsetof(struct native_right, right_tag);
+    const uint16_t next_tag = 257;
+    memcpy(expected + tag_offset, &next_tag, sizeof(next_tag));
+    assert(llmlang_c_exact_replace_right_tag(&value, next_tag) == 51);
     assert(memcmp(expected, &value, sizeof(value)) == 0);
 }
 """, encoding="utf-8")

@@ -397,6 +397,17 @@ separate exact contracts. The new path must prove the stronger bound before
 commit. Both the original and corrected versions execute after fresh import
 at O0 and O3.
 
+The [exact v16 parent-layout fixture](draft/build/server/tests/exact_parent_layout_target.py)
+resolves a uniquely inherited scalar through the selected parent layouts
+in contract-free exact field operations. A diamond reports both
+`z_left.base.port` and `a_right.base.port` for an unqualified `port`.
+A projection qualified through one branch reads that branch's network-order
+field even when the final base alias is omitted. The same fixture reads
+a unique tag and writes another through an exclusive scalar borrow.
+The C probe checks the exact bytes and unaffected subobjects at O0 and O3
+after fresh import. Aggregate inheritance and contracted record proofs
+continue to require explicit paths.
+
 ## C11. Integrate production examples and release checks
 
 **Implement.** Port [0010-balance-transfer](draft/examples/0010-balance-transfer) after C07, preserving its user-visible behavior. Use real `Account` values and contracts in that package. Keep a fixture for the managed journal and publication failure. Add focused SPG fixtures for C08. Run authoring, verification, commit, dump and fresh import, native build, and execution through the production pipeline. Attach the structure ABI comparison and independently compiled C client to the supported native interop configuration. Run both debug and optimized builds where the behavior depends on lowering, memory layout or observation. Record target, language edition, toolchain, relevant exact inputs and proof coverage.
