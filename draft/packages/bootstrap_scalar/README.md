@@ -1,7 +1,7 @@
 # Bootstrap scalar Rust emitter
 
 This experimental ADR-016 compiler kernel is an LLMLang-native package.
-Its three function bodies are stored in the SPG tables and readable in
+Its function bodies are stored in the SPG tables and readable in
 [functions.json](functions.json). The entry reads standard input to EOF,
 validates the entire input, and then emits a Rust module to standard output.
 The kernel uses the existing LLMLang compiler and the standard Linux x86-64
@@ -211,6 +211,38 @@ Package admission and frame/index authentication remain the reader's and
 server's responsibility. The projector checks the provided rows and call
 shape. It does not derive SPG identities, select bindings, prove contract
 refinement, or implement a general LLMLang front end.
+
+## Project the kernel's own capacity check
+
+The kernel's frame validator calls a pinned, portable LLMLang capacity
+helper. The helper takes `(length: I32, capacity: I32) -> I32` and returns
+zero when capacity is less than length, or one otherwise. The validator
+uses it for both frame length bounds and checks record width separately.
+
+Invoke the native kernel with `project-guard IMPLEMENTATION CONTRACT SIGNATURE`.
+The three arguments are exact lowercase hexadecimal SPG hashes. Supply one
+`functions` row followed by one `function_signatures` row from the indexed
+LLMLang reader observer, using the same field bytes as `project-call`.
+The selected function must be portable, use the exact I32 signature above,
+and have the form `{ if ARG < ARG { return BIT; } return BIT; }`, where each
+argument is `length` or `capacity` and each result is `0_i32` or `1_i32`.
+The projector checks the pins and complete source before emitting existing
+LSX instructions. Feed those bytes to the native kernel without arguments
+to obtain Rust.
+
+The test extracts the actual helper's stored body and exact pins into an
+isolated canonical SPG view, checks that the frame validator refers to it,
+and compares the projected Rust against a native build of that same
+implementation. The indexed reader observer provides the projection input.
+Unknown pins, unsupported guards, duplicate rows, and truncated input fail
+with status 1 and empty stdout. This covers the scalar capacity seam.
+The frame validator's byte-slice input, loop, broader control flow, and
+calls still require additional profile work.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_scalar_own_guard_e2e.py \
+  draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
+```
 
 ## Run the source-specific checks
 
