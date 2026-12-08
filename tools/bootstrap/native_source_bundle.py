@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 import tarfile
 
@@ -22,6 +23,29 @@ READER_SNAPSHOT = "8302356f9ad2aaef195dafa539f385660c2d93cf6d46d38aeedddb0287dd3
 RECURSIVE_SNAPSHOT = "236fc800edd245573d225d52317551ba2ec0947c13285b4c7a7a29f422f21d7a"
 READER = "bootstrap_spg_framing"
 KERNEL = "bootstrap_scalar"
+
+
+def reuse_reader(path, reader_bundle, tools, seed, output):
+    original_hash = digest(path)
+    reader, _, original = verify_bundle(path)
+    require(original["host_tools"] == tools and original["seed"]["sha256"] == seed["sha256"],
+            "saved reader uses different host tools or Stage 0")
+    old_bundle = path.parent / "reader-bundle"
+    require(original["source_inputs"][str(old_bundle)] == input_files(reader_bundle),
+            "saved reader uses different source bundle bytes")
+    expected = {"stage0-emit-reader", "stage0-reemit-reader", "link-reader"}
+    require(expected <= {step["name"] for step in original["commands"] if step["exit"] == 0},
+            "saved reader receipt lacks both Stage 0 emissions and the host link")
+    for name in ("reader", "reader.rs", "reader-repeat.rs"):
+        shutil.copy2(path.parent / name, output / name)
+    copied = output / reader.name
+    artifact = native_artifact(copied)
+    artifact["emitted_rust_sha256"] = original["reader"]["emitted_rust_sha256"]
+    require(artifact["sha256"] == original["reader"]["sha256"]
+            and digest(output / "reader.rs") == digest(output / "reader-repeat.rs") == artifact["emitted_rust_sha256"],
+            "copied reader or emitted Rust differs")
+    require(digest(path) == original_hash, "saved reader receipt changed")
+    return copied, artifact, {"path": str(path), "sha256": original_hash}
 
 
 def prepare(args):
@@ -71,7 +95,13 @@ def prepare(args):
                             snapshots=pins, entry_sources=kernel_sources)
     inputs = {str(p): input_files(p) for p in (seed_sources, reader_sources, kernel_sources,
                                               reader_bundle, kernel_bundle)}
-    reader, artifact = build_program(run, seed, reader_bundle, "reader", rustc, linker)
+    reader_build_receipt = None
+    if args.reader_build_receipt:
+        reader, artifact, reader_build_receipt = reuse_reader(
+            args.reader_build_receipt.resolve(strict=True), reader_bundle, tools, seed_elf, run.root,
+        )
+    else:
+        reader, artifact = build_program(run, seed, reader_bundle, "reader", rustc, linker)
     require(artifact["sha256"] == digest(reader) and seed_elf == native_artifact(seed), "built artifact changed")
     require(all(files == input_files(Path(path)) for path, files in inputs.items()), "archived inputs changed")
     require(tools == {str(path): digest(path) for path in (git, rustc, cargo, linker, z3)}, "host tools changed")
@@ -81,7 +111,8 @@ def prepare(args):
         "reader_revision": READER_REVISION, "reader_snapshot": READER_SNAPSHOT, "reader_tree": reader_tree,
         "kernel_revision": args.kernel_revision, "kernel_snapshot": args.kernel_snapshot, "kernel_tree": kernel_tree,
         "dependencies": {dep: pins[dep] for dep in seed_suite.DEPENDENCIES},
-        "reader": artifact, "source_inputs": inputs, "host_tools": tools, "commands": run.commands,
+        "reader": artifact, "reader_build_receipt": reader_build_receipt,
+        "source_inputs": inputs, "host_tools": tools, "commands": run.commands,
     }
     result = run.root / "bundle.json"
     result.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -119,6 +150,8 @@ def main():
         parser.add_argument(f"--{name}", type=Path, required=True)
     for name in ("linker-sha256", "z3-sha256"):
         parser.add_argument(f"--{name}", required=True)
+    parser.add_argument("--reader-build-receipt", type=Path,
+                        help="reuse a generated reader after checking identical seed, tools, and source bundle")
     parser.add_argument("--kernel-revision", default=RECURSIVE_REVISION)
     parser.add_argument("--kernel-snapshot", default=RECURSIVE_SNAPSHOT)
     try:

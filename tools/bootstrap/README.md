@@ -687,3 +687,55 @@ kernel, bundle preparation accepts explicit `--kernel-revision` and
 `--kernel-snapshot` pins. The reusable `verify_bundle` and `bundle_fields`
 helpers handle authenticated row transport. Projecting the complete
 compiler still requires the remaining source projectors.
+
+### Rebuild the validator and run the linked compiler in isolation
+
+Fetch the published recursive-validator revision
+`c8298b23db9e15d996271d31e2bd8bbd71ef6526` and the two reader revisions
+listed above. Run the authenticated-bundle command with the following
+additional pins, using a fresh output directory.
+
+```sh
+git fetch --no-tags origin c8298b23db9e15d996271d31e2bd8bbd71ef6526
+```
+
+Pass `--kernel-revision c8298b23db9e15d996271d31e2bd8bbd71ef6526` and
+`--kernel-snapshot c8a8456aa79023aefa9f9afeacc8dcb8ed9ec326c83fd3aa5710c439a03aa81d`.
+Use `--reader-build-receipt` with a previous authenticated reader
+build receipt to reuse the reader if its Stage 0 seed, host tools,
+and complete source bundle match. The kernel bundle is always archived
+from the new pinned kernel revision. Then run the validator proof with
+the same pinned host tools.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_recursive_validator \
+  --checkout "$PWD" --bundle-receipt "$work/validator-bundle/bundle.json" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/recursive-validator-proof"
+```
+
+The preparation phase uses the published test's native reference builder.
+It records the native projector invocations and shuts down the server.
+The measured phase removes both native seed executables. The confined
+reader then authenticates the published compiler and dependencies and
+hands the exact validator, capacity, offset, read, span, and emitter
+rows to the projected executable. The second projector links the first
+pass's regenerated validator and emitter. The final executable links
+the second pass's Rust and the retained launcher with the pinned native
+stdio archive. Each acceptance and refusal must match the native
+reference output and status. The final LSC output also compiles and runs.
+
+The receipt records the source row, producing executable, and Rust hash
+for each module. The initial source-projector modules, the seed-projected
+runtime launcher, and the host-only argument and byte transport are
+retained inputs. Rustc and the linker are host tools. The projected
+compiler and each runtime test run in the same confinement as the
+projector. ELF hashes identify actual builds separately from byte-exact
+Rust comparisons. On a failure the command preserves the failing phase
+and completed invocations in `failure.json`.
+
+The proof scope is `isolated-authenticated-recursive-validator-and-launcher`.
+A same-source Stage 2 requires rebuilding the retained projector and
+launcher inputs as well.
