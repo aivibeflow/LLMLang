@@ -599,6 +599,20 @@ def check_managed_driver_bundle(executable, root):
     assert not output.exists() and not list(work.glob(".managed-transfer-*")), list(work.iterdir())
     assert read_package(replay_package) == replay_input
 
+    author_state = work / "publish-refused-author"
+    build_state = work / "publish-refused-build"
+    output = work / "refused-first-build"
+    with server(executable, author_state):
+        with patch.dict(os.environ, Z3=str(work / "missing-z3")), server(executable, build_state):
+            refused = subprocess.run([
+                sys.executable, "-B", script, "--author-state", author_state,
+                "--build-state", build_state, "--output", output,
+            ], capture_output=True, text=True, timeout=180)
+    assert refused.returncode == 1 and "verify_workspace: ToolError: Z3 is required" in refused.stderr, refused
+    published, = (author_state / "packages" / "managed_balance_transfer").glob("*/package.json")
+    assert re.fullmatch(r"[0-9a-f]{64}", json.loads(published.read_text())["snapshot_id"])
+    assert not output.exists() and not list(work.glob(".managed-transfer-*")), list(work.iterdir())
+
 
 def check_executable(artifact, debug, freestanding):
     assert debug.is_file() and debug.parent == artifact.parent
