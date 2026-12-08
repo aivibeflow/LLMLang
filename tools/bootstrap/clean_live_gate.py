@@ -2,7 +2,6 @@
 """Build and verify the pinned ADR-016 live two-pass proof from clean sources."""
 
 import argparse
-import ast
 import json
 import os
 from pathlib import Path
@@ -18,7 +17,7 @@ from bootstrap_conformance import (  # noqa: E402
 
 LIVE = "834d1a6524bc5b40b263ae459902d0555a95d320"
 DETERMINISTIC = "ddd2d63d21b139cdf26c0b0aba774fa0e1e88779"
-UNIFIED_TOOLS = "675e644e0f5aa1ae55420be05a040ac0f3e152fe"
+UNIFIED_TOOLS = "909da1358fddb243fc46b1fa2c90a38e8a7e6f67"
 ECHO_TOOLS = "746b32546948ec659ae2f5cbcf9746220bd291ab"
 READER_TOOLS = "d083ad2854822d63fdd47c87dd30e4514d8c1f13"
 MCP_READER = "5668d2b4c06369b74b049de9a4818281acb21871"
@@ -244,14 +243,13 @@ def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, 
     report = read_receipt(inputs, "adr016-cold-unified-package-inputs")
     require(report["unified_receipt_sha256"] == digest(suite)
             and report["live_receipt_sha256"] == digest(live), "wrong same-run unified package receipt")
-    return suite, inputs
+    publications = run.output / "package-publications/fresh-publications.json"
+    require(report["fresh_publications_sha256"] == digest(publications),
+            "wrong fresh publication receipt")
+    return suite, inputs, publications
 
 
 def prove(checkout, output, plan):
-    verifier = git(checkout, "show", f"{UNIFIED_TOOLS}:tools/bootstrap/unified_package_cycle.py")
-    require(any(isinstance(node, ast.FunctionDef) and node.name == "verify_fresh"
-                for node in ast.parse(verifier).body),
-            "the pinned unified verifier has no fresh-publication entry point")
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))
@@ -304,7 +302,7 @@ def prove(checkout, output, plan):
              *stamped("live-lowerer-receiver", receiver), *stamped("authored-lowerer-input-receipt", carrier),
              cwd=live_source)
     check_live(json.loads(live.read_text(encoding="utf-8")))
-    suite, suite_inputs = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
+    suite, suite_inputs, publications = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
                                          field_reader)
     for name, tool in run.tools.items():
         require(digest(Path(tool["path"])) == tool["sha256"], f"{name} changed during the proof")
@@ -312,7 +310,7 @@ def prove(checkout, output, plan):
     evidence = {
         "scope": "adr016-pinned-clean-checkout-live-two-pass", "inputs": plan, "commands": run.commands,
         "receipts": {str(path.relative_to(output)): digest(path)
-                     for path in (stdio, handoff, observer, carrier, live, suite, suite_inputs)},
+                     for path in (stdio, handoff, observer, carrier, live, suite, suite_inputs, publications)},
         "artifacts": {"server_elf_sha256": digest(server), "field_reader_elf_sha256": digest(field_reader),
                       "live_receiver_rust_sha256": digest(receiver)},
     }

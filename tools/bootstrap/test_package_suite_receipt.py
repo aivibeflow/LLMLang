@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from bootstrap_conformance import BootstrapError, digest
-from cold_package_suite import authenticated_publication, normalized
+from cold_package_suite import authenticated_publication, checked_publications, normalized
 from package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
 
 
@@ -219,6 +219,19 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         parts[1] = b"substitute"
         with self.assertRaisesRegex(BootstrapError, "authenticated metadata"):
             publication()
+
+    def test_verifier_must_consume_the_gate_publications(self):
+        reports, receipts = {}, {}
+        for route in ("hello", "echo", "calculator"):
+            path = str(self.root / route / "portable-package")
+            reports[route] = {"pins": [route], "sha256": route + "-row", "publication": path,
+                              "authoritative_files": [[route]], "authority_sha256": route + "-authority"}
+            receipts[route] = {"pins": [route], "row_sha256": route + "-row", "portable_package": path,
+                               "inventory": [[route]], "authority_sha256": route + "-authority"}
+        checked_publications({"module_rows": reports}, receipts)
+        reports["echo"]["authority_sha256"] = "wrong"
+        with self.assertRaisesRegex(BootstrapError, "authenticated different fresh publication inputs"):
+            checked_publications({"module_rows": reports}, receipts)
 
     def test_unlinked_or_copied_module_refused(self):
         compiler = self.report["passes"]["O3"][1]["compiler"]

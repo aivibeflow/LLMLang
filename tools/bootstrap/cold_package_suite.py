@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bootstrap_conformance import BootstrapError, digest, require
@@ -35,8 +36,9 @@ def authenticated_publication(source, example, package, frame, parts, pins, inve
         if role:
             expected = {"root/functions.dump": "F", "root/function_signatures.dump": "S"}.get(name, "-")
             require(role == [expected], f"{example.name}: invalid authoritative file role")
+    authority = sha256(b"".join(bytes.fromhex(item[2]) for item in inventory)).hexdigest()
     result = {"portable_package": str(package), "pins": list(pins), "row_sha256": sha256(frame).hexdigest(),
-              "inventory": [list(item) for item in inventory]}
+              "inventory": [list(item) for item in inventory], "authority_sha256": authority}
     if example_field_sha256 is not None:
         result["example_field_sha256"] = example_field_sha256
     return result
@@ -93,6 +95,18 @@ def publish_modules(args, inputs, unified, echo):
     return path
 
 
+def checked_publications(report, receipt):
+    modules = report["module_rows"]
+    require(modules.keys() == receipt.keys() == {"hello", "echo", "calculator"},
+            "wrong authenticated publication inventory")
+    for route, expected in receipt.items():
+        actual = modules[route]
+        fields = (("pins", "pins"), ("sha256", "row_sha256"), ("publication", "portable_package"),
+                  ("authoritative_files", "inventory"), ("authority_sha256", "authority_sha256"))
+        require(all(actual[observed] == expected[recorded] for observed, recorded in fields),
+                f"{route}: unified verifier authenticated different fresh publication inputs")
+
+
 def normalized(report, live, root, examples):
     """Map the pinned verifier's logs to the gate's receipt checks."""
     commands = {item["name"]: item for item in report["commands"]}
@@ -147,12 +161,21 @@ def prove(args):
     from bootstrap import echo_stage_cycle as echo
 
     publications = publish_modules(args, args.output.with_name("package-publications"), unified, echo)
-    args.fresh_publications = publications
-    args.fresh_publications_sha256 = digest(publications)
-    report_path = unified.verify_fresh(args)
+    recorded = json.loads(publications.read_bytes())
+    for route, item in recorded["publications"].items():
+        setattr(args, f"{route}_publication", Path(item["portable_package"]))
+    measured = ("cycle_receipt", "frame_parity", "sha_rust", "reader")
+    input_pins = unified.PINNED | {key: digest(getattr(args, key)) for key in measured}
+    require(recorded["cycle_receipt_sha256"] == input_pins["cycle_receipt"],
+            "publications refer to a different live cycle")
+    with patch.object(unified, "PINNED", input_pins):
+        report_path = unified.verify(args)
     report = json.loads(report_path.read_bytes())
-    require(report["input_pins"]["fresh_publications"] == args.fresh_publications_sha256
-            and report["native_parity"] == "unmeasured", "wrong fresh unified package receipt")
+    require(report["scope"] == "captured-measured-cycle-unified-package-suite"
+            and report["input_pins"] == input_pins
+            and not any(report[key] for key in ("reference_pins", "native_baseline", "native_replays")),
+            "wrong fresh unified package receipt or unexpected historical observations")
+    checked_publications(report, recorded["publications"])
     live = json.loads(args.cycle_receipt.read_bytes())
     check_package_suite(normalized(report, live, args.output, unified.EXAMPLES),
                         args.cycle_receipt, args.captures, args.output, args.output / "source/draft/examples")
