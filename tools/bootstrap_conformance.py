@@ -146,17 +146,17 @@ class Run:
         self.artifacts = {}
 
     def command(self, label: str, *args: str | Path, exit_status: int = 0,
-                stdin_path: Path | None = None) -> subprocess.CompletedProcess:
+                stdin_path: Path | None = None, timeout: int = TIMEOUT) -> subprocess.CompletedProcess:
         argv = [str(arg) for arg in args]
         stdin = None if stdin_path is None else stdin_path.read_bytes()
         input_args = {"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}
         try:
             result = subprocess.run(
                 argv, cwd=self.root, env=self.environment, **input_args,
-                capture_output=True, timeout=TIMEOUT,
+                capture_output=True, timeout=timeout,
             )
         except subprocess.TimeoutExpired as exc:
-            raise BootstrapError(f"{label}: command timed out after {TIMEOUT}s") from exc
+            raise BootstrapError(f"{label}: command timed out after {timeout}s") from exc
         stdout = self.root / f"{label}.stdout"
         stderr = self.root / f"{label}.stderr"
         stdout.write_bytes(result.stdout)

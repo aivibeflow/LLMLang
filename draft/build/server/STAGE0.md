@@ -36,7 +36,10 @@ records, and proof-dependent lowering such as `total_scalar`.
 ## Translate the compiler kernel
 
 The executable profile uses the existing hosted Linux x86-64 Rust backend.
-It admits one ordinary `main` binding and safe synchronous local source.
+The default profile admits one public binding for ordinary `main` and
+safe synchronous local source. The hosted profile also accepts multiple
+public bindings when the caller supplies the exact selection described
+below.
 It uses the checked-in `builtin`, `syscalls`, and `stdlib` snapshots and
 the normal native graph validation and verification gates. Provide Z3 4.13.3
 through the `Z3` environment variable or on `PATH` for the native build's
@@ -80,6 +83,53 @@ draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/bundle > stage1
 rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu -C overflow-checks=yes stage1.rs -o stage1
 python3 -B draft/build/server/tests/stage0_kernel_e2e.py draft/build/server/target/debug/llmlang-stage0
 ```
+
+### Select the public bindings of a hosted kernel
+
+Pass `--binding-selection` with a JSON file when the authenticated hosted
+snapshot has several public interfaces. This input is separate from
+`stage0-bundle.json`, so the maintained reader can check the same bundle.
+
+Use `entry_point` to name the package's ordinary `main`. List each public
+interface from the snapshot's selected binding version once under
+`bindings`, with its exact implementation and required contract hashes.
+This option accepts one exact Linux x86-64 binding per interface. The root
+and dependency snapshots are still loaded and authenticated before
+emission.
+
+The version 14 compiler snapshot
+`fce4c37a84e6e462686aa786e99f33c7ed8bdeb622ea5da561ae46ce282d6e2d`
+uses this selection:
+
+```json
+{
+  "entry_point": "bootstrap_scalar.main",
+  "bindings": [
+    {
+      "interface": "bootstrap_scalar.main",
+      "implementation": "97780a27183ca557d43a57d5a957e5306ee8831f4522be2cb389c280a2087182",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "interface": "bootstrap_scalar.run_frame",
+      "implementation": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    }
+  ]
+}
+```
+
+```sh
+llmlang-stage0 /absolute/path/to/v14-bundle --binding-selection /absolute/path/to/selection.json > stage1.rs
+python3 -B draft/build/server/tests/stage0_kernel_e2e.py /absolute/path/to/llmlang-stage0 \
+  --multi-binding-kernel /absolute/path/to/v14-sources/draft/packages/bootstrap_scalar
+```
+
+Use the canonical version 14 package from
+`f682269b5a4f64608e5ab5c26a2290826429e98e` for that regression. It checks
+explicit selection and pin failures, confirms identical emitted Rust when
+the selection order and bundle location change, and compiles and runs the
+result on scalar, guard, and local-call frames.
 
 The compiled kernel takes experimental LS1 records on stdin and emits Rust
 on stdout. To rebuild itself in Stage 2, it needs package and snapshot
@@ -133,3 +183,60 @@ and expects status 1. Both cases must produce empty stdout and stderr.
 These checks cover the seed-built reader's dump framing and decoding.
 Stage 2 additionally requires typed row and snapshot admission, binding
 resolution, and compiler lowering.
+
+## Build the pinned v14 projector inputs
+
+`tools/bootstrap/stage0_v14_artifacts.py` archives the three exact Git
+revisions below. It builds the Rust seed from the archived server with
+Cargo's locked offline mode, then asks that seed to emit and link the
+hosted v14 `bootstrap_scalar` kernel and maintained
+`bootstrap_spg_framing` reader. The kernel selects the exact public
+`main` and `run_frame` bindings.
+
+From a clean checkout of this command, fetch the source revisions before
+starting the offline build:
+
+```sh
+git fetch --no-tags origin \
+  5a95f3af4a00548e2e7c38e25a858613a85eacc2 \
+  f682269b5a4f64608e5ab5c26a2290826429e98e \
+  ab3a56d392fc9d2b9dda45acbfe714f942fd8108
+
+python3 -B tools/bootstrap/stage0_v14_artifacts.py \
+  --checkout "$PWD" --output /absolute/path/to/new-output \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-offline-cargo-home \
+  --linker /absolute/path/to/linker --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 /absolute/path/to/z3 --z3-sha256 "$bootstrap_z3_sha256"
+```
+
+Use Linux x86-64, Python 3.12 or newer, Z3 4.13.3, and a Cargo home
+populated for the archived lockfile. Supply the linker and solver hashes
+from the artifacts you intend to use. The output directory must be new.
+For repeated runs, `--cargo-target` can name a dedicated reusable target
+outside the checkout. Cargo checks the archived manifest and lockfile on
+each run, and the receipt records whether it reported the seed as fresh.
+
+To reuse the seed from a previous build of the exact pinned source, supply
+`--cached-seed /absolute/path/to/llmlang-stage0` and
+`--cached-seed-sha256 "$previous_seed_sha256"` instead of `--cargo-target`.
+Use the digest from that build's record. The command verifies the
+cached executable hash, rearchives the pinned inputs, and regenerates
+both projector executables. The receipt records the cached-seed mode
+explicitly. The prior build record supplies the cached seed's provenance.
+
+The backend/harness can consume `kernel` and `reader` from the output
+directory. The receipt `stage0-v14-artifacts.json` records source archive,
+file, generated Rust, and executable SHA-256 hashes, alongside ELF
+type, interpreter, and shared libraries. Each seed emission must match
+a second emission byte-for-byte. The reader's `bundle-fields` output
+feeds the kernel's `project-launch` entry point and both outputs are
+checked against the pinned v14 bytes. The command also checks a framed
+arithmetic case, malformed frames, and wrong snapshot and stdio pins.
+
+This command covers the initial projector executables and their launch
+source. ELF hashes are specific to the actual Rust toolchain and linker
+build, and the two executables use the hosted runtime. The projected
+launcher still needs the separately produced pinned
+`bootstrap_scalar_stdio` archive and its projected support functions
+when an executable is linked.

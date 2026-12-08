@@ -445,7 +445,7 @@ fn managed_read_binding_follows_dispatch_and_cancelled_cleanup() {
 }
 
 #[test]
-fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
+fn cancelled_partition_read_holds_ancestor_capacity_until_native_receipt() {
     use managed_executor::{
         task_cancel, task_cancel_new, task_completion, task_completion_wait,
         task_run_cancellable_pair_i64, task_yield,
@@ -483,10 +483,12 @@ fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
             }
         }
     });
-    let cancelled_scope = root.shared_child(5).unwrap();
+    let cancelled_scope = root.reserved_child(4).unwrap();
     let cancelled_totals = cancelled_scope.delivery_observer();
+    let cancelled_identity = cancelled_scope.scope().clone();
     let sibling_scope = root.shared_child(5).unwrap();
     let sibling_totals = sibling_scope.delivery_observer();
+    let sibling_identity = sibling_scope.scope().clone();
     let owner = task_cancel_new();
     let peer = task_cancel_new();
     let outcome = task_run_cancellable_pair_i64(
@@ -511,9 +513,16 @@ fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
             assert_eq!(foreign_provider.read(&binding, 1, 3).await, Err(Error::ScopeMismatch));
             assert_eq!(root.usage(), Usage { held: 3, spent: 0 });
             assert_eq!(
-                profile.read(&binding, 1, 3).await,
+                // The worker holds three bytes. A fourth remains reserved
+                // for the partition even though the worker never reserved it.
+                profile.read(&binding, 1, 2).await,
                 Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
             );
+            assert_eq!(
+                root.revoke_partition(&sibling_identity),
+                Err(Error::Quota(read_quota::Error::PartitionNotOwned)),
+            );
+            assert_eq!(root.revoke_partition(&cancelled_identity), Ok(()));
             assert!(task_cancel(&owner));
             assert_eq!(
                 profile.read(&binding, 2, 3).await,
@@ -526,6 +535,7 @@ fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
             release.send(()).unwrap();
             task_completion_wait(&task_completion(&owner).unwrap()).await;
             assert_eq!(root.usage(), Usage { held: 0, spent: 0 });
+            assert_eq!(root.revoke_partition(&cancelled_identity), Ok(()));
             assert_eq!(cancelled_totals.observe(), root_deliveries(0, 0));
             let result = profile.read(&binding, 3, 3).await.unwrap();
             assert_eq!(*result, Err(PartialReadError {
@@ -673,4 +683,50 @@ fn movable_delegated_read_preserves_identity_and_shared_capacity() {
         own: ReadTotals::default(),
         subtree: ReadTotals { bytes: 5, operations: 2 },
     });
+}
+
+#[test]
+fn native_file_lease_moves_only_after_destination_admission() {
+    use live_lease::{Admission, Error as LeaseError, LeaseLedger, Phase};
+
+    let (ledger, [origin, destination]) = LeaseLedger::new(2, [1, 1]);
+    let Admission::Granted(origin_hold) = ledger.reserve(&origin, 1).unwrap() else {
+        panic!("origin must be admitted");
+    };
+    let pending_open = ledger.start(&origin_hold).unwrap();
+    let file = open_input();
+    let original_lease = ledger.acquired(&pending_open).unwrap();
+
+    let Admission::Granted(destination_hold) = ledger.reserve(&destination, 1).unwrap() else {
+        panic!("destination probe must be admitted");
+    };
+    let failed_open = ledger.start(&destination_hold).unwrap();
+    assert_eq!(ledger.transfer(&original_lease, &destination).unwrap_err(), LeaseError::Capacity);
+    assert!(open(b"absent-lease-fixture", OpenOptions {
+        access: FileAccess::ReadOnly,
+        creation: FileCreation::OpenExisting,
+        truncate: false,
+        append: false,
+    }).is_err());
+    ledger.failed(&failed_open).unwrap();
+
+    let destination_lease = ledger.transfer(&original_lease, &destination).unwrap();
+    let (mut adopted, owner) = (file, destination_lease);
+    assert_eq!(ledger.release(&original_lease), Err(LeaseError::StaleLease));
+    assert_eq!((ledger.claimed(&origin), ledger.claimed(&destination)), (Ok(0), Ok(1)));
+    ledger.close(&destination).unwrap();
+    assert!(matches!(
+        ledger.reserve(&destination, 2),
+        Ok(Admission::Recorded(Phase::Denied(LeaseError::ClosedScope))),
+    ));
+
+    let mut bytes = [0; 5];
+    assert!(read_exact(&mut adopted, &mut bytes).is_ok());
+    assert_eq!(&bytes, b"\x00\xffABC");
+    assert_eq!(ledger.claimed(&destination), Ok(1));
+    assert_eq!(close(adopted), Ok(()));
+    assert_eq!(ledger.claimed(&destination), Ok(1));
+    ledger.release(&owner).unwrap();
+    assert_eq!(ledger.release(&owner), Err(LeaseError::StaleLease));
+    assert_eq!(ledger.claimed(&destination), Ok(0));
 }

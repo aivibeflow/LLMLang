@@ -32,14 +32,14 @@ def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
     fixtures = Path(__file__).with_name("fixtures")
     server = Path(__file__).resolve().parents[3] / "src" / "server"
     harness = work / "mediated_sync_read.rs"
-    imports = [f"use llmlang_native::{exports[name]} as {name};" for name in ("open", "read_exact")]
+    imports = [f"use llmlang_native::{exports[name]} as {name};" for name in ("open", "read_exact", "close")]
     imports.extend(
         f"use llmlang_native::{aliases[name]} as {name};"
         for name in ("File", "FileAccess", "FileCreation", "IoError", "OpenOptions")
     )
     modules = [
         f"#[allow(dead_code)]\n#[path = {json.dumps(str(server / (name + '.rs')))}]\nmod {name};"
-        for name in ("read_quota", "mediated_read")
+        for name in ("read_quota", "mediated_read", "live_lease")
     ]
     modules.append(
         "#[allow(dead_code, unexpected_cfgs)]\nmod managed_executor {\n"

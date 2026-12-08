@@ -389,6 +389,14 @@ the same scheduler run. The second pipe read returns two bytes and its
 own errno receipt. The peer keeps its original errno, and each
 allocation is released once after its matching call settles.
 
+The [native shared-errno fixture](draft/build/server/tests/fixtures/movable_shared_errno.rs)
+also drops a stackless offload future without taking its receipt, before
+and after the blocking worker settles. The original call holds its
+invocation slot while pending. When it settles, the same moved task can
+submit another call and receives only the new result and errno. The
+task keeps its FLS address and value until it applies the new receipt.
+Both optimization levels exercise the independently compiled C calls.
+
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 also runs a one-way stackless handoff through the generated libc and the
 separately built observer ELF in both optimization modes. Independent C

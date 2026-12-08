@@ -1,12 +1,15 @@
 use __llmlang_local_tasks::{
     current_errno, enter_foreign, task_completion_is_ready, task_fiber_cancel_current,
     task_fiber_offload_with_errno_i64, task_fiber_switch_worker, task_fiber_yield,
-    task_run_cancellable_movable_fiber_i64, task_run_movable_fiber_i64,
-    BlockingResultI64, MovableFiberCancel, TaskCompletion,
+    task_offload_with_errno_i64, task_run_cancellable_movable_fiber_i64,
+    task_run_movable_fiber_i64, task_run_movable_pair_i64, task_switch_worker, task_yield,
+    BlockingResultI64, MovableFiberCancel, TaskCompletion, TaskPairI64,
 };
+use std::future::{poll_fn, Future};
 use std::io::{Read, Write};
 use std::os::{fd::AsRawFd, unix::net::UnixStream};
 use std::sync::{atomic::{AtomicBool, AtomicUsize, Ordering}, mpsc, Arc};
+use std::task::Poll;
 use std::time::{Duration, Instant};
 
 extern "C" {
@@ -170,6 +173,84 @@ fn check_cancellation_during_delegated_read(source: i32, source_slot: u64) {
     assert_eq!(observe(87, 0), source_slot);
 }
 
+fn check_discarded_offload_receipt(source: i32, source_slot: u64, drop_after_settlement: bool) {
+    let result = task_run_movable_pair_i64(async move {
+        assert_eq!(worker_id(), source);
+        set_errno(73);
+        let task_slot = observe(73, 0);
+        assert_ne!(task_slot, 0);
+        assert_ne!(task_slot, source_slot);
+        assert!(task_switch_worker().await);
+        let destination = worker_id();
+        assert_ne!(destination, source);
+        assert_eq!(observe(73, 0), task_slot);
+        let original_fallback = unsafe { thread_errno_slot().replace(109) };
+
+        let (reader, mut writer) = UnixStream::pair().unwrap();
+        let descriptor = reader.as_raw_fd();
+        let returned = Arc::new(AtomicBool::new(false));
+        let returned_on_worker = Arc::clone(&returned);
+        let mut abandoned = Box::pin(task_offload_with_errno_i64(move || {
+            let blocking_worker = worker_id();
+            assert_ne!(blocking_worker, source);
+            assert_ne!(blocking_worker, destination);
+            assert_eq!(unsafe { probe_delegated_blocking_read(descriptor) }, 1);
+            returned_on_worker.store(true, Ordering::Release);
+            1i64
+        }, thread_errno_slot));
+        let mut first_poll = true;
+        poll_fn(|context| {
+            if !first_poll {
+                assert!(returned.load(Ordering::Acquire));
+                return Poll::Ready(());
+            }
+            first_poll = false;
+            assert!(abandoned.as_mut().poll(context).is_pending());
+            if drop_after_settlement {
+                writer.write_all(b"Q").unwrap();
+                // The authentic completion wakes this task. Leave its receipt unread.
+                Poll::Pending
+            } else {
+                Poll::Ready(())
+            }
+        }).await;
+        drop(abandoned);
+
+        if !drop_after_settlement {
+            let rejected = task_offload_with_errno_i64(
+                || 123i64, thread_errno_slot,
+            ).await;
+            assert_eq!(rejected, None);
+            assert!(!returned.load(Ordering::Acquire));
+            writer.write_all(b"Q").unwrap();
+        }
+
+        let deadline = Instant::now() + Duration::from_secs(4);
+        let replacement = loop {
+            if let Some(receipt) = task_offload_with_errno_i64(move || {
+                assert_ne!(worker_id(), source);
+                i64::from(unsafe { probe_delegated_errno(destination) })
+            }, thread_errno_slot).await {
+                break receipt;
+            }
+            assert!(Instant::now() < deadline, "discarded receipt occupied the offload slot");
+            task_yield().await;
+        };
+        assert!(returned.load(Ordering::Acquire));
+        assert_eq!(replacement, BlockingResultI64 { value: -1, errno: 9 });
+        assert_eq!(worker_id(), destination);
+        assert_eq!(observe(73, 0), task_slot);
+        set_errno(replacement.errno);
+        assert_eq!(observe(9, 0), task_slot);
+        assert_eq!(unsafe { thread_errno_slot().replace(original_fallback) }, 109);
+        drop(reader);
+        9
+    }, async { 19 });
+    assert_eq!(result, Some(TaskPairI64 { first: 9, second: 19 }));
+    assert_eq!(worker_id(), source);
+    assert_eq!(observe(87, 0), source_slot);
+}
+
 fn main() {
     let source = worker_id();
     assert!(source > 0);
@@ -233,4 +314,6 @@ fn main() {
     assert_eq!(worker_tls_exchange(17), 17);
     assert_eq!(observe(87, 0), source_slot);
     check_cancellation_during_delegated_read(source, source_slot);
+    check_discarded_offload_receipt(source, source_slot, false);
+    check_discarded_offload_receipt(source, source_slot, true);
 }

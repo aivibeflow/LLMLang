@@ -77,6 +77,7 @@ mod __llmlang_local_tasks {
     struct BlockingCall {
         invocation: u64,
         receipt: Option<Option<BlockingResultI64>>,
+        deliver_receipt: bool,
     }
 
     impl Slot {
@@ -513,7 +514,7 @@ mod __llmlang_local_tasks {
             }
             let invocation = self.next_invocation.checked_add(1)?;
             self.next_invocation = invocation;
-            slot.blocking = Some(BlockingCall { invocation, receipt: None });
+            slot.blocking = Some(BlockingCall { invocation, receipt: None, deliver_receipt: true });
             Some(invocation)
         }
 
@@ -529,9 +530,26 @@ mod __llmlang_local_tasks {
             else {
                 return false;
             };
-            call.receipt = Some(receipt);
+            if call.deliver_receipt {
+                call.receipt = Some(receipt);
+            } else {
+                slot.blocking = None;
+            }
             let interval = slot.interval(task);
             self.wake(interval)
+        }
+
+        fn discard_blocking_receipt(&mut self, task: usize, invocation: u64) {
+            let blocking = &mut self.slots[task].blocking;
+            let Some(call) = blocking.as_mut().filter(|call| call.invocation == invocation) else {
+                return;
+            };
+            if call.receipt.is_some() {
+                *blocking = None;
+            } else {
+                // Keep the invocation live until the native worker settles.
+                call.deliver_receipt = false;
+            }
         }
 
         fn blocking_receipt(&mut self, task: usize, invocation: u64) -> Poll<Option<BlockingResultI64>> {
@@ -1869,12 +1887,30 @@ mod __llmlang_local_tasks {
         task_offload_with_errno_i64(entry, || unsafe { __errno_location() }).await
     }
 
+    struct BlockingReceiptWait {
+        queue: Arc<Queue>,
+        task: usize,
+        invocation: u64,
+        received: bool,
+    }
+
+    impl Drop for BlockingReceiptWait {
+        fn drop(&mut self) {
+            if !self.received {
+                self.queue.state.lock().unwrap().discard_blocking_receipt(self.task, self.invocation);
+            }
+        }
+    }
+
     pub async fn task_offload_with_errno_i64<R: BlockingValue>(
         entry: impl FnOnce() -> R + Send + 'static,
         thread_errno_slot: fn() -> *mut i32,
     ) -> Option<BlockingResultI64> {
         let (queue, task, invocation) = submit_offload(entry, thread_errno_slot)?;
-        poll_fn(|_| queue.state.lock().unwrap().blocking_receipt(task, invocation)).await
+        let mut wait = BlockingReceiptWait { queue, task, invocation, received: false };
+        let receipt = poll_fn(|_| wait.queue.state.lock().unwrap().blocking_receipt(task, invocation)).await;
+        wait.received = true;
+        receipt
     }
 
     fn submit_offload<R: BlockingValue>(
