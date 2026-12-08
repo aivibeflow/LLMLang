@@ -517,6 +517,39 @@ revisions for these spellings. The draft toolchain rejects the retired
 `UI` spellings. Bundled packages use the new language tuple and
 regenerated SPG identities.
 
+### Parametric user functions
+
+An adopting edition admits first-order ordered type parameters on
+user-defined functions. The compiler checks the declaration under
+its own manifest with abstract parameters. Repeated occurrences of
+a parameter share one type identity. A generic body may use only
+operations justified by declared type structure and the ordinary
+ownership and contract rules. Quantified signatures compare their
+binders by position after resolving exact type references; canonical
+signature text and the usual signature and implementation identities
+remain distinct from that compatibility comparison.
+
+Resolve calls through ordinary exact implementation pins or interface
+bindings, without choosing a more specific provider from argument
+types. Every call supplies the complete ordered type list explicitly,
+for example `options::empty::<I64>()`. A generic caller may name its
+own declared type parameters in that list. Check the concrete
+signature after substitution; neither value arguments nor expected
+result types infer type arguments. This rule does not change separate
+builtin rules.
+
+Statically specialize reachable checked concrete instances; the same
+substitution instantiates required and provided contracts as well as
+the body. Identify an instantiation by the selected implementation,
+its ordered canonical type identities under the owning language
+definition, and exact pins. Carry the resolved type arguments in the
+verification context hash alongside ordinary provenance, without
+adding columns to the call-compatibility table. Proof for one tuple
+does not establish a public guarantee for every instantiation.
+Keep monomorphic signatures and hashes unchanged. An adopting edition
+must register the syntax and type-system revisions before enabling
+user generics.
+
 ### Call-site safety and checked callable values
 
 #### Signatures, contracts, and local unsafe operations
@@ -2866,11 +2899,13 @@ new profile.
 Implementation work for package statics includes the repository profile
 encoding, proof of initial invariants, and native target validation.
 
-User-defined parametric functions remain open. Proposed work covers
-explicit type parameters, LLMLang-owned call-site inference,
-specialization identity, and contract instantiation. Evidence for a
-concrete type tuple and evidence for a public parametric guarantee need
-distinct scopes. Generic native ABI exports remain open.
+Implementation of user-defined parametric functions still needs an
+adopting edition and specialization and proof evidence. Initial work
+can cover private functions and concrete calls before public generic
+exports with parametric evidence. Generic native ABI exports, dynamic
+dispatch, trait-style bounds and polymorphic callable values remain
+open. Recursive specialization across different type tuples in a
+recursive group is outside the first edition.
 
 The proposed AVX through AVX-512 extension uses a subsequent
 type-system component version to admit `(U8,32)`, `(I16,16)`, and
@@ -3149,7 +3184,7 @@ integration targets mediated logical read bytes.
 - [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md)
 - [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md)
 - [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md)
-- [ADR-046 — Define parametric user functions (proposed)](adr/046-generic-user-functions.md)
+- [ADR-046 — Define parametric user functions](adr/046-generic-user-functions.md)
 - [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
 - [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
 - [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md)
