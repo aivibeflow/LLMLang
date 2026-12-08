@@ -41,16 +41,18 @@ Unscoped thread transfer requires owned captures or references that outlive the 
 
 An execution records accesses, allocation lifetimes, synchronization operations, and source-observable boundary events. The unit of conflict is overlapping storage. Reads do not conflict with reads. A write, initialization, destruction, reuse, or lifetime-ending operation conflicts with overlapping access as applicable. For two distinct conflicting accesses, a data race exists if at least one is non-atomic and neither happens before the other. Data races are undefined behavior. Data-race freedom also requires ordinary lifetime and aliasing rules. A compiler may reject a program conservatively if the safe subset cannot establish them.
 
-Atomic objects are independently initialized, naturally aligned, typed locations. Concurrent overlapping atomic views of different widths or distinct atomic object identities are invalid. Exclusive ordinary access to the underlying bytes is available only through an explicit exclusive phase with no live competing access, as with initializing before publication or reclaiming after join. Atomic views can be created over foreign storage only under an explicitly supported same-object, same-width, alignment, lifetime, and cross-language synchronization contract. Byte overlap, bit padding, or a stable address alone establishes no such contract.
+Atomic objects are independently initialized, naturally aligned, typed locations. Concurrent overlapping atomic views of different widths or distinct atomic object identities are invalid. Exclusive ordinary access to the underlying bytes is available only through an explicit exclusive phase with no live competing access, as with initializing before publication or reclaiming after `WaitFor(<future>)` observes the worker's completion. Atomic views can be created over foreign storage only under an explicitly supported same-object, same-width, alignment, lifetime, and cross-language synchronization contract. Byte overlap, bit padding, or a stable address alone establishes no such contract.
 
-Derive `happens-before` (`hb`) as the transitive closure of `sequenced-before` (`sb`), including logical execution order through a task's suspension and resumption, and `synchronizes-with` (`sw`). Establish initialization before use through these relations. Reject cyclic `hb`. A non-atomic read of a live location with no race obtains the last visible ordered write for each accessed byte, subject to validity of the typed value. A scheduler or OS making another task runnable, by itself, supplies no user-memory publication. A message receive, lock acquisition, or completed join carries the publication defined by that operation.
+Derive `happens-before` (`hb`) as the transitive closure of `sequenced-before` (`sb`), including logical execution order through a task's suspension and resumption, and `synchronizes-with` (`sw`). Establish initialization before use through these relations. Reject cyclic `hb`. A non-atomic read of a live location with no race obtains the last visible ordered write for each accessed byte, subject to validity of the typed value. A scheduler or OS making another task runnable, by itself, supplies no user-memory publication. A message receive, lock acquisition, or a `WaitFor(<future>)` that observes terminal completion carries the publication defined by that operation.
 
 | Synchronization boundary | Required publication |
 | --- | --- |
 | Thread start or task submission | Operations before successful handoff happen before the entry starts. |
 | Task resumption on another worker | The previous execution interval publishes state to the acquiring worker before it runs the continuation. |
-| Thread or task completion | Terminal publication follows required cleanup. A successful join or completed-result observation acquires that publication. A timeout does not acquire a result still pending. |
+| Thread or task completion | Terminal publication follows required cleanup. `WaitFor(<future>)` on the thread's or task's completion future acquires that publication when it observes a terminal outcome, as does any operation whose contract observes that same publication. A timeout while the result is pending does not acquire it. |
 | Mutex or channel | Unlock publishes to a later successful lock of that mutex. Sending publishes to the receive of that message. A wake notification alone establishes neither ownership nor readiness. |
+
+`WaitFor(<future>)` is the notation used here for waiting on a thread or task's completion future. The memory guarantee is tied to observing terminal completion, even if the outcome is an error or cancellation. The notation does not select a canonical source spelling, change how a result is claimed, or rename foreign interfaces such as `pthread_join`.
 
 ### Atomic operations and ordering
 
@@ -97,7 +99,7 @@ All examples are acceptance specifications. Store LLMLang bodies in normal SPG p
 
 | Example | Observable success criterion |
 | --- | --- |
-| Ownership and scopes | Moving an owned buffer to a worker and joining sees the worker's update. Use after move, overlapping exclusive borrows, an escaping scoped borrow, and transfer of a thread-local reference each fail with the corresponding diagnostic. |
+| Ownership and scopes | Move an owned buffer to a worker that returns it on completion. `WaitFor(<future>)` observes completion, and the caller sees the worker's update when it takes the returned buffer. Use after move, overlapping exclusive borrows, an escaping scoped borrow, and transfer of a thread-local reference each fail with the corresponding diagnostic. |
 | Shared mutation | A synchronized counter reaches a known total and an owned channel message contains the producer's initialized fields. An unsynchronized mutable cell shared across threads is rejected in safe code. |
 | Store buffering | With both locations initialized to zero, each worker stores one and loads the other location. The model admits `(0,0)` for relaxed accesses and excludes it when all accesses are SC. A target run need not exhibit every allowed outcome. |
 | Publication and relay | Release followed by an observed relaxed RMW and acquire publishes the payload. A plain store that writes the same flag value breaks the relay for a read from that store or a later RMW. Misplaced-fence controls do not publish. A plain payload in the failing control is classified as a race. |
@@ -116,8 +118,8 @@ x.store(1, order)             y.store(1, order)
 a = y.load(order)             b = x.load(order)
 ```
 
-Enumerate both read-from witnesses and result pairs after joining the
-workers. For `Relaxed`, the model admits all four Boolean pairs. For
+Enumerate both read-from witnesses and result pairs after `WaitFor(<future>)`
+has observed completion for each worker. For `Relaxed`, the model admits all four Boolean pairs. For
 `SeqCst`, it admits `(0,1)`, `(1,0)`, and `(1,1)`. A machine run
 compares observed pairs with the allowed set. An independent model check
 compares complete sets.

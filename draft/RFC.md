@@ -1972,6 +1972,8 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
+The shared-memory proposal uses `WaitFor(<future>)` as notation for waiting on a thread or task's completion future. Observing terminal completion acquires the task's published writes, including writes during required cleanup. A timeout that leaves completion unobserved does not acquire that publication. This proposal does not settle the source API or change the native C ABI.
+
 The exact-layout structure model requires implementation in an adopting
 language edition and repository profile, including versioned table and
 signature encodings. Integration must define exact type selection for
