@@ -369,7 +369,18 @@ def upgrade_lock_path(state_dir):
 def hold_daemon_start_lock(state_dir):
     """Keep the supervisor from swapping the catalog during daemon discovery."""
     path = upgrade_lock_path(state_dir)
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    except PermissionError:
+        # A service account may own its state directory under a parent such as
+        # /var/lib where it cannot create a sibling supervisor control directory.
+        # An existing control directory must still arbitrate discovery.
+        try:
+            path.parent.stat()
+        except FileNotFoundError:
+            yield
+            return
+        raise
     with open(path, "a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
