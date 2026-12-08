@@ -397,6 +397,12 @@ submit another call and receives only the new result and errno. The
 task keeps its FLS address and value until it applies the new receipt.
 Both optimization levels exercise the independently compiled C calls.
 
+The native fixture also requests stackless cancellation in a resumed
+dispatch interval after the C worker completes and before the task
+takes its receipt. The receipt decision checks cancellation under the
+same lock as invocation settlement. The cancelled task keeps its
+previous errno and settles at the next cancellation checkpoint.
+
 The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 also runs a one-way stackless handoff through the generated libc and the
 separately built observer ELF in both optimization modes. Independent C

@@ -131,6 +131,10 @@ five bit positions in [ADR-070](../../adr/070-scheduling-effect-contracts.md).
 Only `coroutine_wait` implies another effect, `coroutine_switch`.
 Permission preset order has no effect on normalization. Positive evidence
 and unresolved bits stay separate.
+The staged Rust helper unions summaries on the same invocation boundary.
+An explicit exclusion expands by the ADR's policy rules and reports known
+violations separately from effects whose absence is unproven. It consumes
+supplied evidence without resolving providers or changing edition admission.
 
 The following map records facts at exact boundaries for a future adopter.
 Each row leaves effects beyond its stated evidence unknown until separately

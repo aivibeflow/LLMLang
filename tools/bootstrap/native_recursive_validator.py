@@ -1,6 +1,7 @@
 """Compare two isolated validator projections and the linked launcher."""
 
 import argparse
+from contextlib import contextmanager
 import importlib
 import json
 import os
@@ -10,6 +11,7 @@ import sys
 from unittest.mock import patch
 
 from bootstrap.native_launch_producer import READER_REVISION, READER_SNAPSHOT, STDIO_SNAPSHOT, archive
+from bootstrap.native_offline_seed import REVISION, SNAPSHOT, TREE, verify_seed
 from bootstrap.native_package_to_rust import sha256
 from bootstrap.native_source_bundle import KERNEL, verify_bundle
 from bootstrap.native_source_seam import IsolatedTransport, RUNTIME_FILES, bundle_fields, check_bundle_rejections
@@ -18,9 +20,6 @@ from bootstrap.seed_suite import DEPENDENCIES, PACKAGES, SNAPSHOTS
 from bootstrap_conformance import BootstrapError, Run, TARGET, digest, executable, native_artifact, require
 
 
-REVISION = "c8298b23db9e15d996271d31e2bd8bbd71ef6526"
-TREE = "8bcd673689fb82ffb39da77844c70a980112b44b"
-SNAPSHOT = "c8a8456aa79023aefa9f9afeacc8dcb8ed9ec326c83fd3aa5710c439a03aa81d"
 LSC_CASE = "LSC module with exact local target"
 
 
@@ -47,6 +46,35 @@ class Acceptance:
         self.rustc, self.linker, self.bwrap = rustc, linker, bwrap
         self.producer_calls, self.measured_calls, self.builds = [], [], []
         self.phase = "prepare-native-reference"
+        self.offline_seeds = {}
+        self.mcp_builds = []
+        self.measured_build_start = 0
+
+    @contextmanager
+    def server(self, original, *args, **kwargs):
+        acceptance = self
+
+        class Session:
+            def __init__(self, client):
+                self.client = client
+
+            def __getattr__(self, name):
+                return getattr(self.client, name)
+
+            def call(self, method, arguments, **kwargs):
+                if method == "build_package" and arguments.get("snapshot_id") == SNAPSHOT and acceptance.offline_seeds:
+                    level = 3 if arguments.get("optimize") else 0
+                    return {"artifact": str(acceptance.offline_seeds[level])}
+                result = self.client.call(method, arguments, **kwargs)
+                if method == "build_package":
+                    path = Path(result["artifact"])
+                    acceptance.mcp_builds.append({
+                        "request": arguments, "artifact": str(path), "sha256": digest(path),
+                    })
+                return result
+
+        with original(*args, **kwargs) as client:
+            yield Session(client)
 
     def observe_initial(self, initial, *args):
         original_run = subprocess.run
@@ -116,6 +144,7 @@ class Acceptance:
         return requests, selection
 
     def generations(self, _work, prepared, baseline_requests, receipt):
+        self.measured_build_start = len(self.run.commands)
         rows = receipt["source_rows"]
         require(receipt["kernel_snapshot"] == SNAPSHOT and receipt["reader_snapshot"] == READER_SNAPSHOT
                 and receipt["stdio_snapshot"] == STDIO_SNAPSHOT
@@ -228,8 +257,21 @@ def prove(args):
     acceptance = Acceptance(run, suite, reader, bundle, rustc, linker, bwrap)
     upstream = run.root / "upstream.json"
     initial = suite.initial_generation
+    original_server = suite.server
+    seed_production = None
     try:
-        with patch.object(suite, "initial_generation", lambda *a: acceptance.observe_initial(initial, *a)), \
+        if args.offline_seed_receipt:
+            acceptance.phase = "prepare-offline-native-reference"
+            path = args.offline_seed_receipt.resolve(strict=True)
+            pin = digest(path)
+            rust, source = verify_seed(path, bundle_path, {str(tool): tools[str(tool)] for tool in (rustc, linker, z3)})
+            builds = {}
+            for level in (0, 3):
+                elf, builds[f"O{level}"] = acceptance.build(f"offline-reference-O{level}", level, rust)
+                acceptance.offline_seeds[level] = elf
+            seed_production = {"origin": "offline_rust_stage0", "receipt": {"path": str(path), "sha256": pin},
+                               "producer": source["producer"], "bindings": source["bindings"], "builds": builds}
+        with patch.object(suite, "server", lambda *a, **kw: acceptance.server(original_server, *a, **kw)),                 patch.object(suite, "initial_generation", lambda *a: acceptance.observe_initial(initial, *a)), \
                 patch.object(suite, "run_projected_generations", acceptance.generations), \
                 patch.object(sys, "argv", [str(suite.__file__), str(server), str(observer), "--receipt", str(upstream)]):
             suite.main()
@@ -238,13 +280,24 @@ def prove(args):
         require(digest(bundle_path) == bundle_hash, "bundle receipt changed")
         verify_bundle(bundle_path)
         receipt = json.loads(upstream.read_bytes())
+        if seed_production is not None:
+            require(not any(step["request"].get("snapshot_id") == SNAPSHOT for step in acceptance.mcp_builds),
+                    "MCP built a kernel despite offline seed selection")
+            require(digest(Path(seed_production["receipt"]["path"])) == seed_production["receipt"]["sha256"],
+                    "offline seed receipt changed")
+            require(all(receipt["levels"][level]["initial_seed_sha256"] == record["artifact"]["sha256"]
+                        for level, record in seed_production["builds"].items()),
+                    "parity baseline used a different seed artifact")
         receipt.update({
             "scope": "isolated-authenticated-recursive-validator-and-launcher",
             "source_revision": REVISION, "source_tree": prepared["kernel_tree"],
             "bundle_receipt": {"path": str(bundle_path), "sha256": bundle_hash},
             "host_tools": tools, "producer_invocations": acceptance.producer_calls,
             "isolated_invocations": acceptance.measured_calls,
-            "measured_host_rust_invocations": run.commands,
+            "seed_production": seed_production or {"origin": "mcp_native_build"},
+            "remaining_mcp_builds": acceptance.mcp_builds,
+            "preparation_host_rust_invocations": run.commands[:acceptance.measured_build_start],
+            "measured_host_rust_invocations": run.commands[acceptance.measured_build_start:],
             "source_modes_outside_measured_projector": ["project-call", "project-launch", "project-projector",
                                                         "project-validator-projector"],
         })
@@ -266,6 +319,8 @@ def main():
     for name in ("checkout", "bundle-receipt", "output", "server", "rustc", "linker", "z3", "cargo-home"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--bwrap", type=Path, default=Path("/usr/bin/bwrap"))
+    parser.add_argument("--offline-seed-receipt", type=Path,
+                        help="use the pinned offline Stage 0 kernel as the initial reference")
     for name in ("linker-sha256", "bwrap-sha256"):
         parser.add_argument(f"--{name}", required=True)
     args = parser.parse_args()

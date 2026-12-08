@@ -240,3 +240,45 @@ build, and the two executables use the hosted runtime. The projected
 launcher still needs the separately produced pinned
 `bootstrap_scalar_stdio` archive and its projected support functions
 when an executable is linked.
+
+## Build the v14 stdio archive and link the public-input launcher
+
+The launcher uses two producer commands. `produce-stdio` uses the
+declared host MCP executable to import the pinned builtin, syscalls,
+stdlib and `bootstrap_scalar_stdio` package snapshots. Its only
+`build_package` request builds the optimized Linux x86-64 stdio
+archive. It checks the four bridge exports and records the archive
+digest and host toolchain in `stdio-archive.json`.
+
+```sh
+python3 -B tools/bootstrap/stage0_v14_launcher.py produce-stdio \
+  --checkout "$PWD" --output /absolute/path/to/new-stdio-output \
+  --server "$bootstrap_server" --server-sha256 "$bootstrap_server_sha256" \
+  --rustc "$bootstrap_rustc" --rustc-sha256 "$bootstrap_rustc_sha256" \
+  --z3 "$bootstrap_z3" --z3-sha256 "$bootstrap_z3_sha256"
+```
+
+Run `link-launcher` with the exact Stage 0 artifact receipt from the
+previous section and the exact stdio archive receipt. Supply the SHA-256
+of each receipt. Keep each receipt beside the artifacts it identifies.
+
+```sh
+python3 -B tools/bootstrap/stage0_v14_launcher.py link-launcher \
+  --checkout "$PWD" --output /absolute/path/to/new-launch-output \
+  --stage0-receipt "$bootstrap_stage0_receipt" \
+  --stage0-receipt-sha256 "$bootstrap_stage0_receipt_sha256" \
+  --stdio-receipt "$bootstrap_stdio_receipt" \
+  --stdio-receipt-sha256 "$bootstrap_stdio_receipt_sha256" \
+  --rustc "$bootstrap_rustc" --rustc-sha256 "$bootstrap_rustc_sha256" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256"
+```
+
+The link command uses the maintained reader to obtain the seven exact
+public function/signature field records. The Stage 0-built v14 kernel
+projects those records into the helper, validator, emitter and launch
+Rust in the new output directory. Rustc links that source against the
+verified host archive. The command compares the launcher to the
+Stage 0-built kernel with the v14 frame and process-failure fixture.
+`launcher-handoff.json` records the two receipt pins, field and Rust
+hashes, archive hash, tools and launcher ELF separately. This covers
+the v14 launch profile and its declared stdio bridge.

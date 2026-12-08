@@ -13,6 +13,7 @@ mod graph;
 pub use graph::*;
 mod language_version;
 mod record;
+pub use record::{SchedulingEffectEvidence, SchedulingExclusionCheck};
 use language_version::check_manifest;
 pub use language_version::{
     float_kind, language_component_registry_digest, F32_LANGUAGE_VERSION, F64_LANGUAGE_VERSION,
