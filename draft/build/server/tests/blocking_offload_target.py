@@ -12,11 +12,83 @@ from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 
 
+def check_submitted_callback_blocking(client, builtin):
+    workspace = client.call("create_package", {"name": "task_callback", "language_version": EDITION})
+    workspace_id = workspace["workspace_id"]
+
+    def function(name, signature, body):
+        return {"op": "put_function", "id": name, "signature": signature,
+                "canonical_body": body, "provided_contract": local("plain")}
+
+    def bind(name):
+        return [
+            {"op": "put_interface", "id": f"{name}_api", "name": name, "public_contract": local("plain")},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(name),
+             "expected_implementation": None},
+        ]
+
+    edited = client.call("apply_change_set", apply_request(workspace_id, 0, "task-callback", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        function("apply", "async <T>(callback: Callable<T,I64>, value: T) -> I64", "{ callback(value) }"),
+        *bind("apply"),
+        function("ordinary", "safe (value: I64) -> I64", "{ return value; }"), *bind("ordinary"),
+        function("blocking", "(value: I64) -> I64", """{
+            match builtin::thread_spawn_i64(move || value) {
+                Ok(worker) => match builtin::thread_join_i64(worker) {
+                    Ok(result) => result,
+                    Err(_) => -1i64,
+                },
+                Err(_) => -2i64,
+            }
+        }"""), *bind("blocking"),
+        function("offloaded", "async () -> I64", """{
+            match builtin::task_offload_i64(move || task_callback::blocking(31i64)).await {
+                Some(receipt) => receipt.value,
+                None => -3i64,
+            }
+        }"""), *bind("offloaded"),
+        function("main", "() -> ExitStatus", """{
+            if task_callback::blocking(23i64) != 23i64 { return 1; }
+            let _cold = task_callback::apply(move |value| task_callback::blocking(value), 29i64);
+            match builtin::task_run_pair_i64(
+                task_callback::apply(move |value| task_callback::ordinary(value), 17i64),
+                task_callback::offloaded()
+            ) {
+                Some(pair) if pair.first == 17i64 && pair.second == 31i64 => 0,
+                _ => 2,
+            }
+        }"""), *bind("main"),
+    ]))
+    invalid = function("invalid_driver", "() -> Unit", """{
+        builtin::task_run_pair_i64(
+            task_callback::apply(move |value| task_callback::blocking(value), 23i64),
+            task_callback::apply(move |value| task_callback::ordinary(value), 17i64)
+        );
+    }""")
+    invalid["provided_contract"] = edited["identities"]["plain"]
+    rejected = client.call("apply_change_set", apply_request(
+        workspace_id, edited["revision"], "blocking-task-callback", [invalid],
+    ), succeeds=False)
+    assert "thread_block" in rejected["message"], rejected
+    assert ("task_callback::apply callback -> task_callback::blocking"
+            " -> builtin::thread_join_i64") in rejected["message"], rejected
+    assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
+
+    published = client.call("commit_workspace", scope(edited))
+    artifact = client.call("build_package", {
+        "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
+    })
+    subprocess.run([artifact["artifact"]], check=True, timeout=10)
+
+
 def check_coroutine_host_blocking(executable, root):
     from atomic_builtins import publish
 
     with server(executable, root) as client:
         builtin = publish(client.call, host_threads=True, blocking_offload=True)
+        check_submitted_callback_blocking(client, builtin)
         package = client.call("create_package", {"name": "host_blocking", "language_version": EDITION})
         workspace = package["workspace_id"]
         helpers = client.call("apply_change_set", apply_request(workspace, 0, "host-helpers", [
