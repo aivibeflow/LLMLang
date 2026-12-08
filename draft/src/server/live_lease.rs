@@ -234,3 +234,7 @@ impl LeaseLedger {
         Ok(())
     }
 }
+
+#[cfg(all(test, llmlang_managed_read_fixture))]
+#[path = "managed_live_lease.rs"]
+pub(super) mod managed;
