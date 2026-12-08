@@ -47,19 +47,39 @@ jobs:
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1
           python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages --qemu qemu-x86_64
-      # The upgrade suite covers the daemon-era 11 to 12 route at the merged
-      # commit: the built binary seeds the catalog as the v11 release, and
-      # the same binary performs the v12 dance. Earlier formats (6-11) are
-      # migrated offline with --migrate-vN-copy before a state directory
-      # reaches the supervisor, and every supervisor-era release publishes
-      # the endpoint file, so no older pinned baseline can seed this suite.
-      - name: Check the daemon-era state format upgrade
+      - uses: actions/checkout@v4
+        with:
+          ref: cdf4bf06adcc488edbf6a8a3d109a1c01b0f6c37
+          path: llmlang-v8-baseline
+          persist-credentials: false
+      - name: Check v8 catalog migration and retired I/O rejection
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/run_timing.py v8-baseline-build -- cargo build --locked --manifest-path llmlang-v8-baseline/draft/server/Cargo.toml
+          python -B draft/build/server/run_timing.py v8-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \
+            llmlang-v8-baseline/draft/server/target/debug/llmlang-server \
+            draft/build/server/target/debug/llmlang-server llmlang-v8-baseline/draft \
+            --old-format 8
+      - uses: actions/checkout@v4
+        with:
+          ref: dbc3c97889e168701c0c4ddded431c6a2d1e3834
+          path: llmlang-v9-ui-baseline
+          persist-credentials: false
+      - name: Migrate and build the v9 unsigned spelling fixtures
+        run: |
+          export RUSTUP_TOOLCHAIN=1.85.1
+          python -B draft/build/server/run_timing.py v9-baseline-build -- cargo build --locked --manifest-path llmlang-v9-ui-baseline/draft/build/server/Cargo.toml
+          python -B draft/build/server/run_timing.py v9-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \
+            llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \
+            draft/build/server/target/debug/llmlang-server llmlang-v9-ui-baseline/draft \
+            --old-format 9 --ui-era
+
+      - name: Check daemon upgrades and offline v11 pin conversion
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1
           python -B draft/build/server/run_timing.py v11-upgrade -- python -B draft/build/server/tests/mcp_upgrade_e2e.py \
             draft/build/server/target/debug/llmlang-server \
-            draft/build/server/target/debug/llmlang-server draft \
-            --old-format 11
+            draft/build/server/target/debug/llmlang-server draft
 
       - name: Fetch exact archived square-root fixtures
         run: |

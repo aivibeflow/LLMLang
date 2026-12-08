@@ -1,8 +1,11 @@
-"""Check release manifest validation for the MCP supervisor."""
+"""Check release validation and retry behavior for the MCP supervisor."""
 
+import json
 from pathlib import Path
 import sys
+import threading
 import unittest
+from unittest.mock import Mock
 
 SERVER = Path(__file__).resolve().parents[1]
 if str(SERVER) not in sys.path:
@@ -28,6 +31,43 @@ class ReleaseCommandTest(unittest.TestCase):
             mcp_supervisor.release_command(release, Path("/srv/state"))
         self.assertEqual(caught.exception.code, "InvalidRelease")
         self.assertIn("backend", str(caught.exception))
+
+
+class UpgradeRetryTest(unittest.TestCase):
+    def test_reuses_operation_committed_while_acquiring_lock(self):
+        supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
+        supervisor.lock = threading.Lock()
+        operation = {
+            "operation_id": "first", "requested_version": "v12",
+            "version": "v12", "idempotency_key": "retry", "status": "succeeded",
+        }
+        supervisor.load_journal = Mock(side_effect=[
+            {"version": "v12", "pending": None, "operations": {}},
+            {"version": "v12", "pending": None, "operations": {"first": operation}},
+        ])
+        supervisor.acquire_upgrade = Mock()
+        supervisor.release_upgrade = Mock()
+        supervisor.save = Mock()
+
+        result = supervisor.upgrade({"version": "v12", "idempotency_key": "retry"})
+
+        self.assertEqual(result["operation_id"], "first")
+        supervisor.save.assert_not_called()
+        supervisor.release_upgrade.assert_called_once_with()
+
+    def test_does_not_repeat_tool_call_after_transport_timeout(self):
+        supervisor = mcp_supervisor.Supervisor.__new__(mcp_supervisor.Supervisor)
+        supervisor.child = Mock()
+        supervisor.child.request.side_effect = TimeoutError("response timed out")
+        supervisor.pending_now = Mock(return_value=False)
+        supervisor.heal = Mock(return_value=True)
+
+        request = {"name": "create_package", "arguments": {"name": "example"}}
+        result = supervisor.forward("tools/call", request)
+
+        self.assertTrue(result["isError"])
+        self.assertEqual(json.loads(result["content"][0]["text"])["code"], "RequestOutcomeUnknown")
+        supervisor.child.request.assert_called_once_with("tools/call", **request)
 
 
 if __name__ == "__main__":

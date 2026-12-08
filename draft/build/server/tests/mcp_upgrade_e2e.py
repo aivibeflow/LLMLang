@@ -11,6 +11,7 @@ covers the daemon-era 11 to 12 route; earlier formats migrate offline with
 import argparse
 from contextlib import suppress
 import fcntl
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -52,6 +53,44 @@ def finished(client, operation):
     return operation
 
 
+def snapshot_id(program):
+    encoded = json.dumps(["llmlang-server-snapshot/v1", program],
+                         ensure_ascii=False, separators=(",", ":")).encode()
+    return sha256(encoded).hexdigest()
+
+
+def migrate_copy(executable, state, old_format):
+    result = subprocess.run(
+        [executable, "--state-store", "json", "--state-dir", state, f"--migrate-v{old_format}-copy"],
+        capture_output=True, text=True, timeout=180,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    return json.loads(result.stdout)
+
+
+def check_legacy_pin(executable, state_file, directory, hello, builtin, builtin_version):
+    """Convert an actual v11 snapshot-ID pin on an offline catalog copy."""
+    state = directory / "legacy-pin"
+    state.mkdir(mode=0o700)
+    copy = state / "state.json"
+    catalog = json.loads(state_file.read_text())
+    program = catalog["snapshots"].pop(hello)
+    assert snapshot_id(program) == hello
+    assert program["manifest"]["dependencies"]["builtin"] == builtin_version
+    program["manifest"]["dependencies"]["builtin"] = builtin
+    legacy_id = snapshot_id(program)
+    catalog["snapshots"][legacy_id] = program
+    copy.write_text(json.dumps(catalog))
+    converted = migrate_copy(executable, state, 11)
+    assert set(converted["snapshot_ids"]) == set(catalog["snapshots"])
+    mapped = converted["snapshot_ids"][legacy_id]
+    assert mapped != legacy_id
+    current = json.loads(copy.read_text())["snapshots"]
+    assert legacy_id not in current
+    assert snapshot_id(current[mapped]) == mapped
+    assert current[mapped]["manifest"]["dependencies"]["builtin"] == builtin_version
+
+
 def exercise(old, new, fixtures, directory, old_format):
     old_release = f"v{old_format}"
     state = directory / "state"
@@ -80,10 +119,9 @@ def exercise(old, new, fixtures, directory, old_format):
     artifact = managed / "extra-artifact"
     artifact.write_bytes(b"\x00retained artifact\xff")
     state_file = state / "state.json"
-    catalog = json.loads(state_file.read_text())
     snapshots["0001-hello-world"] = hello
-    old_catalog = json.dumps(catalog)
-    state_file.write_text(old_catalog)
+    old_catalog = state_file.read_text()
+    check_legacy_pin(new, state_file, directory, hello, builtin, builtin_version)
 
     # This release passes migration and the staging smoke check but fails at the live path.
     failing = directory / "failing-release"
@@ -235,7 +273,7 @@ def exercise(old, new, fixtures, directory, old_format):
                 healed = reply["structuredContent"]
                 break
             failure = json.loads(reply["content"][0]["text"])
-            assert failure["code"] == "ServerUnavailable", failure
+            assert failure["code"] in ("ServerUnavailable", "RequestOutcomeUnknown"), failure
             assert time.monotonic() < deadline, "the daemon was never restarted"
             time.sleep(0.1)
         assert healed["revision"] == 1

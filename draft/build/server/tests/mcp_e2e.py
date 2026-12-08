@@ -1741,7 +1741,7 @@ def check_f80_integer(client, state):
     applied = client.call("apply_change_set", apply_request(workspace_id, 0, "integral", operations))
     committed = client.call("commit_workspace", scope(applied))
     built = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
-    harness = root / "f80-integer.rs"
+    harness = state / "f80-integer.rs"
     imports = [f'use llmlang_native::{symbol} as {name.split(".")[1]};'
                for name, symbol in built["exports"].items()]
     harness.write_text("\n".join(imports) + """
@@ -1758,7 +1758,7 @@ fn main() {
     assert_eq!(runtime(infinite()), None);
 }
 """)
-    program = root / "f80-integer"
+    program = state / "f80-integer"
     subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
                     f"llmlang_native={built['artifact']}", "-o", program, harness], check=True, timeout=30)
     subprocess.run([program], check=True, timeout=10)

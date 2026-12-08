@@ -167,7 +167,10 @@ pub(crate) fn serve(
     // Read the credential before starting threads and keep it out of toolchain subprocesses.
     env::remove_var("LLMLANG_MCP_TOKEN");
 
-    let endpoint_path = state_dir.join(ENDPOINT_FILE);
+    let endpoint_path = state_dir
+        .canonicalize()
+        .map_err(|error| error.to_string())?
+        .join(ENDPOINT_FILE);
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -183,6 +186,10 @@ pub(crate) fn serve(
             };
             let mut terminate = signal(SignalKind::terminate())?;
             let mut interrupt = signal(SignalKind::interrupt())?;
+            let service = Arc::new(Mutex::new(Service {
+                adapter,
+                sessions: HashMap::new(),
+            }));
             let app = Router::new()
                 .route("/mcp", any(handle))
                 .route("/spg", get(webview))
@@ -190,10 +197,7 @@ pub(crate) fn serve(
                 .route("/spg/view.css", get(webview_styles))
                 .route("/spg/api", post(inspect_spg))
                 .with_state(HttpState {
-                    service: Arc::new(Mutex::new(Service {
-                        adapter,
-                        sessions: HashMap::new(),
-                    })),
+                    service: Arc::clone(&service),
                     token_digest,
                     spg_cookie,
                 });
@@ -216,8 +220,9 @@ pub(crate) fn serve(
                     }
                 })
                 .await;
-            // Graceful shutdown: withdraw the endpoint file. Best effort; a
-            // crash leaves the stale file behind for the next startup.
+            // A disconnected request can still own the service in a blocking task.
+            // Drain that task and retain the catalog lock while withdrawing the endpoint.
+            let _drained = service.lock().await;
             remove_endpoint_file(&endpoint_path);
             serve_result
         })

@@ -109,11 +109,13 @@ stdin reaches EOF.
 ]
 ```
 
-Provide `LLMLANG_MCP_TOKEN` in the bridge environment. A launcher that
-knows only a state directory passes `--state-dir PATH --server BIN`
+For `--url`, provide `LLMLANG_MCP_TOKEN` in the bridge environment.
+A launcher that knows only a state directory passes `--state-dir PATH --server BIN`
 instead of `--url`: the bridge then ensures the daemon for that directory,
 reusing the live endpoint discovered through the endpoint file or starting
-a detached daemon from BIN before forwarding stdio traffic. Several
+a detached daemon from BIN before forwarding stdio traffic. The bridge
+reads the endpoint again before sending each request, so it can initialize a
+new session after a daemon restart changes the URL or token. Several
 bridges and [supervisors](#upgrade-through-mcp) can serve the same daemon
 at once; each stdio peer gets its own MCP session on the shared HTTP
 daemon.
@@ -154,9 +156,10 @@ with `--migrate-vN-copy` on a private copy ([offline state
 conversion](#offline-state-conversion)), place the converted directory at
 the state path, and hand the converted state to the supervisor under the
 current release. The supervisor refuses to adopt a live daemon whose
-endpoint file does not identify the JSON store, so start a state
-directory's daemons through the supervisor or the bundled client rather
-than by hand.
+endpoint file does not identify the JSON store or whose running executable
+differs from the configured release. Let the supervisor start the daemon,
+or set `LLMLANG_STATE_STORE=json` when starting the configured binary through
+the bundled client.
 
 ```sh
 python3 /path/to/LLMLang/draft/build/server/mcp_supervisor.py \
@@ -199,7 +202,8 @@ existing paths. Managed packages under `--state-dir` receive new dumps
 and indexes.
 
 During the dance the supervisor serializes against every other manager
-through an exclusive flock on `<state-dir>.upgrade/upgrade.lock`, marks
+through an exclusive flock on `.<state-dir-name>.upgrade/upgrade.lock`
+next to the state directory, marks
 the operation pending in the adjacent upgrade journal, stops the shared
 daemon, migrates a copy of the catalog, checks the new server through MCP,
 and activates it at the same `--state-dir` path. If any step fails, it
@@ -213,16 +217,20 @@ through this supervisor — is edited but uncommitted. Same-format routes
 copy the catalog verbatim, so open workspaces survive them by construction
 and are not refused.
 
-Other clients of the same daemon observe the upgrade through their own
-transports and recover without operator action. While an upgrade is
-pending or running, another supervisor's `upgrade_server` call and its
+While an upgrade is pending or running, another supervisor's
+`upgrade_server` call and its
 forwarded tool traffic report `UpgradeInProgress`, and a direct HTTP
 bridge sees the stopped daemon as connection errors surfaced as JSON-RPC
 `-32000`. A manager that arrives during a dance is refused with
 `UpgradeInProgress` before it starts or adopts a daemon, because the dance
-holds the upgrade flock. After the new daemon activates, the next request
-from a connected client meets HTTP 404 for the lost session and the bundled
-transports re-initialize transparently.
+holds the upgrade flock. After the new daemon activates, a bridge launched
+with `--state-dir` discovers its URL and token and initializes a session on
+the replacement. A bridge launched with `--url` can re-initialize after HTTP
+404 only when the replacement keeps the same URL and token.
+Other supervisors refresh their connection and tool schemas when the
+endpoint changes. If a forwarded tool request loses its connection and the
+supervisor cannot determine whether it completed, the tool returns
+`RequestOutcomeUnknown` without replaying the request.
 
 ### Offline state conversion
 

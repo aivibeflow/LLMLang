@@ -16,16 +16,17 @@ and Z3; the server CI workflow pins Boogie 3.5.5 on .NET 8 and Z3 4.13.3,
 and the version probe rejects older Boogie releases (for example 2.4.1).
 Native Linux x86-64 executable builds also use GNU `objcopy`. Install the
 pinned solver tools the way [the server CI
-workflow](../../.github/workflows/llmlang-server.yml) does:
+workflow](../../../.github/workflows/llmlang-server.yml) does:
 
 ```sh
-dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+dotnet tool install Boogie --version 3.5.5 --tool-path "$HOME/.local/share/llmlang/boogie"
 python -m pip install z3-solver==4.13.3.0
 ```
 
-Run the following from the repository root. Point `BOOGIE` and `Z3` at the
-installed tools (or put them on `PATH`) before building or running the Rust
-test suite.
+Run the following from the repository root. Point `BOOGIE` at
+`$HOME/.local/share/llmlang/boogie/boogie` and `Z3` at the installed Z3
+executable (or put both on `PATH`) before building or running the Rust test
+suite.
 
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml
@@ -197,7 +198,8 @@ The bridge forwards MCP messages to the daemon over HTTP and closes the
 session when stdin reaches EOF. A launcher that knows only a state
 directory passes `--state-dir PATH --server BIN` in place of `--url`; the
 bridge then ensures the daemon for that directory before forwarding stdio
-traffic. Several bridges and
+traffic and discovers the replacement URL and token after a restart.
+Several bridges and
 [supervisors](../../docs/server.md#upgrade-through-mcp) can share one
 daemon; each stdio peer gets its own MCP session.
 
