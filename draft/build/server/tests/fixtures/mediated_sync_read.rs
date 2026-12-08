@@ -547,3 +547,130 @@ fn cancelled_delegated_read_holds_ancestor_capacity_until_native_receipt() {
         subtree: ReadTotals { bytes: 1, operations: 1 },
     });
 }
+
+#[test]
+fn movable_delegated_read_preserves_identity_and_shared_capacity() {
+    use managed_executor::{
+        task_completion_wait, task_run_movable_pair_i64, task_switch_worker, task_yield,
+        TaskCompletion,
+    };
+    use mediated_read::{ManagedDelegatedRead, ManagedReadBinding, PartialReadError};
+    use std::io::ErrorKind;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{mpsc, Mutex, OnceLock};
+    use std::thread::{self, ThreadId};
+    use std::time::{Duration, Instant};
+
+    struct Cleanup {
+        owner: TaskCompletion,
+        worker: ThreadId,
+    }
+
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            assert_eq!(self.owner.matches_current_task(), Some(true));
+            assert_eq!(thread::current().id(), self.worker);
+        }
+    }
+
+    let source = thread::current().id();
+    let destination = Arc::new(OnceLock::new());
+    let provider_destination = destination.clone();
+    let (owner_identity, identity) = mpsc::channel();
+    let (release, wait) = mpsc::channel();
+    let wait = Mutex::new(wait);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let provider_calls = calls.clone();
+    let (root, profile) = ManagedDelegatedRead::new(5, move |maximum| {
+        assert!(TaskCompletion::current_for_read_fixture().is_none());
+        assert_ne!(thread::current().id(), source);
+        assert_ne!(Some(&thread::current().id()), provider_destination.get());
+        let mut file = open_input();
+        if provider_calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            let mut advance = [0; 3];
+            native_read(&mut file, &mut advance).unwrap();
+            wait.lock().unwrap().recv_timeout(Duration::from_secs(5)).unwrap();
+        }
+        let mut bytes = vec![0; maximum];
+        match native_read(&mut file, &mut bytes) {
+            Ok(count) => {
+                bytes.truncate(count);
+                Ok(bytes)
+            }
+            Err(error) => {
+                assert_eq!(error.cause, IoError::UnexpectedEof);
+                bytes.truncate(error.transferred);
+                Err(PartialReadError { cause: ErrorKind::UnexpectedEof, prefix: bytes })
+            }
+        }
+    });
+    let first = root.shared_child(5).unwrap();
+    let first_totals = first.delivery_observer();
+    let peer = root.shared_child(5).unwrap();
+    let peer_totals = peer.delivery_observer();
+    let profile = &profile;
+    let root = &root;
+    let calls = &calls;
+    let destination = &destination;
+    let pair = task_run_movable_pair_i64(
+        async {
+            assert_eq!(thread::current().id(), source);
+            let owner = TaskCompletion::current_for_read_fixture().unwrap();
+            owner_identity.send(owner.clone()).unwrap();
+            let binding = ManagedReadBinding::bind(owner.clone(), first).unwrap();
+            assert_eq!(profile.read(&binding, 1, 3).await, Err(Error::OffloadUnavailable));
+            assert_eq!(root.usage(), Usage { held: 0, spent: 0 });
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+
+            assert!(task_switch_worker().await);
+            let worker = thread::current().id();
+            assert_ne!(worker, source);
+            destination.set(worker).unwrap();
+            let _cleanup = Cleanup { owner, worker };
+            assert_eq!(
+                profile.read(&binding, 1, 3).await,
+                Err(Error::Recorded(ReadState::NeverStarted)),
+            );
+            let result = profile.read(&binding, 2, 3).await.unwrap();
+            assert_eq!(*result, Err(PartialReadError {
+                cause: ErrorKind::UnexpectedEof,
+                prefix: b"BC".to_vec(),
+            }));
+            assert_eq!(thread::current().id(), worker);
+            27
+        },
+        async move {
+            let current = TaskCompletion::current_for_read_fixture().unwrap();
+            let binding = ManagedReadBinding::bind(current, peer).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while calls.load(Ordering::SeqCst) == 0 {
+                assert!(Instant::now() < deadline);
+                task_yield().await;
+            }
+            let owner = identity.try_recv().unwrap();
+            assert_eq!(owner.matches_current_task(), Some(false));
+            assert_eq!(root.usage(), Usage { held: 3, spent: 0 });
+            assert_eq!(
+                profile.read(&binding, 1, 3).await,
+                Err(Error::Recorded(ReadState::Denied(Denial::Capacity))),
+            );
+
+            release.send(()).unwrap();
+            task_completion_wait(&owner).await;
+            assert_eq!(root.usage(), Usage { held: 0, spent: 2 });
+            assert!(task_switch_worker().await);
+            assert_eq!(Some(&thread::current().id()), destination.get());
+            let result = profile.read(&binding, 2, 3).await.unwrap();
+            assert_eq!(result.as_ref().as_deref(), Ok(b"\x00\xffA".as_slice()));
+            31
+        },
+    ).unwrap();
+    assert_eq!((pair.first, pair.second), (27, 31));
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(first_totals.observe(), root_deliveries(2, 1));
+    assert_eq!(peer_totals.observe(), root_deliveries(3, 1));
+    assert_eq!(root.observe_deliveries(), ReadObservation {
+        own: ReadTotals::default(),
+        subtree: ReadTotals { bytes: 5, operations: 2 },
+    });
+}

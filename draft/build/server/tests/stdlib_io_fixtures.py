@@ -46,7 +46,7 @@ def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
         f"include!({json.dumps(str(server / 'native_local_tasks.rs'))});\n"
         "pub(super) use self::__llmlang_local_tasks::{task_cancel, task_cancel_new, "
         "task_completion, task_completion_wait, task_offload_i64, task_run_cancellable_pair_i64, "
-        "task_run_pair_i64, task_yield, TaskCompletion};\n}"
+        "task_run_movable_pair_i64, task_run_pair_i64, task_switch_worker, task_yield, TaskCompletion};\n}"
     )
     harness.write_text("\n".join([*imports, *modules, (fixtures / "mediated_sync_read.rs").read_text()]))
     executable = work / "mediated_sync_read"

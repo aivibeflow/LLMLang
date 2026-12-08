@@ -634,6 +634,18 @@ mod __llmlang_local_tasks {
 
     #[cfg(all(test, llmlang_managed_read_fixture))]
     impl TaskCompletion {
+        /// Capture the executor-owned task identity for the hosted fixture.
+        /// The movable fixed pair does not expose an admission handle.
+        #[inline(never)]
+        pub(crate) fn current_for_read_fixture() -> Option<Self> {
+            if FOREIGN.get() {
+                return None;
+            }
+            // The interval guard retains the context until this call returns.
+            let current = unsafe { ACTIVE_TASK.get()?.as_ref() };
+            Some(Self { queue: Arc::clone(&current.queue), task: current.task })
+        }
+
         // The queue and slot identify a task lifetime independently of the
         // worker, dispatch generation, or user fiber-local state.
         #[inline(never)]
