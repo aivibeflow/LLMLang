@@ -458,6 +458,7 @@ struct SourceCalls<'a> {
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     blocking_thread_operation: Option<String>,
+    discarded_records: BTreeSet<String>,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -832,6 +833,30 @@ impl VisitMut for SourceCalls<'_> {
         if let Err(error) = result {
             self.error.get_or_insert_with(|| invalid(error));
         }
+    }
+
+    fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
+        if self.package.is_some() && self.closure_depth == 0 {
+            let discarded = match statement {
+                syn::Stmt::Expr(value, Some(_)) => Some(value),
+                syn::Stmt::Local(local) if matches!(local.pat, syn::Pat::Wild(_)) => {
+                    local.init.as_mut().map(|init| init.expr.as_mut())
+                }
+                _ => None,
+            };
+            if let Some(value) = discarded {
+                let mut value = &*value;
+                while let Expr::Paren(parenthesized) = value {
+                    value = &parenthesized.expr;
+                }
+                if let Expr::Struct(record) = value {
+                    if let Some(hash) = native_record::exact_path(&record.path) {
+                        self.discarded_records.insert(hash);
+                    }
+                }
+            }
+        }
+        visit_mut::visit_stmt_mut(self, statement);
     }
 
     fn visit_expr_struct_mut(&mut self, record: &mut syn::ExprStruct) {
@@ -1864,6 +1889,7 @@ struct SourceResolution {
     resolved: BTreeSet<ResolvedCall>,
     inline: Vec<(String, String)>,
     blocking_thread_operation: Option<String>,
+    discarded_records: BTreeSet<String>,
 }
 
 fn resolve_source_body(
@@ -2147,18 +2173,21 @@ fn resolve_source_body(
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
-    Ok(SourceResolution { calls, resolved, inline, blocking_thread_operation })
+    Ok(SourceResolution {
+        calls, resolved, inline, blocking_thread_operation, discarded_records: source.discarded_records,
+    })
 }
 
 fn resolve_source(
     owner: &str, package: &Package, row: &Value, bindings: &CallBindings, target: Target<'_>,
+    cleanup_owners: Option<&BTreeMap<String, Option<String>>>,
 ) -> Result<(BTreeMap<String, Call>, BTreeSet<ResolvedCall>)> {
     let resolution = resolve_source_body(owner, package, row, bindings, target)?;
     if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
             != llmlang_spg::CallableKind::Synchronous
     {
-        check_inline_host_blocking(package, bindings, target, &resolution.inline)?;
+        check_inline_host_blocking(package, bindings, target, cleanup_owners, &resolution)?;
     }
     Ok((resolution.calls, resolution.resolved))
 }
@@ -2167,12 +2196,18 @@ fn resolve_source(
 // body and a delegated entry are checked in their own execution contexts.
 // Other native boundaries need separate scheduling effect evidence.
 fn check_inline_host_blocking(
-    package: &Package, bindings: &CallBindings, target: Target<'_>, roots: &[(String, String)],
+    package: &Package, bindings: &CallBindings, target: Target<'_>,
+    cleanup_owners: Option<&BTreeMap<String, Option<String>>>, root: &SourceResolution,
 ) -> Result<()> {
     let mut visited = BTreeSet::new();
-    let mut pending: Vec<_> = roots.iter().rev()
+    let mut pending: Vec<_> = root.inline.iter().rev()
         .map(|(name, implementation)| (implementation.clone(), vec![name.clone()]))
         .collect();
+    if let Some(owners) = cleanup_owners {
+        for (name, implementation) in discarded_cleanup_calls(package, bindings, owners, target, &root.discarded_records)? {
+            pending.push((implementation, vec![name]));
+        }
+    }
     while let Some((implementation, mut path)) = pending.pop() {
         if !visited.insert(implementation.clone()) {
             continue;
@@ -2188,12 +2223,17 @@ fn check_inline_host_blocking(
             super::obligations::collect_pins(&body, &mut direct);
             direct.into_iter().map(|pin| (pin.callee_impl_hash.clone(), pin.callee_impl_hash)).collect()
         } else {
-            let resolution = resolve_source_body("", package, callee, bindings, target)?;
+            let mut resolution = resolve_source_body("", package, callee, bindings, target)?;
             if let Some(operation) = resolution.blocking_thread_operation {
                 path.push(operation);
                 return Err(validation(format!(
                     "inline coroutine call can block the OS thread (thread_block): {}", path.join(" -> "),
                 )));
+            }
+            if let Some(owners) = cleanup_owners {
+                resolution.inline.extend(discarded_cleanup_calls(
+                    package, bindings, owners, target, &resolution.discarded_records,
+                )?);
             }
             resolution.inline
         };
@@ -2214,7 +2254,7 @@ fn authoring_resolution(
     for target in llmlang_spg::BUILD_TARGETS.iter().copied()
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
-        match resolve_source(owner, package, row, bindings, target) {
+        match resolve_source(owner, package, row, bindings, target, None) {
             Ok((_, calls)) => return Ok((target, calls)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);
@@ -2945,6 +2985,7 @@ fn lower_body(
     pending: &mut BTreeSet<String>,
     requirements: &mut RuntimeRequirements,
     exact_graph: Option<&llmlang_spg::Graph>,
+    cleanup_owners: &BTreeMap<String, Option<String>>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     if let Some(graph) = exact_graph {
@@ -3003,7 +3044,7 @@ fn lower_body(
             core::result::Result::ok((|| -> Result<_, LlmlangError> #body)())
         }), BTreeSet::new()));
     }
-    let (calls, resolved) = resolve_source("", package, row, bindings, target)?;
+    let (calls, resolved) = resolve_source("", package, row, bindings, target, Some(cleanup_owners))?;
     let catalog = &bindings.interfaces[row["impl_hash"].as_str().unwrap()];
     let mut body = prepared_body(package, row, catalog)?;
     let source = row["canonical_body"].as_str().expect("native implementation requires plain source");
@@ -3447,7 +3488,7 @@ fn syscall_target(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<(String, BTreeSet<ResolvedCall>)> {
-    let (calls, resolved) = resolve_source(owner, package, row, bindings, target)?;
+    let (calls, resolved) = resolve_source(owner, package, row, bindings, target, None)?;
     let Some(Call::Source {
         implementation,
         arity: 7,
@@ -3530,6 +3571,32 @@ fn cleanup_provider(
     Ok(implementation.into())
 }
 
+// A discarded record literal owns its initialized parents and fields. Follow
+// the same selected cleanup providers that will be used during emission.
+fn discarded_cleanup_calls(
+    package: &Package,
+    bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>,
+    target: Target<'_>,
+    records: &BTreeSet<String>,
+) -> Result<Vec<(String, String)>> {
+    let mut pending = records.clone();
+    let mut visited = BTreeSet::new();
+    let mut calls = Vec::new();
+    while let Some(hash) = pending.pop_first() {
+        if !visited.insert(hash.clone()) {
+            continue;
+        }
+        let record = native_record::declaration(package, &hash)?;
+        if let Some(operation) = &record.cleanup {
+            let implementation = cleanup_provider(package, bindings, owners, &hash, target)?;
+            calls.push((format!("cleanup {}.{operation}", record.name), implementation));
+        }
+        pending.extend(record.dependencies().map(str::to_owned));
+    }
+    Ok(calls)
+}
+
 pub(super) fn lower(
     package_name: &str,
     package: &Package,
@@ -3607,6 +3674,7 @@ pub(super) fn lower(
                 &mut pending,
                 &mut requirements,
                 exact_graph.as_ref(),
+                owners,
             )?;
             resolved_calls.insert(implementation.clone(), resolved);
             let source = row["canonical_body"].as_str().expect("native main source");
@@ -3745,6 +3813,7 @@ pub(super) fn lower(
             &mut pending,
             &mut requirements,
             exact_graph.as_ref(),
+            owners,
         )?;
         let signature = package.function_signature(row).map_err(validation)?;
         let async_prefix = (signature.callable_kind() == llmlang_spg::CallableKind::Async)
