@@ -165,6 +165,18 @@ impl Ledger {
         Ok(state.accounts[state.index(scope)?].usage)
     }
 
+    pub(super) fn check_scope_open(&self, scope: &Scope) -> Result<(), Error> {
+        let state = self.0.lock().unwrap();
+        let leaf = state.index(scope)?;
+        if state.provider_violated_bound {
+            return Err(Error::ProviderViolation);
+        }
+        if state.is_closed(leaf) {
+            return Err(Error::ClosedScope);
+        }
+        Ok(())
+    }
+
     /// Close admissions and starts in this subtree while retaining all holds.
     pub(super) fn close(&self, scope: &Scope) -> Result<(), Error> {
         let mut state = self.0.lock().unwrap();

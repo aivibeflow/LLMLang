@@ -19,6 +19,7 @@ pub(super) enum Error {
     Recorded(ReadState),
     ScopeUnavailable,
     ScopeMismatch,
+    ScopeUnauthorized,
     ForeignReceipt,
     ConflictingReceipt,
     OversizedResult,
@@ -104,31 +105,66 @@ pub(super) struct ReadProgressError<E> {
     pub(super) transferred: usize,
 }
 
-/// Binding created by the trusted issuer for one synchronous read provider and
-/// one scope lifetime. Only the native test profile can issue this binding.
-pub(super) struct SyncReadProfile<'a, P> {
-    ledger: &'a Ledger,
-    scope: &'a Scope,
+/// Host authority for one synchronous provider and its private scope lifetime.
+/// The executor can retain the profile without receiving issuance authority.
+pub(super) struct SyncReadIssuer {
+    ledger: Arc<Ledger>,
+    scope: Scope,
+}
+
+/// An opaque authorization for this provider's cumulative logical read bytes.
+pub(super) struct SyncReadGrant {
+    scope: Scope,
+}
+
+pub(super) struct SyncReadProfile<P> {
+    ledger: Arc<Ledger>,
+    scope: Scope,
     provider: P,
 }
 
-impl<'a, P> SyncReadProfile<'a, P> {
-    #[cfg(test)]
-    pub(super) fn for_test(
-        ledger: &'a Ledger,
-        scope: &'a Scope,
-        provider: P,
-    ) -> Result<Self, Error> {
-        ledger.observe(scope).map_err(Error::Quota)?;
-        Ok(Self { ledger, scope, provider })
+impl SyncReadIssuer {
+    pub(super) fn scope(&self) -> &Scope {
+        &self.scope
     }
 
-    /// The caller presents its active scope. Check the exact lifetime before
-    /// reserving or invoking the bound provider. The ledger checks closure
-    /// during admission and again before issuing the start right.
+    pub(super) fn issue(&self, scope: &Scope) -> Result<SyncReadGrant, Error> {
+        if !self.scope.same_lifetime(scope) {
+            return Err(Error::ScopeMismatch);
+        }
+        self.ledger.check_scope_open(scope).map_err(Error::Quota)?;
+        Ok(SyncReadGrant { scope: self.scope.clone() })
+    }
+
+    pub(super) fn revoke(&self) -> Result<(), Error> {
+        self.ledger.close(&self.scope).map_err(Error::Quota)
+    }
+
+    #[cfg(test)]
+    pub(super) fn usage(&self) -> read_quota::Usage {
+        self.ledger.observe(&self.scope).expect("issuer owns its ledger scope")
+    }
+}
+
+impl<P> SyncReadProfile<P> {
+    /// Establish one trusted provider, ceiling, and scope at the host boundary.
+    /// The host retains the issuer. Public reads have no registration here.
+    pub(super) fn new<E>(ceiling: u64, provider: P) -> (SyncReadIssuer, Self)
+    where
+        P: FnMut(&mut [u8]) -> Result<usize, ReadProgressError<E>>,
+    {
+        let (ledger, scope) = Ledger::new(ceiling);
+        let ledger = Arc::new(ledger);
+        let profile = Self { ledger: ledger.clone(), scope: scope.clone(), provider };
+        (SyncReadIssuer { ledger, scope }, profile)
+    }
+
+    /// Check the active scope and its issued grant before reserving bytes.
+    /// The ledger rechecks scope closure before granting the start right.
     pub(super) fn read_into<E>(
         &mut self,
         active_scope: Option<&Scope>,
+        grant: Option<&SyncReadGrant>,
         invocation: u64,
         destination: &mut [u8],
     ) -> Result<Result<usize, ReadProgressError<E>>, Error>
@@ -140,7 +176,11 @@ impl<'a, P> SyncReadProfile<'a, P> {
             return Err(Error::ScopeMismatch);
         }
 
-        let running = admit(self.ledger, self.scope, invocation, destination.len())?;
+        if !grant.is_some_and(|grant| self.scope.same_lifetime(&grant.scope)) {
+            return Err(Error::ScopeUnauthorized);
+        }
+
+        let running = admit(&self.ledger, &self.scope, invocation, destination.len())?;
         let mut staging = vec![0; destination.len()];
         let outcome = (self.provider)(&mut staging);
         let delivered = match &outcome {

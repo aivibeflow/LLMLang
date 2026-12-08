@@ -29,73 +29,91 @@ fn usage(ledger: &Ledger, scope: &Scope, held: u64, spent: u64) {
 
 #[test]
 fn scoped_sync_read_profile() {
-    // One explicit, closed-world usage scope for all three read invocations.
-    let (ledger, scope) = Ledger::new(8);
-    let ledger = Arc::new(ledger);
     let mut input = open_input();
-
     let provider_calls = Cell::new(0);
-    let mut profile = SyncReadProfile::for_test(&ledger, &scope, |staging: &mut [u8]| {
+    let (issuer, mut profile) = SyncReadProfile::new(8, |staging: &mut [u8]| {
         provider_calls.set(provider_calls.get() + 1);
         native_read(&mut input, staging)
-    }).unwrap();
-    let unrelated = ledger.child(&scope, 8).unwrap();
+    });
+    let (other_issuer, _) = SyncReadProfile::new(
+        8,
+        |_: &mut [u8]| -> Result<usize, ReadProgressError<IoError>> {
+            panic!("unrelated provider must not run")
+        },
+    );
+    let unrelated = other_issuer.scope();
+    let other_grant = other_issuer.issue(unrelated).unwrap();
+    let scope = issuer.scope();
     let mut normal = [0xa5; 2];
 
-    assert_eq!(profile.read_into(None, 1, &mut normal), Err(Error::ScopeUnavailable));
+    assert_eq!(issuer.issue(unrelated).err(), Some(Error::ScopeMismatch));
+    assert_eq!(profile.read_into(None, None, 1, &mut normal), Err(Error::ScopeUnavailable));
     assert_eq!(
-        profile.read_into(Some(&unrelated), 1, &mut normal),
+        profile.read_into(Some(unrelated), Some(&other_grant), 1, &mut normal),
         Err(Error::ScopeMismatch),
+    );
+    assert_eq!(
+        profile.read_into(Some(scope), Some(&other_grant), 1, &mut normal),
+        Err(Error::ScopeUnauthorized),
+    );
+    assert_eq!(
+        profile.read_into(Some(scope), None, 1, &mut normal),
+        Err(Error::ScopeUnauthorized),
     );
     assert_eq!(provider_calls.get(), 0);
     assert_eq!(normal, [0xa5; 2]);
-    usage(&ledger, &scope, 0, 0);
-    usage(&ledger, &unrelated, 0, 0);
+    assert_eq!(issuer.usage(), Usage { held: 0, spent: 0 });
+    assert_eq!(other_issuer.usage(), Usage { held: 0, spent: 0 });
 
     let active = scope.clone();
-    assert_eq!(profile.read_into(Some(&active), 1, &mut normal), Ok(Ok(2)));
+    let grant = issuer.issue(&active).unwrap();
+    assert_eq!(profile.read_into(Some(&active), Some(&grant), 1, &mut normal), Ok(Ok(2)));
     assert_eq!(&normal, b"\x00\xff");
-    usage(&ledger, &scope, 0, 2);
+    assert_eq!(issuer.usage(), Usage { held: 0, spent: 2 });
 
     let mut short = [0xa5; 4];
     assert_eq!(
-        profile.read_into(Some(&active), 2, &mut short),
+        profile.read_into(Some(&active), Some(&grant), 2, &mut short),
         Ok(Err(ReadProgressError { cause: IoError::UnexpectedEof, transferred: 3 })),
     );
     assert_eq!(&short, b"ABC\xa5");
-    usage(&ledger, &scope, 0, 5);
+    assert_eq!(issuer.usage(), Usage { held: 0, spent: 5 });
 
+    issuer.revoke().unwrap();
+    assert_eq!(issuer.issue(&active).err(), Some(Error::Quota(read_quota::Error::ClosedScope)));
+    let mut expired = [0xa5; 2];
+    assert_eq!(
+        profile.read_into(Some(&active), Some(&grant), 3, &mut expired),
+        Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
+    );
+    assert_eq!(provider_calls.get(), 2);
+    assert_eq!(expired, [0xa5; 2]);
+    assert_eq!(issuer.usage(), Usage { held: 0, spent: 5 });
+}
+
+#[test]
+fn cancelled_waiter_keeps_native_read_unsettled_until_the_receipt() {
+    let (ledger, scope) = Ledger::new(3);
+    let ledger = Arc::new(ledger);
     let mut provider = None;
-    let mut cancelled = read(&ledger, &scope, 3, 3, |completion| {
+    let mut cancelled = read(&ledger, &scope, 1, 3, |completion| {
         provider = Some(completion);
     }).unwrap();
     assert_eq!(cancelled.try_take(), Ok(None));
     drop(cancelled);
-    usage(&ledger, &scope, 3, 5);
+    usage(&ledger, &scope, 3, 0);
 
     let mut reopened = open_input();
     let provider = provider.unwrap();
     let mut staging = vec![0; usize::try_from(provider.maximum()).unwrap()];
     assert_eq!(native_read(&mut reopened, &mut staging), Ok(3));
     let receipt = provider.terminal(Ok(staging));
-    usage(&ledger, &scope, 3, 5);
+    usage(&ledger, &scope, 3, 0);
     provider.complete(&receipt).unwrap();
     provider.complete(&receipt).unwrap();
-    usage(&ledger, &scope, 0, 5);
+    usage(&ledger, &scope, 0, 0);
 
-    // The synchronous operation ran even though its logical result was never
-    // delivered. The unmetered fixture probe checks what remains in the file.
     let mut remaining = [0; 2];
     assert!(read_exact(&mut reopened, &mut remaining).is_ok());
     assert_eq!(&remaining, b"BC");
-
-    ledger.close(&scope).unwrap();
-    let mut expired = [0xa5; 2];
-    assert_eq!(
-        profile.read_into(Some(&active), 4, &mut expired),
-        Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
-    );
-    assert_eq!(provider_calls.get(), 2);
-    assert_eq!(expired, [0xa5; 2]);
-    usage(&ledger, &scope, 0, 5);
 }
