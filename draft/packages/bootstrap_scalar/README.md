@@ -116,11 +116,37 @@ profile has no array aliases, slicing, resizing, whole-array copies, or U8
 arithmetic.
 
 The standalone kernel accepts LSB on stdin. The committed SPG bridge still
-projects LS1. The kernel's own 1,285-byte input buffer exceeds the LSB array
-bound. Self-compilation also needs slice and vector operations, additional
-integer widths and casts, division and remainder, short-circuit Boolean
-operators, nested blocks and value joins, `continue`, returns from loops,
-pattern matching, calls, stream I/O, and package ABI and diagnostic support.
+projects LS1.
+
+## Experimental LSW wide byte arrays and cursor advance
+
+LSW uses ASCII `LSW` and inherits the LSB record format, operations,
+256-record limit, and standalone Rust ABI. It adds a capacity encoding with
+an exact upper bound of 1,285 bytes per array. The original LSB array opcode
+keeps its 256-byte limit. All storage still consists of zero-initialized
+fixed-size arrays.
+
+| Additional opcode | Four operand bytes | Instruction |
+| --- | --- | --- |
+| `A` | Capacity high byte, capacity low byte, 0, 0 | Declare a function-scoped U8 array with a big-endian capacity from 1 through 1,285. |
+| `l` | Earlier array index, 0, 0, 0 | Return the array length as an I32. |
+| `d` | Earlier array index, earlier I32 cursor, earlier I32 count, 0 | Add a nonnegative count to a nonnegative cursor with checked I32 arithmetic. Return `None` if either operand is negative, addition overflows, or the result exceeds the array length. |
+
+A cursor may equal the array length as a full-buffer sentinel. Reads and
+writes still require an index strictly below the length and return `None`
+for the sentinel. The LLMLang validator checks the static capacity and
+operand types before emitting Rust. The generated code checks cursor
+arithmetic and executed accesses. The standalone kernel accepts LSW on
+stdin. The committed SPG bridge continues to project LS1.
+
+The kernel's `[0_u8; 1285]` input buffer, byte accesses, and the bounded
+cursor and full-buffer test can now be represented with an I32 cursor. Its
+validator's zeroed U8 kind table and bounded byte offsets also fit this
+profile. The source's Usize and U64 values, Bool array, division and
+remainder, short-circuit operators, nested control flow, branch joins,
+`continue`, loop returns, and pattern matching still need lowering.
+The kernel also needs slices and vectors, exact calls and dependency
+bindings, stream reads and writes, and package ABI and diagnostic support.
 
 ## Run the source-specific checks
 
@@ -138,6 +164,8 @@ python3 -B draft/build/server/tests/bootstrap_scalar_lsx_e2e.py \
 python3 -B draft/build/server/tests/bootstrap_scalar_lsl_e2e.py \
   draft/build/server/target/debug/llmlang-server
 python3 -B draft/build/server/tests/bootstrap_scalar_lsb_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_scalar_lsw_e2e.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
