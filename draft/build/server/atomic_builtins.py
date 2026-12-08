@@ -122,7 +122,8 @@ def hosted_thread_wrappers():
 
 def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackless_handoff=False, blocking_offload=False,
             movable_scope=False, fiber_local=False, local_channel=False, local_mutex=False, local_condition=False,
-            local_cancel_channel=False, stackful_timer=False, mixed_movable_fiber=False):
+            local_cancel_channel=False, stackful_timer=False, mixed_movable_fiber=False,
+            keyed_fiber_local=False):
     """Create and commit the selected builtin snapshot using a parsed MCP caller."""
     host_threads |= pinned_fiber
     if libc:
@@ -155,6 +156,10 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
         if not host_threads:
             raise ValueError("fiber-local access requires hosted threads")
         version += "-fls.2"
+    if keyed_fiber_local:
+        if not host_threads:
+            raise ValueError("keyed fiber-local access requires hosted threads")
+        version += "-keyed-fls.1"
     if local_channel:
         if not host_threads:
             raise ValueError("local channels require hosted threads")
@@ -245,6 +250,13 @@ def publish(call, *, host_threads=False, libc=False, pinned_fiber=False, stackle
                 name, "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
                 f"{{ builtin__{name}(callback) }}",
             ))
+    if keyed_fiber_local:
+        for scalar in ("I64", "U32"):
+            name = f"task_local_with_key_{scalar.lower()}"
+            declarations.append((
+                name, f"(key: {scalar}, callback: FiberLocalAccess{scalar}) -> Result<{scalar},FiberLocalError>",
+                f"{{ builtin__{name}(key, callback) }}",
+            ))
     if local_channel:
         declarations.extend((
             ("task_channel_i64", "() -> TaskChannelI64",
@@ -329,6 +341,7 @@ def main():
     parser.add_argument("--blocking-offload", action="store_true")
     parser.add_argument("--movable-scope", action="store_true")
     parser.add_argument("--fiber-local", action="store_true")
+    parser.add_argument("--keyed-fiber-local", action="store_true")
     parser.add_argument("--local-channel", action="store_true")
     parser.add_argument("--local-cancel-channel", action="store_true")
     parser.add_argument("--local-mutex", action="store_true")
@@ -346,6 +359,8 @@ def main():
         parser.error("--movable-scope requires --host-threads")
     if args.fiber_local and not (args.host_threads or args.pinned_fiber):
         parser.error("--fiber-local requires hosted threads")
+    if args.keyed_fiber_local and not (args.host_threads or args.pinned_fiber):
+        parser.error("--keyed-fiber-local requires hosted threads")
     if args.local_channel and not (args.host_threads or args.pinned_fiber):
         parser.error("--local-channel requires hosted threads")
     if args.local_cancel_channel and not (args.host_threads or args.pinned_fiber):
@@ -367,7 +382,7 @@ def main():
             movable_scope=args.movable_scope, fiber_local=args.fiber_local, local_channel=args.local_channel,
             local_mutex=args.local_mutex, local_condition=args.local_condition,
             local_cancel_channel=args.local_cancel_channel, stackful_timer=args.stackful_timer,
-            mixed_movable_fiber=args.mixed_movable_fiber,
+            mixed_movable_fiber=args.mixed_movable_fiber, keyed_fiber_local=args.keyed_fiber_local,
         ), indent=2))
 
 

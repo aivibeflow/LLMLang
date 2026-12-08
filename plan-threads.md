@@ -202,22 +202,37 @@ The [shared errno fixture](draft/build/server/tests/shared_errno_target.py)
 checks the same provider across a generated hosted executable and C
 shared library. Both optimization levels preserve the active task address
 through a synchronous C callback and restore the worker slot afterward.
-The native executor carries two fixed, independently borrowed and lazily
-initialized task-local I64 slots. The native harness checks stable
+The native executor stores boxed values under typed static task-local
+keys. Each value must be `Send + 'static`, and each key lends its value
+through a scoped synchronous callback. The native harness checks stable
 addresses and values across handoff, nested access to different keys,
-rejected reentry of the same key, and refusal to switch with either key
-borrowed. Each child starts with its own slots. The executor clears the
-slots before publishing terminal readiness. On cancellation after a
+rejected reentry of the same key, and refusal to switch with a key
+borrowed. Each child starts with its own slots. The executor destroys
+values in reverse order of successful initialization with the task's
+context active before publishing terminal readiness. A nested initializer
+checks the distinction between the start and completion of initialization.
+Teardown refuses access to both initialized and unused keys. On cancellation after a
 stackless handoff, the frame destructor sees both original addresses and
 values while the completion view is pending. The native dispatch test
 checks that both slots are empty before the task leaves cleanup. The opt-in
 `task_local_with_i64` and `task_local_with_secondary_i64` builtins lend the
-two fixed slots to synchronous source callbacks with restricted access
+two fixed I64 keys to synchronous source callbacks with restricted access
 to the dereferenced scalars. The
 [handoff fixture](draft/build/server/tests/stackless_handoff_target.py)
 checks task isolation, refused reentry and preserved FLS through migration.
-It rejects reference escape, suspension and forged wrappers. General
-typed keys and reverse multi-key destruction remain pending.
+It rejects reference escape, suspension and forged wrappers.
+
+The opt-in hosted profile also accepts exact named I64 and U32 constant
+declarations as keys for `builtin::task_local_with_key_i64` and
+`builtin::task_local_with_key_u32`. The constant hash selects the task's
+slot, and its typed literal supplies the first value. Equal literals in
+different declarations select distinct slots. The
+[named-key fixture](draft/build/server/tests/keyed_fls_target.py) checks
+cross-package access to one key, isolation between tasks, and preservation
+through handoff, using fresh imports and native O0 and O3 builds.
+Authoring rejects unpinned expressions, mismatched key types, and escaping
+borrows. General owned key values and user-defined initializers and
+destructors in LLMLang source remain pending.
 
 ## T12. Implement pinned stackful fibers
 

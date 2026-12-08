@@ -1107,3 +1107,25 @@ def check_protocol(root):
             assert rejected.returncode == 1 and len(unresolved) == 1, rejected.stderr
             assert all(name in unresolved[0]["message"] for name in unavailable), rejected.stderr
             assert "llmlang_stackful" in unresolved[0]["rendered"], rejected.stderr
+
+    for label, body, diagnostic in (
+        ("affine-value",
+         "static KEY: FiberLocalKey<std::rc::Rc<i64>> = FiberLocalKey::new(|| std::rc::Rc::new(0));\n"
+         "fn main() {}\n",
+         "`Rc<i64>` cannot be sent between threads safely"),
+        ("escaped-borrow",
+         "static KEY: FiberLocalKey<i64> = FiberLocalKey::new(|| 0);\n"
+         "fn main() { let _: &'static mut i64 = KEY.with(|value| value).unwrap(); }\n",
+         "lifetime may not live long enough"),
+    ):
+        probe = root / f"typed-fls-{label}.rs"
+        probe.write_text(
+            f'include!("{runtime}");\nuse __llmlang_local_tasks::FiberLocalKey;\n{body}',
+            encoding="utf-8",
+        )
+        with step("compiler", f"reject-typed-fls-{label}"):
+            rejected = subprocess.run(
+                [compiler, "--edition=2021", "--emit=metadata", probe, "-o", probe.with_suffix(".rmeta")],
+                capture_output=True, text=True, timeout=30,
+            )
+            assert rejected.returncode == 1 and diagnostic in rejected.stderr, rejected.stderr

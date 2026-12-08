@@ -1,13 +1,14 @@
 // Hosted local execution of cold stackless computations.
 
 mod __llmlang_local_tasks {
+    use std::any::Any;
     use std::cell::{Cell, OnceCell, RefCell, RefMut, UnsafeCell};
     use std::collections::{BTreeMap, VecDeque};
     use std::future::{poll_fn, Future};
     use std::pin::Pin;
     use std::ptr::NonNull;
     use std::rc::Rc;
-    use std::sync::{mpsc, Arc, Condvar, Mutex, Weak};
+    use std::sync::{mpsc, Arc, Condvar, Mutex, TryLockError, Weak};
     use std::task::{Context, Poll, Wake, Waker};
     use std::time::{Duration, Instant};
 
@@ -1182,7 +1183,7 @@ mod __llmlang_local_tasks {
 
     struct TaskContext {
         errno: TaskErrno,
-        local_i64: TaskLocalI64,
+        locals: TaskLocals,
         queue: Arc<Queue>,
         task: usize,
         #[cfg(llmlang_stackful)]
@@ -1211,20 +1212,123 @@ mod __llmlang_local_tasks {
         }
     }
 
+    type LocalValue = Box<dyn Any + Send>;
+    type LocalSlot = Arc<Mutex<Option<LocalValue>>>;
+
+    #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+    enum LocalIdentity {
+        Native(usize),
+        Constant(&'static str),
+    }
+
     #[derive(Default)]
-    struct TaskLocalI64 {
-        slots: [RefCell<Option<Box<i64>>>; 2],
+    struct TaskLocals {
+        slots: RefCell<BTreeMap<LocalIdentity, LocalSlot>>,
+        initialized: RefCell<Vec<LocalIdentity>>,
+        active_borrows: Cell<usize>,
         tearing_down: Cell<bool>,
     }
 
-    impl TaskLocalI64 {
+    impl TaskLocals {
+        fn with<T: Send + 'static, R>(
+            &self,
+            identity: LocalIdentity,
+            initialize: impl FnOnce() -> T,
+            access: impl FnOnce(&mut T) -> R,
+        ) -> Result<R, FiberLocalError> {
+            if self.tearing_down.get() {
+                return Err(FiberLocalError::TearingDown);
+            }
+            let slot = Arc::clone(self.slots.borrow_mut().entry(identity).or_default());
+            // No map borrow survives an initializer or callback. A nested access
+            // can allocate a different key without moving any lent value.
+            let mut slot = match slot.try_lock() {
+                Ok(slot) => slot,
+                Err(TryLockError::WouldBlock) => return Err(FiberLocalError::AlreadyBorrowed),
+                Err(TryLockError::Poisoned(slot)) => slot.into_inner(),
+            };
+            self.active_borrows.set(self.active_borrows.get() + 1);
+            let _borrow = LocalAccess(&self.active_borrows);
+            let value = slot.get_or_insert_with(|| {
+                let value = Box::new(initialize());
+                self.initialized.borrow_mut().push(identity);
+                value
+            });
+            Ok(access(value.downcast_mut().expect("task-local key type")))
+        }
+
         fn clear(&self) {
-            self.tearing_down.set(true);
-            for slot in &self.slots {
-                slot.borrow_mut().take();
+            assert_eq!(self.active_borrows.get(), 0, "task-local borrow outlived its interval");
+            if self.tearing_down.replace(true) {
+                return;
+            }
+            let mut slots = self.slots.take();
+            let mut first_panic = None;
+            for identity in self.initialized.take().into_iter().rev() {
+                let slot = slots.remove(&identity).expect("initialized task-local key");
+                let value = slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take();
+                // Continue in reverse order even if a destructor panics.
+                let dropped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(value)));
+                if let Err(payload) = dropped {
+                    if first_panic.is_none() {
+                        first_panic = Some(payload);
+                    }
+                }
+            }
+            if let Some(payload) = first_panic {
+                std::panic::resume_unwind(payload);
             }
         }
     }
+
+    struct LocalAccess<'a>(&'a Cell<usize>);
+
+    impl Drop for LocalAccess<'_> {
+        fn drop(&mut self) {
+            self.0.set(self.0.get() - 1);
+        }
+    }
+
+    /// A typed native key whose value belongs to the active task.
+    pub struct FiberLocalKey<T: Send + 'static> {
+        initialize: fn() -> T,
+        // A key's Rust identity must retain exactly the same erased value type.
+        invariant: std::marker::PhantomData<fn(T) -> T>,
+    }
+
+    impl<T: Send + 'static> FiberLocalKey<T> {
+        pub const fn new(initialize: fn() -> T) -> Self {
+            Self { initialize, invariant: std::marker::PhantomData }
+        }
+
+        pub fn with<R>(&'static self, access: impl FnOnce(&mut T) -> R) -> Result<R, FiberLocalError> {
+            // A static key has one identity and one type for the process lifetime.
+            with_task_local(LocalIdentity::Native(std::ptr::from_ref(self).addr()), self.initialize, access)
+        }
+    }
+
+    #[inline(never)]
+    fn with_task_local<T: Send + 'static, R>(
+        identity: LocalIdentity,
+        initialize: impl FnOnce() -> T,
+        access: impl FnOnce(&mut T) -> R,
+    ) -> Result<R, FiberLocalError> {
+        let context = ACTIVE_TASK.get().ok_or(FiberLocalError::NoTask)?;
+        // The interval and scoped callback keep the active context alive.
+        unsafe { context.as_ref() }.locals.with(identity, initialize, access)
+    }
+
+    /// Generated callers use the exact, type-checked constant declaration.
+    pub fn task_local_with_constant<T: Send + 'static>(
+        hash: &'static str,
+        initial: T,
+        access: impl FnOnce(&mut T) -> T,
+    ) -> Result<T, FiberLocalError> {
+        with_task_local(LocalIdentity::Constant(hash), || initial, access)
+    }
+
+    static PRIMARY_LOCAL_I64: FiberLocalKey<i64> = FiberLocalKey::new(|| 0);
+    static SECONDARY_LOCAL_I64: FiberLocalKey<i64> = FiberLocalKey::new(|| 0);
 
     pub enum FiberLocalI64Key {
         Primary,
@@ -1251,16 +1355,10 @@ mod __llmlang_local_tasks {
         key: FiberLocalI64Key,
         access: impl FnOnce(&mut i64) -> R,
     ) -> Result<R, FiberLocalError> {
-        let context = ACTIVE_TASK.get().ok_or(FiberLocalError::NoTask)?;
-        // The active interval and the non-suspending callback keep this context alive.
-        let local = &unsafe { context.as_ref() }.local_i64;
-        if local.tearing_down.get() {
-            return Err(FiberLocalError::TearingDown);
+        match key {
+            FiberLocalI64Key::Primary => PRIMARY_LOCAL_I64.with(access),
+            FiberLocalI64Key::Secondary => SECONDARY_LOCAL_I64.with(access),
         }
-        let mut slot = local.slots[key as usize]
-            .try_borrow_mut()
-            .map_err(|_| FiberLocalError::AlreadyBorrowed)?;
-        Ok(access(slot.get_or_insert_with(|| Box::new(0))))
     }
 
     pub fn task_local_with_i64(
@@ -1276,7 +1374,7 @@ mod __llmlang_local_tasks {
     }
 
     fn task_has_local_borrow(context: &TaskContext) -> bool {
-        context.local_i64.slots.iter().any(|slot| slot.try_borrow().is_err())
+        context.locals.active_borrows.get() != 0
     }
 
     #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -1558,7 +1656,7 @@ mod __llmlang_local_tasks {
         // Each live context stays at a fixed address until its task settles.
         let mut contexts = Box::new([0, 1].map(|task| Some(TaskContext {
             errno: TaskErrno::default(),
-            local_i64: TaskLocalI64::default(),
+            locals: TaskLocals::default(),
             placement: Cell::new(Placement::Local),
             blocking: Some(BlockingContext {
                 queue: Arc::downgrade(&queue),
@@ -1603,7 +1701,7 @@ mod __llmlang_local_tasks {
                         continue;
                     }
                     drop(task.take());
-                    active.context.local_i64.clear();
+                    active.context.locals.clear();
                     drop(active);
                     drop(context.take());
                     results[interval.task] = value;
@@ -2336,7 +2434,7 @@ mod __llmlang_local_tasks {
     struct MovableTask<'a, T> {
         computation: Pin<Box<dyn Future<Output = T> + Send + 'a>>,
         errno: Box<UnsafeCell<i32>>,
-        local_i64: TaskLocalI64,
+        locals: TaskLocals,
         deferred_exit: Poll<Option<T>>,
         receipt: Option<mpsc::SyncSender<Option<T>>>,
     }
@@ -2346,7 +2444,7 @@ mod __llmlang_local_tasks {
             Self {
                 computation: Box::pin(computation),
                 errno: Box::new(UnsafeCell::new(0)),
-                local_i64: TaskLocalI64::default(),
+                locals: TaskLocals::default(),
                 deferred_exit: Poll::Pending,
                 receipt: None,
             }
@@ -2378,11 +2476,11 @@ mod __llmlang_local_tasks {
             Worker::Destination => Placement::Destination,
         };
         while let Some(interval) = queue.next_on(worker) {
-            let MovableTask { mut computation, errno, local_i64, deferred_exit, receipt } =
+            let MovableTask { mut computation, errno, locals, deferred_exit, receipt } =
                 tasks.lock().unwrap()[interval.task].take().expect("runnable task owns a frame");
             let context = TaskContext {
                 errno: TaskErrno::Movable(errno),
-                local_i64,
+                locals,
                 placement: Cell::new(if interval.returned_to_source { Placement::ReturnedSource } else { placement }),
                 blocking: blocking_pool.as_ref().map(|pool| BlockingContext {
                     queue: Arc::downgrade(queue),
@@ -2414,10 +2512,10 @@ mod __llmlang_local_tasks {
                     assert!(state.cleanup_when_settled(interval));
                     drop(state);
                     drop(computation);
-                    context.local_i64.clear();
+                    context.locals.clear();
                     #[cfg(test)]
                     {
-                        assert!(context.local_i64.slots.iter().all(|slot| slot.borrow().is_none()));
+                        assert!(context.locals.slots.borrow().is_empty());
                         assert_eq!(
                             queue.state.lock().unwrap().slots[interval.task].execution,
                             Execution::Cleaning,
@@ -2459,7 +2557,7 @@ mod __llmlang_local_tasks {
             tasks.lock().unwrap()[interval.task] = Some(MovableTask {
                 computation,
                 errno,
-                local_i64: context.local_i64,
+                locals: context.locals,
                 deferred_exit: outcome,
                 receipt,
             });
@@ -3027,8 +3125,8 @@ mod __llmlang_local_tasks {
                 fiber_local_with_i64(|slot| *slot = 17).unwrap();
                 fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |slot| *slot = 21).unwrap();
                 let context = unsafe { ACTIVE_TASK.get().unwrap().as_ref() };
-                context.local_i64.clear();
-                assert!(context.local_i64.slots.iter().all(|slot| slot.borrow().is_none()));
+                context.locals.clear();
+                assert!(context.locals.slots.borrow().is_empty());
                 assert_eq!(fiber_local_with_i64(|_| ()), Err(FiberLocalError::TearingDown));
                 assert_eq!(
                     fiber_local_with_key_i64(FiberLocalI64Key::Secondary, |_| ()),
@@ -3040,6 +3138,111 @@ mod __llmlang_local_tasks {
                 8
             });
             assert_eq!(result, Some(TaskPairI64 { first: 7, second: 8 }));
+        }
+
+        #[test]
+        fn typed_task_locals_destroy_in_reverse_successful_initialization_order() {
+            use std::thread;
+
+            struct DropProbe {
+                id: u8,
+                worker: thread::ThreadId,
+                trace: Arc<Mutex<Vec<u8>>>,
+            }
+
+            impl Drop for DropProbe {
+                fn drop(&mut self) {
+                    assert_eq!(thread::current().id(), self.worker);
+                    assert_eq!(unsafe { *current_errno().unwrap() }, 37);
+                    assert_eq!(FIRST.with(|_| ()), Err(FiberLocalError::TearingDown));
+                    assert_eq!(SECOND.with(|_| ()), Err(FiberLocalError::TearingDown));
+                    assert_eq!(UNUSED.with(|_| ()), Err(FiberLocalError::TearingDown));
+                    self.trace.lock().unwrap().push(self.id);
+                }
+            }
+
+            struct First(Option<DropProbe>);
+            struct Second(u32, Option<DropProbe>);
+
+            static FIRST: FiberLocalKey<First> = FiberLocalKey::new(|| {
+                assert_eq!(FIRST.with(|_| ()), Err(FiberLocalError::AlreadyBorrowed));
+                assert_eq!(SECOND.with(|value| value.0), Ok(5));
+                First(None)
+            });
+            static SECOND: FiberLocalKey<Second> = FiberLocalKey::new(|| Second(5, None));
+            static UNUSED: FiberLocalKey<u32> = FiberLocalKey::new(|| panic!("unused key initialized"));
+
+            assert_eq!(FIRST.with(|_| ()), Err(FiberLocalError::NoTask));
+            let trace = Arc::new(Mutex::new(Vec::new()));
+            let drops = Arc::clone(&trace);
+            let source = thread::current().id();
+            let result = task_run_movable_pair_i64(async move {
+                let addresses = FIRST.with(|first| {
+                    SECOND.with(|second| {
+                        second.0 = 11;
+                        [std::ptr::from_mut(first).addr(), std::ptr::from_mut(second).addr()]
+                    }).unwrap()
+                }).unwrap();
+                assert!(task_switch_worker().await);
+                let destination = thread::current().id();
+                assert_ne!(destination, source);
+                unsafe { current_errno().unwrap().write(37) };
+                FIRST.with(|value| {
+                    assert_eq!(std::ptr::from_mut(value).addr(), addresses[0]);
+                    value.0 = Some(DropProbe { id: 1, worker: destination, trace: Arc::clone(&drops) });
+                }).unwrap();
+                SECOND.with(|value| {
+                    assert_eq!((std::ptr::from_mut(value).addr(), value.0), (addresses[1], 11));
+                    value.1 = Some(DropProbe { id: 2, worker: destination, trace: Arc::clone(&drops) });
+                }).unwrap();
+                7
+            }, async {
+                assert_eq!(SECOND.with(|value| (value.0, value.1.is_none())), Ok((5, true)));
+                assert_eq!(FIRST.with(|value| value.0.is_none()), Ok(true));
+                8
+            });
+            assert_eq!(result, Some(TaskPairI64 { first: 7, second: 8 }));
+            assert_eq!(*trace.lock().unwrap(), [1, 2]);
+            assert_eq!(FIRST.with(|_| ()), Err(FiberLocalError::NoTask));
+        }
+
+        #[test]
+        fn typed_task_locals_are_destroyed_before_cancelled_completion() {
+            struct Probe {
+                completion: TaskCompletion,
+                drops: Arc<std::sync::atomic::AtomicUsize>,
+            }
+
+            static KEY: FiberLocalKey<Option<Probe>> = FiberLocalKey::new(|| None);
+
+            impl Drop for Probe {
+                fn drop(&mut self) {
+                    assert!(!task_completion_is_ready(&self.completion));
+                    assert_eq!(KEY.with(|_| ()), Err(FiberLocalError::TearingDown));
+                    assert_eq!(unsafe { *current_errno().unwrap() }, 41);
+                    self.drops.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                }
+            }
+
+            let target = task_cancel_new();
+            let peer = task_cancel_new();
+            let drops = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let result = task_run_cancellable_pair_i64(&target, async {
+                unsafe { current_errno().unwrap().write(41) };
+                KEY.with(|value| *value = Some(Probe {
+                    completion: task_completion(&target).unwrap(),
+                    drops: Arc::clone(&drops),
+                })).unwrap();
+                task_yield().await;
+                panic!("cancelled frame must settle without resuming");
+            }, &peer, async {
+                let completion = task_completion(&target).unwrap();
+                assert!(task_cancel(&target));
+                task_completion_wait(&completion).await;
+                assert_eq!(drops.load(std::sync::atomic::Ordering::Relaxed), 1);
+                13
+            });
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(13) }));
         }
 
         #[test]

@@ -567,3 +567,7 @@ def check_stackless_handoff(executable, root):
             }
             with step("command", f"run-stackless-handoff-{'optimized' if optimize else 'debug'}"):
                 subprocess.run([output["artifact"]], check=True, timeout=12)
+
+    from keyed_fls_target import check_keyed_fls
+
+    check_keyed_fls(executable, root)

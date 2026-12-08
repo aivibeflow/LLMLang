@@ -932,6 +932,37 @@ pub(super) mod host_thread {
         name.starts_with("thread_") || name.starts_with("task_")
     }
 
+    pub(crate) fn fiber_local_key_type(name: &str) -> Option<&'static str> {
+        match name {
+            "task_local_with_key_i64" => Some("I64"),
+            "task_local_with_key_u32" => Some("U32"),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn constant_local_seed(
+        package: &Package,
+        argument: Option<&Expr>,
+        scalar: &str,
+    ) -> Result<(String, Expr)> {
+        let error = || validation(format!("task-local key requires an exact {scalar} constant declaration"));
+        let Some(Expr::Path(path)) = argument else { return Err(error()) };
+        let identifier = path.path.get_ident().filter(|_| path.qself.is_none()).ok_or_else(error)?;
+        let identifier = identifier.to_string();
+        let hash = llmlang_spg::constant::source_constant_pin(&identifier).ok_or_else(error)?;
+        let llmlang_spg::constant::Declaration::Literal { kind, value } =
+            crate::native_constant::declaration(package, hash)?
+        else {
+            return Err(error());
+        };
+        if kind != scalar {
+            return Err(error());
+        }
+        let decimal = value.as_str().ok_or_else(error)?;
+        let seed = syn::parse_str(&format!("{decimal}{}", scalar.to_ascii_lowercase())).map_err(validation)?;
+        Ok((hash.to_owned(), seed))
+    }
+
     pub(crate) fn local_task_type(version: &str, spelling: &str) -> Option<Type> {
         if version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
             return None;
@@ -1363,6 +1394,16 @@ pub(super) mod host_thread {
                     "(callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
                     "borrow_the_active_task_secondary_i64_slot_for_one_synchronous_callback",
                 ),
+                "task_local_with_key_i64" => (
+                    "task_local_with_key_i64", &["key", "callback"],
+                    "(key: I64, callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+                    "borrow_the_active_task_i64_slot_for_an_exact_constant_key",
+                ),
+                "task_local_with_key_u32" => (
+                    "task_local_with_key_u32", &["key", "callback"],
+                    "(key: U32, callback: FiberLocalAccessU32) -> Result<U32,FiberLocalError>",
+                    "borrow_the_active_task_u32_slot_for_an_exact_constant_key",
+                ),
                 "task_offload_i64" => (
                     "task_offload_i64", &["entry"],
                     "async (entry: ThreadEntryI64) -> Option<BlockingResultI64>",
@@ -1460,6 +1501,13 @@ pub(super) mod host_thread {
                 {
                     return Err(validation(
                         "task-local access requires a one-argument scoped callback",
+                    ));
+                }
+                "task_local_with_key_i64" | "task_local_with_key_u32"
+                    if !matches!(arguments, [None, Some((1, _))]) =>
+                {
+                    return Err(validation(
+                        "keyed task-local access requires a constant and a one-argument scoped callback",
                     ));
                 }
                 "task_mutex_with_i64" if !matches!(arguments, [None, Some((1, _))]) => {
@@ -1560,9 +1608,10 @@ pub(super) mod host_thread {
         }
     }
 
-    pub(crate) fn check_scoped_i64_callback(
+    pub(crate) fn check_scoped_scalar_callback(
         argument: Option<&mut Expr>,
         operation: &str,
+        scalar: &str,
     ) -> Result<()> {
         let Some(Expr::Closure(callback)) = argument else {
             return Err(validation(format!(
@@ -1623,7 +1672,7 @@ pub(super) mod host_thread {
         scoped.visit_expr_mut(&mut callback.body);
         if !scoped.valid {
             return Err(validation(format!(
-                "{operation} callback must use the scoped parameter only as a dereferenced I64"
+                "{operation} callback must use the scoped parameter only as a dereferenced {scalar}"
             )));
         }
         Ok(())
