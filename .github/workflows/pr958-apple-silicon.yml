@@ -1,7 +1,7 @@
 name: PR 958 Apple Silicon integration
 on:
   push:
-    branches: [codex/pr958-apple-silicon-068dd4d]
+    branches: [codex/pr958-apple-silicon-2149d54]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 068dd4d40e6a4d54fff901e31a97ed37e22d8972
+          ref: 2149d548b70617217c7418d93fb1014f0ee3cea3
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
