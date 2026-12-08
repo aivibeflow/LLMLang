@@ -376,6 +376,14 @@ The driver observes its original TLS slot and value after the pair
 settles. Both optimization modes compile the C archive and build the
 LLMLang executable and shared libc.
 
+After the handoff, the task delegates the same callback to a blocking
+worker. The receipt contains that worker's distinct Linux thread ID
+and its captured errno. The resumed task checks that the receipt
+arrived with its original FLS address and value. Applying the receipt
+updates that slot and preserves the destination worker's fallback and
+host C errno. The source worker also retains its fallback and host C
+errno when the driver returns.
+
 The same fixture also links the native movable fiber driver against the
 generated runtime provider and runs the independently compiled C probe
 against the generated libc and observer ELF. The Linux thread ID changes
