@@ -169,6 +169,19 @@ pub(super) struct Ledger {
     retired: AtomicBool,
 }
 
+/// Read-only access to one scope lifetime. Holding an observer keeps the
+/// accounting records available when the issuer retires the scope.
+pub(super) struct ReadDeliveryObserver {
+    ledger: Arc<Ledger>,
+    scope: Scope,
+}
+
+impl ReadDeliveryObserver {
+    pub(super) fn observe(&self) -> ReadObservation {
+        self.ledger.observe_deliveries(&self.scope).expect("observer owns its ledger scope")
+    }
+}
+
 impl Ledger {
     pub(super) fn new(ceiling: u64) -> (Self, Scope) {
         let root = Account::new(0, None, ceiling);
@@ -205,6 +218,14 @@ impl Ledger {
     pub(super) fn observe(&self, scope: &Scope) -> Result<Usage, Error> {
         let state = self.state.lock().unwrap();
         Ok(state.accounts[state.index(scope)?].usage)
+    }
+
+    pub(super) fn delivery_observer(
+        self: &Arc<Self>,
+        scope: &Scope,
+    ) -> Result<ReadDeliveryObserver, Error> {
+        self.state.lock().unwrap().index(scope)?;
+        Ok(ReadDeliveryObserver { ledger: self.clone(), scope: scope.clone() })
     }
 
     /// Observe this scope's lifetime totals at one ledger snapshot. Pending or

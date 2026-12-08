@@ -141,6 +141,11 @@ impl SyncReadIssuer {
         self.ledger.close(&self.scope).map_err(Error::Quota)
     }
 
+    /// Retain observation rights independently of the grant issuer's lifetime.
+    pub(super) fn delivery_observer(&self) -> read_quota::ReadDeliveryObserver {
+        self.ledger.delivery_observer(&self.scope).expect("issuer owns its ledger scope")
+    }
+
     /// Read-only delivery totals for the host that owns this scope.
     pub(super) fn observe_deliveries(&self) -> read_quota::ReadObservation {
         self.ledger.observe_deliveries(&self.scope).expect("issuer owns its ledger scope")

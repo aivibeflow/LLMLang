@@ -5,7 +5,7 @@ use read_quota::{
     Admission, Denial, Error, Ledger, ReadObservation, ReadState, ReadTotals, Reservation, Scope,
     Usage,
 };
-use std::sync::Barrier;
+use std::sync::{Arc, Barrier};
 
 fn reserve(ledger: &Ledger, scope: &Scope, invocation: u64, maximum: u64) -> Reservation {
     match ledger.reserve(scope, invocation, maximum).unwrap() {
@@ -303,6 +303,9 @@ fn retiring_the_provider_root_refuses_starts_and_keeps_running_receipts() {
 #[test]
 fn observes_own_and_subtree_deliveries_without_counting_discarded_results() {
     let (ledger, root) = Ledger::new(6);
+    let ledger = Arc::new(ledger);
+    let (_foreign, foreign_scope) = Ledger::new(6);
+    assert!(matches!(ledger.delivery_observer(&foreign_scope), Err(Error::ForeignScope)));
     let group = ledger.child(&root, 5).unwrap();
     let first = ledger.child(&group, 3).unwrap();
     let second = ledger.child(&group, 2).unwrap();
@@ -330,8 +333,8 @@ fn observes_own_and_subtree_deliveries_without_counting_discarded_results() {
         (&second, own_second, own_second),
     ] {
         assert_eq!(
-            ledger.observe_deliveries(scope),
-            Ok(ReadObservation { own, subtree }),
+            ledger.delivery_observer(scope).unwrap().observe(),
+            ReadObservation { own, subtree },
         );
     }
 }
