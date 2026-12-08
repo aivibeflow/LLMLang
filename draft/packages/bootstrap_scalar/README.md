@@ -75,8 +75,10 @@ syntax and operands lower in left-to-right evaluation order. The bridge
 rejects explicit C exports and projections exceeding 256 LS1 records.
 
 The bridge passes the LS1 bytes to the supplied kernel executable. On
-success, stdout is the kernel's standalone Rust module. Its Rust ABI is
-`pub fn scalar(...) -> Option<i32>`, using parameters in signature order.
+success, stdout is the kernel's standalone Rust module. The kernel must
+exit zero, emit more than whitespace to stdout, and leave stderr empty. Its
+Rust ABI is `pub fn scalar(...) -> Option<i32>`, using parameters in signature
+order.
 An intermediate overflow returns `None`. SPG contracts and package interface
 names remain package metadata. The bridge performs the usual structural
 and type validation during import. Proof of behavioral contracts remains

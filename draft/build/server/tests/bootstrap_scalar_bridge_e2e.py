@@ -44,6 +44,25 @@ def emit(bridge, kernel, package, interface=INTERFACE):
     )
 
 
+def check_clean_emission(bridge, work, package):
+    for name, command, diagnostic in (
+        ("empty", ":", b"LS1 kernel did not emit Rust on stdout"),
+        ("whitespace", r"printf '\t\n'", b"LS1 kernel did not emit Rust on stdout"),
+        (
+            "diagnostic",
+            "printf 'pub fn scalar() {}\\n'; printf 'unexpected diagnostic\\n' >&2",
+            b"LS1 kernel wrote to stderr on success: unexpected diagnostic",
+        ),
+    ):
+        kernel = work / name
+        kernel.write_text(f"#!/bin/sh\ncat > /dev/null\n{command}\nexit 0\n")
+        kernel.chmod(0o700)
+        result = emit(bridge, kernel, package)
+        assert (result.returncode, result.stdout, result.stderr) == (
+            1, b"", b"KernelFailed: " + diagnostic + b"\n",
+        ), result
+
+
 def main():
     executable, bridge = (Path(argument).resolve() for argument in sys.argv[1:])
     with tempfile.TemporaryDirectory() as work:
@@ -89,6 +108,7 @@ def main():
                 missing = emit(bridge, kernel, supported, "scalar_bridge_fixture.absent")
                 assert (missing.returncode, missing.stdout) == (1, b""), missing
                 assert missing.stderr.startswith(b"MissingInterface: "), missing
+                check_clean_emission(bridge, work, supported)
         finally:
             shutdown_suite_daemons()
     print("bootstrap_scalar_bridge_e2e: passed")
