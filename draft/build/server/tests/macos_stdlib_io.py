@@ -1,6 +1,7 @@
 """Publish stdlib.io and run native Mach-O I/O tests on Apple Silicon."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -33,29 +34,48 @@ BODY = """{
 }"""
 
 
-def publish_consumer(client, version):
-    workspace = client.call("create_package", {"name": "macos_io_test", "language_version": EDITION})
+def publish_consumer(client, version, *, provider=None, symbol="abs", name="macos_io_test", executable=True):
+    if provider is None:
+        provider = {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System"}
+    workspace = client.call("create_package", {"name": name, "language_version": EDITION})
     operations = [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "pin_dependency", "name": "stdlib", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "put_function", "id": "abs", "signature": "unsafe (value: I32) -> I32",
-         "canonical_body": {"foreign": {"import": local("system"), "symbol": "abs"}},
+         "canonical_body": {"foreign": {"import": local("provider"), "symbol": symbol}},
          "provided_contract": local("plain"), **DARWIN_TARGET},
-        {"op": "put_import", "id": "system",
-         "provider": {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System"}},
-        {"op": "put_interface", "id": "abs_api", "name": "macos_io_test.abs", "public_contract": local("plain")},
+        {"op": "put_import", "id": "provider", "provider": provider},
+        {"op": "put_interface", "id": "abs_api", "name": f"{name}.abs", "public_contract": local("plain")},
         {"op": "bind", "interface": local("abs_api"), "implementation": local("abs"),
          "expected_implementation": None, **DARWIN_TARGET},
-        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus", "canonical_body": BODY,
-         "provided_contract": local("plain")},
-        {"op": "put_interface", "id": "entry", "name": "main", "public_contract": local("plain")},
-        {"op": "bind", "interface": local("entry"), "implementation": local("main"),
-         "expected_implementation": None},
-        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
     ]
+    if executable:
+        operations.extend([
+            {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+             "canonical_body": BODY.replace("macos_io_test::abs", f"{name}::abs"),
+             "provided_contract": local("plain")},
+            {"op": "put_interface", "id": "entry", "name": "main", "public_contract": local("plain")},
+            {"op": "bind", "interface": local("entry"), "implementation": local("main"),
+             "expected_implementation": None},
+            {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+        ])
     updated = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "io", operations))
     return client.call("commit_workspace", scope(updated))
+
+
+def make_colliding_archive(work):
+    source = work / "colliding.c"
+    obj = work / "colliding.o"
+    archive = work / "colliding.a"
+    source.write_text("""
+        #include <unistd.h>
+        int fixture_abs(int value) { return value < 0 ? -value : value; }
+        int close(int fd) { return fd; }
+    """)
+    subprocess.run(["clang", "-arch", "arm64", "-c", source, "-o", obj], check=True, timeout=30)
+    subprocess.run(["ar", "crs", archive, obj], check=True, timeout=30)
+    return archive
 
 
 def check_import_storage(package, symbols):
@@ -117,6 +137,18 @@ def check_library(built, package, work):
         os.close(write_end)
 
 
+def check_system_import_library(built, work):
+    wrapper = built["exports"]["macos_io_lib.abs"]
+    harness = work / "system_import.rs"
+    harness.write_text(f"fn main() {{ assert_eq!(unsafe {{ llmlang_native::{wrapper}(-7) }}, 7); }}")
+    executable = work / "system_import"
+    subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
+        f"llmlang_native={built['artifact']}", harness, "-o", executable,
+    ], check=True, timeout=40)
+    subprocess.run([executable], check=True, timeout=10)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
@@ -132,6 +164,15 @@ def main():
                 build_darwin_archive(archive)
                 stdlib = publish(client.call, TARGET, archive=archive)
                 consumer = publish_consumer(client, stdlib["version"])
+                library = publish_consumer(client, stdlib["version"], name="macos_io_lib", executable=False)
+                wrong_system = publish_consumer(client, stdlib["version"], name="wrong_system",
+                                                provider={"abi": "macos-aarch64-c", "linkage": "system_library",
+                                                          "library": "z"})
+                colliding_archive = make_colliding_archive(work)
+                archive_hash = sha256(colliding_archive.read_bytes()).hexdigest()
+                colliding = publish_consumer(client, stdlib["version"], name="colliding_archive",
+                                             provider={"abi": "macos-aarch64-c", "linkage": "static_archive",
+                                                       "archive_sha256": archive_hash}, symbol="fixture_abs")
 
             package = Path(stdlib["package_path"])
             boundary = Path(stdlib["boundary_path"])
@@ -141,7 +182,7 @@ def main():
             with server(args.server.resolve(), work / "reload", timeout=300) as client:
                 for dependency in (DRAFT / "packages" / "builtin", boundary):
                     client.call("import_package", {"path": str(dependency)})
-                for snapshot in (stdlib, consumer):
+                for snapshot in (stdlib, consumer, library, wrong_system, colliding):
                     loaded = client.call("import_package", {"path": snapshot["package_path"]})
                     assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
 
@@ -169,6 +210,18 @@ def main():
                 }, succeeds=False)
                 assert "SHA-256 mismatch" in wrong_digest["message"], wrong_digest
 
+                wrong_library = client.call("build_package", {
+                    "snapshot_id": wrong_system["snapshot_id"], "target": TARGET,
+                    "native_archives": stdlib["native_archives"],
+                }, succeeds=False)
+                assert "cannot resolve C imports from macOS system library z" in wrong_library["message"], wrong_library
+                collision = client.call("build_package", {
+                    "snapshot_id": colliding["snapshot_id"], "target": TARGET,
+                    "native_archives": {**stdlib["native_archives"], archive_hash: str(colliding_archive)},
+                }, succeeds=False)
+                assert "references _close" in collision["message"], collision
+                assert "which is also defined by archive" in collision["message"], collision
+
                 for optimize in (False, True):
                     def build(package):
                         return client.call("build_package", {
@@ -176,7 +229,9 @@ def main():
                             "native_archives": stdlib["native_archives"],
                         })
 
-                    check_library(build(stdlib), package, work / str(optimize))
+                    artifacts = work / str(optimize)
+                    check_library(build(stdlib), package, artifacts)
+                    check_system_import_library(build(library), artifacts)
                     built = build(consumer)
                     assert any(entry.get("library") == "System" and entry["symbol"] == "abs"
                                for entry in built["native_imports"].values()), built

@@ -397,15 +397,17 @@ fn check_local_rows(package: &Package) -> Result<()> {
         }
     }
     for function in package.tables["functions"].values() {
-        if let Some(import) = package.c_import(function)? {
-            import.check_signature(&package.function_signature(function)?)?;
-        }
+        let import = package.c_import(function)?;
+        // The resolved graph checks signatures supplied by dependencies.
         if package.manifest.dependencies.is_empty()
             || function["function_signature_hash"]
                 .as_str()
                 .is_some_and(|hash| package.tables["function_signatures"].contains_key(hash))
         {
-            package.function_signature(function)?;
+            let signature = package.function_signature(function)?;
+            if let Some(import) = import {
+                import.check_signature(&signature)?;
+            }
         }
     }
     Ok(())

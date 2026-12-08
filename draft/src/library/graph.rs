@@ -530,6 +530,12 @@ impl Graph {
                     );
                     if let Some(left_pin) = pin(left)? {
                         if pin(right)? == Some(left_pin) {
+                            if left.c_import.is_some() && right.c_import.is_none() {
+                                // Keep the explicit provider reference regardless of dependency order.
+                                table.remove(&self.objects[existing].content_hash);
+                                table.insert(object.content_hash.clone(), existing);
+                                self.objects[existing] = object;
+                            }
                             return Ok(());
                         }
                     }

@@ -103,6 +103,34 @@ fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
     })
 }
 
+#[cfg(target_os = "macos")]
+fn darwin_process_start_us() -> io::Result<u64> {
+    let mut info = std::mem::MaybeUninit::<libc::proc_bsdinfo>::uninit();
+    let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
+    // The buffer has the size and alignment required by PROC_PIDTBSDINFO.
+    let written = unsafe {
+        libc::proc_pidinfo(
+            libc::getpid(),
+            libc::PROC_PIDTBSDINFO,
+            0,
+            info.as_mut_ptr().cast(),
+            size,
+        )
+    };
+    if written == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    if written != size {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "incomplete macOS process record",
+        ));
+    }
+    // A full record initializes the buffer.
+    let info = unsafe { info.assume_init() };
+    Ok(info.pbi_start_tvsec * 1_000_000 + info.pbi_start_tvusec)
+}
+
 /// Publishes the daemon's connection details in the state directory.
 ///
 /// # Purpose
@@ -120,8 +148,8 @@ fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
 ///
 /// `url` is the HTTP endpoint of the bound listener, `pid` is the daemon's
 /// process ID, `process_start_ticks` identifies its start time in Linux clock
-/// ticks since boot, and `boot_id` is the Linux kernel boot identifier. On
-/// macOS the endpoint contains the PID and connection details.
+/// ticks since boot, and `boot_id` is the Linux kernel boot identifier.
+/// macOS records `darwin_process_start_us` as microseconds since the Unix epoch.
 /// `store` names the state store the daemon serves (`memory`, `json`, or
 /// `sqlite`). The `token` carries the raw `LLMLANG_MCP_TOKEN` value or
 /// `null` when no token is supplied to the file writer. The token is
@@ -137,9 +165,9 @@ fn process_start_ticks(stat: &[u8]) -> io::Result<u64> {
 ///
 /// A file left behind by a previous run is simply overwritten on the next
 /// successful startup. If the daemon crashes without a graceful shutdown, the
-/// file stays behind. Clients use the process ID and, on Linux, the start time
-/// and boot identifier to detect stale endpoints. The next startup replaces
-/// the file.
+/// file stays behind. Clients match the process ID and start time to detect
+/// stale endpoints. On Linux they also match the boot identifier. The next
+/// startup replaces the file.
 /// During graceful shutdown the daemon removes the file on
 /// a best-effort basis.
 fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
@@ -160,6 +188,12 @@ fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: State
         payload["process_start_ticks"] = json!(process_start_ticks(&fs::read("/proc/self/stat")?)?);
         let boot_id = fs::read_to_string("/proc/sys/kernel/random/boot_id")?;
         payload["boot_id"] = json!(boot_id.trim());
+        payload
+    };
+    #[cfg(target_os = "macos")]
+    let payload = {
+        let mut payload = payload;
+        payload["darwin_process_start_us"] = json!(darwin_process_start_us()?);
         payload
     };
     let payload = serde_json::to_vec(&payload)
@@ -574,6 +608,9 @@ mod tests {
         }
         #[cfg(target_os = "macos")]
         {
+            let started = darwin_process_start_us().unwrap();
+            assert!(started > 0);
+            assert_eq!(endpoint["darwin_process_start_us"], json!(started));
             assert!(endpoint.get("process_start_ticks").is_none());
             assert!(endpoint.get("boot_id").is_none());
         }

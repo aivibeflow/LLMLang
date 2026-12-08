@@ -152,6 +152,10 @@ Pin the printed `stdlib` version when authoring a package using `stdlib::io`.
 Pass `"target": "macos-aarch64"` and the printed `native_archives` map to
 `build_package` to build a hosted Mach-O executable or Rust library.
 
+If a preview daemon published an endpoint with only a PID, stop it before
+running the updated client against that state directory. The replacement
+publishes its process start time so the client can detect stale endpoints.
+
 Run the file and stream integration checks from the repository root.
 
 ```sh
@@ -821,7 +825,12 @@ Set operations share a provider declaration with any other functions from
 
 Use `static_archive` and `archive_sha256` for an arm64 Mach-O archive.
 Pass its path in `build_package.native_archives`. The compiler rejects
-missing, mismatched, and ambiguous providers. The admitted signature types
+missing, mismatched, and ambiguous providers, including symbols referenced
+by one archive and defined by another. For a `system_library`, the compiler
+checks the symbol against that library in the macOS SDK. The generated
+wrapper resolves the symbol from the same library at runtime.
+
+The admitted signature types
 include fixed-width integers, `Bool`, `F32`, `F64`, C pointers and
 callbacks, and borrowed byte slices. A borrowed byte slice expands to
 a pointer of the corresponding mutability followed by `size_t`. Return
