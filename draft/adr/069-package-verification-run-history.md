@@ -29,7 +29,12 @@ and context. For a bound interface call, the caller-body obligation uses
 the public contract; the provider's conformance and refinement are separate
 obligations. Do not infer platform dependence from `arch` or `os` alone:
 include platform facts in proof identity when the particular obligation
-uses them. A run recorded for an exact target is not, by itself, evidence
+uses them. A function-body obligation can use a platform fact only when
+the function's declared scope guarantees it on every permitted target.
+A historical target, package version, build target, or binding selection
+cannot supply a missing scope guarantee. Binding compatibility and
+provider checks can still use the actual target of the binding.
+A run recorded for an exact target is not, by itself, evidence
 of a portable proof.
 
 Store run history as an ordinary package table. All fields are required
@@ -119,7 +124,8 @@ with independent identities.
    the history reference; it is not the proof cache key.
 3. **Premise evidence.** Before reuse, validate that evidence for the
    consumed premises applies to the current obligation. Keep premise
-   evidence separate from the query digest. If the proof route cannot
+   evidence separate from the query digest. Check the declared scope
+   against each consumed platform fact at reuse as well as on a miss. If the proof route cannot
    reliably enumerate the premises it consumes, require evidence for all
    premises supplied. Preserve the distinction between an interface
    caller's proof and the selected provider's compatibility and refinement.

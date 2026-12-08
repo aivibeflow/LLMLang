@@ -264,6 +264,10 @@ impl<'a> Job<'a> {
                     Ok::<_, ServerError>(())
                 });
             if let Err(error) = result {
+                if error.code == "UnsupportedPlatformPremise" {
+                    self.row["declared_scope"] = job["proof_scope"].clone();
+                    self.row["platform_premise"] = json!(super::proof_platform::Fact::LinuxX86_64GuardedFloating);
+                }
                 let code = if error.code == "FloatingDeadline" {
                     "UNKNOWN"
                 } else {
@@ -276,6 +280,9 @@ impl<'a> Job<'a> {
             }
             if !body.summarized_bodies.is_empty() {
                 self.row["summarized_bodies"] = json!(body.summarized_bodies);
+            }
+            if !body.direct_summaries.is_empty() {
+                self.row["direct_summaries"] = json!(body.direct_summaries);
             }
             if !body.bound_premises.is_empty() {
                 self.row["bound_premises"] = json!(body.bound_premises);
@@ -762,14 +769,17 @@ fn body_job_order(jobs: &[Value]) -> Vec<&Value> {
     ordered
 }
 
-fn remember_verified_body(bodies: &mut VerifiedBodies, row: &Value) {
-    if row["kind"] == "body_conformance" && row["status"] == "VERIFIED"
-        && row.get("primitive_assumptions").is_none()
-    {
+fn remember_verified_body(bodies: &mut VerifiedBodies, public_bodies: &mut VerifiedBodies, row: &Value) {
+    if row["kind"] == "body_conformance" && row["status"] == "VERIFIED" {
         if let (Some(implementation), Some(provided)) =
             (row["implementation_hash"].as_str(), row["provided_contract_hash"].as_str())
         {
-            bodies.insert(implementation.into(), provided.into());
+            // A binding can use the public contract of an admitted provider
+            // whose own check recorded applicable native premises.
+            public_bodies.insert(implementation.into(), provided.into());
+            if row.get("primitive_assumptions").is_none() {
+                bodies.insert(implementation.into(), provided.into());
+            }
         }
     }
 }
@@ -787,19 +797,31 @@ fn remember_refinement(refinements: &mut VerifiedRefinements, row: &Value) {
 }
 
 fn current_premises(row: &Value, evidence: &PremiseEvidence<'_>) -> bool {
-    let summaries_match = row["summarized_bodies"].as_object().is_none_or(|summaries| {
+    let mut public = BTreeMap::new();
+    for premise in row["bound_premises"].as_array().into_iter().flatten() {
+        let Some([provider, provided, required]) = premise.as_array().map(Vec::as_slice) else {
+            return false;
+        };
+        let Some((provider, provided, required)) =
+            provider.as_str().zip(provided.as_str()).zip(required.as_str())
+                .map(|((provider, provided), required)| (provider, provided, required))
+        else {
+            return false;
+        };
+        if !evidence.admits_binding(provider, provided, required) {
+            return false;
+        }
+        public.insert(provider, provided);
+    }
+    let direct_match = row["direct_summaries"].as_object().is_none_or(|summaries| {
         summaries.iter().all(|(implementation, required)| {
             evidence.bodies.get(implementation).map(String::as_str) == required.as_str()
         })
     });
-    summaries_match && row["bound_premises"].as_array().is_none_or(|premises| {
-        premises.iter().all(|premise| {
-            let Some([provider, provided, public]) = premise.as_array().map(Vec::as_slice) else {
-                return false;
-            };
-            provider.as_str().zip(provided.as_str()).zip(public.as_str()).is_some_and(
-                |((provider, provided), public)| evidence.admits_binding(provider, provided, public),
-            )
+    direct_match && row["summarized_bodies"].as_object().is_none_or(|summaries| {
+        summaries.iter().all(|(implementation, required)| {
+            evidence.bodies.get(implementation).map(String::as_str) == required.as_str()
+                || public.get(implementation.as_str()).copied() == required.as_str()
         })
     })
 }
@@ -881,10 +903,12 @@ pub(super) fn run(
     let mut checks = Vec::new();
     let mut restart_failure = None;
     let mut verified_bodies = VerifiedBodies::new();
+    let mut public_bodies = VerifiedBodies::new();
     let mut verified_refinements = VerifiedRefinements::new();
     for job in body_job_order(jobs) {
         let evidence = PremiseEvidence {
             bodies: &verified_bodies,
+            public_bodies: &public_bodies,
             refinements: &verified_refinements,
             allow_public_contracts: true,
         };
@@ -895,7 +919,7 @@ pub(super) fn run(
                     .and_then(|count| count.as_u64()).and_then(|count| u32::try_from(count).ok()).unwrap_or(0);
                 deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases)).min(started + MAX_FAMILY_TIME);
                 proof["reused"] = json!(true);
-                remember_verified_body(&mut verified_bodies, &proof);
+                remember_verified_body(&mut verified_bodies, &mut public_bodies, &proof);
                 remember_refinement(&mut verified_refinements, &proof);
                 checks.push(proof);
                 continue;
@@ -909,7 +933,7 @@ pub(super) fn run(
                 .is_some_and(|row| row == json!({"status":"VERIFIED"}));
             if hit {
                 let proof = input.reused_row(job);
-                remember_verified_body(&mut verified_bodies, &proof);
+                remember_verified_body(&mut verified_bodies, &mut public_bodies, &proof);
                 checks.push(proof);
                 continue;
             }
@@ -950,6 +974,7 @@ pub(super) fn run(
                     // Retry the original exact inline proof when time remains.
                     let inline_evidence = PremiseEvidence {
                         bodies: &VerifiedBodies::new(),
+                        public_bodies: &VerifiedBodies::new(),
                         refinements: &VerifiedRefinements::new(),
                         allow_public_contracts: false,
                     };
@@ -977,7 +1002,7 @@ pub(super) fn run(
                     cache.save(key, &receipt);
                 }
             }
-            remember_verified_body(&mut verified_bodies, &row);
+            remember_verified_body(&mut verified_bodies, &mut public_bodies, &row);
             remember_refinement(&mut verified_refinements, &row);
             checks.push(row);
         }

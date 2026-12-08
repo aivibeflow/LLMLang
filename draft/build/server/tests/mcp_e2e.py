@@ -676,6 +676,22 @@ def check_stdlib_read_prefix(client):
     assert all(row["syscall_contract_hash"] == assumed_read["syscall_contract_hash"] for row in checks), checks
     assert all("length_primitive_contract_hash" not in row for row in checks), checks
 
+    portable = client.call("create_package", {"name": "portable-read", "language_version": "2.5.8.1.1"})
+    forwarded = client.call("apply_change_set", apply_request(portable["workspace_id"], 0, "forward-read", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "stdlib", "version": workspace["version"], "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        {"op": "put_function", "id": "read", "signature": signature,
+         "canonical_body": "{ stdlib::io::read(file, dst) }", "provided_contract": local("plain")},
+        {"op": "put_interface", "id": "api", "name": "read", "public_contract": local("plain")},
+        {"op": "bind", "interface": local("api"), "implementation": local("read"), "expected_implementation": None},
+    ]))
+    portable_report = client.call("verify_workspace", scope(forwarded))["report"]
+    assert portable_report["ok"], portable_report
+    assert all(row["implementation_hash"] != forwarded["identities"]["read"]
+               for row in portable_report["report"].get("syscall_checks", [])), portable_report
+    client.call("commit_workspace", scope(forwarded))
+
     from libc_fixtures import export, publish_package
     shadow = publish_package(client.call, "slice", {}, export(
         "slice.len", "(value: ByteSlice) -> Usize", "{ 0 }",

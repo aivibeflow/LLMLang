@@ -1230,7 +1230,9 @@ generator inputs. Include canonical source and contracts, relevant types,
 semantics and arithmetic modes, and the resolved contracts, invariants
 and other dependencies required by that generator. Capture relevant
 resolution and provenance against the same candidate and dependencies
-used for publication. Preserve exact direct-call pins. Use the callable
+used for publication. Include the declared function scope and applicable
+platform semantics when the generator uses a platform fact. Preserve
+exact direct-call pins. Use the callable
 signature and public contract in a portable caller's generation inputs
 for a binding. Require separate evidence for the selected provider.
 Reuse only obligations generated locally under matching inputs. Generate
@@ -1242,7 +1244,19 @@ It covers the goal, supplied assumptions, concrete types and arithmetic
 modes, and applicable semantics.
 Require exact canonical equality. The complete package, Git revision, and
 target are not blanket cache inputs; include any target property the proof
-uses. Validate evidence for the consumed premises separately. If the route
+uses. For a body or call-site obligation, admit a platform fact only
+when the function's declared `arch` and `os` guarantee it on every
+registered target the scope permits. An empty scope supplies no platform
+premises. A partial scope is sufficient when it guarantees the
+particular fact. Linux alone, for example, does not guarantee the Linux
+x86-64 System V ABI or a layout derived from it. Refuse the obligation
+with a diagnostic when the required fact cannot be established from the
+declared scope. Apply this rule during proof reuse. Actual build targets,
+package versions, and binding selections cannot implicitly narrow the
+function. Check compatibility and provider conformance separately in
+the selected binding and target context. A portable caller may use the
+public contract of a bound `Read` without the provider's syscall ABI.
+Validate evidence for the consumed premises separately. If the route
 cannot reliably identify which premises it used, validate every supplied
 premise. A public-interface call's portable proof can survive a provider
 change with unchanged caller inputs and premises; provider compatibility

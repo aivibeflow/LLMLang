@@ -260,6 +260,12 @@ pub(super) fn job(
                 pending.push(call["callee_impl_hash"].as_str().unwrap());
             }
         }
+        if functions.keys().any(|hash| {
+            primitive_models.get(hash).is_some_and(|model| model.get("platform_premise").is_some())
+        }) {
+            let (arch, os) = llmlang_spg::target_scope(row).map_err(validation)?;
+            job["proof_scope"] = json!({"arch": arch, "os": os});
+        }
         job["functions"] = json!(functions);
         job["contracts"] = json!(contracts);
     }

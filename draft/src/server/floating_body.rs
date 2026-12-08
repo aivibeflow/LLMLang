@@ -15,6 +15,7 @@ pub(super) type VerifiedRefinements = BTreeSet<(String, String)>;
 
 pub(super) struct PremiseEvidence<'a> {
     pub bodies: &'a VerifiedBodies,
+    pub public_bodies: &'a VerifiedBodies,
     pub refinements: &'a VerifiedRefinements,
     pub allow_public_contracts: bool,
 }
@@ -22,7 +23,7 @@ pub(super) struct PremiseEvidence<'a> {
 impl PremiseEvidence<'_> {
     pub(super) fn admits_binding(&self, provider: &str, provided: &str, public: &str) -> bool {
         self.allow_public_contracts
-            && self.bodies.get(provider).map(String::as_str) == Some(provided)
+            && self.public_bodies.get(provider).map(String::as_str) == Some(provided)
             && (provided == public || self.refinements.contains(&(provider.into(), public.into())))
     }
 }
@@ -74,12 +75,14 @@ pub(super) struct Precondition<'a> {
 pub(super) struct Body<'a> {
     evidence: &'a PremiseEvidence<'a>,
     functions: &'a Json,
+    proof_scope: &'a Json,
     contracts: &'a Json,
     deadline: Instant,
     active: Vec<String>,
     pub constraints: Vec<Symbol>,
     pub definedness: BTreeMap<Symbol, BTreeSet<Symbol>>,
     pub summarized_bodies: VerifiedBodies,
+    pub direct_summaries: VerifiedBodies,
     pub bound_premises: BTreeSet<(String, String, String)>,
     pub exact_calls: BTreeSet<(String, String)>,
     pub primitive_assumptions: BTreeSet<String>,
@@ -92,12 +95,14 @@ impl<'a> Body<'a> {
         Self {
             evidence,
             functions: &job["functions"],
+            proof_scope: &job["proof_scope"],
             contracts: &job["contracts"],
             deadline,
             active: Vec::new(),
             constraints: Vec::new(),
             definedness: BTreeMap::new(),
             summarized_bodies: BTreeMap::new(),
+            direct_summaries: BTreeMap::new(),
             bound_premises: BTreeSet::new(),
             exact_calls: BTreeSet::new(),
             primitive_assumptions: BTreeSet::new(),
@@ -206,6 +211,8 @@ impl<'a> Body<'a> {
                     self.summarized_bodies.insert(implementation.into(), provided.into());
                     if public_summary {
                         self.bound_premises.insert((implementation.into(), provided.into(), required.into()));
+                    } else {
+                        self.direct_summaries.insert(implementation.into(), provided.into());
                     }
                     return Ok(result);
                 }
@@ -341,6 +348,12 @@ impl<'a> Body<'a> {
                 Ok(value.into())
             }
             [tag, model, site] if tag == "primitive" => {
+                if model.get("platform_premise").is_some() {
+                    let scope = llmlang_spg::target_scope(self.proof_scope).map_err(super::validation)?;
+                    if let Some(reason) = super::proof_platform::Fact::LinuxX86_64GuardedFloating.gap(scope) {
+                        return Err(ServerError::new("UnsupportedPlatformPremise", reason));
+                    }
+                }
                 let outcome = &model["outcome"];
                 let implementation = self
                     .active
