@@ -1,7 +1,10 @@
 #[path = "../../../src/server/read_quota.rs"]
 mod read_quota;
 
-use read_quota::{Admission, Denial, Error, Ledger, ReadState, Reservation, Scope, Usage};
+use read_quota::{
+    Admission, Denial, Error, Ledger, ReadObservation, ReadState, ReadTotals, Reservation, Scope,
+    Usage,
+};
 use std::sync::Barrier;
 
 fn reserve(ledger: &Ledger, scope: &Scope, invocation: u64, maximum: u64) -> Reservation {
@@ -115,7 +118,7 @@ fn cancellation_needs_proof_that_the_provider_never_started() {
 }
 
 #[test]
-fn cancellation_of_a_running_read_keeps_the_hold_until_terminal_delivery() {
+fn cancellation_of_a_running_read_keeps_the_hold_until_terminal_discard() {
     let (ledger, root) = Ledger::new(5);
     let child = ledger.child(&root, 5).unwrap();
     let sibling = ledger.child(&root, 5).unwrap();
@@ -136,8 +139,10 @@ fn cancellation_of_a_running_read_keeps_the_hold_until_terminal_delivery() {
     usage(&ledger, &child, 3, 0);
     usage(&ledger, &root, 5, 0);
 
-    ledger.confirm(&running, 0).unwrap();
-    assert_eq!(recorded(&ledger, &child, 1, 3), ReadState::Delivered(0));
+    ledger.discard(&running).unwrap();
+    ledger.discard(&running).unwrap();
+    assert_eq!(ledger.confirm(&running, 0), Err(Error::ConflictingReceipt));
+    assert_eq!(recorded(&ledger, &child, 1, 3), ReadState::Discarded);
     usage(&ledger, &child, 0, 0);
     usage(&ledger, &root, 2, 0);
     let _next = reserve(&ledger, &sibling, 2, 3);
@@ -293,4 +298,40 @@ fn retiring_the_provider_root_refuses_starts_and_keeps_running_receipts() {
     ledger.confirm(&running, 2).unwrap();
     usage(&ledger, &child, 0, 2);
     usage(&ledger, &root, 0, 2);
+}
+
+#[test]
+fn observes_own_and_subtree_deliveries_without_counting_discarded_results() {
+    let (ledger, root) = Ledger::new(6);
+    let group = ledger.child(&root, 5).unwrap();
+    let first = ledger.child(&group, 3).unwrap();
+    let second = ledger.child(&group, 2).unwrap();
+
+    let local = ledger.start(&reserve(&ledger, &root, 1, 1)).unwrap();
+    ledger.confirm(&local, 1).unwrap();
+    let data = ledger.start(&reserve(&ledger, &first, 1, 3)).unwrap();
+    ledger.confirm(&data, 2).unwrap();
+    ledger.confirm(&data, 2).unwrap();
+    assert_eq!(ledger.discard(&data), Err(Error::ConflictingReceipt));
+
+    let eof = ledger.start(&reserve(&ledger, &second, 1, 1)).unwrap();
+    ledger.confirm(&eof, 0).unwrap();
+    let discarded = ledger.start(&reserve(&ledger, &second, 2, 1)).unwrap();
+    ledger.discard(&discarded).unwrap();
+    ledger.discard(&discarded).unwrap();
+
+    let own_root = ReadTotals { bytes: 1, operations: 1 };
+    let own_first = ReadTotals { bytes: 2, operations: 1 };
+    let own_second = ReadTotals { bytes: 0, operations: 1 };
+    for (scope, own, subtree) in [
+        (&root, own_root, ReadTotals { bytes: 3, operations: 3 }),
+        (&group, ReadTotals::default(), ReadTotals { bytes: 2, operations: 2 }),
+        (&first, own_first, own_first),
+        (&second, own_second, own_second),
+    ] {
+        assert_eq!(
+            ledger.observe_deliveries(scope),
+            Ok(ReadObservation { own, subtree }),
+        );
+    }
 }

@@ -212,6 +212,10 @@ fn synchronous_delivery_exposes_only_the_reported_prefix() {
     assert_eq!(profile.read_into(Some(scope), Some(&grant), 2, &mut retry[..2]), Ok(Ok(0)));
     assert_eq!(retry, [0xa5; 3]);
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 1 });
+    assert_eq!(
+        issuer.observe_deliveries().own,
+        read_quota::ReadTotals { bytes: 1, operations: 2 },
+    );
 }
 
 #[test]

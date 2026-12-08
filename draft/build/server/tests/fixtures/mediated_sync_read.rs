@@ -1,5 +1,5 @@
 use mediated_read::{read, Error, ReadProgressError, SyncReadProfile};
-use read_quota::{Denial, Ledger, ReadState, Scope, Usage};
+use read_quota::{Denial, Ledger, ReadObservation, ReadState, ReadTotals, Scope, Usage};
 use std::cell::Cell;
 use std::sync::Arc;
 
@@ -25,6 +25,11 @@ fn native_read(file: &mut File, buffer: &mut [u8]) -> Result<usize, ReadProgress
 
 fn usage(ledger: &Ledger, scope: &Scope, held: u64, spent: u64) {
     assert_eq!(ledger.observe(scope), Ok(Usage { held, spent }));
+}
+
+fn root_deliveries(bytes: u64, operations: u128) -> ReadObservation {
+    let totals = ReadTotals { bytes, operations };
+    ReadObservation { own: totals, subtree: totals }
 }
 
 #[test]
@@ -63,6 +68,7 @@ fn scoped_sync_read_profile() {
     assert_eq!(provider_calls.get(), 0);
     assert_eq!(normal, [0xa5; 2]);
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 0 });
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(0, 0));
     assert_eq!(other_issuer.usage(), Usage { held: 0, spent: 0 });
 
     let active = scope.clone();
@@ -70,6 +76,7 @@ fn scoped_sync_read_profile() {
     assert_eq!(profile.read_into(Some(&active), Some(&grant), 1, &mut normal), Ok(Ok(2)));
     assert_eq!(&normal, b"\x00\xff");
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 2 });
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(2, 1));
 
     let mut short = [0xa5; 4];
     assert_eq!(
@@ -79,16 +86,26 @@ fn scoped_sync_read_profile() {
     assert_eq!(&short, b"ABC\xa5");
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 5 });
 
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 2));
+    let mut eof = [0xa5; 2];
+    assert_eq!(
+        profile.read_into(Some(&active), Some(&grant), 3, &mut eof),
+        Ok(Err(ReadProgressError { cause: IoError::UnexpectedEof, transferred: 0 })),
+    );
+    assert_eq!(eof, [0xa5; 2]);
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 3));
+
     issuer.revoke().unwrap();
     assert_eq!(issuer.issue(&active).err(), Some(Error::Quota(read_quota::Error::ClosedScope)));
     let mut expired = [0xa5; 2];
     assert_eq!(
-        profile.read_into(Some(&active), Some(&grant), 3, &mut expired),
+        profile.read_into(Some(&active), Some(&grant), 4, &mut expired),
         Err(Error::Recorded(ReadState::Denied(Denial::ClosedScope))),
     );
-    assert_eq!(provider_calls.get(), 2);
+    assert_eq!(provider_calls.get(), 3);
     assert_eq!(expired, [0xa5; 2]);
     assert_eq!(issuer.usage(), Usage { held: 0, spent: 5 });
+    assert_eq!(issuer.observe_deliveries(), root_deliveries(5, 3));
 }
 
 #[test]
@@ -116,6 +133,7 @@ fn cancelled_waiter_keeps_native_read_unsettled_until_the_receipt() {
     let mut remaining = [0; 2];
     assert!(read_exact(&mut reopened, &mut remaining).is_ok());
     assert_eq!(&remaining, b"BC");
+    assert_eq!(ledger.observe_deliveries(&scope), Ok(root_deliveries(0, 0)));
 }
 
 #[test]

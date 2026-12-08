@@ -41,10 +41,11 @@ struct Operation {
 
 impl Operation {
     // The phase lock serializes the sole settlement on this running token.
-    fn finish(&self, phase: &mut Phase, result: &Arc<ReadResult>, delivered: u64) {
-        self.ledger
-            .confirm(&self.running, delivered)
-            .expect("the operation owns an unsettled read and a checked result");
+    fn finish(&self, phase: &mut Phase, result: &Arc<ReadResult>, delivered: Option<u64>) {
+        match delivered {
+            Some(bytes) => self.ledger.confirm(&self.running, bytes),
+            None => self.ledger.discard(&self.running),
+        }.expect("the operation owns an unsettled read and a checked result");
         *phase = Phase::Finished(Arc::downgrade(result));
     }
 }
@@ -138,6 +139,11 @@ impl SyncReadIssuer {
 
     pub(super) fn revoke(&self) -> Result<(), Error> {
         self.ledger.close(&self.scope).map_err(Error::Quota)
+    }
+
+    /// Read-only delivery totals for the host that owns this scope.
+    pub(super) fn observe_deliveries(&self) -> read_quota::ReadObservation {
+        self.ledger.observe_deliveries(&self.scope).expect("issuer owns its ledger scope")
     }
 
     #[cfg(test)]
@@ -246,7 +252,7 @@ impl ReadCompletion {
         }
 
         if matches!(*phase, Phase::Detached) {
-            self.0.finish(&mut phase, &receipt.result, 0);
+            self.0.finish(&mut phase, &receipt.result, None);
         } else {
             *phase = Phase::Ready(receipt.result.clone());
         }
@@ -263,7 +269,7 @@ impl ReadWaiter {
             Phase::Ready(result) => result.clone(),
             Phase::Detached | Phase::Finished(_) => return Err(Error::WaiterFinished),
         };
-        self.0.finish(&mut phase, &result, result_len(&result));
+        self.0.finish(&mut phase, &result, Some(result_len(&result)));
         Ok(Some(result))
     }
 }
@@ -275,7 +281,7 @@ impl Drop for ReadWaiter {
             Phase::Waiting => *phase = Phase::Detached,
             Phase::Ready(result) => {
                 let result = result.clone();
-                self.0.finish(&mut phase, &result, 0);
+                self.0.finish(&mut phase, &result, None);
             }
             Phase::Detached | Phase::Finished(_) => {}
         }
