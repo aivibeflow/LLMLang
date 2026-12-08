@@ -118,6 +118,8 @@ def make_byte_observer(client, snapshot):
         let second = &b""[..];
         let third = &b""[..];
         let fourth = &b""[..];
+        let fifth = &b""[..];
+        let sixth = &b""[..];
     """, 1)
     body = body.replace(anchor, """
         let mut stdout = match stdlib::io::stdout() {
@@ -515,6 +517,7 @@ def check_selected_binding(artifact, client, snapshot, package, work):
     run_case(artifact, "resolve named Linux binding", b"", 0, expected, args=args)
     run_case(artifact, "resolve with requested pins", b"", 0, expected,
              args=(*args, binding["implHash"], contract))
+    check_selected_fields(artifact, package, name, binding["implHash"], contract, work)
     run_case(artifact, "wrong requested implementation pin", b"", 1,
              args=(*args, "0" * 64, contract))
     run_case(artifact, "wrong requested contract pin", b"", 1,
@@ -571,6 +574,59 @@ def check_selected_binding(artifact, client, snapshot, package, work):
     replace_table(modified, "functions", remaining)
     run_case(artifact, "missing selected implementation with an agreeing index", b"", 1, args=modified_args)
     run_case(artifact, "function table control without selection", b"", 0, args=("package", modified))
+
+
+def check_selected_fields(artifact, package, name, implementation, contract, work):
+    metadata = json.loads((package / "package.json").read_bytes())
+    functions = json.loads((package / "functions.json").read_bytes())
+    signatures = json.loads((package / "function_signatures.json").read_bytes())
+    function, = (row for row in functions if row["implHash"] == implementation)
+    signature_pin = function["functionSignatureHash"]
+    signature, = (row for row in signatures if row["functionSignatureHash"] == signature_pin)
+    function_values = tuple(function[field].encode("utf-8") for field in TYPED_FIELDS["functions"])
+    signature_values = tuple(signature[field].encode("utf-8") for field in TYPED_FIELDS["function_signatures"])
+    expected = field_bytes((*function_values, *signature_values))
+    pins = (name, metadata["snapshot_id"], implementation, contract, signature_pin)
+    args = ("selected-fields", package, *pins)
+    run_case(artifact, "export exact selected fields", b"", 0, expected, args=args)
+    for position, invalid in enumerate((name.rsplit(".", 1)[0] + ".missing", *("0" * 64,) * 4)):
+        bad = (*pins[:position], invalid, *pins[position + 1:])
+        run_case(artifact, f"wrong selected-fields argument {position}", b"", 1,
+                 args=("selected-fields", package, *bad))
+    run_case(artifact, "missing signature argument", b"", 1, args=args[:-1])
+    run_case(artifact, "extra selected-fields argument", b"", 1, args=(*args, signature_pin))
+
+    modified = work / (metadata["name"] + "-export")
+    shutil.copytree(package, modified)
+    modified_args = ("selected-fields", modified, *pins)
+    dump = modified / "functions.dump"
+    records = frames(dump.read_bytes())
+    selected = sorted(row["implHash"] for row in functions).index(implementation)
+    changed_values = (function_values[0], function_values[1] + b"\n", *function_values[2:])
+    raw = b"".join(protobuf_field(tag, value)
+                   for tag, value in zip((2, 4, 5, 6, 7, 8), changed_values, strict=True))
+    changed = records.copy()
+    changed[selected] = typed_dump(raw, "functions", changed_values)[len(MAGIC):]
+    replace_table(modified, "functions", changed)
+    run_case(artifact, "changed function passes its frame hash and index", b"", 0,
+             args=("package", modified))
+    run_case(artifact, "changed selected function fails the snapshot", b"", 1, args=modified_args)
+    replace_table(modified, "functions", records)
+
+    dump = modified / "function_signatures.dump"
+    records = frames(dump.read_bytes())
+    selected = sorted(row["functionSignatureHash"] for row in signatures).index(signature_pin)
+    replace_table(modified, "function_signatures", [record for i, record in enumerate(records) if i != selected])
+    run_case(artifact, "absent selected signature", b"", 1, args=modified_args)
+    replace_table(modified, "function_signatures", records)
+
+    # A late failure must not leak either buffered row.
+    dump = modified / "versions.dump"
+    original = dump.read_bytes()
+    dump.write_bytes(original[:-1])
+    run_case(artifact, "truncated version frame after selected rows", b"", 1, args=modified_args)
+    dump.unlink()
+    run_case(artifact, "missing version table after selected rows", b"", 1, args=modified_args)
 
 
 def logical_dump_row(row):

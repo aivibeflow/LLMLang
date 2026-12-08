@@ -164,6 +164,25 @@ proof replay, signature grammar checks, and implementation identity checks
 remain separate. Compiling the kernel's own source also requires lowering
 its calls, branches, loops, byte buffers, and I/O.
 
+## Selected function and signature fields
+
+```sh
+reader selected-fields PACKAGE INTERFACE SNAPSHOT IMPLEMENTATION CONTRACT SIGNATURE
+```
+
+This mode checks the requested local snapshot and singleton Linux x86-64
+binding in one indexed scan. It matches the requested implementation and
+required contract, takes the signature hash from that function row, and
+checks it against the requested signature and the checked signature table.
+
+Success writes the six typed function fields followed by the two typed
+signature fields, in the wire field order above. Each field has a
+four-byte little-endian unsigned length followed by its original bytes.
+The reader buffers both rows until every snapshot and binding check passes.
+A rejected request exits 1 with empty stdout and stderr. A stdout write
+error exits 2. Dependency admission remains the surrounding bundle's
+responsibility.
+
 ## Pinned kernel dependency catalog
 
 ```sh
