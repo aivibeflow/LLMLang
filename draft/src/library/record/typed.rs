@@ -453,6 +453,11 @@ pub enum SchedulingExclusionCheck {
 }
 
 impl SchedulingEffectEvidence {
+    pub(crate) const UNRESOLVED: Self = Self {
+        known_may_mask: 0,
+        unknown_mask: KNOWN_SCHEDULING_EFFECTS,
+    };
+
     /// Build evidence from known possible effects and unresolved effects.
     pub fn from_masks(known_may_mask: u32, unknown_mask: u32) -> Result<Self> {
         Self { known_may_mask, unknown_mask }.normalized()

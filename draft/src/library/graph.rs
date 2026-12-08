@@ -1,3 +1,5 @@
+pub mod scheduling;
+
 use super::{
     content_hash, invalid, open_dump, read_frame, read_index, read_manifest, Manifest, Package,
     Result, HEADER, MAGIC, TABLES,
