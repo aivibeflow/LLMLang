@@ -33,7 +33,7 @@ from decimal_target import check_decimal
 from host_threads_target import check_host_threads
 from owned_text_target import check_owned_text
 from owned_utf8_target import check_owned_utf8
-from stdlib_io_fixtures import check_stdio_fixture
+from stdlib_io_fixtures import check_mediated_sync_read, check_stdio_fixture
 from syscall_file_abi_target import check_syscall_file_abi
 from syscalls_package import CLONE_X86_64_VERSION, publish_clone_x86_64
 from errno_message_target import check_errno_message
@@ -1715,6 +1715,10 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
                    check=True, timeout=10)
 
     run_timing.scenario(check_stdio_fixture, executable)
+
+    if package_enums:
+        run_timing.scenario(check_mediated_sync_read, built["artifact"], exports, aliases, work, 0)
+        run_timing.scenario(check_mediated_sync_read, optimized["artifact"], exports, aliases, optimized_work, 3)
 
     # Recompile the same generated source with only the raw syscall boundary
     # replaced to exercise deterministic kernel outcomes.
