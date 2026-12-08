@@ -257,6 +257,22 @@ cargo build --locked --manifest-path draft/build/server/Cargo.toml
 python3 -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server
 ```
 
+Use the focused deployment suite to check the checked-in Balance Transfer
+executable, the managed C driver, and the relocated exact bundle at O0
+and O3. This suite needs Boogie and Z3 for the managed publication checks.
+
+```sh
+python3 -B draft/build/server/tests/native_build_e2e.py \
+  draft/build/server/target/debug/llmlang-server --suite balance-transfer
+```
+
+The suite runs the same argument, output and exit-status cases for each
+deployment. Separate exact publications in the same toolchain must
+reproduce the binary source tables, result type, and proof outcomes.
+Each native build uses its own verified snapshot, which includes the
+receipt timestamps. Build the exact driver bundle itself with the
+[managed driver command](../examples/0010-balance-transfer/README.md#build-a-relocatable-exact-managed-driver).
+
 The test client starts its own MCP server and builds and runs both Hello World
 examples, the calculator, and all five other syscall programs. This workflow uses `rustc` on `PATH`
 or from `RUSTC`. Boogie and Z3 are needed for the scalar workflow

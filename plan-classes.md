@@ -507,6 +507,18 @@ including how the public interface binds to the hosted startup adapter.
 Legacy `set_entry_point` remains outside the exact operation allowlist.
 The existing System V shared library and C driver provide the supported
 path for the exact managed example while those startup rules are pending.
+The [managed driver command](draft/examples/0010-balance-transfer/README.md#build-a-relocatable-exact-managed-driver)
+publishes through one local MCP daemon and reimports only the binary
+package files through another. It links the existing C driver against a
+copied shared library using the executable's relative library path. The
+native fixture moves both files, runs the existing CLI cases at O0 and
+O3, and confirms that missing proof tooling leaves no runnable bundle.
+The native suite's `--suite balance-transfer` route checks the historical
+executable, both managed C driver profiles, and the relocated exact bundles
+against the same CLI cases. Isolated publications must reproduce the
+binary source tables, result-type pin and proof outcomes across
+optimization levels on the same toolchain. Each build retains its
+own verified snapshot and run-specific receipts.
 
 ### C11 acceptance evidence
 

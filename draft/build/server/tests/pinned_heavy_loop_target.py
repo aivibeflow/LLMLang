@@ -13,13 +13,13 @@ from local_tasks_target import bind, function
 from mcp_e2e import apply_request, local, scope, server
 
 
-def author(client, builtin, name, countdown):
+def author(client, builtin, name, loop_body):
     workspace = client.call("create_package", {"name": name, "language_version": EDITION})
     change = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
         {"op": "set_version", "version": "1", "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
-        function("countdown", "() -> I64 effects(suspends)", countdown), *bind("countdown"),
+        function("countdown", "() -> I64 effects(suspends)", loop_body), *bind("countdown"),
         function("peer", "async (control: TaskCancelRef) -> I64", """{
             let completion = match builtin::task_completion(control) {
                 Some(completion) => completion,
@@ -95,6 +95,20 @@ def check_pinned_heavy_loop(executable, root):
         }
         19i64
     }"""
+    count_up = """{
+        let mut counter: U64 = 18_446_744_073_705_551_615u64;
+        while counter < 18_446_744_073_707_551_615u64 {
+            counter = counter + 1u64;
+        }
+        19i64
+    }"""
+    wider_step = """{
+        let mut counter: U64 = 0u64;
+        while counter < 32u64 {
+            counter = counter + 2u64;
+        }
+        19i64
+    }"""
     borrowed = """{
         let mut remaining: U64 = 2_000_000u64;
         let mut value: I64 = 19i64;
@@ -108,8 +122,10 @@ def check_pinned_heavy_loop(executable, root):
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-loop") as client:
         builtin = publish(client.call, pinned_fiber=True)
         admitted = author(client, builtin, "checked_loop", countdown)
+        ascending = author(client, builtin, "ascending_loop", count_up)
+        stride = author(client, builtin, "stride_loop", wider_step)
         rejected = author(client, builtin, "borrowed_loop", borrowed)
-        for snapshot in (builtin, admitted, rejected):
+        for snapshot in (builtin, admitted, ascending, stride, rejected):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
 
@@ -185,6 +201,20 @@ def check_pinned_heavy_loop(executable, root):
                 artifacts.add(selected["artifact"])
                 assert subprocess.run([selected["artifact"]], timeout=10).returncode == status
             assert default_artifact.read_bytes() == default_image
+
+            ascending_args = {**args, "snapshot_id": ascending["snapshot_id"]}
+            ordinary_count_up = client.call("build_package", ascending_args)
+            assert generated_quantum(capture) == []
+            assert subprocess.run([ordinary_count_up["artifact"]], timeout=10).returncode == 1
+            rotating_count_up = client.call("build_package", {
+                **ascending_args, "pinned_heavy_loop": "ascending_loop.countdown",
+            })
+            assert generated_quantum(capture) == [200_000]
+            subprocess.run([rotating_count_up["artifact"]], check=True, timeout=10)
+            refusal = client.call("build_package", {
+                **args, "snapshot_id": stride["snapshot_id"], "pinned_heavy_loop": "stride_loop.countdown",
+            }, succeeds=False)
+            assert "unsupported pinned heavy loop shape" in refusal["message"], refusal
 
             args["snapshot_id"] = rejected["snapshot_id"]
             ordinary = client.call("build_package", args)

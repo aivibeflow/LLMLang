@@ -288,7 +288,7 @@ fn retiring_the_provider_root_refuses_starts_and_keeps_running_receipts() {
     let running = ledger.start(&first).unwrap();
     let held = reserve(&ledger, &child, 2, 2);
 
-    ledger.retire();
+    ledger.retirement(&root).unwrap().retire();
     assert_eq!(ledger.start(&held).unwrap_err(), Error::ClosedScope);
     assert_eq!(
         recorded(&ledger, &child, 3, 0),
@@ -298,6 +298,27 @@ fn retiring_the_provider_root_refuses_starts_and_keeps_running_receipts() {
     ledger.confirm(&running, 2).unwrap();
     usage(&ledger, &child, 0, 2);
     usage(&ledger, &root, 0, 2);
+}
+
+#[test]
+fn retiring_a_subtree_preserves_its_running_hold_against_siblings() {
+    let (ledger, root) = Ledger::new(5);
+    let branch = ledger.child(&root, 5).unwrap();
+    let nested = ledger.child(&branch, 5).unwrap();
+    let sibling = ledger.child(&root, 5).unwrap();
+    let running = ledger.start(&reserve(&ledger, &nested, 1, 3)).unwrap();
+
+    ledger.retirement(&branch).unwrap().retire();
+    assert_eq!(recorded(&ledger, &nested, 2, 1), ReadState::Denied(Denial::ClosedScope));
+    assert_eq!(recorded(&ledger, &sibling, 1, 3), ReadState::Denied(Denial::Capacity));
+    usage(&ledger, &root, 3, 0);
+
+    ledger.confirm(&running, 2).unwrap();
+    let sibling_read = ledger.start(&reserve(&ledger, &sibling, 2, 3)).unwrap();
+    ledger.confirm(&sibling_read, 3).unwrap();
+    usage(&ledger, &branch, 0, 2);
+    usage(&ledger, &sibling, 0, 3);
+    usage(&ledger, &root, 0, 5);
 }
 
 #[test]

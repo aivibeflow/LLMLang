@@ -10,6 +10,18 @@ mod wire {
     include!(concat!(env!("OUT_DIR"), "/llmlang.spg.storage.v7.rs"));
 }
 
+const SCHEDULING_EFFECTS_PROFILE_REQUIRED: &str =
+    "scheduling effects require an adopting repository profile";
+
+pub(crate) fn check_current_contract_rule(kind: Option<&str>, predicate: Option<&Value>) -> Result<()> {
+    if kind == Some("scheduling_effects")
+        || predicate.is_some_and(|value| value.get("scheduling_effects").is_some())
+    {
+        return Err(invalid(SCHEDULING_EFFECTS_PROFILE_REQUIRED));
+    }
+    Ok(())
+}
+
 /// Compute the logical Content Hash independently of the table encoding.
 pub fn content_hash(key: &str, row: &Value) -> Result<String> {
     if key.is_empty() {
@@ -450,6 +462,9 @@ macro_rules! table_records {
                         if table == "functions" {
                             validate_function_storage(profile, row)?;
                         }
+                        if table == "contract_rules" {
+                            check_current_contract_rule(row["kind"].as_str(), fields.get("predicate"))?;
+                        }
                         if key != Self::key(profile, table, row)? {
                             return Err(invalid(format!("{table}: row key does not match primary key columns")));
                         }
@@ -650,6 +665,88 @@ table_records! {
 mod tests {
     use super::*;
     use crate::constant::{self, Declaration};
+
+    #[test]
+    fn staged_scheduling_effect_bound_preserves_zero_and_validates_masks() {
+        use wire::rule_predicate::Kind;
+
+        for mask in 0u32..=31 {
+            let logical = json!({"allowed_mask": mask});
+            let bound = wire::SchedulingEffectBound::read(Some(&logical));
+            if mask & 0b110 == 0b100 {
+                assert!(bound.is_err(), "{mask}");
+                continue;
+            }
+            let predicate = wire::RulePredicate {
+                kind: Some(Kind::SchedulingEffects(bound.unwrap())),
+            };
+            let encoded = predicate.encode_to_vec();
+            assert_eq!(encoded, [0x3a, 0x02, 0x08, mask as u8]);
+            let decoded = wire::RulePredicate::decode(encoded.as_slice()).unwrap();
+            let Some(Kind::SchedulingEffects(bound)) = decoded.kind else { panic!("missing effect arm") };
+            assert_eq!(bound.logical().unwrap(), Some(logical));
+        }
+
+        for malformed in [
+            json!({}), json!({"allowed_mask": null}), json!({"allowed_mask": -1}),
+            json!({"allowed_mask": 32}), json!({"allowed_mask": 1u64 << 32}),
+            json!({"allowed_mask": 0, "extra": true}),
+        ] {
+            assert!(wire::SchedulingEffectBound::read(Some(&malformed)).is_err(), "{malformed}");
+        }
+        let missing = wire::RulePredicate::decode(b"\x3a\x00".as_slice()).unwrap();
+        let Some(Kind::SchedulingEffects(bound)) = missing.kind else { panic!("missing effect arm") };
+        assert!(bound.logical().is_err());
+        assert!(wire::RulePredicate::decode(b"".as_slice()).unwrap().kind.is_none());
+    }
+
+    #[test]
+    fn current_profiles_reject_scheduling_rules_and_keep_legacy_rule_bytes() {
+        use wire::rule_predicate::Kind;
+
+        let contract_hash = "a".repeat(64);
+        let rule_hash = "b".repeat(64);
+        let key = format!("{contract_hash}:{rule_hash}");
+        let legacy = json!({
+            "contract_hash": contract_hash, "rule_hash": rule_hash, "kind": "requires", "predicate": true,
+        });
+        let mut legacy_bytes = vec![0x12, 0x40];
+        legacy_bytes.extend(contract_hash.as_bytes());
+        legacy_bytes.extend([0x1a, 0x40]);
+        legacy_bytes.extend(rule_hash.as_bytes());
+        legacy_bytes.extend(b"\x22\x08requires\x32\x02\x08\x01");
+
+        let mut candidate = legacy.clone();
+        candidate["kind"] = json!("scheduling_effects");
+        candidate["predicate"] = json!({"scheduling_effects": {"allowed_mask": 0}});
+        let wire_candidate = wire::ContractRuleRecord {
+            contract_hash: Some(contract_hash),
+            rule_hash: Some(rule_hash),
+            kind: Some("scheduling_effects".into()),
+            predicate: Some(wire::RulePredicate {
+                kind: Some(Kind::SchedulingEffects(wire::SchedulingEffectBound { allowed_mask: Some(0) })),
+            }),
+            ..Default::default()
+        }.encode_to_vec();
+        for profile in [WireProfile::V15, WireProfile::V16, WireProfile::V17] {
+            let record = TableRecord::new_for(profile, "contract_rules", &key, &legacy).unwrap();
+            assert_eq!(record.encode_to_vec(), legacy_bytes);
+            let (_, decoded_key, decoded) = TableRecord::parse_for(profile, "contract_rules", &legacy_bytes).unwrap();
+            assert_eq!(content_hash(&decoded_key, &decoded).unwrap(),
+                "a82608e3e3e7f68e79d386f404406223dd833e8647f53cc0a8203927bdd3ab22");
+            assert!(TableRecord::new_for(profile, "contract_rules", &key, &candidate).is_err());
+            assert!(TableRecord::parse_for(profile, "contract_rules", &wire_candidate).is_err());
+        }
+
+        let mut package = crate::Package::empty(crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        package.tables.get_mut("contract_rules").unwrap().insert(key, candidate);
+        let rejected = crate::Graph::from_package(&package).unwrap_err();
+        assert!(rejected.to_string().contains(SCHEDULING_EFFECTS_PROFILE_REQUIRED), "{rejected}");
+    }
 
     #[test]
     fn typed_constant_codec_rejects_mismatched_values() {

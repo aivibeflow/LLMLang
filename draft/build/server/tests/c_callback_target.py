@@ -54,6 +54,8 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
             ]), succeeds=False)
             assert diagnostic in error["message"], error
 
+        reject_owned_buffer_signatures(client, workspace_id, archive)
+
         # A C pointer operation keeps the helper on the native source path.
         feedback_body = """{
             let probe: CConstPtr<U8> = c_null();
@@ -86,6 +88,21 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
                     None => false,
                 }
             }"""),
+            ("buffer_byte", "(p: CConstPtr<U8>) -> U8", """{
+                unsafe { *p }
+            }"""),
+            ("visit_buffer", "(callback: CFunction<CMutPtr<U8>,U64,CMutPtr<U8>>, p: CMutPtr<U8>, count: U64) -> CMutPtr<U8>", """{
+                if c_is_null(p) || count == 0u64 { return c_null_mut(); }
+                unsafe {
+                    match c_invoke(callback, p, count) {
+                        Some(result) => {
+                            *p = 90u8;
+                            result
+                        }
+                        None => c_null_mut(),
+                    }
+                }
+            }"""),
             ("read_via", "(callback: CFunction<CConstPtr<I32>,I32>, p: CConstPtr<I32>) -> I32", """{
                 match unsafe { c_invoke(callback, p) } {
                     Some(result) => result,
@@ -108,7 +125,27 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
                 "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
                 "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
             })
-            run_independent_c(root, output)
+            run_independent_c(root, output, optimize)
+
+
+def reject_owned_buffer_signatures(client, workspace_id, archive):
+    foreign = declaration("owned_import", "run_transform", archive)
+    foreign["signature"] = "(value: Allocation<U8>) -> I32"
+    foreign["c_import"].pop("signature")
+    error = client.call("apply_change_set", apply_request(
+        workspace_id, 0, "owned-import", [VERSION, PLAIN, foreign],
+    ), succeeds=False)
+    assert "unsupported C import type" in error["message"] and "Allocation<U8>" in error["message"], error
+
+    for name, signature, body in (
+        ("owned_parameter", "(value: Allocation<U8>) -> I32", "{ 0i32 }"),
+        ("owned_result", "() -> Allocation<U8>", "{ allocation::values(1) }"),
+    ):
+        error = client.call("apply_change_set", apply_request(workspace_id, 0, name, [
+            VERSION, PLAIN, function(name, signature, body), *binding(name, exported=True),
+        ]), succeeds=False)
+        assert "no supported C export representation" in error["message"], error
+        assert "Allocation<U8>" in error["message"], error
 
 
 def check_suspending_callback_rejected(client, updated):
@@ -154,25 +191,57 @@ def check_arity_rejected(client):
     assert rejected["code"] == "BuildFailed" and "mismatched types" in rejected["message"], rejected
 
 
-def run_independent_c(root, output):
+def run_independent_c(root, output, optimize):
     header = Path(output["header"])
     library = Path(output["artifact"])
     text = header.read_text()
     assert text.count("typedef int32_t (*llmlang_c_fn_CFunction_I32_I32_I32_)") == 1
     assert "LLMLang C function pointer ABI mismatch" in text
-    source = root / "callback_consumer.c"
+    level = "O3" if optimize else "O0"
+    source = root / f"callback_consumer_{level}.c"
     source.write_text(f"""
 #include "{header.name}"
 #include "{header.name}"
 #include <assert.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef int32_t (*Transform)(int32_t, int32_t);
 typedef void (*Action)(void);
 typedef int32_t (*Reader)(const int32_t *);
+typedef uint8_t *(*BufferVisitor)(uint8_t *, uint64_t);
 
 static int calls;
+static unsigned buffer_visits;
 static void mark(void) {{ ++calls; }}
 static int32_t get_value(const int32_t *p) {{ return *p; }}
+
+static uint8_t *visit_payload(uint8_t *p, uint64_t count) {{
+    ++buffer_visits;
+    assert(count == 3 && llmlang_c_buffer_byte(p) == 'A');
+    p[count - 1] = '!';
+    return &p[count - 1];
+}}
+
+static void check_c_owned_buffer(void) {{
+    uint8_t *(*visit)(BufferVisitor, uint8_t *, uint64_t) = llmlang_c_visit_buffer;
+    uint8_t *block = malloc(5);
+    assert(block != NULL);
+    memcpy(block, "xABQy", 5);
+    uint8_t *payload = block + 1;
+
+    assert(visit(visit_payload, NULL, 3) == NULL);
+    assert(visit(visit_payload, payload, 0) == NULL);
+    assert(visit(NULL, payload, 3) == NULL);
+    assert(buffer_visits == 0 && memcmp(block, "xABQy", 5) == 0);
+
+    uint8_t *last = visit(visit_payload, payload, 3);
+    assert(last == payload + 2 && buffer_visits == 1);
+    assert(memcmp(block, "xZB!y", 5) == 0);
+    *last = '?';
+    assert(memcmp(block, "xZB?y", 5) == 0);
+    free(block);
+}}
 
 int main(void) {{
     Transform (*pick)(int32_t) = llmlang_c_pick;
@@ -193,9 +262,10 @@ int main(void) {{
     assert(!notify(NULL) && calls == 1);
     assert(read_via(get_value, &state) == 12);
     assert(read_via(NULL, NULL) == -99);
+    check_c_owned_buffer();
 }}
 """)
-    binary = root / "callback_consumer"
-    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", header.parent,
+    binary = root / f"callback_consumer_{level}"
+    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-{level}", "-I", header.parent,
                     source, library, "-o", binary], check=True, timeout=30)
     subprocess.run([binary], check=True, timeout=10)

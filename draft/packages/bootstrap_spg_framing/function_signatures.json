@@ -25,6 +25,7 @@
 {"functionSignatureContent":"(bytes: ByteSlice) -> Usize","functionSignatureHash":"7729c90f32c62f493d570ec8f3d7be8082d391612f045dbd8872b4b568cfde2d"},
 {"functionSignatureContent":"(key: ByteSlice, content: ByteSlice) -> ByteVec","functionSignatureHash":"7a9214ad28f02f8e7d2f3da77fba0c95d50dedc9858b966c4effc5d676307a16"},
 {"functionSignatureContent":"(payload: ByteSlice) -> ByteVec","functionSignatureHash":"8b12af14e1908b047f8fa4fa90c0e38c51a729175fb1d3b3a7f5d9490292bacd"},
+{"functionSignatureContent":"(input: ByteSlice, root: ByteSlice) -> Bool","functionSignatureHash":"8c4f7b2ce5268ea2fdd8711219715224406e338750f6a02a891906c18e9084b1"},
 {"functionSignatureContent":"(key: ByteSlice, material: ByteSlice) -> Bool","functionSignatureHash":"9e80ddf6f2e12b483bf5526d2e39448adee36ebbee0c56c0e73e8e2d45a922b0"},
 {"functionSignatureContent":"(input: ByteSlice, cursor: Usize, tag: U8) -> U64","functionSignatureHash":"a1ca12d69bdc2a4c1b67ea77599b7bc0dae270d66eb2c0f5fb01d4b725edc4c9"},
 {"functionSignatureContent":"(input: ByteSlice, strings: Bool, prefix: ByteSlice) -> ByteVec","functionSignatureHash":"a58b205962cdbd30c58110bf3f3f2a4f0c0c621b390ffe8e745f8182fc70c5c0"},
