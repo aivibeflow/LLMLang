@@ -486,10 +486,15 @@ exit.
 Invariants read `current` state. Transitions read `before` and `after`
 state. The compatibility policy defaults to `static`. The current
 profile type-checks and publishes these declarations. It can prove
-invariants on a synchronous, zero-argument constructor that returns a
-flat record initialized with typed integer or Boolean literals. The
-check uses the actual initial field values. An invalid constructor
-reports those values and the violated rule. The native build verifies
+invariants on a synchronous v15 constructor that returns a flat record.
+Each field is initialized from an integer or Boolean literal, a matching
+scalar parameter, or an immutable local. A local can copy a parameter,
+an earlier local, or a Boolean or explicitly suffixed integer literal.
+The verifier resolves each initializer to its literal or original
+parameter and checks the resulting initial field values. An invalid
+constructor reports the violating state and the exact rule. Mutable
+locals, shadowing, explicit local type annotations, calls, and computed
+expressions are outside this constructor profile. The native build verifies
 the emitted functions again before compiling contracted records.
 A constructor establishes the initial invariants. A transition rule's
 before state is defined for mutation of an initialized receiver.

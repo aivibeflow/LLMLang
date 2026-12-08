@@ -246,11 +246,11 @@ pub(super) fn extract(
         .as_array()
         .expect("canonical parameters");
     match (body.stmts.as_slice(), parameters.as_slice()) {
-        ([Stmt::Expr(Expr::Struct(record), None)], parameters)
+        (statements, parameters)
             if signature["result"]["struct_impl_hash"] == hash
                 && checks.iter().any(|check| check["rule_kind"] == "invariant") =>
         {
-            Ok(construction(record, hash, &declaration, parameters).map(Body::Construction))
+            Ok(construction(statements, hash, &declaration, parameters).map(Body::Construction))
         }
         (statements, [receiver, parameters @ ..])
             if !statements.is_empty()
@@ -703,20 +703,48 @@ fn push_component_paths(
     }
 }
 
+#[derive(Clone)]
+enum InitialValue {
+    Literal(Value),
+    Parameter(String),
+}
+
 fn construction(
-    record: &syn::ExprStruct,
+    statements: &[Stmt],
     hash: &str,
     declaration: &Declaration,
     parameters: &[Value],
 ) -> Option<Value> {
+    let (Stmt::Expr(Expr::Struct(record), None), bindings) = statements.split_last()? else {
+        return None;
+    };
     if record.qself.is_some()
         || record.rest.is_some()
+        || !record.attrs.is_empty()
         || native_record::exact_path(&record.path).as_deref() != Some(hash)
         || record.fields.len() != declaration.fields.len()
     {
         return None;
     }
     let parameters = scalar_parameters(parameters)?;
+    // A local copies a resolved scalar. Keep its original parameter or literal
+    // so the solver checks the constructed state without assuming an entry invariant.
+    let mut locals = BTreeMap::new();
+    for statement in bindings {
+        let Stmt::Local(local) = statement else { return None };
+        let Pat::Ident(binding) = &local.pat else { return None };
+        let initializer = local.init.as_ref()?;
+        let name = binding.ident.to_string();
+        if !local.attrs.is_empty() || !binding.attrs.is_empty()
+            || binding.by_ref.is_some() || binding.mutability.is_some() || binding.subpat.is_some()
+            || initializer.diverge.is_some() || name.starts_with("r#")
+            || parameters.contains_key(name.as_str()) || locals.contains_key(&name)
+        {
+            return None;
+        }
+        let value = construction_value(&initializer.expr, None, &parameters, &locals)?;
+        locals.insert(name, value);
+    }
     let mut fields = BTreeMap::new();
     let mut arguments = BTreeMap::new();
     let mut seen = BTreeSet::new();
@@ -726,16 +754,45 @@ fn construction(
         };
         let name = name.to_string();
         let kind = field_kind(declaration, &name)?;
-        if !seen.insert(name.clone()) {
+        if !field.attrs.is_empty() || !seen.insert(name.clone()) {
             return None;
         }
-        if let Some(value) = literal(kind, &field.expr) {
-            fields.insert(name, value);
-        } else {
-            arguments.insert(name, parameter(&field.expr, kind, &parameters)?);
-        }
+        match construction_value(&field.expr, Some(kind), &parameters, &locals)?.1 {
+            InitialValue::Literal(value) => fields.insert(name, value),
+            InitialValue::Parameter(parameter) => arguments.insert(name, json!(parameter)),
+        };
     }
     Some(json!({"fields": fields, "field_arguments": arguments, "parameters": parameters}))
+}
+
+fn construction_value<'a>(
+    expression: &Expr,
+    expected: Option<&'a str>,
+    parameters: &BTreeMap<&str, &'a str>,
+    locals: &BTreeMap<String, (&'a str, InitialValue)>,
+) -> Option<(&'a str, InitialValue)> {
+    let resolved = match expression {
+        Expr::Path(path) if path.attrs.is_empty() => {
+            let name = scalar_name(expression)?;
+            if let Some(value) = locals.get(&name) {
+                value.clone()
+            } else {
+                (*parameters.get(name.as_str())?, InitialValue::Parameter(name))
+            }
+        }
+        Expr::Paren(group) if group.attrs.is_empty() => {
+            return construction_value(&group.expr, expected, parameters, locals);
+        }
+        Expr::Group(group) if group.attrs.is_empty() => {
+            return construction_value(&group.expr, expected, parameters, locals);
+        }
+        expression if exact_literal(expression) => {
+            let kind = expected.or_else(|| suffixed_literal_kind(expression))?;
+            (kind, InitialValue::Literal(literal(kind, expression)?))
+        }
+        _ => return None,
+    };
+    expected.is_none_or(|kind| kind == resolved.0).then_some(resolved)
 }
 
 struct FieldAlias<'a> {
@@ -1146,11 +1203,6 @@ fn suffixed_literal_kind(expression: &Expr) -> Option<&'static str> {
             .find(|kind| llmlang_spg::scalar_integer_kind(kind) == Some(value.suffix())),
         _ => None,
     }
-}
-
-fn parameter(expression: &Expr, kind: &str, parameters: &BTreeMap<&str, &str>) -> Option<String> {
-    let name = scalar_name(expression)?;
-    (parameters.get(name.as_str()).copied() == Some(kind)).then_some(name)
 }
 
 fn scalar_name(expression: &Expr) -> Option<String> {
