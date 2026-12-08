@@ -25,3 +25,15 @@ git config core.hooksPath .githooks
 ```
 
 The pre-commit hook checks the staged contents of every Markdown file for valid UTF-8 and disallowed control characters. It reports failures and blocks the commit; it does not modify files. CI runs the same checker as a required merge gate.
+
+## Required CI for documentation changes
+
+The required `ci-required` check always reports a result. A pull request
+uses the documentation fast path only if its checked-out merge candidate
+changes the contents of existing regular files in the explicit allowlist:
+the architecture RFC and decision index, numbered ADRs in `draft/adr/`,
+and the four root implementation plans. The fast path checks all tracked
+Markdown for valid UTF-8 text. New, removed, renamed, or mode-changed
+files, edits outside the allowlist, uncertain classification, pushes to
+`main`, and manual runs run the full suites. In particular, package,
+toolchain, workflow, and test fixture edits do not skip regressions.

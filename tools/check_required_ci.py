@@ -38,14 +38,32 @@ def validate(workflow):
     if gate.get('continue-on-error', 'false') != 'false':
         errors.append('ci-required must propagate its failure')
 
-    suites = jobs.keys() - {'ci-required'}
-    if not REQUIRED_SUITES <= suites or set(gate.get('needs', [])) != suites:
-        errors.append('ci-required must depend on all required suites and any newly added jobs')
+    suites = REQUIRED_SUITES | {'scope'}
+    if jobs.keys() - {'ci-required'} != suites or set(gate.get('needs', [])) != suites:
+        errors.append('ci-required must depend on scope and every registered suite')
 
-    for name in sorted(suites):
-        job = jobs[name]
-        if 'if' in job or job.get('continue-on-error', 'false') != 'false':
-            errors.append(f'{name} must run unconditionally and propagate failure')
+    scope = jobs.get('scope', {})
+    if 'if' in scope or scope.get('continue-on-error', 'false') != 'false':
+        errors.append('scope must run unconditionally and propagate failure')
+    if scope.get('outputs', {}).get('mode') != '${{ steps.classify.outputs.mode }}':
+        errors.append('scope must expose the classifier mode')
+
+    steps = scope.get('steps', [])
+    classifier = [step for step in steps if step.get('id') == 'classify']
+    markdown = [step for step in steps if step.get('run') == 'python3 tools/check_markdown_text.py']
+    if (len(classifier) != 1 or 'if' in classifier[0]
+            or classifier[0].get('continue-on-error', 'false') != 'false'):
+        errors.append('scope classification must always run and propagate failure')
+    if (len(markdown) != 1 or markdown[0].get('if') != "steps.classify.outputs.mode == 'docs'"
+            or markdown[0].get('continue-on-error', 'false') != 'false'):
+        errors.append('the documentation path must run and propagate the tracked Markdown check')
+
+    for name in sorted(REQUIRED_SUITES):
+        job = jobs.get(name, {})
+        if (job.get('if') != "needs.scope.outputs.mode == 'full'"
+                or job.get('needs') != 'scope'
+                or job.get('continue-on-error', 'false') != 'false'):
+            errors.append(f'{name} must run in full mode and propagate failure')
 
     return errors
 

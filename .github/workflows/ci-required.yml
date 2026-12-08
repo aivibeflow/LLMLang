@@ -11,31 +11,84 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.classify.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Classify the checked-out merge candidate
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          mode=full
+          # Bootstrap runs and changes to the classifier itself must run full CI.
+          if [[ "$EVENT" == pull_request && "$BASE" =~ ^[0-9a-f]{40}$ ]] &&
+             git show "$BASE:tools/required_ci_scope.py" > "$RUNNER_TEMP/required_ci_scope.py" 2>/dev/null; then
+            mode=$(python3 "$RUNNER_TEMP/required_ci_scope.py" "$EVENT" "$BASE" "$HEAD_SHA")
+          fi
+          case "$mode" in
+            docs|full) printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Invalid CI mode: $mode"; exit 1 ;;
+          esac
+      - name: Check tracked Markdown in the documentation fast path
+        if: steps.classify.outputs.mode == 'docs'
+        run: python3 tools/check_markdown_text.py
+
   llmlang-linux-syscalls:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/llmlang-linux-syscalls.yml
   llmlang-native-concurrency:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/llmlang-native-concurrency.yml
   llmlang-server:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/llmlang-server.yml
   logos-binding:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/logos-binding.yml
   package-identity:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/package-identity.yml
   package-index:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/package-index.yml
   qf-lia-profile:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/qf-lia-profile.yml
   repository-structure:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/repository-structure.yml
   semantic-dependency-index:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/semantic-dependency-index.yml
   toolchain-workspace:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     uses: ./.github/workflows/toolchain-workspace.yml
 
   ci-required:
     name: ci-required
     if: ${{ always() }}
     needs:
+      - scope
       - llmlang-linux-syscalls
       - llmlang-native-concurrency
       - llmlang-server
@@ -48,8 +101,9 @@ jobs:
       - toolchain-workspace
     runs-on: ubuntu-latest
     steps:
-      - name: Require every CI suite to pass
+      - name: Require the CI suites for the selected mode
         env:
+          CI_MODE: ${{ needs.scope.outputs.mode }}
           CI_SUITE_RESULTS: ${{ toJSON(needs) }}
         run: |
           python - <<'PY'
@@ -58,18 +112,23 @@ jobs:
           import sys
 
           suites = json.loads(os.environ["CI_SUITE_RESULTS"])
-          if not suites:
-              sys.exit("No required CI suite results were reported.")
+          scope = suites.pop("scope", {})
+          if scope.get("result") != "success":
+              sys.exit("CI scope classification or Markdown checking did not succeed.")
+          mode = os.environ["CI_MODE"]
+          if mode not in {"docs", "full"} or not suites:
+              sys.exit("Missing CI mode or required suite results.")
+          expected = "skipped" if mode == "docs" else "success"
 
           failures = [
               f"{name}: {suite.get('result', 'missing result')}"
               for name, suite in suites.items()
-              if suite.get("result") != "success"
+              if suite.get("result") != expected
           ]
           if failures:
-              print("Required CI suites did not all succeed:")
+              print(f"Expected every suite to report {expected} in {mode} mode:")
               for failure in failures:
                   print(f" - {failure}")
               sys.exit(1)
-          print("All required CI suites passed.")
+          print(f"Required CI passed in {mode} mode.")
           PY
