@@ -2,18 +2,27 @@ name: LLMLang Linux syscalls
 
 on:
   workflow_call:
+    inputs:
+      use-shared-server:
+        description: Use the binary already built in this workflow run
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  linux-x86-64:
+  build:
+    # Direct dispatch builds the artifact; Required CI builds it once upstream.
+    if: ${{ !inputs.use-shared-server }}
+    uses: ./.github/workflows/llmlang-server-build.yml
+
+  rust:
     runs-on: ubuntu-24.04
     env:
       LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
-    # Allow the native package suite and historical migration checks to finish.
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,16 +43,115 @@ jobs:
         run: rustup toolchain install 1.85.1 --profile minimal
       - name: Test the draft SPG library
         run: python -B draft/build/server/run_timing.py spg-library-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml
-      - name: Test and build the draft server
+      - name: Test the draft server
         run: |
           python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml
-          python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
+      - name: Save native verification timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-native-timings-rust
+          path: draft/build/server/target/timings/*.jsonl
+          overwrite: true
+          if-no-files-found: ignore
+      - name: Save verification cache counters
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-cache-statistics-llmlang-linux-syscalls-rust
+          path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          overwrite: true
+          if-no-files-found: warn
+
+  packages:
+    needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (inputs.use-shared-server && needs.build.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    env:
+      LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Z3
+        run: python -m pip install z3-solver==4.13.3.0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Boogie
+        run: |
+          dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+          echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Install Rust
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Download the server binary built for this commit
+        uses: actions/download-artifact@v4
+        with:
+          name: llmlang-server-ci-binary
+          path: draft/build/server/target/debug
+      - name: Restore executable permission
+        run: chmod +x draft/build/server/target/debug/llmlang-server
       - name: Check contracts against the full Linux syscall catalog
         run: python -B draft/build/server/run_timing.py syscall-coverage -- python -B draft/build/server/tests/syscall_coverage.py
       - name: Run draft native packages through MCP
         run: |
           export RUSTUP_TOOLCHAIN=1.85.1
           python -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages
+      - name: Save native verification timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-native-timings-packages
+          path: draft/build/server/target/timings/*.jsonl
+          overwrite: true
+          if-no-files-found: ignore
+      - name: Save verification cache counters
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-cache-statistics-llmlang-linux-syscalls-packages
+          path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          overwrite: true
+          if-no-files-found: warn
+
+  migrations:
+    needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (inputs.use-shared-server && needs.build.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    env:
+      LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Z3
+        run: python -m pip install z3-solver==4.13.3.0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Boogie
+        run: |
+          dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+          echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Install Rust
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Download the server binary built for this commit
+        uses: actions/download-artifact@v4
+        with:
+          name: llmlang-server-ci-binary
+          path: draft/build/server/target/debug
+      - name: Restore executable permission
+        run: chmod +x draft/build/server/target/debug/llmlang-server
       - uses: actions/checkout@v4
         with:
           ref: cdf4bf06adcc488edbf6a8a3d109a1c01b0f6c37
@@ -100,14 +208,32 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: llmlang-native-timings
+          name: llmlang-native-timings-migrations
           path: draft/build/server/target/timings/*.jsonl
+          overwrite: true
           if-no-files-found: ignore
       - name: Save verification cache counters
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: llmlang-cache-statistics-llmlang-linux-syscalls
+          name: llmlang-cache-statistics-llmlang-linux-syscalls-migrations
           path: ${{ github.workspace }}/ci-cache-stats.jsonl
+          overwrite: true
           if-no-files-found: warn
+
+  require-linux-checks:
+    needs: [rust, packages, migrations]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      RUST_RESULT: ${{ needs.rust.result }}
+      PACKAGE_RESULT: ${{ needs.packages.result }}
+      MIGRATION_RESULT: ${{ needs.migrations.result }}
+    steps:
+      - name: Require all three Linux checks to run and pass
+        run: |
+          printf 'Rust: %s\nNative packages: %s\nMigrations: %s\n' \
+            "$RUST_RESULT" "$PACKAGE_RESULT" "$MIGRATION_RESULT"
+          test "$RUST_RESULT/$PACKAGE_RESULT/$MIGRATION_RESULT" = success/success/success

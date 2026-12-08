@@ -2,6 +2,11 @@ name: LLMLang server
 
 on:
   workflow_call:
+    inputs:
+      use-shared-server:
+        description: Use the binary already built in this workflow run
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
@@ -9,37 +14,13 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Build the shared server binary
-        run: |
-          rustup toolchain install 1.85.1 --profile minimal
-          python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml
-      - name: Save the server binary for this workflow run
-        uses: actions/upload-artifact@v4
-        with:
-          name: llmlang-server-ci-binary
-          path: draft/build/server/target/debug/llmlang-server
-          if-no-files-found: error
-          overwrite: true
-          compression-level: 0
-      - name: Save verification timings
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: llmlang-server-timings-build
-          path: draft/build/server/target/timings/*.jsonl
-          if-no-files-found: ignore
+    # Direct dispatch builds the artifact; Required CI builds it once upstream.
+    if: ${{ !inputs.use-shared-server }}
+    uses: ./.github/workflows/llmlang-server-build.yml
 
   verification:
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (inputs.use-shared-server && needs.build.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
