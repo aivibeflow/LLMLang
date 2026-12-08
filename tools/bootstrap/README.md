@@ -137,3 +137,51 @@ artifact and matching Rust hashes, and the bytes fed to each kernel run
 through its stdin fingerprint. The bounded LS1 instruction set checks
 the kernel's scalar emission. A self-rebuild still requires the compiler
 to translate its own SPG package and dependencies.
+
+## Reproduce the seed-built kernel and reader together
+
+Use Python 3.12+, Git, GNU `readelf`, and the pinned host tools described
+above. This suite archives three exact Git commits from the local checkout.
+It uses canonical SPG packages generated through the repository's MCP
+tooling and the system snapshots from the Stage 0 revision. Working-tree
+contents cannot substitute for those package or seed inputs.
+
+If the commits are missing locally, fetch them before the offline run.
+
+```sh
+git fetch --no-tags origin \
+  364c533136f1a452878f960ae376a8f65f02a316 \
+  d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41 \
+  aae7e37715a2cf23c7a82fc8dbd32a8fa4637448
+```
+
+From the checkout root, pass the prepared offline Cargo home, Rust 1.85.1
+toolchain bin, and the host toolchain manifest's linker and Z3 pins.
+
+```sh
+python3 -B tools/bootstrap_conformance.py --seed-suite . \
+  --toolchain-bin /absolute/path/to/rust-1.85.1/bin \
+  --cargo-home /absolute/path/to/prepared-cargo-home \
+  --linker /absolute/path/to/cc --linker-sha256 "$bootstrap_linker_sha256" \
+  --z3 /absolute/path/to/z3 --z3-sha256 "$bootstrap_z3_sha256" \
+  --output /absolute/path/to/new-seed-suite-run
+```
+
+The driver builds Stage 0 once from locked Cargo sources into a new
+target directory. It disables Cargo compiler wrappers and incremental
+compilation for this run. Stage 0 emits each program twice from its
+pinned bundle. The driver compares both emissions byte for byte and
+links the programs with their respective native runtime flags.
+
+The hosted kernel runs the LS1 fixture suite above. The freestanding
+reader must have no ELF interpreter or shared-library dependency. It
+receives the pinned `stdlib/functions.dump` bytes on stdin, then the
+same bytes with the final byte removed. These runs must return 0 and 1,
+respectively, with empty stdout and stderr.
+
+The run records one `evidence.json` with scope
+`seed-built-kernel-and-reader-conformance`. It records the source commits,
+package and fixture file hashes, tools, commands, stdin fingerprints,
+and both programs' emitted Rust and executable identities. The suite
+qualifies the seed-built kernel and reader. Rebuilding the compiler
+from its own complete SPG sources remains a separate milestone.

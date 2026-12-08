@@ -11,7 +11,10 @@ import re
 import stat
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
+
+from bootstrap import seed_suite
 
 
 RUST_VERSION = "1.85.1"
@@ -191,11 +194,20 @@ class Run:
         self.artifacts[crate] = digest(crate)
         return crate
 
-    def build(self, label: str, rustc: Path, linker: Path, source: Path, output: Path) -> dict:
+    def build(self, label: str, rustc: Path, linker: Path, source: Path, output: Path,
+              *, freestanding: bool = False) -> dict:
         require(not os.path.lexists(output), f"{label}: output already exists: {output}")
+        options = ["--crate-name", "bootstrap_artifact"]
+        if freestanding:
+            options = [
+                "--crate-type", "bin", "--crate-name", "llmlang_native",
+                "-C", "target-cpu=x86-64", "-C", "debuginfo=2",
+                "-C", "panic=abort", "-C", "relocation-model=static",
+                "-C", "link-arg=-nostartfiles", "-C", "link-arg=-static",
+            ]
         self.command(
             label, rustc, "--edition=2021", "--target", TARGET, "-C", f"linker={linker}",
-            "-C", "overflow-checks=yes", "--crate-name", "bootstrap_artifact", source, "-o", output,
+            "-C", "overflow-checks=yes", *options, source, "-o", output,
         )
         artifact = native_artifact(output)
         self.artifacts[output] = artifact["sha256"]
@@ -286,22 +298,37 @@ def check_kernel_cases(run: Run, kernel: Path, cases: list[dict],
     return emissions
 
 
+def build_seed_program(run: Run, seed: Path, bundle: Path, rustc: Path, linker: Path,
+                       name: str, *, freestanding: bool = False) -> tuple[Path, dict]:
+    first = run.root / f"{name}.rs"
+    replay = run.root / f"{name}-reemit.rs"
+    run.emit(f"stage0-emit-{name}", seed, bundle, first)
+    run.emit(f"stage0-reemit-{name}", seed, bundle, replay)
+    emission = check_equal(first, replay)
+    binary = run.root / name
+    artifact = run.build(f"seed-built-{name}-build", rustc, linker, first, binary,
+                         freestanding=freestanding)
+    require(artifact["sha256"] != digest(seed), f"{name} executable matches the Rust seed")
+    return binary, {"artifact": artifact, "built_by": "stage0", "rust_sha256": emission}
+
+
 def check_kernel(run: Run, seed: Path, bundle: Path, cases: list[dict],
                  rustc: Path, linker: Path) -> dict:
-    first = run.root / "kernel.rs"
-    replay = run.root / "kernel-reemit.rs"
-    run.emit("stage0-emit-kernel", seed, bundle, first)
-    run.emit("stage0-reemit-kernel", seed, bundle, replay)
-    emission = check_equal(first, replay)
-    kernel = run.root / "kernel"
-    artifact = run.build("seed-built-kernel-build", rustc, linker, first, kernel)
-    require(artifact["sha256"] != digest(seed), "kernel executable matches the Rust seed")
-    return {
-        "artifact": artifact,
-        "built_by": "stage0",
-        "rust_sha256": emission,
-        "matching_ls1_rust_sha256": check_kernel_cases(run, kernel, cases, rustc, linker),
-    }
+    kernel, record = build_seed_program(run, seed, bundle, rustc, linker, "kernel")
+    record["matching_ls1_rust_sha256"] = check_kernel_cases(run, kernel, cases, rustc, linker)
+    return record
+
+
+def check_reader(run: Run, seed: Path, bundle: Path, canonical: Path, truncated: Path,
+                 rustc: Path, linker: Path, readelf: Path) -> dict:
+    reader, record = build_seed_program(run, seed, bundle, rustc, linker, "reader", freestanding=True)
+    elf = run.command("reader-elf", readelf, "--program-headers", "--dynamic", "--wide", reader)
+    require(not elf.stderr and b"INTERP" not in elf.stdout and b"(NEEDED)" not in elf.stdout,
+            "reader must have no ELF interpreter or shared-library dependencies")
+    for case, stdin, status in (("canonical", canonical, 0), ("truncated", truncated, 1)):
+        result = run.command(f"reader-{case}", reader, stdin_path=stdin, exit_status=status)
+        require(not result.stdout and not result.stderr, f"reader-{case}: unexpected output")
+    return record
 
 
 def bootstrap(args: argparse.Namespace) -> Path:
@@ -317,6 +344,27 @@ def bootstrap(args: argparse.Namespace) -> Path:
                 "Z3 SHA-256 does not match the declared pin")
     cargo_home = args.cargo_home.resolve(strict=True)
     require(cargo_home.is_dir(), f"Cargo home must be a directory: {cargo_home}")
+    output = args.output.resolve()
+    suite = args.seed_suite is not None
+    tool_paths = [rustc, cargo, linker]
+    if z3 is not None:
+        tool_paths.append(z3)
+    if suite:
+        git = executable(Path("/usr/bin/git"))
+        readelf = executable(Path("/usr/bin/readelf"))
+        tool_paths.extend((git, readelf))
+    tools = {str(path): digest(path) for path in tool_paths}
+
+    run = None
+    if suite:
+        repository = args.seed_suite.resolve(strict=True)
+        run = Run(output, cargo_home)
+        sources, kernel_bundle, reader_bundle, dump, truncated = seed_suite.prepare(run, git, repository)
+        args.seed_manifest = sources / seed_suite.SEED_MANIFEST
+        args.seed_bin = "llmlang-stage0"
+        args.additional_source = [sources / path for path in seed_suite.SEED_SOURCES]
+        args.kernel_input = kernel_bundle
+
     manifest = args.seed_manifest.resolve(strict=True)
     require(manifest.name == "Cargo.toml" and manifest.is_file(), "expected a seed Cargo.toml")
     require((manifest.parent / "Cargo.lock").is_file(), "expected Cargo.lock beside the seed manifest")
@@ -338,16 +386,20 @@ def bootstrap(args: argparse.Namespace) -> Path:
         package = args.compiler_input.resolve(strict=True)
         require(package.is_dir(), "compiler input must be an SPG package directory")
         inputs.add(package)
-    output = args.output.resolve()
+    if suite:
+        inputs.update((reader_bundle, truncated, *(
+            sources / seed_suite.PACKAGES / name for name in seed_suite.SNAPSHOTS
+        )))
     require(not any(path == output or path in output.parents for path in inputs),
             "output directory must be outside all inputs")
     fingerprints = {str(path): input_files(path) for path in sorted(inputs)}
-    tool_paths = [rustc, cargo, linker]
-    if z3 is not None:
-        tool_paths.append(z3)
-    tools = {str(path): digest(path) for path in tool_paths}
-
-    run = Run(output, cargo_home)
+    if run is None:
+        run = Run(output, cargo_home)
+    if suite:
+        run.environment.update({
+            "CARGO_INCREMENTAL": "0", "CARGO_PROFILE_DEV_DEBUG": "0",
+            "RUSTC_WRAPPER": "", "RUSTC_WORKSPACE_WRAPPER": "",
+        })
     rust_version = run.command("rustc-version", rustc, "-vV").stdout.decode()
     require(f"release: {RUST_VERSION}" in rust_version.splitlines()
             and f"commit-hash: {RUST_COMMIT}" in rust_version.splitlines()
@@ -385,6 +437,11 @@ def bootstrap(args: argparse.Namespace) -> Path:
     else:
         results["scope"] = "seed-built-kernel-conformance"
         results["kernel"] = check_kernel(run, seed, bundle, cases, rustc, linker)
+        if suite:
+            results["scope"] = "seed-built-kernel-and-reader-conformance"
+            results["source_revisions"] = seed_suite.REVISIONS
+            results["reader"] = check_reader(run, seed, reader_bundle, dump, truncated,
+                                             rustc, linker, readelf)
 
     require(fingerprints == {str(path): input_files(path) for path in sorted(inputs)},
             "bootstrap inputs changed during the run")
@@ -412,13 +469,15 @@ def bootstrap(args: argparse.Namespace) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed-manifest", type=Path, required=True, help="Rust seed Cargo.toml")
+    parser.add_argument("--seed-manifest", type=Path, help="Rust seed Cargo.toml")
     parser.add_argument("--additional-source", type=Path, action="append", default=[],
                         help="record a source file or directory outside the seed crate or SPG packages")
-    parser.add_argument("--seed-bin", required=True, help="Cargo binary target for the seed")
+    parser.add_argument("--seed-bin", help="Cargo binary target for the seed")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--compiler-input", type=Path, help="LLMLang compiler SPG package")
     mode.add_argument("--kernel-input", type=Path, help="verify the seed-built kernel from this SPG bundle")
+    mode.add_argument("--seed-suite", type=Path,
+                      help="run the pinned kernel and reader suite using this local Git repository")
     mode.add_argument("--seed-only", action="store_true", help="run and record Stage 0 conformance only")
     parser.add_argument("--cases", type=Path, help="conformance case manifest")
     parser.add_argument("--toolchain-bin", type=Path, required=True, help="installed Rust 1.85.1 toolchain bin")
@@ -430,19 +489,26 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True, help="fresh artifact directory")
     try:
         args = parser.parse_args()
+        if args.seed_suite is not None:
+            if args.seed_manifest or args.seed_bin or args.additional_source or args.cases:
+                parser.error("--seed-suite selects its own pinned seed sources and cases")
+        elif args.seed_manifest is None or args.seed_bin is None:
+            parser.error("--seed-manifest and --seed-bin are required outside --seed-suite")
         if args.seed_only and args.cases is None:
             parser.error("--seed-only requires --cases for the supported seed profile")
-        if args.kernel_input is not None and args.z3 is None:
-            parser.error("--kernel-input requires --z3 and --z3-sha256")
+        if (args.kernel_input is not None or args.seed_suite is not None) and args.z3 is None:
+            parser.error("kernel conformance requires --z3 and --z3-sha256")
         if (args.z3 is None) != (args.z3_sha256 is None):
             parser.error("--z3 and --z3-sha256 must be supplied together")
         if args.cases is None:
-            args.cases = KERNEL_FIXTURES if args.kernel_input is not None else FIXTURES
+            args.cases = KERNEL_FIXTURES if args.kernel_input or args.seed_suite else FIXTURES
         evidence = bootstrap(args)
-    except (BootstrapError, OSError, ValueError) as exc:
+    except (BootstrapError, OSError, ValueError, tarfile.TarError) as exc:
         print(f"bootstrap failed: {exc}", file=sys.stderr)
         return 1
-    if args.seed_only:
+    if args.seed_suite is not None:
+        scope = "Seed-built kernel and reader conformance"
+    elif args.seed_only:
         scope = "Stage 0 conformance"
     elif args.kernel_input is not None:
         scope = "Seed-built kernel conformance"

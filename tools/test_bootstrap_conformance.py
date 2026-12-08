@@ -132,6 +132,25 @@ class BootstrapControls(unittest.TestCase):
         self.assertIn("Z3 SHA-256 does not match the declared pin", result.stderr)
         self.assertFalse(output.exists())
 
+    def test_reader_with_an_elf_interpreter_is_rejected_before_execution(self):
+        readelf = self.emitter(stdout=b"  INTERP  /lib64/ld-linux-x86-64.so.2\n")
+        with patch.object(driver, "build_seed_program", return_value=(self.root, {})):
+            with self.assertRaisesRegex(driver.BootstrapError, "no ELF interpreter"):
+                driver.check_reader(self.run, self.root, self.root, self.root, self.root,
+                                    self.root, self.root, readelf)
+        self.assertEqual([command["name"] for command in self.run.commands], ["reader-elf"])
+
+    def test_bundle_rejects_package_with_an_unpinned_snapshot(self):
+        sources = self.root / "sources"
+        package = sources / driver.seed_suite.PACKAGES / "bootstrap_scalar"
+        package.mkdir(parents=True)
+        (package / "package.json").write_text(json.dumps({
+            "name": "bootstrap_scalar", "snapshot_id": "0" * 64,
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unexpected SPG package identity"):
+            driver.seed_suite.write_bundle(self.root / "bundle", sources,
+                                           "bootstrap_scalar", driver.seed_suite.HOSTED)
+
     def test_same_stage_file_cannot_pass_by_linking_it(self):
         seed = self.root / "seed"
 
