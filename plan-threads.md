@@ -2,14 +2,14 @@
 
 Implement [ADR-052](draft/adr/052-ownership-and-memory-model.md) and [ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md) in the existing SPG, server, compiler, and package pipeline. The initial native target is Linux x86-64. The final target for this plan includes both stackless tasks and movable stackful fibers on the validated Linux x86-64 configuration. A pinned fiber is an intermediate implementation milestone and a permanent placement option.
 
-ADR-052 is Accepted as the source memory model. ADR-053 remains Proposed. This plan records implementation assignments and sequencing; acceptance of ADR-052 does not close its implementation or conformance gates. [The libc plan](plan-libc.md) owns the wider C ABI and libc work. This plan owns native thread and task storage, synchronization, both coroutine backends, and the executor. The libc plan uses this implementation for its cross-library `errno` gates. See the [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics). A task can be implemented and tested before its release gate if an integration dependency is pending.
+ADR-052 and ADR-053 are Accepted as the source memory and execution models. This plan records implementation assignments and sequencing. Acceptance does not register an adopting edition or close any implementation or conformance gate. [The libc plan](plan-libc.md) owns the wider C ABI and libc work. This plan owns native thread and task storage, synchronization, both coroutine backends, and the executor. The libc plan uses this implementation for its cross-library `errno` gates. See the [ADR acceptance order](draft/ARCHITECTURE-DECISIONS.md#acceptance-order-for-memory-concurrency-and-object-semantics). A task can be implemented and tested before its release gate if an integration dependency is pending.
 
 ## Working agreement
 
 - Keep compiler checks in LLMLang's frontend and typed lowering. Backend rejection provides defense in depth. Implement thread and task lifecycle, scheduling, storage, and synchronization in LLMLang packages using existing types, atomics, and `syscalls` wherever the required checked contracts can be preserved. Use the typed `builtin` boundary for a machine operation that requires new compiler support. Preserve exact implementation and contract evidence. [Primitive admission](draft/adr/034-built-in-function-prefix.md)
 - Version source changes through the existing language components. Preserve ordinary signatures and hashes for earlier editions. Keep source blocks in `functions.canonical_body` and canonical signatures in `function_signatures`. Use existing SPG records and binding target selection. Exercise authoring through MCP, storage through commit and import, and builds through the server.
 - Each assignment includes its tests. Use compile-pass and diagnostic fixtures for type rules, independent witnesses for the memory model, controlled schedules for runtime races, and separately compiled C consumers for the ABI. Acceptance examples run through the production compiler or runtime boundary where the feature is claimed. A native stress run supplements controlled schedules and checks only that its observations are allowed.
-- For each completed assignment, record commands and outcomes, source edition, target, toolchain, and any unchecked cases. Report a mismatch between a proposed rule and implementation as a concrete blocker with a minimized example. Keep scope tied to the named assignment.
+- For each completed assignment, record commands and outcomes, source edition, target, toolchain, and any unchecked cases. Report a mismatch between an accepted rule and implementation as a concrete blocker with a minimized example. Keep scope tied to the named assignment.
 
 ## Work order
 
@@ -163,7 +163,7 @@ The timed and untimed fast waits also observe cancellation before reporting
 readiness. The source fixture requests cancellation during the current
 execution interval after a peer has settled. The waiter exits at its next
 wait, and the peer keeps its original outcome.
-The proposed general wait and result API remains unimplemented; these checks cover the hosted fixture profile.
+The accepted general wait and result API remains unimplemented; these checks cover the hosted fixture profile.
 
 The [scoped movable join fixture](draft/build/server/tests/local_tasks_target.py)
 uses a readiness view and an exclusive child handle. It observes terminal

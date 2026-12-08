@@ -156,6 +156,105 @@ Ownership and callable effects are checked during normal authoring and build val
 
 Version the ownership, effect, and memory semantics through the existing language components. These rules define no SPG table or deployment profile in package source. Version any new canonical annotations with the language component that parses them. Use the ordinary target selection mechanism for machine capabilities.
 
+### Threads, coroutines, and local storage
+
+An OS thread is scheduled by the kernel and owns a native stack and
+thread-local storage (TLS). A stackless task stores its continuation and
+live values in a compiler-generated frame. Calling an `async fn` creates
+a cold, one-shot computation: arguments are evaluated and captures
+moved at construction, but the body starts on the first poll. Nested
+`await` uses the current task identity. A stackful task (fiber) has its own
+nonrelocating stack and can park within a nested LLMLang call chain.
+Both coroutine kinds release the worker when they suspend.
+
+A stackful entry and any callable that can park a fiber have the
+`suspends` effect. The compiler checks it through calls, including
+indirect calls and interface bindings. A public callable exposes it in
+its canonical signature, for example `(input: I64) -> I64 effects(suspends)`.
+The stackless counterpart is `async (input: I64) -> I64`. Both shapes are
+edition-gated and contribute to existing signature and implementation
+identity, without a new package schema. A stackless task can submit or
+await a fiber but cannot directly call a stackful-suspending operation.
+A fiber can wait for a submitted stackless task. Foreign synchronous
+calls and callbacks cannot cross suspension or a task cancellation exit.
+Blocking foreign work on cooperative workers requires explicit offload
+unless the executor allows blocking.
+
+Executors admit runnable tasks and own scheduling policy. A local
+executor runs on one declared OS thread. A pool schedules eligible
+tasks across its workers. Admission failure creates no task and drops
+the owned submission once. A task scope owns settlement of its children:
+normal exit waits for all admitted children; failing or cancelling
+the parent requests outstanding children to cancel and still waits for
+cleanup. Repeated cancellation cannot interrupt settlement. A child's
+application error does not cancel its siblings. Scope-bound handles
+and borrowed state cannot escape. An unscoped OS-thread handle can be
+dropped to relinquish its result, not to stop the thread; the runtime
+still reclaims it. Shutdown closes admission before draining or
+requesting cancellation and settling work. An executor worker cannot
+block on its own progress.
+
+The wait operations are ordinary functions, with typed profiles for
+their execution context rather than implicit overloads:
+
+| Operation | Observable behavior |
+| --- | --- |
+| `WaitUntilSet` | Read a shareable `Completion` and observe terminal readiness without taking the result or acquiring cancellation authority. |
+| `WaitFor` | Observe readiness and take a unique outcome or obtain a result under its declared shared access mode. The normal coroutine path reschedules by default, even if ready. |
+| `WaitForFast` | Obtain the same result without rescheduling on the ready path. If it suspends, resume on the current executor. It cannot select an explicit destination. |
+| `BlockingWait`, `BlockingGet` | Block an eligible OS-thread caller, observing readiness or obtaining the result, respectively. Neither is available to a coroutine or to a worker needed by the producer. |
+| `take_result` | Under exclusive access, return `Ok(None)` while pending, move a ready outcome once, or report `AlreadyTaken` on a later attempt. Never wait. |
+| `Yield`, `SwitchTo` | Schedule another execution interval or resume on a compatible executor. An ineligible switch leaves the current placement unchanged. Neither guarantees fairness. |
+
+An owned wait requires exclusive access to the result-taking handle;
+a shared result requires stable shared access or explicit copying or
+cloning. With simultaneous observations at wait registration, a
+cancellable wait chooses waiter cancellation before readiness, and
+readiness before an expired monotonic deadline. A synchronous wait
+requires explicit cancellation capability. Neither `TimedOut` nor
+`WaitCancelled` cancels the target or takes its result.
+`Ready(Completed(value))` delivers a task's value, possibly a domain error;
+`Ready(Cancelled)` reports a target that has settled after cancellation.
+`CancelCurrent` explicitly exits the current task at a supported LLMLang
+boundary. Terminal readiness is published with release semantics after
+required cleanup; a successful ready observation or result claim
+acquires it. The memory model's `WaitFor(<future>)` notation describes that
+acquire boundary, not a required result-taking call. The native
+`pthread_join` adapter retains POSIX semantics.
+
+The scheduler transfers a single execution right between runnable,
+running, parked, cleaning, and terminal states. A wake is a request to
+check readiness, not proof of readiness. Register interest or retain a
+pending wake before releasing the running right. Tie registrations to the
+task and exact wait instance so stale wakes cannot affect a later wait.
+Task identity and owning scope remain stable through execution intervals,
+cleanup, and any allowed migration. Delegated blocking work keeps the
+originating task, scope, and exact invocation identity until settlement,
+not merely until cancellation acknowledgment.
+
+Each task owns stable fiber-local storage (FLS), including stackless
+tasks. TLS belongs to an OS thread. Nested calls and awaits share their
+task's FLS; spawned children have their own. Local access loans cannot
+escape or suspend. The shared libc `errno` accessor selects the active
+task's FLS slot, or the thread's TLS slot outside a task. Cleanup of
+runtime-owned local slots precedes terminal publication. A pinned fiber
+may switch queues on its owning thread; cross-thread transfer requires a
+validated backend, and the compiler must check live state and obligations
+across the suspended call chain. A live foreign frame or thread-affine
+borrow prevents transfer. Linux x86-64 begins with pinned fibers; target
+support and conformance are checked separately.
+
+The compiler checks effects, transfers, and foreign boundaries, lowers
+stackless frames and drop paths, and validates stackful park points.
+The target provides typed entry on a new stack with initialized TLS,
+target TLS access, and ABI-correct stack switching. LLMLang packages
+own lifecycle, scheduling, completion, scopes, synchronization, and
+local storage. The ordinary `main` stays synchronous and can drive
+structured tasks through an explicit runtime entry. It maps their
+outcomes to its own `ExitStatus`. A process case attaches to the selected
+ordinary entry, not to a task; a harness timeout does not request task
+cancellation.
+
 ### Scalar function contracts
 
 Scalar contracts use fixed-width signed and unsigned integers and `Bool` parameters and success
@@ -373,6 +472,269 @@ The existing callable-effects edition `2.5.8.1.1` retains its ordinary synchrono
 | `(x: I32) -> I32` | Retains edition-specific inference, including raw C pointer shapes, `AbiResult`, and unsafe source in the body in the callable-effects edition. |
 
 Earlier editions and selected legacy kernel ABI wrappers retain their existing rules. The optional prefix is part of the existing canonical signature text and hence the legacy signature hash and referencing implementation identity. No stored signature or hash is rewritten. Restore and validate imports under their owning edition. A call or adapter from the adopting edition must preserve the older call requirements and explicitly account for any assumptions it imports. An unqualified legacy signature must not be interpreted as an empty safety contract. Reject the crossing if there is no compatible checked adapter or applicable trusted boundary. Native lowering may use target-language unsafe constructs to implement the boundary independently of LLMLang source spelling.
+
+### Automatic cleanup of owned structures
+
+#### Declaration and binding
+
+Store the optional operation name in `STRUCTURES.canonical_declaration`. The table has primary key `struct_impl_hash: Hash`, required `type_hash: Hash` referencing the structural type, optional `contract_hash: Hash` referencing a structure contract, and required `canonical_declaration` with the following payload. The row and payload contract references must agree.
+
+| Payload field | Type and constraints |
+| --- | --- |
+| `name` | Required qualified identifier selected by the package version's structure binding. |
+| `fields` | Required ordered list of `{name: Identifier, type: TypeDescriptor}`. Member types are supported scalars or exact structure references of the form `{struct_impl_hash: Hash}`. |
+| `parents` | Required ordered list of `{name: Identifier, struct_impl_hash: Hash}`. Each hash resolves to an exact parent. Field and parent names are distinct, and the by-value dependency graph is acyclic. The combined member list is nonempty. |
+| `copy_policy` | Required enum `copyable` or `forbidden`. Copyable records require copyable members. Cleanup requires `forbidden`. |
+| `contract_hash` | Optional exact structure contract reference. |
+| `cleanup` | Optional unqualified identifier naming an associated operation of this structure. MCP `put_structure` accepts the same field. Omit it for structural cleanup alone. |
+| `resource` | Optional object `{field: Identifier, profile: ResourceProfile}`. The identifier names one own field. The profile `linux_file_descriptor` requires an `I32` field, `copy_policy: forbidden`, and `cleanup`. MCP `put_structure` accepts this field. |
+
+For a structure named `pkg.Resource` and `cleanup: "dispose"`, select
+`pkg.Resource.dispose` through the declaring package's ordinary version
+and target binding. The binding selects the exact `ImplHash`. The
+provider is a synchronous, concrete source function defined by the
+declaring package, with one parameter named `self`, an exclusive
+borrow of this exact structure revision, and a `Unit` result.
+Neither the public nor the provided contract may impose an ordinary
+precondition or a `safety_requires` rule. Implicit destruction has
+no additional caller-supplied premises: it supplies an exclusive
+borrow of a fully initialized owner. The provider must establish
+all additional premises of operations in its body, including local
+`unsafe` operations, under the checked edition's rules. Any admitted
+native assumption remains explicit in evidence. A lexical block does
+not supply a proof. A missing or incompatible selected provider prevents
+native lowering. In the adopting edition, an undischarged required
+safety check also blocks publication.
+
+In edition `2.5.8.1.1`, the provider must retain the existing safe-call
+classification; a provider using low-level operations locally can
+declare the legacy `safe` signature where admitted. In an edition that
+adopts contract-based call safety, the signature has no `safe` or
+`unsafe` prefix. The empty caller-obligation rule applies independently
+of how the backend implements the provider.
+
+The name contributes to `StructImplHash`. Structural type and target layout are derived from members and representation requirements. Keeping the implementation hash in the binding allows the provider's signature to pin the structure without a hash cycle. The operation body lives in `FUNCTIONS.canonical_body`.
+
+#### Lifetime and release
+
+A move transfers the cleanup obligation; it does not trigger cleanup
+of the moved-out owner. When destruction of a fully initialized
+owner begins, invoke its selected cleanup operation once with
+exclusive access, then recursively destroy its components. A type
+without an operation still destroys its initialized components.
+
+| Case | Order in the adopting edition |
+| --- | --- |
+| Fully initialized owner | Owner's cleanup operation, if any; then own fields in reverse declaration order; then parent subobjects in reverse parent declaration order. |
+| Construction ends before the complete owner exists | No owner cleanup operation. Destroy only components that finished initialization, in reverse order of completed initialization. |
+
+Parent subobjects initialize in declaration order before own fields
+in declaration order. A failure during nested construction applies
+the same partial-initialization rule inside the failing component
+before the containing construction unwinds. The cleanup order is a
+language rule; it does not depend on target offsets or on the order
+in which the backend drops physical fields. A fully initialized owned
+component recursively follows its own language edition's cleanup
+rules when an admitted compatibility profile composes the editions.
+
+The existing edition `2.5.8.1.1` retains native Rust drop-scope
+behavior for complete owners: the cleanup operation runs first,
+then members are destroyed in layout declaration order, parents
+before fields. Partial construction already cleans only the
+initialized prefix in reverse initialization order. Do not silently
+reinterpret legacy packages, reorder their observable cleanup, or
+rewrite their signatures or identities. An adopting edition must
+select the new cleanup ordering explicitly.
+
+Direct moves of owned fields out of a structure with cleanup remain
+invalid. A caller may use an operation that replaces a field with a
+valid value. Process abort carries no cleanup guarantee.
+
+Automatic cleanup is synchronous and has no ordinary failure result. An explicit consuming operation can report a result and update the owner's state before release. For a Linux descriptor, take the live descriptor, set the record to an empty state, then call close once. The automatic operation sees the empty state and skips release after either explicit outcome. Resource acquisition, ownership checks, and the meaning of the empty state belong to the resource API.
+
+#### Linux file descriptor ownership
+
+The selected `linux_file_descriptor` profile ties the owner to the recorded
+Linux x86-64 `openat`, `fcntl(F_DUPFD_CLOEXEC)`, and `close` boundaries. The native compiler checks the
+selected wrapper implementation and its selected raw syscall primitive
+against the syscall registry. A numeric descriptor in ordinary code is
+copyable. The exact record owns the affine capability and moves it with its
+value. The native representation stores the descriptor in one private
+`I32` field. A hidden constructor and release operation are available only
+to generated code for the declaring package. The other fields are accessible
+inside that package. An arbitrary scalar or C aggregate cannot initialize a
+live owner. The existing C ABI by-value checks exclude noncopyable records.
+
+- `resource::acquire(record::pkg::Resource { ... }, unsafe { syscalls::openat(...) })` supplies all ordinary initializers and omits the resource field. Acquisition also accepts `syscalls::fcntl(fd, 1030u32, 3u64)` in the unsafe block, with a literal descriptor 0, 1, or 2. This fixed command duplicates the descriptor with close-on-exec. The compiler evaluates the other initializers before the syscall. On a nonnegative result, it creates exactly one live owner. A negative result is returned as `Err(I64)`, with no owner.
+- `resource::get(&owner)` borrows the owner and returns a copy of the numeric descriptor. The copy conveys neither ownership nor authority to release the descriptor. Unsafe code that invokes descriptor operations is responsible for preserving the owner's contract.
+- `resource::release(&mut owner, |fd| unsafe { linux::syscalls::close(fd) })` requires exclusive access and the authority of the declaring package. The compiler validates that the closure calls the exact close boundary on its own parameter. It clears the stored ownership state before invoking that call. An already empty owner returns zero and performs no syscall.
+
+The resource profile requires a cleanup body consisting of an unconditional
+`resource::release(self, ...)` statement or an equivalent result-discarding
+`let _` statement. This associated provider is callable only by destruction.
+The explicit consuming release operation can map the raw close result for
+its caller. The empty state prevents its destructor from issuing a second
+close, including when a close reports an error.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Live: Recorded acquisition succeeds
+    [*] --> [*]: Recorded acquisition fails
+    Live --> Live: Move owner or read descriptor
+    Live --> Empty: Take descriptor and attempt recorded close
+    Empty --> [*]: Drop without another close
+```
+
+The check is structural and is part of native lowering. It relies on the
+recorded operating-system semantics, exact call selection, and Rust's
+enforcement of field privacy and moves. The formal verifier does not yet
+prove arbitrary resource predicates, track logical tokens through all
+control-flow and alias paths, or model implicit resource cleanup calls.
+
+## Example
+
+The source implementation of `stdlib.io` uses this canonical Linux declaration. The bound operation is `stdlib.File.dispose` with an explicitly safe `(self: &mut File) -> Unit` signature.
+
+```json
+{
+  "name": "stdlib.File",
+  "fields": [{"name": "fd", "type": "I32"}, {"name": "access", "type": "U8"}],
+  "parents": [],
+  "copy_policy": "forbidden",
+  "cleanup": "dispose",
+  "resource": {"field": "fd", "profile": "linux_file_descriptor"}
+}
+```
+
+### Synchronous structure operations and discovery
+
+The synchronous object profile uses ordinary functions to construct and
+operate on structures. Construction initializes parents in their declared
+order before own fields and does not expose a partially initialized
+instance. A factory establishes every applicable invariant before
+publishing the value. Failure destroys only initialized components in
+reverse completion order. Complete destruction in the adopting edition
+uses the versioned automatic-cleanup rules; legacy editions keep their
+existing behavior.
+
+A parent projection names a distinct subobject even when different
+paths reach parents with the same declaration. Resolve unqualified
+inherited fields only when unambiguous. There is no implicit conversion
+to a parent or inherited dispatch. A borrow of a parent preserves
+applicable enclosing invariants and permissions. Copy policy applies
+recursively to member types; a non-copyable record moves ownership and
+cleanup obligations.
+
+For writes, derive state obligations for every affected structure,
+parent, enclosing component, or managed domain. Check invariants and
+transitions at their declared boundary and before an earlier
+observation when required. An unknown alias or effect cannot justify
+exposing invalid intermediate state. A synchronous managed edit uses
+a private candidate with no shared mutable backing; it publishes one
+checked version at the synchronization boundary or retains the previous
+version. Read and edit views do not escape their scopes. State contracts
+and exact graph references use the existing structure and contract
+projections. General proof coverage is separate from defining these
+rules.
+
+#### Ordinary calls and discovery
+
+The adopting edition uses ordinary function calls only. A structure
+operation is a function that can take a structure by value, by shared
+borrow, or by exclusive borrow in any parameter position. There is no
+distinguished receiver, special `self` parameter, dot-call syntax,
+type-directed method lookup, or bound-method form. Field projection with
+a dot is unchanged. To call a callable stored in a field, select it
+explicitly and use the ordinary call form where the edition supports
+callable values. An ordinary closure can capture a value subject to the
+existing ownership and callable rules; it is not a bound method.
+
+A function can take zero, one, or several structure arguments. For
+example, `do_some(a, b)` preserves the declared argument positions, with
+no preference for either type as a receiver. The compiler checks
+arguments and evaluates them in source order. Qualified names and exact
+implementation pins resolve by the existing function, contract, and
+target binding rules. No result from discovery changes how a call resolves.
+Inheritance supplies no implicit parent conversion or method lookup; pass
+an explicit parent projection when one is required. Derive applicable
+state obligations for every affected argument and place, not only the
+first parameter.
+
+A structure contract's existing `self` role names an instance in its
+state predicate; it is not a function parameter. Automatic cleanup
+continues to use its explicit version and target binding. In the
+adopting edition the chosen ordinary cleanup provider still takes
+exactly one exclusive borrow of the exact owning type and returns
+`Unit`, but its parameter name is not special. This is the adopter-only
+amendment to the cleanup binding's legacy spelling requirement. Preserve
+the old `self`-based checks and exact hashes for legacy packages. This amendment applies only to the adopting edition. The cleanup decision must be integrated before this decision; its legacy parameter spelling is unchanged.
+
+Previously published editions retain their current dot, explicit
+qualified and bound-method behavior, signature forms, and hashes.
+Register a new edition before rejecting those constructs for new
+packages. A qualified function name that includes a structure name can
+remain an ordinary name; it confers no receiver semantics or access
+privilege. Within the adopting edition, dynamic dispatch is outside
+this decision.
+
+#### MCP: find functions by parameter types
+
+Expose a read-only Toolchain query through MCP as
+`find_functions_by_parameter_types`. Its input has required
+`scope` and `parameters` fields and optional `target`, `limit`,
+and `cursor`. Reject unknown fields and malformed descriptors.
+
+| Field | Shape and behavior |
+| --- | --- |
+| `scope` | Exactly `{snapshot_id: String}` or `{workspace_id: String, expected_revision: Revision}` using existing server identifiers. A stale revision fails; the lookup never rewrites the workspace. |
+| `parameters` | An array of selectors `{type: TypeSelector, passing?: "any" \| "value" \| "shared" \| "exclusive"}`. The count is the required arity; `[]` asks for zero-argument functions. The default `passing` is `any`. |
+| `TypeSelector` | Exactly `{descriptor: TypeDescriptor}` using an exact canonical signature type descriptor without an outer parameter borrow, or `{name: QualifiedIdentifier}` for a named type. Resolve a name in the requesting package and its pinned dependency context for the selected target. Reject absence or ambiguity rather than selecting a different revision. |
+| `target` | Optional existing build-target identifier. If omitted, include only target-independent selections; never assume the server host target. |
+| `limit`, `cursor` | Optional page size in 1 through 100 (default 50) and an opaque continuation token. The token binds to the pinned scope, target, normalized selector multiset, and order; reject reuse with a different query or revision. |
+
+Match the **whole parameter list as a multiset**. There must be a
+one-to-one assignment from selectors to parameter positions. Compare
+resolved type descriptors for equality, retaining exact nominal and layout
+pins where they belong to the type. Only the outer parameter passing mode
+is ignored by `any`. No implicit coercion, subtype conversion,
+structural lookalike matching, or generic inference is performed. Return
+only concrete signatures already resolved in scope. For example, a query
+for `A, B` matches `f(A, B)`, `g(B, A)`, and, with the default passing
+mode, `h(&A, &mut B)`. It does not match `k(A, B, C)` or `m(A, A)`.
+Two requested occurrences of `A` require two distinct positions. If
+passing modes make a position match several selectors, test whether a
+complete assignment exists rather than taking the first greedy match.
+
+```json
+{
+  "scope": {"snapshot_id": "<snapshot>"},
+  "parameters": [
+    {"type": {"name": "example.A"}},
+    {"type": {"name": "example.B"}}
+  ]
+}
+```
+
+Search callable functions visible from the chosen scope, including the
+requester's visible local functions and selected public dependency
+interfaces. Do not expose hidden dependency implementations. Use
+existing version, authorization, dependency closure and target selection;
+a candidate need not already be reachable from an entry point.
+Catalog entries with unresolvable signatures are not candidates.
+Return `{matches: Match[], next_cursor?: String}`. Each match contains
+`impl_hash: Hash`, `function_signature_hash: Hash`,
+`function_signature_content: String` in its **original argument order**,
+`package_name: String`, `contract_hash: Hash`, and optionally
+`package_version: String` and `interface_name: String`. For an interface
+match, the contract is its public contract; for a visible local exact
+function it is its provided contract. Keep distinct visible interface
+bindings distinct even when they select the same implementation. Sort
+by package name, version and interface (absence first), then implementation
+and signature hash. Use exact signature enumeration or a rebuildable
+index; there is no new persisted SPG data. A result is a candidate for use,
+not proof that its contracts, effects or argument permissions hold at a
+particular call site. The query does not insert a call, change bindings,
+or trigger specialization.
 
 ### Binary floating-point types
 
@@ -2380,11 +2742,12 @@ and C ABI and `errno` compatibility for `libm`.
 Open work for `F80` includes other targets, raw bit interfaces, and
 verification of the explicit runtime conversion's `Option` result.
 
-The general concurrent execution model remains open. The proposed memory
-model uses affine ownership, shared and exclusive borrows, structural `Send`
-and `Sync`, and explicit atomic ordering and fences. Safe shared mutation
-requires synchronization. Concurrent proofs and target lowering need evidence
-for publication, coherence, and the exact synchronization operations.
+The shared-memory and concurrent execution models are specified.
+Edition registration, general implementation of the wait and result API,
+and target conformance remain open. Concurrency proofs and target lowering
+need evidence for publication, coherence, and exact synchronization
+operations. The hosted profiles below do not establish conformance of the
+full runtime or validate cross-thread transfer of native fiber stacks.
 
 The hosted Linux x86-64 implementation supports bounded profiles for OS
 threads and TLS, `pthread_create` and `pthread_join` adapters, and local
@@ -2397,62 +2760,22 @@ acceptance checks.
 [Stackless tasks](build/server/README.md#local-executor-for-stackless-tasks) ·
 [Stackful tasks](build/server/README.md#pinned-stackful-tasks)
 
-The proposed runtime uses OS threads and a shared executor interface for
-stackless computations and stackful fibers. It separates wait readiness,
-cancellation requests, and terminal settlement. The proposed ordinary
-functions use `WaitUntilSet` for readiness without taking the outcome,
-`WaitFor` for waiting and obtaining the permitted result, and
-`WaitForFast` for the ready path without rescheduling. `take_result`
-claims a unique result once without waiting. `BlockingWait` and
-`BlockingGet` are explicit, restricted to eligible OS-thread contexts;
-coroutine waits suspend instead of blocking their worker. A timeout or
-cancelled waiter leaves the target and its result untouched. When
-observed together, waiter cancellation takes precedence over readiness,
-which takes precedence over timeout. A cancelled target that has
-finished cleanup is ready. Scope settlement cannot be interrupted by
-subsequent cancellation. `Yield` schedules a new interval and
-`SwitchTo` requires eligible placement before resuming on the target
-executor. These API names do not change the accepted memory guarantee
-for observing terminal completion. Independent I/O requests demonstrate
-three execution paths: OS threads can block explicitly, stackless tasks
-release the worker at `await`, and stackful fibers park a nested call
-chain without blocking the worker. Distinguish launch and wait failures
-from application errors and, for tasks, from terminal cancellation.
-OS threads own TLS.
-Each task owns stable FLS across suspension and any permitted migration.
-The libc accessor selects task FLS inside a task and thread TLS otherwise.
-The proposed package implementations own thread and task lifecycles,
-join, synchronization, scheduling, and TLS and FLS values. The target
-boundary supplies typed operations for entering a new stack with TLS,
-accessing target TLS, and switching stackful contexts.
-A pinned stackful task stays on its owning thread. Stack transfer requires
-separately validated backend and live-state support. Live C frames cannot
-cross suspension. Review the memory model before accepting the general
-runtime and object model. Synchronous structure work can proceed independently
-of coroutine implementation. Suspension integration depends on the task and
-effect rules. Ordinary `main` remains
-synchronous. It can drive tasks through an explicit runtime call.
-Process cases retain their selected-entry attachment and observe
-process results independently of task cancellation and formal proof.
-The proposed runtime preserves task and scope identity across execution
-intervals, cleanup, and worker migration. Delegated work preserves the
-originating context and an exact invocation identity until terminal
-settlement. Resource policies and enforcement remain open.
-
 A structure state contract defines admissible states and permitted transitions.
 Function contracts define the behavior of ordinary functions and methods.
 Verify both sets of obligations for affected instances at the applicable
 check boundaries. Composition and parent subobjects preserve the applicable
 state guarantees. The hosted profile implements bounded examples of checked
 construction, parent writes and managed-region publication. The general
-object model still requires decisions on method syntax, tracking effects and
+object model still requires decisions on tracking effects and
 aliases across calls and suspension, and proof support for implicit cleanup.
 
-The native build for edition `2.5.8.1.1` supports an optional `cleanup` in the canonical structure declaration payload and in MCP `put_structure`. The payload contains the qualified `name`, ordered `fields` entries with `name` and `type`, ordered `parents` entries with `name` and exact `struct_impl_hash`, required `copy_policy`, and optional `contract_hash`, `cleanup`, and `resource`. The cleanup value is an unqualified operation identifier and requires `copy_policy: forbidden`. Its presence affects `StructImplHash` and leaves the structural type and layout unchanged. The declaring package's version and target binding select the associated function. Lowering requires a locally defined, safe, synchronous, concrete source provider with one exclusive `self` for the exact revision and result `Unit`. Neither the public nor the provided function contract may impose a precondition. A missing or incompatible selected provider prevents lowering a reachable record.
+The adopting object edition and parameter-type discovery are specified.
+Edition registration, tool implementation, general interprocedural
+state proofs, and conformance validation remain open. Coroutine-specific
+observation and suspension rules are outside the accepted synchronous
+object profile.
 
-Destroying a fully initialized owner calls this operation before structural field cleanup. Moving the value transfers the cleanup obligation. Automatic cleanup has no ordinary failure result. An explicit consuming release can report a result and leave its resource in an inert state so the automatic operation skips release. Native lowering uses Rust drop scopes and field destruction in layout declaration order. Abort carries no cleanup guarantee. Required behavioral or state proof checking reports unsupported when the relevant scope contains automatic structure cleanup.
-
-The same native edition implements a bounded resource ownership contract. An optional `resource` declaration payload field is an object containing exactly `field: Identifier` and `profile: ResourceProfile`. It extends the existing structure identity and leaves the structural type and target layout unchanged. The implemented profile is `linux_file_descriptor`. It requires an own `I32` field, forbidden copying, and cleanup. The compiler checks that direct `resource::acquire` and `resource::release` forms select the recorded Linux x86-64 syscall implementation and raw primitive. Acquisition accepts `openat` or the exact `fcntl` command `F_DUPFD_CLOEXEC` applied to descriptor 0, 1, or 2 with a minimum result descriptor of 3. Release accepts `close`. Acquisition evaluates other member initializers before the call and creates one owner only on success. Release requires exclusive access, moves the descriptor to the close attempt, and clears the owner's state before any returned outcome. The resource profile reserves initialization and replacement of the owned field for its checked operations. Only the declaring package can acquire or release through these forms. `resource::get` returns the number through a borrow and preserves ownership. The resource profile requires its implicit cleanup provider to release unconditionally and excludes that provider from ordinary calls and exports. General formal reasoning about resource contracts and effects remains open.
+The adopting cleanup edition still requires registration, backend lowering for reverse order on complete owners, and verification of implicit cleanup and its local safety obligations. The implemented descriptor profile does not establish general resource authority or cleanup conformance.
 
 The contract-based callable-safety design is specified, but the current edition still implements the legacy signature policy. Edition and repository profile registration, the compiler implementation, and conformance validation remain open.
 
@@ -2483,7 +2806,7 @@ same name and decoded value produce the same identity. Exact references
 store the resulting hash. UTF-8 constants and their language restrictions
 remain proposed and require a compatible language and repository profile.
 
-Resource accounting remains open. The proposed runtime attributes
+Resource accounting remains open. The proposed accounting model attributes
 typed metrics to an initiating task or an explicit native scope.
 Execution intervals, delegated work and terminal receipts feed
 self and subtree observations. Metrics retain units, coverage and
@@ -2542,8 +2865,8 @@ integration targets mediated logical read bytes.
 - [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
 - [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch (proposed)](adr/051-verify-sse-intrinsics.md)
 - [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md)
-- [ADR-053 — Define threads, coroutines, and local storage (proposed)](adr/053-threads-coroutines-and-local-storage.md)
-- [ADR-054 — Define structure operations and object behavior (proposed)](adr/054-structure-operations-and-object-behavior.md)
+- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md)
+- [ADR-054 — Define structure operations and object behavior (accepted synchronous profile)](adr/054-structure-operations-and-object-behavior.md)
 - [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification (proposed)](adr/055-neon-sve-amx-sme-vnni.md)
 - [ADR-056 — Account for resources across task scopes (proposed)](adr/056-resource-accounting-and-attribution.md)
 - [ADR-057 — Enforce hierarchical resource limits and policies (proposed)](adr/057-resource-limits-and-policy.md)
@@ -2552,7 +2875,7 @@ integration targets mediated logical read bytes.
 - [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
 - [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
 - [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
-- [ADR-063 — Define automatic cleanup for owned structures (proposed)](adr/063-structure-cleanup.md)
+- [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md)
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md)
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
 - [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md)

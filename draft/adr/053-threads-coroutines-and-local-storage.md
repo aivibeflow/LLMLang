@@ -1,6 +1,7 @@
 # ADR-053 — Define threads, coroutines, and local storage
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
 - **Scope** — OS threads, stackless and stackful tasks, executor interfaces, suspension, cancellation, TLS, FLS, and native interoperability
 - **Related decisions** — [Native ABI](019-bidirectional-native-library-abi.md) · [Program entry](032-program-package-main.md) · [Signature storage](033-function-signature-storage.md) · [Process cases](041-entry-point-process-cases.md) · [Language versions](038-composite-language-version.md) · [Primitive contracts](040-native-primitive-contracts.md) · [Ownership and memory model](052-ownership-and-memory-model.md)
@@ -10,9 +11,9 @@
 
 An LLMLang service needs compact asynchronous computations and the ability to wait deep inside an ordinary call chain. A native C caller expects synchronous calls and per-thread `errno`. LLMLang tasks need their own error slots even when multiple tasks share a worker, or the same task resumes on a different worker. One library implementation must serve both LLMLang and its C shared-library ABI.
 
-RT-10 separates continuation semantics from scheduler policy and demonstrates why notification, readiness, cancellation requests, and terminal cleanup need separate states. YTsaurus supplies practical precedent for stackful waits, executor switching, serialized dispatch, and context storage. This proposal supports source ports of those patterns through explicit effects and a library adapter.
+RT-10 separates continuation semantics from scheduler policy and demonstrates why notification, readiness, cancellation requests, and terminal cleanup need separate states. YTsaurus supplies practical precedent for stackful waits, executor switching, serialized dispatch, and context storage. This design supports source ports of those patterns through explicit effects and a library adapter.
 
-## Proposal
+## Decision
 
 ### Execution units and suspension
 
@@ -256,7 +257,7 @@ The server rejects an `async` or `effects(suspends)` implementation
 as the ordinary entry point. Startup does not implicitly create an
 executor or adapt either callable kind to `main`. The direct-entry
 startup mode remains governed by its own ABI and has no process-case
-attachment under this proposal.
+attachment under this decision.
 
 A synchronous `main` can enter an executor through an explicit,
 non-suspending runtime call. That call drives work on the calling thread
@@ -290,7 +291,7 @@ A stackless-only runtime would require suspension-aware lowering through the dee
 
 Given two independent shards, submit one count per shard before waiting for
 either result. Each operation owns its input and returns a count; no worker
-writes to a shared accumulator. The examples below describe the proposed
+writes to a shared accumulator. The examples below describe the accepted
 typed profiles, not final source grammar or runnable fixtures. In particular,
 `move ||`, `&mut`, and the closure notation illustrate owned captures,
 exclusive access, and scope bodies.
