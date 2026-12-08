@@ -36,6 +36,14 @@ include `("x86_64", "")` and `("x86_64", "linux")`. An OS-only Linux
 binding leaves the required architecture unspecified. The Toolchain
 checks both columns during authoring and graph resolution.
 
+For verification of a function body, use a platform-specific fact only
+when it holds on every registered target matching the function's scope.
+An empty scope adds no platform assumptions. A partial scope may suffice
+for a particular fact. An OS-only Linux scope leaves the Linux x86-64
+System V ABI undetermined. A binding may narrow build eligibility and
+determine the context for its own compatibility and provider checks.
+It cannot narrow the function's declared scope for body verification.
+
 At build time, both the binding and the implementation must match
 the requested pair. Among eligible bindings, retain the existing
 binding specificity and ambiguity rules. A required entry point or

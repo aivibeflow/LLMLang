@@ -4,19 +4,23 @@ import os
 import subprocess
 
 from associated_operations_target import EDITION, PLAIN, function, publish_as, version
-from mcp_e2e import apply_request, local, scope, server
+from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 from run_timing import step
 
 
 def check_record_layout_size(executable, root):
-    # The author loop and the build block share the suite catalog. The size-5
-    # author commit is rejected, so only the size-8 run publishes the package
-    # and the versions cannot collide.
     owner = "record_layout_size"
     record = f"{owner}.Padded"
     fields = [{"name": "first", "type": "U8"}, {"name": "second", "type": "U32"}]
     query = f"{{ return size_of::<record::{owner}::Padded>(); }}"
-    for size in (5, 8):
+    cases = [
+        (8, "", "", "UNSUPPORTED"),
+        (8, "", "linux", "UNSUPPORTED"),
+        (8, "x86_64", "", "UNSUPPORTED"),
+        (5, "x86_64", "linux", "REJECTED"),
+        (8, "x86_64", "linux", "VERIFIED"),
+    ]
+    for size, arch, platform, status in cases:
         with server(executable, root) as client:
             workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "record", [
@@ -28,16 +32,40 @@ def check_record_layout_size(executable, root):
                 {"op": "put_contract", "id": "contract", "rules": [
                     {"kind": "ensures", "predicate": f"result == {size}"},
                 ]},
-                function("size", "() -> U64", query, local("contract")),
-                *publish_as("size", contract=local("contract")),
+                {**function("size", "() -> U64", query, local("contract")), "arch": arch, "os": platform},
+                publish_as("size", contract=local("contract"))[0],
+                {**publish_as("size", contract=local("contract"))[1], "arch": arch, "os": platform},
             ]))
             report = client.call("verify_workspace", scope(candidate))["report"]["report"]
-            if size == 5:
-                assert report["status"] == "REJECTED", report
-                client.call("commit_workspace", scope(candidate), succeeds=False)
+            assert report["status"] == status, report
+            if status != "VERIFIED":
+                if status == "UNSUPPORTED":
+                    premise, = report["unsupported"]
+                    assert premise["kind"] == "platform_premise", premise
+                    assert "System V record layout" in premise["reason"], premise
+                refused = client.call("commit_workspace", scope(candidate), succeeds=False)
+                assert refused["code"] == "VerificationFailed", refused
+                assert refused["verification"]["report"]["report"]["status"] == status, refused
             else:
-                assert report["status"] == "VERIFIED", report
                 package = client.call("commit_workspace", scope(candidate))
+    with server(executable, root) as client:
+        for version_name, arch, platform in [("portable-linux", "", "linux"), ("portable-aarch64", "aarch64", "")]:
+            workspace = client.call("create_package", {"name": owner, "language_version": EDITION})
+            interface, binding = publish_as("portable", contract=local("contract"))
+            candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "portable", [
+                version(version_name),
+                {"op": "put_contract", "id": "contract", "rules": [
+                    {"kind": "ensures", "predicate": "result == 8"},
+                ]},
+                {**function("portable", "() -> U64", "{ return 8u64; }", local("contract")),
+                 "arch": arch, "os": platform},
+                interface, {**binding, "arch": arch, "os": platform},
+            ]))
+            report = client.call("verify_workspace", scope(candidate))["report"]["report"]
+            assert report["status"] == "VERIFIED", report
+            if version_name == "portable-aarch64":
+                assert report["reused_obligations"] == 2, report
+            client.call("commit_workspace", scope(candidate))
     with server(executable, root) as client:
         loaded = client.call("import_package", {"path": package["package_path"]})
         build = client.call("build_package", {
@@ -63,3 +91,14 @@ int main(void) { printf("%zu\\n", sizeof(struct Padded)); }
                        check=True, timeout=30)
     with step("scenario", "compare LLMLang and C record sizes"):
         assert subprocess.check_output([program], timeout=10) == subprocess.check_output([c_program], timeout=10)
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as directory:
+        try:
+            check_record_layout_size(sys.argv[1], Path(directory))
+        finally:
+            shutdown_suite_daemons()

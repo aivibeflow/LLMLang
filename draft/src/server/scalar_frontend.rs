@@ -98,6 +98,9 @@ impl<'a> Lowerer<'a, '_> {
         digest.update(serde_json::to_vec(&function)?);
         let hash = format!("sha256:{:x}", digest.finalize());
         function["impl_hash"] = json!(hash);
+        if let Some(premises) = self.functions[pin.0].get("platform_premises") {
+            function["platform_premises"] = premises.clone();
+        }
         self.completed.insert(identity, function);
         self.active.remove(&pin);
         Ok(hash)

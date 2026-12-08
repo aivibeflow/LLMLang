@@ -662,6 +662,7 @@ pub(super) fn lower(
                 functions[name]["params"],
                 functions[name]["result"],
                 functions[name]["body"],
+                functions[name]["platform_premises"],
                 contracts[name],
                 chunks[name].declarations.iter().map(|declaration| declaration.replace(name, "subject"))
                     .collect::<Vec<_>>(),

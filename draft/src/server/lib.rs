@@ -34,6 +34,7 @@ mod native_methods;
 mod obligations;
 mod primitive_contracts;
 mod proof_derivations;
+mod proof_platform;
 mod proof_receipts;
 mod process_contract;
 mod run_timing;
@@ -231,6 +232,7 @@ struct VerificationPlan {
     sequence_checks: Vec<Value>,
     pointer_origin_checks: Vec<Value>,
     no_solver_jobs: bool,
+    platform_premises: Vec<proof_platform::Premise>,
 }
 
 pub struct Server {
@@ -1337,7 +1339,7 @@ impl Server {
         let plan = self.verification_plans.get_or_generate(key, || {
             run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
         })?;
-        self.check_plan(action, &plan)
+        self.check_plan(action, &plan, package)
     }
 
     fn prepare_backend(
@@ -1404,6 +1406,7 @@ impl Server {
         let mut syscalls = syscall_contracts::Boundaries::default();
         let mut syscall_checks = Vec::new();
         let mut no_solver_jobs = false;
+        let mut platform_premises = Vec::new();
         if action == "validate" {
             let current_errno_contracts = pointer_origin::current_errno_contracts(package);
             for (&hash, checks) in &obligations {
@@ -1732,6 +1735,9 @@ impl Server {
                         .map(Vec::as_slice)
                         .unwrap_or_default();
                     if let Some((proof, native_read)) = prefix_proofs.get(hash) {
+                        platform_premises.extend(proof_platform::Premise::from_check(
+                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall,
+                        ));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
                             check["rule_hash"] = rule["rule_hash"].clone();
@@ -1761,8 +1767,16 @@ impl Server {
                     {
                         record_result_jobs.push(job);
                     } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules, &boundaries)? {
+                        if evidence.get("primitive_assumptions").is_some() {
+                            platform_premises.extend(proof_platform::Premise::from_check(
+                                hash, &check, proof_platform::Fact::LinuxX86_64ErrnoStorage,
+                            ));
+                        }
                         pointer_origin_checks.push(evidence);
                     } else if let Some(evidence) = syscalls.check(hash, rules, &check)? {
+                        platform_premises.extend(proof_platform::Premise::from_check(
+                            hash, &check, proof_platform::Fact::LinuxX86_64Syscall,
+                        ));
                         syscall_checks.push(evidence);
                     } else if let Some(job) = catalogs.interfaces.get(hash).and_then(|catalog| {
                         concurrency_verification::job(package, hash, &check, rules, &boundaries, catalog)
@@ -1863,7 +1877,18 @@ impl Server {
                 continue;
             }
             let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
-            view["canonical_body"] = scalar_source::body(package, row)?.into_owned();
+            let (body, premises) = scalar_source::proof_body(package, row)?;
+            view["canonical_body"] = body.into_owned();
+            if !premises.is_empty() {
+                view["platform_premises"] = json!(premises);
+                if action == "verify" {
+                    platform_premises.push(proof_platform::Premise {
+                        implementation: hash.into(),
+                        contract: row["provided_contract_hash"].as_str().expect("provided contract").into(),
+                        fact: proof_platform::Fact::LinuxX86_64RecordLayout,
+                    });
+                }
+            }
             if scalar_source::is_total_source(package, row) {
                 view["scalar_total"] = json!(true);
             }
@@ -1926,11 +1951,21 @@ impl Server {
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
             syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks,
-            pointer_origin_checks, no_solver_jobs,
+            pointer_origin_checks, no_solver_jobs, platform_premises,
         })
     }
 
-    fn check_plan(&self, action: &str, plan: &VerificationPlan) -> Result<Value> {
+    fn check_plan(&self, action: &str, plan: &VerificationPlan, package: &Package) -> Result<Value> {
+        let mut platform_refusals = Vec::new();
+        for premise in &plan.platform_premises {
+            platform_refusals.extend(premise.refusal(package)?);
+        }
+        if !platform_refusals.is_empty() {
+            return Ok(json!({
+                "ok": false, "message": "function scope does not admit a required platform premise",
+                "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": platform_refusals},
+            }));
+        }
         let mut sequence_checks = plan.sequence_checks.clone();
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(
