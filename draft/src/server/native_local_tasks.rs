@@ -553,15 +553,16 @@ mod __llmlang_local_tasks {
         }
 
         fn blocking_receipt(&mut self, task: usize, invocation: u64) -> Poll<Option<BlockingResultI64>> {
-            let blocking = &mut self.slots[task].blocking;
-            let call = blocking.as_mut()
+            let slot = &mut self.slots[task];
+            let call = slot.blocking.as_mut()
                 .filter(|call| call.invocation == invocation)
                 .expect("current blocking invocation");
             let Some(receipt) = call.receipt.take() else {
                 return Poll::Pending;
             };
-            *blocking = None;
-            Poll::Ready(receipt)
+            slot.blocking = None;
+            // Cancellation and receipt delivery are ordered under the same state lock.
+            Poll::Ready(if slot.cancel_requested { None } else { receipt })
         }
 
         fn settle(&mut self, interval: Interval, cpu_ns: Option<u64>) -> BTreeMap<u64, Waker> {
@@ -2243,7 +2244,7 @@ mod __llmlang_local_tasks {
                 {
                     let mut state = queue.state.lock().unwrap();
                     if let Poll::Ready(receipt) = state.blocking_receipt(task, invocation) {
-                        return if state.slots[task].cancel_requested { None } else { receipt };
+                        return receipt;
                     }
                 }
                 // Worker completion wakes the existing scheduler interval.

@@ -1,9 +1,10 @@
 use __llmlang_local_tasks::{
-    current_errno, enter_foreign, task_completion_is_ready, task_fiber_cancel_current,
+    current_errno, enter_foreign, task_cancel, task_cancel_checkpoint, task_cancel_new,
+    task_completion_is_ready, task_fiber_cancel_current, task_run_cancellable_pair_i64,
     task_fiber_offload_with_errno_i64, task_fiber_switch_worker, task_fiber_yield,
     task_offload_with_errno_i64, task_run_cancellable_movable_fiber_i64,
     task_run_movable_fiber_i64, task_run_movable_pair_i64, task_switch_worker, task_yield,
-    BlockingResultI64, MovableFiberCancel, TaskCompletion, TaskPairI64,
+    BlockingResultI64, MovableFiberCancel, TaskCompletion, TaskPairI64, TaskPairOutcomeI64,
 };
 use std::future::{poll_fn, Future};
 use std::io::{Read, Write};
@@ -251,6 +252,55 @@ fn check_discarded_offload_receipt(source: i32, source_slot: u64, drop_after_set
     assert_eq!(observe(87, 0), source_slot);
 }
 
+fn check_cancellation_before_receipt_take(source: i32, source_slot: u64) {
+    let control = task_cancel_new();
+    let peer = task_cancel_new();
+    let outcome = task_run_cancellable_pair_i64(&control, async {
+        assert_eq!(worker_id(), source);
+        set_errno(73);
+        let task_slot = observe(73, 0);
+        assert_ne!(task_slot, 0);
+        assert_ne!(task_slot, source_slot);
+
+        let (reader, mut writer) = UnixStream::pair().unwrap();
+        let descriptor = reader.as_raw_fd();
+        let returned = Arc::new(AtomicBool::new(false));
+        let returned_on_worker = Arc::clone(&returned);
+        let mut offload = Box::pin(task_offload_with_errno_i64(move || {
+            assert_ne!(worker_id(), source);
+            assert_eq!(unsafe { probe_delegated_blocking_read(descriptor) }, 1);
+            returned_on_worker.store(true, Ordering::Release);
+            1i64
+        }, thread_errno_slot));
+        let mut started = false;
+        let receipt = poll_fn(|context| {
+            if !started {
+                started = true;
+                assert!(offload.as_mut().poll(context).is_pending());
+                writer.write_all(b"Q").unwrap();
+                return Poll::Pending;
+            }
+            // Completion dispatched this interval. Request cancellation before
+            // polling the receipt, while the task still owns the running right.
+            assert!(returned.load(Ordering::Acquire));
+            assert!(task_cancel(&control));
+            offload.as_mut().poll(context)
+        }).await;
+        assert!(receipt.is_none(), "cancellation exposed the ready C errno receipt");
+        assert_eq!(observe(73, 0), task_slot);
+        drop(reader);
+        let _ = task_cancel_checkpoint().await;
+        unreachable!("cancellation settles at the checkpoint");
+    }, &peer, async {
+        set_errno(89);
+        assert_ne!(observe(89, 0), source_slot);
+        19
+    });
+    assert_eq!(outcome, Some(TaskPairOutcomeI64 { first: None, second: Some(19) }));
+    assert_eq!(worker_id(), source);
+    assert_eq!(observe(87, 0), source_slot);
+}
+
 fn main() {
     let source = worker_id();
     assert!(source > 0);
@@ -316,4 +366,5 @@ fn main() {
     check_cancellation_during_delegated_read(source, source_slot);
     check_discarded_offload_receipt(source, source_slot, false);
     check_discarded_offload_receipt(source, source_slot, true);
+    check_cancellation_before_receipt_take(source, source_slot);
 }
