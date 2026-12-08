@@ -5,12 +5,19 @@
 pub(super) struct Sources<'a> {
     pub(super) f32: Option<&'a str>,
     pub(super) f64: Option<&'a str>,
+    pub(super) f80: Option<&'a str>,
 }
 
 impl Sources<'_> {
     pub(super) fn raw_wrapper(&self, implementation: &str, body: &str) -> bool {
-        let Self { f32, f64 } = *self;
+        let Self { f32, f64, f80 } = *self;
         let available = match (body, implementation) {
+            (
+                "{ builtin__sqrt_f80(value) }",
+                "5bfdd85241489c7abf4441f1abb86bf357da491f0ec79438bf77eae68e0ace65"
+                | "a98f5c691ff8f2c4c9c1a03b0e7c5e3ee75ba4944334833d6211b5be598f1a31"
+                | "ffa8b81ca63194a865e6ee8e3af190cecffb8c25e48b9b92423fccf35e57be05",
+            ) => f80,
             (
                 "{\n    builtin__sqrt_f32(value)\n}",
                 "525870b94a558279e6dc534ef7c02618b314ffb8aacb09ce9561fcc52c40cd2b"
@@ -34,8 +41,14 @@ impl Sources<'_> {
         if owner != "libm" {
             return None;
         }
-        let Self { f32, f64 } = *self;
+        let Self { f32, f64, f80 } = *self;
         let source = match (body, implementation) {
+            (
+                "{ builtin::sqrt_f80(value) }",
+                "2fe5bdea4acb129bd517eed464ce0fa1c423f6b917a54a406860ee4470497422"
+                | "510fd25d09d0a54192e0e87c4f526597d9af17484d528e3bf494704f492e232b"
+                | "f31917dd7b7fd968004048e8494534771fff0c55e55e99cc7757849108cf265b",
+            ) => f80,
             (
                 "{\n    builtin::sqrt_f32(value)\n}",
                 "011ec237dff2161fabc978f514e99b7a4c9443f84248ed7d8fb53f5bcfe92084"
