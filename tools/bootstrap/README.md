@@ -772,3 +772,58 @@ rejects any MCP build of the validator kernel in this mode. Projection
 of the initial projector modules and runtime launcher still uses the
 offline-linked seed. The two measured passes and final launcher checks
 use the same confinement and fixture parity checks.
+
+### Verify the regenerated command entry and normal launcher
+
+Fetch the published entry compiler at
+`57235debb158ea330da22c98fd000dab9c65963a`. It extends the published
+v17 launcher chain with a v18 seed bundle. Prepare its authenticated
+bundle with the same `bootstrap.native_source_bundle` command as above.
+
+```sh
+git fetch --no-tags origin 57235debb158ea330da22c98fd000dab9c65963a
+```
+
+Pass `--kernel-revision 57235debb158ea330da22c98fd000dab9c65963a` and
+`--kernel-snapshot 905cb366e50d90a924133b7a9da0a4282150ba2082ef124b0a5b1dd29eacba93`.
+Keep the separate authenticated v16 bundle for the archived command entry.
+
+```sh
+PYTHONPATH=tools python3 -B -m bootstrap.native_recursive_entry \
+  --checkout "$PWD" --bundle-receipt "$work/entry-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-entry-proof"
+```
+
+The harness runs the published entry test's build and parity cases. The
+confined reader checks the archived command entry against the v16
+bundle. It checks the normal launcher, shared row projector, call
+projector, and launcher projector against the v18 bundle. These five
+field streams must match the native reference byte for byte.
+
+The missing-main control requires rustc to exit 1 with E0601 and leave
+no executable. Both measured passes regenerate the command main in the
+isolated entry producer. Pass two links the normal launcher emitted by
+pass one. Each pass checks the published source-command and native
+process cases, and compiles and runs the published local-call assertions.
+The seed must be retired before any measured executable runs.
+
+The receipt separates the 18 carried projector modules, the two
+additional entry-producer functions from the seed, the host argument
+transport and stdio archive, and the genuinely regenerated command and
+runtime modules. It records the ELF used by each call independently of
+the Rust source hashes. The scope is
+`isolated-authenticated-recursive-entry`.
+
+When the offline producer admits this bundle, run
+`bootstrap.native_offline_seed` with the v18 bundle and the existing
+`--reuse-stage0-receipt "$work/offline-seed/offline-seed.json"` instead
+of `--cargo-target`. The reuse check compares the exact Rust producer
+source archive, host tools, and executable hash. The producer re-emits
+the v18 Rust twice and verifies the wrong-main-pin refusal. Pass its new
+receipt as `--offline-seed-receipt` to use the offline-linked reference
+kernel. The observer, stdio, and initial seed projections remain
+separately recorded preparation inputs.
