@@ -406,6 +406,21 @@ staging another call inside the delegated closure and rejects a
 separate inline use of a provider that the movable frame can access
 only through this boundary.
 
+The [C function pointer fixture](draft/build/server/tests/shared_errno_target.py)
+asks MCP to admit the synchronous callback wrapper in a checked movable
+fiber before and after `task_fiber_switch_worker`. Both edits fail with
+`movable fiber requires an explicitly movable direct provider`. Inline
+coverage requires a checked provider that can access the active fiber
+slot while invoking the foreign callback synchronously. The current
+scalar errno accessors do not confer that capability.
+
+The same fixture uses `task_fiber_offload_libc_i64` after a successful
+switch. The independently compiled callback observes the blocking
+worker's fallback slot and writes its errno. The receipt carries that
+value while the movable fiber retains its own errno until it explicitly
+applies the receipt. The caller recovers its TLS slot and value. The
+archive, executable, and shared libc run at `O0` and `O3`.
+
 The checked LLMLang fiber also retains the affine descriptor returned by
 `stdlib::io::stdin()` across its worker handoff. Its scoped requester
 observes the generated-libc read blocked in the kernel, records

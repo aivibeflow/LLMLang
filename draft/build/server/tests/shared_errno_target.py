@@ -222,10 +222,15 @@ def check_task_errno_callback(root, client, packages, library, target, environme
     source = Path(__file__).with_name("fixtures") / "fls_errno_function_pointer.c"
     with step("compiler", f"cc-fls-errno-function-pointer-{level}"):
         archive = make_archive(root, name, source.read_text(), f"-{level}")
-    chooser = declaration("find_callback", "find_task_errno_callback", archive)
-    chooser["signature"] = "(unused: I32) -> CFunction<CMutPtr<I32>,I32,I32,I32>"
-    chooser["c_import"].pop("signature")
-    imports = [chooser, *binding("find_callback", target=True)]
+    imports = []
+    for interface, symbol in (
+        ("find_callback", "find_task_errno_callback"),
+        ("find_worker_callback", "find_worker_errno_callback"),
+    ):
+        chooser = declaration(interface, symbol, archive)
+        chooser["signature"] = "(unused: I32) -> CFunction<CMutPtr<I32>,I32,I32,I32>"
+        chooser["c_import"].pop("signature")
+        imports.extend([chooser, *binding(interface, target=True)])
     for interface, symbol in (
         ("worker_id", "task_errno_worker_id"),
         ("host_errno_exchange", "exchange_task_host_errno"),
@@ -303,6 +308,30 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             }
             address as I64
         }""".replace("task_errno_callback::", f"{name}::")),
+        *export("invoke_offloaded", "safe (replacement: I32) -> I64", """{
+            unsafe {
+                let slot = libc::errno_location();
+                let callback = task_errno_callback::find_worker_callback(0i32);
+                match c_invoke(callback, slot, 0i32, replacement) {
+                    Some(worker) if worker > 0i32 && libc::errno_location() == slot
+                        && libc::errno_get() == replacement => worker as I64,
+                    _ => -1i64,
+                }
+            }
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("delegate_callback", "() -> I64 effects(suspends, movable)", """{
+            libc::errno_set(61i32);
+            if !builtin::task_fiber_switch_worker() { return -1i64; }
+            let marker = 137i32;
+            match builtin::task_fiber_offload_libc_i64(move || task_errno_callback::invoke_offloaded(marker)) {
+                Some(receipt) if receipt.value > 0i64 && receipt.errno == 137i32 => {
+                    if libc::errno_get() != 61i32 { return -2i64; }
+                    libc::errno_set(receipt.errno);
+                }
+                _ => return -3i64,
+            }
+            if libc::errno_get() == 137i32 { 1i64 } else { -4i64 }
+        }""".replace("task_errno_callback::", f"{name}::")),
         *export("main", "() -> ExitStatus", """{
             let caller = task_errno_callback::slot_address();
             libc::errno_set(87i32);
@@ -336,11 +365,32 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             }
             if task_errno_callback::worker_id(0i32) != source || task_errno_callback::slot_address() != caller
                 || libc::errno_get() != 99i32 || host_after != 91i32 { return 6; }
+
+            libc::errno_set(103i32);
+            if builtin::task_run_movable_fiber_i64(|| task_errno_callback::delegate_callback()) != Some(1i64) {
+                return 7;
+            }
+            if task_errno_callback::slot_address() != caller || libc::errno_get() != 103i32 { return 8; }
             0
         }""".replace("task_errno_callback::", f"{name}::")),
     ])
     restored = client.call("import_package", {"path": program["package_path"]})
     assert restored["snapshot_id"] == program["snapshot_id"], restored
+    workspace = client.call("open_workspace", {"snapshot_id": program["snapshot_id"]})
+    invoke = f"if !{name}::invoke(61i32, 137i32) {{ return -1i64; }}"
+    switch = "if !builtin::task_fiber_switch_worker() { return -2i64; }"
+    for label, first, second in (("before", invoke, switch), ("after", switch, invoke)):
+        with step("scenario", f"reject-inline-movable-fiber-callback-{label}-{level}"):
+            rejected = client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], workspace["revision"], f"inline-callback-{label}", [
+                    {"op": "put_contract", "id": "plain", "rules": []},
+                    *export("inline_callback", "() -> I64 effects(suspends, movable)",
+                            f"{{ libc::errno_set(61i32); {first} {second} 1i64 }}"),
+                ],
+            ), succeeds=False)
+            assert rejected["code"] == "ValidationFailed", rejected
+            assert "movable fiber requires an explicitly movable direct provider" in rejected["message"], rejected
+
     output = client.call("build_package", {
         **target, "snapshot_id": program["snapshot_id"],
         "native_archives": {file_digest(archive): str(archive)},
