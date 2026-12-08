@@ -757,6 +757,47 @@ fn spg_inspection_tool() -> Value {
     )
 }
 
+fn parameter_discovery_tool() -> Value {
+    let scope = json!({"oneOf": [
+        record(&[("snapshot_id", string())], &[], false),
+        record(&[("workspace_id", string()), ("expected_revision", revision())], &[], false),
+    ]});
+    let kind = json!({"oneOf": [
+        record(&[("descriptor", json!({"type": ["string", "object", "array"]}))], &[], false),
+        record(&[("name", string())], &[], false),
+    ]});
+    let parameter = record(&[
+        ("type", kind),
+        ("passing", json!({"enum": ["any", "value", "shared", "exclusive"], "default": "any"})),
+    ], &["passing"], false);
+    let matched = record(&[
+        ("package_name", string()),
+        ("binding_version", string()),
+        ("interface_name", string()),
+        ("impl_hash", string()),
+        ("function_signature_hash", string()),
+        ("function_signature_content", string()),
+        ("contract_hash", string()),
+    ], &["binding_version", "interface_name"], false);
+    let mut definition = tool(
+        "find_functions_by_parameter_types",
+        "Find visible concrete functions in a pinned snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections.",
+        record(&[
+            ("scope", scope),
+            ("parameters", json!({"type": "array", "items": parameter})),
+            ("target", string()),
+            ("limit", json!({"type": "integer", "minimum": 1, "maximum": 100, "default": 50})),
+            ("cursor", string()),
+        ], &["target", "limit", "cursor"], false),
+        record(&[
+            ("matches", json!({"type": "array", "items": matched})),
+            ("next_cursor", string()),
+        ], &["next_cursor"], false),
+    );
+    definition["annotations"] = json!({"readOnlyHint": true});
+    definition
+}
+
 fn tools() -> Vec<Value> {
     let workspace = || {
         record(
@@ -834,6 +875,7 @@ fn tools() -> Vec<Value> {
             ),
         ),
         spg_inspection_tool(),
+        parameter_discovery_tool(),
         tool(
             "apply_change_set",
             "Validate and apply a batch to an exact workspace revision.",
