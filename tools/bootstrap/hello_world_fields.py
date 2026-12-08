@@ -147,7 +147,7 @@ def build_entry(source, rows):
     return body, table
 
 
-def publish(run, checkout, server_binary, source, body, rows):
+def publish(run, checkout, server_binary, source, body, rows, *, profile=PROFILE):
     sys.path.insert(0, str(checkout / "draft/build/server/tests"))
     from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 
@@ -158,7 +158,7 @@ def publish(run, checkout, server_binary, source, body, rows):
                 for dep in seed_suite.DEPENDENCIES:
                     imports[dep] = client.call("import_package", {"path": str(source / seed_suite.PACKAGES / dep)})
                     require(imports[dep]["snapshot_id"] == seed_suite.SNAPSHOTS[dep], f"{dep}: wrong snapshot")
-                workspace = client.call("create_package", {"name": PROFILE, "language_version": "2.5.8.1.1"})
+                workspace = client.call("create_package", {"name": profile, "language_version": "2.5.8.1.1"})
                 wid = workspace["workspace_id"]
 
                 def apply(label, operations):
@@ -195,7 +195,7 @@ def publish(run, checkout, server_binary, source, body, rows):
                 apply("hello-profile-entry", [
                     {"op": "put_function", "id": "main", "signature": "(args: LaunchArgs) -> ExitStatus",
                      "canonical_body": body, "provided_contract": PLAIN, "arch": "x86_64", "os": "linux"},
-                    {"op": "put_interface", "id": "entry", "name": f"{PROFILE}.main", "public_contract": PLAIN},
+                    {"op": "put_interface", "id": "entry", "name": f"{profile}.main", "public_contract": PLAIN},
                     {"op": "bind", "interface": local("entry"), "implementation": local("main"),
                      "expected_implementation": None, "arch": "x86_64", "os": "linux"},
                 ])
@@ -204,7 +204,7 @@ def publish(run, checkout, server_binary, source, body, rows):
                 for dep in seed_suite.DEPENDENCIES:
                     path = seed_suite.PACKAGES / dep
                     shutil.copytree(source / path, packages / path)
-                shutil.copytree(Path(package["package_path"]), packages / seed_suite.PACKAGES / PROFILE)
+                shutil.copytree(Path(package["package_path"]), packages / seed_suite.PACKAGES / profile)
                 return packages, package["snapshot_id"]
         finally:
             shutdown_suite_daemons()
