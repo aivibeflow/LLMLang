@@ -10,9 +10,70 @@ from mcp_e2e import apply_request, local, published_verification_runs, scope, se
 import run_timing
 
 
+def check_selected_thread_effect(client, builtin):
+    workspace = client.call("create_package", {"name": "thread_summary", "language_version": EDITION})
+    workspace_id = workspace["workspace_id"]
+    plain = local("plain")
+
+    def function(name, signature, body):
+        return {"op": "put_function", "id": name, "signature": signature,
+                "canonical_body": body, "provided_contract": plain}
+
+    def bind(name, provider):
+        return [
+            {"op": "put_interface", "id": f"{name}_api", "name": name, "public_contract": plain},
+            {"op": "bind", "interface": local(f"{name}_api"), "implementation": local(provider),
+             "expected_implementation": None},
+        ]
+
+    edited = client.call("apply_change_set", apply_request(workspace_id, 0, "selected-thread-effect", [
+        {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "put_contract", "id": "plain", "rules": []},
+        function("nonblocking", "() -> I64", """{
+            match builtin::thread_local_with_i64(|| 17i64, |value| *value) {
+                Ok(value) => value,
+                Err(_) => -1i64,
+            }
+        }"""),
+        function("blocking", "() -> I64", """{
+            match builtin::thread_spawn_i64(move || 23i64) {
+                Ok(worker) => match builtin::thread_join_i64(worker) {
+                    Ok(value) => value,
+                    Err(_) => -1i64,
+                },
+                Err(_) => -2i64,
+            }
+        }"""), *bind("host", "blocking"),
+        *bind("selected", "nonblocking"),
+        function("forward", "() -> I64", "{ thread_summary::selected() }"), *bind("forward", "forward"),
+        function("work", "async () -> I64", "{ thread_summary::forward() }"), *bind("work", "work"),
+        function("main", "() -> ExitStatus", """{
+            if thread_summary::host() != 23i64 { return 1; }
+            match builtin::task_run_pair_i64(thread_summary::work(), thread_summary::work()) {
+                Some(pair) if pair.first == 17i64 && pair.second == 17i64 => 0,
+                _ => 2,
+            }
+        }"""), *bind("main", "main"),
+    ]))
+    ids = edited["identities"]
+    rejected = client.call("apply_change_set", apply_request(workspace_id, edited["revision"], "blocking-rebind", [
+        {"op": "bind", "interface": ids["selected_api"], "implementation": ids["blocking"],
+         "expected_implementation": ids["nonblocking"]},
+    ]), succeeds=False)
+    assert "thread_block" in rejected["message"], rejected
+    assert "thread_summary::forward -> thread_summary::selected -> builtin::thread_join_i64" in rejected["message"], rejected
+    assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
+
+    committed = client.call("commit_workspace", scope(edited))
+    artifact = client.call("build_package", {"snapshot_id": committed["snapshot_id"], "target": "linux-x86_64"})
+    subprocess.run([artifact["artifact"]], check=True, timeout=10)
+
+
 def check_host_threads(client, directory, executable):
     directory = Path(directory)
     primitives = publish(client.call, host_threads=True)
+    check_selected_thread_effect(client, primitives)
     workspace = client.call("create_package", {"name": "thread_check", "language_version": EDITION})
     plain = local("plain")
     source = """{
