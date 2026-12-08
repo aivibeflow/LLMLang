@@ -1,9 +1,15 @@
 # Package Manifest and Content Identity — Initial Design
 
-**Status:** Research proposal; not normative  
+**Status:** Distribution-manifest research proposal; the repository-package profile is decided separately
 **Research area:** RT-12 — Libraries, packages, templates, and artifact reuse  
 **Updated:** 2026-11-18  
 **Related:** [Package System](PACKAGE-SYSTEM.md), [Semantic Compilation Cache](../../toolchain-and-collaboration/RT-11/SEMANTIC-COMPILATION-CACHE.md), [Draft Glossary](../../../draft/GLOSSARY.md)
+
+## Accepted decision baseline
+
+[ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) select a separate version manifest and indexed per-table Protobuf dumps for Git repository packages. [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md) defines the repository manifest's `dependencies` as a map from package name to exact published binding version, with no range or fallback lookup. The TOML manifest and Package Content Root Hash below remain a proposed distribution format and identity model; repository SHA-256 spelling does not adopt that proposal.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Purpose and scope
 

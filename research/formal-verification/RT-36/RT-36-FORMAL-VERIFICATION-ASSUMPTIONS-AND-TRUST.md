@@ -1,11 +1,17 @@
 # RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management
 
-**Status:** Research brief and candidate architecture; not adopted language semantics or implemented capability.  
+**Status:** Candidate general trust architecture; scoped native assumptions and verification-run rules are accepted
 **Priority:** P0  
 **Date:** 2026-11-24  
 **Tracking:** [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436)  
 **Baseline:** `789ff65923d55d6ea803f322b0f261010026b477`  
 **Primary:** RT-07/32/33; cross-cutting RT-03/04/05/06/08/09/10/11/12/13/16/18/19/20/23/24/28/34.
+
+## Accepted decision baseline
+
+[ADR-019](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/019-bidirectional-native-library-abi.md) distinguishes native ABI validation from behavioral evidence. [ADR-040](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md) and [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) define reviewed primitive/syscall assumptions in the Linux x86-64 profile; such assumptions do not establish closed provider proofs. [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) binds verification attempts and reuse to exact obligations and relevant context, and keeps caller, provider and refinement evidence distinct. The graph-wide authorization, revocation, and production trust-root policy studied here remains open.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Problem, objective and hypotheses
 

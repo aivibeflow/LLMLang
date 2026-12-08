@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
+The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) records the current decision baseline for this research snapshot and separates adopted rules from outstanding validation.
+
 [Feasibility summary by research direction](research-management/LLMLANG-FEASIBILITY-SUMMARY.md) ([русская версия](research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md)) — achievable scope, excluded guarantees, and evidence links for RT-01–RT-38.
 
 ## Research directory layout

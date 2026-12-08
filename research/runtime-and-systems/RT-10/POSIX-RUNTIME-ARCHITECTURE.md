@@ -1,10 +1,16 @@
 # POSIX for LLMLang: Portable and Native Runtime Architecture
 
-**Status:** Research proposal  
+**Status:** POSIX conformance proposal; first native Linux architecture and synchronous file API are decided
 **Date:** 2026-11-17  
 **Scope:** Standard system library, operating-system boundary, portable bootstrap implementation, native Linux implementation, and formal verification strategy.
 
 > This document records an architectural proposal for discussion. It does not amend or silently establish normative requirements in `LLMLang-CONCEPT.md` or other project specifications.
+
+## Accepted decision baseline
+
+The first native Linux profile is **x86-64**: the [first delivery milestone](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/PLAN.md#L949) names it, [ADR-040](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md) defines its reviewed native-primitive assumptions, and [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) scopes syscall result facts to exact Linux x86-64 wrappers and pinned kernel provenance. [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md) and [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md) keep architecture, OS and binding scope explicit. [ADR-060](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md) adopts the typed `stdlib.io` interface for synchronous regular files and keeps its API distinct from the POSIX descriptor/error surface. The POSIX edition and conformance profile, wider API, and physical AArch64/RV64 validation remain open.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Executive Summary
 
