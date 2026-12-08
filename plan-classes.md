@@ -327,6 +327,17 @@ covers insufficient funds, a credit overflow after earlier staged writes,
 negation overflow, and short-circuit Boolean expressions. It compares all
 published fields after refusal.
 
+The [exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py)
+also reads balances and journal fields as one tuple of copied projections
+from a single v16 publication. On the same handle, a successful transfer
+publishes balances 6 and 7 and the first journal entry. A second edit
+stages both balance writes and a new journal entry. The matching credit
+publishes balances 4 and 9 with the second entry. The mismatched credit
+refuses publication and the next tuple read returns the prior balances
+and journal together. A tuple containing a borrowed field is rejected at
+authoring. The native C client checks both outcomes after fresh import
+at O0 and O3.
+
 ## C08. Implement ordered parent subobjects
 
 **Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields, and observe the reverse order during destruction. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
