@@ -923,3 +923,41 @@ Only `field_end` has identical canonical fields and Rust across the two
 receipts. The guard and lowerer still have Stage 0 provenance in v19.
 The v17 runtime also carries a Stage 0 compiler library. The receipt
 lists its ABI wrappers, host stdio, and the audited runtime tools separately.
+
+### Verify the five portable scanners in v20
+
+Fetch the scan closure at `6c7230836efe64fe04c82072f04636be83942c6d`.
+Use the two-leaf proof's bundle and offline-seed commands with this
+revision and snapshot
+`755e858a96f93ea6d2457b91096e469887d3d8b6dfed1c8f491cb7d20451cd58`.
+Keep the v16 bundle and the successful v19 proof receipt.
+
+```sh
+git fetch --no-tags origin 6c7230836efe64fe04c82072f04636be83942c6d
+
+PYTHONPATH=tools python3 -B -m bootstrap.native_portable_scanners \
+  --checkout "$PWD" --bundle-receipt "$work/scanner-bundle/bundle.json" \
+  --parent-bundle-receipt "$work/validator-bundle/bundle.json" \
+  --offline-seed-receipt "$work/scanner-offline-seed/offline-seed.json" \
+  --prior-net-receipt "$work/isolated-net-proof/evidence.json" \
+  --prior-net-sha256 "$net_receipt_sha256" \
+  --server "$llmlang_server" --rustc "$rust_bin/rustc" --z3 "$bootstrap_z3" \
+  --linker "$bootstrap_linker" --linker-sha256 "$bootstrap_linker_sha256" \
+  --cargo-home "$cargo_home" --bwrap-sha256 "$bwrap_sha256" \
+  --output "$work/isolated-scanner-proof"
+```
+
+The same optional host stdio receipt can supply O3 after its source and
+tool checks pass. The audit verifies `token`, `quoted`, `read_i32`,
+`operator`, and `parse_helper` against their authenticated v19 fields and
+Rust. Both v20 launchers link those five modules from their own producer.
+Each missing module triggers a separate link failure. The seed validator
+mode still admits the first three scanners and refuses the operator and
+helper parser. Both measured passes run the scanner boundary assertions
+and compare the producer, launcher, and scanner-probe Rust and process
+results across O0 and O3.
+
+The receipt accounts for the reduction from 18 to 13 seed-only compiler
+modules. It records host stdio, transport, runtime fixtures, and link
+inputs separately. ELF hashes identify individual builds. Stage 2 still
+requires rebuilding the carried inputs.

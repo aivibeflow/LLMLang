@@ -30,6 +30,10 @@ class NetAcceptance(EntryAcceptance):
     suite_name = "bootstrap_scalar_net_projection_e2e"
     reference_name = "net"
     measure_name = "measure"
+    regenerated = REGENERATED
+    removed_seed_modules = ("emitter_projector",)
+    previous_launcher_count = 18
+    carried_launcher_count = 16
     authenticated_roles = (*AUTHENTICATED, "field_end", "emitter_projector")
 
     @staticmethod
@@ -144,7 +148,7 @@ class NetAcceptance(EntryAcceptance):
             label = f"O{opt}"
             level = receipt["levels"][label]
             first_modules = level["stage0_compiler_owned_outputs"]
-            carried = {name: data for name, data in modules.items() if name not in REGENERATED}
+            carried = {name: data for name, data in modules.items() if name not in self.regenerated}
             field = warmup.pop("field_end")
             field_producer = self.seed_producer(first_modules["field_end"], self.observed["field_end"])
             fingerprints = []
@@ -156,17 +160,21 @@ class NetAcceptance(EntryAcceptance):
                 p_src = b"\n".join([*warmup.values(), field, self.suite.TRANSPORT])
                 p_build, p_calls = self.measured_candidate(p_name, p_src, builds)
                 field_record = producer["compiler_owned_inputs"]["field_end"]
+                require(field_record["origin"] == ("stage0_warmup" if generation == 1 else "producer_pass_1"),
+                        "producer field reader origin differs")
                 self.pin_module(field_record, "field_end", field_producer)
                 for name in warmup:
                     record = producer["compiler_owned_inputs"][name]
                     self.pin_module(record, name, self.seed_producer(record, self.observed[name]))
                 replacements = {}
-                for name, case in REGENERATED.items():
+                for name, case in self.regenerated.items():
                     data, call = self.result_for(p_calls, p_name, case)
                     require(call["stdin_sha256"] == self.observed[name]["fields_sha256"],
                             f"{name}: producer did not consume authenticated fields")
                     self.pin_module(producer["outputs"][name], name, call)
-                    self.pin_module(launcher["compiler_owned_inputs"][name], name, call)
+                    linked = launcher["compiler_owned_inputs"][name]
+                    require(linked["origin"] == f"producer_pass_{generation}", f"{name}: launcher origin differs")
+                    self.pin_module(linked, name, call)
                     replacements[name] = data
                 launch_modules = {**carried, **replacements}
                 for name in carried:
@@ -174,8 +182,9 @@ class NetAcceptance(EntryAcceptance):
                     self.pin_module(record, name, self.seed_producer(record, self.observed[name]))
                 controls = level["negative_link_controls"]
                 if generation == 1:
-                    for name, control in (("command_main", "launcher_without_entry"),
-                                          ("emitter_projector", "launcher_without_emitter_projector")):
+                    omissions = {"command_main": "launcher_without_entry",
+                                 **{name: f"launcher_without_{name}" for name in self.removed_seed_modules}}
+                    for name, control in omissions.items():
                         omitted = {key: data for key, data in launch_modules.items() if key != name}
                         require(controls[control]["rust_sha256"] == sha256(self.assemble_launcher(omitted, projected)),
                                 f"{control}: missing module input differs")
@@ -203,17 +212,21 @@ class NetAcceptance(EntryAcceptance):
                     previous_outputs[name] = call
                 field = replacements["field_end"]
                 _, field_producer = self.result_for(p_calls, p_name, "field_end")
-                fingerprints.append((p_build["rust_sha256"], l_build["rust_sha256"],
+                extra = self.check_pass(step, label, replacements, builds)
+                fingerprints.append((p_build["rust_sha256"], l_build["rust_sha256"], extra,
                                      [request_fingerprint(call) for call in p_calls + l_calls]))
 
-            require(len(fingerprints) == 2 and len(carried) == 16 and len(warmup) == 2,
-                    "expected two generations and 16 + 2 seed-only modules")
+            require(len(fingerprints) == 2 and len(carried) == self.carried_launcher_count and len(warmup) == 2,
+                    "unexpected generation count or seed-only module set")
             require(level["stage0_only_compiler_modules"] == {
-                "before": {"launcher": len(modules) - 1, "producer_only": len(warmup), "total": 20},
-                "after": {"launcher": len(carried), "producer_only": len(warmup), "total": 18},
+                "before": {"launcher": self.previous_launcher_count, "producer_only": len(warmup),
+                           "total": self.previous_launcher_count + len(warmup)},
+                "after": {"launcher": len(carried), "producer_only": len(warmup),
+                          "total": len(carried) + len(warmup)},
             }, "net count differs from actual linked modules")
             require(set(level["negative_link_controls"]) == {
-                "launcher_without_entry", "launcher_without_emitter_projector", "producer_without_field_end",
+                "launcher_without_entry", "producer_without_field_end",
+                *(f"launcher_without_{name}" for name in self.removed_seed_modules),
             }, "missing required link controls")
             level_fingerprints[label] = fingerprints
 
@@ -221,6 +234,9 @@ class NetAcceptance(EntryAcceptance):
                 and level_fingerprints["O0"] == level_fingerprints["O3"],
                 "assembled Rust or measured process results differ across O0/O3")
         receipt["cross_optimization_parity"] = {"assembled_rust": True, "statuses_and_io_bytes": True}
+
+    def check_pass(self, step, label, replacements, builds):
+        return ()
 
     def result_for(self, calls, executable, case):
         matches = [call for call in calls if call["name"] == f"{executable}:{case}"]
