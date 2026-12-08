@@ -1,9 +1,15 @@
 # LLMLang Package System: Static and Dynamic Packages
 
-**Status:** Research proposal; design decisions remain open  
+**Status:** Static and dynamic distribution research; the repository layout and exact binding-version selection are decided
 **Research area:** RT-12 — Libraries, packages, templates, and artifact reuse  
 **Updated:** 2026-11-20\
 **Scope:** Package identity and contents, compact indexes, index compression and sparse lookup, static archives, dynamic provider-built packages, dependency closure, multi-provider composition, Git repository discovery, and reproducibility.
+
+## Accepted decision baseline
+
+Keep repository packages and distribution packages separate. [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) define the versioned repository dump profile. [ADR-061](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/061-exact-package-dependency-versions.md) pins repository dependencies to exact binding versions; [ADR-035](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/035-platform-specific-bindings.md), [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md) and [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md) govern build-target eligibility of functions and bindings. Those are not a policy for target-conditional edges in a dynamic distribution request. Provider protocols, sparse-index policy, and the general static/dynamic archive manifest remain research.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Problem and goals
 

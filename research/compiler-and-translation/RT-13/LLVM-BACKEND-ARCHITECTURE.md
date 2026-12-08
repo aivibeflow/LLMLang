@@ -6,6 +6,12 @@
 
 > This document records an architectural direction for investigation. It does not make LLVM mandatory, define the canonical LLMLang IR, or establish that LLVM-generated output is formally verified.
 
+## Accepted decision baseline
+
+[ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) requires code generation and verification to share the same resolved typed LLMLang semantics; LLVM IR cannot supply those semantics. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) selects the Rust bootstrap route and leaves production backend selection open. This study remains the LLVM candidate, including its semantic-preservation and comparative measurement obligations.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
+
 ## 1. Summary
 
 LLMLang can use LLVM as a code-generation backend while keeping its own semantic model independent of LLVM.

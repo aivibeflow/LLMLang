@@ -1,11 +1,17 @@
 # RT-33 — Proof Backend Selection and Verification Orchestration
 
-**Status:** Research brief; proposed Toolchain/formal-verification capability, not an accepted backend choice or language rule  
+**Status:** Initial verification backend policy accepted; full orchestration, adapters and evaluation remain research
 **Priority:** P0  
 **Primary area:** RT-07 — Formal semantics and verification architecture  
 **Related areas:** RT-02, RT-03, RT-05, RT-08, RT-09, RT-11, RT-19, RT-32  
 **Tracking:** [Issue #390](https://github.com/aivibeflow/LLMLang/issues/390)  
 **Boundary:** Contract meaning and authoritative LLMLang semantics remain backend-independent. Lean, SMT solvers, TLA+, and future engines are verification mechanisms, not sources of LLMLang semantics. This brief does not select a universal backend.
+
+## Accepted decision baseline
+
+[ADR-018](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/018-formal-verification-backends.md) adopts the initial capability-based routes: Boogie + Z3 for supported sequential obligations, Lean for kernel-checked composition and semantic claims, and cvc5 + Logos where supported certificates are required. TLA+ remains a candidate for bounded concurrent protocol evaluation. Backend correspondence, adapter coverage and representative comparative evaluation in [#390](https://github.com/aivibeflow/LLMLang/issues/390) remain open.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Purpose
 

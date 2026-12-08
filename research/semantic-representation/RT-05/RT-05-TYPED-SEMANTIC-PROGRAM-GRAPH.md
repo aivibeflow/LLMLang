@@ -1,9 +1,15 @@
 # RT-05 — Typed Semantic Program Graph
 
-- **Status** · Candidate model and executable experiment
+- **Status** · Candidate graph model and historical executable experiment; scoped SPG decisions are recorded below
 - **Date** · 2026-11-21
 - **Plan** · §1.1, Semantic Program Graph and program representation
 - **Baseline** · `1b292c9a6b18cf64df87e0b1f43d70ad3a648194` plus the study files linked below
+
+## Accepted decision baseline
+
+[ADR-020](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/020-immutable-objects-and-implhash-calls.md) fixes immutable published objects and exact `ImplHash` call pins. [ADR-027](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/027-scalar-spg-relational-projection.md) and [ADR-028](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/028-structure-relational-projection.md) define the scalar and structure relational projections; [ADR-069](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/069-package-verification-run-history.md) defines versioned verification-run records distinct from the semantic subject. These are scoped production design inputs, not evidence that the authoring experiment generalizes. Operation-level `OpHash`, Stable ID allocation and lineage, and full graph/evidence granularity remain research questions.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Research question
 

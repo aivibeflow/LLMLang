@@ -1,11 +1,17 @@
 # RT-19 — Toolchain Server and Semantic Development API
 
-**Status:** Research proposal; the general implementation architecture and wire contract remain unaccepted. The scoped MCP-facing object format is decided by [ADR-017](../../../draft/adr/017-mcp-agent-object-format.md).\
+**Status:** Toolchain Server architecture and scoped MCP authoring profile accepted; validation and extensions remain research
 **Date:** 2026-11-18  
 **Research area:** Development tooling, semantic editing, storage, collaboration, and AI integration  
 **Related:** [RFC — LLMLang Development Engine](../RT-14/RFC-DEVELOPMENT-ENGINE.md), [Git Semantic Repository](../RT-15/GIT-SEMANTIC-REPOSITORY.md), [ADR-014](../../../draft/adr/014-git-semantic-merge.md), [Semantic Compilation Cache](../RT-11/SEMANTIC-COMPILATION-CACHE.md), [Package System](../../packages-and-ecosystem/RT-12/PACKAGE-SYSTEM.md), [ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md), [ADR-017 — MCP agent object format](../../../draft/adr/017-mcp-agent-object-format.md), [Prototype 01](../PROTOTYPES/TOOLCHAIN-SERVER-01/README.md)
 
 > This research investigates making structured Toolchain API operations—not direct source-file editing—the primary way for agents and automation to inspect and change LLMLang programs. It does not amend the candidate language specification or silently turn the proposed architecture into an accepted decision.
+
+## Accepted decision baseline
+
+[ADR-015](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/015-toolchain-server-semantic-api.md) adopts a transport-neutral typed API, MCP as an adapter, isolated Workspaces and Change Sets, immutable accepted snapshots, optimistic concurrency and deterministic Git synchronization. [ADR-017](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/017-mcp-agent-object-format.md) scopes the default MCP-facing object representation; [ADR-031](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/031-llmlang-server-mcp-package-authoring.md) defines the first package-authoring surface. Exact production storage/recovery profiles, distributed collaboration, and validation of interoperability remain open. Semantic acceptance, Git commit and push remain separate operations.
+
+See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Research question
 
