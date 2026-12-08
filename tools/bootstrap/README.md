@@ -127,3 +127,12 @@ reader ELF hashes. Use a fresh output path to retry a failed run.
 
 The evidence scope is the pinned live two-pass proof. Language conformance
 and the 41-example suite have their own entry points and receipts.
+
+The clean gate also verifies the five raw process contracts from the
+checked-in Hello World package. It runs the pinned Hello stage verifier
+against producer and launcher Rust captured during the current run. The
+verifier regenerates the Hello module from its authenticated row in each
+measured generation and links that emission into the corresponding
+launcher. The gate compares complete Rust bytes and process results at
+O0 and O3, retains the self-source checks, and records the additional
+`hello/hello-stage-cycle.json` receipt. That receipt covers Hello World.

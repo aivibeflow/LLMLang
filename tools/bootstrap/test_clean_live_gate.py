@@ -9,7 +9,7 @@ import unittest
 
 from clean_live_gate import (
     BootstrapError, LOWERER_ROW, LOWERER_RUST, READER_SNAPSHOT, READER_TOOLS, RECEIVER,
-    SEED_SNAPSHOT, Run, check_live, digest, read_receipt,
+    SEED_SNAPSHOT, HELLO_CONTRACTS, Run, check_hello, check_live, digest, read_receipt,
 )
 
 
@@ -35,6 +35,43 @@ def live_receipt():
         "live_receiver_rust_sha256": RECEIVER, "seed_snapshot": SEED_SNAPSHOT,
         "reader_snapshot": READER_SNAPSHOT, "levels": {"O0": proof, "O3": deepcopy(proof)},
     }
+
+
+def hello_receipts(root):
+    cases = [{"case": name, "matched": True} for name in sorted(HELLO_CONTRACTS)]
+    proof = {"levels": {}}
+    report = {"native_reference": {"cases": cases}, "passes": {}, "commands": [],
+              "authored_source_row_sha256": "hello-row"}
+    for label in ("O0", "O3"):
+        proof["levels"][label] = {"retired_seed_elf_sha256": ["retired"], "passes": [],
+                                  "stage0_compiler_owned_outputs": {"seed": {"rust_sha256": "seed-source"}}}
+        report["passes"][label] = []
+        for generation in (1, 2):
+            suffix = f"{label}-{generation}"
+            producer, launcher, source, module = (root / f"{name}-{suffix}{extension}" for name, extension in
+                                                  (("producer", ""), ("compiler", ""), ("hello", ".rs"),
+                                                   ("regenerate", ".stdout")))
+            module.write_bytes(b"fn lowered() {}")
+            launcher.with_suffix(".rs").write_bytes(b"mod hello_projector { pub(super) " + module.read_bytes() + b"}")
+            producer.write_bytes(b"completed producer")
+            launcher.write_bytes(b"completed launcher")
+            source.write_bytes(b"fn main() {}")
+            proof["levels"][label]["passes"].append({
+                "producer": {"assembled_rust_sha256": "producer-source"},
+                "launcher": {"assembled_rust_sha256": "launcher-source", "matched_compiler_frames": 22},
+            })
+            report["passes"][label].append({
+                "generation": generation, "hello_cases": deepcopy(cases), "frozen_frames": 22,
+                "original_producer_rust_sha256": "producer-source", "original_launcher_rust_sha256": "launcher-source",
+                "producer_sha256": digest(producer), "launcher_sha256": digest(launcher),
+                "regenerated_module_sha256": digest(module), "hello_rust_sha256": digest(source),
+            })
+            report["commands"].append({"name": f"regenerate-{suffix}", "argv": [str(producer)], "exit": 0,
+                                       "stdin": {"sha256": "hello-row"}, "stdout_sha256": digest(module)})
+    live = root / "live.json"
+    live.write_text(json.dumps(proof), encoding="utf-8")
+    report["cycle_receipt_sha256"] = digest(live)
+    return live, report, proof
 
 
 class CleanLiveGateTest(unittest.TestCase):
@@ -99,6 +136,46 @@ class CleanLiveGateTest(unittest.TestCase):
             link.symlink_to(path)
             with self.assertRaisesRegex(BootstrapError, "was not generated"):
                 read_receipt(link, "expected")
+
+    def test_hello_requires_same_run_and_all_five_raw_contracts(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            live, report, _ = hello_receipts(root)
+            check_hello(report, live, root)
+            invalid = deepcopy(report)
+            invalid["cycle_receipt_sha256"] = "prior-run"
+            with self.assertRaisesRegex(BootstrapError, "different live receipt"):
+                check_hello(invalid, live, root)
+            report["native_reference"]["cases"].pop()
+            with self.assertRaisesRegex(BootstrapError, "raw Hello contracts"):
+                check_hello(report, live, root)
+
+    def test_hello_rejects_seed_module_or_missing_link(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            live, report, proof = hello_receipts(root)
+            wrong_link = root / "compiler-O3-2.rs"
+            previous = wrong_link.read_bytes()
+            wrong_link.write_bytes(b"no module")
+            with self.assertRaisesRegex(BootstrapError, "module lacks measured producer provenance"):
+                check_hello(report, live, root)
+            wrong_link.write_bytes(previous)
+            module_sha = report["passes"]["O3"][1]["regenerated_module_sha256"]
+            proof["levels"]["O0"]["stage0_compiler_owned_outputs"]["seed"]["rust_sha256"] = module_sha
+            live.write_text(json.dumps(proof), encoding="utf-8")
+            report["cycle_receipt_sha256"] = digest(live)
+            with self.assertRaisesRegex(BootstrapError, "module lacks measured producer provenance"):
+                check_hello(report, live, root)
+
+    def test_hello_rejects_complete_rust_drift_even_with_equal_process_results(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            live, report, _ = hello_receipts(root)
+            rust = root / "hello-O3-2.rs"
+            rust.write_bytes(b"fn main() { /* difference */ }")
+            report["passes"]["O3"][1]["hello_rust_sha256"] = digest(rust)
+            with self.assertRaisesRegex(BootstrapError, "Hello Rust differs"):
+                check_hello(report, live, root)
 
     def test_stage_error_keeps_logs_without_success_receipt(self):
         with TemporaryDirectory() as directory:
