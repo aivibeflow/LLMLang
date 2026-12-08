@@ -206,9 +206,53 @@ worker errno, updates the caller's context, and returns it through
 `pthread_join`. Rebuilding this executable with the explicit independent
 runtime profile rejects the reachable hosted adapters before linking.
 The [independent I/O fixture](draft/build/server/tests/libc_io_target.py)
-uses that profile for the initial-thread TLS positive case. Worker
-bootstrap, per-thread TLS, and termination and join without a host
-thread runtime remain T06 dependencies.
+uses that profile for the initial-thread TLS positive case.
+
+The independent worker probe uses a freestanding ELF at `O0` and
+`O3` with a writable alternate stack, a guard page and an initialized
+worker TLS record. It observes the process and thread identities, the
+worker's stack range and distinct errno slots for both threads. While the
+worker is held, a futex wait on its live TID times out. The parent then
+releases the worker and waits for Linux to clear the TID before unmapping
+the stack. An explicit release/acquire publication carries the worker's
+result. ELF inspection checks for the absence of an interpreter and
+dynamic segment.
+
+The [target continuation](draft/src/server/native_thread_start.rs)
+adapts the corrected Linux x86-64 `clone` ABI to a System V C entry. Linux
+changes `rsp` and FS before the child returns from the syscall, so the
+instruction path restores the entry and argument from the new stack,
+calls the entry and uses thread-only `exit`. The caller supplies aligned
+storage and keeps it live until the clear-TID wait completes. This
+boundary assumes the kernel's `CLONE_SETTLS`, parent TID store and
+clear-TID wake semantics. The probe exercises those assumptions with
+one restricted entry and fixed clone flags. Checked LLMLang worker
+admission, owning creation and join, and the independent
+`pthread_create`/`pthread_join` surface remain follow-up work.
+[Worker fixture](draft/build/server/tests/fixtures/independent_worker.rs)
+
+The same independent ELF also forces a real `clone` failure through a
+test-process seccomp filter after the successful worker has exited. The
+target continuation returns `-EAGAIN` on the parent's original stack.
+The fixture checks that no entry ran, the TID is still zero, and neither
+the parent's installed TLS nor the prepared worker errno slot changed.
+The caller unmaps its prepared stack and probes every page with
+`mincore` for `ENOMEM`. This checks caller ownership on a failed launch.
+
+A source package can already allocate, protect and unmap a stack through
+the exact syscall bindings, and apply release/acquire to an LLMLang
+atomic. The unchecked address word from `mmap` currently carries no
+affine mapping identity. `AtomicRef<I32>` also carries no projection
+for a scoped kernel TID store and futex wait on that same atomic. The
+typed target boundary needs an initialized independent TLS record, an
+exclusive prepared stack, a kernel-visible TID slot tied to the
+worker scope, and a synchronously callable entry pinned to a compatible
+implementation. A successful launch holds these borrows until clear-TID
+completes, while an error preserves their ownership in the caller.
+These are the premises a package needs before it can express a checked
+scoped worker and join with ordinary atomics and syscalls.
+[ADR-052](draft/adr/052-ownership-and-memory-model.md) ·
+[ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md)
 
 ## 5. Integrate the single-thread coroutine runtime
 

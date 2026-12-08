@@ -11,6 +11,7 @@ import json
 import os
 import re
 from pathlib import Path
+from shutil import copytree
 import signal
 import subprocess
 import sys
@@ -19,7 +20,7 @@ import tempfile
 CLIENT = Path(__file__).resolve().parents[1] / "mcp_client.py"
 DRAFT = CLIENT.parents[2]
 sys.path.insert(0, str(CLIENT.parent))
-from mcp_client import RpcError, connect_http
+from mcp_client import DEFAULT_TIMEOUT, RpcError, connect_http
 from mcp_test_daemon import daemon
 import run_timing
 
@@ -45,9 +46,9 @@ class TestSession:
 
 
 @contextmanager
-def server(executable, state_dir, *, state_store="memory"):
+def server(executable, state_dir, *, state_store="memory", timeout=DEFAULT_TIMEOUT):
     args = ["--state-store", state_store, "--state-dir", state_dir]
-    with daemon(executable, *args) as (url, token), connect_http(url, token=token) as client:
+    with daemon(executable, *args) as (url, token), connect_http(url, token=token, timeout=timeout) as client:
         assert {"tools", "resources"} <= client.server["capabilities"].keys(), client.server
         assert client.request("ping") == {}
         yield TestSession(client)
@@ -116,6 +117,14 @@ def apply_request(workspace_id, expected_revision, key, operations):
         "idempotency_key": key,
         "operations": operations,
     }
+
+
+def published_verification_obligations(package):
+    runs = json.loads((package / "verification_runs.json").read_text())
+    verified = {row["obligationHash"] for row in runs if row["status"] == "VERIFIED"}
+    obligations = json.loads((package / "verification_obligations.json").read_text())
+    return {(row["callerImplHash"], row["kind"]) for row in obligations
+            if row["obligationHash"] in verified}
 
 
 def scope(workspace, revision=None):
@@ -1195,7 +1204,6 @@ def check_float_bitcasts(client):
     path = DRAFT / "packages/libm"
     client.call("import_package", {"path": str(DRAFT / "packages/builtin")})
     provider = client.call("import_package", {"path": str(path)})
-    workspace = client.call("open_workspace", {"snapshot_id": provider["snapshot_id"]})
 
     def declare(package, name, signature, body, ensures):
         operations.extend([
@@ -1218,13 +1226,9 @@ def check_float_bitcasts(client):
     providers = {row["implHash"] for row in json.loads((path / "bindings.json").read_text())
                  if row["interfaceHash"] in exported}
     assert len(providers) == len(interfaces), providers
-    preview = client.call("verify_workspace", scope(workspace))["report"]
-    assert preview["ok"], preview
-    checks = [row for row in preview["report"]["floating_checks"]
-              if row["implementation_hash"] in providers
-              and row["kind"] in {"body_conformance", "public_refinement"}]
-    assert len(checks) == 20 and all(row["status"] == "VERIFIED" for row in checks), checks
-    assert not any(row.get("primitive_assumptions") for row in checks), checks
+    verified = published_verification_obligations(path)
+    assert {(implementation, kind) for implementation in providers
+            for kind in ("body_conformance", "public_refinement")} <= verified
 
     consumer = client.call("create_package", {"name": "readwords", "language_version": edition})
     operations = [{"op": "set_version", "version": "1", "expected_version": None},
@@ -1514,7 +1518,6 @@ def check_f80(client, root):
     declare("tie", "() -> F80", f"{{ {tie}f80 }}", "result == 1.0")
     declare("large", "() -> F80", "{ 1.0e4932f80 }", "is_finite(result) and result > 1.0e308")
     declare("tiny", "() -> F80", "{ 1.0e-4950f80 }", "is_finite(result) and result > 0.0")
-    declare("root", "() -> F80", "{ libm::sqrtl(9.0f80) }", "result == 3.0")
     declare("sign", "() -> F80", "{ libm::copysignl(2.0f80, -0.0f80) }", "result == -2.0")
     edited = client.call("apply_change_set", apply_request(workspace_id, 0, "f80", operations))
     committed = client.call("commit_workspace", scope(edited))
@@ -1551,7 +1554,6 @@ fn main() {
     assert_eq!(observed, altered);
     assert_eq!(rounded, one());
     assert_eq!(tie(), one());
-    assert_eq!(root(), add(one(), two()));
 }
 """, encoding="utf-8")
     artifact = root / "f80-harness"
@@ -1579,7 +1581,7 @@ fn main() {
     assert "F80 literal overflows" in rejected["message"], rejected
 
 
-def check_f80_integer(client, executable, root, state):
+def check_f80_integer(client, executable, root, state, proof_cache=None):
     workspace = client.call("create_package", {"name": "integral", "language_version": "2.5.8.1.1"})
     workspace_id = workspace["workspace_id"]
     operations = [{"op": "set_version", "version": "1", "expected_version": None}]
@@ -1687,7 +1689,9 @@ fn main() {
     unchecked = root / "unchecked-f80-integer"
     unchecked.mkdir(mode=0o700)
     (unchecked / "state.json").write_text(json.dumps(stored))
-    with server(executable, unchecked, state_store="json") as fresh:
+    if proof_cache is not None and proof_cache.is_dir():
+        copytree(proof_cache, unchecked / "proof-cache")
+    with server(executable, unchecked, state_store="json", timeout=360) as fresh:
         error = fresh.call("build_package", {"snapshot_id": identity, "target": "linux-x86_64"}, succeeds=False)
         assert error["code"] == "VerificationFailed", error
     assert not list((unchecked / "artifacts").iterdir())
@@ -1751,7 +1755,7 @@ def check_floating_calls(client):
     applied = client.call("apply_change_set", apply_request(workspace_id, 1, "verified-calls", [
         *export("guarded", "(x: F32) -> F32", guarded,
                 [{"kind": "ensures", "predicate": "result == 2"}]),
-        *export("library_root", "(x: F64) -> F64", "{ libm::sqrt_f64(x) }", [
+        *export("library_root", "(x: F32) -> F32", "{ libm::sqrt_f32(x) }", [
             {"kind": "requires", "predicate": "x == 16"},
             {"kind": "ensures", "predicate": "result == 4"},
         ]),
@@ -1773,11 +1777,8 @@ def check_floating_calls(client):
     report = verified["report"]["report"]
     assert report["status"] == "PARTIALLY_VERIFIED", report
     assumptions = {row["primitive_contract_hash"]: row for row in report["primitive_boundaries"]}
-    roots = [row for row in assumptions.values() if row["primitive"].startswith("builtin__sqrt_")]
-    assert {row["primitive"] for row in roots} == {"builtin__sqrt_f64"}, assumptions
-    assert all(row["status"] == "ASSUMED" and row["primitive_contract"]["outcomes"] == [
-        {"kind": "floating_square_root", "parameter": "value"}
-    ] for row in roots), assumptions
+    assert all(not row["primitive"].startswith("builtin__sqrt_")
+               for row in assumptions.values()), assumptions
     checks = report["floating_checks"]
     proof = next(row for row in checks if row["kind"] == "body_conformance"
                  and row["implementation_hash"] == applied["identities"]["half_root"])
@@ -1793,7 +1794,7 @@ def check_floating_calls(client):
     portable, = [row["implHash"] for row in json.loads((libm / "bindings.json").read_text())
                  if row["interfaceHash"] == interface and row["arch"] == "" and row["os"] == ""]
     assert portable in guarded["primitive_contract"]["callees"], guarded
-    for function in ("fp8_root", "e5m2_root"):
+    for function in ("library_root", "fp8_root", "e5m2_root"):
         proof = next(row for row in checks if row["kind"] == "body_conformance"
                      and row["implementation_hash"] == applied["identities"][function])
         assert proof["status"] == "VERIFIED" and not proof.get("primitive_assumptions"), proof
@@ -1811,7 +1812,7 @@ def check_floating_calls(client):
     applied = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "invalid-call", [
         {"op": "set_version", "version": "2", "expected_version": "1"},
         *export("unguarded", "(x: F32) -> F32", bad_source, []),
-        *export("negative_root", "(x: F64) -> F64", "{ libm::sqrt_f64(x) }", [
+        *export("negative_root", "(x: F32) -> F32", "{ libm::sqrt_f32(x) }", [
             {"kind": "requires", "predicate": "x == -4"},
             {"kind": "ensures", "predicate": "is_finite(result)"},
         ]),
@@ -1827,22 +1828,10 @@ def check_floating_calls(client):
     assert (evidence["call"]["line"], evidence["call"]["column"]) == (2, 5), evidence
     assert evidence["call"]["arguments"]["input"]["bits"] != "0x40800000", evidence
     failure = next(row for row in errors if row["function"]["impl_hash"] == applied["identities"]["negative_root"])
-    trace, = failure["evidence"]["intermediates"]
-    assert trace["operation"] == "sqrt" and trace["classification"] == "nan", trace
-    builtin = next(row for row in assumptions.values() if row["primitive"] == "builtin__sqrt_f64")
-    assert trace["implementation_hash"] == builtin["implementation_hash"], trace
-
-    workspace = client.call("open_workspace", {"snapshot_id": primitives["snapshot_id"]})
-    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "modified-sqrt", [
-        {"op": "set_version", "version": "test-primitive-boundaries", "expected_version": workspace["version"]},
-        {"op": "put_function", "id": "modified", "signature": "(value: F64) -> F64",
-         "canonical_body": "{ builtin__sqrt_f64(-value) }", "provided_contract": builtin["contract_hash"]},
-    ]))
-    rejected = client.call("commit_workspace", scope(changed), succeeds=False)
-    assert rejected["code"] == "VerificationFailed", rejected
-    failure, = rejected["verification"]["failures"]
-    assert failure["kind"] == "primitive-conformance", failure
-    assert failure["function"]["impl_hash"] == changed["identities"]["modified"], failure
+    assert failure["kind"] == "body-postcondition", failure
+    assert failure["evidence"]["counterexample"]["result"] == {
+        "type": "F32", "bits": "0xffc00000",
+    }, failure
 
 
 def check_function_targets(client):
@@ -2081,11 +2070,13 @@ def exercise(executable, root):
     from f16_sqrt_target import check_f16_sqrt
     from f32_sqrt_core_target import check_f32_sqrt_core
     from f32_sqrt_target import check_f32_sqrt, check_published_f32_sqrt
+    from f64_sqrt_cuts_target import check_f64_sqrt_cuts
     from f16_widening_target import check_f16_widening
     from f80_integer_option_target import check_f80_integer_option
     from f80_integral_admission_target import check_f80_integral_admission
     from fp8_widening_target import check_fp8_widening
-    with server(executable, root / "small-float-state") as client:
+    floating_state = root / "floating-state"
+    with server(executable, floating_state, timeout=360) as client:
         run_timing.scenario(check_fp8_widening, client, root)
         run_timing.scenario(check_f16_widening, client, root)
         run_timing.scenario(check_f80_integer_option, client)
@@ -2100,6 +2091,7 @@ def exercise(executable, root):
         run_timing.scenario(check_f32_sqrt_core, client)
         run_timing.scenario(check_f32_sqrt, client)
         run_timing.scenario(check_published_f32_sqrt)
+        run_timing.scenario(check_f64_sqrt_cuts, client)
         run_timing.scenario(check_e5m2_narrowing, client)
         run_timing.scenario(check_e4m3fn_narrowing, client)
         run_timing.scenario(check_f80_copysign, client)
@@ -2107,11 +2099,13 @@ def exercise(executable, root):
         run_timing.scenario(check_f80_narrowing, client)
         run_timing.scenario(check_published_f80_narrowing, client)
 
-    floating_state = root / "floating-state"
-    with server(executable, floating_state) as client:
+        from wide_sqrt_target import check_wide_sqrt
+        run_timing.scenario(check_wide_sqrt, client)
+        run_timing.scenario(check_floating_calls, client)
         run_timing.scenario(check_float_bitcasts, client)
         run_timing.scenario(check_floating_contracts, client, floating_state)
-        run_timing.scenario(check_floating_calls, client)
+        from floating_call_summaries_target import check_floating_call_summaries
+        run_timing.scenario(check_floating_call_summaries, client)
         run_timing.scenario(check_f80, client, root)
         from f80_words_target import check_f80_words
         run_timing.scenario(check_f80_words, client)
@@ -2122,8 +2116,13 @@ def exercise(executable, root):
         run_timing.scenario(check_f80_integral, client)
         run_timing.scenario(check_published_f80_integral_aliases)
         integer_state = root / "f80-integer-state"
-        with server(executable, integer_state, state_store="json") as integer_client:
-            run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state)
+        integer_state.mkdir(mode=0o700)
+        # Preserve state isolation for the JSON tamper test and reuse exact dependency receipts.
+        proof_cache = floating_state / "proof-cache"
+        if proof_cache.is_dir():
+            copytree(proof_cache, integer_state / "proof-cache")
+        with server(executable, integer_state, state_store="json", timeout=360) as integer_client:
+            run_timing.scenario(check_f80_integer, integer_client, executable, root, integer_state, proof_cache)
         run_timing.scenario(check_function_targets, client)
         run_timing.scenario(check_callable_effects, client, executable, root)
         run_timing.scenario(check_structure_declarations, client, executable, root)

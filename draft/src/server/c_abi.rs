@@ -20,6 +20,16 @@ use std::{
 const ERRNO_SYMBOL: &str = "llmlang_c_errno_location";
 
 const HEADER: &str = "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n";
+const EXACT_SYSV_TARGET: &str = r#"#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)
+#error "LLMLang C exports require the Linux x86-64 System V LP64 target"
+#endif
+#if !defined(__has_attribute)
+#error "LLMLang C exports require a compiler with the sysv_abi attribute"
+#elif !__has_attribute(__sysv_abi__)
+#error "LLMLang C exports require a compiler with the sysv_abi attribute"
+#endif
+
+"#;
 
 struct Record {
     hash: String,
@@ -612,6 +622,12 @@ pub(super) fn wrap(
     declarations: &BTreeMap<String, CExport>,
     output: &mut native::Output,
 ) -> Result<String> {
+    let exact = package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION;
+    let calling_convention = syn::LitStr::new(
+        if exact { "sysv64" } else { "C" },
+        proc_macro2::Span::call_site(),
+    );
+    let c_attribute = if exact { "__attribute__((__sysv_abi__)) " } else { "" };
     let mut names = BTreeSet::new();
     let mut records = Records::new(package);
     let mut prototypes = String::new();
@@ -640,7 +656,7 @@ pub(super) fn wrap(
         {
             let argument = format_ident!("arg_{index}");
             let kind = &parameter["type"];
-            let record_borrow = (package.manifest.language_version == EXACT_LAYOUTS_LANGUAGE_VERSION)
+            let record_borrow = exact
                 .then(|| llmlang_spg::structure::exact_receiver_type(kind)).flatten()
                 .filter(|(_, mode)| *mode != ReceiverMode::Owned);
             if let Some((hash, mode)) = record_borrow {
@@ -703,7 +719,7 @@ pub(super) fn wrap(
         output.source.push_str(
             &quote! {
                 #[export_name = #symbol]
-                pub #safety extern "C" fn #wrapper(#(#rust_parameters),*) -> #rust_result {
+                pub #safety extern #calling_convention fn #wrapper(#(#rust_parameters),*) -> #rust_result {
                     #foreign
                     #(#pointer_checks)*
                     #body
@@ -716,9 +732,13 @@ pub(super) fn wrap(
         } else {
             c_parameters.join(", ")
         };
-        writeln!(prototypes, "{} {symbol}({parameters});", provider.result).unwrap();
+        writeln!(prototypes, "{c_attribute}{} {symbol}({parameters});", provider.result).unwrap();
     }
-    let mut header = HEADER.to_owned();
+    let mut header = String::new();
+    if exact {
+        header.push_str(EXACT_SYSV_TARGET);
+    }
+    header.push_str(HEADER);
     if has_pointers {
         header.push_str("_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n");
     }

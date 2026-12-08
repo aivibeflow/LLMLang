@@ -560,8 +560,6 @@ pub(super) fn handle(
                 }
             }
         }
-        report["identities"] = Value::Object(projection.identities);
-        report["calls"] = Value::Array(projection.calls);
     }
 
     let mut message = has_functions.then(|| {
@@ -630,6 +628,35 @@ pub(super) fn handle(
             verified |= checks.iter().any(|row| row["status"] == "VERIFIED");
             report[section] = state[section].clone();
         }
+        if let Some(checks) = report["checks"].as_array_mut() {
+            for job in list(&request["managed_region_jobs"])? {
+                if job.get("type_hash").is_none() {
+                    continue;
+                }
+                let implementation = &job["implementation_hash"];
+                let proved = required_list(&state, "managed_region_checks")?.iter()
+                    .filter(|row| row["implementation_hash"] == *implementation && row["status"] == "VERIFIED")
+                    .count() == super::managed_boundary_count(job);
+                for check in checks.iter_mut().filter(|row| {
+                    row["function"].as_str().and_then(|alias| projection.identities.get(alias))
+                        .is_some_and(|identity| identity["implementation_hash"] == *implementation)
+                }) {
+                    check["managed_publication"] = json!({
+                        "contract_hash": job["contract_hash"], "type_hash": job["type_hash"],
+                        "layout_hash": job["layout_hash"], "verified": proved,
+                    });
+                    if proved {
+                        continue;
+                    }
+                    check["body"] = json!("conditional");
+                    if let Some(witnesses) = check["body_counterexamples"].as_array_mut() {
+                        for witness in witnesses.iter_mut().filter(|row| row["status"] == "confirmed-source") {
+                            witness["status"] = json!("conditional-managed-publication");
+                        }
+                    }
+                }
+            }
+        }
         report["state_solver"] = state["state_solver"].clone();
         report["reused_state_checks"] = state["reused_state_checks"].clone();
         if let Some(reason) = rejected {
@@ -643,6 +670,10 @@ pub(super) fn handle(
         } else if verified && report["status"] == "NO_OBLIGATIONS" {
             report["status"] = json!("VERIFIED");
         }
+    }
+    if has_functions {
+        report["identities"] = Value::Object(projection.identities);
+        report["calls"] = Value::Array(projection.calls);
     }
     if has_concurrency {
         let (checks, reused) = super::concurrency_checks::run(request)?;

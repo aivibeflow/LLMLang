@@ -312,7 +312,8 @@ fn project<'a>(
                     }
                 }
             }
-            for key in ["required_contract_hash", "parent_projection", "component_projection", "callee_step"] {
+            for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+                        "parent_projection", "component_projection", "callee_step"] {
                 if let Some(value) = check.get(key) {
                     context[key] = value.clone();
                 }

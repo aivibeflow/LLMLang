@@ -281,6 +281,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     ordered_fetch_add_snapshots = check_ordered_fetch_add(client, author, source)
     sc_fetch_add_snapshots = check_seq_cst_fetch_add(client, author)
     fence_snapshots = check_atomic_fences(client, author, source)
+    sc_fence_snapshots = check_sc_fence_correspondence(client, author)
     comparison_snapshots = [
         snapshot for lane in ("i64", "i32", "u32")
         for snapshot in check_atomic_comparisons(client, author, lane=lane)
@@ -316,6 +317,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             *ordered_fetch_add_snapshots,
             *sc_fetch_add_snapshots,
             *fence_snapshots,
+            *sc_fence_snapshots,
             *comparison_snapshots,
             *sc_comparison_snapshots,
             *projection_snapshots,
@@ -503,13 +505,101 @@ def check_atomic_fences(client, author, source):
         assert dict(witness["rf"]) == {"worker:ready": "parent:1", "worker:data": "init:payload"}, witness
         assert absent_edge not in witness["sw"], witness
 
-    workspace = author("concurrent_fence_outside_profile", source.replace(
-        release_store, f"builtin::atomic_fence(AcqRel);\n{relaxed_store}", 1,
-    ))
+    return snapshots
+
+
+def check_sc_fence_correspondence(client, author):
+    from memory_model import Fence, Fixture, Load, Location, Order, Store, explore
+
+    template = """{
+        let x = builtin::atomic_new_i64(0i64);
+        let y = builtin::atomic_new_i64(0i64);
+        let mut saved = -2i64;
+        match builtin::thread_run_scoped_i64(|| {
+            builtin::atomic_store_i64(&x, 1i64, WORKER_MEMORY_ORDER);
+            builtin::atomic_fence(WORKER_ORDER);
+            let seen = builtin::atomic_load_i64(&y, WORKER_MEMORY_ORDER);
+            seen
+        }, || {
+            builtin::atomic_store_i64(&y, 1i64, Relaxed);
+            builtin::atomic_fence(PARENT_ORDER);
+            let seen = builtin::atomic_load_i64(&x, Relaxed);
+            saved = seen;
+        }) {
+            Ok(worker) => 2i64 * worker + saved,
+            Err(_) => -1i64,
+        }
+    }"""
+    snapshots = []
+    for label, worker_order, parent_order, worker_memory, excluded in (
+        ("both_sc", "SeqCst", "SeqCst", "Relaxed", 1),
+        ("one_sc", "SeqCst", "AcqRel", "Relaxed", 0),
+        ("mixed_sc", "AcqRel", "SeqCst", "SeqCst", 1),
+        ("both_acqrel", "AcqRel", "AcqRel", "Relaxed", 0),
+    ):
+        name = f"concurrent_fence_correspondence_{label}"
+        body = template.replace("WORKER_MEMORY_ORDER", worker_memory).replace("WORKER_ORDER", worker_order)
+        body = body.replace("PARENT_ORDER", parent_order)
+        orders = {"SeqCst": Order.SEQ_CST, "AcqRel": Order.ACQ_REL, "Relaxed": Order.RELAXED}
+        reference = explore(Fixture(
+            (Location("x", "x", 0, 8, 0), Location("y", "y", 0, 8, 0)),
+            (
+                (Store("worker:0", "x", 1, orders[worker_memory]), Fence("worker:1", orders[worker_order]),
+                 Load("worker:seen", "y", orders[worker_memory])),
+                (Store("parent:0", "y", 1, Order.RELAXED), Fence("parent:1", orders[parent_order]),
+                 Load("parent:seen", "x", Order.RELAXED)),
+            ),
+        ))
+
+        def result(witness):
+            observed = dict(witness.observations)
+            return 2 * observed["worker:seen"] + observed["parent:seen"]
+
+        outcomes = sorted({-1, *(result(witness) for witness in reference)})
+        expected = [-1, 1, 2, 3] if label in ("both_sc", "mixed_sc") else [-1, 0, 1, 2, 3]
+        assert outcomes == expected, (label, outcomes)
+        guarantee = " or ".join(f"result == {value}" for value in outcomes)
+        workspace = author(name, body, guarantee)
+        verified = client.call("verify_workspace", scope(workspace))["report"]
+        assert verified["ok"], verified
+        checks = verified["report"]["concurrency_checks"]
+        assert {row["kind"] for row in checks} == {"body_conformance", "public_refinement"}, checks
+        assert all(row["possible_results"] == outcomes for row in checks), checks
+        snapshots.append((client.call("commit_workspace", scope(workspace)), f"{name}.probe", outcomes))
+
+        mutant = author(f"{name}_reject", body, f"result != {excluded}")
+        refused = client.call("commit_workspace", scope(mutant), succeeds=False)
+        assert refused["code"] == "VerificationFailed", refused
+        failures = refused["verification"]["failures"]
+        assert failures and all(row["kind"] == "concurrent-result-domain" for row in failures), failures
+        evidence = failures[0]["evidence"]
+        assert evidence["result"] == excluded and evidence["possible_results"] == outcomes, evidence
+        actual = evidence["witness"]
+        assert any(
+            result(witness) == excluded
+            and dict(witness.rf) == dict(actual["rf"])
+            and list(witness.sc) == actual["sc"]
+            for witness in reference
+        ), actual
+        if excluded == 0:
+            assert dict(actual["rf"]) == {"worker:seen": "init:y", "parent:seen": "init:x"}, actual
+
+    pair = template.replace("WORKER_MEMORY_ORDER", "Relaxed")
+    pair = pair.replace("WORKER_ORDER", "SeqCst").replace("PARENT_ORDER", "SeqCst")
+    computed = pair.replace("saved = seen;", "saved = seen + 1i64;")
+    workspace = author("concurrent_fence_computed_parent_copy", computed, "result >= -1")
     refused = client.call("commit_workspace", scope(workspace), succeeds=False)
     assert refused["code"] == "VerificationFailed", refused
     report = refused["verification"]["report"]["report"]
     assert report["unsupported"] and not report.get("concurrency_checks"), report
+
+    overflow = pair.replace("2i64 * worker + saved", "9223372036854775807i64 + saved")
+    workspace = author("concurrent_fence_parent_result_overflow", overflow, "result >= -1")
+    refused = client.call("commit_workspace", scope(workspace), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
+    failures = refused["verification"]["failures"]
+    assert failures and all(row["kind"] == "unsupported-concurrency-proof" for row in failures), failures
+    assert all(row["evidence"]["reason"] == "the result arithmetic can overflow I64" for row in failures), failures
     return snapshots
 
 
@@ -1272,15 +1362,6 @@ def check_narrow_fence_publication(client, author, *, unsigned):
         assert witness["observations"] == [["worker:ready", bits], ["worker:data", int(synchronized)]], witness
         assert witness["sw"] == ([[release_name, acquire_name]] if synchronized else []), witness
         assert (["parent:0", "worker:data"] in witness["hb"]) == synchronized, witness
-
-    outside = [("acqrel", linked.replace(release, "builtin::atomic_fence(AcqRel);")),
-               ("seqcst", linked.replace(release, "builtin::atomic_fence(SeqCst);"))]
-    for label, body in outside:
-        refused = client.call("commit_workspace", scope(author(f"concurrent_{lane}_fences_unsupported_{label}",
-                                                                body, "result >= -1")), succeeds=False)
-        assert refused["code"] == "VerificationFailed", refused
-        report = refused["verification"]["report"]["report"]
-        assert report["unsupported"] and not report.get("concurrency_checks"), report
 
     return snapshots
 

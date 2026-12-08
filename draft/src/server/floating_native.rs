@@ -1,7 +1,7 @@
 //! Check bit-level floating contracts and retain successful local receipts.
 
 use super::{
-    floating_body::{clauses, list, Body, Environment, Precondition},
+    floating_body::{clauses, list, Body, Environment, Precondition, VerifiedBodies},
     floating_terms::{describe, invalid, Formula, Kind, Symbol},
     run_timing,
     z3_solver::{Outcome, Solver},
@@ -17,6 +17,11 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 const FAMILY_TIME: Duration = Duration::from_secs(30);
+const EXTRA_CASE_TIME: Duration = Duration::from_secs(3);
+const MAX_FAMILY_TIME: Duration = Duration::from_secs(240);
+// Wide square-root proofs have more individually small cases than narrower
+// contracts. Keep their scheduling policy separate from existing short jobs.
+const DENSE_CASES: usize = 64;
 
 fn string(value: &Value) -> Result<&str> {
     value
@@ -47,7 +52,7 @@ impl ReceiptCache {
         environment.sort_unstable();
         let manifest = &request["package"]["manifest"];
         let scope = digest(json!([
-            "llmlang-rust-floating-proof/v1",
+            "llmlang-rust-floating-proof/v2",
             settings["server_digest"],
             settings["target"],
             manifest["language_version"],
@@ -55,7 +60,12 @@ impl ReceiptCache {
             std::env::consts::ARCH,
             std::env::consts::OS,
             fingerprint,
-            FAMILY_TIME.as_secs(),
+            [
+                FAMILY_TIME.as_secs(),
+                EXTRA_CASE_TIME.as_secs(),
+                MAX_FAMILY_TIME.as_secs(),
+                DENSE_CASES as u64
+            ],
             environment,
         ]))?;
         Some(Self { directory, scope })
@@ -63,6 +73,18 @@ impl ReceiptCache {
 
     fn key(&self, job: &Value) -> Option<String> {
         digest(json!([self.scope, job]))
+    }
+
+    fn guard_key(
+        &self, job_key: &str, assertions: &str, bitvectors: bool, uses_summary: bool,
+    ) -> Option<String> {
+        self.key(&json!([
+            "llmlang-rust-floating-guard-unsat/v1",
+            job_key,
+            bitvectors,
+            uses_summary,
+            format!("{:x}", Sha256::digest(assertions.as_bytes())),
+        ]))
     }
 
     fn read(&self, key: &str) -> Option<Value> {
@@ -178,8 +200,26 @@ impl<'a> Job<'a> {
         })
     }
 
-    fn verify(mut self, job: &'a Value, solver: &mut Solver, deadline: Instant) -> Result<Value> {
-        let mut body = Body::new(job, deadline);
+    fn dense_case_count(&self) -> usize {
+        let count = self
+            .provided_guarantees
+            .iter()
+            .filter(|(_, term)| self.formula.has_fixed_case(*term))
+            .count();
+        if self.row["kind"] == "body_conformance" && count >= DENSE_CASES {
+            count
+        } else {
+            0
+        }
+    }
+
+    fn verify(
+        mut self, job: &'a Value, solver: &mut Solver, deadline: Instant,
+        verified_bodies: &'a VerifiedBodies,
+        receipt: Option<(&ReceiptCache, &str)>,
+    ) -> Result<Value> {
+        let dense_cases = self.dense_case_count() > 0;
+        let mut body = Body::new(job, deadline, verified_bodies);
         let checks_body = matches!(
             job["kind"].as_str(),
             Some("body_conformance" | "callee_precondition")
@@ -228,6 +268,9 @@ impl<'a> Job<'a> {
             if !body.primitive_assumptions.is_empty() {
                 self.row["primitive_assumptions"] = json!(body.primitive_assumptions);
             }
+            if !body.summarized_bodies.is_empty() {
+                self.row["summarized_bodies"] = json!(body.summarized_bodies);
+            }
         }
         let mut domains = vec![(
             "provided",
@@ -238,9 +281,9 @@ impl<'a> Job<'a> {
             domains.push(("required", self.required_domain, &job["contract_hash"]));
         }
         for (role, term, contract_hash) in domains {
-            let query = self
-                .formula
-                .assertions(body.constraints.iter().copied().chain([term]));
+            // Domain rules mention inputs only. Constraints produced by the
+            // implementation are relevant to its proof, not domain inhabitation.
+            let query = self.formula.specialize_assertions([term]);
             match solver.check(&query, &[], false, deadline)? {
                 Outcome::Unknown(reason) => return Ok(status(self.row, "UNKNOWN", Some(&reason))),
                 Outcome::Unsat(_) => {
@@ -259,12 +302,23 @@ impl<'a> Job<'a> {
 
         let mut with_result = self.inputs.clone();
         with_result.insert("result".into(), self.output);
-        let mut prover = Prover::new(&mut self.formula, &body, &self.row, solver, deadline)?;
+        let mut prover = Prover::new(
+            &mut self.formula,
+            &body,
+            &self.row,
+            solver,
+            deadline,
+            dense_cases,
+            receipt.filter(|_| dense_cases && body.primitive_assumptions.is_empty()),
+        )?;
         if checks_body {
-            if !body.definedness.is_empty() {
-                let guarantee = prover.formula.and(&body.definedness);
+            for (&path, obligations) in &body.definedness {
+                let assumptions = prover.formula.and(&[self.provided_domain, path]);
+                let guarantee = prover
+                    .formula
+                    .and(&obligations.iter().copied().collect::<Vec<_>>());
                 if let Some(failure) = prover.prove(
-                    self.provided_domain,
+                    assumptions,
                     guarantee,
                     "word-definedness",
                     &self.inputs,
@@ -274,6 +328,7 @@ impl<'a> Job<'a> {
                     return Ok(failure);
                 }
             }
+            let inputs = Formula::input_ids(self.inputs.values().map(|value| value.bits));
             let mut required_call = false;
             for precondition in &body.preconditions {
                 if job["kind"] == "callee_precondition" {
@@ -288,6 +343,13 @@ impl<'a> Job<'a> {
                 let assumptions = prover
                     .formula
                     .and(&[self.provided_domain, precondition.path]);
+                if !body.constraints.is_empty()
+                    && prover.formula.uses_only_inputs(assumptions, &inputs)
+                    && prover.formula.uses_only_inputs(precondition.guarantee, &inputs)
+                    && prover.prove_without_body(assumptions, precondition.guarantee)?
+                {
+                    continue;
+                }
                 if let Some(failure) = prover.prove(
                     assumptions,
                     precondition.guarantee,
@@ -309,13 +371,11 @@ impl<'a> Job<'a> {
                 }
             } else {
                 for (rule, guarantee) in self.provided_guarantees {
-                    if let Some(failure) = prover.prove(
+                    if let Some(failure) = prover.prove_body_guarantee(
                         self.provided_domain,
                         guarantee,
-                        "body-postcondition",
                         &with_result,
-                        Some(rule),
-                        None,
+                        rule,
                     )? {
                         return Ok(failure);
                     }
@@ -373,6 +433,8 @@ struct Prover<'a, 'b> {
     solver: &'a mut Solver,
     deadline: Instant,
     observed: Vec<[Symbol; 4]>,
+    dense_cases: bool,
+    receipt: Option<(&'a ReceiptCache, &'a str)>,
 }
 
 impl<'a, 'b> Prover<'a, 'b> {
@@ -382,6 +444,8 @@ impl<'a, 'b> Prover<'a, 'b> {
         row: &'a Value,
         solver: &'a mut Solver,
         deadline: Instant,
+        dense_cases: bool,
+        receipt: Option<(&'a ReceiptCache, &'a str)>,
     ) -> Result<Self> {
         let observed = body
             .observations
@@ -402,7 +466,66 @@ impl<'a, 'b> Prover<'a, 'b> {
             solver,
             deadline,
             observed,
+            dense_cases,
+            receipt,
         })
+    }
+
+    fn prove_body_guarantee(
+        &mut self,
+        domain: Symbol,
+        guarantee: Symbol,
+        values: &Environment,
+        rule: &Value,
+    ) -> Result<Option<Value>> {
+        let inputs = Formula::input_ids(
+            values
+                .iter()
+                .filter_map(|(name, value)| (name != "result").then_some(value.bits)),
+        );
+        let guarantees = self
+            .formula
+            .guarded_conjuncts(guarantee)
+            .unwrap_or_else(|| vec![guarantee]);
+        let mut established = vec![domain];
+        for guarantee in guarantees {
+            // Keep assertion identities stable whether the faster query succeeds
+            // or the complete query is needed.
+            let assumptions = self.formula.and(&established);
+            if !self.body.constraints.is_empty()
+                && self.formula.uses_only_inputs(guarantee, &inputs)
+                && self.prove_without_body(domain, guarantee)?
+            {
+                established.push(guarantee);
+                continue;
+            }
+            if let Some(failure) = self.prove(
+                assumptions,
+                guarantee,
+                "body-postcondition",
+                values,
+                Some(rule),
+                None,
+            )? {
+                return Ok(Some(failure));
+            }
+            // Each preceding guarded conjunct was proved on the same input domain.
+            established.push(guarantee);
+        }
+        Ok(None)
+    }
+
+    fn prove_without_body(&mut self, domain: Symbol, guarantee: Symbol) -> Result<bool> {
+        let negated = self.formula.not(guarantee);
+        let query = self.formula.specialize_input_assertions([domain, negated]);
+        let deadline = self.deadline.min(Instant::now() + Duration::from_secs(2));
+        // With fewer assertions, UNSAT still proves the original goal.
+        // SAT and UNKNOWN must proceed to the full proof, which can report a model.
+        let outcome = self.solver.check(&query, &[], false, deadline)?;
+        if self.solver.stopped() && Instant::now() < self.deadline {
+            resume_solver(self.solver, self.deadline)?;
+        }
+        Ok(matches!(outcome, Outcome::Unsat(_)))
     }
 
     fn prove(
@@ -415,6 +538,20 @@ impl<'a, 'b> Prover<'a, 'b> {
         call: Option<&Precondition<'_>>,
     ) -> Result<Option<Value>> {
         let negated = self.formula.not(guarantee);
+        if failure == "provider-guarantee" {
+            let mut terms = self.body.constraints.clone();
+            terms.extend([assumptions, negated]);
+            let projected = self.formula.boolean_assertions(&terms);
+            let deadline = self.deadline.min(Instant::now() + Duration::from_millis(100));
+            // Treating theory predicates as independent increases the number
+            // of models. Only UNSAT proves a refinement in this projection.
+            if matches!(self.solver.check(&projected, &[], false, deadline)?, Outcome::Unsat(_)) {
+                return Ok(None);
+            }
+            if self.solver.stopped() && Instant::now() < self.deadline {
+                resume_solver(self.solver, self.deadline)?;
+            }
+        }
         let assertions = self.formula.specialize_assertions(
             self.body
                 .constraints
@@ -432,13 +569,49 @@ impl<'a, 'b> Prover<'a, 'b> {
         }
         let names = observed.iter().map(ToString::to_string).collect::<Vec<_>>();
         let names = names.iter().map(String::as_str).collect::<Vec<_>>();
-        let outcome = self
-            .solver
-            .check(&assertions, &names, false, self.deadline)?;
+        let uses_summary = !self.body.summarized_bodies.is_empty();
+        let fixed_guard = self.formula.has_fixed_case(guarantee);
+        let fixed_input = uses_summary && self.formula.has_fixed_inputs(assumptions);
+        let bitvectors = ((self.dense_cases || uses_summary) && fixed_guard) || fixed_input;
+        // Exact assertions include the current guard, preceding conjuncts and
+        // body constraints, including any summaries selected for this attempt.
+        let guard_receipt = self.receipt
+            .filter(|_| failure == "body-postcondition" && Instant::now() < self.deadline)
+            .and_then(|(cache, job)| {
+                cache.guard_key(job, &assertions, bitvectors, uses_summary)
+                    .map(|key| (cache, key))
+            });
+        if let Some((cache, key)) = &guard_receipt {
+            if cache.read(key).is_some_and(|row| row == json!({"status":"VERIFIED"})) {
+                return run_timing::measure("backend-detail", "reuse floating guard UNSAT", || Ok(None));
+            }
+        }
+        let outcome = if bitvectors {
+            self.solver.check_bitvectors(
+                &assertions,
+                &names,
+                self.deadline,
+                self.dense_cases,
+                uses_summary,
+            )?
+        } else {
+            self.solver
+                .check(&assertions, &names, false, self.deadline)?
+        };
         let model = match outcome {
-            Outcome::Unsat(_) => return Ok(None),
+            Outcome::Unsat(_) => {
+                if let Some((cache, key)) = guard_receipt {
+                    cache.save(&key, &json!({"status":"VERIFIED"}));
+                }
+                return Ok(None);
+            }
             Outcome::Unknown(reason) => {
-                return Ok(Some(status(self.row.clone(), "UNKNOWN", Some(&reason))))
+                let mut row = status(self.row.clone(), "UNKNOWN", Some(&reason));
+                if let Some(rule) = rule {
+                    row["rule_hash"] = rule["rule_hash"].clone();
+                    row["predicate"] = rule["predicate"].clone();
+                }
+                return Ok(Some(row));
             }
             Outcome::Sat(values) => observed.into_iter().zip(values).collect::<BTreeMap<_, _>>(),
         };
@@ -512,22 +685,49 @@ fn resume_solver(solver: &mut Solver, deadline: Instant) -> Result<()> {
     Ok(())
 }
 
+fn body_job_order(jobs: &[Value]) -> Vec<&Value> {
+    let is_body_job = |job: &Value| job["kind"] == "body_conformance";
+    let mut bodies = jobs.iter().filter(|job| is_body_job(job)).collect::<Vec<_>>();
+    let known = bodies.iter().filter_map(|job| job["implementation_hash"].as_str()).collect::<BTreeSet<_>>();
+    if !bodies.iter().any(|job| {
+        job["functions"].as_object().is_some_and(|functions| functions.keys().any(|hash| {
+            job["implementation_hash"].as_str() != Some(hash.as_str()) && known.contains(hash.as_str())
+        }))
+    }) {
+        return jobs.iter().collect();
+    }
+    // Each job projects the complete resolved call closure. Acyclic
+    // callees have a strictly smaller closure than their callers.
+    bodies.sort_by_key(|job| job["functions"].as_object().map_or(0, Map::len));
+    // Prove the closure before standalone call checks or public refinement can
+    // consume the deadline. They can then use the exact checked summaries.
+    bodies.extend(jobs.iter().filter(|job| !is_body_job(job)));
+    bodies
+}
+
+fn remember_verified_body(bodies: &mut VerifiedBodies, row: &Value) {
+    if row["kind"] == "body_conformance" && row["status"] == "VERIFIED"
+        && row.get("primitive_assumptions").is_none()
+    {
+        if let (Some(implementation), Some(provided)) =
+            (row["implementation_hash"].as_str(), row["provided_contract_hash"].as_str())
+        {
+            bodies.insert(implementation.into(), provided.into());
+        }
+    }
+}
+
 pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Value> {
+    let jobs = list(&request["floating_jobs"])?;
     let cache = solver
         .as_ref()
         .and_then(|solver| ReceiptCache::new(request, solver));
-    let deadline = Instant::now() + FAMILY_TIME;
+    let started = Instant::now();
+    let mut deadline = started + FAMILY_TIME;
     let mut checks = Vec::new();
     let mut restart_failure = None;
-    for job in list(&request["floating_jobs"])? {
-        let key = cache.as_ref().and_then(|cache| cache.key(job));
-        if let (Some(cache), Some(key)) = (&cache, &key) {
-            if let Some(mut proof) = cache.read(key) {
-                proof["reused"] = json!(true);
-                checks.push(proof);
-                continue;
-            }
-        }
+    let mut verified_bodies = VerifiedBodies::new();
+    for job in body_job_order(jobs) {
         let checked = run_timing::measure(
             "backend-detail",
             "lower floating contract obligations",
@@ -539,6 +739,19 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
                 job["contract_hash"], job["implementation_hash"], error.message,
             ))
         })?;
+        // The size of the proof family is unchanged when a result is cached.
+        let extra_cases = u32::try_from(checked.dense_case_count()).unwrap_or(u32::MAX);
+        deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases))
+            .min(started + MAX_FAMILY_TIME);
+        let key = cache.as_ref().and_then(|cache| cache.key(job));
+        if let (Some(cache), Some(key)) = (&cache, &key) {
+            if let Some(mut proof) = cache.read(key) {
+                proof["reused"] = json!(true);
+                remember_verified_body(&mut verified_bodies, &proof);
+                checks.push(proof);
+                continue;
+            }
+        }
         if let Some(solver) = solver.as_deref_mut() {
             if restart_failure.is_none() && solver.stopped() && Instant::now() < deadline {
                 restart_failure = resume_solver(solver, deadline)
@@ -548,13 +761,38 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
             let row = if let Some(reason) = &restart_failure {
                 status(checked.row, "UNKNOWN", Some(reason))
             } else {
-                checked.verify(job, solver, deadline)?
+                let receipt = cache.as_ref().zip(key.as_deref());
+                let proof = checked.verify(job, solver, deadline, &verified_bodies, receipt)?;
+                if proof["status"] != "VERIFIED"
+                    && proof.get("summarized_bodies").is_some()
+                    && Instant::now() < deadline
+                    && (!solver.stopped() || resume_solver(solver, deadline).is_ok())
+                {
+                    // A proven contract may be too weak for this caller.
+                    // Retry the original exact inline proof when time remains.
+                    let mut inline = Job::prepare(job)?
+                        .verify(job, solver, deadline, &VerifiedBodies::new(), receipt)?;
+                    if inline["status"] != "VERIFIED" {
+                        inline["summary_attempt"] = json!({
+                            "status": proof["status"],
+                            "failed": proof["failed"],
+                            "diagnostic": proof["diagnostic"],
+                            "rule_hash": proof["rule_hash"],
+                            "predicate": proof["predicate"],
+                            "summarized_bodies": proof["summarized_bodies"],
+                        });
+                    }
+                    inline
+                } else {
+                    proof
+                }
             };
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if row["status"] == "VERIFIED" && row.get("primitive_assumptions").is_none() {
                     cache.save(key, &row);
                 }
             }
+            remember_verified_body(&mut verified_bodies, &row);
             checks.push(row);
         }
     }
@@ -563,4 +801,33 @@ pub(super) fn run(request: &Value, mut solver: Option<&mut Solver>) -> Result<Va
     } else {
         json!({"ok":true})
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn guard_receipts_require_the_exact_query_and_job() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache = ReceiptCache {
+            directory: directory.path().into(),
+            scope: "trusted scope".into(),
+        };
+        let job = cache.key(&json!({"kind":"body_conformance"})).unwrap();
+        let query = "(declare-const x Bool) (assert x) (assert (not x))";
+        let key = cache.guard_key(&job, query, true, false).unwrap();
+        cache.save(&key, &json!({"status":"VERIFIED"}));
+
+        assert_eq!(cache.read(&key), Some(json!({"status":"VERIFIED"})));
+        assert!(cache.read(&job).is_none());
+        for key in [
+            cache.guard_key(&job, "(assert false)", true, false),
+            cache.guard_key(&job, query, true, true),
+            cache.guard_key(&job, query, false, false),
+            cache.guard_key("different job", query, true, false),
+        ] {
+            assert!(cache.read(&key.unwrap()).is_none());
+        }
+    }
 }

@@ -251,7 +251,7 @@ fn variant<'a>(arm: &'a syn::Arm, variant: &str) -> Option<&'a Pat> {
 
 fn fence(call: &ExprCall, name: String, required: &mut BTreeSet<&'static str>) -> Option<Value> {
     let ordering = order(call.args.first()?)?;
-    if call.args.len() != 1 || !matches!(ordering, "release" | "acquire") {
+    if call.args.len() != 1 || !matches!(ordering, "release" | "acquire" | "acq_rel" | "seq_cst") {
         return None;
     }
     required.insert("builtin__atomic_fence");
@@ -555,6 +555,29 @@ fn narrow_result(expression: &Expr, bindings: &BTreeMap<String, ThreadBinding>) 
     }
 }
 
+fn parent_result_slot(statement: &Stmt) -> Option<String> {
+    let Stmt::Local(local) = statement else { return None };
+    let Pat::Ident(binding) = &local.pat else { return None };
+    let initializer = local.init.as_ref()?;
+    if binding.mutability.is_none() || binding.by_ref.is_some() || binding.subpat.is_some()
+        || !binding.attrs.is_empty() || !local.attrs.is_empty() || initializer.diverge.is_some()
+    {
+        return None;
+    }
+    integer(&initializer.expr)?;
+    Some(binding.ident.unraw().to_string())
+}
+
+fn parent_result_copy<'a>(statements: &'a [Stmt], target: &str) -> Option<(&'a [Stmt], String)> {
+    let (Stmt::Expr(Expr::Assign(copy), Some(_)), events) = statements.split_last()? else {
+        return None;
+    };
+    if !copy.attrs.is_empty() || name(&copy.left).as_deref() != Some(target) {
+        return None;
+    }
+    Some((events, name(&copy.right)?))
+}
+
 fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
     let (Stmt::Expr(Expr::Match(exit), None), initializers) = body.stmts.split_last()? else {
         return None;
@@ -562,11 +585,20 @@ fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
     let [success, failure] = exit.arms.as_slice() else {
         return None;
     };
-    if name(&success.body)? != identifier(variant(success, "Ok")?)?
-        || !matches!(variant(failure, "Err")?, Pat::Wild(_))
-    {
+    let child_result = identifier(variant(success, "Ok")?)?;
+    if !matches!(variant(failure, "Err")?, Pat::Wild(_)) {
         return None;
     }
+    let (initializers, parent_slot) = if name(&success.body).as_deref() == Some(child_result.as_str()) {
+        (initializers, None)
+    } else {
+        let (slot, initializers) = initializers.split_last()?;
+        let slot = parent_result_slot(slot)?;
+        if slot == child_result {
+            return None;
+        }
+        (initializers, Some(slot))
+    };
     let fallback = integer(&failure.body)?;
     let first = local(initializers.first()?)?.1;
     let (initializer_name, initializer_primitive, suffix, narrow) =
@@ -590,6 +622,9 @@ fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
         if narrow.is_some_and(|cell| !cell.accepts(value)) || cells.insert(key, value).is_some() {
             return None;
         }
+    }
+    if parent_slot.as_ref().is_some_and(|slot| narrow.is_some() || cells.contains_key(slot)) {
+        return None;
     }
     let call = builtin(&exit.expr, "thread_run_scoped_i64")?;
     let [child, parent] = call.args.iter().collect::<Vec<_>>().try_into().ok()?;
@@ -620,18 +655,32 @@ fn execution(body: Block) -> Option<(Value, BTreeSet<&'static str>)> {
         return Some((execution, required));
     }
     let worker = thread_events(child, &cells, &mut bindings, true, &mut required)?;
-    let parent = thread_events(
-        &closure(parent)?.stmts,
-        &cells,
-        &mut BTreeMap::new(),
-        false,
-        &mut required,
-    )?;
+    let mut parent_bindings = BTreeMap::new();
+    let statements = &closure(parent)?.stmts;
+    // The only non-atomic effect admitted in the parent closure is its final
+    // copy to the caller's own scalar, which is read in the success arm.
+    let (statements, captured_read) = if let Some(slot) = &parent_slot {
+        let (events, read) = parent_result_copy(statements, slot)?;
+        (events, Some(read))
+    } else {
+        (statements.as_slice(), None)
+    };
+    let parent = thread_events(statements, &cells, &mut parent_bindings, false, &mut required)?;
     if cells.is_empty() || bindings.is_empty() || parent.is_empty() {
         return None;
     }
+    let result = if let (Some(slot), Some(read)) = (parent_slot, captured_read) {
+        if parent_bindings.contains_key(&slot) {
+            return None;
+        }
+        let worker @ ThreadBinding::Read(_) = bindings.get(&name(result)?)? else { return None };
+        let caller @ ThreadBinding::Read(_) = parent_bindings.get(&read)? else { return None };
+        result_expr(&success.body, &BTreeMap::from([(child_result, worker.clone()), (slot, caller.clone())]))?
+    } else {
+        result_expr(result, &bindings)?
+    };
     let execution = json!({"locations": cells, "threads": [worker, parent],
-        "result": result_expr(result, &bindings)?, "start_failure_result": fallback});
+        "result": result, "start_failure_result": fallback});
     Some((execution, required))
 }
 
