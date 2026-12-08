@@ -36,7 +36,9 @@ before importing the calculator.
 [0010-balance-transfer](0010-balance-transfer/README.md) reconciles two
 candidate balances with a journal entry before publishing the transfer.
 Import `draft/packages/builtin`, `draft/packages/syscalls`, and `draft/packages/stdlib`
-before this package.
+before this v15 package. The [exact managed example](0010-balance-transfer/README.md#build-a-relocatable-exact-managed-driver)
+uses the supported System V C driver on Linux x86-64. Its bundle includes
+the exact publication for [replay in a fresh MCP catalog](0010-balance-transfer/README.md#replay-the-same-exact-publication).
 
 See the [library package catalog](../packages/README.md) for published binding versions and dependencies.
 
