@@ -2,22 +2,46 @@
 
 use std::fs::Permissions;
 use std::os::unix::fs::PermissionsExt;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
-use crate::{native, scalar_source, validation, Program, Result, Server, ServerError, StateStore};
+use serde::Deserialize;
+
+use crate::{
+    native, read_json, scalar_source, validation, Program, Result, Server, ServerError, StateStore,
+};
+
+const BUNDLE_INDEX: &str = "stage0-bundle.json";
+const HOSTED_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
+const FREESTANDING_PROFILE: &str = "llmlang.stage0.linux-x86_64.freestanding.v1";
+// These are the system snapshots whose native runtime this profile admits,
+// ordered so each import can resolve all of its own dependencies.
+const SYSTEM_SNAPSHOTS: [(&str, &str); 3] = [
+    (
+        "builtin",
+        "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+    ),
+    (
+        "syscalls",
+        "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+    ),
+    (
+        "stdlib",
+        "8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c",
+    ),
+];
 
 fn unsupported(message: impl Into<String>) -> ServerError {
     ServerError::new("UnsupportedProfile", message)
 }
 
-fn check_profile(program: &Program) -> Result<()> {
+fn check_edition(program: &Program) -> Result<()> {
     if program.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         return Err(unsupported("Stage 0 requires language edition 2.5.8.1.1"));
     }
-    if !program.manifest.dependencies.is_empty() {
-        return Err(unsupported("Stage 0 requires a dependency-free package"));
-    }
-    let package = program.package();
+    Ok(())
+}
+
+fn check_local_tables(program: &Program) -> Result<()> {
     for table in [
         "constants",
         "exports",
@@ -26,10 +50,20 @@ fn check_profile(program: &Program) -> Result<()> {
         "structure_layouts",
         "structure_types",
     ] {
-        if !package.tables[table].is_empty() {
-            return Err(unsupported(format!("Stage 0 does not support {table}")));
+        if !program.tables[table].is_empty() {
+            return Err(unsupported(format!("Stage 0 does not support local {table}")));
         }
     }
+    Ok(())
+}
+
+fn check_library(program: &Program) -> Result<()> {
+    check_edition(program)?;
+    if !program.manifest.dependencies.is_empty() {
+        return Err(unsupported("Stage 0 requires a bundle for package dependencies"));
+    }
+    check_local_tables(program)?;
+    let package = program.package();
     if program.selection.entry_point.is_some()
         || package.tables["interfaces"].values().any(|row| {
             row["name"]
@@ -37,7 +71,7 @@ fn check_profile(program: &Program) -> Result<()> {
                 .is_some_and(|name| name.rsplit('.').next() == Some("main"))
         })
     {
-        return Err(unsupported("Stage 0 emits scalar libraries"));
+        return Err(unsupported("Stage 0 requires a bundle for executable entry points"));
     }
     for row in package.tables["functions"]
         .values()
@@ -65,17 +99,131 @@ fn check_profile(program: &Program) -> Result<()> {
     Ok(())
 }
 
-/// Validate one SPG snapshot and return its Rust library translation unit.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Bundle {
+    profile: String,
+    package: SnapshotInput,
+    dependencies: Vec<SnapshotInput>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnapshotInput {
+    path: PathBuf,
+    snapshot_id: String,
+}
+
+impl SnapshotInput {
+    fn load(&self, root: &Path) -> Result<(Program, String)> {
+        if self.path.as_os_str().is_empty()
+            || self.path.components().any(|component| !matches!(component, Component::Normal(_)))
+        {
+            return Err(validation("bundle snapshot path must be relative to the bundle"));
+        }
+        let path = root.join(&self.path).canonicalize()?;
+        if path == root || !path.starts_with(root) {
+            return Err(validation("bundle snapshot path escapes the bundle"));
+        }
+        let (program, id) = Server::load_snapshot(&path)?;
+        if id != self.snapshot_id {
+            return Err(validation(format!(
+                "bundle snapshot pin mismatch for {}",
+                self.path.display()
+            )));
+        }
+        Ok((program, id))
+    }
+}
+
+fn check_executable(program: &Program) -> Result<()> {
+    check_edition(program)?;
+    check_local_tables(program)?;
+    let dependencies = &program.manifest.dependencies;
+    if dependencies.len() != 2
+        || dependencies.get("builtin").map(String::as_str) != Some("0.4.32")
+        || dependencies.get("stdlib").map(String::as_str) != Some("0.9.41")
+    {
+        return Err(unsupported(
+            "Stage 0 executable requires builtin 0.4.32 and stdlib 0.9.41",
+        ));
+    }
+    let catalog = Server::native_catalog(program)?;
+    let main = format!("{}.main", program.name);
+    if program.selection.entry_point.is_some() || catalog.len() != 1 || !catalog.contains_key(&main) {
+        return Err(unsupported(
+            "Stage 0 executable requires one ordinary main binding",
+        ));
+    }
+    let package = program.package();
+    for row in program.tables["functions"].values() {
+        let signature = package.function_signature(row).map_err(validation)?;
+        let source = row["canonical_body"]
+            .as_str()
+            .ok_or_else(|| unsupported("Stage 0 executable requires local source bodies"))?;
+        let target = llmlang_spg::target_scope(row).map_err(validation)?;
+        if llmlang_spg::is_c_import(row)
+            || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+            || native::requires_unsafe_call(&program.manifest.language_version, &signature.typed, row)
+            || native::uses_unsafe_source(source)
+            || !matches!(target, ("", "") | native::LINUX_X86_64)
+        {
+            return Err(unsupported(
+                "Stage 0 executable requires safe synchronous Linux x86-64 source",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn emit_bundle(server: &mut Server, root: &Path, bundle: Bundle) -> Result<String> {
+    let freestanding = match bundle.profile.as_str() {
+        HOSTED_PROFILE => false,
+        FREESTANDING_PROFILE => true,
+        _ => return Err(unsupported("unrecognized Stage 0 bundle profile")),
+    };
+    let (program, _) = bundle.package.load(root)?;
+    check_executable(&program)?;
+    if bundle.dependencies.len() != SYSTEM_SNAPSHOTS.len() {
+        return Err(unsupported(
+            "Stage 0 bundle requires builtin, syscalls, and stdlib snapshots",
+        ));
+    }
+    for (input, (name, expected_id)) in bundle.dependencies.iter().zip(SYSTEM_SNAPSHOTS) {
+        if input.snapshot_id != expected_id {
+            return Err(unsupported(format!(
+                "expected the Stage 0 {name} snapshot at this position"
+            )));
+        }
+        let (dependency, id) = input.load(root)?;
+        server.import_snapshot(dependency, id)?;
+    }
+    server.package_path(&program)?;
+    let mut package = server.validate(&program)?;
+    let output = server.native_output(&program, &mut package, native::LINUX_X86_64)?;
+    output.require_stage0_executable(freestanding)?;
+    Ok(output.source)
+}
+
+/// Validate a canonical SPG library or an explicit executable bundle and emit Rust.
 ///
-/// The profile targets Linux x86-64 and uses the existing native symbol
-/// convention. This does not invoke a target compiler or publish an artifact.
+/// The profiles target Linux x86-64 and use the existing native symbol
+/// convention. The bundle profile selects the hosted or freestanding linker inputs.
 pub fn emit_rust(package_dir: &Path) -> Result<String> {
-    let (program, _) = Server::load_snapshot(package_dir)?;
-    check_profile(&program)?;
     let state = tempfile::Builder::new()
         .permissions(Permissions::from_mode(0o700))
         .tempdir()?;
-    let server = Server::open_with_store(state.path(), StateStore::Memory)?;
+    let mut server = Server::open_with_store(state.path(), StateStore::Memory)?;
+    let index = package_dir.join(BUNDLE_INDEX);
+    if index.try_exists()? {
+        return emit_bundle(
+            &mut server,
+            &package_dir.canonicalize()?,
+            read_json(&index)?,
+        );
+    }
+    let (program, _) = Server::load_snapshot(package_dir)?;
+    check_library(&program)?;
     server.package_path(&program)?;
     let mut package = server.validate(&program)?;
     let output = server.native_output(&program, &mut package, native::LINUX_X86_64)?;
