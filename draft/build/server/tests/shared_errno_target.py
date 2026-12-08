@@ -213,6 +213,142 @@ def check_shared_errno(executable, root):
             with step("command", f"run-checked-movable-offload-{label}"):
                 subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
 
+            check_task_errno_callback(root, client, packages, library, target, environment)
+
+
+def check_task_errno_callback(root, client, packages, library, target, environment):
+    level = "O3" if target["optimize"] else "O0"
+    name = f"task_errno_callback_{level.lower()}"
+    source = Path(__file__).with_name("fixtures") / "fls_errno_function_pointer.c"
+    with step("compiler", f"cc-fls-errno-function-pointer-{level}"):
+        archive = make_archive(root, name, source.read_text(), f"-{level}")
+    chooser = declaration("find_callback", "find_task_errno_callback", archive)
+    chooser["signature"] = "(unused: I32) -> CFunction<CMutPtr<I32>,I32,I32,I32>"
+    chooser["c_import"].pop("signature")
+    imports = [chooser, *binding("find_callback", target=True)]
+    for interface, symbol in (
+        ("worker_id", "task_errno_worker_id"),
+        ("host_errno_exchange", "exchange_task_host_errno"),
+        ("worker_errno_exchange", "exchange_task_worker_errno"),
+    ):
+        native = f"{interface}_c"
+        imports.extend([
+            declaration(native, symbol, archive), *binding(native, target=True),
+            *export(interface, "safe (value: I32) -> I32", f"{{ {name}::{native}(value) }}"),
+        ])
+
+    program = publish_package(client.call, name, {
+        "builtin": packages["builtin"], "libc": packages["libc"],
+    }, [
+        *imports,
+        *export("slot_address", "safe () -> U64", "{ unsafe { libc::errno_location() as U64 } }"),
+        *export("invoke", "safe (seed: I32, replacement: I32) -> Bool", """{
+            unsafe {
+                let slot = libc::errno_location();
+                let worker = task_errno_callback::worker_id(0i32);
+                let callback = task_errno_callback::find_callback(0i32);
+                match c_invoke(callback, slot, seed, replacement) {
+                    Some(observed) => observed == worker && task_errno_callback::worker_id(0i32) == worker
+                        && libc::errno_location() == slot && libc::errno_get() == replacement,
+                    None => false,
+                }
+            }
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("child", "async (seed: I32, replacement: I32) -> I64", """{
+            let address = task_errno_callback::slot_address();
+            if address == 0u64 || libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(seed);
+            builtin::task_yield().await;
+            if !task_errno_callback::invoke(seed, replacement) { return -2i64; }
+            builtin::task_yield().await;
+            if libc::errno_get() != replacement || task_errno_callback::slot_address() != address {
+                return -3i64;
+            }
+            address as I64
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("fiber", "() -> I64 effects(suspends)", """{
+            let address = task_errno_callback::slot_address();
+            if address == 0u64 || libc::errno_get() != 0i32 { return -1i64; }
+            libc::errno_set(37i32);
+            if !task_errno_callback::invoke(37i32, 137i32) { return -2i64; }
+            if !builtin::task_fiber_yield() { return -3i64; }
+            if task_errno_callback::slot_address() != address
+                || !task_errno_callback::invoke(137i32, 237i32) {
+                return -4i64;
+            }
+            address as I64
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("move_once", "async (source: I32) -> I64", """{
+            let address = task_errno_callback::slot_address();
+            if address == 0u64 || task_errno_callback::worker_id(0i32) != source
+                || libc::errno_get() != 0i32 || task_errno_callback::worker_errno_exchange(99i32) != 99i32 {
+                return -1i64;
+            }
+            libc::errno_set(61i32);
+            if !task_errno_callback::invoke(61i32, 161i32)
+                || task_errno_callback::host_errno_exchange(91i32) != 91i32 { return -2i64; }
+            if !builtin::task_switch_worker().await { return -3i64; }
+            let destination = task_errno_callback::worker_id(0i32);
+            if destination == source || task_errno_callback::slot_address() != address
+                || libc::errno_get() != 161i32 { return -4i64; }
+
+            let host_before = task_errno_callback::host_errno_exchange(92i32);
+            let worker_before = task_errno_callback::worker_errno_exchange(199i32);
+            let called = task_errno_callback::invoke(161i32, 261i32);
+            let worker_after = task_errno_callback::worker_errno_exchange(worker_before);
+            let host_after = task_errno_callback::host_errno_exchange(host_before);
+            if !called || task_errno_callback::worker_id(0i32) != destination
+                || worker_before != 0i32 || worker_after != 199i32 || host_after != 92i32 {
+                return -5i64;
+            }
+            address as I64
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("main", "() -> ExitStatus", """{
+            let caller = task_errno_callback::slot_address();
+            libc::errno_set(87i32);
+            match builtin::task_run_pair_i64(task_errno_callback::child(61i32, 161i32),
+                                           task_errno_callback::child(73i32, 173i32)) {
+                Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
+                    && pair.first as U64 != caller && pair.second as U64 != caller => {},
+                _ => return 1,
+            }
+            if task_errno_callback::slot_address() != caller || libc::errno_get() != 87i32 { return 2; }
+
+            libc::errno_set(93i32);
+            match builtin::task_run_fiber_pair_i64(|| task_errno_callback::fiber(),
+                                                 task_errno_callback::child(41i32, 141i32)) {
+                Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
+                    && pair.first as U64 != caller && pair.second as U64 != caller => {},
+                _ => return 3,
+            }
+            if task_errno_callback::slot_address() != caller || libc::errno_get() != 93i32 { return 4; }
+
+            libc::errno_set(99i32);
+            let source = task_errno_callback::worker_id(0i32);
+            let host_before = task_errno_callback::host_errno_exchange(91i32);
+            let moved = builtin::task_run_movable_pair_i64(task_errno_callback::move_once(source),
+                                                         task_errno_callback::child(51i32, 151i32));
+            let host_after = task_errno_callback::host_errno_exchange(host_before);
+            match moved {
+                Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
+                    && pair.first as U64 != caller && pair.second as U64 != caller => {},
+                _ => return 5,
+            }
+            if task_errno_callback::worker_id(0i32) != source || task_errno_callback::slot_address() != caller
+                || libc::errno_get() != 99i32 || host_after != 91i32 { return 6; }
+            0
+        }""".replace("task_errno_callback::", f"{name}::")),
+    ])
+    restored = client.call("import_package", {"path": program["package_path"]})
+    assert restored["snapshot_id"] == program["snapshot_id"], restored
+    output = client.call("build_package", {
+        **target, "snapshot_id": program["snapshot_id"],
+        "native_archives": {file_digest(archive): str(archive)},
+    })
+    assert output["runtime_provider"] == library["runtime_provider"], output
+    with step("command", f"run-fls-errno-function-pointer-{level}"):
+        subprocess.run([output["artifact"]], check=True, timeout=10, env=environment)
+
 
 def author_checked_movable_errno(client, builtin, libc, workers):
     workspace = client.call("create_package", {"name": "checked_movable_errno", "language_version": "2.5.8.1.1"})

@@ -923,6 +923,11 @@ pub(super) mod host_thread {
         Expr, Token, Type,
     };
 
+    pub(crate) enum ThreadBlock {
+        Excludes,
+        MayBlock,
+    }
+
     pub(crate) fn raw_name(name: &str) -> bool {
         name.strip_prefix(BUILTIN_PREFIX)
             .is_some_and(interface_name)
@@ -1444,8 +1449,8 @@ pub(super) mod host_thread {
             })
         }
 
-        pub fn blocks_current_thread(self) -> bool {
-            matches!(
+        pub(crate) fn thread_block(self) -> ThreadBlock {
+            if matches!(
                 self.name,
                 "thread_join_i64"
                     | "task_completion_block_for"
@@ -1462,7 +1467,11 @@ pub(super) mod host_thread {
                     | "task_run_movable_i64"
                     | "task_run_movable_pair_i64"
                     | "task_run_movable_scope_i64"
-            )
+            ) {
+                ThreadBlock::MayBlock
+            } else {
+                ThreadBlock::Excludes
+            }
         }
 
         pub fn is_stackful(self) -> bool {
@@ -1603,7 +1612,7 @@ pub(super) mod host_thread {
                 } else {
                     "Rust standard library and host POSIX runtime"
                 },
-                "blocks_current_thread": self.blocks_current_thread(),
+                "blocks_current_thread": matches!(self.thread_block(), ThreadBlock::MayBlock),
             })
         }
     }

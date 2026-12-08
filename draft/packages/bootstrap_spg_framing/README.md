@@ -132,11 +132,70 @@ hash, each followed by a newline. Rejected selections produce no output.
 This profile covers the kernel's singleton binding layout. Broader target
 fallback, multiple binding versions, and contract refinement remain open.
 
-Package-wide admission still needs the remaining tables, snapshot
-recomputation, signature grammar checks, implementation identity checks,
-and loading and resolving dependency packages. Compiling the kernel's own
-source also requires lowering its calls, branches, loops, byte buffers, and
-I/O.
+## Kernel snapshot identity
+
+Use `snapshot` to recompute the repository snapshot ID from a supported
+kernel package. The optional argument checks the requested ID as well.
+
+```sh
+reader snapshot /path/to/bootstrap_scalar
+reader snapshot /path/to/bootstrap_scalar REQUESTED_SNAPSHOT_ID
+```
+
+The reader checks all 15 v15 dump/index pairs and reconstructs the
+[server's exact snapshot input](../../src/server/lib.rs) as compact JSON
+for `["llmlang-server-snapshot/v1", Program]`. It uses the repository's
+`Program` member order and sorted table, row, and column names. Empty
+`constants` and `exports` are omitted from the projection after their
+pairs pass validation. The selected binding-version label must match
+its checked `versions` row. The SHA-256 digest must match the declaration
+in `package.json`. The serialized projection is limited to 4 MiB.
+
+This mode accepts the kernel's singleton version, binding, interface, and
+rule-free function contract shapes, call-compatibility obligations, and
+certificate-free verification runs with `VERIFIED` or
+`PROVED_UNDER_ASSUMPTION` status. Constants, exports, contract rules, and
+structure tables must be empty. The kernel dependency declarations must
+match the pinned manifest profile used by `package` mode.
+
+Snapshot mode verifies the local snapshot identity. Use `resolve` to check
+the exact selected implementation and required contract. Dependency loading,
+proof replay, signature grammar checks, and implementation identity checks
+remain separate. Compiling the kernel's own source also requires lowering
+its calls, branches, loops, byte buffers, and I/O.
+
+## Pinned kernel dependency catalog
+
+```sh
+reader catalog /path/to/prepared-kernel-bundle
+reader snapshot /path/to/prepared-kernel-bundle/builtin BUILTIN_SNAPSHOT_ID
+```
+
+The `catalog` command reads the Stage 0 `stage0-bundle.json` profile and exact
+kernel pins. It accepts the member order emitted by the Stage 0 fixture,
+with JSON whitespace between tokens. The caller supplies a prepared bundle
+with the explicit child paths `builtin`, `syscalls`, `stdlib`, and
+`bootstrap_scalar`. The reader checks those paths in installation order.
+It verifies each package's name, selected version and declared snapshot ID
+against the catalog pins, as well as the exact canonical v15 manifest,
+including direct dependency versions. There is no package search. The
+catalog is limited to 4 KiB and each declaration to 1 KiB.
+
+The command also verifies the full local snapshot projections of the
+pinned `builtin` 0.4.32 and `bootstrap_scalar` 3 packages, checking their
+dump and index pairs before hashing. The builtin profile adds ordered
+portable and target-specific binding rows, expression-based `requires`
+contract rules, body-conformance obligations, and certificate-free
+`ASSUMED` verification runs. The same builtin projection is available
+through `snapshot`.
+
+A silent status 0 reports that these checks passed. Status 1 reports an
+unsupported profile or a mismatch, and status 2 reports a missing or
+unreadable input. Full dependency closure still requires authenticating the
+syscalls and stdlib snapshots against their declarations. Their real
+fixtures require nonempty constants, syscall-boundary rules, structure
+tables, and certificate-bearing verification runs. The command does not
+install packages or replay proofs.
 
 ## Native MCP check
 
@@ -172,3 +231,15 @@ The selected-binding regression compares the two emitted pins with the
 MCP-loaded tables. It checks rejections for missing versions, interfaces,
 implementations and contracts, incorrect requested pins, and altered
 binding records or offsets.
+
+The snapshot regression reconstructs the exact projection independently from
+MCP-loaded rows. It compares both the reader and the committed kernel, then
+checks a renamed declaration, a changed selected version, a nonempty
+unsupported table, and a changed verification run with a valid frame digest
+and index.
+
+The catalog regression compares the committed builtin snapshot to the
+projection independently reconstructed from MCP, then tests the explicit
+kernel bundle. It rejects altered catalog entries, order, paths, dependency
+names, versions or declared snapshots, missing inputs, and changed builtin
+content with a matching frame digest and index.

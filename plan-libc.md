@@ -298,6 +298,22 @@ the accessor directly before, during, and after the provider selects a
 task slot on the same worker. At `O0` and `O3` it checks the address and
 value selected by both the accessor and the header's `errno` macro.
 
+The [C function pointer fixture](draft/build/server/tests/fixtures/fls_errno_function_pointer.c)
+runs two local stackless tasks through the hosted executor. After each
+task yields, a synchronous LLMLang helper invokes an independently
+compiled C function pointer. The callback reads and updates the task
+slot through the generated libc accessor. Each task observes its own
+updated value and stable address after another yield, and the caller
+observes its original thread slot after both tasks return. The C
+archive, executable, and shared libc are built at `O0` and `O3`.
+
+The fixture also runs a pinned stackful fiber alongside a stackless
+peer. The fiber invokes the same synchronous C callback before and
+after a successful `task_fiber_yield`. The second callback finds the
+same fiber slot and the value written by the first callback. The
+fiber and peer have distinct slots, and the caller recovers its TLS
+slot and value after the pair returns.
+
 ## 7. Verify libc behavior after coroutine migration
 
 **Depends on steps 4–6 and [T13](plan-threads.md#t13-add-worker-pools-and-movable-stackless-tasks).** Reuse the worker pools, placement checks and blocking call adapter from the threads plan. The libc work verifies that a blocking C failure carries its captured error and that applying it in the resumed task follows the operation contract. Run the same FLS and C ABI checks for stackful migration when [T14](plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) supplies it.
@@ -349,6 +365,16 @@ failing read to the destination's bounded blocking pool. The C probe checks the
 blocking worker's thread ID and selected errno slot. The task resumes on
 the destination with its former slot value and applies the received
 `EBADF` explicitly. Submission before the handoff returns `None`.
+
+The [C function pointer fixture](draft/build/server/tests/fixtures/fls_errno_function_pointer.c)
+invokes the same synchronous callback on both sides of a checked
+stackless handoff. Linux thread IDs distinguish the two workers and
+remain stable within each call. The callback finds the same task
+slot and the value written before the handoff. It preserves each
+worker's fallback slot and restores host C `errno` before returning.
+The driver observes its original TLS slot and value after the pair
+settles. Both optimization modes compile the C archive and build the
+LLMLang executable and shared libc.
 
 The same fixture also links the native movable fiber driver against the
 generated runtime provider and runs the independently compiled C probe
