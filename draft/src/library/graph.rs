@@ -750,16 +750,17 @@ impl Graph {
                         &self.manifest, &row.function_signature_hash, &row.function_signature_content,
                     )?)?;
                 }
-                if matches!(
-                    relation,
-                    Relation::ProvidedContract
-                        | Relation::PublicContract
-                        | Relation::RequiredContract
-                ) {
-                    if let Row::Contract(contract) = &self.objects[target].row {
-                        if contract.contract_kind != "function" {
+                if let Row::Contract(contract) = &self.objects[target].row {
+                    match relation {
+                        Relation::ManagedDomain if contract.contract_kind != "domain" => {
+                            return Err(invalid("managed region reference requires a domain contract"));
+                        }
+                        Relation::ProvidedContract | Relation::PublicContract | Relation::RequiredContract
+                            if contract.contract_kind != "function" =>
+                        {
                             return Err(invalid("function reference requires a function contract"));
                         }
+                        _ => {}
                     }
                 }
                 outgoing.push(Edge { relation, target });
@@ -1092,4 +1093,67 @@ fn pin_str(value: &Value) -> Result<&str> {
     value
         .as_str()
         .ok_or_else(|| invalid("canonical IR pin must be a string"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state_contract::Kind;
+
+    #[test]
+    fn managed_signature_pin_requires_a_domain_contract_on_import() {
+        let edition = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = Package::empty(Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let account = package.stage_structure(&serde_json::from_value(json!({
+            "name": "ledger.Account", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "amount", "type": "I64"}],
+        })).unwrap()).unwrap();
+        let ledger = package.stage_structure(&serde_json::from_value(json!({
+            "name": "ledger.Ledger", "parents": [], "copy_policy": "copyable",
+            "fields": [
+                {"name": "left", "type": {"struct_impl_hash": account}},
+                {"name": "right", "type": {"struct_impl_hash": account}},
+            ],
+        })).unwrap()).unwrap();
+        let domain = package.stage_state_contract(Kind::Domain, &serde_json::from_value(json!({
+            "compatibility": "runtime",
+            "roles": [
+                {"name": "source", "shape": {"struct_impl_hash": account}},
+                {"name": "destination", "shape": {"struct_impl_hash": account}},
+            ],
+        })).unwrap(), &[], &[]).unwrap();
+        let structure = package.stage_state_contract(Kind::Structure, &serde_json::from_value(json!({
+            "roles": [{"name": "self", "shape": {"fields": [{"path": ["amount"], "type": "I64"}]}}],
+        })).unwrap(), &[], &[]).unwrap();
+
+        let signature = |contract: &str| json!({
+            "parameters": [{"name": "region", "type": {"managed_region": {
+                "mode": "shared", "domain_contract_hash": contract,
+                "record": {"struct_impl_hash": ledger},
+                "role_mapping": {"source": "left", "destination": "right"},
+            }}}],
+            "result": "I64",
+        });
+
+        let directory = tempfile::tempdir().unwrap();
+        let mut valid = package.clone();
+        let valid_signature = valid.stage_function_signature(&signature(&domain)).unwrap();
+        let path = directory.path().join("valid");
+        crate::save(&path, &valid, Default::default()).unwrap();
+        let graph = load_graph(&path, &[edition], Default::default()).unwrap();
+        let pins = graph.get("function_signatures", &[&valid_signature]).unwrap();
+        assert!(pins.outgoing().any(|(relation, target)| {
+            relation == Relation::ManagedDomain && target.object().storage_key == domain
+        }));
+
+        package.stage_function_signature(&signature(&structure)).unwrap();
+        let path = directory.path().join("wrong-contract-kind");
+        crate::save(&path, &package, Default::default()).unwrap();
+        let error = load_graph(&path, &[edition], Default::default()).unwrap_err();
+        assert_eq!(error.to_string(), "managed region reference requires a domain contract");
+    }
 }
