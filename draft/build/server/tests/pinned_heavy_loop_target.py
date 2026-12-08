@@ -122,6 +122,18 @@ def check_pinned_heavy_loop(executable, root):
     }"""
     # Same qualified export, with an independently committed body mutation.
     changed_second = two_loops.replace("second - 1u64", "second - 2u64")
+    nested_loops = """{
+        let mut outer: U64 = 0u64;
+        while outer < 1u64 {
+            let mut inner: U64 = 2_000_000u64;
+            while inner > 0u64 {
+                inner = inner - 1u64;
+            }
+            outer = outer + 1u64;
+        }
+        19i64
+    }"""
+    nested_stride = nested_loops.replace("inner - 1u64", "inner - 2u64")
     wider_step = """{
         let mut counter: U64 = 0u64;
         while counter < 32u64 {
@@ -146,9 +158,11 @@ def check_pinned_heavy_loop(executable, root):
         phases = author(client, builtin, "phases", two_loops)
         changed = author(client, builtin, "phases", changed_second, version="2")
         assert phases["snapshot_id"] != changed["snapshot_id"]
+        nested = author(client, builtin, "nested_loop", nested_loops)
+        bad_nested = author(client, builtin, "nested_stride", nested_stride)
         stride = author(client, builtin, "stride_loop", wider_step)
         rejected = author(client, builtin, "borrowed_loop", borrowed)
-        for snapshot in (builtin, admitted, ascending, phases, changed, stride, rejected):
+        for snapshot in (builtin, admitted, ascending, phases, changed, nested, bad_nested, stride, rejected):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
 
@@ -253,6 +267,18 @@ def check_pinned_heavy_loop(executable, root):
             }, succeeds=False)
             assert "unsupported pinned heavy loop shape" in refusal["message"], refusal
             assert phases_artifact.read_bytes() == phases_image
+
+            nested_build = client.call("build_package", {
+                **args, "snapshot_id": nested["snapshot_id"], "pinned_heavy_loop": "nested_loop.countdown",
+            })
+            assert len(generated_checkpoints(capture)) == 2
+            # The one-step outer loop cannot trigger its periodic checkpoint.
+            # The ordinary peer must therefore run inside the nested inner loop.
+            subprocess.run([nested_build["artifact"]], check=True, timeout=10)
+            refusal = client.call("build_package", {
+                **args, "snapshot_id": bad_nested["snapshot_id"], "pinned_heavy_loop": "nested_stride.countdown",
+            }, succeeds=False)
+            assert "unsupported pinned heavy loop shape: nested inner loop requires a literal-bounded unit step" in refusal["message"], refusal
 
             args["snapshot_id"] = rejected["snapshot_id"]
             ordinary = client.call("build_package", args)

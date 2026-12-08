@@ -4,7 +4,7 @@ use super::{native_record::Function, source_symbol, validation, Package, Result}
 use quote::{format_ident, quote, ToTokens};
 use serde::Deserialize;
 use std::{collections::BTreeMap, num::NonZeroU64};
-use syn::{parse_quote, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprCall, Ident, Lit, Pat, Stmt};
+use syn::{ext::IdentExt, parse_quote, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprCall, ExprWhile, Ident, Lit, Local, Pat, Stmt};
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
@@ -105,22 +105,10 @@ pub(super) fn apply(
     };
     heavy.item.sig.ident = heavy_provider.clone();
     // Certify all edges in the same copy that will be emitted before inserting any check.
-    let backedges = scalar_backedges(&mut heavy.item.block).ok_or_else(|| validation(
-        "unsupported pinned heavy loop shape: expected one or two typed U64 countdowns or bounded unit-step count-ups and an I64 literal result",
-    ))?;
-    if profile.quantum_ns().is_some() {
-        for (counter, loop_body) in backedges {
-            // Only plain U64 locals can be live here. Each iteration changes its
-            // counter by one without wrapping. A loop transition adds at most
-            // 63 trailing iterations and the next counter's initialization to
-            // the usual bound of 64 iterations before a check or exit.
-            loop_body.stmts.push(parse_quote! {
-                if #counter % 64u64 == 0u64 {
-                    unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() };
-                }
-            });
-        }
-    }
+    instrument_scalar_loops(&mut heavy.item.block, profile.quantum_ns().is_some())
+        .map_err(|rejection| validation(format!(
+            "unsupported pinned heavy loop shape: {}", rejection.detail(),
+        )))?;
 
     let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
         .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
@@ -140,7 +128,28 @@ pub(super) fn apply(
     Ok(())
 }
 
-fn scalar_backedges(body: &mut Block) -> Option<Vec<(Ident, &mut Block)>> {
+const CHECKPOINT_STRIDE: u64 = 64;
+
+#[derive(Debug, Eq, PartialEq)]
+enum LoopRejection {
+    Shape,
+    OuterBackedge,
+    InnerBackedge,
+    ShadowedCounter,
+}
+
+impl LoopRejection {
+    fn detail(self) -> &'static str {
+        match self {
+            Self::Shape => "expected a typed U64 scalar loop, sequential pair or single nested pair with an I64 literal result",
+            Self::OuterBackedge => "nested outer loop requires a literal-bounded unit step",
+            Self::InnerBackedge => "nested inner loop requires a literal-bounded unit step",
+            Self::ShadowedCounter => "nested inner counter shadows the outer counter",
+        }
+    }
+}
+
+fn scalar_loop_statements(body: &mut Block) -> Option<&mut [Stmt]> {
     // The normal lowering has already type-checked the provider's declared
     // effect boundary, resolved all calls and lowered LLMLang U64 to Rust u64.
     // Compare the complete lowered body against a closed scalar fragment.
@@ -166,10 +175,68 @@ fn scalar_backedges(body: &mut Block) -> Option<Vec<(Ident, &mut Block)>> {
     {
         return None;
     }
-    loops.chunks_exact_mut(2).map(scalar_backedge).collect()
+    Some(loops)
 }
 
-fn scalar_backedge(stmts: &mut [Stmt]) -> Option<(Ident, &mut Block)> {
+fn instrument_scalar_loops(body: &mut Block, rotating: bool) -> std::result::Result<(), LoopRejection> {
+    let loops = scalar_loop_statements(body).ok_or(LoopRejection::Shape)?;
+    if let [Stmt::Local(initial), Stmt::Expr(Expr::While(outer), None)] = loops {
+        if outer.body.stmts.len() == 3 {
+            return instrument_nested(initial, outer, rotating);
+        }
+    }
+    let backedges = loops.chunks_exact_mut(2).map(scalar_backedge)
+        .collect::<Option<Vec<_>>>().ok_or(LoopRejection::Shape)?;
+    if rotating {
+        for (counter, loop_body, _) in backedges {
+            // At most 63 trailing iterations plus the next counter's
+            // initialization precede the next loop's bounded interval.
+            insert_checkpoint(loop_body, Some(&counter));
+        }
+    }
+    Ok(())
+}
+
+fn instrument_nested(initial: &Local, outer: &mut ExprWhile, rotating: bool) -> std::result::Result<(), LoopRejection> {
+    let [_, _, update] = outer.body.stmts.as_slice() else { return Err(LoopRejection::Shape) };
+    // The outer loop must be a proven unit step once its inner loop is removed.
+    // Certify that inner loop independently before touching the emitted body.
+    let mut skeleton = outer.clone();
+    skeleton.body.stmts = vec![update.clone()];
+    let mut outer_pair = [Stmt::Local(initial.clone()), Stmt::Expr(Expr::While(skeleton), None)];
+    let (outer_counter, _, _) = scalar_backedge(&mut outer_pair).ok_or(LoopRejection::OuterBackedge)?;
+    let (inner_counter, inner_body, inner_steps) = scalar_backedge(&mut outer.body.stmts[..2])
+        .ok_or(LoopRejection::InnerBackedge)?;
+    if outer_counter.unraw().to_string() == inner_counter.unraw().to_string() {
+        // A shadowing declaration would update the inner counter and could
+        // leave the outer guard true forever.
+        return Err(LoopRejection::ShadowedCounter);
+    }
+    if rotating {
+        insert_checkpoint(inner_body, Some(&inner_counter));
+        // A long inner loop reaches a checked residue on every outer pass.
+        // A short one can miss that residue, so check every outer backedge
+        // when the inner loop takes fewer than CHECKPOINT_STRIDE steps.
+        insert_checkpoint(&mut outer.body, (inner_steps >= CHECKPOINT_STRIDE).then_some(&outer_counter));
+    }
+    Ok(())
+}
+
+fn insert_checkpoint(body: &mut Block, counter: Option<&Ident>) {
+    let check = quote! { unsafe { crate::__llmlang_local_tasks::checked_cpu_checkpoint() }; };
+    if let Some(counter) = counter {
+        let stride = CHECKPOINT_STRIDE;
+        body.stmts.push(parse_quote! {
+            if #counter % #stride == 0u64 {
+                #check
+            }
+        });
+    } else {
+        body.stmts.push(parse_quote!(#check));
+    }
+}
+
+fn scalar_backedge(stmts: &mut [Stmt]) -> Option<(Ident, &mut Block, u64)> {
     let [Stmt::Local(local), Stmt::Expr(Expr::While(loop_expr), None)] =
         &*stmts else { return None };
     let Pat::Type(typed) = &local.pat else { return None };
@@ -205,7 +272,7 @@ fn scalar_backedge(stmts: &mut [Stmt]) -> Option<(Ident, &mut Block)> {
         return None;
     }
     let Stmt::Expr(Expr::While(loop_expr), None) = &mut stmts[1] else { return None };
-    Some((counter, &mut loop_expr.body))
+    Some((counter, &mut loop_expr.body, start.abs_diff(limit)))
 }
 
 struct Launch<'a> {
@@ -267,7 +334,7 @@ mod tests {
                     19i64
                 })
             });
-            assert_eq!(scalar_backedges(&mut body).is_some(), admitted);
+            assert_eq!(instrument_scalar_loops(&mut body, false).is_ok(), admitted);
         }
     }
 
@@ -288,7 +355,119 @@ mod tests {
                     19i64
                 })
             });
-            assert_eq!(scalar_backedges(&mut body).map(|edges| edges.len()), expected);
+            let admitted = instrument_scalar_loops(&mut body, true);
+            assert_eq!(admitted.ok().map(|()| body.to_token_stream().to_string().matches("checked_cpu_checkpoint").count()), expected);
+        }
+    }
+
+    #[test]
+    fn nested_loops_bound_handoffs_and_reject_a_shadowed_counter() {
+        for (inner, bound, outer_periodic) in [
+            ("inner", 64, Some(true)),
+            ("inner", 1, Some(false)),
+            ("r#outer", 64, None),
+        ] {
+            let counter: Ident = syn::parse_str(inner).unwrap();
+            let bound = syn::LitInt::new(&format!("{bound}u64"), proc_macro2::Span::call_site());
+            let mut body: Block = parse_quote!({
+                core::option::Option::Some({
+                    let mut outer: u64 = 0u64;
+                    while outer < 1u64 {
+                        let mut #counter: u64 = 0u64;
+                        while #counter < #bound {
+                            #counter = #counter + 1u64;
+                        }
+                        outer = outer + 1u64;
+                    }
+                    19i64
+                })
+            });
+            let original = body.to_token_stream().to_string();
+            let result = instrument_scalar_loops(&mut body, true);
+            let emitted = body.to_token_stream().to_string();
+            if let Some(periodic) = outer_periodic {
+                assert_eq!(result, Ok(()));
+                assert_eq!(emitted.matches("checked_cpu_checkpoint").count(), 2);
+                assert_eq!(emitted.contains("outer % 64u64"), periodic);
+            } else {
+                assert_eq!(result, Err(LoopRejection::ShadowedCounter));
+                assert_eq!(emitted, original);
+            }
+        }
+    }
+
+    #[test]
+    fn nested_profile_rejects_uncertified_work_in_every_region() {
+        for (name, work) in [
+            ("live borrow", quote!(let borrowed = &mut state;)),
+            ("cleanup guard", quote!(let cleanup = acquire_guard();)),
+            ("foreign call", quote!(unsafe { foreign_call() };)),
+            ("escaping control flow", quote!(return core::option::Option::Some(7i64);)),
+            ("blocking helper", quote!(blocking_helper();)),
+        ] {
+            // All these regions execute with the same permit live. Include
+            // entry and exit as well as the backedges reached after a resume.
+            for (slot, region) in ["entry", "outer prefix", "inner edge", "outer edge", "exit"]
+                .into_iter()
+                .enumerate()
+            {
+                let [entry, outer_prefix, inner_edge, outer_edge, exit] =
+                    std::array::from_fn(|index| if index == slot { work.clone() } else { quote!() });
+
+                for rotating in [false, true] {
+                    let mut body: Block = parse_quote!({
+                        core::option::Option::Some({
+                            #entry
+                            let mut outer: u64 = 0u64;
+                            while outer < 4u64 {
+                                #outer_prefix
+                                let mut inner: u64 = 64u64;
+                                while inner > 0u64 {
+                                    inner = inner - 1u64;
+                                    #inner_edge
+                                }
+                                outer = outer + 1u64;
+                                #outer_edge
+                            }
+                            #exit
+                            19i64
+                        })
+                    });
+                    let original = body.to_token_stream().to_string();
+                    let case = format!("{name} in {region}, rotating={rotating}");
+                    assert!(instrument_scalar_loops(&mut body, rotating).is_err(), "{case}");
+                    assert_eq!(body.to_token_stream().to_string(), original, "{case}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn nested_rejection_identifies_the_unproved_backedge_without_editing_the_body() {
+        for (outer_step, inner_step, failed, detail) in [
+            (2, 1, LoopRejection::OuterBackedge, "nested outer loop requires a literal-bounded unit step"),
+            (1, 2, LoopRejection::InnerBackedge, "nested inner loop requires a literal-bounded unit step"),
+        ] {
+            let outer_step = syn::LitInt::new(&format!("{outer_step}u64"), proc_macro2::Span::call_site());
+            let inner_step = syn::LitInt::new(&format!("{inner_step}u64"), proc_macro2::Span::call_site());
+            let mut body: Block = parse_quote!({
+                core::option::Option::Some({
+                    let mut outer: u64 = 0u64;
+                    while outer < 4u64 {
+                        let mut inner: u64 = 64u64;
+                        while inner > 0u64 {
+                            inner = inner - #inner_step;
+                        }
+                        outer = outer + #outer_step;
+                    }
+                    19i64
+                })
+            });
+            let original = body.to_token_stream().to_string();
+            let rejection = instrument_scalar_loops(&mut body, true).unwrap_err();
+            assert_eq!(rejection, failed);
+            assert_eq!(rejection.detail(), detail);
+            assert_eq!(body.to_token_stream().to_string(), original);
         }
     }
 }
