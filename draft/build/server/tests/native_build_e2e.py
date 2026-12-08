@@ -1086,6 +1086,10 @@ def check_native_edits(client, snapshot, main, before, callees):
     assert read_object(
         client, f"llmlang://snapshot/{snapshot}/object/functions/{main['implHash']}",
     )["row"] == original["row"]
+    return revised
+
+
+def check_native_process_commit(client, revised, main):
     pending = client.call("commit_workspace", scope(revised), succeeds=False)
     assert pending["verification"]["report"]["report"]["status"] == "PROCESS_CASES_PENDING"
     request = {**scope(revised), "run_process_cases": True}
@@ -1114,7 +1118,7 @@ def check_native_edits(client, snapshot, main, before, callees):
         sorted(attempts) == ["NOT_RUN", "PASSED", "PASSED"]
         for attempts in process_attempts.values()
     ), process_attempts
-    assert client.call("inspect_workspace", {"workspace_id": workspace_id})["state"] == "committed"
+    assert client.call("inspect_workspace", {"workspace_id": revised["workspace_id"]})["state"] == "committed"
 
 
 def check_syscall_contracts(client, syscall_snapshot, hello_snapshot, main, exports):
@@ -2034,11 +2038,8 @@ fn main() {
 
 
 def check_native_concurrency(client, directory, capture, executable):
-    from task_process_cases_target import check_task_process_cases
-
     run_timing.scenario(check_atomics, client, directory, capture, executable)
     run_timing.scenario(check_host_threads, client, directory, executable)
-    run_timing.scenario(check_task_process_cases, executable, Path(directory))
 
 
 def exercise(executable, directory, qemu=None, suite="all"):

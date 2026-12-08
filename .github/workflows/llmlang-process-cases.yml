@@ -1,0 +1,51 @@
+name: LLMLang process cases (optional)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/llmlang-process-cases.yml'
+      - 'draft/src/**'
+      - 'draft/build/server/**'
+      - 'draft/build/library/**'
+      - 'draft/packages/**'
+      - 'draft/examples/**'
+      - 'examples/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  process-cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Boogie and Z3
+        run: |
+          dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+          python -m pip install z3-solver==4.13.3.0
+          echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Build server and run optional process cases
+        env:
+          RUSTUP_TOOLCHAIN: "1.85.1"
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          cargo build --locked --manifest-path draft/build/server/Cargo.toml
+          python -B draft/build/server/tests/process_cases_e2e.py draft/build/server/target/debug/llmlang-server
+      - name: Save process-case timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmlang-process-case-timings
+          path: draft/build/server/target/timings/*.jsonl
+          if-no-files-found: ignore

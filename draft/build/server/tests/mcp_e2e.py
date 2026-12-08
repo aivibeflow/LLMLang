@@ -505,7 +505,7 @@ def check_unsigned_abs_contract(client, package, snapshot):
     assert counterexample["arguments"]["value"] < 0, counterexample
 
 
-def check_program_contracts(client, state):
+def check_program_contracts(client, state, *, execute_process_cases=False):
     for name in ("builtin", "syscalls", "stdlib"):
         package = DRAFT / "packages" / name
         imported = client.call("import_package", {"path": str(package)})
@@ -531,8 +531,6 @@ def check_program_contracts(client, state):
         workspaces[name] = workspace
         result = client.call("verify_workspace", scope(workspace))["report"]
         pending = result["report"]
-        assert not result["ok"] and pending["status"] == "PROCESS_CASES_PENDING", pending
-        assert pending["process_status"] == "NOT_RUN"
         assert pending["formal_status"] == ("PARTIALLY_VERIFIED" if has_formal_proofs else "ASSUMPTIONS_RECORDED"), pending
         assert pending["primitive_boundaries"]
         assert all(row["status"] == "ASSUMED" for row in pending["primitive_boundaries"])
@@ -550,42 +548,46 @@ def check_program_contracts(client, state):
             assert len(sequence_proofs) == len(expected_sequence_proofs), sequence_proofs
             assert {(row["kind"], row["predicate"]) for row in sequence_proofs
                     if row["status"] == "VERIFIED"} == expected_sequence_proofs, sequence_proofs
-        task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
-        expected = set(re.findall(r"\*\*(R-[0-9]{4}-[0-9]{2})", task))
-        covered = {requirement for row in pending["process_cases"]
-                   for requirement in row["case"]["requirements"]}
-        assert covered == expected, (name, covered, expected)
-        scenarios = set(re.findall(r"\| (T-[0-9]{4}-[0-9]{2}) \|", task))
-        case_ids = {row["case"]["id"] for row in pending["process_cases"]}
-        assert scenarios <= {identifier[:9] for identifier in case_ids}, (name, case_ids, scenarios)
-        report = client.call("verify_workspace", {**scope(workspace), "run_process_cases": True})["report"]
-        assert report["ok"], report
-        assert report["report"]["status"] == (
-            "PARTIALLY_VERIFIED_AND_TESTED" if has_formal_proofs else "TESTED_WITH_ASSUMPTIONS"
-        ), report
-        assert report["report"]["process_status"] == "PASSED"
-        assert all(row["status"] == "PASSED" for row in report["report"]["process_cases"])
+        if execute_process_cases:
+            assert not result["ok"] and pending["status"] == "PROCESS_CASES_PENDING", pending
+            assert pending["process_status"] == "NOT_RUN"
+            task = (DRAFT.parent / "examples" / f"{name}.md").read_text()
+            expected = set(re.findall(r"\*\*(R-[0-9]{4}-[0-9]{2})", task))
+            covered = {requirement for row in pending["process_cases"]
+                       for requirement in row["case"]["requirements"]}
+            assert covered == expected, (name, covered, expected)
+            scenarios = set(re.findall(r"\| (T-[0-9]{4}-[0-9]{2}) \|", task))
+            case_ids = {row["case"]["id"] for row in pending["process_cases"]}
+            assert scenarios <= {identifier[:9] for identifier in case_ids}, (name, case_ids, scenarios)
+            report = client.call("verify_workspace", {**scope(workspace), "run_process_cases": True})["report"]
+            assert report["ok"], report
+            assert report["report"]["status"] == (
+                "PARTIALLY_VERIFIED_AND_TESTED" if has_formal_proofs else "TESTED_WITH_ASSUMPTIONS"
+            ), report
+            assert report["report"]["process_status"] == "PASSED"
+            assert all(row["status"] == "PASSED" for row in report["report"]["process_cases"])
 
-    workspace = workspaces["0001-hello-world"]
-    main, = json.loads((DRAFT / "examples/0001-hello-world/functions.json").read_text())
-    binding, = json.loads((DRAFT / "examples/0001-hello-world/bindings.json").read_text())
-    changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "break-greeting", [
-        {"op": "put_function", "id": "wrong", "signature": "() -> ExitStatus",
-         "canonical_body": main["canonicalBody"].replace("Hello, world!", "Wrong greeting"),
-         "provided_contract": main["providedContractHash"]},
-        {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("wrong"),
-         "expected_implementation": main["implHash"]},
-        {"op": "remove_object", "table": "functions", "identity": main["implHash"],
-         "expected_hash": read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{main['implHash']}")["content_hash"]},
-        {"op": "set_version", "version": "0.3.0", "expected_version": workspace["version"]},
-    ]))
-    request = {**scope(changed), "run_process_cases": True}
-    rejected = client.call("commit_workspace", request, succeeds=False)
-    assert rejected["code"] == "VerificationFailed", rejected
-    assert any(failure["kind"] == "process-case"
-               and failure["function"]["impl_hash"] == changed["identities"]["wrong"]
-               and failure["evidence"]["case"]["id"] == "T-0001-01"
-               for failure in rejected["verification"]["failures"]), rejected
+    if execute_process_cases:
+        workspace = workspaces["0001-hello-world"]
+        main, = json.loads((DRAFT / "examples/0001-hello-world/functions.json").read_text())
+        binding, = json.loads((DRAFT / "examples/0001-hello-world/bindings.json").read_text())
+        changed = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "break-greeting", [
+            {"op": "put_function", "id": "wrong", "signature": "() -> ExitStatus",
+             "canonical_body": main["canonicalBody"].replace("Hello, world!", "Wrong greeting"),
+             "provided_contract": main["providedContractHash"]},
+            {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("wrong"),
+             "expected_implementation": main["implHash"]},
+            {"op": "remove_object", "table": "functions", "identity": main["implHash"],
+             "expected_hash": read_object(client, f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{main['implHash']}")["content_hash"]},
+            {"op": "set_version", "version": "0.3.0", "expected_version": workspace["version"]},
+        ]))
+        request = {**scope(changed), "run_process_cases": True}
+        rejected = client.call("commit_workspace", request, succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        assert any(failure["kind"] == "process-case"
+                   and failure["function"]["impl_hash"] == changed["identities"]["wrong"]
+                   and failure["evidence"]["case"]["id"] == "T-0001-01"
+                   for failure in rejected["verification"]["failures"]), rejected
 
     workspace = workspaces["0010-balance-transfer"]
     functions = json.loads((DRAFT / "examples/0010-balance-transfer/functions.json").read_text())
@@ -606,34 +608,35 @@ def check_program_contracts(client, state):
                for item in rejected["failures"]), rejected
     assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
 
-    main = next(row for row in functions if "Reconcile the candidate balances" in row["canonicalBody"])
-    binding, = json.loads((DRAFT / "examples/0010-balance-transfer/bindings.json").read_text())
-    body = main["canonicalBody"].replace(
-        '(&b"committed"[..], (source_after, destination_after, &entry[..]), 0)',
-        '(&b"committed"[..], (source_after, destination, &entry[..]), 0)',
-    )
-    assert body != main["canonicalBody"]
-    workspace_uri = f"llmlang://workspace/{workspace['workspace_id']}"
-    broken = changes["identities"]["broken"]
-    inconsistent = client.call("apply_change_set", apply_request(
-        workspace["workspace_id"], changes["revision"], "publish-unreconciled-state", [
-            {"op": "remove_object", "table": "functions", "identity": broken,
-             "expected_hash": read_object(client, f"{workspace_uri}/object/functions/{broken}")["content_hash"]},
-            {"op": "put_function", "id": "inconsistent", "signature": "(args: LaunchArgs) -> ExitStatus",
-             "canonical_body": body, "provided_contract": main["providedContractHash"]},
-            {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("inconsistent"),
-             "expected_implementation": main["implHash"]},
-            {"op": "remove_object", "table": "functions", "identity": main["implHash"],
-             "expected_hash": read_object(client, f"{workspace_uri}/object/functions/{main['implHash']}")["content_hash"]},
-        ],
-    ))
-    rejected = client.call("commit_workspace", {**scope(inconsistent), "run_process_cases": True}, succeeds=False)
-    assert rejected["code"] == "VerificationFailed", rejected
-    assert any(failure["kind"] == "process-case"
-               and failure["function"]["impl_hash"] == inconsistent["identities"]["inconsistent"]
-               for failure in rejected["verification"]["failures"]), rejected
-    assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
-    assert not (state / "packages" / "0010-balance-transfer" / "0.3.0").exists()
+    if execute_process_cases:
+        main = next(row for row in functions if "Reconcile the candidate balances" in row["canonicalBody"])
+        binding, = json.loads((DRAFT / "examples/0010-balance-transfer/bindings.json").read_text())
+        body = main["canonicalBody"].replace(
+            '(&b"committed"[..], (source_after, destination_after, &entry[..]), 0)',
+            '(&b"committed"[..], (source_after, destination, &entry[..]), 0)',
+        )
+        assert body != main["canonicalBody"]
+        workspace_uri = f"llmlang://workspace/{workspace['workspace_id']}"
+        broken = changes["identities"]["broken"]
+        inconsistent = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], changes["revision"], "publish-unreconciled-state", [
+                {"op": "remove_object", "table": "functions", "identity": broken,
+                 "expected_hash": read_object(client, f"{workspace_uri}/object/functions/{broken}")["content_hash"]},
+                {"op": "put_function", "id": "inconsistent", "signature": "(args: LaunchArgs) -> ExitStatus",
+                 "canonical_body": body, "provided_contract": main["providedContractHash"]},
+                {"op": "bind", "interface": binding["interfaceHash"], "implementation": local("inconsistent"),
+                 "expected_implementation": main["implHash"]},
+                {"op": "remove_object", "table": "functions", "identity": main["implHash"],
+                 "expected_hash": read_object(client, f"{workspace_uri}/object/functions/{main['implHash']}")["content_hash"]},
+            ],
+        ))
+        rejected = client.call("commit_workspace", {**scope(inconsistent), "run_process_cases": True}, succeeds=False)
+        assert rejected["code"] == "VerificationFailed", rejected
+        assert any(failure["kind"] == "process-case"
+                   and failure["function"]["impl_hash"] == inconsistent["identities"]["inconsistent"]
+                   for failure in rejected["verification"]["failures"]), rejected
+        assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["state"] == "open"
+        assert not (state / "packages" / "0010-balance-transfer" / "0.3.0").exists()
 
 
 def check_stdlib_read_prefix(client):
