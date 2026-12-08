@@ -692,7 +692,9 @@ byte scanner and bounded rewrites for slice length, scalar types, and
 pinned direct calls. The integer reader keeps its mutable byte slice
 and its original range and length checks. The producer requires the
 canonical row, scope, signature, contract, and linked snapshots before
-it emits Rust.
+it emits Rust. The seed validator command also projects its existing
+token, quoted-hash, and integer scanners. The operator and helper
+parser still require the launcher projector command.
 
 | Compiler-owned modules | Previous cycle | This cycle |
 | --- | --- | --- |

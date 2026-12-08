@@ -296,7 +296,26 @@ def main():
                 entry_requests = prepare_producer(
                     client, observer, packages, parent, prior["snapshot_id"], prepared, receipt,
                 )
-                entry_requests += portable_requests(observer, receipt)
+                portable = portable_requests(observer, receipt)
+                entry_requests += portable
+                validator_scanners = {"token", "quoted", "read_i32"}
+                validator_requests = [
+                    (name, ("project-validator-projector", *argv[1:]), framed,
+                     0 if name in validator_scanners else 1)
+                    for name, argv, framed, _status in portable if name in PARENT_SCANNER_RUST_SHA256
+                ]
+                assert len(validator_requests) == len(PARENT_SCANNER_RUST_SHA256)
+                for level, initial in prepared.items():
+                    legacy = run_cases(initial["seed"], validator_requests)
+                    assert legacy == {
+                        name: initial["source_modules"][name] if name in validator_scanners else b""
+                        for name in PARENT_SCANNER_RUST_SHA256
+                    }
+                    receipt["levels"][f"O{level}"]["validator_scanner_projection"] = {
+                        name: {"argv": argv, "stdin_sha256": digest(framed), "status": status,
+                               "stdout_sha256": digest(legacy[name])}
+                        for name, argv, framed, status in validator_requests
+                    }
                 receipt["reader_snapshot"] = reader_snapshot["snapshot_id"]
                 receipt["rustc_version"] = subprocess.check_output(
                     [os.environ.get("RUSTC", "rustc"), "--version"], text=True,
