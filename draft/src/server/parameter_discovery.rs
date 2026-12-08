@@ -1,0 +1,323 @@
+use super::{hash, invalid, missing, native, validation, Result, Server, ServerError};
+use llmlang_spg::{Manifest, Package};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Query {
+    scope: Scope,
+    parameters: Vec<Parameter>,
+    #[serde(default)]
+    target: Option<String>,
+    #[serde(default = "page_size")]
+    limit: usize,
+    #[serde(default)]
+    cursor: Option<String>,
+}
+
+fn page_size() -> usize {
+    50
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum Scope {
+    Snapshot { snapshot_id: String },
+    Workspace { workspace_id: String, expected_revision: u64 },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Parameter {
+    #[serde(rename = "type")]
+    kind: TypeSelector,
+    #[serde(default)]
+    passing: Passing,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum TypeSelector {
+    Descriptor { descriptor: Value },
+    Name { name: String },
+}
+
+#[derive(Clone, Copy, Default, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+enum Passing {
+    #[default]
+    Any,
+    Value,
+    Shared,
+    Exclusive,
+}
+
+// Field order defines the stable result order.
+#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+struct Match<'a> {
+    package_name: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding_version: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    interface_name: Option<&'a str>,
+    impl_hash: &'a str,
+    function_signature_hash: &'a str,
+    function_signature_content: &'a str,
+    contract_hash: &'a str,
+}
+
+impl Server {
+    pub(super) fn find_functions_by_parameter_types(&self, input: Value) -> Result<Value> {
+        if ["target", "cursor"].iter().any(|field| input.get(field).is_some_and(Value::is_null)) {
+            return Err(invalid("target and cursor must be strings when supplied"));
+        }
+        let query: Query = serde_json::from_value(input)?;
+        if !(1..=100).contains(&query.limit) {
+            return Err(invalid("limit must be between 1 and 100"));
+        }
+        let target = match query.target.as_deref() {
+            None => ("", ""),
+            Some(name) => llmlang_spg::BUILD_TARGETS.iter().copied()
+                .find(|(arch, os)| name.rsplit_once('-') == Some((*os, *arch)))
+                .ok_or_else(|| invalid("unregistered build target"))?,
+        };
+        let program = match &query.scope {
+            Scope::Snapshot { snapshot_id } => self.state.snapshots.get(snapshot_id)
+                .ok_or_else(|| missing("unknown snapshot"))?,
+            Scope::Workspace { workspace_id, expected_revision } => {
+                let workspace = self.workspace(workspace_id)?;
+                if workspace.revision != *expected_revision {
+                    return Err(ServerError::new(
+                        "StaleRevision", format!("current revision is {}", workspace.revision),
+                    ));
+                }
+                &workspace.program
+            }
+        };
+
+        let dependencies = self.dependency_packages(program)?;
+        let package = self.combined_package(program)?;
+        let mut selectors = Vec::with_capacity(query.parameters.len());
+        let mut named_types = None;
+        for parameter in query.parameters {
+            let descriptor = match parameter.kind {
+                TypeSelector::Descriptor { descriptor } => descriptor,
+                TypeSelector::Name { name } => {
+                    if !name.contains('.') || !name.split('.').all(identifier) {
+                        return Err(invalid("a named type requires a qualified identifier"));
+                    }
+                    if named_types.is_none() {
+                        let tables: Vec<_> = dependencies.values().map(|dependency| &dependency.tables).collect();
+                        named_types = Some(super::changes::AuthoringCatalog::for_discovery(&program.package(), &tables)?);
+                    }
+                    named_types.as_ref().unwrap().discovery_type(&package, &name, target)?
+                }
+            };
+            check_descriptor(&program.manifest, &descriptor)?;
+            selectors.push((descriptor.to_string(), parameter.passing));
+        }
+        selectors.sort_unstable();
+        let fingerprint = hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?;
+        let offset = match query.cursor {
+            None => 0,
+            Some(cursor) => {
+                let offset = cursor.split_once('.').and_then(|(offset, _)| offset.parse::<usize>().ok())
+                    .filter(|offset| *offset > 0)
+                    .ok_or_else(|| invalid("invalid discovery cursor"))?;
+                if cursor != page_cursor(&fingerprint, offset)? {
+                    return Err(invalid("cursor does not match this discovery query"));
+                }
+                offset
+            }
+        };
+
+        let mut matches = Vec::new();
+        for (implementation, function) in &program.tables["functions"] {
+            if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target)
+                || (query.target.is_none() && native::requires_platform(&program.name, function)?)
+            {
+                continue;
+            }
+            if let Some((signature_hash, text)) = matching_signature(&package, function, &selectors) {
+                if let Some(contract) = function["provided_contract_hash"].as_str() {
+                    matches.push(Match {
+                        package_name: &program.name, binding_version: None, interface_name: None,
+                        impl_hash: implementation, function_signature_hash: signature_hash,
+                        function_signature_content: text, contract_hash: contract,
+                    });
+                }
+            }
+        }
+
+        // Like the caller's public catalog, expose only the requester's and its
+        // direct pinned dependencies' interfaces. The closure above resolves
+        // the exact signature and type rows behind those interfaces.
+        let mut catalogs = Vec::new();
+        for owner in std::iter::once(Ok(program)).chain(program.manifest.dependencies.iter()
+            .map(|(name, version)| self.dependency(name, version).map(|(_, owner)| owner)))
+        {
+            let owner = owner?;
+            catalogs.push((owner, Self::native_catalog(owner)?));
+        }
+        for (owner, catalog) in &catalogs {
+            for binding in catalog.values() {
+                let implementation = match binding.select(target, &package.tables["functions"]) {
+                    Ok((_, implementation)) => implementation,
+                    Err(error) if matches!(error.code, "MissingImplementation" | "AmbiguousBinding") => continue,
+                    Err(error) => return Err(error),
+                };
+                let function = &package.tables["functions"][implementation];
+                if query.target.is_none() && native::requires_platform(&owner.name, function)? {
+                    continue;
+                }
+                if let Some((signature_hash, text)) = matching_signature(&package, function, &selectors) {
+                    matches.push(Match {
+                        package_name: &owner.name,
+                        binding_version: Some(&binding.version),
+                        interface_name: Some(&binding.pin.name),
+                        impl_hash: implementation,
+                        function_signature_hash: signature_hash,
+                        function_signature_content: text,
+                        contract_hash: &binding.pin.required_contract_hash,
+                    });
+                }
+            }
+        }
+
+        matches.sort_unstable();
+        if offset != 0 && offset >= matches.len() {
+            return Err(invalid("discovery cursor is outside the result range"));
+        }
+        let end = (offset + query.limit).min(matches.len());
+        let mut result = json!({"matches": &matches[offset..end]});
+        if end < matches.len() {
+            result["next_cursor"] = json!(page_cursor(&fingerprint, end)?);
+        }
+        Ok(result)
+    }
+}
+
+fn page_cursor(fingerprint: &str, offset: usize) -> Result<String> {
+    Ok(format!("{offset}.{}", hash(&(fingerprint, offset))?))
+}
+
+fn identifier(name: &str) -> bool {
+    let mut chars = name.bytes();
+    chars.next().is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && chars.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+}
+
+fn check_descriptor(manifest: &Manifest, kind: &Value) -> Result<()> {
+    if kind.get("borrow").is_some()
+        || kind.as_str().is_some_and(|name| name.starts_with('&'))
+        || !descriptor_shape(kind)
+    {
+        return Err(invalid("expected a canonical type descriptor without an outer borrow"));
+    }
+    let signature = json!({"parameters": [{"name": "arg", "type": kind}], "result": "Unit"});
+    let text = llmlang_spg::function_signature_text(&signature).map_err(|error| invalid(error.to_string()))?;
+    llmlang_spg::parse_function_signature(manifest, &text).map_err(|error| invalid(error.to_string()))?;
+    Ok(())
+}
+
+fn descriptor_shape(kind: &Value) -> bool {
+    match kind {
+        Value::String(name) => {
+            let name = legacy_borrow(name).map_or(name.as_str(), |(inner, _)| inner);
+            let name = name.strip_prefix('[').and_then(|name| name.strip_suffix(']')).unwrap_or(name);
+            name.as_bytes().first().is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
+                && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"_.:<>-,".contains(&byte))
+                && !name.contains("Structure<") && !name.contains("Enum<")
+        }
+        Value::Array(items) => items.iter().all(descriptor_shape),
+        Value::Object(fields) if fields.contains_key("borrow") => fields.len() == 2
+            && matches!(kind["borrow"].as_str(), Some("shared" | "exclusive"))
+            && descriptor_shape(&kind["type"]),
+        Value::Object(fields) if fields.len() == 1 => fields.iter().all(|(key, value)| match key.as_str() {
+            "constant_hash" | "struct_impl_hash" | "type_hash" => value.as_str()
+                .is_some_and(|hash| llmlang_spg::check_hash(hash).is_ok()),
+            "slice" => value == "U8",
+            "result" => value.as_array().is_some_and(|items| items.len() == 2 && items.iter().all(descriptor_shape)),
+            "option" => descriptor_shape(value),
+            "managed_region" => llmlang_spg::managed_read_type(kind).is_ok(),
+            _ => false,
+        }),
+        _ => false,
+    }
+}
+
+fn matching_signature<'a>(
+    package: &'a Package, function: &'a Value, selectors: &[(String, Passing)],
+) -> Option<(&'a str, &'a str)> {
+    let signature_hash = function["function_signature_hash"].as_str()?;
+    let text = package.tables["function_signatures"].get(signature_hash)?["function_signature_content"].as_str()?;
+    let signature = package.function_signature(function).ok()?.typed;
+    let parameters = signature["parameters"].as_array()?;
+    if signature.get("type_parameters").is_some()
+        || parameters.len() != selectors.len()
+        || !resolved_signature_pins(package, &signature)
+    {
+        return None;
+    }
+
+    let mut counts = BTreeMap::<_, [usize; 3]>::new();
+    for parameter in parameters {
+        let kind = &parameter["type"];
+        let (key, mode) = match kind.get("borrow") {
+            Some(mode) if mode == "shared" => (kind["type"].to_string(), 1),
+            Some(mode) if mode == "exclusive" => (kind["type"].to_string(), 2),
+            Some(_) => return None,
+            None => match kind.as_str().and_then(legacy_borrow) {
+                Some((inner, mode)) => (json!(inner).to_string(), mode),
+                None => (kind.to_string(), 0),
+            },
+        };
+        counts.entry(key).or_default()[mode] += 1;
+    }
+    // Match explicit modes first. An unconstrained selector can then consume
+    // any remaining position of that type without stealing a constrained one.
+    for (kind, passing) in selectors.iter().rev() {
+        let available = counts.get_mut(kind)?;
+        let index = match passing {
+            Passing::Value => 0,
+            Passing::Shared => 1,
+            Passing::Exclusive => 2,
+            Passing::Any => available.iter().position(|count| *count > 0)?,
+        };
+        available[index] = available[index].checked_sub(1)?;
+    }
+    Some((signature_hash, text))
+}
+
+fn legacy_borrow(kind: &str) -> Option<(&str, usize)> {
+    if let Some(inner) = kind.strip_prefix("&mut ") {
+        return Some((inner, 2));
+    }
+    kind.strip_prefix('&').map(|inner| (inner, 1))
+}
+
+fn resolved_signature_pins(package: &Package, value: &Value) -> bool {
+    if value.get("managed_region").is_some() {
+        return llmlang_spg::managed_read_type(value).ok().flatten().is_some_and(|handle| {
+            package.tables["contracts"].contains_key(handle.domain)
+                && package.tables["structures"].contains_key(handle.record)
+        });
+    }
+    match value {
+        Value::Object(fields) => fields.iter().all(|(name, child)| {
+            let table = match name.as_str() {
+                "struct_impl_hash" => "structures",
+                "type_hash" => "structure_types",
+                "constant_hash" => "constants",
+                _ => return resolved_signature_pins(package, child),
+            };
+            child.as_str()
+                .and_then(|pin| package.tables[table].get(pin))
+                .is_some_and(|row| table != "constants" || row["canonical_declaration"]["kind"] == "enum")
+        }),
+        Value::Array(items) => items.iter().all(|value| resolved_signature_pins(package, value)),
+        _ => true,
+    }
+}

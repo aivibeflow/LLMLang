@@ -2460,6 +2460,8 @@ def exercise_abi(executable, root):
 
     from associated_operations_target import check_associated_operations
     run_timing.scenario(check_associated_operations, executable, root)
+    from parameter_discovery import check_parameter_discovery
+    run_timing.scenario(check_parameter_discovery, executable, root)
     from dependent_record_target import check_dependent_records
     run_timing.scenario(check_dependent_records, executable, root)
     from record_layout_size_target import check_record_layout_size

@@ -24,6 +24,7 @@ mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
 mod inspection;
+mod parameter_discovery;
 mod native;
 mod native_record;
 mod native_exact_body;
@@ -391,6 +392,7 @@ impl Server {
                 ))
             }
             "inspect_spg" => self.inspect_spg(args),
+            "find_functions_by_parameter_types" => self.find_functions_by_parameter_types(args),
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
