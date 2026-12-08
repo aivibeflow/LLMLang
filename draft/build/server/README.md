@@ -88,6 +88,26 @@ python3 -B draft/build/server/tests/verification_certificate_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Shipped propositional certificates
+
+The sequence verifier also publishes a bounded native certificate for a
+freshly lowered query containing only supported Boolean declarations and
+assertions. The payload binds the exact query digest and contains one
+witness byte per valuation, indexing an assertion that is false for
+that valuation. The checker validates the digest, complete coverage and
+each assertion witness before caching or publishing the proof. Other
+queries continue on their ordinary routes; the propositional checker
+does not trust an imported run row.
+
+The shipped `stdlib` dump contains these certificates for iterator
+checks. Validate the archived bytes against the current source and
+check regeneration and local replay through MCP with:
+
+```sh
+python3 -B draft/build/server/tests/package_certificates_target.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Contract verification tests
 
 For properties stated in a checked contract, verify the correct implementation

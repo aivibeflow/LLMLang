@@ -2837,6 +2837,11 @@ pub(super) fn solve(
             result
         };
         check["status"] = json!(status);
+        // Keep the admitted result and premise checks unchanged. A certificate
+        // is exact evidence for this rule, not for the aggregate function row.
+        if status == "VERIFIED" && check["kind"] == "body_conformance" {
+            super::boolean_certificates::record(directory, manifest, query, check);
+        }
         check["solver"] = json!({"version": solver.version, "fingerprint": solver.fingerprint});
         if let Some(reason) = reason {
             check["reason"] = json!(reason);

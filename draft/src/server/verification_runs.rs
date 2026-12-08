@@ -262,12 +262,13 @@ fn project<'a>(
             }
         }
         let id = obligation(&mut row, &context, &input)?;
-        obligations.insert(id.clone(), row);
-        let certificate = if check.status == "VERIFIED" {
+        let certificate = if check.status == "VERIFIED"
+            && (row["kind"] == "structure_contract_check" || context.get("certificate_query_digest").is_some()) {
             check.evidence.get("checked_certificate")
         } else {
             None
         };
+        obligations.insert(id.clone(), row);
         outcomes.insert(id, (check.status, certificate));
         Ok(())
     };
@@ -286,6 +287,24 @@ fn project<'a>(
                 json!({"kind": "body_conformance", "caller_impl_hash": implementation}),
                 json!({"contract_hash": contract, "check_kind": kind, "primitive": primitive}),
                 check,
+            )?;
+        }
+    }
+    for check in rows(report, "sequence_checks") {
+        let (Some(implementation), Some(rule), Some(query_digest)) = (
+            check["implementation_hash"].as_str(),
+            check["rule_hash"].as_str(),
+            check["certificate_evidence"]["query_digest"].as_str(),
+        ) else { continue };
+        if check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+            && check.get("checked_certificate").is_some()
+            && program.tables["functions"].contains_key(implementation)
+        {
+            add(
+                json!({"kind": "body_conformance", "caller_impl_hash": implementation}),
+                json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
+                    "rule_hash": rule, "certificate_query_digest": query_digest}),
+                Check { status: "VERIFIED", evidence: check },
             )?;
         }
     }

@@ -4,6 +4,7 @@ mod boogie_lower;
 mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
+mod boolean_certificates;
 mod c_abi;
 mod c_string_proof;
 mod contract_frontend;
