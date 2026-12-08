@@ -47,12 +47,15 @@ def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
         "pub(super) use self::__llmlang_local_tasks::{task_cancel, task_cancel_new, "
         "task_completion, task_completion_wait, task_current_cancel_requested, "
         "task_offload_i64, task_run_cancellable_pair_i64, "
-        "task_run_movable_pair_i64, task_run_pair_i64, task_switch_worker, task_yield, TaskCompletion};\n}"
+        "task_run_movable_pair_i64, task_run_pair_i64, task_switch_worker, task_yield, "
+        "task_cancel_movable_child_i64, task_completion_is_ready, task_movable_child_completion, "
+        "task_run_movable_scope_i64, task_submit_movable_child_i64, task_take_movable_result_i64, TaskCompletion};\n}"
     )
     harness.write_text("\n".join([
         *imports, *modules,
         (fixtures / "mediated_sync_read.rs").read_text(),
         (fixtures / "managed_live_lease.rs").read_text(),
+        (fixtures / "movable_live_lease.rs").read_text(),
     ]))
     executable = work / "mediated_sync_read"
     subprocess.run([
