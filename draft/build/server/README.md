@@ -747,7 +747,9 @@ parameter order and result. For example,
 `(fd: I32, count: U64) -> I64` on this target. Use `null` for positions
 that keep their default types. The server checks signedness, width and
 parameter count against the provider and emits the same C spellings
-in the header. The `int_ptr`, `void_ptr`, and `const_void_ptr` aliases
+in the header. An explicit parameter name is rejected when it shadows
+a typedef needed by a later parameter in the C prototype.
+The `int_ptr`, `void_ptr`, and `const_void_ptr` aliases
 map `int *`, `void *`, and `const void *` to `CMutPtr<I32>`,
 `CMutPtr<U8>`, and `CConstPtr<U8>` respectively. The `off_t` alias
 requires `I64` and checks the signed 64-bit C type in the header.
