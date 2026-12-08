@@ -930,6 +930,14 @@ results, positive and negative offsets, and initialization through a
 pointer across the hosted boundary. It also checks diagnostics for
 unguarded operations and writes through a constant pointer.
 
+For a call-scoped C heap buffer, the C caller supplies the live storage
+and keeps the original allocation for release by its allocator. Any
+interior pointer returned by the call is valid within that same
+allocation's lifetime. The [callback fixture](tests/c_callback_target.py)
+exercises this call chain and rejects LLMLang `Allocation<U8>` at the
+C ABI. An owning C allocation boundary needs an admitted allocator
+pair and a checked ownership and release contract.
+
 ### C function pointers and synchronous callbacks
 
 In edition `2.5.8.1.1`, `CFunction<P1,...,R>` is a nullable pointer to a

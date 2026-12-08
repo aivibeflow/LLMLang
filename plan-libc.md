@@ -27,6 +27,14 @@ The [raw C pointer profile](draft/build/server/README.md#raw-c-pointers)
 documents scalar pointees, the explicit unsafe boundary, and the
 independently compiled conformance fixture.
 
+The [C callback fixture](draft/build/server/tests/c_callback_target.py)
+lends a C-owned heap buffer to an LLMLang export and its synchronous C
+callback. The callback reads it through a nested LLMLang entry and
+returns an interior pointer. The original C owner checks the
+surrounding bytes and releases the allocation. Both sides are built at
+`O0` and `O3`. MCP rejects `Allocation<U8>` in the tested C import and
+export declarations.
+
 ## 2. Import and export C functions and build a shared library
 
 **Depends on step 1.** Extend the server's build path to produce a position-independent ELF shared object from explicit SPG ABI declarations. Generate the C header from the same declarations. Define exported names, symbol visibility, import provider and linkage, function-pointer calls, and the behavior at the boundary if LLMLang execution fails. Confine panics and other unwinding to their supported side of the boundary. Temporary build inputs and artifacts stay outside the package directory.
