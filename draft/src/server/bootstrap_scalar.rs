@@ -112,6 +112,16 @@ fn run_kernel(kernel: &Path, input: &[u8]) -> Result<Vec<u8>> {
                 .trim_end(),
         ));
     }
+    if !output.stderr.is_empty() {
+        let diagnostic = String::from_utf8_lossy(&output.stderr);
+        return Err(ServerError::new(
+            "KernelFailed",
+            format!("LS1 kernel wrote to stderr on success: {diagnostic}").trim_end(),
+        ));
+    }
+    if output.stdout.iter().all(|&byte| matches!(byte, b' ' | b'\t'..=b'\r')) {
+        return Err(ServerError::new("KernelFailed", "LS1 kernel did not emit Rust on stdout"));
+    }
     written?;
     Ok(output.stdout)
 }
