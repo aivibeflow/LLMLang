@@ -51,7 +51,7 @@
 - [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Proposed.
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md) — Accepted on 2026-12-08.
 - [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Proposed.
-- [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Proposed.
+- [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Accepted on 2026-12-08.
 - [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Proposed.
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted.
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.

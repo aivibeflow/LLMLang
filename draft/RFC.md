@@ -1265,6 +1265,54 @@ Text-dump mode emits `constants.json` with the selected
 decimal strings. MCP and the SPG graph expose the logical declaration.
 Repository profile selection is independent of the language edition.
 
+##### Authoring and exact references
+
+Author literals with MCP `put_constant {id, name, type, value}` and
+closed enums with `put_enum {id, name, copy_policy, variants}`. The
+structure authoring operation creates records. Historical
+structure-backed enums retain their original declarations and exact
+references when imported. Changing the ordered variant list, names or
+payloads creates a different exact declaration. Two declarations with
+the same shape and different names have distinct nominal identities.
+
+An authored signature uses `Enum<pkg.Type>`. Resolution replaces it with
+an exact type reference `{"constant_hash":"…"}`. Source expresses a literal
+reference as `constant::pkg::Value` and a unit variant or pattern as
+`constant::pkg::Type::Variant`. A payload constructor takes ordered
+arguments, as in `constant::pkg::Type::Variant(value)`. Payload patterns
+bind values in order. Canonical source uses `Constant_<hash>` or
+`Constant_<hash>::Variant`, as appropriate. These exact references keep
+the referenced rows in the build closure. A name resolves among the
+calling package and its selected dependencies before an exact reference
+is stored. Ambiguous names fail resolution. Constants have no separate
+version or target binding.
+
+An exact package version fixes the dependency context for resolving an
+authored name. The resolved hash pins the declaration itself in canonical
+code and SPG relationships. A new dependency version may declare a
+different enum under the same name, for example by adding a variant.
+Changing which declaration the code uses requires explicit resolution and
+validation of the new variant set; an existing canonical reference does
+not silently resolve to the new declaration. A human-readable view can
+render the qualified name while preserving navigation to the exact row.
+
+A record field can use `{constant_hash: Hash}` for the exact enum type.
+An enum field reference must resolve to an enum declaration. The field type
+participates in the record's structural identity and derived layout.
+
+##### Native representation
+
+A literal reference lowers to its typed value. An enum value is constructed
+from its exact declaration and its correctly typed, ordered arguments. The
+native backend checks match exhaustiveness and payload bindings. Equality
+compares the variant and its payload. The native representation uses an
+ordinal `U32` discriminant. For payload enums, the discriminant precedes an
+aligned union of tuple payloads. The union uses the maximum payload alignment
+and the maximum payload size rounded up to that alignment. Unit-only enums
+store the discriminant alone. This layout permits embedding an enum in an
+ordinary record field. Enums cannot serve as parent subobjects or cross the
+supported C ABI by value, including through containing records.
+
 #### Typed table records
 
 The draft native server currently writes profile `llmlang.spg.tables.v15`.
@@ -2391,22 +2439,8 @@ The contract-based callable-safety design is specified, but the current edition 
 
 The proposed general resource checker tracks a fresh acquisition identity independently of the native handle number. It associates authority with a live owning value, transfers it on a move, and lends only permitted access during a borrow. A release contract describes the ownership disposition of each result branch, including consumption, retention, or profile-specific reconciliation. The checker would cover constructions, writes through aliases, exits, and implicit cleanup. The current native descriptor profile implements a bounded subset, and a general contract encoding remains open.
 
-Author package literals and closed enums through MCP `put_constant {id, name, type, value}` and
-`put_enum {id, name, copy_policy, variants}`. The structure authoring
-operation creates records. Existing structure-backed enum snapshots
-retain their original declarations and exact references. Authored signatures use
-`Enum<pkg.Type>`. Authored expressions use `constant::pkg::Value` and
-`constant::pkg::Type::Variant`. Source resolves the names in the calling
-package's selected dependency context and rejects ambiguity. Constants
-have no separate version or target binding. Canonical code pins exact
-declarations as `Constant_<hash>` or `Constant_<hash>::Variant`, and
-canonical signatures refer to the exact enum as `{"constant_hash":"…"}`.
-The native backend checks constructor types, match exhaustiveness, and
-ownership and uses a `U32` discriminant followed by a union for payload
-variants. Records can embed enum fields through exact `{constant_hash: Hash}` type
-references. The supported C ABI excludes
-enum values and records that contain them. General enum proof support
-remains open.
+General enum proofs, recursive enum declarations, and non-scalar variant
+payloads remain open.
 
 The proposed UTF-8 value model admits non-ASCII text only in the `value`
 of a named `Utf8` package constant. All other LLMLang text uses printable
@@ -2502,7 +2536,7 @@ integration targets mediated logical read bytes.
 - [ADR-063 — Define automatic cleanup for owned structures (proposed)](adr/063-structure-cleanup.md)
 - [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md)
 - [ADR-065 — Track affine resource authority in contracts (proposed)](adr/065-affine-resource-contracts.md)
-- [ADR-066 — Declare package constants and closed enums (proposed)](adr/066-closed-enums.md)
+- [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md)
 - [ADR-067 — Declare UTF-8 string values as named constants (proposed)](adr/067-utf8-constant-values.md)
 - [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
 - [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
