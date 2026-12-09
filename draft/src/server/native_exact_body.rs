@@ -683,13 +683,21 @@ fn pinned_private_observer(
     Ok(Some((pin, signature, body)))
 }
 
-/// Admit a scalar projection behind at most two exact tail forwards of the same owned record.
+// Count the closed caller's edge as well as the private tail forwards. The
+// entire chain discharges the same invariant jobs as a direct observation.
+const MAX_OBSERVATION_CALL_EDGES: usize = 8;
+
+#[cfg(test)]
+#[path = "native_exact_body/observation_chain_tests.rs"]
+mod observation_chain_tests;
+
+/// Resolve a bounded chain of private tail forwards of the same owned record.
 pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Value, block: &Block)
     -> Result<Option<PrivateObserver>>
 {
-    const MAX_FORWARDS: usize = 2;
     let Some((input, name, kind, layout)) = observer_signature(graph, signature) else { return Ok(None) };
     let mut forwarded = Vec::<ResolvedCall>::new();
+    let mut seen = BTreeSet::new();
     let mut next_body = None;
     let mut next_name = name.to_owned();
     loop {
@@ -707,15 +715,19 @@ pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Val
                 };
                 return Ok(Some(PrivateObserver { input: input.into(), read: projection.path, expression, forwarded }));
             }
-            [Stmt::Expr(Expr::Call(call), None)] if forwarded.len() < MAX_FORWARDS => {
+            [Stmt::Expr(Expr::Call(call), None)] => {
                 let arg = native_record::field_ident(&next_name)?;
                 let Some((pin, callee, body)) = pinned_private_observer(package, call, &arg)?
                 else { return Ok(None) };
                 let Some((_, parameter, result, _)) = observer_signature(graph, &callee) else { return Ok(None) };
-                if callee["parameters"][0]["type"] != signature["parameters"][0]["type"] || result != kind
-                    || forwarded.iter().any(|edge| edge.callee_impl_hash == pin.callee_impl_hash)
-                {
+                if callee["parameters"][0]["type"] != signature["parameters"][0]["type"] || result != kind {
                     return Ok(None);
+                }
+                if !seen.insert(pin.callee_impl_hash.clone()) {
+                    return Err(validation("cycle in exact private observation call chain"));
+                }
+                if forwarded.len() == MAX_OBSERVATION_CALL_EDGES - 1 {
+                    return Err(validation("exact private observation call chain exceeds eight edges"));
                 }
                 forwarded.push(pin);
                 next_name = parameter.into();

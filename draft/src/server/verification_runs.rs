@@ -715,19 +715,27 @@ mod tests {
         let direct = receipt(&observation);
         assert!(state_context(&observation).get("observation_call_chain").is_none());
 
-        observation["observation_call_chain"] = json!([
-            {"callee_impl_hash": "wrapper", "required_contract_hash": "outer-contract", "binding": null},
-            {"callee_impl_hash": "leaf", "required_contract_hash": "inner-contract", "binding": null},
-        ]);
+        observation["observation_call_chain"] = json!(std::iter::once(json!({
+            "callee_impl_hash": "wrapper", "required_contract_hash": "outer-contract", "binding": null,
+        })).chain((1..8).map(|index| json!({
+            "callee_impl_hash": format!("observer-{index}"),
+            "required_contract_hash": format!("contract-{index}"),
+            "binding": null,
+        }))).collect::<Vec<_>>());
         let forwarded = receipt(&observation);
         assert_ne!(forwarded, direct);
 
         for (field, replacement) in [
-            ("callee_impl_hash", "other-leaf"),
-            ("required_contract_hash", "other-contract"),
+            ("callee_impl_hash", json!("other-intermediate")),
+            ("required_contract_hash", json!("other-contract")),
+            ("binding", json!({
+                "target_arch": "x86_64", "target_os": "linux", "binding_arch": "x86_64", "binding_os": "linux",
+                "interface": {"name": "example.intermediate", "version_hash": "other-version",
+                    "interface_hash": "intermediate", "required_contract_hash": "contract-3"},
+            })),
         ] {
             let mut changed = observation.clone();
-            changed["observation_call_chain"][1][field] = json!(replacement);
+            changed["observation_call_chain"][3][field] = replacement;
             assert_ne!(receipt(&changed), forwarded);
         }
         observation["observation_call_chain"].as_array_mut().unwrap().reverse();
