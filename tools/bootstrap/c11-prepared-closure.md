@@ -18,19 +18,19 @@ every recorded edge executes.
 ## Current command
 
 The MCP fixture publishes a small `main() -> ExitStatus` thunk which
-selects prepared mode. The stdin implementation `bf4e28cc…` reads bytes,
+selects prepared mode. The stdin implementation `4c0bd0f3…` reads bytes,
 retries interrupted reads and emits the resulting text. Prepared dispatch
-`0739b645…` accepts one row for capacity or a guarded read, three for
+`c4549d5b…` accepts one row for capacity or a guarded read, three for
 span, and five for the validator. Its canonical catalog snapshot is
 `44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81`.
 The lowering fixture snapshot is
-`f0e3ea551a9502556ccf19cd12b03bcd74481f99360a31ca613baf524de9ef7f`.
+`c887e8bc6f49104d69b711ae35fb3c04dadf3095b3a86a2c7527f0d8f753ef0b`.
 
 | Root | Lowering fixture rows | v24 rows | SPG reader rows |
 | --- | ---: | ---: | ---: |
-| Prepared dispatch | 36 | 9 | 1 |
+| Prepared dispatch | 38 | 9 | 1 |
 | Direct frame dispatch | 3 | 5 | 0 |
-| Stdin implementation, both branches | 39 | 9 | 1 |
+| Stdin implementation, both branches | 41 | 9 | 1 |
 
 Counts include the root and each reached definition once. Direct and
 prepared roots share code. The separately published `main` thunk and
@@ -70,6 +70,11 @@ qualified host operations are outside these columns.
   implementation and contract. A typed record drives the C11 profile
   cases and header operands. A private receipt records the eleven
   original operand and span-call ranges as U32.
+- The following state declarations bind the fixed zero-filled 256
+  element kinds and mutable arrays and emit typed initializers for
+  the two block positions, closer, exit flag and record index. The
+  C11 renderer consumes those five values. The private source receipt
+  records their U32 ranges. The record loop remains separate.
 - `affaf882…` verifies the selected eight-field envelope and carries the
   exact implementation, required contract, signature, unqualified
   platform fields and ordered dependency pins into the source checks.
@@ -105,7 +110,7 @@ behavior. Report these independently of the LLMLang call count. The
 test harness's current native artifact flags do not demonstrate a
 standalone post-seed C11 runtime.
 
-The next dependency is source-to-typed lowering of the validator's state and record loop.
+The next dependency is source-to-typed lowering of the validator's record loop.
 The span now has a complete source-derived typed body for the precise
 admitted form. The validator still uses the fixture's pinned typed shape.
 The measured command also needs wider package and output transports

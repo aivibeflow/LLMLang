@@ -321,6 +321,10 @@ def borrowed_and_call_cases(programs):
     return borrowed, borrowed_controls, calls, call_controls
 
 
+VALIDATOR_STATE = "1f8e8318eb28eb0491e7f3b04d86d7a0f989d692cedcc771b51acaf90fed917a"
+VALIDATOR_STATE_RENDER = "28b765491a238f6ade29dfd9d8d57c2e97fd2a980b27059561f6b3e03273133b"
+VALIDATOR_STATE_INTERFACE = "c11_admission.validator_state"
+VALIDATOR_STATE_C_INTERFACE = "c11_admission.validator_state_c11"
 VALIDATOR_DISPATCH = "40b0588b57a97512668dd9913c4a45662649d4541ed51436460661f4d3cabcea"
 VALIDATOR_DISPATCH_RENDER = "95e8b1adcb750b8691f9fc315847a97c19242d9403f391aae3d88b4e9c5055fb"
 VALIDATOR_DISPATCH_INTERFACE = "c11_admission.validator_dispatch"
@@ -367,6 +371,13 @@ def source_admission_probe(client, imported, fixture, capacity, span_pin):
         call("{VALIDATOR_DISPATCH_RENDER}", "{CONTRACT}", &typed[..]) }}"""
     declarations.extend(export(VALIDATOR_DISPATCH_INTERFACE, "(request: ByteSlice) -> ByteVec", dispatch))
     declarations.extend(export(VALIDATOR_DISPATCH_C_INTERFACE, "(request: ByteSlice) -> ByteVec", render_dispatch))
+    state = f"""{{ let start = {decode_offset};
+        call("{VALIDATOR_STATE}", "{CONTRACT}", &request[4..], start, true) }}"""
+    render_state = f"""{{ let start = {decode_offset};
+        let typed = call("{VALIDATOR_STATE}", "{CONTRACT}", &request[4..], start, false);
+        call("{VALIDATOR_STATE_RENDER}", "{CONTRACT}", &typed[..]) }}"""
+    declarations.extend(export(VALIDATOR_STATE_INTERFACE, "(request: ByteSlice) -> ByteVec", state))
+    declarations.extend(export(VALIDATOR_STATE_C_INTERFACE, "(request: ByteSlice) -> ByteVec", render_state))
     return publish_package(client.call, "c11_admission", {"bootstrap_lowering": fixture, COMPILER: imported[COMPILER],
                            "stdlib": imported["stdlib"]},
                            declarations)
@@ -550,7 +561,83 @@ def check_validator_dispatch(work, level, built, selected, pins):
     return code
 
 
-def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text, dispatch_text):
+def check_validator_state(work, level, built, selected):
+    def probe(interface):
+        return link_adapter(work, built["artifact"], level, built["exports"][interface])
+
+    typed = probe(VALIDATOR_STATE_INTERFACE)
+    render = probe(VALIDATOR_STATE_C_INTERFACE)
+    row = selected["validate"]
+    body = row[field_spans(row)[1]]
+    start = body.index(b"let mut kinds")
+    source = body[:body.index(b"while index < count", start)].rstrip()
+    assert start == 1178
+
+    def request(body, at=start):
+        return struct.pack("<I", at) + body
+
+    receipt = kernel(typed, request(source))
+    ranges = ((1276, 1277), (1310, 1311), (1334, 1338), (1363, 1368), (1397, 1398))
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:72])) == ranges
+    record = b"VS1" + bytes(5)
+    assert receipt[72:] == record
+    code = kernel(render, request(source))
+    assert code == (b"    uint8_t kinds[256] = {0};\n"
+                    b"    bool mutable[256] = {false}, saw_exit = false;\n"
+                    b"    uint8_t closer = 0;\n"
+                    b"    size_t start = 0, end = 0, index = 0;\n")
+
+    for slot, replacement, old_c, new_c in (
+        (0, b"2", b"size_t start = 0", b"size_t start = 2"),
+        (1, b"3", b"end = 0", b"end = 3"),
+        (2, b"4_u8", b"closer = 0", b"closer = 4"),
+        (3, b"true", b"saw_exit = false", b"saw_exit = true"),
+        (4, b"1", b"index = 0", b"index = 1"),
+    ):
+        first, last = ranges[slot]
+        changed = source[:first] + replacement + source[last:]
+        actual = kernel(typed, request(changed))
+        assert actual[:32] == sha256(changed).digest()
+        delta = len(replacement) - (last - first)
+        expected_ranges = (ranges[:slot] + ((first, last + delta),)
+                           + tuple((a + delta, b + delta) for a, b in ranges[slot + 1:]))
+        assert tuple(struct.iter_unpack("<2I", actual[32:72])) == expected_ranges
+        value = 1 if replacement == b"true" else int(replacement.split(b"_")[0])
+        at = 3 + slot
+        assert actual[72:] == record[:at] + bytes((value,)) + record[at + 1:]
+        assert kernel(render, request(changed)) == code.replace(old_c, new_c, 1)
+
+    shifted = b" " * 65536 + source
+    moved = kernel(typed, request(shifted, start + 65536))
+    assert moved[:32] == sha256(shifted).digest()
+    assert tuple(struct.iter_unpack("<2I", moved[32:72])) == tuple(
+        (first + 65536, last + 65536) for first, last in ranges
+    )
+    assert moved[72:] == record
+
+    for before, after in (
+        (b"kinds = [0_u8; 256]", b"kinds = [1_u8; 256]"),
+        (b"kinds = [0_u8; 256]", b"kinds = [0_u8; 255]"),
+        (b"mutable = [false; 256]", b"mutable = [true; 256]"),
+        (b"mut block_start:", b"mut index:"),
+        (b"block_end: Usize = 0", b"block_end: I32 = 0"),
+        (b"block_end: Usize = 0", b"block_end: Usize = 12"),
+        (b"closer = 0_u8", b"closer = 0_i32"),
+        (b"saw_exit = false", b"saw_exit = falsehood"),
+        (b"index: Usize = 0;", b"index: Usize = 0"),
+    ):
+        changed = source[:start] + source[start:].replace(before, after, 1)
+        assert changed != source
+        kernel(typed, request(changed), status=1)
+        kernel(render, request(changed), status=1)
+    kernel(typed, request(source, len(source)), status=1)
+    print(f"C11 validator state O{level}: 5 changed initializers reached C11, "
+          "5 U32 locations and 10 silent source refusals", flush=True)
+    return code
+
+
+def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text, dispatch_text, state_text):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
     request = pin_bytes + selected["validate"]
@@ -560,7 +647,7 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     root_emitter = link_adapter(work, fixture, level, VALIDATOR_EMIT_EXPORT)
     entry = kernel(root_emitter, request)
     assert entry and entry == kernel(root_emitter, request)
-    assert entry_text in entry and dispatch_text in entry
+    assert entry_text in entry and dispatch_text in entry and state_text in entry
     reject_changed_requests(lower, emitter, pin_bytes, selected)
     reject_changed_requests(lower, root_emitter, pin_bytes, selected)
 
@@ -598,6 +685,9 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     stale_dispatch = row.replace(b"input[2] == b'W'", b"input[2] == b'Y'", 1)
     assert stale_dispatch != row and len(stale_dispatch) == len(row)
     kernel(root_emitter, pin_bytes + stale_dispatch, status=1)
+    stale_state = row.replace(b"let mut index: Usize = 0;", b"let mut index: Usize = 1;", 1)
+    assert stale_state != row and len(stale_state) == len(row)
+    kernel(root_emitter, pin_bytes + stale_state, status=1)
     wrong_pin = corrupt_hash(row, field_spans(row)[2].start)
     kernel(graph_probe, wrong_pin, status=1)
     malformed = (
@@ -607,6 +697,7 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
         prepared_request((stale, *graph[1:])),
         prepared_request((stale_entry, *graph[1:])),
         prepared_request((stale_dispatch, *graph[1:])),
+        prepared_request((stale_state, *graph[1:])),
         prepared_request((wrong_pin, *graph[1:])),
         prepared_request((row, graph[2], graph[1], *graph[3:])),
         packet[:-1],
@@ -741,9 +832,10 @@ def main():
                     graph_probe = link_adapter(work, site_source["artifact"], level, site_source["exports"][GRAPH_SITE_INTERFACE])
                     entry_text = check_validator_entry(work, level, admissions_built, selected, pins)
                     dispatch_text = check_validator_dispatch(work, level, admissions_built, selected, pins)
+                    state_text = check_validator_state(work, level, admissions_built, selected)
                     operands = check_operands(
                         work, level, built["artifact"], c, pin_bytes, selected,
-                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text, dispatch_text,
+                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text, dispatch_text, state_text,
                     )
                     if operand_reference is not None:
                         assert operands == operand_reference
