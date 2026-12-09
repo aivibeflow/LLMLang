@@ -408,6 +408,12 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     let plain_imported = consumer.import(Path::new(published_plain["package_path"].as_str().unwrap())).unwrap();
     assert_eq!(plain_imported["verification_status"], "unchecked");
 
+    let mut unchecked_provider = wrong.program.clone();
+    unchecked_provider.tables.get_mut("verification_runs").unwrap().clear();
+    let unchecked_snapshot = crate::snapshot_id(&unchecked_provider).unwrap();
+    let wrong_imported = consumer.import_snapshot(unchecked_provider, unchecked_snapshot).unwrap();
+    assert_eq!(wrong_imported["verification_status"], "unchecked");
+
     let plain_snapshot = plain_imported["snapshot_id"].as_str().unwrap();
     let plain_provider = &consumer.state.snapshots[plain_snapshot];
     let catalog = Server::native_catalog(plain_provider).unwrap();
@@ -424,7 +430,11 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
             json!([{"kind": "ensures", "predicate": "result >= 0"}]), Some("body_conformance")),
         ("portable_strong_cleanup_user", &plain_imported, false,
             json!([{"kind": "ensures", "predicate": "result >= 0"}]), Some("body_conformance")),
-        ("linux_verified_package_user", &imported, true, json!([]), Some("call_refinement")),
+        ("linux_verified_package_user", &imported, true, json!([]), None),
+        ("linux_verified_package_strong", &imported, true,
+            json!([{"kind": "ensures", "predicate": "result >= 0"}]), Some("body_conformance")),
+        ("portable_verified_package_user", &imported, false, json!([]), Some("call_refinement")),
+        ("linux_unproved_package_user", &wrong_imported, true, json!([]), Some("call_refinement")),
     ] {
         let workspace = consumer.call("create_package", json!({"name": name, "language_version": edition})).unwrap();
         let (arch, os) = if linux { LINUX_X86_64 } else { ("", "") };
@@ -446,14 +456,35 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
         let verified = consumer.call("verify_workspace", revision.clone()).unwrap();
         let report = &verified["report"]["report"];
         assert_eq!(verified["report"]["ok"], required_failure.is_none(), "{verified}");
-        assert!(report["native_cleanup_checks"].is_null(), "{verified}");
+        if name == "linux_verified_package_user" {
+            let checks = report["native_cleanup_checks"].as_array().unwrap();
+            let [proof] = checks.as_slice() else { panic!("expected only the call refinement: {checks:?}") };
+            assert_eq!(proof["kind"], "call_refinement");
+            assert_eq!(proof["caller_impl_hash"], applied["identities"]["probe"]);
+            assert_eq!(proof["implementation_hash"], fixture.caller);
+            assert_eq!(proof["contract_hash"], fixture.public_contract);
+            assert!(proof["provider_cleanup_proof_hash"].is_string());
+            assert!(proof.get("cleanup").is_none() && proof.get("returns").is_none());
+        } else {
+            assert!(report["native_cleanup_checks"].is_null(), "{verified}");
+        }
         let committed = consumer.call("commit_workspace", revision);
         if let Some(kind) = required_failure {
             assert!(report["unsupported"].as_array().unwrap().iter().any(|row| row["kind"] == kind),
                 "{name} should retain {kind}: {report}");
             assert_eq!(committed.unwrap_err().code, "VerificationFailed");
         } else {
-            committed.unwrap();
+            let published = committed.unwrap();
+            if name == "linux_verified_package_user" {
+                let snapshot = published["snapshot_id"].as_str().unwrap();
+                let program = &consumer.state.snapshots[snapshot];
+                let (key, _) = program.tables["verification_obligations"].iter().find(|(_, row)| {
+                    row["kind"] == "call_compatibility" && row["caller_impl_hash"] == applied["identities"]["probe"]
+                }).unwrap();
+                assert!(program.tables["verification_runs"].values().any(|row| {
+                    row["obligation_hash"] == key.as_str() && row["status"] == "VERIFIED"
+                }));
+            }
         }
     }
 

@@ -1442,6 +1442,11 @@ impl Server {
         } else {
             None
         };
+        let imported_call = if history_program.is_some() && provider.is_none() {
+            self.prove_imported_cleanup_call(program, package, &plan.unsupported)?
+        } else {
+            None
+        };
         // The cached plan is target-independent. Only this scoped check can
         // consume the emitted proof, and the cached refusal stays intact.
         let unsupported = match (cleanup, roots) {
@@ -1455,11 +1460,15 @@ impl Server {
             }
             _ => plan.unsupported.iter().filter(|row| {
                 provider.as_ref().is_none_or(|proof| !proof.covers(row))
+                    && imported_call.as_ref().is_none_or(|proof| !proof.covers(row))
             }).collect(),
         };
         let result = self.check_plan(action, &plan, package, history_program, &unsupported)
             .map(|mut reply| {
                 if let Some(proof) = provider {
+                    proof.attach(&mut reply);
+                }
+                if let Some(proof) = imported_call {
                     proof.attach(&mut reply);
                 }
                 reply
