@@ -25,6 +25,8 @@ static int validate_fixture(const uint8_t *frame, size_t length) {
     case '1': profile = 0; break;
     case 'X': profile = 1; break;
     case 'L': profile = 2; break;
+    case 'B': profile = 3; break;
+    case 'W': profile = 4; break;
     default: return 0;
     }
     if (frame[0] != 'L' || frame[1] != 'S' || frame[3] > 2) {

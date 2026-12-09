@@ -159,7 +159,7 @@ entry retains its original rejection of a two-argument frame.
 | Guarded read `c9a88278…` | Closed span callee |
 | Frame span `5719c493…` | Closed module with both callees |
 | Capacity `5209a0ce…` | Two-I32 guarded scalar |
-| Frame validator `8dc9f7c8…` | LS1/LSX/LSL opcode and operand steps, including scope changes and loop control. Other profiles and full validator emission remain open. |
+| Frame validator `8dc9f7c8…` | LS1/LSX/LSL/LSB/LSW opcode and operand steps, including scope changes, loop control and array/byte type rules. Other profiles and full validator emission remain open. |
 | Byte emission `bcf4453a…` | Needs append and mutable byte-buffer lowering. |
 | Stream root `55968948…` | Needs the remaining calls, stream I/O and host effects. |
 
@@ -241,6 +241,32 @@ The remaining rule families include array declarations and byte access
 in LSB/LSW, borrowed-slice operands in LSR, and LSW local-call arity.
 The separate C11 opcode-read helper is already verified. Its operand
 rule in the complete validator is a separate step.
+
+## LSB and LSW storage rules
+
+The authenticated validator table admits the small and wide declarations
+`a` and `A`, array length and cursor checks `l` and `d`, byte
+immediates and conversions `u`, `j`, and `k`, and byte reads and
+writes `R` and `W`. It extends the same visible-slot and operand
+checks used by LS1/LSX/LSL. A shared third-slot check resolves the I32
+advance amount or U8 store value before committing validator state.
+Wide capacities must be in 1 through 1,285. The small declaration
+retains the source validator's admission of zero capacity.
+
+Tests compare both storage profiles with the full Rust projection on
+bounded byte mutations and curated input. They distinguish invalid
+extent, array kind, index kind, value kind, missing prior slots,
+unsupported profile and declarations inside a scope. The fixture also
+checks a wide buffer frame with a loop, cursor advance and store.
+Each refused step leaves its kind and mutability arrays, index, and
+scope and exit state untouched. This is validation of frame types,
+operands and encoded extent. Executing the array instructions is a
+separate compiler-emission boundary.
+
+Borrowed-slice validation in LSR and explicit local-call arity in LSW
+remain. The shared visible-slot check is available for their typed
+operands. The standalone differential uses the v24 callee-arity sentinel
+255, which refuses local calls.
 
 ## Run the fixture
 
