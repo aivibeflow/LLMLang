@@ -360,9 +360,25 @@ The runtime fixture uses barriers to hold a read across publication and
 force a competing writer during staging, then observes the whole published
 or rolled-back state. The authored edit permits only its checked field
 operations, so its synchronization handoffs occur between edits.
-Both fixtures run at optimization levels 0 and 3. The exact-layout
-v16 lowering admits the exclusive `region_update` form. It does not
-admit `region_update_shared` or a scoped worker reading that handle.
+Both fixtures run at optimization levels 0 and 3.
+
+The exact-layout v16 profile admits a local bounded `region_read` and
+exclusive `region_update`. [Signature validation](draft/src/library/signature.rs)
+limits the branded `managed_region` parameter to callable-effects v15,
+where its record identity is a `struct_impl_hash`. Assigning it to v16
+requires a decision on the exact type and layout identity used to brand
+the handle and which scoped worker can borrow it. Independently, the
+[exact managed body checker](draft/src/server/native_region/runtime_checked.rs)
+rejects `region_update_shared` even on its admitted local handle. A read
+callback must be a direct field projection, so authored code cannot
+pause it across publication. The native runtime can hold a copied view
+across publication without holding the publication mutex. Its existing
+barrier test is evidence for that runtime behavior.
+
+The [exact transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py)
+exercises the signature, shared update and read callback refusals
+without changing the workspace revision. The local signed journal
+projection remains the passing control.
 
 The local edit profile supports checked scalar addition, subtraction and
 signed negation, and a pure `if condition { return false; }` guard. Overflow

@@ -1,5 +1,6 @@
 """Verify and run a managed transfer pinned to an exact host layout."""
 
+import json
 import runpy
 import subprocess
 from pathlib import Path
@@ -239,6 +240,31 @@ def check_exact_managed_transfer(executable, root):
                 "|view| view.journal.entries", callback)}
             refused = client.call("apply_change_set", apply_request(
                 workspace["workspace_id"], contract["revision"], key, [bad],
+            ), succeeds=False)
+            assert diagnostic in refused["message"], refused
+        shared_handle = json.dumps({"managed_region": {
+            "mode": "shared", "domain_contract_hash": journal,
+            "record": {"struct_impl_hash": ids["ledger"]},
+            "role_mapping": {"source": "source", "destination": "destination", "journal": "journal"},
+        }}, sort_keys=True, separators=(",", ":"))
+        journal_body = signed_journal[0]["canonical_body"]
+        projection = "region_read(&region, |view| view.journal.entries)"
+        for key, override, diagnostic in (
+            ("shared-handle-signature", {
+                "signature": f"(handle: {shared_handle}) -> I64",
+                "canonical_body": "{ region_read(handle, |view| view.journal.entries) }",
+            }, "a managed region read requires a synchronous projection of one region to a scalar or record"),
+            ("local-shared-update", {
+                "canonical_body": journal_body.replace("region_update(&mut region", "region_update_shared(&region"),
+            }, "unsupported call in a runtime managed body"),
+            ("held-view-body", {
+                "canonical_body": journal_body.replace(projection, "region_read(&region, |view| { "
+                    "let first = view.source.balance; view.journal.entries })"),
+            }, "runtime managed reads require an inline field projection"),
+        ):
+            assert override["canonical_body"] != journal_body, key
+            refused = client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], contract["revision"], key, [{**signed_journal[0], **override}],
             ), succeeds=False)
             assert diagnostic in refused["message"], refused
         refused = client.call("apply_change_set", apply_request(
