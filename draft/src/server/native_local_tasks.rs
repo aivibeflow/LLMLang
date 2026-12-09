@@ -3548,41 +3548,58 @@ mod __llmlang_local_tasks {
         #[test]
         fn pinned_runner_uses_opt_in_budget_and_preserves_default_handoff() {
             use crate::heavy_policy::Policy;
-            use std::num::{NonZeroU32, NonZeroU64};
+            use std::num::NonZeroU64;
 
             thread_local! {
                 static NOW: Cell<u64> = const { Cell::new(0) };
             }
             fn clock() -> Option<u64> { Some(NOW.get()) }
 
-            let quantum = NonZeroU64::new(10).unwrap();
-            for (selected_policy, rotates) in [
-                (None, true),
-                (Some(Policy::Uniform(quantum)), true),
-                (Some(Policy::Fifo), false),
-                (Some(Policy::FairShare(quantum)), true),
+            let default_quantum = NonZeroU64::new(200_000).unwrap();
+            let alternate_quantum = NonZeroU64::new(100_000).unwrap();
+            let start = 31;
+            let peer_cpu_ns = 1_000_000;
+            for (policy, quantum, rotates) in [
+                (None, default_quantum, true),
+                (None, alternate_quantum, true),
+                (Some(Policy::Uniform(alternate_quantum)), alternate_quantum, true),
+                (Some(Policy::FairShare(default_quantum)), default_quantum, true),
+                (Some(Policy::Fifo), default_quantum, false),
             ] {
-                NOW.set(0);
+                NOW.set(start);
                 let first = task_cancel_new();
                 let peer = task_cancel_new();
                 let peer_ran = Cell::new(false);
+                let budget = quantum.get();
                 let outcome = unsafe {
                     run_checked_pair_with_clock(Some(quantum), || Some(clock), |lane| {
-                        lane.policy = selected_policy.map(|policy| {
-                            let weights = if matches!(policy, Policy::FairShare(_)) {
-                                [(0, NonZeroU32::MIN)].into_iter().collect()
-                            } else {
-                                BTreeMap::new()
-                            };
-                            HeavyPolicy::new(policy, NonZeroU32::MIN, weights).unwrap()
-                        });
+                        lane.policy = policy.map(checked_pinned_policy);
                     }, &first, || {
-                        NOW.set(11);
+                        NOW.set(start + budget - 1);
+                        assert!(!checked_cpu_checkpoint());
+                        assert!(!peer_ran.get());
+
+                        NOW.set(start + budget);
                         assert_eq!(checked_cpu_checkpoint(), rotates);
                         assert_eq!(peer_ran.get(), rotates);
+                        if rotates {
+                            // The ordinary peer ran on this same clock while the
+                            // heavy interval was parked. A fresh interval starts
+                            // when the heavy continuation regains the worker.
+                            let resumed = start + budget + peer_cpu_ns;
+                            assert_eq!(NOW.get(), resumed);
+                            NOW.set(resumed + budget - 1);
+                            assert!(!checked_cpu_checkpoint());
+                        } else {
+                            // FIFO suppresses rotation even with a lane budget.
+                            NOW.set(start + budget + 1);
+                            assert!(!checked_cpu_checkpoint());
+                            assert!(!peer_ran.get());
+                        }
                         Some(17)
                     }, &peer, async {
                         peer_ran.set(true);
+                        NOW.set(NOW.get() + peer_cpu_ns);
                         if task_completion_is_ready(&task_completion(&first).unwrap()) { 23 } else { 29 }
                     })
                 };
@@ -3592,9 +3609,11 @@ mod __llmlang_local_tasks {
                 let completion = task_completion(&first).unwrap();
                 let state = completion.queue.state.lock().unwrap();
                 let lane = state.heavy_lane.as_ref().unwrap();
-                assert_eq!(lane.charged_cpu_ns, 11);
-                if matches!(selected_policy, Some(Policy::FairShare(_))) {
-                    assert_eq!(lane.policy.as_ref().unwrap().committed_service(0), Some(11));
+                let charged = if rotates { 2 * budget - 1 } else { budget + 1 };
+                assert_eq!(lane.charged_cpu_ns, u128::from(charged));
+                assert_eq!(lane.live, 0);
+                if matches!(policy, Some(Policy::FairShare(_))) {
+                    assert_eq!(lane.policy.as_ref().unwrap().committed_service(0), Some(charged.into()));
                 }
             }
         }
