@@ -2738,15 +2738,28 @@ mod __llmlang_local_tasks {
         /// The entry must be an exact checked movable provider. It must
         /// transfer at its declared park and cooperatively return cancellation.
         #[cfg(test)]
-        pub(crate) unsafe fn run_checked_movable_handoff_test(entry: fn() -> Option<i64>) {
+        pub(crate) unsafe fn run_checked_movable_handoff_test(
+            entry: fn() -> Option<i64>, expect_owned_stdin: bool,
+        ) {
             const TIMEOUT: Duration = Duration::from_secs(5);
             type Tid = std::thread::ThreadId;
+
+            fn stdin_duplicates(target: &std::path::Path) -> usize {
+                // The compiler test gives the child a private regular file on
+                // stdin. Inspect descriptor links without taking ownership.
+                std::fs::read_dir("/proc/self/fd").unwrap()
+                    .filter_map(std::result::Result::ok)
+                    .filter(|fd| fd.file_name().to_string_lossy().parse::<u32>().is_ok_and(|n| n >= 3))
+                    .filter(|fd| std::fs::read_link(fd.path()).is_ok_and(|path| path == target))
+                    .count()
+            }
 
             struct Cleanup {
                 completion: TaskCompletion,
                 reports: mpsc::Sender<Tid>,
                 fls_address: usize,
                 errno_address: usize,
+                stdin_target: Option<std::path::PathBuf>,
             }
 
             impl Drop for Cleanup {
@@ -2758,6 +2771,11 @@ mod __llmlang_local_tasks {
                     let errno = current_errno().unwrap();
                     assert_eq!(errno.addr(), self.errno_address);
                     assert_eq!(unsafe { *errno }, 41);
+                    if let Some(target) = &self.stdin_target {
+                        // The emitted provider has returned through its owned
+                        // frame. The original admission is still pending here.
+                        assert_eq!(stdin_duplicates(target), 0, "authored File must have been released");
+                    }
                     self.reports.send(std::thread::current().id()).unwrap();
                 }
             }
@@ -2782,6 +2800,11 @@ mod __llmlang_local_tasks {
             let entry_view = view.clone();
             let (poll_report, polls) = mpsc::channel::<(Tid, Waker)>();
             let (cleanup_report, cleanup) = mpsc::channel::<Tid>();
+            let stdin_target = expect_owned_stdin.then(|| std::fs::read_link("/proc/self/fd/0").unwrap());
+            if let Some(target) = &stdin_target {
+                assert_eq!(stdin_duplicates(target), 0, "probe must start with an unaliased stdin");
+            }
+            let cleanup_stdin = stdin_target.clone();
             let frame = Fiber::new(move || {
                 let fls_address = fiber_local_with_i64(|slot| {
                     *slot = 73;
@@ -2794,6 +2817,7 @@ mod __llmlang_local_tasks {
                 };
                 let _cleanup = Cleanup {
                     completion: entry_view, reports: cleanup_report, fls_address, errno_address,
+                    stdin_target: cleanup_stdin,
                 };
                 let old_wake = unsafe { (*ACTIVE_FIBER.get()).waker.as_ref().unwrap().clone() };
                 poll_report.send((std::thread::current().id(), old_wake)).unwrap();
@@ -2858,6 +2882,9 @@ mod __llmlang_local_tasks {
                     assert!(Instant::now() < deadline, "destination did not park for cancellation");
                     std::thread::yield_now();
                 }
+                if let Some(target) = &stdin_target {
+                    assert_eq!(stdin_duplicates(target), 1, "authored File must survive the handoff");
+                }
                 assert!(request.request_when_handed_off());
                 assert!(!request.request_when_handed_off());
                 assert_eq!(cleanup.recv_timeout(TIMEOUT).unwrap(), dest);
@@ -2893,7 +2920,7 @@ mod __llmlang_local_tasks {
 
             // The fixture uses the existing private native entry contract.
             // Its only state across the park is the scalar recursion depth.
-            unsafe { run_checked_movable_handoff_test(|| descend(4)) }
+            unsafe { run_checked_movable_handoff_test(|| descend(4), false) }
         }
 
         #[test]
