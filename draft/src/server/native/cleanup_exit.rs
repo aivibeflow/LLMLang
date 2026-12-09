@@ -1,0 +1,245 @@
+//! Bind the bounded cleanup exit before it becomes a verifier input.
+
+use super::super::{self as native, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
+use crate::{
+    native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedBinding, ResolvedCall},
+    native_resource::affine::cleanup_exit::{check_exit, CleanupExit, Disposal, ExitArm},
+    primitive_contracts, syscall_contracts, validation, Package, Result,
+};
+use llmlang_spg::structure::ResourceProfile;
+use std::collections::{BTreeMap, BTreeSet};
+
+// The caller's content identity fixes this terminal match and both arms.
+// This fact names the selected providers. It supplies no verified outcome.
+fn bind_exit(
+    package: &Package,
+    bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>,
+    caller: &str,
+    record: &str,
+    target: Target<'_>,
+    prior: Option<&CleanupExit>,
+) -> Result<Option<CleanupExit>> {
+    if target != LINUX_X86_64
+        || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        return Ok(None);
+    }
+    let functions = &package.tables["functions"];
+    let row = functions.get(caller).ok_or_else(|| validation("missing cleanup exit caller"))?;
+    let Some(source) = row["canonical_body"].as_str() else { return Ok(None) };
+    let signature = package.function_signature(row).map_err(validation)?;
+    let parameters = signature.typed["parameters"].as_array().expect("parsed parameters");
+    if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || signature.typed.get("type_parameters").is_some()
+    {
+        return Ok(None);
+    }
+    let body: syn::Block = syn::parse_str(source).map_err(validation)?;
+    let Some(exit) = direct_acquisition_exit(&body, parameters.len(), record) else { return Ok(None) };
+    let owner = owners.get(caller).and_then(Option::as_deref)
+        .ok_or_else(|| validation("cleanup exit caller needs an exact package owner"))?;
+    let declaration = native_record::declaration(package, &exit.record_impl_hash)?;
+    let Some(operation) = &declaration.cleanup else { return Ok(None) };
+    if declaration.name.rsplit_once('.').map(|(package, _)| package) != Some(owner)
+        || !declaration.resource.as_ref().is_some_and(|resource| resource.profile == ResourceProfile::LinuxFileDescriptor)
+        || declaration.dependencies().next().is_some()
+    {
+        return Ok(None);
+    }
+    let Some(acquisition) = single_call(resolve_source_body(owner, package, row, bindings, target)?.resolved)
+    else { return Ok(None) };
+    let name = format!("{}.{operation}", declaration.name);
+    let selected = cleanup_provider(package, bindings, owners, record, target)?;
+    let binding = bindings.interfaces.get(caller).and_then(|catalog| catalog.get(&name))
+        .filter(|binding| binding.associated)
+        .ok_or_else(|| validation("cleanup missing in the owner's native catalog"))?;
+    let ((arch, os), implementation) = binding.select(target, functions)?;
+    // The shared selector returns the implementation only. Refuse divergent pins
+    // even if they happen to choose the same body today.
+    if implementation != selected.as_str()
+        || bindings.interfaces.values().filter_map(|catalog| catalog.get(&name))
+            .any(|candidate| candidate.pin != binding.pin)
+    {
+        return Ok(None);
+    }
+    let disposal = ResolvedCall {
+        callee_impl_hash: selected.clone(),
+        required_contract_hash: binding.pin.required_contract_hash.clone(),
+        binding: Some(ResolvedBinding {
+            target_arch: target.0.into(),
+            target_os: target.1.into(),
+            binding_arch: arch.into(),
+            binding_os: os.into(),
+            interface: binding.pin.clone(),
+        }),
+    };
+    let disposal_row = &functions[&selected];
+    let disposal_provided_contract = provided_contract(disposal_row)?;
+    if disposal.required_contract_hash != disposal_provided_contract {
+        return Ok(None);
+    }
+    let Some(release) = single_call(resolve_source_body(owner, package, disposal_row, bindings, target)?.resolved)
+    else { return Ok(None) };
+    let Some(release_scope) = &release.binding else { return Ok(None) };
+    let Some((namespace, "close")) = release_scope.interface.name.rsplit_once('.') else { return Ok(None) };
+    let release_row = &functions[&release.callee_impl_hash];
+    let release_provided_contract = provided_contract(release_row)?;
+    if release.required_contract_hash != release_provided_contract
+        || !native::is_syscall_wrapper(namespace, release_row)
+    {
+        return Ok(None);
+    }
+    let Some(release_syscall_contract) = approved_release(package, bindings, &selected, &release, namespace, target)?
+    else { return Ok(None) };
+    let fact = CleanupExit {
+        caller: caller.into(),
+        owner_package: owner.into(),
+        owner_binding: exit.owner.to_string(),
+        record: exit.record_impl_hash,
+        target: LINUX_X86_64,
+        acquisition,
+        disposal,
+        disposal_provided_contract,
+        release,
+        release_provided_contract,
+        release_syscall_contract,
+    };
+    Ok(prior.is_none_or(|previous| previous == &fact).then_some(fact))
+}
+
+fn single_call(calls: BTreeSet<ResolvedCall>) -> Option<ResolvedCall> {
+    (calls.len() == 1).then(|| calls.into_iter().next()).flatten()
+}
+
+fn provided_contract(row: &serde_json::Value) -> Result<String> {
+    row["provided_contract_hash"].as_str().map(str::to_owned)
+        .ok_or_else(|| validation("cleanup exit provider has no provided contract"))
+}
+
+fn approved_release(
+    package: &Package,
+    bindings: &CallBindings,
+    disposal: &str,
+    release: &ResolvedCall,
+    namespace: &str,
+    target: Target<'_>,
+) -> Result<Option<String>> {
+    let wrapper = release.callee_impl_hash.as_str();
+    let row = &package.tables["functions"][wrapper];
+    let (primitive, raw_calls) = syscall_target(namespace, package, row, bindings, target)?;
+    // Resolve the existing trust receipt using only these exact call edges.
+    let edges = BTreeMap::from([(disposal, vec![wrapper]), (wrapper, vec![primitive.as_str()])]);
+    let reachable = BTreeSet::from([disposal, wrapper, primitive.as_str()]);
+    let mut scoped = package.clone();
+    let calls = BTreeMap::from([
+        (disposal.into(), BTreeSet::from([release.clone()])),
+        (wrapper.into(), raw_calls),
+    ]);
+    scoped.tables.insert("verification_obligations".into(), obligations::rows(package, &calls)?);
+    let primitives = primitive_contracts::resolve(&scoped, &reachable, &edges, target)?;
+    let trusted = syscall_contracts::resolve(
+        &scoped, &reachable, &BTreeSet::from([wrapper]), &primitives, &bindings.syscall_contracts,
+    )?;
+    Ok(trusted.rows.iter().find(|row| {
+        row["status"] == "ASSUMED" && row["implementation_hash"] == wrapper
+    }).and_then(|row| row["syscall_contract_hash"].as_str()).map(str::to_owned))
+}
+
+#[test]
+fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
+    use crate::{tests::private_state_directory, Server};
+    use serde_json::json;
+    use std::{path::Path, sync::Arc};
+
+    let directory = private_state_directory();
+    let mut server = Server::open(directory.path()).unwrap();
+    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    server.import(&packages.join("builtin")).unwrap();
+    server.import(&packages.join("syscalls")).unwrap();
+    let stdlib = server.import(&packages.join("stdlib")).unwrap();
+    let workspace = server.call("open_workspace", json!({
+        "snapshot_id": stdlib["snapshot_id"],
+    })).unwrap();
+    let id = workspace["workspace_id"].as_str().unwrap();
+    let program = &server.workspace(id).unwrap().program;
+    let (record, _) = program.tables["structures"].iter()
+        .find(|(_, row)| row["canonical_declaration"]["name"] == "stdlib.File").unwrap();
+    let (access, _) = program.tables["constants"].iter()
+        .find(|(_, row)| row["name"] == "stdlib.FileAccess").unwrap();
+    let record = record.clone();
+    let source = format!(r#"{{
+        match resource::acquire(
+            Record_{record} {{ access: Constant_{access}::ReadOnly }},
+            unsafe {{ syscalls::fcntl(0u32, 1030u32, 3u64) }},
+        ) {{
+            Ok(file) => return -37i32,
+            Err(_) => return -9i32,
+        }}
+    }}"#);
+    let edited = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": workspace["revision"], "idempotency_key": "cleanup-exit",
+        "operations": [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "exit", "signature": "() -> I32",
+             "arch": "x86_64", "os": "linux", "canonical_body": source,
+             "provided_contract": {"local": "plain"}},
+        ],
+    })).unwrap();
+    let caller = edited["identities"]["exit"].as_str().unwrap();
+    let program = &server.workspace(id).unwrap().program;
+    let owners = program.tables["functions"].keys()
+        .map(|id| (id.clone(), Some(program.name.clone()))).collect();
+    let package = server.combined_package(program).unwrap();
+    let mut bindings = server.native_catalogs(program).unwrap();
+    let bind = |bindings: &CallBindings, prior| {
+        bind_exit(&package, bindings, &owners, caller, &record, LINUX_X86_64, prior)
+    };
+    let fact = bind(&bindings, None).unwrap().unwrap();
+    assert_eq!(fact.caller, caller);
+    assert_eq!(fact.record, record);
+    assert_eq!(fact.owner_package, "stdlib");
+    assert_eq!(fact.owner_binding, "file");
+    assert_eq!(fact.target, LINUX_X86_64);
+    assert_eq!(fact.acquisition.binding.as_ref().unwrap().interface.name, "syscalls.fcntl");
+    assert_eq!(fact.disposal.binding.as_ref().unwrap().interface.name, "stdlib.File.dispose");
+    assert_eq!(fact.release.binding.as_ref().unwrap().interface.name, "syscalls.close");
+    assert!(fact.release_syscall_contract.starts_with("sha256:"));
+    assert_eq!(bind(&bindings, Some(&fact)).unwrap().as_ref(), Some(&fact));
+
+    // Supply the candidate edge to the verifier. Shared lowering will need to
+    // corroborate the edge before this bounded result can be used there.
+    let action = Disposal {
+        owner: &fact.owner_binding,
+        call: &fact.disposal,
+        release: &fact.release,
+        release_contract: &fact.release_syscall_contract,
+    };
+    let success_key = fact.key(ExitArm::Success).unwrap();
+    let failure_key = fact.key(ExitArm::Failure).unwrap();
+    assert_eq!(check_exit(Some(&fact), ExitArm::Success, Some(&success_key), &[action])
+        .unwrap().unwrap().release_attempts, 1);
+    assert_eq!(check_exit(Some(&fact), ExitArm::Failure, Some(&failure_key), &[])
+        .unwrap().unwrap().release_attempts, 0);
+
+    let mut stale = bind(&bindings, None).unwrap().unwrap();
+    stale.disposal_provided_contract.push_str("-changed");
+    assert!(bind(&bindings, Some(&stale)).unwrap().is_none());
+    stale = bind(&bindings, None).unwrap().unwrap();
+    stale.release_syscall_contract.push_str("-changed");
+    assert!(bind(&bindings, Some(&stale)).unwrap().is_none());
+
+    let disposal = &fact.disposal.callee_impl_hash;
+    let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
+    catalog.get_mut("syscalls.close").unwrap().pin.version_hash.push_str("-changed");
+    assert!(bind(&bindings, Some(&fact)).unwrap().is_none());
+
+    let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
+    let release_pin = &mut catalog.get_mut("syscalls.close").unwrap().pin;
+    release_pin.required_contract_hash.push_str("-changed");
+    assert!(!matches!(bind(&bindings, None), Ok(Some(_))));
+
+    let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
+    catalog.remove("syscalls.close").unwrap();
+    assert!(bind(&bindings, None).is_err());
+}

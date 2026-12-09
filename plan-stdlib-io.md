@@ -26,3 +26,83 @@ of the explicit close result. The verifier rejects retained ownership
 on a failed-close return and double release on a successful-close
 path. The native scope-exit lowering still needs to establish the
 same transitions for a real owner. Syscall effects remain trusted.
+
+## First native cleanup obligation
+
+The first checker should cover one Linux x86-64 descriptor acquired in
+its declaring package and one direct error return after successful
+acquisition. The initializer is the accepted `resource::acquire` form,
+with a fresh named local bound in the `Ok` arm. The failure arm returns
+without an owner. The successful arm returns a scalar or owner-free error
+value without moving, borrowing, or passing the local. Restrict the first
+case to one own descriptor and no other fields or parents with cleanup.
+Conditional consumption, nested owners, and unresolved calls remain
+outside this case.
+
+The [native selector](draft/src/server/native.rs) currently returns the
+implementation used by the emitted Rust `Drop` body. Its reachable-record
+and local-cleanup sets identify record types without identifying the
+initialized local or the exit that destroys it. The
+[verification planner](draft/src/server/lib.rs) receives explicit
+call obligations and emits an unsupported `structure_cleanup` row for
+this case. An explicit call pin to a destructor would also conflict
+with the native check that reserves it for destruction.
+
+The previous MIR probe covers a caller of `stdlib.io.stdin` that
+returns after `stdlib.io.seek` fails. The selected public contracts
+do not establish that `stdin` returns a live owner or that the
+exclusive borrow passed to `seek` preserves it. Keep that caller
+unsupported until those exact operations supply the respective facts.
+The direct acquisition case uses the existing descriptor boundary to
+establish initialization and has no intervening borrow to discharge.
+
+### Compiler and verifier boundary
+
+- In [`native_resource.rs`](draft/src/server/native_resource.rs), extract
+  the direct acquisition, its success binding, and the two return sites
+  from the parsed body. Require the exact resource record resolved by
+  native lowering. Give the sites identities local to the hashed
+  implementation. A type appearing in a signature or reachable set
+  does not supply this fact.
+- In [`native.rs`](draft/src/server/native.rs), reuse `cleanup_provider`
+  for selection. Carry the target, caller implementation, record
+  implementation, local and exit identities, and the selected disposal
+  call. Reuse the [resolved-call representation](draft/src/server/obligations.rs)
+  for the acquisition, disposal, and release identities, with their
+  selected interface scopes and required contracts. Include the actual
+  provided contracts and the approved syscall contract identities.
+  Validate the disposal body with `require_consuming_cleanup` and the
+  release closure with the existing [resource boundary](draft/src/server/syscall_contracts.rs).
+  A name match or the disposal's empty contract alone cannot establish
+  that it consumes the field.
+- In [`native_record.rs`](draft/src/server/native_record.rs), use that
+  same selection for `Drop`. In `native::lower_body`, lower the
+  recognized exit by evaluating the owner-free result, moving the local
+  into `core::mem::drop`, then returning the result. The move makes the
+  compiler-inserted lexical drop inapplicable to that local. Leave the
+  ordinary lowering in place when there is no checked exit fact.
+- In [`prepare_backend`](draft/src/server/lib.rs), accept a cleanup job
+  only with the concrete native target and the matching lowering fact.
+  Use the abstract obligation for this edge. Failed acquisition creates
+  no live owner and has zero release attempts. Successful acquisition
+  creates a live owner, and the drop empties it and attempts release
+  once, including when close reports an error. The approved syscall
+  contract describes the kernel boundary. The job checks local
+  ownership and the attempt count.
+- Include the target and the cleanup job in the verification cache
+  input alongside the existing dependency and contract identities.
+  Keep the current unsupported result if the job is missing, if any
+  pin differs, or if the target is unresolved. Keep workspace
+  verification unsupported when it has no matching native plan. The
+  bounded result applies to the checked exit. Other owners, exits,
+  and required proofs retain their own verification results.
+
+### Acceptance checks
+
+| Case | Required result |
+| --- | --- |
+| Exact acquire and early return | The failure edge has no cleanup. The success edge has one drop using the same disposal and release identities selected by emission. |
+| Close reports an error | The owner is empty and the attempt count is one. No second release is emitted. |
+| Disposal binding or syscall contract changes | Prior proof evidence is inapplicable. Recheck the exact selection or keep the job unsupported. |
+| Return skips the live owner's drop or drops it twice | Reject the checked edge. |
+| Owner moves, crosses an exclusive borrow, or has an unresolved provider | Retain the unsupported result. |

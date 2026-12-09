@@ -1,3 +1,7 @@
+// Keep this test out of native.rs, whose source is part of the runtime identity.
+#[path = "cleanup_exit.rs"]
+mod cleanup_exit;
+
 use super::*;
 use llmlang_spg::structure::Declaration;
 use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
