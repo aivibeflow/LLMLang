@@ -145,9 +145,7 @@ pub(super) fn portable_interface_body(
     }
     let calls = super::native::proof_call_names(owner, package, row, catalogs).ok()?;
     let functions = &package.tables["functions"];
-    if calls.is_empty() || !calls.values().all(|(implementation, _)| {
-        functions.get(implementation).is_some_and(|callee| supported_signature(package, callee))
-    }) {
+    if calls.is_empty() {
         return None;
     }
 
@@ -173,11 +171,17 @@ pub(super) fn portable_interface_body(
 
     let mut block = syn::parse_str::<Block>(source).ok()?;
     PinCalls(&calls).visit_block_mut(&mut block);
-    if let Some(Stmt::Expr(value, semicolon @ None)) = block.stmts.last_mut() {
-        *value = syn::parse_quote!(return #value);
-        *semicolon = Some(Default::default());
-    }
+    return_scalar_tail(&mut block);
     let body = json!(statements(&block).ok()?);
+    let mut pinned = std::collections::BTreeSet::new();
+    super::obligations::collect_pins(&body, &mut pinned);
+    if !pinned.iter().all(|pin| {
+        functions.get(&pin.callee_impl_hash).and_then(|callee| package.function_signature(callee).ok())
+            .and_then(|signature| signature.into_scalar().ok()).is_some()
+    }) {
+        // A scalar-shaped caller can still contain genuine floating calls.
+        return None;
+    }
     let catalog = catalogs.interfaces.get(row["impl_hash"].as_str()?)?;
     for (name, (implementation, required)) in &calls {
         let binding = super::native::interface_call(name, catalog).ok()?;
@@ -186,12 +190,38 @@ pub(super) fn portable_interface_body(
                 binding.select(target, functions).ok().is_some_and(|(_, selected)| selected == implementation.as_str())
             })
         {
-            return Some(Err(validation(
+            return Some(Err(super::ServerError::new("UnsupportedProfile",
                 "portable scalar call requires the same implementation on every supported target",
             )));
         }
     }
+    if !pinned.iter().all(|pin| supported_signature(package, &functions[&pin.callee_impl_hash])) {
+        return Some(Err(super::ServerError::new("UnsupportedProfile",
+            "portable scalar call requires a provider in the scalar proof fragment",
+        )));
+    }
     Some(Ok(body))
+}
+
+fn return_scalar_tail(block: &mut Block) {
+    fn return_if(branch: &mut ExprIf) {
+        let Some((_, otherwise)) = &mut branch.else_branch else { return };
+        return_scalar_tail(&mut branch.then_branch);
+        match otherwise.as_mut() {
+            Expr::Block(otherwise) => return_scalar_tail(&mut otherwise.block),
+            Expr::If(otherwise) => return_if(otherwise),
+            _ => {}
+        }
+    }
+
+    if let Some(Stmt::Expr(value, semicolon @ None)) = block.stmts.last_mut() {
+        if let Expr::If(branch) = value {
+            return_if(branch);
+        } else {
+            *value = syn::parse_quote!(return #value);
+            *semicolon = Some(Default::default());
+        }
+    }
 }
 
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {

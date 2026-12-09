@@ -1819,6 +1819,7 @@ impl Server {
             for &hash in &checked {
                 let row = &package.tables["functions"][hash];
                 if let Some(body) = scalar_source::portable_interface_body(&program.name, package, row, &catalogs) {
+                    let body = if obligations.contains_key(hash) { Ok(body?) } else { body };
                     portable_scalar_bodies.insert(hash, body);
                 }
             }
