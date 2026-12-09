@@ -12,6 +12,9 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
 use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Ident, Member, Pat, Stmt, UnOp};
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+#[path = "native_exact_body/hosted_byte_view.rs"]
+mod hosted_byte_view;
 
 #[derive(Clone)]
 struct Record<'a> {
@@ -499,7 +502,7 @@ pub(super) fn lower_hosted_entry(
         if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
             return Err(validation("unsupported private argument count branch"));
         }
-        let condition = hosted_argument_condition(&choice.cond, &arg)?;
+        let condition = hosted_argument_condition(package, &choice.cond, &arg)?;
         let different = hosted_exit_literal(&choice.then_branch)?;
         let same = hosted_exit_literal(&otherwise.block)?;
         return Ok(parse_quote!({ if #condition { #different } else { #same } }));
@@ -533,11 +536,11 @@ fn hosted_slice_operand(source: &Expr) -> Option<&Expr> {
 }
 
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
-fn hosted_argument_condition(condition: &Expr, arg: &Ident) -> Result<Expr> {
+fn hosted_argument_condition(package: &Package, condition: &Expr, arg: &Ident) -> Result<Expr> {
     let unsupported = || validation("private argument count requires slice::len on the LaunchArgs parameter compared to an unsuffixed Usize literal");
     let Expr::Binary(compare) = condition else { return Err(unsupported()) };
     if compare.attrs.is_empty() && matches!(compare.op, syn::BinOp::And(_)) {
-        return hosted_guarded_argument(compare, arg);
+        return hosted_guarded_argument(package, compare, arg);
     }
     let Some(sequence) = hosted_slice_operand(&compare.left) else { return Err(unsupported()) };
     let Some(count) = hosted_usize(&compare.right) else { return Err(unsupported()) };
@@ -555,7 +558,7 @@ fn hosted_argument_is(source: &Expr, arg: &Ident) -> bool {
 }
 
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
-fn hosted_guarded_argument(compare: &syn::ExprBinary, arg: &Ident) -> Result<Expr> {
+fn hosted_guarded_argument(package: &Package, compare: &syn::ExprBinary, arg: &Ident) -> Result<Expr> {
     let unsupported = || validation("private indexed argument requires a leading exact argument-count guard");
     let (Expr::Binary(guard), Expr::Binary(check)) = (&*compare.left, &*compare.right)
     else { return Err(unsupported()) };
@@ -567,6 +570,10 @@ fn hosted_guarded_argument(compare: &syn::ExprBinary, arg: &Ident) -> Result<Exp
     }
     let Some(count) = hosted_usize(&guard.right) else { return Err(unsupported()) };
     let operand = hosted_slice_operand(&check.left);
+    if let (None, Expr::Call(call)) = (operand, check.left.as_ref()) {
+        let checked = hosted_byte_view::lower_call(package, call, arg, count, &check.right)?;
+        return Ok(parse_quote!(<[_]>::len(&(#arg)[..]) == #count && #checked));
+    }
     let indexed = operand.unwrap_or(&check.left);
     let Expr::Index(indexed) = indexed else { return Err(unsupported()) };
     let Some(index) = hosted_usize(&indexed.index) else { return Err(unsupported()) };

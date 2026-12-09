@@ -214,6 +214,7 @@ fn exact_hosted_entry_types_remain_outside_library_lowering() {
     for signature in [
         json!({"parameters": [{"name": "args", "type": "LaunchArgs"}], "result": "I32"}),
         json!({"parameters": [], "result": "ExitStatus"}),
+        byte_helper_signature(json!("U8")),
     ] {
         let Err(error) = native_exact_body::lower(&graph, &package, &catalog, &signature, "{ 37i32 }", true)
         else { panic!("entry-only signature accepted in library lowering: {signature}") };
@@ -320,5 +321,77 @@ fn exact_hosted_cli_matches_legacy_for_guarded_raw_arguments() {
     ] {
         let (program, binding, signature) = fixture(launch_signature(), body);
         assert!(exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).is_err(), "{body}");
+    }
+}
+
+fn byte_helper_signature(result: Value) -> Value {
+    json!({
+        "parameters": [{"name": "token", "type": {"borrow": "shared", "type": {"slice": "U8"}}}],
+        "result": result,
+    })
+}
+
+fn byte_helper_entry(signature: Value, body: &str, operand: &str, unknown_pin: bool) -> Result<String> {
+    let (_, public, _) = fixture(launch_signature(), "{ 0i32 }");
+    let provider = changes::function_identity(&signature, &json!(body), &public.required_contract_hash,
+                                               LINUX_X86_64).unwrap();
+    let callee = if unknown_pin { "f".repeat(64) } else { provider.clone() };
+    let entry = format!(r#"{{ if slice::len(args) == 1 && call("{callee}", "{}", {operand}) == 0xffu8 {{ 37i32 }} else {{ 91i32 }} }}"#,
+                        public.required_contract_hash);
+    let (mut program, public, main_signature) = fixture(launch_signature(), &entry);
+    let mut package = program.package();
+    let signature = package.stage_function_signature(&signature).unwrap();
+    package.tables.get_mut("functions").unwrap().insert(provider.clone(), json!({
+        "impl_hash": provider, "function_signature_hash": signature, "canonical_body": body,
+        "provided_contract_hash": public.required_contract_hash, "arch": "x86_64", "os": "linux",
+    }));
+    program.tables = package.tables;
+    exact_hosted_source(&program, LINUX_X86_64, &public, &main_signature)
+}
+
+#[test]
+fn exact_hosted_entry_passes_one_scoped_raw_byte_view() {
+    let valid = "{ if slice::len(token) == 1 { token[0] } else { 0u8 } }";
+    let borrowed = "&args[0][..]";
+    let emitted = byte_helper_entry(byte_helper_signature(json!("U8")), valid, borrowed, false).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("view.rs");
+    let executable = directory.path().join("view-cli");
+    fs::write(&source, emitted).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        let cases: &[(&[&[u8]], i32)] = &[
+            (&[&[0xff]], 37), (&[&[0xfe]], 91), (&[b""], 91), (&[], 91), (&[&[0xff], b""], 91),
+        ];
+        for (argv, expected) in cases {
+            let status = Command::new(&executable).arg0(OsString::from_vec(vec![0xfd]))
+                .args(argv.iter().map(|arg| OsString::from_vec(arg.to_vec()))).status().unwrap().code();
+            assert_eq!(status, Some(*expected), "{optimization} {argv:?}");
+        }
+    }
+}
+
+#[test]
+fn exact_hosted_entry_refuses_unbounded_and_escaping_byte_views() {
+    let valid = "{ if slice::len(token) == 1 { token[0] } else { 0u8 } }";
+    let borrowed = "&args[0][..]";
+    let scalar = byte_helper_signature(json!("U8"));
+    let view = scalar["parameters"][0]["type"].clone();
+    for (signature, helper, operand, unknown) in [
+        (scalar.clone(), valid, "&args[1][..]", false),
+        (scalar.clone(), valid, "&mut args[0][..]", false),
+        (scalar.clone(), valid, "&args[0][1..]", false),
+        (scalar.clone(), valid, "args[0]", false),
+        (scalar.clone(), valid, borrowed, true),
+        (scalar.clone(), "{ token[0] }", borrowed, false),
+        (scalar.clone(), "{ if slice::len(token) == 1 { token[1] } else { 0u8 } }", borrowed, false),
+        (scalar.clone(), "{ let callback = || token[0]; callback() }", borrowed, false),
+        (scalar, "{ let owner = token.to_vec(); owner[0] }", borrowed, false),
+        (byte_helper_signature(view), "{ token }", borrowed, false),
+    ] {
+        assert!(byte_helper_entry(signature, helper, operand, unknown).is_err(), "{helper} {operand}");
     }
 }
