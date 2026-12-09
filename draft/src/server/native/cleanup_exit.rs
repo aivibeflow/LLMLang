@@ -465,6 +465,8 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
             assert_eq!(proof["contract_hash"], fixture.public_contract);
             assert!(proof["provider_cleanup_proof_hash"].is_string());
             assert!(proof.get("cleanup").is_none() && proof.get("returns").is_none());
+            let repeated = consumer.call("verify_workspace", revision.clone()).unwrap();
+            assert_eq!(repeated["report"]["report"]["native_cleanup_checks"], report["native_cleanup_checks"]);
         } else {
             assert!(report["native_cleanup_checks"].is_null(), "{verified}");
         }

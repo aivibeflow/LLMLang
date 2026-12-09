@@ -144,3 +144,30 @@ independent verification.
 
     cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_linux_cleanup_provider_checks_both_returns_before_publication -- --exact
     cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract -- --ignored --exact
+
+
+### Repeated imported-provider verification
+
+Every successful plain Linux caller attempt checks the exact public edge
+and its empty required rule set once. The current route then validates the
+provider snapshot, regenerates its scoped plan, lowers its selected library
+root, checks both release arms, and runs the remaining provider checks.
+A repeated caller attempt does not generate a distinct solver theorem for
+the plain public contract. The caller has no behavioral assertion.
+
+The existing timing journal now isolates the public domain, provider
+validation, scoped planning, library lowering, release arms, and remaining
+checks. The imported caller regression verifies twice and commits in the
+same server instance. Set the journal path before running it.
+
+    journal=$(mktemp)
+    LLMLANG_TIMING_JOURNAL="$journal" cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract -- --ignored --exact
+
+A potential process-local reuse boundary is the checked native emission
+and typed cleanup result. The key must bind the exact provider snapshot,
+its transitive dependency snapshots and registry, the selected Linux
+implementation and public contract, the freshly resolved acquisition,
+disposal, and release premises, and the verifier implementation. The
+caller edge and any remaining solver-backed provider obligations would
+still run. A timing run that only measures whole requests cannot establish
+how much this boundary saves. No reuse marker is installed.

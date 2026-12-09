@@ -12,6 +12,8 @@ use super::{
 };
 mod direct_await;
 mod hosted_main;
+#[cfg(test)]
+pub(super) mod movable_handoff;
 pub(super) mod cleanup_edge;
 mod cleanup_lowering;
 pub(super) mod cleanup_verification;
@@ -4435,6 +4437,134 @@ pub(super) fn lower(
         hosted_errno: requirements.libc_errno && !freestanding,
         host_threads: requirements.host_threads,
     })
+}
+
+#[cfg(test)]
+pub(super) struct CheckedMovableLaunch {
+    pins: movable_handoff::Pins,
+    launcher_symbol: syn::Ident,
+    entry_symbol: syn::Ident,
+    emitted_source: String,
+}
+
+#[cfg(test)]
+impl CheckedMovableLaunch {
+    pub(super) fn pins(&self) -> &movable_handoff::Pins {
+        &self.pins
+    }
+
+    pub(super) fn symbols(&self) -> (&syn::Ident, &syn::Ident) {
+        (&self.launcher_symbol, &self.entry_symbol)
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    pub(super) fn run_linked_two_executor_test(self) {
+        const TEST: &str = "generated_private_movable_handoff";
+        let Self { pins, launcher_symbol: _, entry_symbol, mut emitted_source } = self;
+
+        // The compiler supplies only a typed reference to the bound symbol.
+        // All authored code stays in the original verified translation unit.
+        let driver = quote! {
+            #[test]
+            fn generated_private_movable_handoff() {
+                // The private binding proved this exact emitted entry and its
+                // launch occurrence using the normal native admission checks.
+                unsafe { __llmlang_local_tasks::run_checked_movable_handoff_test(#entry_symbol) }
+            }
+        };
+        emitted_source.push('\n');
+        emitted_source.push_str(&driver.to_string());
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("movable_handoff.rs");
+        let output = directory.path().join("movable-handoff");
+        fs::write(&input, emitted_source).unwrap();
+        let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| OsString::from("rustc"));
+        for level in ["opt-level=0", "opt-level=3"] {
+            let compiled = Command::new(&rustc).args([
+                "--edition=2021", "--test", "--target", "x86_64-unknown-linux-gnu",
+                "--cfg", "llmlang_stackful", "-C", "target-cpu=x86-64",
+                "-C", "overflow-checks=yes", "-C", level,
+            ]).arg(&input).arg("-o").arg(&output).output().unwrap();
+            assert!(compiled.status.success(), "snapshot {} ({level}): {}",
+                pins.snapshot, String::from_utf8_lossy(&compiled.stderr));
+            let run = Command::new(&output).args(["--exact", TEST]).output().unwrap();
+            let stdout = String::from_utf8_lossy(&run.stdout);
+            assert!(run.status.success() && stdout.contains("1 passed"),
+                "snapshot {} ({level}): {stdout}\n{}", pins.snapshot, String::from_utf8_lossy(&run.stderr));
+        }
+    }
+}
+
+#[cfg(test)]
+pub(super) fn bind_checked_movable_launch(
+    package: &Package,
+    output: Output,
+    bindings: &CallBindings,
+    launcher: &InterfaceBinding,
+    snapshot: String,
+    target: Target<'_>,
+    request: movable_handoff::Request<'_>,
+) -> Result<CheckedMovableLaunch> {
+    use movable_handoff::{Pins, ProviderPin, BUILTIN_SOURCE};
+
+    if target != LINUX_X86_64 || !output.stackful || output.freestanding
+        || output.executable || !output.imports.is_empty() || output.pinned_heavy_policy
+        || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        return Err(validation("private movable handoff requires checked hosted Linux x86-64 stackful lowering"));
+    }
+
+    let functions = &package.tables["functions"];
+    let provider = |binding: &InterfaceBinding| -> Result<ProviderPin> {
+        let (_, implementation) = binding.select(target, functions)?;
+        let provided_contract = functions[implementation]["provided_contract_hash"].as_str()
+            .ok_or_else(|| validation("private movable handoff requires a provided function contract"))?;
+        Ok(ProviderPin {
+            implementation: implementation.into(),
+            required_contract: binding.pin.required_contract_hash.clone(),
+            provided_contract: provided_contract.into(),
+        })
+    };
+
+    let launch_pin = provider(launcher)?;
+    let calls = output.calls.get(&launch_pin.implementation)
+        .ok_or_else(|| validation("private movable handoff launcher was not emitted"))?;
+    let launcher_symbol = source_symbol(&launch_pin.implementation);
+    if output.exports[request.launcher_export].as_str() != Some(launcher_symbol.to_string().as_str()) {
+        return Err(validation("private movable handoff launcher export mismatch"));
+    }
+    let catalog = bindings.interfaces.get(&launch_pin.implementation)
+        .ok_or_else(|| validation("private movable handoff launcher has no checked interface catalog"))?;
+    let mut body = prepared_body(package, &functions[&launch_pin.implementation], catalog)?;
+    if !movable_handoff::has_unique_occurrence(&mut body, request.entry_source) {
+        return Err(validation("private movable handoff requires one exact movable launch occurrence"));
+    }
+
+    let resolved_provider = |source: &str| -> Result<ProviderPin> {
+        let binding = interface_call(source, catalog)?;
+        let pin = provider(binding)?;
+        if !calls.iter().any(|call| call.callee_impl_hash == pin.implementation
+            && call.required_contract_hash == pin.required_contract
+            && call.binding.as_ref().is_some_and(|selected| {
+                selected.interface == binding.pin
+                    && (selected.target_arch.as_str(), selected.target_os.as_str()) == target
+            }))
+        {
+            return Err(validation("private movable handoff call does not match an emitted obligation"));
+        }
+        Ok(pin)
+    };
+
+    let primitive = resolved_provider(BUILTIN_SOURCE)?;
+    let entry = resolved_provider(request.entry_source)?;
+    let signature = package.function_signature(&functions[&entry.implementation]).map_err(validation)?;
+    if !signature.is_movable_fiber() || !output.calls.contains_key(&entry.implementation) {
+        return Err(validation("private movable handoff requires an emitted movable provider"));
+    }
+    let entry_symbol = source_symbol(&entry.implementation);
+    let pins = Pins { snapshot, target: (target.0.into(), target.1.into()), launcher: launch_pin, primitive, entry };
+    movable_handoff::check_pins(request.expected, &pins).map_err(validation)?;
+    Ok(CheckedMovableLaunch { pins, launcher_symbol, entry_symbol, emitted_source: output.source })
 }
 
 pub(super) fn compile(

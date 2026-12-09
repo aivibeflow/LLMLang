@@ -102,12 +102,14 @@ impl<'a> Emission<'a> {
             (ExitArm::Success, std::slice::from_ref(&disposal), 1),
             (ExitArm::Failure, &[][..], 0),
         ] {
-            let key = CleanupJob::expected_receipt_key(expected, arm, verifier, projection)?;
-            let Some(job) = CleanupJob::prepare(expected, expected, arm, disposals, verifier, projection)?
-                else { return Ok(None) };
-            if !job.solve_matching_receipt(key.as_deref())?
-                .is_some_and(|checked| checked.release_attempts == count)
-            {
+            let checked = crate::run_timing::measure("backend-detail", "native cleanup release arm proof", || {
+                let key = CleanupJob::expected_receipt_key(expected, arm, verifier, projection)?;
+                let Some(job) = CleanupJob::prepare(expected, expected, arm, disposals, verifier, projection)?
+                    else { return Ok::<_, crate::ServerError>(false) };
+                Ok(job.solve_matching_receipt(key.as_deref())?
+                    .is_some_and(|checked| checked.release_attempts == count))
+            })?;
+            if !checked {
                 return Ok(None);
             }
         }
