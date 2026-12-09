@@ -1,8 +1,10 @@
 """Compare the authenticated v24 frame validator and its scope state in C11 and Rust."""
 
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import tempfile
 
@@ -319,12 +321,16 @@ def borrowed_and_call_cases(programs):
     return borrowed, borrowed_controls, calls, call_controls
 
 
+VALIDATOR_ENTRY = "d6dffb316d413a26d823e9e8b09f06203e9689a1c437fb62cbe05db1f5598330"
+VALIDATOR_ENTRY_RENDER = "b424322def3ae33b2772e97947cf271477f24849c305594eedda18d7a525c77d"
+VALIDATOR_ENTRY_INTERFACE = "c11_admission.validator_entry"
+VALIDATOR_ENTRY_C_INTERFACE = "c11_admission.validator_entry_c11"
 SOURCE_ADMISSION = "affaf882c1c0d2b08a76ca181b9d5208b71447139baf39ce1bf65199cb0745de"
 SPAN_TOKENS = "81bccf6539f04255a3d892e0a8bbb9335324a360b29390bbd257715d2990657c"
 VALIDATOR_TOKENS = "f32290ff3882a4234facbbdbe9a18f5b11faba551be262be4d9c780c9c30396b"
 
 
-def source_admission_probe(client, imported, fixture):
+def source_admission_probe(client, imported, fixture, capacity):
     # These guards are generated from the exact v24 source checks. Keep the
     # executable fixture synchronized with that derivation.
     rows = {row["implHash"]: row["canonicalBody"].strip()
@@ -342,6 +348,11 @@ def source_admission_probe(client, imported, fixture):
             condition = invocation if kind == "typed" else f'slice::len(&{invocation}[..]) != 0'
             body = f'{{ if {condition} {{ stdlib::to_vec(b"Y") }} else {{ stdlib::to_vec(b"N") }} }}'
             declarations.extend(export(f"c11_admission.{label}_{kind}", "(request: ByteSlice) -> ByteVec", body))
+    links = f"{capacity}{CONTRACT}"
+    entry = f'{{ call("{VALIDATOR_ENTRY}", "{CONTRACT}", body, b"{links}", true) }}'
+    render = f'{{ let typed = call("{VALIDATOR_ENTRY}", "{CONTRACT}", body, b"{links}", false); call("{VALIDATOR_ENTRY_RENDER}", "{CONTRACT}", &typed[..]) }}'
+    declarations.extend(export(VALIDATOR_ENTRY_INTERFACE, "(body: ByteSlice) -> ByteVec", entry))
+    declarations.extend(export(VALIDATOR_ENTRY_C_INTERFACE, "(body: ByteSlice) -> ByteVec", render))
     return publish_package(client.call, "c11_admission", {"bootstrap_lowering": fixture, COMPILER: imported[COMPILER],
                            "stdlib": imported["stdlib"]},
                            declarations)
@@ -381,7 +392,74 @@ def check_source_admission(work, level, built, pins, selected):
     print(f"C11 typed source admission O{level}: {probes} checks against the archived Rust projector", flush=True)
 
 
-def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe):
+def check_validator_entry(work, level, built, selected, pins):
+    def probe(interface):
+        return link_adapter(work, built["artifact"], level, built["exports"][interface])
+
+    typed = probe(VALIDATOR_ENTRY_INTERFACE)
+    render = probe(VALIDATOR_ENTRY_C_INTERFACE)
+    row = selected["validate"]
+    body = row[field_spans(row)[1]]
+    prefix = body[:body.index(b"\n    let wide")].rstrip()
+    receipt = kernel(typed, prefix)
+    assert receipt[:32] == sha256(prefix).digest()
+    ranges = tuple(struct.iter_unpack("<2I", receipt[32:64]))
+    assert ranges == ((149, 302), (312, 468), (290, 295), (459, 467))
+    assert prefix[149:302].endswith(b", 9_i32, size)")
+    assert prefix[312:468].endswith(b", size, 1284_i32)")
+    assert receipt[64:] == b"VE1" + struct.pack("<2I", 9, 1284)
+
+    def expected_c(lower, upper):
+        return (f"    bool lower_ok = bootstrap_capacity_i32({lower}, (int32_t)length, &lower);\n"
+                f"    bool upper_ok = bootstrap_capacity_i32((int32_t)length, {upper}, &upper);\n").encode()
+
+    assert kernel(render, prefix) == expected_c(9, 1284)
+    for before, after, values in (
+        (b"9_i32", b"7_i32", (7, 1284)),
+        (b"1284_i32", b"1024_i32", (9, 1024)),
+    ):
+        changed = prefix.replace(before, after, 1)
+        assert changed != prefix and len(changed) == len(prefix)
+        actual = kernel(typed, changed)
+        assert actual[:32] == sha256(changed).digest()
+        assert actual[32:64] == receipt[32:64]
+        assert actual[64:] == b"VE1" + struct.pack("<2I", *values)
+        assert kernel(render, changed) == expected_c(*values)
+
+    shifted = b" " * 65536 + prefix
+    moved = kernel(typed, shifted)
+    assert moved[:32] == sha256(shifted).digest()
+    assert tuple(struct.iter_unpack("<2I", moved[32:64])) == tuple(
+        (start + 65536, end + 65536) for start, end in ranges
+    )
+    assert moved[64:] == receipt[64:]
+
+    capacity = pins["capacity"][0].encode()
+    required = CONTRACT.encode()
+    for before, after, count in (
+        (capacity, corrupt_hash(capacity, 0), 1),
+        (required, corrupt_hash(required, 0), 2),
+        (b"9_i32, size)", b"size, 9_i32)", 1),
+        (b"Ok(1), Ok(1)", b"Ok(1), Ok(2)", 1),
+        (b"1284_i32", b"2147483648_i32", 1),
+        (b"1284_i32", b"1284_u32", 1),
+        (b"size, 1284_i32", b"size 1284_i32", 1),
+        (b"return false,\n    }", b"return false,", 1),
+    ):
+        if count == 1:
+            changed = prefix.replace(before, after, 1)
+        else:
+            start = prefix.rfind(before)
+            changed = prefix[:start] + after + prefix[start + len(before):]
+        assert changed != prefix
+        kernel(typed, changed, status=1)
+        kernel(render, changed, status=1)
+    print(f"C11 validator capacity entry O{level}: 2 changed operands reached C11, "
+          "4 U32 locations and 8 silent source refusals", flush=True)
+    return expected_c(9, 1284)
+
+
+def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
     request = pin_bytes + selected["validate"]
@@ -391,6 +469,7 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     root_emitter = link_adapter(work, fixture, level, VALIDATOR_EMIT_EXPORT)
     entry = kernel(root_emitter, request)
     assert entry and entry == kernel(root_emitter, request)
+    assert entry_text in entry
     reject_changed_requests(lower, emitter, pin_bytes, selected)
     reject_changed_requests(lower, root_emitter, pin_bytes, selected)
 
@@ -422,6 +501,9 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     identity, ranges = verify_graph_sites(graph_probe, row, source_anchors)
     stale = row[:body.start] + wrong + row[body.stop:]
     kernel(graph_probe, stale, status=1)
+    stale_entry = row.replace(b", 9_i32, size)", b", 7_i32, size)", 1)
+    assert stale_entry != row and len(stale_entry) == len(row)
+    kernel(root_emitter, pin_bytes + stale_entry, status=1)
     wrong_pin = corrupt_hash(row, field_spans(row)[2].start)
     kernel(graph_probe, wrong_pin, status=1)
     malformed = (
@@ -429,6 +511,7 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
         prepared_request((*graph[:-1], graph[3])),
         LOWERING_SNAPSHOT.encode() + packet[64:],
         prepared_request((stale, *graph[1:])),
+        prepared_request((stale_entry, *graph[1:])),
         prepared_request((wrong_pin, *graph[1:])),
         prepared_request((row, graph[2], graph[1], *graph[3:])),
         packet[:-1],
@@ -528,7 +611,7 @@ def main():
                 selected = observe_functions(observer, PACKAGES / COMPILER, pins)
                 prepared = compiler_package(client, fixture, prepared_spg=True)
                 sites = source_site_probe(client, fixture)
-                admissions_probe = source_admission_probe(client, imported, fixture)
+                admissions_probe = source_admission_probe(client, imported, fixture, pins["capacity"][0])
                 inputs = scope_cases()
                 raw = "".join(" ".join(map(str, case)) + "\n" for case in inputs).encode()
                 wanted = b"".join(expected_state(*case) for case in inputs)
@@ -560,9 +643,10 @@ def main():
                     })
                     check_source_admission(work, level, admissions_built, pins, selected)
                     graph_probe = link_adapter(work, site_source["artifact"], level, site_source["exports"][GRAPH_SITE_INTERFACE])
+                    entry_text = check_validator_entry(work, level, admissions_built, selected, pins)
                     operands = check_operands(
                         work, level, built["artifact"], c, pin_bytes, selected,
-                        b"".join(modules) + validator, command["artifact"], graph_probe,
+                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text,
                     )
                     if operand_reference is not None:
                         assert operands == operand_reference
