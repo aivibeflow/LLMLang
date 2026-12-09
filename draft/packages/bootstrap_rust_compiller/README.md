@@ -48,9 +48,12 @@ inputs.
 ## Historical frame formats and projection checkpoints
 
 The LS* frame formats below remain useful for testing the current
-compiler's framed entry. The source-projection recipes describe the
-compiler snapshots used in earlier checkpoints. Use the referenced
-historical checkout when a recipe pins the old package or an older row.
+compiler's framed entry. Run the `bootstrap_scalar_own_*`,
+`bootstrap_scalar_recursive_*`, and `bootstrap_scalar_net_projection`
+recipes from the [archived v24 source checkout](https://github.com/aivibeflow/LLMLang/tree/37f892bddf5784d157f67dae25dbc2eda120424a)
+or the earlier source checkout specified by the recipe. Those scripts
+expect the historical `bootstrap_scalar` package directory and use
+the reader checkout specified in their commands.
 
 ### LS1 scalar representation
 

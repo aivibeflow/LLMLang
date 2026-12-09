@@ -82,14 +82,19 @@ uses the hosted Rust linker and standard library.
 ```sh
 draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/bundle --binding-selection /absolute/path/to/bindings.json > stage1.rs
 rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu -C overflow-checks=yes stage1.rs -o stage1
+printf 'LS1\000c\000\000\000\007' | ./stage1 > scalar.rs
 python3 -B draft/build/server/tests/stage0_kernel_e2e.py draft/build/server/target/debug/llmlang-stage0
 ```
+
+The frame emits a Rust function that returns `Some(7)`. The regression
+also checks malformed frames and stale selector pins.
 
 ### Select the public bindings of a hosted kernel
 
 Pass `--binding-selection` with a JSON file when the authenticated hosted
-snapshot has several public interfaces. This input is separate from
-`stage0-bundle.json`, so the maintained reader can check the same bundle.
+snapshot has several public interfaces. Keep the exact binding selection
+in a separate file from `stage0-bundle.json`. The archived v24 field
+export recipes use their own pinned reader and bundle.
 
 Use `entry_point` to name the package's ordinary `main`. List each public
 interface from the snapshot's selected binding version once under
