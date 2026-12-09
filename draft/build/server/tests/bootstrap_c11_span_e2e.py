@@ -35,6 +35,8 @@ GRAPH_SITE_INTERFACE = "bootstrap_c11_span_source_probe.graph_sites"
 GRAPH_SITES = "bb908e3a80bd15f340ee6ec96b5d94b911fbe6d9f1904cbb89b8f1d1b1923084"
 SITE_INTERFACE = "bootstrap_c11_span_source_probe.sites"
 SPAN_SITES = "2a68a4904360dcd04ba6fc12c3e2c4807b434c71bbdbf214a031a5e30683925f"
+SPAN_LOCAL_CALL = "5786c7eecc09d899db6c7d26bbd01eff8b26ec1db698d4cbe54f34728d89e81f"
+SPAN_LOCAL_INTERFACE = "bootstrap_c11_span_source_probe.local_call"
 WIDE_TOKENS = "9c01dd62b8e2fc2f204ba7396c5ac0eb8e4dc938f94d68ab7da049ac2eada7fd"
 RAW_SPAN_SITES = "640ed86a5e949640530ea1e22264bcddec4e74114334d7675e7c3c39da2c7cde"
 WIDE_TAPE_INTERFACE = "bootstrap_c11_span_source_probe.token_locations"
@@ -147,11 +149,13 @@ def source_site_probe(client, snapshot):
     graph = f'{{ call("{GRAPH_SITES}", "{CONTRACT}", row) }}'
     tokens = f'{{ call("{WIDE_TOKENS}", "{CONTRACT}", body) }}'
     raw = f'{{ call("{RAW_SPAN_SITES}", "{CONTRACT}", body) }}'
+    fragment = f'{{ call("{SPAN_LOCAL_CALL}", "{CONTRACT}", row, true) }}'
     return publish_package(client.call, "bootstrap_c11_span_source_probe", {"bootstrap_lowering": snapshot}, [
         *export(SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", body),
         *export(GRAPH_SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", graph),
         *export(WIDE_TAPE_INTERFACE, "(body: ByteSlice) -> ByteVec", tokens),
         *export(RAW_SITE_INTERFACE, "(body: ByteSlice) -> ByteVec", raw),
+        *export(SPAN_LOCAL_INTERFACE, "(row: ByteSlice) -> ByteVec", fragment),
     ])
 
 
@@ -181,7 +185,19 @@ def check_wide_source_limits(work, level, built, row):
 
     tokens = probe(WIDE_TAPE_INTERFACE)
     raw_sites = probe(RAW_SITE_INTERFACE)
+    local_call = probe(SPAN_LOCAL_INTERFACE)
     source = row[field_spans(row)[1]]
+    receipt = kernel(local_call, row)
+    assert receipt[:32] == sha256(source).digest()
+    declaration, end, call, call_end = struct.unpack("<4I", receipt[32:48])
+    assert (declaration, end, call, call_end) == (468, 494, 506, 659)
+    assert source[declaration:end] == b"let last = offset + 4_i32;"
+    assert source[call:call_end] == f'call("{READ}", "{CONTRACT}", input, last)'.encode()
+    assert receipt[48:] == record("A", 1, 1, 5, 4, 4) + record("K", 1, 1, 6, 1, 0, 5)
+    for a, b in ((b"offset + 4_i32", b"offset + 5_i32"), (b"input, last)", b"input, end )")):
+        changed = row.replace(a, b, 1)
+        assert changed != row and len(changed) == len(row)
+        kernel(local_call, changed, status=1)
 
     # The raw probe exercises coordinate width without changing the pinned SPG row.
     displacement = 65536
