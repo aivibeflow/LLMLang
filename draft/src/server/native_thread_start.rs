@@ -60,8 +60,114 @@ core::arch::global_asm!(
 // The typed side of the independent continuation. The storage provider still
 // owns all mappings and the kernel remains the authority for clearing TID.
 mod independent_worker {
-    use super::{__llmlang_start_independent_worker, LlmlangThreadTls};
-    use core::{mem::ManuallyDrop, ptr::NonNull, sync::atomic::{AtomicI32, Ordering}};
+    use super::{__llmlang_start_independent_worker, initialize_thread_tls, raw_syscall, LlmlangThreadTls};
+    use core::{marker::PhantomData, mem::{align_of, needs_drop, size_of, ManuallyDrop},
+        ptr::{self, NonNull}, sync::atomic::{AtomicI32, Ordering}};
+
+    pub(super) const MMAP: usize = 9;
+    pub(super) const MPROTECT: usize = 10;
+    pub(super) const MUNMAP: usize = 11;
+    pub(super) const PAGE: usize = 4096;
+    pub(super) const STACK_LEN: usize = 64 * 1024;
+    pub(super) const MAPPING_LEN: usize = STACK_LEN + PAGE;
+
+    #[repr(C)]
+    struct Control<T> {
+        tls: LlmlangThreadTls,
+        tid: AtomicI32,
+        argument: T,
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub(super) enum MappingError {
+        Layout,
+        Map(isize),
+        InvalidRange,
+        Protect { status: isize, rollback: isize },
+    }
+
+    /// This owner is issued only by the private anonymous mapping call below.
+    /// Forgetting it leaks its storage so a live worker never loses its stack.
+    #[must_use]
+    pub(super) struct Mapping<T> {
+        base: NonNull<u8>,
+        argument_type: PhantomData<T>,
+    }
+
+    impl<T: 'static> Mapping<T> {
+        pub(super) fn allocate(argument: T) -> Result<Prepared<Self>, MappingError> {
+            if needs_drop::<T>() || size_of::<Control<T>>() > PAGE || align_of::<Control<T>>() > PAGE {
+                return Err(MappingError::Layout);
+            }
+            // Linux x86-64 mmap, with a kernel-chosen address and one new
+            // private anonymous read/write mapping. No caller supplies flags,
+            // a result word, or an address to adopt.
+            let address = unsafe { raw_syscall(MMAP, [0, MAPPING_LEN, 3, 0x22, usize::MAX, 0]) };
+            if address < 0 {
+                return Err(MappingError::Map(address));
+            }
+            let start = address as usize;
+            let Some(base) = NonNull::new(start as *mut u8) else {
+                // A successful zero-address result cannot form Rust references.
+                unsafe { raw_syscall(MUNMAP, [start, MAPPING_LEN, 0, 0, 0, 0]) };
+                return Err(MappingError::InvalidRange);
+            };
+            if start % PAGE != 0 || start.checked_add(MAPPING_LEN).is_none() {
+                return Err(MappingError::InvalidRange);
+            }
+            let protect = unsafe { raw_syscall(MPROTECT, [start, PAGE, 0, 0, 0, 0]) };
+            if protect != 0 {
+                let rollback = unsafe { raw_syscall(MUNMAP, [start, MAPPING_LEN, 0, 0, 0, 0]) };
+                return Err(MappingError::Protect { status: protect, rollback });
+            }
+
+            let storage = Self { base, argument_type: PhantomData };
+            let control = storage.control();
+            // The checked control layout fits on a separate, writable page.
+            // Initialize the exact slot the kernel will clear on exit.
+            unsafe {
+                initialize_thread_tls(ptr::addr_of_mut!((*control).tls));
+                ptr::addr_of_mut!((*control).tid).write(AtomicI32::new(0));
+                ptr::addr_of_mut!((*control).argument).write(argument);
+            }
+            Ok(Prepared::new(storage))
+        }
+
+        fn control(&self) -> *mut Control<T> {
+            unsafe { self.base.as_ptr().add(STACK_LEN).cast() }
+        }
+
+        pub(super) fn base(&self) -> usize {
+            self.base.as_ptr() as usize
+        }
+
+        pub(super) fn worker_argument(&self) -> &T {
+            unsafe { &(*self.control()).argument }
+        }
+
+        pub(super) fn release(self) -> isize {
+            unsafe { raw_syscall(MUNMAP, [self.base(), MAPPING_LEN, 0, 0, 0, 0]) }
+        }
+    }
+
+    // The single owner moves intact, and all projections remain in its mapping.
+    unsafe impl<T: 'static> Storage for Mapping<T> {
+        fn stack_top(&self) -> NonNull<u8> {
+            unsafe { NonNull::new_unchecked(self.control().cast()) }
+        }
+
+        fn tls(&self) -> NonNull<LlmlangThreadTls> {
+            unsafe { NonNull::new_unchecked(ptr::addr_of_mut!((*self.control()).tls)) }
+        }
+
+        fn clear_tid(&self) -> &AtomicI32 {
+            unsafe { &(*self.control()).tid }
+        }
+
+        fn argument(&self) -> NonNull<u8> {
+            unsafe { NonNull::new_unchecked(ptr::addr_of_mut!((*self.control()).argument).cast()) }
+        }
+    }
 
     /// Safety: the owner keeps disjoint, initialized TLS, clear-TID and entry
     /// argument storage at stable addresses. Its exclusive stack has aligned
@@ -103,6 +209,10 @@ mod independent_worker {
     impl<S: Storage> Prepared<S> {
         pub(super) fn new(storage: S) -> Self {
             Self(storage)
+        }
+
+        pub(super) fn storage(&self) -> &S {
+            &self.0
         }
 
         pub(super) fn into_storage(self) -> S {

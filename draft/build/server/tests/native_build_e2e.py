@@ -1676,7 +1676,8 @@ def check_independent_worker(revised_syscalls, directory):
     files = read_package(Path(revised_syscalls["package_path"]))
     assert json.loads(files["package.json"])["selection"]["version"] == CLONE_X86_64_VERSION
     bindings = selected_exports(files)
-    functions = {row["implHash"]: row["canonicalBody"] for row in json.loads(files["functions.json"])}
+    function_rows = {row["implHash"]: row for row in json.loads(files["functions.json"])}
+    functions = {implementation: row["canonicalBody"] for implementation, row in function_rows.items()}
     numbers = {}
     for name in (
         "mmap", "mprotect", "munmap", "futex", "getpid", "gettid", "clone", "exit",
@@ -1685,6 +1686,26 @@ def check_independent_worker(revised_syscalls, directory):
         body = functions[bindings[f"syscalls.{name}"]]
         numbers[name] = int(re.search(r"builtin::syscall[(]([0-9]+)", body)[1])
     assert "child_tidptr, tls" in functions[bindings["syscalls.clone"]]
+
+    # Match the exact published wrappers to the already approved syscall
+    # records. These records describe the kernel result; the private runtime
+    # boundary is what retains ownership and initializes the control page.
+    rules = json.loads(files["contract_rules.json"])
+    for name, meaning, effect in (
+        ("mmap", "mapped_address", "map_memory"),
+        ("mprotect", "status", "change_memory_protection"),
+        ("munmap", "status", "unmap_memory"),
+    ):
+        implementation = bindings[f"syscalls.{name}"]
+        wrapper = function_rows[implementation]
+        assert (wrapper["arch"], wrapper["os"]) == ("x86_64", "linux")
+        boundary, = (rule["predicate"]["syscallBoundary"] for rule in rules
+                     if rule["kind"] == "syscall_boundary"
+                     and rule["predicate"]["syscallBoundary"]["implementationHash"] == implementation)
+        recorded = boundary["entry"]["recorded"]
+        assert recorded["syscall"] == name and recorded["number"] == numbers[name]
+        assert recorded["providedContractHash"] == wrapper["providedContractHash"]
+        assert recorded["effects"] == [effect] and recorded["outcome"]["meaning"] == meaning
 
     runtime = DRAFT / "src/server"
     fixture = Path(__file__).with_name("fixtures") / "independent_worker.rs"
@@ -1697,6 +1718,8 @@ def check_independent_worker(revised_syscalls, directory):
         *(f"const SYS_{name.upper()}: usize = {number};\n" for name, number in numbers.items()),
         "const _: () = assert!(SYS_CLONE == LLMLANG_NATIVE_CLONE);\n",
         "const _: () = assert!(SYS_EXIT == LLMLANG_NATIVE_THREAD_EXIT);\n",
+        *(f"const _: () = assert!(SYS_{name} == independent_worker::{name});\n"
+          for name in ("MMAP", "MPROTECT", "MUNMAP")),
         fixture.read_text(),
     ]), encoding="utf-8")
     for level in (0, 3):
@@ -1717,12 +1740,21 @@ def check_independent_worker(revised_syscalls, directory):
         with run_timing.step("command", f"run-independent-worker-O{level}"):
             subprocess.run([artifact], check=True, timeout=10)
 
-    for name, operation, requirement in (
-        ("unowned-storage", "let _ = independent_worker::Prepared::new(0usize);", "Storage"),
+    for name, operation, code, requirement in (
+        ("unowned-storage", "let _ = independent_worker::Prepared::new(0usize);", "E0277", "Storage"),
         ("unpinned-entry", """struct Unpinned;
             fn start<S: independent_worker::Storage>(owner: independent_worker::Prepared<S>) {
                 let _ = owner.start::<Unpinned>();
-            }""", "PinnedEntry"),
+            }""", "E0277", "PinnedEntry"),
+        ("fabricated-mapping", """let _ = independent_worker::Mapping::<()> {
+            base: core::ptr::NonNull::dangling(), argument_type: core::marker::PhantomData,
+        };""", "E0451", "private"),
+        ("borrow-after-transfer", """fn start<S, E>(owner: independent_worker::Prepared<S>)
+            where S: independent_worker::Storage, E: independent_worker::PinnedEntry<Storage = S> {
+                let borrowed = owner.storage();
+                let _ = owner.start::<E>();
+                core::hint::black_box(borrowed);
+            }""", "E0505", "owner"),
     ):
         invalid = Path(directory, f"independent-worker-{name}.rs")
         invalid.write_text(source.read_text(encoding="utf-8")
@@ -1733,7 +1765,7 @@ def check_independent_worker(revised_syscalls, directory):
                 "--target", "x86_64-unknown-linux-gnu", "-C", "panic=abort", "--emit=metadata",
                 "-o", Path(directory, f"independent-worker-{name}.rmeta"), invalid,
             ], capture_output=True, text=True, timeout=30)
-        assert result.returncode != 0 and "E0277" in result.stderr and requirement in result.stderr, result.stderr
+        assert result.returncode != 0 and code in result.stderr and requirement in result.stderr, result.stderr
 
 
 def check_stdlib_seek_edit(client, directory, stdlib):
