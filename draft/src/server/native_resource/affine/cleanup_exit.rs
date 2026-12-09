@@ -224,4 +224,76 @@ mod tests {
                 .unwrap(), None);
         }
     }
+
+    // This test models a receipt lookup for the single acquisition site. The
+    // existing fact key scopes the edge to caller, arm, owner, target, and pins.
+    fn checked_receipt_key(
+        bound: &CleanupExit,
+        acquisition_ordinal: usize,
+        arm: ExitArm,
+        disposals: &[Disposal<'_>],
+        verifier_fingerprint: &str,
+        projection_digest: &str,
+    ) -> Result<Option<String>> {
+        if acquisition_ordinal != 0 || verifier_fingerprint.is_empty() || projection_digest.is_empty() {
+            return Ok(None);
+        }
+        let edge = bound.key(arm)?;
+        if check_exit(Some(bound), arm, Some(&edge), disposals)?.is_none() {
+            return Ok(None);
+        }
+        Ok(crate::proof_receipts::receipt_key(
+            verifier_fingerprint,
+            &serde_json::json!(["llmlang-native-cleanup-query/v1", projection_digest,
+                acquisition_ordinal, edge]),
+        ))
+    }
+
+    #[test]
+    fn cleanup_receipt_identity_reuses_only_the_exact_checked_edge() {
+        let fact = bound();
+        let success = ExitArm::Success;
+        let action = disposal(&fact);
+        let key = |fact: &CleanupExit, arm, actions: &[Disposal<'_>]| {
+            checked_receipt_key(fact, 0, arm, actions, "verifier", "projection").unwrap()
+        };
+        let original = key(&fact, success, &[action]).unwrap();
+        assert_eq!(key(&fact, success, &[action]).as_deref(), Some(original.as_str()));
+        assert_ne!(key(&fact, ExitArm::Failure, &[]).unwrap(), original);
+
+        // A moved owner has no eligible drop at the original binding.
+        assert!(key(&fact, success, &[]).is_none());
+        assert!(key(&fact, success, &[Disposal { owner: "moved", ..action }]).is_none());
+        assert!(key(&fact, ExitArm::Failure, &[action]).is_none());
+        assert!(checked_receipt_key(&fact, 1, success, &[action], "verifier", "projection")
+            .unwrap().is_none());
+
+        let mut wrong_target = fact.clone();
+        wrong_target.target = ("aarch64", "linux");
+        assert!(key(&wrong_target, success, &[disposal(&wrong_target)]).is_none());
+
+        let mut other_caller = fact.clone();
+        other_caller.caller.push_str("-changed");
+        let mut other_owner = fact.clone();
+        other_owner.owner_binding.push_str("-changed");
+        let mut other_acquisition = fact.clone();
+        other_acquisition.acquisition.callee_impl_hash.push_str("-changed");
+        let mut other_disposal = fact.clone();
+        other_disposal.disposal.binding.as_mut().unwrap().interface.version_hash.push_str("-changed");
+        let mut other_release = fact.clone();
+        other_release.release_syscall_contract.push_str("-changed");
+        for changed in [other_caller, other_owner, other_acquisition, other_disposal, other_release] {
+            assert_ne!(key(&changed, success, &[disposal(&changed)]).unwrap(), original);
+        }
+
+        for (verifier, inputs) in [("verifier-v2", "projection"), ("verifier", "projection-v2")] {
+            assert_ne!(checked_receipt_key(&fact, 0, success, &[action], verifier, inputs)
+                .unwrap().unwrap(), original);
+        }
+        for (verifier, inputs) in [("", "projection"), ("verifier", "")] {
+            assert!(checked_receipt_key(&fact, 0, success, &[action], verifier, inputs)
+                .unwrap().is_none());
+        }
+    }
+
 }
