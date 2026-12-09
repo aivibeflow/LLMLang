@@ -1,0 +1,227 @@
+//! Check one already admitted, terminal direct-acquisition match.
+
+use super::{AcquisitionOutcome, AdmittedAcquisition, Checker};
+use crate::{hash, native::{Target, LINUX_X86_64}, obligations::ResolvedCall, validation, Result};
+use serde::Serialize;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub(crate) struct CleanupExit {
+    pub caller: String,
+    pub owner_package: String,
+    pub owner_binding: String,
+    pub record: String,
+    pub target: Target<'static>,
+    pub acquisition: ResolvedCall,
+    pub disposal: ResolvedCall,
+    pub disposal_provided_contract: String,
+    pub release: ResolvedCall,
+    pub release_provided_contract: String,
+    pub release_syscall_contract: String,
+}
+
+#[derive(Clone, Copy, Serialize)]
+pub(crate) enum ExitArm {
+    Success,
+    Failure,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct Disposal<'a> {
+    pub owner: &'a str,
+    pub call: &'a ResolvedCall,
+    pub release: &'a ResolvedCall,
+    pub release_contract: &'a str,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct CheckedExit {
+    pub release_attempts: usize,
+}
+
+impl CleanupExit {
+    // Both terminal sites are fixed by the caller body identity. The arm
+    // distinguishes the two sites within that one admitted match.
+    pub(crate) fn key(&self, arm: ExitArm) -> Result<String> {
+        hash(&("llmlang-bounded-cleanup-exit/v1", self, arm))
+    }
+
+    fn complete(&self) -> bool {
+        self.target == LINUX_X86_64
+            && [&self.caller, &self.owner_package, &self.owner_binding, &self.record,
+                &self.disposal_provided_contract, &self.release_provided_contract,
+                &self.release_syscall_contract].iter().all(|id| !id.is_empty())
+            && [&self.acquisition, &self.disposal, &self.release].iter().all(|call| {
+                !call.callee_impl_hash.is_empty() && !call.required_contract_hash.is_empty()
+                    && call.binding.as_ref().is_some_and(|binding| {
+                        (binding.target_arch.as_str(), binding.target_os.as_str()) == self.target
+                            && matches!(binding.binding_arch.as_str(), "" | "x86_64")
+                            && matches!(binding.binding_os.as_str(), "" | "linux")
+                            && !binding.interface.name.is_empty()
+                            && !binding.interface.version_hash.is_empty()
+                            && !binding.interface.interface_hash.is_empty()
+                            && binding.interface.required_contract_hash == call.required_contract_hash
+                    })
+            })
+            && self.disposal.required_contract_hash == self.disposal_provided_contract
+            && self.release.required_contract_hash == self.release_provided_contract
+    }
+}
+
+/// Check the candidate disposal sequence against a freshly bound identity.
+/// The caller supplies the exact candidate edge and its expected key.
+pub(crate) fn check_exit(
+    bound: Option<&CleanupExit>,
+    arm: ExitArm,
+    expected_key: Option<&str>,
+    disposals: &[Disposal<'_>],
+) -> Result<Option<CheckedExit>> {
+    let (Some(bound), Some(expected_key)) = (bound, expected_key) else { return Ok(None) };
+    if !bound.complete() || bound.key(arm)? != expected_key {
+        return Ok(None);
+    }
+
+    let acquisition = AdmittedAcquisition { kind: "LinuxFileDescriptor" };
+    let outcome = match arm {
+        ExitArm::Success => AcquisitionOutcome::Acquired(&bound.owner_binding),
+        ExitArm::Failure => AcquisitionOutcome::Empty,
+    };
+    let mut checker = Checker::default();
+    checker.enter_scope();
+    let rejected = |error| validation(format!("bounded cleanup exit: {error:?}"));
+    checker.acquire(&acquisition, outcome).map_err(rejected)?;
+
+    let attempts = match (arm, disposals) {
+        (ExitArm::Success, [action]) if action.owner == bound.owner_binding
+            && action.call == &bound.disposal
+            && action.release == &bound.release
+            && action.release_contract == bound.release_syscall_contract =>
+        {
+            // The admitted disposal consumes its receiver before the trusted
+            // release call. A reported close error cannot keep the owner live
+            // or cause a retry.
+            checker.consume(action.owner, acquisition.kind).map_err(rejected)?;
+            1
+        }
+        (ExitArm::Failure, []) => 0,
+        _ => return Ok(None),
+    };
+    checker.exit_scope().map_err(rejected)?;
+    Ok(Some(CheckedExit { release_attempts: attempts }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{native::InterfacePin, obligations::ResolvedBinding};
+
+    fn call(name: &str) -> ResolvedCall {
+        let required = format!("{name}-required");
+        ResolvedCall {
+            callee_impl_hash: format!("{name}-impl"),
+            required_contract_hash: required.clone(),
+            binding: Some(ResolvedBinding {
+                target_arch: "x86_64".into(),
+                target_os: "linux".into(),
+                binding_arch: "x86_64".into(),
+                binding_os: "linux".into(),
+                interface: InterfacePin {
+                    name: name.into(),
+                    version_hash: format!("{name}-version"),
+                    interface_hash: format!("{name}-interface"),
+                    required_contract_hash: required,
+                },
+            }),
+        }
+    }
+
+    fn bound() -> CleanupExit {
+        let disposal = call("package.record.dispose");
+        let release = call("syscalls.close");
+        CleanupExit {
+            caller: "caller".into(),
+            owner_package: "package".into(),
+            owner_binding: "owner".into(),
+            record: "record".into(),
+            target: LINUX_X86_64,
+            acquisition: call("syscalls.fcntl"),
+            disposal_provided_contract: disposal.required_contract_hash.clone(),
+            release_provided_contract: release.required_contract_hash.clone(),
+            disposal,
+            release,
+            release_syscall_contract: "trusted-release".into(),
+        }
+    }
+
+    fn disposal(bound: &CleanupExit) -> Disposal<'_> {
+        Disposal {
+            owner: &bound.owner_binding,
+            call: &bound.disposal,
+            release: &bound.release,
+            release_contract: &bound.release_syscall_contract,
+        }
+    }
+
+    #[test]
+    fn successful_acquisition_consumes_once_and_failure_consumes_nothing() {
+        let fact = bound();
+        for (arm, actions, attempts) in [
+            (ExitArm::Success, vec![disposal(&fact)], 1),
+            (ExitArm::Failure, vec![], 0),
+        ] {
+            let key = fact.key(arm).unwrap();
+            assert_eq!(check_exit(Some(&fact), arm, Some(&key), &actions).unwrap(),
+                Some(CheckedExit { release_attempts: attempts }));
+        }
+    }
+
+    #[test]
+    fn refuses_missing_duplicate_or_wrong_disposal() {
+        let fact = bound();
+        let action = disposal(&fact);
+        let success = ExitArm::Success;
+        let failure = ExitArm::Failure;
+        let key = fact.key(success).unwrap();
+        let other_call = call("other.dispose");
+        let other_release = call("other.close");
+        for actions in [
+            vec![],
+            vec![action, action],
+            vec![Disposal { owner: "different", ..action }],
+            vec![Disposal { call: &other_call, ..action }],
+            vec![Disposal { release: &other_release, ..action }],
+            vec![Disposal { release_contract: "other-receipt", ..action }],
+        ] {
+            assert_eq!(check_exit(Some(&fact), success, Some(&key), &actions).unwrap(), None);
+        }
+        let failure_key = fact.key(failure).unwrap();
+        assert_eq!(check_exit(Some(&fact), failure, Some(&failure_key), &[action]).unwrap(), None);
+        assert_eq!(check_exit(Some(&fact), failure, Some(&key), &[]).unwrap(), None);
+    }
+
+    #[test]
+    fn refuses_missing_identities_and_stale_keys() {
+        let fact = bound();
+        let arm = ExitArm::Success;
+        let key = fact.key(arm).unwrap();
+        let actions = [disposal(&fact)];
+        assert_eq!(check_exit(None, arm, Some(&key), &actions).unwrap(), None);
+        assert_eq!(check_exit(Some(&fact), arm, None, &actions).unwrap(), None);
+
+        let mut changed = fact.clone();
+        changed.disposal.binding.as_mut().unwrap().interface.version_hash.push_str("-changed");
+        assert_ne!(changed.key(arm).unwrap(), key);
+        assert_eq!(check_exit(Some(&changed), arm, Some(&key), &[disposal(&changed)]).unwrap(), None);
+
+        for incomplete in [
+            CleanupExit { release_syscall_contract: String::new(), ..fact.clone() },
+            CleanupExit { release_provided_contract: "wrong-provided".into(), ..fact.clone() },
+            CleanupExit { target: ("aarch64", "linux"), ..fact.clone() },
+            CleanupExit { acquisition: ResolvedCall { binding: None, ..fact.acquisition.clone() },
+                ..fact.clone() },
+        ] {
+            let key = incomplete.key(arm).unwrap();
+            assert_eq!(check_exit(Some(&incomplete), arm, Some(&key), &[disposal(&incomplete)])
+                .unwrap(), None);
+        }
+    }
+}

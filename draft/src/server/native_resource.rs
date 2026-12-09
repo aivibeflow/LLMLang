@@ -9,7 +9,7 @@ use serde_json::Value;
 use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
 #[cfg(test)]
-mod affine;
+pub(super) mod affine;
 #[cfg(test)]
 mod direct_acquisition_tests;
 

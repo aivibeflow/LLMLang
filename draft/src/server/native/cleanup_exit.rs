@@ -3,25 +3,11 @@
 use super::super::{self as native, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
 use crate::{
     native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedBinding, ResolvedCall},
+    native_resource::affine::cleanup_exit::{check_exit, CleanupExit, Disposal, ExitArm},
     primitive_contracts, syscall_contracts, validation, Package, Result,
 };
 use llmlang_spg::structure::ResourceProfile;
 use std::collections::{BTreeMap, BTreeSet};
-
-#[derive(Debug, PartialEq, Eq)]
-struct CleanupExit {
-    caller: String,
-    owner_package: String,
-    owner_binding: String,
-    record: String,
-    target: Target<'static>,
-    acquisition: ResolvedCall,
-    disposal: ResolvedCall,
-    disposal_provided_contract: String,
-    release: ResolvedCall,
-    release_provided_contract: String,
-    release_syscall_contract: String,
-}
 
 // The caller's content identity fixes this terminal match and both arms.
 // This fact names the selected providers. It supplies no verified outcome.
@@ -220,6 +206,21 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
     assert_eq!(fact.release.binding.as_ref().unwrap().interface.name, "syscalls.close");
     assert!(fact.release_syscall_contract.starts_with("sha256:"));
     assert_eq!(bind(&bindings, Some(&fact)).unwrap().as_ref(), Some(&fact));
+
+    // Supply the candidate edge to the verifier. Shared lowering will need to
+    // corroborate the edge before this bounded result can be used there.
+    let action = Disposal {
+        owner: &fact.owner_binding,
+        call: &fact.disposal,
+        release: &fact.release,
+        release_contract: &fact.release_syscall_contract,
+    };
+    let success_key = fact.key(ExitArm::Success).unwrap();
+    let failure_key = fact.key(ExitArm::Failure).unwrap();
+    assert_eq!(check_exit(Some(&fact), ExitArm::Success, Some(&success_key), &[action])
+        .unwrap().unwrap().release_attempts, 1);
+    assert_eq!(check_exit(Some(&fact), ExitArm::Failure, Some(&failure_key), &[])
+        .unwrap().unwrap().release_attempts, 0);
 
     let mut stale = bind(&bindings, None).unwrap().unwrap();
     stale.disposal_provided_contract.push_str("-changed");
