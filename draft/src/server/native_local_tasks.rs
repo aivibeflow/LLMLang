@@ -68,6 +68,8 @@ mod __llmlang_local_tasks {
         policy_group: u64,
         permit: Option<HeavyPermit>,
         cancel_requested: bool,
+        #[cfg(test)]
+        transferred_to: Option<TaskCompletion>,
         blocking: Option<BlockingCall>,
         worker: Worker,
         returned_to_source: bool,
@@ -192,6 +194,8 @@ mod __llmlang_local_tasks {
                 policy_group: 0,
                 permit: None,
                 cancel_requested: false,
+                #[cfg(test)]
+                transferred_to: None,
                 blocking: None,
                 worker: Worker::Source,
                 returned_to_source: false,
@@ -329,6 +333,16 @@ mod __llmlang_local_tasks {
             let slot = &mut self.slots[task];
             if slot.cancel_requested || slot.execution == Execution::Terminal {
                 return None;
+            }
+            #[cfg(test)]
+            if let Some(destination) = &slot.transferred_to {
+                // The private handoff only publishes a fresh destination.
+                // Lock order follows the one-way admission-to-owner route.
+                if !request_admitted_task_cancel(destination) {
+                    return None;
+                }
+                slot.cancel_requested = true;
+                return Some(false);
             }
             slot.cancel_requested = true;
             if slot.execution == Execution::Waiting && !slot.blocking_pending() {
@@ -5104,6 +5118,178 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        // The lease is the only owner of the detached frame. The original
+        // scope keeps its slot and receipt until the destination has cleaned up.
+        struct SavedDispatchLease<'scope> {
+            home: &'scope Arc<Queue>,
+            home_interval: Interval,
+            destination: Arc<Queue>,
+            frame: MovableTask<'static, i64>,
+            receipt: mpsc::SyncSender<Option<i64>>,
+        }
+
+        impl<'scope> SavedDispatchLease<'scope> {
+            fn poll_and_commit(scope: &'scope MovableScope<'_>) -> (Self, Waker) {
+                // The source selects and polls its own frame. This control
+                // admits a single pending poll with no other active work.
+                let home = scope.queue;
+                let interval = home.next().expect("source dispatch");
+                let waker = Waker::from(Arc::new(Registration {
+                    queue: Arc::downgrade(home),
+                    interval,
+                }));
+                let mut frame = scope.tasks.lock().unwrap()[interval.task].take().unwrap();
+                assert!(frame.computation.as_mut().poll(&mut Context::from_waker(&waker)).is_pending());
+                let destination = Queue::new(1);
+                let mut state = home.state.lock().unwrap();
+                let slot = state.running_slot(interval);
+                assert!(matches!(slot.execution, Execution::Running { pending_wake: false }));
+                assert!(!slot.heavy && !slot.cancel_requested && slot.blocking.is_none());
+                assert!(slot.transferred_to.is_none());
+                let generation = interval.generation.checked_add(1).unwrap();
+                let receipt = frame.receipt.take().expect("original scope receipt");
+                state.finish_pending(interval, DispatchEnd::Wait, None, None);
+                let slot = &mut state.slots[interval.task];
+                slot.generation = generation;
+                slot.transferred_to = Some(TaskCompletion {
+                    queue: Arc::clone(&destination),
+                    task: 0,
+                });
+                let home_interval = slot.interval(interval.task);
+                (Self { home, home_interval, destination, frame, receipt }, waker)
+            }
+
+            fn drive(self) {
+                let Self { home, home_interval, destination, mut frame, receipt } = self;
+                let (send, result) = mpsc::sync_channel(1);
+                frame.receipt = Some(send);
+                let store = Mutex::new(vec![Some(frame)]);
+                drive_movable(&destination, &store, Worker::Source, None, false, |_, _| {
+                    unreachable!("destination uses its receipt");
+                });
+                // The destination driver has dropped the frame, cleared its
+                // locals, sent its receipt and settled its own slot.
+                let value = result.try_recv().expect("destination settled the continuation");
+                {
+                    let mut state = home.state.lock().unwrap();
+                    let slot = state.dispatch_slot(home_interval).expect("original slot");
+                    assert_eq!(slot.execution, Execution::Waiting);
+                    assert!(slot.transferred_to.is_some());
+                    slot.execution = Execution::Cleaning;
+                }
+                receipt.try_send(value).unwrap();
+                home.settle(home_interval, None);
+                home.state.lock().unwrap().slots[home_interval.task].transferred_to = None;
+            }
+        }
+
+        #[test]
+        fn checked_saved_dispatch_handoff_preserves_the_original_child() {
+            const TIMEOUT: Duration = Duration::from_secs(5);
+
+            struct Cleanup {
+                completion: TaskCompletion,
+                started: mpsc::Sender<std::thread::ThreadId>,
+                release: mpsc::Receiver<()>,
+            }
+
+            impl Drop for Cleanup {
+                fn drop(&mut self) {
+                    assert!(!task_completion_is_ready(&self.completion));
+                    self.started.send(std::thread::current().id()).unwrap();
+                    self.release.recv_timeout(TIMEOUT).expect("release cleanup");
+                    assert!(!task_completion_is_ready(&self.completion));
+                }
+            }
+
+            let home = Queue::with_state(State { admission_open: true, ..State::new(0) });
+            let home_store = Mutex::new(Vec::new());
+            let scope = MovableScope { queue: &home, tasks: &home_store };
+            let (poll_report, polls) = mpsc::channel();
+            let (cleanup, cleanup_started) = mpsc::channel();
+            let (release, cleanup_release) = mpsc::channel();
+            let mut child = task_submit_movable_child_i64(&scope, {
+                let home_view = TaskCompletion { queue: Arc::clone(&home), task: 0 };
+                async move {
+                    let guard = Box::new(Cleanup {
+                        completion: home_view,
+                        started: cleanup,
+                        release: cleanup_release,
+                    });
+                    let mut poll_count = 0;
+                    poll_fn(move |_| {
+                        poll_count += 1;
+                        poll_report.send((
+                            poll_count, std::thread::current().id(), (&*guard as *const Cleanup) as usize,
+                        )).unwrap();
+                        Poll::<i64>::Pending
+                    }).await
+                }
+            }).unwrap();
+            let completion = task_movable_child_completion(&child);
+            assert!(task_close_movable_admission(&scope));
+
+            let home_task = completion.task;
+            let (lease, old_wake) = SavedDispatchLease::poll_and_commit(&scope);
+            let (1, source_worker, address) = polls.recv_timeout(TIMEOUT).unwrap() else {
+                panic!("source must save the first poll");
+            };
+            assert!(!Arc::ptr_eq(&home, &lease.destination));
+
+            std::thread::scope(|threads| {
+                let destination = Arc::clone(&lease.destination);
+                let _abort_on_panic = AbortMovableDispatch(&destination);
+                threads.spawn(move || lease.drive());
+                let (2, destination_worker, resumed_address) = polls.recv_timeout(TIMEOUT).unwrap() else {
+                    panic!("destination must resume the saved poll state");
+                };
+                assert_ne!(source_worker, destination_worker);
+                assert_eq!(resumed_address, address);
+                old_wake.wake_by_ref();
+                old_wake.wake_by_ref();
+                {
+                    let mut state = home.state.lock().unwrap();
+                    assert!(state.dispatch().is_none());
+                    assert_eq!(state.outstanding, 1);
+                }
+                assert!(home_store.lock().unwrap()[home_task].is_none());
+
+                // A real completion wait registers against the original slot.
+                // Its cancellation must leave the moved producer untouched.
+                let waiter = task_cancel_new();
+                let canceller = task_cancel_new();
+                assert_eq!(
+                    task_run_cancellable_pair_i64(&waiter, async {
+                        task_completion_wait(&completion).await;
+                        99
+                    }, &canceller, async {
+                        task_yield().await;
+                        assert_eq!(home.state.lock().unwrap().slots[home_task].completion_waiters.len(), 1);
+                        assert!(task_cancel(&waiter));
+                        11
+                    }),
+                    Some(TaskPairOutcomeI64 { first: None, second: Some(11) }),
+                );
+                assert!(home.state.lock().unwrap().slots[home_task].completion_waiters.is_empty());
+                assert!(!task_completion_is_ready(&completion));
+                assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+
+                assert!(task_cancel_movable_child_i64(&child));
+                assert_eq!(cleanup_started.recv_timeout(TIMEOUT).unwrap(), destination_worker);
+                assert!(!task_cancel_movable_child_i64(&child));
+                assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+                release.send(()).unwrap();
+                assert_eq!(task_completion_block_for(&completion, 5_000), Some(true));
+            });
+
+            assert_eq!(task_take_movable_result_i64(&mut child), Ok(Some(None)));
+            assert_eq!(task_take_movable_result_i64(&mut child), Err(TaskAlreadyJoined));
+            assert!(!task_cancel_movable_child_i64(&child));
+            assert!(matches!(cleanup_started.try_recv(), Err(mpsc::TryRecvError::Disconnected)));
+            assert!(matches!(polls.try_recv(), Err(mpsc::TryRecvError::Disconnected)));
+            assert!(home.next().is_none());
+        }
 
         #[cfg(llmlang_stackful)]
         #[test]
