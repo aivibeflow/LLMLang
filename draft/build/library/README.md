@@ -217,8 +217,9 @@ The v17 Protobuf `canonical_body` has a `oneof` with two variants. The
 requires two strings, `import_hash` and `symbol`. Its import hash is a
 foreign key to `imports` in the package. The function still pins its
 LLMLang signature in `function_signatures` and its provided contract in
-`contracts`. The verifier interprets any `foreign_effect` rule on that
-contract as an external assumption for the selected symbol.
+`contracts`. The verifier interprets a `foreign_effect` rule as an external
+assumption for the selected symbol. A `foreign_abi` rule pins the native
+lowering of variadic arguments and borrowed buffers for a foreign body.
 
 The ProtoJSON view of a source body is `{"canonicalBody":{"source":"{ ... }"}}`.
 The view of a foreign body is

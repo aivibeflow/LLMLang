@@ -142,15 +142,16 @@ to publish the Apple Silicon I/O backend.
 
 ```sh
 python3 draft/build/server/stdlib_io_packages.py --target macos-aarch64 \
-  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server \
-  --archive /path/to/darwin_io.a
+  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server
 ```
 
-The publisher builds the Darwin provider archive if it is missing, imports
-`builtin`, and publishes the `darwin_io` dependency using ordinary C imports.
+The publisher imports `builtin` and publishes the `darwin_io` dependency.
+Open `imports.json` at the printed `boundary_path` to inspect the
+`system_library` provider for `libSystem`. Its functions refer directly
+to the C symbols through `canonicalBody.foreign`.
 Pin the printed `stdlib` version when authoring a package using `stdlib::io`.
-Pass `"target": "macos-aarch64"` and the printed `native_archives` map to
-`build_package` to build a hosted Mach-O executable or Rust library.
+Pass `"target": "macos-aarch64"` to `build_package` to build a hosted Mach-O
+executable or Rust library.
 
 If a preview daemon published an endpoint with only a PID, stop it before
 running the updated client against that state directory. The replacement
@@ -839,13 +840,23 @@ wrapper resolves the symbol from the same library at runtime.
 
 The admitted signature types
 include fixed-width integers, `Bool`, `F32`, `F64`, C pointers and
-callbacks, and borrowed byte slices. A borrowed byte slice expands to
-a pointer of the corresponding mutability followed by `size_t`. Return
-types also support `Unit` and `AbiResult` (`intptr_t`). By-value records and
-variadic calls are outside this ABI profile.
+callbacks, and borrowed byte slices. By default a borrowed byte slice
+expands to a pointer of the corresponding mutability followed by `size_t`.
+Return types also support `Unit` and `AbiResult` (`intptr_t`).
 
-A function imported from a pinned archive may declare one
-`foreign_effect` rule in its provided contract. The predicates
+An unsafe foreign function can declare a `foreign_abi` rule on its
+provided contract. `pointer_only` lists zero-based scalar buffer parameter
+positions to pass as pointers with no length argument. The caller must
+satisfy the native function's storage and lifetime requirements.
+`variadic_after` specifies the count of fixed LLMLang parameters for a C
+variadic prototype. Supply already promoted scalar or pointer arguments in
+the variadic positions. For example, `open` uses
+`{"variadic_after": 2, "pointer_only": [0]}` and passes its creation mode
+as an `I32` on Darwin. The two settings affect the C call ABI and leave the
+signature of the LLMLang wrapper fixed.
+
+A function imported from a macOS archive or an admitted system symbol may
+declare one `foreign_effect` rule in its provided contract. The predicates
 `acquire_descriptor`, `close_descriptor`, and `read_prefix` state that the
 foreign implementation returns a new descriptor on nonnegative success,
 consumes its descriptor argument regardless of outcome, or writes exactly

@@ -274,11 +274,17 @@ message RulePredicate {
     SyscallBoundary syscall_boundary = 6;
     // ADR-070 arm. Existing repository profiles reject it.
     SchedulingEffectBound scheduling_effects = 7;
+    CImportCallAbi foreign_abi = 8;
   }
 }
 
 message SchedulingEffectBound {
   optional uint32 allowed_mask = 1;
+}
+
+message CImportCallAbi {
+  optional uint32 variadic_after = 1;
+  repeated uint32 pointer_only = 2;
 }
 
 message StatePredicate {

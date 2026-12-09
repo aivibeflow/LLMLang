@@ -466,7 +466,7 @@ fn body_schema() -> Value {
 }
 
 fn operation_schema() -> Value {
-    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check", "syscall_boundary", "foreign_effect"]});
+    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check", "syscall_boundary", "foreign_effect", "foreign_abi"]});
     let rule = record(
         &[
             ("kind", kind),
@@ -476,6 +476,10 @@ fn operation_schema() -> Value {
                 json!({"oneOf": [
                     {"type":"string"}, {"type":"boolean"},
                     record(&[("syscall_boundary", json!({"type": "object"}))], &[], false),
+                    record(&[
+                        ("variadic_after", json!({"type": "integer", "minimum": 1})),
+                        ("pointer_only", json!({"type": "array", "items": {"type": "integer", "minimum": 0}, "uniqueItems": true})),
+                    ], &["variadic_after", "pointer_only"], false),
                     record(&[("binding", string()), ("level", json!({"enum":["runtime","disable"]}))], &[], false),
                     record(&[
                         ("id", string()),

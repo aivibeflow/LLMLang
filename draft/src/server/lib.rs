@@ -1656,22 +1656,41 @@ impl Server {
                     continue;
                 }
                 let callees = &edges[implementation];
-                if callees.len() != 1 || !callees.iter().all(|callee| {
-                    native_read["implementation_hash"] == *callee
-                }) {
+                let read_id = native_read["implementation_hash"].as_str().expect("read boundary identity");
+                let row = &package.tables["functions"][implementation];
+                let foreign_calls = if profile == ResourceProfile::DarwinFileDescriptor {
+                    native::proof_call_names(&program.name, package, row, &catalogs)?
+                } else {
+                    BTreeMap::new()
+                };
+                let read_name = foreign_calls.iter().find_map(|(name, (id, _))| {
+                    (id == read_id).then_some(name.as_str())
+                });
+                let direct_darwin = profile == ResourceProfile::DarwinFileDescriptor
+                    && native_read["primitive_contract"]["declaration"]["linkage"] == "system_library";
+                if !callees.contains(&read_id) || callees.len() != if direct_darwin { 2 } else { 1 } {
                     continue;
                 }
-                let row = &package.tables["functions"][implementation];
-                let foreign_read = if profile == ResourceProfile::DarwinFileDescriptor {
-                    native::proof_call_names(&program.name, package, row, &catalogs)?
-                        .into_iter()
-                        .find_map(|(name, (implementation, _))|
-                            (native_read["implementation_hash"] == implementation.as_str()).then_some(name))
+                let (errno_name, errno_boundary) = if direct_darwin {
+                    let errno = *callees.iter().find(|&&id| id != read_id).expect("other callee");
+                    if !read_prefix::darwin_errno_accessor(package, &package.tables["functions"][errno])? {
+                        continue;
+                    }
+                    let Some(name) = foreign_calls.iter().find_map(|(name, (id, _))| {
+                        (id == errno).then_some(name.as_str())
+                    }) else { continue };
+                    let Some(boundary) = boundaries.rows.iter().find(|boundary| {
+                        boundary["primitive"] == "c_import" && boundary["status"] == "ASSUMED"
+                            && boundary["implementation_hash"] == errno
+                            && syscall_contracts::records_call_from(boundary, implementation)
+                    }) else { continue };
+                    (Some(name), Some(boundary))
                 } else {
-                    None
+                    (None, None)
                 };
-                if let Some(proof) = read_prefix::check(package, row, profile, foreign_read.as_deref())? {
-                    prefix_proofs.insert(implementation, (proof, premise_kind, native_read, fact));
+                let foreign_read = read_name.map(|symbol| read_prefix::DarwinRead { symbol, errno: errno_name });
+                if let Some(proof) = read_prefix::check(package, row, profile, foreign_read)? {
+                    prefix_proofs.insert(implementation, (proof, premise_kind, native_read, errno_boundary, fact));
                 }
             }
             let mut state_checks = BTreeSet::new();
@@ -1934,13 +1953,16 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some((proof, premise_kind, native_read, fact)) = prefix_proofs.get(hash) {
+                    if let Some((proof, premise_kind, native_read, errno_boundary, fact)) = prefix_proofs.get(hash) {
                         platform_premises.extend(proof_platform::Premise::from_check(hash, &check, *fact));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);
                             check["rule_hash"] = rule["rule_hash"].clone();
                             check["predicate"] = json!(syscall_contracts::READ_PREFIX);
                             check[*premise_kind] = native_read[*premise_kind].clone();
+                            if let Some(boundary) = errno_boundary {
+                                check["errno_primitive_contract_hash"] = boundary["primitive_contract_hash"].clone();
+                            }
                             match proof {
                                 read_prefix::Proof::Proved => {
                                     check["status"] = json!("PROVED_UNDER_ASSUMPTION");

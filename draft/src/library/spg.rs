@@ -3,7 +3,7 @@
 mod c_abi;
 mod atomic_type;
 pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
-pub use c_abi::{is_c_import, same_imported_function, c_byte_slice, c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportEffect, CImportProvider, CImportLinkage, CParameter, CTypeAlias, CSignature, NamedCParameter, Padding, RecordLayout, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI, FOREIGN_EFFECT_RULE};
+pub use c_abi::{is_c_import, same_imported_function, c_byte_slice, c_import_slice, c_function_type, is_c_indirect_type, c_pointer_constructor, c_pointer_signature, c_pointer_type, c_scalar_type, CExport, CImport, CImportCallAbi, CImportEffect, CImportProvider, CImportLinkage, CParameter, CTypeAlias, CSignature, NamedCParameter, Padding, RecordLayout, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI, FOREIGN_EFFECT_RULE, FOREIGN_ABI_RULE};
 pub use c_abi::CTypeAlias as CIntegerAlias;
 pub mod structure;
 pub mod structure_layout;

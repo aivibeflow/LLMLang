@@ -14,9 +14,23 @@ pub(super) enum Proof {
     WritesSuffix { value: u8 },
 }
 
+pub(super) struct DarwinRead<'a> {
+    pub symbol: &'a str,
+    pub errno: Option<&'a str>,
+}
+
+pub(super) fn darwin_errno_accessor(package: &Package, row: &Value) -> Result<bool> {
+    let Some(import) = package.c_import(row).map_err(validation)? else { return Ok(false) };
+    let signature = package.function_signature(row).map_err(validation)?.typed;
+    Ok(import.library.as_deref() == Some("System") && import.symbol == "__error"
+        && import.call_abi.is_none() && signature["safety"] == "unsafe"
+        && signature["result"] == "CMutPtr<I32>"
+        && signature["parameters"].as_array().is_some_and(Vec::is_empty))
+}
+
 /// The caller checks the intrinsic slice length operation and the exact target boundary.
 pub(super) fn check(
-    package: &Package, row: &Value, profile: ResourceProfile, foreign_read: Option<&str>,
+    package: &Package, row: &Value, profile: ResourceProfile, foreign_read: Option<DarwinRead<'_>>,
 ) -> Result<Option<Proof>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
     if signature.get("callable_kind").is_some()
@@ -29,7 +43,7 @@ pub(super) fn check(
 }
 
 fn prove(
-    package: &Package, signature: &Value, row: &Value, profile: ResourceProfile, foreign_read: Option<&str>,
+    package: &Package, signature: &Value, row: &Value, profile: ResourceProfile, foreign_read: Option<DarwinRead<'_>>,
 ) -> Option<Proof> {
     let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
         return None;
@@ -88,8 +102,14 @@ fn prove(
     let Expr::Match(errors) = mapping else {
         return None;
     };
-    if !matches!(errors.expr.as_ref(), Expr::Path(path)
-        if path.attrs.is_empty() && path.qself.is_none() && path.path.is_ident("result"))
+    let errno = foreign_read.as_ref().and_then(|read| read.errno)
+        .map(syn::parse_str::<syn::Path>).transpose().ok()?;
+    let selector: Expr = if let Some(errno) = &errno {
+        parse_quote!(unsafe { *#errno() } as I64)
+    } else {
+        parse_quote!(result)
+    };
+    if errors.expr.to_token_stream().to_string() != selector.to_token_stream().to_string()
         || !errors.attrs.is_empty()
         || !errors
             .arms
@@ -113,8 +133,14 @@ fn prove(
         ResourceProfile::LinuxFileDescriptor =>
             parse_quote!(unsafe { syscalls::read(resource::get(file) as U32, dst, count) } as I64),
         ResourceProfile::DarwinFileDescriptor => {
-            let read = syn::parse_str::<syn::Path>(foreign_read?).ok()?;
-            parse_quote!(unsafe { #read(resource::get(file), dst) } as I64)
+            let read = syn::parse_str::<syn::Path>(foreign_read?.symbol).ok()?;
+            if errno.is_some() {
+                parse_quote!(unsafe {
+                    #read(resource::get(file), &mut dst[..if count > 2147483647 { 2147483647 } else { count }])
+                } as I64)
+            } else {
+                parse_quote!(unsafe { #read(resource::get(file), dst) } as I64)
+            }
         }
     };
     let expected: Block = parse_quote!({

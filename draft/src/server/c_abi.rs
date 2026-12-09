@@ -7,7 +7,7 @@ use llmlang_spg::{
     CExport, CImport, CTypeAlias, Graph, RecordLayout, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
 use quote::{format_ident, quote};
-use serde_json::Value;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -462,23 +462,38 @@ pub(super) fn emit_import(
     let mut declarations = Vec::new();
     let mut native_parameters = Vec::new();
     let mut native_types = Vec::new();
+    let variadic_after = import.call_abi.as_ref().and_then(|abi| abi.variadic_after);
     for (index, parameter) in parameters.iter().enumerate() {
         let name = format_ident!("arg_{index}");
         let kind = &parameter["type"];
-        let ty = native::library_type(version, kind, true)?;
-        declarations.push(quote!(#name: #ty));
-        if let Some(mutable) = llmlang_spg::c_byte_slice(kind) {
+        if let Some((element, mutable)) = llmlang_spg::c_import_slice(kind) {
+            let element = native::library_type(version, &json!(element), false)?;
+            let borrow = if mutable { quote!(&mut [#element]) } else { quote!(&[#element]) };
+            declarations.push(quote!(#name: #borrow));
             let length = format_ident!("len_{index}");
-            let access = if mutable { quote!(*mut u8) } else { quote!(*const u8) };
+            let access = if mutable { quote!(*mut #element) } else { quote!(*const #element) };
             let pointer = if mutable { format_ident!("as_mut_ptr") } else { format_ident!("as_ptr") };
-            native_parameters.extend([quote!(#name: #access), quote!(#length: usize)]);
-            native_types.extend([access, quote!(usize)]);
-            args.extend([quote!(#name.#pointer()), quote!(#name.len())]);
+            native_parameters.push(quote!(#name: #access));
+            native_types.push(access);
+            args.push(quote!(#name.#pointer()));
+            if import.call_abi.as_ref().is_none_or(|abi| !abi.pointer_only.contains(&index)) {
+                native_parameters.push(quote!(#length: usize));
+                native_types.push(quote!(usize));
+                args.push(quote!(#name.len()));
+            }
         } else {
-            native_parameters.push(quote!(#name: #ty));
-            native_types.push(quote!(#ty));
+            let ty = native::library_type(version, kind, true)?;
+            declarations.push(quote!(#name: #ty));
+            if variadic_after.is_none_or(|after| index < after) {
+                native_parameters.push(quote!(#name: #ty));
+                native_types.push(quote!(#ty));
+            }
             args.push(quote!(#name));
         }
+    }
+    if variadic_after.is_some() {
+        native_parameters.push(quote!(...));
+        native_types.push(quote!(...));
     }
     let result = native::library_type(version, &signature["result"], false)?;
     let implementation = row["impl_hash"].as_str().expect("implementation hash");
@@ -495,32 +510,42 @@ pub(super) fn emit_import(
             #public #safety fn #wrapper(#(#declarations),*) -> #result {
                 type Foreign = unsafe extern "C" fn(#(#native_types),*) -> #result;
                 static FUNCTION: std::sync::OnceLock<Foreign> = std::sync::OnceLock::new();
-                let function = FUNCTION.get_or_init(|| {
+                let function = if let Some(function) = FUNCTION.get() {
+                    function
+                } else {
                     use std::ffi::{c_char, c_int, c_void};
                     extern "C" {
                         fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
                         fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
+                        fn __error() -> *mut c_int;
                     }
-                    // RTLD_FIRST limits symbol lookup to the chosen dylib and its reexports.
-                    const RTLD_FIRST: c_int = 0x100;
-                    const RTLD_LAZY: c_int = 0x1;
-                    const RTLD_LOCAL: c_int = 0x4;
-                    let path = concat!(env!(#variable), "\0");
-                    let handle = unsafe {
-                        dlopen(path.as_ptr().cast(), RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL)
-                    };
-                    let address = if handle.is_null() {
-                        std::ptr::null_mut()
-                    } else {
-                        unsafe { dlsym(handle, #name.as_ptr().cast()) }
-                    };
-                    if address.is_null() {
-                        eprintln!("{}", #diagnostic);
-                        std::process::abort();
-                    }
-                    // Keep the dylib loaded for the lifetime of the cached address.
-                    unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
-                });
+                    // Resolve an import without changing the caller's thread-local errno.
+                    let errno = unsafe { __error() };
+                    let saved_errno = unsafe { *errno };
+                    let function = FUNCTION.get_or_init(|| {
+                        // RTLD_FIRST limits symbol lookup to the chosen dylib and its reexports.
+                        const RTLD_FIRST: c_int = 0x100;
+                        const RTLD_LAZY: c_int = 0x1;
+                        const RTLD_LOCAL: c_int = 0x4;
+                        let path = concat!(env!(#variable), "\0");
+                        let handle = unsafe {
+                            dlopen(path.as_ptr().cast(), RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL)
+                        };
+                        let address = if handle.is_null() {
+                            std::ptr::null_mut()
+                        } else {
+                            unsafe { dlsym(handle, #name.as_ptr().cast()) }
+                        };
+                        if address.is_null() {
+                            eprintln!("{}", #diagnostic);
+                            std::process::abort();
+                        }
+                        // Keep the dylib loaded for the lifetime of the cached address.
+                        unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
+                    });
+                    unsafe { *errno = saved_errno; }
+                    function
+                };
                 unsafe { function(#(#args),*) }
             }
         });

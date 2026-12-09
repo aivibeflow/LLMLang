@@ -599,12 +599,18 @@ impl Graph {
         let mut bound_names = BTreeMap::new();
         let mut obligation_calls = Vec::new();
         let mut foreign_effects = BTreeMap::new();
+        let mut foreign_abis = BTreeMap::new();
         for object in &self.objects {
             if let Row::ContractRule(row) = &object.row {
                 if row.kind == super::FOREIGN_EFFECT_RULE {
                     super::c_abi::read_effect(
                         foreign_effects.entry(row.contract_hash.as_str()).or_default(),
                         row.predicate.as_ref().ok_or_else(|| invalid("missing foreign effect"))?,
+                    )?;
+                } else if row.kind == super::FOREIGN_ABI_RULE {
+                    super::c_abi::read_call_abi(
+                        foreign_abis.entry(row.contract_hash.as_str()).or_default(),
+                        row.predicate.as_ref().ok_or_else(|| invalid("missing foreign ABI"))?,
                     )?;
                 }
             }
@@ -662,6 +668,7 @@ impl Graph {
                 Row::Function(function) => {
                     let scope = (&*function.arch, &*function.os);
                     let effect = foreign_effects.get(function.provided_contract_hash.as_str()).copied().flatten();
+                    let call_abi = foreign_abis.get(function.provided_contract_hash.as_str()).cloned().flatten();
                     if let Some(body) = function.foreign()? {
                         if function.c_import.is_some() {
                             return Err(invalid("imported function also declares an inline import"));
@@ -670,12 +677,15 @@ impl Graph {
                             return Err(invalid(format!("missing C import {}", body.import_hash)));
                         };
                         let provider = super::c_abi::check_import_row(&self.manifest, &row.import_hash, &row.provider)?;
-                        Some(super::CImport::resolve(&self.manifest, provider, body.symbol, effect, scope)?)
+                        Some(super::CImport::resolve(&self.manifest, provider, body.symbol, effect, call_abi, scope)?)
                     } else if let Some(value) = &function.c_import {
+                        if call_abi.is_some() {
+                            return Err(invalid("foreign ABI rules require an imports table reference"));
+                        }
                         Some(super::CImport::from_value(&self.manifest, value, scope)?)
                     } else {
-                        if effect.is_some() {
-                            return Err(invalid("foreign effects require an imported implementation"));
+                        if effect.is_some() || call_abi.is_some() {
+                            return Err(invalid("foreign rules require an imported implementation"));
                         }
                         None
                     }

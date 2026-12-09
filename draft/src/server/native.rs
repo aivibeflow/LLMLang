@@ -464,6 +464,7 @@ struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
     resource_boundaries: BTreeMap<String, BTreeSet<super::native_resource::Operation>>,
+    non_stdio_acquisitions: BTreeSet<String>,
     callable_parameters: BTreeSet<String>,
     catalog: Option<&'a Catalog>,
     target: Option<Target<'a>>,
@@ -1202,6 +1203,9 @@ impl VisitMut for SourceCalls<'_> {
                         visit_mut::visit_expr_struct_mut(self, record);
                         let source = Operation::acquisition_source(&call.args[1])
                             .expect("validated resource acquisition");
+                        if !Operation::darwin_stdio_duplicate(&call.args[1]) {
+                            self.non_stdio_acquisitions.insert(source.clone());
+                        }
                         self.resource_boundaries.entry(source).or_default().insert(operation);
                         self.visit_expr_mut(&mut call.args[1]);
                     }
@@ -2252,6 +2256,11 @@ fn resolve_source_body(
                     Operation::Release => CImportEffect::CloseDescriptor,
                     Operation::Get => unreachable!("resource get has no external boundary"),
                 };
+                if matches!(import.linkage, llmlang_spg::CImportLinkage::SystemLibrary)
+                    && import.symbol == "fcntl" && source.non_stdio_acquisitions.contains(&source_name)
+                {
+                    return Err(validation("descriptor acquisition through Darwin fcntl requires F_DUPFD_CLOEXEC on a standard descriptor"));
+                }
                 if import.effect != Some(expected) || callee["provided_contract_hash"] != contract.as_str() {
                     return Err(validation("resource operation requires the exact C import with a matching ownership effect"));
                 }
@@ -2882,7 +2891,7 @@ impl VisitMut for Lower<'_> {
                             let raw = &call.args[1];
                             let ty = &record.path;
                             let arguments = record.fields.iter().map(|member| &member.expr);
-                            *expr = parse_quote!(#ty::__llmlang_resource_acquire(#(#arguments,)* #raw));
+                            *expr = parse_quote!(#ty::__llmlang_resource_acquire(#(#arguments,)* (#raw) as AbiResult));
                         }
                         Operation::Get => {
                             self.visit_expr_mut(&mut call.args[0]);
@@ -2895,7 +2904,7 @@ impl VisitMut for Lower<'_> {
                             }
                             let resource = &call.args[0];
                             let close = &call.args[1];
-                            *expr = parse_quote!((#resource).__llmlang_resource_release(#close));
+                            *expr = parse_quote!((#resource).__llmlang_resource_release(|fd| (#close)(fd) as AbiResult));
                         }
                     }
                     return;
@@ -4142,13 +4151,15 @@ pub(super) fn lower(
             } else {
                 records.add_signature(&typed);
             }
-            let kinds = typed["parameters"].as_array().expect("parsed signature").iter()
-                .map(|parameter| &parameter["type"]).chain([&typed["result"]])
-                .cloned().collect::<Vec<_>>();
+            let abi = import.call_abi.as_ref();
+            let fixed = typed["parameters"].as_array().expect("parsed signature").iter()
+                .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
+                .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
+            let prototype = json!([fixed, typed["result"], abi]);
             let scope = if target == MACOS_AARCH64 { None } else { import.archive_sha256.clone() };
             let provider = (import.archive_sha256.clone(), import.library.clone());
             let key = (scope, import.symbol.clone());
-            let declaration = (provider, kinds);
+            let declaration = (provider, prototype);
             if import_signatures.insert(key, declaration.clone()).is_some_and(|prior| prior != declaration) {
                 return Err(validation(format!("conflicting C import signatures for {}", import.symbol)));
             }
