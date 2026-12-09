@@ -6,14 +6,16 @@ import unittest
 from ci_cache_statistics import FIELDS, markdown, summarise
 
 
-def sample(**counters):
+def sample(*, native_cleanup_proofs=None, operation="verify_workspace", **counters):
     stats = {}
     for name, keys in FIELDS.items():
         fields = stats
         for key in keys[:-1]:
             fields = fields.setdefault(key, {})
         fields[keys[-1]] = counters.get(name, 0)
-    return json.dumps({"schema": "llmlang-ci-cache-stats/v1", "operation": "verify_workspace",
+    if native_cleanup_proofs is not None:
+        stats["native_cleanup_proofs"] = native_cleanup_proofs
+    return json.dumps({"schema": "llmlang-ci-cache-stats/v1", "operation": operation,
                        "cache_stats": stats}) + "\n"
 
 
@@ -30,6 +32,55 @@ class CacheStatisticsTest(unittest.TestCase):
             self.assertEqual(summary["total"]["package_checks_avoided"], 2)
             self.assertEqual(summary["total"]["history_checks_avoided"], 5)
             self.assertIn("5/23 (21.7%)", markdown(summary))
+
+    def test_native_lookup_totals_are_separate_and_include_reporting_coverage(self):
+        with TemporaryDirectory() as root:
+            cold = Path(root) / "cold"
+            warm = Path(root) / "warm"
+            legacy = Path(root) / "legacy"
+            cold.write_text(sample(native_cleanup_proofs={"hits": 0, "misses": 1},
+                                   generation_misses=1, verdict_misses=2), encoding="utf-8")
+            warm.write_text(sample(native_cleanup_proofs={"hits": 1, "misses": 0},
+                                   operation="commit_workspace", generation_hits=1), encoding="utf-8")
+            legacy.write_text(sample(package_rows=4, certificates_replayed=2), encoding="utf-8")
+            summary = summarise([("cold", cold), ("warm", warm), ("legacy", legacy)], {})
+            self.assertEqual(summary["native_cleanup_proofs"], {
+                "hits": 1, "misses": 1, "reported_records": 2,
+                "recorded_operations": 3, "hit_rate": 0.5,
+            })
+            self.assertEqual(summary["jobs"]["cold"]["native_cleanup_proofs"]["hit_rate"], 0)
+            self.assertEqual(summary["jobs"]["warm"]["native_cleanup_proofs"]["hit_rate"], 1)
+            self.assertNotIn("native_cleanup_proofs", summary["jobs"]["legacy"])
+            self.assertEqual(summary["total"]["generation_hits"], 1)
+            self.assertEqual(summary["total"]["generation_misses"], 1)
+            self.assertEqual(summary["total"]["verdict_misses"], 2)
+            self.assertEqual(summary["total"]["package_rows"], 4)
+            self.assertEqual(summary["total"]["certificates_replayed"], 2)
+            self.assertIn("| Total | 2/3 | 1 | 1 | 1/2 (50.0%) |", markdown(summary))
+            self.assertIn("| legacy | 0/1 | | | n/a |", markdown(summary))
+
+    def test_native_hit_rate_is_unmeasured_without_lookups(self):
+        with TemporaryDirectory() as root:
+            legacy = Path(root) / "legacy"
+            legacy.write_text(sample(), encoding="utf-8")
+            summary = summarise([("legacy", legacy)], {})
+            self.assertNotIn("native_cleanup_proofs", summary)
+            self.assertIn("Native cleanup proof lookups were unmeasured", markdown(summary))
+
+            empty = Path(root) / "empty"
+            empty.write_text(sample(native_cleanup_proofs={"hits": 0, "misses": 0}), encoding="utf-8")
+            summary = summarise([("empty", empty), ("legacy", legacy)], {})
+            self.assertNotIn("hit_rate", summary["native_cleanup_proofs"])
+            self.assertIn("| Total | 1/2 | 0 | 0 | n/a |", markdown(summary))
+
+    def test_invalid_native_lookup_counter_marks_journal_missing(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "invalid"
+            path.write_text(sample(native_cleanup_proofs={"hits": True, "misses": 0}), encoding="utf-8")
+            summary = summarise([("invalid", path)], {})
+            self.assertEqual(summary["jobs"]["invalid"]["coverage"], "missing")
+            self.assertIn("native_cleanup_proofs.hits", summary["jobs"]["invalid"]["reason"])
+            self.assertNotIn("native_cleanup_proofs", summary)
 
     def test_missing_and_failed_job_are_not_successful_zeros(self):
         with TemporaryDirectory() as root:

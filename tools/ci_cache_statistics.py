@@ -26,6 +26,7 @@ FIELDS = {
 
 def journal(path):
     counts = collections.Counter()
+    native = collections.Counter()
     operations = collections.defaultdict(collections.Counter)
     with path.open(encoding="utf-8") as stream:
         for line in stream:
@@ -35,25 +36,43 @@ def journal(path):
             op = entry["operation"]
             if op not in ("verify_workspace", "commit_workspace", "build_verification"):
                 raise ValueError("unexpected verification operation")
+            stats = entry["cache_stats"]
             values = {}
             for name, keys in FIELDS.items():
-                value = entry["cache_stats"]
+                value = stats
                 for key in keys:
                     value = value[key]
                 if type(value) is not int or value < 0:
                     raise ValueError(f"invalid counter: {name}")
                 values[name] = value
+            if "native_cleanup_proofs" in stats:
+                lookups = stats["native_cleanup_proofs"]
+                for key in ("hits", "misses"):
+                    value = lookups[key]
+                    if type(value) is not int or value < 0:
+                        raise ValueError(f"invalid counter: native_cleanup_proofs.{key}")
+                    native[key] += value
+                native["reported_records"] += 1
             values["records"] = 1
             counts.update(values)
             operations[op].update(values)
     if not counts["records"]:
         raise ValueError("empty journal")
-    return counts, operations
+    return counts, operations, native
+
+
+def native_metrics(native, records):
+    result = {**native, "recorded_operations": records}
+    lookups = native["hits"] + native["misses"]
+    if lookups:
+        result["hit_rate"] = native["hits"] / lookups
+    return result
 
 
 def summarise(jobs, results):
     summary = {}
     total = collections.Counter()
+    native_total = collections.Counter()
     for name, path in jobs:
         # Matrix shards are reported separately but the required gate sees
         # the aggregate reusable workflow result, not its child jobs.
@@ -61,7 +80,7 @@ def summarise(jobs, results):
         if isinstance(conclusion, dict):
             conclusion = conclusion.get("result")
         try:
-            counts, operations = journal(path)
+            counts, operations, native = journal(path)
         except (OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
             summary[name] = {"coverage": "missing", "reason": str(error)}
             continue
@@ -71,9 +90,15 @@ def summarise(jobs, results):
             "operations": {op: dict(items) for op, items in operations.items()},
         }
         total.update(counts)
+        if native["reported_records"]:
+            summary[name]["native_cleanup_proofs"] = native_metrics(native, counts["records"])
+            native_total.update(native)
     complete = bool(summary) and all(j["coverage"] == "recorded" for j in summary.values())
-    return {"schema": "llmlang-ci-cache-summary/v1", "complete": complete,
-            "jobs": summary, "total": dict(total)}
+    result = {"schema": "llmlang-ci-cache-summary/v1", "complete": complete,
+              "jobs": summary, "total": dict(total)}
+    if native_total["reported_records"]:
+        result["native_cleanup_proofs"] = native_metrics(native_total, total["records"])
+    return result
 
 
 def ratio(left, right):
@@ -115,7 +140,40 @@ def markdown(summary):
         "the history hit rate is admitted lookups divided by attempted history lookups, "
         "not a percentage of every CI check. Missing journals are not zeros.",
     ]
+    if native := summary.get("native_cleanup_proofs"):
+        lines += [
+            "",
+            "### Native cleanup proof cache",
+            "",
+            "| CI suite | Records with native counters | Hits | Misses | Hit rate |",
+            "| --- | ---: | ---: | ---: | ---: |",
+        ]
+        for name, row in summary["jobs"].items():
+            if row["coverage"] == "missing":
+                lines.append(f"| {name} | No journal | | | |")
+                continue
+            label = name + (" (partial)" if row["coverage"] == "partial" else "")
+            if stats := row.get("native_cleanup_proofs"):
+                lines.append(native_markdown_row(label, stats))
+            else:
+                lines.append(f"| {label} | 0/{row['counts']['records']} | | | n/a |")
+        label = "Total" if summary["complete"] else "Recorded subtotal (incomplete)"
+        lines.append(native_markdown_row(label, native))
+        lines += [
+            "",
+            "Coverage is records reporting native counters divided by recorded operations. "
+            "The hit rate uses only reported native proof lookups. Older and ineligible "
+            "records can omit these counters.",
+        ]
+    else:
+        lines += ["", "Native cleanup proof lookups were unmeasured in the supplied journals."]
     return "\n".join(lines) + "\n"
+
+
+def native_markdown_row(label, stats):
+    hits, misses = stats["hits"], stats["misses"]
+    coverage = f"{stats['reported_records']}/{stats['recorded_operations']}"
+    return f"| {label} | {coverage} | {hits} | {misses} | {ratio(hits, hits + misses)} |"
 
 
 def main():
