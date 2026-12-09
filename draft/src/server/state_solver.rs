@@ -671,7 +671,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash"] {
+        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }

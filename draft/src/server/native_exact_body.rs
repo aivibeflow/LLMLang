@@ -721,13 +721,13 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
             } else {
                 return Ok(None);
             };
-        if !construction.observe_after_i64_write(&pin, &observer.read, &path, assigned) {
+        if !construction.observe_after_i64_write(&pin, observer.forwarded.as_ref(), &observer.read, &path, assigned) {
             return Ok(None);
         }
         let value = &construction.expression;
         parse_quote!({ let mut #binding = #value; #edit #symbol(#binding) })
     } else {
-        construction.observe(&pin, &observer.read);
+        construction.observe(&pin, observer.forwarded.as_ref(), &observer.read);
         let value = &construction.expression;
         parse_quote!({ let #binding = #value; #symbol(#binding) })
     };
