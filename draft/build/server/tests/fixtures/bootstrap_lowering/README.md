@@ -159,7 +159,7 @@ entry retains its original rejection of a two-argument frame.
 | Guarded read `c9a88278…` | Closed span callee |
 | Frame span `5719c493…` | Closed module with both callees |
 | Capacity `5209a0ce…` | Two-I32 guarded scalar |
-| Frame validator `8dc9f7c8…` | Scope-tail lowering checks bounded mutable kind-array writes and local updates. Opcode dispatch, complete operand validation, and calls to all four helpers remain open. |
+| Frame validator `8dc9f7c8…` | LS1/LSX opcode and operand steps, including scope changes. Other profiles and full validator emission remain open. |
 | Byte emission `bcf4453a…` | Needs append and mutable byte-buffer lowering. |
 | Stream root `55968948…` | Needs the remaining calls, stream I/O and host effects. |
 
@@ -193,6 +193,33 @@ store or loop operands, wrong links, missing bytes, or an invalid slice
 extent refuse before any partial output or state mutation. This check
 covers the validator's scope tail. Forming and checking typed operands
 for the full opcode table still requires implementation.
+
+## Validator scalar operand rules
+
+The LS1/LSX step admits the same exact v24 validator row through the
+scope lowerer. Its seven-byte `VO1` rule records carry the opcode, result
+kind, two required operand kinds, padding rule, guard-profile requirement
+and special action. They describe the source match cases for `p`, `c`,
+`+`, `-`, `*`, `t`, `i`, `q`, `<`, `=`, `b`, and `r`. Conditions
+include prior-slot visibility, width-specific padding, and forward guard
+successors. Dispatch stages updated block state locally. It commits
+the result through the generated scope-tail function only after the
+checks succeed.
+
+The fixture driver drives LS1/LSX frames through emitted capacity and
+span helpers, the new operand step and the emitted scope tail. It
+walks structurally checked records and compares the result with the
+full Rust validator projection from the same SPG rows. A refused step
+must preserve kinds, block bounds, closer and index. Byte mutations
+retain the LS1/LSX profile tag, so unsupported LSL, LSB, LSW, and LSR
+modes are outside this comparison. The emitted C units depend on the
+same pinned validator, capacity, span, offset and byte-read rows and the
+maintained SPG reader.
+
+The fixture driver supplies the profile/header selection and record
+cursor. Emitting the complete validator still requires the other
+opcode families, including mutable destinations, loop exits, array and
+borrowed-byte operands, and local-call arity.
 
 ## Run the fixture
 
