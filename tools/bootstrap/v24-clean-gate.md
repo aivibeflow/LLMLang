@@ -106,13 +106,12 @@ the first link. The result uses the scope
 `adr016-v24-unified-phase-evidence`. In replay it explicitly records
 the diagnostic capture origin.
 
-The full cold v24 command still stops before Cargo. The own-package
-side of f50 consumes the actual immutable package directory through
-the authored exporter and invokes the compiler on its selected
-frames. The full closure gate additionally expects complete own-package
-Rust emitted by a package-directory command on that same stage
-executable, together with the fresh live-capture stamp. A diagnostic
-replay cannot supply that cold closure receipt.
+The [v24 own-directory proof](v24-own-directory.md) now runs the complete
+directory command on each measured compiler. The second stage and final
+witness link the preceding command's exact Rust output. The unified
+receipt checker verifies those bytes and the shared example compiler
+identities. The full cold closure still requires its same-invocation
+live-capture stamp and normalized closure receipt.
 
 ## Data-only replay result
 
