@@ -3,10 +3,14 @@
 use crate::native::{self, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
 use crate::{
     native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedBinding, ResolvedCall},
-    native_resource::affine::cleanup_exit::{check_exit, CleanupExit, Disposal, ExitArm},
+    native_resource::affine::cleanup_exit::{check_exit, CheckedExit, CleanupExit, Disposal, ExitArm},
     primitive_contracts, syscall_contracts, validation, Package, Result,
 };
 use llmlang_spg::structure::ResourceProfile;
+use quote::ToTokens;
+
+#[path = "cleanup_lowering.rs"]
+mod cleanup_lowering;
 use std::collections::{BTreeMap, BTreeSet};
 
 // The caller's content identity fixes this terminal match and both arms.
@@ -146,11 +150,87 @@ fn approved_release(
     }).and_then(|row| row["syscall_contract_hash"].as_str()).map(str::to_owned))
 }
 
-#[test]
-fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
+struct LoweredCleanup {
+    witness: cleanup_lowering::Witness,
+    fact: CleanupExit,
+    emitted_release: ResolvedCall,
+}
+
+impl LoweredCleanup {
+    fn check(&self, expected: &CleanupExit, arm: ExitArm) -> Result<Option<CheckedExit>> {
+        let key = expected.key(arm)?;
+        let disposal = Disposal {
+            owner: &self.witness.success_owner,
+            // The witness checked the emitted Drop dispatch against this exact pin.
+            call: &self.fact.disposal,
+            release: &self.emitted_release,
+            release_contract: &self.fact.release_syscall_contract,
+        };
+        let disposals = match arm {
+            ExitArm::Success => std::slice::from_ref(&disposal),
+            ExitArm::Failure => &[],
+        };
+        check_exit(Some(&self.fact), arm, Some(&key), disposals)
+    }
+}
+
+// Only the test harness invokes this pass over shared native lowering output.
+fn lower_checked_exit(
+    package: &Package,
+    bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>,
+    plan: &CleanupExit,
+) -> Result<Option<LoweredCleanup>> {
+    let Some(fact) = bind_exit(
+        package, bindings, owners, &plan.caller, &plan.record, plan.target, Some(plan),
+    )? else { return Ok(None) };
+    let exports = BTreeMap::from([(
+        format!("{}.cleanup_witness", fact.owner_package), fact.caller.clone(),
+    )]);
+    let output = native::lower(&fact.owner_package, package, &exports, bindings, owners,
+        fact.target, None)?;
+    let Some(emitted_release) = output.calls.get(&fact.disposal.callee_impl_hash)
+        .filter(|calls| calls.len() == 1)
+        .and_then(|calls| calls.first())
+    else { return Ok(None) };
+    if output.calls.get(&fact.caller) != Some(&BTreeSet::from([fact.acquisition.clone()]))
+        || emitted_release != &fact.release
+    {
+        return Ok(None);
+    }
+    let source = package.tables["functions"][&fact.caller]["canonical_body"]
+        .as_str().expect("bound cleanup source");
+    let source = syn::parse_str(source).map_err(validation)?;
+    let Some(exit) = direct_acquisition_exit(&source, 0, &fact.record) else { return Ok(None) };
+    let emitted = syn::parse_file(&output.source).map_err(validation)?;
+    let witness = cleanup_lowering::witness(
+        &emitted, &native::source_symbol(&fact.caller), &native_record::symbol(&fact.record),
+        &native::source_symbol(&fact.disposal.callee_impl_hash), &exit,
+    );
+    Ok(witness.map(|witness| LoweredCleanup {
+        witness, fact, emitted_release: emitted_release.clone(),
+    }))
+}
+
+struct TestPackage {
+    package: Package,
+    bindings: CallBindings,
+    owners: BTreeMap<String, Option<String>>,
+    caller: String,
+    record: String,
+}
+
+impl TestPackage {
+    fn bind(&self, prior: Option<&CleanupExit>) -> Result<Option<CleanupExit>> {
+        bind_exit(&self.package, &self.bindings, &self.owners, &self.caller,
+            &self.record, LINUX_X86_64, prior)
+    }
+}
+
+fn test_package() -> TestPackage {
     use crate::{tests::private_state_directory, Server};
     use serde_json::json;
-    use std::{path::Path, sync::Arc};
+    use std::path::Path;
 
     let directory = private_state_directory();
     let mut server = Server::open(directory.path()).unwrap();
@@ -186,18 +266,25 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
              "provided_contract": {"local": "plain"}},
         ],
     })).unwrap();
-    let caller = edited["identities"]["exit"].as_str().unwrap();
+    let caller = edited["identities"]["exit"].as_str().unwrap().to_owned();
     let program = &server.workspace(id).unwrap().program;
     let owners = program.tables["functions"].keys()
         .map(|id| (id.clone(), Some(program.name.clone()))).collect();
     let package = server.combined_package(program).unwrap();
-    let mut bindings = server.native_catalogs(program).unwrap();
-    let bind = |bindings: &CallBindings, prior| {
-        bind_exit(&package, bindings, &owners, caller, &record, LINUX_X86_64, prior)
-    };
-    let fact = bind(&bindings, None).unwrap().unwrap();
-    assert_eq!(fact.caller, caller);
-    assert_eq!(fact.record, record);
+    let bindings = server.native_catalogs(program).unwrap();
+    TestPackage { package, bindings, owners, caller, record }
+}
+
+// From the repository root, with the locked dependencies already cached:
+// CARGO_BUILD_JOBS=1 cargo test --offline --locked --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::
+#[test]
+fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
+    use std::sync::Arc;
+
+    let mut fixture = test_package();
+    let fact = fixture.bind(None).unwrap().unwrap();
+    assert_eq!(fact.caller, fixture.caller);
+    assert_eq!(fact.record, fixture.record);
     assert_eq!(fact.owner_package, "stdlib");
     assert_eq!(fact.owner_binding, "file");
     assert_eq!(fact.target, LINUX_X86_64);
@@ -205,7 +292,7 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
     assert_eq!(fact.disposal.binding.as_ref().unwrap().interface.name, "stdlib.File.dispose");
     assert_eq!(fact.release.binding.as_ref().unwrap().interface.name, "syscalls.close");
     assert!(fact.release_syscall_contract.starts_with("sha256:"));
-    assert_eq!(bind(&bindings, Some(&fact)).unwrap().as_ref(), Some(&fact));
+    assert_eq!(fixture.bind(Some(&fact)).unwrap().as_ref(), Some(&fact));
 
     // Supply the candidate edge to the verifier. Shared lowering will need to
     // corroborate the edge before this bounded result can be used there.
@@ -224,22 +311,49 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
 
     let mut stale_disposal = fact.clone();
     stale_disposal.disposal_provided_contract.push_str("-changed");
-    assert!(bind(&bindings, Some(&stale_disposal)).unwrap().is_none());
+    assert!(fixture.bind(Some(&stale_disposal)).unwrap().is_none());
     let mut stale_release = fact.clone();
     stale_release.release_syscall_contract.push_str("-changed");
-    assert!(bind(&bindings, Some(&stale_release)).unwrap().is_none());
+    assert!(fixture.bind(Some(&stale_release)).unwrap().is_none());
 
     let disposal = &fact.disposal.callee_impl_hash;
-    let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
+    let catalog = Arc::make_mut(fixture.bindings.interfaces.get_mut(disposal).unwrap());
     catalog.get_mut("syscalls.close").unwrap().pin.version_hash.push_str("-changed");
-    assert!(bind(&bindings, Some(&fact)).unwrap().is_none());
+    assert!(fixture.bind(Some(&fact)).unwrap().is_none());
 
-    let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
+    let catalog = Arc::make_mut(fixture.bindings.interfaces.get_mut(disposal).unwrap());
     let release_pin = &mut catalog.get_mut("syscalls.close").unwrap().pin;
     release_pin.required_contract_hash.push_str("-changed");
-    assert!(!matches!(bind(&bindings, None), Ok(Some(_))));
+    assert!(!matches!(fixture.bind(None), Ok(Some(_))));
 
-    let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
+    let catalog = Arc::make_mut(fixture.bindings.interfaces.get_mut(disposal).unwrap());
     catalog.remove("syscalls.close").unwrap();
-    assert!(bind(&bindings, None).is_err());
+    assert!(fixture.bind(None).is_err());
+}
+
+#[test]
+fn package_cleanup_witness_drives_affine_verdict() {
+    let fixture = test_package();
+    let fact = fixture.bind(None).unwrap().unwrap();
+    let lower_fixture = |plan: &CleanupExit| {
+        lower_checked_exit(&fixture.package, &fixture.bindings, &fixture.owners, plan)
+    };
+    let lowered = lower_fixture(&fact).unwrap().unwrap();
+    let rust = lowered.witness.body.to_token_stream().to_string();
+    assert!(rust.contains("let __llmlang_exit_result = - 37i32 ; :: core :: mem :: drop (file) ; return __llmlang_exit_result"));
+    assert!(rust.contains("Err (_) => return - 9i32"));
+    assert_eq!(rust.matches(":: core :: mem :: drop").count(), 1);
+
+    assert_eq!(lowered.fact, fact);
+    assert_eq!(lowered.check(&fact, ExitArm::Success).unwrap().unwrap().release_attempts, 1);
+    assert_eq!(lowered.check(&fact, ExitArm::Failure).unwrap().unwrap().release_attempts, 0);
+
+    let mut stale_disposal = fact.clone();
+    stale_disposal.disposal.callee_impl_hash = fact.caller.clone();
+    assert!(lowered.check(&stale_disposal, ExitArm::Success).unwrap().is_none());
+    assert!(lower_fixture(&stale_disposal).unwrap().is_none());
+
+    let mut stale_record = fact.clone();
+    stale_record.record = "0".repeat(64);
+    assert!(lower_fixture(&stale_record).unwrap().is_none());
 }
