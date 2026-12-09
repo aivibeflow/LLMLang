@@ -571,6 +571,17 @@ existing CLI diagnostic and exit status for parse failure. This needs
 provider and body checking in the exact profile before the managed
 transfer can be reached from an LLMLang entry.
 
+The first same-edition implementation gate is a shared `U8` slice
+parameter. The deployment suite authors its canonical borrow descriptor
+with a constant `U64` body and confirms that exact native lowering
+refuses the parameter before checking any decimal arithmetic. A private
+parser needs to receive that view from an in-bounds `LaunchArgs` token
+and keep it within startup. The existing descriptor supplies the type
+spelling. Admission and checking of the scoped view are still required.
+The supported historical CLI and managed C driver also cover
+`U64::MAX` as an amount, overflow of the amount token, and a non-UTF-8
+amount in the shared deployment cases.
+
 The [managed driver command](draft/examples/0010-balance-transfer/README.md#build-a-relocatable-exact-managed-driver)
 publishes through one local MCP daemon and reimports only the binary
 package files through another. It links the existing C driver against a

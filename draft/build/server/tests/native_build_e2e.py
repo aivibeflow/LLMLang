@@ -239,6 +239,7 @@ def check_balance_transfer(artifact):
         ((100, maximum, 1), 1, "balance overflow", (100, maximum, 0)),
         ((0, maximum, 1), 1, "insufficient funds", (0, maximum, 0)),
         ((maximum, 1, 1), 0, "committed", (maximum - 1, 2, 1)),
+        ((maximum, 0, maximum), 0, "committed", (0, maximum, 1)),
         (("00100", 50, "030"), 0, "committed", (70, 80, 1)),
     ]
     for arguments, status, outcome, (source, destination, count) in cases:
@@ -248,7 +249,8 @@ def check_balance_transfer(artifact):
 
     for arguments in (("100", "50", "0"), ("-1", "50", "1"),
                       ("100", str(maximum + 1), "1"), ("100", "50"),
-                      ("100", "50", "30", "1"), ("", "50", "1")):
+                      ("100", "50", "30", "1"), ("", "50", "1"),
+                      ("100", "50", bytes([0xff])), ("100", "50", str(maximum + 1))):
         result = subprocess.run([artifact, *arguments], capture_output=True, timeout=10)
         assert (result.returncode, result.stdout, result.stderr) == (
             2, b"", b"invalid input\n",
@@ -2577,6 +2579,22 @@ def check_balance_transfer_deployment(executable, root):
             "UnsupportedProfile", "dependency language version differs",
         ), refusal
         assert client.call("inspect_workspace", view) == before, refusal
+        # Isolate the receiving type before attempting a decimal loop. The shared
+        # U8 slice is a canonical signature descriptor, but exact native calls
+        # currently have no argument kind for a borrowed byte view.
+        byte_view = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], "same-edition-parser-parameter", [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "put_contract", "id": "parser", "rules": []},
+                {"op": "put_function", "id": "byte_view",
+                 "signature": '(token: {"borrow":"shared","type":{"slice":"U8"}}) -> U64',
+                 "canonical_body": "{ 0u64 }", "provided_contract": local("parser"),
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        ), succeeds=False)
+        assert byte_view["code"] == "ValidationFailed", byte_view
+        assert "unsupported exact-layout function type" in byte_view["message"], byte_view
+        assert client.call("inspect_workspace", view) == before, byte_view
         for level in (0, 3):
             with run_timing.step("scenario", f"0010 historical CLI O{level}"):
                 build = client.call("build_package", {"snapshot_id": imported["snapshot_id"],
