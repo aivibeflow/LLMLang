@@ -159,6 +159,11 @@ snapshot. The reader and package import run before the command.
 Directory authentication, no-follow transport and self-build are
 separate boundaries.
 
+The span and validator source guards return Boolean admission after
+checking the selected envelope, source tokens and linked pins. The
+native regression compares both guards against the immutable v24 Rust
+projector, including harmless whitespace and deliberate refusals.
+
 ## Scalar source lowering
 
 The prepared capacity root and the span graph's offset helper use the

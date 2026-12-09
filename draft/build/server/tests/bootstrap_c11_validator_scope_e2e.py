@@ -6,7 +6,8 @@ import re
 import sys
 import tempfile
 
-from bootstrap_c11_fixture import compile_and_compare, compiler_package
+from bootstrap_c11_admission import LEGACY_ENVELOPE, admissions, row_admission
+from bootstrap_c11_fixture import CONTRACT, compile_and_compare, compiler_package
 from bootstrap_c11_span_e2e import (
     GRAPH_SITE_INTERFACE, pack_rows, prepared_request, source_site_probe, verify_graph_sites,
 )
@@ -24,6 +25,7 @@ from bootstrap_scalar_own_validator_e2e import (
     cases, check_source_rejections, observe_functions, project_validator_closure, publish_exact_validator,
 )
 from bootstrap_spg_framing_e2e import make_byte_observer
+from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
 
@@ -317,6 +319,68 @@ def borrowed_and_call_cases(programs):
     return borrowed, borrowed_controls, calls, call_controls
 
 
+SOURCE_ADMISSION = "affaf882c1c0d2b08a76ca181b9d5208b71447139baf39ce1bf65199cb0745de"
+SPAN_TOKENS = "81bccf6539f04255a3d892e0a8bbb9335324a360b29390bbd257715d2990657c"
+VALIDATOR_TOKENS = "f32290ff3882a4234facbbdbe9a18f5b11faba551be262be4d9c780c9c30396b"
+
+
+def source_admission_probe(client, imported, fixture):
+    # These guards are generated from the exact v24 source checks. Keep the
+    # executable fixture synchronized with that derivation.
+    rows = {row["implHash"]: row["canonicalBody"].strip()
+            for row in json.loads((LOWERING / "functions.json").read_bytes())}
+    span, validator = admissions(PACKAGES / COMPILER)
+    assert rows[SPAN_TOKENS] == span
+    assert rows[VALIDATOR_TOKENS] == validator
+    assert rows[SOURCE_ADMISSION] == row_admission(PACKAGES / COMPILER, SPAN_TOKENS, VALIDATOR_TOKENS)
+    declarations = []
+    for label, mode, start in (("span", 1, 448), ("validator", 2, 704)):
+        for kind, target in (("typed", SOURCE_ADMISSION), ("legacy", LEGACY_ENVELOPE)):
+            invocation = (f'call("{target}", "{CONTRACT}", &request[{start}..], '
+                          f'&request[..64], &request[64..128], &request[128..192], '
+                          f'{mode}_u8, &request[192..{start}])')
+            condition = invocation if kind == "typed" else f'slice::len(&{invocation}[..]) != 0'
+            body = f'{{ if {condition} {{ stdlib::to_vec(b"Y") }} else {{ stdlib::to_vec(b"N") }} }}'
+            declarations.extend(export(f"c11_admission.{label}_{kind}", "(request: ByteSlice) -> ByteVec", body))
+    return publish_package(client.call, "c11_admission", {"bootstrap_lowering": fixture, COMPILER: imported[COMPILER],
+                           "stdlib": imported["stdlib"]},
+                           declarations)
+
+
+def check_source_admission(work, level, built, pins, selected):
+    probes = 0
+    for label, name, links, mutation in (
+        ("span", "span", ("offset", "read"), (b"offset + 4_i32", b"offset + 5_i32")),
+        ("validator", "validate", ("capacity", "span", "offset", "read"),
+         (b"left == b'i' && right == b'i'", b"left == b'i' || right == b'i'")),
+    ):
+        typed, legacy = (link_adapter(work, built["artifact"], level, built["exports"][f"c11_admission.{label}_{kind}"])
+                         for kind in ("typed", "legacy"))
+        prefix = "".join(pins[name] + sum((pins[callee][:2] for callee in links), ())).encode()
+        row = selected[name]
+        fields = field_spans(row)
+        body = row[fields[1]]
+        changed = row.replace(*mutation, 1)
+        assert changed != row and len(changed) == len(row)
+        spaced = (row[:fields[1].start - 4] + (len(body) + 2).to_bytes(4, "little") + b" \n"
+                  + body + row[fields[1].stop:])
+        # The whitespace variant is accepted by both source guards. The
+        # production prepared-catalog command still checks exact row bytes.
+        for packet, wanted in (
+            (prefix + row, b"Y"),
+            (prefix + spaced, b"Y"),
+            (prefix + changed, b"N"),
+            (corrupt_hash(prefix, 192) + row, b"N"),
+            (corrupt_hash(prefix, 128) + row, b"N"),
+            (prefix + corrupt_hash(row, fields[2].start), b"N"),
+            (prefix + row[:-1], b"N"),
+            (prefix + row + b"x", b"N"),
+        ):
+            assert kernel(typed, packet) == kernel(legacy, packet) == wanted, (label, wanted)
+            probes += 1
+    print(f"C11 typed source admission O{level}: {probes} checks against the archived Rust projector", flush=True)
+
+
 def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
@@ -464,6 +528,7 @@ def main():
                 selected = observe_functions(observer, PACKAGES / COMPILER, pins)
                 prepared = compiler_package(client, fixture, prepared_spg=True)
                 sites = source_site_probe(client, fixture)
+                admissions_probe = source_admission_probe(client, imported, fixture)
                 inputs = scope_cases()
                 raw = "".join(" ".join(map(str, case)) + "\n" for case in inputs).encode()
                 wanted = b"".join(expected_state(*case) for case in inputs)
@@ -490,6 +555,10 @@ def main():
                     command = client.call("build_package", {"snapshot_id": prepared["snapshot_id"], **settings})
                     assert not command.get("native_imports"), command
                     site_source = client.call("build_package", {"snapshot_id": sites["snapshot_id"], **settings})
+                    admissions_built = client.call("build_package", {
+                        "snapshot_id": admissions_probe["snapshot_id"], **settings,
+                    })
+                    check_source_admission(work, level, admissions_built, pins, selected)
                     graph_probe = link_adapter(work, site_source["artifact"], level, site_source["exports"][GRAPH_SITE_INTERFACE])
                     operands = check_operands(
                         work, level, built["artifact"], c, pin_bytes, selected,

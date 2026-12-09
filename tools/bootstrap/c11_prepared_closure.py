@@ -15,6 +15,18 @@ FIXTURE = Path("draft/build/server/tests/fixtures/bootstrap_lowering")
 PACKAGES = Path("draft/packages")
 DEPENDENCIES = ("bootstrap_rust_compiller", "bootstrap_spg_framing", "stdlib", "builtin", "syscalls")
 TOKEN = re.compile(r'''//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_]\w*|::|\S''', re.S)
+# These eight immutable v24 rows formed the former mixed admission/renderer
+# subtree. Report their membership even after they disappear from the graph.
+LEGACY_RUST_ROWS = {
+    "selected row dispatch": "3f6971a5",
+    "span mode": "b4baed71",
+    "validator mode": "460809f3",
+    "scalar guarded read": "085319a7",
+    "scalar offset": "e9b8e772",
+    "scalar capacity token path": "dbde2abe",
+    "byte emitter mode": "abb97c4e",
+    "launcher mode": "d5f79482",
+}
 PIN = re.compile(r'"([0-9a-f]{64})"')
 
 
@@ -88,6 +100,15 @@ def closure(roots, rows):
     return {"counts": dict(Counter(node["package"] for node in seen.values())), "rows": seen}
 
 
+def legacy_membership(rows, graph):
+    membership = {}
+    for role, prefix in LEGACY_RUST_ROWS.items():
+        pin, = (pin for pin, (package, _) in rows.items()
+                if package == "bootstrap_rust_compiller" and pin.startswith(prefix))
+        membership[role] = {"implementation": pin, "reachable": pin in graph["rows"]}
+    return membership
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, default=Path.cwd())
@@ -96,12 +117,14 @@ def main():
     graph, direct = [
         edge[0] for edge in calls(rows[root][1]["canonicalBody"]) if not isinstance(edge, str)
     ]
+    stdin = closure((root,), rows)
     print(json.dumps({
+        "legacy_rust_rows": legacy_membership(rows, stdin),
         "snapshots": snapshots,
         "roots": {"stdin": root, "prepared_graph": graph, "direct_frame": direct},
         "prepared_graph": closure((graph,), rows),
         "direct_frame": closure((direct,), rows),
-        "stdin": closure((root,), rows),
+        "stdin": stdin,
     }, indent=2, sort_keys=True))
 
 
