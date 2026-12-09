@@ -3837,6 +3837,54 @@ fn syscall_target(
     Ok((implementation.clone(), resolved))
 }
 
+#[derive(Clone, Copy)]
+enum CleanupBindingForm {
+    LegacyAssociated,
+    // The ordinary binding experiment is available only to unit tests.
+    #[cfg(test)]
+    Ordinary,
+}
+
+impl CleanupBindingForm {
+    fn select<'a>(
+        self,
+        bindings: &'a CallBindings,
+        functions: &llmlang_spg::Rows,
+        name: &str,
+        target: Target<'_>,
+    ) -> Result<(&'a InterfaceBinding, &'a str)> {
+        let associated = match self {
+            Self::LegacyAssociated => true,
+            #[cfg(test)]
+            Self::Ordinary => false,
+        };
+        let binding = bindings.interfaces.values().find_map(|catalog| catalog.get(name))
+            .filter(|binding| binding.associated == associated)
+            .ok_or_else(|| validation(format!("no selected structure cleanup {name}")))?;
+        let (_, implementation) = binding.select(target, functions)?;
+        Ok((binding, implementation))
+    }
+
+    fn matches_signature(self, signature: &Value, owning_pin: &str) -> bool {
+        use llmlang_spg::structure::{receiver_type, ReceiverMode};
+
+        let parameters = signature["parameters"].as_array().expect("parsed signature");
+        let [parameter] = parameters.as_slice() else { return false };
+        let expected = Some((owning_pin, ReceiverMode::Exclusive));
+        let matches_parameter = match self {
+            Self::LegacyAssociated => {
+                parameter["name"] == "self" && receiver_type(&parameter["type"]) == expected
+            }
+            #[cfg(test)]
+            Self::Ordinary => {
+                parameter["name"].as_str().is_some()
+                    && llmlang_spg::structure::exact_receiver_type(&parameter["type"]) == expected
+            }
+        };
+        matches_parameter && signature["result"] == "Unit" && signature.get("type_parameters").is_none()
+    }
+}
+
 fn cleanup_provider(
     package: &Package,
     bindings: &CallBindings,
@@ -3844,26 +3892,16 @@ fn cleanup_provider(
     hash: &str,
     target: Target<'_>,
 ) -> Result<String> {
-    use llmlang_spg::structure::{receiver_type, ReceiverMode};
-
     let declaration = native_record::declaration(package, hash)?;
     let owner = declaration.name.rsplit_once('.').expect("qualified record").0;
     let operation = declaration.cleanup.as_deref().expect("cleanup record");
     let name = format!("{}.{operation}", declaration.name);
-    let binding = bindings.interfaces.values().find_map(|catalog| catalog.get(&name))
-        .filter(|binding| binding.associated)
-        .ok_or_else(|| validation(format!("no selected structure cleanup {name}")))?;
-    let (_, implementation) = binding.select(target, &package.tables["functions"])?;
+    let form = CleanupBindingForm::LegacyAssociated;
+    let (binding, implementation) = form.select(bindings, &package.tables["functions"], &name, target)?;
     let row = &package.tables["functions"][implementation];
     let signature = package.function_signature(row).map_err(validation)?;
-    let parameters = signature.typed["parameters"].as_array().expect("parsed signature");
-    let valid_receiver = parameters.len() == 1
-        && parameters[0]["name"] == "self"
-        && receiver_type(&parameters[0]["type"]) == Some((hash, ReceiverMode::Exclusive));
     if owners.get(implementation).and_then(|owner| owner.as_deref()) != Some(owner)
-        || !valid_receiver
-        || signature.typed["result"] != "Unit"
-        || signature.typed.get("type_parameters").is_some()
+        || !form.matches_signature(&signature.typed, hash)
         || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
         || llmlang_spg::is_c_import(row)
         || requires_unsafe_call(&package.manifest.language_version, &signature.typed, row)
@@ -4548,6 +4586,78 @@ mod exact_layout_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ordinary_cleanup_model_selects_pinned_targets_without_method_classification() {
+        let form = CleanupBindingForm::Ordinary;
+        let name = "example.Owner.dispose";
+        let ordinary = InterfaceBinding {
+            associated: false,
+            pin: InterfacePin {
+                name: name.into(),
+                version_hash: "binding-version".into(),
+                interface_hash: "interface".into(),
+                required_contract_hash: "contract".into(),
+            },
+            version: "1".into(),
+            implementations: BTreeMap::from([
+                ("".into(), BTreeMap::from([("".into(), "portable".into())])),
+                ("x86_64".into(), BTreeMap::from([("linux".into(), "exact".into())])),
+            ]),
+        };
+        let functions = llmlang_spg::Rows::from([
+            ("portable".into(), json!({"arch": "", "os": ""})),
+            ("exact".into(), json!({"arch": "x86_64", "os": "linux"})),
+        ]);
+        let mut bindings = CallBindings::default();
+        bindings.interfaces.insert("caller".into(), std::sync::Arc::new(BTreeMap::from([
+            (name.into(), ordinary),
+        ])));
+        let (binding, implementation) = form.select(&bindings, &functions, name, LINUX_X86_64).unwrap();
+        assert_eq!(implementation, "exact");
+        assert_eq!(binding.pin.version_hash, "binding-version");
+        assert_eq!(binding.pin.required_contract_hash, "contract");
+        assert_eq!(form.select(&bindings, &functions, name, MACOS_AARCH64).unwrap().1, "portable");
+        assert!(form.select(&bindings, &functions, "other.Owner.dispose", LINUX_X86_64).is_err());
+        let legacy = CleanupBindingForm::LegacyAssociated;
+        assert!(legacy.select(&bindings, &functions, name, LINUX_X86_64).is_err());
+
+        let mut catalog = (*bindings.interfaces["caller"]).clone();
+        catalog.get_mut(name).unwrap().associated = true;
+        bindings.interfaces.insert("caller".into(), std::sync::Arc::new(catalog));
+        assert_eq!(legacy.select(&bindings, &functions, name, LINUX_X86_64).unwrap().1, "exact");
+        assert!(form.select(&bindings, &functions, name, LINUX_X86_64).is_err());
+    }
+
+    #[test]
+    fn ordinary_cleanup_model_checks_exact_exclusive_type_without_a_special_name() {
+        let signature = |name, key: &str, pin, borrow, result| {
+            json!({"parameters": [{"name": name, "type": {"borrow": borrow, "type": {(key): pin}}}],
+                   "result": result})
+        };
+        let ordinary = CleanupBindingForm::Ordinary;
+        let legacy = CleanupBindingForm::LegacyAssociated;
+        let exact = signature("owner", "type_hash", "owner-type", "exclusive", "Unit");
+        assert!(ordinary.matches_signature(&exact, "owner-type"));
+        assert!(!ordinary.matches_signature(&exact, "different-type"));
+        assert!(!legacy.matches_signature(&exact, "owner-type"));
+        assert!(!ordinary.matches_signature(
+            &signature("owner", "type_hash", "owner-type", "shared", "Unit"), "owner-type",
+        ));
+        assert!(!ordinary.matches_signature(
+            &signature("owner", "type_hash", "owner-type", "exclusive", "I64"), "owner-type",
+        ));
+        let mut extra = exact.clone();
+        extra["parameters"].as_array_mut().unwrap().push(exact["parameters"][0].clone());
+        assert!(!ordinary.matches_signature(&extra, "owner-type"));
+
+        let associated = signature("self", "struct_impl_hash", "owner-revision", "exclusive", "Unit");
+        assert!(legacy.matches_signature(&associated, "owner-revision"));
+        assert!(!ordinary.matches_signature(&associated, "owner-revision"));
+        assert!(!legacy.matches_signature(
+            &signature("owner", "struct_impl_hash", "owner-revision", "exclusive", "Unit"), "owner-revision",
+        ));
+    }
 
     #[test]
     fn explicit_exclusion_admits_only_the_proven_scalar_identity() {
