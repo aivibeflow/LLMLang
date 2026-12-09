@@ -27,6 +27,22 @@ class ColdDirectoryTests(unittest.TestCase):
         self.assertIn("--server", result.stdout)
         self.assertEqual("", result.stderr)
 
+    def test_publication_import_preserves_pinned_tools_precedence(self):
+        script = Path(__file__).with_name("v24_unified_phase.py").resolve()
+        pinned = self.root / "publisher-tools"
+        pinned.mkdir()
+        module = pinned / "bootstrap_conformance.py"
+        module.write_bytes((script.parents[1] / module.name).read_bytes())
+        code = (
+            "from v24_unified_phase import publish_step; "
+            "import bootstrap_conformance; print(bootstrap_conformance.__file__)"
+        )
+        result = subprocess.run([sys.executable, "-B", "-c", code], cwd=self.root,
+                                env=ENV | {"PYTHONPATH": f"{pinned}:{script.parent}"},
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(str(module), result.stdout.strip())
+        self.assertEqual("", result.stderr)
+
     def test_capacity_refuses_before_creating_run(self):
         output = self.root / "unstarted"
         plan = {"v24": {"cold_launch": {"directory_revision": V24_DIRECTORY}}}

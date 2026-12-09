@@ -7,7 +7,8 @@ import sys
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE.parent))
 
 from bootstrap_conformance import Run, digest, require  # noqa: E402
 from clean_live_gate import ECHO_TOOLS, UNIFIED_TOOLS, git  # noqa: E402
