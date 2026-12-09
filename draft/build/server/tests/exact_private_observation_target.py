@@ -505,6 +505,119 @@ def check_exact_parent_observation(executable, root, *, transitive=False):
             subprocess.run([probe], check=True, timeout=10)
 
 
+def check_exact_two_parent_observation(executable, root):
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    plain = {"op": "put_contract", "id": "plain", "rules": []}
+    base = record("parent", "Parent", [("balance", "I64")], attached=local("parent_rules"))
+    owner = record("owner", "TwoParents", [], [(name, local("parent_layout")) for name in ("left", "right")],
+                   attached=local("owner_rules"))
+    owner[0]["parents"] = [{"name": name, "struct_impl_hash": local("parent")} for name in ("left", "right")]
+
+    def at(parent, state="current"):
+        return {**field("balance", state), "path": [parent, "balance"]}
+
+    def body(ids, reverse=False, overlap=False):
+        left = "first.balance = 4i64;"
+        right = "second.balance = 5i64;"
+        writes = f"{right} {left}" if reverse else f"{left} {right}"
+        return f'''{{
+            let mut value = record::{PACKAGE}::TwoParents {{
+                left: record::{PACKAGE}::Parent {{ balance: 2i64 }},
+                right: record::{PACKAGE}::Parent {{ balance: 3i64 }},
+            }};
+            let first = &mut value.left;
+            let second = &mut value.{"left" if overlap else "right"};
+            {writes}
+            call("{ids["observer"]}", "{ids["plain"]}", value)
+        }}'''
+
+    with server(executable, root / "author") as client:
+        workspace = client.call("create_package", {"name": PACKAGE, "language_version": EDITION})
+        declared = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "two-parents", [
+            {"op": "set_version", "version": "1", "expected_version": None}, plain,
+            contract("parent_rules", "structure", [{"name": "self", "shape": {"fields": [
+                {"path": ["balance"], "type": "I64"},
+            ]}}], [rule("invariant", "write", binary("ge", field("balance"), ZERO))]),
+            contract("owner_rules", "structure", [{"name": "self", "shape": {"fields": [
+                {"path": [name, "balance"], "type": "I64"} for name in ("left", "right")
+            ]}}], [
+                # The right write can reach five only after the left write has also run.
+                rule("transition", "write", binary("or",
+                    binary("eq", at("right", "before"), at("right", "after")),
+                    binary("eq", at("left", "before"), {"op": "int", "value": 4}))),
+                rule("invariant", "write", binary("ge", at("right"), ZERO)),
+                rule("transition", "operation_exit", binary("eq", at("left", "after"),
+                    binary("add", at("left", "before"), {"op": "int", "value": 2}))),
+            ]),
+            *base, *owner,
+            {"op": "put_function", "id": "observer", "signature": f"(value: Structure<{PACKAGE}.TwoParents>) -> I64",
+             "canonical_body": "{ value.right.balance }", "provided_contract": local("plain"), **SCOPE},
+        ]))
+        ids = declared["identities"]
+        before = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
+        client.call("apply_change_set", apply_request(workspace["workspace_id"], declared["revision"], "overlap", [
+            plain, *factory("overlap", body(ids, overlap=True), "() -> I64"),
+        ]), succeeds=False)
+        assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]}) == before
+        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], declared["revision"], "ordered", [
+            plain, *factory("ordered", body(ids), "() -> I64"),
+            {"op": "put_export", "interface": local("ordered_api"),
+             "declaration": {"abi": TARGET["abi"], "symbol": "llmlang_c_exact_ordered_parents"}},
+        ]))
+        proof = client.call("verify_workspace", scope(authored))
+        assert proof["report"]["ok"] and not proof["failures"], proof
+        checks = proof["report"]["report"]["state_construction_checks"]
+        transitions = [row for row in checks if row.get("rule_kind") == "transition"]
+        before_state = {"left.balance": 2, "right.balance": 3}
+        midpoint = {"left.balance": 4, "right.balance": 3}
+        final_state = {"left.balance": 4, "right.balance": 5}
+        adjacent = {row["step"]: (row["before"], row["after"], row["writes"]) for row in transitions
+                    if row["check_boundary"] == "write"}
+        assert adjacent == {4: (before_state, midpoint, [["left", "balance"]]),
+                            5: (midpoint, final_state, [["right", "balance"]])}, adjacent
+        exit_check, = [row for row in transitions if row["check_boundary"] == "operation_exit"]
+        assert (exit_check["before"], exit_check["after"]) == (before_state, final_state), exit_check
+        for step, parent in ((4, "left"), (5, "right")):
+            parent_check, = [row for row in checks if row["kind"] == "structure_mutation"
+                             and row["component_path"] == [parent] and row["step"] == step]
+            assert (parent_check["type_hash"], parent_check["layout_hash"]) == (
+                ids["parent_type"], ids["parent_layout"]), parent_check
+        observation, = [row for row in checks if row["check_boundary"] == "observation" and row["component_path"] == []]
+        assert (observation["step"], observation["state"], observation["reads"]) == (
+            6, final_state, [["right", "balance"]]), observation
+        committed = client.call("commit_workspace", scope(authored))
+
+    source = root / "ordered-parents.c"
+    source.write_text("#include <assert.h>\nint main(void) { assert(llmlang_c_exact_ordered_parents() == 5); }\n")
+    with server(executable, root / "fresh") as client:
+        loaded = client.call("import_package", {"path": committed["package_path"]})
+        assert loaded["snapshot_id"] == committed["snapshot_id"], loaded
+        opened = client.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
+        reversed_edit = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"], "reversed", [
+            {"op": "set_version", "version": "2", "expected_version": "1"}, plain,
+            *factory("reversed", body(ids, reverse=True), "() -> I64"),
+        ]))
+        view = {"workspace_id": opened["workspace_id"]}
+        before = client.call("inspect_workspace", view)
+        rejected = client.call("verify_workspace", scope(reversed_edit))
+        failure, = [row for row in rejected["failures"]
+                    if row["evidence"]["implementation_hash"] == reversed_edit["identities"]["reversed"]]
+        evidence = failure["evidence"]
+        assert failure["kind"] == "state-contract-on-mutation" and evidence["step"] == 4, failure
+        assert evidence["before"] == before_state and evidence["after"] == {"left.balance": 2, "right.balance": 5}, failure
+        assert evidence["root_type_hash"] == ids["owner_type"] and evidence["writes"] == [["right", "balance"]], failure
+        failed = client.call("commit_workspace", scope(reversed_edit), succeeds=False)
+        assert failed["code"] == "VerificationFailed" and client.call("inspect_workspace", view) == before, failed
+        for level in (0, 3):
+            built = client.call("build_package", {"snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
+                                                  "artifact_kind": "c_shared", "optimize": level == 3})
+            probe = root / f"ordered-parents-O{level}"
+            subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-include", built["header"],
+                            source, built["artifact"], "-o", probe], check=True, timeout=30)
+            subprocess.run([probe], check=True, timeout=10)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server_executable", type=Path)
@@ -513,3 +626,4 @@ if __name__ == "__main__":
         check_exact_private_observation(args.server_executable.resolve(), Path(directory))
         check_exact_parent_observation(args.server_executable.resolve(), Path(directory))
         check_exact_transitive_parent_observation(args.server_executable.resolve(), Path(directory))
+        check_exact_two_parent_observation(args.server_executable.resolve(), Path(directory) / "exact-two-parents")

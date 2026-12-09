@@ -2973,7 +2973,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     from exact_managed_transfer_target import check_exact_account_invariant, check_exact_managed_transfer
     from exact_private_observation_target import (
         check_exact_parent_observation, check_exact_private_observation,
-        check_exact_transitive_parent_observation,
+        check_exact_transitive_parent_observation, check_exact_two_parent_observation,
     )
     from exact_state_contract_target import check_exact_state_contracts
     from managed_layout_migration import check_managed_layout_migration
@@ -2988,6 +2988,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
     run_timing.scenario(check_exact_private_observation, executable, Path(directory))
     run_timing.scenario(check_exact_parent_observation, executable, Path(directory))
     run_timing.scenario(check_exact_transitive_parent_observation, executable, Path(directory))
+    run_timing.scenario(check_exact_two_parent_observation, executable, Path(directory) / "exact-two-parents")
     run_timing.scenario(check_managed_layout_migration, executable, executable, Path(directory))
     run_timing.scenario(check_exact_managed_transfer, executable, Path(directory))
     run_timing.scenario(check_exact_account_invariant, executable, Path(directory))
