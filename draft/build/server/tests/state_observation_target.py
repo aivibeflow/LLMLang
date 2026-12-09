@@ -2,6 +2,7 @@
 
 import json
 import os
+from pathlib import Path
 import subprocess
 
 from mcp_e2e import apply_request, local, published_verification_runs, read_object, scope, server
@@ -169,6 +170,7 @@ def check_staged_projected_observation(executable, root):
     outer = f"Structure<{package}.Owner>"
     place = "self.left.base"
     lower, upper = ([*place.split(".")[1:], name] for name in ("lower", "upper"))
+    audit = [*place.split(".")[1:], "audit"]
     zero, one = ({"op": "int", "value": value} for value in (0, 1))
 
     def projected(path):
@@ -188,20 +190,25 @@ def check_staged_projected_observation(executable, root):
         workspace = client.call("create_package", {"name": package, "language_version": EDITION})
         base = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "declare", [
             version("1"), PLAIN, leaf_rules, owner_rules,
-            *projected_record("leaf", f"{package}.Leaf", [("lower", "I64"), ("upper", "I64")],
+            *projected_record("leaf", f"{package}.Leaf", [("lower", "I64"), ("upper", "I64"), ("audit", "I64")],
                               contract=local("leaf_rules")),
             *projected_record("branch", f"{package}.Branch", [("base", {"struct_impl_hash": local("leaf")})]),
             *projected_record("owner", f"{package}.Owner", [],
                               [{"name": "left", "struct_impl_hash": local("branch")}], local("owner_rules")),
             function("make", f"() -> {outer}", f"""{{ record::{package}::Owner {{
-                left: record::{package}::Branch {{ base: record::{package}::Leaf {{ lower: 0i64, upper: 0i64 }} }},
+                left: record::{package}::Branch {{ base: record::{package}::Leaf {{ lower: 0i64, upper: 0i64, audit: 7i64 }} }},
             }} }}"""), *bind("make"),
             function("inspect", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.upper }"), *bind("inspect"),
             function("inspect_lower", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.lower }"),
             *bind("inspect_lower"),
+            function("inspect_audit", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.audit }"),
+            *bind("inspect_audit"),
         ]))
         ids = base["identities"]
         published = client.call("commit_workspace", scope(base))
+        published_path = Path(published["package_path"])
+        published_bytes = {path.name: path.read_bytes() for path in published_path.iterdir() if path.is_file()}
+        accepted = {}
 
         def observe(callee):
             return f'call("{callee}", "{ids["plain"]}", &{place});'
@@ -214,26 +221,36 @@ def check_staged_projected_observation(executable, root):
             ("left", "branch"), ("base", "leaf"),
         )]
 
-        for kind in ("single", "good", "bad", "opaque"):
+        cases = ("single", "good", "bad", "opaque", "disjoint", "disjoint-opaque", "disjoint-invalid")
+        for kind in cases:
             branch = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
-            first, second = (lower, upper) if kind == "bad" else (upper, lower)
-            first_call = observe(ids["inspect"])
+            invalid_midpoint = kind in {"bad", "disjoint-invalid"}
+            disjoint = kind.startswith("disjoint")
+            opaque_reader = kind in {"opaque", "disjoint-opaque"}
+            first, second = (lower, upper) if invalid_midpoint else (upper, lower)
+            first_observer = "inspect_audit" if disjoint else "inspect"
+            first_call = observe(ids[first_observer])
             last_call = observe(ids["inspect_lower"])
-            if kind == "opaque":
+            if opaque_reader:
+                field_name = "audit" if disjoint else "upper"
                 opaque = client.call("apply_change_set", apply_request(
                     branch["workspace_id"], branch["revision"], "opaque-reader", [
                         PLAIN,
                         function("opaque", f"(self: {borrow(inner, 'shared')}) -> I64",
-                                 "{ let copy = self.upper; copy }"),
+                                 f"{{ let copy = self.{field_name}; copy }}"),
                     ]))
                 branch = opaque
-                last_call = observe(opaque["identities"]["opaque"])
+                opaque_call = observe(opaque["identities"]["opaque"])
+                if disjoint:
+                    first_call = opaque_call
+                else:
+                    last_call = opaque_call
 
             writes_in_order = [first, second]
             statements = [write(first), first_call, write(second)]
-            expected_observations = [(2, "inspect", upper)]
+            expected_observations = [(2, first_observer, audit if disjoint else upper)]
             expected_write_steps = [1, 3]
-            if kind != "single":
+            if kind in {"good", "bad", "opaque"}:
                 # The last two calls see the same state but have distinct source positions.
                 statements += [last_call, last_call, write(second)]
                 writes_in_order.append(second)
@@ -251,16 +268,23 @@ def check_staged_projected_observation(executable, root):
             report = verified["report"]["report"]
             checks = [item for item in report["state_mutation_checks"]
                       if item["implementation_hash"] == implementation]
-            if kind == "opaque":
-                assert report["status"] == "UNSUPPORTED" and not checks, verified
+            if invalid_midpoint or opaque_reader:
+                state_input = {"workspace_id": candidate["workspace_id"]}
+                before_refusal = client.call("inspect_workspace", state_input)
                 refused = client.call("commit_workspace", scope(candidate), succeeds=False)
                 assert refused["code"] == "VerificationFailed", refused
+                assert refused["verification"]["failures"] == verified["failures"], refused
+                assert client.call("inspect_workspace", state_input) == before_refusal
+                assert not (published_path.parent / f"2-{kind}").exists()
+
+            if opaque_reader:
+                assert report["status"] == "UNSUPPORTED" and not checks, verified
                 assert any(failure["kind"] == "unsupported-state-contract"
                            and failure["evidence"]["implementation_hash"] == implementation
                            for failure in refused["verification"]["failures"]), refused
                 continue
 
-            assert report["status"] == ("REJECTED" if kind == "bad" else "VERIFIED"), verified
+            assert report["status"] == ("REJECTED" if invalid_midpoint else "VERIFIED"), verified
             observations = [item for item in checks if item["check_boundary"] == "observation"]
             assert [item["step"] for item in observations] == [
                 step for step, _, _ in expected_observations for _ in range(3)
@@ -289,13 +313,13 @@ def check_staged_projected_observation(executable, root):
             assert len(exits) == 3 and {item["rule_kind"] for item in exits} == {"invariant", "transition"}, exits
             assert all(item["writes"] == writes_in_order and item["status"] == "VERIFIED" for item in exits), exits
 
-            if kind != "bad":
+            if not invalid_midpoint:
                 assert all(item["status"] == "VERIFIED" for item in observations), observations
                 committed = client.call("commit_workspace", scope(candidate))
-                if kind == "good":
-                    good = committed
+                if kind in {"good", "disjoint"}:
+                    accepted[kind] = committed
                     saved = {(run["obligationHash"], run["status"])
-                             for run, obligation in published_verification_runs(good["package_path"])
+                             for run, obligation in published_verification_runs(committed["package_path"])
                              if obligation["kind"] == "structure_contract_check"
                              and obligation["callerImplHash"] == implementation}
                     assert len(saved) == len(checks), saved
@@ -305,32 +329,32 @@ def check_staged_projected_observation(executable, root):
                 evidence = failure["evidence"]
                 assert failure["kind"] == "state-invariant-on-observation" and evidence in observations, failure
                 assert evidence["step"] == 2 and evidence["component_path"] == [], evidence
+                assert evidence["reads"] == [audit if disjoint else upper], evidence
                 assert evidence["contract_hash"] == ids["owner_rules"], evidence
                 assert all(item["status"] == "VERIFIED" for item in observations if item != evidence), observations
                 assert evidence["rule_hash"] == failure["contract"]["rules"][0]["rule_hash"], failure
                 assert evidence["before"] == evidence["after"] == {"left.base.lower": 1, "left.base.upper": 0}, evidence
-                refused = client.call("commit_workspace", scope(candidate), succeeds=False)
-                assert refused["code"] == "VerificationFailed", refused
-                assert refused["verification"]["failures"] == verified["failures"], refused
+        assert {path.name: path.read_bytes() for path in published_path.iterdir() if path.is_file()} == published_bytes
 
-    with server(executable, root / "staged-projected-built") as builder:
-        restored = builder.call("import_package", {"path": good["package_path"]})
-        assert restored["snapshot_id"] == good["snapshot_id"], restored
-        for optimize in (False, True):
-            output = builder.call("build_package", {
-                "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-            })
-            make, advance = (output["exports"][f"{package}.{name}"] for name in ("make", "advance"))
-            probe = root / "staged-projected-observation.rs"
-            binary_path = root / "staged-projected-observation"
-            probe.write_text(f"""fn main() {{
+    for label, committed in accepted.items():
+        with server(executable, root / f"staged-projected-{label}-built") as builder:
+            restored = builder.call("import_package", {"path": committed["package_path"]})
+            assert restored["snapshot_id"] == committed["snapshot_id"], restored
+            for optimize in (False, True):
+                output = builder.call("build_package", {
+                    "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+                })
+                make, advance = (output["exports"][f"{package}.{name}"] for name in ("make", "advance"))
+                probe = root / "staged-projected-observation.rs"
+                binary_path = root / "staged-projected-observation"
+                probe.write_text(f"""fn main() {{
     let mut owner = llmlang_native::{make}();
     assert_eq!((owner.left.base.lower, owner.left.base.upper), (0, 0));
     llmlang_native::{advance}(&mut owner);
-    assert_eq!((owner.left.base.lower, owner.left.base.upper), (1, 1));
+    assert_eq!((owner.left.base.lower, owner.left.base.upper, owner.left.base.audit), (1, 1, 7));
 }}
 """)
-            subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", probe,
-                            "--extern", f"llmlang_native={output['artifact']}", "-o", binary_path],
-                           check=True, timeout=30)
-            subprocess.run([binary_path], check=True, timeout=10)
+                subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", probe,
+                                "--extern", f"llmlang_native={output['artifact']}", "-o", binary_path],
+                               check=True, timeout=30)
+                subprocess.run([binary_path], check=True, timeout=10)

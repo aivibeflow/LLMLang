@@ -59,12 +59,15 @@ def check_unified(checkout, root, path, *, replay=False):
     host_commands = {item["name"]: item for item in receipt["host_invocations"]}
     require(len(host_commands) == len(receipt["host_invocations"]), "duplicate unified invocation")
     raw_by_route, observations = {}, {}
+    package_root = root / "v24-input"
+    package = package_root / "bootstrap_scalar"
     passes, shared = {}, None
+    common_rebuild = None
     for level, step in receipt["levels"].items():
         require(len(step["passes"]) == 2 and set(step["emitted_omissions"]) == own | SUPPORT_ROLES
                 | {f"example-{route}" for route in ROUTES}, f"{level}: missing measured pass or link omission")
         passes[level] = []
-        previous = None
+        previous, previous_rebuild = None, None
         for generation, stage in enumerate(step["passes"], 1):
             compiler = artifact(root, stage["compiler"]["path"])
             require(compiler.parent == receipt_file.parent
@@ -91,6 +94,21 @@ def check_unified(checkout, root, path, *, replay=False):
                         f"{level}: carried prepared support after warmup")
             require(stage["input_example_modules"]["producer"] == origin and stage["examples"].keys() == ROUTES.keys(),
                     f"{level}: wrong example compiler ancestry or inventory")
+            rebuild = stage["own_package_rebuild"]
+            command = f"rebuild-v24-package-{level}-{generation}"
+            require(rebuild == {"compiler": stage["compiler"], "command": command,
+                                "rust_sha256": stage["linked_rust_sha256"], "dependency_root": str(package_root)},
+                    f"{level}: package-directory proof used another stage or dependency root")
+            raw_rebuild = emission(receipt_file.parent, host_commands[command], [str(compiler), str(package)])
+            saved_rebuild = artifact(root, receipt_file.parent / f"v24-rebuilt-{level}-{generation}.rs")
+            require(raw_rebuild and raw_rebuild == saved_rebuild.read_bytes() and digest(saved_rebuild) == rebuild["rust_sha256"],
+                    f"{level}: emitted complete own-package Rust changed")
+            common_rebuild = raw_rebuild if common_rebuild is None else common_rebuild
+            require(common_rebuild == raw_rebuild, f"{level}: complete package-directory Rust differs")
+            linked = artifact(root, compiler.with_suffix(".rs")).read_bytes()
+            require(previous_rebuild is None or previous_rebuild == linked,
+                    f"{level}: second compiler did not link first compiler's actual directory output")
+            previous_rebuild = raw_rebuild
             expected_selectors = {f"{generation}-{impl[:8]}": impl for impl in own}
             requests = {item["name"]: item for item in stage["requests"]}
             require(len(requests) == len(stage["requests"]) and expected_selectors.keys() <= requests.keys()
@@ -134,11 +152,16 @@ def check_unified(checkout, root, path, *, replay=False):
                         f"{level}/{route}: program Rust or raw process parity differs")
                 current[route] = len(checked)
             require(sum(current.values()) == 41, "wrong common case count")
-            passes[level].append({"generation": generation, "compiler": stage["compiler"], "cases": current})
+            passes[level].append({"generation": generation, "compiler": stage["compiler"], "cases": current,
+                                  "own_package_rust_sha256": rebuild["rust_sha256"]})
             previous = stage
+        witness = artifact(root, Path(step["linked_witness"]["path"]))
+        require(native_artifact(witness) == step["linked_witness"]
+                and artifact(root, witness.with_suffix(".rs")).read_bytes() == previous_rebuild,
+                f"{level}: witness did not link second compiler's directory output")
     return {"scope": "adr016-v24-unified-phase-evidence", "verifier": VERIFIER,
             "receipt_sha256": digest(receipt_file), "capture_origin": expected_origin,
-            "own_package_input": "authenticated-selected-spg-frames", "observations": 164, "passes": passes}
+            "own_package_input": "authenticated-package-directory", "observations": 164, "passes": passes}
 
 
 def main():

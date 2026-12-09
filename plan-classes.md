@@ -221,6 +221,16 @@ the later observations and exit rules pass. Evidence identifies each
 call, its projection and read path, and the write positions. Unmodeled
 callees and borrowed write paths remain outside this profile.
 
+The same fixture stages the bounds while an exact shared callee reads
+`left.base.audit`, a scalar outside both the write paths and the bounds
+invariant. The upper-first write keeps the midpoint valid. Verification
+records the disjoint read path, and the committed build leaves the audit
+value intact at O0 and O3 after fresh import. An opaque callee with the
+same intended read leaves the proof unsupported. A lower-first control
+using the exact audit reader still fails the enclosing invariant at the
+observation. Both refusals preserve the existing publication. Skipping
+that observation check for a proved disjoint callback remains open.
+
 The [projected exclusive call fixture](draft/build/server/tests/state_exclusive_call_target.py)
 checks a sole exact call through mutable parent and embedded projections to
 an independently verified assignment-only operation. The call establishes the

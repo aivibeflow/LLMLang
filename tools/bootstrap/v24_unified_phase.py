@@ -3,15 +3,17 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 from unittest.mock import patch
 
-from bootstrap_conformance import Run, digest, require
-from clean_live_gate import ECHO_TOOLS, UNIFIED_TOOLS, git
-from package_suite_receipt import artifact
-from v24_unified_receipt import VERIFIER, check_unified
-
-
 HERE = Path(__file__).resolve().parent
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE.parent))
+
+from bootstrap_conformance import Run, digest, require  # noqa: E402
+from clean_live_gate import ECHO_TOOLS, UNIFIED_TOOLS, git  # noqa: E402
+from package_suite_receipt import artifact  # noqa: E402
+from v24_unified_receipt import VERIFIER, check_unified  # noqa: E402
 
 
 def source_checkout(run, checkout, label, revision):

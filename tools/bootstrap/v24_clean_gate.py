@@ -36,11 +36,28 @@ V24_PREREQUISITES = (
     "pin a package harness using only same-run emitter, exporter and provider inputs",
     "consume the same-run support preparation and retain 32714101 Pass 1 to Pass 2 support lineage",
     "link the same package-directory launcher that runs the 41 examples with the data-only ABI",
-    "run the compiler package and all 41 examples on the same measured stage executables",
+    "emit and link complete Rust from the own-package directory, then run all 41 examples on the same measured stage executables",
 )
 POLICY = {"route_gate", "spg_exporter", "row_admission", "binding_dispatch", "source_lowering"}
 PRIMITIVES = {"stdio", "sha256", "byte_vector"}
 SCOPE = "adr016-v24-fresh-package-closure"
+
+
+def host_primitives():
+    """Fingerprint the exact crypto inputs used by the pinned v24 tooling."""
+    sources = {
+        "libcrypto.so.3": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+        "libcrypto.a": "d8089260dc704bda3d3985ffb0ec250065f4554009208fc11031061ec1260614",
+        "libz.a": "7818da3ec35f602c6f3ea5b0e574a208bb3e492a247e9c2fa994ee539d3c5069",
+        "libzstd.a": "e676109feb647fc46e658d9a85849723426dead95a487733fbfed06aff4060a4",
+    }
+    directory = Path("/usr/lib/x86_64-linux-gnu")
+    verified = {}
+    for name, pin in sources.items():
+        path = (directory / name).resolve(strict=True)
+        require(path.is_file() and digest(path) == pin, f"v24 declared host crypto input differs: {name}")
+        verified[name] = {"path": str(path), "sha256": pin}
+    return verified
 
 
 def source_archive(checkout, env, base, names):
@@ -204,6 +221,23 @@ def check_support(stage, root, compiler, linked, commands, previous, preparation
     require(emitted == stage["emitted_support_sha256"], "derived support emission receipt differs")
 
 
+
+def check_rebuild_link(root, stage, rust, commands, approved_host, retired):
+    """The actual package-directory output must be independently linkable."""
+    rebuilt = stage["rebuilt"]
+    binary = artifact(root, rebuilt["path"])
+    source = artifact(root, rebuilt["rust"])
+    link = commands[stage["rebuild_link_command"]]
+    require(source.read_bytes() == rust and link["exit"] == 0
+            and link["argv"][-3:] == [str(source), "-o", str(binary)],
+            "rebuild link did not use own-package output")
+    require(native_artifact(binary)["sha256"] == rebuilt["sha256"] not in retired
+            and not binary.samefile(artifact(root, stage["compiler"]["path"])),
+            "rebuild does not identify a fresh linked compiler")
+    check_externs(link["argv"], approved_host)
+    return rebuilt
+
+
 def check_closure(report, root, inputs, approved_host, frontend=None):
     """Check the normalized result of an exact same-run harness.
 
@@ -247,7 +281,7 @@ def check_closure(report, root, inputs, approved_host, frontend=None):
     for level, passes in report["levels"].items():
         require([stage["generation"] for stage in passes] == [1, 2],
                 f"{level}: expected both v24 package generations")
-        previous_output, previous = None, None
+        previous_output, previous, prior_link = None, None, None
         for stage in passes:
             tag = f"{level}/stage-{stage['generation']}"
             expected = frontend["levels"][level][stage["generation"] - 1]
@@ -257,6 +291,9 @@ def check_closure(report, root, inputs, approved_host, frontend=None):
                     f"{tag}: package proof carried or substituted front-end policy")
             check_link_inputs(stage, approved_host)
             compiler = artifact(root, stage["compiler"]["path"])
+            if prior_link:
+                require(prior_link == stage["compiler"],
+                        f"{tag}: Stage 2 did not use the executable linked from Stage 1's own package")
             identity = compiler.stat()
             inode = identity.st_dev, identity.st_ino
             require(inode not in seen and native_artifact(compiler)["sha256"] == stage["compiler"]["sha256"]
@@ -294,6 +331,7 @@ def check_closure(report, root, inputs, approved_host, frontend=None):
             require(rebuild["executed_elf_sha256"] == stage["compiler"]["sha256"],
                     f"{tag}: package rebuild used another compiler ELF")
             previous_output = emission(root, rebuild, [str(compiler), str(package)])
+            prior_link = check_rebuild_link(root, stage, previous_output, commands, approved_host, retired)
             if package_rust is None:
                 package_rust = previous_output
             require(package_rust == previous_output, f"{tag}: complete v24 Rust differs")

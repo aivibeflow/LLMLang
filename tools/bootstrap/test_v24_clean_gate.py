@@ -48,6 +48,16 @@ class V24EvidenceTest(unittest.TestCase):
         for level in ("O0", "O3"):
             self.frontend["levels"][level] = []
             self.report["levels"][level] = [self.stage(level, generation) for generation in (1, 2)]
+            first, second = self.report["levels"][level]
+            first["rebuilt"] = second["compiler"].copy()
+            first["rebuild_link_command"] = second["link_command"]
+            witness = self.executable(f"witness-{level}")
+            witness["rust"] = str(self.write(f"witness-{level}.rs", self.linked_bytes))
+            second["rebuilt"] = witness
+            second["rebuild_link_command"] = f"link-witness-{level}"
+            self.report["commands"].append({"name": f"link-witness-{level}", "exit": 0,
+                                            "argv": ["rustc", witness["rust"], "-o", witness["path"]]})
+
 
     def write(self, name, data):
         path = self.root / name
@@ -162,7 +172,21 @@ class V24EvidenceTest(unittest.TestCase):
     def test_stage2_must_use_stage1_output(self):
         stage = self.report["levels"]["O0"][1]
         Path(stage["compiler"]["rust"]).write_bytes(self.host.read_bytes() + b"historical file")
-        with self.assertRaisesRegex(BootstrapError, "Stage 2 did not link Stage 1"):
+        with self.assertRaisesRegex(BootstrapError, "rebuild link did not use own-package output"):
+            self.check()
+
+    def test_directory_output_must_link_at_each_stage(self):
+        stage = self.report["levels"]["O0"][1]
+        link, = [item for item in self.report["commands"] if item["name"] == stage["rebuild_link_command"]]
+        link["exit"] = 1
+        with self.assertRaisesRegex(BootstrapError, "rebuild link did not use own-package output"):
+            self.check()
+
+    def test_stage_two_cannot_use_another_equivalent_elf(self):
+        first, second = self.report["levels"]["O0"]
+        wrong = self.executable("different-equivalent-compiler") | {"rust": first["rebuilt"]["rust"]}
+        second["compiler"] = wrong
+        with self.assertRaisesRegex(BootstrapError, "did not use the executable linked from Stage 1"):
             self.check()
 
     def test_policy_cannot_be_validated_by_unused_emission(self):

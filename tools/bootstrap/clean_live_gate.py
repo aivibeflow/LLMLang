@@ -2,6 +2,7 @@
 """Build and verify the pinned ADR-016 live two-pass proof from clean sources."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,11 @@ UNIFIED_TOOLS = "909da1358fddb243fc46b1fa2c90a38e8a7e6f67"
 ECHO_TOOLS = "746b32546948ec659ae2f5cbcf9746220bd291ab"
 READER_TOOLS = "d083ad2854822d63fdd47c87dd30e4514d8c1f13"
 MCP_READER = "5668d2b4c06369b74b049de9a4818281acb21871"
+V24_DIRECTORY = "048d5d6018b0c9fd9d99205ae3ac80d0005e7e06"
+V24_BWRAP_SHA256 = "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f"
+V24_DIRECTORY_FILES = (
+    "v24_own_directory.py", "v24_own_directory_io.rs", "v24_package_data_abi.patch", "v24_unified_receipt.py",
+)
 PINS = {
     "live_suite": LIVE,
     "deterministic_assembly": DETERMINISTIC,
@@ -68,12 +74,18 @@ def preflight(args):
 
     source_pins = PINS
     if getattr(args, "v24", False):
+        attached = subprocess.run([GIT, "-C", checkout, "symbolic-ref", "--quiet", "HEAD"], env=ENV,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(attached.returncode == 1, "v24 cold checkout must be detached at the exact source commit")
         from v24_clean_gate import FRONTEND, PACKAGE_REFERENCE, SOURCE, SUPPORT_REFERENCE, SUPPORT_SOURCE
         from v24_unified_receipt import VERIFIER
 
         source_pins = PINS | {"bound_v24_package": SOURCE, "v24_frontend": FRONTEND,
                               "v24_package_reference": PACKAGE_REFERENCE, "v24_support_reference": SUPPORT_REFERENCE,
-                              "v24_support_source": SUPPORT_SOURCE, "v24_unified_verifier": VERIFIER}
+                              "v24_support_source": SUPPORT_SOURCE, "v24_unified_verifier": VERIFIER,
+                              "v24_directory": V24_DIRECTORY,
+                              "v24_exporter_source": "9f524f73bcda14e70a3d94c1724b50c79bdbe511",
+                              "v24_admission_source": "e8ce710bd2a871442eaec8d2fbeb13df38b8bcad"}
     for label, revision in source_pins.items():
         command = [GIT, "-C", checkout, "cat-file", "-e", revision + "^{commit}"]
         if subprocess.run(command, env=ENV, stderr=subprocess.DEVNULL).returncode:
@@ -94,6 +106,8 @@ def preflight(args):
         "linker": args.linker, "z3": args.z3, "python": Path(sys.executable),
         **{name: Path("/usr/bin") / name for name in ("git", "cc", "ar", "as", "ld", "readelf")},
     }
+    if getattr(args, "v24", False):
+        host["bwrap"] = Path("/usr/bin/bwrap")
     tools = {}
     for name, candidate in host.items():
         path = executable(candidate)
@@ -125,19 +139,40 @@ def preflight(args):
     if getattr(args, "v24", False):
         from v24_clean_gate import (
             FRONTEND, PACKAGE_REFERENCE, PACKAGE_REFERENCE_RECEIPT, POLICY, PRIMITIVES,
-            SUPPORT_REFERENCE, SUPPORT_REFERENCE_RECEIPT, SUPPORT_SOURCE, V24_PREREQUISITES, package_inputs,
+            SUPPORT_REFERENCE, SUPPORT_REFERENCE_RECEIPT, SUPPORT_SOURCE, host_primitives, package_inputs,
         )
+        from v24_cold_capacity import snapshot
+        from v24_native_abi import HOST
 
+        require(tools["bwrap"]["sha256"] == V24_BWRAP_SHA256, "v24 isolation tool SHA-256 mismatch")
         git(checkout, "cat-file", "-t", f"{FRONTEND}:tools/bootstrap/v24_frontend_regeneration.py")
         git(checkout, "cat-file", "-t", f"{PACKAGE_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{SUPPORT_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{SUPPORT_SOURCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{VERIFIER}:tools/bootstrap/v24_examples.py")
+        directory_blobs = {}
+        for name in V24_DIRECTORY_FILES:
+            path = Path("tools/bootstrap") / name
+            blob = git(checkout, "rev-parse", f"{V24_DIRECTORY}:{path}")
+            require(git(checkout, "rev-parse", f"{head}:{path}") == blob, f"v24 directory source differs: {path}")
+            directory_blobs[str(path)] = blob
+        package = package_inputs(checkout, git, ENV)
+        abi = (json.dumps(package["abi"], indent=2, sort_keys=True) + "\n").encode()
+        host_source = git(checkout, "rev-parse", f"{head}:tools/bootstrap/v24_host_primitives.rs")
+        checked_host_source = git(checkout, "hash-object", str(HOST))
+        require(host_source == checked_host_source, "v24 host primitives differ from the detached checkout")
         plan["v24"] = {
-            "status": "preflight-only-awaiting-fresh-v24-package-harness",
-            "package": package_inputs(checkout, git, ENV),
+            "status": "pinned-directory-proof-ready-for-cold-launch",
+            "package": package,
+            "capacity": snapshot(output),
+            "native_abi": {"metadata_sha256": sha256(abi).hexdigest(),
+                           "host_source_sha256": digest(HOST)},
+            "cold_launch": {"directory_revision": V24_DIRECTORY, "directory_blobs": directory_blobs,
+                            "cargo": ["--locked", "--offline", "--jobs", "1"],
+                            "target": str(output / "target"), "attempts": 1},
             "compiler_policy": sorted(POLICY),
             "host_primitives": sorted(PRIMITIVES),
+            "host_crypto": host_primitives(),
             "frontend_phase": {"revision": FRONTEND, "entry": "tools/bootstrap/v24_fresh_frontend.py",
                                "requires": ["live-cycle.json", "live-captures", "carrier/authored.rs"]},
             "package_reference": {"revision": PACKAGE_REFERENCE, "receipt_sha256": PACKAGE_REFERENCE_RECEIPT,
@@ -149,8 +184,7 @@ def preflight(args):
                                "host_primitives": "tools/bootstrap/v24_host_primitives.rs"},
             "unified_phase": {"revision": VERIFIER, "entry": "tools/bootstrap/v24_unified_phase.py",
                               "requires": ["same-run front-end", "same-run SPG publications"],
-                              "own_package_input": "authenticated-selected-spg-frames"},
-            "pending": list(V24_PREREQUISITES),
+                              "own_package_input": "authenticated-package-directory"},
         }
     return checkout, output, plan
 
@@ -302,15 +336,50 @@ def capture_provenance(run, live, captures, carrier):
     return path
 
 
-def prove(checkout, output, plan):
-    require("v24" not in plan,
+def check_v24_launch(output, gate):
+    from v24_cold_capacity import snapshot
+
+    require(gate.get("cold_launch", {}).get("directory_revision") == V24_DIRECTORY,
             "the bound v24 gate needs a pinned fresh two-stage package and policy proof before Cargo")
+    current = snapshot(output)
+    require(current["capacity_ready"], f"v24 cold build deferred before Cargo: {json.dumps(current, sort_keys=True)}")
+    gate["launch_capacity"] = current
+
+
+def prove_v24(run, checkout, gate, server, capture_stamp):
+    from v24_cold_receipt import check_cold
+
+    output = run.output
+    frontend = checkout_sources(run, checkout, "v24-frontend-tools", gate["frontend_phase"]["revision"], ("tools",))
+    python, rustc, z3, linker = map(run.tool, ("python", "rustc", "z3", "linker"))
+    scripts = Path(__file__).resolve().parent
+    # Give the pinned frontend helpers priority while keeping the clean gate modules importable.
+    run.step("v24-fresh-frontend", python, "-B", "-c",
+             "import runpy, sys; sys.path[:0] = sys.argv[1:4]; del sys.argv[1:4]; "
+             "runpy.run_path(sys.argv.pop(1), run_name='__main__')",
+             frontend / "tools", frontend / "tools/bootstrap", scripts, scripts / "v24_fresh_frontend.py",
+             "--checkout", checkout, "--run-root", output, "--rustc", rustc, "--linker", linker,
+             "--crypto", gate["host_crypto"]["libcrypto.so.3"]["path"])
+    stdout = run.step("v24-unified-directory", python, "-B", scripts / "v24_unified_phase.py",
+                      "--checkout", checkout, "--run-root", output, "--rustc", rustc,
+                      "--linker", linker, "--server", server, "--z3", z3)
+    normalized = check_cold(checkout, output, capture_stamp, stdout, gate)
+    for artifact in gate["host_crypto"].values():
+        require(digest(Path(artifact["path"])) == artifact["sha256"], "v24 host crypto changed during the proof")
+    return normalized
+
+
+def prove(checkout, output, plan):
+    gate = plan.get("v24")
+    if gate is not None:
+        check_v24_launch(output, gate)
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))
     helper = checkout_sources(run, checkout, "reader-tools", READER_TOOLS, ("tools", str(TESTS)))
-    unified_tools = checkout_sources(run, checkout, "unified-tools", UNIFIED_TOOLS, ("tools",))
-    echo_tools = checkout_sources(run, checkout, "echo-tools", ECHO_TOOLS, ("tools",))
+    if gate is None:
+        unified_tools = checkout_sources(run, checkout, "unified-tools", UNIFIED_TOOLS, ("tools",))
+        echo_tools = checkout_sources(run, checkout, "echo-tools", ECHO_TOOLS, ("tools",))
     reader = output / "mcp-reader"
     archive = run.step("archive-mcp-reader", GIT, "-C", checkout, "archive", MCP_READER,
                        "draft/packages/bootstrap_spg_framing", TESTS / "bootstrap_spg_framing_e2e.py")
@@ -358,18 +427,26 @@ def prove(checkout, output, plan):
              cwd=live_source)
     check_live(json.loads(live.read_text(encoding="utf-8")))
     capture_stamp = capture_provenance(run, live, captures, carrier.parent / "authored.rs")
-    suite, suite_inputs, publications = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
-                                         field_reader)
+    receipts = [stdio, handoff, observer, carrier, live, capture_stamp]
+    if gate is None:
+        receipts.extend(prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier,
+                                       server, field_reader))
+    else:
+        closure = prove_v24(run, checkout, gate, server, capture_stamp)
+        receipts.extend(output / relative for relative in closure["same_run_receipts"])
     for name, tool in run.tools.items():
         require(digest(Path(tool["path"])) == tool["sha256"], f"{name} changed during the proof")
 
     evidence = {
         "scope": "adr016-pinned-clean-checkout-live-two-pass", "inputs": plan, "commands": run.commands,
         "receipts": {str(path.relative_to(output)): digest(path)
-                     for path in (stdio, handoff, observer, carrier, live, capture_stamp, suite, suite_inputs, publications)},
+                     for path in receipts},
         "artifacts": {"server_elf_sha256": digest(server), "field_reader_elf_sha256": digest(field_reader),
                       "live_receiver_rust_sha256": digest(receiver)},
     }
+    if gate is not None:
+        evidence["scope"] = closure["scope"]
+        evidence["v24_closure"] = closure
     result = output / "clean-checkout-live-cycle.json"
     temporary = result.with_suffix(".partial")
     with temporary.open("x", encoding="utf-8") as stream:
@@ -386,7 +463,7 @@ def main():
     for name in ("linker", "z3"):
         parser.add_argument(f"--{name}-sha256", required=True)
     parser.add_argument("--fetch-missing", action="store_true", help="fetch missing exact commits from origin")
-    parser.add_argument("--v24", action="store_true", help="preflight the exact bound v24 compiler closure")
+    parser.add_argument("--v24", action="store_true", help="verify the exact bound v24 compiler closure")
     parser.add_argument("--preflight-only", action="store_true", help="verify inputs without building")
     args = parser.parse_args()
     try:
