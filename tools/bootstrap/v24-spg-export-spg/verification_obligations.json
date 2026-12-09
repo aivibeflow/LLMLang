@@ -1,0 +1,4 @@
+[
+{"calleeImplHash":"5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832","callerImplHash":"007cf0386cdbe058a864468195f69ce1ac4c9fb2980da5e7ff6acfad7e1b46f0","callerRequiredContractHash":"77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f","kind":"call_compatibility","obligationHash":"67363f58b63c9dffd86463e794261cf5e38e5216b36e2b6f40ddd5b35476b040","verificationContextHash":"c08ca6e8b175badf48509a7e74bbaf52c8024c44ccb7d2e23e9b56925f0a864a"},
+{"calleeImplHash":"729888786a26312b7a48f4f9b94054d1e15eb2d20ea743e8cc5ad5351acc4ea1","callerImplHash":"007cf0386cdbe058a864468195f69ce1ac4c9fb2980da5e7ff6acfad7e1b46f0","callerRequiredContractHash":"c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c","kind":"call_compatibility","obligationHash":"b10ff16af6c057b04218e4b61928d163adbbd2a23baa4bf1a649df1f2540faa4","verificationContextHash":"27ff7f7a938c8925507cf8f49247eab58c48b4a6e02f389d6e4995eb76327902"}
+]
