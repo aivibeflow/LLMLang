@@ -550,6 +550,27 @@ including how the public interface binds to the hosted startup adapter.
 Legacy `set_entry_point` remains outside the exact operation allowlist.
 The existing System V shared library and C driver provide the supported
 path for the exact managed example while those startup rules are pending.
+
+The checked-in `main` first declares three `U64` output slots, checks
+`slice::len(args) != 3`, then zips `stdlib::iter_mut(values)` with
+`stdlib::iter(args)`. Each token is a borrowed raw byte sequence.
+The parser rejects empty tokens, bytes outside `0x30..=0x39`, `U64` overflow,
+and a zero amount before it calls the pinned transfer check. Its
+`stdlib` provider is version `0.9.41` in callable-effects edition
+`2.5.8.1.1`. The [deployment fixture](draft/build/server/tests/native_build_e2e.py)
+tries that exact dependency pin in an exact-layout workspace and
+checks refusal without a revision change. The private hosted lowering
+covers a count and guarded byte reads. It cannot admit the original
+parser's mutable slots or its dependency-backed iterator chain.
+
+The next decision is whether to admit a same-edition parser provider
+for the private exact entry. The proposed contract gives it shared byte
+views that cannot escape startup and checked decimal accumulators. Preserve leading zeros, reject the same inputs before
+any transfer, and return the three `U64` values together. Keep the
+existing CLI diagnostic and exit status for parse failure. This needs
+provider and body checking in the exact profile before the managed
+transfer can be reached from an LLMLang entry.
+
 The [managed driver command](draft/examples/0010-balance-transfer/README.md#build-a-relocatable-exact-managed-driver)
 publishes through one local MCP daemon and reimports only the binary
 package files through another. It links the existing C driver against a

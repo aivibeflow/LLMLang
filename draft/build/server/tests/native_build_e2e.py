@@ -2559,6 +2559,24 @@ def check_balance_transfer_deployment(executable, root):
         for dependency in dependencies:
             client.call("import_package", {"path": str(dependency)})
         imported = client.call("import_package", {"path": str(example)})
+        # The checked-in parser selects legacy stdlib providers for its raw-token
+        # traversal and checked arithmetic. Exact hosted admission alone cannot link them.
+        version = json.loads(originals[example]["manifest.json"])["dependencies"]["stdlib"]
+        workspace = client.call("create_package", {
+            "name": "balance-exact-parser-dependencies", "language_version": "2.5.9.1.1",
+        })
+        view = {"workspace_id": workspace["workspace_id"]}
+        before = client.call("inspect_workspace", view)
+        refusal = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], "pin-original-parser-provider", [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "pin_dependency", "name": "stdlib", "version": version, "expected_version": None},
+            ],
+        ), succeeds=False)
+        assert (refusal["code"], refusal["message"]) == (
+            "UnsupportedProfile", "dependency language version differs",
+        ), refusal
+        assert client.call("inspect_workspace", view) == before, refusal
         for level in (0, 3):
             with run_timing.step("scenario", f"0010 historical CLI O{level}"):
                 build = client.call("build_package", {"snapshot_id": imported["snapshot_id"],
