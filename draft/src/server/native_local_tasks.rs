@@ -693,6 +693,16 @@ mod __llmlang_local_tasks {
             Some(Self { queue: Arc::clone(&current.queue), task: current.task })
         }
 
+        #[cfg(all(llmlang_stackful, llmlang_heavy_policy_probe))]
+        pub(crate) fn pinned_probe_grant_generation(&self) -> Option<u64> {
+            let state = self.queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(lane.limit.get(), 1);
+            assert_eq!(state.slots.iter().filter(|slot| slot.permit.is_some()).count(), lane.live);
+            let slot = &state.slots[self.task];
+            slot.permit.map(|_| slot.generation)
+        }
+
         // The queue and slot identify a task lifetime independently of the
         // worker, dispatch generation, or user fiber-local state.
         #[inline(never)]
@@ -2876,7 +2886,7 @@ mod __llmlang_local_tasks {
         // established by the test caller. The executor binds both lifetimes to
         // the same queue before dispatching either one.
         #[cfg(all(test, llmlang_heavy_policy_probe))]
-        unsafe fn run_checked_two_pinned_with_clock<'a>(
+        pub(crate) unsafe fn run_checked_two_pinned_with_clock<'a>(
             quantum: std::num::NonZeroU64,
             clock: CpuClock,
             first: (&TaskCancel, impl FnOnce() -> Option<i64> + 'a),
@@ -4064,6 +4074,10 @@ mod __llmlang_local_tasks {
 
     #[cfg(all(llmlang_stackful, llmlang_pinned_heavy_policy))]
     pub(crate) use pinned_fiber::run_checked_pinned_pair_with_policy_i64;
+
+    #[cfg(all(test, llmlang_stackful, llmlang_heavy_policy_probe))]
+    #[allow(unused_imports)]
+    pub(crate) use pinned_fiber::run_checked_two_pinned_with_clock;
 
     #[cfg(llmlang_stackful)]
     pub use pinned_fiber::{task_fiber_cancel_current, task_fiber_wait_cancel,

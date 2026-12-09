@@ -79,9 +79,41 @@ pub(super) fn apply(
     profile: PinnedHeavyLoop<'_>,
     functions: &mut Vec<Function>,
 ) -> Result<()> {
-    let implementation = exports.get(profile.export)
-        .ok_or_else(|| validation("pinned heavy loop requires a selected provider export"))?;
-    let row = &package.tables["functions"][implementation];
+    let implementation = selected_implementation(exports, profile.export)?;
+    let (provider, heavy) = prepare_candidate(package, implementation, profile.quantum_ns().is_some(), functions)?;
+    let heavy_provider = &heavy.name;
+
+    let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
+        .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
+    let mut launch = Launch {
+        provider: &provider,
+        heavy_provider,
+        profile,
+        matches: 0,
+    };
+    launch.visit_block_mut(&mut main.item.block);
+    if launch.matches != 1 {
+        return Err(validation("pinned heavy loop requires exactly one direct cancellable pinned launch in main"));
+    }
+    // Only this launch reaches the instrumented copy. Ordinary pinned callers
+    // keep the original provider even within the experimental artifact.
+    functions.push(heavy);
+    Ok(())
+}
+
+fn selected_implementation<'a>(exports: &'a BTreeMap<String, String>, export: &str) -> Result<&'a str> {
+    exports.get(export).map(String::as_str)
+        .ok_or_else(|| validation("pinned heavy loop requires a selected provider export"))
+}
+
+fn prepare_candidate(
+    package: &Package,
+    implementation: &str,
+    rotating: bool,
+    functions: &[Function],
+) -> Result<(Ident, Function)> {
+    let row = package.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("pinned heavy loop provider has no function row"))?;
     let signature = package.function_signature(row).map_err(validation)?;
     if signature.callable_kind() != llmlang_spg::CallableKind::Suspending
         || signature.is_movable_fiber()
@@ -105,27 +137,32 @@ pub(super) fn apply(
     };
     heavy.item.sig.ident = heavy_provider.clone();
     // Certify all edges in the same copy that will be emitted before inserting any check.
-    instrument_scalar_loops(&mut heavy.item.block, profile.quantum_ns().is_some())
+    instrument_scalar_loops(&mut heavy.item.block, rotating)
         .map_err(|rejection| validation(format!(
             "unsupported pinned heavy loop shape: {}", rejection.detail(),
         )))?;
 
-    let main = functions.iter_mut().find(|function| function.name == "llmlang_main")
-        .ok_or_else(|| validation("pinned heavy loop requires a native main"))?;
-    let mut launch = Launch {
-        provider: &provider,
-        heavy_provider: &heavy_provider,
-        profile,
-        matches: 0,
-    };
-    launch.visit_block_mut(&mut main.item.block);
-    if launch.matches != 1 {
-        return Err(validation("pinned heavy loop requires exactly one direct cancellable pinned launch in main"));
+    Ok((provider, heavy))
+}
+
+// Return two distinct, independently proved continuations in experimental slot
+// order. The serial permit belongs to the test runtime. This preparation has
+// no launch rewrite or hosted build entry point.
+#[cfg(test)]
+fn prepare_experimental_pair(
+    package: &Package,
+    exports: &BTreeMap<String, String>,
+    [first, second]: [&str; 2],
+    functions: &[Function],
+) -> Result<[Function; 2]> {
+    let first = selected_implementation(exports, first)?;
+    let second = selected_implementation(exports, second)?;
+    if first == second {
+        return Err(validation("experimental pinned pair requires distinct provider implementations"));
     }
-    // Only this launch reaches the instrumented copy. Ordinary pinned callers
-    // keep the original provider even within the experimental artifact.
-    functions.push(heavy);
-    Ok(())
+    let (_, first) = prepare_candidate(package, first, true, functions)?;
+    let (_, second) = prepare_candidate(package, second, true, functions)?;
+    Ok([first, second])
 }
 
 const CHECKPOINT_STRIDE: u64 = 64;
@@ -321,6 +358,185 @@ impl VisitMut for Launch<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn experimental_pair_proves_both_exact_providers_before_returning_either() {
+        use serde_json::json;
+
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let mut exports = BTreeMap::new();
+        let mut functions = Vec::new();
+        for (export, implementation, callable_kind) in [
+            ("first", "first_id", "suspending"),
+            ("second", "second_id", "suspending"),
+            ("movable", "movable_id", "movable_suspending"),
+            ("synchronous", "synchronous_id", "sync"),
+        ] {
+            let mut typed = json!({"parameters": [], "result": "I64"});
+            if callable_kind != "sync" {
+                typed["callable_kind"] = json!(callable_kind);
+            }
+            let signature = package.stage_function_signature(&typed).unwrap();
+            package.tables.get_mut("functions").unwrap().insert(
+                implementation.into(), json!({"function_signature_hash": signature}),
+            );
+            exports.insert(export.into(), implementation.into());
+            let name = source_symbol(implementation);
+            let item = parse_quote!(fn #name() -> Option<i64> {
+                core::option::Option::Some({
+                    let mut remaining: u64 = 128u64;
+                    while remaining > 0u64 {
+                        remaining = remaining - 1u64;
+                    }
+                    19i64
+                })
+            });
+            functions.push(Function { owner: None, name, public: false, item });
+        }
+        exports.insert("alias".into(), "first_id".into());
+        exports.insert("missing_row".into(), "missing_id".into());
+        let [first, second] =
+            prepare_experimental_pair(&package, &exports, ["first", "second"], &functions).unwrap();
+        assert_ne!(first.name, second.name);
+        for (candidate, implementation) in [(&first, "first_id"), (&second, "second_id")] {
+            assert_eq!(candidate.name, format_ident!("{}_pinned_heavy", source_symbol(implementation)));
+            assert_eq!(candidate.item.sig.ident, candidate.name);
+            assert!(!candidate.public);
+            assert_eq!(candidate.item.to_token_stream().to_string().matches("checked_cpu_checkpoint").count(), 1);
+        }
+
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        execute_experimental_pair([first, second]);
+
+        for rejected in ["alias", "movable", "synchronous", "missing_row", "unknown"] {
+            assert!(prepare_experimental_pair(&package, &exports, ["first", rejected], &functions).is_err());
+        }
+        let second = functions.iter_mut().find(|function| function.name == source_symbol("second_id")).unwrap();
+        second.item.block = Box::new(parse_quote!({
+            core::option::Option::Some({
+                let mut remaining: u64 = 128u64;
+                while remaining > 0u64 {
+                    blocking_helper();
+                    remaining = remaining - 1u64;
+                }
+                19i64
+            })
+        }));
+        for pair in [["first", "second"], ["second", "first"]] {
+            assert!(prepare_experimental_pair(&package, &exports, pair, &functions).is_err());
+        }
+        assert!(functions.iter().all(|function| {
+            !function.item.to_token_stream().to_string().contains("checked_cpu_checkpoint")
+        }));
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    fn execute_experimental_pair([first, second]: [Function; 2]) {
+        use std::{env, fs, process::Command};
+
+        let directory = tempfile::tempdir().unwrap();
+        for (name, contents) in [
+            ("native_fiber_stack.rs", include_str!("../native_fiber_stack.rs")),
+            ("native_local_tasks.rs", include_str!("../native_local_tasks.rs")),
+            ("heavy_policy.rs", include_str!("../heavy_policy.rs")),
+        ] {
+            fs::write(directory.path().join(name), contents).unwrap();
+        }
+        let first_name = first.name;
+        let second_name = second.name;
+        let first_item = first.item;
+        let second_item = second.item;
+        let source = quote! {
+            mod native_fiber_stack;
+            mod heavy_policy;
+            include!("native_local_tasks.rs");
+
+            #first_item
+            #second_item
+
+            #[test]
+            fn generated_dual_pinned_pair() {
+                use __llmlang_local_tasks::{
+                    run_checked_two_pinned_with_clock, task_cancel, task_cancel_new,
+                    task_completion, task_completion_is_ready, task_fiber_cancel_current,
+                    TaskPairOutcomeI64,
+                };
+                use std::cell::Cell;
+
+                thread_local! {
+                    static CPU_NS: Cell<u64> = const { Cell::new(0) };
+                    static NEXT_CHECK_IS_DUE: Cell<bool> = const { Cell::new(false) };
+                }
+                fn clock() -> Option<u64> {
+                    if NEXT_CHECK_IS_DUE.replace(false) {
+                        CPU_NS.set(11);
+                    }
+                    Some(CPU_NS.get())
+                }
+
+                let left = task_cancel_new();
+                let right = task_cancel_new();
+                let owner = std::thread::current().id();
+                let result = unsafe {
+                    run_checked_two_pinned_with_clock(10.try_into().unwrap(), clock, (&left, || {
+                        let left_task = task_completion(&left).unwrap();
+                        assert_eq!(left_task.pinned_probe_grant_generation(), Some(1));
+                        assert_eq!(left_task.matches_current_task(), Some(true));
+                        assert_eq!(std::thread::current().id(), owner);
+
+                        // The generated backedge consumes this sample. The
+                        // wrapper itself cannot hand off the worker.
+                        NEXT_CHECK_IS_DUE.set(true);
+                        assert_eq!(#first_name(), Some(19));
+
+                        assert_eq!(left_task.pinned_probe_grant_generation(), Some(2));
+                        assert_eq!(left_task.matches_current_task(), Some(true));
+                        assert_eq!(std::thread::current().id(), owner);
+                        assert!(task_fiber_cancel_current());
+                        None
+                    }), (&right, || {
+                        let left_task = task_completion(&left).unwrap();
+                        let right_task = task_completion(&right).unwrap();
+                        assert!(!task_completion_is_ready(&left_task));
+                        assert_eq!(left_task.matches_current_task(), Some(false));
+                        assert_eq!(left_task.pinned_probe_grant_generation(), None);
+                        assert_eq!(right_task.pinned_probe_grant_generation(), Some(1));
+                        assert_eq!(right_task.matches_current_task(), Some(true));
+                        assert_eq!(std::thread::current().id(), owner);
+
+                        let result = #second_name();
+                        assert!(task_cancel(&left));
+                        result
+                    }))
+                };
+                assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(19) }));
+                for control in [&left, &right] {
+                    let task = task_completion(control).unwrap();
+                    assert!(task_completion_is_ready(&task));
+                    assert_eq!(task.pinned_probe_grant_generation(), None);
+                }
+            }
+        };
+        let input = directory.path().join("dual_pinned_probe.rs");
+        fs::write(&input, source.to_string()).unwrap();
+        let output = directory.path().join("dual-pinned-probe");
+        let rustc = env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+        for optimize in ["opt-level=0", "opt-level=3"] {
+            let compilation = Command::new(&rustc)
+                .args(["--edition=2021", "--test", "--cfg", "llmlang_stackful",
+                    "--cfg", "llmlang_heavy_policy_probe", "-C", optimize])
+                .arg(&input).arg("-o").arg(&output).output().unwrap();
+            assert!(compilation.status.success(), "{}", String::from_utf8_lossy(&compilation.stderr));
+            let run = Command::new(&output).args(["--exact", "generated_dual_pinned_pair"]).output().unwrap();
+            assert!(run.status.success(), "{}\n{}", String::from_utf8_lossy(&run.stdout),
+                String::from_utf8_lossy(&run.stderr));
+            assert!(String::from_utf8_lossy(&run.stdout).contains("1 passed"));
+        }
+    }
 
     #[test]
     fn scalar_count_up_requires_an_exclusive_bound() {
