@@ -33,6 +33,7 @@ enum AcquisitionOutcome<'a> {
 enum Binding {
     Owner(Resource),
     Loan(Resource, ReceiverMode),
+    #[cfg(test)]
     WorkerTid(Resource, worker_tid::Stage),
     Moved,
     Consumed,
@@ -56,6 +57,7 @@ enum Error {
     InvalidLoanMode,
     ConflictingLoan,
     WrongResourceKind,
+    #[cfg(test)]
     WrongWorkerCapability,
     DivergentBinding,
     MismatchedBranchScopes,
@@ -67,6 +69,7 @@ struct Checker<'a> {
     scopes: Vec<Scope<'a>>,
     // Sibling and nested branches share the allocator, never the bindings.
     next_acquisition: Rc<Cell<usize>>,
+    #[cfg(test)]
     next_worker_epoch: Rc<Cell<usize>>,
 }
 
@@ -84,7 +87,9 @@ impl<'a> Checker<'a> {
             .values()
             .flatten()
             .filter_map(|binding| match binding {
-                Some(Binding::Owner(resource) | Binding::WorkerTid(resource, _)) => Some(*resource),
+                Some(Binding::Owner(resource)) => Some(*resource),
+                #[cfg(test)]
+                Some(Binding::WorkerTid(resource, _)) => Some(*resource),
                 _ => None,
             })
             .collect::<BTreeSet<_>>();
@@ -175,7 +180,9 @@ impl<'a> Checker<'a> {
                 Ok(resource)
             }
             Binding::Loan(resource, _) => Ok(resource),
-            Binding::WorkerTid(..) | Binding::Moved | Binding::Consumed => Err(Error::Unavailable),
+            #[cfg(test)]
+            Binding::WorkerTid(..) => Err(Error::Unavailable),
+            Binding::Moved | Binding::Consumed => Err(Error::Unavailable),
         }
     }
 
@@ -207,7 +214,9 @@ impl<'a> Checker<'a> {
         match binding {
             Binding::Owner(resource) => Ok((scope, resource)),
             Binding::Loan(..) => Err(Error::LoanIsNotOwner),
-            Binding::WorkerTid(..) | Binding::Moved | Binding::Consumed => Err(Error::Unavailable),
+            #[cfg(test)]
+            Binding::WorkerTid(..) => Err(Error::Unavailable),
+            Binding::Moved | Binding::Consumed => Err(Error::Unavailable),
         }
     }
 
