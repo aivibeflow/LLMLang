@@ -149,7 +149,7 @@ fn prepare_candidate(
 // order. The serial permit belongs to the test runtime. This preparation has
 // no launch rewrite or hosted build entry point.
 #[cfg(test)]
-fn prepare_experimental_pair(
+pub(super) fn prepare_experimental_pair(
     package: &Package,
     exports: &BTreeMap<String, String>,
     [first, second]: [&str; 2],
@@ -355,6 +355,110 @@ impl VisitMut for Launch<'_> {
     }
 }
 
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+pub(crate) fn execute_experimental_pair([first, second]: [Function; 2]) {
+    use std::{env, fs, process::Command};
+
+    let directory = tempfile::tempdir().unwrap();
+    for (name, contents) in [
+        ("native_fiber_stack.rs", include_str!("../native_fiber_stack.rs")),
+        ("native_local_tasks.rs", include_str!("../native_local_tasks.rs")),
+        ("heavy_policy.rs", include_str!("../heavy_policy.rs")),
+    ] {
+        fs::write(directory.path().join(name), contents).unwrap();
+    }
+    let first_name = first.name;
+    let second_name = second.name;
+    let first_item = first.item;
+    let second_item = second.item;
+    let source = quote! {
+        mod native_fiber_stack;
+        mod heavy_policy;
+        include!("native_local_tasks.rs");
+
+        #first_item
+        #second_item
+
+        #[test]
+        fn generated_dual_pinned_pair() {
+            use __llmlang_local_tasks::{
+                run_checked_two_pinned_with_clock, task_cancel, task_cancel_new,
+                task_completion, task_completion_is_ready, task_fiber_cancel_current,
+                TaskPairOutcomeI64,
+            };
+            use std::cell::Cell;
+
+            thread_local! {
+                static CPU_NS: Cell<u64> = const { Cell::new(0) };
+                static NEXT_CHECK_IS_DUE: Cell<bool> = const { Cell::new(false) };
+            }
+            fn clock() -> Option<u64> {
+                if NEXT_CHECK_IS_DUE.replace(false) {
+                    CPU_NS.set(11);
+                }
+                Some(CPU_NS.get())
+            }
+
+            let left = task_cancel_new();
+            let right = task_cancel_new();
+            let owner = std::thread::current().id();
+            let result = unsafe {
+                run_checked_two_pinned_with_clock(10.try_into().unwrap(), clock, (&left, || {
+                    let left_task = task_completion(&left).unwrap();
+                    assert_eq!(left_task.pinned_probe_grant_generation(), Some(1));
+                    assert_eq!(left_task.matches_current_task(), Some(true));
+                    assert_eq!(std::thread::current().id(), owner);
+
+                    // The generated backedge consumes this sample. The
+                    // wrapper itself cannot hand off the worker.
+                    NEXT_CHECK_IS_DUE.set(true);
+                    assert_eq!(#first_name(), Some(19));
+
+                    assert_eq!(left_task.pinned_probe_grant_generation(), Some(2));
+                    assert_eq!(left_task.matches_current_task(), Some(true));
+                    assert_eq!(std::thread::current().id(), owner);
+                    assert!(task_fiber_cancel_current());
+                    None
+                }), (&right, || {
+                    let left_task = task_completion(&left).unwrap();
+                    let right_task = task_completion(&right).unwrap();
+                    assert!(!task_completion_is_ready(&left_task));
+                    assert_eq!(left_task.matches_current_task(), Some(false));
+                    assert_eq!(left_task.pinned_probe_grant_generation(), None);
+                    assert_eq!(right_task.pinned_probe_grant_generation(), Some(1));
+                    assert_eq!(right_task.matches_current_task(), Some(true));
+                    assert_eq!(std::thread::current().id(), owner);
+
+                    let result = #second_name();
+                    assert!(task_cancel(&left));
+                    result
+                }))
+            };
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(19) }));
+            for control in [&left, &right] {
+                let task = task_completion(control).unwrap();
+                assert!(task_completion_is_ready(&task));
+                assert_eq!(task.pinned_probe_grant_generation(), None);
+            }
+        }
+    };
+    let input = directory.path().join("dual_pinned_probe.rs");
+    fs::write(&input, source.to_string()).unwrap();
+    let output = directory.path().join("dual-pinned-probe");
+    let rustc = env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimize in ["opt-level=0", "opt-level=3"] {
+        let compilation = Command::new(&rustc)
+            .args(["--edition=2021", "--test", "--cfg", "llmlang_stackful",
+                "--cfg", "llmlang_heavy_policy_probe", "-C", optimize])
+            .arg(&input).arg("-o").arg(&output).output().unwrap();
+        assert!(compilation.status.success(), "{}", String::from_utf8_lossy(&compilation.stderr));
+        let run = Command::new(&output).args(["--exact", "generated_dual_pinned_pair"]).output().unwrap();
+        assert!(run.status.success(), "{}\n{}", String::from_utf8_lossy(&run.stdout),
+            String::from_utf8_lossy(&run.stderr));
+        assert!(String::from_utf8_lossy(&run.stdout).contains("1 passed"));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -409,9 +513,6 @@ mod tests {
             assert_eq!(candidate.item.to_token_stream().to_string().matches("checked_cpu_checkpoint").count(), 1);
         }
 
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        execute_experimental_pair([first, second]);
-
         for rejected in ["alias", "movable", "synchronous", "missing_row", "unknown"] {
             assert!(prepare_experimental_pair(&package, &exports, ["first", rejected], &functions).is_err());
         }
@@ -432,110 +533,6 @@ mod tests {
         assert!(functions.iter().all(|function| {
             !function.item.to_token_stream().to_string().contains("checked_cpu_checkpoint")
         }));
-    }
-
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    fn execute_experimental_pair([first, second]: [Function; 2]) {
-        use std::{env, fs, process::Command};
-
-        let directory = tempfile::tempdir().unwrap();
-        for (name, contents) in [
-            ("native_fiber_stack.rs", include_str!("../native_fiber_stack.rs")),
-            ("native_local_tasks.rs", include_str!("../native_local_tasks.rs")),
-            ("heavy_policy.rs", include_str!("../heavy_policy.rs")),
-        ] {
-            fs::write(directory.path().join(name), contents).unwrap();
-        }
-        let first_name = first.name;
-        let second_name = second.name;
-        let first_item = first.item;
-        let second_item = second.item;
-        let source = quote! {
-            mod native_fiber_stack;
-            mod heavy_policy;
-            include!("native_local_tasks.rs");
-
-            #first_item
-            #second_item
-
-            #[test]
-            fn generated_dual_pinned_pair() {
-                use __llmlang_local_tasks::{
-                    run_checked_two_pinned_with_clock, task_cancel, task_cancel_new,
-                    task_completion, task_completion_is_ready, task_fiber_cancel_current,
-                    TaskPairOutcomeI64,
-                };
-                use std::cell::Cell;
-
-                thread_local! {
-                    static CPU_NS: Cell<u64> = const { Cell::new(0) };
-                    static NEXT_CHECK_IS_DUE: Cell<bool> = const { Cell::new(false) };
-                }
-                fn clock() -> Option<u64> {
-                    if NEXT_CHECK_IS_DUE.replace(false) {
-                        CPU_NS.set(11);
-                    }
-                    Some(CPU_NS.get())
-                }
-
-                let left = task_cancel_new();
-                let right = task_cancel_new();
-                let owner = std::thread::current().id();
-                let result = unsafe {
-                    run_checked_two_pinned_with_clock(10.try_into().unwrap(), clock, (&left, || {
-                        let left_task = task_completion(&left).unwrap();
-                        assert_eq!(left_task.pinned_probe_grant_generation(), Some(1));
-                        assert_eq!(left_task.matches_current_task(), Some(true));
-                        assert_eq!(std::thread::current().id(), owner);
-
-                        // The generated backedge consumes this sample. The
-                        // wrapper itself cannot hand off the worker.
-                        NEXT_CHECK_IS_DUE.set(true);
-                        assert_eq!(#first_name(), Some(19));
-
-                        assert_eq!(left_task.pinned_probe_grant_generation(), Some(2));
-                        assert_eq!(left_task.matches_current_task(), Some(true));
-                        assert_eq!(std::thread::current().id(), owner);
-                        assert!(task_fiber_cancel_current());
-                        None
-                    }), (&right, || {
-                        let left_task = task_completion(&left).unwrap();
-                        let right_task = task_completion(&right).unwrap();
-                        assert!(!task_completion_is_ready(&left_task));
-                        assert_eq!(left_task.matches_current_task(), Some(false));
-                        assert_eq!(left_task.pinned_probe_grant_generation(), None);
-                        assert_eq!(right_task.pinned_probe_grant_generation(), Some(1));
-                        assert_eq!(right_task.matches_current_task(), Some(true));
-                        assert_eq!(std::thread::current().id(), owner);
-
-                        let result = #second_name();
-                        assert!(task_cancel(&left));
-                        result
-                    }))
-                };
-                assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(19) }));
-                for control in [&left, &right] {
-                    let task = task_completion(control).unwrap();
-                    assert!(task_completion_is_ready(&task));
-                    assert_eq!(task.pinned_probe_grant_generation(), None);
-                }
-            }
-        };
-        let input = directory.path().join("dual_pinned_probe.rs");
-        fs::write(&input, source.to_string()).unwrap();
-        let output = directory.path().join("dual-pinned-probe");
-        let rustc = env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-        for optimize in ["opt-level=0", "opt-level=3"] {
-            let compilation = Command::new(&rustc)
-                .args(["--edition=2021", "--test", "--cfg", "llmlang_stackful",
-                    "--cfg", "llmlang_heavy_policy_probe", "-C", optimize])
-                .arg(&input).arg("-o").arg(&output).output().unwrap();
-            assert!(compilation.status.success(), "{}", String::from_utf8_lossy(&compilation.stderr));
-            let run = Command::new(&output).args(["--exact", "generated_dual_pinned_pair"]).output().unwrap();
-            assert!(run.status.success(), "{}\n{}", String::from_utf8_lossy(&run.stdout),
-                String::from_utf8_lossy(&run.stderr));
-            assert!(String::from_utf8_lossy(&run.stdout).contains("1 passed"));
-        }
     }
 
     #[test]

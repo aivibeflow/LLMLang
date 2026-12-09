@@ -13,6 +13,14 @@ use super::{
 mod direct_await;
 mod pinned_heavy_loop;
 pub(super) use pinned_heavy_loop::{PinnedHeavyLoop, PinnedHeavyPolicy};
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+pub(super) use pinned_heavy_loop::execute_experimental_pair;
+
+#[cfg(test)]
+pub(super) struct PinnedPairProbe<'a> {
+    pub(super) entries: [(&'a str, &'a str); 2],
+    pub(super) prepared: &'a mut Option<[native_record::Function; 2]>,
+}
 
 use proc_macro2::{TokenStream, TokenTree};
 use quote::{format_ident, quote, ToTokens};
@@ -3957,6 +3965,7 @@ pub(super) fn lower(
     owners: &BTreeMap<String, Option<String>>,
     target: Target<'_>,
     pinned_heavy_loop: Option<PinnedHeavyLoop<'_>>,
+    #[cfg(test)] pinned_pair_probe: Option<PinnedPairProbe<'_>>,
 ) -> Result<Output> {
     if exports.is_empty() {
         return Err(invalid("package has no public bindings"));
@@ -4306,6 +4315,21 @@ pub(super) fn lower(
             return Err(validation("pinned heavy loop requires a Linux x86-64 executable with a pinned launch"));
         }
         pinned_heavy_loop::apply(package, exports, profile, &mut functions)?;
+    }
+    #[cfg(test)]
+    if let Some(probe) = pinned_pair_probe {
+        if target != LINUX_X86_64 || pinned_heavy_loop.is_some()
+            || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        {
+            return Err(validation("pinned pair probe requires callable-effects Linux x86-64 lowering without a hosted heavy launch"));
+        }
+        for (export, expected) in probe.entries {
+            if exports.get(export).map(String::as_str) != Some(expected) {
+                return Err(validation(format!("pinned pair probe implementation pin mismatch for {export}")));
+            }
+        }
+        let names = probe.entries.map(|(export, _)| export);
+        *probe.prepared = Some(pinned_heavy_loop::prepare_experimental_pair(package, exports, names, &functions)?);
     }
     let pinned_heavy_policy = pinned_heavy_loop.is_some_and(|profile| profile.policy.is_some());
     let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
