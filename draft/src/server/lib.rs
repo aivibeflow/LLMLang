@@ -986,7 +986,11 @@ impl Server {
         package: &mut Package,
         target: native::Target<'_>,
     ) -> Result<native::Output> {
-        Ok(self.native_output_for(program, package, target, false, RuntimeProfile::Auto, None)?.0)
+        Ok(self.native_output_for(
+            program, package, target, false, RuntimeProfile::Auto, None,
+            #[cfg(test)]
+            None,
+        )?.0)
     }
 
     fn native_output_for(
@@ -997,7 +1001,12 @@ impl Server {
         c_shared: bool,
         runtime_profile: RuntimeProfile,
         pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
+        #[cfg(test)] pinned_pair_probe: Option<native::PinnedPairProbe<'_>>,
     ) -> Result<(native::Output, Option<String>)> {
+        #[cfg(test)]
+        if pinned_pair_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
+            return Err(validation("pinned pair probe requires hosted native lowering"));
+        }
         if c_shared && runtime_profile == RuntimeProfile::Independent {
             return Err(ServerError::new(
                 "UnsupportedProfile",
@@ -1062,6 +1071,8 @@ impl Server {
             &owners,
             target,
             pinned_heavy_loop,
+            #[cfg(test)]
+            pinned_pair_probe,
         )?;
         if runtime_profile == RuntimeProfile::Independent {
             output.require_independent_runtime()?;
@@ -2475,6 +2486,8 @@ impl Server {
         let mut package = self.validate(program)?;
         let (output, header) = self.native_output_for(
             program, &mut package, target, c_shared, args.runtime_profile, pinned_heavy_loop,
+            #[cfg(test)]
+            None,
         )?;
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, &args.native_archives)?;
         let (executable, exports) = (output.executable, output.exports);
@@ -3094,6 +3107,69 @@ mod tests {
             .permissions(fs::Permissions::from_mode(0o700))
             .tempdir()
             .unwrap()
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn private_pinned_pair_probe_lowers_two_exports_from_a_fresh_import() {
+        let source = private_state_directory();
+        let mut author = Server::open(source.path()).unwrap();
+        let workspace = author.call("create_package", json!({
+            "name": "dual_pinned",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let changed = author.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "dual-pinned-source",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "first", "signature": "() -> I64 effects(suspends)",
+                 "canonical_body": "{ let mut n: U64 = 128u64; while n > 0u64 { n = n - 1u64; } 19i64 }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "second", "signature": "() -> I64 effects(suspends)",
+                 "canonical_body": "{ let mut n: U64 = 192u64; while n > 0u64 { n = n - 1u64; } 19i64 }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "first_export", "name": "dual_pinned.first",
+                 "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "second_export", "name": "dual_pinned.second",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "first_export"}, "implementation": {"local": "first"},
+                 "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "second_export"}, "implementation": {"local": "second"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": changed["revision"]});
+        let verified = author.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], true, "{verified}");
+        let published = author.call("commit_workspace", scope).unwrap();
+
+        let destination = private_state_directory();
+        let mut fresh = Server::open(destination.path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": published["package_path"]})).unwrap();
+        assert_eq!(imported["snapshot_id"], published["snapshot_id"]);
+        let snapshot = imported["snapshot_id"].as_str().unwrap();
+        let program = &fresh.state.snapshots[snapshot];
+        assert!(program.selection.binding_version.is_some());
+
+        let first = changed["identities"]["first"].as_str().unwrap();
+        let second = changed["identities"]["second"].as_str().unwrap();
+        assert_ne!(first, second);
+        let prepare = |entries| {
+            let mut package = fresh.validate(program)?;
+            let mut prepared = None;
+            fresh.native_output_for(
+                program, &mut package, native::LINUX_X86_64, false, RuntimeProfile::Auto, None,
+                Some(native::PinnedPairProbe { entries, prepared: &mut prepared }),
+            )?;
+            Ok::<_, ServerError>(prepared.expect("checked pair after native verification"))
+        };
+        let refusal = prepare([("dual_pinned.first", first), ("dual_pinned.second", first)])
+            .err().expect("stale implementation pin must refuse");
+        assert!(refusal.message.contains("implementation pin mismatch"), "{refusal}");
+        let pair = prepare([("dual_pinned.first", first), ("dual_pinned.second", second)]).unwrap();
+        native::execute_experimental_pair(pair);
     }
 
     #[test]
