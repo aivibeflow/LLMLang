@@ -125,6 +125,61 @@ def check_stdlib_write_progress(client, directory, stdlib):
         assert destination.read_bytes() == initial + b"\x00\xff", level
 
 
+def check_stdlib_read_interruption(client, directory, stdlib):
+    from c_import_target import binding, declaration, file_digest, make_archive
+    from stdlib_io_fixtures import check_interrupted_stdin
+
+    body = r"""{
+        if TEST_PACKAGE::install_signal(0i32) != 0i32 { return 8; }
+        let mut input = match stdlib::io::stdin() {
+            Ok(input) => input,
+            Err(_) => return 1,
+        };
+        let mut output = match stdlib::io::stdout() {
+            Ok(output) => output,
+            Err(_) => return 2,
+        };
+        let mut bytes = [33u8; 6];
+        match stdlib::io::read(&mut input, &mut bytes[1usize..5usize]) {
+            Err(constant::stdlib::IoError::Interrupted) => (),
+            _ => return 3,
+        }
+        if bytes[0usize] != 33u8 || bytes[1usize] != 33u8 || bytes[2usize] != 33u8
+            || bytes[3usize] != 33u8 || bytes[4usize] != 33u8 || bytes[5usize] != 33u8 {
+            return 4;
+        }
+        match stdlib::io::write_all(&mut output, b"R") {
+            Ok(()) => (),
+            Err(_) => return 5,
+        }
+        match stdlib::io::read_exact(&mut input, &mut bytes[1usize..5usize]) {
+            Ok(()) => (),
+            Err(_) => return 6,
+        }
+        if bytes[0usize] == 33u8 && bytes[1usize] == 0u8 && bytes[2usize] == 255u8
+            && bytes[3usize] == 88u8 && bytes[4usize] == 89u8 && bytes[5usize] == 33u8 {
+            0
+        } else { 7 }
+    }"""
+    signal_source = Path(__file__).with_name("fixtures") / "stdlib_io_signal.c"
+    for optimize in (False, True):
+        level = 3 if optimize else 0
+        name = f"stdlib_read_interruption_o{level}"
+        archive = make_archive(Path(directory), name, signal_source.read_text(),
+                               "-D_POSIX_C_SOURCE=200809L", f"-O{level}")
+        program = publish_package(client.call, name, {"stdlib": stdlib}, [
+            declaration("install_signal", "install_io_signal_handler", archive),
+            *binding("install_signal", target=True),
+            *export("main", "() -> ExitStatus", body.replace("TEST_PACKAGE", name)),
+            {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+        ])
+        built = client.call("build_package", {
+            "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            "native_archives": {file_digest(archive): str(archive)},
+        })
+        check_interrupted_stdin(built["artifact"])
+
+
 def check_stdlib_stdout_write_errors(client, stdlib):
     body = r"""{
         let mut output = match stdlib::io::stdout() {
@@ -2952,6 +3007,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
         run_timing.scenario(check_owned_text, client, stdlib_catalog)
         run_timing.scenario(check_source_stdlib_io, client, directory, capture, PACKAGES / "stdlib")
         run_timing.scenario(check_stdlib_write_progress, client, directory, stdlib_catalog)
+        run_timing.scenario(check_stdlib_read_interruption, client, directory, stdlib_catalog)
         run_timing.scenario(check_stdlib_stdout_write_errors, client, stdlib_catalog)
         run_timing.scenario(check_stdlib_stdout_nonblocking_progress, client, stdlib_catalog)
         if suite == "all":
