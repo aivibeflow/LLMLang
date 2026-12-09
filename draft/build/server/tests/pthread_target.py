@@ -453,6 +453,8 @@ static void check_deferred_join(bool queue_request) {{
     state.token = attempt.token;
     state.proceed = true;
     assert(pthread_cond_broadcast(&state.change) == 0);
+    while (!state.checked)
+        assert(pthread_cond_wait(&state.change, &state.lock) == 0);
     assert(pthread_mutex_unlock(&state.lock) == 0);
     /* The worker checks self-join and waits for the joiner's claim before exiting. */
     assert(pthread_barrier_init(&attempt.gate, NULL, 2) == 0);
