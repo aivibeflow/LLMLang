@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from bootstrap_scalar_e2e import PACKAGES, kernel, run_rust
+from bootstrap_scalar_e2e import COMPILER, PACKAGES, kernel, run_rust
 from bootstrap_scalar_lsc_e2e import EXAMPLES, publish_llmlang_reference
 from mcp_e2e import server, shutdown_suite_daemons
 
@@ -96,7 +96,7 @@ def main():
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
                 reader_snapshot = client.call("import_package", {"path": str(reader_package)})
                 observer = make_observer(client, reader_snapshot)
-                kernel_snapshot = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar")})
+                kernel_snapshot = client.call("import_package", {"path": str(PACKAGES / COMPILER)})
                 artifact = client.call("build_package", {
                     "snapshot_id": kernel_snapshot["snapshot_id"], "target": "linux-x86_64",
                 })["artifact"]

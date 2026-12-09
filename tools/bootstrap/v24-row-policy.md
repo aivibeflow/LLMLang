@@ -1,7 +1,7 @@
 # Regenerate the selected-row policy for the bound v24 compiler
 
 The provider admits two selected records from the frozen v24
-[compiler package](../../draft/packages/bootstrap_scalar): the x86-64
+[compiler package](https://github.com/aivibeflow/LLMLang/tree/37f892bddf5784d157f67dae25dbc2eda120424a/draft/packages/bootstrap_scalar): the x86-64
 Linux entry d96ac9d1… and the full lowerer 820eee7c…. The proof derives the
 real package and ordered dependencies from Git tree
 94f63ff4fc52da2d74bb5c09c2524a22435120d8 at
