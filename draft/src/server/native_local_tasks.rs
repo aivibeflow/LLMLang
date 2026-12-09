@@ -3629,6 +3629,9 @@ mod __llmlang_local_tasks {
             }
         }
 
+        #[cfg(all(test, llmlang_heavy_policy_probe, llmlang_heavy_clock_measure))]
+        include!("native_heavy_clock_probe.rs");
+
         #[cfg(all(test, llmlang_heavy_policy_probe))]
         fn wait_for_pinned_probe(mut predicate: impl FnMut() -> bool) {
             let deadline = Instant::now() + Duration::from_secs(5);
