@@ -15,6 +15,18 @@ def check_stdio_fixture(executable):
 
     if sys.platform == "linux":
         with TemporaryFile() as shared:
+            # This extra inheritable descriptor must survive the fixture's exec.
+            control = os.dup(shared.fileno())
+            try:
+                result = subprocess.run([executable, "--stdio-close-on-exec", str(control)],
+                                        stdin=shared, stdout=shared, stderr=shared,
+                                        pass_fds=(control,), timeout=10)
+            finally:
+                os.close(control)
+            shared.seek(0)
+            assert result.returncode == 0, (result, shared.read())
+
+        with TemporaryFile() as shared:
             shared.write(b"ABCD--")
             shared.seek(1)
             result = subprocess.run([executable, "--stdio-shared-position"], stdin=shared, stdout=shared,

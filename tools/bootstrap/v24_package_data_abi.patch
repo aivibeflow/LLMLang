@@ -1,0 +1,326 @@
+diff --git a/tools/bootstrap/v24_examples.py b/tools/bootstrap/v24_examples.py
+index 27ae3509..9309a9b4 100644
+--- a/tools/bootstrap/v24_examples.py
++++ b/tools/bootstrap/v24_examples.py
+@@ -10,10 +10,11 @@ from unittest.mock import patch
+ from bootstrap import calculator_stage_cycle as calculator, hello_stage_cycle as cycle, hello_world_fields as hello
+ from bootstrap.native_example_cases import observe_cases, read_cases
+ from bootstrap_conformance import digest, native_artifact, require
++from package_suite_receipt import artifact, checked_cases, read_contracts
++from v24_clean_gate import DEPENDENCIES, check_tree, package_inputs
++from clean_live_gate import ENV, git
+
+
+-REFERENCE = "fe284ad118c966864f2c9dd1d2dd1d52469209b10677d994396e1ac7a542892c"
+-REFERENCE_REVISION = "909da1358fddb243fc46b1fa2c90a38e8a7e6f67"
+ ECHO_REVISION = "746b32546948ec659ae2f5cbcf9746220bd291ab"
+ ECHO_TRANSPORT_SHA = "d1d031141d8077a022e465962c4f0f08d70d333a0717959e2a8253bd3cc5ff4d"
+ TRANSPORTS = {
+@@ -36,60 +37,62 @@ class Example:
+     inventory: list
+     package: Path
+     cases: list
+-    expected: list
+-    module_sha256: str
+-    rust_sha256: str
++    contracts: dict
+
+
+ def load(run, args):
+-    if args.example_suite is None:
+-        return None
+-    require(digest(args.example_suite) == REFERENCE, "wrong unified example evidence")
+-    comparison = json.loads(args.example_suite.read_bytes())
+-    require(comparison["scope"] == "captured-measured-cycle-unified-package-suite", "wrong example scope")
+-    source = run.root / "examples-source"
+-    source.mkdir()
+-    paths = [Path("draft/examples") / name for name, _ in EXAMPLES.values()]
+-    paths += [Path("draft/packages") / name for name in ("builtin", "syscalls", "stdlib")]
+-    hello.archive(args.checkout, hello.SOURCE, paths, source)
++    root = args.fresh_live.resolve(strict=True).parent
++    manifest_path = artifact(root, args.example_publications)
++    require(manifest_path == root / "package-publications/fresh-publications.json"
++            and digest(manifest_path) == args.example_publications_sha256,
++            "example publications are outside the enclosing fresh run or changed")
++    manifest = json.loads(manifest_path.read_bytes())
++    require(manifest["cycle_receipt_sha256"] == digest(args.fresh_live)
++            and manifest["publications"].keys() == EXAMPLES.keys(), "wrong same-run example publication inventory")
++    dependencies = root / "v24-input"
++    package_root = root / "examples"
++    frozen = package_inputs(args.checkout, git, ENV)
++    check_tree(dependencies, frozen["files"], "v24 package and dependency")
++    check_tree(package_root, frozen["example_files"], "shared example")
++    contracts = read_contracts(package_root)
+     examples = {}
+-    dependencies = source / "draft/packages"
+     for route, (name, count) in EXAMPLES.items():
+-        evidence = comparison["module_rows"][route]
++        evidence = manifest["publications"][route]
+         request = tuple(evidence["pins"])
+-        publication = args.example_publications / route / "portable-package"
++        publication = Path(evidence["portable_package"])
++        require(publication == root / "package-publications" / route / "portable-package",
++                f"{route}: publication is outside the same-run package directory")
++        for table in ("package.json", "functions.dump", "function_signatures.dump"):
++            artifact(root, publication / table)
+         cap = calculator.ROW_LIMIT if route == "calculator" else 16384
+         frame, _ = cycle.selected_frame(publication, raw_limit=cap)
+         impl, body, contract, signature, arch, os, signature_row, syntax = cycle.split_frame(frame)
+-        require(request[0] == f"project-{route}-module" and request[2:5] == (impl.decode(), contract.decode(), signature.decode())
+-                and request[1] == json.loads((publication / "package.json").read_bytes())["snapshot_id"]
+-                and sha256(frame).hexdigest() == evidence["sha256"] and not (arch or os)
+-                and signature == signature_row and syntax == cycle.SIGNATURE.encode(),
++        ordered = {"hello": ("builtin", "stdlib"), "echo": ("builtin", "stdlib", "syscalls"),
++                   "calculator": ("builtin", "syscalls", "stdlib")}[route]
++        expected = (f"project-{route}-module", json.loads((publication / "package.json").read_bytes())["snapshot_id"],
++                    impl.decode(), contract.decode(), signature.decode(), *(DEPENDENCIES[key] for key in ordered))
++        require(request == expected and sha256(frame).hexdigest() == evidence["row_sha256"] and not (arch or os)
++                and signature == signature_row and syntax == cycle.SIGNATURE.encode() and contract.decode() == hello.PLAIN,
+                 f"{route}: wrong authenticated projector source")
+-        package = source / "draft/examples" / name
++        package = package_root / name
+         cases = read_cases(package)
+-        first = comparison["stages"]["O0"][0]
+-        expected = first["packages"][route]["cases"]
+-        require(cases == read_cases(args.checkout / "draft/examples" / name)
+-                and len(cases) == len(expected) == count,
++        require(cases == read_cases(args.checkout / "draft/examples" / name) and len(cases) == count,
+                 f"{route}: wrong checked-in process contracts")
+-        inventory = evidence["authoritative_files"]
++        inventory = evidence["inventory"]
++        require(inventory and len({item[0] for item in inventory}) == len(inventory),
++                f"{route}: malformed package authority inventory")
+         hashes = bytearray()
+         for relative, size, pin, *_ in inventory:
+             group, filename = relative.split("/", 1)
+-            path = (package if group == "root" else dependencies / group) / filename
++            require(group in {"root", *DEPENDENCIES}, f"{route}: unexpected package authority group")
++            authority = package if group == "root" else dependencies / group
++            path = artifact(authority, authority / filename)
+             require(path.stat().st_size == size and digest(path) == pin, f"{route}: wrong package authority file")
+-            if group == "root":
+-                require((args.checkout / "draft/examples" / name / filename).read_bytes() == path.read_bytes(),
+-                        f"{route}: checked-in package differs from the frozen package")
+             hashes.extend(bytes.fromhex(pin))
+         require(sha256(hashes).hexdigest() == evidence["authority_sha256"], f"{route}: wrong package authority")
+-        module_sha, rust_sha = first["linked_modules"][route], first["packages"][route]["rust_sha256"]
+-        require(all(row["linked_modules"][route] == module_sha and row["packages"][route]["rust_sha256"] == rust_sha
+-                    and row["packages"][route]["cases"] == expected for stages in comparison["stages"].values() for row in stages), f"{route}: invalid comparison pins")
+         path = run.root / f"example-{route}.body"
+         path.write_bytes(body)
+-        examples[route] = Example(frame, path, request, inventory, package, cases, expected, module_sha, rust_sha)
++        examples[route] = Example(frame, path, request, inventory, package, cases, contracts[name])
+     echo = run.command("example-echo-transport", "/usr/bin/git", "-C", args.checkout, "show",
+                        f"{ECHO_REVISION}:tools/bootstrap/echo_stage_transport.rs").stdout
+     require(sha256(echo).hexdigest() == ECHO_TRANSPORT_SHA, "wrong pinned Echo I/O transport")
+@@ -223,6 +226,7 @@ class Suite:
+         self.examples = examples
+         self.dependencies = dependencies
+         self.controls = controls
++        self.module_rust, self.program_rust, self.observations = {}, {}, {}
+         chunks, modules, routes, sizes = [], [], [], set()
+         for route, example in examples.items():
+             chunks.append(manifest_files(route, example.inventory))
+@@ -262,8 +266,10 @@ class Suite:
+         return modules
+
+     def validate(self, modules):
+-        require(all(sha256(modules[route]).hexdigest() == item.module_sha256 for route, item in self.examples.items()),
+-                "example compiler Rust differs from pinned authored output")
++        require(modules.keys() == self.examples.keys() and all(modules.values()), "missing example compiler Rust")
++        for route, raw in modules.items():
++            require(self.module_rust.setdefault(route, raw) == raw,
++                    f"{route}: example compiler Rust differs across measured passes")
+
+     def measure(self, run, args, transport, compiler, level, count, link):
+         linked = native_artifact(compiler)
+@@ -286,13 +292,14 @@ class Suite:
+         for route, example in self.examples.items():
+             with patch.dict(run.environment, LLMLANG_BOOTSTRAP_DEPENDENCIES=str(self.dependencies)):
+                 result = run.command(f"emit-example-{route}-{suffix}", compiler, example.package)
+-            require(not result.stderr and sha256(result.stdout).hexdigest() == example.rust_sha256
++            require(not result.stderr and result.stdout and self.program_rust.setdefault(route, result.stdout) == result.stdout
+                     and native_artifact(compiler) == linked, f"{route}: package output or compiler identity changed")
+             program, _ = link(run, args, level, f"example-{route}-{count}", result.stdout)
+             observed = observe_cases(program, example.cases, run.root)
+-            require(observed == example.expected, f"{route}: process case differs from reference")
+-            evidence[route] = {"compiler": linked, "rust_sha256": example.rust_sha256, "cases": observed,
+-                               "emitted_module_sha256": example.module_sha256,
++            checked = checked_cases(observed, example.contracts, route)
++            require(self.observations.setdefault(route, checked) == checked, f"{route}: raw process behavior differs")
++            evidence[route] = {"compiler": linked, "rust_sha256": sha256(result.stdout).hexdigest(), "cases": observed,
++                               "emitted_module_sha256": sha256(emitted[route]).hexdigest(),
+                                "module_frame_sha256": sha256(example.frame).hexdigest(), "module_request": example.request}
+         require(sum(len(value["cases"]) for value in evidence.values()) == 41, "example case inventories are incomplete")
+         return emitted, evidence
+diff --git a/tools/bootstrap/v24_link_row_policy.py b/tools/bootstrap/v24_link_row_policy.py
+index 43c85514..f92d0bf8 100644
+--- a/tools/bootstrap/v24_link_row_policy.py
++++ b/tools/bootstrap/v24_link_row_policy.py
+@@ -12,6 +12,7 @@ from bootstrap import v24_examples as examples
+ from bootstrap import v24_support_source as support_source
+ from bootstrap.native_source_seam import IsolatedTransport
+ from bootstrap_conformance import BootstrapError, Run, TARGET, digest, executable, native_artifact, require
++from v24_native_abi import support_abi
+
+
+ FRONTEND_REV = "64c6c91cea391ee4a5ca3fa612b704c5e0311213"
+@@ -193,11 +194,11 @@ def emit_source(transport, compiler, label, source, selector, symbol):
+     return result
+
+
+-def support_manifest(run, sources, rows, rewriter):
++def support_manifest(run, sources, rows, rewriter, abi):
+     inputs = {
+         "scanner": {
+             "source": prior.SOURCE, "implementation": stage.REWRITER,
+-            "frame_sha256": rewriter["frame_sha256"], "abi_headers_oracle_sha256": prior.BASE_RUST,
++            "frame_sha256": rewriter["frame_sha256"], "abi_headers_sha256": abi["scanner_headers_sha256"],
+         },
+         "full-lexer": {
+             "lexer_source": LOWER_REV, "implementation": prior.FULL_LOWERER,
+@@ -298,7 +299,11 @@ def fresh_rewriter(run, args, level, frontend):
+
+
+ def verify(args):
++    require(args.output.resolve().is_relative_to(args.fresh_live.resolve(strict=True).parent),
++            "unified package outputs must belong to the enclosing run")
+     sources = support_source.load(args.checkout)
++    host_primitives, abi = support_abi(args.checkout, args.fresh_live, args.frontend, sources["scanner"],
++                                      replay=args.abi_replay)
+     run = Run(args.output.resolve(), args.output.resolve())
+     hashes = args.checkout / support_source.SOURCE_PATH / "package-rust-pins.json"
+     stage.pins_match(hashes, BASELINE_HASHES, "prior package Rust comparison hashes")
+@@ -322,35 +327,16 @@ def verify(args):
+     stage.pins_match(HOST_CRYPTO, CRYPTO_PIN, "host SHA-256 archive")
+     for dependency, pin in COMPRESSION_PINS.items():
+         stage.pins_match(HOST_CRYPTO.with_name(f"lib{dependency}.a"), pin, "host crypto dependency")
+-    if args.fresh_live:
+-        args.stage0 = executable(args.stage0)
+-        z3 = executable(args.z3)
+-        stage.pins_match(args.stage0, prior.PINS["stage0"], "bound Stage 0 producer")
+-        stage.pins_match(z3, prior.PINS["z3"], "Stage 0 solver")
+-        run.environment.update(RUSTC=str(args.rustc), Z3=str(z3))
+-        oracle_path = prior.stage0_entry(run, args, args.bundle)
+-        proof = None
+-    else:
+-        oracle_path = args.oracle
+-        stage.pins_match(oracle_path, prior.BASE_RUST, "bound Stage 0 ABI oracle")
+-        policy_receipt = args.policy / "v24-row-policy.json"
+-        stage.pins_match(policy_receipt, args.policy_sha256, "published policy proof")
+-        proof = json.loads(policy_receipt.read_bytes())
+-    oracle = oracle_path.read_bytes()
+     indexed, rewriter_row = index_rows(run, args, rows, initial_exporter)
+     preparation_exports = initial_exporter.commands.copy()
+-    support_inputs = support_manifest(run, sources, rows, rewriter_row)
++    support_inputs = support_manifest(run, sources, rows, rewriter_row, abi)
+     support_data = support_descriptor(support_inputs)
+-    spans = [closure.named_span(oracle, row["symbol"]) for row in rows.values()]
+-    main_span = closure.named_span(oracle, "main")
+-    for start, _, end in sorted([main_span, *spans], reverse=True):
+-        oracle = oracle[:start] + oracle[end:]
+     main = MAIN
+     if suite:
+         marker = b'    if args.first().is_some_and'
+         require(main.count(marker) == 1, "unexpected v24 transport entry")
+         main = main.replace(marker, examples.MAIN_PREFIX + marker)
+-    host = (oracle + main + BYTE_ABI + support_data + SHA_TRANSPORT
++    host = (host_primitives + main + BYTE_ABI + support_data + SHA_TRANSPORT
+             + b"\nuse self::llmlang_source_" + entry.FIELD_END.encode() + b" as field_end;\n")
+
+     results, parity = {}, None
+@@ -372,18 +358,12 @@ def verify(args):
+     require(len(fixtures) == 27, "unexpected runtime fixture count")
+     argv_for = lambda row: stage.projection(row, stage.PACKAGE_OPERATION)
+     for level in stage.OPT_LEVELS:
+-        if args.fresh_live:
+-            rewriter, warmup = fresh_rewriter(run, args, level, frontend_proof)
+-        else:
+-            rewriter = executable(args.policy / f"rewriter-{level}")
+-            stage.pins_match(rewriter, proof["levels"][level]["rewriter_elf_sha256"], "captured authored rewriter")
+-            warmup = {"kind": "archived-authored-preparation"}
++        rewriter, warmup = fresh_rewriter(run, args, level, frontend_proof)
+         prep = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, rewriter)
+         scanner = emit_source(prep, rewriter, "regenerate-scanner", support_inputs["scanner"]["path"],
+                               entry.REWRITER_SIGNATURE, "lower_authenticated_source")
+         warmup["rewriter_elf_sha256"] = digest(rewriter)
+-        if args.fresh_live:
+-            rewriter.unlink()
++        rewriter.unlink()
+         emitter, _ = link(run, args, level, "scanner", prior.REWRITER_WRAPPER + scanner)
+         tools = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, emitter)
+         support = {"scanner": scanner}
+@@ -391,9 +371,8 @@ def verify(args):
+             module = support_inputs[role]
+             support[role] = emit_source(tools, emitter, f"prepare-{role}", module["path"],
+                                         module["selector"], module["symbol"])
+-        # Prepare every active definition from authored emitters, using the
+-        # pinned oracle for ABI headers only. The two measured commands below
+-        # replace their emitted definitions in this prepared compiler.
++        # Prepare every active definition from authored emitters. The measured
++        # passes replace their emitted definitions in this prepared compiler.
+         modules = {}
+         for impl, row in rows.items():
+             if impl == prior.FULL_LOWERER:
+@@ -422,9 +401,8 @@ fn main() {
+         prepared_support = support.copy()
+         example_modules = suite.prepare(tools, emitter, emit_source) if suite else {}
+         support_origin = {**warmup, "scanner_preparation_elf_sha256": digest(emitter)}
+-        if args.fresh_live:
+-            emitter.unlink()
+-            lower_elf.unlink()
++        emitter.unlink()
++        lower_elf.unlink()
+         active = join_compiler(host, rows, modules, support)
+         if suite:
+             active += suite.assemble(example_modules)
+@@ -536,18 +514,17 @@ fn main() {
+                           "runtime": isolated.commands, "preparation_calls": prep.commands + tools.commands + full_tools.commands}
+     receipt = run.root / "v24-complete-package.json"
+     receipt.write_text(json.dumps({
+-        "scope": "adr016-v24-complete-package-with-measured-support",
++        "scope": "adr016-v24-data-abi-with-fresh-examples",
+         "baseline_receipt_sha256": BASELINE_RECEIPT if args.baseline else None,
+-        "example_inputs": {"reference_revision": examples.REFERENCE_REVISION, "comparison_sha256": examples.REFERENCE,
+-                           "source_package_publications": "recorded-canonical-spg",
+-                           "program_comparison": "pinned-unified-authored-suite", "native_replayed": False}
+-                          if suite else None,
++        "example_inputs": {"publications_sha256": args.example_publications_sha256,
++                           "source_package_publications": "same-run-canonical-spg",
++                           "program_comparison": "checked-in-contracts-and-measured-parity", "native_replayed": False},
+         "package_rust_comparison_sha256": BASELINE_HASHES,
+         "support_sources": {role: {key: value for key, value in module.items() if key != "path"}
+                             for role, module in support_inputs.items()},
+         "support_descriptor_sha256": entry.checksum(support_data),
+-        "abi_oracle_sha256": prior.BASE_RUST,
+-        "policy_revision": POLICY_REV, "policy_receipt_sha256": args.policy_sha256, "native_lowerer_revision": LOWER_REV,
++        "native_abi": abi,
++        "native_lowerer_revision": LOWER_REV,
+                 "source": prior.SOURCE, "snapshot": prior.SNAPSHOT, "bindings": bindings, "measured_modules": sorted(rows),
+         "frontend": {"origin": "emitted-by-matching-published-measured-producer",
+                      "revision": FRONTEND_REV, "proof_sha256": args.frontend_sha256,
+@@ -565,19 +542,14 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     for name in ("checkout", "bundle", "frontend", "output", "rustc", "linker"):
+         parser.add_argument(f"--{name}", type=Path, required=True)
+-    for name in ("policy", "oracle", "baseline", "fresh-live", "stage0", "z3", "example-suite", "example-publications"):
+-        parser.add_argument(f"--{name}", type=Path)
++    parser.add_argument("--baseline", type=Path)
++    parser.add_argument("--fresh-live", type=Path, required=True)
++    parser.add_argument("--abi-replay", action="store_true", help="diagnostic replay, ineligible for cold success")
++    parser.add_argument("--example-publications", type=Path, required=True)
++    parser.add_argument("--example-publications-sha256", required=True)
+     parser.add_argument("--bwrap", type=Path, default=Path("/usr/bin/bwrap"))
+-    parser.add_argument("--policy-sha256")
+     parser.add_argument("--frontend-sha256", required=True)
+     args = parser.parse_args()
+-    if bool(args.example_suite) != bool(args.example_publications):
+-        parser.error("--example-suite and --example-publications must be supplied together")
+-    if args.fresh_live:
+-        if not all((args.stage0, args.z3)) or any((args.oracle, args.policy, args.policy_sha256)):
+-            parser.error("--fresh-live requires --stage0 and --z3 and forbids --oracle, --policy and --policy-sha256")
+-    elif args.stage0 or args.z3 or not all((args.oracle, args.policy, args.policy_sha256)):
+-        parser.error("provide --fresh-live, --stage0 and --z3, or --oracle, --policy and --policy-sha256")
+     try:
+         print(verify(args))
+     except (BootstrapError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
