@@ -52,21 +52,21 @@ fn managed_files(directory: &Path, deep: bool, files: &mut BTreeSet<PathBuf>) ->
     for entry in directory.read_dir()? {
         let entry = entry?;
         let path = entry.path();
-        if deep && entry.file_type()?.is_dir() {
+        let kind = entry.file_type()?;
+        if deep && kind.is_dir() {
             managed_files(&path, true, files)?;
-        } else if path.is_file()
-            && matches!(
-                path.extension().and_then(|ext| ext.to_str()),
-                Some("dll" | "json" | "so")
-            )
+        } else if matches!(path.extension().and_then(|ext| ext.to_str()), Some("dll" | "json" | "so"))
+            && (kind.is_file() || path.is_file())
         {
+            // Regular entries still have their identities checked when hashed.
+            // Follow file symlinks as before, without recursing through directory links.
             files.insert(path);
         }
     }
     Ok(())
 }
 
-fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
+fn toolchain_files(boogie: &Path, z3: &Path) -> super::Result<BTreeSet<PathBuf>> {
     let mut files = BTreeSet::from([boogie.to_owned(), z3.to_owned()]);
     if let Some(directory) = boogie.parent() {
         let store = directory.join(".store").join("boogie");
@@ -110,14 +110,25 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
             ));
         }
     }
-    let solver = super::z3_solver::Solver::spawn()?;
+    Ok(files)
+}
+
+fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
+    let files = run_timing::measure("backend-detail", "discover Boogie and .NET files", || {
+        toolchain_files(boogie, z3)
+    })?;
+    let solver = run_timing::measure("backend-detail", "fingerprint Boogie's loaded Z3", || {
+        super::z3_solver::Solver::spawn()
+    })?;
     let solver = solver.fingerprint.as_ref().ok_or_else(|| {
         super::ServerError::new("ToolError", "cannot fingerprint Boogie's Z3 toolchain")
     })?;
-    let files = files
-        .into_iter()
-        .map(|path| Ok((path.to_string_lossy().into_owned(), tracked_file_digest(&path)?)))
-        .collect::<super::Result<BTreeMap<_, _>>>()?;
+    let files = run_timing::measure("backend-detail", "digest Boogie and .NET files", || {
+        files
+            .into_iter()
+            .map(|path| Ok((path.to_string_lossy().into_owned(), tracked_file_digest(&path)?)))
+            .collect::<super::Result<BTreeMap<_, _>>>()
+    })?;
     Ok(json!([tools, files, solver]))
 }
 
@@ -478,4 +489,57 @@ pub(super) fn verify(
     }
     report["checks"] = json!(checks);
     Ok(verdict(report, status, &boogie_report::diagnostic(&output)))
+}
+
+#[cfg(test)]
+mod toolchain_inventory_tests {
+    use super::*;
+
+    #[test]
+    fn managed_files_preserve_symlink_rules_and_rediscover_added_inputs() {
+        use std::fs;
+        use std::os::unix::fs::symlink;
+
+        let root = tempfile::tempdir().unwrap();
+        let directory = root.path();
+        fs::create_dir(directory.join("nested.dll")).unwrap();
+        fs::write(directory.join("nested.dll/runtime.so"), b"runtime").unwrap();
+        fs::write(directory.join("managed.dll"), b"old").unwrap();
+        fs::write(directory.join("ignored.txt"), b"ignored").unwrap();
+        symlink("nested.dll", directory.join("dir_link.dll")).unwrap();
+        symlink("managed.dll", directory.join("alias.dll")).unwrap();
+        symlink("missing.dll", directory.join("dangling.dll")).unwrap();
+
+        let mut shallow = BTreeSet::new();
+        managed_files(directory, false, &mut shallow).unwrap();
+        assert_eq!(shallow, BTreeSet::from([
+            directory.join("alias.dll"), directory.join("managed.dll"),
+        ]));
+
+        let inventory = || {
+            let mut files = BTreeSet::new();
+            managed_files(directory, true, &mut files).unwrap();
+            files.into_iter().map(|path| {
+                let digest = tracked_file_digest(&path).unwrap();
+                (path, digest)
+            }).collect::<BTreeMap<_, _>>()
+        };
+        let old = inventory();
+        assert_eq!(old.keys().cloned().collect::<BTreeSet<_>>(), BTreeSet::from([
+            directory.join("alias.dll"),
+            directory.join("managed.dll"),
+            directory.join("nested.dll/runtime.so"),
+        ]));
+        assert_eq!(inventory(), old);
+
+        fs::write(directory.join("nested.dll/added.json"), b"{}").unwrap();
+        let added = inventory();
+        assert_eq!(added.len(), old.len() + 1);
+        assert!(added.contains_key(&directory.join("nested.dll/added.json")));
+        fs::write(directory.join("replacement"), b"new").unwrap();
+        fs::rename(directory.join("replacement"), directory.join("managed.dll")).unwrap();
+        let changed = inventory();
+        assert_ne!(changed[&directory.join("managed.dll")], old[&directory.join("managed.dll")]);
+        assert_eq!(changed[&directory.join("alias.dll")], changed[&directory.join("managed.dll")]);
+    }
 }
