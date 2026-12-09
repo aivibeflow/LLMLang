@@ -21,7 +21,8 @@ class RequiredCIScopeTests(unittest.TestCase):
         self.git("config", "user.name", "CI tester")
         self.git("config", "user.email", "ci@example.invalid")
         for path in (ADR, "draft/RFC.md", "draft/ARCHITECTURE-DECISIONS.md",
-                     "plan-threads.md", "package/functions.json",
+                     "plan-bootstrap.md", "plan-threads.md", "plan-unlisted.md",
+                     "package/functions.json",
                      "research/fixture.md", "draft/research/existing.md", ".github/workflows/ci-required.yml",
                      "tools/required_ci_scope.py", "tools/check_markdown_text.py"):
             self.write(path, "base\n")
@@ -59,6 +60,28 @@ class RequiredCIScopeTests(unittest.TestCase):
             self.write(path, "new text\n")
         head = self.merge()
         self.assertEqual(classify(self.repo, "pull_request", self.base, head), "docs")
+
+    def test_existing_bootstrap_plan_edit_uses_docs_ci(self):
+        self.write("plan-bootstrap.md", "updated bootstrap plan\n")
+        self.assertEqual(classify(self.repo, "pull_request", self.base, self.merge()), "docs")
+
+    def test_bootstrap_plan_mixed_with_rust_requires_full_ci(self):
+        self.write("plan-bootstrap.md", "updated bootstrap plan\n")
+        self.write("draft/src/server/bootstrap.rs", "fn main() {}\n")
+        self.assert_full()
+
+    def test_unlisted_root_plan_edit_requires_full_ci(self):
+        self.write("plan-unlisted.md", "updated plan\n")
+        self.assert_full()
+
+    def test_allowlisted_root_plan_addition_requires_full_ci(self):
+        self.write("plan-libc.md", "new plan\n")
+        self.assert_full()
+
+    def test_bootstrap_plan_mixed_with_workflow_requires_full_ci(self):
+        self.write("plan-bootstrap.md", "updated bootstrap plan\n")
+        self.write(".github/workflows/ci-required.yml", "changed\n")
+        self.assert_full()
 
     def test_real_shallow_merge_checkout(self):
         self.write(ADR, "new text\n")
