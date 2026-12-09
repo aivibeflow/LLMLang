@@ -3244,11 +3244,19 @@ mod tests {
 
         let author_state = private_state_directory();
         let mut author = Server::open(author_state.path()).unwrap();
-        let (builtin, _) = publish(&mut author, "builtin", function(
-            "builtin", "task_local_with_key_i64", "task_local_with_key_i64",
-            "(key: I64, callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
-            "{ builtin__task_local_with_key_i64(key, callback) }",
-        ).into());
+        let mut primitives = Vec::new();
+        for (name, signature, body) in [
+            ("task_local_with_key_i64",
+             "(key: I64, callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+             "{ builtin__task_local_with_key_i64(key, callback) }"),
+            ("task_cancel_new", "() -> TaskCancel", "{ builtin__task_cancel_new() }"),
+            ("task_run_cancellable_fiber_pair_i64",
+             "(first_control: TaskCancelRef, first: FiberEntryI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>",
+             "{ builtin__task_run_cancellable_fiber_pair_i64(first_control, first, second_control, second) }"),
+        ] {
+            primitives.extend(function("builtin", name, name, signature, body));
+        }
+        let (builtin, _) = publish(&mut author, "builtin", primitives);
         let mut members = vec![
             json!({"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
                 "expected_version": null}),
@@ -3270,6 +3278,16 @@ mod tests {
             }) != Ok(41i64) { return -1i64; }
                let owner = record::pinned_frame::Owner { restore: 7i64 };
                pinned_frame::countdown() }"));
+        members.extend(function("pinned_frame", "peer", "peer", "async () -> I64", "{ 11i64 }"));
+        members.extend(function("pinned_frame", "main", "main", "() -> ExitStatus", "{
+            let first = builtin::task_cancel_new();
+            let second = builtin::task_cancel_new();
+            match builtin::task_run_cancellable_fiber_pair_i64(
+                &first, || pinned_frame::wrapped(), &second, pinned_frame::peer()) {
+                Some(pair) if pair.first == Some(19i64) && pair.second == Some(11i64) => 0,
+                _ => 1,
+            }
+        }"));
         let (snapshot, pins) = publish(&mut author, "pinned_frame", members);
 
         let fresh_state = private_state_directory();
@@ -3288,7 +3306,7 @@ mod tests {
                 Some(native::PinnedProbe::Lifecycle(native::LifecycleProbe {
                     wrapper: ("pinned_frame.wrapped", pin("wrapped")),
                     scalar: ("pinned_frame.countdown", scalar),
-                    owner, dispose, key, prepared: &mut prepared,
+                    owner, dispose, key, quantum: 10.try_into().unwrap(), prepared: &mut prepared,
                 })),
             );
             if result.is_err() {
@@ -3307,7 +3325,32 @@ mod tests {
             let error = prepare(scalar, owner, dispose, key).err().expect("mismatched pins must refuse");
             assert!(error.message.contains(diagnostic), "{error}");
         }
-        prepare(scalar, owner, dispose, slot).unwrap().run();
+        // Use the ordinary build selector's exact export name and bounded
+        // policy. The private request derives every other pin from lowering.
+        let select = |export, policy| {
+            let quantum = (policy != native::PinnedHeavyPolicy::Fifo).then_some(100_000);
+            let profile = native::PinnedHeavyLoop::new(export, quantum, Some(policy))?;
+            let mut package = fresh.validate(program)?;
+            let mut prepared = None;
+            let result = fresh.native_output_for(
+                program, &mut package, native::LINUX_X86_64, false, RuntimeProfile::Auto, None,
+                Some(native::PinnedProbe::SelectedLifecycle { profile, prepared: &mut prepared }),
+            );
+            if result.is_err() {
+                assert!(prepared.is_none(), "refused selection returned a private executable");
+            }
+            result?;
+            Ok::<_, ServerError>(prepared.expect("verified selected lifecycle"))
+        };
+        for (export, policy, diagnostic) in [
+            ("pinned_frame.wrapped", native::PinnedHeavyPolicy::Uniform, "distinct scalar and wrapper"),
+            ("pinned_frame.unselected", native::PinnedHeavyPolicy::Uniform, "requires a selected provider export"),
+            ("pinned_frame.countdown", native::PinnedHeavyPolicy::Fifo, "only the one-worker uniform policy"),
+        ] {
+            let error = select(export, policy).err().expect("ineligible selection must refuse");
+            assert!(error.message.contains(diagnostic), "{error}");
+        }
+        select("pinned_frame.countdown", native::PinnedHeavyPolicy::Uniform).unwrap().run();
     }
 
     #[test]

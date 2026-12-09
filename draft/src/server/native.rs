@@ -26,6 +26,10 @@ pub(super) use pinned_heavy_loop::{LifecycleProbe, ProvedLifecycle};
 pub(super) enum PinnedProbe<'a> {
     Pair(PinnedPairProbe<'a>),
     Lifecycle(LifecycleProbe<'a>),
+    SelectedLifecycle {
+        profile: PinnedHeavyLoop<'a>,
+        prepared: &'a mut Option<pinned_heavy_loop::CheckedLifecycle>,
+    },
 }
 
 #[cfg(test)]
@@ -4306,17 +4310,18 @@ pub(super) fn lower(
         pinned_heavy_loop::apply(package, exports, profile, &mut functions)?;
     }
     #[cfg(test)]
-    let lifecycle_probe = if let Some(probe) = pinned_probe {
+    let (lifecycle_probe, selected_lifecycle) = if let Some(probe) = pinned_probe {
         if target != LINUX_X86_64 || pinned_heavy_loop.is_some()
             || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         {
             return Err(validation("pinned probe requires callable-effects Linux x86-64 lowering without a hosted heavy launch"));
         }
         let entries = match &probe {
-            PinnedProbe::Pair(pair) => pair.entries,
-            PinnedProbe::Lifecycle(lifecycle) => [lifecycle.wrapper, lifecycle.scalar],
+            PinnedProbe::Pair(pair) => Some(pair.entries),
+            PinnedProbe::Lifecycle(lifecycle) => Some([lifecycle.wrapper, lifecycle.scalar]),
+            PinnedProbe::SelectedLifecycle { .. } => None,
         };
-        for (export, expected) in entries {
+        for (export, expected) in entries.into_iter().flatten() {
             if exports.get(export).map(String::as_str) != Some(expected) {
                 return Err(validation(format!("pinned probe implementation pin mismatch for {export}")));
             }
@@ -4325,12 +4330,18 @@ pub(super) fn lower(
             PinnedProbe::Pair(pair) => {
                 let names = pair.entries.map(|(export, _)| export);
                 *pair.prepared = Some(pinned_heavy_loop::prepare_experimental_pair(package, exports, names, &functions)?);
-                None
+                (None, None)
             }
-            PinnedProbe::Lifecycle(lifecycle) => Some(lifecycle),
+            PinnedProbe::Lifecycle(lifecycle) => (Some(lifecycle), None),
+            PinnedProbe::SelectedLifecycle { profile, prepared } => {
+                if main.is_none() || !requirements.stackful {
+                    return Err(validation("selected lifecycle requires a hosted pinned launch"));
+                }
+                (None, Some((profile, prepared)))
+            }
         }
     } else {
-        None
+        (None, None)
     };
     let pinned_heavy_policy = pinned_heavy_loop.is_some_and(|profile| profile.policy.is_some());
     let freestanding = target == LINUX_X86_64 && main.is_some() && requirements.freestanding();
@@ -4410,12 +4421,20 @@ pub(super) fn lower(
     }
     cleanup_edge::lower_returns(package, bindings, owners, target, &resolved_calls, &cleanups, &mut functions);
     #[cfg(test)]
-    let (record_source, requires_state_verification) = match lifecycle_probe {
-        Some(probe) => {
+    let (record_source, requires_state_verification) = match (lifecycle_probe, selected_lifecycle) {
+        (Some(probe), None) => {
             let proved = probe.prove_scalar(package, &functions)?;
             native_record::emit_with_lifecycle(package, records, functions, &cleanups, proved)?
         }
-        None => native_record::emit(package, records, functions, &cleanups)?,
+        (None, Some((profile, prepared))) => {
+            let key = records.lifecycle_key()?;
+            let proved = pinned_heavy_loop::prove_selected_lifecycle(
+                package, exports, &functions, &cleanups, profile, &key, prepared,
+            )?;
+            native_record::emit_with_lifecycle(package, records, functions, &cleanups, proved)?
+        }
+        (None, None) => native_record::emit(package, records, functions, &cleanups)?,
+        (Some(_), Some(_)) => unreachable!("one private probe per build"),
     };
     #[cfg(not(test))]
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;

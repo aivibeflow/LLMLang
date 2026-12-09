@@ -512,6 +512,15 @@ pub(super) struct Reachable {
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
 
 impl Reachable {
+    #[cfg(test)]
+    pub(super) fn lifecycle_key(&self) -> Result<String> {
+        let mut keys = self.constants.iter();
+        if let (Some(key), None) = (keys.next(), keys.next()) {
+            return Ok(key.clone());
+        }
+        Err(validation("selected lifecycle requires exactly one reachable FLS constant pin"))
+    }
+
     pub fn into_pins(self) -> BTreeSet<String> {
         self.pins
     }

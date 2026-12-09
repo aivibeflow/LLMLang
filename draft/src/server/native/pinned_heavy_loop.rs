@@ -746,7 +746,7 @@ mod tests {
 }
 
 #[cfg(test)]
-pub(crate) use lifecycle_admission::{LifecycleProbe, ProvedLifecycle};
+pub(crate) use lifecycle_admission::{prove_selected_lifecycle, CheckedLifecycle, LifecycleProbe, ProvedLifecycle};
 
 #[cfg(test)]
 mod lifecycle_admission {
@@ -759,6 +759,7 @@ mod lifecycle_admission {
         pub owner: &'a str,
         pub dispose: &'a str,
         pub key: &'a str,
+        pub quantum: NonZeroU64,
         pub prepared: &'a mut Option<CheckedLifecycle>,
     }
 
@@ -772,6 +773,77 @@ mod lifecycle_admission {
         source: proc_macro2::TokenStream,
         entry: Ident,
         key: String,
+        quantum: NonZeroU64,
+    }
+
+    /// Resolve the existing selector to a closed wrapper in a private probe.
+    /// The source package supplies all identities through its resolved exports,
+    /// cleanup selection and reachable constants. Only the closure syntax is
+    /// read here. Record emission authenticates the chosen owner and key.
+    pub(crate) fn prove_selected_lifecycle<'a>(
+        package: &Package, exports: &'a BTreeMap<String, String>,
+        functions: &[Function], cleanups: &'a BTreeMap<String, String>,
+        profile: PinnedHeavyLoop<'a>, key: &'a str,
+        prepared: &'a mut Option<CheckedLifecycle>,
+    ) -> Result<ProvedLifecycle<'a>> {
+        if !matches!(profile.policy, None | Some(PinnedHeavyPolicy::Uniform)) {
+            return Err(validation("selected lifecycle supports only the one-worker uniform policy"));
+        }
+        let quantum = profile.quantum_ns.ok_or_else(|| validation("selected lifecycle requires a rotating quantum"))?;
+        let scalar = selected_implementation(exports, profile.export)?;
+        let main = functions.iter().find(|function| function.name == "llmlang_main")
+            .ok_or_else(|| validation("selected lifecycle requires a native main"))?;
+        let mut launches = DirectPinnedEntries::default();
+        launches.visit_block_mut(&mut main.item.block.as_ref().clone());
+        let [Some(wrapper)] = launches.0.as_slice() else {
+            return Err(validation("selected lifecycle requires exactly one direct cancellable pinned wrapper"));
+        };
+        let mut wrapped = exports.iter().filter(|(_, implementation)| source_symbol(implementation) == *wrapper);
+        let (Some((name, implementation)), None) = (wrapped.next(), wrapped.next()) else {
+            return Err(validation("selected lifecycle requires one exact wrapper export"));
+        };
+        if implementation == scalar {
+            return Err(validation("selected lifecycle requires distinct scalar and wrapper providers"));
+        }
+        let mut owners = cleanups.iter();
+        let (Some((owner, dispose)), None) = (owners.next(), owners.next()) else {
+            return Err(validation("selected lifecycle requires exactly one emitted owning record and cleanup"));
+        };
+        LifecycleProbe {
+            wrapper: (name, implementation),
+            scalar: (profile.export, scalar),
+            owner, dispose, key, quantum, prepared,
+        }.prove_scalar(package, functions)
+    }
+
+    #[derive(Default)]
+    struct DirectPinnedEntries(Vec<Option<Ident>>);
+
+    impl VisitMut for DirectPinnedEntries {
+        fn visit_expr_closure_mut(&mut self, _: &mut syn::ExprClosure) {}
+        fn visit_expr_async_mut(&mut self, _: &mut syn::ExprAsync) {}
+
+        fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+            let expected: syn::Path = parse_quote!(__llmlang_local_tasks::task_run_cancellable_fiber_pair_i64);
+            if matches!(call.func.as_ref(), Expr::Path(callee)
+                if callee.qself.is_none()
+                    && callee.path.to_token_stream().to_string() == expected.to_token_stream().to_string())
+            {
+                let entry = call.args.iter().nth(1).and_then(|argument| {
+                    let Expr::Closure(closure) = argument else { return None };
+                    let Expr::Call(entry) = closure.body.as_ref() else { return None };
+                    let Expr::Path(callee) = entry.func.as_ref() else { return None };
+                    if call.args.len() != 4 || !closure.inputs.is_empty()
+                        || !entry.args.is_empty() || callee.qself.is_some()
+                    {
+                        return None;
+                    }
+                    callee.path.get_ident().cloned()
+                });
+                self.0.push(entry);
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
     }
 
     impl<'a> LifecycleProbe<'a> {
@@ -825,6 +897,7 @@ mod lifecycle_admission {
                 source: quote!(#definition #dispose #instrumented #entry),
                 entry: wrapper,
                 key: key.to_owned(),
+                quantum: pins.quantum,
             });
             Ok(())
         }
@@ -875,7 +948,8 @@ mod lifecycle_admission {
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     impl CheckedLifecycle {
         pub(crate) fn run(self) {
-            let Self { source, entry, key } = self;
+            let Self { source, entry, key, quantum } = self;
+            let quantum = quantum.get();
             let executable = quote! {
                 mod native_fiber_stack;
                 mod heavy_policy;
@@ -908,7 +982,7 @@ mod lifecycle_admission {
                                 if ADDRESS.get() == 0 {
                                     assert_eq!(generation, 1);
                                     ADDRESS.set(address);
-                                    CPU.set(11);
+                                    CPU.set(#quantum + 1);
                                 } else {
                                     assert_eq!(ADDRESS.get(), address);
                                 }
@@ -923,7 +997,7 @@ mod lifecycle_admission {
                     let peer = task_cancel_new();
                     let owner = std::thread::current().id();
                     let result = unsafe {
-                        run_checked_two_pinned_with_clock(10.try_into().unwrap(), clock, (&left, || {
+                        run_checked_two_pinned_with_clock(#quantum.try_into().unwrap(), clock, (&left, || {
                             let task = task_completion(&left).unwrap();
                             WATCH.set(Some(task.clone()));
                             let result = #entry();
