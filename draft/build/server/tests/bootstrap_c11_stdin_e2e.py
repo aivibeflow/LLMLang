@@ -9,16 +9,19 @@ import shutil
 import subprocess
 import tempfile
 
+from bootstrap_c11_validator_scope_e2e import loop_cases
 from bootstrap_lowering_e2e import LOWERING, LOWERING_SNAPSHOT
 from bootstrap_scalar_e2e import COMPILER, COMPILER_SNAPSHOT, PACKAGES, kernel
 from bootstrap_scalar_lsc_e2e import call, frame
+from bootstrap_scalar_lsl_e2e import loop_program
 from bootstrap_scalar_lsx_e2e import constant, program, record
 from bootstrap_scalar_lsw_e2e import wide_program
+from bootstrap_scalar_own_validator_e2e import cases as validator_cases
 from libc_fixtures import export, publish_package
 from mcp_e2e import local, server, shutdown_suite_daemons
 
 
-STDIN_IMPLEMENTATION = "0f30a89e1245f9c24d064b48acc7b76192e2e7eab7834fb9c8714287031f0479"
+STDIN_IMPLEMENTATION = "094de9e5853d44e12f8b320de16475033186628df5064fcf52b27e615c6ea15a"
 CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 MIN, MAX = -(1 << 31), (1 << 31) - 1
 BOUNDARIES = (MIN, MIN + 1, -7, -2, -1, 0, 1, 2, 9, 20, MAX - 1, MAX)
@@ -73,6 +76,37 @@ def reversed_subtract(left, right):
     return None if difference is None else checked(difference + 1)
 
 
+def lsl_programs(countdown):
+    once = loop_program(
+        record("p"), constant(1), record("t", 0), record("t", 1),
+        record("n", 2), record("m", 0), record("w", 13),
+        record("q", 4), record("x", 7, 13), record("+", 5, 1),
+        record("s", 5, 9), record("s", 4, 3), record("e", 6), record("i", 5),
+        arity=1,
+    )
+    # A taken exit bypasses arithmetic that would overflow on the very next record.
+    checked_exit = loop_program(
+        record("p"), constant(0), record("=", 0, 1), constant(MAX), constant(1),
+        record("m", 3), record("w", 10), record("x", 2, 10), record("+", 5, 4),
+        record("e", 6), record("i", 5), arity=1,
+    )
+    guard = loop_program(
+        record("t", 1), constant(7), record("b", 0, 5),
+        constant(-1), record("r", 3), record("i", 1),
+    )
+
+    def triangular(value):
+        length = max(value, 0)
+        return checked(length * (length + 1) // 2)
+
+    return (
+        ("LSL countdown", countdown, 1, triangular, (MIN, -4, 0, 1, 5, 13, 65535, 65536, MAX)),
+        ("LSL Bool mutation", once, 1, lambda value: checked(value + 1), BOUNDARIES),
+        ("LSL break before overflow", checked_exit, 1, lambda value: MAX if value == 0 else None, BOUNDARIES),
+        ("LSL forward guard", guard, 0, lambda: -1, BOUNDARIES),
+    )
+
+
 def compiler_package(client, fixture):
     source = f'{{ call("{STDIN_IMPLEMENTATION}", "{CONTRACT}") as I32 }}'
     return publish_package(client.call, "bootstrap_c11_stdin", {"bootstrap_lowering": fixture}, [
@@ -108,21 +142,24 @@ def check_frames(work, level, compiler, baseline):
     ))
     zero = frame(wide_program(constant(-1)), wide_program(call()))
     one = frame(wide_program(record("p"), arity=1), wide_program(record("p"), call(), arity=1))
-    cases = (
-        ("subtraction", unary, 1, lambda value: checked(value - 1)),
-        ("reversed call", lsc, 2, reversed_subtract),
-        ("forward call", forward, 2, lambda left, right: reversed_subtract(right, left)),
-        ("zero arguments", zero, 0, lambda: -1),
-        ("one argument", one, 1, lambda value: value),
-        ("maximum frame", program(*(constant(-1),) * 256, arity=0), 0, lambda: -1),
+    scalar_programs = (
+        ("subtraction", unary, 1, lambda value: checked(value - 1), BOUNDARIES),
+        ("reversed call", lsc, 2, reversed_subtract, BOUNDARIES),
+        ("forward call", forward, 2, lambda left, right: reversed_subtract(right, left), BOUNDARIES),
+        ("zero arguments", zero, 0, lambda: -1, BOUNDARIES),
+        ("one argument", one, 1, lambda value: value, BOUNDARIES),
+        ("maximum frame", program(*(constant(-1),) * 256, arity=0), 0, lambda: -1, BOUNDARIES),
     )
+    programs = validator_cases()
+    _, loop_controls = loop_cases(programs)
+    loops = lsl_programs(programs["mutable countdown"][0])
     generated = {}
     compared = 0
-    for label, wire, arity, oracle in cases:
+    for label, wire, arity, oracle, values in scalar_programs + loops:
         c, rust = kernel(compiler, wire), kernel(baseline, wire)
         assert c == kernel(compiler, wire)
         c_binary, rust_binary = compile_program(work, level, c, rust, arity)
-        for arguments in product(BOUNDARIES, repeat=arity):
+        for arguments in product(values, repeat=arity):
             assert run(c_binary, *arguments) == run(rust_binary, *arguments) == expected(oracle(*arguments)), (
                 label, arguments,
             )
@@ -151,13 +188,27 @@ def check_frames(work, level, compiler, baseline):
     for refused in malformed:
         kernel(compiler, refused, status=1)
 
+    rejected_loops = [(label, wire) for label, (wire, valid) in loop_controls.items() if not valid]
+    for label, wire in rejected_loops:
+        try:
+            kernel(compiler, wire, status=1)
+            kernel(baseline, wire, status=1)
+        except AssertionError as error:
+            raise AssertionError(label) from error
+
     check_compiler_io(compiler, lsc, work)
     digest = sha256()
+    scalar_digest = sha256()
+    for label, *_ in scalar_programs:
+        c = generated[label]
+        scalar_digest.update(len(c).to_bytes(4, "little"))
+        scalar_digest.update(c)
     for c in generated.values():
         digest.update(len(c).to_bytes(4, "little"))
         digest.update(c)
-    print(f"O{level}: {compared} C11/Rust/expected outcomes, {len(malformed) + len(unsupported)} refusals, 3 I/O errors, C11 {digest.hexdigest()}",
-          flush=True)
+    print(f"O{level}: {compared} C11/Rust/expected outcomes, {len(malformed) + len(unsupported)} prior refusals, "
+          f"{len(rejected_loops)} LSL refusals, 3 I/O errors", flush=True)
+    print(f"O{level}: LSX/LSC C11 {scalar_digest.hexdigest()}, all C11 {digest.hexdigest()}", flush=True)
     return generated
 
 

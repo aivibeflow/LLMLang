@@ -277,16 +277,20 @@ arity, forward reference, and padding as well as admitted frames.
 The MCP-built `bootstrap-c11-O0` and `bootstrap-c11-O3` commands read a
 single binary frame through the pinned stdlib input API. The fixture
 uses the exact v24 validator implementation and contract and its
-four pinned helpers. The compiler accepts LSX or the existing LSC
-envelope, a two-byte big-endian helper length followed by an LSW helper
+four pinned helpers. The compiler accepts LSX, LSL, or the existing
+LSC envelope, a two-byte big-endian helper length followed by an LSW helper
 and an LSW caller. It validates the helper with no callee and validates
 the caller against the helper's actual arity. Both bodies must lower
 to supported typed records before it renders either function.
 
 The same scalar renderer emits checked addition, subtraction and
 multiplication, forward guards, and direct calls to the one helper
-in the module. Argument indices preserve the frame's order. The
-caller uses the helper's `bool` result before reading the written I32.
+in the module. The LSL path adds typed I32 and Bool mutable slots,
+assignment, and bounded frame validation of loop targets. C11
+declarations, assignments, and `while`/`break` preserve slot
+lifetime and transfer order. A taken break bypasses operations
+in the rest of the loop body. Argument indices preserve the frame's
+order. The caller uses the helper's `bool` result before reading the written I32.
 Returning `-1` is independent of arithmetic failure. The translation
 includes a small C11 `main` accepting one decimal argument per frame
 parameter. The compiler supports a 1,284-byte input limit. The bounded
@@ -301,6 +305,12 @@ raw status, stdout and stderr with the existing Rust projector and
 checked arithmetic expectations. Full C11 output is identical at O0
 and O3. The comparison covers a reversed two-argument call, genuine
 `-1`, helper and caller overflow, and input refusal with empty output.
+The existing authored countdown frame exercises zero, one and multiple
+iterations and checked accumulation. Separate cases cover a Bool
+assignment observed after the backedge and an exit that skips an
+otherwise overflowing instruction. Invalid assignment, loop exit
+and backedge targets, and reads from a closed loop refuse before
+writing C11.
 This route covers a binary frame to a C11 executable. Package-directory
 admission, general opcode emission, and compiler self-build remain open.
 
