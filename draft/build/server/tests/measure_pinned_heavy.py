@@ -1,13 +1,17 @@
 """Measure the optional two-grant pinned probe, without Cargo or timing assertions.
 
-Run python3 draft/build/server/tests/measure_pinned_heavy.py --opt 3.
-Set RUSTC to a real rustc executable if it is not on PATH. Each invocation
-builds once and reports one fixed-work run for uniform and fair-share. The
-interval CPU samples are the dispatcher charge, including terminal slices.
-Overrun is the amount above the configured quantum. Foreground service
-includes the work-start notifications. Its wall delay starts at admission
-and includes worker startup. These are observations of this workload and
-host, with no threshold or inference about weighted throughput.
+Run python3 draft/build/server/tests/measure_pinned_heavy.py --opt 3 --seed 7 --repeat 3.
+Set RUSTC to a real rustc executable if it is not on PATH. Build once and
+repeat the same seeded workload under uniform and fair-share. Four pinned
+jobs share two permits, and the reserved foreground task starts with two
+jobs queued. Each group has one short and one long job. The seed varies
+their placement and iteration counts, not operating-system scheduling.
+
+Group CPU service sums actual dispatcher interval charges, including terminal
+slices. Overrun is CPU time above the configured quantum, including terminal
+overrun. Foreground service includes work-start notifications. First-dispatch
+wall delay starts at admission and includes thread startup. These measurements
+carry no timing threshold or inference about weighted throughput.
 """
 
 import argparse
@@ -22,7 +26,11 @@ import tempfile
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--opt", choices=("0", "3"), default="3")
+    parser.add_argument("--seed", type=int, default=0, help="unsigned 64-bit workload seed")
+    parser.add_argument("--repeat", type=int, choices=range(1, 9), default=1)
     args = parser.parse_args()
+    if not 0 <= args.seed < 2**64:
+        parser.error("--seed must fit an unsigned 64-bit integer")
     if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
         parser.error("the pinned measurement requires Linux x86-64")
 
@@ -44,10 +52,13 @@ def main():
             "--cfg", "llmlang_heavy_clock_measure", "-C", f"opt-level={args.opt}",
             harness, "-o", binary,
         ], check=True, timeout=60)
-        subprocess.run([
-            binary, "--ignored", "--nocapture", "--exact",
-            "native_local_tasks::__llmlang_local_tasks::pinned_fiber::measure_two_pinned_heavy_grants",
-        ], check=True, timeout=30)
+        environment = {**os.environ, "LLMLANG_HEAVY_MEASURE_SEED": str(args.seed)}
+        for repeat in range(1, args.repeat + 1):
+            print(f"repeat={repeat} seed={args.seed}", flush=True)
+            subprocess.run([
+                binary, "--ignored", "--nocapture", "--exact",
+                "native_local_tasks::__llmlang_local_tasks::pinned_fiber::measure_two_pinned_heavy_grants",
+            ], check=True, timeout=30, env=environment)
 
 
 if __name__ == "__main__":

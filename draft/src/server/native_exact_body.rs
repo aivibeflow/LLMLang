@@ -474,7 +474,7 @@ pub(super) struct PrivateObserver {
     input: String,
     read: Vec<String>,
     expression: Expr,
-    forwarded: Option<ResolvedCall>,
+    forwarded: Vec<ResolvedCall>,
 }
 
 fn observer_signature<'a, 'g>(graph: &'g Graph, signature: &'a Value)
@@ -519,35 +519,47 @@ fn pinned_private_observer(
     Ok(Some((pin, signature, body)))
 }
 
-/// Admit a scalar projection or one exact tail forward of the same owned record.
+/// Admit a scalar projection behind at most two exact tail forwards of the same owned record.
 pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Value, block: &Block)
     -> Result<Option<PrivateObserver>>
 {
+    const MAX_FORWARDS: usize = 2;
     let Some((input, name, kind, layout)) = observer_signature(graph, signature) else { return Ok(None) };
-    let (read, expression, forwarded) = match block.stmts.as_slice() {
-        [Stmt::Expr(source @ Expr::Field(_), None)] => {
-            let Some(projection) = exact_scalar_projection(graph, package, layout, name, kind, source)?
-            else { return Ok(None) };
-            (projection.path, projection.expression, None)
-        }
-        [Stmt::Expr(Expr::Call(call), None)] => {
-            let argument = native_record::field_ident(name)?;
-            let Some((pin, callee, body)) = pinned_private_observer(package, call, &argument)?
-            else { return Ok(None) };
-            let Some((_, leaf_name, leaf_kind, _)) = observer_signature(graph, &callee) else { return Ok(None) };
-            if callee["parameters"][0]["type"] != signature["parameters"][0]["type"] || leaf_kind != kind {
-                return Ok(None);
+    let mut forwarded = Vec::<ResolvedCall>::new();
+    let mut next_body = None;
+    let mut next_name = name.to_owned();
+    loop {
+        let current = next_body.as_ref().unwrap_or(block);
+        match current.stmts.as_slice() {
+            [Stmt::Expr(source @ Expr::Field(_), None)] => {
+                let Some(projection) = exact_scalar_projection(graph, package, layout, &next_name, kind, source)?
+                else { return Ok(None) };
+                let expression = if let Some(first) = forwarded.first() {
+                    let symbol = native::source_symbol(&first.callee_impl_hash);
+                    let arg = native_record::field_ident(name)?;
+                    parse_quote!(#symbol(#arg))
+                } else {
+                    projection.expression
+                };
+                return Ok(Some(PrivateObserver { input: input.into(), read: projection.path, expression, forwarded }));
             }
-            // The leaf must be a direct projection. No recursion, intervening effects, or aliases.
-            let [Stmt::Expr(source @ Expr::Field(_), None)] = body.stmts.as_slice() else { return Ok(None) };
-            let Some(projection) = exact_scalar_projection(graph, package, layout, leaf_name, kind, source)?
-            else { return Ok(None) };
-            let symbol = native::source_symbol(&pin.callee_impl_hash);
-            (projection.path, parse_quote!(#symbol(#argument)), Some(pin))
+            [Stmt::Expr(Expr::Call(call), None)] if forwarded.len() < MAX_FORWARDS => {
+                let arg = native_record::field_ident(&next_name)?;
+                let Some((pin, callee, body)) = pinned_private_observer(package, call, &arg)?
+                else { return Ok(None) };
+                let Some((_, parameter, result, _)) = observer_signature(graph, &callee) else { return Ok(None) };
+                if callee["parameters"][0]["type"] != signature["parameters"][0]["type"] || result != kind
+                    || forwarded.iter().any(|edge| edge.callee_impl_hash == pin.callee_impl_hash)
+                {
+                    return Ok(None);
+                }
+                forwarded.push(pin);
+                next_name = parameter.into();
+                next_body = Some(body);
+            }
+            _ => return Ok(None),
         }
-        _ => return Ok(None),
-    };
-    Ok(Some(PrivateObserver { input: input.into(), read, expression, forwarded }))
+    }
 }
 
 struct ExactScalarProjection {
@@ -721,13 +733,13 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
             } else {
                 return Ok(None);
             };
-        if !construction.observe_after_i64_write(&pin, observer.forwarded.as_ref(), &observer.read, &path, assigned) {
+        if !construction.observe_after_i64_write(&pin, &observer.forwarded, &observer.read, &path, assigned) {
             return Ok(None);
         }
         let value = &construction.expression;
         parse_quote!({ let mut #binding = #value; #edit #symbol(#binding) })
     } else {
-        construction.observe(&pin, observer.forwarded.as_ref(), &observer.read);
+        construction.observe(&pin, &observer.forwarded, &observer.read);
         let value = &construction.expression;
         parse_quote!({ let #binding = #value; #symbol(#binding) })
     };
@@ -741,7 +753,8 @@ pub(super) fn lower(
     let mut block: Block = syn::parse_str(source).map_err(validation)?;
     if let Some(observer) = private_observer(graph, package, signature, &block)? {
         let expression = observer.expression;
-        return Ok((parse_quote!({ #expression }), observer.forwarded.into_iter().collect()));
+        // This body calls only its immediate callee. That callee contributes its own edge.
+        return Ok((parse_quote!({ #expression }), observer.forwarded.into_iter().take(1).collect()));
     }
     if let Some(observation) = closed_observation(graph, package, signature, &block)? {
         return Ok((observation.body, BTreeSet::from([observation.call])));

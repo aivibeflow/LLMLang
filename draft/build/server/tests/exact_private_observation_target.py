@@ -103,10 +103,15 @@ def check_exact_private_observation(executable, root):
             workspace["workspace_id"], declared["revision"], "forward-observer", [
                 plain, forward("forward_balance", ids["balance_observer"], ids["plain"]),
             ]))
-        forward_balance = forwarded["identities"]["forward_balance"]
+        inner_forward = forwarded["identities"]["forward_balance"]
+        composed = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], forwarded["revision"], "compose-observer", [
+                plain, forward("forward_again", inner_forward, ids["plain"]),
+            ]))
+        forward_balance = composed["identities"]["forward_again"]
         call_chain = [
             {"callee_impl_hash": implementation, "required_contract_hash": ids["plain"], "binding": None}
-            for implementation in (forward_balance, ids["balance_observer"])
+            for implementation in (forward_balance, inner_forward, ids["balance_observer"])
         ]
         mutating = forward("bad_forward", ids["balance_observer"], ids["plain"], "staged")
         mutating["canonical_body"] = mutating["canonical_body"].replace(
@@ -119,9 +124,9 @@ def check_exact_private_observation(executable, root):
             ("overlapping-write", mutating),
         ):
             client.call("apply_change_set", apply_request(
-                workspace["workspace_id"], forwarded["revision"], label, [plain, body]), succeeds=False)
+                workspace["workspace_id"], composed["revision"], label, [plain, body]), succeeds=False)
         # Reusing the revision also proves all the refused edits left it unchanged.
-        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], forwarded["revision"], "call-observer", [
+        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], composed["revision"], "call-observer", [
             plain, *factory("observe", observer_call(ids["observer"], ids["plain"], 42), "() -> U16"),
             {"op": "put_export", "interface": local("observe_api"),
              "declaration": {"abi": TARGET["abi"], "symbol": "llmlang_c_exact_observe"}},
