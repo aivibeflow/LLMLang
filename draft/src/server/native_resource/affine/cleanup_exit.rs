@@ -134,7 +134,14 @@ impl CleanupJob {
         Ok(Some(Self { bound: bound.clone(), arm, edge, receipt_key }))
     }
 
-    pub(crate) fn solve(&self) -> Result<Option<CheckedExit>> {
+    pub(crate) fn solve_matching_receipt(&self, key: Option<&str>) -> Result<Option<CheckedExit>> {
+        if key != Some(self.receipt_key.as_str()) {
+            return Ok(None);
+        }
+        self.solve()
+    }
+
+    fn solve(&self) -> Result<Option<CheckedExit>> {
         let disposal = Disposal {
             owner: &self.bound.owner_binding, call: &self.bound.disposal,
             release: &self.bound.release, release_contract: &self.bound.release_syscall_contract,
@@ -309,13 +316,17 @@ mod tests {
             &fact, &fact, success, &[action], "verifier", "projection",
         ).unwrap().unwrap();
         assert_eq!(success_job.receipt_key, original);
-        assert_eq!(success_job.solve().unwrap().unwrap().release_attempts, 1);
+        assert!(success_job.solve_matching_receipt(None).unwrap().is_none());
+        assert!(success_job.solve_matching_receipt(Some("stale")).unwrap().is_none());
+        assert_eq!(success_job.solve_matching_receipt(Some(&original))
+            .unwrap().unwrap().release_attempts, 1);
         let failure_key = key(&fact, ExitArm::Failure, &[]).unwrap();
         let failure_job = CleanupJob::prepare(
             &fact, &fact, ExitArm::Failure, &[], "verifier", "projection",
         ).unwrap().unwrap();
         assert_eq!(failure_job.receipt_key, failure_key);
-        assert_eq!(failure_job.solve().unwrap().unwrap().release_attempts, 0);
+        assert_eq!(failure_job.solve_matching_receipt(Some(&failure_key))
+            .unwrap().unwrap().release_attempts, 0);
         assert_ne!(success_job.receipt_key, failure_job.receipt_key);
 
         // A moved owner has no eligible drop at the original binding.
