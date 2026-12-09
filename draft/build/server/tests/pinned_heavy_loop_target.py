@@ -8,6 +8,7 @@ import subprocess
 import sys
 from unittest.mock import patch
 
+from associated_operations_target import borrow, publish_as
 from atomic_builtins import EDITION, publish
 from local_tasks_target import bind, function
 from mcp_e2e import apply_request, local, scope, server
@@ -51,6 +52,91 @@ def author(client, builtin, name, loop_body, version="1", *, cancel_while_parked
     verified = client.call("verify_workspace", revision)
     assert verified["report"]["ok"], verified
     return client.call("commit_workspace", revision)
+
+
+def author_bounded_wrapper(client, builtin, countdown):
+    name = "pinned_lifecycle"
+    owner = f"{name}.Owner"
+    key = f"constant::{name}::SLOT"
+    workspace = client.call("create_package", {"name": name, "language_version": EDITION})
+    signature = f"safe (self: {borrow(f'Structure<{owner}>', 'exclusive')}) -> Unit"
+
+    def operations(cleanup):
+        return [
+            {"op": "set_version", "version": "1", "expected_version": None},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
+            {"op": "put_constant", "id": "slot", "name": f"{name}.SLOT", "type": "I64", "value": "0"},
+            {"op": "put_structure", "id": "owner", "name": owner, "parents": [],
+             "copy_policy": "forbidden", "fields": [{"name": "restore", "type": "I64"}], "cleanup": "dispose"},
+            {"op": "bind_structure", "name": owner, "structure": local("owner"), "expected_structure": None},
+            function("dispose", signature, f"""{{
+                let restore = self.restore;
+                builtin::task_local_with_key_i64({key}, {cleanup});
+            }}"""), *publish_as("dispose", f"{owner}.dispose"),
+            function("countdown", "() -> I64 effects(suspends)", countdown), *bind("countdown"),
+            function("wrapped", "() -> I64 effects(suspends)", f"""{{
+                if builtin::task_local_with_key_i64({key}, |slot| {{ *slot = 41i64; *slot }}) != Ok(41i64) {{
+                    return -1i64;
+                }}
+                let owner = record::{name}::Owner {{ restore: 7i64 }};
+                {name}::countdown()
+            }}"""), *bind("wrapped"),
+            function("peer", "async () -> I64", "{ 11i64 }"), *bind("peer"),
+            function("main", "() -> ExitStatus", f"""{{
+                let first = builtin::task_cancel_new();
+                let second = builtin::task_cancel_new();
+                match builtin::task_run_cancellable_fiber_pair_i64(
+                    &first, || {name}::wrapped(), &second, {name}::peer()) {{
+                    Some(pair) if pair.first == Some(19i64) && pair.second == Some(11i64) => 0,
+                    _ => 1,
+                }}
+            }}"""), *bind("main"),
+        ]
+
+    refused = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, operations(
+        "|slot| slot",
+    )), succeeds=False)
+    assert "only as a dereferenced I64" in refused["message"], refused
+
+    change = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, operations(
+        "|slot| { *slot = restore; *slot }",
+    )))
+    revision = scope(change)
+    verified = client.call("verify_workspace", revision)
+    assert verified["report"]["ok"], verified
+    return client.call("commit_workspace", revision), change["identities"]
+
+
+def check_bounded_wrapper_boundary(client, args, capture, identities):
+    ordinary = client.call("build_package", args)
+    assert not generated_checkpoints(capture)
+    subprocess.run([ordinary["artifact"]], check=True, timeout=10)
+    generated = capture.read_text(encoding="utf-8")
+    owner, disposer = f'Record_{identities["owner"]}', f'llmlang_source_{identities["dispose"]}'
+    assert re.search(
+        rf"impl\s+core\s*::\s*ops\s*::\s*Drop\s+for\s+{owner}\s*"
+        rf"{{\s*fn\s+drop\s*\(\s*&\s*mut\s+self\s*\)\s*"
+        rf"{{\s*{disposer}\s*\(\s*self\s*\)\s*;\s*}}\s*}}",
+        generated,
+    )
+    assert len(re.findall(
+        rf'task_local_with_constant\s*\(\s*"{identities["slot"]}"\s*,',
+        generated,
+    )) == 2
+
+    # The direct selector runs before record emission supplies the exact Drop
+    # mapping. The current public opt-in lets only the scalar entry rotate.
+    capture.unlink()
+    for export, diagnostic in (
+        ("countdown", "requires exactly one direct cancellable pinned launch"),
+        ("wrapped", "unsupported pinned heavy loop shape"),
+    ):
+        refused = client.call("build_package", {
+            **args, "pinned_heavy_loop": f"pinned_lifecycle.{export}",
+        }, succeeds=False)
+        assert diagnostic in refused["message"], refused
+        assert not capture.exists()
 
 
 def recording_compiler(root):
@@ -159,9 +245,10 @@ def check_pinned_heavy_loop(executable, root):
     }"""
     wrapper, capture = recording_compiler(root)
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-author") as client:
-        builtin = publish(client.call, pinned_fiber=True)
+        builtin = publish(client.call, pinned_fiber=True, keyed_fiber_local=True)
         admitted = author(client, builtin, "checked_loop", countdown)
         cancellation = author(client, builtin, "cancel_parked_loop", countdown, cancel_while_parked=True)
+        lifecycle, lifecycle_pins = author_bounded_wrapper(client, builtin, countdown)
         ascending = author(client, builtin, "ascending_loop", count_up)
         phases = author(client, builtin, "phases", two_loops)
         changed = author(client, builtin, "phases", changed_second, version="2")
@@ -172,7 +259,8 @@ def check_pinned_heavy_loop(executable, root):
         rejected = author(client, builtin, "borrowed_loop", borrowed)
     # A distinct service state has no authoring workspace or catalog entries.
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-import") as client:
-        for snapshot in (builtin, admitted, cancellation, ascending, phases, changed, nested, bad_nested, stride, rejected):
+        for snapshot in (builtin, admitted, cancellation, lifecycle, ascending, phases,
+                         changed, nested, bad_nested, stride, rejected):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
 
@@ -259,6 +347,10 @@ def check_pinned_heavy_loop(executable, root):
             })
             assert len(generated_checkpoints(capture)) == 1
             subprocess.run([rotating_cancel["artifact"]], check=True, timeout=10)
+
+            check_bounded_wrapper_boundary(
+                client, {**args, "snapshot_id": lifecycle["snapshot_id"]}, capture, lifecycle_pins,
+            )
 
             ascending_args = {**args, "snapshot_id": ascending["snapshot_id"]}
             ordinary_count_up = client.call("build_package", ascending_args)
