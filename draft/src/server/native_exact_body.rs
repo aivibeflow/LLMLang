@@ -404,8 +404,14 @@ impl<'a> Lower<'a> {
         for (argument, formal) in call.args.iter().skip(2).zip(parameters) {
             let (expression, actual) = self.value(argument)?;
             let expected = self.kind(&formal["type"])?;
-            if matches!(expected, Kind::Record(Place { origin: RecordOrigin::Borrowed, .. })) {
-                return Err(validation("exact calls currently require owned record arguments"));
+            if let Kind::Record(Place { origin: RecordOrigin::Borrowed, writable, .. }) = &expected {
+                // An existing shared parameter may be forwarded unchanged. Parent places
+                // and local loans still require their own checked call-boundary model.
+                if *writable || !matches!(&actual, Kind::Record(Place {
+                    origin: RecordOrigin::Borrowed, writable: false, ..
+                })) {
+                    return Err(validation("exact borrowed record calls require an existing shared parameter"));
+                }
             }
             actual.check(&expected)?;
             arguments.push(expression);
