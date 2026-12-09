@@ -28,6 +28,16 @@ the stored authoring edges rather than validating every alternate selection.
 Enabling declarations requires that independent admission gate, including
 when the caller's solver query is served from cache.
 
+A test-only provider check now enumerates every registered target for one
+exact snapshot and interface pin. It reruns the existing scoped verifier
+with all selected implementations as roots, checking each exact body and
+public refinement in the provider's package. The check admits only common
+scalar signatures with leaf bodies and no platform premises. The backend
+accepts roots without an arbitrary target argument. General providers with
+calls or platform facts still require evidence applicable to each selected
+binding. Caller publication must invoke this independent check before it
+can accept a conditional solver result.
+
 ## Proposed internal request
 
 - The [server planner](../src/server/lib.rs) should use the caller's pinned

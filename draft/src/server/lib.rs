@@ -42,6 +42,8 @@ mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
 mod proof_platform;
+#[cfg(test)]
+mod provider_admission;
 mod proof_receipts;
 mod process_contract;
 mod run_timing;
