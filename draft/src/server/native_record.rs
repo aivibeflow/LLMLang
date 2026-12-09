@@ -174,7 +174,7 @@ pub(super) fn scope_owned_records(package: &Package, block: &mut Block) -> Resul
     let mut uses = OwnershipUses::default();
     for statement in block.stmts[first..].iter_mut().rev() {
         if let Some((name, hash)) = named_record_binding(statement) {
-            if uses.retains_record(package, &name.unraw().to_string(), &hash)? {
+            if uses.retains_record(package, name, &hash)? {
                 records.insert(hash);
             }
         }
@@ -183,26 +183,37 @@ pub(super) fn scope_owned_records(package: &Package, block: &mut Block) -> Resul
     Ok(records)
 }
 
-/// Check by-value record parameters whose ownership stays in the function.
-/// These drop in the body or when the coroutine frame is destroyed.
-pub(super) fn retained_parameter_records(
-    package: &Package, signature: &Value, body: &mut Block,
-) -> Result<BTreeSet<String>> {
-    let mut owned = signature["parameters"].as_array().into_iter().flatten().filter_map(|parameter| {
-        Some((parameter["name"].as_str()?, parameter["type"]["struct_impl_hash"].as_str()?))
-    }).peekable();
-    let mut records = BTreeSet::new();
-    if owned.peek().is_none() {
-        return Ok(records);
-    }
-    let mut uses = OwnershipUses::default();
-    uses.visit_block_mut(body);
-    for (name, hash) in owned {
-        if uses.retains_record(package, name, hash)? {
-            records.insert(hash.to_owned());
+/// Attribute a by-value record parameter to local cleanup unless the
+/// whole body returns that exact parameter as the same owned record type.
+pub(super) fn retained_parameter_records(signature: &Value, body: &Block) -> BTreeSet<String> {
+    let returned = returned_owned_parameter(body).map(|name| name.unraw().to_string());
+    let result_record = signature["result"]["struct_impl_hash"].as_str();
+    signature["parameters"].as_array().into_iter().flatten().filter_map(|parameter| {
+        let record = parameter["type"]["struct_impl_hash"].as_str()?;
+        let name = parameter["name"].as_str()?.trim_start_matches("r#");
+        let transferred = returned.as_deref() == Some(name) && result_record == Some(record);
+        (!transferred).then(|| record.to_owned())
+    }).collect()
+}
+
+fn returned_owned_parameter(body: &Block) -> Option<&Ident> {
+    let [syn::Stmt::Expr(value, semicolon)] = body.stmts.as_slice() else { return None };
+    let mut value = match value {
+        syn::Expr::Return(exit) if exit.attrs.is_empty() => exit.expr.as_deref()?,
+        _ if semicolon.is_none() => value,
+        _ => return None,
+    };
+    while let syn::Expr::Paren(paren) = value {
+        if !paren.attrs.is_empty() {
+            return None;
         }
+        value = &paren.expr;
     }
-    Ok(records)
+    let syn::Expr::Path(path) = value else { return None };
+    if !path.attrs.is_empty() || path.qself.is_some() {
+        return None;
+    }
+    path.path.get_ident()
 }
 
 #[derive(Default)]
@@ -213,12 +224,12 @@ struct OwnershipUses {
 }
 
 impl OwnershipUses {
-    fn retains_record(&self, package: &Package, name: &str, hash: &str) -> Result<bool> {
-        let name = name.trim_start_matches("r#");
-        if self.names.contains(name) {
+    fn retains_record(&self, package: &Package, name: &Ident, hash: &str) -> Result<bool> {
+        let name = name.unraw().to_string();
+        if self.names.contains(&name) {
             return Ok(false);
         }
-        let Some(fields) = self.exclusive_fields.get(name) else {
+        let Some(fields) = self.exclusive_fields.get(&name) else {
             return Ok(true);
         };
         let record = declaration(package, hash)?;

@@ -1761,8 +1761,8 @@ fn source_calls<'a>(
         }
         if calls.package.is_some() {
             calls.local_cleanup_records.extend(native_record::retained_parameter_records(
-                package, &signature.typed, &mut body,
-            )?);
+                &signature.typed, &body,
+            ));
         }
         calls.visit_block_mut(&mut body);
     }
