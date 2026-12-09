@@ -1,0 +1,137 @@
+{
+  "configurations": [
+    {
+      "generation": 1,
+      "matched_cases": 41,
+      "optimization": "O0",
+      "package_refusals": 11
+    },
+    {
+      "generation": 2,
+      "matched_cases": 41,
+      "optimization": "O0",
+      "package_refusals": 11
+    },
+    {
+      "generation": 1,
+      "matched_cases": 41,
+      "optimization": "O3",
+      "package_refusals": 11
+    },
+    {
+      "generation": 2,
+      "matched_cases": 41,
+      "optimization": "O3",
+      "package_refusals": 11
+    }
+  ],
+  "equal_across_configurations": [
+    "complete_rust",
+    "raw_stdout",
+    "raw_stderr",
+    "exit_status"
+  ],
+  "gate": {
+    "commit": "08f393639305ed5a8422b60582d314833d4d6464",
+    "tree": "c4e981e1086b43d8248b1999e96eed949b62bdcd"
+  },
+  "live_receiver_rust_sha256": "e7c3658d473c0f7d86df0a25becdd16fa4b7a8794e4a036683d1e804567a7e50",
+  "native_parity": "unmeasured",
+  "packages": {
+    "calculator": {
+      "cases": 27,
+      "emitted_rust_sha256": "3f06c0f87fd6bada8b109882674416604637db76b970a7c1239692bb8a885882",
+      "publication_authority_sha256": "ab7a99e30c7603a05faadb638a1bd48ece36abc6713a33e8221b05798a735e14",
+      "published_row_sha256": "ba50db6404848e5ea91a143d5841da77e74e343c9f185f24ad5c4b3c2c7029cd"
+    },
+    "echo": {
+      "cases": 9,
+      "emitted_rust_sha256": "7ae22e6b3b523a1e86692950c0fd737ee53e5a09f470b7994a171d30afbdde67",
+      "publication_authority_sha256": "b6c69d674b8c09c232df703f8f0654ce9f1def172030e32de85b91c25e6a054e",
+      "published_row_sha256": "724b242ed62c008fd7b9fdbfc4dce5605f11734299b189c37ce30950e37322b6"
+    },
+    "hello": {
+      "cases": 5,
+      "emitted_rust_sha256": "19e1967051626262bb95f0e55f3f9775c7f7f3e8782d8b1b3c6bd5b520e34d20",
+      "publication_authority_sha256": "d71a96751551483f0c882e06aa88473d772e2cce51e331441904496c9d7dcb79",
+      "published_row_sha256": "4f5fd4bbcf2feb0d198e08efc9845d47722c3a62e7def9c1ca8e0e38fc9e48fa"
+    }
+  },
+  "receipt_sha256": {
+    "carrier/v22-authored-input.json": "1d8be71428837382864f7ba81b0cddf4cecaacc410538629a156d704cfa1b013",
+    "clean-checkout-live-cycle.json": "3d5f3bedefa62b3cd42c4a9349c29acf5eadc5ed0e02f1e8717a57b00cd09456",
+    "handoff/v17-launcher-handoff.json": "382fd04bf7a0660a75e893e25f586a64492143b4640f450989af516c18c0c8d8",
+    "live-cycle.json": "e9d5e62fad853ffdfae5c524138f6abc2fc037e6c305d8d19daf9f90bf72c51f",
+    "observer/v22-portable-observer.json": "92d55954d214f83b50cf8c79e58186cc5048405505391ba121f659f46cfb82e9",
+    "package-publications/fresh-publications.json": "77bed08d4841f80648586a43dbda200f7c60b2ecfe531e201228ea917579aeb2",
+    "package-suite/cold-input-provenance.json": "2c09c8973112a9cdf4d553093919d82f0c2751a018eadb9d4ab03dc2f313bfdd",
+    "package-suite/unified-package-cycle.json": "fe284ad118c966864f2c9dd1d2dd1d52469209b10677d994396e1ac7a542892c",
+    "stdio/stdio-archive.json": "6ed37f95e6c9f12935a270cac06edc0ea2e8d01410f1f5985463c983555a5654"
+  },
+  "result": "passed",
+  "scope": "adr016-historical-v22-cold-unified-package-suite",
+  "source_pins": {
+    "deterministic_assembly": {
+      "commit": "ddd2d63d21b139cdf26c0b0aba774fa0e1e88779",
+      "tree": "6586b38e5510a475584f8fb40f949834c80567ca"
+    },
+    "echo_publication_tools": {
+      "commit": "746b32546948ec659ae2f5cbcf9746220bd291ab",
+      "tree": "f9142e71fa5b47fc9f77fe69c217d6d8426acbdf"
+    },
+    "field_reader": {
+      "commit": "ab3a56d392fc9d2b9dda45acbfe714f942fd8108",
+      "tree": "a2b083eb19439554847e9dde11955bd5b0b3f7bc"
+    },
+    "host_stdio_source": {
+      "commit": "f682269b5a4f64608e5ab5c26a2290826429e98e",
+      "tree": "3c18d34d71d8ff6c92302ca39523a94e3fea9843"
+    },
+    "launcher": {
+      "commit": "4f43fe264395233932d6cca431737b7cc0bc01de",
+      "tree": "685dbd0e9a4302975d61ca05c9ab142b6ec783f1"
+    },
+    "launcher_parent": {
+      "commit": "c8298b23db9e15d996271d31e2bd8bbd71ef6526",
+      "tree": "8bcd673689fb82ffb39da77844c70a980112b44b"
+    },
+    "live_suite": {
+      "commit": "834d1a6524bc5b40b263ae459902d0555a95d320",
+      "tree": "80c2aeaad11636c9148a1f6f84c36a4fdfc2ce16"
+    },
+    "mcp_reader": {
+      "commit": "5668d2b4c06369b74b049de9a4818281acb21871",
+      "tree": "84eb3908f6366ca3992c65b6ae58bbdc19144082"
+    },
+    "prior_projectors": {
+      "commit": "6c7230836efe64fe04c82072f04636be83942c6d",
+      "tree": "176d76ea3403d72c343aedd25f74127fc6b9f1c9"
+    },
+    "reader_tools": {
+      "commit": "d083ad2854822d63fdd47c87dd30e4514d8c1f13",
+      "tree": "cbe88865aa175357d074752b331cb155c9219454"
+    },
+    "stage0_seed": {
+      "commit": "5a95f3af4a00548e2e7c38e25a858613a85eacc2",
+      "tree": "0c362ab7fd70b6cbef755b22215823e8d951055f"
+    },
+    "unified_package_tools": {
+      "commit": "909da1358fddb243fc46b1fa2c90a38e8a7e6f67",
+      "tree": "7d22f0b910db5f4392fe6a8edd64f4deed519569"
+    },
+    "v21_row": {
+      "commit": "77c234a5bfedbaeb95de3520bf6735f345b2eb0a",
+      "tree": "fd1b6856537d3442d1c211d1d5a36b4c9d4e7838"
+    },
+    "v22_row": {
+      "commit": "fb587274bde200c462db2ff2cacdd25fd4098f7b",
+      "tree": "45e67021fc940288d39cedc54ad9c3cd744fb19e"
+    }
+  },
+  "source_snapshots": {
+    "reader_snapshot": "e9027717be0d75f008cae05baa2ef242528e07480e49d663a43b526ddd4f7f8c",
+    "seed_snapshot": "47fd0c59cb6e8a05cbea26e5ec116c4e76543cc82e5d6390ac69317f8ba93f37"
+  },
+  "total_matched_executions": 164,
+  "unified_cycle_source_commit": "37f892bddf5784d157f67dae25dbc2eda120424a"
+}
