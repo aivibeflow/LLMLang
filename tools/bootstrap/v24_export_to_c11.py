@@ -15,6 +15,11 @@ import v24_renamed_spg_export as exporter
 
 
 GRAPH_PROFILES = {
+    "typed-admission": (
+        "71065fb0b6bc10878ec71277b7e20176c333ce1e",
+        "bc9fcafbea98ebb28808cd1c681991a26aa91fc3",
+        "4a1d1923acb8f8ed48e34d75763237c5571003c1a76f5c2ee3f27603a6c48425",
+    ),
     "current": (
         "8854883309f1e8b889663352ca852d33848bb9a2",
         "79452b0a5124fad72771f1a9d6b9ef6b4dbcfa43",
