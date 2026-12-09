@@ -879,16 +879,21 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     {
         return Ok(None);
     }
-    let (local, staged, call) = match block.stmts.as_slice() {
-        [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] => (local, None, call),
+    let (local, staged, double, call) = match block.stmts.as_slice() {
+        [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] => (local, None, None, call),
         [Stmt::Local(local), Stmt::Local(alias), Stmt::Expr(Expr::Assign(write), Some(_)),
-         Stmt::Expr(Expr::Call(call), None)] => (local, Some((alias, write)), call),
+         Stmt::Expr(Expr::Call(call), None)] => (local, Some((alias, write)), None, call),
+        [Stmt::Local(local), Stmt::Local(first), Stmt::Local(second),
+         Stmt::Expr(Expr::Assign(write_first), Some(_)), Stmt::Expr(Expr::Assign(write_second), Some(_)),
+         Stmt::Expr(Expr::Call(call), None)] => (
+            local, None, Some(([first, second], [write_first, write_second])), call,
+        ),
         _ => return Ok(None),
     };
     let (Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else { return Ok(None) };
     let Expr::Struct(source) = init.expr.as_ref() else { return Ok(None) };
     if !local.attrs.is_empty() || !binding.attrs.is_empty() || binding.by_ref.is_some()
-        || binding.mutability.is_some() != staged.is_some() || binding.subpat.is_some() || init.diverge.is_some()
+        || binding.mutability.is_some() != (staged.is_some() || double.is_some()) || binding.subpat.is_some() || init.diverge.is_some()
     {
         return Ok(None);
     }
@@ -902,7 +907,33 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
     else { return Ok(None) };
     let binding = &binding.ident;
     let symbol = native::source_symbol(&pin.callee_impl_hash);
-    let body = if let Some((alias, write)) = staged {
+    let body = if let Some(([first, second], [write_first, write_second])) = double {
+        let (Pat::Ident(first_name), Pat::Ident(second_name)) = (&first.pat, &second.pat) else { return Ok(None) };
+        if first_name.ident.unraw() == second_name.ident.unraw() {
+            return Ok(None);
+        }
+        // Match loans by their actual assignment, so the checks follow write order even when
+        // the loans are introduced in a different order.
+        let mut paths = Vec::new();
+        for write in [write_first, write_second] {
+            let path = if let Some(path) = staged_parent_write(graph, package, &observer.input, binding, first, write)? {
+                path
+            } else if let Some(path) = staged_parent_write(graph, package, &observer.input, binding, second, write)? {
+                path
+            } else {
+                return Ok(None);
+            };
+            paths.push(path);
+        }
+        if paths[0].first() == paths[1].first()
+            || !construction.observe_after_parent_writes(&pin, &observer.forwarded, &observer.read,
+                [(&paths[0], &write_first.right), (&paths[1], &write_second.right)])
+        {
+            return Ok(None);
+        }
+        let value = &construction.expression;
+        parse_quote!({ let mut #binding = #value; #first #second #write_first; #write_second; #symbol(#binding) })
+    } else if let Some((alias, write)) = staged {
         let (path, assigned, edit) =
             if let Some((alias, place, assigned)) = staged_alias(graph, package, &observer.input, binding, alias, write)? {
                 let field = &place.expression;
