@@ -491,6 +491,17 @@ and enclosing violations block commit. Direct and transitive writes run
 after fresh import at
 O0 and O3.
 
+A closed exact observation can reach the same scalar projection through
+a chain of private synchronous tail forwards of the same owned value.
+The bound is eight call edges, including the caller's observation
+edge. The checker rejects cycles and chains beyond that bound. Each
+callee still requires a local implementation, an unchanged owned
+input type, and its exact empty contract. The same invariant jobs
+record every edge in source order. Binding an intermediate observer
+as a public function is refused. The observation fixture checks the
+full chain in the verification report and retains the write and
+invalid-observation controls.
+
 ## C11. Integrate production examples and release checks
 
 **Implement.** Port [0010-balance-transfer](draft/examples/0010-balance-transfer) after C07, preserving its user-visible behavior. Use real `Account` values and contracts in that package. Keep a fixture for the managed journal and publication failure. Add focused SPG fixtures for C08. Run authoring, verification, commit, dump and fresh import, native build, and execution through the production pipeline. Attach the structure ABI comparison and independently compiled C client to the supported native interop configuration. Run both debug and optimized builds where the behavior depends on lowering, memory layout or observation. Record target, language edition, toolchain, relevant exact inputs and proof coverage.

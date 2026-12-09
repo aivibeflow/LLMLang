@@ -99,25 +99,38 @@ def check_exact_private_observation(executable, root):
                     "canonical_body": f'{{ call("{implementation}", "{required}", {argument}) }}',
                     "provided_contract": local("plain"), **SCOPE}
 
-        forwarded = client.call("apply_change_set", apply_request(
-            workspace["workspace_id"], declared["revision"], "forward-observer", [
-                plain, forward("forward_balance", ids["balance_observer"], ids["plain"]),
-            ]))
-        inner_forward = forwarded["identities"]["forward_balance"]
-        composed = client.call("apply_change_set", apply_request(
-            workspace["workspace_id"], forwarded["revision"], "compose-observer", [
-                plain, forward("forward_again", inner_forward, ids["plain"]),
-            ]))
-        forward_balance = composed["identities"]["forward_again"]
+        budget = 8  # Closed caller edge plus seven private tail forwards.
+        implementations = [ids["balance_observer"]]
+        composed = declared
+        for index in range(1, budget):
+            composed = client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], composed["revision"], f"forward-observer-{index}", [
+                    plain, forward("forward_balance", implementations[-1], ids["plain"]),
+                ]))
+            implementations.append(composed["identities"]["forward_balance"])
+        forward_balance = implementations[-1]
         call_chain = [
             {"callee_impl_hash": implementation, "required_contract_hash": ids["plain"], "binding": None}
-            for implementation in (forward_balance, inner_forward, ids["balance_observer"])
+            for implementation in reversed(implementations)
         ]
+        too_deep = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], composed["revision"], "observer-budget", [
+                plain, forward("too_deep", forward_balance, ids["plain"]),
+            ]), succeeds=False)
+        assert "exact private observation call chain exceeds eight edges" in too_deep["message"], too_deep
+        rebound = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], composed["revision"], "publish-intermediate-observer", [
+                plain,
+                {"op": "put_interface", "id": "public_forward", "name": "public_forward",
+                 "public_contract": local("plain")},
+                {"op": "bind", "interface": local("public_forward"), "implementation": implementations[3],
+                 "expected_implementation": None, **SCOPE},
+            ]), succeeds=False)
+        assert rebound["code"] == "ValidationFailed", rebound
         mutating = forward("bad_forward", ids["balance_observer"], ids["plain"], "staged")
         mutating["canonical_body"] = mutating["canonical_body"].replace(
             "{ call", "{ let mut staged = owner; staged.account.balance = 0i64; call", 1)
         for label, body in (
-            ("too-deep", forward("bad_forward", forward_balance, ids["plain"])),
             ("wrong-pin", forward("bad_forward", ids["balance_observer"], ids["account_rules"])),
             ("unknown-callee", forward("bad_forward", "f" * 64, ids["plain"])),
             ("escaping-borrow", forward("bad_forward", ids["balance_observer"], ids["plain"], "&owner")),
