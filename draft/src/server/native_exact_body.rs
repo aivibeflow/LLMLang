@@ -470,6 +470,31 @@ fn literal_kind(literal: &syn::Lit) -> Result<&'static str> {
     Ok(kind)
 }
 
+/// Lower the private Linux startup fixture after exact public binding resolution.
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+pub(super) fn lower_hosted_entry(signature: &Value, source: &str) -> Result<Block> {
+    let Some([parameter]) = signature["parameters"].as_array().map(Vec::as_slice) else {
+        return Err(validation("private hosted main requires (LaunchArgs) -> ExitStatus"));
+    };
+    if parameter["type"] != "LaunchArgs" || signature["result"] != "ExitStatus"
+        || signature["safety"] == "unsafe"
+        || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
+    {
+        return Err(validation("private hosted main requires (LaunchArgs) -> ExitStatus"));
+    }
+    let block: Block = syn::parse_str(source).map_err(validation)?;
+    let [Stmt::Expr(Expr::Lit(literal), None)] = block.stmts.as_slice() else {
+        return Err(validation("private hosted main requires a literal exit status"));
+    };
+    if !literal.attrs.is_empty() || literal_kind(&literal.lit)? != "I32" {
+        return Err(validation("private hosted main requires an I32 exit status literal"));
+    }
+    let syn::Lit::Int(value) = &literal.lit else { unreachable!("checked I32 literal") };
+    // This fixture only covers statuses preserved directly by the existing Linux adapter.
+    value.base10_parse::<u8>().map_err(|_| validation("private hosted main status must be in 0..=255"))?;
+    Ok(block)
+}
+
 pub(super) struct PrivateObserver {
     input: String,
     read: Vec<String>,

@@ -1,10 +1,9 @@
 //! A private Linux test target for a selected exact-layout hosted binding.
-//! The fixture supplies a Rust-compatible test body. This exercises selection,
-//! signature identity, argument conversion and emission without admitting
-//! LaunchArgs or ExitStatus into the public exact-layout body checker.
+//! The checked path lowers a literal LLMLang exit status. A separate Rust
+//! fixture probes raw argument transport through the same selected adapter.
 
 use super::emit;
-use crate::{changes, native::{InterfacePin, Target, LINUX_X86_64}, native_record, validation, Package, Program, Result, Selection, Server};
+use crate::{changes, native::{InterfacePin, Target, LINUX_X86_64}, native_exact_body, native_record, validation, Package, Program, Result, Selection, Server};
 use llmlang_spg::{language_component_registry_digest, CallableKind, Manifest, EXACT_LAYOUTS_LANGUAGE_VERSION};
 use quote::quote;
 use serde_json::{json, Value};
@@ -15,6 +14,16 @@ fn exact_hosted_source(
     target: Target<'_>,
     expected: &InterfacePin,
     signature_hash: &str,
+) -> Result<String> {
+    exact_hosted_source_with_body(program, target, expected, signature_hash, native_exact_body::lower_hosted_entry)
+}
+
+fn exact_hosted_source_with_body(
+    program: &Program,
+    target: Target<'_>,
+    expected: &InterfacePin,
+    signature_hash: &str,
+    lower: impl FnOnce(&Value, &str) -> Result<syn::Block>,
 ) -> Result<String> {
     let package = program.package();
     if target != LINUX_X86_64 || package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
@@ -53,7 +62,7 @@ fn exact_hosted_source(
         return Err(validation("hosted main implementation identity mismatch"));
     }
     let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing hosted test source"))?;
-    let body = syn::parse_str(source).map_err(validation)?;
+    let body = lower(&signature.typed, source)?;
     let (function, wrapper, requires_std) = emit(&signature.typed, body, Some(program.name.clone()))?;
     if !requires_std {
         return Err(validation("the private hosted shim exercises the LaunchArgs form only"));
@@ -111,7 +120,9 @@ fn exact_hosted_emitter_runs_the_pinned_main_with_raw_argv() {
         if args == [vec![0xff, 0x80], vec![], b"a b".to_vec()] { 37 } else { 91 }
     }"#;
     let (program, expected, signature) = fixture(launch_signature(), body);
-    let emitted = exact_hosted_source(&program, LINUX_X86_64, &expected, &signature).unwrap();
+    let emitted = exact_hosted_source_with_body(
+        &program, LINUX_X86_64, &expected, &signature, |_, source| syn::parse_str(source).map_err(validation),
+    ).unwrap();
     let directory = tempfile::tempdir().unwrap();
     let source = directory.path().join("main.rs");
     let executable = directory.path().join("program");
@@ -149,7 +160,7 @@ fn exact_hosted_emitter_refuses_wrong_shape_target_and_pins() {
     let (wrong_shape, binding, hash) = fixture(
         json!({"parameters": [{"name": "args", "type": "I32"}], "result": "ExitStatus"}), "{ 0 }",
     );
-    assert!(error(&wrong_shape, LINUX_X86_64, &binding, &hash).contains("ordinary main parameters"));
+    assert!(error(&wrong_shape, LINUX_X86_64, &binding, &hash).contains("(LaunchArgs) -> ExitStatus"));
 }
 
 #[test]
@@ -160,4 +171,48 @@ fn ordinary_no_argument_main_keeps_the_existing_runtime_choice() {
     assert_eq!(wrapper.to_string(), quote! {
         fn main() { std::process::exit(llmlang_main()); }
     }.to_string());
+}
+
+#[test]
+fn exact_hosted_entry_lowers_a_checked_llmlang_status() {
+    let (program, binding, signature) = fixture(launch_signature(), "{ 37i32 }");
+    let emitted = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("main.rs");
+    let executable = directory.path().join("program");
+    fs::write(&source, emitted).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        let status = Command::new(&executable).arg(OsString::from_vec(vec![0xff])).status().unwrap();
+        assert_eq!(status.code(), Some(37));
+    }
+
+    for (body, message) in [
+        ("{ args }", "literal exit status"),
+        ("{ 37u32 }", "I32 exit status"),
+        ("{ 256i32 }", "0..=255"),
+    ] {
+        let (program, binding, signature) = fixture(launch_signature(), body);
+        let error = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap_err();
+        assert!(error.message.contains(message), "{body}: {error}");
+    }
+}
+
+#[test]
+fn exact_hosted_entry_types_remain_outside_library_lowering() {
+    let (program, _, _) = fixture(launch_signature(), "{ 37i32 }");
+    let package = Package::empty(program.manifest);
+    let graph = llmlang_spg::Graph::from_package(&package).unwrap();
+    let catalog = crate::native::Catalog::new();
+    for signature in [
+        json!({"parameters": [{"name": "args", "type": "LaunchArgs"}], "result": "I32"}),
+        json!({"parameters": [], "result": "ExitStatus"}),
+    ] {
+        let Err(error) = native_exact_body::lower(&graph, &package, &catalog, &signature, "{ 37i32 }", true)
+        else { panic!("entry-only signature accepted in library lowering: {signature}") };
+        assert!(error.message.contains("unsupported exact-layout function type"), "{error}");
+    }
 }
