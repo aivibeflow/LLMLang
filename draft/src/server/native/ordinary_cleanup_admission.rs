@@ -236,3 +236,7 @@ fn ordinary_cleanup_refuses_preconditions_on_either_contract() {
     fixture.package.tables.get_mut("contracts").unwrap().remove(PROVIDED);
     assert!(fixture.resolve().unwrap_err().to_string().contains("unresolved cleanup function contract"));
 }
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[path = "../native_record/ordinary_cleanup_tests.rs"]
+mod ordinary_cleanup_tests;

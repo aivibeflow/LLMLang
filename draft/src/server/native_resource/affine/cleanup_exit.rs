@@ -69,6 +69,7 @@ impl CleanupExit {
 
 /// Check the candidate disposal sequence against a freshly bound identity.
 /// The caller supplies the exact candidate edge and its expected key.
+#[cfg(test)]
 pub(crate) fn check_exit(
     bound: Option<&CleanupExit>,
     arm: ExitArm,
@@ -76,7 +77,7 @@ pub(crate) fn check_exit(
     disposals: &[Disposal<'_>],
 ) -> Result<Option<CheckedExit>> {
     let (Some(bound), Some(expected_key)) = (bound, expected_key) else { return Ok(None) };
-    if !bound.complete() || bound.key(arm)? != expected_key {
+    if !bound.complete() || bound.key(arm)? != expected_key || !matches_disposals(bound, arm, disposals) {
         return Ok(None);
     }
 
@@ -90,23 +91,85 @@ pub(crate) fn check_exit(
     let rejected = |error| validation(format!("bounded cleanup exit: {error:?}"));
     checker.acquire(&acquisition, outcome).map_err(rejected)?;
 
-    let attempts = match (arm, disposals) {
-        (ExitArm::Success, [action]) if action.owner == bound.owner_binding
-            && action.call == &bound.disposal
-            && action.release == &bound.release
-            && action.release_contract == bound.release_syscall_contract =>
-        {
-            // The admitted disposal consumes its receiver before the trusted
-            // release call. A reported close error cannot keep the owner live
-            // or cause a retry.
-            checker.consume(action.owner, acquisition.kind).map_err(rejected)?;
+    let attempts = match arm {
+        ExitArm::Success => {
+            // The admitted disposal consumes before invoking the trusted release.
+            checker.consume(&bound.owner_binding, acquisition.kind).map_err(rejected)?;
             1
         }
-        (ExitArm::Failure, []) => 0,
-        _ => return Ok(None),
+        ExitArm::Failure => 0,
     };
     checker.exit_scope().map_err(rejected)?;
     Ok(Some(CheckedExit { release_attempts: attempts }))
+}
+
+#[cfg(test)]
+fn receipt_key_for_edge(
+    edge: &str,
+    acquisition_ordinal: usize,
+    verifier_fingerprint: &str,
+    projection_digest: &str,
+) -> Option<String> {
+    if acquisition_ordinal != 0 || verifier_fingerprint.is_empty() || projection_digest.is_empty() {
+        return None;
+    }
+    crate::proof_receipts::receipt_key(
+        verifier_fingerprint,
+        &serde_json::json!(["llmlang-native-cleanup-query/v1", projection_digest,
+            acquisition_ordinal, edge]),
+    )
+}
+
+#[cfg(test)]
+pub(crate) struct CleanupJob {
+    bound: CleanupExit,
+    arm: ExitArm,
+    edge: String,
+    pub receipt_key: String,
+}
+
+#[cfg(test)]
+impl CleanupJob {
+    pub(crate) fn prepare(
+        bound: &CleanupExit,
+        expected: &CleanupExit,
+        arm: ExitArm,
+        disposals: &[Disposal<'_>],
+        verifier_fingerprint: &str,
+        projection_digest: &str,
+    ) -> Result<Option<Self>> {
+        let edge = expected.key(arm)?;
+        if !bound.complete() || bound != expected || !matches_disposals(bound, arm, disposals) {
+            return Ok(None);
+        }
+        let Some(receipt_key) = receipt_key_for_edge(&edge, 0, verifier_fingerprint, projection_digest)
+        else { return Ok(None) };
+        Ok(Some(Self { bound: bound.clone(), arm, edge, receipt_key }))
+    }
+
+    pub(crate) fn solve(&self) -> Result<Option<CheckedExit>> {
+        let disposal = Disposal {
+            owner: &self.bound.owner_binding, call: &self.bound.disposal,
+            release: &self.bound.release, release_contract: &self.bound.release_syscall_contract,
+        };
+        let disposals = match self.arm {
+            ExitArm::Success => std::slice::from_ref(&disposal),
+            ExitArm::Failure => &[],
+        };
+        check_exit(Some(&self.bound), self.arm, Some(&self.edge), disposals)
+    }
+}
+
+#[cfg(test)]
+fn matches_disposals(bound: &CleanupExit, arm: ExitArm, disposals: &[Disposal<'_>]) -> bool {
+    match (arm, disposals) {
+        (ExitArm::Success, [action]) => action.owner == bound.owner_binding
+            && action.call == &bound.disposal
+            && action.release == &bound.release
+            && action.release_contract == bound.release_syscall_contract,
+        (ExitArm::Failure, []) => true,
+        _ => false,
+    }
 }
 
 #[cfg(test)]
@@ -224,4 +287,85 @@ mod tests {
                 .unwrap(), None);
         }
     }
+
+    // This test models a receipt lookup for the single acquisition site. The
+    // existing fact key scopes the edge to caller, arm, owner, target, and pins.
+    fn checked_receipt_key(
+        bound: &CleanupExit,
+        acquisition_ordinal: usize,
+        arm: ExitArm,
+        disposals: &[Disposal<'_>],
+        verifier_fingerprint: &str,
+        projection_digest: &str,
+    ) -> Result<Option<String>> {
+        if acquisition_ordinal != 0 || verifier_fingerprint.is_empty() || projection_digest.is_empty() {
+            return Ok(None);
+        }
+        let edge = bound.key(arm)?;
+        if check_exit(Some(bound), arm, Some(&edge), disposals)?.is_none() {
+            return Ok(None);
+        }
+        Ok(receipt_key_for_edge(&edge, acquisition_ordinal, verifier_fingerprint, projection_digest))
+    }
+
+    #[test]
+    fn cleanup_receipt_identity_reuses_only_the_exact_checked_edge() {
+        let fact = bound();
+        let success = ExitArm::Success;
+        let action = disposal(&fact);
+        let key = |fact: &CleanupExit, arm, actions: &[Disposal<'_>]| {
+            checked_receipt_key(fact, 0, arm, actions, "verifier", "projection").unwrap()
+        };
+        let original = key(&fact, success, &[action]).unwrap();
+        assert_eq!(key(&fact, success, &[action]).as_deref(), Some(original.as_str()));
+        let success_job = CleanupJob::prepare(
+            &fact, &fact, success, &[action], "verifier", "projection",
+        ).unwrap().unwrap();
+        assert_eq!(success_job.receipt_key, original);
+        assert_eq!(success_job.solve().unwrap().unwrap().release_attempts, 1);
+        let failure_key = key(&fact, ExitArm::Failure, &[]).unwrap();
+        let failure_job = CleanupJob::prepare(
+            &fact, &fact, ExitArm::Failure, &[], "verifier", "projection",
+        ).unwrap().unwrap();
+        assert_eq!(failure_job.receipt_key, failure_key);
+        assert_eq!(failure_job.solve().unwrap().unwrap().release_attempts, 0);
+        assert_ne!(success_job.receipt_key, failure_job.receipt_key);
+
+        // A moved owner has no eligible drop at the original binding.
+        assert!(key(&fact, success, &[]).is_none());
+        assert!(key(&fact, success, &[Disposal { owner: "moved", ..action }]).is_none());
+        assert!(key(&fact, ExitArm::Failure, &[action]).is_none());
+        assert!(checked_receipt_key(&fact, 1, success, &[action], "verifier", "projection")
+            .unwrap().is_none());
+
+        let mut wrong_target = fact.clone();
+        wrong_target.target = ("aarch64", "linux");
+        assert!(key(&wrong_target, success, &[disposal(&wrong_target)]).is_none());
+
+        let mut other_caller = fact.clone();
+        other_caller.caller.push_str("-changed");
+        let mut other_owner = fact.clone();
+        other_owner.owner_binding.push_str("-changed");
+        let mut other_acquisition = fact.clone();
+        other_acquisition.acquisition.callee_impl_hash.push_str("-changed");
+        let mut other_disposal = fact.clone();
+        other_disposal.disposal.binding.as_mut().unwrap().interface.version_hash.push_str("-changed");
+        assert!(CleanupJob::prepare(&fact, &other_disposal, success, &[action],
+            "verifier", "projection").unwrap().is_none());
+        let mut other_release = fact.clone();
+        other_release.release_syscall_contract.push_str("-changed");
+        for changed in [other_caller, other_owner, other_acquisition, other_disposal, other_release] {
+            assert_ne!(key(&changed, success, &[disposal(&changed)]).unwrap(), original);
+        }
+
+        for (verifier, inputs) in [("verifier-v2", "projection"), ("verifier", "projection-v2")] {
+            assert_ne!(checked_receipt_key(&fact, 0, success, &[action], verifier, inputs)
+                .unwrap().unwrap(), original);
+        }
+        for (verifier, inputs) in [("", "projection"), ("verifier", "")] {
+            assert!(checked_receipt_key(&fact, 0, success, &[action], verifier, inputs)
+                .unwrap().is_none());
+        }
+    }
+
 }
