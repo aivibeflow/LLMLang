@@ -111,6 +111,19 @@ int probe_delegated_errno(int destination)
     return probe_shared_errno(0, EBADF) == 0 ? -3 : -1;
 }
 
+int probe_checked_movable_receipt(int unused)
+{
+    (void)unused;
+    int result = probe_delegated_errno(0);
+    if (result != -1)
+        return result;
+    void (*observe)(int *) = dlsym(RTLD_DEFAULT, "observe_offload_failure");
+    if (observe == NULL)
+        return -4;
+    observe(__llmlang_context_v1_errno_location());
+    return result;
+}
+
 int probe_delegated_blocking_read(int fd)
 {
     const char *path = getenv("LLMLANG_TEST_LIBC_PATH");
