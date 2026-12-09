@@ -129,6 +129,71 @@ read arguments, and substitutions between `last` and `end` refuse with
 empty stdout. This proves one pinned loop and its calls. General function
 resolution and linking across packages remain future work.
 
+## Closed span module and capacity helper
+
+`emit_bundle_c11` takes the selected span, offset and opcode-read rows
+as three little-endian length-prefixed records. Each contains the
+existing function/signature field pair from the indexed SPG observer.
+The LLMLang admission routine requires exactly the three ordered rows
+and their raw field digests. It reuses the maintained reader's SHA-256
+implementation and the compiler's pinned source projectors. Missing,
+duplicate, reordered, changed, or trailing records prevent translation.
+
+Both the span emitter and the scalar helper emitter derive each linked
+symbol from its full implementation and contract pins. The existing
+typed call slot determines the signature and argument order. The
+single emitted translation unit contains caller and callees and needs
+no fixture-specific helper names at link time. The test compares the
+closed unit with generated Rust as well as checking the separate
+caller-and-callee object route.
+
+`emit_capacity_c11` admits the exact reachable capacity row
+`5209a0ce…` and passes the maintained projector's two-argument LSX to
+the same typed scalar emitter. The comparison uses both argument
+orders on signed-boundary inputs. The existing one-argument scalar
+entry retains its original rejection of a two-argument frame.
+
+| Reachable from `run_frame` | C11 fixture coverage |
+| --- | --- |
+| Record offset `40241c20…` | Closed span callee |
+| Guarded read `c9a88278…` | Closed span callee |
+| Frame span `5719c493…` | Closed module with both callees |
+| Capacity `5209a0ce…` | Two-I32 guarded scalar |
+| Frame validator `8dc9f7c8…` | Scope-tail lowering checks bounded mutable kind-array writes and local updates. Opcode dispatch, complete operand validation, and calls to all four helpers remain open. |
+| Byte emission `bcf4453a…` | Needs append and mutable byte-buffer lowering. |
+| Stream root `55968948…` | Needs the remaining calls, stream I/O and host effects. |
+
+The closed module covers only the exact span dependency set. A C11-built
+`run_frame` would still emit Rust for its input frames. That later parity
+milestone is separate from emitting the compiler itself as C11.
+
+## Validator scope state
+
+The fixture admits the actual validator's function/signature row only.
+The request carries the validator's implementation, contract and
+signature hashes, then four ordered helper implementation/contract pairs.
+It checks the exact raw row digest and reuses the existing full-source
+validator projector for admission. The C11 path consumes typed records
+for the scope tail; it does not read the Rust projection.
+
+The typed operations share the seven-byte operation/type/effect/operand
+layout. They cover a conditional, a bounded loop, indexed U8 stores to
+the 256-slot kind array, Usize increments, and resetting a Usize bound
+and U8 closer. A closed block clears the local kind slots before the
+closing record, resets the block bounds, records the closing kind, and
+advances the index. An open block records the current kind and advances
+the index. Outer kinds and mutable flags survive. The C test ABI checks
+the array extent and scope bounds before writing a byte.
+
+The test compiles the actual Rust projector's scope tail as a reference
+for the C11 state transitions and checks every resulting array byte and
+local value. It also executes the complete Rust projection on the
+admitted guard and the rejected post-guard use of a local. Changed
+store or loop operands, wrong links, missing bytes, or an invalid slice
+extent refuse before any partial output or state mutation. This check
+covers the validator's scope tail. Forming and checking typed operands
+for the full opcode table still requires implementation.
+
 ## Run the fixture
 
 Use a compatible MCP server, Z3, Rust toolchain, and C compiler on
@@ -147,5 +212,7 @@ this fixture. A refusal leaves stdout empty.
 python3 -B draft/build/server/tests/bootstrap_lowering_e2e.py \
   /absolute/path/to/llmlang-server
 python3 -B draft/build/server/tests/bootstrap_c11_span_e2e.py \
+  /absolute/path/to/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_c11_validator_scope_e2e.py \
   /absolute/path/to/llmlang-server
 ```
