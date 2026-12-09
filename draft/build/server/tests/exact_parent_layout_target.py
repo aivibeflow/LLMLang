@@ -152,6 +152,22 @@ def check_exact_parent_layout(executable, root):
         ]), succeeds=False)
         assert "does not match declaration" in refused["message"], refused
         assert client.call("inspect_workspace", view) == before_refusals
+        forwarded_body = '{ call("%s", "%s", value) }' % (ids["read_left_port"], ids["plain"])
+        authored = client.call("apply_change_set", apply_request(
+            workspace_id, authored["revision"], "forward-shared-parent-read", exported(
+                "forward_left_port", f"(value: {SHARED}) -> U16", forwarded_body, ids["plain"], owner=PACKAGE,
+            ),
+        ))
+        before_wrong_layout = client.call("inspect_workspace", view)
+        shared_left = '{"borrow":"shared","type":"Structure<' + PACKAGE + '.Left>"}'
+        refused = client.call("apply_change_set", apply_request(
+            workspace_id, authored["revision"], "forward-wrong-layout", exported(
+                "forward_wrong_layout", f"(value: {shared_left}) -> U16", forwarded_body, ids["plain"],
+                owner=PACKAGE, c_symbol=False,
+            ),
+        ), succeeds=False)
+        assert "exact field value has a different type from its use" in refused["message"], refused
+        assert client.call("inspect_workspace", view) == before_wrong_layout
         verified = client.call("verify_workspace", scope(authored))
         assert verified["report"]["ok"], verified
         committed = client.call("commit_workspace", scope(authored))
@@ -204,6 +220,8 @@ int main(void)
     memcpy(&value, &mirror, sizeof(value));
     assert(llmlang_c_exact_read_left_port(&value) == 0x1234);
     assert(llmlang_c_exact_read_left_short(&value) == 0x1234);
+    const struct DIAMOND forwarded = llmlang_c_exact_make_diamond(59, 0);
+    assert(llmlang_c_exact_forward_left_port(&forwarded) == 59);
     assert(llmlang_c_exact_read_left_tag(&value) == 53);
     assert(llmlang_c_exact_read_right_port(&value) == 0xdcba);
     assert(llmlang_c_exact_read_parent_loan(&value) == 0xdcba);
