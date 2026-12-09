@@ -1713,7 +1713,8 @@ def check_independent_worker(revised_syscalls, directory):
     source.write_text("".join([
         "#![no_std]\n#![no_main]\n",
         *((runtime / name).read_text() for name in (
-            "native_runtime.rs", "native_errno_start.rs", "native_start.rs", "native_thread_start.rs",
+            "native_runtime.rs", "native_errno_start.rs", "native_start.rs",
+            "worker_mapping_layout.rs", "native_thread_start.rs",
         )),
         *(f"const SYS_{name.upper()}: usize = {number};\n" for name, number in numbers.items()),
         "const _: () = assert!(SYS_CLONE == LLMLANG_NATIVE_CLONE);\n",

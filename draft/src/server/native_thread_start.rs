@@ -67,9 +67,8 @@ mod independent_worker {
     pub(super) const MMAP: usize = 9;
     pub(super) const MPROTECT: usize = 10;
     pub(super) const MUNMAP: usize = 11;
-    pub(super) const PAGE: usize = 4096;
-    pub(super) const STACK_LEN: usize = 64 * 1024;
-    pub(super) const MAPPING_LEN: usize = STACK_LEN + PAGE;
+    use super::worker_mapping_layout;
+    pub(super) use worker_mapping_layout::{MAPPING_LEN, PAGE, STACK_LEN};
 
     #[repr(C)]
     struct Control<T> {
@@ -77,6 +76,8 @@ mod independent_worker {
         tid: AtomicI32,
         argument: T,
     }
+
+    const _: () = assert!(core::mem::offset_of!(Control<()>, tid) == worker_mapping_layout::TID_OFFSET);
 
     #[derive(Debug, PartialEq, Eq)]
     pub(super) enum MappingError {
@@ -96,7 +97,9 @@ mod independent_worker {
 
     impl<T: 'static> Mapping<T> {
         pub(super) fn allocate(argument: T) -> Result<Prepared<Self>, MappingError> {
-            if needs_drop::<T>() || size_of::<Control<T>>() > PAGE || align_of::<Control<T>>() > PAGE {
+            if needs_drop::<T>() || !worker_mapping_layout::fits_control_page(
+                size_of::<Control<T>>(), align_of::<Control<T>>(),
+            ) {
                 return Err(MappingError::Layout);
             }
             // Linux x86-64 mmap, with a kernel-chosen address and one new
@@ -112,7 +115,7 @@ mod independent_worker {
                 unsafe { raw_syscall(MUNMAP, [start, MAPPING_LEN, 0, 0, 0, 0]) };
                 return Err(MappingError::InvalidRange);
             };
-            if start % PAGE != 0 || start.checked_add(MAPPING_LEN).is_none() {
+            if !worker_mapping_layout::valid_mapping_range(start) {
                 return Err(MappingError::InvalidRange);
             }
             let protect = unsafe { raw_syscall(MPROTECT, [start, PAGE, 0, 0, 0, 0]) };

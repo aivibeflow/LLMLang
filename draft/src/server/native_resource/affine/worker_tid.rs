@@ -9,6 +9,11 @@ use super::{Binding, Checker, Error, Resource};
 use crate::native::{Target, LINUX_X86_64};
 use std::{cell::Cell, rc::Rc};
 
+include!("../../worker_mapping_layout.rs");
+
+#[path = "worker_mapping_descriptor.rs"]
+mod worker_mapping_descriptor;
+
 const MAPPING_KIND: &str = "PreparedWorkerMapping";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

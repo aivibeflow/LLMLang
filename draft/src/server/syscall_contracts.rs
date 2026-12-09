@@ -455,6 +455,85 @@ impl Catalogs {
     }
 }
 
+// This recognizes only the kernel operations used by the private prepared
+// worker allocator. It does not admit a source-level resource acquisition.
+#[cfg(test)]
+#[derive(Clone, Copy)]
+pub(super) enum WorkerMappingCall {
+    Map,
+    Protect,
+    Unmap,
+}
+
+#[cfg(test)]
+impl WorkerMappingCall {
+    pub(super) fn name(self) -> &'static str {
+        match self {
+            Self::Map => "mmap",
+            Self::Protect => "mprotect",
+            Self::Unmap => "munmap",
+        }
+    }
+}
+
+#[cfg(test)]
+pub(super) fn worker_mapping_call_identity(
+    package: &Package,
+    bindings: &native::CallBindings,
+    call: &super::obligations::ResolvedCall,
+    role: WorkerMappingCall,
+    target: native::Target<'_>,
+) -> Result<Option<String>> {
+    let (number, effect, meaning) = match role {
+        WorkerMappingCall::Map => (9, Effect::MapMemory, ValueMeaning::MappedAddress),
+        WorkerMappingCall::Protect => (10, Effect::ChangeMemoryProtection, ValueMeaning::Status),
+        WorkerMappingCall::Unmap => (11, Effect::UnmapMemory, ValueMeaning::Status),
+    };
+    let name = role.name();
+    let functions = &package.tables["functions"];
+    let implementation = &call.callee_impl_hash;
+    let (Some(row), Some(scope)) = (functions.get(implementation), &call.binding)
+        else { return Ok(None) };
+    let Some(binding) = bindings.interfaces.get(implementation)
+        .and_then(|catalog| catalog.get(&format!("syscalls.{name}")))
+        else { return Ok(None) };
+    if target != native::LINUX_X86_64 || llmlang_spg::target_scope(row).map_err(validation)? != target
+        || (scope.target_arch.as_str(), scope.target_os.as_str()) != target
+        || scope.interface != binding.pin
+        || call.required_contract_hash != scope.interface.required_contract_hash
+        || row["provided_contract_hash"] != call.required_contract_hash.as_str()
+        || !native::matches_syscall(package, row, name, number)?
+    {
+        return Ok(None);
+    }
+    let Ok(((arch, os), selected)) = binding.select(target, functions) else { return Ok(None) };
+    if selected != implementation || (arch, os) != (scope.binding_arch.as_str(), scope.binding_os.as_str()) {
+        return Ok(None);
+    }
+    let Some(registry) = bindings.syscall_contracts.get(implementation) else { return Ok(None) };
+    let Some(entry @ Entry::Recorded {
+        syscall, number: recorded, provided_contract_hash, primitive_implementation_hash,
+        outcome: Outcome::ValueRange { min_success: 0, max_success, meaning: recorded_meaning, can_fail: true },
+        effects, ..
+    }) = registry.wrappers.get(implementation) else { return Ok(None) };
+    if syscall != name || *recorded != number || provided_contract_hash != &call.required_contract_hash
+        || !matches!((recorded_meaning, meaning, *max_success),
+            (ValueMeaning::MappedAddress, ValueMeaning::MappedAddress, 72057594037927935)
+            | (ValueMeaning::Status, ValueMeaning::Status, 0))
+        || effects.len() != 1 || std::mem::discriminant(&effects[0]) != std::mem::discriminant(&effect)
+    {
+        return Ok(None);
+    }
+    let raw = native::resolved_calls("syscalls", package, row, bindings)?;
+    if raw.len() != 1 || !raw.first().is_some_and(|pin| {
+        registry.matches_builtin(primitive_implementation_hash, &pin.callee_impl_hash)
+    }) {
+        return Ok(None);
+    }
+    Ok(Some(hash(&("llmlang-private-worker-mapping-call/v1", target, call, raw, entry,
+        &registry.kernel_commit))?))
+}
+
 pub(super) fn resource_boundary(
     catalogs: &Catalogs,
     package: &Package,
