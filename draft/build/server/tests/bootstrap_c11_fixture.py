@@ -34,16 +34,21 @@ def compare_consumers(work, level, c, rust, values, expected):
 
 
 def compile_and_compare(work, level, c, rust, c_consumer, data, wanted):
+    modules = (c,) if isinstance(c, bytes) else c
     cc = os.environ.get("CC", "cc")
-    source = work / "generated.c"
-    source.write_bytes(c)
-    generated = work / "generated.o"
-    consumer = work / "consumer.o"
+    sources = [c_consumer]
+    for index, module in enumerate(modules):
+        source = work / f"generated_{index}.c"
+        source.write_bytes(module)
+        sources.append(source)
     c_binary = work / "c_consumer"
     flags = (f"-O{level}", "-std=c11", "-pedantic-errors", "-Wall", "-Wextra", "-Werror")
-    for filename, object_file in ((source, generated), (c_consumer, consumer)):
+    objects = []
+    for index, filename in enumerate(sources):
+        object_file = work / f"object_{index}.o"
         subprocess.run([cc, *flags, "-c", filename, "-o", object_file], check=True, timeout=30)
-    subprocess.run([cc, generated, consumer, "-o", c_binary], check=True, timeout=30)
+        objects.append(object_file)
+    subprocess.run([cc, *objects, "-o", c_binary], check=True, timeout=30)
 
     rust_source = work / "generated.rs"
     rust_source.write_bytes(rust)
@@ -54,4 +59,4 @@ def compile_and_compare(work, level, c, rust, c_consumer, data, wanted):
     ], check=True, timeout=30)
 
     assert invoke(c_binary, data) == (0, wanted, b"") == invoke(rust_binary, data)
-    return hashlib.sha256(c).hexdigest()
+    return hashlib.sha256(b"".join(modules)).hexdigest()
