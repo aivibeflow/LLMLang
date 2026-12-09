@@ -17,9 +17,10 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "447e06b959b8548d17071a6567a284e04807f99c1cde40fad81d6271c38c0832"
-LOWERING_EXPORT = "llmlang_source_a368bf0f497b42a2c0ed7795aac42b8db2a1b6d077e051abfb702b27529e7d5b"
-C11_EXPORT = "llmlang_source_a83bc2e40c71afdb0bd53b71e6c6bd14de2d51c8876d0e3fb7d2699005f5c690"
+LOWERING_SNAPSHOT = "22bdb97ceb4c95cd77010b54e0f76719571438c0109b5d6dde6b3ad7ad2cc31b"
+LOWERING_EXPORT = "llmlang_source_1b496e959ca96fd99f485cd43558055bebcd0f07668eb23cbd7002b025b7d6e1"
+PROGRAM_EMIT_EXPORT = "llmlang_source_fd6f2ea4de83c30a760cc010eed1de73b23ebce6a64874d182f58d93223af611"
+C11_EXPORT = "llmlang_source_d54f67f006b9e700c5fba84c003985830345b730dc119aeb847118d8aaec584d"
 READ_LOWERING_EXPORT = "llmlang_source_b912f265e75782972b56d5278de4f160384dcc6fd7055663cb90bc14d145354a"
 READ = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c"
 READ_CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_read_consumer.c"
@@ -43,8 +44,8 @@ fn main() {
 
 SPAN_LOWER_EXPORT = "llmlang_source_ef91de0a13969282e5e5bd1748b153898c04773dd47afb3d20deb48a33545c23"
 SPAN_EMIT_EXPORT = "llmlang_source_d2c263f63fc832c4979c185a03a482486140d91ec043dc77efe08667ed70375c"
-BUNDLE_EMIT_EXPORT = "llmlang_source_f5e3f8979d03ba11cccc7fb03aa881779cf5ce7fd8ecf839a245b9eb25c5382f"
-CAPACITY_EMIT_EXPORT = "llmlang_source_417c32d476319aaa768d2330c8ad1b44fec305eaba096c0e2953c09c3d5baa85"
+BUNDLE_EMIT_EXPORT = "llmlang_source_ca95957b454863d19cb9d763bad5d3393617a425102d5f0757690c45f4d7674d"
+CAPACITY_EMIT_EXPORT = "llmlang_source_cc64977e056eb72fe6059db20e253b4e3fb92c05f6168029e5db2ddaf4da20c6"
 SCOPE_LOWER_EXPORT = "llmlang_source_26a4660969044bac1420766ccf50f52c2c6ba8c02bc1f8f65f1cef05393b2a83"
 SCOPE_EMIT_EXPORT = "llmlang_source_653637012d0a3c27359d7a9597c1dd4a087d7a61869502e1ddb53257ab1c8ee4"
 OPERAND_LOWER_EXPORT = "llmlang_source_9e719be7744cec235fd97a95c6eb1192bb18c92ce2a9e81359b79c8349a50e98"
@@ -141,9 +142,10 @@ def check_lowered(work, lower, emitter, compiler, frame):
         assert_eq!(scalar(5), Some(6));
         assert_eq!(scalar(i32::MAX), None);
     """)
-    # The original validator accepts subtraction, which this slice leaves outside the profile.
     subtraction = arithmetic.replace(b"+", b"-")
     assert b"checked_sub" in kernel(compiler, subtraction)
+    assert kernel(lower, subtraction) == kernel(lower, arithmetic).replace(b"+", b"-")
+    assert b" - (int64_t)" in kernel(emitter, subtraction)
     for refused in (
         b"",
         frame[:3],
@@ -153,7 +155,6 @@ def check_lowered(work, lower, emitter, compiler, frame):
         frame + bytes(1285),
         frame[:4 + 3 * 5 + 1] + bytes((0,)) + frame[4 + 3 * 5 + 2:],
         frame[:-4] + bytes((255, 13, 0, 0)),
-        subtraction,
     ):
         kernel(lower, refused, status=1)
         kernel(emitter, refused, status=1)
@@ -286,6 +287,7 @@ def main():
                         "bootstrap_lowering.emit_validator_operands_c11": OPERAND_EMIT_EXPORT,
                         "bootstrap_lowering.emit_validator_c11": VALIDATOR_EMIT_EXPORT,
                         "bootstrap_lowering.emit_c11": C11_EXPORT,
+                        "bootstrap_lowering.emit_program_c11": PROGRAM_EMIT_EXPORT,
                     }
                     lower = link_adapter(work, built["artifact"], level, LOWERING_EXPORT)
                     emitter = link_adapter(work, built["artifact"], level, C11_EXPORT)
