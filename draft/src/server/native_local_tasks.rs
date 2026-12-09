@@ -4235,6 +4235,101 @@ mod __llmlang_local_tasks {
             assert!(state.slots[completion.task].permit.is_none());
         }
 
+        #[cfg(all(test, llmlang_pinned_heavy_policy))]
+        #[test]
+        fn backward_saved_sample_drains_cancelled_fiber_without_reviving_grant() {
+            use crate::heavy_policy::{Policy, PolicyError};
+            thread_local! {
+                static READS: Cell<usize> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                let index = READS.get();
+                READS.set(index + 1);
+                // Admission, start, due checkpoint, backward handoff
+                // sample, and the attempted sample for the drain epoch.
+                [Some(0), Some(10), Some(20), Some(19), Some(40)].get(index).copied().flatten()
+            }
+            struct Cleanup<'a>(&'a TaskCancel, &'a Cell<usize>);
+            impl Drop for Cleanup<'_> {
+                fn drop(&mut self) {
+                    let completion = task_completion(self.0).unwrap();
+                    assert_eq!(completion.matches_current_task(), Some(true));
+                    assert!(!task_completion_is_ready(&completion));
+                    let state = completion.queue.state.lock().unwrap();
+                    let lane = state.heavy_lane.as_ref().unwrap();
+                    let slot = &state.slots[completion.task];
+                    assert!(lane.clock_failed);
+                    assert_eq!((lane.live, lane.charged_cpu_ns), (1, 0));
+                    assert_eq!(slot.generation, 2);
+                    assert!(slot.permit.is_some());
+                    self.1.set(self.1.get() + 1);
+                }
+            }
+
+            let first = task_cancel_new();
+            let peer = task_cancel_new();
+            let owner = std::thread::current().id();
+            let drops = Cell::new(0);
+            let old_epoch = Cell::new(None);
+            let old_grant = Cell::new(None);
+            let quantum = 10.try_into().unwrap();
+            let result = unsafe {
+                run_checked_pair_with_clock(Some(quantum), || Some(clock), |lane| {
+                    lane.policy = Some(checked_pinned_policy(Policy::FairShare(quantum)));
+                }, &first, || {
+                    let _cleanup = Cleanup(&first, &drops);
+                    let target = task_completion(&first).unwrap();
+                    {
+                        let state = target.queue.state.lock().unwrap();
+                        let slot = &state.slots[target.task];
+                        old_epoch.set(Some(slot.interval(target.task)));
+                        old_grant.set(slot.permit.unwrap().policy_grant);
+                    }
+                    assert!(checked_cpu_checkpoint());
+                    assert_eq!(std::thread::current().id(), owner);
+                    assert!(task_fiber_cancel_current());
+                    assert!(!checked_cpu_checkpoint());
+                    {
+                        let mut state = target.queue.state.lock().unwrap();
+                        let stale = old_epoch.get().unwrap();
+                        assert!(!state.wake(stale));
+                        assert!(state.commit_dispatch(stale, DispatchEnd::Quantum, None, Some(120)).is_none());
+                        let lane = state.heavy_lane.as_ref().unwrap();
+                        assert_eq!((lane.live, lane.charged_cpu_ns), (1, 0));
+                    }
+                    None
+                }, &peer, async {
+                    let target = task_completion(&first).unwrap();
+                    let state = target.queue.state.lock().unwrap();
+                    let lane = state.heavy_lane.as_ref().unwrap();
+                    let policy = lane.policy.as_ref().unwrap();
+                    assert!(lane.clock_failed);
+                    assert_eq!((lane.live, lane.charged_cpu_ns), (0, 0));
+                    assert_eq!(state.slots[target.task].execution, Execution::Runnable);
+                    assert_eq!(policy.quantum_expired(old_grant.get().unwrap(), 20), Err(PolicyError::UnknownGrant));
+                    assert_eq!(policy.committed_service(0), Some(0));
+                    drop(state);
+                    assert!(task_cancel(&first));
+                    assert!(!task_cancel(&first));
+                    assert!(target.queue.cancel_admitted_tasks());
+                    assert!(!target.queue.cancel_admitted_tasks());
+                    5
+                })
+            };
+            assert!(result.is_none());
+            assert_eq!(drops.get(), 1);
+            assert_eq!(READS.get(), 5);
+            assert!(task_completion_is_ready(&task_completion(&peer).unwrap()));
+            let target = task_completion(&first).unwrap();
+            let state = target.queue.state.lock().unwrap();
+            assert_eq!(state.slots[target.task].execution, Execution::Terminal);
+            assert_eq!(state.slots[target.task].generation, 2);
+            assert!(state.slots[target.task].permit.is_none());
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!((state.outstanding, lane.live, lane.charged_cpu_ns), (0, 0, 0));
+            assert_eq!(lane.policy.as_ref().unwrap().committed_service(0), Some(0));
+        }
+
         #[cfg(test)]
         #[test]
         fn failed_cpu_sample_after_saved_handoff_drains_the_pinned_pair() {
