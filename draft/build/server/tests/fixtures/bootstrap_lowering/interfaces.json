@@ -9,6 +9,7 @@
 {"interfaceHash":"a22615e5c1b2c2ae06dec6193ef7c1f0830ee1acc2beac363a1b808708e3edfe","name":"bootstrap_lowering.lower_validator_scope","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"a4ef6346ab21ca785ba297a0070c24a959bbb52ae4ae98db73066b8775cc5606","name":"bootstrap_lowering.emit_span_c11","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"be32b11081da63f906c5958ca2636b308d1c4a2052c6d1e653bb211376f463de","name":"bootstrap_lowering.lower_lsx","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"cf340530590b6a29aedbec3a97f6e0b1d385e48d4bfc23e123460c92788d79ce","name":"bootstrap_lowering.emit_program_c11","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"d8bebc09983d2163ae921a5dac9be0377525f775ca0602af7e8c0dc7e743fa18","name":"bootstrap_lowering.emit_capacity_c11","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"eef0fa52f415f42667b9d9b216a8c3e13a7be7ee5188c87d14cf1edc349e8448","name":"bootstrap_lowering.emit_validator_scope_c11","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
 ]
