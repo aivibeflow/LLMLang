@@ -4,7 +4,7 @@ use super::{native, native_record, scalar_source, validation, Package, Result, S
 use llmlang_spg::{
     structure::{CopyPolicy, MemberType, ReceiverMode},
     structure_layout::{ByteOrder, ExactLayout},
-    CExport, CImport, CTypeAlias, Graph, RecordLayout, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
+    CExport, CImport, CImportLinkage, CTypeAlias, Graph, RecordLayout, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
 use quote::{format_ident, quote};
 use serde_json::{json, Value};
@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::{
     fs,
+    io::Read,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -439,18 +440,14 @@ pub(super) fn import_declaration(package: &Package, row: &Value) -> Result<Optio
     Ok(Some(import))
 }
 
-pub(super) fn archive_namespace(import: &CImport) -> String {
-    if let Some(digest) = &import.archive_sha256 {
-        return digest.clone();
-    }
-    let name = import.archive_name().expect("static archive");
+fn archive_namespace(name: &str) -> String {
     let identity = Sha256::digest(format!("llmlang-archive-library/v1:{name}").as_bytes());
     format!("{identity:x}")
 }
 
 fn linked_symbol(import: &CImport) -> String {
     if import.abi == llmlang_spg::LINUX_X86_64_C_ABI {
-        format!("llmlang_import_{}_{}", archive_namespace(import), import.symbol)
+        format!("llmlang_import_{}_{}", archive_namespace(&import.library), import.symbol)
     } else {
         import.symbol.clone()
     }
@@ -511,7 +508,8 @@ pub(super) fn emit_import(
     let symbol = linked_symbol(import);
     let public = public.then(|| quote!(pub));
     let safety = native::requires_unsafe_call(version, &signature, row).then(|| quote!(unsafe));
-    if let Some(library) = import.library.as_ref().filter(|_| import.archive_name().is_none()) {
+    if import.linkage == CImportLinkage::SystemLibrary {
+        let library = &import.library;
         let variable = darwin_library_variable(library);
         let name = format!("{symbol}\0");
         let diagnostic = format!("unable to resolve C import {library}:{symbol}");
@@ -585,17 +583,16 @@ pub(super) fn stage_archives(
     if target == native::MACOS_AARCH64 {
         return stage_darwin_archives(imports, state_root, directory);
     }
-    let mut needed = BTreeMap::<_, (_, BTreeMap<_, _>)>::new();
+    let mut needed = BTreeMap::<_, BTreeMap<_, _>>::new();
     for import in imports.values() {
-        needed.entry(archive_namespace(import))
-            .or_insert_with(|| (import, BTreeMap::new())).1
+        needed.entry(import.library.as_str()).or_default()
             .insert(&import.symbol, linked_symbol(import));
     }
     let mut libraries = Vec::new();
-    for (namespace, (import, symbols)) in needed {
-        let name = import.archive_name().expect("static archive");
+    for (name, symbols) in needed {
+        let namespace = archive_namespace(name);
         let original = directory.join(format!("provider_{namespace}.a"));
-        stage_archive(import, state_root, target, &original)?;
+        stage_archive(name, state_root, target, &original)?;
         let headers = inspect_archive(
             Command::new("readelf")
                 .args(["--file-header", "--syms", "--wide"])
@@ -709,27 +706,21 @@ fn resolve_archive(filename: &str, state_root: Option<&Path>, target: native::Ta
 }
 
 fn stage_archive(
-    import: &CImport, state_root: Option<&Path>, target: native::Target<'_>, original: &Path,
+    name: &str, state_root: Option<&Path>, target: native::Target<'_>, original: &Path,
 ) -> Result<()> {
-    let name = import.archive_name().expect("static archive");
     let filename = format!("lib{name}.a");
     let path = resolve_archive(&filename, state_root, target)?;
     fs::copy(&path, original).map_err(|error| {
         ServerError::new("BuildFailed", format!("cannot read C import archive {}: {error}", path.display()))
     })?;
-    let bytes = fs::read(original)?;
-    if let Some(digest) = &import.archive_sha256 {
-        if format!("{:x}", Sha256::digest(&bytes)) != *digest {
-            return Err(ServerError::new("BuildFailed", format!("C import archive {name} SHA-256 mismatch")));
-        }
-    }
-    if !bytes.starts_with(b"!<arch>\n") {
+    let mut magic = Vec::with_capacity(8);
+    fs::File::open(original)?.take(8).read_to_end(&mut magic)?;
+    if magic != b"!<arch>\n" {
         return Err(ServerError::new(
             "BuildFailed",
             "C import requires a regular static archive",
         ));
     }
-    drop(bytes);
     Ok(())
 }
 
@@ -738,34 +729,32 @@ fn stage_darwin_archives(
     state_root: Option<&Path>,
     directory: &Path,
 ) -> Result<LinkInputs> {
-    let mut needed = BTreeMap::<_, (_, BTreeSet<_>)>::new();
+    let mut needed = BTreeMap::<_, BTreeSet<_>>::new();
     let mut system = BTreeMap::<_, BTreeSet<_>>::new();
     for import in imports.values() {
-        if import.archive_name().is_some() {
-            needed.entry(archive_namespace(import))
-                .or_insert_with(|| (import, BTreeSet::new())).1.insert(import.symbol.as_str());
-        } else {
-            let library = import.library.as_deref().expect("validated library");
-            system.entry(library).or_default().insert(import.symbol.as_str());
-        }
+        let libraries = match import.linkage {
+            CImportLinkage::StaticArchive => &mut needed,
+            CImportLinkage::SystemLibrary => &mut system,
+        };
+        libraries.entry(import.library.as_str()).or_default().insert(import.symbol.as_str());
     }
     let system_symbols: BTreeSet<_> = system.values().flatten().copied().collect();
     let mut selected = BTreeMap::new();
-    for (namespace, (_, symbols)) in &needed {
+    for (&name, symbols) in &needed {
         for &symbol in symbols {
-            if system_symbols.contains(symbol) || selected.insert(symbol, namespace.as_str()).is_some() {
+            if system_symbols.contains(symbol) || selected.insert(symbol, name).is_some() {
                 return Err(ServerError::new("BuildFailed", format!("ambiguous C import symbol {symbol}")));
             }
         }
     }
     let mut staged_imports = LinkInputs::default();
-    let mut definitions_by_symbol = BTreeMap::<String, BTreeSet<(&str, &str)>>::new();
+    let mut definitions_by_symbol = BTreeMap::<String, BTreeSet<&str>>::new();
     let mut references = BTreeSet::new();
-    for (namespace, (import, symbols)) in &needed {
-        let name = import.archive_name().expect("static archive");
+    for (name, symbols) in needed {
+        let namespace = archive_namespace(name);
         let library = format!("llmlang_import_{namespace}");
         let staged = directory.join(format!("lib{library}.a"));
-        stage_archive(import, state_root, native::MACOS_AARCH64, &staged)?;
+        stage_archive(name, state_root, native::MACOS_AARCH64, &staged)?;
         let headers = inspect_archive(Command::new("otool").arg("-hv").arg(&staged))?;
         let mut headers = headers.lines().filter(|line| line.trim_start().starts_with("MH_")).peekable();
         if headers.peek().is_none() || headers.any(|line| {
@@ -783,19 +772,19 @@ fn stage_darwin_archives(
                 continue;
             }
             if kind == "U" {
-                references.insert((namespace.as_str(), name, raw.to_owned()));
+                references.insert((name, raw.to_owned()));
                 continue;
             }
-            definitions_by_symbol.entry(raw.to_owned()).or_default().insert((namespace.as_str(), name));
+            definitions_by_symbol.entry(raw.to_owned()).or_default().insert(name);
             if let Some(symbol) = raw.strip_prefix('_') {
-                if system_symbols.contains(symbol) || selected.get(symbol).is_some_and(|owner| *owner != namespace) {
+                if system_symbols.contains(symbol) || selected.get(symbol).is_some_and(|owner| *owner != name) {
                     return Err(ServerError::new("BuildFailed", format!("C import symbol {symbol} is also defined by archive {name}")));
                 }
                 definitions.entry(symbol).or_default().push(kind);
             }
         }
         for symbol in symbols {
-            if definitions.get(*symbol).map(Vec::as_slice) != Some(&["T"][..]) {
+            if definitions.get(symbol).map(Vec::as_slice) != Some(&["T"][..]) {
                 return Err(ServerError::new("BuildFailed", format!(
                     "C import archive {name} must define function symbol {symbol} exactly once"
                 )));
@@ -803,9 +792,9 @@ fn stage_darwin_archives(
         }
         staged_imports.static_libraries.push(library);
     }
-    for (consumer_namespace, consumer, symbol) in references {
-        if let Some((_, provider)) = definitions_by_symbol.get(&symbol)
-            .and_then(|providers| providers.iter().copied().find(|(namespace, _)| *namespace != consumer_namespace))
+    for (consumer, symbol) in references {
+        if let Some(provider) = definitions_by_symbol.get(&symbol)
+            .and_then(|providers| providers.iter().copied().find(|provider| *provider != consumer))
         {
             return Err(ServerError::new("BuildFailed", format!(
                 "C import archive {consumer} references {symbol}, which is also defined by archive {provider}"

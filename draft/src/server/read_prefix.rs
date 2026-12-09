@@ -22,7 +22,7 @@ pub(super) struct DarwinRead<'a> {
 pub(super) fn darwin_errno_accessor(package: &Package, row: &Value) -> Result<bool> {
     let Some(import) = package.c_import(row).map_err(validation)? else { return Ok(false) };
     let signature = package.function_signature(row).map_err(validation)?.typed;
-    Ok(import.library.as_deref() == Some("System") && import.symbol == "__error"
+    Ok(import.library == "System" && import.symbol == "__error"
         && import.call_abi.is_none() && signature["safety"] == "unsafe"
         && signature["result"] == "CMutPtr<I32>"
         && signature["parameters"].as_array().is_some_and(Vec::is_empty))

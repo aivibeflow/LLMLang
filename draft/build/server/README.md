@@ -797,9 +797,6 @@ host runtime. Use position-independent C objects when building a shared
 library. Successful builds report the declarations used under
 `native_imports`, keyed by LLMLang implementation hash.
 
-Legacy snapshots that pin an archive digest resolve `lib<digest>.a`
-through the same search and still verify the file's SHA-256.
-
 The [import fixture](tests/c_import_target.py) links independently built
 C archives and exercises a C call back into a named LLMLang export.
 It round-trips mixed 16-byte and nested 24-byte records through the

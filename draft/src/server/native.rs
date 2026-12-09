@@ -4156,8 +4156,8 @@ pub(super) fn lower(
                 .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
                 .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
             let prototype = json!([fixed, typed["result"], abi]);
-            let scope = (target != MACOS_AARCH64).then(|| c_abi::archive_namespace(&import));
-            let provider = (import.archive_sha256.clone(), import.library.clone());
+            let scope = (target != MACOS_AARCH64).then(|| import.library.clone());
+            let provider = (import.linkage, import.library.clone());
             let key = (scope, import.symbol.clone());
             let declaration = (provider, prototype);
             if import_signatures.insert(key, declaration.clone()).is_some_and(|prior| prior != declaration) {
@@ -4915,7 +4915,7 @@ mod tests {
             "abi": "linux-x86_64-sysv",
             "linkage": "static_archive",
             "symbol": "exact_foreign_leaf",
-            "archive_sha256": "e".repeat(64),
+            "library": "exact_foreign",
         });
         package.tables.get_mut("functions").unwrap().insert(leaf.clone(), foreign_leaf);
         let rejected = summarize(&package).unwrap_err();

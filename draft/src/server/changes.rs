@@ -1197,12 +1197,7 @@ fn put(
             let signature = serde_json::from_value(signature)?;
             package.stage_state_contract(*kind, &signature, rules, dependencies).map_err(crate::validation)
         }
-        Operation::PutImport { provider, .. } => {
-            if provider.archive_sha256.is_some() {
-                return Err(invalid("declare static archives by library name"));
-            }
-            package.stage_c_import(provider).map_err(crate::validation)
-        }
+        Operation::PutImport { provider, .. } => package.stage_c_import(provider).map_err(crate::validation),
         Operation::PutFunction {
             signature,
             canonical_body,
@@ -1236,9 +1231,6 @@ fn put(
                 return put_foreign_function(package, &parsed, &pin, &foreign.symbol, &provided, scope);
             }
             if let Some(import) = c_import {
-                if import.archive_sha256.is_some() {
-                    return Err(invalid("declare static archives by library name"));
-                }
                 if !canonical_body.is_null() {
                     return Err(invalid("a C import cannot also have a source body"));
                 }

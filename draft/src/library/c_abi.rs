@@ -104,10 +104,7 @@ pub struct CImport {
     pub abi: String,
     pub symbol: String,
     pub linkage: CImportLinkage,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub archive_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub library: Option<String>,
+    pub library: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect: Option<CImportEffect>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -121,10 +118,7 @@ pub struct CImport {
 pub struct CImportProvider {
     pub abi: String,
     pub linkage: CImportLinkage,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub archive_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub library: Option<String>,
+    pub library: String,
 }
 
 impl CImportProvider {
@@ -137,14 +131,12 @@ impl CImportProvider {
             return Err(invalid("C imports require the callable-effects edition"));
         }
         self.target()?;
-        match (self.linkage, self.archive_sha256.as_deref(), self.library.as_deref()) {
-            (CImportLinkage::StaticArchive, Some(digest), None) =>
-                super::check_hash(digest).map_err(|_| invalid("invalid C import archive SHA-256")),
-            (CImportLinkage::StaticArchive, None, Some(library))
-                if !library.is_empty()
-                    && library.bytes().all(|b| b.is_ascii_alphanumeric() || b"_+-.".contains(&b))
+        let library = &self.library;
+        match self.linkage {
+            CImportLinkage::StaticArchive
+                if library.bytes().all(|b| b.is_ascii_alphanumeric() || b"_+-.".contains(&b))
                     && library.bytes().any(|b| b.is_ascii_alphanumeric()) => Ok(()),
-            (CImportLinkage::SystemLibrary, None, Some(library))
+            CImportLinkage::SystemLibrary
                 if self.abi == MACOS_AARCH64_C_ABI && !library.is_empty()
                     && library.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') => Ok(()),
             _ => Err(invalid("C import requires a library name compatible with its ABI and linkage")),
@@ -224,7 +216,7 @@ pub(crate) fn read_effect(slot: &mut Option<CImportEffect>, predicate: &Value) -
     Ok(())
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CImportLinkage {
     StaticArchive,
@@ -240,15 +232,6 @@ pub enum CImportEffect {
 }
 
 impl CImport {
-    /// The name searched by the native builder. Legacy archives use their digest as a filename.
-    pub fn archive_name(&self) -> Option<&str> {
-        if matches!(self.linkage, CImportLinkage::StaticArchive) {
-            self.library.as_deref().or(self.archive_sha256.as_deref())
-        } else {
-            None
-        }
-    }
-
     pub fn target(&self) -> Result<(&'static str, &'static str)> {
         import_target(&self.abi)
     }
@@ -256,7 +239,7 @@ impl CImport {
     pub fn provider(&self) -> CImportProvider {
         CImportProvider {
             abi: self.abi.clone(), linkage: self.linkage,
-            archive_sha256: self.archive_sha256.clone(), library: self.library.clone(),
+            library: self.library.clone(),
         }
     }
 
@@ -266,7 +249,7 @@ impl CImport {
     ) -> Result<Self> {
         let import = Self {
             abi: provider.abi, symbol, linkage: provider.linkage,
-            archive_sha256: provider.archive_sha256, library: provider.library,
+            library: provider.library,
             effect, call_abi, signature: None,
         };
         import.validate(manifest, scope)?;
@@ -284,10 +267,10 @@ impl CImport {
             return Err(invalid("C import effects require a macOS aarch64 C provider"));
         }
         if system && self.effect.is_some() {
-            let effect = match (self.library.as_deref(), self.symbol.as_str()) {
-                (Some("System"), "open" | "fcntl") => CImportEffect::AcquireDescriptor,
-                (Some("System"), "close") => CImportEffect::CloseDescriptor,
-                (Some("System"), "read") => CImportEffect::ReadPrefix,
+            let effect = match (self.library.as_str(), self.symbol.as_str()) {
+                ("System", "open" | "fcntl") => CImportEffect::AcquireDescriptor,
+                ("System", "close") => CImportEffect::CloseDescriptor,
+                ("System", "read") => CImportEffect::ReadPrefix,
                 _ => return Err(invalid("unrecognized system C import effect")),
             };
             if self.effect != Some(effect) {

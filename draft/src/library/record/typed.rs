@@ -77,16 +77,14 @@ message!(CImportDeclaration {
     abi => ("abi", "abi", true),
     symbol => ("symbol", "symbol", true),
     linkage => ("linkage", "linkage", true),
-    archive_sha256 => ("archive_sha256", "archiveSha256", false),
-    library => ("library", "library", false),
+    library => ("library", "library", true),
     effect => ("effect", "effect", false),
     signature => ("signature", "signature", false),
 });
 message!(CImportProvider {
     abi => ("abi", "abi", true),
     linkage => ("linkage", "linkage", true),
-    archive_sha256 => ("archive_sha256", "archiveSha256", false),
-    library => ("library", "library", false),
+    library => ("library", "library", true),
 });
 message!(ForeignFunctionBody {
     import_hash => ("import_hash", "importHash", true),

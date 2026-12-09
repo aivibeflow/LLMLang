@@ -206,7 +206,7 @@ symbols from the same provider can share one import row.
 | Column | Type | Constraint |
 | --- | --- | --- |
 | `import_hash` | SHA-256 hex string | Primary key. Compute the SPG Content Hash under key `llmlang-c-import-provider/v1` over the provider object. |
-| `provider` | `CImportProvider` | Required. Contains `abi` and `linkage`. Both archive and system linkage use the base `library` name. Previously published archive rows may carry `archive_sha256` instead. |
+| `provider` | `CImportProvider` | Required. Contains `abi` and `linkage`. Both archive and system linkage use the base `library` name. |
 
 The ABI selects an exact architecture and OS. The build resolves a named
 archive using the selected target and the server library search path. A symbol name and function signature

@@ -271,8 +271,7 @@ def main():
                     stdlib_artifact = build(stdlib)
                     imports = stdlib_artifact["native_imports"].values()
                     assert {entry["symbol"] for entry in imports} == IO_SYMBOLS, stdlib_artifact
-                    assert all(entry["library"] == "System" and "archive_sha256" not in entry
-                               for entry in imports), stdlib_artifact
+                    assert all(entry["library"] == "System" for entry in imports), stdlib_artifact
                     artifacts = work / str(optimize)
                     check_library(stdlib_artifact, package, artifacts)
                     check_import_library(build(library), artifacts, "macos_io_lib")

@@ -172,7 +172,7 @@ message ImportRecord {
 message CImportProvider {
   optional string abi = 1;
   optional string linkage = 2;
-  optional string archive_sha256 = 3;
+  reserved 3;
   optional string library = 4;
 }
 
@@ -186,7 +186,7 @@ message CImportDeclaration {
   optional string abi = 1;
   optional string symbol = 2;
   optional string linkage = 3;
-  optional string archive_sha256 = 4;
+  reserved 4;
   CSignatureDeclaration signature = 5;
   optional string library = 6;
   optional string effect = 7;
