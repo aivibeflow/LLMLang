@@ -159,13 +159,13 @@ entry retains its original rejection of a two-argument frame.
 | Guarded read `c9a88278…` | Closed span callee |
 | Frame span `5719c493…` | Closed module with both callees |
 | Capacity `5209a0ce…` | Two-I32 guarded scalar |
-| Frame validator `8dc9f7c8…` | LS1/LSX/LSL opcode and operand steps, including scope changes and loop control. Other profiles and full validator emission remain open. |
+| Frame validator `8dc9f7c8…` | Assembled validator for LS1/LSX/LSL/LSB/LSW/LSR, linked with all four pinned helpers. The differential covers all 29 source opcodes. |
 | Byte emission `bcf4453a…` | Needs append and mutable byte-buffer lowering. |
 | Stream root `55968948…` | Needs the remaining calls, stream I/O and host effects. |
 
-The closed module covers only the exact span dependency set. A C11-built
-`run_frame` would still emit Rust for its input frames. That later parity
-milestone is separate from emitting the compiler itself as C11.
+The assembled validator covers the exact five-function dependency set
+above. The next steps are the byte emitter and stream root. A C11-built
+`run_frame` would still emit Rust for its input frames.
 
 ## Validator scope state
 
@@ -191,8 +191,8 @@ local value. It also executes the complete Rust projection on the
 admitted guard and the rejected post-guard use of a local. Changed
 store or loop operands, wrong links, missing bytes, or an invalid slice
 extent refuse before any partial output or state mutation. This check
-covers the validator's scope tail. Forming and checking typed operands
-for the full opcode table still requires implementation.
+isolates the validator's scope tail. The assembled validator test also
+exercises that tail through complete frames.
 
 ## Validator scalar operand rules
 
@@ -206,19 +206,10 @@ successors. Dispatch stages updated block state locally. It commits
 the result through the generated scope-tail function only after the
 checks succeed.
 
-The fixture driver drives LS1/LSX frames through emitted capacity and
-span helpers, the new operand step and the emitted scope tail. It
-walks structurally checked records and compares the result with the
-full Rust validator projection from the same SPG rows. A refused step
-must preserve kinds, block bounds, closer and index. Byte mutations
-retain the LS1/LSX profile tag, so unsupported LSB, LSW, and LSR modes are outside this comparison. The emitted C units depend on the
-same pinned validator, capacity, span, offset and byte-read rows and the
-maintained SPG reader.
-
-The fixture driver supplies the profile/header selection and record
-cursor. Emitting the complete validator still requires the other
-opcode families, including mutable destinations, loop exits, array and
-borrowed-byte operands, and local-call arity.
+The LS1/LSX frame differential compares the full Rust projection
+with the assembled C11 entry. The test also inspects each refused
+step for changes to kinds, mutability, block bounds, closer, index
+and loop-exit state.
 
 ## LSL mutable locals and loop validation
 
@@ -237,10 +228,48 @@ refusals exercise immutable and differently typed destinations,
 nested blocks, a missing or mismatched exit, a wrong backedge and
 a local used after loop closure.
 
-The remaining rule families include array declarations and byte access
-in LSB/LSW, borrowed-slice operands in LSR, and LSW local-call arity.
-The separate C11 opcode-read helper is already verified. Its operand
-rule in the complete validator is a separate step.
+## LSB and LSW storage rules
+
+The authenticated validator table admits the small and wide declarations
+`a` and `A`, array length and cursor checks `l` and `d`, byte
+immediates and conversions `u`, `j`, and `k`, and byte reads and
+writes `R` and `W`. It extends the same visible-slot and operand
+checks used by LS1/LSX/LSL. A shared third-slot check resolves the I32
+advance amount or U8 store value before committing validator state.
+Wide capacities must be in 1 through 1,285. The small declaration
+retains the source validator's admission of zero capacity.
+
+Tests compare both storage profiles with the full Rust projection on
+bounded byte mutations and curated input. They distinguish invalid
+extent, array kind, index kind, value kind, missing prior slots,
+unsupported profile and declarations inside a scope. The fixture also
+checks a wide buffer frame with a loop, cursor advance and store.
+Each refused step leaves its kind and mutability arrays, index, and
+scope and exit state untouched. This is validation of frame types,
+operands and encoded extent. Executing the array instructions is a
+separate compiler-emission boundary.
+
+## Borrowed slices, local calls, and assembled validation
+
+The same rules now check LSR's `G` operands as an earlier borrowed
+slice, an earlier I32 offset, and an earlier I32 fallback. Only
+parameter zero of LSR has the borrowed-slice kind, and LSR requires
+two parameters. LSW's `C` checks local callee slot zero, exact arity
+0–2, the ordered I32 operand slots, and unused argument bytes.
+Arity 255 denotes no selected callee. Reversing two visible I32 slots
+remains valid for a two-argument call. The validator checks types
+and arity and does not execute the call.
+
+`emit_validator_c11` admits the authenticated validator and its ordered
+bindings before emitting the frame entry. That entry checks the header
+and span, walks records through the pinned offset and byte-read helpers,
+and applies the typed rules and scope transitions. The C11 test calls
+this entry for every frame and compares with the full existing Rust
+projection on the same bytes and callee arity. It enumerates the source
+match's 29 opcodes and compares them to the typed table. Malformed or
+changed source rows and wrong helper pins refuse with empty output.
+The frame corpus covers invalid header, extent, operand order and kind,
+arity, forward reference, and padding as well as admitted frames.
 
 ## Run the fixture
 
