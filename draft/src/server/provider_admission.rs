@@ -20,7 +20,7 @@ struct ProviderAdmission {
 
 impl Server {
     fn verify_portable_scalar_providers(
-        &self, snapshot: &str, pin: &native::InterfacePin,
+        &self, snapshot: &str, pin: &native::InterfacePin, signature: &Value,
     ) -> Result<ProviderAdmission> {
         let program = self.state.snapshots.get(snapshot)
             .ok_or_else(|| validation("portable provider snapshot is not registered"))?;
@@ -42,11 +42,10 @@ impl Server {
         }).collect::<Result<Vec<_>>>()?;
         let roots = selections.iter().map(|selection| selection.implementation).collect::<BTreeSet<_>>();
         let package = self.validate(program)?;
-        let signature = json!({"params": [], "result": "i32"});
         for &implementation in &roots {
             let row = &functions[implementation];
             if package.function_signature(row).map_err(validation)?
-                .into_scalar().map_err(validation)?.typed != signature
+                .into_scalar().map_err(validation)?.typed != *signature
                 || !scalar_source::supported_signature(&package, row)
             {
                 return Err(unsupported_provider(implementation));
@@ -75,7 +74,7 @@ impl Server {
             return Err(ServerError::new("VerificationFailed", "portable provider proof set did not verify"));
         }
         let context_hash = hash(&(
-            "llmlang-portable-provider-admission/v1", snapshot, pin, &signature, &selections,
+            "llmlang-portable-provider-admission/v1", snapshot, pin, signature, &selections,
         ))?;
         Ok(ProviderAdmission { context_hash })
     }
@@ -122,7 +121,7 @@ impl Server {
             || program.selection.entry_point.is_some()
             || program.selection.binding_version.is_none()
             || program.manifest.dependencies.len() != 1
-            || ["functions", "interfaces", "bindings", "contracts", "contract_rules"]
+            || ["functions", "interfaces", "bindings", "contracts"]
                 .iter().any(|table| program.tables[*table].len() != 1)
             || ["constants", "structures", "structure_bindings", "structure_types", "structure_layouts"]
                 .iter().any(|table| !program.tables[*table].is_empty())
@@ -133,12 +132,15 @@ impl Server {
         let entry = program.tables["bindings"].values().next().unwrap();
         let interface = program.tables["interfaces"].values().next().unwrap();
         let provided = &row["provided_contract_hash"];
-        let signature = package.function_signature(row).ok()
-            .and_then(|signature| signature.into_scalar().ok());
+        let Some(signature) = package.function_signature(row).ok()
+            .and_then(|signature| signature.into_scalar().ok()) else {
+            return Ok(None);
+        };
+        let signature = &signature.typed;
         if entry["impl_hash"] != implementation.as_str()
             || entry["interface_hash"] != interface["interface_hash"]
             || interface["public_contract_hash"] != *provided
-            || signature.is_none_or(|signature| signature.typed != json!({"params": [], "result": "i32"}))
+            || signature["result"] != "i32"
             || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
             || llmlang_spg::target_scope(entry).map_err(validation)? != ("", "")
         {
@@ -154,13 +156,25 @@ impl Server {
         let syn::Expr::Path(path) = call.func.as_ref() else {
             return Ok(None);
         };
-        if !call.attrs.is_empty() || !call.args.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
+        if !call.attrs.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
             || path.path.leading_colon.is_some() || path.path.segments.len() != 2
             || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
         {
             return Ok(None);
         }
 
+        let (parameters, result) = super::scalar_backend::signature(signature)?;
+        let argument = match parameters.as_slice() {
+            [] if call.args.is_empty() => None,
+            [(name, "i32")] if call.args.len() == 1
+                && matches!(&call.args[0], syn::Expr::Path(arg)
+                    if arg.attrs.is_empty() && arg.qself.is_none()
+                        && arg.path.is_ident(*name)) => Some(*name),
+            _ => return Ok(None),
+        };
+        let Some(goal_rules) = bounded_scalar_rules(program, provided, argument.is_some()) else {
+            return Ok(None);
+        };
         let namespace = path.path.segments[0].ident.to_string();
         let Some(version) = program.manifest.dependencies.get(&namespace) else {
             return Ok(None);
@@ -189,7 +203,10 @@ impl Server {
         let Some((body, _)) = scalar_source::proof_body(package, selected).ok() else {
             return Ok(None);
         };
-        if !body.is_array() {
+        if !body.is_array()
+            || package.function_signature(selected).ok().and_then(|selected| selected.into_scalar().ok())
+                .is_none_or(|selected| selected.typed != *signature)
+        {
             return Ok(None);
         }
         if llmlang_spg::BUILD_TARGETS.iter().all(|&target| binding.select(target, functions)
@@ -199,11 +216,18 @@ impl Server {
         }
 
         let pin = &binding.pin;
-        let public = scalar_result_contract(provider, &json!(pin.required_contract_hash))?;
-        let goal = scalar_result_contract(program, provided)?;
+        let required_hash = json!(pin.required_contract_hash);
+        let public_rules = bounded_scalar_rules(provider, &required_hash, argument.is_some())
+            .ok_or_else(|| ServerError::new("UnsupportedProfile",
+                "portable integer call requires a scalar result guarantee and at most one input precondition"))?;
+        let compile_contract = |rules: &[&Value]| {
+            super::contract_frontend::compile(&super::scalar_backend::clauses(rules, &parameters, result)?)
+        };
+        let public = compile_contract(&public_rules)?;
+        let goal = compile_contract(&goal_rules)?;
         let manifest = json!(program.manifest);
         let (caller, contracts, prepared) =
-            boogie_lower::prepare_portable_call(implementation, &manifest, pin, &public, &goal, &self.boogie_queries)?;
+            boogie_lower::prepare_portable_call(implementation, &manifest, pin, argument, &public, &goal, &self.boogie_queries)?;
         let caller_input = prepared["proof_inputs"]["portable_caller"].clone();
         let request = json!({
             "package": {"manifest": manifest},
@@ -214,7 +238,7 @@ impl Server {
             &request, &caller, &contracts, &std::sync::OnceLock::from(prepared), &self.boogie_queries,
         )?;
         let admission = if caller_report["status"] == "VERIFIED" {
-            self.verify_portable_scalar_providers(snapshot, pin)
+            self.verify_portable_scalar_providers(snapshot, pin, signature)
         } else {
             Err(ServerError::new("VerificationFailed", "conditional portable caller did not verify"))
         };
@@ -252,30 +276,40 @@ impl PortableAttempt {
     }
 }
 
-fn scalar_result_contract(program: &super::Program, hash: &Value) -> Result<super::contract_frontend::Contract> {
-    use serde_json::json;
+fn bounded_scalar_rules<'a>(program: &'a super::Program, hash: &Value, can_require: bool) -> Option<Vec<&'a Value>> {
     let rules = program.tables["contract_rules"].values()
         .filter(|rule| rule["contract_hash"] == *hash)
         .collect::<Vec<_>>();
-    let [rule] = rules.as_slice() else {
-        return Err(ServerError::new("UnsupportedProfile", "portable integer call requires one scalar result guarantee"));
-    };
-    if rule["kind"] != "ensures" || !rule["error_label"].is_null() || !rule["check_boundary"].is_null() {
-        return Err(ServerError::new("UnsupportedProfile", "portable integer call requires a scalar result guarantee"));
+    let mut ensures = false;
+    let mut requires = false;
+    for rule in &rules {
+        if !rule["error_label"].is_null() || !rule["check_boundary"].is_null() {
+            return None;
+        }
+        match rule["kind"].as_str() {
+            Some("ensures") if !ensures => ensures = true,
+            Some("requires") if can_require && !requires => requires = true,
+            _ => return None,
+        }
     }
-    super::contract_frontend::compile(&json!({
-        "parameters": [], "returns": "I32", "requires": [],
-        "ensures": [rule["predicate"]], "errors": {},
-    }))
+    ensures.then_some(rules)
 }
 
 #[cfg(test)]
-fn author_qualified_fixture(server: &mut Server, version: &str, guarantee: &str) -> Value {
-    use serde_json::json;
-    let name = if guarantee == "result == 37" {
-        "portable_literal_fixture"
+fn result_rules(require: Option<&str>, guarantee: &str) -> Vec<Value> {
+    require.into_iter().map(|predicate| json!({"kind": "requires", "predicate": predicate}))
+        .chain(std::iter::once(json!({"kind": "ensures", "predicate": guarantee}))).collect()
+}
+
+#[cfg(test)]
+fn author_qualified_fixture(server: &mut Server, version: &str, forward: bool, negative: bool) -> Value {
+    let name = if negative { "portable_negative_fixture" } else { "portable_caller_fixture" };
+    let (signature, body, rules) = if forward {
+        ("(value: I32) -> I32", "{ portable_provider_fixture::read(value) }",
+            result_rules(Some(if negative { "value >= 0" } else { "value > 0" }), "result >= value"))
     } else {
-        "portable_caller_fixture"
+        ("() -> I32", "{ portable_provider_fixture::read() }",
+            result_rules(None, if negative { "result == 37" } else { "result >= 0" }))
     };
     let workspace = server.call("create_package", json!({
         "name": name,
@@ -288,9 +322,9 @@ fn author_qualified_fixture(server: &mut Server, version: &str, guarantee: &str)
             {"op": "set_version", "version": version, "expected_version": null},
             {"op": "pin_dependency", "name": "portable_provider_fixture", "version": version,
              "expected_version": null},
-            {"op": "put_contract", "id": "goal", "rules": [{"kind": "ensures", "predicate": guarantee}]},
-            {"op": "put_function", "id": "caller", "signature": "() -> I32",
-             "canonical_body": "{ portable_provider_fixture::read() }", "provided_contract": {"local": "goal"}},
+            {"op": "put_contract", "id": "goal", "rules": rules},
+            {"op": "put_function", "id": "caller", "signature": signature,
+             "canonical_body": body, "provided_contract": {"local": "goal"}},
             {"op": "put_interface", "id": "caller_api", "name": "run", "public_contract": {"local": "goal"}},
             {"op": "bind", "interface": {"local": "caller_api"}, "implementation": {"local": "caller"},
              "expected_implementation": null},
@@ -302,6 +336,17 @@ fn author_qualified_fixture(server: &mut Server, version: &str, guarantee: &str)
 #[test]
 #[ignore = "requires the pinned Boogie and Z3 toolchain"]
 fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
+    check_portable_provider_variants(false);
+}
+
+#[test]
+#[ignore = "requires the pinned Boogie and Z3 toolchain"]
+fn forwarded_i32_requires_public_precondition_and_rechecks_changed_provider() {
+    check_portable_provider_variants(true);
+}
+
+#[cfg(test)]
+fn check_portable_provider_variants(forward: bool) {
     use super::tests::private_state_directory;
     use serde_json::json;
 
@@ -311,8 +356,21 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
     let mut consumer = Server::open(imported.path()).unwrap();
     let mut recorded_obligations = BTreeSet::new();
     for (version, darwin_result) in [("1", 81), ("2", 91), ("3", -1)] {
-        let darwin_body = format!("{{ return {darwin_result}i32; }}");
-        let darwin_contract = format!("result == {}", if darwin_result < 0 { 81 } else { darwin_result });
+        let (signature, require, guarantee, default_body, default_post) = if forward {
+            ("(value: I32) -> I32", Some("value > 0"), "result >= value", "{ return value; }", "result == value")
+        } else {
+            ("() -> I32", None, "result >= 0", "{ return 37i32; }", "result == 37")
+        };
+        let darwin_body = if forward && darwin_result >= 0 {
+            format!("{{ if value < {darwin_result}i32 {{ return {darwin_result}i32; }} return value; }}")
+        } else {
+            format!("{{ return {darwin_result}i32; }}")
+        };
+        let darwin_post = if forward {
+            guarantee.to_owned()
+        } else {
+            format!("result == {}", if darwin_result < 0 { 81 } else { darwin_result })
+        };
         let workspace = author.call("create_package", json!({
             "name": "portable_provider_fixture",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -322,12 +380,12 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             "idempotency_key": "portable-provider-fixture",
             "operations": [
                 {"op": "set_version", "version": version, "expected_version": null},
-                {"op": "put_contract", "id": "public", "rules": [{"kind": "ensures", "predicate": "result >= 0"}]},
-                {"op": "put_contract", "id": "default_contract", "rules": [{"kind": "ensures", "predicate": "result == 37"}]},
-                {"op": "put_contract", "id": "darwin_contract", "rules": [{"kind": "ensures", "predicate": darwin_contract}]},
-                {"op": "put_function", "id": "default", "signature": "() -> I32",
-                 "canonical_body": "{ return 37i32; }", "provided_contract": {"local": "default_contract"}},
-                {"op": "put_function", "id": "darwin", "signature": "() -> I32", "arch": "aarch64", "os": "macos",
+                {"op": "put_contract", "id": "public", "rules": result_rules(require, guarantee)},
+                {"op": "put_contract", "id": "default_contract", "rules": result_rules(require, default_post)},
+                {"op": "put_contract", "id": "darwin_contract", "rules": result_rules(require, &darwin_post)},
+                {"op": "put_function", "id": "default", "signature": signature,
+                 "canonical_body": default_body, "provided_contract": {"local": "default_contract"}},
+                {"op": "put_function", "id": "darwin", "signature": signature, "arch": "aarch64", "os": "macos",
                  "canonical_body": darwin_body, "provided_contract": {"local": "darwin_contract"}},
                 {"op": "put_interface", "id": "read_api", "name": "read", "public_contract": {"local": "public"}},
                 {"op": "bind", "interface": {"local": "read_api"}, "implementation": {"local": "default"},
@@ -343,7 +401,7 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             let published = author.call("commit_workspace", revision).unwrap();
             let loaded = consumer.call("import_package", json!({"path": published["package_path"]})).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
-            let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
+            let caller = author_qualified_fixture(&mut consumer, version, forward, false);
             let caller_revision = serde_json::from_value(caller.clone()).unwrap();
             let checked = consumer.call("verify_workspace", caller.clone()).unwrap();
             assert_eq!(checked["report"]["report"]["status"], "VERIFIED", "{checked}");
@@ -360,8 +418,8 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             assert!(std::path::Path::new(published["package_path"].as_str().unwrap()).is_dir());
 
             if version == "1" {
-                let caller = author_qualified_fixture(&mut consumer, version, "result == 37");
-                assert_portable_refusal(&mut consumer, &caller, "conditional portable caller did not verify", false);
+                let caller = author_qualified_fixture(&mut consumer, version, forward, true);
+                assert_portable_refusal(&mut consumer, &caller, "conditional portable caller did not verify", false, forward);
             }
         } else {
             // Preserve the authored candidate before commit records its failed proof.
@@ -373,14 +431,16 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             let snapshot = snapshot_id(&program).unwrap();
             let loaded = consumer.import_snapshot(program, snapshot).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
-            let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
-            assert_portable_refusal(&mut consumer, &caller, darwin, true);
+            let caller = author_qualified_fixture(&mut consumer, version, forward, false);
+            assert_portable_refusal(&mut consumer, &caller, darwin, true, false);
         }
     }
 }
 
 #[cfg(test)]
-fn assert_portable_refusal(server: &mut Server, caller: &Value, reason: &str, cached: bool) {
+fn assert_portable_refusal(
+    server: &mut Server, caller: &Value, reason: &str, cached: bool, weak_precondition: bool,
+) {
     let revision = serde_json::from_value(caller.clone()).unwrap();
     let program = &server.checked_workspace(&revision).unwrap().program;
     let before = program.tables.clone();
@@ -397,6 +457,17 @@ fn assert_portable_refusal(server: &mut Server, caller: &Value, reason: &str, ca
         if cached {
             assert_eq!(verification["report"]["report"]["conditional_status"], "VERIFIED");
             assert_eq!(verification["report"]["report"]["reused_checks"], 1);
+        }
+        if weak_precondition {
+            let report = &verification["report"]["report"];
+            assert_eq!(report["conditional_status"], "REJECTED", "{report}");
+            let witnesses = report["checks"][0]["body_counterexamples"].as_array().unwrap();
+            assert!(witnesses.iter().any(|witness| {
+                witness["kind"] == "callee-precondition"
+                    && witness["status"] == "confirmed-contract"
+                    && witness["invalid_call"]["arguments"] == json!({"value": 0})
+                    && witness.get("observed_outcome").is_none()
+            }), "{report}");
         }
         assert_eq!(server.checked_workspace(&revision).unwrap().program.tables, before);
         assert!(!path.exists());

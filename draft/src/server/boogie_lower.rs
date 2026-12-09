@@ -757,10 +757,11 @@ fn lower_with_public_declarations(
 
 pub(super) fn prepare_portable_call(
     implementation: &str, manifest: &Value, pin: &super::native::InterfacePin,
-    public: &super::contract_frontend::Contract, goal: &super::contract_frontend::Contract,
-    cache: &super::proof_derivations::Derivations<Chunk>,
+    argument: Option<&str>, public: &super::contract_frontend::Contract,
+    goal: &super::contract_frontend::Contract, cache: &super::proof_derivations::Derivations<Chunk>,
 ) -> Result<(Value, Value, Value)> {
-    let params = json!([]);
+    let params = json!(argument.map(|name| [name, "i32"]).into_iter().collect::<Vec<_>>());
+    let arguments = argument.map(|name| ["var", name]).into_iter().collect::<Vec<_>>();
     let result = json!("i32");
     let declaration = PublicDeclaration {
         interface_hash: &pin.interface_hash,
@@ -773,11 +774,14 @@ pub(super) fn prepare_portable_call(
     let alias = format!("interface_{identity}");
     let program = json!({"functions": {"portable_caller": {
         "impl_hash": implementation, "provided_contract_hash": goal.hash,
-        "params": params, "result": result, "body": [["return", ["call", alias, [], identity]]],
+        "params": params, "result": result, "body": [["return", ["call", alias, arguments, identity]]],
     }}});
     let contract = json!({"ir": goal.ir, "hash": goal.hash});
-    let contracts = json!({"portable_caller": {"provided": contract, "public": contract}});
+    let mut contracts = json!({"portable_caller": {"provided": contract, "public": contract}});
     let prepared = lower_with_public_declarations(&program, &contracts, manifest, cache, &[declaration])?;
+    // Carry only the declaration used for this proof into diagnostic replay.
+    // It is not an executable function or part of the proof cache input.
+    contracts[&alias] = json!({"declaration_identity": identity, "public": {"ir": public.ir}});
     Ok((program, contracts, prepared))
 }
 

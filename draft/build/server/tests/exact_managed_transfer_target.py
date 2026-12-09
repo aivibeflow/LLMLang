@@ -160,6 +160,14 @@ def journal_only_body(domain, ledger, *, observe_journal=False):
     }} }}"""
 
 
+def signed_journal_body(domain, ledger):
+    # The credit mismatch refuses the update after staging the positive entry count.
+    return (journal_only_body(domain, ledger, observe_journal=True)
+            .replace("view.journal.debit", "view.journal.entries")
+            .replace("entries: 0i64", "entries: -7i64")
+            .replace("None => 0u64", "None => -8i64"))
+
+
 def check_exact_managed_transfer(executable, root):
     from native_build_e2e import read_package
 
@@ -191,6 +199,10 @@ def check_exact_managed_transfer(executable, root):
         journal_debit = exported("managed_journal_debit", "(inject_failure: Bool) -> U64",
                                  journal_only_body(journal, ids["ledger_type"], observe_journal=True),
                                  ids["plain"], owner=PACKAGE)
+        signed_journal = exported(
+            "managed_journal_entries", "(inject_failure: Bool) -> I64",
+            signed_journal_body(journal, ids["ledger_type"]), ids["plain"], owner=PACKAGE,
+        )
         target = {"arch": "x86_64", "os": "linux"}
         transfer = {"op": "put_function", "id": "sequence", "provided_contract": ids["plain"], **target,
                     "signature": f"(inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
@@ -211,6 +223,20 @@ def check_exact_managed_transfer(executable, root):
             ("signed-scalar", "view.journal.entries", "expected `u64`, found `i64`"),
         ):
             bad = {**scalar, "canonical_body": scalar["canonical_body"].replace("view.destination.balance", bad_path)}
+            refused = client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], contract["revision"], key, [bad],
+            ), succeeds=False)
+            assert diagnostic in refused["message"], refused
+        for key, callback, diagnostic in (
+            ("escaping-signed", "|view| &view.journal.entries",
+             "runtime managed reads require an inline field projection"),
+            ("suspending-signed", "async |view| view.journal.entries",
+             "runtime managed reads require an inline field projection"),
+            ("wrong-signed-field", "|view| view.journal.debit", "expected `i64`, found `u64`"),
+            ("unknown-signed-field", "|view| view.journal.missing", "no field `missing`"),
+        ):
+            bad = {**signed_journal[0], "canonical_body": signed_journal[0]["canonical_body"].replace(
+                "|view| view.journal.entries", callback)}
             refused = client.call("apply_change_set", apply_request(
                 workspace["workspace_id"], contract["revision"], key, [bad],
             ), succeeds=False)
@@ -262,7 +288,7 @@ def check_exact_managed_transfer(executable, root):
                  "expected_implementation": None, **target},
                 {"op": "put_export", "interface": local("scalar_api"),
                  "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_balance"}},
-                *decision, *journal_debit,
+                *decision, *journal_debit, *signed_journal,
             ],
         ))
         proof = client.call("verify_workspace", scope(authored))["report"]
@@ -273,7 +299,7 @@ def check_exact_managed_transfer(executable, root):
         implementations = {
             authored["identities"][name]: domain for name, domain in (
                 ("limited", limit), ("sequence", sequence), ("scalar_balance", ids["domain"]),
-                ("managed_committed", journal), ("managed_journal_debit", journal),
+                ("managed_committed", journal), ("managed_journal_debit", journal), ("managed_journal_entries", journal),
             )
         }
         committed = client.call("commit_workspace", scope(authored))
@@ -315,6 +341,8 @@ int main(void)
     assert(!llmlang_c_exact_managed_committed(true));
     assert(llmlang_c_exact_managed_journal_debit(false) == 1);
     assert(llmlang_c_exact_managed_journal_debit(true) == 0);
+    assert(llmlang_c_exact_managed_journal_entries(false) == 1);
+    assert(llmlang_c_exact_managed_journal_entries(true) == -7);
 }
 ''', encoding="utf-8")
     package = Path(committed["package_path"])
