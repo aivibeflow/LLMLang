@@ -40,12 +40,23 @@ can accept a conditional solver result.
 
 The ignored Rust test
 `provider_admission::portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit`
-composes the bodyless Boogie query with that scoped provider check. It
-accepts the public nonnegative guarantee, refuses the private literal, and
-then requires a real caller cache hit on byte-identical solver inputs after
-the Darwin implementation changes. The changed provider still has to pass
-scoped verification. The test rejects that attempt when the body fails.
-The production entry still supplies an empty declaration set.
+authors a qualified caller through the normal SPG change-set dispatch.
+It validates that revision, then resolves its single call through the
+ordinary native binding catalog and exact call resolver. The test projects
+the resolved interface into a bodyless Boogie declaration and composes
+the caller query with the scoped provider check. It accepts nonnegativity,
+refuses the private literal, and requires a cache hit on byte-identical
+solver inputs after the exact Darwin implementation changes. The changed
+provider still has to pass scoped verification. A broken body rejects
+the attempt even when the caller query verifies from cache.
+
+Both public dispatches use the same first verification boundary:
+verify_workspace and commit_workspace reach verify_revision, which
+validates the exact revision and calls the production verification
+backend. The test asserts both dispatches refuse the target-varying call
+under the current guard. The conditional route remains test-only. Wiring
+it into that shared backend requires admitting the provider proof set
+before recording a caller result or permitting publication.
 
 ## Proposed internal request
 
