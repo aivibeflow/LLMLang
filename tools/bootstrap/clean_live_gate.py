@@ -66,7 +66,12 @@ def preflight(args):
     require(not output.is_relative_to(checkout) and not os.path.lexists(output),
             "output must be a new directory outside the checkout")
 
-    for label, revision in PINS.items():
+    source_pins = PINS
+    if getattr(args, "v24", False):
+        from v24_clean_gate import SOURCE
+
+        source_pins = PINS | {"bound_v24_package": SOURCE}
+    for label, revision in source_pins.items():
         command = [GIT, "-C", checkout, "cat-file", "-e", revision + "^{commit}"]
         if subprocess.run(command, env=ENV, stderr=subprocess.DEVNULL).returncode:
             require(args.fetch_missing, f"missing pinned {label} commit {revision}; use --fetch-missing")
@@ -101,7 +106,7 @@ def preflight(args):
     require(z3 == "Z3 version 4.13.3 - 64 bit", "unexpected Z3 version")
     plan = {
         "checkout": head, "sources": {label: {"commit": sha, "tree": git(checkout, "rev-parse", sha + "^{tree}")}
-                                      for label, sha in PINS.items()},
+                                      for label, sha in source_pins.items()},
         "host_tools": tools, "versions": {"rustc": rust, "cargo": cargo, "z3": z3},
         "cargo_home": str(cargo_home), "output": str(output),
         "output_filesystem_free_bytes": shutil.disk_usage(output.parent).free,
@@ -114,6 +119,15 @@ def preflight(args):
         (READER_TOOLS, Path("tools/bootstrap/v22_runtime_input.rs")),
     ):
         git(checkout, "cat-file", "-t", f"{revision}:{path}")
+    if getattr(args, "v24", False):
+        from v24_clean_gate import POLICY, PRIMITIVES, package_inputs
+
+        plan["v24"] = {
+            "status": "preflight-only-awaiting-v24-harness",
+            "package": package_inputs(checkout, git, ENV),
+            "compiler_policy": sorted(POLICY),
+            "host_primitives": sorted(PRIMITIVES),
+        }
     return checkout, output, plan
 
 
@@ -250,6 +264,8 @@ def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, 
 
 
 def prove(checkout, output, plan):
+    require("v24" not in plan,
+            "the bound v24 gate needs a pinned fresh two-stage package and policy proof before Cargo")
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))
@@ -330,6 +346,7 @@ def main():
     for name in ("linker", "z3"):
         parser.add_argument(f"--{name}-sha256", required=True)
     parser.add_argument("--fetch-missing", action="store_true", help="fetch missing exact commits from origin")
+    parser.add_argument("--v24", action="store_true", help="preflight the exact bound v24 compiler closure")
     parser.add_argument("--preflight-only", action="store_true", help="verify inputs without building")
     args = parser.parse_args()
     try:
