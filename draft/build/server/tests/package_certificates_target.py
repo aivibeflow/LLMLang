@@ -64,7 +64,7 @@ def queries_sent(logs, manifest):
 
 def import_stdlib(client):
     packages = DRAFT / "packages"
-    for name in ("builtin", "syscalls", "stdlib"):
+    for name in ("builtin", "syscalls", "darwin_io", "stdlib"):
         latest = client.call("import_package", {"path": str(packages / name)})
         assert latest["verification_status"] == "unchecked"
     return client.call("open_workspace", {"snapshot_id": latest["snapshot_id"]})

@@ -1,7 +1,0 @@
-[
-{"name":"stdlib.DecimalDigits","structImplHash":"19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a","versionHash":"252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"},
-{"arch":"aarch64","name":"stdlib.File","os":"macos","structImplHash":"41142a7528b9ef231d508978e271a0bfb8eb2f63e6e3c4ca2d84bae0099cabfb","versionHash":"252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"},
-{"arch":"x86_64","name":"stdlib.File","os":"linux","structImplHash":"b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae","versionHash":"252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"},
-{"name":"stdlib.OpenOptions","structImplHash":"febd06e3ed1a6f90e91dd2c36e5cb035894a6dcd87f4d1c3e514c607379267d1","versionHash":"252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"},
-{"name":"stdlib.TransferError","structImplHash":"8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f","versionHash":"252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1"}
-]

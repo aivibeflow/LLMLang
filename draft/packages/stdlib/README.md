@@ -52,7 +52,7 @@ The verified `U64` result includes the magnitude of the minimum `I64`.
 Binding version `0.9.42` supplies synchronous file and standard-stream I/O
 for Linux x86-64 and Apple Silicon macOS. Import `builtin` `0.4.32`,
 `syscalls` `39`, and `darwin_io` `0.3.0` before importing the
-[`0.9.42` package](0.9.42/manifest.json). Both targets use the same public
+[`0.9.42` package](manifest.json). Both targets use the same public
 interfaces and contracts. The build target selects the `stdlib.io`
 implementation in `bindings` and the `stdlib.File` record in
 `structure_bindings`.
@@ -108,11 +108,8 @@ migrating calls to `builtin::position`.
 the yielded item in `Some` or returns `None` with the iterator state
 left by that empty step. It replaces `builtin::next`.
 
-The [earlier source publisher](../../build/server/stdlib_io_packages.py)
-records the authoring workflow for binding version `0.9.21`. The package
-at this directory's root is the frozen `0.9.41` Linux input used in
-bootstrap evidence. The current publisher uses that input to add the
-macOS bindings for `0.9.42`. Publication metadata records the actual
+The [source publisher](../../build/server/stdlib_io_packages.py) builds
+both backends from their declarations. Publication metadata records the
 verification run, so regenerating a package can change its snapshot ID.
 
 ### Iterator filtering

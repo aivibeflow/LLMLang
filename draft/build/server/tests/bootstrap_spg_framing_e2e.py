@@ -822,8 +822,7 @@ def structure_binding_frame(row):
     return frame(literal(raw), len(raw), digest=canonical_row_digest(key, logical_dump_row(row)))
 
 
-def check_stdlib_bindings(artifact, expected, work):
-    package = PACKAGES / "stdlib"
+def check_stdlib_bindings(artifact, package, expected, work):
     bindings = json.loads((package / "bindings.json").read_bytes())
     structures = json.loads((package / "structure_bindings.json").read_bytes())
     version, = json.loads((package / "versions.json").read_bytes())
@@ -914,8 +913,7 @@ def stdlib_rule_record(contract, kind, error, expression):
     return key, frame(literal(raw), len(raw), digest=canonical_row_digest(key, row))
 
 
-def check_stdlib_records(artifact, expected, work):
-    package = PACKAGES / "stdlib"
+def check_stdlib_records(artifact, package, expected, work):
     run_case(artifact, "pinned stdlib records", b"", 0, args=("stdlib-records", package, expected))
     run_case(artifact, "wrong requested stdlib record snapshot", b"", 1,
              args=("stdlib-records", package, "0" * 64))
@@ -1017,8 +1015,7 @@ def stdlib_structure_records(declaration):
     return (impl, decl_frame), (type_hash, type_frame)
 
 
-def check_stdlib_structures(artifact, expected, work):
-    package = PACKAGES / "stdlib"
+def check_stdlib_structures(artifact, package, expected, work):
     run_case(artifact, "pinned stdlib structures and types", b"", 0,
              args=("stdlib-structures", package, expected))
     run_case(artifact, "wrong requested structure snapshot", b"", 1,
@@ -1113,8 +1110,7 @@ def verify_table_fixture(package, table, key_field, encode, count):
     return dict(zip(sorted(encoded), saved, strict=True)), rows
 
 
-def check_stdlib_verification(artifact, expected, work):
-    package = PACKAGES / "stdlib"
+def check_stdlib_verification(artifact, package, expected, work):
     args = ("stdlib-verification", package, expected)
     run_case(artifact, "pinned stdlib obligations and verification runs", b"", 0, args=args)
     run_case(artifact, "wrong requested verification snapshot", b"", 1, args=(*args[:-1], "0" * 64))
@@ -1160,8 +1156,7 @@ def check_stdlib_verification(artifact, expected, work):
                  args=("stdlib-verification", modified_run, expected))
 
 
-def check_stdlib_snapshot(artifact, expected, work, program=None):
-    package = PACKAGES / "stdlib"
+def check_stdlib_snapshot(artifact, package, expected, work, program=None):
     if program is not None:
         assert snapshot_hash(program) == expected, (expected, snapshot_hash(program))
     run_case(artifact, "recompute the complete stdlib v15 snapshot", b"", 0,
@@ -1215,7 +1210,7 @@ def check_stdlib_snapshot(artifact, expected, work, program=None):
 
 def check_kernel_catalog(artifact, imported, kernel, dependencies, work):
     bundle = work / "reader-bundle"
-    names = ("builtin", "syscalls", "stdlib")
+    names = ("builtin", "syscalls", "darwin_io", "stdlib")
     for name in names:
         shutil.copytree(PACKAGES / name, bundle / name)
     shutil.copytree(kernel, bundle / "bootstrap_scalar")
@@ -1325,7 +1320,7 @@ def check_bundle_fields(artifact, kernel, work):
     projector = "460809f3182e3456dfe3dacf05f6f75cfd3cdef5c69896a7bf492441d1a4c0db"
     launch = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
     bundle = work / "projector-bundle"
-    roles = ("builtin", "syscalls", "stdlib", "bootstrap_scalar")
+    roles = ("builtin", "syscalls", "darwin_io", "stdlib", "bootstrap_scalar")
     packages = {role: bundle / role for role in roles}
     for role, package in packages.items():
         shutil.copytree(kernel if role == "bootstrap_scalar" else PACKAGES / role, package)
@@ -1407,6 +1402,8 @@ def main():
     parser.add_argument("server", type=Path)
     parser.add_argument("extra", type=Path, nargs="*")
     parser.add_argument("--projector-package", type=Path)
+    parser.add_argument("--reference-stdlib", type=Path,
+                        help="archived package for the legacy release-specific reader commands")
     args = parser.parse_args()
     executable = args.server.resolve(strict=True)
     extra = [path.resolve(strict=True) for path in args.extra]
@@ -1416,7 +1413,7 @@ def main():
         try:
             with server(executable, Path(directory) / "state") as client:
                 system = {}
-                for dependency in ("builtin", "syscalls", "stdlib"):
+                for dependency in ("builtin", "syscalls", "darwin_io", "stdlib"):
                     system[dependency] = client.call("import_package", {"path": str(PACKAGES / dependency)})
                 snapshot = client.call("import_package", {"path": str(PACKAGE)})
                 built = client.call("build_package", {
@@ -1434,13 +1431,15 @@ def main():
                 check_typed(built["artifact"], observer, client, system["stdlib"], PACKAGES / "stdlib")
                 check_builtin_snapshot(built["artifact"], client, system["builtin"], Path(directory))
                 check_syscalls_snapshot(built["artifact"], system["syscalls"]["snapshot_id"], Path(directory))
-                check_stdlib_bindings(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
-                check_stdlib_records(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
-                check_stdlib_structures(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
-                check_stdlib_verification(built["artifact"], system["stdlib"]["snapshot_id"], Path(directory))
-                stdlib_program = snapshot_projection(client, system["stdlib"], PACKAGES / "stdlib")
-                check_stdlib_snapshot(built["artifact"], system["stdlib"]["snapshot_id"],
-                                      Path(directory), stdlib_program)
+                if args.reference_stdlib:
+                    reference = args.reference_stdlib.resolve(strict=True)
+                    ref = client.call("import_package", {"path": str(reference)})
+                    for check in (check_stdlib_bindings, check_stdlib_records,
+                                  check_stdlib_structures, check_stdlib_verification):
+                        check(built["artifact"], reference, ref["snapshot_id"], Path(directory))
+                    stdlib_program = snapshot_projection(client, ref, reference)
+                    check_stdlib_snapshot(built["artifact"], reference, ref["snapshot_id"],
+                                          Path(directory), stdlib_program)
                 for package in extra_packages:
                     imported = client.call("import_package", {"path": str(package)})
                     check_typed(built["artifact"], observer, client, imported, package)

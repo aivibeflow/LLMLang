@@ -292,7 +292,7 @@ absolute package paths on the server filesystem.
    version against the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
    in dependency order. For the current `stdlib`, import `builtin`,
-   `syscalls`, `darwin_io`, and `stdlib/0.9.42` under `draft/packages`.
+   `syscalls`, `darwin_io`, and `stdlib` under `draft/packages`.
    Syscall Echo and Copy require `libc` after those packages.
    TCP echo imports `linux_net` from `draft/packages/linux_net`.
 3. Import the example directory and use its returned `snapshot_id` as the

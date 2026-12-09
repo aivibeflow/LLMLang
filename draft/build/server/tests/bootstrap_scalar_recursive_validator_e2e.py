@@ -277,7 +277,7 @@ def main():
             with server(args.server.resolve(), work / "state") as client:
                 packages = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib", "bootstrap_scalar")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib", "bootstrap_scalar")
                 }
                 provider = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar_stdio")})
                 reader_snapshot = client.call("import_package", {

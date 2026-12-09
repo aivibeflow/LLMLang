@@ -172,7 +172,7 @@ def main():
             with server(args.server.resolve(), work / "state") as client:
                 imported = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib")
                 }
                 provider_dependencies = read_json(provider_package, "manifest")["dependencies"]
                 assert provider_dependencies == {name: item["version"] for name, item in imported.items()}

@@ -33,10 +33,8 @@ DEPENDENCIES = {
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 DARWIN_TARGET = {"arch": "aarch64", "os": "macos"}
-LINUX_BASE_VERSION = "0.9.41"
 UNIFIED_VERSION = "0.9.42"
 DARWIN_BOUNDARY_VERSION = "0.3.0"
-DARWIN_BUILTIN_VERSION = "0.4.32"
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
 UNSIGNED_ABS_BODY = """{
@@ -970,9 +968,8 @@ def darwin_boundary_declarations(version):
                "expected_implementation": None, **DARWIN_TARGET}
 
 
-def io_declarations(target, access=None):
+def io_declarations(target):
     darwin = target == DARWIN_TARGET
-    access = access or {"local": "FileAccess"}
     signature = {
         "stdin": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
         "stdout": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
@@ -987,13 +984,14 @@ def io_declarations(target, access=None):
         "write_all": f'(file: {FILE_BORROW}, src: "&[U8]") -> Result<Unit,Structure<stdlib.TransferError>>',
     }
     plain = {"local": "plain"}
+    file = f"file_{target['os']}"
     declarations = [
-        {"op": "put_structure", "id": "file", "name": "stdlib.File", "parents": [],
+        {"op": "put_structure", "id": file, "name": "stdlib.File", "parents": [],
          "fields": [{"name": "fd", "type": "I32"},
-                    {"name": "access", "type": {"constant_hash": access}}],
+                    {"name": "access", "type": {"constant_hash": {"local": "FileAccess"}}}],
          "copy_policy": "forbidden", "cleanup": "dispose",
          "resource": {"field": "fd", "profile": "darwin_file_descriptor" if darwin else "linux_file_descriptor"}},
-        {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": "file"},
+        {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": file},
          "expected_structure": None, **target},
     ]
     for name, body in bodies(darwin=darwin).items():
@@ -1045,6 +1043,8 @@ def operations(*, version=VERSION, dependencies=DEPENDENCIES):
         *checked_arithmetic_declarations(),
     ]
     declarations.extend(io_declarations(TARGET))
+    if "darwin_io" in dependencies:
+        declarations.extend(io_declarations(DARWIN_TARGET))
     # Preserve the portable helpers from stdlib 0.6.3.
     for name, signature, body in (
         ("is_ascii_digit", "(value: U8) -> Bool", "{ value >= 48u8 && value <= 57u8 }"),
@@ -1084,35 +1084,15 @@ def publish_declarations(call, name, version, declarations):
 
 def publish(call):
     packages = DRAFT / "packages"
-    for name in ("builtin", "syscalls"):
-        dependency = call("import_package", {"path": str(packages / name)})
-        if name == "builtin" and dependency["version"] != DARWIN_BUILTIN_VERSION:
-            raise RuntimeError(f"expected builtin version {DARWIN_BUILTIN_VERSION}, got {dependency['version']}")
+    dependencies = {
+        name: call("import_package", {"path": str(packages / name)})["version"]
+        for name in ("builtin", "syscalls")
+    }
     boundary = publish_declarations(call, "darwin_io", DARWIN_BOUNDARY_VERSION,
                                     list(darwin_boundary_declarations(DARWIN_BOUNDARY_VERSION)))
-    source = packages / "stdlib"
-    base = call("import_package", {"path": str(source)})
-    if base["version"] != LINUX_BASE_VERSION:
-        raise RuntimeError(f"expected stdlib version {LINUX_BASE_VERSION}, got {base['version']}")
-    access, = (row["constantHash"] for row in json.loads((source / "constants.json").read_text())
-               if row["name"] == "stdlib.FileAccess")
-    workspace = call("open_workspace", {"snapshot_id": base["snapshot_id"]})
-    updated = call("apply_change_set", {
-        "workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"],
-        "idempotency_key": UNIFIED_VERSION,
-        "operations": [
-            {"op": "set_version", "version": UNIFIED_VERSION, "expected_version": LINUX_BASE_VERSION},
-            {"op": "pin_dependency", "name": "darwin_io", "version": boundary["version"], "expected_version": None},
-            {"op": "put_contract", "id": "plain", "rules": []},
-            {"op": "put_contract", "id": "read_prefix", "rules": [
-                {"kind": "ensures", "predicate": "read_writes_prefix(dst)"},
-            ]},
-            *io_declarations(DARWIN_TARGET, access),
-        ],
-    })
-    result = call("commit_workspace", {
-        "workspace_id": workspace["workspace_id"], "expected_revision": updated["revision"],
-    })
+    dependencies["darwin_io"] = boundary["version"]
+    result = publish_declarations(call, "stdlib", UNIFIED_VERSION,
+                                  operations(version=UNIFIED_VERSION, dependencies=dependencies))
     return {**result, "boundary_path": boundary["package_path"]}
 
 

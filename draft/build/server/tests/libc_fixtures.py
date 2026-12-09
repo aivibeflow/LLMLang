@@ -75,7 +75,7 @@ def load_libc(call, *, key=None, pinned_fiber=False, blocking_offload=False, sta
         ("catalog_builtin", "builtin"),
         ("syscalls", "syscalls"),
         ("darwin_io", "darwin_io"),
-        ("stdlib", "stdlib/0.9.42"),
+        ("stdlib", "stdlib"),
         ("libc", "libc"),
     ):
         path = str(PACKAGES / directory)

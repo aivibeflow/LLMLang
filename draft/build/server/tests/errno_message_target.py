@@ -28,7 +28,7 @@ def check_errno_message(client):
     packages = {}
     for name in ("builtin", "syscalls", "darwin_io"):
         packages[name] = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
-    stdlib = DRAFT / "packages/stdlib/0.9.42"
+    stdlib = DRAFT / "packages/stdlib"
     packages["stdlib"] = client.call("import_package", {"path": str(stdlib)})
     libc = client.call("import_package", {"path": str(DRAFT / "packages/libc")})
     formatter = selected_providers(DRAFT / "packages/libc", ("libc.errno_message",))["libc.errno_message"]

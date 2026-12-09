@@ -498,7 +498,7 @@ def main():
         try:
             with server(daemon, work / "state") as client:
                 deps = {name: client.call("import_package", {"path": str(PACKAGES / name)})
-                        for name in ("builtin", "syscalls", "stdlib", COMPILER, "bootstrap_spg_framing")}
+                        for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")}
                 assert deps[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
                 fixture = client.call("import_package", {"path": str(LOWERING)})
                 assert fixture["snapshot_id"] == LOWERING_SNAPSHOT

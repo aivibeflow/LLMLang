@@ -146,8 +146,8 @@ python3 draft/build/server/stdlib_io_packages.py \
   --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server
 ```
 
-The publisher imports the Linux `stdlib` baseline and its dependencies,
-publishes `darwin_io`, and adds the macOS bindings to `stdlib` `0.9.42`.
+The publisher imports `builtin` and `syscalls`, publishes `darwin_io`,
+and authors the Linux and macOS bindings in one `stdlib` workspace.
 Open `imports.json` at the printed `boundary_path` to inspect the
 `system_library` provider for `libSystem`. Its functions refer directly
 to the C symbols through `canonicalBody.foreign`.

@@ -13,7 +13,7 @@ PROFILE = "llmlang.stage0.linux-x86_64.v1"
 FREESTANDING_PROFILE = "llmlang.stage0.linux-x86_64.freestanding.v1"
 
 
-def prepare_bundle(bundle, kernel, *, profile=PROFILE):
+def prepare_bundle(bundle, kernel, *, profile=PROFILE, packages=PACKAGES):
     def copy(source):
         name = source.name
         destination = bundle / name
@@ -21,10 +21,15 @@ def prepare_bundle(bundle, kernel, *, profile=PROFILE):
         metadata = json.loads((destination / "package.json").read_text(encoding="utf-8"))
         return {"path": name, "snapshot_id": metadata["snapshot_id"]}
 
+    stdlib_pins = json.loads((packages / "stdlib" / "manifest.json").read_text())["dependencies"]
+    dependencies = ["builtin", "syscalls"]
+    if "darwin_io" in stdlib_pins:
+        dependencies.append("darwin_io")
+    dependencies.append("stdlib")
     index = {
         "profile": profile,
         "package": copy(kernel),
-        "dependencies": [copy(PACKAGES / name) for name in ("builtin", "syscalls", "stdlib")],
+        "dependencies": [copy(packages / name) for name in dependencies],
     }
     return index
 
@@ -52,27 +57,24 @@ def link_kernel(work, rust, *, level=0):
     return executable
 
 
-def check_multi_binding_kernel(stage0, kernel, work, *, current=False):
+def check_multi_binding_kernel(stage0, kernel, work, *, packages, current=False):
     from bootstrap_scalar_e2e import (
-        COMPILER, COMPILER_BINDINGS, COMPILER_CONTRACT, COMPILER_SNAPSHOT, check_emitter,
+        COMPILER, COMPILER_BINDINGS, COMPILER_CONTRACT, check_emitter,
     )
     from bootstrap_scalar_lsc_e2e import check_calls, check_rejections as check_call_rejections
     from bootstrap_scalar_lsx_e2e import check_guards, check_rejections as check_guard_rejections
 
     bundle = work / "multi-binding-bundle"
-    index = prepare_bundle(bundle, kernel)
+    index = prepare_bundle(bundle, kernel, packages=packages)
     if current:
         name = COMPILER
-        snapshot = COMPILER_SNAPSHOT
         implementations = COMPILER_BINDINGS
     else:
         name = "bootstrap_scalar"
-        snapshot = "fce4c37a84e6e462686aa786e99f33c7ed8bdeb622ea5da561ae46ce282d6e2d"
         implementations = {
             f"{name}.main": "97780a27183ca557d43a57d5a957e5306ee8831f4522be2cb389c280a2087182",
             f"{name}.run_frame": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
         }
-    assert index["package"]["snapshot_id"] == snapshot
     reject(stage0, bundle, index, b"requires an explicit binding selection")
 
     main = f"{name}.main"
@@ -120,7 +122,7 @@ def check_multi_binding_kernel(stage0, kernel, work, *, current=False):
            b"bundle snapshot pin mismatch", *args)
     deps = index["dependencies"]
     reject(stage0, bundle, {**index, "dependencies": [{**deps[0], "snapshot_id": "0" * 64}, *deps[1:]]},
-           b"expected the Stage 0 builtin snapshot", *args)
+           b"bundle snapshot pin mismatch", *args)
 
     first = emit(stage0, bundle, index, *args)
     assert first.returncode == 0 and first.stdout and not first.stderr, first.stderr
@@ -146,17 +148,20 @@ def main():
     parser.add_argument("stage0", type=Path)
     parser.add_argument("kernel", type=Path, nargs="?", default=PACKAGES / COMPILER)
     parser.add_argument("--multi-binding-kernel", type=Path)
+    parser.add_argument("--packages", type=Path, default=PACKAGES,
+                        help="dependency package directory for the selected kernel")
     args = parser.parse_args()
     stage0 = args.stage0.resolve(strict=True)
     kernel = args.kernel.resolve(strict=True)
+    packages = args.packages.resolve(strict=True)
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         metadata = json.loads((kernel / "package.json").read_text(encoding="utf-8"))
         if metadata["name"] == COMPILER:
-            check_multi_binding_kernel(stage0, kernel, work, current=True)
+            check_multi_binding_kernel(stage0, kernel, work, packages=packages, current=True)
         else:
             bundle = work / "bundle"
-            index = prepare_bundle(bundle, kernel)
+            index = prepare_bundle(bundle, kernel, packages=packages)
 
             reject(stage0, bundle, {**index, "profile": FREESTANDING_PROFILE},
                    b"Stage 0 requires a freestanding executable")
@@ -174,13 +179,13 @@ def main():
             reject(stage0, moved, index, b"path must be relative to the bundle")
             index["package"] = package
             index["dependencies"].reverse()
-            reject(stage0, moved, index, b"expected the Stage 0 builtin snapshot")
+            reject(stage0, moved, index, b"expected the Stage 0 builtin package")
 
             check_emitter(link_kernel(work, first.stdout), work)
         if args.multi_binding_kernel:
             multi = work / "multi-binding"
             multi.mkdir()
-            check_multi_binding_kernel(stage0, args.multi_binding_kernel.resolve(strict=True), multi)
+            check_multi_binding_kernel(stage0, args.multi_binding_kernel.resolve(strict=True), multi, packages=packages)
     print("stage0_kernel_e2e: passed")
 
 

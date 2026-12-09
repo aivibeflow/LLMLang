@@ -13,7 +13,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | [libm](libm/README.md) | `0.6.32` | `builtin` `0.4.32` |
 | [linux_net](linux_net/README.md) | `0.1.2` | |
 | [syscalls](syscalls/README.md) | `39` | `builtin` `0.4.32` |
-| [stdlib](stdlib/README.md) | [`0.9.42`](stdlib/0.9.42/manifest.json) | `builtin` `0.4.32`, `syscalls` `39`, `darwin_io` `0.3.0` |
+| [stdlib](stdlib/README.md) | [`0.9.42`](stdlib/manifest.json) | `builtin` `0.4.32`, `syscalls` `39`, `darwin_io` `0.3.0` |
 
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.

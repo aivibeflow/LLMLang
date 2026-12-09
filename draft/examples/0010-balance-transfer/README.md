@@ -12,7 +12,7 @@ reports and diagnostics through `stdlib::io`.
 Start the [MCP server](../../docs/bootstrap.md#build-and-run-native-examples)
 on Linux x86-64. Call `import_package` with `draft/packages/builtin`,
 `draft/packages/syscalls`, `draft/packages/darwin_io`,
-`draft/packages/stdlib/0.9.42`, and `draft/examples/0010-balance-transfer` in
+`draft/packages/stdlib`, and `draft/examples/0010-balance-transfer` in
 that order. Pass the example import's
 `snapshot_id` and the target `linux-x86_64` to `build_package`. Run its
 returned artifact.

@@ -2,7 +2,7 @@
 
 The function body for [Task 0001](../../../examples/0001-hello-world.md) is in
 [`functions.json`](functions.json). Import `builtin`, `syscalls`,
-`darwin_io`, and `stdlib/0.9.42` from `draft/packages` in that order.
+`darwin_io`, and `stdlib` from `draft/packages` in that order.
 Import this package once and pass its snapshot ID to `build_package` with
 `linux-x86_64` or `macos-aarch64`.
 

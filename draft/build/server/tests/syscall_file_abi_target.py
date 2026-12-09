@@ -1,5 +1,6 @@
 """Check file syscall ABI from a package importing pinned syscall wrappers."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -43,7 +44,8 @@ BODY = """{
 
 
 def check_syscall_file_abi(executable, root, state, edition="2.5.8.1.1", packages=PACKAGES):
-    dependencies = ("builtin", "syscalls", "stdlib")
+    pins = json.loads((packages / "stdlib" / "manifest.json").read_text())["dependencies"]
+    dependencies = ("builtin", "syscalls", *sorted(set(pins) - {"builtin", "syscalls"}), "stdlib")
     # The author and reload blocks share the run's state directory: the
     # reload import of the just-committed snapshot is idempotent there, and
     # the snapshot equality assert compares content hashes, not catalogs.
@@ -54,7 +56,7 @@ def check_syscall_file_abi(executable, root, state, edition="2.5.8.1.1", package
         ]
         for name in dependencies:
             dependency = client.call("import_package", {"path": str(packages / name)})
-            if name != "builtin":
+            if name in {"syscalls", "stdlib"}:
                 operations.append({"op": "pin_dependency", "name": name, "version": dependency["version"],
                                    "expected_version": None})
         operations.extend([

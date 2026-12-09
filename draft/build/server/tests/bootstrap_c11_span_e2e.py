@@ -558,7 +558,7 @@ def main():
             with server(host, work / "state") as client:
                 imports = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib", COMPILER, "bootstrap_spg_framing")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")
                 }
                 assert imports[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
                 snapshot = client.call("import_package", {"path": str(LOWERING)})

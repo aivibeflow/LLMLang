@@ -161,7 +161,7 @@ def main():
             with server(executable, work / "state") as client:
                 imported_deps = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib")
                 }
                 dependency_pins = []
                 for name in ("builtin", "stdlib"):

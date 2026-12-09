@@ -30,16 +30,14 @@ SEED_SOURCES = (Path("draft/build/library"), Path("draft/src"), Path("language-c
 def write_bundle(bundle: Path, sources: Path, name: str, profile: str,
                  *, snapshots: dict[str, str] | None = None,
                  entry_sources: Path | None = None) -> None:
-    if snapshots is None:
-        snapshots = SNAPSHOTS
-
     def copy(package: str, root: Path) -> dict[str, str]:
         source = root / PACKAGES / package
         metadata = json.loads((source / "package.json").read_text(encoding="utf-8"))
-        if metadata["name"] != package or metadata["snapshot_id"] != snapshots[package]:
+        snapshot = metadata["snapshot_id"]
+        if metadata["name"] != package or (snapshots is not None and snapshot != snapshots[package]):
             raise ValueError(f"unexpected SPG package identity: {source}")
         shutil.copytree(source, bundle / package)
-        return {"path": package, "snapshot_id": snapshots[package]}
+        return {"path": package, "snapshot_id": snapshot}
 
     bundle.mkdir()
     index = {

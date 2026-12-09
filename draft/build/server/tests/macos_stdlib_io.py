@@ -12,7 +12,7 @@ import tempfile
 
 from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 from stdlib_io_fixtures import check_stdio_fixture
-from stdlib_io_packages import DARWIN_TARGET, DRAFT, EDITION, UNIFIED_VERSION, publish
+from stdlib_io_packages import DARWIN_TARGET, DRAFT, EDITION, publish
 
 TARGET = "macos-aarch64"
 SYSTEM_PROVIDER = {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System"}
@@ -200,7 +200,7 @@ def check_shipped_hello(executable, state):
         boundary = packages / "darwin_io"
         check_import_storage(boundary, IO_SYMBOLS)
         for dependency in (packages / "builtin", packages / "syscalls", boundary,
-                           packages / "stdlib" / UNIFIED_VERSION):
+                           packages / "stdlib"):
             client.call("import_package", {"path": str(dependency)})
         hello = DRAFT / "examples" / "0001-hello-world"
         imported = client.call("import_package", {"path": str(hello)})

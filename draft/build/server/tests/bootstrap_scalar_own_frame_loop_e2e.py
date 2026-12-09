@@ -170,7 +170,7 @@ def main():
         work = Path(work)
         try:
             with server(executable, work / "state") as client:
-                for dependency in ("builtin", "syscalls", "stdlib"):
+                for dependency in ("builtin", "syscalls", "darwin_io", "stdlib"):
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
                 reader_snapshot = client.call("import_package", {"path": str(reader_package)})
                 observer = make_observer(client, reader_snapshot)

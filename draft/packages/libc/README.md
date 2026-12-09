@@ -11,7 +11,7 @@ Import these directories through MCP using `import_package` in order.
 1. [`draft/packages/builtin`](../builtin/README.md), binding version `0.4.32`.
 2. [`draft/packages/syscalls`](../syscalls/README.md), binding version `39`.
 3. `draft/packages/darwin_io`, binding version `0.3.0`.
-4. [`draft/packages/stdlib/0.9.42`](../stdlib/README.md), binding version `0.9.42`.
+4. [`draft/packages/stdlib`](../stdlib/README.md), binding version `0.9.42`.
 5. `draft/packages/libc`, binding version `58`.
 
 Pin `libc` at this version in LLMLang consumers. Use the imported snapshot ID

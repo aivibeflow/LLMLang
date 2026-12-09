@@ -744,7 +744,7 @@ def check_unsigned_abs_contract(client, package, snapshot):
 
 
 def check_program_contracts(client, state, *, execute_process_cases=False):
-    for name in ("builtin", "syscalls", "stdlib"):
+    for name in ("builtin", "syscalls", "darwin_io", "stdlib"):
         package = DRAFT / "packages" / name
         imported = client.call("import_package", {"path": str(package)})
         expected = json.loads((package / "package.json").read_text())
@@ -753,8 +753,6 @@ def check_program_contracts(client, state, *, execute_process_cases=False):
             check_primitive_boundaries(client, imported["snapshot_id"])
         if name == "stdlib":
             check_unsigned_abs_contract(client, package, imported["snapshot_id"])
-    for name in ("darwin_io", "stdlib/0.9.42"):
-        client.call("import_package", {"path": str(DRAFT / "packages" / name)})
     workspaces = {}
     for name, scalar_proof_count, sequence_predicates in (
         ("0001-hello-world", 0, ()),
@@ -933,9 +931,10 @@ def check_stdlib_read_prefix(client):
     client.call("commit_workspace", scope(forwarded))
 
     from libc_fixtures import export, publish_package
-    shadow = publish_package(client.call, "slice", {}, export(
-        "slice.len", "(value: ByteSlice) -> Usize", "{ 0 }",
-    ))
+    shadow = publish_package(client.call, "slice", {}, [
+        {**operation, "arch": "", "os": ""} if operation["op"] in {"put_function", "bind"} else operation
+        for operation in export("slice.len", "(value: ByteSlice) -> Usize", "{ 0 }")
+    ])
     shadowed = client.call("open_workspace", {"snapshot_id": snapshot})
     shadowed = client.call("apply_change_set", apply_request(
         shadowed["workspace_id"], shadowed["revision"], "shadow-read-length", [

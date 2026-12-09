@@ -433,7 +433,7 @@ def check_spg_webview(executable, state):
                 (key, binding["interfaceHash"]) for key, binding in raw["tables"]["bindings"].items()
             }
 
-            for name in ("syscalls", "darwin_io", "stdlib/0.9.42"):
+            for name in ("syscalls", "darwin_io", "stdlib"):
                 call("import_package", {"path": str(packages / name)})
             calculator = call("import_package", {
                 "path": str(packages.parent / "examples" / "0003-calculator"),

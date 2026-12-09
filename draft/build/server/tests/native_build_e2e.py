@@ -2070,9 +2070,12 @@ def check_source_stdlib_io(client, directory, capture, package=PACKAGES / "stdli
         assert f"llmlang_syscall_{syscall}__" in source, syscall
 
     structures = json.loads((package / "structures.json").read_text())
+    file_impl, = (row["structImplHash"] for row in json.loads((package / "structure_bindings.json").read_text())
+                  if row["name"] == "stdlib.File" and (row["arch"], row["os"]) == ("x86_64", "linux"))
     aliases = {
         row["canonicalDeclaration"]["name"].removeprefix("stdlib."): f"Record_{row['structImplHash']}"
         for row in structures
+        if row["canonicalDeclaration"]["name"] != "stdlib.File" or row["structImplHash"] == file_impl
     }
     constants = package / "constants.json"
     if package_enums:
@@ -2651,7 +2654,7 @@ def check_exact_balance_output_admission(client, stdlib_version):
 
 def check_balance_transfer_deployment(executable, root):
     example = EXAMPLES / "0010-balance-transfer"
-    dependencies = [PACKAGES / name for name in ("builtin", "syscalls", "stdlib")]
+    dependencies = [PACKAGES / name for name in ("builtin", "syscalls", "darwin_io", "stdlib")]
     originals = {path: read_package(path) for path in [*dependencies, example]}
     with server(executable, root / "historical-balance-transfer") as client:
         for dependency in dependencies:
@@ -2754,6 +2757,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
             assert before["functions.dump"].startswith(b"LLSPG\x0b\r\n")
             assert all(row["functionSignatureContent"].startswith(("(", "<", "safe (", "unsafe ("))
                        for row in json.loads(before["function_signatures.json"]))
+            if package == stdlib:
+                client.call("import_package", {"path": str(PACKAGES / "darwin_io")})
             imported = client.call("import_package", {"path": str(package)})
             assert imported["verification_status"] == "unchecked"
             build = client.call("build_package", {
@@ -2859,8 +2864,7 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
                 stdlib_catalog = imported
-                for dependency_package in (PACKAGES / "darwin_io", stdlib / "0.9.42", libc):
-                    client.call("import_package", {"path": str(dependency_package)})
+                client.call("import_package", {"path": str(libc)})
                 libc_exports = selected_exports(original_dependencies[libc])
                 continue
 

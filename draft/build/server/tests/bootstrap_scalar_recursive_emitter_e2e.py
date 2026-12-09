@@ -259,7 +259,7 @@ def main():
             with server(args.server.resolve(), work / "state") as client:
                 imported = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib", "bootstrap_scalar")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib", "bootstrap_scalar")
                 }
                 for name, selection in imported.items():
                     assert selection["snapshot_id"] == json.loads(

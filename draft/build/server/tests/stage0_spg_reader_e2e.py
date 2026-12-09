@@ -9,20 +9,20 @@ import tempfile
 from stage0_kernel_e2e import FREESTANDING_PROFILE, PACKAGES, PROFILE, emit, prepare_bundle, reject
 
 
-def check_reader(stage0, reader, dump, linker):
+def check_reader(stage0, reader, dump, linker, *, packages=PACKAGES):
     data = dump.read_bytes()
     assert data.startswith(b"LLSPG\x0b\r\n") and len(data) > 8, "expected a nonempty canonical dump"
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
         bundle = work / "bundle"
-        index = prepare_bundle(bundle, reader, profile=FREESTANDING_PROFILE)
+        index = prepare_bundle(bundle, reader, profile=FREESTANDING_PROFILE, packages=packages)
 
         hosted = {**index, "profile": PROFILE}
         reject(stage0, bundle, hosted, b"Stage 0 requires a hosted executable")
         wrong_pin = [{**item} for item in index["dependencies"]]
         wrong_pin[1]["snapshot_id"] = "0" * 64
         reject(stage0, bundle, {**index, "dependencies": wrong_pin},
-               b"expected the Stage 0 syscalls snapshot")
+               b"bundle snapshot pin mismatch")
 
         first = emit(stage0, bundle, index)
         assert (first.returncode, first.stderr) == (0, b"") and first.stdout, first.stderr
@@ -54,11 +54,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage0", type=Path)
     parser.add_argument("reader_package", type=Path, help="canonical bootstrap_spg_framing package")
-    parser.add_argument("--dump", type=Path, default=PACKAGES / "stdlib" / "functions.dump")
+    parser.add_argument("--packages", type=Path, default=PACKAGES,
+                        help="dependency package directory for the selected reader")
+    parser.add_argument("--dump", type=Path)
     parser.add_argument("--linker", type=Path, required=True, help="absolute path of the pinned linker driver")
     args = parser.parse_args()
+    packages = args.packages.resolve(strict=True)
+    dump = args.dump or packages / "stdlib" / "functions.dump"
     check_reader(args.stage0.resolve(strict=True), args.reader_package.resolve(strict=True),
-                 args.dump.resolve(strict=True), args.linker.resolve(strict=True))
+                 dump.resolve(strict=True), args.linker.resolve(strict=True), packages=packages)
     print("stage0_spg_reader_e2e: passed (seed-built freestanding reader)")
 
 
