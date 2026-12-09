@@ -527,6 +527,8 @@ Vendor references: [STM32F1](https://www.st.com/en/microcontrollers-microprocess
 **Order:** after a reference semantics and a stable semantic subset exist.  
 **Purpose:** realize the same source semantics on multiple targets without making any target language the source of truth.
 
+[Bootstrap implementation plan for C11 and direct LLVM IR](plan-bootstrap.md)
+
 ## 6.1 Translation architecture
 
 **Estimated research complexity:** **9/10** — source semantics and preservation obligations must survive multiple translation stages.

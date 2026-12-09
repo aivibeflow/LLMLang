@@ -45,8 +45,9 @@ the normal native graph validation and verification gates. Provide Z3 4.13.3
 through the `Z3` environment variable or on `PATH` for the native build's
 byte-sequence checks.
 
-For the compiler kernel, prepare a directory with copies of the four
-canonical SPG directories and a file named `stage0-bundle.json`.
+For the current [v24 compiler](../../packages/bootstrap_rust_compiller),
+prepare a directory with copies of that package and the three system
+packages. Add a file named `stage0-bundle.json`.
 All paths in the index are relative to the bundle and must resolve within it.
 Use the root package's snapshot ID from its `package.json`. Keep system
 snapshots in dependency order.
@@ -55,8 +56,8 @@ snapshots in dependency order.
 {
   "profile": "llmlang.stage0.linux-x86_64.v1",
   "package": {
-    "path": "bootstrap_scalar",
-    "snapshot_id": "c95714c74986c4e26be49b15fcc712f501fdf3ca4eb3dc4f6c0d6d2dceac3fae"
+    "path": "bootstrap_rust_compiller",
+    "snapshot_id": "44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81"
   },
   "dependencies": [
     {
@@ -75,20 +76,25 @@ snapshots in dependency order.
 }
 ```
 
-Pass the absolute bundle directory as the single CLI argument. The generated
-Rust uses the hosted Rust linker and standard library.
+Save the binding selection shown below as `bindings.json`. The generated Rust
+uses the hosted Rust linker and standard library.
 
 ```sh
-draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/bundle > stage1.rs
+draft/build/server/target/debug/llmlang-stage0 /absolute/path/to/bundle --binding-selection /absolute/path/to/bindings.json > stage1.rs
 rustc +1.85.1 --edition=2021 --target x86_64-unknown-linux-gnu -C overflow-checks=yes stage1.rs -o stage1
+printf 'LS1\000c\000\000\000\007' | ./stage1 > scalar.rs
 python3 -B draft/build/server/tests/stage0_kernel_e2e.py draft/build/server/target/debug/llmlang-stage0
 ```
+
+The frame emits a Rust function that returns `Some(7)`. The regression
+also checks malformed frames and stale selector pins.
 
 ### Select the public bindings of a hosted kernel
 
 Pass `--binding-selection` with a JSON file when the authenticated hosted
-snapshot has several public interfaces. This input is separate from
-`stage0-bundle.json`, so the maintained reader can check the same bundle.
+snapshot has several public interfaces. Keep the exact binding selection
+in a separate file from `stage0-bundle.json`. The archived v24 field
+export recipes use their own pinned reader and bundle.
 
 Use `entry_point` to name the package's ordinary `main`. List each public
 interface from the snapshot's selected binding version once under
@@ -97,6 +103,27 @@ This option accepts one exact Linux x86-64 binding per interface. The root
 and dependency snapshots are still loaded and authenticated before
 emission.
 
+The current v24 snapshot selects these two Linux x86-64 bindings.
+
+```json
+{
+  "entry_point": "bootstrap_rust_compiller.main",
+  "bindings": [
+    {
+      "interface": "bootstrap_rust_compiller.main",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation": "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac"
+    },
+    {
+      "interface": "bootstrap_rust_compiller.run_frame",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
+    }
+  ]
+}
+```
+
+Historical bundles retain their original snapshot and interface names.
 The version 14 compiler snapshot
 `fce4c37a84e6e462686aa786e99f33c7ed8bdeb622ea5da561ae46ce282d6e2d`
 uses this selection:

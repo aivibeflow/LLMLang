@@ -8,6 +8,12 @@ same package and builds that output as Stage 2. Stage 2 emits Rust from
 the same package again. The driver compares the Stage 1 and Stage 2
 emissions byte for byte.
 
+The current [v24 LLMLang-to-Rust compiler package](../../draft/packages/bootstrap_rust_compiller)
+is independently buildable with the [Stage 0 bundle and exact binding selection](../../draft/build/server/STAGE0.md#translate-the-compiler-kernel).
+The historical `bootstrap_scalar` runs below use frozen source revisions
+and retain their exact package, binding, and snapshot identities.
+
+
 Each stage sees the same positive and negative cases. The driver builds
 and runs the positive translations and checks exit status, stdout, and
 stderr against the fixture. Rejections must have the expected nonzero exit
@@ -146,11 +152,12 @@ same-run captures, raw process parity, and complete Rust bytes. No
 historical comparison directory is needed. Native parity is recorded as
 unmeasured for this cold command.
 
-## Check the seed-built LS1 kernel
+## Check the historical seed-built LS1 kernel
 
-Use a Stage 0 checkout that supports the executable bundle profile and
-prepare one bundle containing the canonical `bootstrap_scalar`,
-`builtin`, `syscalls`, and `stdlib` SPG directories. Follow the bundle
+Use the [archived hosted LS1 kernel checkout](https://github.com/aivibeflow/LLMLang/tree/d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41)
+and a Stage 0 checkout that supports the executable bundle profile.
+Prepare one bundle containing that historical `bootstrap_scalar` and
+its matching `builtin`, `syscalls`, and `stdlib` SPG directories. Follow the bundle
 format in the Stage 0 guide (`draft/build/server/STAGE0.md` in that
 checkout). The bundle index pins each snapshot and the harness
 fingerprints the bundle's files. Supply Z3 4.13.3 for the native

@@ -1,13 +1,61 @@
-# Bootstrap scalar Rust emitter
+# LLMLang-to-Rust bootstrap compiler
 
-This experimental ADR-016 compiler kernel is an LLMLang-native package.
-Its function bodies are stored in the SPG tables and readable in
-[functions.json](functions.json). The entry reads standard input to EOF,
-validates the entire input, and then emits a Rust module to standard output.
-The kernel uses the existing LLMLang compiler and the standard Linux x86-64
-I/O and byte-buffer support.
+`bootstrap_rust_compiller` is the LLMLang-authored v24 compiler package for
+the ADR-016 hosted Linux x86-64 profile. The compiler reads supported
+source-command inputs on stdin and emits Rust on stdout. Its LLMLang
+source lives in the canonical SPG tables. See the readable
+[function bodies](functions.json) and [public interfaces](interfaces.json).
 
-## LS1 scalar representation
+| Public binding | Purpose |
+| --- | --- |
+| `bootstrap_rust_compiller.main` | Compiler entry point. Dispatches source commands and runs the framed input mode when called without arguments. |
+| `bootstrap_rust_compiller.run_frame` | Hosted stdin/stdout entry for the bounded legacy frames described below. |
+
+## Build the compiler
+
+Use the [Stage 0 guide](../../build/server/STAGE0.md#translate-the-compiler-kernel)
+to prepare a bundle with this package and the checked-in `builtin`,
+`syscalls`, and `stdlib` snapshots in that order. Select both public
+bindings for Linux x86-64. Stage 0 emits the compiler's Rust translation
+unit. Build that unit with the pinned Rust toolchain and host linker.
+For a warm MCP build, import those same three dependencies and this
+package in order, then call `build_package` with the imported
+`snapshot_id` and target `linux-x86_64`.
+
+## Rebuild evidence
+
+The [v24 two-stage record](../../../tools/bootstrap/v24-two-stage.md)
+documents measured compiler regeneration for the archived v24 package
+named `bootstrap_scalar`. The [clean-gate checkpoint](../../../tools/bootstrap/v24-clean-gate.md)
+gives the pinned checkout, host inputs and reproduction commands. It
+records the limits of the cold proof. Run those commands from the pinned
+historical checkout.
+
+The current package has a new SPG snapshot and Linux entry identity.
+Reproducing the same-source chain for `bootstrap_rust_compiller` requires
+new field-selection, lowering and link evidence for those pins. The
+published archived source matchers and proof receipts retain their exact
+inputs.
+
+## Companion packages
+
+- [bootstrap_scalar_stdio](../bootstrap_scalar_stdio) supplies the
+  hosted stdin/stdout linkage used by projected compiler executables.
+- [bootstrap_spg_framing](../bootstrap_spg_framing) provides the maintained
+  LLMLang SPG reader and package-field framing used by the bootstrap
+  proofs.
+
+## Historical frame formats and projection checkpoints
+
+The LS* frame formats below remain useful for testing the current
+compiler's framed entry. Run the `bootstrap_scalar_own_*`,
+`bootstrap_scalar_recursive_*`, and `bootstrap_scalar_net_projection`
+recipes from the [archived v24 source checkout](https://github.com/aivibeflow/LLMLang/tree/37f892bddf5784d157f67dae25dbc2eda120424a)
+or the earlier source checkout specified by the recipe. Those scripts
+expect the historical `bootstrap_scalar` package directory and use
+the reader checkout specified in their commands.
+
+### LS1 scalar representation
 
 LS1 represents one straight-line function with zero to two I32 parameters,
 one to 256 I32 instructions, and the last instruction as the function result.
@@ -33,7 +81,7 @@ Local names use the two lowercase hexadecimal digits of the instruction
 index. The module is independent of the build path, clock, and process
 environment.
 
-## Experimental LSX guards and typed locals
+### Experimental LSX guards and typed locals
 
 LSX retains the LS1 layout, I32 parameters, and Rust ABI. Its four-byte header
 begins with ASCII `LSX`. Records retain the five-byte width and zero-based
@@ -61,7 +109,7 @@ The native kernel accepts LSX directly on standard input. The committed SPG
 bridge below continues to project LS1. This slice covers the shape of
 scalar early-return checks and typed local aliases in the compiler bodies.
 
-## Experimental LSL loops and mutable locals
+### Experimental LSL loops and mutable locals
 
 LSL uses ASCII `LSL` in the same four-byte header, five-byte records, and
 256-record bound. It extends LSX and keeps its Rust ABI and final I32 result
@@ -89,7 +137,7 @@ The standalone kernel accepts LSL on stdin. The committed SPG bridge still
 projects LS1. This slice provides counters, mutable flags, and lexical loop
 exits used by the shape of the kernel's validator.
 
-## Experimental LSB byte storage
+### Experimental LSB byte storage
 
 LSB uses ASCII `LSB` in the same four-byte header and keeps the 256-record
 bound, LSL operations, and standalone Rust ABI. Storage uses fixed, owned U8
@@ -118,7 +166,7 @@ arithmetic.
 The standalone kernel accepts LSB on stdin. The committed SPG bridge still
 projects LS1.
 
-## Experimental LSW wide byte arrays and cursor advance
+### Experimental LSW wide byte arrays and cursor advance
 
 LSW uses ASCII `LSW` and inherits the LSB record format, operations,
 256-record limit, and standalone Rust ABI. It adds a capacity encoding with
@@ -149,7 +197,7 @@ The kernel also needs slices and vectors, SPG hash-pinned calls and
 dependency bindings, stream reads and writes, and package ABI and diagnostic
 support.
 
-## Experimental LSC exact local calls
+### Experimental LSC exact local calls
 
 An LSC input is a complete two-function unit. It starts with ASCII `LSC`,
 then a two-byte big-endian helper length, the complete helper body, and
@@ -176,7 +224,7 @@ canonical two-function shape. General SPG function and contract resolution,
 calls with Bool, slice or vector arguments and results, recursion,
 dependency binding, and stream I/O remain outside this profile. The committed SPG bridge still projects LS1.
 
-## Project a canonical pinned call into LSC
+### Project a canonical pinned call into LSC
 
 Invoke the native kernel with `project-call` to project a narrow canonical
 SPG source pair into existing LSC bytes. Stdin consists of the indexed
@@ -212,7 +260,7 @@ server's responsibility. The projector checks the provided rows and call
 shape. It does not derive SPG identities, select bindings, prove contract
 refinement, or implement a general LLMLang front end.
 
-## Project the kernel's own capacity check
+### Project the kernel's own capacity check
 
 The kernel's frame validator calls a pinned, portable LLMLang capacity
 helper. The helper takes `(length: I32, capacity: I32) -> I32` and returns
@@ -244,7 +292,7 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_guard_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
-## Project the kernel's own record offset
+### Project the kernel's own record offset
 
 The frame validator calls a pinned record-offset helper for each record in
 the input. Its `(index: I32) -> I32` signature and stored body compute
@@ -274,7 +322,7 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_offset_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
-## Project the kernel's own checked opcode read
+### Project the kernel's own checked opcode read
 
 The validator reads each opcode through a pinned LLMLang helper with
 signature `(input: ByteSlice, offset: I32) -> I32`. It returns the widened
@@ -313,7 +361,7 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_read_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
-## Project the kernel's own frame-span loop
+### Project the kernel's own frame-span loop
 
 The kernel's validator uses a pinned `(input: ByteSlice, count: I32) -> I32`
 helper to check record completeness. It admits counts 1 through 256.
@@ -347,7 +395,7 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_frame_loop_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
-## Project the complete frame validator
+### Project the complete frame validator
 
 The kernel can project its stored `(input: ByteSlice, callee_arity: U8) -> Bool`
 validator and its four exact helper dependencies from indexed SPG source.
@@ -392,7 +440,7 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_validator_e2e.py \
   draft/build/server/target/debug/llmlang-server /absolute/path/to/reader-checkout
 ```
 
-## Project the kernel's Rust emitter
+### Project the kernel's Rust emitter
 
 Feed one unchanged indexed function row and its signature row to the
 emitter projection. Pass the builtin and stdlib snapshot IDs selected by
@@ -427,7 +475,7 @@ python3 -B draft/build/server/tests/bootstrap_scalar_own_emitter_e2e.py \
 The validator and emitter source closures also feed the normal compiler
 executable described below.
 
-## Build the projected compiler executable
+### Build the projected compiler executable
 
 Run the source-specific launch test to assemble and verify a Linux
 x86-64 compiler. Pass `--output` to keep the verified O3 executable.
@@ -469,7 +517,7 @@ stdin, and errors opening or writing stdout.
 The projected compiler executable handles framed program input.
 The separate emitter projector below handles its source input.
 
-## Rebuild the emitter through its projected source checker
+### Rebuild the emitter through its projected source checker
 
 The seed can lower three unchanged indexed functions from the
 `project-emitter` path. The field reader and emitter body projector
@@ -509,7 +557,7 @@ This emitter-only run uses seed projections for the validator and
 launch modules. The next run also regenerates the validator closure
 through a projected source checker.
 
-## Rebuild the validator closure without executing the seed
+### Rebuild the validator closure without executing the seed
 
 The seed can lower the existing row checker and its validator, span,
 and linked-helper projectors from unchanged indexed SPG source.
@@ -551,7 +599,7 @@ for each optimization level. This run uses the projected normal
 frame entry point. The next run also lowers the source-command
 entry point and its call and launch projectors.
 
-## Run the projected source-command launcher
+### Run the projected source-command launcher
 
 The seed command below admits unchanged indexed projector rows and
 the Linux x86-64 command entry from commit `c8298b23`. The test
@@ -595,7 +643,7 @@ wrapper are listed separately. In this run, the command-entry and
 projector implementation modules come from Stage 0 in both passes.
 The next run regenerates the command-entry module after Stage 0.
 
-## Regenerate the source-command entry
+### Regenerate the source-command entry
 
 The seed's `project-launcher-projector` command uses an exact
 entry-row checker and a source lowerer for the original Linux
@@ -638,7 +686,7 @@ Stage 0. The measured launcher keeps the existing source-command
 profile. A same-source Stage 2 rebuild and its shared parity suite
 remain unverified.
 
-## Regenerate the field reader and emitter projector
+### Regenerate the field reader and emitter projector
 
 The entry producer also accepts the unchanged portable `field_end`
 and `lower_emitter` rows. It checks each row's scope, implementation,
@@ -682,7 +730,7 @@ modules still require Stage 0. The stdio archive, transport, and
 Rust linker remain host inputs. A same-source Stage 2 rebuild and
 its shared parity suite remain unverified.
 
-## Regenerate the portable scanner group
+### Regenerate the portable scanner group
 
 Package version 20 extends the existing entry producer to the unchanged
 canonical rows for `token`, `quoted`, `read_i32`, `operator`, and
@@ -713,7 +761,7 @@ checks omit each scanner while preserving the earlier launcher and
 producer link controls. Reports still distinguish each generated
 module's producer from the host transport and linker inputs.
 
-## Regenerate the launcher projector group
+### Regenerate the launcher projector group
 
 Package version 21 routes the ten remaining portable launcher
 projectors through the LLMLang entry producer. They reuse its source
@@ -750,7 +798,7 @@ shared append implementation. The producer checker and lowerer still
 need an authenticated way to admit their own canonical rows. The
 measured cycle retains those three compiler-owned Stage 0 inputs.
 
-## Regenerate the full row dispatcher
+### Regenerate the full row dispatcher
 
 Package version 22 admits the unchanged canonical row dispatcher
 through the LLMLang producer. Its full launcher projection emits
@@ -781,7 +829,7 @@ checker and lowerer rows. The larger lowerer row also requires the
 reader’s separate transport work. The measured run still carries both
 active modules from Stage 0.
 
-## Regenerate the active v22 checker
+### Regenerate the active v22 checker
 
 Package version 23 retains the active v22 checker and its exact
 lowerer dependency. The LLMLang source rewriter emits the checker
@@ -812,7 +860,7 @@ The pinned handoff applies to the two measured rows and keeps the
 requires portable transport, source admission, and lowering before
 the same-source rebuild can close.
 
-## Lower the exact v22 lowerer from a host-fed fixture
+### Lower the exact v22 lowerer from a host-fed fixture
 
 Package version 24 can emit Rust for the unchanged v22 lowerer once
 its 91,675-byte canonical row is authenticated. The LLMLang rewriter
@@ -849,7 +897,7 @@ dispatch the authored reader's admitted byte slice to the source
 rewriter. The reader stdout currently feeds the linked fixture in
 this experiment.
 
-## Connect the live lowerer input
+### Connect the live lowerer input
 
 The live cycle accepts the authored reader receipt and the exact
 `v22_runtime_input.rs` adapter from reader revision
@@ -879,7 +927,7 @@ The package-to-Rust interface required by the shared conformance
 driver and the clean-checkout gate remain separate from this
 source-command cycle.
 
-## Run the source-specific checks
+### Run the source-specific checks
 
 Use Linux x86-64 with Cargo, rustc, a native linker, and GNU objcopy.
 The server uses Z3 for the byte-sequence checks during publication and build.
@@ -909,7 +957,7 @@ The LSC test runs the same argument-order and overflow cases through the
 emitted Rust and a reference SPG package authored with an exact pinned
 LLMLang call.
 
-## Emit Rust from a committed scalar package
+### Emit Rust from a committed scalar package
 
 Build the server as shown above. Import `builtin`, `syscalls`, `stdlib`,
 and this package into the server in that order. Build this package with
