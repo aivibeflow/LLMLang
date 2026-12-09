@@ -53,14 +53,14 @@ lowerer through their own package emission operation.
 The evidence scope is adr016-v24-full-lowerer-emission-v1. The receipt
 pins the snapshot, full-lowerer implementation, row_bytes, frame_sha256,
 rust_sha256, native_revision, dependency snapshots, package emission
-operation, and stage1_elf_sha256 for O0 and O3. The operation receives the
-implementation, contract, signature and builtin/stdlib snapshot pins on
-argv and one authenticated eight-field frame on stdin. It must emit one
-complete Rust definition. The strict runner requires all 32 active
-definitions plus the previously unlinked compiler rewriter 184ee038….
-The bound entry emits llmlang_main, the rewriter emits
-lower_authenticated_source, and each other definition uses
-llmlang_source_ followed by its exact implementation ID.
+operation, and stage1_elf_sha256 for O0 and O3. The package operation takes the
+snapshot, package, implementation, contract, signature and three ordered
+dependency snapshots on argv, with one authenticated eight-field frame on
+stdin. See the [bound package dispatch proof](v24-package-dispatch.md).
+It must emit one complete Rust definition. The strict runner requires all
+32 active definitions. The bound entry emits llmlang_main and each other
+definition uses llmlang_source_ followed by its implementation ID. The
+historical projection of the unlinked rewriter remains a runtime case.
 
 The assembler strips every earlier compiler definition, including the
 legacy checker module, before it can link an output. It admits the exact
@@ -80,9 +80,8 @@ definitions from the same bundle and rustc links its own output into a
 witness compiler. The runner compares raw module bytes and complete
 assembled Rust in all passes and levels. It runs the 27 current-package
 process cases for the published compiler and both generations it builds.
-Each omission check requires the exact missing symbol. The previously
-unlinked rewriter also has a host type assertion so its omission is
-observable. This harness uses captured prerequisites and is independent
+Each omission check requires the exact missing symbol. This harness
+uses captured prerequisites and is independent
 of the clean-checkout and 41-case package-suite gates.
 
 ## Verified checkpoint

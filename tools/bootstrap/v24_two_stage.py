@@ -16,7 +16,6 @@ CLOSURE_RECEIPT = "cc8c24febc4441c91a3ac149574c2312922dcc39689fe44dee09099cdff13
 HOST_SHA256 = "053e142cfe1414a1dfa3d00a705c82af1351ada2b2d9099df265f47546c3a0f2"
 FULL_FRAME_SHA256 = "9dc5d186bc943a610e932125837d3b9d5eebbf6e8da59056247f752106141681"
 REWRITER = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9"
-HISTORICAL_LOWERER = "bf5eb11befeeb583b339ca9c595fd57ad7851eee13d046fe5b1aa778f38e2238"
 FULL_SCOPE = "adr016-v24-full-lowerer-emission-v1"
 NATIVE_SCOPE = "adr016-v24-bound-full-lowerer-authored-rewrite"
 NATIVE_REVISION = "0a7c2be794d52a2c090846292635f5bbfad04388"
@@ -30,16 +29,13 @@ NATIVE_SHA_SOURCE = {
 NATIVE_RUST_SHA256 = "77c5ad8e6a9ba3578f177a597dd587baa2f14f8376cbfb38de00fe046245176a"
 NATIVE_RUST_BYTES = 124869
 OPT_LEVELS = ("O0", "O3")
+PACKAGE_OPERATION = "project-v24-module"
 BWRAP_SHA256 = "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f"
 DYNAMIC_RUNTIME_SHA256 = (
     "8642358c60bdf4579911381070c69cc7b1a447809b73d483ce799c4421609d21",
     "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662",
     "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
 )
-ABI_GLUE = (
-    f"\nuse self::llmlang_source_{HISTORICAL_LOWERER} as lower_command_entry;\n"
-    "const _: fn(&[u8], &[u8]) -> Vec<u8> = lower_authenticated_source;\n"
-).encode("ascii")
 RUST_LITERALS = re.compile(closure.LITERALS, re.S)
 IMPORT_CODE = re.compile(rb"\binclude(?:_bytes|_str)?\s*!|#\s*\[\s*(?:path|link)\b")
 
@@ -94,7 +90,7 @@ def host_only(raw, inventory, bundle):
                 require(row["implHash"] not in dependencies, "host dependency implementation is ambiguous")
                 dependencies[row["implHash"]] = name
     require(set(dependencies) == active, "host scaffold has undeclared implementation definitions")
-    return raw + ABI_GLUE, dependencies
+    return raw, dependencies
 
 
 def export_row(transport, reader, bundle, functions, signatures, impl, inventory):
@@ -109,7 +105,14 @@ def export_row(transport, reader, bundle, functions, signatures, impl, inventory
 
 
 def projection(row, operation):
+    if operation == PACKAGE_OPERATION:
+        return (operation, prior.SNAPSHOT, prior.PACKAGE, *row["pins"], *prior.DEPENDENCIES.values())
     return (operation, *row["pins"], prior.DEPENDENCIES["builtin"], prior.DEPENDENCIES["stdlib"])
+
+
+def bad_projection_signature(argv):
+    index = 5 if argv[0] == PACKAGE_OPERATION else 3
+    return (*argv[:index], "0" * 64, *argv[index + 1:])
 
 
 def exact_module(raw, symbol):
@@ -208,7 +211,7 @@ def preflight(args, run, prepared):
         "scope": "adr016-v24-two-stage-preflight-incomplete", "package_source": prior.SOURCE,
         "snapshot": prior.SNAPSHOT, "missing_implementation": prior.FULL_LOWERER,
         "full_lowerer_frame_sha256": full["frame_sha256"], "full_lowerer_frame_bytes": full["frame_bytes"],
-        "host_scaffold_sha256": HOST_SHA256, "host_abi_glue_sha256": entry.checksum(ABI_GLUE),
+        "host_scaffold_sha256": HOST_SHA256,
         "retained_dependency_implementations": dependencies, "reader": reads.commands, "current_compiler": calls,
     }, indent=2, sort_keys=True) + "\n")
     return receipt
@@ -229,7 +232,7 @@ def emit_all(args, candidate, label, rows, publication):
     full = rows[prior.FULL_LOWERER]
     target = projection(full, publication["operation"])
     transport.call(f"{label}-truncated-full-lowerer", candidate, *target, stdin=full["frame"][:-1], status=1)
-    invalid = (*target[:3], "0" * 64, *target[4:])
+    invalid = bad_projection_signature(target)
     transport.call(f"{label}-wrong-full-lowerer-pin", candidate, *invalid, stdin=full["frame"], status=1)
     return generated, transport.commands
 
@@ -348,7 +351,8 @@ def verify(args):
     previous, _, link, base, functions, signatures, inventory, host, dependencies = prepared
     transport = IsolatedTransport(args.bwrap, args.reader, args.reader)
     rows = {impl: export_row(transport, args.reader, args.bundle, functions, signatures, impl, inventory)
-            for impl in sorted(inventory)}
+            for impl in sorted(inventory) if inventory[impl]["origin"] != "not_linked"}
+    require(len(rows) == 32, "wrong linked package definition count")
     full = rows[prior.FULL_LOWERER]
     require(full["frame_sha256"] == publication["frame_sha256"] and full["frame_bytes"] == publication["row_bytes"],
             "published full-lowerer input differs from actual package")
@@ -393,7 +397,7 @@ def verify(args):
         "scope": "adr016-v24-two-generation-current-package",
         "package_source": prior.SOURCE, "snapshot": prior.SNAPSHOT, "bound_entry": prior.ENTRY,
         "dependencies": prior.DEPENDENCIES, "full_lowerer_evidence_sha256": args.full_lowerer_evidence_sha256,
-        "host": {"scaffold_sha256": HOST_SHA256, "abi_glue_sha256": entry.checksum(ABI_GLUE),
+        "host": {"scaffold_sha256": HOST_SHA256,
                  "file_dependencies": dependencies, "reader_elf_sha256": prior.PINS["reader"],
                  "frame_verification": "maintained reader and host SHA-256", "bwrap_sha256": BWRAP_SHA256,
                  "dynamic_runtime_sha256": dict(zip(RUNTIME_FILES, DYNAMIC_RUNTIME_SHA256, strict=True)),

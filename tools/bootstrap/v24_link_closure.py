@@ -19,7 +19,8 @@ SOURCE_TOKENS = re.compile(CALL + rb"|" + LITERALS, re.S)
 
 
 def block_span(source, declaration):
-    matches = list(re.finditer(declaration, source))
+    tokens = re.compile(LITERALS + rb"|(?P<declaration>" + declaration.removeprefix(b"(?m)") + rb")", re.S | re.M)
+    matches = [token for token in tokens.finditer(source) if token["declaration"] is not None]
     require(len(matches) == 1, "expected exactly one definition for " + declaration.decode())
     start = matches[0].start()
     brace = source.index(b"{", matches[0].end())
