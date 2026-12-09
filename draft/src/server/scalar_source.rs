@@ -3,8 +3,11 @@
 use super::{validation, Package, Result};
 use proc_macro2::Span;
 use serde_json::{json, Value};
-use std::borrow::Cow;
-use syn::{spanned::Spanned, BinOp, Block, Expr, ExprIf, Lit, LitInt, Pat, Stmt, UnOp};
+use std::{borrow::Cow, collections::BTreeMap};
+use syn::{
+    spanned::Spanned, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprIf, Lit, LitInt, Pat,
+    Stmt, UnOp,
+};
 
 fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError {
     let start = span.start();
@@ -122,6 +125,103 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
         return false;
     }
     proof_signature(package, row).is_ok()
+}
+
+// Project only the scalar proof body. The authored source and its binding
+// identity still pass through the native resolver and package validation.
+pub(super) fn portable_interface_body(
+    owner: &str, package: &Package, row: &Value, catalogs: &super::native::CallBindings,
+) -> Option<Result<Value>> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || llmlang_spg::target_scope(row).ok()? != ("", "")
+        || supported_signature(package, row)
+    {
+        return None;
+    }
+    package.function_signature(row).ok()?.into_scalar().ok()?;
+    let source = row["canonical_body"].as_str()?;
+    if !source.contains("::") {
+        return None;
+    }
+    let calls = super::native::proof_call_names(owner, package, row, catalogs).ok()?;
+    let functions = &package.tables["functions"];
+    if calls.is_empty() {
+        return None;
+    }
+
+    struct PinCalls<'a>(&'a BTreeMap<String, (String, String)>);
+    impl VisitMut for PinCalls<'_> {
+        fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+            visit_mut::visit_expr_call_mut(self, call);
+            let Expr::Path(path) = call.func.as_ref() else { return };
+            if !call.attrs.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
+                || path.path.leading_colon.is_some()
+                || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
+            {
+                return;
+            }
+            let name = super::native::call_spelling(&path.path);
+            if let Some((implementation, required)) = self.0.get(&name) {
+                call.func = Box::new(syn::parse_quote!(call));
+                call.args.insert(0, syn::parse_quote!(#required));
+                call.args.insert(0, syn::parse_quote!(#implementation));
+            }
+        }
+    }
+
+    let mut block = syn::parse_str::<Block>(source).ok()?;
+    PinCalls(&calls).visit_block_mut(&mut block);
+    return_scalar_tail(&mut block);
+    let body = json!(statements(&block).ok()?);
+    let mut pinned = std::collections::BTreeSet::new();
+    super::obligations::collect_pins(&body, &mut pinned);
+    if !pinned.iter().all(|pin| {
+        functions.get(&pin.callee_impl_hash).and_then(|callee| package.function_signature(callee).ok())
+            .and_then(|signature| signature.into_scalar().ok()).is_some()
+    }) {
+        // A scalar-shaped caller can still contain genuine floating calls.
+        return None;
+    }
+    let catalog = catalogs.interfaces.get(row["impl_hash"].as_str()?)?;
+    for (name, (implementation, required)) in &calls {
+        let binding = super::native::interface_call(name, catalog).ok()?;
+        if binding.pin.required_contract_hash != *required
+            || !llmlang_spg::BUILD_TARGETS.iter().all(|&target| {
+                binding.select(target, functions).ok().is_some_and(|(_, selected)| selected == implementation.as_str())
+            })
+        {
+            return Some(Err(super::ServerError::new("UnsupportedProfile",
+                "portable scalar call requires the same implementation on every supported target",
+            )));
+        }
+    }
+    if !pinned.iter().all(|pin| supported_signature(package, &functions[&pin.callee_impl_hash])) {
+        return Some(Err(super::ServerError::new("UnsupportedProfile",
+            "portable scalar call requires a provider in the scalar proof fragment",
+        )));
+    }
+    Some(Ok(body))
+}
+
+fn return_scalar_tail(block: &mut Block) {
+    fn return_if(branch: &mut ExprIf) {
+        let Some((_, otherwise)) = &mut branch.else_branch else { return };
+        return_scalar_tail(&mut branch.then_branch);
+        match otherwise.as_mut() {
+            Expr::Block(otherwise) => return_scalar_tail(&mut otherwise.block),
+            Expr::If(otherwise) => return_if(otherwise),
+            _ => {}
+        }
+    }
+
+    if let Some(Stmt::Expr(value, semicolon @ None)) = block.stmts.last_mut() {
+        if let Expr::If(branch) = value {
+            return_if(branch);
+        } else {
+            *value = syn::parse_quote!(return #value);
+            *semicolon = Some(Default::default());
+        }
+    }
 }
 
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
