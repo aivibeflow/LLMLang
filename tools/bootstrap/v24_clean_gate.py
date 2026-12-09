@@ -25,7 +25,19 @@ BINDINGS = {
     "bootstrap_scalar.run_frame": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
 }
 UNLINKED = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9"
-POLICY = {"spg_exporter", "row_admission", "binding_dispatch", "source_lowering"}
+FRONTEND = "64c6c91cea391ee4a5ca3fa612b704c5e0311213"
+PACKAGE_REFERENCE = "18e381df0b67b52fc15059d32dade5f73451a94c"
+PACKAGE_REFERENCE_RECEIPT = "3e8f5437ef6cc64a3e2b9ed4094521f2aa5ad840b6029c8a945edcf0add3aded"
+SUPPORT_REFERENCE = "327141018f79a55cc645fcd24446ef8548506e4b"
+SUPPORT_REFERENCE_RECEIPT = "37a378e66368d6eac359038ddcc662279cfc19026315b82c233944bd4fce8c48"
+SUPPORT_ROLES = {"scanner", "full-lexer", "package-launcher"}
+V24_PREREQUISITES = (
+    "pin a package harness using only same-run emitter, exporter and provider inputs",
+    "consume the same-run support preparation and retain 32714101 Pass 1 to Pass 2 support lineage",
+    "link from declared host primitives and canonical ABI metadata without seed-generated Rust",
+    "run the compiler package and all 41 examples on the same measured stage executables",
+)
+POLICY = {"route_gate", "spg_exporter", "row_admission", "binding_dispatch", "source_lowering"}
 PRIMITIVES = {"stdio", "sha256"}
 SCOPE = "adr016-v24-fresh-package-closure"
 
@@ -39,6 +51,30 @@ def source_archive(checkout, env, base, names):
             for member in stream.getmembers() if member.isfile()
         }
 
+
+
+def abi_metadata(files):
+    """Project only canonical signature and type/layout data from frozen SPG files."""
+    packages = {}
+    for name in (PACKAGE, *DEPENDENCIES):
+        prefix = f"{name}/"
+        signatures = json.loads(files[prefix + "function_signatures.json"])
+        declared = {signature["functionSignatureHash"]: signature["functionSignatureContent"]
+                    for signature in signatures}
+        require(len(declared) == len(signatures), f"{name}: duplicate ABI signatures")
+        functions = json.loads(files[prefix + "functions.json"])
+        mapping = {row["implHash"]: row["functionSignatureHash"] for row in functions}
+        require(len(mapping) == len(functions) and set(mapping.values()) <= set(declared),
+                f"{name}: missing or duplicate ABI declarations")
+        packages[name] = {"signatures": declared, "implementations": mapping,
+                          **{table: json.loads(files[f"{prefix}{table}.json"])
+                             for table in ("structure_types", "structure_layouts", "structure_bindings")}}
+    return {"scope": "adr016-v24-canonical-abi", "source_tree": SOURCE_TREE, "snapshot": SNAPSHOT,
+            "packages": packages}
+
+
+def check_abi(value, expected):
+    require(value == expected, "ABI input differs from frozen signature and type metadata")
 
 def package_inputs(checkout, git, env):
     require(git(checkout, "rev-parse", SOURCE + "^{tree}") == SOURCE_TREE, "wrong frozen v24 source tree")
@@ -71,10 +107,40 @@ def package_inputs(checkout, git, env):
         "ordered_dependencies": list(DEPENDENCIES.items()), "bindings": BINDINGS,
         "bound_implementations": sorted(implementations - {UNLINKED}),
         "unlinked_implementation": UNLINKED,
+        "abi": abi_metadata(files),
         "files": {name: sha256(data).hexdigest() for name, data in sorted(files.items())},
         "example_files": {name: sha256(data).hexdigest() for name, data in sorted(examples.items())},
     }
 
+
+
+def check_support_reference(path, inputs):
+    """Read the independently published evidence for comparison, never for compiler inputs."""
+    require(digest(path) == SUPPORT_REFERENCE_RECEIPT, "wrong published support comparison receipt")
+    record = json.loads(path.read_bytes())
+    require(record["scope"] == "adr016-v24-complete-package-with-measured-support"
+            and record["baseline_receipt_sha256"] == PACKAGE_REFERENCE_RECEIPT
+            and record["frontend"]["revision"] == FRONTEND and record["source"] == SOURCE
+            and record["snapshot"] == SNAPSHOT and record["measured_modules"] == inputs["bound_implementations"]
+            and record["support_sources"].keys() == SUPPORT_ROLES and record["abi_oracle_sha256"],
+            "unexpected published v24 support evidence")
+    require(record["levels"].keys() == {"O0", "O3"}, "published evidence lacks both levels")
+    reference = None
+    for level, measurement in record["levels"].items():
+        first, second = measurement["passes"]
+        require(first["input_support_origin"]["kind"] == "archived-authored-preparation"
+                and second["input_support_origin"] == {"kind": "measured-package-producer", "generation": 1,
+                                                        "producer_elf_sha256": first["compiler"]["sha256"]},
+                f"{level}: published support lineage differs")
+        for stage in (first, second):
+            raw = (stage["emitted"], stage["emitted_support"], stage["linked_rust_sha256"])
+            reference = raw if reference is None else reference
+            require(set(stage["emitted"]) == set(inputs["bound_implementations"])
+                    and stage["emitted_support"].keys() == SUPPORT_ROLES and raw == reference,
+                    f"{level}: published definition or support parity differs")
+    return {"role": "evidence-only", "revision": SUPPORT_REFERENCE, "sha256": digest(path),
+            "package_definitions": 32, "derived_support": sorted(SUPPORT_ROLES),
+            "contains_abi_oracle_dependency": True}
 
 def check_tree(root, expected, kind):
     require(root.is_dir() and root.resolve(strict=True) == root, f"expected a same-run {kind} directory")
@@ -109,7 +175,35 @@ def check_externs(argv, approved_host):
             "compiler link used an unapproved host archive")
 
 
-def check_closure(report, root, inputs, approved_host):
+
+def check_support(stage, root, compiler, linked, commands, previous, preparation_sha):
+    """Keep derived support separate from stored definitions and check live lineage."""
+    expected = ({"kind": "same-run-authored-rewriter-preparation", "receipt_sha256": preparation_sha}
+                if previous is None else {"kind": "measured-package-producer", "generation": 1,
+                                          "producer_elf_sha256": previous["compiler"]["sha256"]})
+    require(stage["support_origin"] == expected, "prepared package support carried beyond warmup")
+    require(stage["support"].keys() == stage["input_support_sha256"].keys() == SUPPORT_ROLES,
+            "incomplete derived support inventory")
+    if previous is not None:
+        require(stage["input_support_sha256"] == previous["emitted_support_sha256"],
+                "package support link did not use preceding live output")
+    emitted = {}
+    for role, record in stage["support"].items():
+        body = artifact(root, record["body"])
+        require(record["origin"] == "derived-authored", f"{role}: support is not a derived authored body")
+        command = commands[record["emission"]]
+        raw = emission(root, command, [str(compiler), "project-v24-support", SNAPSHOT, PACKAGE, role,
+                                       digest(body), record["signature"], *DEPENDENCIES.values()])
+        require(command["stdin"] == {"path": str(body), "sha256": digest(body)}
+                and command["executed_elf_sha256"] == stage["compiler"]["sha256"],
+                f"{role}: support emission changed source or compiler")
+        emitted[role] = sha256(raw).hexdigest()
+        require(linked.count(raw) == 1 and emitted[role] == stage["input_support_sha256"][role],
+                f"{role}: support output differs from linked bytes")
+    require(emitted == stage["emitted_support_sha256"], "derived support emission receipt differs")
+
+
+def check_closure(report, root, inputs, approved_host, frontend=None):
     """Check the normalized result of an exact same-run harness.
 
     The caller supplies the package inventory and primitive artifacts from
@@ -119,6 +213,12 @@ def check_closure(report, root, inputs, approved_host):
     """
     require(report["scope"] == SCOPE and not report["historical_inputs"],
             "wrong v24 proof scope or historical build inputs")
+    require(frontend is not None and report.get("frontend_receipt_sha256") == frontend["sha256"],
+            "v24 package proof must use the freshly checked front-end receipt")
+    abi = artifact(root, root / "v24-abi.json")
+    require(report.get("abi_sha256") == digest(abi) == frontend["abi_sha256"],
+            "missing same-run canonical ABI metadata")
+    check_abi(json.loads(abi.read_bytes()), inputs["abi"])
     packages = root / "v24-input"
     check_tree(packages, inputs["files"], "v24 package and dependency")
     package = packages / PACKAGE
@@ -140,9 +240,14 @@ def check_closure(report, root, inputs, approved_host):
     for level, passes in report["levels"].items():
         require([stage["generation"] for stage in passes] == [1, 2],
                 f"{level}: expected both v24 package generations")
-        previous_output = None
+        previous_output, previous = None, None
         for stage in passes:
             tag = f"{level}/stage-{stage['generation']}"
+            expected = frontend["levels"][level][stage["generation"] - 1]
+            require(stage.get("frontend_producer_elf_sha256") == expected["producer_elf_sha256"],
+                    f"{tag}: package proof used a different front-end producer")
+            require(stage.get("linked_frontend") == expected["modules"],
+                    f"{tag}: package proof carried or substituted front-end policy")
             check_link_inputs(stage, approved_host)
             compiler = artifact(root, stage["compiler"]["path"])
             identity = compiler.stat()
@@ -154,6 +259,8 @@ def check_closure(report, root, inputs, approved_host):
             linked = artifact(root, stage["compiler"]["rust"]).read_bytes()
             require(bool(linked) and (previous_output is None or linked == previous_output),
                     f"{tag}: Stage 2 did not link Stage 1's complete package output")
+            check_support(stage, root, compiler, linked, commands, previous, frontend["support_preparation_sha256"])
+            previous = stage
             command = commands[stage["link_command"]]
             require(command["exit"] == 0 and command["argv"][-3:] == [stage["compiler"]["rust"], "-o", str(compiler)],
                     f"{tag}: linked compiler source differs")
@@ -171,8 +278,13 @@ def check_closure(report, root, inputs, approved_host):
                 projected_path = artifact(root, record["rust"])
                 require(linked.count(raw) == 1 and projected_path.read_bytes() == raw,
                         f"{tag}/{name}: emitted module not linked into the compiler")
+            for role, pin in expected["modules"].items():
+                rust = artifact(root, stage["policy"][role]["rust"])
+                require(digest(rust) == pin, f"{tag}/{role}: linked policy differs from fresh emission")
             rebuild = commands[stage["rebuild_command"]]
             require(rebuild["dependency_root"] == str(packages), f"{tag}: wrong package dependency root")
+            require(rebuild["executed_elf_sha256"] == stage["compiler"]["sha256"],
+                    f"{tag}: package rebuild used another compiler ELF")
             previous_output = emission(root, rebuild, [str(compiler), str(package)])
             if package_rust is None:
                 package_rust = previous_output
@@ -181,6 +293,8 @@ def check_closure(report, root, inputs, approved_host):
             for name, item in stage["examples"].items():
                 emit = commands[item["emit_command"]]
                 require(emit["dependency_root"] == str(packages), f"{tag}/{name}: wrong example dependency root")
+                require(emit["executed_elf_sha256"] == stage["compiler"]["sha256"],
+                        f"{tag}/{name}: example used another compiler ELF")
                 raw = emission(root, emit, [str(compiler), str(examples / name)])
                 rust = artifact(root, item["rust"])
                 program = artifact(root, item["program"]["path"])

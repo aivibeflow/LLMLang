@@ -10,7 +10,7 @@ from bootstrap_conformance import BootstrapError, digest
 from clean_live_gate import prove
 from package_suite_receipt import EMPTY_SHA256, read_contracts
 from test_package_suite_receipt import sample_observations
-from v24_clean_gate import POLICY, SCOPE, check_closure
+from v24_clean_gate import DEPENDENCIES, PACKAGE, POLICY, SCOPE, SNAPSHOT, SUPPORT_ROLES, check_abi, check_closure
 
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "draft/examples"
@@ -34,10 +34,16 @@ class V24EvidenceTest(unittest.TestCase):
                        "bound_implementations": sorted(self.modules),
                        "example_files": {str(path.relative_to(self.example_root)): digest(path)
                                          for path in self.example_root.rglob("*") if path.is_file()}}
+        self.inputs["abi"] = {"scope": "adr016-v24-canonical-abi", "packages": {}}
+        abi = self.write("v24-abi.json", b'{"scope":"adr016-v24-canonical-abi","packages":{}}')
+        self.frontend = {"sha256": "fresh-frontend", "abi_sha256": digest(abi), "support_preparation_sha256": "same-run-preparation",
+                         "levels": {}}
         self.report = {"scope": SCOPE, "historical_inputs": [], "retired_seed_elf_sha256": ["retired"],
-                       "levels": {}, "commands": []}
-        self.linked_bytes = b"".join(self.definition(name) for name in sorted(self.modules | POLICY))
+                       "levels": {}, "commands": [], "frontend_receipt_sha256": self.frontend["sha256"],
+                       "abi_sha256": digest(abi)}
+        self.linked_bytes = b"".join(self.definition(name) for name in sorted(self.modules | POLICY | SUPPORT_ROLES))
         for level in ("O0", "O3"):
+            self.frontend["levels"][level] = []
             self.report["levels"][level] = [self.stage(level, generation) for generation in (1, 2)]
 
     def write(self, name, data):
@@ -52,12 +58,13 @@ class V24EvidenceTest(unittest.TestCase):
         path.chmod(0o700)
         return {"path": str(path), "sha256": digest(path)}
 
-    def emission(self, name, argv, output):
+    def emission(self, name, argv, output, *, executed=None, stdin=None):
         out = self.write(f"{name}.stdout", output)
         self.write(f"{name}.stderr", b"")
         self.report["commands"].append({"name": name, "argv": argv, "exit": 0,
                                         "stdout_sha256": digest(out), "stderr_sha256": EMPTY_SHA256,
-                                        "dependency_root": str(self.package.parent)})
+                                        "dependency_root": str(self.package.parent), "executed_elf_sha256": executed,
+                                        "stdin": {"path": str(stdin), "sha256": digest(stdin)} if stdin else None})
         return name
 
     def definition(self, name):
@@ -76,11 +83,13 @@ class V24EvidenceTest(unittest.TestCase):
             rust = self.write(f"{name}-{suffix}.rs", self.definition(name))
             command = self.emission(f"regenerate-{name}-{suffix}", [producer["path"], name], self.definition(name))
             modules[name] = {"origin": "authored", "emission": command, "rust": str(rust), "args": [name]}
-        rebuild = self.emission(f"rebuild-{suffix}", [compiler["path"], str(self.package)], self.linked_bytes)
+        rebuild = self.emission(f"rebuild-{suffix}", [compiler["path"], str(self.package)],
+                                self.linked_bytes, executed=compiler["sha256"])
         examples = {}
         for name, cases in self.observations.items():
             raw = f"fn {name}() {{}}".encode()
-            emit = self.emission(f"example-{name}-{suffix}", [compiler["path"], str(self.example_root / name)], raw)
+            emit = self.emission(f"example-{name}-{suffix}", [compiler["path"], str(self.example_root / name)],
+                                 raw, executed=compiler["sha256"])
             rust = self.write(f"{name}-{suffix}.rs", raw)
             program = self.executable(f"{name}-{suffix}")
             link_example = f"link-example-{name}-{suffix}"
@@ -89,12 +98,30 @@ class V24EvidenceTest(unittest.TestCase):
             examples[name] = {"emit_command": emit, "link_command": link_example, "rust": str(rust),
                               "program": program, "cases": [deepcopy(case) | {"executed_elf_sha256": program["sha256"]}
                                                            for case in cases]}
+        front = {name: digest(Path(modules[name]["rust"])) for name in ("route_gate", "spg_exporter", "row_admission")}
+        self.frontend["levels"][level].append({"producer_elf_sha256": producer["sha256"], "modules": front})
+        support, emitted_support = {}, {}
+        for role in SUPPORT_ROLES:
+            raw = self.definition(role)
+            body = self.write(f"{role}-{suffix}.body", role.encode())
+            emitted_support[role] = digest(self.write(f"{role}-{suffix}.rs", raw))
+            request = ["project-v24-support", SNAPSHOT, PACKAGE, role, digest(body), "signature", *DEPENDENCIES.values()]
+            emit = self.emission(f"support-{role}-{suffix}", [compiler["path"], *request], raw,
+                                 executed=compiler["sha256"], stdin=body)
+            support[role] = {"origin": "derived-authored", "body": str(body), "signature": "signature", "emission": emit}
+        support_origin = ({"kind": "same-run-authored-rewriter-preparation",
+                           "receipt_sha256": self.frontend["support_preparation_sha256"]} if generation == 1 else
+                          {"kind": "measured-package-producer", "generation": 1,
+                           "producer_elf_sha256": digest(self.root / f"compiler-{level}-1")})
         return {"generation": generation, "compiler": compiler, "producer": producer, "link_command": link,
+                "frontend_producer_elf_sha256": producer["sha256"], "linked_frontend": front.copy(),
+                "support": support, "emitted_support_sha256": emitted_support, "input_support_sha256": emitted_support.copy(),
+                "support_origin": support_origin,
                 "rebuild_command": rebuild, "modules": {name: modules[name] for name in self.modules},
                 "policy": {name: modules[name] for name in POLICY}, "host_inputs": {}, "examples": examples}
 
     def check(self):
-        check_closure(self.report, self.root, self.inputs, {})
+        check_closure(self.report, self.root, self.inputs, {}, self.frontend)
 
     def test_complete_current_evidence(self):
         self.check()
@@ -150,6 +177,14 @@ class V24EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(BootstrapError, "invalid emission command"):
             self.check()
 
+    def test_same_path_cannot_hide_another_compiler_elf(self):
+        stage = self.report["levels"]["O0"][1]
+        emit = stage["examples"]["0001-hello-world"]["emit_command"]
+        command, = [item for item in self.report["commands"] if item["name"] == emit]
+        command["executed_elf_sha256"] = self.report["levels"]["O0"][0]["compiler"]["sha256"]
+        with self.assertRaisesRegex(BootstrapError, "example used another compiler ELF"):
+            self.check()
+
     def test_incomplete_examples_are_refused(self):
         self.report["levels"]["O3"][1]["examples"]["0003-calculator"]["cases"].pop()
         with self.assertRaisesRegex(BootstrapError, "missing, extra or duplicate"):
@@ -183,6 +218,37 @@ class V24EvidenceTest(unittest.TestCase):
     def test_historical_input_refused(self):
         self.report["historical_inputs"] = ["historical.json"]
         with self.assertRaisesRegex(BootstrapError, "historical build inputs"):
+            self.check()
+
+    def test_other_frontend_producer_is_refused(self):
+        self.report["levels"]["O0"][1]["frontend_producer_elf_sha256"] = self.frontend["levels"]["O0"][0]["producer_elf_sha256"]
+        with self.assertRaisesRegex(BootstrapError, "different front-end producer"):
+            self.check()
+
+    def test_carried_gate_cannot_substitute_for_fresh_policy(self):
+        self.report["levels"]["O3"][1]["linked_frontend"]["route_gate"] = "prepared-gate-rust"
+        with self.assertRaisesRegex(BootstrapError, "carried or substituted front-end policy"):
+            self.check()
+
+    def test_pass_two_cannot_carry_prepared_package_support(self):
+        first, second = self.report["levels"]["O3"]
+        second["support_origin"] = first["support_origin"]
+        with self.assertRaisesRegex(BootstrapError, "prepared package support carried beyond warmup"):
+            self.check()
+
+    def test_pass_two_cannot_substitute_live_support_hash(self):
+        self.report["levels"]["O0"][1]["input_support_sha256"]["scanner"] = "other-scanner"
+        with self.assertRaisesRegex(BootstrapError, "link did not use preceding live output"):
+            self.check()
+
+    def test_abi_may_not_supply_generated_rust(self):
+        malicious = {"scope": "adr016-v24-canonical-abi", "packages": {}, "rust": "fn carried(){}"}
+        with self.assertRaisesRegex(BootstrapError, "differs from frozen signature"):
+            check_abi(malicious, self.inputs["abi"])
+
+    def test_historical_frontend_receipt_is_refused(self):
+        self.report["frontend_receipt_sha256"] = "other-run"
+        with self.assertRaisesRegex(BootstrapError, "freshly checked front-end receipt"):
             self.check()
 
     def test_v24_checkpoint_stops_without_building(self):

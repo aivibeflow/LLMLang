@@ -68,9 +68,10 @@ def preflight(args):
 
     source_pins = PINS
     if getattr(args, "v24", False):
-        from v24_clean_gate import SOURCE
+        from v24_clean_gate import FRONTEND, PACKAGE_REFERENCE, SOURCE, SUPPORT_REFERENCE
 
-        source_pins = PINS | {"bound_v24_package": SOURCE}
+        source_pins = PINS | {"bound_v24_package": SOURCE, "v24_frontend": FRONTEND,
+                              "v24_package_reference": PACKAGE_REFERENCE, "v24_support_reference": SUPPORT_REFERENCE}
     for label, revision in source_pins.items():
         command = [GIT, "-C", checkout, "cat-file", "-e", revision + "^{commit}"]
         if subprocess.run(command, env=ENV, stderr=subprocess.DEVNULL).returncode:
@@ -120,13 +121,26 @@ def preflight(args):
     ):
         git(checkout, "cat-file", "-t", f"{revision}:{path}")
     if getattr(args, "v24", False):
-        from v24_clean_gate import POLICY, PRIMITIVES, package_inputs
+        from v24_clean_gate import (
+            FRONTEND, PACKAGE_REFERENCE, PACKAGE_REFERENCE_RECEIPT, POLICY, PRIMITIVES,
+            SUPPORT_REFERENCE, SUPPORT_REFERENCE_RECEIPT, V24_PREREQUISITES, package_inputs,
+        )
 
+        git(checkout, "cat-file", "-t", f"{FRONTEND}:tools/bootstrap/v24_frontend_regeneration.py")
+        git(checkout, "cat-file", "-t", f"{PACKAGE_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
+        git(checkout, "cat-file", "-t", f"{SUPPORT_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         plan["v24"] = {
-            "status": "preflight-only-awaiting-v24-harness",
+            "status": "preflight-only-awaiting-fresh-v24-package-harness",
             "package": package_inputs(checkout, git, ENV),
             "compiler_policy": sorted(POLICY),
             "host_primitives": sorted(PRIMITIVES),
+            "frontend_phase": {"revision": FRONTEND, "entry": "tools/bootstrap/v24_fresh_frontend.py",
+                               "requires": ["live-cycle.json", "live-captures", "carrier/authored.rs"]},
+            "package_reference": {"revision": PACKAGE_REFERENCE, "receipt_sha256": PACKAGE_REFERENCE_RECEIPT,
+                                  "role": "evidence-only"},
+            "support_reference": {"revision": SUPPORT_REFERENCE, "receipt_sha256": SUPPORT_REFERENCE_RECEIPT,
+                                  "role": "evidence-only"},
+            "pending": list(V24_PREREQUISITES),
         }
     return checkout, output, plan
 
