@@ -766,7 +766,10 @@ mod __llmlang_local_tasks {
             }
             // The active guard keeps the context alive through frame cleanup.
             let current = unsafe { ACTIVE_TASK.get()?.as_ref() };
-            Some(self.task == current.task && Arc::ptr_eq(&self.queue, &current.queue))
+            let matches_dispatch = |target: &Self|
+                target.task == current.task && Arc::ptr_eq(&target.queue, &current.queue);
+            Some(matches_dispatch(self) || self.queue.state.lock().unwrap().slots[self.task]
+                .transferred_to.as_ref().is_some_and(matches_dispatch))
         }
     }
 
@@ -1794,6 +1797,8 @@ mod __llmlang_local_tasks {
         Local,
         Source,
         Transfer,
+        #[cfg(all(test, llmlang_stackful))]
+        CheckedStackfulTransfer,
         Destination,
         Returning,
         ReturnedSource,
@@ -2496,7 +2501,11 @@ mod __llmlang_local_tasks {
 
         #[inline(never)]
         pub fn task_fiber_switch_worker() -> bool {
-            request_fiber_move(Placement::Source, Placement::Transfer)
+            #[cfg(test)]
+            let pending = Placement::CheckedStackfulTransfer;
+            #[cfg(not(test))]
+            let pending = Placement::Transfer;
+            request_fiber_move(Placement::Source, pending)
         }
 
         #[inline(never)]
@@ -2608,8 +2617,13 @@ mod __llmlang_local_tasks {
                         return false;
                     }
                     let reached = match checkpoint {
-                        CancellationCheckpoint::Handoff =>
-                            slot.worker == Worker::Destination || slot.returned_to_source,
+                        CancellationCheckpoint::Handoff => {
+                            #[cfg(test)]
+                            let transferred = slot.transferred_to.is_some();
+                            #[cfg(not(test))]
+                            let transferred = false;
+                            transferred || slot.worker == Worker::Destination || slot.returned_to_source
+                        },
                         CancellationCheckpoint::Return => slot.returned_to_source,
                     };
                     if reached {
@@ -2721,6 +2735,157 @@ mod __llmlang_local_tasks {
         }
 
         #[cfg(test)]
+        #[test]
+        fn checked_stackful_park_routes_original_cancellation_across_queues() {
+            const TIMEOUT: Duration = Duration::from_secs(5);
+            type Tid = std::thread::ThreadId;
+
+            struct Cleanup {
+                completion: TaskCompletion,
+                reports: mpsc::Sender<Tid>,
+            }
+
+            impl Drop for Cleanup {
+                fn drop(&mut self) {
+                    assert_eq!(self.completion.matches_current_task(), Some(true));
+                    assert!(!task_completion_is_ready(&self.completion));
+                    assert_eq!(fiber_local_with_i64(|slot| *slot), Ok(73));
+                    assert_eq!(unsafe { *current_errno().unwrap() }, 41);
+                    self.reports.send(std::thread::current().id()).unwrap();
+                }
+            }
+
+            // The recursive frames carry scalar data and an owned test sender.
+            // The fixture uses the same private native entry contract as the
+            // existing movable-fiber tests, including the checked host target.
+            #[inline(never)]
+            fn descend(
+                depth: i64, address: usize, errno_address: usize, arrived: mpsc::Sender<Tid>,
+            ) -> Option<i64> {
+                if depth != 0 {
+                    let result = descend(depth - 1, address, errno_address, arrived);
+                    return result.map(|value| value + std::hint::black_box(depth));
+                }
+                {
+                    let foreign = enter_foreign();
+                    assert!(!task_fiber_switch_worker());
+                    drop(foreign);
+                }
+                assert_eq!(fiber_local_with_i64(|_| task_fiber_switch_worker()), Ok(false));
+                assert!(task_fiber_switch_worker());
+                assert_eq!(current_errno().unwrap().addr(), errno_address);
+                assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)), Ok((address, 73)));
+                arrived.send(std::thread::current().id()).unwrap();
+                assert!(task_fiber_wait_cancel());
+                assert!(task_fiber_cancel_current());
+                None
+            }
+
+            struct DrainOnFailure<'a>(&'a Queue);
+
+            impl Drop for DrainOnFailure<'_> {
+                fn drop(&mut self) {
+                    if std::thread::panicking() {
+                        self.0.cancel_admitted_tasks();
+                    }
+                }
+            }
+
+            let home = Queue::new(1);
+            let destination = Queue::with_state(State { admission_open: true, ..State::new(0) });
+            let destination_store = Mutex::new(Vec::new());
+            let view = TaskCompletion { queue: Arc::clone(&home), task: 0 };
+            let control = MovableFiberCancel::default();
+            assert!(control.target.set(view.clone()).is_ok());
+            let request = control.requester().unwrap();
+            let entry_view = view.clone();
+            let (poll_report, polls) = mpsc::channel::<(Tid, Waker)>();
+            let (cleanup_report, cleanup) = mpsc::channel::<Tid>();
+            let (arrived_report, arrived) = mpsc::channel::<Tid>();
+            let frame = Fiber::new(move || {
+                let _cleanup = Cleanup { completion: entry_view.clone(), reports: cleanup_report };
+                let address = fiber_local_with_i64(|slot| {
+                    *slot = 73;
+                    std::ptr::from_mut(slot).addr()
+                }).unwrap();
+                let errno_address = {
+                    let slot = current_errno().unwrap();
+                    unsafe { *slot = 41; }
+                    slot.addr()
+                };
+                let old_wake = unsafe { (*ACTIVE_FIBER.get()).waker.as_ref().unwrap().clone() };
+                poll_report.send((std::thread::current().id(), old_wake)).unwrap();
+                descend(4, address, errno_address, arrived_report)
+            }).expect("source stack target");
+            let source_store = Mutex::new(vec![Some(MovableTask::new(MovableFiber(frame)))]);
+
+            std::thread::scope(|threads| {
+                let (checked, admission) = mpsc::sync_channel(0);
+                let (published, result) = mpsc::channel();
+                let _drain = DrainOnFailure(&destination);
+                let (home_queue, destination_queue, store, home_task) =
+                    (&home, &destination, &destination_store, view.task);
+                let worker = threads.spawn(move || {
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    let allowed = Stack::check_target().is_ok();
+                    checked.send(allowed).unwrap();
+                    if !allowed {
+                        return;
+                    }
+                    let mut outcome = None;
+                    drive_movable(destination_queue, store, Worker::Destination, None, true,
+                        |task, value| {
+                            assert_eq!(task, 0);
+                            assert!(outcome.replace(value).is_none());
+                        });
+                    let value = outcome.expect("cooperative native exit delivered once");
+                    let home_interval = {
+                        let mut state = home_queue.state.lock().unwrap();
+                        let slot = &mut state.slots[home_task];
+                        assert!(slot.cancel_requested && slot.transferred_to.is_some());
+                        assert_eq!(slot.execution, Execution::Waiting);
+                        slot.execution = Execution::Cleaning;
+                        slot.interval(home_task)
+                    };
+                    published.send(value).unwrap();
+                    home_queue.settle(home_interval, None);
+                    home_queue.state.lock().unwrap().slots[home_task].transferred_to = None;
+                });
+                assert!(admission.recv_timeout(TIMEOUT).unwrap());
+                {
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    drive_movable_with_handoff(&home, &source_store, Worker::Source, None, true,
+                        |_, _| unreachable!("source surrendered the only dispatch"),
+                        Some(&PrivateStackfulHandoff { destination: &destination, store: &destination_store }));
+                }
+                let (source, old_wake) = polls.recv_timeout(TIMEOUT).unwrap();
+                let dest = arrived.recv_timeout(TIMEOUT).unwrap();
+                assert_ne!(source, dest);
+                old_wake.wake_by_ref();
+                old_wake.wake_by_ref();
+                assert!(home.state.lock().unwrap().dispatch().is_none());
+                assert!(source_store.lock().unwrap()[0].is_none());
+                assert!(!task_completion_is_ready(&view));
+                let deadline = Instant::now() + TIMEOUT;
+                loop {
+                    if destination.state.lock().unwrap().slots[0].execution == Execution::Waiting {
+                        break;
+                    }
+                    assert!(Instant::now() < deadline, "destination did not park for cancellation");
+                    std::thread::yield_now();
+                }
+                assert!(request.request_when_handed_off());
+                assert!(!request.request_when_handed_off());
+                assert_eq!(cleanup.recv_timeout(TIMEOUT).unwrap(), dest);
+                worker.join().unwrap();
+                assert!(task_completion_is_ready(&view));
+                assert_eq!(result.recv_timeout(TIMEOUT).unwrap(), None);
+                assert!(matches!(result.try_recv(), Err(mpsc::TryRecvError::Disconnected)));
+                assert!(matches!(cleanup.try_recv(), Err(mpsc::TryRecvError::Disconnected)));
+                assert!(home.next().is_none());
+            });
+        }
+
         #[test]
         fn incompatible_destination_refuses_the_fiber_before_entry() {
             struct Capture(Arc<Mutex<Vec<std::thread::ThreadId>>>);
@@ -4757,13 +4922,76 @@ mod __llmlang_local_tasks {
         }
     }
 
+    // The probe owns the only destination store. A native frame reaches it
+    // only after the source dispatcher has returned from the checked park.
+    #[cfg(all(test, llmlang_stackful))]
+    struct PrivateStackfulHandoff<'store, 'frame, T> {
+        destination: &'store Arc<Queue>,
+        store: &'store Mutex<Vec<Option<MovableTask<'frame, T>>>>,
+    }
+
+    #[cfg(all(test, llmlang_stackful))]
+    impl<'frame, T> PrivateStackfulHandoff<'_, 'frame, T> {
+        fn commit(
+            &self, home: &Arc<Queue>, state: &mut State, interval: Interval,
+            saved: MovableTask<'frame, T>,
+        ) {
+            assert!(!Arc::ptr_eq(home, self.destination));
+            assert!(!state.timers.values().any(|&timer| timer == interval));
+            let slot = state.running_slot(interval);
+            assert!(!slot.heavy && !slot.cancel_requested && slot.blocking.is_none());
+            assert!(slot.transferred_to.is_none());
+            assert_eq!(slot.execution, Execution::Running { pending_wake: true });
+            let generation = slot.generation.checked_add(1).expect("source epoch");
+
+            let mut owner = self.destination.state.lock().unwrap();
+            let mut store = self.store.lock().unwrap();
+            assert!(owner.slots.is_empty() && store.is_empty());
+            assert!(owner.admission_open && !owner.dispatch_aborted);
+            store.push(Some(saved));
+            owner.admit();
+            owner.slots[0].worker = Worker::Destination;
+            owner.admission_open = false;
+
+            // The explicit park already made the destination runnable.
+            // Consume its source self-wake and invalidate that interval.
+            slot.execution = Execution::Running { pending_wake: false };
+            state.finish_pending(interval, DispatchEnd::Wait, None, None);
+            let slot = &mut state.slots[interval.task];
+            slot.generation = generation;
+            slot.transferred_to = Some(TaskCompletion {
+                queue: Arc::clone(self.destination),
+                task: 0,
+            });
+            drop(owner);
+            home.changed.notify_all();
+            self.destination.changed.notify_all();
+        }
+    }
+
     fn drive_movable<T: Copy>(
         queue: &Arc<Queue>,
         tasks: &Mutex<Vec<Option<MovableTask<'_, T>>>>,
         worker: Worker,
         blocking_pool: Option<Rc<OnceCell<BlockingPool>>>,
         cancellable_fiber: bool,
+        complete: impl FnMut(usize, T),
+    ) {
+        drive_movable_with_handoff(queue, tasks, worker, blocking_pool, cancellable_fiber, complete,
+            #[cfg(all(test, llmlang_stackful))]
+            None,
+        );
+    }
+
+    fn drive_movable_with_handoff<'frame, T: Copy>(
+        queue: &Arc<Queue>,
+        tasks: &Mutex<Vec<Option<MovableTask<'frame, T>>>>,
+        worker: Worker,
+        blocking_pool: Option<Rc<OnceCell<BlockingPool>>>,
+        cancellable_fiber: bool,
         mut complete: impl FnMut(usize, T),
+        #[cfg(all(test, llmlang_stackful))]
+        handoff: Option<&PrivateStackfulHandoff<'_, 'frame, T>>,
     ) {
         let _abort_on_panic = AbortMovableDispatch(queue);
         let placement = match worker {
@@ -4846,6 +5074,9 @@ mod __llmlang_local_tasks {
             let move_to = if outcome.is_pending() {
                 match context.placement.get() {
                     Placement::Transfer if !state.running_slot(interval).cancel_requested => Some(Worker::Destination),
+                    #[cfg(all(test, llmlang_stackful))]
+                    Placement::CheckedStackfulTransfer if !state.running_slot(interval).cancel_requested =>
+                        Some(Worker::Destination),
                     // A request racing the committed return follows the current scheduler owner.
                     Placement::Returning => Some(Worker::Source),
                     _ => None,
@@ -4855,13 +5086,23 @@ mod __llmlang_local_tasks {
             };
             // Publish the frame before releasing its dispatch right, retaining a decided exit
             // when a discarded receipt future leaves the foreign call running.
-            tasks.lock().unwrap()[interval.task] = Some(MovableTask {
+            let saved = MovableTask {
                 computation,
                 errno,
                 locals: context.locals,
                 deferred_exit: outcome,
                 receipt,
-            });
+            };
+            #[cfg(all(test, llmlang_stackful))]
+            if let Some(handoff) = handoff.filter(|_| {
+                context.placement.get() == Placement::CheckedStackfulTransfer
+                    && move_to == Some(Worker::Destination)
+            }) {
+                assert!(cancellable_fiber && worker == Worker::Source && end == DispatchEnd::Wait);
+                handoff.commit(queue, &mut state, interval, saved);
+                return;
+            }
+            tasks.lock().unwrap()[interval.task] = Some(saved);
             match outcome {
                 Poll::Ready(_) => assert!(!state.cleanup_when_settled(interval)),
                 Poll::Pending => {
@@ -5108,6 +5349,8 @@ mod __llmlang_local_tasks {
                 }
                 Placement::Destination => Poll::Ready(requested),
                 Placement::Transfer => Poll::Pending,
+                #[cfg(all(test, llmlang_stackful))]
+                Placement::CheckedStackfulTransfer => unreachable!("stackful park in a stackless poll"),
                 Placement::Returning | Placement::ReturnedSource => unreachable!("stackless handoff is one-way"),
                 Placement::Local => Poll::Ready(false),
             }
