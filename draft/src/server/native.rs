@@ -4584,6 +4584,9 @@ pub(super) fn split_debug(artifact: &Path, name: &str) -> Result<PathBuf> {
 mod exact_layout_tests;
 
 #[cfg(test)]
+mod ordinary_cleanup_admission;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
