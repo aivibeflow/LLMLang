@@ -7,6 +7,7 @@ This directory contains progressively harder, implementation-independent program
 - [0002 — Echo](0002-echo.md)
 - [0003 — Integer calculator](0003-calculator.md)
 - [0010 — Balance transfer](0010-balance-transfer.md)
+- [0011 — Atomic publication](0011-atomic-publication.md)
 
 ## Directory contract
 

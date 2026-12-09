@@ -13,20 +13,24 @@ from local_tasks_target import bind, function
 from mcp_e2e import apply_request, local, scope, server
 
 
-def author(client, builtin, name, loop_body, version="1"):
+def author(client, builtin, name, loop_body, version="1", *, cancel_while_parked=False):
+    on_unsettled = "11i64"
+    if cancel_while_parked:
+        on_unsettled = """if builtin::task_cancel(control) && !builtin::task_cancel(control)
+                && builtin::task_cancel_requested(control) { 11i64 } else { -2i64 }"""
     workspace = client.call("create_package", {"name": name, "language_version": EDITION})
     change = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
         {"op": "set_version", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
         {"op": "pin_dependency", "name": "builtin", "version": builtin["version"], "expected_version": None},
         function("countdown", "() -> I64 effects(suspends)", loop_body), *bind("countdown"),
-        function("peer", "async (control: TaskCancelRef) -> I64", """{
-            let completion = match builtin::task_completion(control) {
+        function("peer", "async (control: TaskCancelRef) -> I64", f"""{{
+            let completion = match builtin::task_completion(control) {{
                 Some(completion) => completion,
                 None => return -1i64,
-            };
-            if builtin::task_completion_is_ready(&completion) { 22i64 } else { 11i64 }
-        }"""), *bind("peer"),
+            }};
+            if builtin::task_completion_is_ready(&completion) {{ 22i64 }} else {{ {on_unsettled} }}
+        }}"""), *bind("peer"),
         function("main", "() -> ExitStatus", f"""{{
             let first = builtin::task_cancel_new();
             let second = builtin::task_cancel_new();
@@ -157,6 +161,7 @@ def check_pinned_heavy_loop(executable, root):
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-author") as client:
         builtin = publish(client.call, pinned_fiber=True)
         admitted = author(client, builtin, "checked_loop", countdown)
+        cancellation = author(client, builtin, "cancel_parked_loop", countdown, cancel_while_parked=True)
         ascending = author(client, builtin, "ascending_loop", count_up)
         phases = author(client, builtin, "phases", two_loops)
         changed = author(client, builtin, "phases", changed_second, version="2")
@@ -167,7 +172,7 @@ def check_pinned_heavy_loop(executable, root):
         rejected = author(client, builtin, "borrowed_loop", borrowed)
     # A distinct service state has no authoring workspace or catalog entries.
     with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-import") as client:
-        for snapshot in (builtin, admitted, ascending, phases, changed, nested, bad_nested, stride, rejected):
+        for snapshot in (builtin, admitted, cancellation, ascending, phases, changed, nested, bad_nested, stride, rejected):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
 
@@ -241,6 +246,19 @@ def check_pinned_heavy_loop(executable, root):
                 artifacts.add(selected["artifact"])
                 assert subprocess.run([selected["artifact"]], timeout=10).returncode == status
             assert default_artifact.read_bytes() == default_image
+
+            # The peer confirms the first request and rejects a duplicate
+            # while the fiber is unsettled. A request permits normal return
+            # of 19. This case leaves unwind, cleanup count, and FLS unobserved.
+            cancel_args = {**args, "snapshot_id": cancellation["snapshot_id"]}
+            ordinary_cancel = client.call("build_package", cancel_args)
+            assert not generated_checkpoints(capture)
+            assert subprocess.run([ordinary_cancel["artifact"]], timeout=10).returncode == 1
+            rotating_cancel = client.call("build_package", {
+                **cancel_args, "pinned_heavy_loop": "cancel_parked_loop.countdown",
+            })
+            assert len(generated_checkpoints(capture)) == 1
+            subprocess.run([rotating_cancel["artifact"]], check=True, timeout=10)
 
             ascending_args = {**args, "snapshot_id": ascending["snapshot_id"]}
             ordinary_count_up = client.call("build_package", ascending_args)
