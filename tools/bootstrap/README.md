@@ -138,16 +138,13 @@ contracts, all live generation captures, and each package module's
 fresh production and linkage. The source-command suite and its omission
 controls still run before the package suite.
 
-For a full run, add `--reference-receipts "$reference_receipts"` to the
-command above. The directory must contain the four unmodified comparison
-receipts from the pinned unified proof, named `hello-stage-cycle.json`,
-`echo-stage-cycle.json`, `calculator-stage-cycle.json`, and
-`native-baseline.json`. Preflight checks their exact hashes when this
-directory is supplied. The cold run publishes the three portable SPG
-packages again using the fresh daemon and pairs them with the pinned
-comparisons. It uses only the producer and launcher Rust and host stdio
-captured during the current run. The report distinguishes historical
-native observations from any replay of a retained native ELF.
+The cold gate publishes all three portable SPG packages with the current
+daemon and passes their directories to the pinned verifier. The verifier
+independently authenticates the binary tables, indexes, selected bindings,
+and package snapshots from the current publications. It then checks the
+same-run captures, raw process parity, and complete Rust bytes. No
+historical comparison directory is needed. Native parity is recorded as
+unmeasured for this cold command.
 
 ## Check the seed-built LS1 kernel
 

@@ -1,19 +1,22 @@
 """Re-link the two measured v22 generations with all three regenerated package routes.
 
-The proof consumes hash-pinned SPG publications, generation captures and
-receipts. It runs rustc and the existing executables without a daemon.
+The proof authenticates the current SPG publications against pinned recipes
+and reuses the measured v22 captures. Optional historical observations are
+read after generation. No daemon is needed.
 """
 
 import argparse
 from dataclasses import dataclass
 from hashlib import sha256
+from importlib import import_module
 import json
 from pathlib import Path
 import shutil
 import sys
 
 from bootstrap import calculator_fields as calc, calculator_stage_cycle as calc_cycle
-from bootstrap import hello_stage_cycle as cycle, hello_world_fields as hello, seed_suite
+import bootstrap
+from bootstrap import hello_stage_cycle as cycle, hello_world_fields as hello, seed_suite, unified_publication
 from bootstrap.native_example_cases import observe_cases, read_cases
 from bootstrap_conformance import BootstrapError, Run, digest, executable, require
 
@@ -23,11 +26,13 @@ ECHO_TREE = "f9142e71fa5b47fc9f77fe69c217d6d8426acbdf"
 ECHO_TRANSPORT = "tools/bootstrap/echo_stage_transport.rs"
 ECHO_TRANSPORT_SHA = "d1d031141d8077a022e465962c4f0f08d70d333a0717959e2a8253bd3cc5ff4d"
 EXAMPLES = {"hello": hello.EXAMPLE, "echo": ECHO, "calculator": calc.EXAMPLE}
-PINNED = {
+REFERENCE_PINS = {
     "hello_receipt": "702235e52474a9b6292677380fb84047b1a62385eb7e8cb16a134ae1c93b3936",
     "echo_receipt": "5e34a942fadf4e467f6b5cf73bbcd3cfd666884247cd2d4e7980f3e624c50217",
     "calculator_receipt": "a530b3fac148775e2233e07d5d11e8c8d1a43fc96ae69c0d397b5b1d7f6066e3",
     "native_receipt": "c2d5b9caa6166d0a89fa5685b23d2c2aeaede74fb5204de9e864482ee21f8e21",
+}
+PINNED = {
     "cycle_receipt": "4cd57125356589ce831352be8be2728652fda1f4223dfdc734ebb5f06e7210ba",
     "frame_parity": "a0e5b42a688040141bdb14af958fc70ab8ede81f267cd0001303ce91df116194",
     "sha_rust": "b01059d58763a9af4df2000c6325aeee891b8982ea9d37985efa53751e334de0",
@@ -63,7 +68,8 @@ class Module:
     path: Path
     body_end: int
     inventory: list
-    emissions: dict
+    publication: Path
+    authority_sha256: str
 
 
 def pinned_inputs(args):
@@ -79,56 +85,73 @@ def package_identity(package):
     return json.loads((package / "package.json").read_bytes())["snapshot_id"]
 
 
-def load_modules(run, args, receipts):
-    h, e, c = (receipts[name] for name in EXAMPLES)
-    require(h["scope"] == "captured-measured-cycle-hello-extension"
-            and e["scope"] == "captured-measured-cycle-echo-and-hello-extension"
-            and c["scope"] == "captured-measured-cycle-calculator-extension"
-            and all(item["cycle_source"] == cycle.CYCLE for item in (h, e, c)),
-            "package proofs used different measured cycles")
-    result = {}
-    for route in EXAMPLES:
-        evidence = receipts[route]
-        root = getattr(args, f"{route}_receipt").parent / "portable-package"
-        cap = calc_cycle.ROW_LIMIT if route == "calculator" else 16384
-        frame, _ = cycle.selected_frame(root, raw_limit=cap)
-        parts = cycle.split_frame(frame)
-        require(len(frame) <= cap and parts[2] == hello.PLAIN.encode() and parts[3] == parts[6]
-                and not (parts[4] or parts[5]) and parts[7] == cycle.SIGNATURE.encode(), "unexpected SPG frame")
-        signature = parts[3].decode()
-        if route == "hello":
-            request = ("project-hello-module", evidence["source_snapshot"], evidence["module_implementation"],
-                       hello.PLAIN, signature, *(seed_suite.SNAPSHOTS[dep] for dep in ("builtin", "stdlib")))
-            row_pin, inventory = evidence["authored_source_row_sha256"], evidence["authenticated_files"]
-            records = evidence["passes"]
-            module_key, product_key = "regenerated_module_sha256", "hello_rust_sha256"
-        elif route == "echo":
-            request = ("project-echo-module", evidence["echo_module_snapshot"], evidence["echo_module_implementation"],
-                       hello.PLAIN, signature, *(seed_suite.SNAPSHOTS[dep] for dep in ("builtin", "stdlib", "syscalls")))
-            row_pin, inventory = evidence["echo_module_row_sha256"], evidence["echo_authoritative_files"]
-            records = evidence["passes"]
-            module_key, product_key = "echo_compiler_module_sha256", "emitted_echo_rust_sha256"
+def echo_recipe(run, checkout):
+    source = run.root / "echo-source"
+    source.mkdir()
+    names = ("echo_fields", "echo_projector", "echo_stage_cycle")
+    rooted = Path("tools/bootstrap")
+    hello.archive(checkout, ECHO_SOURCE, [rooted / f"{name}.py" for name in names], source)
+    pinned = source / rooted
+    bootstrap.__path__.insert(0, str(pinned))
+    for name in names:
+        qualified = "bootstrap." + name
+        existing = sys.modules.get(qualified)
+        if existing is not None:
+            require(digest(Path(existing.__file__)) == digest(pinned / f"{name}.py"),
+                    f"{name}: loaded Echo tool differs from the pinned revision")
         else:
-            request = tuple(evidence["portable_row_pins"])
-            require(request[0] == calc_cycle.OPERATION and request[3:5] == (hello.PLAIN, signature),
-                    "Calculator module request differs")
-            row_pin = evidence["portable_row_sha256"]
-            package_source = run.root / "source"
-            files, count = calc.archive_inventory(package_source)
-            inventory = [("root/" + name[1:] if i < count else name[1:], size, checksum)
-                         for i, (name, size, checksum) in enumerate(files)]
-            records = evidence["stage_passes"]
-            module_key, product_key = "calculator_module_sha256", "calculator_rust_sha256"
-        require(sha256(frame).hexdigest() == row_pin and parts[0].decode() == request[2]
-                and package_identity(root) == request[1], f"{route}: compiler SPG differs from its published proof")
-        emissions = {(level, item["generation"]): (item[module_key], item[product_key])
-                     for level, stages in records.items() for item in stages}
-        require(set(emissions) == {(level, generation) for level in ("O0", "O3") for generation in (1, 2)},
-                f"{route}: need both measured generations at both optimization levels")
+            import_module(qualified)
+    return sys.modules["bootstrap.echo_stage_cycle"]
+
+
+def calculator_recipe(run, source, rows):
+    package = source / calc.EXAMPLE
+    files, root_count = calc.archive_inventory(source)
+    inventory = [("root/" + name[1:] if i < root_count else name[1:], size, pin)
+                 for i, (name, size, pin) in enumerate(files)]
+    scratch = run.root / "calculator-recipe.dump"
+    functions = calc_cycle.dump_layout(package / "functions.dump", scratch, (2, 4, 5, 6, 7, 8))
+    signatures = calc_cycle.dump_layout(package / "function_signatures.dump", scratch, (1, 2))
+    pins = calc.package_rows(package)
+    layouts = ([functions[impl] for impl, _, _ in pins], [signatures[sig] for _, _, sig in pins])
+    frame = b"".join(function[4] + signature[4] for function, signature in zip(*layouts, strict=True))
+    require(len(frame) == calc_cycle.projector.CLOSURE_SIZE
+            and sha256(frame).hexdigest() == calc_cycle.projector.CLOSURE_SHA, "Calculator source closure differs")
+    return calc_cycle.projection_source(rows, pins, layouts, [pin for _, _, pin in inventory]), inventory
+
+
+def load_modules(run, args, source):
+    rows = hello.reader_rows(source)
+    echo = echo_recipe(run, args.checkout)
+    echo_frame, echo_records = cycle.selected_frame(source / ECHO)
+    echo_field_sha = sha256(echo_frame).hexdigest()
+    require(echo_field_sha == echo.echo.FIELD_SHA, "Echo source frame differs")
+    recipes = {
+        "hello": cycle.authored_module(source, rows),
+        "echo": echo.authored_echo(source, cycle, hello, rows, echo_frame, echo_records),
+        "calculator": calculator_recipe(run, source, rows),
+    }
+    deps = source / seed_suite.PACKAGES
+    for name in seed_suite.DEPENDENCIES:
+        package = deps / name
+        require(package_identity(package) == seed_suite.SNAPSHOTS[name], f"wrong exact dependency: {name}")
+    orders = {"hello": ("builtin", "stdlib"),
+              "echo": tuple(echo.echo.DEPENDENCIES),
+              "calculator": seed_suite.DEPENDENCIES}
+    result = {}
+    for route, (body, inventory) in recipes.items():
+        root = getattr(args, f"{route}_publication").resolve(strict=True)
+        snapshot, implementation, contract, signature, frame = unified_publication.authenticate(
+            root, f"bootstrap_{route}_stage_projector", body)
+        cap = calc_cycle.ROW_LIMIT if route == "calculator" else 16384
+        require(0 < len(frame) <= cap, f"{route}: compiler row exceeds its transport bound")
+        request = (f"project-{route}-module", snapshot, implementation, contract, signature,
+                   *(package_identity(deps / name) for name in orders[route]))
         path = run.root / f"{route}-compiler.frame"
         path.write_bytes(frame)
-        result[route] = Module(request, frame, path, 72 + len(parts[1]), inventory, emissions)
-    return result
+        authority = sha256(b"".join(bytes.fromhex(item[2]) for item in inventory)).hexdigest()
+        result[route] = Module(request, frame, path, 72 + len(body.encode()), inventory, root, authority)
+    return result, echo_field_sha
 
 
 def producer_source(original, modules):
@@ -230,40 +253,71 @@ const ECHO_FRAME_SHA: [u8; 32] = {list(bytes.fromhex(echo_field_sha))};
             + package_dispatch(source) + MAIN)
 
 
-def native_baseline(run, args, source, receipts):
-    baseline = json.loads(args.native_receipt.read_bytes())
-    require(baseline["scope"] == "native-seed-runtime-baseline" and
-            (baseline["source_revision"], baseline["source_tree"]) == (hello.SOURCE, hello.TREE),
-            "native baseline used different sources")
-    expected, cases, replays = {}, {}, {}
-    for name, relative in EXAMPLES.items():
-        package = source / relative
-        record = baseline["programs"][package.name]
-        cases[name] = read_cases(package)
-        entries = record["cases"]
-        require(record["build_request"]["snapshot_id"] == package_identity(package)
-                and {case["case"] for case in entries} == {case["id"] for case in cases[name]}
-                and all(case["matched"] for case in entries), f"{name}: native observations differ from fixture")
-        expected[name] = entries
-        if name == "hello":
-            native = receipts[name]["native_reference"]
-            path = args.hello_receipt.parent / "native-state/artifacts" / f"{package_identity(package)}-linux-x86_64"
-        elif name == "echo":
-            stage = receipts[name]["passes"]["O0"][0]
-            require(stage["matching_echo_cases"] == entries, "Echo native observations differ from combined baseline")
-            native = stage["native_echo_seed"]
-            path = Path(native["path"])
+def compare_references(args, run, source, cases, stages):
+    # References can attest to emitted bytes and unspecified process fields.
+    # No reference is opened before generation and local checks complete.
+    receipts, pins = {}, {}
+    for name, pin in REFERENCE_PINS.items():
+        path = getattr(args, name, None)
+        if path is not None:
+            path = path.resolve(strict=True)
+            require(digest(path) == pin, f"{name}: reference differs from historical pin")
+            setattr(args, name, path)
+            receipts[name.removesuffix("_receipt")] = json.loads(path.read_bytes())
+            pins[name] = pin
+    expectations, replays = {}, {}
+    schemas = {
+        "hello": ("passes", "regenerated_module_sha256", "hello_rust_sha256"),
+        "echo": ("passes", "echo_compiler_module_sha256", "emitted_echo_rust_sha256"),
+        "calculator": ("stage_passes", "calculator_module_sha256", "calculator_rust_sha256"),
+    }
+    for route, (root, module_key, rust_key) in schemas.items():
+        if route not in receipts:
+            continue
+        for level, generation_list in stages.items():
+            for current, historical in zip(generation_list, receipts[route][root][level], strict=True):
+                require(current["generation"] == historical["generation"]
+                        and current["linked_modules"][route] == historical[module_key]
+                        and current["packages"][route]["rust_sha256"] == historical[rust_key],
+                        f"{route}: current Rust disagrees with optional reference")
+    if "native" in receipts:
+        baseline = receipts["native"]
+        require(baseline["scope"] == "native-seed-runtime-baseline" and
+                (baseline["source_revision"], baseline["source_tree"]) == (hello.SOURCE, hello.TREE),
+                "native baseline used different checked-in sources")
+        for route, package in EXAMPLES.items():
+            record = baseline["programs"][package.name]
+            require(record["build_request"]["snapshot_id"] == package_identity(source / package),
+                    f"{route}: native snapshot differs")
+            expectations[route] = record["cases"]
+    for route, package in EXAMPLES.items():
+        if route == "hello" and route in receipts:
+            native = receipts[route]["native_reference"]
+            artifact = args.hello_receipt.parent / "native-state/artifacts" / f"{package_identity(source / package)}-linux-x86_64"
+            observations = native["cases"]
+        elif route == "echo" and route in receipts:
+            origin = receipts[route]["passes"]["O0"][0]
+            native = origin["native_echo_seed"]
+            artifact = Path(native["path"])
+            observations = origin["matching_echo_cases"]
+        elif route in expectations:
+            native = receipts["native"]["programs"][package.name]["artifact"]
+            artifact = Path(native["path"])
+            observations = expectations[route]
         else:
-            native = record["artifact"]
-            path = Path(native["path"])
-        if path.is_file():
-            artifact = executable(path)
-            require(digest(artifact) == native["sha256"], f"{name}: retained native ELF differs from pin")
-            observed = observe_cases(artifact, cases[name], run.root)
-            require(observed == entries, f"{name}: fresh native stream/status mismatch")
-            replays[name] = {"artifact_sha256": digest(artifact), "cases": observed}
-    require(sum(map(len, cases.values())) == 41, "expected all 41 checked-in cases")
-    return cases, expected, replays
+            continue
+        require(expectations.setdefault(route, observations) == observations, f"{route}: native references differ")
+        for generation_list in stages.values():
+            for stage in generation_list:
+                require(stage["packages"][route]["cases"] == observations,
+                        f"{route}: fresh streams/status disagree with native observations")
+        if artifact.is_file():
+            binary = executable(artifact)
+            require(digest(binary) == native["sha256"], f"{route}: retained native ELF differs")
+            replay = observe_cases(binary, cases[route], run.root)
+            require(replay == observations, f"{route}: retained native runtime disagrees")
+            replays[route] = {"artifact_sha256": digest(binary), "cases": replay}
+    return expectations, replays, pins
 
 
 def make_package_controls(run, source, dependencies):
@@ -312,26 +366,27 @@ def producer_checks(run, binary, label, modules, evidence, measured, lowerer):
                 == measured["producer"]["outputs"][role]["rust_sha256"], f"{role}: v22 producer output changed")
 
 
-def compare_packages(run, args, source, launcher, level, suffix, cases, expected, modules, generation, common):
+def compare_packages(run, args, source, launcher, level, suffix, cases, common):
     results = {}
     compiler = digest(launcher)
     for route, relative in EXAMPLES.items():
         rust = run.root / f"{route}-{suffix}.rs"
         output = run.emit(f"{route}-package-{suffix}", launcher, source / relative, rust)
-        common.setdefault(route, output.stdout)
-        require(output.stdout == common[route] and digest(rust) == modules[route].emissions[(f"O{level}", generation)][1],
+        require(output.stdout == common.setdefault((route, "rust"), output.stdout),
                 f"{route}: full Rust differs from another measured invocation")
         elf = rust.with_suffix("")
         cycle.build(run, args, rust, elf, level)
         observed = observe_cases(elf, cases[route], run.root)
-        require(observed == expected[route], f"{route}: raw stdout/stderr/status differ from the pinned native observations")
+        require(all(case["matched"] for case in observed), f"{route}: checked-in process contract failed")
+        require(observed == common.setdefault((route, "processes"), observed),
+                f"{route}: raw stdout/stderr/status differ across fresh generations")
         require(digest(launcher) == compiler, f"{route}: compiler changed while testing packages")
         results[route] = {"compiler_elf_sha256": compiler, "rust_sha256": digest(rust),
                           "program_elf_sha256": digest(elf), "cases": observed}
     return results
 
 
-def measured_suite(run, args, source, modules, receipts, echo_transport, cases, expected):
+def measured_suite(run, args, source, modules, echo_transport, echo_field_sha, cases):
     evidence = json.loads(args.cycle_receipt.read_bytes())
     require(evidence["lowerer_input_mode"] == "live_authored_carrier_pipe", "wrong measured v22 cycle")
     # The frozen frame fixture imports the test client, even though the
@@ -344,7 +399,7 @@ def measured_suite(run, args, source, modules, receipts, echo_transport, cases, 
     lowerer, parity, fixtures = calc_cycle.captured_controls(run, args, evidence, source)
     deps = source / seed_suite.PACKAGES
     controls = make_package_controls(run, source, deps)
-    common, results = {}, {}
+    common, common_modules, results = {}, {}, {}
     for level in (0, 3):
         label = f"O{level}"
         proof = evidence["levels"][label]
@@ -371,13 +426,13 @@ def measured_suite(run, args, source, modules, receipts, echo_transport, cases, 
             for route, item in modules.items():
                 emitted = run.command(f"regenerate-{route}-{suffix}", producer, *item.request, stdin_path=item.path)
                 require(not emitted.stderr and emitted.stdout.startswith(cycle.HEADER)
-                        and sha256(emitted.stdout).hexdigest() == item.emissions[(label, number)][0],
-                        f"{route}: regenerated module bytes differ from the independent generation receipt")
+                        and emitted.stdout == common_modules.setdefault(route, emitted.stdout),
+                        f"{route}: regenerated module bytes differ between current generations")
                 regenerated[route] = emitted.stdout
             producer_checks(run, producer, suffix, modules, evidence, measured, lowerer)
             launcher_rust = run.root / f"compiler-{suffix}.rs"
             launcher_rust.write_bytes(launcher_source(launcher_base, source, modules, regenerated, echo_transport,
-                                                      receipts["echo"]["echo_package_field_sha256"]))
+                                                      echo_field_sha))
             launcher = launcher_rust.with_suffix("")
             cycle.build(run, args, launcher_rust, launcher, level, (f"llmlang_native={stdio}", f"hello_sha={shared}"))
             for i, (name, path) in enumerate(fixtures.items()):
@@ -390,11 +445,12 @@ def measured_suite(run, args, source, modules, receipts, echo_transport, cases, 
                 observed = run.command(f"{name}-{suffix}", launcher, package, exit_status=1)
                 require(not (observed.stdout or observed.stderr), f"{name}: package refusal emitted bytes")
             run.environment["LLMLANG_BOOTSTRAP_DEPENDENCIES"] = str(deps)
-            groups = compare_packages(run, args, source, launcher, level, suffix, cases, expected, modules, number, common)
+            groups = compare_packages(run, args, source, launcher, level, suffix, cases, common)
             require(sum(len(group["cases"]) for group in groups.values()) == 41 and
                     {group["compiler_elf_sha256"] for group in groups.values()} == {digest(launcher)},
                     "shared launcher did not run all 41 contracts")
             results[label].append({"generation": number, "producer_elf_sha256": digest(producer),
+                                   "producer_rust_sha256": digest(producer_rust),
                                    "launcher_elf_sha256": digest(launcher), "launcher_rust_sha256": digest(launcher_rust),
                                    "linked_modules": {route: sha256(rust).hexdigest() for route, rust in regenerated.items()},
                                    "packages": groups, "package_refusals": list(controls), "frozen_v22_frames": len(fixtures)})
@@ -419,24 +475,31 @@ def verify(args):
     source.mkdir()
     paths = [*EXAMPLES.values(), *(seed_suite.PACKAGES / name for name in (*seed_suite.DEPENDENCIES, "bootstrap_scalar"))]
     hello.archive(args.checkout, hello.SOURCE, paths, source)
-    receipts = {name: json.loads(getattr(args, f"{name}_receipt").read_bytes()) for name in EXAMPLES}
-    modules = load_modules(run, args, receipts)
-    cases, expected, replays = native_baseline(run, args, source, receipts)
-    stages = measured_suite(run, args, source, modules, receipts, echo, cases, expected)
+    hello.archive(args.checkout, hello.READER, [seed_suite.PACKAGES / "bootstrap_spg_framing"], source)
+    modules, echo_field_sha = load_modules(run, args, source)
+    cases = {route: read_cases(source / path) for route, path in EXAMPLES.items()}
+    require(sum(map(len, cases.values())) == 41, "expected all 41 checked-in cases")
+    stages = measured_suite(run, args, source, modules, echo, echo_field_sha, cases)
+    expected, replays, references = compare_references(args, run, source, cases, stages)
     report = output / "unified-package-cycle.json"
     report.write_text(json.dumps({"scope": "captured-measured-cycle-unified-package-suite", "cycle_source": cycle.CYCLE,
                                   "echo_source": ECHO_SOURCE, "input_pins": PINNED,
-                                  "module_rows": {name: {"pins": item.request, "sha256": digest(item.path)}
+                                  "module_rows": {name: {"pins": item.request, "sha256": digest(item.path),
+                                                          "publication": str(item.publication),
+                                                          "authority_sha256": item.authority_sha256,
+                                                          "authoritative_files": item.inventory}
                                                   for name, item in modules.items()},
-                                  "native_baseline": expected, "native_replays": replays, "stages": stages,
-                                  "commands": run.commands}, indent=2) + "\n")
+                                  "reference_pins": references, "native_baseline": expected, "native_replays": replays,
+                                  "stages": stages, "commands": run.commands}, indent=2) + "\n")
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("checkout", "output", "captures", *PINNED):
+    for name in ("checkout", "output", "captures", *PINNED, *(f"{route}_publication" for route in EXAMPLES)):
         parser.add_argument("--" + name.replace("_", "-"), required=True, type=Path)
+    for name in REFERENCE_PINS:
+        parser.add_argument("--" + name.replace("_", "-"), type=Path)
     try:
         print(verify(parser.parse_args()))
     except (BootstrapError, OSError, ValueError) as error:
