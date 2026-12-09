@@ -568,6 +568,49 @@ replayed proof outcomes and result-type pin. A mismatched snapshot or
 missing required solver leaves the input package intact and produces
 no runnable bundle.
 
+### Exact hosted output gate
+
+The first output boundary in the historical `0010` entry is acquiring
+`stdlib.io.stderr()` for the invalid-input diagnostic. The success and
+business-refusal branches acquire `stdlib.io.stdout()` and write the
+formatted result using `stdlib.io.write_all`. The checked-in provider
+is `stdlib` 0.9.41 in edition `2.5.8.1.1`. The exact-layout
+consumer uses `2.5.9.1.1`, and the dependency exception covers older
+registered system packages only for the callable-effects consumer.
+The private hosted fixture also requires dependency-free authoring for
+its unshadowed slice operations.
+
+[ADR-060](draft/adr/060-stdlib-io-sync-files.md) already specifies the
+Linux stream owner, shared byte input, and typed write errors. The
+exact-layout authoring allowlist omits `put_import`, and exact
+`put_function` requires source. Its ordinary direct-call lowering
+also excludes C imports, borrowed record arguments, and shared byte
+slice types. A raw writer or a Rust stream wrapper would bypass the
+selected provider and effect evidence required by
+[ADR-040](draft/adr/040-native-primitive-contracts.md).
+
+The smallest proposed edition assignment is a same-edition Linux x86-64
+provider for the existing `stdout`, `stderr`, and `write_all`
+contracts. It should pin the selected provider, owner and result types,
+and the checked native boundary. Keep descriptor ownership and cleanup,
+prefix-progress errors, and source-byte immutability. Report write
+failure as exit 2. Invalid input still returns exit 2 if writing the
+diagnostic fails. A general foreign-writer or cross-edition dependency
+exception would admit a wider surface. Pure bounded formatting can be
+tested independently against the historical report bytes. The hosted
+fixture can compose formatting and transfer results once an ordinary
+writer is admitted in the exact edition. At O0 and O3, the current
+private transfer fixture matches the historical success, insufficient
+funds and invalid-input statuses with captured streams, but leaves
+both streams empty. For a successful transfer with stdout redirected
+to `/dev/full`, the historical entry exits 2 and the private fixture
+exits 0.
+
+The [balance-transfer deployment suite](draft/build/server/tests/native_build_e2e.py)
+checks that the historical dependency and both foreign authoring forms
+are refused without changing the exact workspace. It also checks that
+the same workspace can still author an ordinary exact source function.
+
 ### C11 acceptance evidence
 
 | Gate | Scenario | Evidence |
