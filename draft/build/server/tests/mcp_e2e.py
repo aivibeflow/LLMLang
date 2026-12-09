@@ -368,6 +368,112 @@ def published_verification_runs(package):
     return [(run, obligations[run["obligationHash"]]) for run in runs]
 
 
+def check_portable_integer_interface_contracts(executable, root):
+    edition = "2.5.8.1.1"
+    package = "portable_integer_providers"
+    cases = (("weak", 37, []), ("bounded", 81, [{"kind": "ensures", "predicate": "result >= 0"}]))
+    with server(executable, root / "providers") as client:
+        workspace = client.call("create_package", {"name": package, "language_version": edition})
+        operations = [{"op": "set_version", "version": "1", "expected_version": None}]
+        for name, value, rules in cases:
+            operations.extend([
+                {"op": "put_contract", "id": name + "_provided",
+                 "rules": [{"kind": "ensures", "predicate": f"result == {value}"}]},
+                {"op": "put_contract", "id": name + "_public", "rules": rules},
+                {"op": "put_function", "id": name, "signature": "() -> I32",
+                 "canonical_body": f"{{ return {value}i32; }}", "provided_contract": local(name + "_provided")},
+                {"op": "put_interface", "id": name + "_api", "name": name,
+                 "public_contract": local(name + "_public")},
+                {"op": "bind", "interface": local(name + "_api"), "implementation": local(name),
+                 "expected_implementation": None},
+            ])
+        operations.extend([
+            {"op": "put_interface", "id": "variant_api", "name": "variant",
+             "public_contract": local("bounded_public")},
+            {"op": "bind", "interface": local("variant_api"), "implementation": local("weak"),
+             "expected_implementation": None},
+            {"op": "bind", "interface": local("variant_api"), "implementation": local("bounded"),
+             "expected_implementation": None, "arch": "aarch64", "os": "macos"},
+        ])
+        edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, package, operations))
+        pins = edited["identities"]
+        assert pins["weak"] != pins["bounded"], pins
+        provider_report = client.call("verify_workspace", scope(edited))["report"]
+        assert provider_report["ok"], provider_report
+        report = provider_report["report"]
+        verified = {
+            (identity["implementation_hash"], identity["required_or_public_contract_hash"])
+            for check in report["checks"]
+            if check["body"] == check["refinement"] == "verified"
+            if (identity := report["identities"][check["function"]])
+        }
+        expected_providers = {(pins[name], pins[name + "_public"]) for name, _, _ in cases}
+        expected_providers.add((pins["weak"], pins["bounded_public"]))
+        assert expected_providers <= verified, verified
+        published = client.call("commit_workspace", scope(edited))
+
+    with server(executable, root / "consumers") as client:
+        restored = client.call("import_package", {"path": published["package_path"]})
+        assert restored["snapshot_id"] == published["snapshot_id"], restored
+        def author_caller(name, body, goal):
+            workspace = client.call("create_package", {"name": name, "language_version": edition})
+            return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, name, [
+                {"op": "set_version", "version": "1", "expected_version": None},
+                {"op": "pin_dependency", "name": package, "version": restored["version"],
+                 "expected_version": None},
+                {"op": "put_contract", "id": "goal", "rules": [{"kind": "ensures", "predicate": goal}]},
+                {"op": "put_function", "id": "probe", "signature": "() -> I32",
+                 "canonical_body": body, "provided_contract": local("goal")},
+                {"op": "put_interface", "id": "probe_api", "name": "probe", "public_contract": local("goal")},
+                {"op": "bind", "interface": local("probe_api"), "implementation": local("probe"),
+                 "expected_implementation": None},
+            ]))
+
+        mismatches = []
+        for form in ("qualified", "pinned"):
+            for label, callee, goal, expected in (
+                ("public", "bounded", "result >= 0", True),
+                ("plain", "weak", "result >= 0", False),
+                ("literal", "bounded", "result == 81", False),
+            ):
+                name = f"portable_{form}_{label}"
+                required = pins[callee + "_public"]
+                body = (f"{{ {package}::{callee}() }}" if form == "qualified" else
+                        f'{{ return call("{pins[callee]}", "{required}"); }}')
+                edited = author_caller(name, body, goal)
+                result = client.call("verify_workspace", scope(edited))["report"]
+                report = result["report"]
+                committed = client.call("commit_workspace", scope(edited), succeeds=result["ok"])
+                pin = {"caller_impl_hash": edited["identities"]["probe"],
+                       "callee_impl_hash": pins[callee], "required_contract_hash": required}
+                if result["ok"] != expected or pin not in report.get("calls", []):
+                    mismatches.append((name, report["status"], report.get("calls", [])))
+                if not result["ok"]:
+                    assert committed["code"] == "VerificationFailed", committed["message"]
+        variant = f"{package}::variant()"
+        for name, body, goal in (
+            ("portable_variant_bare", f"{{ {variant} }}", "result == 37"),
+            ("portable_variant_conditional", f"{{ if true {{ {variant} }} else {{ 0i32 }} }}", "result == 37"),
+            ("portable_variant_public", f"{{ if true {{ {variant} }} else {{ 0i32 }} }}", "result >= 0"),
+        ):
+            edited = author_caller(name, body, goal)
+            for method in ("verify_workspace", "commit_workspace"):
+                result = client.client.call_tool(method, scope(edited))
+                refusal = result.get("structuredContent") or json.loads(result["content"][0]["text"])
+                if (not result.get("isError") or refusal.get("code") != "UnsupportedProfile"
+                        or "same implementation on every supported target" not in refusal.get("message", "")):
+                    mismatches.append((name, method, refusal.get("code"), refusal.get("message")))
+        floating = author_caller("target_variant_with_float",
+                                 f"{{ if 1.0f64 < 2.0f64 {{ {variant} }} else {{ 37i32 }} }}",
+                                 "result == 37")
+        result = client.call("verify_workspace", scope(floating))["report"]
+        assert result["ok"], result
+        assert any(check["implementation_hash"] == floating["identities"]["probe"]
+                   and check["kind"] == "body_conformance" and check["status"] == "VERIFIED"
+                   for check in result["report"]["floating_checks"]), result
+        assert not mismatches, mismatches
+
+
 def check_scalar_source(client):
     workspace = create(client, "source")
     workspace_id = workspace["workspace_id"]
@@ -2306,6 +2412,7 @@ def exercise_authoring(executable, root):
 
     with server(executable, state) as client:
         run_timing.scenario(check_scalar_source, client)
+        run_timing.scenario(check_portable_integer_interface_contracts, executable, root / "integer-interfaces")
         run_timing.scenario(check_total_scalar, client, executable, root)
         run_timing.scenario(check_checked_arithmetic_option, client)
         from generic_checked_arithmetic import check_generic_checked_arithmetic

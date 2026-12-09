@@ -4,7 +4,7 @@ use super::{
     boogie_lower, boogie_process, boogie_report,
     proof_receipts::{digest, ProofReceipts},
     run_timing,
-    z3_solver::{configured_path, tracked_file_digest},
+    z3_solver::{configured_path, tracked_file_digest, tracked_file_digests},
 };
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -124,10 +124,10 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
         super::ServerError::new("ToolError", "cannot fingerprint Boogie's Z3 toolchain")
     })?;
     let files = run_timing::measure("backend-detail", "digest Boogie and .NET files", || {
-        files
+        Ok::<_, super::ServerError>(tracked_file_digests(files)?
             .into_iter()
-            .map(|path| Ok((path.to_string_lossy().into_owned(), tracked_file_digest(&path)?)))
-            .collect::<super::Result<BTreeMap<_, _>>>()
+            .map(|(path, digest)| (path.to_string_lossy().into_owned(), digest))
+            .collect::<BTreeMap<_, _>>())
     })?;
     Ok(json!([tools, files, solver]))
 }
