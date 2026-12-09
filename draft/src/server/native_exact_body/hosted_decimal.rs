@@ -1,13 +1,14 @@
 //! Lower the private hosted three-token decimal admission boundary.
 
 use super::{hosted_argument_is, hosted_byte_view, hosted_exit_literal, hosted_slice_operand,
-            hosted_usize, validation, Block, Expr, Ident, Package, Result};
+            hosted_usize, validation, Block, Expr, HostedTransfer, Ident, Package, Result};
 use quote::ToTokens;
 use serde_json::json;
 use syn::{parse_quote, BinOp, ExprMatch};
 
 pub(super) fn lower_inputs(
     package: &Package, args: &Ident, count: &Expr, parse: &ExprMatch, otherwise: &Block,
+    transfer: Option<&HostedTransfer>,
 ) -> Result<Block> {
     let refused = || validation("private decimal admission requires three guarded startup tokens and a positive amount");
     let Expr::Binary(count) = count else { return Err(refused()) };
@@ -26,9 +27,18 @@ pub(super) fn lower_inputs(
     if status.base10_parse::<i32>().map_err(validation)? != 2 {
         return Err(refused());
     }
+    let (source_balance, destination_balance, transfer_amount): (Ident, Ident, Ident) =
+        (parse_quote!(_source), parse_quote!(_destination), parse_quote!(amount));
+    let (authored, lowered): (Expr, Expr) = match transfer {
+        Some(transfer) => (
+            transfer.authored_call(&source_balance, &destination_balance, &transfer_amount),
+            transfer.lower_call(&source_balance, &destination_balance, &transfer_amount),
+        ),
+        None => (parse_quote!(0i32), parse_quote!(0i32)),
+    };
     let expected: ExprMatch = parse_quote! {
         match (#source, #destination, #amount) {
-            (Some(_source), Some(_destination), Some(amount)) if amount > 0u64 => 0i32,
+            (Some(#source_balance), Some(#destination_balance), Some(#transfer_amount)) if #transfer_amount > 0u64 => #authored,
             _ => 2i32,
         }
     };
@@ -55,7 +65,7 @@ pub(super) fn lower_inputs(
         if <[_]>::len(&(#args)[..]) == 3 {
             fn #symbol(#token: &[u8]) -> Option<u64> #body
             match (#symbol(&(#args[0])[..]), #symbol(&(#args[1])[..]), #symbol(&(#args[2])[..])) {
-                (Some(_source), Some(_destination), Some(amount)) if amount > 0u64 => 0i32,
+                (Some(#source_balance), Some(#destination_balance), Some(#transfer_amount)) if #transfer_amount > 0u64 => #lowered,
                 _ => 2i32,
             }
         } else {
