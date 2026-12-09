@@ -83,7 +83,9 @@ def preflight(args):
         source_pins = PINS | {"bound_v24_package": SOURCE, "v24_frontend": FRONTEND,
                               "v24_package_reference": PACKAGE_REFERENCE, "v24_support_reference": SUPPORT_REFERENCE,
                               "v24_support_source": SUPPORT_SOURCE, "v24_unified_verifier": VERIFIER,
-                              "v24_directory": V24_DIRECTORY}
+                              "v24_directory": V24_DIRECTORY,
+                              "v24_exporter_source": "9f524f73bcda14e70a3d94c1724b50c79bdbe511",
+                              "v24_admission_source": "e8ce710bd2a871442eaec8d2fbeb13df38b8bcad"}
     for label, revision in source_pins.items():
         command = [GIT, "-C", checkout, "cat-file", "-e", revision + "^{commit}"]
         if subprocess.run(command, env=ENV, stderr=subprocess.DEVNULL).returncode:
