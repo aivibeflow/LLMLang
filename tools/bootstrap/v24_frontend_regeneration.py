@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from bootstrap import hello_stage_cycle as hello, hello_world_fields as fields
+from bootstrap import hello_stage_cycle as hello, seed_suite
 from bootstrap_conformance import Run, digest, executable, require
 
 import v24_full_lowerer_admission as pins
@@ -15,6 +15,8 @@ import v24_spg_export as exporter
 
 
 OPERATION = "project-v24-front-end-policy"
+GATE_PACKAGE = "bootstrap_v24_frontend_route_gate"
+GATE_DIRECTORY = "v24-front-end-route-gate-spg"
 OLD_OPERATION = "project-launcher-projector"
 HOST_SHA_SOURCE = "b01059d58763a9af4df2000c6325aeee891b8982ea9d37985efa53751e334de0"
 SHA_ARCHIVES = {"O0": "583ab4aee1fcbd770c7d083e6be1e6531b0e502f1c869c141db88b9aae06b110",
@@ -26,87 +28,47 @@ DEPS = tuple(pins.DEPENDENCIES[name] for name in DEP_NAMES)
 HERE = Path(__file__).resolve().parent
 MAIN = b"\nfn main() -> std::process::ExitCode {"
 
-# This admission module is prepared with the archived measured LLMLang
-# rewriter. Its two admitted frames are supplied at runtime.
-GATE = r'''{
-    let empty = stdlib::to_vec(b"");
-    let used = slice::len(input);
-    if used < 4 || &input[..4] != b"\x08\x00\x00\x00" { return empty; }
-    let first = [@EXPORTER_REQUEST@];
-    let second = [@ADMISSION_REQUEST@];
-    let mut accept_exporter = true;
-    let mut accept_admission = true;
-    let mut pos: Usize = 4;
-    let mut field: Usize = 0;
-    while field < 8 {
-        if used - pos < 4 { return empty; }
-        let length = @LENGTH@;
-        pos += 4;
-        if length > used - pos { return empty; }
-        let value = &input[pos..pos + length];
-        accept_exporter = accept_exporter && value == first[field];
-        accept_admission = accept_admission && value == second[field];
-        if !accept_exporter && !accept_admission { return empty; }
-        pos += length;
-        field += 1;
-    }
-    let total = if accept_exporter { @EXPORTER_SIZE@ } else { @ADMISSION_SIZE@ };
-    let expected = if accept_exporter { @EXPORTER_SHA@ } else { @ADMISSION_SHA@ };
-    if used - pos != total || &input[pos..pos + 32] != expected { return empty; }
-
-    pos += 32;
-    field = 0;
-    let mut start = [0 as Usize; 8];
-    let mut end = [0 as Usize; 8];
-    while field < 8 {
-        if used - pos < 4 { return empty; }
-        let length = @LENGTH@;
-        pos += 4;
-        if length > used - pos { return empty; }
-        start[field] = pos;
-        pos += length;
-        end[field] = pos;
-        field += 1;
-    }
-    let which = if accept_exporter { first } else { second };
-    if pos != used || &input[start[0]..end[0]] != which[3]
-        || &input[start[2]..end[2]] != which[4] || &input[start[3]..end[3]] != which[5]
-        || start[4] != end[4] || start[5] != end[5] || &input[start[6]..end[6]] != which[5]
-        || &input[start[7]..end[7]] != b"(input: ByteSlice) -> ByteVec" {
-        return empty;
-    }
-    let mut output = stdlib::to_vec(&input[start[7] - 4..end[7]]);
-    stdlib::extend_from_slice(output, &input[start[1]..end[1]]);
-    output
-}'''
+GATE_SNAPSHOT = "24cd11e91fbed95126b78a0b13e8744aed005284122792917bd6801929e96d71"
+GATE_IMPLEMENTATION = "b0c894ff72357b43b9a107308b9c0d3ba13167491fdfca5bc38396e2efee9a0e"
+GATE_FRAME = "5fff844fcec911562601cbdf330fc91dd59ddccd65ddfde4be0bab394b31e2b9"
 
 
 def policy_row(source, role, package, snapshot, implementation, checksum):
     folder = HERE / package
-    if role == "exporter":
-        body = exporter.selected_source(folder, source, snapshot)
-    else:
-        body = policy.selected_policy(folder, source, snapshot)
     frame, _ = hello.selected_frame(folder)
     selected, stored_body, contract, signature, arch, os, declared, source_signature = hello.split_frame(frame)
+    if role == "exporter":
+        body = exporter.selected_source(folder, source, snapshot)
+    elif role == "admission":
+        body = policy.selected_policy(folder, source, snapshot)
+    else:
+        manifest = json.loads((folder / "manifest.json").read_bytes())
+        dependencies = {
+            name: json.loads((source / seed_suite.PACKAGES / name / "package.json").read_bytes())["selection"]["version"]
+            for name in DEP_NAMES
+        }
+        require(manifest["profile"] == "llmlang.spg.tables.v15" and manifest["dependencies"] == dependencies,
+                "invalid stored gate dependency selection")
+        body = stored_body
     require(stored_body == body and selected.decode() == implementation and sha256(frame).hexdigest() == checksum
-            and not arch and not os and declared == signature and source_signature.decode() == hello.SIGNATURE,
+            and not arch and not os and contract.decode() == pins.CONTRACT
+            and declared == signature and source_signature.decode() == hello.SIGNATURE,
             "wrong authenticated policy source")
-    argv = (OPERATION, snapshot, json.loads((folder / "package.json").read_bytes())["name"],
-            implementation, contract.decode(), signature.decode(), *DEPS)
+    metadata = json.loads((folder / "package.json").read_bytes())
+    package_name = {"exporter": exporter.PROFILE, "admission": policy.PROFILE, "gate": GATE_PACKAGE}[role]
+    require(metadata["name"] == package_name and metadata["snapshot_id"] == snapshot,
+            "wrong authenticated policy snapshot")
+    argv = (OPERATION, snapshot, package_name, implementation, contract.decode(), signature.decode(), *DEPS)
     return {"role": role, "snapshot": snapshot, "source": package, "body_sha256": sha256(body).hexdigest(),
             "frame": frame, "frame_sha256": checksum, "argv": argv, "signature_text": source_signature.decode()}
 
 
-def route_body(rows):
-    body = GATE
-    for row in rows:
-        role = row["role"].upper()
-        args = ", ".join(f"&b{json.dumps(value)}[..]" for value in row["argv"])
-        body = (body.replace(f"@{role}_REQUEST@", args).replace(f"@{role}_SIZE@", str(32 + len(row["frame"])))
-                .replace(f"@{role}_SHA@", fields.literal(bytes.fromhex(row["frame_sha256"]))))
-    length = " + ".join(f"{256 ** index} * (input[pos + {index}] as Usize)" for index in range(4))
-    return body.replace("@LENGTH@", length)
+def trust_input(gate):
+    # This static descriptor deliberately lives outside the row it pins.
+    value = (gate["snapshot"].encode() + gate["argv"][3].encode()
+             + bytes.fromhex(gate["frame_sha256"]) + len(gate["frame"]).to_bytes(4, "little"))
+    literal = "".join(f"\\x{byte:02x}" for byte in value)
+    return f'const TRUSTED_ROUTE_GATE: &[u8] = b"{literal}";\n'.encode()
 
 
 def link(run, args, source, binary, opt, options=(), *, status=0):
@@ -115,17 +77,24 @@ def link(run, args, source, binary, opt, options=(), *, status=0):
                        *options, source, "-o", binary, exit_status=status)
 
 
-def gate_for(run, args, label, opt, capture, component, body):
+def warm_gate(run, args, level, opt, capture, component, body):
     extracted = own.exact_component(capture, b"fn lower_authenticated_source(", component["rust_sha256"])
-    setup = run.root / f"route-preparation-{label}.rs"
-    setup.write_bytes(own.REWRITER_WRAPPER + extracted + b"\n")
+    setup = write_input(run, f"warmup-{level}.rs", own.REWRITER_WRAPPER + extracted + b"\n")
     compiler = setup.with_suffix("")
     link(run, args, setup, compiler, opt)
-    generated = run.command(f"prepare-route-{label}", compiler, hello.SIGNATURE, stdin_path=body)
-    require(not generated.stderr and generated.stdout.startswith(hello.HEADER), "authored route gate failed regeneration")
+    emitted = run.command(f"warm-gate-{level}", compiler, hello.SIGNATURE, stdin_path=body)
+    require(not emitted.stderr and emitted.stdout.startswith(hello.HEADER), "authored route gate warmup failed")
+    elf = digest(compiler)
+    compiler.unlink()
+    return emitted.stdout, {"kind": "single_archived_rewriter_warmup", "compiler_elf_sha256": elf,
+                            "component": component, "body_sha256": digest(body),
+                            "rust_sha256": sha256(emitted.stdout).hexdigest(), "executable_removed": True}
+
+
+def gate_module(rust):
     return (b"\nmod front_end_policy_gate {\nuse super::{projector_append, projector_bytes};\n"
             b"pub(super) fn admit(input: &[u8]) -> Vec<u8> { lower_command_entry(input) }\n"
-            + generated.stdout + b"\n}\n")
+            + rust + b"\n}\n")
 
 
 def write_input(run, name, data):
@@ -157,6 +126,8 @@ def probe_policy(run, producer, label, row, alternate):
                          ("other-policy", alternate["frame"]), ("overflow", payload.ljust(16_385, b"\0"))):
         refuse(run, f"{name}-{key}-{label}", producer, argv, write_input(run, f"{name}-{key}-{label}.frame", content))
         refusal_names.append(key)
+    refuse(run, f"{name}-wrong-operation-{label}", producer, ("project-v24-unknown-policy", *argv[1:]), fixture)
+    refusal_names.append("wrong-operation")
     refuse(run, f"{name}-legacy-route-{label}", producer, (OLD_OPERATION, *argv[3:]), fixture)
     refusal_names.append("legacy-route")
     return result.stdout, refusal_names
@@ -232,8 +203,12 @@ def verify(args):
                    exporter.POLICY_IMPLEMENTATION, exporter.POLICY_FRAME),
         policy_row(root, "admission", "v24-row-policy-spg", policy.POLICY_SNAPSHOT,
                    policy.POLICY_IMPLEMENTATION, policy.POLICY_FRAME_SHA256),
+        policy_row(root, "gate", GATE_DIRECTORY, GATE_SNAPSHOT, GATE_IMPLEMENTATION, GATE_FRAME),
     )
-    gate_input = write_input(run, "authored-route.body", route_body(rows).encode())
+    gate_row = rows[-1]
+    gate_input = write_input(run, "canonical-gate.body", hello.split_frame(gate_row["frame"])[1])
+    trust = trust_input(gate_row)
+    write_input(run, "trusted-route-gate.rs", trust)
     host = (HERE / "v24_frontend_regeneration_io.rs").read_bytes()
     frozen = live["authenticated_source_rows"]["active-checker"]
     checked_frame = args.suite / "active-checker.frame"
@@ -244,7 +219,7 @@ def verify(args):
     for item in (checked_frame, second_frame):
         write_input(run, item.name, item.read_bytes())
 
-    stages, shared, shared_gate = {}, {}, None
+    stages, shared, warmups = {}, {}, {}
     for opt in (0, 3):
         level = f"O{opt}"
         sha_archive = args.suite / f"libmaintained_sha_{opt}.rlib"
@@ -260,14 +235,26 @@ def verify(args):
             require(sha256(capture).hexdigest() == producer["assembled_rust_sha256"] and capture.count(MAIN) == 1,
                     f"{label}: captured complete producer differs")
             component = producer["compiler_owned_inputs"]["lower_authenticated_source"]
-            gate = gate_for(run, args, label, opt, capture, component, gate_input)
-            shared_gate = gate if shared_gate is None else shared_gate
-            require(gate == shared_gate, f"{label}: preparation gate Rust differs")
+            if generation == 1:
+                gate, preparation = warm_gate(run, args, level, opt, capture, component, gate_input)
+                warmups[level] = preparation
+                gate_origin = {"kind": "warmup", "producer_elf_sha256": preparation["compiler_elf_sha256"]}
+            else:
+                previous_stage = stages[level][-1]
+                require(previous_stage["generation"] + 1 == generation, "expected the preceding measured generation")
+                previous_gate = run.root / f"{level}-pass{generation - 1}" / "route-gate-definition.rs"
+                gate = previous_gate.read_bytes()
+                gate_origin = {"kind": "measured_public_producer", "generation": previous_stage["generation"],
+                               "producer_elf_sha256": previous_stage["producer_elf_sha256"]}
+                require(sha256(gate).hexdigest() == previous_stage["emitted_gate_rust_sha256"],
+                        "gate link input differs from preceding producer output")
+            linked_gate = gate_module(gate)
             complete = capture.replace(MAIN, b"\nfn original_main() -> std::process::ExitCode {", 1)
-            source = write_input(run, f"producer-{label}.rs", complete + b"\n" + host + gate)
+            candidate = complete + b"\n" + trust + host
+            source = write_input(run, f"producer-{label}.rs", candidate + linked_gate)
             binary = source.with_suffix("")
             link(run, args, source, binary, opt, options)
-            missing = write_input(run, f"omit-route-{label}.rs", complete + b"\n" + host)
+            missing = write_input(run, f"omit-route-{label}.rs", candidate)
             absent = missing.with_suffix("")
             control = link(run, args, missing, absent, opt, options, status=1)
             require(b"front_end_policy_gate" in control.stderr and not absent.exists(), "route gate omission did not fail")
@@ -276,31 +263,47 @@ def verify(args):
             require(not previous.stderr and sha256(previous.stdout).hexdigest()
                     == producer["outputs"]["active-checker"]["rust_sha256"], "existing producer route drifted")
             emitted, refusals = {}, {}
-            for row, alternate in (rows, rows[::-1]):
+            for index, row in enumerate(rows):
                 role = row["role"]
+                alternate = rows[(index + 1) % len(rows)]
                 emitted[role], refusals[role] = probe_policy(run, binary, label, row, alternate)
                 require(emitted[role] == shared.setdefault(role, emitted[role]), f"{role}: regenerated Rust differs")
             require(sha256(emitted["exporter"]).hexdigest() == EXPORTER_RUST
                     and sha256(policy.MODULE + emitted["admission"] + b"\n}\n").hexdigest() == ADMISSION_MODULE,
                     "complete regenerated module differs from the prior runtime proof")
+            require(emitted["gate"] == gate, f"{label}: recursive gate Rust differs from linked input")
             linked = runtime(run, args, opt, label, bundle, files, emitted)
+            output = run.root / label
+            trust_refused = generation == 2
+            if trust_refused:
+                altered = trust_input({**gate_row, "frame_sha256": "00" * 32})
+                invalid = write_input(run, f"wrong-trust-{label}.rs", complete + b"\n" + altered + host + linked_gate)
+                invalid_producer = invalid.with_suffix("")
+                link(run, args, invalid, invalid_producer, opt, options)
+                refuse(run, f"wrong-trust-gate-{label}", invalid_producer, gate_row["argv"],
+                       run.root / f"gate-{label}.frame")
+            (output / "route-gate-definition.rs").write_bytes(emitted["gate"])
+            (output / "front-end-policy-gate.rs").write_bytes(gate_module(emitted["gate"]))
             stages[level].append({"generation": generation, "full_capture_rust_sha256": digest(capture_path),
                                   "full_extended_producer_sha256": digest(source), "producer_elf_sha256": digest(binary),
                                   "compiler_owned_rewriter": component, "sha_archive_sha256": digest(sha_archive),
+                                  "input_gate_origin": gate_origin, "linked_gate_rust_sha256": sha256(gate).hexdigest(),
+                                  "emitted_gate_rust_sha256": sha256(emitted["gate"]).hexdigest(),
                                   "old_public_checker_matched": True, "route_gate_omission_refused": True,
+                                  "wrong_gate_trust_refused": trust_refused,
                                   "refusals": refusals, "linked": linked})
         require([step["generation"] for step in stages[level]] == [1, 2], "expected both measured producer captures")
 
     receipt = {"kind": "adr016-v24-front-end-regeneration", "v24_data_source": pins.SOURCE,
                "policy_rows": [{name: value for name, value in row.items() if name != "frame"} for row in rows],
-               "preparation_gate": {"origin": "archived measured LLMLang rewriter",
-                                    "body_sha256": digest(gate_input), "rust_sha256": sha256(shared_gate).hexdigest()},
+               "gate_warmups": warmups, "gate_source_body_sha256": digest(gate_input),
+               "trusted_gate_data_sha256": sha256(trust).hexdigest(),
                "route_io_sha256": sha256(host).hexdigest(), "suite_receipt_sha256": digest(args.suite_receipt),
                "live_receipt_sha256": digest(args.live_receipt), "runtime_host_sha256": digest(args.crypto),
                "runtime_adapters": {path: digest(HERE / path) for path in ("v24_spg_export_io.rs", "v24_row_policy_io.rs")},
                "stages": stages, "commands": run.commands}
     (run.root / "v24-front-end-regeneration.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    print("Both exact policy rows regenerated and linked from both complete measured producers at O0 and O3")
+    print("The route gate and both front-end policies regenerated through both measured passes at O0 and O3")
     return 0
 
 
