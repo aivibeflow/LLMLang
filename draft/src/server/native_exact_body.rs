@@ -499,7 +499,7 @@ pub(super) fn lower_hosted_entry(
         if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
             return Err(validation("unsupported private argument count branch"));
         }
-        let condition = hosted_argument_count(&choice.cond, &arg)?;
+        let condition = hosted_argument_condition(&choice.cond, &arg)?;
         let different = hosted_exit_literal(&choice.then_branch)?;
         let same = hosted_exit_literal(&otherwise.block)?;
         return Ok(parse_quote!({ if #condition { #different } else { #same } }));
@@ -509,26 +509,39 @@ pub(super) fn lower_hosted_entry(
 }
 
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
-fn hosted_argument_count(condition: &Expr, arg: &Ident) -> Result<Expr> {
-    let unsupported = || validation("private argument count requires slice::len on the LaunchArgs parameter compared to an unsuffixed Usize literal");
-    let Expr::Binary(compare) = condition else { return Err(unsupported()) };
-    let (Expr::Call(call), Expr::Lit(count)) = (&*compare.left, &*compare.right)
-    else { return Err(unsupported()) };
-    let Expr::Path(function) = call.func.as_ref() else { return Err(unsupported()) };
-    if !compare.attrs.is_empty() || !matches!(compare.op, syn::BinOp::Ne(_))
-        || !call.attrs.is_empty() || function.qself.is_some() || !function.attrs.is_empty()
+fn hosted_usize(source: &Expr) -> Option<usize> {
+    let Expr::Lit(lit) = source else { return None };
+    let syn::Lit::Int(value) = &lit.lit else { return None };
+    if !lit.attrs.is_empty() || !value.suffix().is_empty() {
+        return None;
+    }
+    value.base10_parse().ok()
+}
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+fn hosted_slice_operand(source: &Expr) -> Option<&Expr> {
+    let Expr::Call(call) = source else { return None };
+    let Expr::Path(function) = call.func.as_ref() else { return None };
+    if !call.attrs.is_empty() || function.qself.is_some() || !function.attrs.is_empty()
         || function.path.leading_colon.is_some()
         || !function.path.segments.iter().all(|segment| segment.arguments.is_empty())
-        || native::call_spelling(&function.path) != native::SLICE_LEN
-        || call.args.len() != 1
-        || !matches!(&call.args[0], Expr::Path(value) if value.qself.is_none()
-                     && value.attrs.is_empty() && value.path.is_ident(arg))
-        || !count.attrs.is_empty()
+        || native::call_spelling(&function.path) != native::SLICE_LEN || call.args.len() != 1
     {
-        return Err(unsupported());
+        return None;
     }
-    let syn::Lit::Int(count) = &count.lit else { return Err(unsupported()) };
-    if !count.suffix().is_empty() || count.base10_parse::<usize>().is_err() {
+    call.args.first()
+}
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+fn hosted_argument_condition(condition: &Expr, arg: &Ident) -> Result<Expr> {
+    let unsupported = || validation("private argument count requires slice::len on the LaunchArgs parameter compared to an unsuffixed Usize literal");
+    let Expr::Binary(compare) = condition else { return Err(unsupported()) };
+    if compare.attrs.is_empty() && matches!(compare.op, syn::BinOp::And(_)) {
+        return hosted_guarded_argument(compare, arg);
+    }
+    let Some(sequence) = hosted_slice_operand(&compare.left) else { return Err(unsupported()) };
+    let Some(count) = hosted_usize(&compare.right) else { return Err(unsupported()) };
+    if !compare.attrs.is_empty() || !matches!(compare.op, syn::BinOp::Ne(_)) || !hosted_argument_is(sequence, arg) {
         return Err(unsupported());
     }
     // ADR-045: borrow the whole sequence once and count elements without decoding bytes.
@@ -536,14 +549,54 @@ fn hosted_argument_count(condition: &Expr, arg: &Ident) -> Result<Expr> {
 }
 
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+fn hosted_argument_is(source: &Expr, arg: &Ident) -> bool {
+    matches!(source, Expr::Path(value) if value.qself.is_none() && value.attrs.is_empty()
+             && value.path.is_ident(arg))
+}
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+fn hosted_guarded_argument(compare: &syn::ExprBinary, arg: &Ident) -> Result<Expr> {
+    let unsupported = || validation("private indexed argument requires a leading exact argument-count guard");
+    let (Expr::Binary(guard), Expr::Binary(check)) = (&*compare.left, &*compare.right)
+    else { return Err(unsupported()) };
+    if !guard.attrs.is_empty() || !check.attrs.is_empty()
+        || !matches!(guard.op, syn::BinOp::Eq(_)) || !matches!(check.op, syn::BinOp::Eq(_))
+        || !hosted_slice_operand(&guard.left).is_some_and(|sequence| hosted_argument_is(sequence, arg))
+    {
+        return Err(unsupported());
+    }
+    let Some(count) = hosted_usize(&guard.right) else { return Err(unsupported()) };
+    let operand = hosted_slice_operand(&check.left);
+    let indexed = operand.unwrap_or(&check.left);
+    let Expr::Index(indexed) = indexed else { return Err(unsupported()) };
+    let Some(index) = hosted_usize(&indexed.index) else { return Err(unsupported()) };
+    if !indexed.attrs.is_empty() || !hosted_argument_is(&indexed.expr, arg) || index >= count {
+        return Err(validation("private argument index must be within the guarded count"));
+    }
+    let right = &check.right;
+    let checked: Expr = if operand.is_some() {
+        let Some(length) = hosted_usize(right) else { return Err(unsupported()) };
+        parse_quote!(<[_]>::len(&(#arg[#index])[..]) == #length)
+    } else if matches!(&**right, Expr::Lit(lit) if lit.attrs.is_empty() && matches!(lit.lit, syn::Lit::ByteStr(_))) {
+        parse_quote!(#arg[#index] == #right)
+    } else {
+        return Err(validation("private argument comparison requires literal bytes"));
+    };
+    // Rust's short circuit keeps the checked index behind this exact per-entry guard.
+    Ok(parse_quote!(<[_]>::len(&(#arg)[..]) == #count && #checked))
+}
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 fn hosted_exit_literal(block: &Block) -> Result<&syn::LitInt> {
     let [Stmt::Expr(Expr::Lit(literal), None)] = block.stmts.as_slice() else {
         return Err(validation("private hosted main requires a literal exit status"));
     };
-    if !literal.attrs.is_empty() || literal_kind(&literal.lit)? != "I32" {
+    let syn::Lit::Int(value) = &literal.lit else {
+        return Err(validation("private hosted main requires an I32 exit status literal"));
+    };
+    if !literal.attrs.is_empty() || (!value.suffix().is_empty() && literal_kind(&literal.lit)? != "I32") {
         return Err(validation("private hosted main requires an I32 exit status literal"));
     }
-    let syn::Lit::Int(value) = &literal.lit else { unreachable!("checked I32 literal") };
     // This fixture only covers statuses preserved directly by the existing Linux adapter.
     value.base10_parse::<u8>().map_err(|_| validation("private hosted main status must be in 0..=255"))?;
     Ok(value)
