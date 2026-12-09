@@ -1,23 +1,10 @@
 //! Check one already admitted, terminal direct-acquisition match.
 
 use super::{AcquisitionOutcome, AdmittedAcquisition, Checker};
-use crate::{hash, native::{Target, LINUX_X86_64}, obligations::ResolvedCall, validation, Result};
+use crate::{hash, native::LINUX_X86_64, obligations::ResolvedCall, validation, Result};
 use serde::Serialize;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-pub(crate) struct CleanupExit {
-    pub caller: String,
-    pub owner_package: String,
-    pub owner_binding: String,
-    pub record: String,
-    pub target: Target<'static>,
-    pub acquisition: ResolvedCall,
-    pub disposal: ResolvedCall,
-    pub disposal_provided_contract: String,
-    pub release: ResolvedCall,
-    pub release_provided_contract: String,
-    pub release_syscall_contract: String,
-}
+pub(crate) use crate::native::cleanup_edge::CleanupExit;
 
 #[derive(Clone, Copy, Serialize)]
 pub(crate) enum ExitArm {

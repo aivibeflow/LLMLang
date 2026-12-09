@@ -1,14 +1,20 @@
-//! Witness one bounded explicit drop in an already lowered native body.
+//! Lower one bounded explicit drop in a native body and witness the emitted form.
 
 use crate::native_resource::DirectAcquisitionExit;
 use quote::{quote, ToTokens};
-use syn::{parse_quote, Block, Expr, ExprReturn, File, Ident, Item, Pat, Path, Stmt, Type};
+use syn::{parse_quote, Block, Expr, ExprReturn, Ident, Pat, Path, Stmt};
+#[cfg(test)]
+use syn::{File, Item, Type};
 
 pub(super) struct Witness {
     pub body: Block,
+    #[cfg(test)]
     pub success_owner: String,
+    #[cfg(test)]
+    pub was_emitted: bool,
 }
 
+#[cfg(test)]
 pub(super) fn witness(
     emitted: &File,
     caller: &Ident,
@@ -53,7 +59,15 @@ pub(super) fn witness(
         return None;
     }
 
-    let mut body = caller_body?.clone();
+    rewrite_body(caller_body?, record, exit)
+}
+
+pub(super) fn rewrite_body(
+    body: &Block,
+    record: &Ident,
+    exit: &DirectAcquisitionExit<'_>,
+) -> Option<Witness> {
+    let mut body = body.clone();
     let [Stmt::Expr(Expr::Match(matched), _)] = body.stmts.as_mut_slice() else { return None };
     if !matched.attrs.is_empty() {
         return None;
@@ -70,13 +84,11 @@ pub(super) fn witness(
     let Pat::TupleStruct(pattern) = &success.pat else { return None };
     let Some(Pat::Ident(binding)) = pattern.elems.first() else { return None };
     let owner = &binding.ident;
-    let emitted_return = terminal_return(&success.body)?;
     if !success.attrs.is_empty() || !failure.attrs.is_empty()
         || success.guard.is_some() || failure.guard.is_some()
         || tokens(&success.pat) != quote!(Ok(#owner)).to_string()
         || owner != exit.owner
         || tokens(&failure.pat) != quote!(Err(_)).to_string()
-        || tokens(emitted_return) != tokens(exit.success_exit)
         || tokens(terminal_return(&failure.body)?) != tokens(exit.failure_exit)
     {
         return None;
@@ -88,14 +100,26 @@ pub(super) fn witness(
     if owner.to_string().trim_start_matches("r#") == "__llmlang_exit_result" {
         result = parse_quote!(__llmlang_exit_value);
     }
-    let value = emitted_return.expr.as_deref().cloned().unwrap_or_else(|| parse_quote!(()));
-    success.body = Box::new(parse_quote!({
+    let value = exit.success_exit.expr.as_deref().cloned().unwrap_or_else(|| parse_quote!(()));
+    let replacement: Expr = parse_quote!({
         let #result = #value;
         ::core::mem::drop(#owner);
         return #result;
-    }));
+    });
+    let was_emitted = tokens(&success.body) == tokens(&replacement);
+    if !was_emitted && tokens(terminal_return(&success.body)?) != tokens(exit.success_exit) {
+        return None;
+    }
+    #[cfg(test)]
     let success_owner = owner.to_string();
-    Some(Witness { body, success_owner })
+    success.body = Box::new(replacement);
+    Some(Witness {
+        body,
+        #[cfg(test)]
+        success_owner,
+        #[cfg(test)]
+        was_emitted,
+    })
 }
 
 fn terminal_return(expr: &Expr) -> Option<&ExprReturn> {
@@ -158,6 +182,11 @@ mod tests {
         });
         let lowered = witness_example(&owner, body, parse_quote!({ dispose(self); })).unwrap();
         assert_eq!(lowered.success_owner, owner.to_string());
+        assert!(!lowered.was_emitted);
+        let witnessed = witness_example(&owner, lowered.body.clone(),
+            parse_quote!({ dispose(self); })).unwrap();
+        assert!(witnessed.was_emitted);
+        assert_eq!(tokens(&witnessed.body), tokens(&lowered.body));
         assert_eq!(tokens(&lowered.body), quote!({
             match #record::__llmlang_resource_acquire(0u8, raw()) {
                 Ok(#owner) => {

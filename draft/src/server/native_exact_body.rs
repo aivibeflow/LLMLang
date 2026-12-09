@@ -11,7 +11,7 @@ use quote::{format_ident, quote};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
-use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Member, Pat, Stmt, UnOp};
+use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Ident, Member, Pat, Stmt, UnOp};
 
 #[derive(Clone)]
 struct Record<'a> {
@@ -474,25 +474,80 @@ pub(super) struct PrivateObserver {
     input: String,
     read: Vec<String>,
     expression: Expr,
+    forwarded: Option<ResolvedCall>,
 }
 
-/// A private observer can only project one scalar from its sole owned state value.
-pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Value, block: &Block)
-    -> Result<Option<PrivateObserver>>
+fn observer_signature<'a, 'g>(graph: &'g Graph, signature: &'a Value)
+    -> Option<(&'a str, &'a str, &'a str, &'g ExactLayout)>
 {
-    let Some([parameter]) = signature["parameters"].as_array().map(Vec::as_slice) else { return Ok(None) };
-    let Some(input) = parameter["type"]["type_hash"].as_str() else { return Ok(None) };
-    let Some((root, layout)) = graph.exact_structure_type(input) else { return Ok(None) };
+    let [parameter] = signature["parameters"].as_array()?.as_slice() else { return None };
+    let input = parameter["type"]["type_hash"].as_str()?;
+    let (root, layout) = graph.exact_structure_type(input)?;
     if root.contract_hash.is_none() || signature["safety"] == "unsafe"
         || signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some()
     {
+        return None;
+    }
+    Some((input, parameter["name"].as_str()?, signature["result"].as_str()?, layout))
+}
+
+fn pinned_private_observer(
+    package: &Package, call: &syn::ExprCall, argument: &Ident,
+) -> Result<Option<(ResolvedCall, Value, Block)>> {
+    let Expr::Path(function) = call.func.as_ref() else { return Ok(None) };
+    if !call.attrs.is_empty() || function.qself.is_some() || !function.attrs.is_empty()
+        || !function.path.is_ident("call") || call.args.len() != 3
+        || !matches!(&call.args[2], Expr::Path(value) if value.qself.is_none() && value.attrs.is_empty()
+                     && value.path.is_ident(argument))
+    {
         return Ok(None);
     }
-    let [Stmt::Expr(source @ Expr::Field(_), None)] = block.stmts.as_slice() else { return Ok(None) };
-    let name = parameter["name"].as_str().expect("canonical parameter");
-    let Some(kind) = signature["result"].as_str() else { return Ok(None) };
-    let Some(projection) = exact_scalar_projection(graph, package, layout, name, kind, source)? else { return Ok(None) };
-    Ok(Some(PrivateObserver { input: input.into(), read: projection.path, expression: projection.expression }))
+    let pin = native::direct_pin(call)?;
+    let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
+    if callee["provided_contract_hash"] != pin.required_contract_hash || llmlang_spg::is_c_import(callee)
+        || llmlang_spg::target_scope(callee).map_err(validation)? != native::LINUX_X86_64
+        || !package.tables["contracts"].get(&pin.required_contract_hash)
+            .is_some_and(|row| row["contract_kind"] == "function")
+        || package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == pin.required_contract_hash)
+        || package.tables["bindings"].values().any(|row| row["impl_hash"] == pin.callee_impl_hash)
+    {
+        return Ok(None);
+    }
+    let signature = package.function_signature(callee).map_err(validation)?.typed;
+    let Some(body) = callee["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
+    else { return Ok(None) };
+    Ok(Some((pin, signature, body)))
+}
+
+/// Admit a scalar projection or one exact tail forward of the same owned record.
+pub(super) fn private_observer(graph: &Graph, package: &Package, signature: &Value, block: &Block)
+    -> Result<Option<PrivateObserver>>
+{
+    let Some((input, name, kind, layout)) = observer_signature(graph, signature) else { return Ok(None) };
+    let (read, expression, forwarded) = match block.stmts.as_slice() {
+        [Stmt::Expr(source @ Expr::Field(_), None)] => {
+            let Some(projection) = exact_scalar_projection(graph, package, layout, name, kind, source)?
+            else { return Ok(None) };
+            (projection.path, projection.expression, None)
+        }
+        [Stmt::Expr(Expr::Call(call), None)] => {
+            let argument = native_record::field_ident(name)?;
+            let Some((pin, callee, body)) = pinned_private_observer(package, call, &argument)?
+            else { return Ok(None) };
+            let Some((_, leaf_name, leaf_kind, _)) = observer_signature(graph, &callee) else { return Ok(None) };
+            if callee["parameters"][0]["type"] != signature["parameters"][0]["type"] || leaf_kind != kind {
+                return Ok(None);
+            }
+            // The leaf must be a direct projection. No recursion, intervening effects, or aliases.
+            let [Stmt::Expr(source @ Expr::Field(_), None)] = body.stmts.as_slice() else { return Ok(None) };
+            let Some(projection) = exact_scalar_projection(graph, package, layout, leaf_name, kind, source)?
+            else { return Ok(None) };
+            let symbol = native::source_symbol(&pin.callee_impl_hash);
+            (projection.path, parse_quote!(#symbol(#argument)), Some(pin))
+        }
+        _ => return Ok(None),
+    };
+    Ok(Some(PrivateObserver { input: input.into(), read, expression, forwarded }))
 }
 
 struct ExactScalarProjection {
@@ -640,31 +695,17 @@ pub(super) fn closed_observation(graph: &Graph, package: &Package, signature: &V
         _ => return Ok(None),
     };
     let (Pat::Ident(binding), Some(init)) = (&local.pat, &local.init) else { return Ok(None) };
-    let (Expr::Struct(source), Expr::Path(function)) = (init.expr.as_ref(), call.func.as_ref()) else { return Ok(None) };
+    let Expr::Struct(source) = init.expr.as_ref() else { return Ok(None) };
     if !local.attrs.is_empty() || !binding.attrs.is_empty() || binding.by_ref.is_some()
         || binding.mutability.is_some() != staged.is_some() || binding.subpat.is_some() || init.diverge.is_some()
-        || !call.attrs.is_empty() || function.qself.is_some() || !function.attrs.is_empty()
-        || !function.path.is_ident("call") || call.args.len() != 3
-        || !matches!(&call.args[2], Expr::Path(value) if value.qself.is_none() && value.attrs.is_empty()
-                     && value.path.is_ident(&binding.ident))
     {
         return Ok(None);
     }
-    let pin = native::direct_pin(call)?;
-    let Some(callee) = package.tables["functions"].get(&pin.callee_impl_hash) else { return Ok(None) };
-    if callee["provided_contract_hash"] != pin.required_contract_hash || llmlang_spg::is_c_import(callee)
-        || package.tables["contracts"][&pin.required_contract_hash]["contract_kind"] != "function"
-        || package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == pin.required_contract_hash)
-        || package.tables["bindings"].values().any(|row| row["impl_hash"] == pin.callee_impl_hash)
-    {
-        return Ok(None);
-    }
-    let callee_signature = package.function_signature(callee).map_err(validation)?.typed;
+    let Some((pin, callee_signature, callee_body)) = pinned_private_observer(package, call, &binding.ident)?
+    else { return Ok(None) };
     if callee_signature["result"] != signature["result"] {
         return Ok(None);
     }
-    let Some(callee_body) = callee["canonical_body"].as_str().and_then(|source| syn::parse_str(source).ok())
-    else { return Ok(None) };
     let Some(observer) = private_observer(graph, package, &callee_signature, &callee_body)? else { return Ok(None) };
     let Some(mut construction) = super::state_verification::exact_literal_construction(graph, package, &observer.input, source)?
     else { return Ok(None) };
@@ -700,7 +741,7 @@ pub(super) fn lower(
     let mut block: Block = syn::parse_str(source).map_err(validation)?;
     if let Some(observer) = private_observer(graph, package, signature, &block)? {
         let expression = observer.expression;
-        return Ok((parse_quote!({ #expression }), BTreeSet::new()));
+        return Ok((parse_quote!({ #expression }), observer.forwarded.into_iter().collect()));
     }
     if let Some(observation) = closed_observation(graph, package, signature, &block)? {
         return Ok((observation.body, BTreeSet::from([observation.call])));
