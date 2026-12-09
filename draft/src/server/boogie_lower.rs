@@ -3,7 +3,7 @@
 use super::{scalar_backend::integer_type, Result, ServerError};
 use num_bigint::BigInt;
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
 
 const SUPPORT: &str = r#"function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }
 function {:inline} quotient(a: int, b: int): int {
@@ -178,6 +178,12 @@ fn collect_errors(body: &[Value], errors: &mut BTreeSet<String>) -> Result<()> {
 }
 
 pub(super) fn error_tags(functions: &Map<String, Value>, contracts: &Value) -> Result<ErrorTags> {
+    error_tags_with_public_declarations(functions, contracts, &[])
+}
+
+fn error_tags_with_public_declarations(
+    functions: &Map<String, Value>, contracts: &Value, public_declarations: &[PublicDeclaration<'_>],
+) -> Result<ErrorTags> {
     let mut names =
         BTreeSet::<String>::from(["ArithmeticOverflow".into(), "DivisionByZero".into()]);
     for (name, function) in functions {
@@ -189,6 +195,9 @@ pub(super) fn error_tags(functions: &Map<String, Value>, contracts: &Value) -> R
                     .cloned(),
             );
         }
+    }
+    for declaration in public_declarations {
+        names.extend(object(&declaration.public["errors"])?.keys().cloned());
     }
     Ok(names
         .into_iter()
@@ -492,6 +501,73 @@ pub(super) struct Chunk {
     required: String,
 }
 
+// A conditional premise used only by the Boogie emitter. It cannot create a
+// body or a refinement check, and it carries no provider admission evidence.
+struct PublicDeclaration<'a> {
+    interface_hash: &'a str,
+    required_contract_hash: &'a str,
+    params: &'a Value,
+    result: &'a Value,
+    public: &'a Value,
+}
+
+impl PublicDeclaration<'_> {
+    fn identity(&self, manifest: &Value) -> Result<String> {
+        super::hash(&(
+            "llmlang-boogie-public-declaration/v1",
+            &manifest["language_version"], &manifest["language_component_registry_digest"],
+            self.interface_hash, self.required_contract_hash, self.params, self.result,
+        ))
+    }
+}
+
+struct ProcedureSignature {
+    arguments: Vec<String>,
+    signature: String,
+    ranges: String,
+    result_type: &'static str,
+    result_range: String,
+}
+
+impl ProcedureSignature {
+    fn new(parameters: &[Value], result_kind: &str) -> Result<Self> {
+        let mut arguments = Vec::new();
+        let mut signature = Vec::new();
+        let mut ranges = Vec::new();
+        for (index, pair) in parameters.iter().enumerate() {
+            let [_, kind] = list(pair)? else {
+                return Err(unsupported("invalid scalar parameter"));
+            };
+            let kind = text(kind)?;
+            let argument = format!("arg_{index}");
+            signature.push(format!("{argument}: {}", bpl_type(kind)));
+            if kind != "bool" {
+                ranges.push(bounded(&argument, kind)?);
+            }
+            arguments.push(argument);
+        }
+        let result_type = bpl_type(result_kind);
+        let result_range = if result_type == "int" {
+            bounded("result_value", result_kind)?
+        } else {
+            "true".into()
+        };
+        Ok(Self {
+            arguments, signature: signature.join(", "), ranges: conjunction(&ranges),
+            result_type, result_range,
+        })
+    }
+
+    fn required(&self, alias: &str, public: &Value, errors: &ErrorTags) -> Result<String> {
+        let Self { arguments, signature, ranges, result_type, result_range } = self;
+        let pre = precondition(public, arguments)?;
+        let post = outcome(public, arguments, errors)?;
+        Ok(format!(
+            "procedure required_body_{alias}({signature}) returns (result_value: {result_type}, result_error: int);\n  requires {ranges};\n  requires {pre};\n  ensures {result_range};\n  ensures {post};",
+        ))
+    }
+}
+
 fn lower_function(
     name: &str, function: &Value, functions: &Map<String, Value>,
     contracts: &Value, errors: &ErrorTags,
@@ -508,47 +584,24 @@ fn lower_function(
         )));
     }
     let parameters = list(&function["params"])?;
-    let mut arguments = Vec::new();
-    let mut signature = Vec::new();
-    let mut ranges = Vec::new();
+    let shape = ProcedureSignature::new(parameters, text(&function["result"])?)?;
+    let ProcedureSignature { arguments, signature, ranges, result_type, result_range } = &shape;
     let mut names_in_body = Bindings::new();
     let mut defaults = Map::new();
-    for (index, pair) in parameters.iter().enumerate() {
+    for (pair, argument) in parameters.iter().zip(arguments) {
         let [parameter, kind] = list(pair)? else {
             return Err(unsupported("invalid scalar parameter"));
         };
         let parameter = text(parameter)?.to_owned();
         let kind = text(kind)?;
-        let argument = format!("arg_{index}");
-        signature.push(format!("{argument}: {}", bpl_type(kind)));
-        if integer_type(kind).is_some() {
-            ranges.push(bounded(&argument, kind)?);
-        }
         names_in_body.insert(parameter.clone(), (argument.clone(), kind.into()));
-        defaults.insert(
-            parameter,
-            if kind == "bool" {
-                json!(false)
-            } else {
-                json!(0)
-            },
-        );
-        arguments.push(argument);
+        defaults.insert(parameter, if kind == "bool" { json!(false) } else { json!(0) });
     }
-    let signature = signature.join(", ");
-    let ranges = conjunction(&ranges);
-    let result_kind = text(&function["result"])?;
-    let result_type = bpl_type(result_kind);
-    let result_range = if result_type == "int" {
-        bounded("result_value", result_kind)?
-    } else {
-        "true".into()
-    };
-    let default = if result_type == "int" { "0" } else { "false" };
-    let pre_provided = precondition(provided, &arguments)?;
-    let pre_public = precondition(public, &arguments)?;
-    let post_provided = outcome(provided, &arguments, errors)?;
-    let post_public = outcome(public, &arguments, errors)?;
+    let default = if *result_type == "int" { "0" } else { "false" };
+    let pre_provided = precondition(provided, arguments)?;
+    let pre_public = precondition(public, arguments)?;
+    let post_provided = outcome(provided, arguments, errors)?;
+    let post_public = outcome(public, arguments, errors)?;
 
     let mut emitter = Procedure {
         functions,
@@ -575,9 +628,7 @@ fn lower_function(
     body.push("}".into());
     declarations.push(body.join("\n"));
 
-    let required = format!(
-        "procedure required_{body_name}({signature}) returns (result_value: {result_type}, result_error: int);\n  requires {ranges};\n  requires {pre_public};\n  ensures {result_range};\n  ensures {post_public};",
-    );
+    let required = shape.required(name, public, errors)?;
     declarations.push(required.clone());
 
     declarations.push(format!(
@@ -618,9 +669,36 @@ pub(super) fn lower(
     manifest: &Value,
     cache: &super::proof_derivations::Derivations<Chunk>,
 ) -> Result<Value> {
+    lower_with_public_declarations(program, contracts, manifest, cache, &[])
+}
+
+fn lower_with_public_declarations(
+    program: &Value, contracts: &Value, manifest: &Value,
+    cache: &super::proof_derivations::Derivations<Chunk>,
+    public_declarations: &[PublicDeclaration<'_>],
+) -> Result<Value> {
     let functions = object(&program["functions"])?;
-    let errors = error_tags(functions, contracts)?;
+    let errors = error_tags_with_public_declarations(functions, contracts, public_declarations)?;
     let mut declarations = vec![SUPPORT.to_owned()];
+    let mut calls = Cow::Borrowed(functions);
+    let mut call_contracts = Cow::Borrowed(contracts);
+    let mut required_declarations = BTreeMap::new();
+    for public in public_declarations {
+        let identity = public.identity(manifest)?;
+        let alias = format!("interface_{identity}");
+        if calls.contains_key(&alias) || !call_contracts[&alias].is_null() {
+            return Err(unsupported("duplicate scalar public declaration"));
+        }
+        let shape = ProcedureSignature::new(list(public.params)?, text(public.result)?)?;
+        let required = shape.required(&alias, public.public, &errors)?;
+        declarations.push(required.clone());
+        required_declarations.insert(alias.clone(), required);
+        calls.to_mut().insert(alias.clone(), json!({
+            "impl_hash": identity, "params": public.params, "result": public.result,
+        }));
+        call_contracts.to_mut()[&alias] = json!({"public": {"ir": public.public}});
+    }
+
     let mut checks = Vec::new();
     let mut chunks = BTreeMap::new();
     let mut callees = BTreeMap::new();
@@ -628,9 +706,10 @@ pub(super) fn lower(
         let mut direct = BTreeSet::new();
         collect_callees(&function["body"], &mut direct);
         let premises = direct.iter().map(|callee| {
-            let target = &functions[callee];
-            (&target["impl_hash"], &target["params"], &target["result"], &contracts[callee]["public"])
-        }).collect::<Vec<_>>();
+            let target = calls.get(callee)
+                .ok_or_else(|| unsupported(format!("missing scalar call declaration for {callee}")))?;
+            Ok((&target["impl_hash"], &target["params"], &target["result"], &call_contracts[callee]["public"]))
+        }).collect::<Result<Vec<_>>>()?;
         // The shared encoding of error labels is an input to this emitter.
         // An edit that changes that encoding conservatively regenerates the chunks.
         let key = super::hash(&(
@@ -640,7 +719,7 @@ pub(super) fn lower(
         ))?;
         let chunk = cache.get_or_generate(key, || {
             super::run_timing::measure("generator", "Boogie function obligations", || {
-                lower_function(name, function, functions, contracts, &errors)
+                lower_function(name, function, &calls, &call_contracts, &errors)
             })
         })?;
         checks.push(chunk.check.clone());
@@ -653,7 +732,9 @@ pub(super) fn lower(
         let name = text(&check["function"])?;
         let required = callees[name]
             .iter()
-            .map(|callee| &chunks[callee.as_str()].required)
+            .map(|callee| {
+                required_declarations.get(callee).unwrap_or_else(|| &chunks[callee.as_str()].required)
+            })
             .collect::<Vec<_>>();
         proof_inputs.insert(
             name.into(),
@@ -672,4 +753,61 @@ pub(super) fn lower(
     }
     let source = declarations.join("\n\n") + "\n";
     Ok(json!({"source":source, "checks":checks, "proof_inputs":proof_inputs}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn public_declaration_is_a_caller_premise_without_provider_checks() {
+        let manifest = json!({
+            "language_version": "2.5.8.1.1", "language_component_registry_digest": "test-registry",
+        });
+        let params = json!([]);
+        let result = json!("i32");
+        let guarantee = json!({
+            "parameters": [], "requires": [],
+            "ensures": [{"op": ">=", "args": [
+                {"op": "variable", "name": "result", "type": "Int"},
+                {"op": "literal", "value": "0", "type": "Int"},
+            ]}],
+            "errors": {},
+        });
+        let declaration = PublicDeclaration {
+            interface_hash: "test-interface",
+            required_contract_hash: "test-public-contract",
+            params: &params,
+            result: &result,
+            public: &guarantee,
+        };
+        let identity = declaration.identity(&manifest).unwrap();
+        let alias = format!("interface_{identity}");
+        let program = json!({"functions": {"caller": {
+            "impl_hash": "caller-implementation", "provided_contract_hash": "caller-contract",
+            "params": params, "result": result, "body": [["return", ["call", alias, [], identity]]],
+        }}});
+        let contract = json!({"ir": guarantee, "hash": "caller-contract"});
+        let contracts = json!({"caller": {"provided": contract, "public": contract}});
+        let cache = Default::default();
+
+        assert!(lower(&program, &contracts, &manifest, &cache).is_err());
+        let prepared = lower_with_public_declarations(
+            &program, &contracts, &manifest, &cache, &[declaration],
+        ).unwrap();
+        let checks = prepared["checks"].as_array().unwrap();
+        assert_eq!(checks.len(), 1);
+        assert_eq!(checks[0]["impl_hash"], "caller-implementation");
+        let source = prepared["source"].as_str().unwrap();
+        assert_eq!(source.matches(&format!("procedure required_body_{alias}(")).count(), 1);
+        assert!(source.contains(&format!("call tmp_0, tmp_1 := required_body_{alias}();")));
+        assert!(!source.contains(&format!("procedure body_{alias}(")));
+        assert!(!source.contains(&format!("procedure refinement_{alias}(")));
+        let premises = prepared["proof_inputs"]["caller"].as_array().unwrap().last().unwrap();
+        let premises = premises.as_array().unwrap();
+        assert_eq!(premises.len(), 1);
+        let premise = premises[0].as_str().unwrap();
+        assert!(premise.contains(&format!("procedure required_body_{alias}(")));
+        assert!(premise.contains("result_value >= 0"));
+    }
 }

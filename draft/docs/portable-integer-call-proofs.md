@@ -19,6 +19,15 @@ refinement check for every real alias. A synthetic function with a placeholder
 body would therefore create an implementation proof with a false subject.
 The backend needs an explicit declaration-only case in its internal request.
 
+The emitter can now represent the declaration and record it in the caller's
+solver inputs without creating provider checks. Its production entry still
+supplies an empty declaration set. A checked MCP publication of Linux and
+Darwin providers writes verified body and refinement rows for both. Fresh
+import still reports unchecked, and the caller's current proof closure walks
+the stored authoring edges rather than validating every alternate selection.
+Enabling declarations requires that independent admission gate, including
+when the caller's solver query is served from cache.
+
 ## Proposed internal request
 
 - The [server planner](../src/server/lib.rs) should use the caller's pinned
