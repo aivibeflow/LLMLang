@@ -181,8 +181,15 @@ The following source slice checks the fixed zero-filled 256 element
 arrays, binds the local names and types, and emits a typed record for
 the five scalar state initializers. Their U32 ranges are preserved in
 the private probe. The records support Boolean constants and one
-decimal digit for the admitted numeric initializer forms. The
-validator's record loop remains in the existing fixture path.
+decimal digit for the admitted numeric initializer forms.
+
+The loop parser lowers the index/count guard, the selected
+offset match and byte read, and the four metadata displacements
+from the original source. The C11 renderer uses these operands
+within its checked five-byte record window. The private probe
+retains seven U32 spans for the guard, calls and displacements.
+The remainder starts at `trailing_zero` and still uses the existing
+typed rule and scope fixture.
 
 ## Scalar source lowering
 

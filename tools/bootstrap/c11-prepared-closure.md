@@ -18,19 +18,19 @@ every recorded edge executes.
 ## Current command
 
 The MCP fixture publishes a small `main() -> ExitStatus` thunk which
-selects prepared mode. The stdin implementation `4c0bd0f3…` reads bytes,
+selects prepared mode. The stdin implementation `c82336dd…` reads bytes,
 retries interrupted reads and emits the resulting text. Prepared dispatch
-`c4549d5b…` accepts one row for capacity or a guarded read, three for
+`ed127d62…` accepts one row for capacity or a guarded read, three for
 span, and five for the validator. Its canonical catalog snapshot is
 `44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81`.
 The lowering fixture snapshot is
-`c887e8bc6f49104d69b711ae35fb3c04dadf3095b3a86a2c7527f0d8f753ef0b`.
+`ab9f5539e274331ec5f7f6b168375d120f6f2fa5fcf73f79deebc4c453866dc4`.
 
 | Root | Lowering fixture rows | v24 rows | SPG reader rows |
 | --- | ---: | ---: | ---: |
-| Prepared dispatch | 38 | 9 | 1 |
+| Prepared dispatch | 40 | 9 | 1 |
 | Direct frame dispatch | 3 | 5 | 0 |
-| Stdin implementation, both branches | 41 | 9 | 1 |
+| Stdin implementation, both branches | 43 | 9 | 1 |
 
 Counts include the root and each reached definition once. Direct and
 prepared roots share code. The separately published `main` thunk and
@@ -74,7 +74,13 @@ qualified host operations are outside these columns.
   element kinds and mutable arrays and emit typed initializers for
   the two block positions, closer, exit flag and record index. The
   C11 renderer consumes those five values. The private source receipt
-  records their U32 ranges. The record loop remains separate.
+  records their U32 ranges.
+- The record loop entry now checks the index/count guard, the exact
+  offset match and guarded byte read, and the first three operand
+  reads plus the last-byte zero test. The typed displacements drive
+  the C11 instruction-byte assembly, with a checked five-byte record
+  window. The receipt identifies the loop guard, the two calls and
+  the four operands in the original source.
 - `affaf882…` verifies the selected eight-field envelope and carries the
   exact implementation, required contract, signature, unqualified
   platform fields and ordered dependency pins into the source checks.
@@ -110,7 +116,7 @@ behavior. Report these independently of the LLMLang call count. The
 test harness's current native artifact flags do not demonstrate a
 standalone post-seed C11 runtime.
 
-The next dependency is source-to-typed lowering of the validator's record loop.
+The next dependency is source-to-typed lowering from `trailing_zero` through the opcode rules, scope updates and index advance.
 The span now has a complete source-derived typed body for the precise
 admitted form. The validator still uses the fixture's pinned typed shape.
 The measured command also needs wider package and output transports
