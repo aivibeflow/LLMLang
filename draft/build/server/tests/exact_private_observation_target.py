@@ -517,9 +517,9 @@ def check_exact_two_parent_observation(executable, root):
     def at(parent, state="current"):
         return {**field("balance", state), "path": [parent, "balance"]}
 
-    def body(ids, reverse=False, overlap=False):
+    def body(ids, reverse=False, overlap=False, right_balance=5):
         left = "first.balance = 4i64;"
-        right = "second.balance = 5i64;"
+        right = f"second.balance = {right_balance}i64;"
         writes = f"{right} {left}" if reverse else f"{left} {right}"
         return f'''{{
             let mut value = record::{PACKAGE}::TwoParents {{
@@ -538,7 +538,10 @@ def check_exact_two_parent_observation(executable, root):
             {"op": "set_version", "version": "1", "expected_version": None}, plain,
             contract("parent_rules", "structure", [{"name": "self", "shape": {"fields": [
                 {"path": ["balance"], "type": "I64"},
-            ]}}], [rule("invariant", "write", binary("ge", field("balance"), ZERO))]),
+            ]}}], [
+                rule("invariant", "write", binary("ge", field("balance"), ZERO)),
+                rule("transition", "write", binary("ge", field("balance", "after"), field("balance", "before"))),
+            ]),
             contract("owner_rules", "structure", [{"name": "self", "shape": {"fields": [
                 {"path": [name, "balance"], "type": "I64"} for name in ("left", "right")
             ]}}], [
@@ -573,16 +576,19 @@ def check_exact_two_parent_observation(executable, root):
         midpoint = {"left.balance": 4, "right.balance": 3}
         final_state = {"left.balance": 4, "right.balance": 5}
         adjacent = {row["step"]: (row["before"], row["after"], row["writes"]) for row in transitions
-                    if row["check_boundary"] == "write"}
+                    if row["check_boundary"] == "write" and row["component_path"] == []}
         assert adjacent == {4: (before_state, midpoint, [["left", "balance"]]),
                             5: (midpoint, final_state, [["right", "balance"]])}, adjacent
         exit_check, = [row for row in transitions if row["check_boundary"] == "operation_exit"]
         assert (exit_check["before"], exit_check["after"]) == (before_state, final_state), exit_check
-        for step, parent in ((4, "left"), (5, "right")):
-            parent_check, = [row for row in checks if row["kind"] == "structure_mutation"
+        for step, parent, old_balance, new_balance in ((4, "left", 2, 4), (5, "right", 3, 5)):
+            parent_checks = [row for row in checks if row["kind"] == "structure_mutation"
                              and row["component_path"] == [parent] and row["step"] == step]
-            assert (parent_check["type_hash"], parent_check["layout_hash"]) == (
-                ids["parent_type"], ids["parent_layout"]), parent_check
+            assert {row["rule_kind"] for row in parent_checks} == {"invariant", "transition"}, parent_checks
+            for row in parent_checks:
+                assert (row["type_hash"], row["layout_hash"]) == (ids["parent_type"], ids["parent_layout"]), row
+            transition, = [row for row in parent_checks if row["rule_kind"] == "transition"]
+            assert (transition["before"], transition["after"]) == ({"balance": old_balance}, {"balance": new_balance}), transition
         observation, = [row for row in checks if row["check_boundary"] == "observation" and row["component_path"] == []]
         assert (observation["step"], observation["state"], observation["reads"]) == (
             6, final_state, [["right", "balance"]]), observation
@@ -609,6 +615,29 @@ def check_exact_two_parent_observation(executable, root):
         assert evidence["root_type_hash"] == ids["owner_type"] and evidence["writes"] == [["right", "balance"]], failure
         failed = client.call("commit_workspace", scope(reversed_edit), succeeds=False)
         assert failed["code"] == "VerificationFailed" and client.call("inspect_workspace", view) == before, failed
+        # The right parent alone refuses a decrease. Both enclosing transitions still hold.
+        parent = client.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
+        declined = client.call("apply_change_set", apply_request(parent["workspace_id"], parent["revision"], "right-decrease", [
+            {"op": "set_version", "version": "3", "expected_version": "1"}, plain,
+            *factory("right_decrease", body(ids, right_balance=2), "() -> I64"),
+        ]))
+        view = {"workspace_id": parent["workspace_id"]}
+        before = client.call("inspect_workspace", view)
+        report = client.call("verify_workspace", scope(declined))
+        failure, = report["failures"]
+        row = failure["evidence"]
+        assert failure["kind"] == "state-contract-on-mutation" and row["rule_kind"] == "transition", failure
+        assert row["implementation_hash"] == declined["identities"]["right_decrease"], row
+        assert (row["step"], row["component_path"], row["writes"]) == (5, ["right"], [["right", "balance"]]), row
+        assert (row["before"], row["after"]) == ({"balance": 3}, {"balance": 2}), row
+        assert (row["contract_hash"], row["type_hash"], row["layout_hash"], row["root_type_hash"]) == (
+            ids["parent_rules"], ids["parent_type"], ids["parent_layout"], ids["owner_type"]), row
+        enclosing = [check for check in report["report"]["report"]["state_construction_checks"]
+                     if check["implementation_hash"] == row["implementation_hash"] and check["component_path"] == []]
+        assert enclosing and all(check["status"] == "VERIFIED" for check in enclosing), enclosing
+        failed = client.call("commit_workspace", scope(declined), succeeds=False)
+        assert failed["code"] == "VerificationFailed" and failed["verification"]["failures"] == [failure], failed
+        assert client.call("inspect_workspace", view) == before and before["snapshot_id"] is None
         for level in (0, 3):
             built = client.call("build_package", {"snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64",
                                                   "artifact_kind": "c_shared", "optimize": level == 3})
