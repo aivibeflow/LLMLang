@@ -1,25 +1,28 @@
 """Compare the emitted v24 frame-span caller and both exact callees at O0/O3."""
 
+from itertools import product
 from pathlib import Path
 import sys
 import tempfile
 
 from bootstrap_c11_fixture import compile_and_compare
 from bootstrap_lowering_e2e import (
-    C11_EXPORT, LOWERING, LOWERING_SNAPSHOT, OFFSET, READ, SPAN_EMIT_EXPORT, SPAN_LOWER_EXPORT,
-    link_adapter, record,
+    BUNDLE_EMIT_EXPORT, C11_EXPORT, CAPACITY_EMIT_EXPORT, LOWERING, LOWERING_SNAPSHOT,
+    OFFSET, READ, SPAN_EMIT_EXPORT, SPAN_LOWER_EXPORT, VALIDATOR, link_adapter, record,
 )
 from bootstrap_scalar_call_projection_e2e import corrupt_hash, field_spans, observe
 from bootstrap_scalar_e2e import COMPILER, COMPILER_SNAPSHOT, PACKAGES, kernel
 from bootstrap_scalar_own_frame_loop_e2e import (
     check_rejections, emit, publish_exact_span, row_bytes,
 )
-from bootstrap_scalar_own_guard_e2e import project
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
+from bootstrap_spg_framing_e2e import bundled_fields_row, make_byte_observer
 from mcp_e2e import server, shutdown_suite_daemons
 
 
 SPAN = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274"
+CAPACITY = "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90"
+CAPACITY_CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_capacity_consumer.c"
 CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_span_consumer.c"
 
 RUST_CONSUMER = b"""
@@ -58,7 +61,7 @@ SPAN_TAPE = b"".join((
 ))
 
 
-def compare_span(work, level, c, rust):
+def compare_span(work, level, c, rust, label="pinned span"):
     cases = {
         (4 + 5 * count + delta, count)
         for count in range(1, 257) for delta in (-1, 0, 1)
@@ -75,7 +78,7 @@ def compare_span(work, level, c, rust):
         for length, count in ordered
     ).encode()
     digest = compile_and_compare(work, level, c, rust + RUST_CONSUMER, CONSUMER, data, wanted)
-    print(f"C11 pinned span O{level}: {len(cases)} cases, {digest}", flush=True)
+    print(f"C11 {label} O{level}: {len(cases)} cases, {digest}", flush=True)
 
 
 def check_call_failure(work, level, c, rust, pins):
@@ -110,6 +113,66 @@ bool bootstrap_read_i32(const uint8_t *input, size_t length, int32_t offset, int
             work, level, c_modules, b"".join(rust_modules) + RUST_CONSUMER,
             CONSUMER, b"9 1\n", expected,
         )
+
+
+def pack_rows(rows):
+    return b"".join(len(row).to_bytes(4, "little") + row for row in rows)
+
+
+def check_closed_bundle(work, level, bundle, selected, pins, rust):
+    caller, offset, byte = (selected[name] for name in ("span", "offset", "byte"))
+    request = pack_rows((caller, offset, byte))
+    output = kernel(bundle, request)
+    assert output == kernel(bundle, request)
+    for name in ("offset", "byte"):
+        symbol = "_".join(("llm", *pins[name][:2])).encode()
+        assert output.count(b"bool " + symbol + b"(") == 2  # declaration and definition
+        assert b"if (!" + symbol + b"(" in output
+
+    compare_span(work, level, output, rust, label="closed span")
+    # A validly framed callee with changed bytes cannot pass exact row admission.
+    offset_change = offset.replace(b"255_i32", b"254_i32", 1)
+    assert offset_change != offset and len(offset_change) == len(offset)
+    _, validator_row = bundled_fields_row(PACKAGES / COMPILER, VALIDATOR)
+    for refused in (
+        pack_rows((caller, byte, offset)),
+        pack_rows((caller, offset)),
+        pack_rows((caller, offset, byte, byte)),
+        pack_rows((caller, offset_change, byte)),
+        pack_rows((validator_row, offset, byte)),
+        request[:-1],
+    ):
+        kernel(bundle, refused, status=1)
+    return output
+
+
+def check_capacity(work, level, capacity, compiler, pins, row):
+    c = kernel(capacity, row)
+    assert c == kernel(capacity, row)
+    rust = kernel(compiler, project(compiler, pins, row)) + b"""
+fn main() {
+    use std::io::{self, BufRead};
+    for line in io::stdin().lock().lines() {
+        let line = line.unwrap();
+        let (length, capacity) = line.split_once(' ').unwrap();
+        match scalar(length.parse().unwrap(), capacity.parse().unwrap()) {
+            Some(value) => println!("ok:{value}"),
+            None => println!("overflow"),
+        }
+    }
+}
+"""
+    values = (-2_147_483_648, -1, 0, 1, 8, 9, 1283, 1284, 1285, 2_147_483_647)
+    cases = list(product(values, repeat=2))
+    data = "".join(f"{length} {capacity}\n" for length, capacity in cases).encode()
+    expected = "".join(f"ok:{int(length <= capacity)}\n" for length, capacity in cases).encode()
+    digest = compile_and_compare(work, level, c, rust, CAPACITY_CONSUMER, data, expected)
+    changed = row.replace(b"capacity < length", b"length < capacity", 1)
+    assert len(changed) == len(row) and changed != row
+    for refused in (changed, row[:-1], row + row):
+        kernel(capacity, refused, status=1)
+    print(f"C11 pinned capacity O{level}: {len(cases)} cases, {digest}", flush=True)
+    return c
 
 
 def check_refusal(lower, emitter, rows, pin_bytes):
@@ -154,7 +217,15 @@ def main():
                 assert {name: pin[0] for name, pin in pins.items()} == {
                     "span": SPAN, "offset": OFFSET, "byte": READ,
                 }
+                capacity_source, capacity_pins = publish_exact_slice(
+                    client, COMPILER_SNAPSHOT, interface="bootstrap_lowering_capacity_fixture.check",
+                )
+                assert capacity_pins[0] == CAPACITY
                 observer = make_byte_observer(client, imports["bootstrap_spg_framing"])
+                capacity_package = Path(capacity_source["package_path"])
+                capacity_row = b"".join(
+                    observe(observer, capacity_package, table) for table in ("functions", "function_signatures")
+                )
                 package = Path(replay["package_path"])
                 functions = observe(observer, package, "functions")
                 signatures = observe(observer, package, "function_signatures")
@@ -166,6 +237,7 @@ def main():
                 pin_bytes = "".join(span_pins).encode()
                 request = pin_bytes + selected["span"]
                 previous = None
+                previous_closed = None
                 for level in (0, 3):
                     settings = {"target": "linux-x86_64", "optimize": level == 3}
                     compiler = client.call("build_package", {"snapshot_id": COMPILER_SNAPSHOT, **settings})["artifact"]
@@ -195,6 +267,13 @@ def main():
                     check_call_failure(work, level, c, rust, pins)
                     check_refusal(lower, emitter, selected["span"], pin_bytes)
                     check_rejections(compiler, selected, span_pins, pins)
+                    bundle = link_adapter(work, fixture["artifact"], level, BUNDLE_EMIT_EXPORT)
+                    capacity = link_adapter(work, fixture["artifact"], level, CAPACITY_EMIT_EXPORT)
+                    closed = check_closed_bundle(work, level, bundle, selected, pins, b"".join(rust))
+                    checked = check_capacity(work, level, capacity, compiler, capacity_pins, capacity_row)
+                    if previous_closed is not None:
+                        assert (closed, checked) == previous_closed
+                    previous_closed = closed, checked
         finally:
             shutdown_suite_daemons()
     print("bootstrap_c11_span_e2e: passed")

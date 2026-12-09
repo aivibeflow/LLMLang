@@ -17,9 +17,9 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "7ba6f59daf091ca2593eb3e080213f97debc8bdc2d0f639423422c9ba8620dea"
-LOWERING_EXPORT = "llmlang_source_1cf72ddd0e8fb3343e78417d873fca929caf82e1f961546c58fe6ff96fde8048"
-C11_EXPORT = "llmlang_source_ca9d119ad51ea4e6c2a673835f991e870c6825acb400c7ed83ab77c86fabb5ed"
+LOWERING_SNAPSHOT = "f979e7758eaf011adc185a7ceef4b203d08b8b36f88f1e95d3862c5b1cd550a8"
+LOWERING_EXPORT = "llmlang_source_a368bf0f497b42a2c0ed7795aac42b8db2a1b6d077e051abfb702b27529e7d5b"
+C11_EXPORT = "llmlang_source_a83bc2e40c71afdb0bd53b71e6c6bd14de2d51c8876d0e3fb7d2699005f5c690"
 READ_LOWERING_EXPORT = "llmlang_source_b912f265e75782972b56d5278de4f160384dcc6fd7055663cb90bc14d145354a"
 READ = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c"
 READ_CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_read_consumer.c"
@@ -42,7 +42,11 @@ fn main() {
 """
 
 SPAN_LOWER_EXPORT = "llmlang_source_ef91de0a13969282e5e5bd1748b153898c04773dd47afb3d20deb48a33545c23"
-SPAN_EMIT_EXPORT = "llmlang_source_81f287feae615eac2ee607d2300b45f312aabe26d3575ad1280f5e9b46f98a36"
+SPAN_EMIT_EXPORT = "llmlang_source_d2c263f63fc832c4979c185a03a482486140d91ec043dc77efe08667ed70375c"
+BUNDLE_EMIT_EXPORT = "llmlang_source_f5e3f8979d03ba11cccc7fb03aa881779cf5ce7fd8ecf839a245b9eb25c5382f"
+CAPACITY_EMIT_EXPORT = "llmlang_source_417c32d476319aaa768d2330c8ad1b44fec305eaba096c0e2953c09c3d5baa85"
+SCOPE_LOWER_EXPORT = "llmlang_source_26a4660969044bac1420766ccf50f52c2c6ba8c02bc1f8f65f1cef05393b2a83"
+SCOPE_EMIT_EXPORT = "llmlang_source_653637012d0a3c27359d7a9597c1dd4a087d7a61869502e1ddb53257ab1c8ee4"
 OFFSET = "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139"
 VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
 
@@ -271,6 +275,10 @@ def main():
                         "bootstrap_lowering.lower_lsr": READ_LOWERING_EXPORT,
                         "bootstrap_lowering.lower_span": SPAN_LOWER_EXPORT,
                         "bootstrap_lowering.emit_span_c11": SPAN_EMIT_EXPORT,
+                        "bootstrap_lowering.emit_bundle_c11": BUNDLE_EMIT_EXPORT,
+                        "bootstrap_lowering.emit_capacity_c11": CAPACITY_EMIT_EXPORT,
+                        "bootstrap_lowering.lower_validator_scope": SCOPE_LOWER_EXPORT,
+                        "bootstrap_lowering.emit_validator_scope_c11": SCOPE_EMIT_EXPORT,
                         "bootstrap_lowering.emit_c11": C11_EXPORT,
                     }
                     lower = link_adapter(work, built["artifact"], level, LOWERING_EXPORT)
