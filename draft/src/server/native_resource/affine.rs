@@ -3,6 +3,8 @@
 //! The caller supplies admitted operations and reachable branch inputs. Source
 //! admission, result matching, and reachability analysis are outside this model.
 
+pub(crate) mod cleanup_exit;
+
 use llmlang_spg::structure::ReceiverMode;
 use std::{
     cell::Cell,
