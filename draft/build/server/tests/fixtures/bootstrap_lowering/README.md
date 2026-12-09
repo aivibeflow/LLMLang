@@ -152,8 +152,14 @@ return. It reads the three immediate I32 operands from the source and
 limits them to one decimal digit for the current C11 emitter. The
 private source probe checks seven U32 half-open ranges, source-derived
 operand changes, malformed syntax and unsupported operand forms.
-The entry count check, initial values, loop entry, offset match and
-offset bounds remain in the typed prefix fixture. See the
+The same path lowers the source prefix, including the count check,
+initial values, loop entry, exact offset call and result match, and
+offset bounds. Its lower bounds and initializers use one decimal
+digit and its upper bounds fit in two bytes in the current renderer.
+Private probes check the exact offset implementation and contract,
+the match's successful value and zero error result, the original U32
+ranges, and source changes in all six immediate operands. All 15
+span records now come from the admitted source. See the
 [prepared command's source inventory](../../../../../../tools/bootstrap/c11-prepared-closure.md).
 
 ## Scalar source lowering

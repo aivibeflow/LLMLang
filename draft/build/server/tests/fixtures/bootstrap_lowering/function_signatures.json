@@ -1,4 +1,5 @@
 [
+{"functionSignatureContent":"(row: ByteSlice, offset_links: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"07761a8f424650e8968729c56d5ef88cc81214618e3f1e930452dd8bf9ee6ab9"},
 {"functionSignatureContent":"(input: ByteSlice, name: ByteSlice) -> ByteVec","functionSignatureHash":"07fce5aab21b41301e2d50165671cc49b50dbb06e8b114dc09232f7ec80de179"},
 {"functionSignatureContent":"(input: ByteSlice, links: ByteSlice) -> Bool","functionSignatureHash":"0e225e112b3915e1723b4e7503d5bbefb8dac0a5c15accfe3cf4925fe76f2f83"},
 {"functionSignatureContent":"(source: ByteSlice, tape: ByteSlice, sites: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"101ec4beb88197392b56eebb2a7470c5dc54dc98dde5ca848a6a3183fbe03998"},
@@ -8,10 +9,10 @@
 {"functionSignatureContent":"(tape: ByteSlice, at: Usize) -> Usize","functionSignatureHash":"542c706d856c7674ba2ab9cd4f7c56f903145378196a550bd45108a562398015"},
 {"functionSignatureContent":"(prepared_spg: Bool) -> U8","functionSignatureHash":"5fa07abae230bdfcbb5b3c93eaefaa637e9c453f85b88ebf96dccd8ce9fbcd54"},
 {"functionSignatureContent":"(lowered: ByteSlice, name: ByteSlice, callee_arity: U8, reads: Bool) -> ByteVec","functionSignatureHash":"5fe488406f28aa1b6c688808eee0051bc3b98626d769e7a9322e4ac394c088b6"},
-{"functionSignatureContent":"(row: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"81f8dcfe86a6113471fd4a2ab0ad55fc9fec8f43aa9701bf028a05e55ac8346b"},
 {"functionSignatureContent":"(input: ByteSlice, callee_arity: U8, extended_profile: Bool) -> ByteVec","functionSignatureHash":"9992f2e2733b0600dd3e788a1dae52cd554687ae9ff6cb0ec5883254a78e4d8c"},
 {"functionSignatureContent":"(pins: ByteSlice) -> ByteVec","functionSignatureHash":"a0fd09fc24413af26b3db7188d18a3b9c9d644a7b537f12ef04ae4195592cdcb"},
 {"functionSignatureContent":"(row: ByteSlice, name: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"a323a5156062dc8b6888bf8a4d8ed8489a055e578238e41caa6d96ec610c92c3"},
+{"functionSignatureContent":"(source: ByteSlice, tape: ByteSlice, links: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"c071868c4aaf32bc9ecda6f06ea454d9b7d563742c846a2333cddf6f3a0d0a87"},
 {"functionSignatureContent":"(input: ByteSlice) -> ByteVec","functionSignatureHash":"c076e4cb1447ba9d0e87f0df1ba24011c82a203493701d6637cdbad09a6a6db2"},
 {"functionSignatureContent":"(source: ByteSlice, tokens: ByteSlice, start: Usize, expected: ByteSlice) -> Usize","functionSignatureHash":"c3d032fd8a68a70dba20b1276ff7e3f0ce1e8d3b3cc13017d30fec2526d7baa0"},
 {"functionSignatureContent":"(source: ByteSlice, tape: ByteSlice, at: Usize, expected: ByteSlice) -> Bool","functionSignatureHash":"d3fcff86afbd73e1232c06406aec9ec8e2dd724ae54795d1e5901b54d84f0f88"},

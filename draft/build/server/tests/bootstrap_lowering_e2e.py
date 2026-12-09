@@ -17,7 +17,7 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "61790522e13f7d5c6aea8045cf072be3f3e80dda77c0908f5ed6aebcc50c6975"
+LOWERING_SNAPSHOT = "0641f2b3f04ed2ade55a584435792d7a96282248b4b88912f48db5294270c277"
 LOWERING_EXPORT = "llmlang_source_eed52b92a4f0cb33ea8a62eb0d456530c4305b193320b1da8d624eaa89b3f485"
 PROGRAM_EMIT_EXPORT = "llmlang_source_f2a9c950c17a008fdb8876c8a411b1ef3e0d3b83901ad5f29cc46bcfee2868d8"
 C11_EXPORT = "llmlang_source_a37cfa00e909bc2a9d744776ace7ed25f4f9065126d61c3b1d2492189f5b70a4"
@@ -42,9 +42,9 @@ fn main() {
 }
 """
 
-SPAN_LOWER_EXPORT = "llmlang_source_bfe05ce7b77498b0eb13bf6dd1acb911567fc7d0f71bd6b700ab14a284fb3f6a"
-SPAN_EMIT_EXPORT = "llmlang_source_b4272e8b5abfa479529dc99bb502554d17b28387f15a58885beda12b6b98ffce"
-BUNDLE_EMIT_EXPORT = "llmlang_source_f352c7af6bb85d441d8d6c02e252b989a0815dad3b1d2116c16b14e3dbb29eb9"
+SPAN_LOWER_EXPORT = "llmlang_source_8de0f1e687438b3a8c9cdf9c7200830ef4143a071d8e1db333e0c8cabde47fa1"
+SPAN_EMIT_EXPORT = "llmlang_source_9b6b69621494775815204f33d84fc3ae72b9bb168e999562cbf9f947261e77d5"
+BUNDLE_EMIT_EXPORT = "llmlang_source_37146267b8318e15ea50a78ea8c35fb209cbdedc185e91cddf0a45c2ec898b95"
 CAPACITY_EMIT_EXPORT = "llmlang_source_fad6ea2cb793d0a3d3fe29e30705888b36ee081ce8d1f1d319b91d3c219e35bc"
 SCOPE_LOWER_EXPORT = "llmlang_source_0e3e23a87c7dfd79cdb444c26fff5c0292d06dd168059ab85ac38569bed0cbeb"
 SCOPE_EMIT_EXPORT = "llmlang_source_95faef0359c88dded491ae5abbe1ede3449d3e776c86fe96ffbcd33551a8a0e0"

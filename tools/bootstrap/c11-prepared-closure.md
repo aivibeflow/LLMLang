@@ -18,19 +18,19 @@ every recorded edge executes.
 ## Current command
 
 The MCP fixture publishes a small `main() -> ExitStatus` thunk which
-selects prepared mode. The stdin implementation `056420b3…` reads bytes,
+selects prepared mode. The stdin implementation `97ff0b01…` reads bytes,
 retries interrupted reads and emits the resulting text. Prepared dispatch
-`0dd58ed1…` accepts one row for capacity or a guarded read, three for
+`ad6765f0…` accepts one row for capacity or a guarded read, three for
 span, and five for the validator. Its canonical catalog snapshot is
 `44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81`.
 The lowering fixture snapshot is
-`61790522e13f7d5c6aea8045cf072be3f3e80dda77c0908f5ed6aebcc50c6975`.
+`0641f2b3f04ed2ade55a584435792d7a96282248b4b88912f48db5294270c277`.
 
 | Root | Lowering fixture rows | v24 rows | SPG reader rows |
 | --- | ---: | ---: | ---: |
-| Prepared dispatch | 31 | 9 | 1 |
+| Prepared dispatch | 32 | 9 | 1 |
 | Direct frame dispatch | 3 | 5 | 0 |
-| Stdin implementation, both branches | 34 | 9 | 1 |
+| Stdin implementation, both branches | 35 | 9 | 1 |
 
 Counts include the root and each reached definition once. Direct and
 prepared roots share code. The separately published `main` thunk and
@@ -50,8 +50,10 @@ qualified host operations are outside these columns.
   input followed by I32 slot 5. The remaining suffix [660, 948) lowers
   the first zero check, the two checked updates, the loop close, the
   distinct call with `end` at [751, 903), the second zero check and the
-  terminal return. The prefix through the offset bounds still uses
-  the existing typed graph.
+  terminal return. The source prefix also supplies the count guard,
+  two initializers, loop entry, offset call and result match, and
+  offset bounds. All 15 span records are emitted from the selected
+  source and consumed by the existing typed C11 renderer.
 - `8dc9f7c8…` is the executable direct-frame validator. Its four v24
   callees are capacity `5209a0ce…`, span `5719c493…`, offset
   `40241c20…` and guarded byte read `c9a88278…`. They remain real
@@ -91,9 +93,9 @@ behavior. Report these independently of the LLMLang call count. The
 test harness's current native artifact flags do not demonstrate a
 standalone post-seed C11 runtime.
 
-The next dependency is the remaining source-to-typed lowering of the
-span and validator bodies. Their exact source admissions are reusable,
-while much of their typed graph still uses the fixture's pinned shape.
+The next dependency is source-to-typed lowering of the validator body.
+The span now has a complete source-derived typed body for the precise
+admitted form. The validator still uses the fixture's pinned typed shape.
 The measured command also needs wider package and output transports
 before it can emit and rebuild its own compiler. The catalog benchmark
 and the source inventory cover the existing prepared command.

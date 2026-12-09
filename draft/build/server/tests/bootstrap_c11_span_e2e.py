@@ -35,9 +35,11 @@ GRAPH_SITE_INTERFACE = "bootstrap_c11_span_source_probe.graph_sites"
 GRAPH_SITES = "bb908e3a80bd15f340ee6ec96b5d94b911fbe6d9f1904cbb89b8f1d1b1923084"
 SITE_INTERFACE = "bootstrap_c11_span_source_probe.sites"
 SPAN_SITES = "2a68a4904360dcd04ba6fc12c3e2c4807b434c71bbdbf214a031a5e30683925f"
+SPAN_PREFIX = "7488f171dde2453a6253ec1828b5cdc516c37bb597936a186dd537203d4e3e97"
+SPAN_PREFIX_INTERFACE = "bootstrap_c11_span_source_probe.prefix"
 SPAN_TAIL = "60e1536e2da7cb0c98d0321e6a39d7b90b80c45f9ef6147180404a3db6b93228"
 SPAN_TAIL_INTERFACE = "bootstrap_c11_span_source_probe.tail"
-SPAN_LOCAL_CALL = "8ea1e6b1d12032e001abdc4ff482d81807b38ef108a57dbfa246d51a15d2874c"
+SPAN_LOCAL_CALL = "6685d39981096c9f9c40a49cd36a99795b2fd14b2392aef612a7acd5aeb9074d"
 SPAN_LOCAL_INTERFACE = "bootstrap_c11_span_source_probe.local_call"
 WIDE_TOKENS = "9c01dd62b8e2fc2f204ba7396c5ac0eb8e4dc938f94d68ab7da049ac2eada7fd"
 RAW_SPAN_SITES = "640ed86a5e949640530ea1e22264bcddec4e74114334d7675e7c3c39da2c7cde"
@@ -151,7 +153,10 @@ def source_site_probe(client, snapshot):
     graph = f'{{ call("{GRAPH_SITES}", "{CONTRACT}", row) }}'
     tokens = f'{{ call("{WIDE_TOKENS}", "{CONTRACT}", body) }}'
     raw = f'{{ call("{RAW_SPAN_SITES}", "{CONTRACT}", body) }}'
-    fragment = f'{{ call("{SPAN_LOCAL_CALL}", "{CONTRACT}", row, true) }}'
+    offset_links = OFFSET + CONTRACT
+    fragment = f'{{ call("{SPAN_LOCAL_CALL}", "{CONTRACT}", row, b"{offset_links}", true) }}'
+    prefix = f"""{{ let tape = call("{WIDE_TOKENS}", "{CONTRACT}", body);
+        call("{SPAN_PREFIX}", "{CONTRACT}", body, &tape[..], b"{offset_links}", true) }}"""
     tail = f"""{{ let tape = call("{WIDE_TOKENS}", "{CONTRACT}", body);
         let sites = call("{RAW_SPAN_SITES}", "{CONTRACT}", body);
         call("{SPAN_TAIL}", "{CONTRACT}", body, &tape[..], &sites[..], true) }}"""
@@ -162,6 +167,7 @@ def source_site_probe(client, snapshot):
         *export(RAW_SITE_INTERFACE, "(body: ByteSlice) -> ByteVec", raw),
         *export(SPAN_LOCAL_INTERFACE, "(row: ByteSlice) -> ByteVec", fragment),
         *export(SPAN_TAIL_INTERFACE, "(body: ByteSlice) -> ByteVec", tail),
+        *export(SPAN_PREFIX_INTERFACE, "(body: ByteSlice) -> ByteVec", prefix),
     ])
 
 
@@ -207,6 +213,7 @@ def check_wide_source_limits(work, level, built, row):
 
     tail = probe(SPAN_TAIL_INTERFACE)
     check_span_tail_source(tail, source)
+    check_span_prefix_source(probe(SPAN_PREFIX_INTERFACE), source[:source.index(b"let last")])
 
     # The raw probe exercises coordinate width without changing the pinned SPG row.
     displacement = 65536
@@ -226,6 +233,55 @@ def check_wide_source_limits(work, level, built, row):
     assert receipt == b"".join(struct.pack("<2I", i, i + 1) for i in range(count))
     kernel(tokens, b"{" * (count + 1), status=1)
     print(f"C11 source locations O{level}: U32 offsets above 64 KiB, 1 MiB and 4096-token limits", flush=True)
+
+
+def check_span_prefix_source(probe, source):
+    ranges = ((7, 60), (65, 87), (92, 112), (117, 138), (147, 394), (403, 459), (166, 313))
+    receipt = kernel(probe, source)
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:88])) == ranges
+    records = receipt[88:]
+    assert records == SPAN_TAPE[:6 * 7]
+
+    shifted = b" " * 65536 + source
+    shifted_receipt = kernel(probe, shifted)
+    assert shifted_receipt[:32] == sha256(shifted).digest()
+    assert tuple(struct.iter_unpack("<2I", shifted_receipt[32:88])) == tuple(
+        (start + 65536, end + 65536) for start, end in ranges
+    )
+    assert shifted_receipt[88:] == records
+
+    # Probe the authored prefix independently of the production row hash.
+    for before, after, at, encoded in (
+        (b"count < 1_i32", b"count < 2_i32", 4, b"\x02"),
+        (b"count > 256_i32", b"count > 255_i32", 5, b"\x00\xff"),
+        (b"index = 0_i32", b"index = 2_i32", 11, b"\x02"),
+        (b"end = 4_i32", b"end = 3_i32", 18, b"\x03"),
+        (b"offset < 0_i32", b"offset < 1_i32", 39, b"\x01"),
+        (b"offset > 1279_i32", b"offset > 1024_i32", 40, b"\x04\x00"),
+    ):
+        changed = source.replace(before, after, 1)
+        assert changed != source and len(changed) == len(source)
+        variant = kernel(probe, changed)
+        assert variant[:32] == sha256(changed).digest()
+        assert variant[32:88] == receipt[32:88]
+        assert variant[88:] == records[:at] + encoded + records[at + len(encoded):]
+
+    for before, after in (
+        (OFFSET.encode(), corrupt_hash(OFFSET.encode(), 0)),
+        (CONTRACT.encode(), corrupt_hash(CONTRACT.encode(), 0)),
+        (b"while index < count", b"while end < count"),
+        (b"Ok(value) => value", b"Ok(value) => index"),
+        (b"Err(_) => return 0_i32", b"Err(_) => return 1_i32"),
+        (b"offset > 1279_i32", b"offset > 65536_i32"),
+        (b"end = 4_i32", b"end = 10_i32"),
+        (b"count > 256_i32", b"count > 0_i32"),
+        (b"Ok(value) => value", b"Ok(value) => ?"),
+        (b"offset > 1279_i32 { return 0_i32; }", b"offset > 1279_i32 { return 0_i32;"),
+    ):
+        changed = source.replace(before, after, 1)
+        assert changed != source
+        kernel(probe, changed, status=1)
 
 
 def check_span_tail_source(probe, source):
@@ -393,7 +449,8 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
     swapped = caller.replace(b", input, last)", b", input, @swap@)", 1)
     swapped = swapped.replace(b", input, end)", b", input, last)", 1).replace(b", input, @swap@)", b", input, end)", 1)
     wrong_return = caller.replace(b"return 1_i32;", b"return 4_i32;", 1)
-    for changed in stale, swapped, wrong_return:
+    stale_prefix = caller.replace(b"count > 256_i32", b"count > 255_i32", 1)
+    for changed in stale, swapped, wrong_return, stale_prefix:
         assert changed != caller and len(changed) == len(caller)
         kernel(site_probe, changed, status=1)
     refused = (
@@ -406,6 +463,7 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
         pack_rows((stale, offset, byte)),
         pack_rows((swapped, offset, byte)),
         pack_rows((wrong_return, offset, byte)),
+        pack_rows((stale_prefix, offset, byte)),
         request[:-1],
         request + bytes(4097 - len(request)),
     )
