@@ -40,6 +40,12 @@ before this v15 package. The [exact managed example](0010-balance-transfer/READM
 uses the supported System V C driver on Linux x86-64. Its bundle includes
 the exact publication for [replay in a fresh MCP catalog](0010-balance-transfer/README.md#replay-the-same-exact-publication).
 
+[0011-atomic-publication](../../examples/0011-atomic-publication.md) publishes a
+payload between scoped threads. Its [checked-in SPG fixture](../build/server/tests/fixtures/0011-atomic-publication/README.md)
+is part of the native concurrency suite. The suite publishes the hosted-thread
+`builtin` binding `1.2`, rechecks the bounded proof after fresh import, and
+runs the library probe at O0 and O3.
+
 See the [library package catalog](../packages/README.md) for published binding versions and dependencies.
 
 ## Linux syscall program packages
