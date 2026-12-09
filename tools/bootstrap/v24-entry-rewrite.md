@@ -1,5 +1,8 @@
 # Bound v24 entry and checker regeneration
 
+This records the entry-and-checkers checkpoint. See the [legacy lowerer
+follow-up](v24-legacy-lowerer.md) for the current runner and closure inventory.
+
 This checkpoint builds a hybrid from the actual bound compiler at
 37f892bddf5784d157f67dae25dbc2eda120424a, package
 47fd0c59cb6e8a05cbea26e5ec116c4e76543cc82e5d6390ac69317f8ba93f37.
