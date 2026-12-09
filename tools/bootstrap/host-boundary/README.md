@@ -44,7 +44,7 @@ for an adopted runtime.
 ## Reproduction
 
 Run `python3 -B tools/bootstrap/test_counted_host.py` from the repository root
-with a C11 compiler, the Linux C toolchain, `nm` and `readelf`. The test separately
+with GCC and GNU Binutils (`ld.bfd`, `ar`, `nm` and `readelf`). The test separately
 compiles both translation units at O0 and O3, then runs the linked executable.
 It checks argument zero exclusion, empty and non-UTF-8 arguments, bounded
 short input, EOF, stdout and stderr bytes, actual `EBADF` and `ENOSPC`, and
@@ -52,6 +52,47 @@ distinct normal exit statuses. The host object may refer only to its program
 entry and libc's `__errno_location`, `read`, `strlen` and `write`. The linked ELF lists only `libc.so.6`
 as a dynamic dependency. The host toolchain's startup objects still need exact pins before
 an adopted bootstrap. Both modes passed with GCC 14.2.0 and GNU Binutils 2.44.
+
+## Link evidence for the C11 probe
+
+The test forces GNU ld.bfd PIE linking with LTO and the linker plugin
+disabled. It adopts the trace-and-hash principle from the [RT-10 libc
+probe](../../../research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py).
+The separate caller is a direct object. The host object is the one member
+of a project archive. The gate matches the distinct paths in the doubled
+GNU ld trace against the map's `LOAD` entries. It checks the member trace
+against the map's inclusion list and hashes the uniquely named member
+against the original object bytes. Group rescans may repeat trace entries.
+
+The declaration covers the project inputs, five startup objects, the
+glibc and libgcc linker scripts, their two runtime archives and their
+three shared objects. External scripts are accepted only in the two
+observed `GROUP` forms with the exact resolved operands. GNU ld's internal
+PIE script is covered by the linker executable identity rather than
+parsed as a separate input. Regular archives are required. Thin archives
+and ambiguous trace or map records fail the check.
+
+To retain the exact artifacts and machine-readable receipts, use a new
+directory:
+
+```sh
+LLMLANG_HOST_LINK_EVIDENCE_DIR=/tmp/llmlang-host-link-example   python3 -B tools/bootstrap/test_counted_host.py
+```
+
+Each optimization directory retains the two actual ELFs, the project
+objects and archives, both trace/map pairs, and `evidence.json`. The
+receipt records compiler and linker identities, input hashes and roles,
+selected member identities, and hashes of the trace, map and same ELF
+that the probe executed. Both O0 and O3 passed with GCC 14.2.0 and GNU
+ld 2.44. The negative caller executes `kept_static_call` from an extra
+archive and returns 66. It still lists only `libc.so.6` in `NEEDED`,
+but the undeclared archive is refused. The positive link is also
+refused if its declaration requires an additional direct object.
+
+The declaration is resolved on the selected test machine. This evidence
+does not adopt a production toolchain or prove the full static closure
+of an arbitrary link. Startup-object pins, other linker formats, and
+proof over runtime-loaded files are outside this probe.
 
 ## Authored LLMLang interoperability
 
