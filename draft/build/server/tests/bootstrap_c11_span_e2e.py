@@ -1,11 +1,13 @@
 """Compare the emitted v24 frame-span caller and both exact callees at O0/O3."""
 
+from hashlib import sha256
 from itertools import product
 from pathlib import Path
+import struct
 import sys
 import tempfile
 
-from bootstrap_c11_fixture import compile_and_compare
+from bootstrap_c11_fixture import CONTRACT, check_compiler_io, compile_and_compare, compiler_package
 from bootstrap_lowering_e2e import (
     BUNDLE_EMIT_EXPORT, C11_EXPORT, CAPACITY_EMIT_EXPORT, LOWERING, LOWERING_SNAPSHOT,
     OFFSET, READ, SPAN_EMIT_EXPORT, SPAN_LOWER_EXPORT, VALIDATOR, link_adapter, record,
@@ -17,9 +19,12 @@ from bootstrap_scalar_own_frame_loop_e2e import (
 )
 from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
 from bootstrap_spg_framing_e2e import bundled_fields_row, make_byte_observer
+from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
 
+SITE_INTERFACE = "bootstrap_c11_span_source_probe.sites"
+SPAN_SITES = "afef7452a660b9293b91fc5225aea814f48ee987386307b57d80a0f55024b26a"
 SPAN = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274"
 CAPACITY = "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90"
 CAPACITY_CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_capacity_consumer.c"
@@ -119,31 +124,73 @@ def pack_rows(rows):
     return b"".join(len(row).to_bytes(4, "little") + row for row in rows)
 
 
-def check_closed_bundle(work, level, bundle, selected, pins, rust):
+def source_site_probe(client, snapshot):
+    body = f'{{ call("{SPAN_SITES}", "{CONTRACT}", row) }}'
+    return publish_package(client.call, "bootstrap_c11_span_source_probe", {"bootstrap_lowering": snapshot}, [
+        *export(SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", body),
+    ])
+
+
+def verify_source_sites(probe, row, tape):
+    body = row[field_spans(row)[1]]
+    sites = kernel(probe, row)
+    assert sites[:32] == sha256(body).digest()
+    first, first_end, second, second_end = struct.unpack("<4H", sites[32:])
+    needle = f'call("{READ}", "{CONTRACT}", input, '.encode()
+    assert 0 <= first < first_end <= second < second_end <= len(body)
+    assert body[first:first_end] == needle + b"last)"
+    assert body[second:second_end] == needle + b"end)"
+    # Each receipt range names one occurrence, even though the callee,
+    # required contract, and borrowed input slot are identical.
+    reads = [tape[i:i + 7] for i in range(259, len(tape), 7)
+             if tape[i] == ord("K") and tape[i + 4] == 1]
+    assert reads == [record("K", 1, 1, 6, 1, 0, 5), record("K", 1, 1, 6, 1, 0, 3)]
+    print(f"Canonical span body {sites[:32].hex()}: read(last) [{first}, {first_end}), "
+          f"read(end) [{second}, {second_end})", flush=True)
+    return sites
+
+
+def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins, rust, tape):
     caller, offset, byte = (selected[name] for name in ("span", "offset", "byte"))
     request = pack_rows((caller, offset, byte))
-    output = kernel(bundle, request)
-    assert output == kernel(bundle, request)
+    output = kernel(command, request)
+    assert output == kernel(command, request) == kernel(bundle, request)
+    sites = verify_source_sites(site_probe, caller, tape)
     for name in ("offset", "byte"):
         symbol = "_".join(("llm", *pins[name][:2])).encode()
         assert output.count(b"bool " + symbol + b"(") == 2  # declaration and definition
         assert b"if (!" + symbol + b"(" in output
 
-    compare_span(work, level, output, rust, label="closed span")
+    compare_span(work, level, output, rust, label="prepared SPG span command")
     # A validly framed callee with changed bytes cannot pass exact row admission.
     offset_change = offset.replace(b"255_i32", b"254_i32", 1)
     assert offset_change != offset and len(offset_change) == len(offset)
     _, validator_row = bundled_fields_row(PACKAGES / COMPILER, VALIDATOR)
-    for refused in (
+    stale = caller.replace(b"end = last + 1_i32", b"end = last + 2_i32", 1)
+    swapped = caller.replace(b", input, last)", b", input, @swap@)", 1)
+    swapped = swapped.replace(b", input, end)", b", input, last)", 1).replace(b", input, @swap@)", b", input, end)", 1)
+    for changed in stale, swapped:
+        assert changed != caller and len(changed) == len(caller)
+        kernel(site_probe, changed, status=1)
+    refused = (
         pack_rows((caller, byte, offset)),
         pack_rows((caller, offset)),
         pack_rows((caller, offset, byte, byte)),
         pack_rows((caller, offset_change, byte)),
         pack_rows((validator_row, offset, byte)),
+        pack_rows((stale, offset, byte)),
+        pack_rows((swapped, offset, byte)),
         request[:-1],
-    ):
-        kernel(bundle, refused, status=1)
-    return output
+        request + bytes(4097 - len(request)),
+    )
+    for packet in refused:
+        kernel(bundle, packet, status=1)
+        kernel(command, packet, status=1)
+    check_compiler_io(command, request, work)
+    print(f"Prepared request O{level}: {len(request)} bytes {sha256(request).hexdigest()}, "
+          f"{len(refused)} silent refusals and 3 I/O failures", flush=True)
+    return output, sites
+
 
 
 def check_capacity(work, level, capacity, compiler, pins, row):
@@ -213,7 +260,7 @@ def main():
                 assert imports[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
                 snapshot = client.call("import_package", {"path": str(LOWERING)})
                 assert snapshot["snapshot_id"] == LOWERING_SNAPSHOT
-                replay, pins = publish_exact_span(client, COMPILER_SNAPSHOT)
+                _, pins = publish_exact_span(client, COMPILER_SNAPSHOT)
                 assert {name: pin[0] for name, pin in pins.items()} == {
                     "span": SPAN, "offset": OFFSET, "byte": READ,
                 }
@@ -226,7 +273,7 @@ def main():
                 capacity_row = b"".join(
                     observe(observer, capacity_package, table) for table in ("functions", "function_signatures")
                 )
-                package = Path(replay["package_path"])
+                package = PACKAGES / COMPILER
                 functions = observe(observer, package, "functions")
                 signatures = observe(observer, package, "function_signatures")
                 selected = {
@@ -236,6 +283,8 @@ def main():
                 span_pins = pins["span"] + pins["offset"][:2] + pins["byte"][:2]
                 pin_bytes = "".join(span_pins).encode()
                 request = pin_bytes + selected["span"]
+                prepared = compiler_package(client, snapshot, prepared_span=True)
+                sites = source_site_probe(client, snapshot)
                 previous = None
                 previous_closed = None
                 for level in (0, 3):
@@ -245,7 +294,8 @@ def main():
                     helpers = link_adapter(work, fixture["artifact"], level, C11_EXPORT)
                     lower = link_adapter(work, fixture["artifact"], level, SPAN_LOWER_EXPORT)
                     emitter = link_adapter(work, fixture["artifact"], level, SPAN_EMIT_EXPORT)
-                    assert kernel(lower, request) == b"LF1" + pin_bytes[192:] + SPAN_TAPE
+                    tape = kernel(lower, request)
+                    assert tape == b"LF1" + pin_bytes[192:] + SPAN_TAPE
                     caller = kernel(emitter, request)
                     assert caller == kernel(emitter, request)
                     for start in (192, 320):
@@ -269,7 +319,13 @@ def main():
                     check_rejections(compiler, selected, span_pins, pins)
                     bundle = link_adapter(work, fixture["artifact"], level, BUNDLE_EMIT_EXPORT)
                     capacity = link_adapter(work, fixture["artifact"], level, CAPACITY_EMIT_EXPORT)
-                    closed = check_closed_bundle(work, level, bundle, selected, pins, b"".join(rust))
+                    command = client.call("build_package", {"snapshot_id": prepared["snapshot_id"], **settings})
+                    assert not command.get("native_imports"), command
+                    source = client.call("build_package", {"snapshot_id": sites["snapshot_id"], **settings})
+                    site_probe = link_adapter(work, source["artifact"], level, source["exports"][SITE_INTERFACE])
+                    closed = check_closed_bundle(
+                        work, level, bundle, command["artifact"], site_probe, selected, pins, b"".join(rust), tape,
+                    )
                     checked = check_capacity(work, level, capacity, compiler, capacity_pins, capacity_row)
                     if previous_closed is not None:
                         assert (closed, checked) == previous_closed

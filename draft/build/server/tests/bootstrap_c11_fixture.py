@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 
 
+STDIN_IMPLEMENTATION = "1def22ee7f2db40428cb005299282c463161130f11b4b4b469960e7c9bafb480"
+CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_scalar_consumer.c"
 
 RUST_CONSUMER = b"""
@@ -64,3 +66,32 @@ def compile_and_compare(work, level, c, rust, c_consumer, data, wanted):
         assert reference[1] == wanted
     assert invoke(c_binary, data) == reference
     return hashlib.sha256(b"".join(modules)).hexdigest()
+
+
+def compiler_package(client, fixture, *, prepared_span=False):
+    from libc_fixtures import export, publish_package
+    from mcp_e2e import local
+
+    mode = str(prepared_span).lower()
+    source = f'{{ call("{STDIN_IMPLEMENTATION}", "{CONTRACT}", {mode}) as I32 }}'
+    return publish_package(client.call, "bootstrap_c11_stdin", {"bootstrap_lowering": fixture}, [
+        *export("main", "() -> ExitStatus", source),
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ])
+
+
+def check_compiler_io(compiler, admitted, work):
+    with open("/dev/full", "wb") as output:
+        result = subprocess.run([compiler], input=admitted, stdout=output, stderr=subprocess.PIPE, timeout=10)
+        assert (result.returncode, result.stderr) == (2, b""), result
+    reader, writer = os.pipe()
+    os.close(reader)
+    with os.fdopen(writer, "wb") as output:
+        result = subprocess.run([compiler], input=admitted, stdout=output, stderr=subprocess.PIPE, timeout=10)
+        assert (result.returncode, result.stderr) == (2, b""), result
+    directory = os.open(work, os.O_RDONLY)
+    try:
+        result = subprocess.run([compiler], stdin=directory, capture_output=True, timeout=10)
+        assert (result.returncode, result.stdout, result.stderr) == (2, b"", b""), result
+    finally:
+        os.close(directory)

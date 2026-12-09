@@ -99,6 +99,37 @@ and representative overflow controls plus the opcode-read projection.
 Slice formation and mutation, general loop and call projection, and
 self-build require additional coverage.
 
+## Prepared SPG command
+
+The span test imports the checked-in v24 package at the explicit
+compiler snapshot. The maintained indexed reader decodes the original
+function and signature dumps. The harness selects three verified row
+pairs by their implementation and signature pins, in caller, offset,
+and read order. Its prepared request uses the existing length-prefixed
+row format. The command receives that request on stdin.
+
+MCP builds one hosted compiler executable per optimization level.
+The executable checks the exact selected row digests and runs the
+existing pinned span and helper projectors. The LLMLang typed lowering
+and renderer emit the complete C11 translation unit. The regression
+compiles the bytes returned by that executable and compares the result
+against Rust projected from the same original rows. The compiler
+receives the original rows and keeps the typed records inside that
+process.
+
+Before projection, the span gate identifies the canonical source body
+by SHA-256 and locates the two exact call occurrences as half-open byte
+ranges. Both target the same read implementation and contract.
+The first supplies `last` and the second supplies `end`. A private test
+probe checks the two source slices and their relationship to the
+ordered typed call records. This receipt stays inside the fixture.
+Swapped call operands, stale body bytes, wrong rows, and malformed
+requests refuse with empty stdout.
+
+This command covers three selected functions and accepts prepared
+row bytes. The reader and package import run before that command.
+Directory transport and compiler self-build remain separate.
+
 ## Exact frame-span calls
 
 The span request contains the selected caller's implementation, contract
