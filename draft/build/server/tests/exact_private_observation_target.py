@@ -93,9 +93,9 @@ def check_exact_private_observation(executable, root):
         ]), succeeds=False)
         assert "exact state observers require a private implementation" in direct["message"], direct
 
-        def forward(identifier, implementation, required, argument="owner"):
+        def forward(identifier, implementation, required, argument="owner", *, parameter="owner"):
             return {"op": "put_function", "id": identifier,
-                    "signature": f"(owner: Structure<{PACKAGE}.Envelope>) -> I64",
+                    "signature": f"({parameter}: Structure<{PACKAGE}.Envelope>) -> I64",
                     "canonical_body": f'{{ call("{implementation}", "{required}", {argument}) }}',
                     "provided_contract": local("plain"), **SCOPE}
 
@@ -109,10 +109,13 @@ def check_exact_private_observation(executable, root):
                 ]))
             implementations.append(composed["identities"]["forward_balance"])
         forward_balance = implementations[-1]
-        call_chain = [
-            {"callee_impl_hash": implementation, "required_contract_hash": ids["plain"], "binding": None}
-            for implementation in reversed(implementations)
-        ]
+        def ordered_chain(pins):
+            return [
+                {"callee_impl_hash": pin, "required_contract_hash": ids["plain"], "binding": None}
+                for pin in reversed(pins)
+            ]
+
+        call_chain = ordered_chain(implementations)
         too_deep = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], composed["revision"], "observer-budget", [
                 plain, forward("too_deep", forward_balance, ids["plain"]),
@@ -195,9 +198,14 @@ def check_exact_private_observation(executable, root):
             assert row.get("step") == (3 if row["check_boundary"] == "write" else None), row
             assert_transition_pins(row, ids, declaration)
         committed = client.call("commit_workspace", scope(authored))
-        receipts = {obligation["verificationContextHash"] for run, obligation in published_verification_runs(committed["package_path"])
+        def observation_receipts(publication, caller):
+            return {obligation["verificationContextHash"]
+                    for run, obligation in published_verification_runs(publication["package_path"])
                     if run["status"] == "VERIFIED" and obligation["kind"] == "structure_contract_check"
-                    and obligation["callerImplHash"] == authored["identities"]["observe_staged"]}
+                    and obligation["callerImplHash"] == caller}
+
+        original_caller = authored["identities"]["observe_staged"]
+        receipts = observation_receipts(committed, original_caller)
         assert len(receipts) == 5, receipts
         transition_receipts = {obligation["verificationContextHash"]
                                for run, obligation in published_verification_runs(committed["package_path"])
@@ -269,6 +277,54 @@ def check_exact_private_observation(executable, root):
             assert failure["before"][field_name] == initial and failure["after"][field_name] == final, failure
             assert_transition_pins(failure, ids, declaration)
 
+        # Reopen the published baseline in the same daemon, with its receipts already present.
+        changed = client.call("open_workspace", {"snapshot_id": committed["snapshot_id"]})
+        changed = client.call("apply_change_set", apply_request(
+            changed["workspace_id"], changed["revision"], "retarget-version", [
+                {"op": "set_version", "version": "3", "expected_version": "1"},
+            ]))
+        midpoint = budget // 2
+        retargeted = implementations[:midpoint]
+        for index in range(midpoint, budget):
+            # Renaming the owned parameter changes the midpoint's identity without changing its behavior.
+            argument = "alternate" if index == midpoint else "owner"
+            changed = client.call("apply_change_set", apply_request(
+                changed["workspace_id"], changed["revision"], f"retarget-observer-{index}", [
+                    plain, forward("alternate_forward", retargeted[-1], ids["plain"], argument, parameter=argument),
+                ]))
+            retargeted.append(changed["identities"]["alternate_forward"])
+            assert retargeted[-1] != implementations[index], retargeted
+        new_chain = ordered_chain(retargeted)
+        assert new_chain[-midpoint:] == call_chain[-midpoint:], new_chain
+
+        new_function, *_ = factory("observe_staged_retarget",
+                                   staged_call(retargeted[-1], ids["plain"], 42, 59), "() -> I64")
+        changed = client.call("apply_change_set", apply_request(
+            changed["workspace_id"], changed["revision"], "retarget-observation", [
+                plain, new_function,
+                {"op": "bind", "interface": authored["identities"]["observe_staged_api"],
+                 "implementation": local("observe_staged_retarget"), "expected_implementation": original_caller, **SCOPE},
+            ]))
+        changed_caller = changed["identities"]["observe_staged_retarget"]
+        assert changed_caller != original_caller
+        verified = client.call("verify_workspace", scope(changed))
+        assert verified["report"]["ok"] and not verified["failures"], verified
+        changed_checks = [row for row in verified["report"]["report"]["state_construction_checks"]
+                          if row["implementation_hash"] == changed_caller]
+        assert len(changed_checks) == 5, changed_checks
+        assert all("verification_run_reuse" not in row for row in changed_checks), changed_checks
+        changed_chain_checks = [row for row in changed_checks if "observation_call_chain" in row]
+        assert len(changed_chain_checks) == 3, changed_chain_checks
+        assert all(row["observation_call_chain"] == new_chain for row in changed_chain_checks), changed_chain_checks
+        domain_fields = ("kind", "check_boundary", "component_path", "type_hash", "layout_hash",
+                         "root_type_hash", "root_layout_hash", "step", "reads", "writes", "before", "state")
+        assert [[row.get(field) for field in domain_fields] for row in changed_checks] == [
+            [row.get(field) for field in domain_fields] for row in staged
+        ], changed_checks
+        new_publication = client.call("commit_workspace", scope(changed))
+        new_receipts = observation_receipts(new_publication, changed_caller)
+        assert len(new_receipts) == 5 and receipts.isdisjoint(new_receipts), (receipts, new_receipts)
+
     source = root / "exact-private-observation.c"
     source.write_text(r'''
 #include <assert.h>
@@ -281,18 +337,18 @@ int main(void)
 }
 ''', encoding="utf-8")
     with server(executable, root / "exact-observation-import") as client:
-        imported = client.call("import_package", {"path": committed["package_path"]})
-        assert imported["snapshot_id"] == committed["snapshot_id"], imported
-        for optimize in (False, True):
-            level = 3 if optimize else 0
-            built = client.call("build_package", {"snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
-                                                  "artifact_kind": "c_shared", "optimize": optimize})
-            probe = root / f"exact-private-observation-O{level}"
-            with run_timing.step("compiler", f"exact private observation C probe O{level}"):
-                subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-include", built["header"],
-                                source, built["artifact"], "-o", probe], check=True, timeout=30)
-            with run_timing.step("process", f"exact private observation C execution O{level}"):
-                subprocess.run([probe], check=True, timeout=10)
+        for label, publication in (("original", committed), ("retargeted", new_publication)):
+            imported = client.call("import_package", {"path": publication["package_path"]})
+            assert imported["snapshot_id"] == publication["snapshot_id"], imported
+            for level in (0, 3):
+                built = client.call("build_package", {"snapshot_id": imported["snapshot_id"], "target": "linux-x86_64",
+                                                      "artifact_kind": "c_shared", "optimize": level == 3})
+                probe = root / f"exact-private-observation-{label}-O{level}"
+                with run_timing.step("compiler", f"exact private observation {label} C probe O{level}"):
+                    subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror", f"-O{level}", "-include", built["header"],
+                                    source, built["artifact"], "-o", probe], check=True, timeout=30)
+                with run_timing.step("process", f"exact private observation {label} C execution O{level}"):
+                    subprocess.run([probe], check=True, timeout=10)
 
 
 def check_exact_transitive_parent_observation(executable, root):
