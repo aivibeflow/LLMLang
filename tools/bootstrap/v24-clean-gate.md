@@ -5,7 +5,7 @@ frozen compiler and dependency snapshots, exact package bytes, native
 bindings, and 32 linked definitions. It pins the front-end runner
 `64c6c91c`, complete package comparison `18e381df`, and support
 regeneration comparison `32714101`. The data-only ABI adapter targets the
-published support-source consumer `eb05900e`. Preflight creates no build artifacts.
+published unified verifier `f50b7c63`, built on `eb05900e`. Preflight creates no build artifacts.
 
 The full v24 command still stops before Cargo. The existing v22 command
 remains available without `--v24`.
@@ -63,7 +63,7 @@ capture set. Its receipt is ineligible for cold success.
 
 ## Data-only support runner
 
-Materialize the exact `eb05900e` source in an isolated checkout and
+Materialize the exact `f50b7c63` source in an isolated checkout and
 apply [the ABI-only adapter](v24_package_data_abi.patch) with
 `git apply --check` followed by `git apply`. The adapter changes the
 support runner's input and link boundary. The authored support bodies,
@@ -85,18 +85,34 @@ evidence. The data-only adapter consumes the published authored support
 sources and can check the pinned emission hashes. Neither prior receipt
 nor prior compiler binaries or Rust supply a build input.
 
-## Remaining package integration
+## Unified phase and remaining cold gate
 
-The full cold v24 command still stops before Cargo. Its final package
-adapter must run the current v24 package and all three checked-in
-example packages using the same rebuilt executable per stage and
-optimization level. The normalized checker binds each compiler path and
-ELF digest to self-source emission and all 41 example contracts, and
-requires exact Rust and raw stream/status parity. It rejects a carried
-gate or support input. The derived package support path measures 32
-stored definitions, three derived support definitions and 27 semantic
-and launcher cases. That evidence does not supply the common 41-example
-run on the rebuilt v24 executables.
+After frontend preparation, run `v24_unified_phase.py` with the same run
+root and its declared Rust tools and MCP server. The phase materializes
+the exact f50 verifier, the pinned SPG publisher, and the Echo source.
+The overlay modifies only verifier input boundaries. It authenticates
+the data-only ABI and the three newly published SPG rows from the
+enclosing run. The old example-suite receipt is not a parameter. Rust
+and raw process outcomes are compared directly across the two measured
+passes and both optimization levels.
+
+The unified phase checks the actual ELF and command associated with
+every one of the 32 v24 definition emissions, three derived support
+emissions, three example projector emissions, and 41 checked-in
+example cases per stage. It verifies exact Rust byte parity and binds
+all example SPG rows to current publication digests. No stage can
+substitute an ELF from another pass or carry prepared support beyond
+the first link. The result uses the scope
+`adr016-v24-unified-phase-evidence`. In replay it explicitly records
+the diagnostic capture origin.
+
+The full cold v24 command still stops before Cargo. The own-package
+side of f50 consumes the actual immutable package directory through
+the authored exporter and invokes the compiler on its selected
+frames. The full closure gate additionally expects complete own-package
+Rust emitted by a package-directory command on that same stage
+executable, together with the fresh live-capture stamp. A diagnostic
+replay cannot supply that cold closure receipt.
 
 ## Data-only replay result
 
@@ -112,3 +128,9 @@ adapter. Its SHA-256 is
 0dda365fb4e32d118a7a8802eebf4080698dc86129447dc669b6e91bbfe82af0.
 The data-only package receipt SHA-256 is
 113b19a9a04c4b2a59efac42b0f569551cb7313e4e13f758c6b382ec85ab402c.
+
+The unified successor also passed all 164 shared observations using
+fresh example publications generated during the replay. The recorded
+compiled v24 package definitions and example outcomes used the same
+ELF in each stage and optimization level. The replay receipt remains
+distinct from a real clean-checkout closure.

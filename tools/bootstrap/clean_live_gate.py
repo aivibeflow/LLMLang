@@ -69,10 +69,11 @@ def preflight(args):
     source_pins = PINS
     if getattr(args, "v24", False):
         from v24_clean_gate import FRONTEND, PACKAGE_REFERENCE, SOURCE, SUPPORT_REFERENCE, SUPPORT_SOURCE
+        from v24_unified_receipt import VERIFIER
 
         source_pins = PINS | {"bound_v24_package": SOURCE, "v24_frontend": FRONTEND,
                               "v24_package_reference": PACKAGE_REFERENCE, "v24_support_reference": SUPPORT_REFERENCE,
-                              "v24_support_source": SUPPORT_SOURCE}
+                              "v24_support_source": SUPPORT_SOURCE, "v24_unified_verifier": VERIFIER}
     for label, revision in source_pins.items():
         command = [GIT, "-C", checkout, "cat-file", "-e", revision + "^{commit}"]
         if subprocess.run(command, env=ENV, stderr=subprocess.DEVNULL).returncode:
@@ -131,6 +132,7 @@ def preflight(args):
         git(checkout, "cat-file", "-t", f"{PACKAGE_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{SUPPORT_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{SUPPORT_SOURCE}:tools/bootstrap/v24_link_row_policy.py")
+        git(checkout, "cat-file", "-t", f"{VERIFIER}:tools/bootstrap/v24_examples.py")
         plan["v24"] = {
             "status": "preflight-only-awaiting-fresh-v24-package-harness",
             "package": package_inputs(checkout, git, ENV),
@@ -145,6 +147,9 @@ def preflight(args):
             "support_source": {"revision": SUPPORT_SOURCE,
                                "abi_adapter": "tools/bootstrap/v24_package_data_abi.patch",
                                "host_primitives": "tools/bootstrap/v24_host_primitives.rs"},
+            "unified_phase": {"revision": VERIFIER, "entry": "tools/bootstrap/v24_unified_phase.py",
+                              "requires": ["same-run front-end", "same-run SPG publications"],
+                              "own_package_input": "authenticated-selected-spg-frames"},
             "pending": list(V24_PREREQUISITES),
         }
     return checkout, output, plan
