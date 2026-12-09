@@ -9,6 +9,29 @@ use syn::{parse_quote, BinOp, ExprCall, ExprIndex, LitInt, RangeLimits};
 pub(super) fn lower_call(
     package: &Package, call: &ExprCall, args: &Ident, count: usize, expected: &Expr,
 ) -> Result<Expr> {
+    let helper = resolve(package, call, args, count, &json!("U8"))?;
+    let expected = byte_literal(expected)?;
+    let symbol = helper.symbol;
+    let parameter = helper.parameter;
+    let index = helper.index;
+    let body = lower_helper_body(helper.source, &parameter)?;
+    // A nested free function cannot capture the view. Only the scalar result leaves this operand.
+    Ok(parse_quote!({
+        fn #symbol(#parameter: &[u8]) -> u8 #body
+        #symbol(&(#args[#index])[..]) == #expected
+    }))
+}
+
+pub(super) struct Helper<'a> {
+    pub symbol: Ident,
+    pub parameter: Ident,
+    pub index: usize,
+    pub source: &'a str,
+}
+
+pub(super) fn resolve<'a>(
+    package: &'a Package, call: &ExprCall, args: &Ident, count: usize, result: &serde_json::Value,
+) -> Result<Helper<'a>> {
     let Expr::Path(function) = call.func.as_ref() else {
         return Err(validation("private byte view requires a pinned direct call"));
     };
@@ -18,7 +41,6 @@ pub(super) fn lower_call(
         return Err(validation("private byte view requires a pinned direct call"));
     }
     let index = token_index(&call.args[2], args, count)?;
-    let expected = byte_literal(expected)?;
     let pin = native::direct_pin(call)?;
     let row = package.tables["functions"].get(&pin.callee_impl_hash)
         .ok_or_else(|| validation("unknown private byte helper pin"))?;
@@ -34,14 +56,14 @@ pub(super) fn lower_call(
     }
     let signature = package.function_signature(row).map_err(validation)?;
     let Some([parameter]) = signature.typed["parameters"].as_array().map(Vec::as_slice) else {
-        return Err(validation("byte helper requires a shared U8 slice and a U8 result"));
+        return Err(validation("byte helper requires a shared U8 slice and an exact result type"));
     };
     if parameter["type"] != json!({"borrow": "shared", "type": {"slice": "U8"}})
-        || signature.typed["result"] != "U8"
+        || &signature.typed["result"] != result
         || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
         || signature.typed["safety"] == "unsafe" || signature.typed.get("type_parameters").is_some()
     {
-        return Err(validation("byte helper requires a shared U8 slice and a U8 result"));
+        return Err(validation("byte helper requires a shared U8 slice and an exact result type"));
     }
     if crate::changes::function_identity(&signature.typed, &row["canonical_body"],
         &pin.required_contract_hash, native::LINUX_X86_64)? != pin.callee_impl_hash
@@ -50,13 +72,7 @@ pub(super) fn lower_call(
     }
     let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing byte helper source"))?;
     let parameter = native_record::field_ident(parameter["name"].as_str().expect("canonical parameter"))?;
-    let body = lower_helper_body(source, &parameter)?;
-    let symbol = native::source_symbol(&pin.callee_impl_hash);
-    // A nested free function cannot capture the view. Only the scalar result leaves this operand.
-    Ok(parse_quote!({
-        fn #symbol(#parameter: &[u8]) -> u8 #body
-        #symbol(&(#args[#index])[..]) == #expected
-    }))
+    Ok(Helper { symbol: native::source_symbol(&pin.callee_impl_hash), parameter, index, source })
 }
 
 fn token_index(source: &Expr, args: &Ident, count: usize) -> Result<usize> {

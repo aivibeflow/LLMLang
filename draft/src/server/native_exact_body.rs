@@ -15,6 +15,14 @@ use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Ident, Member, Pat, S
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 #[path = "native_exact_body/hosted_byte_view.rs"]
 mod hosted_byte_view;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+#[path = "native_exact_body/hosted_decimal.rs"]
+mod hosted_decimal;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+#[path = "native_exact_body/hosted_transfer.rs"]
+mod hosted_transfer;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+pub(super) use hosted_transfer::HostedTransfer;
 
 #[derive(Clone)]
 struct Record<'a> {
@@ -478,6 +486,14 @@ fn literal_kind(literal: &syn::Lit) -> Result<&'static str> {
 pub(super) fn lower_hosted_entry(
     package: &Package, catalog: &native::Catalog, signature: &Value, source: &str,
 ) -> Result<Block> {
+    lower_hosted_entry_with_transfer(package, catalog, signature, source, None)
+}
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+pub(super) fn lower_hosted_entry_with_transfer(
+    package: &Package, catalog: &native::Catalog, signature: &Value, source: &str,
+    transfer: Option<&HostedTransfer>,
+) -> Result<Block> {
     let Some([parameter]) = signature["parameters"].as_array().map(Vec::as_slice) else {
         return Err(validation("private hosted main requires (LaunchArgs) -> ExitStatus"));
     };
@@ -502,10 +518,19 @@ pub(super) fn lower_hosted_entry(
         if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
             return Err(validation("unsupported private argument count branch"));
         }
+        if let [Stmt::Expr(Expr::Match(parse), None)] = choice.then_branch.stmts.as_slice() {
+            return hosted_decimal::lower_inputs(package, &arg, &choice.cond, parse, &otherwise.block, transfer);
+        }
+        if transfer.is_some() {
+            return Err(validation("private hosted transfer requires the checked decimal call"));
+        }
         let condition = hosted_argument_condition(package, &choice.cond, &arg)?;
         let different = hosted_exit_literal(&choice.then_branch)?;
         let same = hosted_exit_literal(&otherwise.block)?;
         return Ok(parse_quote!({ if #condition { #different } else { #same } }));
+    }
+    if transfer.is_some() {
+        return Err(validation("private hosted transfer requires the checked decimal call"));
     }
     let status = hosted_exit_literal(&block)?;
     Ok(parse_quote!({ #status }))

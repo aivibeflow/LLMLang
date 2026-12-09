@@ -15,7 +15,7 @@ fn exact_hosted_source(
     expected: &InterfacePin,
     signature_hash: &str,
 ) -> Result<String> {
-    exact_hosted_source_with_body(program, target, expected, signature_hash, native_exact_body::lower_hosted_entry)
+    exact_hosted_source_with_body(program, target, expected, signature_hash, true, native_exact_body::lower_hosted_entry)
 }
 
 fn exact_hosted_source_with_body(
@@ -23,6 +23,7 @@ fn exact_hosted_source_with_body(
     target: Target<'_>,
     expected: &InterfacePin,
     signature_hash: &str,
+    standalone: bool,
     lower: impl FnOnce(&Package, &crate::native::Catalog, &Value, &str) -> Result<syn::Block>,
 ) -> Result<String> {
     let package = program.package();
@@ -68,10 +69,10 @@ fn exact_hosted_source_with_body(
         return Err(validation("the private hosted shim exercises the LaunchArgs form only"));
     }
     let (functions, _) = native_record::emit(&package, native_record::Reachable::default(), vec![function], &BTreeMap::new())?;
-    let aliases = quote! {
+    let aliases = standalone.then(|| quote! {
         type LaunchArgs = Vec<Vec<u8>>;
         type ExitStatus = i32;
-    };
+    }).unwrap_or_default();
     Ok(format!("{aliases}\n{functions}\n{wrapper}\n"))
 }
 
@@ -125,7 +126,7 @@ fn exact_hosted_emitter_runs_the_pinned_main_with_raw_argv() {
     }"#;
     let (program, expected, signature) = fixture(launch_signature(), body);
     let emitted = exact_hosted_source_with_body(
-        &program, LINUX_X86_64, &expected, &signature, |_, _, _, source| syn::parse_str(source).map_err(validation),
+        &program, LINUX_X86_64, &expected, &signature, true, |_, _, _, source| syn::parse_str(source).map_err(validation),
     ).unwrap();
     let directory = tempfile::tempdir().unwrap();
     let source = directory.path().join("main.rs");
@@ -393,5 +394,164 @@ fn exact_hosted_entry_refuses_unbounded_and_escaping_byte_views() {
         (byte_helper_signature(view), "{ token }", borrowed, false),
     ] {
         assert!(byte_helper_entry(signature, helper, operand, unknown).is_err(), "{helper} {operand}");
+    }
+}
+
+const CHECKED_DECIMAL: &str = r#"{
+    if slice::len(token) == 0 { return None; }
+    let mut value = 0u64;
+    for &byte in token {
+        if byte < b'0' || byte > b'9' { return None; }
+        let digit = (byte - b'0') as U64;
+        if value > (18446744073709551615u64 - digit) / 10u64 { return None; }
+        value = value * 10u64 + digit;
+    }
+    Some(value)
+}"#;
+
+fn decimal_entry(parser: &str, amount_index: usize) -> Result<String> {
+    decimal_entry_with_transfer(parser, amount_index, None, "0i32")
+}
+
+fn decimal_entry_with_transfer(
+    parser: &str,
+    amount_index: usize,
+    transfer: Option<&native_exact_body::HostedTransfer>,
+    on_parsed: &str,
+) -> Result<String> {
+    let typed = byte_helper_signature(json!({"option": "U64"}));
+    let (_, public, _) = fixture(launch_signature(), "{ 0i32 }");
+    let contract = &public.required_contract_hash;
+    let provider = changes::function_identity(&typed, &json!(parser), contract, LINUX_X86_64).unwrap();
+    let entry = format!(r#"{{
+        if slice::len(args) == 3 {{
+            match (
+                call("{provider}", "{contract}", &args[0][..]),
+                call("{provider}", "{contract}", &args[1][..]),
+                call("{provider}", "{contract}", &args[{amount_index}][..])
+            ) {{
+                (Some(_source), Some(_destination), Some(amount)) if amount > 0u64 => {on_parsed},
+                _ => 2i32,
+            }}
+        }} else {{ 2i32 }}
+    }}"#);
+    let (mut program, public, main_signature) = fixture(launch_signature(), &entry);
+    let mut package = program.package();
+    let signature = package.stage_function_signature(&typed).unwrap();
+    package.tables.get_mut("functions").unwrap().insert(provider.clone(), json!({
+        "impl_hash": provider, "function_signature_hash": signature, "canonical_body": parser,
+        "provided_contract_hash": contract, "arch": "x86_64", "os": "linux",
+    }));
+    program.tables = package.tables;
+    exact_hosted_source_with_body(&program, LINUX_X86_64, &public, &main_signature, transfer.is_none(), |package, catalog, signature, source| {
+        native_exact_body::lower_hosted_entry_with_transfer(package, catalog, signature, source, transfer)
+    })
+}
+
+#[test]
+fn exact_hosted_entry_checks_balance_transfer_decimal_inputs() {
+    let source_code = decimal_entry(CHECKED_DECIMAL, 2).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("decimal.rs");
+    let executable = directory.path().join("decimal-cli");
+    fs::write(&source, source_code).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let cases: &[(&[&[u8]], i32)] = &[
+        (&[b"100", b"50", b"30"], 0),
+        (&[b"00100", b"00050", b"000030"], 0),
+        (&[b"18446744073709551615", b"0", b"18446744073709551615"], 0),
+        (&[b"18446744073709551615", b"0", b"00000000000000000000000001"], 0),
+        (&[b"100", b"", b"30"], 2),
+        (&[b"100", b"50", b"3\xff"], 2),
+        (&[b"18446744073709551615", b"0", b"18446744073709551616"], 2),
+        (&[b"184467440737095516150", b"50", b"30"], 2),
+        (&[b"100", b"50", b"0000"], 2),
+        (&[b"100", b"50"], 2),
+        (&[b"100", b"50", b"30", b"1"], 2),
+    ];
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        for (argv, expected) in cases {
+            let status = Command::new(&executable).arg0(OsString::from_vec(vec![0xfd]))
+                .args(argv.iter().map(|arg| OsString::from_vec(arg.to_vec()))).status().unwrap().code();
+            assert_eq!(status, Some(*expected), "{optimization} {argv:?}");
+        }
+    }
+}
+
+#[test]
+fn exact_hosted_entry_refuses_unchecked_decimal_helpers_and_token_projection() {
+    let guard = "if value > (18446744073709551615u64 - digit) / 10u64 { return None; }";
+    let altered = [
+        CHECKED_DECIMAL.replace(guard, ""),
+        CHECKED_DECIMAL.replace("value > ", "value >= "),
+        CHECKED_DECIMAL.replace("Some(value)", "Some(token)"),
+        CHECKED_DECIMAL.replace("for &byte in token", "for &byte in &token[1..]"),
+    ];
+    for parser in altered {
+        let error = decimal_entry(&parser, 2).unwrap_err().to_string();
+        assert!(error.contains("requires the checked ASCII U64 accumulation loop"), "{error}");
+    }
+    for index in [1, 3] {
+        assert!(decimal_entry(CHECKED_DECIMAL, index).is_err());
+    }
+}
+
+#[test]
+#[ignore = "requires LLMLANG_HOSTED_MANAGED_PACKAGE and the normal managed proof toolchain"]
+fn exact_hosted_entry_calls_the_published_managed_transfer() {
+    let directory = tempfile::tempdir().unwrap();
+    let package = std::env::var("LLMLANG_HOSTED_MANAGED_PACKAGE").unwrap();
+    let mut server = Server::open(&directory.path().join("server")).unwrap();
+    let imported = server.call("import_package", json!({"path": package})).unwrap();
+    let managed = &server.state.snapshots[imported["snapshot_id"].as_str().unwrap()];
+    let transfer = native_exact_body::HostedTransfer::select(managed).unwrap();
+    let native = server.native_output(managed, &mut managed.package(), LINUX_X86_64).unwrap();
+    let symbol = crate::native::source_symbol(&transfer.implementation);
+    assert!(!native.executable && !native.freestanding && native.imports.is_empty());
+    assert_eq!(native.exports["managed_balance_transfer.transfer"], symbol.to_string());
+
+    let implementation = &transfer.implementation;
+    let contract = &transfer.contract;
+    let call = format!(r#"match call("{implementation}", "{contract}", _source, _destination, amount, false).status {{
+        0 => 0i32,
+        1 | 3 => 1i32,
+        _ => 2i32,
+    }}"#);
+    let hosted = decimal_entry_with_transfer(CHECKED_DECIMAL, 2, Some(&transfer), &call).unwrap();
+    for rejected in [
+        call.replace(implementation, &"f".repeat(64)),
+        call.replace(contract, &"e".repeat(64)),
+        call.replace("_source, _destination", "_destination, _source"),
+        call.replace("amount, false", "amount, true"),
+        call.replace("1 | 3 => 1i32", "1 | 3 => 0i32"),
+        "0i32".to_owned(),
+    ] {
+        assert!(decimal_entry_with_transfer(CHECKED_DECIMAL, 2, Some(&transfer), &rejected).is_err(), "{rejected}");
+    }
+
+    let source = directory.path().join("hosted-transfer.rs");
+    let executable = directory.path().join("hosted-transfer");
+    fs::write(&source, format!("{}\n{hosted}", native.source)).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for level in ["opt-level=0", "opt-level=3"] {
+        let compiled = Command::new(&rustc).args(["--edition=2021", "-C", level])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(compiled.status.success(), "{level}: {}", String::from_utf8_lossy(&compiled.stderr));
+        for (argv, expected) in [
+            (["00100", "50", "030"], 0),
+            (["20", "50", "30"], 1),
+            (["0", "18446744073709551615", "1"], 1),
+            (["100", "18446744073709551615", "1"], 1),
+            (["18446744073709551615", "0", "18446744073709551615"], 0),
+            (["100", "50", "000"], 2),
+            (["100", "50", "18446744073709551616"], 2),
+        ] {
+            let actual = Command::new(&executable).args(argv).output().unwrap();
+            assert_eq!((actual.status.code(), actual.stdout, actual.stderr),
+                       (Some(expected), Vec::new(), Vec::new()), "{level} {argv:?}");
+        }
     }
 }
