@@ -2874,6 +2874,16 @@ impl VisitMut for Lower<'_> {
                     return;
                 }
                 if let Some(operation) = builtin::resource_intrinsic(&call_spelling(&path.path)) {
+                    let boundary = match operation {
+                        Operation::Acquire => Operation::acquisition_source(&call.args[1]),
+                        Operation::Release => Operation::release_source(&call.args[1]),
+                        Operation::Get => None,
+                    };
+                    // Resource intrinsics admit C boundaries returning I32 and
+                    // syscall or foreign boundaries returning AbiResult.
+                    let widen = boundary.as_ref().is_some_and(|name| {
+                        matches!(self.calls.get(name), Some(Call::Source { raw_abi: false, .. }))
+                    });
                     match operation {
                         Operation::Acquire => {
                             let Expr::Struct(record) = &mut call.args[0] else {
@@ -2888,10 +2898,13 @@ impl VisitMut for Lower<'_> {
                             }
                             let record = record.clone();
                             self.visit_expr_mut(&mut call.args[1]);
-                            let raw = &call.args[1];
+                            let raw = &mut call.args[1];
+                            if widen {
+                                *raw = parse_quote!((#raw) as AbiResult);
+                            }
                             let ty = &record.path;
                             let arguments = record.fields.iter().map(|member| &member.expr);
-                            *expr = parse_quote!(#ty::__llmlang_resource_acquire(#(#arguments,)* (#raw) as AbiResult));
+                            *expr = parse_quote!(#ty::__llmlang_resource_acquire(#(#arguments,)* #raw));
                         }
                         Operation::Get => {
                             self.visit_expr_mut(&mut call.args[0]);
@@ -2902,9 +2915,16 @@ impl VisitMut for Lower<'_> {
                             for argument in &mut call.args {
                                 self.visit_expr_mut(argument);
                             }
+                            if widen {
+                                let Expr::Closure(close) = &mut call.args[1] else {
+                                    unreachable!("validated resource release");
+                                };
+                                let body = &close.body;
+                                close.body = parse_quote!((#body) as AbiResult);
+                            }
                             let resource = &call.args[0];
                             let close = &call.args[1];
-                            *expr = parse_quote!((#resource).__llmlang_resource_release(|fd| (#close)(fd) as AbiResult));
+                            *expr = parse_quote!((#resource).__llmlang_resource_release(#close));
                         }
                     }
                     return;
