@@ -5,7 +5,7 @@ import subprocess
 from associated_operations_target import PLAIN, function, publish_as, version
 from libc_fixtures import export, publish_package
 from mcp_e2e import apply_request, scope
-from stdlib_cleanup_lowering_target import check_stdio_cleanup_lowering
+from stdlib_cleanup_lowering_target import check_direct_cleanup_lowering, check_stdio_cleanup_lowering
 
 
 def check_resource_ownership(client, stdlib_version, syscalls_version, package_enums):
@@ -71,6 +71,7 @@ def check_resource_ownership(client, stdlib_version, syscalls_version, package_e
     if package_enums:
         check_stdio_early_exit(client, stdlib_version, syscalls_version)
         check_stdio_cleanup_lowering(client, stdlib_version, syscalls_version)
+        check_direct_cleanup_lowering(client, stdlib_version, syscalls_version)
 
 
 def check_stdio_early_exit(client, stdlib_version, syscalls_version):

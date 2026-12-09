@@ -4,7 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static int operation, failure, calls;
+static int operation, failure, calls, close_failures;
 static int closed_fd = -1;
 static struct stat selected;
 
@@ -13,6 +13,12 @@ void script_io(int kind, const char *path, int error) {
     operation = kind;
     failure = error;
     calls = 0;
+    closed_fd = -1;
+    close_failures = 0;
+}
+
+int script_close_failed(void) {
+    return close_failures;
 }
 
 int script_calls(void) {
@@ -74,6 +80,7 @@ int __wrap_close(int fd) {
         ++calls;
         // A Linux close error can arrive after the descriptor has been released.
         if (__real_close(fd) < 0) _exit(71);
+        ++close_failures;
         errno = failure;
         return -1;
     }
