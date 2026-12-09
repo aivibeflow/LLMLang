@@ -51,3 +51,7 @@ Provide an importable package with a bound probe, verification of its selected c
 ## 10. Implementation Notes
 
 Release/acquire ordering on the flag can carry the publication without requiring a stronger ordering on the payload.
+
+The [checked-in SPG fixture](../draft/build/server/tests/fixtures/0011-atomic-publication/README.md)
+is replayed by the native concurrency suite using its pinned hosted-thread
+`builtin` binding `1.2`.

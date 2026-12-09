@@ -201,7 +201,7 @@ def check_host_threads(client, directory, executable):
 
 
 PUBLICATION_NAME = "0011-atomic-publication"
-PUBLICATION_PACKAGE = Path(__file__).resolve().parents[3] / "examples" / PUBLICATION_NAME
+PUBLICATION_PACKAGE = Path(__file__).resolve().with_name("fixtures") / PUBLICATION_NAME
 PUBLICATION_PREDICATE = "result == -1 or (result >= 0 and result != 2)"
 PUBLICATION_BODY = """{
         let payload = builtin::atomic_new_i64(0i64);
