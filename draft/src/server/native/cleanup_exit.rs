@@ -194,6 +194,10 @@ impl TestPackage {
 }
 
 fn test_package() -> TestPackage {
+    test_package_with_returns(-37, -9, "result < 0", false)
+}
+
+fn test_package_with_returns(success: i32, failure: i32, guarantee: &str, require_caller_proof: bool) -> TestPackage {
     use crate::tests::private_state_directory;
     use serde_json::json;
     use std::path::Path;
@@ -219,15 +223,15 @@ fn test_package() -> TestPackage {
             Record_{record} {{ access: Constant_{access}::ReadOnly }},
             unsafe {{ syscalls::fcntl(0u32, 1030u32, 3u64) }},
         ) {{
-            Ok(file) => return -37i32,
-            Err(_) => return -9i32,
+            Ok(file) => return {success}i32,
+            Err(_) => return {failure}i32,
         }}
     }}"#);
     let edited = server.call("apply_change_set", json!({
         "workspace_id": id, "expected_revision": workspace["revision"], "idempotency_key": "cleanup-exit",
         "operations": [
             {"op": "put_contract", "id": "exit_contract", "rules": [
-                {"kind": "ensures", "predicate": "result < 0"}
+                {"kind": "ensures", "predicate": guarantee}
             ]},
             {"op": "put_function", "id": "exit", "signature": "safe () -> I32",
              "arch": "x86_64", "os": "linux", "canonical_body": source,
@@ -240,7 +244,7 @@ fn test_package() -> TestPackage {
              "arch": "x86_64", "os": "linux"},
             {"op": "put_function", "id": "entry", "signature": "() -> I32",
              "canonical_body": "{ stdlib::cleanup_edge_probe() }",
-             "provided_contract": {"local": "public"}},
+             "provided_contract": {"local": if require_caller_proof {"exit_contract"} else {"public"}}},
             {"op": "put_interface", "id": "entry_api", "name": "stdlib.cleanup_edge_caller",
              "public_contract": {"local": "public"}},
             {"op": "bind", "interface": {"local": "entry_api"},
@@ -260,6 +264,164 @@ fn test_package() -> TestPackage {
     let program = program.clone();
     TestPackage { server, program, _directory: directory, package, bindings, owners,
         caller, entry, public_contract, record }
+}
+
+// This proof is private to the selected provider revision. No package history
+// or caller-selected target supplies evidence to it.
+#[derive(Debug)]
+struct ProviderProof {
+    cleanup: CleanupExit,
+    provided_contract: String,
+    public_contract: String,
+    returns: [i64; 2],
+}
+
+fn verify_provider_exit(
+    fixture: &TestPackage, package: &Package, output: &native::Output,
+) -> Result<Option<ProviderProof>> {
+    use crate::{boogie_lower, contract_frontend, scalar_backend, scalar_source};
+    use serde_json::{json, Map};
+
+    let catalog = Server::native_catalog(&fixture.program)?;
+    let Some(binding) = catalog.get("stdlib.cleanup_edge_probe").filter(|binding| !binding.associated)
+    else { return Ok(None) };
+    let (scope, implementation) = binding.select(LINUX_X86_64, &package.tables["functions"])?;
+    if scope != LINUX_X86_64 || implementation != fixture.caller {
+        return Ok(None);
+    }
+    let row = &fixture.program.tables["functions"][implementation];
+    let signature = package.function_signature(row).map_err(validation)?;
+    if llmlang_spg::target_scope(row).map_err(validation)? != LINUX_X86_64
+        || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || signature.typed["safety"] != "safe"
+        || signature.typed["parameters"] != json!([])
+        || signature.typed["result"] != "I32"
+        || signature.typed.get("type_parameters").is_some()
+    {
+        return Ok(None);
+    }
+    let Some(fact) = bind_exit(package, &fixture.bindings, &fixture.owners, implementation,
+        &fixture.record, LINUX_X86_64, None)? else { return Ok(None) };
+    let Some(lowered) = witness_cleanup_exit(package, output, fact)? else { return Ok(None) };
+    for (arm, count) in [(ExitArm::Success, 1), (ExitArm::Failure, 0)] {
+        if !lowered.check(&lowered.fact, arm)?.is_some_and(|exit| exit.release_attempts == count) {
+            return Ok(None);
+        }
+    }
+
+    let provided_hash = row["provided_contract_hash"].as_str().expect("validated provider contract");
+    let public = &binding.pin.required_contract_hash;
+    let interface = &fixture.program.tables["interfaces"][&binding.pin.interface_hash];
+    if interface["public_contract_hash"] != public.as_str()
+        || [provided_hash, public.as_str()].iter().any(|hash| {
+            package.tables["contracts"][*hash]["contract_kind"] != "function"
+        })
+    {
+        return Ok(None);
+    }
+    let rules = |hash: &str| package.tables["contract_rules"].values()
+        .filter(|rule| rule["contract_hash"] == hash).collect::<Vec<_>>();
+    let provided_rules = rules(provided_hash);
+    let public_rules = rules(public);
+    let [rule] = provided_rules.as_slice() else { return Ok(None) };
+    if rule["kind"] != "ensures" || !public_rules.is_empty() {
+        return Ok(None);
+    }
+    let provided = contract_frontend::compile(&scalar_backend::clauses(&provided_rules, &[], "i32")?)?;
+    let required = contract_frontend::compile(&scalar_backend::clauses(&public_rules, &[], "i32")?)?;
+    let body: syn::Block = syn::parse_str(row["canonical_body"].as_str().expect("validated body"))
+        .map_err(validation)?;
+    let Some(exit) = direct_acquisition_exit(&body, 0, &lowered.fact.record) else { return Ok(None) };
+    let mut returns = [0; 2];
+    for (result, source) in returns.iter_mut().zip([exit.success_exit, exit.failure_exit]) {
+        // Lower the typed return through the scalar parser. The native witness
+        // already matched these return expressions to the actual emitted arms.
+        let lowered = scalar_source::lower(&quote::quote!({ #source; }).to_string(),
+            &package.manifest.language_version)?;
+        if lowered[0][0] != "return" || lowered[0][1][0] != "i32" {
+            return Ok(None);
+        }
+        let Some(value) = lowered[0][1][1].as_i64() else { return Ok(None) };
+        let outcome = Map::from_iter([("result".to_owned(), json!(value))]);
+        if !boogie_lower::holds(&provided.ir["ensures"], &outcome)?
+            || !boogie_lower::holds(&required.ir["ensures"], &outcome)?
+        {
+            return Ok(None);
+        }
+        *result = value;
+    }
+    Ok(Some(ProviderProof {
+        cleanup: lowered.fact,
+        provided_contract: provided_hash.to_owned(),
+        public_contract: public.clone(),
+        returns,
+    }))
+}
+
+fn lower_bound_provider(fixture: &TestPackage, package: &Package) -> native::Output {
+    let name = "stdlib.cleanup_edge_probe";
+    let catalog = Server::native_catalog(&fixture.program).unwrap();
+    let (scope, implementation) = catalog[name].select(LINUX_X86_64, &package.tables["functions"]).unwrap();
+    assert_eq!(scope, LINUX_X86_64);
+    // This is the existing LLMLang binding, selected alone as a library root.
+    native::lower(&fixture.program.name, package,
+        &BTreeMap::from([(name.to_owned(), implementation.to_owned())]),
+        &fixture.bindings, &fixture.owners, LINUX_X86_64, None, None).unwrap()
+}
+
+#[test]
+fn own_linux_cleanup_provider_checks_both_returns_before_publication() {
+    use crate::{boogie_lower, contract_frontend, scalar_backend};
+    use serde_json::{json, Map};
+
+    let fixture = test_package_with_returns(37, 36, "result >= 0", true);
+    assert!(fixture.program.selection.entry_point.is_none());
+    let package = fixture.server.validate(&fixture.program).unwrap();
+    let mut output = lower_bound_provider(&fixture, &package);
+    assert!(!output.executable);
+    assert!(!output.calls.contains_key(&fixture.entry));
+    let proof = verify_provider_exit(&fixture, &package, &output).unwrap().unwrap();
+    assert_eq!(proof.returns, [37, 36]);
+    assert_eq!(proof.cleanup.caller, fixture.caller);
+    assert_eq!(proof.cleanup.record, fixture.record);
+    assert_eq!(proof.public_contract, fixture.public_contract);
+    assert_ne!(proof.provided_contract, proof.public_contract);
+
+    let disposal = &proof.cleanup.disposal.callee_impl_hash;
+    let release = output.calls.get_mut(disposal).unwrap().pop_first().unwrap();
+    let mut stale = release.clone();
+    stale.binding.as_mut().unwrap().interface.version_hash.push_str("-stale");
+    output.calls.get_mut(disposal).unwrap().insert(stale);
+    assert!(verify_provider_exit(&fixture, &package, &output).unwrap().is_none());
+
+    let wrong = test_package_with_returns(37, -1, "result >= 0", true);
+    let package_for_wrong = wrong.server.validate(&wrong.program).unwrap();
+    let output_for_wrong = lower_bound_provider(&wrong, &package_for_wrong);
+    let wrong_fact = wrong.bind(None).unwrap().unwrap();
+    let wrong_lowered = witness_cleanup_exit(&package_for_wrong, &output_for_wrong, wrong_fact).unwrap().unwrap();
+    assert!(wrong_lowered.check(&wrong_lowered.fact, ExitArm::Failure).unwrap().is_some());
+    assert!(verify_provider_exit(&wrong, &package_for_wrong, &output_for_wrong).unwrap().is_none());
+
+    // The caller sees the public contract through its real resolved edge.
+    // A negative integer is permitted there even while the provider proved
+    // its own stronger contract for both emitted returns.
+    let caller = &package.tables["functions"][&fixture.entry];
+    let calls = native::resolved_calls(&fixture.program.name, &package, caller, &fixture.bindings).unwrap();
+    assert_eq!(calls.len(), 1);
+    assert_eq!(calls.first().unwrap().required_contract_hash, proof.public_contract);
+    let contracts = |hash: &str| {
+        let rules = package.tables["contract_rules"].values()
+            .filter(|row| row["contract_hash"] == hash).collect::<Vec<_>>();
+        contract_frontend::compile(&scalar_backend::clauses(&rules, &[], "i32").unwrap()).unwrap()
+    };
+    let negative = Map::from_iter([("result".into(), json!(-1))]);
+    assert!(boogie_lower::holds(&contracts(&proof.public_contract).ir["ensures"], &negative).unwrap());
+    assert!(!boogie_lower::holds(&contracts(&proof.provided_contract).ir["ensures"], &negative).unwrap());
+    let caller_roots = BTreeSet::from([fixture.entry.as_str()]);
+    let ordinary = fixture.server.prepare_backend("verify", &fixture.program, &package, Some(&caller_roots)).unwrap();
+    assert!(ordinary.unsupported.iter().any(|row| {
+        row["kind"] == "body_conformance" && row["implementation_hash"] == fixture.entry
+    }));
 }
 
 // From the repository root, with the locked dependencies already cached:

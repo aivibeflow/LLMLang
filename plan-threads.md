@@ -527,7 +527,7 @@ inference remain pending.
 
 **Implement.** Feed typed accesses, affected regions, synchronization events and callable effects into the concurrency verification path. Attach model edition, target and runtime primitive identity to evidence. Use the T04 reference for the supported finite proof fragment and validate lowered observations against its source outcome sets. Make supported proof limits explicit, including host callbacks, unbounded schedules, liveness, and target-specific assumptions. Missing required proofs produce the existing unsupported-proof diagnostic and block commit. Reused evidence depends on the relevant implementations, model, target and primitive contracts. [Formal verification boundaries](draft/adr/018-formal-verification-backends.md) · [Primitive contracts](draft/adr/040-native-primitive-contracts.md)
 
-**Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The release report separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. The full plan closes after the movable stackful Linux x86-64 gate passes along with the earlier tasks.
+**Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The [release-evidence report](draft/docs/threads-release-evidence.md) separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. The full plan closes after the movable stackful Linux x86-64 gate passes along with the earlier tasks.
 
 The [POSIX cancellation control](draft/build/server/tests/fixtures/posix_cancel_io.c)
 joins a host thread with a queued deferred cancellation. It verifies
@@ -614,19 +614,10 @@ primitive providers. The native harness
 runs freshly imported exports at both optimization levels and checks the
 observations against the allowed model results.
 
-**Process-case regression.** The
-[task process cases](draft/build/server/tests/task_process_cases_target.py)
-run through the required native concurrency job. An ordinary synchronous
-`main` drives a scoped pair. The normal case produces exactly `ok\n`
-and exits with code 0. The cancelling peer observes readiness, requests
-cancellation and waits for completion. The cancelled frame's cleanup is
-the sole writer of `cleanup\n`, and the program exits with code 7.
-Both cases have empty stderr and are replayed after fresh import at O0
-and O3. Publication rejects a task contract carrying a process case and
-a mismatched output. The harness kills a separately timed-out process
-and records only the timeout status. Omitting `run_process_cases`
-leaves the cases pending. Verification reports finite process evidence
-separately from formal status. [Process cases](draft/adr/041-entry-point-process-cases.md)
+**Process-case regression.** The authored task process cases run in the
+[optional process-case workflow](.github/workflows/llmlang-process-cases.yml).
+The [release-evidence report](draft/docs/threads-release-evidence.md#private-and-optional-evidence)
+records their coverage. Required MCP I/O runs the separate POSIX control.
 
 ## T16. Stage CPU-heavy stackful scheduling
 
