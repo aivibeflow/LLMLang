@@ -3,7 +3,7 @@
 use super::{run_timing, Result, ServerError};
 use sha2::{Digest, Sha256};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::ffi::OsStr;
 use std::fs;
@@ -360,11 +360,7 @@ struct FileDigestCache(Mutex<BTreeMap<PathBuf, (FileIdentity, String)>>);
 
 impl FileDigestCache {
     fn digest(&self, path: &Path, expected: &FileIdentity) -> Result<String> {
-        self.digest_with(path, expected, |file| {
-            let mut sha = Sha256::new();
-            std::io::copy(file, &mut sha)?;
-            Ok(format!("{:x}", sha.finalize()))
-        })
+        self.digest_with(path, expected, sha256_file)
     }
 
     fn digest_with(
@@ -379,28 +375,120 @@ impl FileDigestCache {
         if let Some((_, digest)) = entries.get(path).filter(|(identity, _)| identity == expected) {
             return Ok(digest.clone());
         }
-        let mut file = fs::File::open(path)?;
-        if &FileIdentity::from_metadata(&file.metadata()?)? != expected {
-            return Err(changed());
-        }
-        let digest = hash(&mut file)?;
-        if &FileIdentity::from_metadata(&file.metadata()?)? != expected
-            || &FileIdentity::read(path)? != expected
-        {
-            return Err(changed());
-        }
-        if entries.len() >= MAX_FILE_DIGESTS {
-            entries.clear();
-        }
-        entries.insert(path.to_owned(), (expected.clone(), digest.clone()));
+        let digest = hash_tracked_file(path, expected, hash)?;
+        remember_digest(&mut entries, path.to_owned(), expected.clone(), digest.clone());
         Ok(digest)
     }
+
+    fn digest_batch(
+        &self, paths: BTreeSet<PathBuf>,
+        hash: impl Fn(&mut fs::File) -> Result<String> + Sync,
+    ) -> Result<Vec<(PathBuf, String)>> {
+        // Keep the shared lock for the batch so concurrent callers cannot
+        // start additional hash workers or fill the same cache misses.
+        let mut entries = self.0.lock().map_err(|_| tool_error("solver digest cache unavailable"))?;
+        let mut inputs = paths.into_iter().map(|path| {
+            let identity = FileIdentity::read(&path)?;
+            let hit = entries.get(&path)
+                .filter(|(cached, _)| cached == &identity)
+                .map(|(_, digest)| digest.clone());
+            Ok((path, identity, hit))
+        }).collect::<Result<Vec<_>>>()?;
+        let mut missing: Vec<_> = inputs.iter().enumerate()
+            .filter_map(|(index, (_, _, hit))| hit.is_none().then_some(index))
+            .collect();
+        let read = |files: &[usize]| {
+            files.iter().map(|&index| {
+                let (path, identity, _) = &inputs[index];
+                Ok((index, hash_tracked_file(path, identity, &hash)?))
+            }).collect::<Result<Vec<_>>>()
+        };
+        let size = |index: usize| inputs[index].1.length;
+        let bytes = missing.iter().fold(0u64, |sum, &index| sum.saturating_add(size(index)));
+        // Small and warm batches stay on the calling thread. A cold
+        // toolchain can use one helper, with streaming reads on both threads.
+        let fresh = if bytes >= 16 * 1024 * 1024 && missing.len() > 1
+            && std::thread::available_parallelism().is_ok_and(|cores| cores.get() > 1)
+        {
+            missing.sort_unstable_by_key(|&index| std::cmp::Reverse(size(index)));
+            let mut parts = [Vec::new(), Vec::new()];
+            let mut loads = [0u64, 0u64];
+            for index in missing {
+                let lane = usize::from(loads[0] > loads[1]);
+                loads[lane] = loads[lane].saturating_add(size(index));
+                parts[lane].push(index);
+            }
+            std::thread::scope(|scope| {
+                let worker = std::thread::Builder::new().spawn_scoped(scope, || read(&parts[1]))?;
+                let primary = read(&parts[0]);
+                let secondary = worker.join().map_err(|_| tool_error("solver digest worker failed"))?;
+                let mut fresh = primary?;
+                fresh.extend(secondary?);
+                Ok::<_, ServerError>(fresh)
+            })?
+        } else {
+            read(&missing)?
+        };
+        // Validate even cache hits again once the other inputs have been read.
+        // Publish the batch's new digests only after that check succeeds.
+        for (path, identity, _) in &inputs {
+            if &FileIdentity::read(path)? != identity {
+                return Err(tool_error("solver input changed during fingerprinting"));
+            }
+        }
+        for (index, digest) in fresh {
+            let (path, identity, result) = &mut inputs[index];
+            remember_digest(&mut entries, path.clone(), identity.clone(), digest.clone());
+            *result = Some(digest);
+        }
+        Ok(inputs.into_iter()
+            .map(|(path, _, digest)| (path, digest.expect("all inputs have a digest")))
+            .collect())
+    }
+}
+
+fn sha256_file(file: &mut fs::File) -> Result<String> {
+    let mut sha = Sha256::new();
+    std::io::copy(file, &mut sha)?;
+    Ok(format!("{:x}", sha.finalize()))
+}
+
+fn hash_tracked_file(
+    path: &Path, expected: &FileIdentity,
+    hash: impl FnOnce(&mut fs::File) -> Result<String>,
+) -> Result<String> {
+    let changed = || tool_error("solver input changed during fingerprinting");
+    let mut file = fs::File::open(path)?;
+    if &FileIdentity::from_metadata(&file.metadata()?)? != expected {
+        return Err(changed());
+    }
+    let digest = hash(&mut file)?;
+    if &FileIdentity::from_metadata(&file.metadata()?)? != expected
+        || &FileIdentity::read(path)? != expected
+    {
+        return Err(changed());
+    }
+    Ok(digest)
+}
+
+fn remember_digest(
+    entries: &mut BTreeMap<PathBuf, (FileIdentity, String)>,
+    path: PathBuf, identity: FileIdentity, digest: String,
+) {
+    if entries.len() >= MAX_FILE_DIGESTS {
+        entries.clear();
+    }
+    entries.insert(path, (identity, digest));
 }
 
 static TOOL_FILE_DIGESTS: LazyLock<FileDigestCache> = LazyLock::new(FileDigestCache::default);
 
 pub(super) fn tracked_file_digest(path: &Path) -> Result<String> {
     TOOL_FILE_DIGESTS.digest(path, &FileIdentity::read(path)?)
+}
+
+pub(super) fn tracked_file_digests(paths: BTreeSet<PathBuf>) -> Result<Vec<(PathBuf, String)>> {
+    TOOL_FILE_DIGESTS.digest_batch(paths, sha256_file)
 }
 
 fn fingerprint(
@@ -578,6 +666,30 @@ mod fingerprint_tests {
         assert_ne!(cache.digest(&path, &new).unwrap(), digest);
         fs::remove_file(&path).unwrap();
         assert!(cache.digest(&path, &new).is_err());
+    }
+
+    #[test]
+    fn solver_digest_batch_reuses_files_and_rejects_a_replaced_cache_hit() {
+        let temp = tempfile::tempdir().unwrap();
+        let warm = temp.path().join("warm.dll");
+        let cold = temp.path().join("cold.dll");
+        let replacement = temp.path().join("replacement");
+        fs::write(&warm, b"old").unwrap();
+        fs::write(&cold, b"cold").unwrap();
+        fs::write(&replacement, b"new").unwrap();
+
+        let cache = FileDigestCache::default();
+        let old = cache.digest(&warm, &FileIdentity::read(&warm).unwrap()).unwrap();
+        let paths = BTreeSet::from([cold.clone(), warm.clone()]);
+        assert!(cache.digest_batch(paths.clone(), |file| {
+            fs::rename(&replacement, &warm)?;
+            sha256_file(file)
+        }).is_err());
+        assert!(!cache.0.lock().unwrap().contains_key(&cold));
+
+        let current = cache.digest_batch(paths.clone(), sha256_file).unwrap();
+        assert!(current.iter().any(|(path, digest)| path == &warm && digest != &old));
+        assert_eq!(cache.digest_batch(paths, |_| panic!("hashed an unchanged file")).unwrap(), current);
     }
 
     #[test]
