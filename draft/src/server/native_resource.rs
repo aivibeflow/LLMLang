@@ -10,6 +10,8 @@ use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
 #[cfg(test)]
 mod affine;
+#[cfg(test)]
+mod direct_acquisition_tests;
 
 pub(super) const F_DUPFD_CLOEXEC: u32 = 1030;
 
@@ -118,6 +120,118 @@ impl Operation {
         }
         Some((call, native::call_spelling(&path.path)))
     }
+}
+
+/// Syntactic inputs for selecting the cleanup of one freshly acquired owner.
+/// The target, record authority, and acquisition and disposal pins are
+/// checked by the subsequent binding step.
+#[allow(dead_code)] // The verifier consumer is deliberately deferred.
+pub(super) struct DirectAcquisitionExit<'a> {
+    pub record_impl_hash: String,
+    pub acquisition: &'a ExprCall,
+    pub owner: &'a syn::Ident,
+    pub success_exit: &'a syn::ExprReturn,
+    pub failure_exit: &'a syn::ExprReturn,
+}
+
+/// The first shape is a parameter-free body containing just a match on the
+/// direct stdin duplicate. Each arm immediately returns a scalar or unit.
+#[allow(dead_code)] // Extract the candidate before binding or verifying it.
+pub(super) fn direct_acquisition_exit<'a>(
+    body: &'a syn::Block,
+    parameter_count: usize,
+    expected_record: &str,
+) -> Option<DirectAcquisitionExit<'a>> {
+    if parameter_count != 0 {
+        return None;
+    }
+    let [Stmt::Expr(Expr::Match(matched), _)] = body.stmts.as_slice() else { return None };
+    let [success, failure] = matched.arms.as_slice() else { return None };
+    let Expr::Call(acquisition) = matched.expr.as_ref() else { return None };
+    let Expr::Path(path) = acquisition.func.as_ref() else { return None };
+    if !matched.attrs.is_empty() || !acquisition.attrs.is_empty() || !path.attrs.is_empty()
+        || path.qself.is_some() || path.path.leading_colon.is_some()
+        || path.path.segments.iter().any(|part| !part.arguments.is_empty())
+        || native::call_spelling(&path.path) != "resource::acquire"
+        || acquisition.args.len() != 2
+    {
+        return None;
+    }
+    let Expr::Struct(record) = acquisition.args.first()? else { return None };
+    let record_impl_hash = native_record::exact_path(&record.path)?;
+    if record_impl_hash != expected_record || !read_only_file_literal(record) {
+        return None;
+    }
+    let raw = acquisition.args.last()?;
+    let Expr::Unsafe(boundary) = raw else { return None };
+    let (call, _) = Operation::unsafe_call(raw)?;
+    if !boundary.attrs.is_empty() || !call.attrs.is_empty()
+        || !call.args.iter().all(|arg| matches!(arg,
+            Expr::Lit(value) if value.attrs.is_empty() && matches!(value.lit, Lit::Int(_))))
+        || Operation::integer_literal(call.args.first()?) != Some(0)
+        || !matches!(Operation::acquisition_source(raw)?.as_str(), "syscalls::fcntl" | "linux::syscalls::fcntl")
+    {
+        return None;
+    }
+    let Pat::Ident(owner) = result_arm(success, "Ok")? else { return None };
+    if !owner.attrs.is_empty() || owner.by_ref.is_some() || owner.mutability.is_some() || owner.subpat.is_some()
+        || !matches!(result_arm(failure, "Err")?, Pat::Wild(discard) if discard.attrs.is_empty())
+    {
+        return None;
+    }
+    Some(DirectAcquisitionExit {
+        record_impl_hash,
+        acquisition,
+        owner: &owner.ident,
+        success_exit: immediate_return(&success.body)?,
+        failure_exit: immediate_return(&failure.body)?,
+    })
+}
+
+fn read_only_file_literal(record: &ExprStruct) -> bool {
+    if !record.attrs.is_empty() || record.qself.is_some() || record.rest.is_some() || record.fields.len() != 1 {
+        return false;
+    }
+    let access = record.fields.first().expect("single access initializer");
+    if !access.attrs.is_empty() || access.colon_token.is_none()
+        || !matches!(&access.member, syn::Member::Named(name) if name == "access")
+    {
+        return false;
+    }
+    let Expr::Path(tag) = &access.expr else { return false };
+    tag.attrs.is_empty() && tag.qself.is_none() && tag.path.leading_colon.is_none()
+        && tag.path.segments.len() == 2
+        && tag.path.segments.iter().all(|segment| segment.arguments.is_empty())
+        && tag.path.segments.first().is_some_and(|segment| {
+            llmlang_spg::constant::source_constant_pin(&segment.ident.to_string()).is_some()
+        })
+        && tag.path.segments.last().is_some_and(|variant| variant.ident == "ReadOnly")
+}
+
+fn result_arm<'a>(arm: &'a syn::Arm, constructor: &str) -> Option<&'a Pat> {
+    let Pat::TupleStruct(pattern) = &arm.pat else { return None };
+    (arm.attrs.is_empty() && arm.guard.is_none() && pattern.attrs.is_empty()
+        && pattern.qself.is_none() && pattern.path.is_ident(constructor) && pattern.elems.len() == 1)
+        .then(|| pattern.elems.first()).flatten()
+}
+
+fn immediate_return(body: &Expr) -> Option<&syn::ExprReturn> {
+    let expression = match body {
+        Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => {
+            let [Stmt::Expr(expression, _)] = block.block.stmts.as_slice() else { return None };
+            expression
+        }
+        expression => expression,
+    };
+    let Expr::Return(exiting) = expression else { return None };
+    let scalar = match exiting.expr.as_deref() {
+        None => true,
+        Some(Expr::Lit(value)) => value.attrs.is_empty() && matches!(value.lit, Lit::Int(_) | Lit::Bool(_)),
+        Some(Expr::Unary(negated)) => negated.attrs.is_empty() && matches!(negated.op, syn::UnOp::Neg(_))
+            && matches!(&*negated.expr, Expr::Lit(value) if value.attrs.is_empty() && matches!(value.lit, Lit::Int(_))),
+        _ => false,
+    };
+    (exiting.attrs.is_empty() && scalar).then_some(exiting)
 }
 
 pub(super) fn acquire_record(package: &Package, record: &mut ExprStruct) -> Result<()> {
