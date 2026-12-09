@@ -567,7 +567,11 @@ fn composed_staged_observations(
                 }
                 let Some((path, mut observation)) =
                     projected_observation(package, root, call, &argument.expr, pins)? else { return Ok(None) };
-                if component.as_ref() != Some(&path) {
+                let Some(staged) = component.as_deref() else { return Ok(None) };
+                // Admit an exact sibling projection without dropping any invariant
+                // checks at the call. Ancestor and descendant borrows remain outside
+                // this fragment.
+                if staged != path.as_slice() && (staged.starts_with(&path) || path.starts_with(staged)) {
                     return Ok(None);
                 }
                 observation["after_write"] = json!(writes.len());
