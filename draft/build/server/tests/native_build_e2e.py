@@ -2551,6 +2551,49 @@ def check_native_concurrency(client, directory, capture, executable):
     run_timing.scenario(check_host_threads, client, directory, executable)
 
 
+def check_exact_balance_output_admission(client, stdlib_version):
+    workspace = client.call("create_package", {
+        "name": "exact_balance_output", "language_version": "2.5.9.1.1",
+    })
+    workspace_id = workspace["workspace_id"]
+    query = {"workspace_id": workspace_id}
+    before = client.call("inspect_workspace", query)
+    abi = "linux-x86_64-sysv"
+    attempts = [
+        ("historical-stream-package", {
+            "op": "pin_dependency", "name": "stdlib", "version": stdlib_version, "expected_version": None,
+        }, "UnsupportedProfile", "dependency language version differs"),
+        ("foreign-writer-provider", {
+            "op": "put_import", "id": "writer_provider",
+            "provider": {"abi": abi, "linkage": "system_library", "library": "c"},
+        }, "InvalidArguments", "operation requires an unsupported exact-layout capability"),
+        ("inline-foreign-writer", {
+            "op": "put_function", "id": "writer",
+            "signature": "(fd: I32, src: &U8, count: U64) -> I64",
+            "provided_contract": local("plain"), "arch": "x86_64", "os": "linux",
+            "c_import": {"abi": abi, "linkage": "system_library", "library": "c", "symbol": "write"},
+        }, "InvalidArguments", "exact-layout functions require a Linux x86-64 source implementation"),
+    ]
+    for key, operation, code, message in attempts:
+        rejected = client.call("apply_change_set", apply_request(
+            workspace_id, workspace["revision"], key, [
+                {"op": "put_contract", "id": "plain", "rules": []}, operation,
+            ],
+        ), succeeds=False)
+        assert (rejected["code"], rejected["message"]) == (code, message), rejected
+        assert client.call("inspect_workspace", query) == before
+
+    # The same workspace still admits an ordinary local exact scalar function.
+    applied = client.call("apply_change_set", apply_request(
+        workspace_id, workspace["revision"], "ordinary-local-source", [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "status", "signature": "() -> I32", "canonical_body": "{ 2i32 }",
+             "provided_contract": local("plain"), "arch": "x86_64", "os": "linux"},
+        ],
+    ))
+    assert applied["revision"] == workspace["revision"] + 1, applied
+
+
 def check_balance_transfer_deployment(executable, root):
     example = EXAMPLES / "0010-balance-transfer"
     dependencies = [PACKAGES / name for name in ("builtin", "syscalls", "stdlib")]
@@ -2559,6 +2602,8 @@ def check_balance_transfer_deployment(executable, root):
         for dependency in dependencies:
             client.call("import_package", {"path": str(dependency)})
         imported = client.call("import_package", {"path": str(example)})
+        stdlib_version = json.loads(originals[PACKAGES / "stdlib"]["package.json"])["selection"]["version"]
+        run_timing.scenario(check_exact_balance_output_admission, client, stdlib_version)
         for level in (0, 3):
             with run_timing.step("scenario", f"0010 historical CLI O{level}"):
                 build = client.call("build_package", {"snapshot_id": imported["snapshot_id"],

@@ -22,6 +22,9 @@ mod hosted_decimal;
 #[path = "native_exact_body/hosted_transfer.rs"]
 mod hosted_transfer;
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+#[path = "native_exact_body/hosted_report.rs"]
+pub(super) mod hosted_report;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 pub(super) use hosted_transfer::HostedTransfer;
 
 #[derive(Clone)]

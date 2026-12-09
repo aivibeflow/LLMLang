@@ -2,6 +2,9 @@
 //! The checked path lowers a literal LLMLang exit status. A separate Rust
 //! fixture probes raw argument transport through the same selected adapter.
 
+#[path = "hosted_report_tests.rs"]
+mod report_tests;
+
 use super::emit;
 use crate::{changes, native::{InterfacePin, Target, LINUX_X86_64}, native_exact_body, native_record, validation, Package, Program, Result, Selection, Server};
 use llmlang_spg::{language_component_registry_digest, CallableKind, Manifest, EXACT_LAYOUTS_LANGUAGE_VERSION};

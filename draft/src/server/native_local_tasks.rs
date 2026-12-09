@@ -347,6 +347,25 @@ mod __llmlang_local_tasks {
             changed
         }
 
+        fn cancel_parked_heavy_on_clock_failure(&mut self) -> bool {
+            if !self.heavy_lane.as_ref().is_some_and(|lane| {
+                lane.clock_failed && lane.drain_on_clock_failure
+            }) {
+                return false;
+            }
+            // A parked heavy frame may otherwise wait indefinitely for an
+            // external event. Wake it through cancellation on its own worker.
+            // Running grants still settle at their original commit points.
+            let mut woke = false;
+            for task in 0..self.slots.len() {
+                let slot = &self.slots[task];
+                if slot.heavy && slot.execution == Execution::Waiting {
+                    woke |= self.request_cancel(task) == Some(true);
+                }
+            }
+            woke
+        }
+
         fn dispatch_slot(&mut self, interval: Interval) -> Option<&mut Slot> {
             self.slots.get_mut(interval.task).filter(|slot| {
                 slot.generation == interval.generation && slot.worker == interval.worker
@@ -638,6 +657,9 @@ mod __llmlang_local_tasks {
             loop {
                 if state.dispatch_aborted {
                     return None;
+                }
+                if state.cancel_parked_heavy_on_clock_failure() {
+                    self.changed.notify_all();
                 }
                 if !state.timers.is_empty() {
                     state.wake_expired(Instant::now());
@@ -3637,6 +3659,148 @@ mod __llmlang_local_tasks {
                     slot.permit.is_none() && slot.execution == Execution::Terminal
                 }));
             }
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn clock_failure_drains_parked_pinned_fiber_while_peer_holds_its_grant() {
+            use crate::heavy_policy::Policy;
+            use std::num::{NonZeroU32, NonZeroU64};
+            use std::sync::atomic::Ordering;
+
+            const HEALTHY: usize = 0;
+            const FAULTED: usize = 1;
+            const FOREGROUND: usize = 2;
+            const TIMEOUT: Duration = Duration::from_secs(5);
+            thread_local! {
+                static CPU_NS: Cell<Option<u64>> = const { Cell::new(Some(0)) };
+            }
+            fn clock() -> Option<u64> {
+                CPU_NS.get()
+            }
+            struct Cleanup<'a>(&'a Cell<usize>);
+            impl Drop for Cleanup<'_> {
+                fn drop(&mut self) {
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let quantum = NonZeroU64::new(10).unwrap();
+            let mut state = State::new(0);
+            let mut lane = checked_pinned_lane(Some(quantum));
+            lane.limit = 2.try_into().unwrap();
+            lane.policy = Some(HeavyPolicy::new(
+                Policy::FairShare(quantum),
+                NonZeroU32::new(2).unwrap(),
+                [(0, NonZeroU32::MIN), (1, NonZeroU32::MIN)].into_iter().collect(),
+            ).unwrap());
+            state.heavy_lane = Some(lane);
+            state.admit_task(true);
+            state.admit_task(true);
+            state.admit();
+            state.slots[FAULTED].worker = Worker::Destination;
+            state.slots[FAULTED].policy_group = 1;
+            state.slots[FOREGROUND].worker = Worker::Foreground;
+            let queue = Queue::with_cpu_clock(state, Some(clock));
+            let target = TaskCompletion { queue: Arc::clone(&queue), task: FAULTED };
+            let (healthy_running, wait_healthy) = mpsc::channel();
+            let (finish_healthy, wait_finish) = mpsc::channel();
+
+            let drained = std::thread::scope(|scope| {
+                let source_queue = Arc::clone(&queue);
+                let source = scope.spawn(move || {
+                    let _abort = AbortMovableDispatch(&source_queue);
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    CPU_NS.set(Some(100));
+                    let fiber = Fiber::new(|| {
+                        healthy_running.send(()).unwrap();
+                        wait_finish.recv_timeout(TIMEOUT).unwrap();
+                        CPU_NS.set(Some(107));
+                        Some(23)
+                    }).unwrap();
+                    drive_pinned_on(
+                        Arc::clone(&source_queue), Worker::Source,
+                        [Some(Computation::Fiber(Box::pin(fiber))), None, None],
+                        [None, None, None], |_| {},
+                    )
+                });
+
+                let destination_queue = Arc::clone(&queue);
+                let fault_target = target.clone();
+                let destination = scope.spawn(move || {
+                    let _abort = AbortMovableDispatch(&destination_queue);
+                    let _execution = ExecutionGuard::enter().unwrap();
+                    wait_healthy.recv_timeout(TIMEOUT).unwrap();
+                    let owner = std::thread::current().id();
+                    let drops = Cell::new(0);
+                    let fiber = Fiber::new(|| {
+                        let _cleanup = Cleanup(&drops);
+                        CPU_NS.set(None);
+                        assert!(task_fiber_wait_cancel());
+                        assert_eq!(std::thread::current().id(), owner);
+                        None
+                    }).unwrap();
+                    let result = drive_pinned_on(
+                        Arc::clone(&destination_queue), Worker::Destination,
+                        [None, Some(Computation::Fiber(Box::pin(fiber))), None],
+                        [None, Some(fault_target), None],
+                        |interval| {
+                            let state = destination_queue.state.lock().unwrap();
+                            let lane = state.heavy_lane.as_ref().unwrap();
+                            assert_eq!((lane.live, lane.charged_cpu_ns), (2, 0));
+                            assert!(state.slots[interval.task].permit.is_some());
+                            assert!(state.slots[HEALTHY].permit.unwrap().policy_grant.is_some());
+                        },
+                    );
+                    assert_eq!(drops.get(), 1);
+                    result
+                });
+
+                wait_for_pinned_probe(|| {
+                    queue.destination_waiting.load(Ordering::Acquire)
+                        && queue.state.lock().unwrap().heavy_lane.as_ref().unwrap().clock_failed
+                });
+                let drained = task_completion_is_ready(&target);
+                if !drained {
+                    // Recover the old behavior so the failing assertion can
+                    // report a stranded waiter without hanging the threads.
+                    assert!(request_admitted_task_cancel(&target));
+                }
+                let _execution = ExecutionGuard::enter().unwrap();
+                let foreground = async {
+                    let state = queue.state.lock().unwrap();
+                    let lane = state.heavy_lane.as_ref().unwrap();
+                    assert!((1..=2).contains(&lane.live));
+                    assert_eq!(lane.charged_cpu_ns, 0);
+                    assert!(state.slots[HEALTHY].permit.unwrap().policy_grant.is_some());
+                    assert!(state.slots[FOREGROUND].permit.is_none());
+                    assert!(!state.slots[FOREGROUND].cancel_requested);
+                    drop(state);
+                    // In the negative control, wait until recovered cleanup
+                    // before allowing the independently measured grant to end.
+                    wait_for_pinned_probe(|| task_completion_is_ready(&target));
+                    finish_healthy.send(()).unwrap();
+                    31
+                };
+                assert_eq!(drive_pinned_on(
+                    Arc::clone(&queue), Worker::Foreground,
+                    [None, None, Some(Computation::Stackless(Box::pin(foreground)))],
+                    [None, None, None], |_| {},
+                ), [None, None, Some(31)]);
+                assert_eq!(source.join().unwrap(), [Some(23), None, None]);
+                assert_eq!(destination.join().unwrap(), [None, None, None]);
+                drained
+            });
+
+            assert!(drained, "clock failure stranded a saved cancellation waiter");
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!((state.outstanding, lane.live, lane.charged_cpu_ns), (0, 0, 7));
+            assert_eq!(state.slots[FAULTED].generation, 2);
+            assert!(state.slots.iter().all(|slot| slot.permit.is_none()));
+            let policy = lane.policy.as_ref().unwrap();
+            assert_eq!(policy.committed_service(0), Some(7));
+            assert_eq!(policy.committed_service(1), Some(0));
         }
 
         #[cfg(all(test, llmlang_heavy_policy_probe, llmlang_heavy_clock_measure))]

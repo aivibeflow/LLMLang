@@ -213,10 +213,22 @@ int verify_fiber_cancel_read_closed(int unused)
         && fcntl(fd, F_GETFD) == -1 && errno == EBADF ? 1 : -1;
 }
 
-int probe_foreign_handoff(int (*attempt)(void))
+int probe_foreign_handoff(uint64_t expected_address, int expected,
+                          int (*callback)(uint64_t, int))
 {
+    int *slot = __llmlang_context_v1_errno_location();
+    if ((uintptr_t)slot != expected_address || slot == NULL || slot == &errno ||
+        *slot != expected)
+        return 0;
+
+    int saved_errno = errno;
+    int marker = saved_errno == EDOM ? ERANGE : EDOM;
+    errno = marker;
     long before = syscall(SYS_gettid);
-    int switched = attempt();
+    int result = callback(expected_address, expected);
     long after = syscall(SYS_gettid);
-    return before > 0 && after == before && switched == 0;
+    bool unchanged = before > 0 && after == before && errno == marker &&
+                     __llmlang_context_v1_errno_location() == slot && *slot == expected;
+    errno = saved_errno;
+    return result == 0 && unchanged;
 }

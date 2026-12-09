@@ -452,10 +452,12 @@ against the generated libc and observer ELF. The Linux thread ID changes
 while the task's errno address and initial value hold. The failing read
 on the destination records `EBADF` in the same slot. A separate C TLS value
 starts independently on each worker, and the source worker recovers its
-own errno slot after the fiber settles. A C caller tests that a switch
-request from its live callback is refused and completes before the
-successful handoff. The stackful case exercises the native driver at
-`O0` and `O3`.
+own errno slot after the fiber settles. On each worker, a synchronous
+C callback reenters C and attempts to yield or switch in the inner
+call and again after the inner call returns to its enclosing foreign
+frame. The driver checks refusal, the active slot and host errno,
+and successful suspension after the outer call returns. The stackful
+case exercises the native driver at `O0` and `O3`.
 
 The native driver also delegates a failing generated-libc read after
 the stackful handoff. The destination consumes the worker's `EBADF`
