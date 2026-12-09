@@ -2,7 +2,9 @@
 
 import json
 from pathlib import Path
+import subprocess
 
+from associated_operations_target import PLAIN, function as ordinary_function, publish_as, version
 from mcp_e2e import apply_request, local, scope, server
 
 
@@ -158,3 +160,45 @@ def check_parameter_discovery(executable, root):
         assert {match["interface_name"] for match in public} == {f"{OWNER}.first", f"{OWNER}.alias"}, public
         assert all(match["binding_version"] == "1" for match in public), public
         assert query(scope(consumer), [named("A"), named("A")]) == {"matches": []}
+
+        # The lookup ignores selector order; a qualified call still uses the
+        # signature selected by the existing binding.
+        reverse = query(scope(consumer), [named("B"), named("A")])["matches"]
+        assert reverse == public, reverse
+        match = next(row for row in reverse if row["interface_name"] == f"{OWNER}.first")
+        callee = match["interface_name"].replace(".", "::")
+
+        def author_call(workspace, arguments):
+            return client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], workspace["revision"], "call", [
+                    version("1"), PLAIN,
+                    ordinary_function("main", "() -> ExitStatus", f"""{{
+                        let a = record::{OWNER}::A {{ first: 1i64 }};
+                        let b = record::{OWNER}::B {{ second: 2i64 }};
+                        if {callee}({arguments}) == 7i64 {{ 0 }} else {{ 1 }}
+                    }}"""),
+                    *publish_as("main"),
+                ],
+            ))
+
+        ordered = client.call("commit_workspace", scope(author_call(consumer, "a, b")))
+        for optimize in (False, True):
+            built = client.call("build_package", {
+                "snapshot_id": ordered["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
+            })
+            subprocess.run([built["artifact"]], check=True, timeout=10)
+
+        misordered = client.call("create_package", {
+            "name": "parameter_discovery_misordered", "language_version": EDITION,
+        })
+        misordered = client.call("apply_change_set", apply_request(misordered["workspace_id"], 0, "pin", [
+            {"op": "pin_dependency", "name": OWNER, "version": "1", "expected_version": None},
+        ]))
+        candidate = client.call("commit_workspace", scope(author_call(misordered, "b, a")))
+        rejected = client.call("build_package", {
+            "snapshot_id": candidate["snapshot_id"], "target": "linux-x86_64",
+        }, succeeds=False)
+        assert rejected["code"] == "BuildFailed", rejected
+        assert "arguments to this function are incorrect" in rejected["message"], rejected
+        for expected, found in (("A", "B"), ("B", "A")):
+            assert f"expected `Record_{ids[expected]}`, found `Record_{ids[found]}`" in rejected["message"], rejected
