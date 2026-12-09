@@ -998,7 +998,49 @@ pub(super) fn emit(
     functions: Vec<Function>,
     cleanups: &BTreeMap<String, String>,
 ) -> Result<(String, bool)> {
+    emit_inner(package, reachable, functions, cleanups, #[cfg(test)] None)
+}
+
+#[cfg(test)]
+pub(super) fn emit_with_lifecycle(
+    package: &Package,
+    reachable: Reachable,
+    functions: Vec<Function>,
+    cleanups: &BTreeMap<String, String>,
+    probe: native::ProvedLifecycle<'_>,
+) -> Result<(String, bool)> {
+    emit_inner(package, reachable, functions, cleanups, Some(probe))
+}
+
+fn emit_inner(
+    package: &Package,
+    reachable: Reachable,
+    functions: Vec<Function>,
+    cleanups: &BTreeMap<String, String>,
+    #[cfg(test)] probe: Option<native::ProvedLifecycle<'_>>,
+) -> Result<(String, bool)> {
     let (records, constants, requires_state_verification) = reachable.definitions(package, cleanups)?;
+    #[cfg(test)]
+    if let Some(probe) = probe {
+        let pins = &probe.pins;
+        let implementation = cleanups.get(pins.owner)
+            .ok_or_else(|| validation("lifecycle owner has no selected Drop provider"))?;
+        let owner = declaration(package, pins.owner)?;
+        let (namespace, _) = owner.name.rsplit_once('.')
+            .ok_or_else(|| validation("lifecycle owner requires a package"))?;
+        let record = symbol(pins.owner);
+        let definition = records.get(namespace).and_then(|definitions| {
+            definitions.iter().find(|(name, _)| name == &record).map(|(_, tokens)| tokens)
+        }).ok_or_else(|| validation("lifecycle owner has no emitted record"))?;
+        if !constants.contains(pins.key)
+            || !matches!(native_constant::declaration(package, pins.key)?,
+                llmlang_spg::constant::Declaration::Literal { kind, value }
+                    if kind == "I64" && value.as_str() == Some("0"))
+        {
+            return Err(validation("lifecycle requires the emitted I64 seed pin"));
+        }
+        probe.finish(&functions, &owner, implementation, record, definition)?;
+    }
     let mut groups = BTreeMap::<String, Vec<Function>>::new();
     let mut root = TokenStream::new();
     for hash in constants {

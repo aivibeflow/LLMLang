@@ -106,12 +106,7 @@ fn selected_implementation<'a>(exports: &'a BTreeMap<String, String>, export: &s
         .ok_or_else(|| validation("pinned heavy loop requires a selected provider export"))
 }
 
-fn prepare_candidate(
-    package: &Package,
-    implementation: &str,
-    rotating: bool,
-    functions: &[Function],
-) -> Result<(Ident, Function)> {
+fn require_pinned_provider(package: &Package, implementation: &str) -> Result<()> {
     let row = package.tables["functions"].get(implementation)
         .ok_or_else(|| validation("pinned heavy loop provider has no function row"))?;
     let signature = package.function_signature(row).map_err(validation)?;
@@ -125,6 +120,16 @@ fn prepare_candidate(
         return Err(validation("pinned heavy loop requires a safe zero-argument pinned suspending I64 provider"));
     }
 
+    Ok(())
+}
+
+fn prepare_candidate(
+    package: &Package,
+    implementation: &str,
+    rotating: bool,
+    functions: &[Function],
+) -> Result<(Ident, Function)> {
+    require_pinned_provider(package, implementation)?;
     let provider = source_symbol(implementation);
     let ordinary = functions.iter().find(|function| function.name == provider)
         .ok_or_else(|| validation("pinned heavy loop provider must have a native source body"))?;
@@ -741,120 +746,135 @@ mod tests {
 }
 
 #[cfg(test)]
+pub(crate) use lifecycle_admission::{LifecycleProbe, ProvedLifecycle};
+
+#[cfg(test)]
 mod lifecycle_admission {
     use super::*;
-    use syn::{File, Item};
+    use llmlang_spg::structure::{CopyPolicy, Declaration, MemberType};
 
-    /// Exact symbols from the resolved native output of a verified snapshot.
-    /// This private proof examines one closed normal-return cleanup shape.
-    struct Pins<'a> {
-        wrapper: &'a Ident,
-        scalar: &'a Ident,
-        owner: &'a Ident,
-        dispose: &'a Ident,
-        key: &'a str,
+    pub(crate) struct LifecycleProbe<'a> {
+        pub wrapper: (&'a str, &'a str),
+        pub scalar: (&'a str, &'a str),
+        pub owner: &'a str,
+        pub dispose: &'a str,
+        pub key: &'a str,
+        pub prepared: &'a mut Option<CheckedLifecycle>,
     }
 
-    struct CheckedLifecycle {
+    pub(crate) struct ProvedLifecycle<'a> {
+        pub pins: LifecycleProbe<'a>,
+        scalar: Ident,
+        instrumented: Function,
+    }
+
+    pub(crate) struct CheckedLifecycle {
         source: proc_macro2::TokenStream,
         entry: Ident,
         key: String,
     }
 
-    impl Pins<'_> {
-        fn prove(&self, file: &File, owner_module: &Ident) -> Result<CheckedLifecycle> {
-            let Self { wrapper, scalar, owner, dispose, key } = *self;
-            if key.len() != 64 || !key.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) {
-                return Err(validation("lifecycle proof requires an exact constant key"));
-            }
-            let constant = format_ident!("Constant_{key}");
-            if !file.items.iter().any(|item| matches!(item, Item::Const(item)
-                if item.ident == constant
-                    && item.ty.to_token_stream().to_string() == quote!(i64).to_string()
-                    && item.expr.to_token_stream().to_string() == quote!(0).to_string()))
-            {
-                return Err(validation("lifecycle proof requires the selected I64 FLS key"));
-            }
-            let items = file.items.iter().find_map(|item| match item {
-                Item::Mod(module) if module.ident == *owner_module => {
-                    module.content.as_ref().map(|(_, items)| items)
-                }
-                _ => None,
-            }).ok_or_else(|| validation("lifecycle proof requires the selected native owner module"))?;
-            let function = |name: &Ident| items.iter().find_map(|item| match item {
-                Item::Fn(function) if function.sig.ident == *name && function.attrs.is_empty() => Some(function),
-                _ => None,
-            }).ok_or_else(|| validation(format!("missing lifecycle function {name}")));
-
-            let scalar_body = function(scalar)?;
-            if scalar_body.sig.to_token_stream().to_string() !=
-                quote!(fn #scalar() -> core::option::Option<i64>).to_string()
-            {
-                return Err(validation("lifecycle proof requires the exact scalar provider signature"));
-            }
-            // The scalar proof instruments its own copy, independently of
-            // the lifecycle wrapper. The original lowered provider stays intact.
-            let mut instrumented = scalar_body.clone();
-            instrument_scalar_loops(&mut instrumented.block, true)
-                .map_err(|error| validation(error.detail()))?;
-
-            let record = items.iter().find(|item| matches!(item, Item::Struct(record)
-                if record.ident == *owner && record.to_token_stream().to_string() ==
-                    quote!(#[repr(C)] pub struct #owner { pub restore: i64, }).to_string()))
-                .ok_or_else(|| validation("lifecycle proof requires one scalar owning record"))?;
-            let drop = items.iter().find(|item| matches!(item, Item::Impl(drop) if drop.to_token_stream().to_string() ==
-                quote!(impl core::ops::Drop for #owner { fn drop(&mut self) { #dispose(self); } }).to_string()))
-                .ok_or_else(|| validation("lifecycle proof requires the exact emitted Drop provider"))?;
-            let dispose = function(dispose)?;
-            let dispose_name = &dispose.sig.ident;
-            if dispose.sig.to_token_stream().to_string() !=
-                quote!(fn #dispose_name(__llmlang_self: &mut #owner) -> ()).to_string()
-                || dispose.block.to_token_stream().to_string() != quote!({
-                    let restore = __llmlang_self.restore;
-                    __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
-                        *slot = restore;
-                        *slot
-                    });
-                }).to_string()
-            {
-                return Err(validation("lifecycle teardown requires one bounded scoped I64 FLS write"));
-            }
-
-            let entry = function(wrapper)?;
-            // The failure arm precedes owner creation. The success arm holds
-            // one unmoved owner, and carries only an owned scalar out of the
-            // FLS callback before calling the independently checked provider.
-            // Normal Rust scope exit drops that owner before returning.
-            if entry.sig.to_token_stream().to_string() !=
-                quote!(fn #wrapper() -> core::option::Option<i64>).to_string()
-                || entry.block.to_token_stream().to_string() != quote!({
-                    core::option::Option::Some({
-                        if __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
-                            *slot = 41i64;
-                            *slot
-                        }) != Ok(41i64) {
-                            return core::option::Option::Some(-1i64);
-                        }
-                        let owner = #owner { restore: 7i64 };
-                        (#scalar())?
-                    })
-                }).to_string()
-            {
-                return Err(validation("lifecycle entry requires scoped FLS access and one normal scope exit"));
-            }
-            // Carry precisely the checked definitions into the test executable.
-            // Other items from the lowered package have no route into this launch.
-            Ok(CheckedLifecycle {
-                source: quote!(#record #drop #dispose #instrumented #entry),
-                entry: wrapper.clone(),
-                key: key.to_owned(),
-            })
+    impl<'a> LifecycleProbe<'a> {
+        pub(crate) fn prove_scalar(self, package: &Package, functions: &[Function]) -> Result<ProvedLifecycle<'a>> {
+            require_pinned_provider(package, self.wrapper.1)?;
+            let (scalar, instrumented) = prepare_candidate(package, self.scalar.1, true, functions)?;
+            Ok(ProvedLifecycle { pins: self, scalar, instrumented })
         }
+    }
+
+    impl ProvedLifecycle<'_> {
+        // Called by record emission, after it has selected and generated the
+        // owner definition and its Drop from the authenticated cleanup map.
+        pub(crate) fn finish(
+            self, functions: &[Function], owner: &Declaration,
+            emitted_drop: &str, record: Ident, definition: &proc_macro2::TokenStream,
+        ) -> Result<()> {
+            let Self { pins, scalar, mut instrumented } = self;
+            if emitted_drop != pins.dispose {
+                return Err(validation("lifecycle Drop implementation pin mismatch"));
+            }
+            let [field] = owner.fields.as_slice() else {
+                return Err(validation("lifecycle owner requires exactly one restoration field"));
+            };
+            if field.name != "restore" || !matches!(&field.kind, MemberType::Scalar(kind) if kind == "I64")
+                || !owner.parents.is_empty() || owner.copy_policy != CopyPolicy::Forbidden
+                || owner.resource.is_some() || owner.variants.is_some() || owner.cleanup.is_none()
+            {
+                return Err(validation("lifecycle requires one plain owning I64 restoration record"));
+            }
+            let namespace = owner.name.rsplit_once('.').expect("qualified emitted owner").0;
+            let select = |name: &Ident| {
+                functions.iter().find(|function| function.name == *name
+                    && function.owner.as_deref() == Some(namespace))
+                    .map(|function| &function.item)
+                    .ok_or_else(|| validation(format!("missing lowered lifecycle function {name} in owner package")))
+            };
+            let wrapper = source_symbol(pins.wrapper.1);
+            let dispose_name = source_symbol(emitted_drop);
+            let entry = select(&wrapper)?;
+            let dispose = select(&dispose_name)?;
+            select(&scalar)?;
+            let key = pins.key;
+            check_bodies(entry, dispose, &record, &scalar, key)?;
+
+            // The only emitted scalar is the proved copy, keeping the exact
+            // wrapper call edge. The record tokens are reused from emit.
+            instrumented.item.sig.ident = scalar;
+            let instrumented = instrumented.item;
+            *pins.prepared = Some(CheckedLifecycle {
+                source: quote!(#definition #dispose #instrumented #entry),
+                entry: wrapper,
+                key: key.to_owned(),
+            });
+            Ok(())
+        }
+    }
+
+    fn check_bodies(
+        entry: &syn::ItemFn, dispose: &syn::ItemFn,
+        owner: &Ident, scalar: &Ident, key: &str,
+    ) -> Result<()> {
+        let wrapper = &entry.sig.ident;
+        let dispose_name = &dispose.sig.ident;
+        // Compare just the closed effect shape on compiler-owned AST. The
+        // caller supplies identities from typed lowering, never from Rust text.
+        if !dispose.attrs.is_empty() || dispose.sig.to_token_stream().to_string() !=
+            quote!(fn #dispose_name(__llmlang_self: &mut #owner) -> ()).to_string()
+            || dispose.block.to_token_stream().to_string() != quote!({
+                let restore = __llmlang_self.restore;
+                __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
+                    *slot = restore;
+                    *slot
+                });
+            }).to_string()
+        {
+            return Err(validation("lifecycle teardown requires one bounded scoped I64 FLS write"));
+        }
+        // The early failure precedes construction. The success arm owns a
+        // single record and ends the scalar FLS loan before the proved call.
+        if !entry.attrs.is_empty() || entry.sig.to_token_stream().to_string() !=
+            quote!(fn #wrapper() -> core::option::Option<i64>).to_string()
+            || entry.block.to_token_stream().to_string() != quote!({
+                core::option::Option::Some({
+                    if __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
+                        *slot = 41i64;
+                        *slot
+                    }) != Ok(41i64) {
+                        return core::option::Option::Some(-1i64);
+                    }
+                    let owner = #owner { restore: 7i64 };
+                    (#scalar())?
+                })
+            }).to_string()
+        {
+            return Err(validation("lifecycle entry requires scoped FLS access and one normal scope exit"));
+        }
+        Ok(())
     }
 
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     impl CheckedLifecycle {
-        fn run(self) {
+        pub(crate) fn run(self) {
             let Self { source, entry, key } = self;
             let executable = quote! {
                 mod native_fiber_stack;
@@ -944,68 +964,4 @@ mod lifecycle_admission {
         }
     }
 
-    #[test]
-    fn normal_return_has_a_bounded_cleanup_for_the_exact_frame_owner() {
-        let key = "a".repeat(64);
-        let constant = format_ident!("Constant_{key}");
-        let lowered = quote! {
-            pub const #constant: i64 = 0;
-            mod checked_package {
-                #[repr(C)]
-                pub struct Owner { pub restore: i64, }
-                impl core::ops::Drop for Owner {
-                    fn drop(&mut self) { dispose(self); }
-                }
-                pub fn dispose(__llmlang_self: &mut Owner) -> () {
-                    let restore = __llmlang_self.restore;
-                    __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
-                        *slot = restore;
-                        *slot
-                    });
-                }
-                pub fn countdown() -> core::option::Option<i64> {
-                    core::option::Option::Some({
-                        let mut remaining: u64 = 128u64;
-                        while remaining > 0u64 { remaining = remaining - 1u64; }
-                        19i64
-                    })
-                }
-                pub fn wrapped() -> core::option::Option<i64> {
-                    core::option::Option::Some({
-                        if __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
-                            *slot = 41i64;
-                            *slot
-                        }) != Ok(41i64) {
-                            return core::option::Option::Some(-1i64);
-                        }
-                        let owner = Owner { restore: 7i64 };
-                        (countdown())?
-                    })
-                }
-            }
-        }.to_string();
-        let pins = Pins {
-            wrapper: &parse_quote!(wrapped),
-            scalar: &parse_quote!(countdown),
-            owner: &parse_quote!(Owner),
-            dispose: &parse_quote!(dispose),
-            key: &key,
-        };
-        let module = parse_quote!(checked_package);
-        let checked = pins.prove(&syn::parse_file(&lowered).unwrap(), &module).unwrap();
-        for (original, replacement) in [
-            ("* slot = 41i64 ; * slot", "* slot = 41i64 ; slot"),
-            ("let restore = __llmlang_self . restore", "thread_blocking_call () ; let restore = __llmlang_self . restore"),
-            ("dispose (self) ;", "dispose (self) ; dispose (self) ;"),
-            ("remaining = remaining - 1u64", "remaining = remaining - 2u64"),
-        ] {
-            assert!(lowered.contains(original));
-            let mutation = lowered.replacen(original, replacement, 1);
-            assert!(pins.prove(&syn::parse_file(&mutation).unwrap(), &module).is_err(), "{mutation}");
-        }
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        checked.run();
-        #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
-        let _ = checked;
-    }
 }
