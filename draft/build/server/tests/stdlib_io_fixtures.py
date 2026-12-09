@@ -2,9 +2,12 @@
 
 import json
 import os
+import select
+import signal
 from pathlib import Path
 import subprocess
 import sys
+import time
 from tempfile import TemporaryFile
 
 
@@ -61,6 +64,57 @@ def check_stdio_fixture(executable):
         os.close(write_end)
         if path_only is not None:
             os.close(path_only)
+
+
+def check_interrupted_stdin(artifact):
+    """Interrupt the generated program only while its raw pipe read is blocked."""
+    reader, writer = os.pipe()
+    with os.fdopen(reader, "rb") as source, os.fdopen(writer, "wb", buffering=0) as feed:
+        with subprocess.Popen(
+            [artifact], stdin=source, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
+        ) as process:
+            try:
+                syscall = Path(f"/proc/{process.pid}/syscall")
+                pipe_stat = os.fstat(reader)
+
+                def wait_for_read(count, descriptor=None, address=None):
+                    deadline = time.monotonic() + 5
+                    fields = []
+                    while time.monotonic() < deadline:
+                        assert process.poll() is None, process.returncode
+                        fields = syscall.read_text().split()
+                        if len(fields) == 9 and fields[0] == "0":
+                            fd, ptr, size = (int(field, 0) for field in fields[1:4])
+                            if size == count and (descriptor is None or fd == descriptor):
+                                if address is None or ptr == address:
+                                    fd_path = syscall.with_name("fd") / str(fd)
+                                    if os.path.samestat(fd_path.stat(), pipe_stat):
+                                        return fd, ptr
+                        time.sleep(0.001)
+                    raise AssertionError(f"expected blocked read of {count} bytes: {fields}")
+
+                def expect_byte(stream, expected):
+                    assert select.select([stream], [], [], 5)[0], expected
+                    assert stream.read(1) == expected
+
+                def interrupt():
+                    process.send_signal(signal.SIGUSR1)
+                    expect_byte(process.stderr, b"I")
+
+                fd, _ = wait_for_read(4)
+                interrupt()
+                expect_byte(process.stdout, b"R")
+                _, buffer = wait_for_read(4, fd)
+                assert feed.write(b"\x00\xff") == 2
+                wait_for_read(2, fd, buffer + 2)
+                interrupt()
+                wait_for_read(2, fd, buffer + 2)
+                assert feed.write(b"XY") == 2
+                assert process.wait(timeout=5) == 0
+                assert process.stdout.read() == process.stderr.read() == b""
+            finally:
+                if process.poll() is None:
+                    process.kill()
 
 
 def check_mediated_sync_read(artifact, exports, aliases, work, opt_level):
