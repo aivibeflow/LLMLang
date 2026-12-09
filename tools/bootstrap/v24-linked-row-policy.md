@@ -1,5 +1,9 @@
 # Link the authored selected-row provider into v24 package dispatch
 
+This records the limited proof at 99cede737a0b252d16d69b24bc96c360c88d66ad.
+The current runner and exporter inputs are described in the
+[complete package proof](v24-complete-package.md).
+
 This composition uses the provider published at
 e8ce710bd2a871442eaec8d2fbeb13df38b8bcad and the authored full-lowerer
 lexer at 0a7c2be794d52a2c090846292635f5bbfad04388. The package is the

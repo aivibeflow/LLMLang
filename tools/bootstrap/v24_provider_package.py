@@ -17,8 +17,11 @@ PROVIDER_SCOPE = "adr016-v24-authored-selected-row-package-launcher-v1"
 HEX = re.compile(r"[0-9a-f]{64}")
 
 
-def prepare_inputs(args, run):
-    for name, pin in (("reader", prior.PINS["reader"]), ("bwrap", stage.BWRAP_SHA256)):
+def prepare_inputs(args, run, *, exporter=None):
+    tools = {"bwrap": stage.BWRAP_SHA256}
+    if exporter is None:
+        tools["reader"] = prior.PINS["reader"]
+    for name, pin in tools.items():
         path = executable(getattr(args, name))
         stage.pins_match(path, pin, name)
         setattr(args, name, path)
@@ -29,6 +32,11 @@ def prepare_inputs(args, run):
     args.dependencies = args.bundle
     bundle = prior.seal_bundle(run, args, prior.frozen_packages(run, args.checkout))
     args.bundle = bundle
+    if exporter is not None:
+        # The authored exporter authenticates the manifest's bytes as part
+        # of its authority, including the published indentation.
+        manifest = bundle / "stage0-bundle.json"
+        manifest.write_text(json.dumps(json.loads(manifest.read_bytes()), indent=2) + "\n")
     binding = prior.indexed_bindings(bundle / prior.PACKAGE)
     functions, signatures = entry.inventory(bundle)
     prototypes = {impl: entry.frame(entry.fields(functions, signatures, impl)) for impl in sorted(functions)}
@@ -36,8 +44,8 @@ def prepare_inputs(args, run):
     del prototypes[stage.REWRITER]
     expected = {impl: {"frame_sha256": entry.checksum(frame), "frame_bytes": len(frame)}
                 for impl, frame in prototypes.items()}
-    reader = IsolatedTransport(args.bwrap, args.reader, args.reader)
-    rows = {impl: stage.export_row(reader, args.reader, bundle, functions, signatures, impl, expected)
+    reader = exporter if exporter is not None else IsolatedTransport(args.bwrap, args.reader, args.reader)
+    rows = {impl: stage.export_row(reader, reader.reader, bundle, functions, signatures, impl, expected)
             for impl in prototypes}
     own = rows[prior.ENTRY]
     own_fields = prior.split_fields(own["frame"])
@@ -47,9 +55,9 @@ def prepare_inputs(args, run):
     full = rows[prior.FULL_LOWERER]
     require(full["frame_bytes"] == 125128 and full["frame_sha256"] == stage.FULL_FRAME_SHA256,
             "wrong current full-lowerer frame")
-    reader.call("wrong-reader-signature", args.reader, "bundle-fields", bundle, prior.SNAPSHOT,
+    reader.call("wrong-reader-signature", reader.reader, "bundle-fields", bundle, prior.SNAPSHOT,
                 prior.PACKAGE, *own["pins"][:2], "0" * 64, status=1)
-    reader.call("wrong-reader-snapshot", args.reader, "bundle-fields", bundle, "0" * 64,
+    reader.call("wrong-reader-snapshot", reader.reader, "bundle-fields", bundle, "0" * 64,
                 prior.PACKAGE, *own["pins"], status=1)
     return rows, binding, reader.commands
 
