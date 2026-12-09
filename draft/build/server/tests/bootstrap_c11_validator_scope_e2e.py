@@ -1,4 +1,4 @@
-"""Compare the authenticated v24 validator's bounded scope tail in C11 and Rust."""
+"""Compare the authenticated v24 frame validator and its scope state in C11 and Rust."""
 
 import json
 from pathlib import Path
@@ -10,10 +10,13 @@ from bootstrap_c11_fixture import compile_and_compare
 from bootstrap_c11_span_e2e import pack_rows
 from bootstrap_lowering_e2e import (
     BUNDLE_EMIT_EXPORT, CAPACITY_EMIT_EXPORT, LOWERING, LOWERING_SNAPSHOT, OPERAND_EMIT_EXPORT,
-    OPERAND_LOWER_EXPORT, SCOPE_EMIT_EXPORT, SCOPE_LOWER_EXPORT, VALIDATOR, link_adapter, record,
+    OPERAND_LOWER_EXPORT, SCOPE_EMIT_EXPORT, SCOPE_LOWER_EXPORT, VALIDATOR, VALIDATOR_EMIT_EXPORT,
+    link_adapter, record,
 )
 from bootstrap_scalar_call_projection_e2e import corrupt_hash, field_spans
 from bootstrap_scalar_e2e import COMPILER, COMPILER_SNAPSHOT, PACKAGES, kernel
+from bootstrap_scalar_lsb_e2e import write
+from bootstrap_scalar_lsw_e2e import advance, array
 from bootstrap_scalar_lsx_e2e import constant, program, record as frame_record
 from bootstrap_scalar_own_validator_e2e import (
     cases, check_source_rejections, observe_functions, project_validator_closure, publish_exact_validator,
@@ -40,6 +43,17 @@ OPERAND_RULES = b"VO1" + b"".join((
     record("w", 0, 0, 0, 2, 2, 6),
     record("x", 0, ord("b"), 0, 1, 2, 7),
     record("e", 0, 0, 0, 2, 2, 8),
+    record("a", ord("a"), 0, 0, 2, 3, 9),
+    record("A", ord("a"), 0, 0, 1, 4, 10),
+    record("l", ord("i"), ord("a"), 0, 2, 4),
+    record("d", ord("i"), ord("a"), ord("i"), 3, 4, 11),
+    record("u", ord("u"), 0, 0, 2, 3),
+    record("j", ord("u"), ord("i"), 0, 2, 3),
+    record("k", ord("i"), ord("u"), 0, 2, 3),
+    record("R", ord("u"), ord("a"), ord("i"), 1, 3),
+    record("W", 0, ord("a"), ord("i"), 3, 3, 12),
+    record("G", ord("i"), ord("v"), ord("i"), 3, 5, 11),
+    record("C", ord("i"), 0, 0, 3, 4, 13),
 ))
 SCOPE_TAPE = b"VK1" + b"".join((
     record("b", 0, 0, 0),
@@ -199,6 +213,108 @@ def loop_cases(programs):
     return (integer, boolean), cases
 
 
+def storage_cases(programs):
+    narrow = program(
+        frame_record("a", 4), constant(0), constant(225), frame_record("j", 2),
+        write(0, 1, 3), frame_record("R", 0, 1), frame_record("k", 5),
+        version=b"LSB",
+    )
+    wide = program(
+        array(1285), constant(1284), frame_record("u", 225),
+        write(0, 1, 2), frame_record("R", 0, 1), frame_record("k", 4), frame_record("l", 0),
+        bytes((ord("d"), 0, 1, 5, 0)), version=b"LSW",
+    )
+    fill = program(
+        array(1285), constant(0), constant(1), frame_record("l", 0), frame_record("m", 1),
+        frame_record("w", 13), frame_record("=", 4, 3), frame_record("x", 6, 13),
+        frame_record("u", 225), write(0, 4, 8), advance(0, 4, 2), frame_record("s", 4, 10),
+        frame_record("e", 5), constant(1284), frame_record("R", 0, 13), frame_record("k", 14),
+        version=b"LSW",
+    )
+    declarations = (
+        frame_record("t", 1), constant(7), frame_record("b", 0, 5),
+    )
+    tail = (frame_record("r", 1), frame_record("i", 1))
+    controls = {
+        "small array conversion and read/write": (narrow, True),
+        "current v24 wide array fixture": (programs["wide array read/write"][0], True),
+        "maximum array with length and checked cursor advance": (wide, True),
+        "array length cursor and write within loop": (fill, True),
+        "smallest wide array": (replace_record(wide, 0, array(1)), True),
+        "zero narrow capacity remains valid for the validator": (replace_record(narrow, 0, frame_record("a")), True),
+        "zero wide array": (replace_record(wide, 0, array(0)), False),
+        "oversized wide array": (replace_record(wide, 0, array(1286)), False),
+        "wrong profile for wide array": (b"LSB" + wide[3:], False),
+        "wrong profile for byte operations": (b"LSL" + narrow[3:], False),
+        "array inside guard": (program(*declarations, frame_record("a", 1), *tail, version=b"LSB"), False),
+        "wide array inside guard": (program(*declarations, array(1), *tail, version=b"LSW"), False),
+        "non-array read base": (replace_record(wide, 4, frame_record("R", 1, 1)), False),
+        "byte used as read index": (replace_record(wide, 4, frame_record("R", 0, 2)), False),
+        "integer used as byte store value": (replace_record(wide, 3, write(0, 1, 1)), False),
+        "forward byte store value": (replace_record(wide, 3, write(0, 1, 4)), False),
+        "cursor advance amount is U8": (replace_record(wide, 7, bytes((ord("d"), 0, 1, 2, 0))), False),
+        "cursor advance amount is not earlier": (replace_record(wide, 7, bytes((ord("d"), 0, 1, 7, 0))), False),
+        "cursor advance reserved byte nonzero": (replace_record(wide, 7, bytes((ord("d"), 0, 1, 5, 1))), False),
+        "byte-to-I32 has an I32 source": (replace_record(wide, 5, frame_record("k", 1)), False),
+        "I32-to-byte has an array source": (replace_record(narrow, 3, frame_record("j", 0)), False),
+    }
+    return (narrow, wide), controls
+
+
+def borrowed_and_call_cases(programs):
+    borrowed = programs["borrowed byte read"][0]
+
+    def read(slice_slot=0, offset=1, fallback=2, padding=0):
+        return replace_record(borrowed, 3, bytes((ord("G"), slice_slot, offset, fallback, padding)))
+
+    def call(first=0, second=0, third=0, padding=0):
+        return program(
+            array(1), constant(8), constant(-1), frame_record("u", 4),
+            bytes((ord("C"), first, second, third, padding)), version=b"LSW",
+        )
+
+    borrowed_controls = {
+        "authentic borrowed byte read": (borrowed, 255, True),
+        "integer slice": (read(slice_slot=1), 255, False),
+        "swapped slice and offset": (read(slice_slot=1, offset=0), 255, False),
+        "borrowed slice as fallback": (read(fallback=0), 255, False),
+        "forward fallback": (read(fallback=3), 255, False),
+        "borrowed read padding": (read(padding=1), 255, False),
+        "borrowed profile arity one": (borrowed[:3] + b"\x01" + borrowed[4:], 255, False),
+        "borrowed read under wrong profile": (b"LSW" + borrowed[3:], 255, False),
+        "unsupported profile": (b"LS?" + borrowed[3:], 255, False),
+        "wrong signature": (b"?SR" + borrowed[3:], 255, False),
+        "truncated borrowed read": (borrowed[:-1], 255, False),
+        "empty frame": (b"", 255, False),
+    }
+    call_controls = {
+        "authentic single-argument call": programs["one-argument local call"],
+        "zero arguments": (call(), 0, True),
+        "one integer argument": (call(second=1), 1, True),
+        "two integer arguments": (call(second=1, third=2), 2, True),
+        "reverse two well-typed slots": (call(second=2, third=1), 2, True),
+        "swapped argument and padding": (call(third=1), 1, False),
+        "arity zero with argument bytes": (call(second=1), 0, False),
+        "arity one with second argument": (call(second=1, third=2), 1, False),
+        "arity two with array as second argument": (call(second=1), 2, False),
+        "wrong callee slot": (call(first=1, second=1), 1, False),
+        "byte in first argument": (call(second=3, third=2), 2, False),
+        "byte in second argument": (call(second=1, third=3), 2, False),
+        "forward call argument": (call(second=4), 1, False),
+        "local call padding": (call(second=1, padding=1), 1, False),
+        "unsupported callee arity": (call(second=1, third=2), 3, False),
+        "no callee selected": (call(), 255, False),
+        "local call under wrong profile": (b"LSB" + call()[3:], 0, False),
+    }
+    calls = {(arity, frame) for frame, arity, _ in call_controls.values()}
+    for arity, seed in ((0, call()), (1, call(second=1)), (2, call(second=1, third=2)),
+                        (3, call(second=1, third=2)), (255, call())):
+        for index in range(len(seed) - 5, len(seed)):
+            for byte in range(256):
+                calls.add((arity, seed[:index] + bytes((byte,)) + seed[index + 1:]))
+    return borrowed, borrowed_controls, calls, call_controls
+
+
 def check_operands(work, level, fixture, scope, pin_bytes, selected, rust):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
@@ -206,14 +322,22 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust):
     assert kernel(lower, request) == OPERAND_RULES
     c = kernel(emitter, request)
     assert c == kernel(emitter, request)
+    root_emitter = link_adapter(work, fixture, level, VALIDATOR_EMIT_EXPORT)
+    entry = kernel(root_emitter, request)
+    assert entry and entry == kernel(root_emitter, request)
     reject_changed_requests(lower, emitter, pin_bytes, selected)
+    reject_changed_requests(lower, root_emitter, pin_bytes, selected)
 
     # The selected validator's source guard uses both operand types.
     row = selected["validate"]
     body = field_spans(row)[1]
+    match_source = row[body].split(b"let kind = match opcode {", 1)[1].split(b"if ends_block {", 1)[0]
+    patterns = re.findall(rb"^ {12}(b'[^']'(?:\s*\|\s*b'[^']')*)\s+(?:if|=>)", match_source, re.M)
+    source_opcodes = b"".join(op for pattern in patterns for op in re.findall(rb"b'(.)'", pattern))
+    assert len(source_opcodes) == 29 and sorted(source_opcodes) == sorted(OPERAND_RULES[3::7]), source_opcodes
     wrong = row[body].replace(b"left == b'i' && right == b'i'", b"left == b'i' || right == b'i'", 1)
     assert wrong != row[body] and len(wrong) == body.stop - body.start
-    for executable in (lower, emitter):
+    for executable in (lower, emitter, root_emitter):
         kernel(executable, pin_bytes + row[:body.start] + wrong + row[body.stop:], status=1)
 
     bundle = link_adapter(work, fixture, level, BUNDLE_EMIT_EXPORT)
@@ -236,9 +360,15 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust):
     loop_seeds, loops = loop_cases(programs)
     controls = {f"scalar {index}": pair for index, pair in enumerate(known)}
     controls.update(loops)
+    storage_seeds, storage = storage_cases(programs)
+    controls.update(storage)
+    borrowed, borrowed_controls, calls, call_controls = borrowed_and_call_cases(programs)
+    curated = {label: (frame, 255, valid) for label, (frame, valid) in controls.items()}
+    curated.update(borrowed_controls)
+    curated.update(call_controls)
     checks = "".join(
-        f"    assert_eq!(validate(&{list(frame)}, 255), {str(valid).lower()}, {json.dumps(label)});\n"
-        for label, (frame, valid) in controls.items()
+        f"    assert_eq!(validate(&{list(frame)}, {arity}), {str(valid).lower()}, {json.dumps(label)});\n"
+        for label, (frame, arity, valid) in curated.items()
     )
     oracle = rust + b"""
 fn main() {
@@ -248,9 +378,10 @@ fn main() {
         let line = line.unwrap();
         let mut fields = line.split_ascii_whitespace();
         let length = fields.next().unwrap().parse::<usize>().unwrap();
+        let arity = fields.next().unwrap().parse::<u8>().unwrap();
         let frame: Vec<u8> = fields.map(|byte| byte.parse().unwrap()).collect();
         assert_eq!(length, frame.len());
-        println!("{}", usize::from(validate(&frame, 255)));
+        println!("{}", usize::from(validate(&frame, arity)));
     }
 }
 """.replace(b"CURATED", checks.encode())
@@ -261,13 +392,25 @@ fn main() {
     lsl_frames = {frame for frame, _ in loops.values()} - frames
     mutate_frames(lsl_frames, loop_seeds)
     assert not frames & lsl_frames
+    assert len(lsl_frames) == 29_845
+    storage_frames = {frame for frame, _ in storage.values()} - frames - lsl_frames
+    mutate_frames(storage_frames, storage_seeds)
+    assert not storage_frames & (frames | lsl_frames)
+    assert len(storage_frames) == 19_645
+    borrowed_frames = {frame for frame, _, _ in borrowed_controls.values()}
+    mutate_frames(borrowed_frames, (borrowed,))
+    base_cases = {(255, frame) for frame in frames | lsl_frames | storage_frames}
+    borrowed_cases = {(255, frame) for frame in borrowed_frames} - base_cases
+    calls -= base_cases | borrowed_cases
+    ordered = sorted(base_cases | borrowed_cases | calls)
     data = "".join(
-        f"{len(frame)} " + " ".join(map(str, frame)) + "\n" for frame in sorted(frames | lsl_frames)
+        f"{len(frame)} {arity} " + " ".join(map(str, frame)) + "\n" for arity, frame in ordered
     ).encode()
-    digest = compile_and_compare(work, level, (c, scope, span, capacity), oracle, OPERAND_CONSUMER, data, None)
-    print(f"C11 validator operands O{level}: {len(frames)} prior frames and {len(lsl_frames)} LSL cases, {digest}",
-          flush=True)
-    return c
+    digest = compile_and_compare(work, level, (entry, c, scope, span, capacity), oracle, OPERAND_CONSUMER, data, None)
+    print(f"C11 assembled validator O{level}: {len(ordered)} frames, {len(source_opcodes)} source opcodes "
+          f"({len(frames)} LS1/LSX, {len(lsl_frames)} LSL, {len(storage_frames)} storage, "
+          f"{len(borrowed_cases)} borrowed-slice, {len(calls)} local-call cases), {digest}", flush=True)
+    return entry, c
 
 
 def main():
