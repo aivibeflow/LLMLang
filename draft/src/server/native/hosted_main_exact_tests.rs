@@ -23,7 +23,7 @@ fn exact_hosted_source_with_body(
     target: Target<'_>,
     expected: &InterfacePin,
     signature_hash: &str,
-    lower: impl FnOnce(&Value, &str) -> Result<syn::Block>,
+    lower: impl FnOnce(&Package, &crate::native::Catalog, &Value, &str) -> Result<syn::Block>,
 ) -> Result<String> {
     let package = program.package();
     if target != LINUX_X86_64 || package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
@@ -62,7 +62,7 @@ fn exact_hosted_source_with_body(
         return Err(validation("hosted main implementation identity mismatch"));
     }
     let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing hosted test source"))?;
-    let body = lower(&signature.typed, source)?;
+    let body = lower(&package, &catalog, &signature.typed, source)?;
     let (function, wrapper, requires_std) = emit(&signature.typed, body, Some(program.name.clone()))?;
     if !requires_std {
         return Err(validation("the private hosted shim exercises the LaunchArgs form only"));
@@ -121,7 +121,7 @@ fn exact_hosted_emitter_runs_the_pinned_main_with_raw_argv() {
     }"#;
     let (program, expected, signature) = fixture(launch_signature(), body);
     let emitted = exact_hosted_source_with_body(
-        &program, LINUX_X86_64, &expected, &signature, |_, source| syn::parse_str(source).map_err(validation),
+        &program, LINUX_X86_64, &expected, &signature, |_, _, _, source| syn::parse_str(source).map_err(validation),
     ).unwrap();
     let directory = tempfile::tempdir().unwrap();
     let source = directory.path().join("main.rs");
@@ -214,5 +214,43 @@ fn exact_hosted_entry_types_remain_outside_library_lowering() {
         let Err(error) = native_exact_body::lower(&graph, &package, &catalog, &signature, "{ 37i32 }", true)
         else { panic!("entry-only signature accepted in library lowering: {signature}") };
         assert!(error.message.contains("unsupported exact-layout function type"), "{error}");
+    }
+}
+
+#[test]
+fn exact_hosted_entry_counts_raw_argument_elements() {
+    let body = "{ if slice::len(args) != 2 { 91i32 } else { 37i32 } }";
+    let (program, binding, signature) = fixture(launch_signature(), body);
+    let emitted = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("main.rs");
+    let executable = directory.path().join("program");
+    fs::write(&source, emitted).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        let raw = OsString::from_vec(vec![0xff, 0x80, 0xfe]);
+        let name = OsString::from_vec(vec![0xfd]);
+        let status = Command::new(&executable).arg0(&name).arg(&raw).arg("").status().unwrap();
+        assert_eq!(status.code(), Some(37));
+        let status = Command::new(&executable).arg0(&name).arg(&raw).status().unwrap();
+        assert_eq!(status.code(), Some(91));
+    }
+
+    let mut catalog = Server::native_catalog(&program).unwrap();
+    catalog.insert("slice.len".into(), catalog["example.main"].clone());
+    let Err(shadowed) = native_exact_body::lower_hosted_entry(&program.package(), &catalog, &launch_signature(), body)
+    else { panic!("private entry bypassed a selected slice.len binding") };
+    assert!(shadowed.message.contains("unshadowed slice::len"));
+
+    for body in [
+        "{ if slice::len(args[0]) != 2 { 91i32 } else { 37i32 } }",
+        "{ if slice::len(args) != 2i32 { 91i32 } else { 37i32 } }",
+    ] {
+        let (program, binding, signature) = fixture(launch_signature(), body);
+        let error = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap_err();
+        assert!(error.message.contains("unsuffixed Usize literal"), "{body}: {error}");
     }
 }
