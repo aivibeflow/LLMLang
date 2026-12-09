@@ -10,25 +10,50 @@ import subprocess
 import tempfile
 
 from bootstrap_c11_validator_scope_e2e import loop_cases, storage_cases
-from bootstrap_lowering_e2e import LOWERING, LOWERING_SNAPSHOT
+from bootstrap_lowering_e2e import LOWERING, LOWERING_SNAPSHOT, READ, READ_SIGNATURE
+from bootstrap_scalar_call_projection_e2e import observe
 from bootstrap_scalar_e2e import COMPILER, COMPILER_SNAPSHOT, PACKAGES, kernel
 from bootstrap_scalar_lsb_e2e import storage_program, write
 from bootstrap_scalar_lsc_e2e import call, frame
 from bootstrap_scalar_lsl_e2e import loop_program
 from bootstrap_scalar_lsx_e2e import constant, program, record
 from bootstrap_scalar_lsw_e2e import CAPACITY, advance, array, wide_program
+from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
+from bootstrap_scalar_own_read_e2e import guarded_read
 from bootstrap_scalar_own_validator_e2e import cases as validator_cases
+from bootstrap_spg_framing_e2e import make_byte_observer
 from libc_fixtures import export, publish_package
 from mcp_e2e import local, server, shutdown_suite_daemons
 
 
-STDIN_IMPLEMENTATION = "2033dc5dc7c626d80fddd508b5ea99d8320e817fa51dafe2433c4d8be175e678"
+STDIN_IMPLEMENTATION = "344058cb8ad0070ece7c58457ee9d35299e3da37692769b97b298935de8e6d51"
 CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 MIN, MAX = -(1 << 31), (1 << 31) - 1
 BOUNDARIES = (MIN, MIN + 1, -7, -2, -1, 0, 1, 2, 9, 20, MAX - 1, MAX)
 
 
-def compile_program(work, level, c, rust, arity):
+BORROWED_CONSUMER = b"""
+fn main() {
+    use std::io::{self, Read};
+    let mut args = std::env::args().skip(1);
+    let Some(offset) = args.next().and_then(|arg| arg.parse::<i32>().ok()) else {
+        std::process::exit(2);
+    };
+    let mut bytes = Vec::new();
+    if args.next().is_some() || io::stdin().take(1286).read_to_end(&mut bytes).is_err()
+        || bytes.len() > 1285
+    {
+        std::process::exit(2);
+    }
+    match scalar(&bytes, offset) {
+        Some(value) => println!("{value}"),
+        None => std::process::exit(1),
+    }
+}
+"""
+
+
+def compile_program(work, level, c, rust, arity, *, borrowed=False):
     c_source = work / "generated.c"
     c_source.write_bytes(c)
     c_binary = work / "generated"
@@ -37,18 +62,9 @@ def compile_program(work, level, c, rust, arity):
         str(c_source), "-o", str(c_binary),
     ], check=True, timeout=30)
 
-    args = ", ".join(f"args[{index}].parse::<i32>().unwrap()" for index in range(arity))
-    driver = f"""
-fn main() {{
-    let args: Vec<_> = std::env::args().skip(1).collect();
-    match scalar({args}) {{
-        Some(value) => println!("{{value}}"),
-        None => std::process::exit(1),
-    }}
-}}
-"""
+    driver = BORROWED_CONSUMER if borrowed else scalar_consumer(arity)
     rust_source = work / "reference.rs"
-    rust_source.write_bytes(rust + driver.encode())
+    rust_source.write_bytes(rust + driver)
     rust_binary = work / "reference"
     subprocess.run([
         os.environ.get("RUSTC", "rustc"), "--edition=2021", "-A", "unused-variables", "-A", "unused-mut", "-C", f"opt-level={level}",
@@ -57,8 +73,22 @@ fn main() {{
     return c_binary, rust_binary
 
 
-def run(binary, *arguments):
-    result = subprocess.run([binary, *map(str, arguments)], capture_output=True, timeout=10)
+def scalar_consumer(arity):
+    args = ", ".join(f"args[{index}].parse::<i32>().unwrap()" for index in range(arity))
+    return f"""
+fn main() {{
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    match scalar({args}) {{
+        Some(value) => println!("{{value}}"),
+        None => std::process::exit(1),
+    }}
+}}
+""".encode()
+
+
+
+def run(binary, *arguments, data=None):
+    result = subprocess.run([binary, *map(str, arguments)], input=data, capture_output=True, timeout=10)
     return result.returncode, result.stdout, result.stderr
 
 
@@ -156,6 +186,79 @@ def byte_programs(storage_controls):
     )
 
 
+def storage_call_program():
+    helper = wide_program(
+        record("p"), record("p", 1), array(4), record("j", 1), write(2, 0, 3),
+        record("R", 2, 0), record("k", 5), record("-", 6, 0), arity=2,
+    )
+    caller = wide_program(
+        record("p"), record("p", 1), array(1), constant(0), record("u", 19), write(2, 3, 4),
+        call(first=1), record("R", 2, 3), record("k", 7), constant(256), record("*", 6, 9),
+        record("+", 10, 8), arity=2,
+    )
+
+    def answer(left, right):
+        if 0 <= left <= 255 and 0 <= right < 4:
+            return (left - right) * 256 + 19
+        return None
+
+    values = (MIN, -1, 0, 1, 2, 3, 4, 42, 255, 256, MAX)
+    return ("LSC private arrays and reversed I32 arguments", frame(helper, caller), 2, answer, values)
+
+
+def borrowed_projection(client, reader):
+    selected, pins = publish_exact_slice(
+        client, COMPILER_SNAPSHOT, signature_text=READ_SIGNATURE,
+        interface="bootstrap_c11_borrowed_fixture.read", validator_uses=1,
+    )
+    assert pins[0] == READ
+    observer = make_byte_observer(client, reader)
+    source = Path(selected["package_path"])
+    rows = observe(observer, source, "functions") + observe(observer, source, "function_signatures")
+    return pins, rows
+
+
+def check_borrowed(work, level, compiler, baseline, projected):
+    assert projected.startswith(b"LSR\x02")
+    minimum = program(record("p"), record("p", 1), constant(MIN), guarded_read(0, 1, 2, 0),
+                      arity=2, version=b"LSR")
+    maximum = program(
+        record("p"), record("p", 1), constant(0), record("<", 1, 2),
+        record("b", 3, 7), constant(MAX), record("r", 5),
+        constant(MAX), guarded_read(0, 1, 7, 0), arity=2, version=b"LSR",
+    )
+    data_samples = (b"", b"\x00", b"\x00\xff\x80\n", bytes(range(256)), bytes(range(256)) * 5 + b"\xff" * 5)
+    c_units = {}
+    compared = 0
+    for label, wire, fallback in (
+        ("LSR projected opcode read", projected, -1),
+        ("LSR minimum fallback", minimum, MIN),
+        ("LSR guarded maximum fallback", maximum, MAX),
+    ):
+        c = kernel(compiler, wire)
+        assert c == kernel(compiler, wire)
+        c_binary, reference = compile_program(work, level, c, kernel(baseline, wire), 1, borrowed=True)
+        for data in data_samples:
+            offsets = sorted({MIN, -1, 0, 1, len(data) - 1, len(data), len(data) + 1, MAX})
+            for offset in offsets:
+                want = expected(data[offset] if 0 <= offset < len(data) else fallback)
+                assert run(c_binary, offset, data=data) == run(reference, offset, data=data) == want, (
+                    label, len(data), offset,
+                )
+                compared += 1
+        for args, data in (((0,), bytes(1286)), ((), b""), ((MAX + 1,), b"")):
+            assert run(c_binary, *args, data=data) == run(reference, *args, data=data) == (2, b"", b"")
+        directory = os.open(work, os.O_RDONLY)
+        try:
+            for binary in (c_binary, reference):
+                result = subprocess.run([binary, "0"], stdin=directory, capture_output=True, timeout=10)
+                assert (result.returncode, result.stdout, result.stderr) == (2, b"", b""), result
+        finally:
+            os.close(directory)
+        c_units[label] = c
+    return c_units, compared
+
+
 def check_rejected_frames(compiler, baseline, refusals):
     for label, wire in refusals:
         try:
@@ -198,7 +301,7 @@ def check_compiler_io(compiler, admitted, work):
         os.close(directory)
 
 
-def check_frames(work, level, compiler, baseline):
+def check_frames(work, level, compiler, baseline, projection):
     unary = program(record("p"), constant(1), record("-", 0, 1), arity=1)
     helper = wide_program(record("p"), record("p", 1), record("-", 0, 1), arity=2)
     caller = wide_program(record("p"), record("p", 1), call(first=1), constant(1), record("+", 2, 3), arity=2)
@@ -221,9 +324,10 @@ def check_frames(work, level, compiler, baseline):
     loops = lsl_programs(programs["mutable countdown"][0])
     _, storage_controls = storage_cases(programs)
     storage = byte_programs(storage_controls)
+    storage_call = storage_call_program()
     generated = {}
     compared = 0
-    for label, wire, arity, oracle, values in scalar_programs + loops + storage:
+    for label, wire, arity, oracle, values in scalar_programs + loops + storage + (storage_call,):
         c, rust = kernel(compiler, wire), kernel(baseline, wire)
         assert c == kernel(compiler, wire)
         c_binary, rust_binary = compile_program(work, level, c, rust, arity)
@@ -240,9 +344,10 @@ def check_frames(work, level, compiler, baseline):
 
     assert generated["reversed call"] != generated["forward call"]
     zero_helper = wide_program(constant(0))
-    unsupported_helper = wide_program(record("u", 5), record("k", 0))
-    unsupported_caller = wide_program(call(), record("i", 0), record("m", 1))
-    unsupported = (frame(unsupported_helper, wide_program(call())), frame(zero_helper, unsupported_caller))
+    unsupported = (
+        program(constant(42), version=b"LS1"),
+        program(record("t", 1), constant(42)),
+    )
     for admitted in unsupported:
         assert kernel(baseline, admitted)
         kernel(compiler, admitted, status=1)
@@ -258,13 +363,28 @@ def check_frames(work, level, compiler, baseline):
 
     rejected_loops = [(label, wire) for label, (wire, valid) in loop_controls.items() if not valid]
     rejected_storage = [(label, wire) for label, (wire, valid) in storage_controls.items() if not valid]
-    check_rejected_frames(compiler, baseline, rejected_loops + rejected_storage)
+    projected = project(baseline, *projection)
+    rejected_borrowed = (
+        ("truncated borrowed frame", projected[:-1]),
+        ("wrong borrowed arity", projected[:3] + b"\x01" + projected[4:]),
+        ("reversed borrowed operands", projected[:-5] + guarded_read(1, 0, 2, 0)),
+        ("borrowed fallback kind", projected[:-5] + guarded_read(0, 1, 0, 0)),
+        ("forward borrowed offset", projected[:-5] + guarded_read(0, 3, 2, 0)),
+        ("borrowed operand padding", projected[:-5] + guarded_read(0, 1, 2, 1)),
+        ("borrowed LSC helper", frame(projected, wide_program(call()))),
+        ("borrowed LSC caller", frame(zero_helper, projected)),
+        ("LSC helper capacity", frame(wide_program(array(0), constant(42)), wide_program(call()))),
+        ("LSC U8 argument", frame(helper, wide_program(record("u", 1), record("p"), call(second=1), arity=1))),
+    )
+    check_rejected_frames(compiler, baseline, rejected_loops + rejected_storage + list(rejected_borrowed))
+    borrowed, borrowed_count = check_borrowed(work, level, compiler, baseline, projected)
+    generated.update(borrowed)
 
     check_compiler_io(compiler, lsc, work)
-    print(f"O{level}: {compared} C11/Rust/expected outcomes, {len(malformed) + len(unsupported)} prior refusals, "
-          f"{len(rejected_loops)} LSL refusals, {len(rejected_storage)} storage refusals, 3 I/O errors", flush=True)
-    print(f"O{level}: LSX/LSC C11 {generated_digest(generated[label] for label, *_ in scalar_programs)}, "
-          f"through LSL {generated_digest(generated[label] for label, *_ in scalar_programs + loops)}, "
+    print(f"O{level}: {compared} scalar/C11/Rust/expected outcomes, {borrowed_count} borrowed outcomes, "
+          f"{len(malformed) + len(unsupported)} prior refusals, {len(rejected_loops)} LSL refusals, "
+          f"{len(rejected_storage)} storage refusals, {len(rejected_borrowed)} borrow/module refusals", flush=True)
+    print(f"O{level}: prior 539 C11 {generated_digest(generated[label] for label, *_ in scalar_programs + loops + storage)}, "
           f"all C11 {generated_digest(generated.values())}", flush=True)
     return generated
 
@@ -285,6 +405,7 @@ def main():
                 fixture = client.call("import_package", {"path": str(LOWERING)})
                 assert fixture["snapshot_id"] == LOWERING_SNAPSHOT
                 command = compiler_package(client, fixture)
+                projection = borrowed_projection(client, deps["bootstrap_spg_framing"])
                 prior = None
                 artifacts = {}
                 for level in (0, 3):
@@ -293,7 +414,7 @@ def main():
                     assert not built.get("native_imports"), built
                     baseline = client.call("build_package", {"snapshot_id": COMPILER_SNAPSHOT, **settings})
                     artifacts[level] = built["artifact"]
-                    generated = check_frames(work, level, built["artifact"], baseline["artifact"])
+                    generated = check_frames(work, level, built["artifact"], baseline["artifact"], projection)
                     if prior is not None:
                         assert prior == generated
                     prior = generated
