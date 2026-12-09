@@ -4469,7 +4469,7 @@ impl CheckedMovableLaunch {
             fn generated_private_movable_handoff() {
                 // The private binding proved this exact emitted entry and its
                 // launch occurrence using the normal native admission checks.
-                unsafe { __llmlang_local_tasks::run_checked_movable_handoff_test(#entry_symbol) }
+                unsafe { __llmlang_local_tasks::run_checked_movable_handoff_test(#entry_symbol, true) }
             }
         };
         emitted_source.push('\n');
@@ -4478,6 +4478,8 @@ impl CheckedMovableLaunch {
         let input = directory.path().join("movable_handoff.rs");
         let output = directory.path().join("movable-handoff");
         fs::write(&input, emitted_source).unwrap();
+        let stdin_path = directory.path().join("owned-stdin-probe");
+        fs::write(&stdin_path, b"fixture\n").unwrap();
         let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| OsString::from("rustc"));
         for level in ["opt-level=0", "opt-level=3"] {
             let compiled = Command::new(&rustc).args([
@@ -4487,7 +4489,8 @@ impl CheckedMovableLaunch {
             ]).arg(&input).arg("-o").arg(&output).output().unwrap();
             assert!(compiled.status.success(), "snapshot {} ({level}): {}",
                 pins.snapshot, String::from_utf8_lossy(&compiled.stderr));
-            let run = Command::new(&output).args(["--exact", TEST]).output().unwrap();
+            let run = Command::new(&output).args(["--exact", TEST])
+                .stdin(fs::File::open(&stdin_path).unwrap()).output().unwrap();
             let stdout = String::from_utf8_lossy(&run.stdout);
             assert!(run.status.success() && stdout.contains("1 passed"),
                 "snapshot {} ({level}): {stdout}\n{}", pins.snapshot, String::from_utf8_lossy(&run.stderr));

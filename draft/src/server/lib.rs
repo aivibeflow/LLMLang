@@ -280,6 +280,7 @@ pub struct Server {
     call_projections: proof_derivations::Derivations<Rows>,
     scalar_projections: proof_derivations::Derivations<scalar_backend::Projection>,
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
+    imported_cleanup_proofs: proof_derivations::Derivations<native::provider_cleanup::ProviderProof>,
     public_float_queries: proof_derivations::Derivations<Value>,
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
@@ -374,6 +375,7 @@ impl Server {
             call_projections: Default::default(),
             scalar_projections: Default::default(),
             boogie_queries: Default::default(),
+            imported_cleanup_proofs: Default::default(),
             public_float_queries: Default::default(),
             state_compositions: Default::default(),
             principal_uid: metadata.uid(),
@@ -1464,7 +1466,7 @@ impl Server {
         })?;
         let history_program = (action == "verify" && roots.is_none()).then_some(program);
         let provider = if history_program.is_some() {
-            self.prove_own_cleanup_provider(program, package, &plan.unsupported, &key)?
+            self.prove_own_cleanup_provider(program, package, &plan.unsupported, &key, None)?
         } else {
             None
         };
@@ -3312,7 +3314,7 @@ mod tests {
     fn private_movable_launch_runs_imported_provider_across_two_executors() {
         use native::movable_handoff::{Pins, ProviderPin, Request};
 
-        fn publish(server: &mut Server, name: &str, dependency: Option<&Value>,
+        fn publish(server: &mut Server, name: &str, dependencies: &[(&str, &Value)],
             providers: &[(&str, &str, &str)]) -> (Value, Value)
         {
             let workspace = server.call("create_package", json!({
@@ -3322,8 +3324,8 @@ mod tests {
                 json!({"op": "set_version", "version": "1", "expected_version": null}),
                 json!({"op": "put_contract", "id": "plain", "rules": []}),
             ];
-            if let Some(dependency) = dependency {
-                operations.push(json!({"op": "pin_dependency", "name": "builtin",
+            for &(name, dependency) in dependencies {
+                operations.push(json!({"op": "pin_dependency", "name": name,
                     "version": dependency["version"], "expected_version": null}));
             }
             for &(id, signature, body) in providers {
@@ -3352,7 +3354,14 @@ mod tests {
 
         let source = private_state_directory();
         let mut author = Server::open(source.path()).unwrap();
-        let (builtin, builtin_pins) = publish(&mut author, "builtin", None, &[
+        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        let import_catalog = |server: &mut Server, name: &str| {
+            server.call("import_package", json!({"path": packages.join(name)})).unwrap()
+        };
+        import_catalog(&mut author, "builtin");
+        import_catalog(&mut author, "syscalls");
+        let stdlib = import_catalog(&mut author, "stdlib");
+        let (builtin, builtin_pins) = publish(&mut author, "builtin", &[], &[
             ("task_fiber_switch_worker", "() -> Bool effects(suspends, movable)",
                 "{ builtin__task_fiber_switch_worker() }"),
             ("task_fiber_wait_cancel", "() -> Bool effects(suspends)", "{ builtin__task_fiber_wait_cancel() }"),
@@ -3363,7 +3372,8 @@ mod tests {
                 "(entry: FiberEntryI64, requester: MovableFiberCancelRequesterI64) -> Option<TaskPairOutcomeI64>",
                 "{ builtin__task_run_cancellable_movable_fiber_pair_i64(entry, requester) }"),
         ]);
-        let (package, app_pins) = publish(&mut author, "movable_check", Some(&builtin), &[
+        let (package, app_pins) = publish(&mut author, "movable_check",
+            &[("builtin", &builtin), ("stdlib", &stdlib)], &[
             ("at_depth", "(depth: I64) -> I64 effects(suspends, movable)", r#"{
                 if depth == 0i64 {
                     if builtin::task_fiber_switch_worker() && builtin::task_fiber_wait_cancel() {
@@ -3373,7 +3383,12 @@ mod tests {
                 }
                 movable_check::at_depth(depth - 1i64) + depth
             }"#),
-            ("entry", "() -> I64 effects(suspends, movable)", "{ movable_check::at_depth(4i64) }"),
+            ("entry", "() -> I64 effects(suspends, movable)", r#"{
+                match stdlib::io::stdin() {
+                    Ok(owner) => movable_check::at_depth(4i64),
+                    Err(_) => -101i64,
+                }
+            }"#),
             ("cancel", "(request: MovableFiberCancelRequestRef) -> I64",
                 "{ if builtin::task_request_movable_fiber_cancel(request) { 41i64 } else { -1i64 } }"),
             ("launch", "() -> I64", r#"{
@@ -3386,6 +3401,9 @@ mod tests {
         ]);
         let destination = private_state_directory();
         let mut fresh = Server::open(destination.path()).unwrap();
+        for name in ["builtin", "syscalls", "stdlib"] {
+            import_catalog(&mut fresh, name);
+        }
         for published in [&builtin, &package] {
             let imported = fresh.call("import_package", json!({"path": published["package_path"]})).unwrap();
             assert_eq!(imported["snapshot_id"], published["snapshot_id"]);

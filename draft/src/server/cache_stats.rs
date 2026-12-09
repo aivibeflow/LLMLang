@@ -24,6 +24,7 @@ impl Lookups {
 struct Counters {
     generation: Lookups,
     verdicts: Lookups,
+    native_cleanup_proofs: Lookups,
     direct_z3_checks_started: u64,
     history_lookups: Lookups,
 }
@@ -65,7 +66,7 @@ impl Scope {
                 run["solver_check_avoided"] == true && run["source"] == "package"
             );
         }
-        json!({
+        let mut stats = json!({
             "generation": counts.generation,
             "verdicts": counts.verdicts,
             "certificates": {"generated": generated, "replayed": replayed},
@@ -74,7 +75,11 @@ impl Scope {
                 "package_solver_checks_avoided": package_checks_avoided,
                 "lookups": counts.history_lookups},
             "direct_z3_checks_started": counts.direct_z3_checks_started,
-        })
+        });
+        if counts.native_cleanup_proofs.hits != 0 || counts.native_cleanup_proofs.misses != 0 {
+            stats["native_cleanup_proofs"] = json!(counts.native_cleanup_proofs);
+        }
+        stats
     }
 }
 
@@ -93,6 +98,10 @@ fn update(f: impl FnOnce(&mut Counters)) {
 
 pub(super) fn generation(hit: bool) {
     update(|stats| stats.generation.record(hit));
+}
+
+pub(super) fn native_cleanup_proof_lookup(hit: bool) {
+    update(|stats| stats.native_cleanup_proofs.record(hit));
 }
 
 pub(super) fn verdict<T>(admitted: Option<T>) -> Option<T> {
@@ -163,4 +172,28 @@ mod tests {
         let next = Scope::start();
         assert_eq!(next.report(&Value::Null)["generation"], json!({"hits": 0, "misses": 0}));
     }
+
+    #[test]
+    fn native_cleanup_lookups_are_separate_and_optional() {
+        let evidence = json!({"native_cleanup_checks": [
+            {"provider_cleanup_proof_hash": "reported-evidence"},
+        ]});
+        native_cleanup_proof_lookup(true); // outside an operation
+        let scope = Scope::start();
+        let before = scope.report(&evidence);
+        assert!(before.get("native_cleanup_proofs").is_none());
+
+        native_cleanup_proof_lookup(false);
+        native_cleanup_proof_lookup(true);
+        let mut after = scope.report(&evidence);
+        assert_eq!(
+            after.as_object_mut().unwrap().remove("native_cleanup_proofs"),
+            Some(json!({"hits": 1, "misses": 1})),
+        );
+        assert_eq!(before, after);
+        drop(scope);
+        let next = Scope::start();
+        assert!(next.report(&evidence).get("native_cleanup_proofs").is_none());
+    }
+
 }

@@ -353,6 +353,7 @@ fn cache_stats_schema() -> Value {
         ("direct_z3_checks_started", count()),
         ("generation", lookups()),
         ("verdicts", lookups()),
+        ("native_cleanup_proofs", lookups()),
         ("certificates", record(&[("generated", count()), ("replayed", count())], &[], false)),
         ("verification_runs", record(&[
             ("package_rows", count()),
@@ -362,7 +363,7 @@ fn cache_stats_schema() -> Value {
             ("package_solver_checks_avoided", count()),
             ("lookups", lookups()),
         ], &[], false)),
-    ], &[], false)
+    ], &["native_cleanup_proofs"], false)
 }
 
 fn revision() -> Value {

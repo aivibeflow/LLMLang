@@ -149,11 +149,11 @@ independent verification.
 ### Repeated imported-provider verification
 
 Every successful plain Linux caller attempt checks the exact public edge
-and its empty required rule set once. The current route then validates the
-provider snapshot, regenerates its scoped plan, lowers its selected library
-root, checks both release arms, and runs the remaining provider checks.
-A repeated caller attempt does not generate a distinct solver theorem for
-the plain public contract. The caller has no behavioral assertion.
+and its empty required rule set once. It validates the provider snapshot,
+regenerates its scoped plan, and runs the remaining provider checks. The
+first attempt also lowers the selected library root and checks both
+release arms. The plain caller has no behavioral assertion, so this
+path generates no separate caller solver theorem.
 
 The existing timing journal now isolates the public domain, provider
 validation, scoped planning, library lowering, release arms, and remaining
@@ -163,11 +163,28 @@ same server instance. Set the journal path before running it.
     journal=$(mktemp)
     LLMLANG_TIMING_JOURNAL="$journal" cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract -- --ignored --exact
 
-A potential process-local reuse boundary is the checked native emission
-and typed cleanup result. The key must bind the exact provider snapshot,
-its transitive dependency snapshots and registry, the selected Linux
-implementation and public contract, the freshly resolved acquisition,
-disposal, and release premises, and the verifier implementation. The
-caller edge and any remaining solver-backed provider obligations would
-still run. A timing run that only measures whole requests cannot establish
-how much this boundary saves. No reuse marker is installed.
+For an exact imported provider, the server can reuse the result of native
+emission and both typed cleanup arms within the same process. Before
+consulting the bounded cache, it validates the provider again, rebuilds
+its scoped plan, and freshly resolves the cleanup facts. The key binds the
+provider snapshot, transitive dependency snapshots and registry, selected
+Linux implementation and public contract, owner and acquisition/disposal/
+release premises, and verifier implementation. It stores only successful
+native proofs. Caller edge checks and remaining provider obligations still
+run on a hit. Published or imported verification rows supply no cache
+entry.
+
+Use `imported cleanup native proof cache hit` to distinguish a warm hit
+from library lowering and release-arm work in the timing journal. The
+regression repeats verify and commit for each of two otherwise equivalent
+provider publications with different versions. Each first attempt must
+lower and check both arms, and repeated attempts should retain the same
+proof digest without those stages. The regression also retains the
+unchecked broken-provider refusal.
+
+The verify and commit `cache_stats` responses include optional
+`native_cleanup_proofs.hits` and `native_cleanup_proofs.misses` when an
+eligible imported provider actually reaches the process-local lookup.
+The group is absent on unrelated calls. The existing generation totals
+still count the underlying cache lookup. Solver verdict, package history,
+and certificate counters retain their existing meanings.
