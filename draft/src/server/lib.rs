@@ -1001,11 +1001,11 @@ impl Server {
         c_shared: bool,
         runtime_profile: RuntimeProfile,
         pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
-        #[cfg(test)] pinned_pair_probe: Option<native::PinnedPairProbe<'_>>,
+        #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
     ) -> Result<(native::Output, Option<String>)> {
         #[cfg(test)]
-        if pinned_pair_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
-            return Err(validation("pinned pair probe requires hosted native lowering"));
+        if pinned_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
+            return Err(validation("pinned probe requires hosted native lowering"));
         }
         if c_shared && runtime_profile == RuntimeProfile::Independent {
             return Err(ServerError::new(
@@ -1073,7 +1073,7 @@ impl Server {
             target,
             pinned_heavy_loop,
             #[cfg(test)]
-            pinned_pair_probe,
+            pinned_probe,
         )?;
         if runtime_profile == RuntimeProfile::Independent {
             output.require_independent_runtime()?;
@@ -3190,7 +3190,7 @@ mod tests {
             let mut prepared = None;
             fresh.native_output_for(
                 program, &mut package, native::LINUX_X86_64, false, RuntimeProfile::Auto, None,
-                Some(native::PinnedPairProbe { entries, prepared: &mut prepared }),
+                Some(native::PinnedProbe::Pair(native::PinnedPairProbe { entries, prepared: &mut prepared })),
             )?;
             Ok::<_, ServerError>(prepared.expect("checked pair after native verification"))
         };
@@ -3199,6 +3199,115 @@ mod tests {
         assert!(refusal.message.contains("implementation pin mismatch"), "{refusal}");
         let pair = prepare([("dual_pinned.first", first), ("dual_pinned.second", second)]).unwrap();
         native::execute_experimental_pair(pair);
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn private_pinned_lifecycle_consumes_emitted_pins_from_a_fresh_import() {
+        fn function(
+            package: &str, id: &str, name: &str, signature: impl AsRef<str>, body: &str,
+        ) -> [Value; 3] {
+            let interface = format!("{id}_api");
+            [
+                json!({"op": "put_function", "id": id, "signature": signature.as_ref(),
+                    "canonical_body": body, "provided_contract": {"local": "plain"},
+                    "arch": "x86_64", "os": "linux"}),
+                json!({"op": "put_interface", "id": interface, "name": format!("{package}.{name}"),
+                    "public_contract": {"local": "plain"}}),
+                json!({"op": "bind", "interface": {"local": interface},
+                    "implementation": {"local": id}, "expected_implementation": null,
+                    "arch": "x86_64", "os": "linux"}),
+            ]
+        }
+
+        fn publish(server: &mut Server, name: &str, members: Vec<Value>) -> (Value, Value) {
+            let workspace = server.call("create_package", json!({
+                "name": name, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            })).unwrap();
+            let mut operations = vec![
+                json!({"op": "set_version", "version": "1", "expected_version": null}),
+                json!({"op": "put_contract", "id": "plain", "rules": []}),
+            ];
+            operations.extend(members);
+            let changed = server.call("apply_change_set", json!({
+                "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+                "idempotency_key": name, "operations": operations,
+            })).unwrap();
+            let scope = json!({
+                "workspace_id": workspace["workspace_id"], "expected_revision": changed["revision"],
+            });
+            let verified = server.call("verify_workspace", scope.clone()).unwrap();
+            assert_eq!(verified["report"]["ok"], true, "{verified}");
+            let snapshot = server.call("commit_workspace", scope).unwrap();
+            (snapshot, changed["identities"].clone())
+        }
+
+        let author_state = private_state_directory();
+        let mut author = Server::open(author_state.path()).unwrap();
+        let (builtin, _) = publish(&mut author, "builtin", function(
+            "builtin", "task_local_with_key_i64", "task_local_with_key_i64",
+            "(key: I64, callback: FiberLocalAccessI64) -> Result<I64,FiberLocalError>",
+            "{ builtin__task_local_with_key_i64(key, callback) }",
+        ).into());
+        let mut members = vec![
+            json!({"op": "pin_dependency", "name": "builtin", "version": builtin["version"],
+                "expected_version": null}),
+            json!({"op": "put_constant", "id": "slot", "name": "pinned_frame.SLOT", "type": "I64", "value": "0"}),
+            json!({"op": "put_structure", "id": "owner", "name": "pinned_frame.Owner", "parents": [],
+                "copy_policy": "forbidden", "fields": [{"name": "restore", "type": "I64"}], "cleanup": "dispose"}),
+            json!({"op": "bind_structure", "name": "pinned_frame.Owner",
+                "structure": {"local": "owner"}, "expected_structure": null}),
+        ];
+        members.extend(function("pinned_frame", "dispose", "Owner.dispose",
+            r#"safe (self: {"borrow":"exclusive","type":"Structure<pinned_frame.Owner>"}) -> Unit"#,
+            "{ let restore = self.restore; builtin::task_local_with_key_i64(
+                constant::pinned_frame::SLOT, |slot| { *slot = restore; *slot }); }"));
+        members.extend(function("pinned_frame", "countdown", "countdown", "() -> I64 effects(suspends)",
+            "{ let mut remaining: U64 = 128u64; while remaining > 0u64 { remaining = remaining - 1u64; } 19i64 }"));
+        members.extend(function("pinned_frame", "wrapped", "wrapped", "() -> I64 effects(suspends)",
+            "{ if builtin::task_local_with_key_i64(constant::pinned_frame::SLOT, |slot| {
+                *slot = 41i64; *slot
+            }) != Ok(41i64) { return -1i64; }
+               let owner = record::pinned_frame::Owner { restore: 7i64 };
+               pinned_frame::countdown() }"));
+        let (snapshot, pins) = publish(&mut author, "pinned_frame", members);
+
+        let fresh_state = private_state_directory();
+        let mut fresh = Server::open(fresh_state.path()).unwrap();
+        for item in [&builtin, &snapshot] {
+            let imported = fresh.call("import_package", json!({"path": item["package_path"]})).unwrap();
+            assert_eq!(imported["snapshot_id"], item["snapshot_id"]);
+        }
+        let program = &fresh.state.snapshots[snapshot["snapshot_id"].as_str().unwrap()];
+        let pin = |name| pins[name].as_str().unwrap();
+        let prepare = |scalar, owner, dispose, key| {
+            let mut package = fresh.validate(program)?;
+            let mut prepared = None;
+            let result = fresh.native_output_for(
+                program, &mut package, native::LINUX_X86_64, false, RuntimeProfile::Auto, None,
+                Some(native::PinnedProbe::Lifecycle(native::LifecycleProbe {
+                    wrapper: ("pinned_frame.wrapped", pin("wrapped")),
+                    scalar: ("pinned_frame.countdown", scalar),
+                    owner, dispose, key, prepared: &mut prepared,
+                })),
+            );
+            if result.is_err() {
+                assert!(prepared.is_none(), "refused plan produced a private executable");
+            }
+            result?;
+            Ok::<_, ServerError>(prepared.expect("verified emitted lifecycle"))
+        };
+        let [scalar, owner, dispose, slot] = ["countdown", "owner", "dispose", "slot"].map(pin);
+        for (scalar, owner, dispose, key, diagnostic) in [
+            (pin("wrapped"), owner, dispose, slot, "implementation pin mismatch"),
+            (scalar, pin("wrapped"), dispose, slot, "owner has no selected Drop provider"),
+            (scalar, owner, scalar, slot, "Drop implementation pin mismatch"),
+            (scalar, owner, dispose, owner, "requires the emitted I64 seed pin"),
+        ] {
+            let error = prepare(scalar, owner, dispose, key).err().expect("mismatched pins must refuse");
+            assert!(error.message.contains(diagnostic), "{error}");
+        }
+        prepare(scalar, owner, dispose, slot).unwrap().run();
     }
 
     #[test]
