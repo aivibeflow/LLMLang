@@ -321,6 +321,19 @@ def borrowed_and_call_cases(programs):
     return borrowed, borrowed_controls, calls, call_controls
 
 
+VALIDATOR_MATCH = "4e73e0189d3b343da9ad49aa416e8b83e5c584da4cb51bd0e880322ef4618e14"
+VALIDATOR_RULE_RENDER = "c8fdc251670fcb24c7d9e9ea2bdd15a35f7cdede19408e56be2141ab9d1afeae"
+VALIDATOR_MATCH_INTERFACE = "c11_admission.validator_match"
+VALIDATOR_RULE_C_INTERFACE = "c11_admission.validator_rule_rows_c11"
+VALIDATOR_GUARDS = "f8e384caf9b2b654d89612325fad36e84265f5d86cd3f69dc5251fcef9502f2b"
+VALIDATOR_GUARDS_RENDER = "e95703932d85408b49d835fe1415158068fb951cb1f9355e5c873c1715fd584a"
+VALIDATOR_GUARDS_INTERFACE = "c11_admission.validator_guards"
+VALIDATOR_GUARDS_C_INTERFACE = "c11_admission.validator_guards_c11"
+VALIDATOR_PADDING_C_INTERFACE = "c11_admission.validator_padding_c11"
+VALIDATOR_LOOP = "1faef2f214803d25bd609217f8f0d73f7cd8bd42471eb8d9eaba47fbdbac86e2"
+VALIDATOR_LOOP_RENDER = "0ae04d371c52358449fc9432309f10c009f01a0b862016f12fc285d5735d81db"
+VALIDATOR_LOOP_INTERFACE = "c11_admission.validator_loop"
+VALIDATOR_LOOP_C_INTERFACE = "c11_admission.validator_loop_c11"
 VALIDATOR_STATE = "1f8e8318eb28eb0491e7f3b04d86d7a0f989d692cedcc771b51acaf90fed917a"
 VALIDATOR_STATE_RENDER = "28b765491a238f6ade29dfd9d8d57c2e97fd2a980b27059561f6b3e03273133b"
 VALIDATOR_STATE_INTERFACE = "c11_admission.validator_state"
@@ -339,7 +352,7 @@ SPAN_TOKENS = "81bccf6539f04255a3d892e0a8bbb9335324a360b29390bbd257715d2990657c"
 VALIDATOR_TOKENS = "f32290ff3882a4234facbbdbe9a18f5b11faba551be262be4d9c780c9c30396b"
 
 
-def source_admission_probe(client, imported, fixture, capacity, span_pin):
+def source_admission_probe(client, imported, fixture, pins):
     # These guards are generated from the exact v24 source checks. Keep the
     # executable fixture synchronized with that derivation.
     rows = {row["implHash"]: row["canonicalBody"].strip()
@@ -357,12 +370,12 @@ def source_admission_probe(client, imported, fixture, capacity, span_pin):
             condition = invocation if kind == "typed" else f'slice::len(&{invocation}[..]) != 0'
             body = f'{{ if {condition} {{ stdlib::to_vec(b"Y") }} else {{ stdlib::to_vec(b"N") }} }}'
             declarations.extend(export(f"c11_admission.{label}_{kind}", "(request: ByteSlice) -> ByteVec", body))
-    links = f"{capacity}{CONTRACT}"
+    links = "".join(pins["capacity"][:2])
     entry = f'{{ call("{VALIDATOR_ENTRY}", "{CONTRACT}", body, b"{links}", true) }}'
     render = f'{{ let typed = call("{VALIDATOR_ENTRY}", "{CONTRACT}", body, b"{links}", false); call("{VALIDATOR_ENTRY_RENDER}", "{CONTRACT}", &typed[..]) }}'
     declarations.extend(export(VALIDATOR_ENTRY_INTERFACE, "(body: ByteSlice) -> ByteVec", entry))
     declarations.extend(export(VALIDATOR_ENTRY_C_INTERFACE, "(body: ByteSlice) -> ByteVec", render))
-    span_links = f"{span_pin}{CONTRACT}"
+    span_links = "".join(pins["span"][:2])
     decode_offset = f'call("{SOURCE_OFFSET}", "{CONTRACT}", request, 0usize)'
     dispatch = f"""{{ let start = {decode_offset};
         call("{VALIDATOR_DISPATCH}", "{CONTRACT}", &request[4..], start, b"{span_links}", true) }}"""
@@ -378,6 +391,30 @@ def source_admission_probe(client, imported, fixture, capacity, span_pin):
         call("{VALIDATOR_STATE_RENDER}", "{CONTRACT}", &typed[..]) }}"""
     declarations.extend(export(VALIDATOR_STATE_INTERFACE, "(request: ByteSlice) -> ByteVec", state))
     declarations.extend(export(VALIDATOR_STATE_C_INTERFACE, "(request: ByteSlice) -> ByteVec", render_state))
+    loop_links = "".join(pins["offset"][:2] + pins["read"][:2])
+    loop = f"""{{ let start = {decode_offset};
+        call("{VALIDATOR_LOOP}", "{CONTRACT}", &request[4..], start, b"{loop_links}", true) }}"""
+    render_loop = f"""{{ let start = {decode_offset};
+        let typed = call("{VALIDATOR_LOOP}", "{CONTRACT}", &request[4..], start, b"{loop_links}", false);
+        call("{VALIDATOR_LOOP_RENDER}", "{CONTRACT}", &typed[..], b"{loop_links}") }}"""
+    declarations.extend(export(VALIDATOR_LOOP_INTERFACE, "(request: ByteSlice) -> ByteVec", loop))
+    declarations.extend(export(VALIDATOR_LOOP_C_INTERFACE, "(request: ByteSlice) -> ByteVec", render_loop))
+    guards = f"""{{ let start = {decode_offset};
+        call("{VALIDATOR_GUARDS}", "{CONTRACT}", &request[4..], start, true) }}"""
+    declarations.extend(export(VALIDATOR_GUARDS_INTERFACE, "(request: ByteSlice) -> ByteVec", guards))
+    for interface, padding in ((VALIDATOR_GUARDS_C_INTERFACE, "false"), (VALIDATOR_PADDING_C_INTERFACE, "true")):
+        guard_code = f"""{{ let start = {decode_offset};
+            let typed = call("{VALIDATOR_GUARDS}", "{CONTRACT}", &request[4..], start, false);
+            call("{VALIDATOR_GUARDS_RENDER}", "{CONTRACT}", &typed[..], {padding}) }}"""
+        declarations.extend(export(interface, "(request: ByteSlice) -> ByteVec", guard_code))
+    match_arms = f"""{{ let start = {decode_offset};
+        call("{VALIDATOR_MATCH}", "{CONTRACT}", &request[4..], start, true) }}"""
+    render_rules = f"""{{ let start = {decode_offset};
+        let typed = call("{VALIDATOR_MATCH}", "{CONTRACT}", &request[4..], start, false);
+        if slice::len(&typed[..]) == 0 {{ return typed; }}
+        call("{VALIDATOR_RULE_RENDER}", "{CONTRACT}", &typed[3..]) }}"""
+    declarations.extend(export(VALIDATOR_MATCH_INTERFACE, "(request: ByteSlice) -> ByteVec", match_arms))
+    declarations.extend(export(VALIDATOR_RULE_C_INTERFACE, "(request: ByteSlice) -> ByteVec", render_rules))
     return publish_package(client.call, "c11_admission", {"bootstrap_lowering": fixture, COMPILER: imported[COMPILER],
                            "stdlib": imported["stdlib"]},
                            declarations)
@@ -637,17 +674,255 @@ def check_validator_state(work, level, built, selected):
     return code
 
 
-def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text, dispatch_text, state_text):
+def check_validator_loop(work, level, built, selected, pins):
+    def probe(interface):
+        return link_adapter(work, built["artifact"], level, built["exports"][interface])
+
+    typed = probe(VALIDATOR_LOOP_INTERFACE)
+    render = probe(VALIDATOR_LOOP_C_INTERFACE)
+    row = selected["validate"]
+    body = row[field_spans(row)[1]]
+    start = body.index(b"while index < count")
+    source = body[:body.index(b"let trailing_zero", start)].rstrip()
+    assert start == 1404
+
+    def request(body, at=start):
+        return struct.pack("<I", at) + body
+
+    receipt = kernel(typed, request(source))
+    ranges = ((1404, 1425), (1453, 1607), (1730, 1892), (2028, 2029),
+              (2077, 2078), (2125, 2126), (2177, 2178))
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:88])) == ranges
+    offset, offset_contract = pins["offset"][:2]
+    read, read_contract = pins["read"][:2]
+    assert source[1453:1607] == f'call("{offset}", "{offset_contract}", index as I32)'.encode()
+    assert source[1730:1892] == f'call("{read}", "{read_contract}", input, offset as I32)'.encode()
+    record = b"VL1" + bytes((1, 2, 3, 4))
+    assert receipt[88:] == record
+    code = kernel(render, request(source))
+    assert f"llm_{offset}_{offset_contract}((int32_t)index, &record_offset)".encode() in code
+    assert f"llm_{read}_{read_contract}(frame, length, record_offset, &opcode)".encode() in code
+    assert b"if (at >= length || length - at < 5) return false;" in code
+
+    for slot, replacement in enumerate((b"2", b"3", b"4", b"1")):
+        first, last = ranges[3 + slot]
+        changed = source[:first] + replacement + source[last:]
+        actual = kernel(typed, request(changed))
+        assert actual[:32] == sha256(changed).digest()
+        assert actual[32:88] == receipt[32:88]
+        at = 3 + slot
+        assert actual[88:] == record[:at] + bytes((int(replacement),)) + record[at + 1:]
+        assert kernel(render, request(changed)) == code.replace(
+            b"frame[at + " + source[first:last] + b"]", b"frame[at + " + replacement + b"]", 1,
+        )
+
+    moved = b" " * 65536 + source
+    shifted = kernel(typed, request(moved, start + 65536))
+    assert shifted[:32] == sha256(moved).digest()
+    assert tuple(struct.iter_unpack("<2I", shifted[32:88])) == tuple(
+        (first + 65536, last + 65536) for first, last in ranges
+    )
+    assert shifted[88:] == record
+    for before, after in (
+        (b"while index < count", b"while index <= count"),
+        (b"index as I32", b"count as I32"),
+        (b"offset as I32", b"index as I32"),
+        (b"value >= 0", b"value > 0"),
+        (b"input[offset + 1]", b"input[index + 1]"),
+        (b"input[offset + 4]", b"input[offset + 5]"),
+        (b"input[offset + 4] == 0", b"input[offset + 4] != 0"),
+        (b"input[offset + 4] == 0;", b"input[offset + 4] == 0"),
+        (offset.encode(), corrupt_hash(offset.encode(), 0)),
+        (read.encode(), corrupt_hash(read.encode(), 0)),
+    ):
+        changed = source[:start] + source[start:].replace(before, after, 1)
+        assert changed != source
+        kernel(typed, request(changed), status=1)
+        kernel(render, request(changed), status=1)
+
+    wrong_contract = source[:1730] + source[1730:].replace(
+        read_contract.encode(), corrupt_hash(read_contract.encode(), 0), 1,
+    )
+    assert wrong_contract != source
+    kernel(typed, request(wrong_contract), status=1)
+    kernel(render, request(wrong_contract), status=1)
+    kernel(typed, request(source, len(source)), status=1)
+    print(f"C11 validator loop head O{level}: 4 changed offsets reached C11, "
+          "7 U32 locations and 12 silent source refusals", flush=True)
+    return code
+
+
+def check_validator_guards(work, level, built, selected):
+    def probe(interface):
+        return link_adapter(work, built["artifact"], level, built["exports"][interface])
+
+    typed = probe(VALIDATOR_GUARDS_INTERFACE)
+    render = probe(VALIDATOR_GUARDS_C_INTERFACE)
+    padding = probe(VALIDATOR_PADDING_C_INTERFACE)
+    row = selected["validate"]
+    body = row[field_spans(row)[1]]
+    start = body.index(b"let trailing_zero")
+    source = body[:body.index(b"let kind = match opcode", start)].rstrip()
+    assert start == 2194
+
+    def request(body, at=start):
+        return struct.pack("<I", at) + body
+
+    receipt = kernel(typed, request(source))
+    ranges = ((2223, 2224), (2277, 2278), (2357, 2358), (2425, 2426),
+              (2476, 2477), (2610, 2614), (2628, 2632))
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:88])) == ranges
+    record = b"VG1" + bytes((0, 0, 0, 0, 1)) + b"re"
+    assert receipt[88:] == record
+    code = kernel(render, request(source))
+    unary_code = kernel(padding, request(source))
+    assert unary_code == b"second != 0"
+    assert b"bool trailing_zero = third == 0 && last_zero;" in code
+    assert b"opcode == 'r' || opcode == 'e'" in code
+
+    for slot, replacement, old_c, new_c in (
+        (0, b"2", b"third == 0", b"third == 2"),
+        (1, b"3", b"second != 0", b"second != 3"),
+        (2, b"4", b"kinds[first] : 0", b"kinds[first] : 4"),
+        (3, b"5", b"kinds[second] : 0", b"kinds[second] : 5"),
+        (4, b"2", b"*end == current + 1", b"*end == current + 2"),
+        (5, b"b's'", b"opcode == 'r'", b"opcode == 's'"),
+        (6, b"b'w'", b"opcode == 'e'", b"opcode == 'w'"),
+    ):
+        first, last = ranges[slot]
+        changed = source[:first] + replacement + source[last:]
+        actual = kernel(typed, request(changed))
+        assert actual[:32] == sha256(changed).digest()
+        assert actual[32:88] == receipt[32:88]
+        byte = replacement[2] if len(replacement) == 4 else int(replacement)
+        at = 3 + slot
+        assert actual[88:] == record[:at] + bytes((byte,)) + record[at + 1:]
+        assert kernel(render, request(changed)) == code.replace(old_c, new_c, 1)
+        assert kernel(padding, request(changed)) == unary_code.replace(old_c, new_c, 1)
+
+    moved = b" " * 65536 + source
+    shifted = kernel(typed, request(moved, start + 65536))
+    assert shifted[:32] == sha256(moved).digest()
+    assert tuple(struct.iter_unpack("<2I", shifted[32:88])) == tuple(
+        (first + 65536, last + 65536) for first, last in ranges
+    )
+    assert shifted[88:] == record
+    for before, after in (
+        (b"third == 0 && last_zero", b"third == 0 && unary_padding"),
+        (b"third == 0 && last_zero", b"third == 0 || last_zero"),
+        (b"second == 0 && trailing_zero", b"second == 0 && last_zero"),
+        (b"first < index", b"first <= index"),
+        (b"kinds[first]", b"kinds[second]"),
+        (b"block_end == index + 1", b"block_start == index + 1"),
+        (b"opcode != closer", b"opcode == closer"),
+        (b"third == 0", b"third == 10"),
+        (b"opcode == b'r'", b"opcode == b'R'"),
+        (b"opcode == b'r'", b"opcode == b'e'"),
+        (b"return false;", b"return false"),
+    ):
+        changed = source[:start] + source[start:].replace(before, after, 1)
+        assert changed != source
+        for check in (typed, render, padding):
+            kernel(check, request(changed), status=1)
+    kernel(typed, request(source, len(source)), status=1)
+    print(f"C11 validator record guards O{level}: 7 changed operands reached C11, "
+          "7 U32 locations and 12 silent source refusals", flush=True)
+    return code, unary_code
+
+
+def check_validator_match(work, level, built, selected):
+    def probe(interface):
+        return link_adapter(work, built["artifact"], level, built["exports"][interface])
+
+    typed = probe(VALIDATOR_MATCH_INTERFACE)
+    render = probe(VALIDATOR_RULE_C_INTERFACE)
+    row = selected["validate"]
+    body = row[field_spans(row)[1]]
+    start = body.index(b"let kind = match opcode")
+    source = body[:body.index(b"b'r' if guards", start)].rstrip()
+    assert start == 2680
+
+    def request(body, at=start):
+        return struct.pack("<I", at) + body
+
+    receipt = kernel(typed, request(source))
+    ranges = ((2718, 2848), (2861, 2874), (2887, 2964), (2977, 3031),
+              (3044, 3100), (3113, 3169), (3182, 3262), (3275, 3541))
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:96])) == ranges
+    rules = OPERAND_RULES[3:3 + 11 * 7]
+    assert receipt[96:] == b"VM1" + rules
+    assert rules[6::7] == bytes((1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 3))
+
+    def c_rows(records):
+        return b"".join(
+            ("    {" + "".join(f"0x{byte:02x}," for byte in records[at:at + 7]) + "},\n").encode()
+            for at in range(0, len(records), 7)
+        )
+
+    assert kernel(render, request(source)) == c_rows(rules)
+    for before, after, fields, value in (
+        (b"b'c' => b'i'", b"b'c' => b'b'", (8,), ord("b")),
+        (b"trailing_zero => b'i',", b"trailing_zero => b'b',", (15, 22, 29), ord("b")),
+        (b"b'q' if guards && left == b'b'", b"b'q' if guards && left == b'i'", (51,), ord("i")),
+        (b"trailing_zero => b'b',", b"trailing_zero => b'i',", (57, 64), ord("i")),
+    ):
+        changed = source[:start] + source[start:].replace(before, after, 1)
+        assert changed != source and len(changed) == len(source)
+        actual = kernel(typed, request(changed))
+        assert actual[:32] == sha256(changed).digest()
+        assert actual[32:96] == receipt[32:96]
+        expected = bytearray(rules)
+        for field in fields:
+            expected[field] = value
+        assert actual[96:] == b"VM1" + expected
+        assert kernel(render, request(changed)) == c_rows(expected)
+
+    moved = b" " * 65536 + source
+    shifted = kernel(typed, request(moved, start + 65536))
+    assert shifted[:32] == sha256(moved).digest()
+    assert tuple(struct.iter_unpack("<2I", shifted[32:96])) == tuple(
+        (first + 65536, last + 65536) for first, last in ranges
+    )
+    assert shifted[96:] == receipt[96:]
+    for before, after in (
+        (b"match opcode", b"match first"),
+        (b"arity as Usize", b"count as Usize"),
+        (b"b'c' => b'i'", b"b'c' => b'u'"),
+        (b"| b'-'", b"| b'+'"),
+        (b"first <= 1", b"first <= 2"),
+        (b"left == b'i'", b"right == b'i'"),
+        (b"second > index + 1", b"second >= index + 1"),
+        (b"block_start = index + 1", b"block_start = second"),
+        (b"block_end = second", b"block_end = first"),
+        (b"closer = b'r';", b"closer = b'e';"),
+        (b"closer = b'r';", b"closer = b'r'"),
+    ):
+        changed = source[:start] + source[start:].replace(before, after, 1)
+        assert changed != source
+        kernel(typed, request(changed), status=1)
+        kernel(render, request(changed), status=1)
+    kernel(typed, request(source, len(source)), status=1)
+    print(f"C11 validator match O{level}: 8 source arms, 11 rules, "
+          "4 operand perturbations and 12 silent source refusals", flush=True)
+    return c_rows(rules)
+
+
+def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text, dispatch_text, state_text, loop_text, guard_text, padding_text, rule_text):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
     request = pin_bytes + selected["validate"]
     assert kernel(lower, request) == OPERAND_RULES
     c = kernel(emitter, request)
     assert c == kernel(emitter, request)
+    assert guard_text in c and rule_text in c
+    assert b"(!trailing_zero || " + padding_text + b")" in c
     root_emitter = link_adapter(work, fixture, level, VALIDATOR_EMIT_EXPORT)
     entry = kernel(root_emitter, request)
     assert entry and entry == kernel(root_emitter, request)
-    assert entry_text in entry and dispatch_text in entry and state_text in entry
+    assert entry_text in entry and dispatch_text in entry and state_text in entry and loop_text in entry
     reject_changed_requests(lower, emitter, pin_bytes, selected)
     reject_changed_requests(lower, root_emitter, pin_bytes, selected)
 
@@ -688,6 +963,15 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     stale_state = row.replace(b"let mut index: Usize = 0;", b"let mut index: Usize = 1;", 1)
     assert stale_state != row and len(stale_state) == len(row)
     kernel(root_emitter, pin_bytes + stale_state, status=1)
+    stale_loop = row.replace(b"input[offset + 1] as Usize", b"input[offset + 2] as Usize", 1)
+    assert stale_loop != row and len(stale_loop) == len(row)
+    kernel(root_emitter, pin_bytes + stale_loop, status=1)
+    stale_guards = row.replace(b"third == 0 && last_zero", b"third == 1 && last_zero", 1)
+    assert stale_guards != row and len(stale_guards) == len(row)
+    kernel(emitter, pin_bytes + stale_guards, status=1)
+    stale_match = row.replace(b"b'c' => b'i',", b"b'c' => b'b',", 1)
+    assert stale_match != row and len(stale_match) == len(row)
+    kernel(emitter, pin_bytes + stale_match, status=1)
     wrong_pin = corrupt_hash(row, field_spans(row)[2].start)
     kernel(graph_probe, wrong_pin, status=1)
     malformed = (
@@ -698,6 +982,9 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
         prepared_request((stale_entry, *graph[1:])),
         prepared_request((stale_dispatch, *graph[1:])),
         prepared_request((stale_state, *graph[1:])),
+        prepared_request((stale_loop, *graph[1:])),
+        prepared_request((stale_guards, *graph[1:])),
+        prepared_request((stale_match, *graph[1:])),
         prepared_request((wrong_pin, *graph[1:])),
         prepared_request((row, graph[2], graph[1], *graph[3:])),
         packet[:-1],
@@ -797,8 +1084,7 @@ def main():
                 selected = observe_functions(observer, PACKAGES / COMPILER, pins)
                 prepared = compiler_package(client, fixture, prepared_spg=True)
                 sites = source_site_probe(client, fixture)
-                admissions_probe = source_admission_probe(client, imported, fixture, pins["capacity"][0],
-                                                          pins["span"][0])
+                admissions_probe = source_admission_probe(client, imported, fixture, pins)
                 inputs = scope_cases()
                 raw = "".join(" ".join(map(str, case)) + "\n" for case in inputs).encode()
                 wanted = b"".join(expected_state(*case) for case in inputs)
@@ -833,9 +1119,13 @@ def main():
                     entry_text = check_validator_entry(work, level, admissions_built, selected, pins)
                     dispatch_text = check_validator_dispatch(work, level, admissions_built, selected, pins)
                     state_text = check_validator_state(work, level, admissions_built, selected)
+                    loop_text = check_validator_loop(work, level, admissions_built, selected, pins)
+                    guard_text, padding_text = check_validator_guards(work, level, admissions_built, selected)
+                    rule_text = check_validator_match(work, level, admissions_built, selected)
                     operands = check_operands(
                         work, level, built["artifact"], c, pin_bytes, selected,
-                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text, dispatch_text, state_text,
+                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text, dispatch_text, state_text, loop_text,
+                        guard_text, padding_text, rule_text,
                     )
                     if operand_reference is not None:
                         assert operands == operand_reference
