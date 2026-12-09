@@ -1,6 +1,7 @@
 [
 {"functionSignatureContent":"(row: ByteSlice, offset_links: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"07761a8f424650e8968729c56d5ef88cc81214618e3f1e930452dd8bf9ee6ab9"},
 {"functionSignatureContent":"(input: ByteSlice, name: ByteSlice) -> ByteVec","functionSignatureHash":"07fce5aab21b41301e2d50165671cc49b50dbb06e8b114dc09232f7ec80de179"},
+{"functionSignatureContent":"(record: ByteSlice, padding: Bool) -> ByteVec","functionSignatureHash":"0d67b7e8cc5fc177075163a3231d1039dcef9b3da6ac422f31cfd86cdfce0a09"},
 {"functionSignatureContent":"(input: ByteSlice, links: ByteSlice) -> Bool","functionSignatureHash":"0e225e112b3915e1723b4e7503d5bbefb8dac0a5c15accfe3cf4925fe76f2f83"},
 {"functionSignatureContent":"(source: ByteSlice, tape: ByteSlice, sites: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"101ec4beb88197392b56eebb2a7470c5dc54dc98dde5ca848a6a3183fbe03998"},
 {"functionSignatureContent":"(source: ByteSlice) -> ByteVec","functionSignatureHash":"1d64af1951d1669a6ae02f1cdbbb0f12ef075a2c49f0a32c6dad3a7d40597337"},

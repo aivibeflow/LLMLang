@@ -17,7 +17,7 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "ab9f5539e274331ec5f7f6b168375d120f6f2fa5fcf73f79deebc4c453866dc4"
+LOWERING_SNAPSHOT = "6385a6e5d7e1586324823bffe87aa762b08e75fcfb28d0eb02ab268fb659e883"
 LOWERING_EXPORT = "llmlang_source_eed52b92a4f0cb33ea8a62eb0d456530c4305b193320b1da8d624eaa89b3f485"
 PROGRAM_EMIT_EXPORT = "llmlang_source_f2a9c950c17a008fdb8876c8a411b1ef3e0d3b83901ad5f29cc46bcfee2868d8"
 C11_EXPORT = "llmlang_source_a37cfa00e909bc2a9d744776ace7ed25f4f9065126d61c3b1d2492189f5b70a4"
@@ -50,7 +50,7 @@ SCOPE_LOWER_EXPORT = "llmlang_source_0e3e23a87c7dfd79cdb444c26fff5c0292d06dd1680
 SCOPE_EMIT_EXPORT = "llmlang_source_95faef0359c88dded491ae5abbe1ede3449d3e776c86fe96ffbcd33551a8a0e0"
 OPERAND_LOWER_EXPORT = "llmlang_source_f04db287001f87a9f4b8a18e278c2d191244a725882002f507c06b389667e034"
 VALIDATOR_EMIT_EXPORT = "llmlang_source_6211b278ed57a3fe62cb5a3dead31f48273d6773b54f17684b293c587d7c9ea3"
-OPERAND_EMIT_EXPORT = "llmlang_source_e7ee9ddd960ad22ecadf9ec2af0a3f61f8bce1ee2c1625c54483ac01bf6e78fe"
+OPERAND_EMIT_EXPORT = "llmlang_source_cd9142895ea79e7ad928f0d32e23c5971c998496dd7d186cddfb537880fbef01"
 OFFSET = "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139"
 VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
 

@@ -188,8 +188,11 @@ offset match and byte read, and the four metadata displacements
 from the original source. The C11 renderer uses these operands
 within its checked five-byte record window. The private probe
 retains seven U32 spans for the guard, calls and displacements.
-The remainder starts at `trailing_zero` and still uses the existing
-typed rule and scope fixture.
+The following source slice lowers the padding tests, visible-kind
+lookups, block-end comparison and closer rejection before the
+opcode match. Its seven typed operands drive those parts of the
+existing C11 rule emitter. The match and state updates still use
+the typed rule and scope fixture.
 
 ## Scalar source lowering
 
