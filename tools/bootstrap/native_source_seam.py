@@ -59,10 +59,11 @@ def no_sockets():
 
 
 class IsolatedTransport:
-    def __init__(self, bwrap, reader, candidate):
+    def __init__(self, bwrap, reader, candidate, *, extra_runtime=()):
         self.bwrap = bwrap
         self.reader = reader
         self.candidate = candidate
+        self.extra_runtime = tuple(extra_runtime)
         self.commands = []
 
     def call(self, stage, path, *args, stdin=b"", status=0):
@@ -71,7 +72,7 @@ class IsolatedTransport:
             str(self.bwrap), "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--die-with-parent",
             "--clearenv", "--setenv", "LC_ALL", "C", "--ro-bind", str(path), EXECUTABLE,
         ]
-        for host, guest in zip(RUNTIME_FILES, GUEST_RUNTIME, strict=True):
+        for host, guest in (*zip(RUNTIME_FILES, GUEST_RUNTIME, strict=True), *self.extra_runtime):
             command.extend(["--ro-bind", host, guest])
         guest_args = list(map(str, args))
         if path == self.reader:

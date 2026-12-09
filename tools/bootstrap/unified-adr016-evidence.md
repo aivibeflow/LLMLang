@@ -22,7 +22,7 @@ LLMLang subset and Linux x86-64.
 | Newly rebuilt stages link their compiled modules | `4cd57125…` records the four measured producer inputs from the preceding producer, 19 launcher projectors from the current producer, and seven launcher runtime modules from the preceding launcher. The unified receipt `fbc30ff4…` and independent replay `913ef699…` pin all 12 regenerated example-module executions and exact launcher source spans. | Join that per-module evidence into one same-source Stage 0 → Stage 1 → Stage 2 receipt for the complete declared compiler. Record the producer, row, emitted bytes and actual link inputs for every compiler-owned component. |
 | Bitwise Rust across fresh invocations | The producer-order proof at `ddd2d63d…` ran the bounded live cycle twice under different Python hash seeds. Raw producer and launcher Rust matched across both passes and O0/O3. The unified capture and replay also match complete emitted Rust for each of the three examples. | Compare the complete compiler Rust for the same closure from each authored stage and repeat that full build with fresh artifacts. The unified replay reuses captured executables, so it establishes raw parity for those inputs. ELF and archive bytes are recorded separately. |
 | One compiler identity for all 41 contracts | `fbc30ff4…` and `913ef699…` establish a single path and ELF hash per measured generation and optimization level, exact 5/9/27 case inventories and all 164 raw process observations. Calculator uses a historical native MCP baseline. | Run the declared compiler profile's positive and negative suite on the newly built stages and the Stage 0 route. The historical native MCP comparison and the 41 program contracts do not cover every translation boundary in that profile. |
-| Clean-checkout provenance | Historical cold records `cf44a657…` and `ce6f77bf…` stop at the live-cycle receipt. The clean gate source at `610c0b09…` adds same-run package publications and the unified suite. | Obtain and verify the combined run's receipt from a fresh target directory under network isolation after inputs are prepared. Require both `unified-package-cycle.json` and `cold-input-provenance.json` to be linked to the same live receipt. The presence of the cold gate source or its offline Cargo flags does not establish execution. |
+| Clean-checkout provenance | The [cold v22 record](#cold-v22-unified-execution) links a fresh-target live cycle, fresh package publications, the unified receipt, and the cold input provenance. | Prove the same-source chain for the complete current v24 compiler closure. |
 
 ## Seed and host boundaries
 
@@ -52,8 +52,68 @@ LLMLang subset and Linux x86-64.
 The next compiler blocker is admitting and rebuilding the same
 v24 compiler package through its actual entry and all reachable
 compiler modules, then linking that complete output into the next
-compiler. The cold unified gate establishes fresh provenance for the
-bounded suite once its own execution is verified.
+compiler. The cold unified gate now establishes fresh provenance for the
+bounded historical v22 suite described below.
+
+## Cold v22 unified execution
+
+The [execution record](v22-cold-unified-proof.json) identifies the gate
+commit `08f393639305ed5a8422b60582d314833d4d6464`, unified verifier
+`909da1358fddb243fc46b1fa2c90a38e8a7e6f67`, all pinned Git commits and
+trees, and the SHA-256 of each original receipt. The gate built the
+pinned daemon and reference Stage 0 from a fresh Cargo target. It ran
+the historical v22 live source cycle, authored and authenticated three
+package publications in the same run, and checked them with the pinned
+verifier. The run used no historical comparison receipts or replay
+executables.
+
+| Optimization | Generation | Hello World | Echo | Calculator | Package refusals |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| O0 | 1 | 5 | 9 | 27 | 11 |
+| O0 | 2 | 5 | 9 | 27 | 11 |
+| O3 | 1 | 5 | 9 | 27 | 11 |
+| O3 | 2 | 5 | 9 | 27 | 11 |
+
+All 164 executions matched their process contracts. For each package,
+the complete Rust bytes, raw stdout and stderr bytes, and exit status
+matched across all four configurations. Each configuration used one
+compiler for all three packages. The record includes the resulting
+Rust and publication hashes. Native parity was unmeasured. The actual
+v24 self-host remains open.
+
+### Reproduce the cold execution
+
+Use a clean full checkout of the pinned gate and a new output directory
+outside it. Supply a Python 3.12 or newer executable, a Linux x86-64
+Rust and Cargo 1.85.1 toolchain, a GNU C toolchain with binutils,
+Z3 4.13.3, and the system LZ4 shared library. Prepare the offline Cargo
+registry sources for both pinned lockfiles without Cargo configuration
+overrides. Set the variables below to your paths and the declared
+linker and Z3 SHA-256 values. Make the exact source pins available as
+Git objects before running the proof. The gate's documented
+`--fetch-missing --preflight-only` form can fetch available pins before
+execution. If a historical pin is unavailable from the remote, supply
+its exact object from a verified local Git store.
+
+```sh
+cd "$gate_checkout"
+git checkout --detach 08f393639305ed5a8422b60582d314833d4d6464
+set -- "$python" -B tools/bootstrap/clean_live_gate.py \
+  --checkout "$PWD" --output "$new_output" \
+  --toolchain-bin "$toolchain_bin" --cargo-home "$offline_cargo_home" \
+  --linker "$linker" --linker-sha256 "$linker_sha256" \
+  --z3 "$z3" --z3-sha256 "$z3_sha256"
+"$@" --preflight-only
+"$@"
+```
+
+The gate invokes Cargo with `--locked --offline --jobs 1` and records
+its commands in `clean-checkout-live-cycle.json`. The same-run
+`package-suite/unified-package-cycle.json` stores the raw process
+observations and generated Rust hashes. Receipt hashes in the
+execution record identify the observed run. Its receipts contain
+run-local metadata, so use the recorded source and Rust hashes,
+observations, and controls to compare a reproduction.
 
 ## Repeat the own-package probe
 
