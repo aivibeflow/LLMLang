@@ -1,0 +1,198 @@
+"""Preflight and check a fresh proof of the exact bound v24 compiler."""
+
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+import tarfile
+
+from bootstrap_conformance import digest, native_artifact, require
+from package_suite_receipt import PACKAGES, artifact, checked_cases, emission, read_contracts
+
+
+SOURCE = "37f892bddf5784d157f67dae25dbc2eda120424a"
+SOURCE_TREE = "94f63ff4fc52da2d74bb5c09c2524a22435120d8"
+PACKAGE = "bootstrap_scalar"
+SNAPSHOT = "47fd0c59cb6e8a05cbea26e5ec116c4e76543cc82e5d6390ac69317f8ba93f37"
+DEPENDENCIES = {
+    "builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+    "syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+    "stdlib": "8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c",
+}
+BINDINGS = {
+    "bootstrap_scalar.main": "d96ac9d1c2a6cf8c525d8747241dd1a0ac84ea2a63bccd6877d026688a5ab0bb",
+    "bootstrap_scalar.run_frame": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
+}
+UNLINKED = "184ee0382ceda231744b3f3fe8e0b4f7876466bf3461b099bec057ba1a61acb9"
+POLICY = {"spg_exporter", "row_admission", "binding_dispatch", "source_lowering"}
+PRIMITIVES = {"stdio", "sha256"}
+SCOPE = "adr016-v24-fresh-package-closure"
+
+
+def source_archive(checkout, env, base, names):
+    paths = [f"{base}/{name}" for name in names]
+    result = subprocess.check_output(["/usr/bin/git", "-C", checkout, "archive", SOURCE, *paths], env=env)
+    with tarfile.open(fileobj=BytesIO(result)) as stream:
+        return {
+            str(Path(member.name).relative_to(base)): stream.extractfile(member).read()
+            for member in stream.getmembers() if member.isfile()
+        }
+
+
+def package_inputs(checkout, git, env):
+    require(git(checkout, "rev-parse", SOURCE + "^{tree}") == SOURCE_TREE, "wrong frozen v24 source tree")
+    files = source_archive(checkout, env, "draft/packages", (PACKAGE, *DEPENDENCIES))
+    examples = source_archive(checkout, env, "draft/examples", PACKAGES)
+    for name, (_, snapshot, rules_sha256) in PACKAGES.items():
+        require(json.loads(examples[f"{name}/package.json"])["snapshot_id"] == snapshot
+                and sha256(examples[f"{name}/contract_rules.json"]).hexdigest() == rules_sha256,
+                f"{name}: wrong checked-in example snapshot or contracts")
+    for name, snapshot in {PACKAGE: SNAPSHOT, **DEPENDENCIES}.items():
+        metadata = json.loads(files[f"{name}/package.json"])
+        require((metadata["name"], metadata["snapshot_id"]) == (name, snapshot),
+                f"{name}: wrong pinned v24 package selection")
+    manifest = json.loads(files[f"{PACKAGE}/manifest.json"])
+    require(manifest["dependencies"] == {
+        name: json.loads(files[f"{name}/package.json"])["selection"]["version"] for name in ("builtin", "stdlib")
+    }, "wrong direct v24 dependency selection")
+    interfaces = {row["interfaceHash"]: row["name"]
+                  for row in json.loads(files[f"{PACKAGE}/interfaces.json"])}
+    bindings = {interfaces[row["interfaceHash"]]: row["implHash"]
+                for row in json.loads(files[f"{PACKAGE}/bindings.json"])
+                if (row["arch"], row["os"]) == ("x86_64", "linux")}
+    require(bindings == BINDINGS, "wrong bound v24 entry selections")
+    rows = json.loads(files[f"{PACKAGE}/functions.json"])
+    implementations = {row["implHash"] for row in rows}
+    require(len(rows) == len(implementations) == 33 and UNLINKED in implementations
+            and set(BINDINGS.values()) <= implementations, "unexpected bound v24 definition inventory")
+    return {
+        "source_commit": SOURCE, "source_tree": SOURCE_TREE, "snapshot": SNAPSHOT,
+        "ordered_dependencies": list(DEPENDENCIES.items()), "bindings": BINDINGS,
+        "bound_implementations": sorted(implementations - {UNLINKED}),
+        "unlinked_implementation": UNLINKED,
+        "files": {name: sha256(data).hexdigest() for name, data in sorted(files.items())},
+        "example_files": {name: sha256(data).hexdigest() for name, data in sorted(examples.items())},
+    }
+
+
+def check_tree(root, expected, kind):
+    require(root.is_dir() and root.resolve(strict=True) == root, f"expected a same-run {kind} directory")
+    files = {}
+    for entry in root.rglob("*"):
+        require(not entry.is_symlink(), f"symlink in the v24 package directory: {entry.name}")
+        if not entry.is_dir():
+            require(entry.is_file(), f"non-regular v24 package file: {entry.name}")
+            files[entry.relative_to(root).as_posix()] = digest(entry)
+    require(files == expected, f"{kind} files differ from the frozen checkout")
+
+
+def check_link_inputs(stage, approved_host):
+    require(set(stage["policy"].keys()) == POLICY, "unaccounted compiler policy")
+    for role, item in stage["policy"].items():
+        require(item["origin"] == "authored" and item["emission"],
+                f"{role}: compiler policy was not regenerated by an authored producer")
+    require(stage["host_inputs"] == approved_host and set(approved_host) <= PRIMITIVES,
+            "unapproved host input; SPG selection and row admission are compiler policy")
+
+
+def check_externs(argv, approved_host):
+    externs = []
+    for index, arg in enumerate(argv):
+        if arg == "--extern":
+            require(index + 1 < len(argv), "missing --extern argument")
+            externs.append(argv[index + 1])
+        elif arg.startswith("--extern="):
+            externs.append(arg.split("=", 1)[1])
+    paths = {entry.partition("=")[2] for entry in externs}
+    require(paths <= {item["path"] for item in approved_host.values()},
+            "compiler link used an unapproved host archive")
+
+
+def check_closure(report, root, inputs, approved_host):
+    """Check the normalized result of an exact same-run harness.
+
+    The caller supplies the package inventory and primitive artifacts from
+    the clean run. This checker does not discover completeness of process
+    traces. The pinned harness must account for all executed policy and
+    linker inputs before a clean proof can call this checker.
+    """
+    require(report["scope"] == SCOPE and not report["historical_inputs"],
+            "wrong v24 proof scope or historical build inputs")
+    packages = root / "v24-input"
+    check_tree(packages, inputs["files"], "v24 package and dependency")
+    package = packages / PACKAGE
+    examples = root / "examples"
+    check_tree(examples, inputs["example_files"], "checked-in example")
+    contracts = read_contracts(examples)
+    require(set(report["levels"]) == {"O0", "O3"}, "missing optimization level")
+    commands = {item["name"]: item for item in report["commands"]}
+    require(len(commands) == len(report["commands"]), "duplicate compiler command")
+    retired = set(report["retired_seed_elf_sha256"])
+    require(bool(retired), "missing initial seed exclusion")
+    for role, record in approved_host.items():
+        require(digest(artifact(root, record["path"])) == record["sha256"],
+                f"host primitive changed: {role}")
+    seen = set()
+    example_rust, observations = {}, {}
+    package_rust = None
+
+    for level, passes in report["levels"].items():
+        require([stage["generation"] for stage in passes] == [1, 2],
+                f"{level}: expected both v24 package generations")
+        previous_output = None
+        for stage in passes:
+            tag = f"{level}/stage-{stage['generation']}"
+            check_link_inputs(stage, approved_host)
+            compiler = artifact(root, stage["compiler"]["path"])
+            identity = compiler.stat()
+            inode = identity.st_dev, identity.st_ino
+            require(inode not in seen and native_artifact(compiler)["sha256"] == stage["compiler"]["sha256"]
+                    and stage["compiler"]["sha256"] not in retired,
+                    f"{tag}: compiler is reused, retired or differs from its receipt")
+            seen.add(inode)
+            linked = artifact(root, stage["compiler"]["rust"]).read_bytes()
+            require(bool(linked) and (previous_output is None or linked == previous_output),
+                    f"{tag}: Stage 2 did not link Stage 1's complete package output")
+            command = commands[stage["link_command"]]
+            require(command["exit"] == 0 and command["argv"][-3:] == [stage["compiler"]["rust"], "-o", str(compiler)],
+                    f"{tag}: linked compiler source differs")
+            require(set(stage["modules"]) == set(inputs["bound_implementations"]),
+                    f"{tag}: incomplete compiler-owned definition set")
+            check_externs(command["argv"], approved_host)
+            producer = artifact(root, stage["producer"]["path"])
+            require(stage["producer"]["origin"] == "authored"
+                    and native_artifact(producer)["sha256"] == stage["producer"]["sha256"] not in retired
+                    and not producer.samefile(compiler), f"{tag}: wrong or retired authored producer")
+            for name, record in [*stage["modules"].items(), *stage["policy"].items()]:
+                require(record["origin"] == "authored", f"{tag}/{name}: seed-produced compiler logic")
+                projected = commands[record["emission"]]
+                raw = emission(root, projected, [str(producer), *record["args"]])
+                projected_path = artifact(root, record["rust"])
+                require(linked.count(raw) == 1 and projected_path.read_bytes() == raw,
+                        f"{tag}/{name}: emitted module not linked into the compiler")
+            rebuild = commands[stage["rebuild_command"]]
+            require(rebuild["dependency_root"] == str(packages), f"{tag}: wrong package dependency root")
+            previous_output = emission(root, rebuild, [str(compiler), str(package)])
+            if package_rust is None:
+                package_rust = previous_output
+            require(package_rust == previous_output, f"{tag}: complete v24 Rust differs")
+            require(set(stage["examples"]) == contracts.keys(), f"{tag}: incomplete package suite")
+            for name, item in stage["examples"].items():
+                emit = commands[item["emit_command"]]
+                require(emit["dependency_root"] == str(packages), f"{tag}/{name}: wrong example dependency root")
+                raw = emission(root, emit, [str(compiler), str(examples / name)])
+                rust = artifact(root, item["rust"])
+                program = artifact(root, item["program"]["path"])
+                compile_example = commands[item["link_command"]]
+                require(rust.read_bytes() == raw
+                        and compile_example["exit"] == 0
+                        and compile_example["argv"][-3:] == [str(rust), "-o", str(program)]
+                        and native_artifact(program)["sha256"] == item["program"]["sha256"] not in retired,
+                        f"{tag}/{name}: runtime executable differs from the emitted example Rust")
+                require(all(case["executed_elf_sha256"] == item["program"]["sha256"] for case in item["cases"]),
+                        f"{tag}/{name}: raw cases used another program")
+                result = checked_cases([{key: value for key, value in case.items() if key != "executed_elf_sha256"}
+                                        for case in item["cases"]], contracts[name], f"{tag}/{name}")
+                require(example_rust.setdefault(name, raw) == raw
+                        and observations.setdefault(name, result) == result, f"{tag}/{name}: suite parity differs")
