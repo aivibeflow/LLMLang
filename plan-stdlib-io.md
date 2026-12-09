@@ -106,3 +106,22 @@ establish initialization and has no intervening borrow to discharge.
 | Disposal binding or syscall contract changes | Prior proof evidence is inapplicable. Recheck the exact selection or keep the job unsupported. |
 | Return skips the live owner's drop or drops it twice | Reject the checked edge. |
 | Owner moves, crosses an exclusive borrow, or has an unresolved provider | Retain the unsupported result. |
+
+
+### Provider-owned proof fixture
+
+The private regression in [native cleanup tests](draft/src/server/native/cleanup_exit.rs)
+lowers the authored provider binding as a Linux x86-64 library root before
+publication. The verifier matches the emitted acquisition, drop dispatch,
+and release pins, checks one release attempt on success and none on failed
+acquisition, and checks both typed literal returns against the provider's
+actual result guarantee. Refinement is restricted to its plain public
+function contract. A changed release pin or a return outside the guarantee
+refuses the proof. The caller's resolved edge still carries the plain
+public contract, which permits a negative result and cannot establish the
+private guarantee.
+
+This fixture supplies internal evidence only. Provider commitment and
+import admission still require a production hook for this proof.
+
+    cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_linux_cleanup_provider_checks_both_returns_before_publication -- --exact
