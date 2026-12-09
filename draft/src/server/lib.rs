@@ -1040,6 +1040,29 @@ impl Server {
         Ok(owners)
     }
 
+    #[cfg(test)]
+    fn bind_private_movable_handoff(
+        &self,
+        target: native::Target<'_>,
+        request: native::movable_handoff::Request<'_>,
+    ) -> Result<native::CheckedMovableLaunch> {
+        let program = self.state.snapshots.get(&request.expected.snapshot)
+            .ok_or_else(|| validation("private movable handoff snapshot is not published or imported"))?;
+        let snapshot = snapshot_id(program)?;
+        if snapshot != request.expected.snapshot {
+            return Err(validation("private movable handoff snapshot pin mismatch"));
+        }
+        let mut package = self.validate(program)?;
+        let (output, _) = self.native_output_for(
+            program, &mut package, target, false, RuntimeProfile::Auto, None, None,
+        )?;
+        let exports = Self::native_catalog(program)?;
+        let launcher = exports.get(request.launcher_export)
+            .ok_or_else(|| validation("private movable handoff launcher export is absent"))?;
+        let bindings = self.native_catalogs(program)?;
+        native::bind_checked_movable_launch(&package, &output, &bindings, launcher, snapshot, target, request)
+    }
+
     fn native_output_for(
         &self,
         program: &Program,
@@ -3279,6 +3302,114 @@ mod tests {
         assert!(refusal.message.contains("implementation pin mismatch"), "{refusal}");
         let pair = prepare([("dual_pinned.first", first), ("dual_pinned.second", second)]).unwrap();
         native::execute_experimental_pair(pair);
+    }
+
+    #[test]
+    fn private_movable_launch_binds_imported_provider_and_rejects_stale_contract() {
+        use native::movable_handoff::{Pins, ProviderPin, Request};
+
+        fn publish(server: &mut Server, name: &str, dependency: Option<&Value>,
+            providers: &[(&str, &str, &str)]) -> (Value, Value)
+        {
+            let workspace = server.call("create_package", json!({
+                "name": name, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            })).unwrap();
+            let mut operations = vec![
+                json!({"op": "set_version", "version": "1", "expected_version": null}),
+                json!({"op": "put_contract", "id": "plain", "rules": []}),
+            ];
+            if let Some(dependency) = dependency {
+                operations.push(json!({"op": "pin_dependency", "name": "builtin",
+                    "version": dependency["version"], "expected_version": null}));
+            }
+            for &(id, signature, body) in providers {
+                let interface = format!("{id}_api");
+                operations.extend([
+                    json!({"op": "put_function", "id": id, "signature": signature,
+                        "canonical_body": body, "provided_contract": {"local": "plain"},
+                        "arch": "x86_64", "os": "linux"}),
+                    json!({"op": "put_interface", "id": interface, "name": format!("{name}.{id}"),
+                        "public_contract": {"local": "plain"}}),
+                    json!({"op": "bind", "interface": {"local": interface},
+                        "implementation": {"local": id}, "expected_implementation": null,
+                        "arch": "x86_64", "os": "linux"}),
+                ]);
+            }
+            let changed = server.call("apply_change_set", json!({
+                "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+                "idempotency_key": "private-movable-provenance", "operations": operations,
+            })).unwrap();
+            let scope = json!({"workspace_id": workspace["workspace_id"],
+                "expected_revision": changed["revision"]});
+            let verified = server.call("verify_workspace", scope.clone()).unwrap();
+            assert_eq!(verified["report"]["ok"], true, "{verified}");
+            (server.call("commit_workspace", scope).unwrap(), changed["identities"].clone())
+        }
+
+        let source = private_state_directory();
+        let mut author = Server::open(source.path()).unwrap();
+        let (builtin, builtin_pins) = publish(&mut author, "builtin", None, &[
+            ("task_fiber_switch_worker", "() -> Bool effects(suspends, movable)",
+                "{ builtin__task_fiber_switch_worker() }"),
+            ("task_fiber_wait_cancel", "() -> Bool effects(suspends)", "{ builtin__task_fiber_wait_cancel() }"),
+            ("task_fiber_cancel_current", "() -> Bool effects(suspends)", "{ builtin__task_fiber_cancel_current() }"),
+            ("task_request_movable_fiber_cancel", "(request: MovableFiberCancelRequestRef) -> Bool",
+                "{ builtin__task_request_movable_fiber_cancel(request) }"),
+            ("task_run_cancellable_movable_fiber_pair_i64",
+                "(entry: FiberEntryI64, requester: MovableFiberCancelRequesterI64) -> Option<TaskPairOutcomeI64>",
+                "{ builtin__task_run_cancellable_movable_fiber_pair_i64(entry, requester) }"),
+        ]);
+        let (package, app_pins) = publish(&mut author, "movable_check", Some(&builtin), &[
+            ("at_depth", "(depth: I64) -> I64 effects(suspends, movable)", r#"{
+                if depth == 0i64 {
+                    if builtin::task_fiber_switch_worker() && builtin::task_fiber_wait_cancel() {
+                        builtin::task_fiber_cancel_current();
+                    }
+                    return -100i64;
+                }
+                movable_check::at_depth(depth - 1i64) + depth
+            }"#),
+            ("entry", "() -> I64 effects(suspends, movable)", "{ movable_check::at_depth(4i64) }"),
+            ("cancel", "(request: MovableFiberCancelRequestRef) -> I64",
+                "{ if builtin::task_request_movable_fiber_cancel(request) { 41i64 } else { -1i64 } }"),
+            ("launch", "() -> I64", r#"{
+                match builtin::task_run_cancellable_movable_fiber_pair_i64(
+                    || movable_check::entry(), |request| movable_check::cancel(request)) {
+                    Some(pair) if pair.first == None && pair.second == Some(41i64) => 0i64,
+                    _ => 1i64,
+                }
+            }"#),
+        ]);
+        let destination = private_state_directory();
+        let mut fresh = Server::open(destination.path()).unwrap();
+        for published in [&builtin, &package] {
+            let imported = fresh.call("import_package", json!({"path": published["package_path"]})).unwrap();
+            assert_eq!(imported["snapshot_id"], published["snapshot_id"]);
+        }
+
+        let pin = |identities: &Value, id: &str| ProviderPin {
+            implementation: identities[id].as_str().unwrap().into(),
+            required_contract: identities["plain"].as_str().unwrap().into(),
+            provided_contract: identities["plain"].as_str().unwrap().into(),
+        };
+        let mut expected = Pins {
+            snapshot: package["snapshot_id"].as_str().unwrap().into(),
+            target: ("x86_64".into(), "linux".into()),
+            launcher: pin(&app_pins, "launch"),
+            primitive: pin(&builtin_pins, "task_run_cancellable_movable_fiber_pair_i64"),
+            entry: pin(&app_pins, "entry"),
+        };
+        let bind = |expected: &Pins| fresh.bind_private_movable_handoff(native::LINUX_X86_64, Request {
+            launcher_export: "movable_check.launch", entry_source: "movable_check::entry", expected,
+        });
+        let checked = bind(&expected).unwrap();
+        assert_eq!(checked.pins(), &expected);
+        let (launcher, entry) = checked.symbols();
+        assert_eq!(*launcher, native::source_symbol(&expected.launcher.implementation));
+        assert_eq!(*entry, native::source_symbol(&expected.entry.implementation));
+        expected.entry.required_contract = "f".repeat(64);
+        let error = bind(&expected).err().expect("stale entry contract must refuse");
+        assert!(error.message.contains("entry pin mismatch"), "{error}");
     }
 
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
