@@ -35,7 +35,9 @@ GRAPH_SITE_INTERFACE = "bootstrap_c11_span_source_probe.graph_sites"
 GRAPH_SITES = "bb908e3a80bd15f340ee6ec96b5d94b911fbe6d9f1904cbb89b8f1d1b1923084"
 SITE_INTERFACE = "bootstrap_c11_span_source_probe.sites"
 SPAN_SITES = "2a68a4904360dcd04ba6fc12c3e2c4807b434c71bbdbf214a031a5e30683925f"
-SPAN_LOCAL_CALL = "5786c7eecc09d899db6c7d26bbd01eff8b26ec1db698d4cbe54f34728d89e81f"
+SPAN_TAIL = "60e1536e2da7cb0c98d0321e6a39d7b90b80c45f9ef6147180404a3db6b93228"
+SPAN_TAIL_INTERFACE = "bootstrap_c11_span_source_probe.tail"
+SPAN_LOCAL_CALL = "8ea1e6b1d12032e001abdc4ff482d81807b38ef108a57dbfa246d51a15d2874c"
 SPAN_LOCAL_INTERFACE = "bootstrap_c11_span_source_probe.local_call"
 WIDE_TOKENS = "9c01dd62b8e2fc2f204ba7396c5ac0eb8e4dc938f94d68ab7da049ac2eada7fd"
 RAW_SPAN_SITES = "640ed86a5e949640530ea1e22264bcddec4e74114334d7675e7c3c39da2c7cde"
@@ -150,12 +152,16 @@ def source_site_probe(client, snapshot):
     tokens = f'{{ call("{WIDE_TOKENS}", "{CONTRACT}", body) }}'
     raw = f'{{ call("{RAW_SPAN_SITES}", "{CONTRACT}", body) }}'
     fragment = f'{{ call("{SPAN_LOCAL_CALL}", "{CONTRACT}", row, true) }}'
+    tail = f"""{{ let tape = call("{WIDE_TOKENS}", "{CONTRACT}", body);
+        let sites = call("{RAW_SPAN_SITES}", "{CONTRACT}", body);
+        call("{SPAN_TAIL}", "{CONTRACT}", body, &tape[..], &sites[..], true) }}"""
     return publish_package(client.call, "bootstrap_c11_span_source_probe", {"bootstrap_lowering": snapshot}, [
         *export(SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", body),
         *export(GRAPH_SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", graph),
         *export(WIDE_TAPE_INTERFACE, "(body: ByteSlice) -> ByteVec", tokens),
         *export(RAW_SITE_INTERFACE, "(body: ByteSlice) -> ByteVec", raw),
         *export(SPAN_LOCAL_INTERFACE, "(row: ByteSlice) -> ByteVec", fragment),
+        *export(SPAN_TAIL_INTERFACE, "(body: ByteSlice) -> ByteVec", tail),
     ])
 
 
@@ -199,6 +205,9 @@ def check_wide_source_limits(work, level, built, row):
         assert changed != row and len(changed) == len(row)
         kernel(local_call, changed, status=1)
 
+    tail = probe(SPAN_TAIL_INTERFACE)
+    check_span_tail_source(tail, source)
+
     # The raw probe exercises coordinate width without changing the pinned SPG row.
     displacement = 65536
     shifted = b" " * displacement + source
@@ -217,6 +226,51 @@ def check_wide_source_limits(work, level, built, row):
     assert receipt == b"".join(struct.pack("<2I", i, i + 1) for i in range(count))
     kernel(tokens, b"{" * (count + 1), status=1)
     print(f"C11 source locations O{level}: U32 offsets above 64 KiB, 1 MiB and 4096-token limits", flush=True)
+
+
+def check_span_tail_source(probe, source):
+    ranges = ((660, 685), (694, 713), (722, 737), (742, 743), (751, 903), (904, 930), (935, 948))
+    receipt = kernel(probe, source)
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:88])) == ranges
+    assert receipt[88:] == SPAN_TAPE[8 * 7:]
+
+    shifted = b" " * 65536 + source
+    shifted_receipt = kernel(probe, shifted)
+    assert shifted_receipt[:32] == sha256(shifted).digest()
+    assert tuple(struct.iter_unpack("<2I", shifted_receipt[32:88])) == tuple(
+        (start + 65536, end + 65536) for start, end in ranges
+    )
+    assert shifted_receipt[88:] == receipt[88:]
+
+    # The exact row gate refuses these changes in the real command. This
+    # private probe shows that each immediate is parsed, rather than stored
+    # in the fixture along with its expected typed opcode.
+    for before, after, immediate in (
+        (b"last + 1_i32", b"last + 2_i32", 7 + 5),
+        (b"index += 1_i32", b"index += 3_i32", 14 + 5),
+        (b"return 1_i32", b"return 4_i32", 42 + 3),
+    ):
+        changed = source.replace(before, after, 1)
+        assert changed != source and len(changed) == len(source)
+        variant = kernel(probe, changed)
+        value = int(after.split()[-1].split(b"_")[0])
+        expected = receipt[88:88 + immediate] + bytes((value,)) + receipt[89 + immediate:]
+        assert variant[:32] == sha256(changed).digest()
+        assert variant[32:88] == receipt[32:88]
+        assert variant[88:] == expected
+
+    for before, after in (
+        (b"end = last", b"end = index"),
+        (b"index +=", b"end +="),
+        (b"last + 1_i32", b"last + 10_i32"),
+        (b"end) >= 0_i32", b"end) > 0_i32"),
+        (b"return 1_i32;", b"return 1_i32"),
+        (b"return 1_i32;", b"return 1_i32; ?"),
+    ):
+        changed = source.replace(before, after, 1)
+        assert changed != source
+        kernel(probe, changed, status=1)
 
 
 def scalar_source_probe(client, snapshot, rows):
@@ -338,7 +392,8 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
     stale = caller.replace(b"end = last + 1_i32", b"end = last + 2_i32", 1)
     swapped = caller.replace(b", input, last)", b", input, @swap@)", 1)
     swapped = swapped.replace(b", input, end)", b", input, last)", 1).replace(b", input, @swap@)", b", input, end)", 1)
-    for changed in stale, swapped:
+    wrong_return = caller.replace(b"return 1_i32;", b"return 4_i32;", 1)
+    for changed in stale, swapped, wrong_return:
         assert changed != caller and len(changed) == len(caller)
         kernel(site_probe, changed, status=1)
     refused = (
@@ -350,6 +405,7 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
         pack_rows((validator_row, offset, byte)),
         pack_rows((stale, offset, byte)),
         pack_rows((swapped, offset, byte)),
+        pack_rows((wrong_return, offset, byte)),
         request[:-1],
         request + bytes(4097 - len(request)),
     )

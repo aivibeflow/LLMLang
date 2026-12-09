@@ -143,26 +143,18 @@ For the authenticated 951-byte span row the typed command checks two
 token sequences with the same selected callee and contract. The ranges
 are [506, 659) for the call with the local named `last` and [751, 903)
 for the call with `end`. Private probes check larger coordinates and
-refuse excess source bytes or tokens with empty stdout. The span body
-still reaches the existing typed graph lowerer. These token locations
-do not constitute a parser for the full span body.
+refuse excess source bytes or tokens with empty stdout.
 
-Within that graph, the addition assigned to `last` and the following read
-are lowered from the authenticated source. The probe verifies the I32
-operand order, the borrowed input position and both original ranges. See
-the [prepared command's source inventory](../../../../../../tools/bootstrap/c11-prepared-closure.md).
-Changed source, missing, duplicated and reordered rows, wrong pins
-and cross-snapshot requests refuse with empty stdout.
-
-The compiler accepts only these prepared graphs from the explicit
-snapshot. The reader and package import run before the command.
-Directory authentication, no-follow transport and self-build are
-separate boundaries.
-
-The span and validator source guards return Boolean admission after
-checking the selected envelope, source tokens and linked pins. The
-native regression compares both guards against the immutable v24 Rust
-projector, including harmless whitespace and deliberate refusals.
+The prepared path lowers the checked addition assigned to `last` and
+both reads from the admitted source. The suffix parser emits the
+zero checks, both checked assignments, the loop close and the terminal
+return. It reads the three immediate I32 operands from the source and
+limits them to one decimal digit for the current C11 emitter. The
+private source probe checks seven U32 half-open ranges, source-derived
+operand changes, malformed syntax and unsupported operand forms.
+The entry count check, initial values, loop entry, offset match and
+offset bounds remain in the typed prefix fixture. See the
+[prepared command's source inventory](../../../../../../tools/bootstrap/c11-prepared-closure.md).
 
 ## Scalar source lowering
 

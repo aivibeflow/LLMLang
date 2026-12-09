@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 
-STDIN_IMPLEMENTATION = "2e0db4dd72dcc4d87ee638c6ed315614b47672fbafc034377cfae2a2eccf29ca"
+STDIN_IMPLEMENTATION = "056420b3740ef9015cd00d896e92df0561a16956bd2f318b07ec43115b432450"
 CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_scalar_consumer.c"
 

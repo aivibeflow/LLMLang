@@ -18,19 +18,19 @@ every recorded edge executes.
 ## Current command
 
 The MCP fixture publishes a small `main() -> ExitStatus` thunk which
-selects prepared mode. The stdin implementation `2e0db4dd…` reads bytes,
+selects prepared mode. The stdin implementation `056420b3…` reads bytes,
 retries interrupted reads and emits the resulting text. Prepared dispatch
-`14620a61…` accepts one row for capacity or a guarded read, three for
+`0dd58ed1…` accepts one row for capacity or a guarded read, three for
 span, and five for the validator. Its canonical catalog snapshot is
 `44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81`.
 The lowering fixture snapshot is
-`4a1d1923acb8f8ed48e34d75763237c5571003c1a76f5c2ee3f27603a6c48425`.
+`61790522e13f7d5c6aea8045cf072be3f3e80dda77c0908f5ed6aebcc50c6975`.
 
 | Root | Lowering fixture rows | v24 rows | SPG reader rows |
 | --- | ---: | ---: | ---: |
-| Prepared dispatch | 30 | 9 | 1 |
+| Prepared dispatch | 31 | 9 | 1 |
 | Direct frame dispatch | 3 | 5 | 0 |
-| Stdin implementation, both branches | 33 | 9 | 1 |
+| Stdin implementation, both branches | 34 | 9 | 1 |
 
 Counts include the root and each reached definition once. Direct and
 prepared roots share code. The separately published `main` thunk and
@@ -47,9 +47,11 @@ qualified host operations are outside these columns.
   The span row `5719c493…` now also produces the checked I32 addition and
   local call records from `let last = offset + 4_i32;` at [468, 494) and
   the selected read at [506, 659). The validated call passes the borrowed
-  input followed by I32 slot 5. The distinct terminal call with `end`
-  remains at [751, 903). The surrounding span uses the existing typed
-  graph, including the loop and failure edges.
+  input followed by I32 slot 5. The remaining suffix [660, 948) lowers
+  the first zero check, the two checked updates, the loop close, the
+  distinct call with `end` at [751, 903), the second zero check and the
+  terminal return. The prefix through the offset bounds still uses
+  the existing typed graph.
 - `8dc9f7c8…` is the executable direct-frame validator. Its four v24
   callees are capacity `5209a0ce…`, span `5719c493…`, offset
   `40241c20…` and guarded byte read `c9a88278…`. They remain real
