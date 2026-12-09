@@ -142,15 +142,16 @@ to publish the Apple Silicon I/O backend.
 
 ```sh
 python3 draft/build/server/stdlib_io_packages.py --target macos-aarch64 \
-  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server \
-  --archive /path/to/darwin_io.a
+  --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server
 ```
 
-The publisher builds the Darwin provider archive if it is missing, imports
-`builtin`, and publishes the `darwin_io` dependency using ordinary C imports.
+The publisher imports `builtin` and publishes the `darwin_io` dependency.
+Open `imports.json` at the printed `boundary_path` to inspect the
+`system_library` provider for `libSystem`. Its functions refer directly
+to the C symbols through `canonicalBody.foreign`.
 Pin the printed `stdlib` version when authoring a package using `stdlib::io`.
-Pass `"target": "macos-aarch64"` and the printed `native_archives` map to
-`build_package` to build a hosted Mach-O executable or Rust library.
+Pass `"target": "macos-aarch64"` to `build_package` to build a hosted Mach-O
+executable or Rust library.
 
 If a preview daemon published an endpoint with only a PID, stop it before
 running the updated client against that state directory. The replacement
@@ -774,7 +775,7 @@ before storing the provider and foreign body.
 {
   "abi": "linux-x86_64-sysv",
   "linkage": "static_archive",
-  "archive_sha256": "<64 lowercase hexadecimal digits>"
+  "library": "transform"
 }
 ```
 
@@ -784,15 +785,17 @@ author supplies the matching C prototype and ensures the foreign call
 observes its contract and returns without unwinding across the ABI.
 Verification records the foreign boundary as an assumption.
 
-In `build_package`, pass `native_archives` as a map from the declared
-digest to the archive path. The path is specific to the build. The
-snapshot stores the digest, linkage and symbol. The compiler checks the
-archive hash, ELF target and definition of each reached symbol. It
-binds each import to its selected archive even when several archives
-define the same C name. It selects the required archive members before
-linking the host runtime. Use position-independent C objects when
-building a shared library. Successful builds report the declarations
-used under `native_imports`, keyed by LLMLang implementation hash.
+The server resolves `library: "transform"` to `libtransform.a`. It searches
+`<state-dir>/native-libraries/<target>/` first, then the absolute directories
+in the daemon's `LIBRARY_PATH` in order. On native Linux x86-64 it also asks
+the system C compiler for its default archive location. A build request
+selects a target and a snapshot. The server checks the selected archive's
+object format and the definition of each reached symbol. It binds each
+import to its selected archive even when several archives define the
+same C name. It selects the required archive members before linking the
+host runtime. Use position-independent C objects when building a shared
+library. Successful builds report the declarations used under
+`native_imports`, keyed by LLMLang implementation hash.
 
 The [import fixture](tests/c_import_target.py) links independently built
 C archives and exercises a C call back into a named LLMLang export.
@@ -830,8 +833,10 @@ Set operations share a provider declaration with any other functions from
 ]
 ```
 
-Use `static_archive` and `archive_sha256` for an arm64 Mach-O archive.
-Pass its path in `build_package.native_archives`. The compiler rejects
+Use `static_archive` and the base `library` name for an arm64 Mach-O archive.
+For example, install `libexample.a` under
+`<state-dir>/native-libraries/macos-aarch64/` and declare `library: "example"`.
+The compiler rejects
 missing, mismatched, and ambiguous providers, including symbols referenced
 by one archive and defined by another. For a `system_library`, the compiler
 checks the symbol against that library in the macOS SDK. The generated
@@ -839,13 +844,23 @@ wrapper resolves the symbol from the same library at runtime.
 
 The admitted signature types
 include fixed-width integers, `Bool`, `F32`, `F64`, C pointers and
-callbacks, and borrowed byte slices. A borrowed byte slice expands to
-a pointer of the corresponding mutability followed by `size_t`. Return
-types also support `Unit` and `AbiResult` (`intptr_t`). By-value records and
-variadic calls are outside this ABI profile.
+callbacks, and borrowed byte slices. By default a borrowed byte slice
+expands to a pointer of the corresponding mutability followed by `size_t`.
+Return types also support `Unit` and `AbiResult` (`intptr_t`).
 
-A function imported from a pinned archive may declare one
-`foreign_effect` rule in its provided contract. The predicates
+An unsafe foreign function can declare a `foreign_abi` rule on its
+provided contract. `pointer_only` lists zero-based scalar buffer parameter
+positions to pass as pointers with no length argument. The caller must
+satisfy the native function's storage and lifetime requirements.
+`variadic_after` specifies the count of fixed LLMLang parameters for a C
+variadic prototype. Supply already promoted scalar or pointer arguments in
+the variadic positions. For example, `open` uses
+`{"variadic_after": 2, "pointer_only": [0]}` and passes its creation mode
+as an `I32` on Darwin. The two settings affect the C call ABI and leave the
+signature of the LLMLang wrapper fixed.
+
+A function imported from a macOS archive or an admitted system symbol may
+declare one `foreign_effect` rule in its provided contract. The predicates
 `acquire_descriptor`, `close_descriptor`, and `read_prefix` state that the
 foreign implementation returns a new descriptor on nonnegative success,
 consumes its descriptor argument regardless of outcome, or writes exactly

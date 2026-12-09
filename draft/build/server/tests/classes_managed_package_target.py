@@ -5,7 +5,7 @@ import shutil
 import subprocess
 
 from associated_operations_target import EDITION, PLAIN, borrow, function, package_bytes, publish_as, version
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from mcp_e2e import apply_request, local, published_verification_runs, scope, server
 from region_package_read_target import managed_argument
 from state_mutation_target import binary
@@ -241,9 +241,9 @@ int take_trace(int unused) {
         dump = {path.name: path.read_bytes() for path in binary.iterdir()}
         for level in (0, 3):
             with run_timing.step("scenario", f"classes managed package O{level}"):
+                builder.install_archives(archive)
                 built = builder.call("build_package", {
                     "snapshot_id": imported["snapshot_id"], "target": "linux-x86_64", "optimize": level == 3,
-                    "native_archives": {file_digest(archive): str(archive)},
                 })
                 subprocess.run([built["artifact"]], check=True, timeout=10)
         assert {path.name: path.read_bytes() for path in binary.iterdir()} == dump

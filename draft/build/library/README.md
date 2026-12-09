@@ -206,10 +206,10 @@ symbols from the same provider can share one import row.
 | Column | Type | Constraint |
 | --- | --- | --- |
 | `import_hash` | SHA-256 hex string | Primary key. Compute the SPG Content Hash under key `llmlang-c-import-provider/v1` over the provider object. |
-| `provider` | `CImportProvider` | Required. Contains `abi` and `linkage`. Archive linkage requires `archive_sha256`. System linkage requires `library`. The two provider-specific fields are mutually exclusive. |
+| `provider` | `CImportProvider` | Required. Contains `abi` and `linkage`. Both archive and system linkage use the base `library` name. |
 
-The ABI selects an exact architecture and OS. The build request maps an
-archive digest to its local path. A symbol name and function signature
+The ABI selects an exact architecture and OS. The build resolves a named
+archive using the selected target and the server library search path. A symbol name and function signature
 have no effect on the import identity.
 
 The v17 Protobuf `canonical_body` has a `oneof` with two variants. The
@@ -217,8 +217,9 @@ The v17 Protobuf `canonical_body` has a `oneof` with two variants. The
 requires two strings, `import_hash` and `symbol`. Its import hash is a
 foreign key to `imports` in the package. The function still pins its
 LLMLang signature in `function_signatures` and its provided contract in
-`contracts`. The verifier interprets any `foreign_effect` rule on that
-contract as an external assumption for the selected symbol.
+`contracts`. The verifier interprets a `foreign_effect` rule as an external
+assumption for the selected symbol. A `foreign_abi` rule pins the native
+lowering of variadic arguments and borrowed buffers for a foreign body.
 
 The ProtoJSON view of a source body is `{"canonicalBody":{"source":"{ ... }"}}`.
 The view of a foreign body is

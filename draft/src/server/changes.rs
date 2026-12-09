@@ -100,6 +100,7 @@ enum RuleKind {
     ConversionCheck,
     SyscallBoundary,
     ForeignEffect,
+    ForeignAbi,
 }
 
 #[derive(Debug, Deserialize)]
@@ -347,6 +348,9 @@ fn canonical_rule(rule: &Rule) -> Result<Value> {
         (RuleKind::ForeignEffect, None, Some(effect), _) => {
             serde_json::from_value::<llmlang_spg::CImportEffect>(effect.clone())?;
         }
+        (RuleKind::ForeignAbi, None, Some(abi), _) => {
+            serde_json::from_value::<llmlang_spg::CImportCallAbi>(abi.clone())?;
+        }
         (RuleKind::ConversionCheck, None, Some(policy), _) => {
             let Some(fields) = policy.as_object() else {
                 return Err(invalid("conversion_check requires a binding and level"));
@@ -411,6 +415,7 @@ pub(super) fn foreign_identity(
     if !legacy {
         // The provided-contract pin already identifies the foreign effect.
         import.effect = None;
+        import.call_abi = None;
     }
     hash(
         "llmlang-server-c-import-v1",

@@ -21,7 +21,7 @@ import json
 import os
 import re
 from pathlib import Path
-from shutil import copytree
+from shutil import copyfile, copytree
 import signal
 import subprocess
 import sys
@@ -43,8 +43,16 @@ if __name__ == "__main__":
 
 
 class TestSession:
-    def __init__(self, client):
+    def __init__(self, client, state_dir=None):
         self.client = client
+        self.state_dir = state_dir
+
+    def install_archives(self, *archives, target="linux-x86_64"):
+        directory = Path(self.state_dir) / "native-libraries" / target
+        directory.mkdir(parents=True, exist_ok=True)
+        for archive in archives:
+            archive = Path(archive)
+            copyfile(archive, directory / archive.name)
 
     def request(self, method, **params):
         with run_timing.step("mcp", method):
@@ -156,7 +164,7 @@ def server(executable, state_dir, *, state_store="memory", timeout=DEFAULT_TIMEO
     with connect_http(url, token=token, timeout=timeout) as client:
         assert {"tools", "resources"} <= client.server["capabilities"].keys(), client.server
         assert client.request("ping") == {}
-        yield TestSession(client)
+        yield TestSession(client, state_dir)
 
 
 def local(name):

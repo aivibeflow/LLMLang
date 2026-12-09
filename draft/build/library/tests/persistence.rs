@@ -642,7 +642,7 @@ fn preserves_legacy_imports_and_round_trips_v17_symbol_references() {
 
     let provider = CImportProvider {
         abi: MACOS_AARCH64_C_ABI.into(), linkage: CImportLinkage::SystemLibrary,
-        archive_sha256: None, library: Some("System".into()),
+        library: "System".into(),
     };
     let pin = package.stage_c_import(&provider).unwrap();
     assert_eq!(package.stage_c_import(&provider).unwrap(), pin);
@@ -720,7 +720,7 @@ fn foreign_functions_resolve_signatures_from_dependencies() {
     let mut current = legacy.clone();
     let pin = current.stage_c_import(&CImportProvider {
         abi: MACOS_AARCH64_C_ABI.into(), linkage: CImportLinkage::SystemLibrary,
-        archive_sha256: None, library: Some("System".into()),
+        library: "System".into(),
     }).unwrap();
     let fields = current.tables.get_mut("functions").unwrap().get_mut(FIRST).unwrap().as_object_mut().unwrap();
     fields.remove("c_import");

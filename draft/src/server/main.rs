@@ -466,7 +466,7 @@ fn body_schema() -> Value {
 }
 
 fn operation_schema() -> Value {
-    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check", "syscall_boundary", "foreign_effect"]});
+    let kind = json!({"enum": ["requires", "ensures", "error_declaration", "error_guard", "process_case", "conversion_check", "syscall_boundary", "foreign_effect", "foreign_abi"]});
     let rule = record(
         &[
             ("kind", kind),
@@ -476,6 +476,10 @@ fn operation_schema() -> Value {
                 json!({"oneOf": [
                     {"type":"string"}, {"type":"boolean"},
                     record(&[("syscall_boundary", json!({"type": "object"}))], &[], false),
+                    record(&[
+                        ("variadic_after", json!({"type": "integer", "minimum": 1})),
+                        ("pointer_only", json!({"type": "array", "items": {"type": "integer", "minimum": 0}, "uniqueItems": true})),
+                    ], &["variadic_after", "pointer_only"], false),
                     record(&[("binding", string()), ("level", json!({"enum":["runtime","disable"]}))], &[], false),
                     record(&[
                         ("id", string()),
@@ -520,11 +524,10 @@ fn operation_schema() -> Value {
             ("abi", json!({"enum": [llmlang_spg::LINUX_X86_64_C_ABI, llmlang_spg::MACOS_AARCH64_C_ABI]})),
             ("symbol", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
             ("linkage", json!({"enum": ["static_archive", "system_library"]})),
-            ("archive_sha256", json!({"type": "string", "pattern": "^[0-9a-f]{64}$"})),
             ("library", string()),
             ("effect", json!({"enum": ["acquire_descriptor", "close_descriptor", "read_prefix"]})),
             ("signature", c_signature_schema()),
-        ], &["archive_sha256", "library", "effect", "signature"], false);
+        ], &["effect", "signature"], false);
     let mut function = put("put_function", &[
         ("signature", string()),
         ("canonical_body", json!({"oneOf": [
@@ -541,9 +544,8 @@ fn operation_schema() -> Value {
     let import_provider = record(&[
         ("abi", json!({"enum": [llmlang_spg::LINUX_X86_64_C_ABI, llmlang_spg::MACOS_AARCH64_C_ABI]})),
         ("linkage", json!({"enum": ["static_archive", "system_library"]})),
-        ("archive_sha256", json!({"type": "string", "pattern": "^[0-9a-f]{64}$"})),
         ("library", string()),
-    ], &["archive_sha256", "library"], false);
+    ], &[], false);
     json!({"oneOf": [
         operation("set_version", &[
             ("version", json!({"type": "string", "description": "Label for the package's binding set."})),
@@ -956,12 +958,8 @@ fn tools() -> Vec<Value> {
                   ("pinned_heavy_quantum_ns", json!({"type": "integer", "enum": [100_000, 200_000],
                       "description": "CPU nanoseconds for a rotating pinned countdown, default 200000."})),
                   ("pinned_heavy_policy", json!({"enum": ["fifo", "uniform", "fair-share"],
-                      "description": "Explicit one-worker policy for an opted-in pinned countdown."})),
-                  ("native_archives", json!({
-                      "type": "object", "propertyNames": {"pattern": "^[0-9a-f]{64}$"},
-                      "additionalProperties": {"type": "string"}
-                  }))],
-                &["artifact_kind", "runtime_profile", "optimize", "native_archives",
+                      "description": "Explicit one-worker policy for an opted-in pinned countdown."}))],
+                &["artifact_kind", "runtime_profile", "optimize",
                   "pinned_heavy_loop", "pinned_heavy_quantum_ns", "pinned_heavy_policy"],
                 false,
             ),

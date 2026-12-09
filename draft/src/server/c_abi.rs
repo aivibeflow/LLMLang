@@ -4,15 +4,16 @@ use super::{native, native_record, scalar_source, validation, Package, Result, S
 use llmlang_spg::{
     structure::{CopyPolicy, MemberType, ReceiverMode},
     structure_layout::{ByteOrder, ExactLayout},
-    CExport, CImport, CTypeAlias, Graph, RecordLayout, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
+    CExport, CImport, CImportLinkage, CTypeAlias, Graph, RecordLayout, Row, EXACT_LAYOUTS_LANGUAGE_VERSION,
 };
 use quote::{format_ident, quote};
-use serde_json::Value;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::{
     fs,
+    io::Read,
     path::{Path, PathBuf},
     process::Command,
 };
@@ -439,9 +440,14 @@ pub(super) fn import_declaration(package: &Package, row: &Value) -> Result<Optio
     Ok(Some(import))
 }
 
+fn archive_namespace(name: &str) -> String {
+    let identity = Sha256::digest(format!("llmlang-archive-library/v1:{name}").as_bytes());
+    format!("{identity:x}")
+}
+
 fn linked_symbol(import: &CImport) -> String {
     if import.abi == llmlang_spg::LINUX_X86_64_C_ABI {
-        format!("llmlang_import_{}_{}", import.archive_sha256.as_deref().expect("validated digest"), import.symbol)
+        format!("llmlang_import_{}_{}", archive_namespace(&import.library), import.symbol)
     } else {
         import.symbol.clone()
     }
@@ -462,23 +468,38 @@ pub(super) fn emit_import(
     let mut declarations = Vec::new();
     let mut native_parameters = Vec::new();
     let mut native_types = Vec::new();
+    let variadic_after = import.call_abi.as_ref().and_then(|abi| abi.variadic_after);
     for (index, parameter) in parameters.iter().enumerate() {
         let name = format_ident!("arg_{index}");
         let kind = &parameter["type"];
-        let ty = native::library_type(version, kind, true)?;
-        declarations.push(quote!(#name: #ty));
-        if let Some(mutable) = llmlang_spg::c_byte_slice(kind) {
+        if let Some((element, mutable)) = llmlang_spg::c_import_slice(kind) {
+            let element = native::library_type(version, &json!(element), false)?;
+            let borrow = if mutable { quote!(&mut [#element]) } else { quote!(&[#element]) };
+            declarations.push(quote!(#name: #borrow));
             let length = format_ident!("len_{index}");
-            let access = if mutable { quote!(*mut u8) } else { quote!(*const u8) };
+            let access = if mutable { quote!(*mut #element) } else { quote!(*const #element) };
             let pointer = if mutable { format_ident!("as_mut_ptr") } else { format_ident!("as_ptr") };
-            native_parameters.extend([quote!(#name: #access), quote!(#length: usize)]);
-            native_types.extend([access, quote!(usize)]);
-            args.extend([quote!(#name.#pointer()), quote!(#name.len())]);
+            native_parameters.push(quote!(#name: #access));
+            native_types.push(access);
+            args.push(quote!(#name.#pointer()));
+            if import.call_abi.as_ref().is_none_or(|abi| !abi.pointer_only.contains(&index)) {
+                native_parameters.push(quote!(#length: usize));
+                native_types.push(quote!(usize));
+                args.push(quote!(#name.len()));
+            }
         } else {
-            native_parameters.push(quote!(#name: #ty));
-            native_types.push(quote!(#ty));
+            let ty = native::library_type(version, kind, true)?;
+            declarations.push(quote!(#name: #ty));
+            if variadic_after.is_none_or(|after| index < after) {
+                native_parameters.push(quote!(#name: #ty));
+                native_types.push(quote!(#ty));
+            }
             args.push(quote!(#name));
         }
+    }
+    if variadic_after.is_some() {
+        native_parameters.push(quote!(...));
+        native_types.push(quote!(...));
     }
     let result = native::library_type(version, &signature["result"], false)?;
     let implementation = row["impl_hash"].as_str().expect("implementation hash");
@@ -487,7 +508,8 @@ pub(super) fn emit_import(
     let symbol = linked_symbol(import);
     let public = public.then(|| quote!(pub));
     let safety = native::requires_unsafe_call(version, &signature, row).then(|| quote!(unsafe));
-    if let Some(library) = &import.library {
+    if import.linkage == CImportLinkage::SystemLibrary {
+        let library = &import.library;
         let variable = darwin_library_variable(library);
         let name = format!("{symbol}\0");
         let diagnostic = format!("unable to resolve C import {library}:{symbol}");
@@ -495,32 +517,42 @@ pub(super) fn emit_import(
             #public #safety fn #wrapper(#(#declarations),*) -> #result {
                 type Foreign = unsafe extern "C" fn(#(#native_types),*) -> #result;
                 static FUNCTION: std::sync::OnceLock<Foreign> = std::sync::OnceLock::new();
-                let function = FUNCTION.get_or_init(|| {
+                let function = if let Some(function) = FUNCTION.get() {
+                    function
+                } else {
                     use std::ffi::{c_char, c_int, c_void};
                     extern "C" {
                         fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
                         fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
+                        fn __error() -> *mut c_int;
                     }
-                    // RTLD_FIRST limits symbol lookup to the chosen dylib and its reexports.
-                    const RTLD_FIRST: c_int = 0x100;
-                    const RTLD_LAZY: c_int = 0x1;
-                    const RTLD_LOCAL: c_int = 0x4;
-                    let path = concat!(env!(#variable), "\0");
-                    let handle = unsafe {
-                        dlopen(path.as_ptr().cast(), RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL)
-                    };
-                    let address = if handle.is_null() {
-                        std::ptr::null_mut()
-                    } else {
-                        unsafe { dlsym(handle, #name.as_ptr().cast()) }
-                    };
-                    if address.is_null() {
-                        eprintln!("{}", #diagnostic);
-                        std::process::abort();
-                    }
-                    // Keep the dylib loaded for the lifetime of the cached address.
-                    unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
-                });
+                    // Resolve an import without changing the caller's thread-local errno.
+                    let errno = unsafe { __error() };
+                    let saved_errno = unsafe { *errno };
+                    let function = FUNCTION.get_or_init(|| {
+                        // RTLD_FIRST limits symbol lookup to the chosen dylib and its reexports.
+                        const RTLD_FIRST: c_int = 0x100;
+                        const RTLD_LAZY: c_int = 0x1;
+                        const RTLD_LOCAL: c_int = 0x4;
+                        let path = concat!(env!(#variable), "\0");
+                        let handle = unsafe {
+                            dlopen(path.as_ptr().cast(), RTLD_FIRST | RTLD_LAZY | RTLD_LOCAL)
+                        };
+                        let address = if handle.is_null() {
+                            std::ptr::null_mut()
+                        } else {
+                            unsafe { dlsym(handle, #name.as_ptr().cast()) }
+                        };
+                        if address.is_null() {
+                            eprintln!("{}", #diagnostic);
+                            std::process::abort();
+                        }
+                        // Keep the dylib loaded for the lifetime of the cached address.
+                        unsafe { std::mem::transmute::<*mut c_void, Foreign>(address) }
+                    });
+                    unsafe { *errno = saved_errno; }
+                    function
+                };
                 unsafe { function(#(#args),*) }
             }
         });
@@ -544,24 +576,23 @@ pub(super) struct LinkInputs {
 
 pub(super) fn stage_archives(
     imports: &BTreeMap<String, CImport>,
-    inputs: &BTreeMap<String, PathBuf>,
+    state_root: Option<&Path>,
     directory: &Path,
     target: native::Target<'_>,
 ) -> Result<LinkInputs> {
     if target == native::MACOS_AARCH64 {
-        return stage_darwin_archives(imports, inputs, directory);
+        return stage_darwin_archives(imports, state_root, directory);
     }
     let mut needed = BTreeMap::<_, BTreeMap<_, _>>::new();
     for import in imports.values() {
-        needed
-            .entry(import.archive_sha256.as_ref().expect("validated Linux archive digest"))
-            .or_default()
+        needed.entry(import.library.as_str()).or_default()
             .insert(&import.symbol, linked_symbol(import));
     }
     let mut libraries = Vec::new();
-    for (digest, symbols) in needed {
-        let original = directory.join(format!("provider_{digest}.a"));
-        stage_archive(digest, inputs, &original)?;
+    for (name, symbols) in needed {
+        let namespace = archive_namespace(name);
+        let original = directory.join(format!("provider_{namespace}.a"));
+        stage_archive(name, state_root, target, &original)?;
         let headers = inspect_archive(
             Command::new("readelf")
                 .args(["--file-header", "--syms", "--wide"])
@@ -618,16 +649,16 @@ pub(super) fn stage_archives(
                 return Err(ServerError::new(
                     "BuildFailed",
                     format!(
-                    "C import archive {digest} must define function symbol {symbol} exactly once"
+                    "C import archive {name} must define function symbol {symbol} exactly once"
                 ),
                 ));
             }
             writeln!(rename, "{symbol} {linked}").unwrap();
             collect.arg("-u").arg(linked);
         }
-        let mapping = directory.join(format!("provider_{digest}.symbols"));
+        let mapping = directory.join(format!("provider_{namespace}.symbols"));
         fs::write(&mapping, rename)?;
-        let renamed = directory.join(format!("renamed_{digest}.a"));
+        let renamed = directory.join(format!("renamed_{namespace}.a"));
         let objcopy = std::env::var_os("OBJCOPY").unwrap_or_else(|| "objcopy".into());
         inspect_archive(
             Command::new(objcopy)
@@ -636,9 +667,9 @@ pub(super) fn stage_archives(
                 .arg(original)
                 .arg(&renamed),
         )?;
-        let members = directory.join(format!("provider_{digest}.o"));
+        let members = directory.join(format!("provider_{namespace}.o"));
         inspect_archive(collect.arg(renamed).arg("-o").arg(&members))?;
-        let library = format!("llmlang_import_{digest}");
+        let library = format!("llmlang_import_{namespace}");
         let staged = directory.join(format!("lib{library}.a"));
         inspect_archive(Command::new("ar").arg("rcs").arg(staged).arg(members))?;
         libraries.push(library);
@@ -649,53 +680,69 @@ pub(super) fn stage_archives(
     })
 }
 
-fn stage_archive(digest: &str, inputs: &BTreeMap<String, PathBuf>, original: &Path) -> Result<()> {
-    let path = inputs.get(digest).ok_or_else(|| {
-        ServerError::new("BuildFailed", format!("missing C import archive {digest}"))
-    })?;
-    fs::copy(path, original).map_err(|error| {
-        ServerError::new(
-            "BuildFailed",
-            format!("cannot read C import archive {digest}: {error}"),
-        )
-    })?;
-    let bytes = fs::read(original)?;
-    if format!("{:x}", Sha256::digest(&bytes)) != digest {
-        return Err(ServerError::new(
-            "BuildFailed",
-            format!("C import archive {digest} SHA-256 mismatch"),
-        ));
+fn resolve_archive(filename: &str, state_root: Option<&Path>, target: native::Target<'_>) -> Result<PathBuf> {
+    let (arch, os) = target;
+    let local = state_root.map(|root| {
+        root.join("native-libraries").join(format!("{os}-{arch}")).join(filename)
+    });
+    let configured = std::env::var_os("LIBRARY_PATH");
+    let paths = configured.as_ref().into_iter().flat_map(std::env::split_paths)
+        .filter(|path| path.is_absolute()).map(|path| path.join(filename));
+    if let Some(path) = local.into_iter().chain(paths).find(|path| path.is_file()) {
+        return Ok(path);
     }
-    if !bytes.starts_with(b"!<arch>\n") {
+
+    // The default C compiler supplies the system archive paths on native Linux.
+    if cfg!(all(target_os = "linux", target_arch = "x86_64")) && target == native::LINUX_X86_64 {
+        if let Ok(output) = inspect_archive(Command::new("cc").env_remove("LIBRARY_PATH")
+            .arg(format!("-print-file-name={filename}"))) {
+            let path = PathBuf::from(output.trim());
+            if path.is_absolute() && path.is_file() {
+                return Ok(path);
+            }
+        }
+    }
+    Err(ServerError::new("BuildFailed", format!("missing C import archive {filename} for {os}-{arch}")))
+}
+
+fn stage_archive(
+    name: &str, state_root: Option<&Path>, target: native::Target<'_>, original: &Path,
+) -> Result<()> {
+    let filename = format!("lib{name}.a");
+    let path = resolve_archive(&filename, state_root, target)?;
+    fs::copy(&path, original).map_err(|error| {
+        ServerError::new("BuildFailed", format!("cannot read C import archive {}: {error}", path.display()))
+    })?;
+    let mut magic = Vec::with_capacity(8);
+    fs::File::open(original)?.take(8).read_to_end(&mut magic)?;
+    if magic != b"!<arch>\n" {
         return Err(ServerError::new(
             "BuildFailed",
             "C import requires a regular static archive",
         ));
     }
-    drop(bytes);
     Ok(())
 }
 
 fn stage_darwin_archives(
     imports: &BTreeMap<String, CImport>,
-    inputs: &BTreeMap<String, PathBuf>,
+    state_root: Option<&Path>,
     directory: &Path,
 ) -> Result<LinkInputs> {
     let mut needed = BTreeMap::<_, BTreeSet<_>>::new();
     let mut system = BTreeMap::<_, BTreeSet<_>>::new();
     for import in imports.values() {
-        if let Some(digest) = &import.archive_sha256 {
-            needed.entry(digest.as_str()).or_default().insert(import.symbol.as_str());
-        } else {
-            let library = import.library.as_deref().expect("validated library");
-            system.entry(library).or_default().insert(import.symbol.as_str());
-        }
+        let libraries = match import.linkage {
+            CImportLinkage::StaticArchive => &mut needed,
+            CImportLinkage::SystemLibrary => &mut system,
+        };
+        libraries.entry(import.library.as_str()).or_default().insert(import.symbol.as_str());
     }
     let system_symbols: BTreeSet<_> = system.values().flatten().copied().collect();
     let mut selected = BTreeMap::new();
-    for (&digest, symbols) in &needed {
+    for (&name, symbols) in &needed {
         for &symbol in symbols {
-            if system_symbols.contains(symbol) || selected.insert(symbol, digest).is_some() {
+            if system_symbols.contains(symbol) || selected.insert(symbol, name).is_some() {
                 return Err(ServerError::new("BuildFailed", format!("ambiguous C import symbol {symbol}")));
             }
         }
@@ -703,10 +750,11 @@ fn stage_darwin_archives(
     let mut staged_imports = LinkInputs::default();
     let mut definitions_by_symbol = BTreeMap::<String, BTreeSet<&str>>::new();
     let mut references = BTreeSet::new();
-    for (digest, symbols) in needed {
-        let library = format!("llmlang_import_{digest}");
+    for (name, symbols) in needed {
+        let namespace = archive_namespace(name);
+        let library = format!("llmlang_import_{namespace}");
         let staged = directory.join(format!("lib{library}.a"));
-        stage_archive(digest, inputs, &staged)?;
+        stage_archive(name, state_root, native::MACOS_AARCH64, &staged)?;
         let headers = inspect_archive(Command::new("otool").arg("-hv").arg(&staged))?;
         let mut headers = headers.lines().filter(|line| line.trim_start().starts_with("MH_")).peekable();
         if headers.peek().is_none() || headers.any(|line| {
@@ -724,13 +772,13 @@ fn stage_darwin_archives(
                 continue;
             }
             if kind == "U" {
-                references.insert((digest, raw.to_owned()));
+                references.insert((name, raw.to_owned()));
                 continue;
             }
-            definitions_by_symbol.entry(raw.to_owned()).or_default().insert(digest);
+            definitions_by_symbol.entry(raw.to_owned()).or_default().insert(name);
             if let Some(symbol) = raw.strip_prefix('_') {
-                if system_symbols.contains(symbol) || selected.get(symbol).is_some_and(|owner| *owner != digest) {
-                    return Err(ServerError::new("BuildFailed", format!("C import symbol {symbol} is also defined by archive {digest}")));
+                if system_symbols.contains(symbol) || selected.get(symbol).is_some_and(|owner| *owner != name) {
+                    return Err(ServerError::new("BuildFailed", format!("C import symbol {symbol} is also defined by archive {name}")));
                 }
                 definitions.entry(symbol).or_default().push(kind);
             }
@@ -738,7 +786,7 @@ fn stage_darwin_archives(
         for symbol in symbols {
             if definitions.get(symbol).map(Vec::as_slice) != Some(&["T"][..]) {
                 return Err(ServerError::new("BuildFailed", format!(
-                    "C import archive {digest} must define function symbol {symbol} exactly once"
+                    "C import archive {name} must define function symbol {symbol} exactly once"
                 )));
             }
         }

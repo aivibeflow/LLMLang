@@ -77,16 +77,14 @@ message!(CImportDeclaration {
     abi => ("abi", "abi", true),
     symbol => ("symbol", "symbol", true),
     linkage => ("linkage", "linkage", true),
-    archive_sha256 => ("archive_sha256", "archiveSha256", false),
-    library => ("library", "library", false),
+    library => ("library", "library", true),
     effect => ("effect", "effect", false),
     signature => ("signature", "signature", false),
 });
 message!(CImportProvider {
     abi => ("abi", "abi", true),
     linkage => ("linkage", "linkage", true),
-    archive_sha256 => ("archive_sha256", "archiveSha256", false),
-    library => ("library", "library", false),
+    library => ("library", "library", true),
 });
 message!(ForeignFunctionBody {
     import_hash => ("import_hash", "importHash", true),
@@ -553,6 +551,41 @@ impl Column for wire::SchedulingEffectBound {
     }
 }
 
+impl Column for wire::CImportCallAbi {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        let mut abi = None;
+        crate::c_abi::read_call_abi(&mut abi, required(value)?)?;
+        let abi = abi.expect("parsed ABI");
+        let index = |value| u32::try_from(value).map_err(|_| invalid("foreign ABI parameter index is too large"));
+        Ok(Self {
+            variadic_after: abi.variadic_after.map(index).transpose()?,
+            pointer_only: abi.pointer_only.into_iter().map(index).collect::<Result<_>>()?,
+        })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        let mut value = serde_json::Map::new();
+        if let Some(after) = self.variadic_after {
+            value.insert("variadic_after".into(), json!(after));
+        }
+        if !self.pointer_only.is_empty() {
+            value.insert("pointer_only".into(), json!(self.pointer_only));
+        }
+        Ok(Some(Value::Object(value)))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        let mut value = serde_json::Map::new();
+        if let Some(after) = self.variadic_after {
+            value.insert("variadicAfter".into(), json!(after));
+        }
+        if !self.pointer_only.is_empty() {
+            value.insert("pointerOnly".into(), json!(self.pointer_only));
+        }
+        Some(Value::Object(value))
+    }
+}
+
 impl Column for wire::RulePredicate {
     fn read(value: Option<&Value>) -> Result<Self> {
         use wire::rule_predicate::Kind;
@@ -570,6 +603,9 @@ impl Column for wire::RulePredicate {
             Value::Object(fields) if fields.contains_key("id") => {
                 Kind::Process(wire::ProcessCase::read(Some(value))?)
             }
+            Value::Object(fields) if fields.contains_key("variadic_after") || fields.contains_key("pointer_only") => {
+                Kind::ForeignAbi(wire::CImportCallAbi::read(Some(value))?)
+            }
             Value::Object(fields) if fields.contains_key("binding") => {
                 Kind::Conversion(wire::ConversionCheck::read(Some(value))?)
             }
@@ -586,6 +622,7 @@ impl Column for wire::RulePredicate {
             Some(Kind::State(state)) => state.logical(),
             Some(Kind::Process(process)) => process.logical(),
             Some(Kind::Conversion(conversion)) => conversion.logical(),
+            Some(Kind::ForeignAbi(abi)) => abi.logical(),
             Some(Kind::SyscallBoundary(boundary)) => Ok(Some(json!({
                 "syscall_boundary": boundary.logical()?,
             }))),
@@ -605,6 +642,7 @@ impl Column for wire::RulePredicate {
             Kind::State(state) => json!({"state": state.proto_json()}),
             Kind::Process(process) => json!({"process": process.proto_json()}),
             Kind::Conversion(conversion) => json!({"conversion": conversion.proto_json()}),
+            Kind::ForeignAbi(abi) => json!({"foreignAbi": abi.proto_json()}),
             Kind::SyscallBoundary(boundary) => json!({"syscallBoundary": boundary.proto_json()}),
             Kind::SchedulingEffects(bound) => json!({"schedulingEffects": bound.proto_json()}),
         })

@@ -464,6 +464,7 @@ struct SourceCalls<'a> {
     names: BTreeSet<String>,
     arities: BTreeMap<String, BTreeSet<usize>>,
     resource_boundaries: BTreeMap<String, BTreeSet<super::native_resource::Operation>>,
+    non_stdio_acquisitions: BTreeSet<String>,
     callable_parameters: BTreeSet<String>,
     catalog: Option<&'a Catalog>,
     target: Option<Target<'a>>,
@@ -1202,6 +1203,9 @@ impl VisitMut for SourceCalls<'_> {
                         visit_mut::visit_expr_struct_mut(self, record);
                         let source = Operation::acquisition_source(&call.args[1])
                             .expect("validated resource acquisition");
+                        if !Operation::darwin_stdio_duplicate(&call.args[1]) {
+                            self.non_stdio_acquisitions.insert(source.clone());
+                        }
                         self.resource_boundaries.entry(source).or_default().insert(operation);
                         self.visit_expr_mut(&mut call.args[1]);
                     }
@@ -2252,6 +2256,11 @@ fn resolve_source_body(
                     Operation::Release => CImportEffect::CloseDescriptor,
                     Operation::Get => unreachable!("resource get has no external boundary"),
                 };
+                if matches!(import.linkage, llmlang_spg::CImportLinkage::SystemLibrary)
+                    && import.symbol == "fcntl" && source.non_stdio_acquisitions.contains(&source_name)
+                {
+                    return Err(validation("descriptor acquisition through Darwin fcntl requires F_DUPFD_CLOEXEC on a standard descriptor"));
+                }
                 if import.effect != Some(expected) || callee["provided_contract_hash"] != contract.as_str() {
                     return Err(validation("resource operation requires the exact C import with a matching ownership effect"));
                 }
@@ -2865,6 +2874,16 @@ impl VisitMut for Lower<'_> {
                     return;
                 }
                 if let Some(operation) = builtin::resource_intrinsic(&call_spelling(&path.path)) {
+                    let boundary = match operation {
+                        Operation::Acquire => Operation::acquisition_source(&call.args[1]),
+                        Operation::Release => Operation::release_source(&call.args[1]),
+                        Operation::Get => None,
+                    };
+                    // Resource intrinsics admit C boundaries returning I32 and
+                    // syscall or foreign boundaries returning AbiResult.
+                    let widen = boundary.as_ref().is_some_and(|name| {
+                        matches!(self.calls.get(name), Some(Call::Source { raw_abi: false, .. }))
+                    });
                     match operation {
                         Operation::Acquire => {
                             let Expr::Struct(record) = &mut call.args[0] else {
@@ -2879,7 +2898,10 @@ impl VisitMut for Lower<'_> {
                             }
                             let record = record.clone();
                             self.visit_expr_mut(&mut call.args[1]);
-                            let raw = &call.args[1];
+                            let raw = &mut call.args[1];
+                            if widen {
+                                *raw = parse_quote!((#raw) as AbiResult);
+                            }
                             let ty = &record.path;
                             let arguments = record.fields.iter().map(|member| &member.expr);
                             *expr = parse_quote!(#ty::__llmlang_resource_acquire(#(#arguments,)* #raw));
@@ -2892,6 +2914,13 @@ impl VisitMut for Lower<'_> {
                         Operation::Release => {
                             for argument in &mut call.args {
                                 self.visit_expr_mut(argument);
+                            }
+                            if widen {
+                                let Expr::Closure(close) = &mut call.args[1] else {
+                                    unreachable!("validated resource release");
+                                };
+                                let body = &close.body;
+                                close.body = parse_quote!((#body) as AbiResult);
                             }
                             let resource = &call.args[0];
                             let close = &call.args[1];
@@ -4142,13 +4171,15 @@ pub(super) fn lower(
             } else {
                 records.add_signature(&typed);
             }
-            let kinds = typed["parameters"].as_array().expect("parsed signature").iter()
-                .map(|parameter| &parameter["type"]).chain([&typed["result"]])
-                .cloned().collect::<Vec<_>>();
-            let scope = if target == MACOS_AARCH64 { None } else { import.archive_sha256.clone() };
-            let provider = (import.archive_sha256.clone(), import.library.clone());
+            let abi = import.call_abi.as_ref();
+            let fixed = typed["parameters"].as_array().expect("parsed signature").iter()
+                .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
+                .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
+            let prototype = json!([fixed, typed["result"], abi]);
+            let scope = (target != MACOS_AARCH64).then(|| import.library.clone());
+            let provider = (import.linkage, import.library.clone());
             let key = (scope, import.symbol.clone());
-            let declaration = (provider, kinds);
+            let declaration = (provider, prototype);
             if import_signatures.insert(key, declaration.clone()).is_some_and(|prior| prior != declaration) {
                 return Err(validation(format!("conflicting C import signatures for {}", import.symbol)));
             }
@@ -4572,10 +4603,10 @@ pub(super) fn bind_checked_movable_launch(
 
 pub(super) fn compile(
     output: &Output, artifact: &Path, target: Target<'_>, c_shared: bool, optimize: bool,
-    native_archives: &BTreeMap<String, PathBuf>,
+    state_root: Option<&Path>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
-    let link_inputs = c_abi::stage_archives(&output.imports, native_archives, directory.path(), target)?;
+    let link_inputs = c_abi::stage_archives(&output.imports, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
@@ -4904,7 +4935,7 @@ mod tests {
             "abi": "linux-x86_64-sysv",
             "linkage": "static_archive",
             "symbol": "exact_foreign_leaf",
-            "archive_sha256": "e".repeat(64),
+            "library": "exact_foreign",
         });
         package.tables.get_mut("functions").unwrap().insert(leaf.clone(), foreign_leaf);
         let rejected = summarize(&package).unwrap_err();

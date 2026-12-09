@@ -85,6 +85,16 @@ impl Operation {
         Some(spelling)
     }
 
+    pub fn darwin_stdio_duplicate(expression: &Expr) -> bool {
+        let Some((call, _)) = Self::unsafe_call(expression) else { return false };
+        let mut args = call.args.iter();
+        matches!((args.next(), args.next(), args.next(), args.next()),
+            (Some(fd), Some(command), Some(minimum), None)
+                if matches!(Self::integer_literal(fd), Some(0..=2))
+                    && Self::integer_literal(command) == Some(67) // F_DUPFD_CLOEXEC
+                    && Self::integer_literal(minimum) == Some(3))
+    }
+
     fn integer_literal(expression: &Expr) -> Option<u64> {
         if let Expr::Lit(literal) = expression {
             if let Lit::Int(integer) = &literal.lit {

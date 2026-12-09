@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 SERVER = HERE.parents[1] / "draft" / "build" / "server"
 sys.path[:0] = [str(SERVER / "tests"), str(SERVER)]
 
-from c_import_target import binding, declaration, file_digest
+from c_import_target import binding, declaration
 from libc_fixtures import EDITION, export, publish_package
 from mcp_e2e import apply_request, local, server, shutdown_suite_daemons
 
@@ -83,9 +83,9 @@ def check_consumer(executable, work, level):
         ])
         optimized = level == 3
         print(f"MCP build_package linux-x86_64 optimize={str(optimized).lower()}", flush=True)
+        client.install_archives(archive)
         built = client.call("build_package", {
             "snapshot_id": package["snapshot_id"], "target": "linux-x86_64", "optimize": optimized,
-            "native_archives": {file_digest(archive): str(archive)},
         })
         assert {entry["symbol"] for entry in built["native_imports"].values()} == {
             "llmlang_bootstrap_read", "llmlang_bootstrap_write",

@@ -126,7 +126,7 @@ def check_stdlib_write_progress(client, directory, stdlib):
 
 
 def check_stdlib_read_interruption(client, directory, stdlib):
-    from c_import_target import binding, declaration, file_digest, make_archive
+    from c_import_target import binding, declaration, make_archive
     from stdlib_io_fixtures import check_interrupted_stdin
 
     body = r"""{
@@ -173,9 +173,9 @@ def check_stdlib_read_interruption(client, directory, stdlib):
             *export("main", "() -> ExitStatus", body.replace("TEST_PACKAGE", name)),
             {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
         ])
+        client.install_archives(archive)
         built = client.call("build_package", {
             "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-            "native_archives": {file_digest(archive): str(archive)},
         })
         check_interrupted_stdin(built["artifact"])
 

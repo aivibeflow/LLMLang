@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 from atomic_builtins import EDITION, publish
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from local_tasks_target import bind, function
 from libc_fixtures import publish_scoped_errno
 from mcp_e2e import apply_request, scope, server
@@ -560,9 +560,9 @@ def check_stackless_handoff(executable, root):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
+            client.install_archives(archive)
             output = client.call("build_package", {
                 "snapshot_id": application["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-                "native_archives": {file_digest(archive): str(archive)},
             })
             assert {row["symbol"] for row in output["native_imports"].values()} == {
                 "handoff_worker_id", "handoff_tls_exchange", "handoff_completed_add", "handoff_drain_gate",
