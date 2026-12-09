@@ -36,12 +36,15 @@ class V24EvidenceTest(unittest.TestCase):
                                          for path in self.example_root.rglob("*") if path.is_file()}}
         self.inputs["abi"] = {"scope": "adr016-v24-canonical-abi", "packages": {}}
         abi = self.write("v24-abi.json", b'{"scope":"adr016-v24-canonical-abi","packages":{}}')
+        self.host = self.write("v24-host-primitives.rs", b"// fixed host adapter\n")
+        capture = self.write("live-capture-provenance.json", b"current-live-capture")
         self.frontend = {"sha256": "fresh-frontend", "abi_sha256": digest(abi), "support_preparation_sha256": "same-run-preparation",
-                         "levels": {}}
+                         "levels": {}, "native_abi": {"host_source_sha256": digest(self.host)},
+                         "capture_origin": {"kind": "fresh-clean-run", "receipt_sha256": digest(capture)}}
         self.report = {"scope": SCOPE, "historical_inputs": [], "retired_seed_elf_sha256": ["retired"],
                        "levels": {}, "commands": [], "frontend_receipt_sha256": self.frontend["sha256"],
-                       "abi_sha256": digest(abi)}
-        self.linked_bytes = b"".join(self.definition(name) for name in sorted(self.modules | POLICY | SUPPORT_ROLES))
+                       "abi_sha256": digest(abi), "host_source_sha256": digest(self.host)}
+        self.linked_bytes = self.host.read_bytes() + b"".join(self.definition(name) for name in sorted(self.modules | POLICY | SUPPORT_ROLES))
         for level in ("O0", "O3"):
             self.frontend["levels"][level] = []
             self.report["levels"][level] = [self.stage(level, generation) for generation in (1, 2)]
@@ -158,7 +161,7 @@ class V24EvidenceTest(unittest.TestCase):
 
     def test_stage2_must_use_stage1_output(self):
         stage = self.report["levels"]["O0"][1]
-        Path(stage["compiler"]["rust"]).write_bytes(b"historical file")
+        Path(stage["compiler"]["rust"]).write_bytes(self.host.read_bytes() + b"historical file")
         with self.assertRaisesRegex(BootstrapError, "Stage 2 did not link Stage 1"):
             self.check()
 
@@ -249,6 +252,16 @@ class V24EvidenceTest(unittest.TestCase):
     def test_historical_frontend_receipt_is_refused(self):
         self.report["frontend_receipt_sha256"] = "other-run"
         with self.assertRaisesRegex(BootstrapError, "freshly checked front-end receipt"):
+            self.check()
+
+    def test_replay_cannot_issue_cold_success(self):
+        self.frontend["capture_origin"] = {"kind": "explicit-replay"}
+        with self.assertRaisesRegex(BootstrapError, "cold success requires the current run"):
+            self.check()
+
+    def test_replaced_host_adapter_fails_preflight(self):
+        self.host.write_bytes(b"fn undeclared_body() {}")
+        with self.assertRaisesRegex(BootstrapError, "wrong fixed host primitive adapter"):
             self.check()
 
     def test_v24_checkpoint_stops_without_building(self):

@@ -1,0 +1,152 @@
+diff --git a/tools/bootstrap/v24_link_row_policy.py b/tools/bootstrap/v24_link_row_policy.py
+index f0ebf911..ddc885cd 100644
+--- a/tools/bootstrap/v24_link_row_policy.py
++++ b/tools/bootstrap/v24_link_row_policy.py
+@@ -11,6 +11,7 @@ from bootstrap import v24_package_dispatch as dispatch, v24_provider_package as
+ from bootstrap import v24_support_source as support_source
+ from bootstrap.native_source_seam import IsolatedTransport
+ from bootstrap_conformance import BootstrapError, Run, TARGET, digest, executable, native_artifact, require
++from v24_native_abi import support_abi
+
+
+ FRONTEND_REV = "64c6c91cea391ee4a5ca3fa612b704c5e0311213"
+@@ -192,11 +193,11 @@ def emit_source(transport, compiler, label, source, selector, symbol):
+     return result
+
+
+-def support_manifest(run, sources, rows, rewriter):
++def support_manifest(run, sources, rows, rewriter, abi):
+     inputs = {
+         "scanner": {
+             "source": prior.SOURCE, "implementation": stage.REWRITER,
+-            "frame_sha256": rewriter["frame_sha256"], "abi_headers_oracle_sha256": prior.BASE_RUST,
++            "frame_sha256": rewriter["frame_sha256"], "abi_headers_sha256": abi["scanner_headers_sha256"],
+         },
+         "full-lexer": {
+             "lexer_source": LOWER_REV, "implementation": prior.FULL_LOWERER,
+@@ -298,6 +299,8 @@ def fresh_rewriter(run, args, level, frontend):
+
+ def verify(args):
+     sources = support_source.load(args.checkout)
++    host_primitives, abi = support_abi(args.checkout, args.fresh_live, args.frontend, sources["scanner"],
++                                      replay=args.abi_replay)
+     run = Run(args.output.resolve(), args.output.resolve())
+     hashes = args.checkout / support_source.SOURCE_PATH / "package-rust-pins.json"
+     stage.pins_match(hashes, BASELINE_HASHES, "prior package Rust comparison hashes")
+@@ -320,30 +323,11 @@ def verify(args):
+     stage.pins_match(HOST_CRYPTO, CRYPTO_PIN, "host SHA-256 archive")
+     for dependency, pin in COMPRESSION_PINS.items():
+         stage.pins_match(HOST_CRYPTO.with_name(f"lib{dependency}.a"), pin, "host crypto dependency")
+-    if args.fresh_live:
+-        args.stage0 = executable(args.stage0)
+-        z3 = executable(args.z3)
+-        stage.pins_match(args.stage0, prior.PINS["stage0"], "bound Stage 0 producer")
+-        stage.pins_match(z3, prior.PINS["z3"], "Stage 0 solver")
+-        run.environment.update(RUSTC=str(args.rustc), Z3=str(z3))
+-        oracle_path = prior.stage0_entry(run, args, args.bundle)
+-        proof = None
+-    else:
+-        oracle_path = args.oracle
+-        stage.pins_match(oracle_path, prior.BASE_RUST, "bound Stage 0 ABI oracle")
+-        policy_receipt = args.policy / "v24-row-policy.json"
+-        stage.pins_match(policy_receipt, args.policy_sha256, "published policy proof")
+-        proof = json.loads(policy_receipt.read_bytes())
+-    oracle = oracle_path.read_bytes()
+     indexed, rewriter_row = index_rows(run, args, rows, initial_exporter)
+     preparation_exports = initial_exporter.commands.copy()
+-    support_inputs = support_manifest(run, sources, rows, rewriter_row)
++    support_inputs = support_manifest(run, sources, rows, rewriter_row, abi)
+     support_data = support_descriptor(support_inputs)
+-    spans = [closure.named_span(oracle, row["symbol"]) for row in rows.values()]
+-    main_span = closure.named_span(oracle, "main")
+-    for start, _, end in sorted([main_span, *spans], reverse=True):
+-        oracle = oracle[:start] + oracle[end:]
+-    host = (oracle + MAIN + BYTE_ABI + support_data + SHA_TRANSPORT
++    host = (host_primitives + MAIN + BYTE_ABI + support_data + SHA_TRANSPORT
+             + b"\nuse self::llmlang_source_" + entry.FIELD_END.encode() + b" as field_end;\n")
+
+     results, parity = {}, None
+@@ -365,18 +349,12 @@ def verify(args):
+     require(len(fixtures) == 27, "unexpected runtime fixture count")
+     argv_for = lambda row: stage.projection(row, stage.PACKAGE_OPERATION)
+     for level in stage.OPT_LEVELS:
+-        if args.fresh_live:
+-            rewriter, warmup = fresh_rewriter(run, args, level, frontend_proof)
+-        else:
+-            rewriter = executable(args.policy / f"rewriter-{level}")
+-            stage.pins_match(rewriter, proof["levels"][level]["rewriter_elf_sha256"], "captured authored rewriter")
+-            warmup = {"kind": "archived-authored-preparation"}
++        rewriter, warmup = fresh_rewriter(run, args, level, frontend_proof)
+         prep = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, rewriter)
+         scanner = emit_source(prep, rewriter, "regenerate-scanner", support_inputs["scanner"]["path"],
+                               entry.REWRITER_SIGNATURE, "lower_authenticated_source")
+         warmup["rewriter_elf_sha256"] = digest(rewriter)
+-        if args.fresh_live:
+-            rewriter.unlink()
++        rewriter.unlink()
+         emitter, _ = link(run, args, level, "scanner", prior.REWRITER_WRAPPER + scanner)
+         tools = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, emitter)
+         support = {"scanner": scanner}
+@@ -384,9 +362,8 @@ def verify(args):
+             module = support_inputs[role]
+             support[role] = emit_source(tools, emitter, f"prepare-{role}", module["path"],
+                                         module["selector"], module["symbol"])
+-        # Prepare every active definition from authored emitters, using the
+-        # pinned oracle for ABI headers only. The two measured commands below
+-        # replace their emitted definitions in this prepared compiler.
++        # Prepare every active definition from authored emitters. The measured
++        # passes replace their emitted definitions in this prepared compiler.
+         modules = {}
+         for impl, row in rows.items():
+             if impl == prior.FULL_LOWERER:
+@@ -414,9 +391,8 @@ fn main() {
+                 "live full-lowerer Rust differs from published result")
+         prepared_support = support.copy()
+         support_origin = {**warmup, "scanner_preparation_elf_sha256": digest(emitter)}
+-        if args.fresh_live:
+-            emitter.unlink()
+-            lower_elf.unlink()
++        emitter.unlink()
++        lower_elf.unlink()
+         active = join_compiler(host, rows, modules, support)
+         _, omission = link(run, args, level, "omit-policy", active, crypto=True, omit=True)
+         require(b"E0433" in omission.stderr and b"v24_row_policy" in omission.stderr, "policy omission did not fail closed")
+@@ -501,14 +477,14 @@ fn main() {
+                           "runtime": isolated.commands, "preparation_calls": prep.commands + tools.commands + full_tools.commands}
+     receipt = run.root / "v24-complete-package.json"
+     receipt.write_text(json.dumps({
+-        "scope": "adr016-v24-complete-package-with-measured-support",
++        "scope": "adr016-v24-data-abi-measured-package",
+         "baseline_receipt_sha256": BASELINE_RECEIPT if args.baseline else None,
+         "package_rust_comparison_sha256": BASELINE_HASHES,
+         "support_sources": {role: {key: value for key, value in module.items() if key != "path"}
+                             for role, module in support_inputs.items()},
+         "support_descriptor_sha256": entry.checksum(support_data),
+-        "abi_oracle_sha256": prior.BASE_RUST,
+-        "policy_revision": POLICY_REV, "policy_receipt_sha256": args.policy_sha256, "native_lowerer_revision": LOWER_REV,
++        "native_abi": abi,
++        "native_lowerer_revision": LOWER_REV,
+                 "source": prior.SOURCE, "snapshot": prior.SNAPSHOT, "bindings": bindings, "measured_modules": sorted(rows),
+         "frontend": {"origin": "emitted-by-matching-published-measured-producer",
+                      "revision": FRONTEND_REV, "proof_sha256": args.frontend_sha256,
+@@ -526,17 +502,12 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     for name in ("checkout", "bundle", "frontend", "output", "rustc", "linker"):
+         parser.add_argument(f"--{name}", type=Path, required=True)
+-    for name in ("policy", "oracle", "baseline", "fresh-live", "stage0", "z3"):
+-        parser.add_argument(f"--{name}", type=Path)
++    parser.add_argument("--baseline", type=Path)
++    parser.add_argument("--fresh-live", type=Path, required=True)
++    parser.add_argument("--abi-replay", action="store_true", help="diagnostic replay, ineligible for cold success")
+     parser.add_argument("--bwrap", type=Path, default=Path("/usr/bin/bwrap"))
+-    parser.add_argument("--policy-sha256")
+     parser.add_argument("--frontend-sha256", required=True)
+     args = parser.parse_args()
+-    if args.fresh_live:
+-        if not all((args.stage0, args.z3)) or any((args.oracle, args.policy, args.policy_sha256)):
+-            parser.error("--fresh-live requires --stage0 and --z3 and forbids --oracle, --policy and --policy-sha256")
+-    elif args.stage0 or args.z3 or not all((args.oracle, args.policy, args.policy_sha256)):
+-        parser.error("provide --fresh-live, --stage0 and --z3, or --oracle, --policy and --policy-sha256")
+     try:
+         print(verify(args))
+     except (BootstrapError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:

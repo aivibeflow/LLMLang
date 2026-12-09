@@ -8,6 +8,8 @@ import subprocess
 from types import SimpleNamespace
 
 from bootstrap_conformance import Run, digest, native_artifact, require
+from clean_live_gate import LIVE, TESTS
+from v24_native_abi import load_native_abi
 from package_suite_receipt import EMPTY_SHA256, PACKAGES, artifact, emission
 from v24_clean_gate import DEPENDENCIES, FRONTEND, PACKAGE, package_inputs, source_archive
 
@@ -45,6 +47,31 @@ def check_capture(root, live):
             and all(digest(artifact(root, capture / name)) == pin for name, pin in files.items()),
             "front-end captures differ from the enclosing live proof")
     return capture
+
+
+
+def check_capture_origin(root, live_path, captures, host_source, *, replay=False):
+    if replay:
+        return {"kind": "explicit-replay"}
+    expected = root / "live-capture-provenance.json"
+    require(expected.exists(), "fresh clean-run capture provenance missing; use --replay for comparison")
+    path = artifact(root, expected)
+    stamp = json.loads(path.read_bytes())
+    live = json.loads(live_path.read_bytes())
+    command = stamp["command"]
+    expected_source = root / "live-source"
+    require(stamp["scope"] == "adr016-clean-live-capture" and stamp["root"] == str(root)
+            and stamp["suite_revision"] == LIVE and stamp["live_receipt_sha256"] == digest(live_path)
+            and stamp["captures"] == str(captures) and stamp["capture_hashes"] == live["hello_capture"]
+            and stamp["host_sha_source_sha256"] == digest(host_source)
+            and command["step"] == "live-two-pass" and command["cwd"] == str(expected_source)
+            and command["argv"][2] == str(expected_source / TESTS / "bootstrap_scalar_net_projection_e2e.py")
+            and all(command["argv"][command["argv"].index(flag) + 1] == str(value)
+                    for flag, value in (("--receipt", live_path), ("--capture-directory", captures))),
+            "live producer command or captures belong to another clean run")
+    require(all(digest(artifact(root, root / f"live-two-pass.{stream}")) == command[f"{stream}_sha256"]
+                for stream in ("stdout", "stderr")), "fresh live producer logs differ")
+    return {"kind": "fresh-clean-run", "receipt_sha256": digest(path)}
 
 
 def check_frontend(root, report, live_path):
@@ -148,7 +175,10 @@ def seal_inputs(root, checkout, env):
     with abi.open("x", encoding="utf-8") as stream:
         json.dump(plan["abi"], stream, indent=2, sort_keys=True)
         stream.write("\n")
-    return abi
+    _, host_source, native = load_native_abi(root, plan)
+    with (root / "v24-host-primitives.rs").open("xb") as stream:
+        stream.write(host_source)
+    return native
 
 
 def check_tool_source(checkout, module, relative):
@@ -190,13 +220,14 @@ def prepare(args):
     live = json.loads(live_path.read_bytes())
     captures = check_capture(root, live)
     host_source = artifact(root, root / "carrier/authored.rs")
+    capture_origin = check_capture_origin(root, live_path, captures, host_source, replay=args.replay)
     host_sha = digest(host_source)
     require(host_sha == frontend.HOST_SHA_SOURCE
             and all(item["authored_lowerer_carrier"]["reader_sha_source_rust_sha256"] == host_sha
                     for item in live["levels"].values()), "wrong same-run host SHA implementation")
     require(digest(args.crypto) == CRYPTO_SHA256, "wrong pinned runtime SHA primitive")
     prep = Run(root / "v24-frontend-inputs", root / "v24-frontend-inputs")
-    abi = seal_inputs(root, args.checkout, prep.environment)
+    native_abi = seal_inputs(root, args.checkout, prep.environment)
     checker_frames(prep, args.checkout, live)
     archives = {f"O{level}": digest(cycle.sha_archive(prep, SimpleNamespace(
         sha_rust=host_source, rustc=args.rustc), level)) for level in (0, 3)}
@@ -221,7 +252,9 @@ def prepare(args):
                     for level, stages in proof["stages"].items() for stage in stages),
             "front-end did not use its fresh prepared host inputs")
     checked = check_frontend(root, path, live_path)
-    checked["abi_sha256"] = digest(abi)
+    checked["abi_sha256"] = native_abi["abi_sha256"]
+    checked["native_abi"] = native_abi
+    checked["capture_origin"] = capture_origin
     support = Run(root / "v24-support-preparation", root / "v24-support-preparation")
     prepared = support_preparation(support, frontend, own, args, captures, live)
     provenance = support.root / "v24-row-policy.json"
@@ -239,6 +272,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkout", "run-root", "rustc", "linker", "crypto"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--replay", action="store_true", help="allow captured inputs for diagnostic replay only")
     print(prepare(parser.parse_args()))
 
 

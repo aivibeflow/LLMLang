@@ -30,15 +30,16 @@ PACKAGE_REFERENCE = "18e381df0b67b52fc15059d32dade5f73451a94c"
 PACKAGE_REFERENCE_RECEIPT = "3e8f5437ef6cc64a3e2b9ed4094521f2aa5ad840b6029c8a945edcf0add3aded"
 SUPPORT_REFERENCE = "327141018f79a55cc645fcd24446ef8548506e4b"
 SUPPORT_REFERENCE_RECEIPT = "37a378e66368d6eac359038ddcc662279cfc19026315b82c233944bd4fce8c48"
+SUPPORT_SOURCE = "eb05900ef1588b58e0b88cf18798be2496460a24"
 SUPPORT_ROLES = {"scanner", "full-lexer", "package-launcher"}
 V24_PREREQUISITES = (
     "pin a package harness using only same-run emitter, exporter and provider inputs",
     "consume the same-run support preparation and retain 32714101 Pass 1 to Pass 2 support lineage",
-    "link from declared host primitives and canonical ABI metadata without seed-generated Rust",
+    "link the same package-directory launcher that runs the 41 examples with the data-only ABI",
     "run the compiler package and all 41 examples on the same measured stage executables",
 )
 POLICY = {"route_gate", "spg_exporter", "row_admission", "binding_dispatch", "source_lowering"}
-PRIMITIVES = {"stdio", "sha256"}
+PRIMITIVES = {"stdio", "sha256", "byte_vector"}
 SCOPE = "adr016-v24-fresh-package-closure"
 
 
@@ -215,6 +216,12 @@ def check_closure(report, root, inputs, approved_host, frontend=None):
             "wrong v24 proof scope or historical build inputs")
     require(frontend is not None and report.get("frontend_receipt_sha256") == frontend["sha256"],
             "v24 package proof must use the freshly checked front-end receipt")
+    capture_stamp = artifact(root, root / "live-capture-provenance.json")
+    require(frontend["capture_origin"] == {"kind": "fresh-clean-run", "receipt_sha256": digest(capture_stamp)},
+            "cold success requires the current run's captured producer, not a replay")
+    host = artifact(root, root / "v24-host-primitives.rs")
+    require(report["host_source_sha256"] == frontend["native_abi"]["host_source_sha256"] == digest(host),
+            "wrong fixed host primitive adapter")
     abi = artifact(root, root / "v24-abi.json")
     require(report.get("abi_sha256") == digest(abi) == frontend["abi_sha256"],
             "missing same-run canonical ABI metadata")
@@ -257,6 +264,7 @@ def check_closure(report, root, inputs, approved_host, frontend=None):
                     f"{tag}: compiler is reused, retired or differs from its receipt")
             seen.add(inode)
             linked = artifact(root, stage["compiler"]["rust"]).read_bytes()
+            require(linked.count(host.read_bytes()) == 1, f"{tag}: fixed host primitives were not linked")
             require(bool(linked) and (previous_output is None or linked == previous_output),
                     f"{tag}: Stage 2 did not link Stage 1's complete package output")
             check_support(stage, root, compiler, linked, commands, previous, frontend["support_preparation_sha256"])
