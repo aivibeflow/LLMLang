@@ -23,6 +23,8 @@ from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
 
+GRAPH_SITE_INTERFACE = "bootstrap_c11_span_source_probe.graph_sites"
+GRAPH_SITES = "bb908e3a80bd15f340ee6ec96b5d94b911fbe6d9f1904cbb89b8f1d1b1923084"
 SITE_INTERFACE = "bootstrap_c11_span_source_probe.sites"
 SPAN_SITES = "afef7452a660b9293b91fc5225aea814f48ee987386307b57d80a0f55024b26a"
 SPAN = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274"
@@ -124,10 +126,16 @@ def pack_rows(rows):
     return b"".join(len(row).to_bytes(4, "little") + row for row in rows)
 
 
+def prepared_request(rows):
+    return COMPILER_SNAPSHOT.encode() + pack_rows(rows)
+
+
 def source_site_probe(client, snapshot):
     body = f'{{ call("{SPAN_SITES}", "{CONTRACT}", row) }}'
+    graph = f'{{ call("{GRAPH_SITES}", "{CONTRACT}", row) }}'
     return publish_package(client.call, "bootstrap_c11_span_source_probe", {"bootstrap_lowering": snapshot}, [
         *export(SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", body),
+        *export(GRAPH_SITE_INTERFACE, "(row: ByteSlice) -> ByteVec", graph),
     ])
 
 
@@ -150,11 +158,26 @@ def verify_source_sites(probe, row, tape):
     return sites
 
 
+def verify_graph_sites(probe, row, anchors):
+    body = row[field_spans(row)[1]]
+    receipt = kernel(probe, row)
+    assert receipt[:32] == sha256(body).digest()
+    ranges = list(struct.iter_unpack("<HH", receipt[32:]))
+    assert len(ranges) == len(anchors)
+    previous_end = 0
+    for (start, end), text in zip(ranges, anchors, strict=True):
+        assert previous_end <= start < end <= len(body)
+        assert body[start:end] == text
+        previous_end = end
+    return receipt[:32].hex(), ranges
+
+
 def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins, rust, tape):
     caller, offset, byte = (selected[name] for name in ("span", "offset", "byte"))
     request = pack_rows((caller, offset, byte))
-    output = kernel(command, request)
-    assert output == kernel(command, request) == kernel(bundle, request)
+    selected = COMPILER_SNAPSHOT.encode() + request
+    output = kernel(command, selected)
+    assert output == kernel(command, selected) == kernel(bundle, request)
     sites = verify_source_sites(site_probe, caller, tape)
     for name in ("offset", "byte"):
         symbol = "_".join(("llm", *pins[name][:2])).encode()
@@ -185,17 +208,21 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
     )
     for packet in refused:
         kernel(bundle, packet, status=1)
-        kernel(command, packet, status=1)
-    check_compiler_io(command, request, work)
+        kernel(command, COMPILER_SNAPSHOT.encode() + packet, status=1)
+    kernel(command, LOWERING_SNAPSHOT.encode() + request, status=1)
+    kernel(command, request, status=1)
+    check_compiler_io(command, selected, work)
     print(f"Prepared request O{level}: {len(request)} bytes {sha256(request).hexdigest()}, "
           f"{len(refused)} silent refusals and 3 I/O failures", flush=True)
     return output, sites
 
 
 
-def check_capacity(work, level, capacity, compiler, pins, row):
-    c = kernel(capacity, row)
-    assert c == kernel(capacity, row)
+def check_capacity(work, level, capacity, compiler, command, source_probe, pins, row):
+    c = kernel(command, prepared_request((row,)))
+    assert c == kernel(capacity, row) == kernel(command, prepared_request((row,)))
+    identity, ranges = verify_graph_sites(source_probe, row, (b"capacity < length",))
+    print(f"Canonical capacity body {identity}: comparison {ranges[0]}", flush=True)
     rust = kernel(compiler, project(compiler, pins, row)) + b"""
 fn main() {
     use std::io::{self, BufRead};
@@ -218,6 +245,7 @@ fn main() {
     assert len(changed) == len(row) and changed != row
     for refused in (changed, row[:-1], row + row):
         kernel(capacity, refused, status=1)
+        kernel(command, prepared_request((refused,)), status=1)
     print(f"C11 pinned capacity O{level}: {len(cases)} cases, {digest}", flush=True)
     return c
 
@@ -264,18 +292,15 @@ def main():
                 assert {name: pin[0] for name, pin in pins.items()} == {
                     "span": SPAN, "offset": OFFSET, "byte": READ,
                 }
-                capacity_source, capacity_pins = publish_exact_slice(
+                _, capacity_pins = publish_exact_slice(
                     client, COMPILER_SNAPSHOT, interface="bootstrap_lowering_capacity_fixture.check",
                 )
                 assert capacity_pins[0] == CAPACITY
                 observer = make_byte_observer(client, imports["bootstrap_spg_framing"])
-                capacity_package = Path(capacity_source["package_path"])
-                capacity_row = b"".join(
-                    observe(observer, capacity_package, table) for table in ("functions", "function_signatures")
-                )
                 package = PACKAGES / COMPILER
                 functions = observe(observer, package, "functions")
                 signatures = observe(observer, package, "function_signatures")
+                capacity_row = row_bytes(functions, capacity_pins[0], 6) + row_bytes(signatures, capacity_pins[2], 2)
                 selected = {
                     name: row_bytes(functions, pin[0], 6) + row_bytes(signatures, pin[2], 2)
                     for name, pin in pins.items()
@@ -283,7 +308,7 @@ def main():
                 span_pins = pins["span"] + pins["offset"][:2] + pins["byte"][:2]
                 pin_bytes = "".join(span_pins).encode()
                 request = pin_bytes + selected["span"]
-                prepared = compiler_package(client, snapshot, prepared_span=True)
+                prepared = compiler_package(client, snapshot, prepared_spg=True)
                 sites = source_site_probe(client, snapshot)
                 previous = None
                 previous_closed = None
@@ -326,7 +351,10 @@ def main():
                     closed = check_closed_bundle(
                         work, level, bundle, command["artifact"], site_probe, selected, pins, b"".join(rust), tape,
                     )
-                    checked = check_capacity(work, level, capacity, compiler, capacity_pins, capacity_row)
+                    comparison_sites = link_adapter(work, source["artifact"], level, source["exports"][GRAPH_SITE_INTERFACE])
+                    checked = check_capacity(
+                        work, level, capacity, compiler, command["artifact"], comparison_sites, capacity_pins, capacity_row,
+                    )
                     if previous_closed is not None:
                         assert (closed, checked) == previous_closed
                     previous_closed = closed, checked
