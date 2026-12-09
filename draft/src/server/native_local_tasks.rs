@@ -143,6 +143,7 @@ mod __llmlang_local_tasks {
         runnable: VecDeque<usize>,
         outstanding: usize,
         heavy_lane: Option<HeavyLane>,
+        last_heavy_cpu_finish: BTreeMap<Worker, u64>,
         #[cfg(llmlang_heavy_policy_probe)]
         policy_workers: Option<BTreeSet<usize>>,
         next_invocation: u64,
@@ -160,6 +161,7 @@ mod __llmlang_local_tasks {
                 runnable: VecDeque::with_capacity(count),
                 outstanding: 0,
                 heavy_lane: None,
+                last_heavy_cpu_finish: BTreeMap::new(),
                 #[cfg(llmlang_heavy_policy_probe)]
                 policy_workers: None,
                 next_invocation: 0,
@@ -364,6 +366,9 @@ mod __llmlang_local_tasks {
             if self.heavy_lane.as_ref().is_some_and(|lane| lane.clock_failed) {
                 return false;
             }
+            // A worker's clock must remain monotonic across grants. Time
+            // it spends outside a heavy dispatch is still excluded.
+            let previous_finish = self.last_heavy_cpu_finish.get(&interval.worker).copied();
             let Some(permit) = self.running_dispatch(interval)
                 .and_then(|slot| slot.permit.as_mut())
             else {
@@ -372,7 +377,7 @@ mod __llmlang_local_tasks {
             if permit.cpu_start.is_some() {
                 return false;
             }
-            let Some(cpu_ns) = cpu_ns else {
+            let Some(cpu_ns) = cpu_ns.filter(|&now| previous_finish.is_none_or(|finish| now >= finish)) else {
                 self.heavy_lane.as_mut().unwrap().clock_failed = true;
                 return false;
             };
@@ -464,16 +469,17 @@ mod __llmlang_local_tasks {
                 lane.live -= 1;
                 let measured = permit.cpu_start.zip(cpu_ns)
                     .filter(|&(_, finish)| finish >= permit.last_cpu)
-                    .map(|(start, finish)| finish - start);
+                    .map(|(start, finish)| (finish, finish - start));
                 #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
                 if let Some(id) = permit.policy_grant {
                     let policy = lane.policy.as_mut().expect("policy grant owner");
-                    if measured.is_none_or(|ns| policy.settle(id, ns).is_err()) {
+                    if measured.is_none_or(|(_, ns)| policy.settle(id, ns).is_err()) {
                         policy.discard_after_handoff(id).expect("checked live grant");
                         lane.clock_failed = true;
                     }
                 }
-                if let Some(ns) = measured {
+                if let Some((finish, ns)) = measured {
+                    self.last_heavy_cpu_finish.insert(interval.worker, finish);
                     lane.charged_cpu_ns += u128::from(ns);
                 } else {
                     // Keep each live grant until its own handoff. The fixed native
@@ -1757,7 +1763,7 @@ mod __llmlang_local_tasks {
         ReturnedSource,
     }
 
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     enum Worker {
         Source,
         Destination,
@@ -4330,6 +4336,68 @@ mod __llmlang_local_tasks {
             assert_eq!(lane.policy.as_ref().unwrap().committed_service(0), Some(0));
         }
 
+        #[cfg(all(test, llmlang_pinned_heavy_policy))]
+        #[test]
+        fn backward_cpu_sample_at_resume_drains_without_charging_the_new_grant() {
+            use crate::heavy_policy::Policy;
+
+            thread_local! {
+                static READS: Cell<usize> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                let index = READS.get();
+                READS.set(index + 1);
+                // Admission, start, due checkpoint, valid handoff, then a
+                // backward resume sample and a potential cleanup sample.
+                [0, 10, 20, 21, 5, 45].get(index).copied()
+            }
+            struct Cleanup<'a>(&'a Cell<usize>);
+            impl Drop for Cleanup<'_> {
+                fn drop(&mut self) {
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let first = task_cancel_new();
+            let peer = task_cancel_new();
+            let owner = std::thread::current().id();
+            let resumed_on_owner = Cell::new(false);
+            let observed_cancel = Cell::new(false);
+            let drops = Cell::new(0);
+            let quantum = 10.try_into().unwrap();
+            let result = unsafe {
+                run_checked_pair_with_clock(Some(quantum), || Some(clock), |lane| {
+                    lane.policy = Some(checked_pinned_policy(Policy::FairShare(quantum)));
+                }, &first, || {
+                    let _cleanup = Cleanup(&drops);
+                    assert!(checked_cpu_checkpoint());
+                    resumed_on_owner.set(std::thread::current().id() == owner);
+                    observed_cancel.set(task_fiber_cancel_current());
+                    None
+                }, &peer, async {
+                    assert!(task_cancel(&first));
+                    5
+                })
+            };
+
+            assert_eq!(result, None);
+            assert!(resumed_on_owner.get());
+            assert!(observed_cancel.get());
+            assert_eq!(drops.get(), 1);
+            assert_eq!(READS.get(), 5);
+            assert!(task_completion_is_ready(&task_completion(&peer).unwrap()));
+            let target = task_completion(&first).unwrap();
+            let state = target.queue.state.lock().unwrap();
+            let slot = &state.slots[target.task];
+            assert_eq!(slot.execution, Execution::Terminal);
+            assert_eq!(slot.generation, 2);
+            assert!(slot.permit.is_none());
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert!(lane.clock_failed);
+            assert_eq!((state.outstanding, lane.live, lane.charged_cpu_ns), (0, 0, 11));
+            assert_eq!(lane.policy.as_ref().unwrap().committed_service(0), Some(11));
+        }
+
         #[cfg(test)]
         #[test]
         fn failed_cpu_sample_after_saved_handoff_drains_the_pinned_pair() {
@@ -6497,9 +6565,11 @@ mod __llmlang_local_tasks {
             let lane = state.heavy_lane.as_ref().unwrap();
             assert_eq!(lane.policy.as_ref().unwrap().committed_service(1), Some(90));
             assert_eq!(lane.charged_cpu_ns, 30);
-            assert!(state.start_cpu(returned, Some(300)));
+            // This worker has its own clock origin, below the source's
+            // last finish. Only samples from the same worker are ordered.
+            assert!(state.start_cpu(returned, Some(0)));
             state.begin_cleanup(returned);
-            assert!(state.commit_dispatch(returned, DispatchEnd::Terminal, None, Some(313)).is_some());
+            assert!(state.commit_dispatch(returned, DispatchEnd::Terminal, None, Some(13)).is_some());
             let lane = state.heavy_lane.as_ref().unwrap();
             assert_eq!(lane.policy.as_ref().unwrap().committed_service(1), Some(103));
             assert_eq!(lane.charged_cpu_ns, 43);
