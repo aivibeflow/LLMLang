@@ -2,9 +2,9 @@
 
 use crate::native::{self, cleanup_edge::bind_exit, cleanup_lowering, CallBindings, Target, LINUX_X86_64};
 use crate::{
-    native_record, native_resource::direct_acquisition_exit, obligations::ResolvedCall,
+    native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedCall},
     native_resource::affine::cleanup_exit::{check_exit, CheckedExit, CleanupExit, CleanupJob, Disposal, ExitArm},
-    validation, Package, Program, Result, Server, VerificationPlan,
+    validation, Package, Program, Result, RuntimeProfile, Server, VerificationPlan,
 };
 use quote::ToTokens;
 
@@ -14,6 +14,7 @@ struct LoweredCleanup {
     witness: cleanup_lowering::Witness,
     fact: CleanupExit,
     emitted_release: ResolvedCall,
+    incoming: Option<(String, ResolvedCall)>,
 }
 
 impl LoweredCleanup {
@@ -49,6 +50,14 @@ fn lower_checked_exit(
     )]);
     let output = native::lower(&fact.owner_package, package, &exports, bindings, owners,
         fact.target, None, None)?;
+    witness_cleanup_exit(package, &output, fact)
+}
+
+fn witness_cleanup_exit(
+    package: &Package,
+    output: &native::Output,
+    fact: CleanupExit,
+) -> Result<Option<LoweredCleanup>> {
     let Some(emitted_release) = output.calls.get(&fact.disposal.callee_impl_hash)
         .filter(|calls| calls.len() == 1)
         .and_then(|calls| calls.first())
@@ -68,7 +77,7 @@ fn lower_checked_exit(
         &native::source_symbol(&fact.disposal.callee_impl_hash), &exit,
     );
     Ok(witness.filter(|witness| witness.was_emitted).map(|witness| LoweredCleanup {
-        witness, fact, emitted_release: emitted_release.clone(),
+        witness, fact, emitted_release: emitted_release.clone(), incoming: None,
     }))
 }
 
@@ -87,11 +96,24 @@ impl Server {
         let roots = BTreeSet::from([caller]);
         let mut plan = self.prepare_backend("verify", program, package, Some(&roots))?;
         let Some((lowered, expected, arm)) = candidate else { return Ok((plan, None)) };
-        if target != lowered.fact.target || caller != lowered.fact.caller {
+        if target != lowered.fact.target {
+            return Ok((plan, None));
+        }
+        if let Some((incoming_caller, call)) = &lowered.incoming {
+            if incoming_caller != caller {
+                return Ok((plan, None));
+            }
+            let rows = obligations::rows(package, &BTreeMap::from([(
+                caller.to_owned(), BTreeSet::from([call.clone()]),
+            )]))?;
+            if rows.iter().any(|(id, row)| package.tables["verification_obligations"].get(id) != Some(row)) {
+                return Ok((plan, None));
+            }
+        } else if caller != lowered.fact.caller {
             return Ok((plan, None));
         }
         let Some(slot) = plan.unsupported.iter().position(|row| {
-            row["kind"] == "structure_cleanup" && row["implementation_hash"] == caller
+            row["kind"] == "structure_cleanup" && row["implementation_hash"] == lowered.fact.caller
                 && row["struct_impl_hash"] == lowered.fact.record
         }) else { return Ok((plan, None)) };
 
@@ -116,6 +138,41 @@ impl Server {
     }
 }
 
+#[cfg(test)]
+fn pinned_cleanup_candidate(
+    fixture: &TestPackage,
+    package: &Package,
+    output: &native::Output,
+    selected: &ResolvedCall,
+    fact: &CleanupExit,
+    target: Target<'_>,
+) -> Result<Option<LoweredCleanup>> {
+    let caller = fixture.entry.as_str();
+    let Some(binding) = &selected.binding else { return Ok(None) };
+    let Some(implementation) = package.tables["functions"].get(&selected.callee_impl_hash)
+        else { return Ok(None) };
+    let Some(interface) = package.tables["interfaces"].get(&binding.interface.interface_hash)
+        else { return Ok(None) };
+    // An incoming app call carries only the interface pin. The implementation's
+    // own target declaration and witness are separate, private premises.
+    if caller == fact.caller || target != LINUX_X86_64 || target != fact.target
+        || llmlang_spg::target_scope(implementation).map_err(validation)? != target
+        || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
+        || selected.callee_impl_hash != fact.caller
+        || interface["public_contract_hash"] != selected.required_contract_hash.as_str()
+        || output.calls.get(caller) != Some(&BTreeSet::from([selected.clone()]))
+    {
+        return Ok(None);
+    }
+    let Some(bound) = bind_exit(package, &fixture.bindings, &fixture.owners, &fact.caller,
+        &fact.record, target, Some(fact))? else { return Ok(None) };
+    Ok(witness_cleanup_exit(package, output, bound)?.map(|mut lowered| {
+        lowered.incoming = Some((caller.to_owned(), selected.clone()));
+        lowered
+    }))
+}
+
+
 struct TestPackage {
     server: Server,
     program: Program,
@@ -124,6 +181,8 @@ struct TestPackage {
     bindings: CallBindings,
     owners: BTreeMap<String, Option<String>>,
     caller: String,
+    entry: String,
+    public_contract: String,
     record: String,
 }
 
@@ -170,19 +229,37 @@ fn test_package() -> TestPackage {
             {"op": "put_contract", "id": "exit_contract", "rules": [
                 {"kind": "ensures", "predicate": "result < 0"}
             ]},
-            {"op": "put_function", "id": "exit", "signature": "() -> I32",
+            {"op": "put_function", "id": "exit", "signature": "safe () -> I32",
              "arch": "x86_64", "os": "linux", "canonical_body": source,
              "provided_contract": {"local": "exit_contract"}},
+            {"op": "put_contract", "id": "public", "rules": []},
+            {"op": "put_interface", "id": "cleanup_api", "name": "stdlib.cleanup_edge_probe",
+             "public_contract": {"local": "public"}},
+            {"op": "bind", "interface": {"local": "cleanup_api"},
+             "implementation": {"local": "exit"}, "expected_implementation": null,
+             "arch": "x86_64", "os": "linux"},
+            {"op": "put_function", "id": "entry", "signature": "() -> I32",
+             "canonical_body": "{ stdlib::cleanup_edge_probe() }",
+             "provided_contract": {"local": "public"}},
+            {"op": "put_interface", "id": "entry_api", "name": "stdlib.cleanup_edge_caller",
+             "public_contract": {"local": "public"}},
+            {"op": "bind", "interface": {"local": "entry_api"},
+             "implementation": {"local": "entry"}, "expected_implementation": null},
+            {"op": "put_export", "interface": {"local": "entry_api"},
+             "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_cleanup_edge_caller"}},
         ],
     })).unwrap();
     let caller = edited["identities"]["exit"].as_str().unwrap().to_owned();
+    let entry = edited["identities"]["entry"].as_str().unwrap().to_owned();
+    let public_contract = edited["identities"]["public"].as_str().unwrap().to_owned();
     let program = &server.workspace(id).unwrap().program;
     let owners = program.tables["functions"].keys()
         .map(|id| (id.clone(), Some(program.name.clone()))).collect();
     let package = server.combined_package(program).unwrap();
     let bindings = server.native_catalogs(program).unwrap();
     let program = program.clone();
-    TestPackage { server, program, _directory: directory, package, bindings, owners, caller, record }
+    TestPackage { server, program, _directory: directory, package, bindings, owners,
+        caller, entry, public_contract, record }
 }
 
 // From the repository root, with the locked dependencies already cached:
@@ -272,11 +349,11 @@ fn package_cleanup_witness_drives_affine_verdict() {
     let (success_plan, job) = plan(LINUX_X86_64, Some((&lowered, &fact, ExitArm::Success)));
     assert!(!has_cleanup_refusal(&success_plan));
     let job = job.unwrap();
-    assert_eq!(job.solve().unwrap().unwrap().release_attempts, 1);
+    assert_eq!(job.solve_matching_receipt(Some(&job.receipt_key)).unwrap().unwrap().release_attempts, 1);
     let (failure_plan, failure) = plan(LINUX_X86_64, Some((&lowered, &fact, ExitArm::Failure)));
     assert!(!has_cleanup_refusal(&failure_plan));
     let failure = failure.unwrap();
-    assert_eq!(failure.solve().unwrap().unwrap().release_attempts, 0);
+    assert_eq!(failure.solve_matching_receipt(Some(&failure.receipt_key)).unwrap().unwrap().release_attempts, 0);
     assert_ne!(job.receipt_key, failure.receipt_key);
 
     let (wrong_target, job) = plan(("aarch64", "linux"), Some((&lowered, &fact, ExitArm::Success)));
@@ -294,4 +371,78 @@ fn package_cleanup_witness_drives_affine_verdict() {
     let mut stale_record = fact.clone();
     stale_record.record = "0".repeat(64);
     assert!(lower_fixture(&stale_record).unwrap().is_none());
+}
+
+
+#[test]
+fn workspace_pinned_call_plans_cleanup_for_the_platform_implementation_only() {
+    let fixture = test_package();
+    let fact = fixture.bind(None).unwrap().unwrap();
+    let entry = &fixture.package.tables["functions"][&fixture.entry];
+    assert_eq!(llmlang_spg::target_scope(entry).unwrap(), ("", ""));
+    let calls = native::resolved_calls(&fixture.program.name, &fixture.package, entry,
+        &fixture.bindings).unwrap();
+    assert_eq!(calls.len(), 1);
+    let selected = calls.first().unwrap();
+    assert_eq!(selected.required_contract_hash, fixture.public_contract);
+    assert_ne!(selected.required_contract_hash,
+        fixture.package.tables["functions"][&fact.caller]["provided_contract_hash"].as_str().unwrap());
+
+    let mut linked = fixture.package.clone();
+    // Export only the caller as a fixture entry so unrelated stdlib exports do
+    // not participate in proof admission. Its body still makes a normal pinned call.
+    let (output, header) = fixture.server.native_output_for(
+        &fixture.program, &mut linked, LINUX_X86_64, true, RuntimeProfile::Auto, None, None,
+    ).unwrap();
+    assert!(header.unwrap().contains("llmlang_c_cleanup_edge_caller"));
+    let candidate = pinned_cleanup_candidate(
+        &fixture, &linked, &output, selected, &fact, LINUX_X86_64,
+    ).unwrap().unwrap();
+    let plan = |target, candidate| fixture.server.prepare_backend_with_cleanup(
+        &fixture.program, &linked, &fixture.entry, target, candidate,
+    ).unwrap();
+    let cleanup_refusal = |plan: &VerificationPlan, implementation: &str| {
+        plan.unsupported.iter().any(|row| {
+            row["kind"] == "structure_cleanup" && row["implementation_hash"] == implementation
+                && row["struct_impl_hash"] == fact.record
+        })
+    };
+    let direct = witness_cleanup_exit(&linked, &output, fact.clone()).unwrap().unwrap();
+    let (missing_edge, job) = plan(LINUX_X86_64, Some((&direct, &fact, ExitArm::Success)));
+    assert!(cleanup_refusal(&missing_edge, &fact.caller));
+    assert!(job.is_none());
+
+    let (ordinary, missing) = plan(LINUX_X86_64, None);
+    assert!(cleanup_refusal(&ordinary, &fact.caller));
+    assert!(!cleanup_refusal(&ordinary, &fixture.entry));
+    assert!(missing.is_none());
+
+    let (private, success) = plan(LINUX_X86_64, Some((&candidate, &fact, ExitArm::Success)));
+    let success = success.unwrap();
+    assert!(!cleanup_refusal(&private, &fact.caller));
+    let (_, failure) = plan(LINUX_X86_64, Some((&candidate, &fact, ExitArm::Failure)));
+    let failure = failure.unwrap();
+    assert!(success.solve_matching_receipt(None).unwrap().is_none());
+    assert!(success.solve_matching_receipt(Some(&failure.receipt_key)).unwrap().is_none());
+    assert_eq!(success.solve_matching_receipt(Some(&success.receipt_key))
+        .unwrap().unwrap().release_attempts, 1);
+    assert_eq!(failure.solve_matching_receipt(Some(&failure.receipt_key))
+        .unwrap().unwrap().release_attempts, 0);
+
+    let mut stale_call = selected.clone();
+    stale_call.binding.as_mut().unwrap().interface.version_hash.push_str("-stale");
+    let mut stale_release = fact.clone();
+    stale_release.release_syscall_contract.push_str("-stale");
+    for (selected, fact, target) in [
+        (&stale_call, &fact, LINUX_X86_64),
+        (selected, &stale_release, LINUX_X86_64),
+        (selected, &fact, ("aarch64", "linux")),
+    ] {
+        let missing = pinned_cleanup_candidate(&fixture, &linked, &output, selected, fact, target)
+            .unwrap();
+        assert!(missing.is_none());
+        let (unmatched, job) = plan(target, None);
+        assert!(cleanup_refusal(&unmatched, &fact.caller));
+        assert!(job.is_none());
+    }
 }

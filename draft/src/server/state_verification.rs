@@ -27,14 +27,14 @@ impl ExactConstruction {
         self.jobs
     }
 
-    pub(super) fn observe(&mut self, call: &ResolvedCall, read: &[String]) {
+    pub(super) fn observe(&mut self, call: &ResolvedCall, forwarded: Option<&ResolvedCall>, read: &[String]) {
         for job in &mut self.jobs {
-            job["observation"] = exact_observation(call, read, 2);
+            record_exact_observation(job, call, forwarded, read, 2);
         }
     }
 
-    pub(super) fn observe_after_i64_write(&mut self, call: &ResolvedCall, read: &[String],
-                                          write: &[String], value: &Expr) -> bool {
+    pub(super) fn observe_after_i64_write(&mut self, call: &ResolvedCall, forwarded: Option<&ResolvedCall>,
+                                          read: &[String], write: &[String], value: &Expr) -> bool {
         if !exact_literal(value) {
             return false;
         }
@@ -44,7 +44,7 @@ impl ExactConstruction {
             let path: Vec<String> = serde_json::from_value(initial["construction"]["component_path"].clone())
                 .expect("exact construction component path");
             let mut observed = initial.clone();
-            observed["observation"] = exact_observation(call, read, 4);
+            record_exact_observation(&mut observed, call, forwarded, read, 4);
             if let Some(relative) = write.strip_prefix(path.as_slice()) {
                 let rules = initial["rules"].as_array().expect("exact construction rules");
                 observed["staged_write"] = json!({
@@ -71,11 +71,17 @@ impl ExactConstruction {
     }
 }
 
-fn exact_observation(call: &ResolvedCall, read: &[String], step: usize) -> Value {
-    json!({
+fn record_exact_observation(
+    job: &mut Value, call: &ResolvedCall, forwarded: Option<&ResolvedCall>, read: &[String], step: usize,
+) {
+    job["observation"] = json!({
         "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         "reads": [read], "step": step,
-    })
+    });
+    // Staged write and transition checks also depend on the chain doing no writes.
+    if let Some(forwarded) = forwarded {
+        job["observation_call_chain"] = json!([call, forwarded]);
+    }
 }
 
 /// Admit the same complete literal for lowering and for its construction proof.

@@ -43,7 +43,10 @@ def author(client, builtin, name, loop_body, version="1"):
             }}
         }}"""), *bind("main"),
     ]))
-    return client.call("commit_workspace", scope(change))
+    revision = scope(change)
+    verified = client.call("verify_workspace", revision)
+    assert verified["report"]["ok"], verified
+    return client.call("commit_workspace", revision)
 
 
 def recording_compiler(root):
@@ -151,7 +154,7 @@ def check_pinned_heavy_loop(executable, root):
         *borrowed
     }"""
     wrapper, capture = recording_compiler(root)
-    with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-loop") as client:
+    with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-author") as client:
         builtin = publish(client.call, pinned_fiber=True)
         admitted = author(client, builtin, "checked_loop", countdown)
         ascending = author(client, builtin, "ascending_loop", count_up)
@@ -162,6 +165,8 @@ def check_pinned_heavy_loop(executable, root):
         bad_nested = author(client, builtin, "nested_stride", nested_stride)
         stride = author(client, builtin, "stride_loop", wider_step)
         rejected = author(client, builtin, "borrowed_loop", borrowed)
+    # A distinct service state has no authoring workspace or catalog entries.
+    with patch.dict(os.environ, {"RUSTC": str(wrapper)}), server(executable, root / "pinned-heavy-import") as client:
         for snapshot in (builtin, admitted, ascending, phases, changed, nested, bad_nested, stride, rejected):
             imported = client.call("import_package", {"path": snapshot["package_path"]})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
@@ -198,7 +203,9 @@ def check_pinned_heavy_loop(executable, root):
             ordinary = client.call("build_package", args)
             assert generated_quantum(capture) == []
             assert generated_policy(capture) == []
+            assert not generated_checkpoints(capture)
             heavy = client.call("build_package", heavy_args)
+            assert len(generated_checkpoints(capture)) == 1
             assert generated_quantum(capture) == [200_000]
             assert generated_policy(capture) == []
             assert heavy["artifact"] != ordinary["artifact"]
