@@ -58,5 +58,9 @@ def compile_and_compare(work, level, c, rust, c_consumer, data, wanted):
         rust_source, "-o", rust_binary,
     ], check=True, timeout=30)
 
-    assert invoke(c_binary, data) == (0, wanted, b"") == invoke(rust_binary, data)
+    reference = invoke(rust_binary, data)
+    assert reference[0] == 0 and reference[2] == b"", reference
+    if wanted is not None:
+        assert reference[1] == wanted
+    assert invoke(c_binary, data) == reference
     return hashlib.sha256(b"".join(modules)).hexdigest()
