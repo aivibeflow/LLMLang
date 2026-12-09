@@ -1717,6 +1717,24 @@ def check_independent_worker(revised_syscalls, directory):
         with run_timing.step("command", f"run-independent-worker-O{level}"):
             subprocess.run([artifact], check=True, timeout=10)
 
+    for name, operation, requirement in (
+        ("unowned-storage", "let _ = independent_worker::Prepared::new(0usize);", "Storage"),
+        ("unpinned-entry", """struct Unpinned;
+            fn start<S: independent_worker::Storage>(owner: independent_worker::Prepared<S>) {
+                let _ = owner.start::<Unpinned>();
+            }""", "PinnedEntry"),
+    ):
+        invalid = Path(directory, f"independent-worker-{name}.rs")
+        invalid.write_text(source.read_text(encoding="utf-8")
+                           + f"\nfn reject_boundary() {{ {operation} }}\n", encoding="utf-8")
+        with run_timing.step("compiler", f"refuse-independent-worker-{name}"):
+            result = subprocess.run([
+                os.environ["LLMLANG_REAL_RUSTC"], "--edition=2021", "--crate-name", "independent_worker_refusal",
+                "--target", "x86_64-unknown-linux-gnu", "-C", "panic=abort", "--emit=metadata",
+                "-o", Path(directory, f"independent-worker-{name}.rmeta"), invalid,
+            ], capture_output=True, text=True, timeout=30)
+        assert result.returncode != 0 and "E0277" in result.stderr and requirement in result.stderr, result.stderr
+
 
 def check_stdlib_seek_edit(client, directory, stdlib):
     body = r"""{

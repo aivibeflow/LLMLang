@@ -174,6 +174,7 @@ unsafe extern "C" fn unexpected_entry(_: *mut u8) {
 
 mod ownership {
     use super::*;
+    use super::independent_worker::{self, PinnedEntry, StartError, Storage};
 
     const MAPPING_LEN: usize = STACK_LEN + PAGE;
     const OUT_OF_MEMORY: isize = -12;
@@ -229,12 +230,41 @@ mod ownership {
         }
     }
 
-    pub(super) struct Prepared(Mapping);
+    // The guard page, stack and control record are backed by one stable
+    // mapping. None of these projections can outlive or free the owner.
+    unsafe impl Storage for Mapping {
+        fn stack_top(&self) -> ptr::NonNull<u8> {
+            ptr::NonNull::new(self.control().cast()).unwrap()
+        }
 
-    pub(super) struct Live {
-        mapping: Mapping,
-        tid: i32,
+        fn tls(&self) -> ptr::NonNull<LlmlangThreadTls> {
+            unsafe { ptr::NonNull::new_unchecked(ptr::addr_of_mut!((*self.control()).tls)) }
+        }
+
+        fn clear_tid(&self) -> &AtomicI32 {
+            self.tid()
+        }
+
+        fn argument(&self) -> ptr::NonNull<u8> {
+            unsafe { ptr::NonNull::new_unchecked(ptr::addr_of_mut!((*self.control()).worker).cast()) }
+        }
     }
+
+    struct WorkerEntry;
+    unsafe impl PinnedEntry for WorkerEntry {
+        type Storage = Mapping;
+        const START: unsafe extern "C" fn(*mut u8) = worker_entry;
+    }
+
+    struct UnexpectedEntry;
+    unsafe impl PinnedEntry for UnexpectedEntry {
+        type Storage = Mapping;
+        const START: unsafe extern "C" fn(*mut u8) = unexpected_entry;
+    }
+
+    pub(super) struct Prepared(independent_worker::Prepared<Mapping>);
+
+    pub(super) struct Live(independent_worker::Live<Mapping>);
 
     pub(super) struct Reclaimable(Mapping);
 
@@ -263,82 +293,87 @@ mod ownership {
                     stack_address: AtomicUsize::new(0),
                 });
             }
-            Ok(Self(mapping))
+            Ok(Self(independent_worker::Prepared::new(mapping)))
         }
 
-        // The entry must stay within this worker's mapped storage and return
-        // through the target continuation. The raw boundary remains unsafe.
-        pub(super) unsafe fn start(
-            self,
-            entry: unsafe extern "C" fn(*mut u8),
-        ) -> Result<Live, (Self, isize)> {
-            let control = self.0.control();
-            let result = unsafe {
-                __llmlang_start_independent_worker(
-                    control.cast(),
-                    ptr::addr_of_mut!((*control).tls),
-                    self.0.tid().as_ptr(),
-                    entry,
-                    ptr::addr_of_mut!((*control).worker).cast(),
-                )
-            };
-            if result < 0 {
-                return Err((self, result));
-            }
-            if result == 0 {
-                exit_process(4);
-            }
-            Ok(Live { mapping: self.0, tid: result as i32 })
+        pub(super) fn start(self) -> Result<Live, (Self, StartError)> {
+            self.start_entry::<WorkerEntry>()
         }
 
-        pub(super) fn unchanged(&self) -> bool {
-            self.0.tid().load(Relaxed) == 0 && unsafe { self.0.errno().read() } == 0
+        pub(super) fn start_unexpected(self) -> Result<Live, (Self, StartError)> {
+            self.start_entry::<UnexpectedEntry>()
+        }
+
+        fn start_entry<E: PinnedEntry<Storage = Mapping>>(self) -> Result<Live, (Self, StartError)> {
+            self.0.start::<E>().map(Live).map_err(|(prepared, error)| (Self(prepared), error))
+        }
+
+        pub(super) fn rejects_dirty_tid(self) -> bool {
+            let storage = self.0.into_storage();
+            storage.tid().store(1, Relaxed);
+            let prepared = Self(independent_worker::Prepared::new(storage));
+            match prepared.start_unexpected() {
+                Err((returned, StartError::Unprepared)) => {
+                    let storage = returned.0.into_storage();
+                    let unchanged = storage.tid().load(Relaxed) == 1;
+                    storage.unmap_and_check() && unchanged
+                }
+                _ => exit_process(28),
+            }
+        }
+
+        pub(super) fn unchanged_and_release(self) -> (bool, bool) {
+            let mapping = self.0.into_storage();
+            let unchanged = mapping.tid().load(Relaxed) == 0 && unsafe { mapping.errno().read() } == 0;
+            (unchanged, mapping.unmap_and_check())
         }
 
         pub(super) fn release(self) -> bool {
-            self.0.unmap_and_check()
+            self.0.into_storage().unmap_and_check()
         }
     }
 
     impl Live {
+        fn mapping(&self) -> &Mapping {
+            // The fixture reads clear-TID and address identities, and shares
+            // only the worker's synchronized context fields while it is live.
+            unsafe { self.0.storage() }
+        }
+
         pub(super) fn worker(&self) -> &Worker {
-            self.mapping.worker()
+            self.mapping().worker()
         }
 
         pub(super) fn check_location(&self, parent_errno: *mut i32) -> bool {
             let worker = self.worker();
-            let stack = self.mapping.0;
-            self.mapping.tid().load(Relaxed) == self.tid
-                && self.tid == worker.worker_tid.load(Relaxed)
-                && self.tid != thread_id()
+            let stack = self.mapping().0;
+            self.mapping().tid().load(Relaxed) == self.0.tid()
+                && self.0.tid() == worker.worker_tid.load(Relaxed)
+                && self.0.tid() != thread_id()
                 && worker.pid.load(Relaxed) == process_id()
                 && (stack + PAGE..stack + STACK_LEN).contains(&worker.stack_address.load(Relaxed))
-                && worker.errno_slot.load(Relaxed) == self.mapping.errno() as usize
+                && worker.errno_slot.load(Relaxed) == self.mapping().errno() as usize
                 && worker.errno_slot.load(Relaxed) != parent_errno as usize
         }
 
         pub(super) fn check_live_tid_timeout(&self) {
-            let tid = self.mapping.tid();
+            let tid = self.mapping().tid();
             let timeout = RelativeTimeout { seconds: 0, nanoseconds: 2_000_000 };
             loop {
-                match futex(tid, FUTEX_WAIT, self.tid, &timeout) {
+                match futex(tid, FUTEX_WAIT, self.0.tid(), &timeout) {
                     TIMED_OUT => return,
-                    0 | INTERRUPTED if tid.load(Relaxed) == self.tid => (),
+                    0 | INTERRUPTED if tid.load(Relaxed) == self.0.tid() => (),
                     _ => exit_process(6),
                 }
             }
         }
 
         pub(super) fn try_reclaim(self) -> Result<Reclaimable, Self> {
-            if self.mapping.tid().load(Acquire) == 0 {
-                Ok(Reclaimable(self.mapping))
-            } else {
-                Err(self)
-            }
+            self.0.try_reclaim().map(Reclaimable).map_err(Self)
         }
 
         pub(super) fn join(self) -> Reclaimable {
-            if wait_for_change(self.mapping.tid(), self.tid) != 0 {
+            if wait_for_change(self.mapping().tid(), self.0.tid()) != 0 {
                 exit_process(7);
             }
             match self.try_reclaim() {
@@ -362,22 +397,30 @@ mod ownership {
 use ownership::Prepared;
 
 fn check_start_failure(parent_errno: *mut i32) -> ExitStatus {
+    let unprepared = match Prepared::allocate() {
+        Ok(prepared) => prepared,
+        Err(_) => return 29,
+    };
+    if !unprepared.rejects_dirty_tid() {
+        return 29;
+    }
     deny_clone();
     let prepared = match Prepared::allocate() {
         Ok(prepared) => prepared,
         Err(_) => return 23,
     };
-    let prepared = match unsafe { prepared.start(unexpected_entry) } {
-        Err((prepared, -11)) => prepared,
+    let prepared = match prepared.start_unexpected() {
+        Err((prepared, independent_worker::StartError::Clone(-11))) => prepared,
         _ => exit_process(25),
     };
-    if !prepared.unchanged()
+    let (unchanged, released) = prepared.unchanged_and_release();
+    if !unchanged
         || __llmlang_thread_errno_slot() != parent_errno
         || unsafe { parent_errno.read() } != 71
     {
         return 26;
     }
-    if !prepared.release() {
+    if !released {
         return 27;
     }
     0
@@ -394,7 +437,7 @@ fn llmlang_main() -> ExitStatus {
     }
     unsafe { parent_errno.write(71) };
 
-    let worker = match unsafe { prepared.start(worker_entry) } {
+    let worker = match prepared.start() {
         Ok(worker) => worker,
         Err((prepared, _)) => return if prepared.release() { 4 } else { 9 },
     };
