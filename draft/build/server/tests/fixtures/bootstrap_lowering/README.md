@@ -172,6 +172,14 @@ renders the calls from those values. A private receipt records the
 original call and operand byte ranges as U32. The rest of the
 validator continues through its existing typed lowering.
 
+The next fragment binds the validator's profile locals and verifies
+the header guard, arity, fixed record layout, and the selected span
+call. It emits typed profile labels and arity operands for the C11
+dispatch, with a private receipt for the eleven U32 source ranges.
+Raw probes mutate labels and arity and verify the generated C11.
+State initialization and the validator's record loop remain in the
+existing fixture path.
+
 ## Scalar source lowering
 
 The prepared capacity root and the span graph's offset helper use the

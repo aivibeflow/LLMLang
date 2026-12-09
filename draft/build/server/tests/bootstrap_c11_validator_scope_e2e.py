@@ -321,6 +321,11 @@ def borrowed_and_call_cases(programs):
     return borrowed, borrowed_controls, calls, call_controls
 
 
+VALIDATOR_DISPATCH = "40b0588b57a97512668dd9913c4a45662649d4541ed51436460661f4d3cabcea"
+VALIDATOR_DISPATCH_RENDER = "95e8b1adcb750b8691f9fc315847a97c19242d9403f391aae3d88b4e9c5055fb"
+VALIDATOR_DISPATCH_INTERFACE = "c11_admission.validator_dispatch"
+VALIDATOR_DISPATCH_C_INTERFACE = "c11_admission.validator_dispatch_c11"
+SOURCE_OFFSET = "89ba932da0055f2571652ee5f45c68625323c1fbf06232b6eb22f9872c25224d"
 VALIDATOR_ENTRY = "d6dffb316d413a26d823e9e8b09f06203e9689a1c437fb62cbe05db1f5598330"
 VALIDATOR_ENTRY_RENDER = "b424322def3ae33b2772e97947cf271477f24849c305594eedda18d7a525c77d"
 VALIDATOR_ENTRY_INTERFACE = "c11_admission.validator_entry"
@@ -330,7 +335,7 @@ SPAN_TOKENS = "81bccf6539f04255a3d892e0a8bbb9335324a360b29390bbd257715d2990657c"
 VALIDATOR_TOKENS = "f32290ff3882a4234facbbdbe9a18f5b11faba551be262be4d9c780c9c30396b"
 
 
-def source_admission_probe(client, imported, fixture, capacity):
+def source_admission_probe(client, imported, fixture, capacity, span_pin):
     # These guards are generated from the exact v24 source checks. Keep the
     # executable fixture synchronized with that derivation.
     rows = {row["implHash"]: row["canonicalBody"].strip()
@@ -353,6 +358,15 @@ def source_admission_probe(client, imported, fixture, capacity):
     render = f'{{ let typed = call("{VALIDATOR_ENTRY}", "{CONTRACT}", body, b"{links}", false); call("{VALIDATOR_ENTRY_RENDER}", "{CONTRACT}", &typed[..]) }}'
     declarations.extend(export(VALIDATOR_ENTRY_INTERFACE, "(body: ByteSlice) -> ByteVec", entry))
     declarations.extend(export(VALIDATOR_ENTRY_C_INTERFACE, "(body: ByteSlice) -> ByteVec", render))
+    span_links = f"{span_pin}{CONTRACT}"
+    decode_offset = f'call("{SOURCE_OFFSET}", "{CONTRACT}", request, 0usize)'
+    dispatch = f"""{{ let start = {decode_offset};
+        call("{VALIDATOR_DISPATCH}", "{CONTRACT}", &request[4..], start, b"{span_links}", true) }}"""
+    render_dispatch = f"""{{ let start = {decode_offset};
+        let typed = call("{VALIDATOR_DISPATCH}", "{CONTRACT}", &request[4..], start, b"{span_links}", false);
+        call("{VALIDATOR_DISPATCH_RENDER}", "{CONTRACT}", &typed[..]) }}"""
+    declarations.extend(export(VALIDATOR_DISPATCH_INTERFACE, "(request: ByteSlice) -> ByteVec", dispatch))
+    declarations.extend(export(VALIDATOR_DISPATCH_C_INTERFACE, "(request: ByteSlice) -> ByteVec", render_dispatch))
     return publish_package(client.call, "c11_admission", {"bootstrap_lowering": fixture, COMPILER: imported[COMPILER],
                            "stdlib": imported["stdlib"]},
                            declarations)
@@ -459,7 +473,84 @@ def check_validator_entry(work, level, built, selected, pins):
     return expected_c(9, 1284)
 
 
-def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text):
+def check_validator_dispatch(work, level, built, selected, pins):
+    def probe(interface):
+        return link_adapter(work, built["artifact"], level, built["exports"][interface])
+
+    typed = probe(VALIDATOR_DISPATCH_INTERFACE)
+    render = probe(VALIDATOR_DISPATCH_C_INTERFACE)
+    row = selected["validate"]
+    body = row[field_spans(row)[1]]
+    start = body.index(b"let wide")
+    source = body[:body.index(b"\n    let mut kinds")].rstrip()
+    assert start == 545
+
+    def request(body, at=start):
+        return struct.pack("<I", at) + body
+
+    receipt = kernel(typed, request(source))
+    ranges = ((568, 572), (604, 608), (646, 650), (691, 695), (726, 730),
+              (769, 773), (789, 793), (810, 814), (849, 850), (876, 877), (977, 1138))
+    assert receipt[:32] == sha256(source).digest()
+    assert tuple(struct.iter_unpack("<2I", receipt[32:120])) == ranges
+    selected_span = f'call("{pins["span"][0]}", "{CONTRACT}", input, count as I32)'.encode()
+    assert source[977:1138] == selected_span
+    record = b"VP1WBLRXLS1\x02\x02"
+    assert receipt[120:] == record
+    code = kernel(render, request(source))
+    assert b"case 'W': profile = 4;" in code
+    assert b"frame[3] > 2 || (profile == 5 && frame[3] != 2)" in code
+    assert b"bootstrap_frame_span(frame, length, (int32_t)count, &span)" in code
+
+    for span, replacement, old_c, new_c in (
+        (0, b"b'Y'", b"case 'W': profile = 4;", b"case 'Y': profile = 4;"),
+        (5, b"b'M'", b"frame[0] != 'L'", b"frame[0] != 'M'"),
+        (7, b"b'0'", b"case '1': profile = 0;", b"case '0': profile = 0;"),
+        (8, b"1", b"frame[3] > 2", b"frame[3] > 1"),
+        (9, b"1", b"frame[3] != 2", b"frame[3] != 1"),
+    ):
+        first, last = ranges[span]
+        changed = source[:first] + replacement + source[last:]
+        actual = kernel(typed, request(changed))
+        assert actual[:32] == sha256(changed).digest()
+        assert actual[32:120] == receipt[32:120]
+        byte = replacement[2] if len(replacement) == 4 else int(replacement)
+        at = 3 + span
+        assert actual[120:] == record[:at] + bytes((byte,)) + record[at + 1:]
+        assert kernel(render, request(changed)) == code.replace(old_c, new_c, 1)
+
+    shifted = b" " * 65536 + source
+    moved = kernel(typed, request(shifted, start + 65536))
+    assert moved[:32] == sha256(shifted).digest()
+    assert tuple(struct.iter_unpack("<2I", moved[32:120])) == tuple(
+        (first + 65536, last + 65536) for first, last in ranges
+    )
+    assert moved[120:] == record
+
+    for before, after in (
+        (b"b'W'", b"b'L'"),
+        (b"b'W'", b"b'?'"),
+        (b"|| storage", b"|| reads"),
+        (b"reads && input[3]", b"wide && input[3]"),
+        (b"(length - 4) / 5", b"(length - 4) / 6"),
+        (b"count as I32)", b"arity as I32)"),
+        (b"if call", b"if ?"),
+        (pins["span"][0].encode(), corrupt_hash(pins["span"][0].encode(), 0)),
+    ):
+        changed = source[:start] + source[start:].replace(before, after, 1)
+        assert changed != source
+        kernel(typed, request(changed), status=1)
+        kernel(render, request(changed), status=1)
+    changed_contract = source[:977] + source[977:].replace(CONTRACT.encode(), corrupt_hash(CONTRACT.encode(), 0), 1)
+    kernel(typed, request(changed_contract), status=1)
+    kernel(render, request(changed_contract), status=1)
+    kernel(typed, request(source, len(source)), status=1)
+    print(f"C11 validator dispatch O{level}: 5 changed operands reached C11, "
+          "11 U32 locations and 10 silent source refusals", flush=True)
+    return code
+
+
+def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe, entry_text, dispatch_text):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
     request = pin_bytes + selected["validate"]
@@ -469,7 +560,7 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     root_emitter = link_adapter(work, fixture, level, VALIDATOR_EMIT_EXPORT)
     entry = kernel(root_emitter, request)
     assert entry and entry == kernel(root_emitter, request)
-    assert entry_text in entry
+    assert entry_text in entry and dispatch_text in entry
     reject_changed_requests(lower, emitter, pin_bytes, selected)
     reject_changed_requests(lower, root_emitter, pin_bytes, selected)
 
@@ -504,6 +595,9 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
     stale_entry = row.replace(b", 9_i32, size)", b", 7_i32, size)", 1)
     assert stale_entry != row and len(stale_entry) == len(row)
     kernel(root_emitter, pin_bytes + stale_entry, status=1)
+    stale_dispatch = row.replace(b"input[2] == b'W'", b"input[2] == b'Y'", 1)
+    assert stale_dispatch != row and len(stale_dispatch) == len(row)
+    kernel(root_emitter, pin_bytes + stale_dispatch, status=1)
     wrong_pin = corrupt_hash(row, field_spans(row)[2].start)
     kernel(graph_probe, wrong_pin, status=1)
     malformed = (
@@ -512,6 +606,7 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, comma
         LOWERING_SNAPSHOT.encode() + packet[64:],
         prepared_request((stale, *graph[1:])),
         prepared_request((stale_entry, *graph[1:])),
+        prepared_request((stale_dispatch, *graph[1:])),
         prepared_request((wrong_pin, *graph[1:])),
         prepared_request((row, graph[2], graph[1], *graph[3:])),
         packet[:-1],
@@ -611,7 +706,8 @@ def main():
                 selected = observe_functions(observer, PACKAGES / COMPILER, pins)
                 prepared = compiler_package(client, fixture, prepared_spg=True)
                 sites = source_site_probe(client, fixture)
-                admissions_probe = source_admission_probe(client, imported, fixture, pins["capacity"][0])
+                admissions_probe = source_admission_probe(client, imported, fixture, pins["capacity"][0],
+                                                          pins["span"][0])
                 inputs = scope_cases()
                 raw = "".join(" ".join(map(str, case)) + "\n" for case in inputs).encode()
                 wanted = b"".join(expected_state(*case) for case in inputs)
@@ -644,9 +740,10 @@ def main():
                     check_source_admission(work, level, admissions_built, pins, selected)
                     graph_probe = link_adapter(work, site_source["artifact"], level, site_source["exports"][GRAPH_SITE_INTERFACE])
                     entry_text = check_validator_entry(work, level, admissions_built, selected, pins)
+                    dispatch_text = check_validator_dispatch(work, level, admissions_built, selected, pins)
                     operands = check_operands(
                         work, level, built["artifact"], c, pin_bytes, selected,
-                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text,
+                        b"".join(modules) + validator, command["artifact"], graph_probe, entry_text, dispatch_text,
                     )
                     if operand_reference is not None:
                         assert operands == operand_reference
