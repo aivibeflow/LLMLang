@@ -1024,6 +1024,22 @@ impl Server {
         )?.0)
     }
 
+    fn native_owners(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Option<String>>> {
+        let mut owners = BTreeMap::new();
+        if !package.tables["structures"].is_empty() {
+            let dependencies = self.dependency_packages(program)?;
+            for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
+                for implementation in candidate.tables["functions"].keys() {
+                    let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
+                    if owner.as_deref() != Some(&candidate.name) {
+                        *owner = None;
+                    }
+                }
+            }
+        }
+        Ok(owners)
+    }
+
     fn native_output_for(
         &self,
         program: &Program,
@@ -1082,18 +1098,7 @@ impl Server {
                 "archived builtin exports retired SIMD providers",
             ));
         }
-        let mut owners = BTreeMap::new();
-        if !package.tables["structures"].is_empty() {
-            let dependencies = self.dependency_packages(program)?;
-            for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
-                for implementation in candidate.tables["functions"].keys() {
-                    let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
-                    if owner.as_deref() != Some(&candidate.name) {
-                        *owner = None;
-                    }
-                }
-            }
-        }
+        let owners = self.native_owners(program, package)?;
         let bindings = self.native_catalogs(program)?;
         let mut output = native::lower(
             &program.name,
@@ -1432,6 +1437,11 @@ impl Server {
             run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
         })?;
         let history_program = (action == "verify" && roots.is_none()).then_some(program);
+        let provider = if history_program.is_some() {
+            self.prove_own_cleanup_provider(program, package, &plan.unsupported, &key)?
+        } else {
+            None
+        };
         // The cached plan is target-independent. Only this scoped check can
         // consume the emitted proof, and the cached refusal stays intact.
         let unsupported = match (cleanup, roots) {
@@ -1443,9 +1453,17 @@ impl Server {
                     Err(_) => plan.unsupported.iter().collect(),
                 }
             }
-            _ => plan.unsupported.iter().collect(),
+            _ => plan.unsupported.iter().filter(|row| {
+                provider.as_ref().is_none_or(|proof| !proof.covers(row))
+            }).collect(),
         };
-        let result = self.check_plan(action, &plan, package, history_program, &unsupported);
+        let result = self.check_plan(action, &plan, package, history_program, &unsupported)
+            .map(|mut reply| {
+                if let Some(proof) = provider {
+                    proof.attach(&mut reply);
+                }
+                reply
+            });
         if let Some(stats) = stats {
             let evidence = result.as_ref().ok().map_or(&Value::Null, |row| &row["report"]);
             cache_stats::journal("build_verification", &stats.report(evidence));

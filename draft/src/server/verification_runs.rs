@@ -329,6 +329,7 @@ fn project<'a>(
         "concurrency_checks",
         "sequence_checks",
         "pointer_origin_checks",
+        "native_cleanup_checks",
     ] {
         for entry in rows(report, section) {
             let (Some(implementation), Some(contract)) = (
@@ -394,6 +395,9 @@ fn project<'a>(
             for key in ["model", "language_version", "target", "primitive_assumptions"] {
                 context[key] = check.evidence[key].clone();
             }
+        }
+        if let Some(proof) = check.evidence.get("provider_cleanup_proof_hash") {
+            context["provider_cleanup_proof_hash"] = proof.clone();
         }
         let id = obligation(&mut row, &context, &input)?;
         let certificate = if check.status == "VERIFIED"

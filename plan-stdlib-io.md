@@ -121,7 +121,16 @@ refuses the proof. The caller's resolved edge still carries the plain
 public contract, which permits a negative result and cannot establish the
 private guarantee.
 
-This fixture supplies internal evidence only. Provider commitment and
-import admission still require a production hook for this proof.
+Shared workspace verification checks this bounded provider under its
+existing Linux binding before commit. It discharges exactly the matching
+cleanup, body conformance, and public refinement obligations after checking
+the emitted facts. The existing body and refinement history rows bind the
+provider proof digest in their context. All remaining obligations still
+go through the ordinary verifier.
+
+Import still reports unchecked. An ordinary caller consumes only the plain
+public contract, and the portable scalar admission route still does not
+admit this resource-owning provider.
 
     cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_linux_cleanup_provider_checks_both_returns_before_publication -- --exact
+    cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract -- --ignored --exact

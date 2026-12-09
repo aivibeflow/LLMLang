@@ -74,16 +74,24 @@ impl<'a> Emission<'a> {
         let Some((caller, incoming)) = self.incoming(package, roots, provider)? else { return Ok(false) };
         let Some(expected) = bind_exit(package, self.bindings, self.owners, provider, record,
             LINUX_X86_64, None)? else { return Ok(false) };
-        let Some(release) = emitted_release(self.output, &expected) else { return Ok(false) };
-        let source = &package.tables["functions"][provider]["canonical_body"];
-        let body = syn::parse_str(source.as_str().expect("bound cleanup body")).map_err(validation)?;
-        let Some(exit) = direct_acquisition_exit(&body, 0, record) else { return Ok(false) };
-        let Some(witness) = cleanup_lowering::witness(
-            emitted, &super::source_symbol(provider), &native_record::symbol(record),
-            &super::source_symbol(&expected.disposal.callee_impl_hash), &exit,
-        ).filter(|witness| witness.was_emitted) else { return Ok(false) };
+        let scoped = crate::hash(&("llmlang-pinned-cleanup-projection/v1", projection, caller, incoming))?;
+        Ok(self.checked_exit(package, emitted, &expected, verifier, &scoped)?.is_some())
+    }
 
-        let projection = crate::hash(&("llmlang-pinned-cleanup-projection/v1", projection, caller, incoming))?;
+    // Return the typed source only once the emitted edges and both arm
+    // verdicts match the freshly bound provider facts.
+    pub(super) fn checked_exit(
+        &self, package: &Package, emitted: &syn::File, expected: &CleanupExit,
+        verifier: &str, projection: &str,
+    ) -> Result<Option<syn::Block>> {
+        let Some(release) = emitted_release(self.output, expected) else { return Ok(None) };
+        let source = &package.tables["functions"][&expected.caller]["canonical_body"];
+        let body = syn::parse_str(source.as_str().expect("bound cleanup body")).map_err(validation)?;
+        let Some(exit) = direct_acquisition_exit(&body, 0, &expected.record) else { return Ok(None) };
+        let Some(witness) = cleanup_lowering::witness(
+            emitted, &super::source_symbol(&expected.caller), &native_record::symbol(&expected.record),
+            &super::source_symbol(&expected.disposal.callee_impl_hash), &exit,
+        ).filter(|witness| witness.was_emitted) else { return Ok(None) };
         let disposal = Disposal {
             owner: &witness.success_owner,
             call: &expected.disposal,
@@ -94,16 +102,16 @@ impl<'a> Emission<'a> {
             (ExitArm::Success, std::slice::from_ref(&disposal), 1),
             (ExitArm::Failure, &[][..], 0),
         ] {
-            let key = CleanupJob::expected_receipt_key(&expected, arm, verifier, &projection)?;
-            let Some(job) = CleanupJob::prepare(&expected, &expected, arm, disposals, verifier, &projection)?
-                else { return Ok(false) };
+            let key = CleanupJob::expected_receipt_key(expected, arm, verifier, projection)?;
+            let Some(job) = CleanupJob::prepare(expected, expected, arm, disposals, verifier, projection)?
+                else { return Ok(None) };
             if !job.solve_matching_receipt(key.as_deref())?
                 .is_some_and(|checked| checked.release_attempts == count)
             {
-                return Ok(false);
+                return Ok(None);
             }
         }
-        Ok(true)
+        Ok(Some(body))
     }
 
     pub(crate) fn remaining<'r>(
@@ -119,7 +127,7 @@ impl<'a> Emission<'a> {
     }
 }
 
-fn cleanup_subject(row: &Value) -> Option<(&str, &str)> {
+pub(super) fn cleanup_subject(row: &Value) -> Option<(&str, &str)> {
     if row["kind"] != "structure_cleanup" {
         return None;
     }
