@@ -184,6 +184,7 @@ struct TestPackage {
     entry: String,
     public_contract: String,
     record: String,
+    revision: serde_json::Value,
 }
 
 impl TestPackage {
@@ -194,10 +195,12 @@ impl TestPackage {
 }
 
 fn test_package() -> TestPackage {
-    test_package_with_returns(-37, -9, "result < 0", false)
+    test_package_with_returns(-37, -9, "result < 0", false, false)
 }
 
-fn test_package_with_returns(success: i32, failure: i32, guarantee: &str, require_caller_proof: bool) -> TestPackage {
+fn test_package_with_returns(
+    success: i32, failure: i32, guarantee: &str, require_caller_proof: bool, publish_new_version: bool,
+) -> TestPackage {
     use crate::tests::private_state_directory;
     use serde_json::json;
     use std::path::Path;
@@ -213,6 +216,7 @@ fn test_package_with_returns(success: i32, failure: i32, guarantee: &str, requir
     })).unwrap();
     let id = workspace["workspace_id"].as_str().unwrap();
     let program = &server.workspace(id).unwrap().program;
+    let version = program.selection.binding_version.as_deref().unwrap().to_owned();
     let (record, _) = program.tables["structures"].iter()
         .find(|(_, row)| row["canonical_declaration"]["name"] == "stdlib.File").unwrap();
     let (access, _) = program.tables["constants"].iter()
@@ -227,31 +231,36 @@ fn test_package_with_returns(success: i32, failure: i32, guarantee: &str, requir
             Err(_) => return {failure}i32,
         }}
     }}"#);
+    let mut operations = vec![
+        json!({"op": "put_contract", "id": "exit_contract", "rules": [
+            {"kind": "ensures", "predicate": guarantee}
+        ]}),
+        json!({"op": "put_function", "id": "exit", "signature": "safe () -> I32",
+         "arch": "x86_64", "os": "linux", "canonical_body": source,
+         "provided_contract": {"local": "exit_contract"}}),
+        json!({"op": "put_contract", "id": "public", "rules": []}),
+        json!({"op": "put_interface", "id": "cleanup_api", "name": "stdlib.cleanup_edge_probe",
+         "public_contract": {"local": "public"}}),
+        json!({"op": "bind", "interface": {"local": "cleanup_api"},
+         "implementation": {"local": "exit"}, "expected_implementation": null,
+         "arch": "x86_64", "os": "linux"}),
+        json!({"op": "put_function", "id": "entry", "signature": "() -> I32",
+         "canonical_body": "{ stdlib::cleanup_edge_probe() }",
+         "provided_contract": {"local": if require_caller_proof {"exit_contract"} else {"public"}}}),
+        json!({"op": "put_interface", "id": "entry_api", "name": "stdlib.cleanup_edge_caller",
+         "public_contract": {"local": "public"}}),
+        json!({"op": "bind", "interface": {"local": "entry_api"},
+         "implementation": {"local": "entry"}, "expected_implementation": null}),
+        json!({"op": "put_export", "interface": {"local": "entry_api"},
+         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_cleanup_edge_caller"}}),
+    ];
+    if publish_new_version {
+        operations.insert(0, json!({"op": "set_version",
+            "version": format!("{version}-cleanup-proof-test"), "expected_version": version}));
+    }
     let edited = server.call("apply_change_set", json!({
         "workspace_id": id, "expected_revision": workspace["revision"], "idempotency_key": "cleanup-exit",
-        "operations": [
-            {"op": "put_contract", "id": "exit_contract", "rules": [
-                {"kind": "ensures", "predicate": guarantee}
-            ]},
-            {"op": "put_function", "id": "exit", "signature": "safe () -> I32",
-             "arch": "x86_64", "os": "linux", "canonical_body": source,
-             "provided_contract": {"local": "exit_contract"}},
-            {"op": "put_contract", "id": "public", "rules": []},
-            {"op": "put_interface", "id": "cleanup_api", "name": "stdlib.cleanup_edge_probe",
-             "public_contract": {"local": "public"}},
-            {"op": "bind", "interface": {"local": "cleanup_api"},
-             "implementation": {"local": "exit"}, "expected_implementation": null,
-             "arch": "x86_64", "os": "linux"},
-            {"op": "put_function", "id": "entry", "signature": "() -> I32",
-             "canonical_body": "{ stdlib::cleanup_edge_probe() }",
-             "provided_contract": {"local": if require_caller_proof {"exit_contract"} else {"public"}}},
-            {"op": "put_interface", "id": "entry_api", "name": "stdlib.cleanup_edge_caller",
-             "public_contract": {"local": "public"}},
-            {"op": "bind", "interface": {"local": "entry_api"},
-             "implementation": {"local": "entry"}, "expected_implementation": null},
-            {"op": "put_export", "interface": {"local": "entry_api"},
-             "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_cleanup_edge_caller"}},
-        ],
+        "operations": operations,
     })).unwrap();
     let caller = edited["identities"]["exit"].as_str().unwrap().to_owned();
     let entry = edited["identities"]["entry"].as_str().unwrap().to_owned();
@@ -262,100 +271,19 @@ fn test_package_with_returns(success: i32, failure: i32, guarantee: &str, requir
     let package = server.combined_package(program).unwrap();
     let bindings = server.native_catalogs(program).unwrap();
     let program = program.clone();
+    let revision = json!({"workspace_id": id, "expected_revision": edited["revision"]});
     TestPackage { server, program, _directory: directory, package, bindings, owners,
-        caller, entry, public_contract, record }
-}
-
-// This proof is private to the selected provider revision. No package history
-// or caller-selected target supplies evidence to it.
-#[derive(Debug)]
-struct ProviderProof {
-    cleanup: CleanupExit,
-    provided_contract: String,
-    public_contract: String,
-    returns: [i64; 2],
+        caller, entry, public_contract, record, revision }
 }
 
 fn verify_provider_exit(
     fixture: &TestPackage, package: &Package, output: &native::Output,
-) -> Result<Option<ProviderProof>> {
-    use crate::{boogie_lower, contract_frontend, scalar_backend, scalar_source};
-    use serde_json::{json, Map};
-
+) -> Result<Option<native::provider_cleanup::ProviderProof>> {
     let catalog = Server::native_catalog(&fixture.program)?;
-    let Some(binding) = catalog.get("stdlib.cleanup_edge_probe").filter(|binding| !binding.associated)
-    else { return Ok(None) };
-    let (scope, implementation) = binding.select(LINUX_X86_64, &package.tables["functions"])?;
-    if scope != LINUX_X86_64 || implementation != fixture.caller {
-        return Ok(None);
-    }
-    let row = &fixture.program.tables["functions"][implementation];
-    let signature = package.function_signature(row).map_err(validation)?;
-    if llmlang_spg::target_scope(row).map_err(validation)? != LINUX_X86_64
-        || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
-        || signature.typed["safety"] != "safe"
-        || signature.typed["parameters"] != json!([])
-        || signature.typed["result"] != "I32"
-        || signature.typed.get("type_parameters").is_some()
-    {
-        return Ok(None);
-    }
-    let Some(fact) = bind_exit(package, &fixture.bindings, &fixture.owners, implementation,
-        &fixture.record, LINUX_X86_64, None)? else { return Ok(None) };
-    let Some(lowered) = witness_cleanup_exit(package, output, fact)? else { return Ok(None) };
-    for (arm, count) in [(ExitArm::Success, 1), (ExitArm::Failure, 0)] {
-        if !lowered.check(&lowered.fact, arm)?.is_some_and(|exit| exit.release_attempts == count) {
-            return Ok(None);
-        }
-    }
-
-    let provided_hash = row["provided_contract_hash"].as_str().expect("validated provider contract");
-    let public = &binding.pin.required_contract_hash;
-    let interface = &fixture.program.tables["interfaces"][&binding.pin.interface_hash];
-    if interface["public_contract_hash"] != public.as_str()
-        || [provided_hash, public.as_str()].iter().any(|hash| {
-            package.tables["contracts"][*hash]["contract_kind"] != "function"
-        })
-    {
-        return Ok(None);
-    }
-    let rules = |hash: &str| package.tables["contract_rules"].values()
-        .filter(|rule| rule["contract_hash"] == hash).collect::<Vec<_>>();
-    let provided_rules = rules(provided_hash);
-    let public_rules = rules(public);
-    let [rule] = provided_rules.as_slice() else { return Ok(None) };
-    if rule["kind"] != "ensures" || !public_rules.is_empty() {
-        return Ok(None);
-    }
-    let provided = contract_frontend::compile(&scalar_backend::clauses(&provided_rules, &[], "i32")?)?;
-    let required = contract_frontend::compile(&scalar_backend::clauses(&public_rules, &[], "i32")?)?;
-    let body: syn::Block = syn::parse_str(row["canonical_body"].as_str().expect("validated body"))
-        .map_err(validation)?;
-    let Some(exit) = direct_acquisition_exit(&body, 0, &lowered.fact.record) else { return Ok(None) };
-    let mut returns = [0; 2];
-    for (result, source) in returns.iter_mut().zip([exit.success_exit, exit.failure_exit]) {
-        // Lower the typed return through the scalar parser. The native witness
-        // already matched these return expressions to the actual emitted arms.
-        let lowered = scalar_source::lower(&quote::quote!({ #source; }).to_string(),
-            &package.manifest.language_version)?;
-        if lowered[0][0] != "return" || lowered[0][1][0] != "i32" {
-            return Ok(None);
-        }
-        let Some(value) = lowered[0][1][1].as_i64() else { return Ok(None) };
-        let outcome = Map::from_iter([("result".to_owned(), json!(value))]);
-        if !boogie_lower::holds(&provided.ir["ensures"], &outcome)?
-            || !boogie_lower::holds(&required.ir["ensures"], &outcome)?
-        {
-            return Ok(None);
-        }
-        *result = value;
-    }
-    Ok(Some(ProviderProof {
-        cleanup: lowered.fact,
-        provided_contract: provided_hash.to_owned(),
-        public_contract: public.clone(),
-        returns,
-    }))
+    native::provider_cleanup::prove_emitted_provider(
+        package, output, &fixture.bindings, &fixture.owners,
+        &catalog["stdlib.cleanup_edge_probe"], &fixture.record, "test-verifier", "test-projection",
+    )
 }
 
 fn lower_bound_provider(fixture: &TestPackage, package: &Package) -> native::Output {
@@ -374,7 +302,7 @@ fn own_linux_cleanup_provider_checks_both_returns_before_publication() {
     use crate::{boogie_lower, contract_frontend, scalar_backend};
     use serde_json::{json, Map};
 
-    let fixture = test_package_with_returns(37, 36, "result >= 0", true);
+    let fixture = test_package_with_returns(37, 36, "result >= 0", true, false);
     assert!(fixture.program.selection.entry_point.is_none());
     let package = fixture.server.validate(&fixture.program).unwrap();
     let mut output = lower_bound_provider(&fixture, &package);
@@ -394,7 +322,7 @@ fn own_linux_cleanup_provider_checks_both_returns_before_publication() {
     output.calls.get_mut(disposal).unwrap().insert(stale);
     assert!(verify_provider_exit(&fixture, &package, &output).unwrap().is_none());
 
-    let wrong = test_package_with_returns(37, -1, "result >= 0", true);
+    let wrong = test_package_with_returns(37, -1, "result >= 0", true, false);
     let package_for_wrong = wrong.server.validate(&wrong.program).unwrap();
     let output_for_wrong = lower_bound_provider(&wrong, &package_for_wrong);
     let wrong_fact = wrong.bind(None).unwrap().unwrap();
@@ -422,6 +350,79 @@ fn own_linux_cleanup_provider_checks_both_returns_before_publication() {
     assert!(ordinary.unsupported.iter().any(|row| {
         row["kind"] == "body_conformance" && row["implementation_hash"] == fixture.entry
     }));
+}
+
+#[test]
+#[ignore = "requires the pinned Boogie and Z3 toolchain"]
+fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract() {
+    use crate::tests::private_state_directory;
+    use serde_json::json;
+    use std::path::Path;
+
+    let mut fixture = test_package_with_returns(37, 36, "result >= 0", false, true);
+    let reviewed = fixture.server.call("verify_workspace", fixture.revision.clone()).unwrap();
+    assert_eq!(reviewed["report"]["ok"], true, "{reviewed}");
+    let checks = reviewed["report"]["report"]["native_cleanup_checks"].as_array().unwrap();
+    assert_eq!(checks.len(), 2);
+    assert_eq!(checks[0]["returns"], json!([37, 36]));
+    let evidence = &checks[0]["provider_cleanup_proof_hash"];
+    assert!(evidence.is_string() && *evidence == checks[1]["provider_cleanup_proof_hash"]);
+    let published = fixture.server.call("commit_workspace", fixture.revision.clone()).unwrap();
+    let snapshot = published["snapshot_id"].as_str().unwrap();
+    let provider = &fixture.server.state.snapshots[snapshot];
+    let ran = provider.tables["verification_obligations"].iter().filter(|(_, row)| {
+        row["caller_impl_hash"] == fixture.caller
+            && matches!(row["kind"].as_str(), Some("body_conformance" | "public_refinement"))
+    }).filter(|(key, _)| provider.tables["verification_runs"].values().any(|run| {
+        run["obligation_hash"] == key.as_str() && run["status"] == "VERIFIED"
+    })).count();
+    assert_eq!(ran, 2);
+
+    let mut wrong = test_package_with_returns(37, -1, "result >= 0", false, true);
+    let report = wrong.server.call("verify_workspace", wrong.revision.clone()).unwrap();
+    assert_eq!(report["report"]["ok"], false, "{report}");
+    assert!(report["report"]["report"]["native_cleanup_checks"].is_null(), "{report}");
+    let refusal = wrong.server.call("commit_workspace", wrong.revision.clone()).unwrap_err();
+    assert_eq!(refusal.code, "VerificationFailed");
+
+    let imported_state = private_state_directory();
+    let mut consumer = Server::open(imported_state.path()).unwrap();
+    let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    consumer.import(&packages.join("builtin")).unwrap();
+    consumer.import(&packages.join("syscalls")).unwrap();
+    let imported = consumer.import(Path::new(published["package_path"].as_str().unwrap())).unwrap();
+    assert_eq!(imported["snapshot_id"], snapshot);
+    assert_eq!(imported["verification_status"], "unchecked");
+    let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    for (name, rules) in [("plain_cleanup_user", json!([])),
+        ("strong_cleanup_user", json!([{"kind": "ensures", "predicate": "result >= 0"}]))] {
+        let workspace = consumer.call("create_package", json!({"name": name, "language_version": edition})).unwrap();
+        let applied = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "own-provider-public-contract",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "stdlib", "version": imported["version"], "expected_version": null},
+                {"op": "put_contract", "id": "goal", "rules": rules},
+                {"op": "put_function", "id": "probe", "signature": "() -> I32",
+                 "canonical_body": "{ stdlib::cleanup_edge_probe() }", "provided_contract": {"local": "goal"}},
+                {"op": "put_interface", "id": "api", "name": "probe", "public_contract": {"local": "goal"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "probe"},
+                 "expected_implementation": null}
+            ],
+        })).unwrap();
+        let revision = json!({"workspace_id": applied["workspace_id"], "expected_revision": applied["revision"]});
+        let plain = name == "plain_cleanup_user";
+        let verified = consumer.call("verify_workspace", revision.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], plain, "{verified}");
+        assert!(verified["report"]["report"]["native_cleanup_checks"].is_null(), "{verified}");
+        let committed = consumer.call("commit_workspace", revision);
+        if plain {
+            committed.unwrap();
+        } else {
+            assert_eq!(committed.unwrap_err().code, "VerificationFailed");
+        }
+    }
 }
 
 // From the repository root, with the locked dependencies already cached:
