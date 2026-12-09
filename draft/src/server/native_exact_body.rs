@@ -15,6 +15,9 @@ use syn::{parse_quote, Block, Expr, ExprField, ExprStruct, Ident, Member, Pat, S
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
 #[path = "native_exact_body/hosted_byte_view.rs"]
 mod hosted_byte_view;
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+#[path = "native_exact_body/hosted_decimal.rs"]
+mod hosted_decimal;
 
 #[derive(Clone)]
 struct Record<'a> {
@@ -501,6 +504,9 @@ pub(super) fn lower_hosted_entry(
         };
         if !choice.attrs.is_empty() || !otherwise.attrs.is_empty() || otherwise.label.is_some() {
             return Err(validation("unsupported private argument count branch"));
+        }
+        if let [Stmt::Expr(Expr::Match(parse), None)] = choice.then_branch.stmts.as_slice() {
+            return hosted_decimal::lower_inputs(package, &arg, &choice.cond, parse, &otherwise.block);
         }
         let condition = hosted_argument_condition(package, &choice.cond, &arg)?;
         let different = hosted_exit_literal(&choice.then_branch)?;

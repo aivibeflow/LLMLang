@@ -395,3 +395,94 @@ fn exact_hosted_entry_refuses_unbounded_and_escaping_byte_views() {
         assert!(byte_helper_entry(signature, helper, operand, unknown).is_err(), "{helper} {operand}");
     }
 }
+
+const CHECKED_DECIMAL: &str = r#"{
+    if slice::len(token) == 0 { return None; }
+    let mut value = 0u64;
+    for &byte in token {
+        if byte < b'0' || byte > b'9' { return None; }
+        let digit = (byte - b'0') as U64;
+        if value > (18446744073709551615u64 - digit) / 10u64 { return None; }
+        value = value * 10u64 + digit;
+    }
+    Some(value)
+}"#;
+
+fn decimal_entry(parser: &str, amount_index: usize) -> Result<String> {
+    let typed = byte_helper_signature(json!({"option": "U64"}));
+    let (_, public, _) = fixture(launch_signature(), "{ 0i32 }");
+    let contract = &public.required_contract_hash;
+    let provider = changes::function_identity(&typed, &json!(parser), contract, LINUX_X86_64).unwrap();
+    let entry = format!(r#"{{
+        if slice::len(args) == 3 {{
+            match (
+                call("{provider}", "{contract}", &args[0][..]),
+                call("{provider}", "{contract}", &args[1][..]),
+                call("{provider}", "{contract}", &args[{amount_index}][..])
+            ) {{
+                (Some(_source), Some(_destination), Some(amount)) if amount > 0u64 => 0i32,
+                _ => 2i32,
+            }}
+        }} else {{ 2i32 }}
+    }}"#);
+    let (mut program, public, main_signature) = fixture(launch_signature(), &entry);
+    let mut package = program.package();
+    let signature = package.stage_function_signature(&typed).unwrap();
+    package.tables.get_mut("functions").unwrap().insert(provider.clone(), json!({
+        "impl_hash": provider, "function_signature_hash": signature, "canonical_body": parser,
+        "provided_contract_hash": contract, "arch": "x86_64", "os": "linux",
+    }));
+    program.tables = package.tables;
+    exact_hosted_source(&program, LINUX_X86_64, &public, &main_signature)
+}
+
+#[test]
+fn exact_hosted_entry_checks_balance_transfer_decimal_inputs() {
+    let source_code = decimal_entry(CHECKED_DECIMAL, 2).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("decimal.rs");
+    let executable = directory.path().join("decimal-cli");
+    fs::write(&source, source_code).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let cases: &[(&[&[u8]], i32)] = &[
+        (&[b"100", b"50", b"30"], 0),
+        (&[b"00100", b"00050", b"000030"], 0),
+        (&[b"18446744073709551615", b"0", b"18446744073709551615"], 0),
+        (&[b"18446744073709551615", b"0", b"00000000000000000000000001"], 0),
+        (&[b"100", b"", b"30"], 2),
+        (&[b"100", b"50", b"3\xff"], 2),
+        (&[b"18446744073709551615", b"0", b"18446744073709551616"], 2),
+        (&[b"184467440737095516150", b"50", b"30"], 2),
+        (&[b"100", b"50", b"0000"], 2),
+        (&[b"100", b"50"], 2),
+        (&[b"100", b"50", b"30", b"1"], 2),
+    ];
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        for (argv, expected) in cases {
+            let status = Command::new(&executable).arg0(OsString::from_vec(vec![0xfd]))
+                .args(argv.iter().map(|arg| OsString::from_vec(arg.to_vec()))).status().unwrap().code();
+            assert_eq!(status, Some(*expected), "{optimization} {argv:?}");
+        }
+    }
+}
+
+#[test]
+fn exact_hosted_entry_refuses_unchecked_decimal_helpers_and_token_projection() {
+    let guard = "if value > (18446744073709551615u64 - digit) / 10u64 { return None; }";
+    let altered = [
+        CHECKED_DECIMAL.replace(guard, ""),
+        CHECKED_DECIMAL.replace("value > ", "value >= "),
+        CHECKED_DECIMAL.replace("Some(value)", "Some(token)"),
+        CHECKED_DECIMAL.replace("for &byte in token", "for &byte in &token[1..]"),
+    ];
+    for parser in altered {
+        let error = decimal_entry(&parser, 2).unwrap_err().to_string();
+        assert!(error.contains("requires the checked ASCII U64 accumulation loop"), "{error}");
+    }
+    for index in [1, 3] {
+        assert!(decimal_entry(CHECKED_DECIMAL, index).is_err());
+    }
+}
