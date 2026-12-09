@@ -129,6 +129,44 @@ read arguments, and substitutions between `last` and `end` refuse with
 empty stdout. This proves one pinned loop and its calls. General function
 resolution and linking across packages remain future work.
 
+## Closed span module and capacity helper
+
+`emit_bundle_c11` takes the selected span, offset and opcode-read rows
+as three little-endian length-prefixed records. Each contains the
+existing function/signature field pair from the indexed SPG observer.
+The LLMLang admission routine requires exactly the three ordered rows
+and their raw field digests. It reuses the maintained reader's SHA-256
+implementation and the compiler's pinned source projectors. Missing,
+duplicate, reordered, changed, or trailing records prevent translation.
+
+Both the span emitter and the scalar helper emitter derive each linked
+symbol from its full implementation and contract pins. The existing
+typed call slot determines the signature and argument order. The
+single emitted translation unit contains caller and callees and needs
+no fixture-specific helper names at link time. The test compares the
+closed unit with generated Rust as well as checking the separate
+caller-and-callee object route.
+
+`emit_capacity_c11` admits the exact reachable capacity row
+`5209a0ce…` and passes the maintained projector's two-argument LSX to
+the same typed scalar emitter. The comparison uses both argument
+orders on signed-boundary inputs. The existing one-argument scalar
+entry retains its original rejection of a two-argument frame.
+
+| Reachable from `run_frame` | C11 fixture coverage |
+| --- | --- |
+| Record offset `40241c20…` | Closed span callee |
+| Guarded read `c9a88278…` | Closed span callee |
+| Frame span `5719c493…` | Closed module with both callees |
+| Capacity `5209a0ce…` | Two-I32 guarded scalar |
+| Frame validator `8dc9f7c8…` | Outside the admitted bundle. Needs bounded mutable type/scope arrays, more loop and state operations, and linkage to all four helpers. |
+| Byte emission `bcf4453a…` | Needs append and mutable byte-buffer lowering. |
+| Stream root `55968948…` | Needs the remaining calls, stream I/O and host effects. |
+
+The closed module covers only the exact span dependency set. A C11-built
+`run_frame` would still emit Rust for its input frames. That later parity
+milestone is separate from emitting the compiler itself as C11.
+
 ## Run the fixture
 
 Use a compatible MCP server, Z3, Rust toolchain, and C compiler on
