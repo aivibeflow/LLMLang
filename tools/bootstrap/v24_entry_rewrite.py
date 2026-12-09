@@ -1,4 +1,4 @@
-"""Regenerate the authenticated v24 entry and full checker on a pinned hybrid substrate."""
+"""Regenerate the authenticated v24 entry, checkers, and legacy lowerer."""
 
 import argparse
 from hashlib import sha256
@@ -23,6 +23,13 @@ SEED_SPANS = {
     prior.FULL_CHECKER: ("llmlang_source_" + prior.FULL_CHECKER,
                          "llmlang_source_71620684a07e5aabc463499b09c4048c1665ab6b8ad08e82ab0d4312a60bf2e0",
                          "d6ec671df23405a58fbed2f3ee2807fb22d0e9b9536b68ae798372ab1540a8ef"),
+    prior.LEGACY_LOWERER: ("llmlang_source_" + prior.LEGACY_LOWERER,
+                          "llmlang_source_bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
+                          "2cf78503af6ad48b9a8db3988c0c4ca3b1d1f500afe6f6c91266cfbb210c0aba"),
+}
+PREVIOUS_RUST = {
+    prior.ENTRY: "07f3b980e72d20ce2e1d5b992b7badce5806d33e94d3aa6d4af6e4d2364e71dc",
+    prior.FULL_CHECKER: "3f11d1b67522b93f91d9b0ba74206eb1d3414d139cab70dc6c5e6f47d878e277",
 }
 CALLS = {
     prior.ENTRY: {
@@ -75,7 +82,7 @@ def io_bindings(bundle):
 
 
 def extend_rewriter(body, rows, functions, bundle):
-    """Add the two signatures and exact token forms consumed by the existing authored scanner."""
+    """Add the admitted signatures and token forms to the existing authored scanner."""
     text = body.decode("ascii")
     headers = {
         prior.ENTRY: ("(args: LaunchArgs) -> ExitStatus", "fn llmlang_main(args: LaunchArgs) -> ExitStatus "),
@@ -84,6 +91,12 @@ def extend_rewriter(body, rows, functions, bundle):
             "links: ByteSlice, full: Bool) -> ByteVec",
             f"fn llmlang_source_{prior.FULL_CHECKER}(input: &[u8], implementation: &[u8], contract: &[u8], "
             "signature: &[u8], links: &[u8], full: bool) -> Vec<u8> ",
+        ),
+        prior.LEGACY_LOWERER: (
+            "(input: ByteSlice, source_signature: ByteSlice, implementation: ByteSlice, "
+            "signature: ByteSlice, links: ByteSlice) -> ByteVec",
+            f"fn llmlang_source_{prior.LEGACY_LOWERER}(input: &[u8], source_signature: &[u8], "
+            "implementation: &[u8], signature: &[u8], links: &[u8]) -> Vec<u8> ",
         ),
     }
     clauses = []
@@ -119,6 +132,19 @@ def extend_rewriter(body, rows, functions, bundle):
         marker = f"    let {table} = [\n"
         require(text.count(marker) == 1, f"unexpected authored {table} table")
         text = text.replace(marker, marker + "".join(f"        &b{json.dumps(item)}[..],\n" for item in values), 1)
+    # Keep comments verbatim. Their apostrophes do not open literals.
+    byte_anchor = "        let byte = input[cursor];\n"
+    require(text.count(byte_anchor) == 1, "unexpected authored scanner loop")
+    comment = (
+        "        if byte == 47 && cursor + 1 < length && input[cursor + 1] == 47 {\n"
+        "            cursor += 2;\n"
+        "            while cursor < length && input[cursor] != 10 {\n"
+        "                cursor += 1;\n"
+        "            }\n"
+        "            continue;\n"
+        "        }\n"
+    )
+    text = text.replace(byte_anchor, byte_anchor + comment, 1)
     return text.encode("ascii")
 
 
@@ -169,6 +195,64 @@ def comparison(run, executables, fixtures):
     return outcomes
 
 
+def historical_coverage(live, modules, functions, signatures):
+    """Join historical output receipts to exact current frames and identities."""
+    declared = {
+        row["implementation"]: (name, (row["implementation"], row["contract"], row["signature"]),
+                                row["framed_row_sha256"])
+        for name, row in live["source_rows"].items()
+    }
+    for name, row in live["authenticated_source_rows"].items():
+        pins = tuple(row["pins"][:3])
+        require(pins[0] not in declared, "duplicate historical implementation identity")
+        declared[pins[0]] = name, pins, row["framed_row_sha256"]
+
+    result = {}
+    for impl, module in modules.items():
+        if module["origin"] != "retained_stage0_rust":
+            continue
+        if impl not in declared:
+            result[impl] = {"match": "unmeasured_identity"}
+            continue
+        name, pins, frame_pin = declared[impl]
+        current = fields(functions, signatures, impl)
+        require(tuple(current[i].decode() for i in (0, 2, 3)) == pins and module["frame_sha256"] == frame_pin,
+                f"{name}: historical identity matches but the canonical frame differs")
+        levels = {}
+        for label in ("O0", "O3"):
+            steps = live["levels"][label]["passes"]
+            require([step["generation"] for step in steps] == [1, 2], "unexpected historical pass count")
+            outputs = []
+            for step in steps:
+                producer, launcher = step["producer"], step["launcher"]
+                if name in producer["outputs"]:
+                    output = producer["outputs"][name]
+                    case = producer["cases"][name]
+                    require(case["status"] == 0 and tuple(case["argv"][1:4]) == pins
+                            and case["stdin_sha256"] == frame_pin and case["stdout_sha256"] == output["rust_sha256"]
+                            and output["producer_elf_sha256"] == producer["executed_elf_sha256"],
+                            f"{name}: historical producer evidence differs")
+                    route = "source_projector"
+                else:
+                    output = launcher["runtime_outputs"][name]
+                    require(output["producer_elf_sha256"] == launcher["executed_elf_sha256"],
+                            f"{name}: historical launcher evidence differs")
+                    route = "launcher_projection"
+                outputs.append({"generation": step["generation"], "route": route, **output})
+            require(outputs[0]["route"] == outputs[1]["route"]
+                    and outputs[0]["rust_sha256"] == outputs[1]["rust_sha256"], f"{name}: historical output differs")
+            if outputs[0]["route"] == "launcher_projection":
+                linked = steps[1]["launcher"]["compiler_owned_inputs"][name]
+                require(linked["origin"] == "launcher_pass_1"
+                        and all(linked[key] == outputs[0][key] for key in ("producer_elf_sha256", "rust_sha256")),
+                        f"{name}: historical launcher link differs")
+            levels[label] = outputs
+        require(levels["O0"][1]["rust_sha256"] == levels["O3"][1]["rust_sha256"],
+                f"{name}: historical Rust differs by optimization level")
+        result[impl] = {"match": "exact_frame_and_identity", "role": name, "levels": levels}
+    return result
+
+
 def verify(args):
     run = Run(args.output.resolve(), args.output.resolve())
     for name in ("reader", "rustc", "linker"):
@@ -189,6 +273,10 @@ def verify(args):
     functions, signatures = inventory(bundle)
     for impl, row in rows.items():
         require(frame(fields(functions, signatures, impl)) == row["frame"].read_bytes(), "wrong frame encoding")
+    legacy = rows[prior.LEGACY_LOWERER]
+    require(legacy["frame_bytes"] == 9418
+            and legacy["frame_sha256"] == "07013e09dfcad0722d37ff90845ca8c9102751336a022c742a6ab31f37350129",
+            "legacy lowerer selected frame differs")
     origin = live["authenticated_source_rows"]["checker-rewriter"]
     pins = origin["pins"]
     original = run.command("rewriter-fields", args.reader, "bundle-fields",
@@ -210,6 +298,7 @@ def verify(args):
         producer = ("regenerated" if impl in (*SEED_SPANS, prior.LEGACY_CHECKER)
                     else "retained_stage0_rust" if linked else "not_linked")
         modules[impl] = {"frame_bytes": len(row), "frame_sha256": checksum(row), "origin": producer}
+    retained = historical_coverage(live, modules, functions, signatures)
     fixtures = semantic_fixtures(run, args.checkout)
     for name, mode, row, argv, expected in (
         ("legacy guard", "project-projector", rows[prior.GUARD]["frame"],
@@ -251,6 +340,8 @@ def verify(args):
             result = run.command(f"regenerate-{impl[:8]}-{label}", scanner, row["signature"], stdin_path=row["body"])
             require(result.stdout and not result.stderr, f"{impl}: empty regeneration or diagnostics")
             generated[impl] = result.stdout
+        for impl, pin in PREVIOUS_RUST.items():
+            require(checksum(generated[impl]) == pin, f"{impl}: prior generated Rust differs")
         raw = base.read_bytes()
         hybrid = splice(raw, generated)
         current = compiled.stdout, generated, hybrid
@@ -297,13 +388,13 @@ def verify(args):
     outcomes = comparison(run, executables, fixtures)
     receipt = run.root / "v24-entry-rewrite.json"
     receipt.write_text(json.dumps({
-        "scope": "v24-exact-entry-and-two-checkers-linked-with-stage0-substrate",
+        "scope": "v24-exact-entry-two-checkers-and-legacy-lowerer-linked-with-stage0-substrate",
         "package_source": prior.SOURCE, "snapshot": prior.SNAPSHOT, "entry": prior.ENTRY,
         "stage0_rust_sha256": prior.BASE_RUST, "stage0_producer_sha256": prior.PINS["stage0"],
         "prior_receipt_sha256": PRIOR_RECEIPT, "source_row": origin,
         "extended_authored_body_sha256": digest(extended), "levels": levels, "outcomes": outcomes,
         "all_v24_rows": modules, "removed_seed_spans": {impl: item[2] for impl, item in SEED_SPANS.items()},
-        "dependency_snapshots": prior.DEPENDENCIES, "commands": run.commands,
+        "historical_coverage": retained, "dependency_snapshots": prior.DEPENDENCIES, "commands": run.commands,
     }, indent=2, sort_keys=True) + "\n")
     return receipt
 
