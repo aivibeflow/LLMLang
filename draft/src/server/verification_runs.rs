@@ -568,13 +568,52 @@ pub(super) fn record(
     verification: &mut Value,
 ) -> Result<()> {
     let report = &verification["report"]["report"];
-    let Projection {
-        obligations,
+    let projection = project(program, server.dependency_packages(program)?, report)?;
+    let ids = record_projection(server, program, report, projection)?;
+    if !ids.is_empty() {
+        verification["run_ids"] = json!(ids);
+    }
+    clear_proof_keys(verification);
+    Ok(())
+}
+
+#[cfg(test)]
+pub(super) fn record_portable(
+    server: &Server, program: &mut Program, attempt: super::provider_admission::PortableAttempt,
+) -> Result<Value> {
+    let (caller, input, admission, report) = attempt.close(program)?;
+    let provided = &program.tables["functions"][&caller]["provided_contract_hash"];
+    let binding = program.tables["bindings"].values().next()
+        .expect("validated single portable caller binding");
+    let mut body = json!({"kind": "body_conformance", "caller_impl_hash": caller});
+    let mut refinement = json!({"kind": "public_refinement", "caller_impl_hash": caller,
+        "public_contract_hash": provided});
+    let body_id = obligation(&mut body, &json!({"contract_hash": provided,
+        "portable_provider_admission": admission}), &input)?;
+    let refinement_id = obligation(&mut refinement, &json!({"binding": binding,
+        "portable_provider_admission": admission}), &input)?;
+    // Existing authoring call rows pin a concrete callee. This proof supplies
+    // an interface premise, so it does not certify those rows.
+    let outcomes = [&body_id, &refinement_id].into_iter().map(|id| {
+        (id.clone(), Attempt {
+            status: "VERIFIED", certificate: None, local_proof_key: None,
+            local_certificate: false, reused_run_id: None,
+        })
+    }).collect();
+    let projection = Projection {
+        obligations: BTreeMap::from([(body_id, body), (refinement_id, refinement)]),
         outcomes,
-    } = project(program, server.dependency_packages(program)?, report)?;
+    };
+    let ids = record_projection(server, program, &report, projection)?;
+    Ok(json!({"report": {"ok": true, "report": report}, "run_ids": ids}))
+}
+
+fn record_projection(
+    server: &Server, program: &mut Program, report: &Value, projection: Projection<'_>,
+) -> Result<Vec<String>> {
+    let Projection { obligations, outcomes } = projection;
     if outcomes.is_empty() {
-        clear_proof_keys(verification);
-        return Ok(());
+        return Ok(Vec::new());
     }
 
     let checked_at = SystemTime::now()
@@ -615,9 +654,7 @@ pub(super) fn record(
         runs.insert(run_id.clone(), row);
         ids.push(run_id);
     }
-    verification["run_ids"] = json!(ids);
-    clear_proof_keys(verification);
-    Ok(())
+    Ok(ids)
 }
 
 fn clear_proof_keys(verification: &mut Value) {

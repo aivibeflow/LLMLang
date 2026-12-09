@@ -66,6 +66,25 @@ under the current guard. The conditional route remains test-only. Wiring
 it into that shared backend requires admitting the provider proof set
 before recording a caller result or permitting publication.
 
+The fixture now also submits the closed attempt to the history recorder.
+The recorder checks the caller revision and the two solver checks before
+writing body conformance and public refinement. The context hash uses
+the portable caller proof input and the separate provider admission digest.
+With the same caller query, a changed conforming provider gives new
+obligation IDs. A failed admission returns before history is modified,
+including on a caller solver hit. The legacy history projection still
+handles ordinary partial successes.
+
+The bounded fixture uses the existing obligation and run row formats.
+Its distinct input hash domain prevents portable findings from matching
+the existing target-specific lookup. Existing histories keep their
+identities and need no migration. The fixture does not certify existing
+authoring call rows that name a concrete implementation, or use a package
+run or certificate to skip current provider admission. Production dispatch
+still needs to recognize eligible portable calls and deliver a closed
+attempt to recording and publication rather than using the legacy
+projection for them.
+
 ## Proposed internal request
 
 - The [server planner](../src/server/lib.rs) should use the caller's pinned

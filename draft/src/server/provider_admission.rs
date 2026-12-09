@@ -99,7 +99,9 @@ fn verified_exact_provider(report: &Value, implementation: &str, provided: &Valu
 
 // The fixture evaluates a conditional caller query and closes it using the
 // current providers. The conditional cache is independent of provider checks.
-struct PortableAttempt {
+pub(super) struct PortableAttempt {
+    caller_snapshot: String,
+    caller_implementation: String,
     caller_input: Value,
     caller_report: Value,
     admission: Result<ProviderAdmission>,
@@ -187,7 +189,37 @@ impl Server {
         } else {
             Err(ServerError::new("VerificationFailed", "conditional portable caller did not verify"))
         };
-        Ok(PortableAttempt { caller_input, caller_report, admission })
+        Ok(PortableAttempt {
+            caller_snapshot: snapshot_id(program)?,
+            caller_implementation: implementation.to_string(),
+            caller_input,
+            caller_report,
+            admission,
+        })
+    }
+}
+
+impl PortableAttempt {
+    pub(super) fn close(self, program: &super::Program) -> Result<(String, String, String, Value)> {
+        let admitted = self.admission?;
+        if self.caller_snapshot != snapshot_id(program)? {
+            return Err(validation("portable caller revision changed before proof recording"));
+        }
+        let mut report = self.caller_report;
+        report["scalar_status"] = report["status"].clone();
+        let proof = report["checks"].as_array().and_then(|checks| match checks.as_slice() {
+            [proof] => Some(proof),
+            _ => None,
+        });
+        if self.caller_input.is_null() || report["status"] != "VERIFIED" || !proof.is_some_and(|proof| {
+            proof["impl_hash"] == self.caller_implementation
+                && verification_runs::scalar_status(&report, proof, "body") == "VERIFIED"
+                && verification_runs::scalar_status(&report, proof, "refinement") == "VERIFIED"
+        }) {
+            return Err(ServerError::new("VerificationFailed", "portable caller proof is incomplete"));
+        }
+        let input = hash(&("llmlang-portable-caller-proof-input/v1", &self.caller_input))?;
+        Ok((self.caller_implementation, input, admitted.context_hash, report))
     }
 }
 
@@ -243,6 +275,7 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
     let imported = private_state_directory();
     let mut consumer = Server::open(imported.path()).unwrap();
     let mut first_context = None;
+    let mut recorded_obligations = BTreeSet::new();
     let mut original_input = Value::Null;
     for (version, darwin_result) in [("1", 81), ("2", 91), ("3", -1)] {
         let darwin_body = format!("{{ return {darwin_result}i32; }}");
@@ -278,12 +311,16 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             let loaded = consumer.call("import_package", json!({"path": published["package_path"]})).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
             let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
+            let caller_revision = serde_json::from_value(caller.clone()).unwrap();
             if version == "2" {
-                let attempt = consumer.verify_portable_fixture(&serde_json::from_value(caller).unwrap()).unwrap();
+                let attempt = consumer.verify_portable_fixture(&caller_revision).unwrap();
                 assert_eq!(attempt.caller_input, original_input);
                 assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
                 assert_eq!(attempt.caller_report["reused_checks"], 1, "{}", attempt.caller_report);
-                assert_ne!(Some(attempt.admission.unwrap().context_hash), first_context);
+                assert_ne!(Some(attempt.admission.as_ref().unwrap().context_hash.clone()), first_context);
+                let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
+                let verification = verification_runs::record_portable(&consumer, &mut program, attempt).unwrap();
+                assert_portable_runs(&program, &verification, &recorded_obligations);
                 continue;
             }
             // Both production dispatches still use verify_revision and refuse
@@ -293,21 +330,31 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
                 assert_eq!(refusal.code, "UnsupportedProfile", "{refusal}");
                 assert!(refusal.message.contains("same implementation on every supported target"), "{refusal}");
             }
-            let attempt = consumer.verify_portable_fixture(&serde_json::from_value(caller.clone()).unwrap()).unwrap();
+            let attempt = consumer.verify_portable_fixture(&caller_revision).unwrap();
             assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
             assert!(attempt.caller_report.get("reused_obligations").is_none());
             assert!(!attempt.caller_input.is_null());
-            original_input = attempt.caller_input;
-            let context_hash = attempt.admission.unwrap().context_hash;
-            let repeated = consumer.verify_portable_fixture(&serde_json::from_value(caller.clone()).unwrap()).unwrap();
-            assert_eq!(repeated.admission.unwrap().context_hash, context_hash);
+            original_input = attempt.caller_input.clone();
+            let context_hash = attempt.admission.as_ref().unwrap().context_hash.clone();
+            let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
+            let verification = verification_runs::record_portable(&consumer, &mut program, attempt).unwrap();
+            recorded_obligations = assert_portable_runs(&program, &verification, &BTreeSet::new());
+            let repeated = consumer.verify_portable_fixture(&caller_revision).unwrap();
+            assert_eq!(repeated.admission.as_ref().unwrap().context_hash, context_hash);
             first_context = Some(context_hash);
             let caller = author_qualified_fixture(&mut consumer, version, "result == 37");
-            let literal = consumer.verify_portable_fixture(&serde_json::from_value(caller).unwrap()).unwrap();
+            let caller_revision = serde_json::from_value(caller).unwrap();
+            let literal = consumer.verify_portable_fixture(&caller_revision).unwrap();
             assert!(matches!(literal.caller_report["status"].as_str(), Some("REJECTED" | "UNKNOWN")),
                     "{}", literal.caller_report);
-            let refusal = literal.admission.unwrap_err();
+            let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
+            let before = program.tables.clone();
+            let stale = verification_runs::record_portable(&consumer, &mut program, repeated).unwrap_err();
+            assert_eq!(stale.message, "portable caller revision changed before proof recording");
+            assert_eq!(program.tables, before);
+            let refusal = verification_runs::record_portable(&consumer, &mut program, literal).unwrap_err();
             assert_eq!(refusal.message, "conditional portable caller did not verify");
+            assert_eq!(program.tables, before);
         } else {
             // Preserve the authored candidate before commit records its failed proof.
             let program = author.workspace(workspace_id).unwrap().program.clone();
@@ -319,13 +366,36 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             let loaded = consumer.import_snapshot(program, snapshot).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
             let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
-            let attempt = consumer.verify_portable_fixture(&serde_json::from_value(caller).unwrap()).unwrap();
+            let caller_revision = serde_json::from_value(caller).unwrap();
+            let attempt = consumer.verify_portable_fixture(&caller_revision).unwrap();
             assert_eq!(attempt.caller_input, original_input);
             assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
             assert_eq!(attempt.caller_report["reused_checks"], 1, "{}", attempt.caller_report);
-            let failure = attempt.admission.unwrap_err();
+            let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
+            let before = program.tables.clone();
+            let failure = verification_runs::record_portable(&consumer, &mut program, attempt).unwrap_err();
+            assert_eq!(program.tables, before);
             assert_eq!(failure.code, "VerificationFailed");
             assert!(failure.message.contains(darwin), "{failure}");
         }
     }
+}
+
+fn assert_portable_runs(
+    program: &super::Program, verification: &Value, previous_obligations: &BTreeSet<String>,
+) -> BTreeSet<String> {
+    let ids = verification["run_ids"].as_array().unwrap();
+    assert_eq!(ids.len(), 2);
+    let mut kinds = BTreeSet::new();
+    let mut obligations = BTreeSet::new();
+    for id in ids {
+        let run = &program.tables["verification_runs"][id.as_str().unwrap()];
+        assert_eq!(run["status"], "VERIFIED");
+        let obligation = run["obligation_hash"].as_str().unwrap();
+        obligations.insert(obligation.to_owned());
+        kinds.insert(program.tables["verification_obligations"][obligation]["kind"].as_str().unwrap());
+    }
+    assert_eq!(kinds, BTreeSet::from(["body_conformance", "public_refinement"]));
+    assert!(obligations.is_disjoint(previous_obligations));
+    obligations
 }
