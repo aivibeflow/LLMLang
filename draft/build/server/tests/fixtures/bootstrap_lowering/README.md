@@ -287,16 +287,16 @@ to supported typed records before it renders either function.
 
 | Frame | Admitted operations in this stdin compiler |
 | --- | --- |
-| LSX | `p c + - * < b r` with zero, one or two I32 parameters |
-| LSL | LSX plus `t i q = m n s w x e` |
+| LS1 | `p c + - *` with zero, one or two I32 parameters |
+| LSX | LS1 plus `t i q < = b r` |
+| LSL | LSX plus `m n s w x e` |
 | LSB | LSL plus `a u j k R W` |
 | LSW | LSB plus `A l d` |
-| LSR | LSX plus `t i q = G` with a borrowed byte slice and an I32 offset |
+| LSR | LSX plus `G` with a borrowed byte slice and an I32 offset |
 | LSC | An LSW helper and caller. The caller can also use `C` with 0–2 I32 operands. |
 
 The v24 validator checks operands, scope, extent, and final I32 type.
-The stdin compiler refuses LS1 and any operation outside the selected
-row. LSC owns its arrays separately in each function and passes only
+The stdin compiler refuses operations outside the selected row. LSC owns its arrays separately in each function and passes only
 I32 arguments across the call.
 
 The same scalar renderer emits checked addition, subtraction and
@@ -321,12 +321,18 @@ during translation. The command checks the final size before writing
 any bytes. It returns 0 on success, 1 on refused input, or 2 on stream
 I/O failure.
 
-The differential builds the hosted compiler through MCP, feeds binary
-frames to stdin, then compiles its C11 output and compares
+The differential builds the hosted compiler through MCP and sends
+each direct frame profile to the same stdin entry. It derives the
+opcode groups from the pinned v24 validator row and verifies that
+each opcode admitted by each profile appears in a frame whose
+generated C11 was compiled and executed. It compares
 raw status, stdout and stderr with the existing Rust projector and
 checked arithmetic expectations. Full C11 output is identical at O0
-and O3. The comparison covers a reversed two-argument call, genuine
-`-1`, helper and caller overflow, and input refusal with empty output.
+and O3. LS1 exercises checked arithmetic without guard operations.
+LSX covers both outcomes of a guard, I32 and Bool copies,
+equality, and a closed slot that cannot be read later. The comparison
+also covers a reversed two-argument call, genuine `-1`, helper and
+caller overflow, and input refusal with empty output.
 The existing authored countdown frame exercises zero, one and multiple
 iterations and checked accumulation. Separate cases cover a Bool
 assignment observed after the backedge and an exit that skips an
@@ -357,8 +363,10 @@ input size, and negative and large offsets. Additional LSR frames verify
 `INT32_MIN` and `INT32_MAX` as successful fallback values. The storage
 call test reverses the I32 arguments and reads the caller's array again
 after the callee has written to its own array.
-This route covers a binary frame to a C11 executable. Package-directory
-admission, general opcode emission, and compiler self-build remain open.
+This route covers direct binary frames through to a C11 executable
+for the profiles above. The hosted fixture is built by the native
+Rust backend. Reading a package directory, authenticating its source
+closure, and rebuilding the compiler in C11 are separate milestones.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_c11_stdin_e2e.py \
