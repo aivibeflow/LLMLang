@@ -56,9 +56,11 @@ spans from the original SPG body need a separate handoff for diagnostics.
 The result begins with `LO1` and one arity byte. Each record contains the
 operation, result type, failure kind, and four operand bytes. Result type
 0 denotes an operation with no value, 1 denotes I32, 2 denotes Bool, and
-3 denotes a borrowed byte slice. The `G` record names the slice, signed
+3 denotes a borrowed byte slice, 4 denotes U8, and 5 denotes a fixed
+byte array. The `G` record names the slice, signed
 offset, and I32 fallback. Failure kind 1 means signed I32 overflow.
 The local-call record `C` uses failure kind 2 for a false callee result.
+Kinds 3 and 4 represent bounds and byte conversion failures.
 Kind 0 has no explicit failure edge. Operand bytes retain the source
 frame's record indices and constant bit order. A forward
 guard falls through to its saved successor when false. A taken guard
@@ -237,8 +239,8 @@ immediates and conversions `u`, `j`, and `k`, and byte reads and
 writes `R` and `W`. It extends the same visible-slot and operand
 checks used by LS1/LSX/LSL. A shared third-slot check resolves the I32
 advance amount or U8 store value before committing validator state.
-Wide capacities must be in 1 through 1,285. The small declaration
-retains the source validator's admission of zero capacity.
+Wide capacities must be in 1 through 1,285. A zero operand in the
+small declaration encodes a one-byte array.
 
 Tests compare both storage profiles with the full Rust projection on
 bounded byte mutations and curated input. They distinguish invalid
@@ -277,16 +279,20 @@ arity, forward reference, and padding as well as admitted frames.
 The MCP-built `bootstrap-c11-O0` and `bootstrap-c11-O3` commands read a
 single binary frame through the pinned stdlib input API. The fixture
 uses the exact v24 validator implementation and contract and its
-four pinned helpers. The compiler accepts LSX or the existing LSC
-envelope, a two-byte big-endian helper length followed by an LSW helper
+four pinned helpers. The compiler accepts standalone LSX, LSL, LSB
+and LSW frames and the existing LSC envelope, a two-byte big-endian helper length followed by an LSW helper
 and an LSW caller. It validates the helper with no callee and validates
 the caller against the helper's actual arity. Both bodies must lower
 to supported typed records before it renders either function.
 
 The same scalar renderer emits checked addition, subtraction and
 multiplication, forward guards, and direct calls to the one helper
-in the module. Argument indices preserve the frame's order. The
-caller uses the helper's `bool` result before reading the written I32.
+in the module. The LSL path adds typed I32 and Bool mutable slots,
+assignment, and bounded frame validation of loop targets. C11
+declarations, assignments, and `while`/`break` preserve slot
+lifetime and transfer order. A taken break bypasses operations
+in the rest of the loop body. Argument indices preserve the frame's
+order. The caller uses the helper's `bool` result before reading the written I32.
 Returning `-1` is independent of arithmetic failure. The translation
 includes a small C11 `main` accepting one decimal argument per frame
 parameter. The compiler supports a 1,284-byte input limit. The bounded
@@ -301,6 +307,29 @@ raw status, stdout and stderr with the existing Rust projector and
 checked arithmetic expectations. Full C11 output is identical at O0
 and O3. The comparison covers a reversed two-argument call, genuine
 `-1`, helper and caller overflow, and input refusal with empty output.
+The existing authored countdown frame exercises zero, one and multiple
+iterations and checked accumulation. Separate cases cover a Bool
+assignment observed after the backedge and an exit that skips an
+otherwise overflowing instruction. Invalid assignment, loop exit
+and backedge targets, and reads from a closed loop refuse before
+writing C11.
+The LSB and LSW paths use the same validator and typed renderer.
+`a` and `A` declare independent fixed arrays initialized to zero.
+`R` copies a byte to a U8 slot and `W` writes one byte after
+checking the signed index. `u`, `j`, and `k` cover byte constants,
+checked narrowing, and widening. LSW adds `l` for array length and
+`d` for a checked cursor advance. Cursor advance allows the one-past
+position. A read or write at that position refuses before indexing.
+The C11 path computes the sum in I64 before checking capacity and
+narrowing. The LSC helper and caller retain their existing emission
+subset.
+
+The storage comparison runs the existing 1,285-byte fill loop, separate
+read and write bounds cases, cursor and narrowing failures, and an
+overwrite that leaves a previously loaded byte and a second array
+unchanged. Runtime bounds failures return status 1 from the generated
+program. Invalid capacities and operand types return status 1 from the
+compiler with empty stdout.
 This route covers a binary frame to a C11 executable. Package-directory
 admission, general opcode emission, and compiler self-build remain open.
 
