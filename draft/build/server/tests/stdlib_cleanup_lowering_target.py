@@ -4,6 +4,7 @@ Check the selected disposal and release in generated code, including
 the direct-acquisition form and its ordinary imported-package caller.
 """
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -13,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 from associated_operations_target import version
 from libc_fixtures import export, publish_package
-from mcp_e2e import DRAFT, apply_request, local, scope
+from mcp_e2e import DRAFT, apply_request, local, scope, server, shutdown_suite_daemons
 from run_timing import step
 
 
@@ -110,21 +111,11 @@ def check_stdio_cleanup_lowering(client, stdlib_version, syscalls_version):
     check_lowered_cleanup(captured_source.read_text(), mir.read_text(), record["structImplHash"], dispose, close)
 
 
-def check_direct_cleanup_lowering(client, stdlib_version, syscalls_version):
-    stdlib = DRAFT / "packages" / "stdlib"
-    metadata = json.loads((stdlib / "package.json").read_text())
-    assert metadata["selection"]["version"] == stdlib_version
-    structures = json.loads((stdlib / "structures.json").read_text())
-    record, = (row["structImplHash"] for row in structures
-               if row["canonicalDeclaration"]["name"] == "stdlib.File")
-    syscalls = DRAFT / "packages" / "syscalls"
-    acquire = linux_provider(syscalls, syscalls_version, "syscalls.fcntl")
-    close = linux_provider(syscalls, syscalls_version, "syscalls.close")
-    dispose = linux_provider(stdlib, stdlib_version, "stdlib.File.dispose")
-    workspace = client.call("open_workspace", {"snapshot_id": metadata["snapshot_id"]})
+def publish_direct_cleanup_provider(client, original):
+    workspace = client.call("open_workspace", {"snapshot_id": original["snapshot_id"]})
     edited = client.call("apply_change_set", apply_request(
         workspace["workspace_id"], workspace["revision"], "direct-cleanup-exit", [
-            version(f"{stdlib_version}-direct-cleanup-test", stdlib_version),
+            version(f"{original['version']}-direct-cleanup-test", original["version"]),
             {"op": "put_contract", "id": "plain", "rules": []},
             {"op": "put_function", "id": "probe", "signature": "safe () -> I32",
              "arch": "x86_64", "os": "linux", "provided_contract": local("plain"),
@@ -143,7 +134,23 @@ def check_direct_cleanup_lowering(client, stdlib_version, syscalls_version):
              "expected_implementation": None, "arch": "x86_64", "os": "linux"},
         ],
     ))
-    snapshot = client.call("commit_workspace", scope(edited))
+    return client.call("commit_workspace", scope(edited)), edited["identities"]["probe"]
+
+
+def check_direct_cleanup_lowering(client, stdlib_version, syscalls_version):
+    stdlib = DRAFT / "packages" / "stdlib"
+    metadata = json.loads((stdlib / "package.json").read_text())
+    assert metadata["selection"]["version"] == stdlib_version
+    structures = json.loads((stdlib / "structures.json").read_text())
+    record, = (row["structImplHash"] for row in structures
+               if row["canonicalDeclaration"]["name"] == "stdlib.File")
+    syscalls = DRAFT / "packages" / "syscalls"
+    acquire = linux_provider(syscalls, syscalls_version, "syscalls.fcntl")
+    close = linux_provider(syscalls, syscalls_version, "syscalls.close")
+    dispose = linux_provider(stdlib, stdlib_version, "stdlib.File.dispose")
+    snapshot, probe = publish_direct_cleanup_provider(client, {
+        "snapshot_id": metadata["snapshot_id"], "version": stdlib_version,
+    })
     restored = client.call("import_package", {"path": snapshot["package_path"]})
     assert restored["snapshot_id"] == snapshot["snapshot_id"], restored
     assert linux_provider(Path(snapshot["package_path"]), restored["version"], "stdlib.File.dispose") == dispose
@@ -178,7 +185,6 @@ def check_direct_cleanup_lowering(client, stdlib_version, syscalls_version):
         assert (result.returncode, result.stdout, result.stderr) == (status, b"", b""), result
 
     source = captured.read_text()
-    probe = edited["identities"]["probe"]
     compact = "".join(source.split())
     success_and_failure = ("Ok(file)=>{let__llmlang_exit_result=37i32;"
                            "::core::mem::drop(file);return__llmlang_exit_result;},Err(_)=>return36i32,")
@@ -198,3 +204,84 @@ def check_direct_cleanup_lowering(client, stdlib_version, syscalls_version):
     assert lowered_probe.count(f"std::mem::drop::<Record_{record}>(") == 1, lowered_probe
     assert "drop(_" not in lowered_probe, lowered_probe
     check_release_lowering(source, compiled, record, dispose, close)
+
+
+def check_cleanup_proof_publication(executable, root):
+    """Locate the cleanup obligation before a proof-bearing caller can be built."""
+    packages = DRAFT / "packages"
+    with server(executable, root / "provider") as author:
+        dependencies = {
+            name: author.call("import_package", {"path": str(packages / name)})["snapshot_id"]
+            for name in ("builtin", "syscalls")
+        }
+        stdlib = author.call("import_package", {"path": str(packages / "stdlib")})
+        provider, probe = publish_direct_cleanup_provider(author, stdlib)
+
+    provider_path = Path(provider["package_path"])
+    assert linux_provider(provider_path, provider["version"], "stdlib.cleanup_edge_probe") == probe
+    records = json.loads((provider_path / "structures.json").read_text())
+    record, = (row["structImplHash"] for row in records
+               if row["canonicalDeclaration"]["name"] == "stdlib.File")
+
+    with server(executable, root / "consumer") as consumer:
+        for name, snapshot in dependencies.items():
+            loaded = consumer.call("import_package", {"path": str(packages / name)})
+            assert loaded["snapshot_id"] == snapshot, loaded
+        imported = consumer.call("import_package", {"path": str(provider_path)})
+        assert imported["snapshot_id"] == provider["snapshot_id"], imported
+
+        for label, rules in (
+            ("plain", []),
+            ("requires_cleanup", [{"kind": "ensures", "predicate": "result >= 0"}]),
+        ):
+            workspace = consumer.call("create_package", {
+                "name": "cleanup_proof_consumer", "language_version": "2.5.8.1.1",
+            })
+            entry = export("main", "() -> ExitStatus", "{ stdlib::cleanup_edge_probe() }")
+            edited = consumer.call("apply_change_set", apply_request(
+                workspace["workspace_id"], workspace["revision"], label, [
+                    version(label),
+                    {"op": "pin_dependency", "name": "stdlib", "version": imported["version"],
+                     "expected_version": None},
+                    {"op": "put_contract", "id": "plain", "rules": rules},
+                    *entry,
+                    {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+                ],
+            ))
+            verification = consumer.call("verify_workspace", scope(edited))["report"]
+            if not rules:
+                assert verification["ok"], verification
+                committed = consumer.call("commit_workspace", scope(edited))
+                built = consumer.call("build_package", {
+                    "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
+                })
+                assert built["snapshot_id"] == committed["snapshot_id"], built
+                continue
+
+            # Ordinary publication uses target-independent verification. The
+            # native filter has no emitted proof at this stage, and the build
+            # API accepts only committed snapshots. This is an authoring refusal.
+            unsupported = {
+                "kind": "structure_cleanup",
+                "implementation_hash": probe,
+                "struct_impl_hash": record,
+                "reason": "the verifier cannot model implicit structure cleanup",
+            }
+            report = verification["report"]
+            assert not verification["ok"] and report["status"] == "UNSUPPORTED", verification
+            assert unsupported in report["unsupported"], report["unsupported"]
+            refused = consumer.call("commit_workspace", scope(edited), succeeds=False)
+            assert refused["code"] == "VerificationFailed", refused["message"]
+            assert unsupported in refused["verification"]["report"]["report"]["unsupported"], refused["message"]
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Check the stdlib cleanup proof publication boundary")
+    parser.add_argument("server", type=Path)
+    args = parser.parse_args()
+    with TemporaryDirectory(prefix="stdlib-cleanup-proof-") as directory:
+        try:
+            check_cleanup_proof_publication(args.server.resolve(), Path(directory))
+        finally:
+            shutdown_suite_daemons()
+    print("Scoped cleanup authoring boundary passed")
