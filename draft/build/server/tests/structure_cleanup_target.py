@@ -9,6 +9,98 @@ from mcp_e2e import apply_request, local, scope, server
 import run_timing
 
 
+def check_single_owner_cleanup_obligation(client):
+    # Model an owner and attempted releases after lowering scope exits.
+    # The close outcome is an input. Kernel effects and native Drop are outside this proof.
+    model = """{
+        if acquired == 0i64 { return FINISH(0i64, 0i64); }
+        let live = 1i64;
+        if explicit == 1i64 {
+            let consumed = 0i64;
+            let attempted = 1i64;
+            if close_failed == 1i64 { return FINISH(consumed, attempted); }
+            return CLEANUP(consumed, attempted);
+        }
+        return CLEANUP(live, 0i64);
+    }"""
+    cases = [
+        ("valid", model, None),
+        ("retained-on-error",
+         model.replace("FINISH(consumed, attempted)", "FINISH(live, attempted)"),
+         ("callee-precondition", 1)),
+        ("double-release", model.replace("CLEANUP(consumed, attempted)", "CLEANUP(live, attempted)"),
+         ("body-postcondition", 0)),
+    ]
+    for label, body, expected_failure in cases:
+        workspace = client.call("create_package", {
+            "name": "single_owner_cleanup", "language_version": "2.5.8.1.1",
+        })
+        workspace_id = workspace["workspace_id"]
+        first = client.call("apply_change_set", apply_request(workspace_id, 0, label, [
+            version(label),
+            {"op": "put_contract", "id": "empty", "rules": [
+                {"kind": "requires", "predicate": "live == 0"},
+                {"kind": "ensures", "predicate": "result == releases"},
+            ]},
+            function("finish", "(live: I64, releases: I64) -> I64", "{ return releases; }", local("empty")),
+            *publish_as("finish", contract=local("empty")),
+        ]))
+        finish = first["identities"]["finish"]
+        empty = first["identities"]["empty"]
+        finish_call = f'call("{finish}", "{empty}", '
+        cleanup = client.call("apply_change_set", apply_request(workspace_id, first["revision"],
+                                                                f"{label}-cleanup", [
+            {"op": "put_contract", "id": "cleanup_contract", "rules": [
+                {"kind": "requires", "predicate": "0 <= live <= 1"},
+                {"kind": "requires", "predicate": "0 <= releases <= 1"},
+                {"kind": "ensures", "predicate": "result == live + releases"},
+            ]},
+            function("cleanup", "(live: I64, releases: I64) -> I64", """{
+                if live == 1i64 { return FINISH(0i64, releases + 1i64); }
+                return FINISH(live, releases);
+            }""".replace("FINISH(", finish_call), local("cleanup_contract")),
+            *publish_as("cleanup", contract=local("cleanup_contract")),
+        ]))
+        cleanup_impl = cleanup["identities"]["cleanup"]
+        cleanup_contract = cleanup["identities"]["cleanup_contract"]
+        body = body.replace("FINISH(", finish_call).replace(
+            "CLEANUP(", f'call("{cleanup_impl}", "{cleanup_contract}", ')
+        updated = client.call("apply_change_set", apply_request(workspace_id, cleanup["revision"],
+                                                                f"{label}-paths", [
+            {"op": "put_contract", "id": "release_once", "rules": [
+                *({"kind": "requires", "predicate": f"0 <= {name} <= 1"}
+                  for name in ("acquired", "explicit", "close_failed")),
+                {"kind": "ensures", "predicate": "result == acquired"},
+            ]},
+            function("release_paths", "(acquired: I64, explicit: I64, close_failed: I64) -> I64",
+                     body, local("release_once")),
+            *publish_as("release_paths", contract=local("release_once")),
+        ]))
+        if expected_failure is None:
+            verified = client.call("verify_workspace", scope(updated))
+            assert verified["report"]["ok"] and not verified["failures"], verified
+            calls = verified["report"]["report"]["calls"]
+            release_paths = updated["identities"]["release_paths"]
+            for caller, callee, contract in (
+                (release_paths, finish, empty),
+                (release_paths, cleanup_impl, cleanup_contract),
+                (cleanup_impl, finish, empty),
+            ):
+                assert {"caller_impl_hash": caller, "callee_impl_hash": callee,
+                        "required_contract_hash": contract} in calls, verified
+        else:
+            commit = client.call("commit_workspace", scope(updated), succeeds=False)
+            assert commit["code"] == "VerificationFailed", commit
+            failures = commit["verification"]["failures"]
+            kind, close_failed = expected_failure
+            assert any(failure["kind"] == kind
+                       and failure["evidence"]["status"] == "confirmed-source"
+                       and failure["evidence"]["arguments"]["acquired"] == 1
+                       and failure["evidence"]["arguments"]["explicit"] == 1
+                       and failure["evidence"]["arguments"]["close_failed"] == close_failed
+                       for failure in failures), commit
+
+
 def check_structure_cleanup(executable, root):
     archive = make_archive(root, "cleanup_observer", """
 #include <unistd.h>
@@ -33,6 +125,7 @@ int release_attempts(int unused) { (void)unused; return attempts; }
     }
     # The author and import blocks share the suite catalog.
     with server(executable, root) as client:
+        run_timing.scenario(check_single_owner_cleanup_obligation, client)
         workspace = client.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
         workspace_id = workspace["workspace_id"]
         denied = client.call("apply_change_set", apply_request(workspace_id, 0, "copyable", [

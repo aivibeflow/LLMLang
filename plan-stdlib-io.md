@@ -17,3 +17,12 @@ profile and verification boundary. Version 0.9.1 stores its public enums and
 immutable literals through the package constants table. The archived
 compatibility representation remains recoverable from Git history. Formal
 proof of arbitrary resource transitions and implicit cleanup remains open.
+
+The [single-owner cleanup obligation](draft/build/server/tests/structure_cleanup_target.py)
+checks explicit scalar transitions for one abstract owner. Every exit
+requires an empty owner. The model permits one release attempt after
+successful acquisition and zero after failed acquisition, regardless
+of the explicit close result. The verifier rejects retained ownership
+on a failed-close return and double release on a successful-close
+path. The native scope-exit lowering still needs to establish the
+same transitions for a real owner. Syscall effects remain trusted.

@@ -2825,6 +2825,19 @@ mod __llmlang_local_tasks {
             }
         }
 
+        fn checked_pinned_lane(quantum_cpu_ns: Option<std::num::NonZeroU64>) -> HeavyLane {
+            HeavyLane {
+                limit: std::num::NonZeroUsize::MIN,
+                quantum_cpu_ns,
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+                drain_on_clock_failure: true,
+                #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
+                policy: None,
+            }
+        }
+
         unsafe fn run_checked_pair_with_clock<'a>(
             quantum_cpu_ns: Option<std::num::NonZeroU64>,
             select_clock: impl FnOnce() -> Option<CpuClock>,
@@ -2839,16 +2852,7 @@ mod __llmlang_local_tasks {
             clock()?;
             let fiber = Fiber::new(first).ok()?;
             let mut state = State::new(0);
-            state.heavy_lane = Some(HeavyLane {
-                limit: std::num::NonZeroUsize::MIN,
-                quantum_cpu_ns,
-                live: 0,
-                charged_cpu_ns: 0,
-                clock_failed: false,
-                drain_on_clock_failure: true,
-                #[cfg(any(llmlang_heavy_policy_probe, llmlang_pinned_heavy_policy))]
-                policy: None,
-            });
+            state.heavy_lane = Some(checked_pinned_lane(quantum_cpu_ns));
             configure_lane(state.heavy_lane.as_mut().unwrap());
             state.admit_task(true);
             state.admit();
@@ -2866,6 +2870,121 @@ mod __llmlang_local_tasks {
             // The fixed, already admitted pair has drained on the same worker.
             // With an invalid reading the executor must not report success.
             (!lane.clock_failed).then_some(outcomes)
+        }
+
+        // The probe accepts two native bodies whose checkpoint safety is
+        // established by the test caller. The executor binds both lifetimes to
+        // the same queue before dispatching either one.
+        #[cfg(all(test, llmlang_heavy_policy_probe))]
+        unsafe fn run_checked_two_pinned_with_clock<'a>(
+            quantum: std::num::NonZeroU64,
+            clock: CpuClock,
+            first: (&TaskCancel, impl FnOnce() -> Option<i64> + 'a),
+            second: (&TaskCancel, impl FnOnce() -> Option<i64> + 'a),
+        ) -> Option<TaskPairOutcomeI64> {
+            let _execution = ExecutionGuard::enter()?;
+            clock()?;
+            let (first_control, first_body) = first;
+            let (second_control, second_body) = second;
+            let first = Fiber::new(first_body).ok()?;
+            let second = Fiber::new(second_body).ok()?;
+            let queue = cancellable_pair_on(|| {
+                let mut state = State::new(0);
+                let mut lane = checked_pinned_lane(Some(quantum));
+                lane.policy = Some(checked_pinned_policy(crate::heavy_policy::Policy::Uniform(quantum)));
+                state.heavy_lane = Some(lane);
+                state.admit_task(true);
+                state.admit_task(true);
+                Queue::with_cpu_clock(state, Some(clock))
+            }, first_control, second_control)?;
+            let [first, second] = drive_pinned_on(
+                Arc::clone(&queue), Worker::Source,
+                [Some(Computation::Fiber(Box::pin(first))), Some(Computation::Fiber(Box::pin(second)))],
+                [task_completion(first_control), task_completion(second_control)], |_| {},
+            );
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!((state.outstanding, lane.live), (0, 0));
+            (!lane.clock_failed).then_some(TaskPairOutcomeI64 { first, second })
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn checked_two_pinned_admission_preserves_ownership_through_cancelled_resume() {
+            thread_local! {
+                static NOW: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                Some(NOW.get())
+            }
+
+            let first = task_cancel_new();
+            let second = task_cancel_new();
+            let owner = std::thread::current().id();
+            let result = unsafe {
+                run_checked_two_pinned_with_clock(10.try_into().unwrap(), clock, (&first, || {
+                    let ticket = task_completion(&first).unwrap();
+                    let saved = std::hint::black_box(17);
+                    NOW.set(11);
+                    assert!(checked_cpu_checkpoint());
+                    assert_eq!(ticket.matches_current_task(), Some(true));
+                    assert_eq!(std::thread::current().id(), owner);
+                    assert_eq!(std::hint::black_box(saved), 17);
+                    assert!(task_fiber_cancel_current());
+                    NOW.set(NOW.get() + 3);
+                    None
+                }), (&second, || {
+                    let current = task_completion(&second).unwrap();
+                    let parked = task_completion(&first).unwrap();
+                    assert!(Arc::ptr_eq(&current.queue, &parked.queue));
+                    assert_eq!(current.matches_current_task(), Some(true));
+                    assert_eq!(parked.matches_current_task(), Some(false));
+                    assert_eq!(std::thread::current().id(), owner);
+                    {
+                        let state = current.queue.state.lock().unwrap();
+                        let lane = state.heavy_lane.as_ref().unwrap();
+                        assert_eq!((lane.live, lane.charged_cpu_ns), (1, 11));
+                        assert!(state.slots[parked.task].permit.is_none());
+                        assert!(state.slots[current.task].permit.is_some());
+                    }
+                    assert!(task_cancel(&first));
+                    NOW.set(NOW.get() + 5);
+                    Some(23)
+                }))
+            };
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(23) }));
+            let first = task_completion(&first).unwrap();
+            let state = first.queue.state.lock().unwrap();
+            assert_eq!(state.slots[first.task].generation, 2);
+            assert_eq!(state.heavy_lane.as_ref().unwrap().charged_cpu_ns, 19);
+            assert!(state.slots.iter().all(|slot| {
+                slot.worker == Worker::Source && slot.execution == Execution::Terminal && slot.permit.is_none()
+            }));
+        }
+
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn checked_two_pinned_admission_rejects_invalid_controls_without_attaching_a_task() {
+            let quantum = 10.try_into().unwrap();
+            let fresh = task_cancel_new();
+            let unavailable = task_cancel_new();
+            let bound = task_cancel_new();
+            let other = task_cancel_new();
+            let bound_queue = cancellable_pair(&bound, &other).unwrap();
+            let never_run = || panic!("invalid pair must not enter a pinned body");
+
+            assert!(unsafe {
+                run_checked_two_pinned_with_clock(quantum, || Some(0), (&fresh, never_run), (&fresh, never_run))
+            }.is_none());
+            assert!(unsafe {
+                run_checked_two_pinned_with_clock(quantum, || Some(0), (&fresh, never_run), (&bound, never_run))
+            }.is_none());
+            assert!(unsafe {
+                run_checked_two_pinned_with_clock(quantum, || None, (&fresh, never_run), (&unavailable, never_run))
+            }.is_none());
+            assert!(task_completion(&fresh).is_none());
+            assert!(task_completion(&unavailable).is_none());
+            assert!(Arc::ptr_eq(&task_completion(&bound).unwrap().queue, &bound_queue));
         }
 
         pub fn task_run_fiber_pair_i64<'a>(
