@@ -1,4 +1,5 @@
 [
 {"interfaceHash":"3e9963ce1da8c35f04ae3c6b7d9f71b9c4f883fe0340ecdfcc74eff8bfc8406e","name":"bootstrap_lowering.emit_c11","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"4e69225a37b06201cb01dbd6a954d461496816040274173e5be2790654295113","name":"bootstrap_lowering.lower_lsr","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
 {"interfaceHash":"be32b11081da63f906c5958ca2636b308d1c4a2052c6d1e653bb211376f463de","name":"bootstrap_lowering.lower_lsx","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"}
 ]
