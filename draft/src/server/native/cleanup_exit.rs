@@ -188,7 +188,7 @@ fn lower_checked_exit(
         format!("{}.cleanup_witness", fact.owner_package), fact.caller.clone(),
     )]);
     let output = native::lower(&fact.owner_package, package, &exports, bindings, owners,
-        fact.target, None)?;
+        fact.target, None, None)?;
     let Some(emitted_release) = output.calls.get(&fact.disposal.callee_impl_hash)
         .filter(|calls| calls.len() == 1)
         .and_then(|calls| calls.first())
