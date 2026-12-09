@@ -388,6 +388,20 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     })).count();
     assert_eq!(ran, 2);
 
+    let reopened = fixture.server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+    let revised = fixture.server.call("apply_change_set", json!({
+        "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        "idempotency_key": "cleanup-provider-version-control",
+        "operations": [{
+            "op": "set_version", "version": format!("{}-reissued", published["version"].as_str().unwrap()),
+            "expected_version": published["version"],
+        }],
+    })).unwrap();
+    let reissued = fixture.server.call("commit_workspace", json!({
+        "workspace_id": revised["workspace_id"], "expected_revision": revised["revision"],
+    })).unwrap();
+    assert_ne!(reissued["snapshot_id"], published["snapshot_id"]);
+
     let mut wrong = test_package_with_returns(37, -1, Some("result >= 0"), None, Some("cleanup-invalid"));
     let report = wrong.server.call("verify_workspace", wrong.revision.clone()).unwrap();
     assert_eq!(report["report"]["ok"], false, "{report}");
@@ -405,6 +419,9 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     let imported = consumer.import(Path::new(published["package_path"].as_str().unwrap())).unwrap();
     assert_eq!(imported["snapshot_id"], snapshot);
     assert_eq!(imported["verification_status"], "unchecked");
+    let imported_reissue = consumer.import(Path::new(reissued["package_path"].as_str().unwrap())).unwrap();
+    assert_eq!(imported_reissue["snapshot_id"], reissued["snapshot_id"]);
+    assert_eq!(imported_reissue["verification_status"], "unchecked");
     let plain_imported = consumer.import(Path::new(published_plain["package_path"].as_str().unwrap())).unwrap();
     assert_eq!(plain_imported["verification_status"], "unchecked");
 
@@ -424,6 +441,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     assert_eq!(missing.code, "MissingImplementation", "{missing}");
 
     let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    let mut original_proof = None;
     for (name, provider, linux, rules, required_failure) in [
         ("linux_plain_cleanup_user", &plain_imported, true, json!([]), None),
         ("linux_strong_cleanup_user", &plain_imported, true,
@@ -431,6 +449,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
         ("portable_strong_cleanup_user", &plain_imported, false,
             json!([{"kind": "ensures", "predicate": "result >= 0"}]), Some("body_conformance")),
         ("linux_verified_package_user", &imported, true, json!([]), None),
+        ("linux_reissued_package_user", &imported_reissue, true, json!([]), None),
         ("linux_verified_package_strong", &imported, true,
             json!([{"kind": "ensures", "predicate": "result >= 0"}]), Some("body_conformance")),
         ("portable_verified_package_user", &imported, false, json!([]), Some("call_refinement")),
@@ -456,14 +475,20 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
         let verified = consumer.call("verify_workspace", revision.clone()).unwrap();
         let report = &verified["report"]["report"];
         assert_eq!(verified["report"]["ok"], required_failure.is_none(), "{verified}");
-        if name == "linux_verified_package_user" {
+        let uses_provider_proof = matches!(name, "linux_verified_package_user" | "linux_reissued_package_user");
+        if uses_provider_proof {
             let checks = report["native_cleanup_checks"].as_array().unwrap();
             let [proof] = checks.as_slice() else { panic!("expected only the call refinement: {checks:?}") };
             assert_eq!(proof["kind"], "call_refinement");
             assert_eq!(proof["caller_impl_hash"], applied["identities"]["probe"]);
             assert_eq!(proof["implementation_hash"], fixture.caller);
             assert_eq!(proof["contract_hash"], fixture.public_contract);
-            assert!(proof["provider_cleanup_proof_hash"].is_string());
+            let proof_hash = proof["provider_cleanup_proof_hash"].as_str().unwrap();
+            if let Some(original) = original_proof.as_deref() {
+                assert_ne!(original, proof_hash, "reissued provider used the same proof context");
+            } else {
+                original_proof = Some(proof_hash.to_owned());
+            }
             assert!(proof.get("cleanup").is_none() && proof.get("returns").is_none());
             let repeated = consumer.call("verify_workspace", revision.clone()).unwrap();
             assert_eq!(repeated["report"]["report"]["native_cleanup_checks"], report["native_cleanup_checks"]);
@@ -477,7 +502,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
             assert_eq!(committed.unwrap_err().code, "VerificationFailed");
         } else {
             let published = committed.unwrap();
-            if name == "linux_verified_package_user" {
+            if uses_provider_proof {
                 let snapshot = published["snapshot_id"].as_str().unwrap();
                 let program = &consumer.state.snapshots[snapshot];
                 let (key, _) = program.tables["verification_obligations"].iter().find(|(_, row)| {
@@ -493,7 +518,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     let mut local = test_package_with_returns(37, 36, Some("result >= 0"), Some("public"), Some("cleanup-local"));
     let package = local.server.validate(&local.program).unwrap();
     let plan = local.server.prepare_backend("verify", &local.program, &package, None).unwrap();
-    let proof = local.server.prove_own_cleanup_provider(&local.program, &package, &plan.unsupported, "test-projection")
+    let proof = local.server.prove_own_cleanup_provider(&local.program, &package, &plan.unsupported, "test-projection", None)
         .unwrap().expect("the local caller does not prevent checking the provider's own proof");
     let caller = local.entry().to_owned();
     let provider = &local.caller;
@@ -543,6 +568,29 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
         .unwrap().unwrap().release_attempts, 1);
     assert_eq!(check_exit(Some(&fact), ExitArm::Failure, Some(&failure_key), &[])
         .unwrap().unwrap().release_attempts, 0);
+
+    let snapshot = crate::snapshot_id(&fixture.program).unwrap();
+    let catalog = Server::native_catalog(&fixture.program).unwrap();
+    let pin = &catalog["stdlib.cleanup_edge_probe"].pin;
+    let key = |snapshot: &str, projection: &str, verifier: &str, pin: &native::InterfacePin, exit: &CleanupExit| {
+        native::provider_cleanup::imported_native_proof_key(snapshot, projection, verifier, pin, exit).unwrap()
+    };
+    let unchanged = key(&snapshot, "dependency-projection", "verifier", pin, &fact);
+    assert_eq!(unchanged, key(&snapshot, "dependency-projection", "verifier", pin, &fact));
+    assert_ne!(unchanged, key("other-snapshot", "dependency-projection", "verifier", pin, &fact));
+    assert_ne!(unchanged, key(&snapshot, "other-dependencies", "verifier", pin, &fact));
+    assert_ne!(unchanged, key(&snapshot, "dependency-projection", "other-verifier", pin, &fact));
+
+    let mut changed_contract = pin.clone();
+    changed_contract.required_contract_hash.push_str("-changed");
+    assert_ne!(unchanged, key(&snapshot, "dependency-projection", "verifier", &changed_contract, &fact));
+
+    let mut changed_release = fact.clone();
+    changed_release.release.binding.as_mut().unwrap().interface.version_hash.push_str("-changed");
+    assert_ne!(unchanged, key(&snapshot, "dependency-projection", "verifier", pin, &changed_release));
+    let mut changed_owner = fact.clone();
+    changed_owner.owner_binding.push_str("_changed");
+    assert_ne!(unchanged, key(&snapshot, "dependency-projection", "verifier", pin, &changed_owner));
 
     let mut stale_disposal = fact.clone();
     stale_disposal.disposal_provided_contract.push_str("-changed");
