@@ -42,7 +42,6 @@ mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
 mod proof_platform;
-#[cfg(test)]
 mod provider_admission;
 mod proof_receipts;
 mod process_contract;
@@ -199,6 +198,36 @@ struct Workspace {
     program: Program,
     requests: BTreeMap<String, Receipt>,
     reports: BTreeMap<u64, Value>,
+}
+
+struct RevisionVerification {
+    response: Value,
+    portable: Option<provider_admission::PortableAttempt>,
+}
+
+impl RevisionVerification {
+    fn record(self, server: &Server, program: &mut Program) -> Result<Value> {
+        let Self { mut response, portable } = self;
+        if let Some(attempt) = portable {
+            match verification_runs::record_portable(server, program, attempt) {
+                Ok(recorded) => {
+                    response["report"] = recorded["report"].clone();
+                    response["run_ids"] = recorded["run_ids"].clone();
+                }
+                Err(error) => {
+                    let report = &mut response["report"];
+                    report["ok"] = json!(false);
+                    report["message"] = json!(error.message);
+                    report["report"]["conditional_status"] = report["report"]["status"].clone();
+                    report["report"]["status"] = json!("REJECTED");
+                    return Err(error.with_verification(response));
+                }
+            }
+        } else {
+            verification_runs::record(server, program, &mut response)?;
+        }
+        Ok(response)
+    }
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -401,11 +430,11 @@ impl Server {
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
-                let mut result = self.verify_revision(&args)?;
-                cache_stats::journal("verify_workspace", &result["cache_stats"]);
+                let verification = self.verify_revision(&args)?;
+                cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
-                verification_runs::record(self, &mut workspace.program, &mut result)?;
+                let result = verification.record(self, &mut workspace.program)?;
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
@@ -2217,11 +2246,15 @@ impl Server {
         result
     }
 
-    fn verify_revision(&self, args: &RevisionInput) -> Result<Value> {
+    fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
-        let mut report = self.backend("verify", program, &package, None)?;
+        let portable = self.verify_portable_call(program, &package)?;
+        let mut report = match &portable {
+            Some(attempt) => json!({"report": attempt.caller_report}),
+            None => self.backend("verify", program, &package, None)?,
+        };
         let cases = process_contract::cases(program, &package)?;
         if !cases.is_empty() {
             let selected = &cases[0]["implementation_hash"];
@@ -2261,15 +2294,19 @@ impl Server {
                 }
             }
         }
-        let failures = verification_report::failures(&package, &report["report"])?;
+        let failures = if portable.is_none() {
+            verification_report::failures(&package, &report["report"])?
+        } else {
+            Vec::new()
+        };
         let cache_stats = stats.report(&report["report"]);
-        Ok(json!({
+        Ok(RevisionVerification { portable, response: json!({
             "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
             "report": report,
             "failures": failures,
-        }))
+        }) })
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
@@ -2295,12 +2332,12 @@ impl Server {
         run_timing::measure("mcp-stage", "commit_workspace/check provisional identity", || {
             self.check_binding_version(program, &snapshot_id(program)?)
         })?;
-        let mut verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
+        let verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
             self.verify_revision(&args)
         })?;
-        cache_stats::journal("commit_workspace", &verification["cache_stats"]);
-        run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
-            verification_runs::record(self, &mut workspace.program, &mut verification)
+        cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
+        let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
+            verification.record(self, &mut workspace.program)
         })?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];

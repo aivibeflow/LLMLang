@@ -451,17 +451,24 @@ def check_portable_integer_interface_contracts(executable, root):
                 if not result["ok"]:
                     assert committed["code"] == "VerificationFailed", committed["message"]
         variant = f"{package}::variant()"
-        for name, body, goal in (
-            ("portable_variant_bare", f"{{ {variant} }}", "result == 37"),
-            ("portable_variant_conditional", f"{{ if true {{ {variant} }} else {{ 0i32 }} }}", "result == 37"),
-            ("portable_variant_public", f"{{ if true {{ {variant} }} else {{ 0i32 }} }}", "result >= 0"),
+        portable = author_caller("portable_variant_bare_public", f"{{ {variant} }}", "result >= 0")
+        result = client.call("verify_workspace", scope(portable))
+        assert result["report"]["ok"] and len(result["run_ids"]) == 2, result
+        client.call("commit_workspace", scope(portable))
+        for name, body, goal, code, reason in (
+            ("portable_variant_bare", f"{{ {variant} }}", "result == 37",
+             "VerificationFailed", "conditional portable caller did not verify"),
+            ("portable_variant_conditional", f"{{ if true {{ {variant} }} else {{ 0i32 }} }}", "result == 37",
+             "UnsupportedProfile", "same implementation on every supported target"),
+            ("portable_variant_public", f"{{ if true {{ {variant} }} else {{ 0i32 }} }}", "result >= 0",
+             "UnsupportedProfile", "same implementation on every supported target"),
         ):
             edited = author_caller(name, body, goal)
             for method in ("verify_workspace", "commit_workspace"):
                 result = client.client.call_tool(method, scope(edited))
                 refusal = result.get("structuredContent") or json.loads(result["content"][0]["text"])
-                if (not result.get("isError") or refusal.get("code") != "UnsupportedProfile"
-                        or "same implementation on every supported target" not in refusal.get("message", "")):
+                if (not result.get("isError") or refusal.get("code") != code
+                        or reason not in refusal.get("message", "")):
                     mismatches.append((name, method, refusal.get("code"), refusal.get("message")))
         floating = author_caller("target_variant_with_float",
                                  f"{{ if 1.0f64 < 2.0f64 {{ {variant} }} else {{ 37i32 }} }}",
