@@ -143,7 +143,7 @@ pub(super) fn signature(value: &Value) -> Result<(Vec<Pair<'_>>, &str)> {
     Ok((params, result))
 }
 
-fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Result<Value> {
+pub(super) fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Result<Value> {
     let mut declarations = BTreeSet::new();
     let (mut requires, mut ensures) = (Vec::new(), Vec::new());
     let mut errors = BTreeMap::<&str, Vec<&str>>::new();
