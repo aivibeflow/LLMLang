@@ -5,6 +5,7 @@ use crate::{native, native_record};
 use llmlang_spg::structure::Declaration;
 use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
 use llmlang_spg::{Graph, Manifest, Package, EXACT_LAYOUTS_LANGUAGE_VERSION, LINUX_X86_64_C_ABI};
+use proc_macro2::TokenStream;
 use quote::quote;
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, ffi::OsString, fs, process::Command};
@@ -84,8 +85,7 @@ fn bind(
     implementation
 }
 
-#[test]
-fn emits_exact_ordinary_cleanup_order_for_complete_owner() {
+fn run_exact_ordinary_cleanup(scenario: impl FnOnce(&[Ident]) -> TokenStream) {
     let mut package = Package::empty(Manifest {
         language_version: EXACT_LAYOUTS_LANGUAGE_VERSION.into(),
         language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
@@ -98,7 +98,10 @@ fn emits_exact_ordinary_cleanup_order_for_complete_owner() {
     }), &[]);
     let branch = record(&mut package, &abi, json!({
         "name": "example.Branch", "parents": [], "copy_policy": "forbidden", "cleanup": "dispose",
-        "fields": [{"name": "early", "type": {"struct_impl_hash": leaf.layout.declaration_hash()}}],
+        "fields": [
+            {"name": "early", "type": {"struct_impl_hash": leaf.layout.declaration_hash()}},
+            {"name": "tail", "type": "U16"},
+        ],
     }), &[("early", &leaf)]);
     let owner = record(&mut package, &abi, json!({
         "name": "example.Owner", "copy_policy": "forbidden", "cleanup": "dispose",
@@ -147,7 +150,7 @@ fn emits_exact_ordinary_cleanup_order_for_complete_owner() {
         names.push(name);
     }
 
-    let [leaf, branch, owner] = names.as_slice() else { unreachable!() };
+    let scenario = scenario(&names);
     let source = quote! {
         #(#definitions)*
         static TRACE: std::sync::Mutex<Vec<u16>> = std::sync::Mutex::new(Vec::new());
@@ -155,18 +158,7 @@ fn emits_exact_ordinary_cleanup_order_for_complete_owner() {
             TRACE.lock().unwrap().push(tag);
         }
         fn main() {
-            let owner = #owner::__llmlang_new(
-                #leaf::__llmlang_new(1),
-                #branch::__llmlang_new(#leaf::__llmlang_new(2)),
-                #leaf::__llmlang_new(3),
-                #leaf::__llmlang_new(4),
-            );
-            let moved = owner;
-            assert!(TRACE.lock().unwrap().is_empty());
-            drop(moved);
-            // Owner, own fields reversed, then parents reversed. The completed
-            // branch calls its hook before destroying its own leaf.
-            assert_eq!(*TRACE.lock().unwrap(), [9, 4, 3, 8, 2, 1]);
+            #scenario
         }
     };
     let directory = tempfile::tempdir().unwrap();
@@ -182,4 +174,52 @@ fn emits_exact_ordinary_cleanup_order_for_complete_owner() {
         let run = Command::new(&executable).output().unwrap();
         assert!(run.status.success(), "{optimization}: {}", String::from_utf8_lossy(&run.stderr));
     }
+}
+
+#[test]
+fn emits_exact_ordinary_cleanup_order_for_complete_owner() {
+    run_exact_ordinary_cleanup(|names| {
+        let [leaf, branch, owner] = names else { unreachable!() };
+        quote! {
+            let owner = #owner::__llmlang_try_new::<&str>(
+                || Ok(#leaf::__llmlang_new(1)),
+                || Ok(#branch::__llmlang_new(#leaf::__llmlang_new(2), 0)),
+                || Ok(#leaf::__llmlang_new(3)),
+                || Ok(#leaf::__llmlang_new(4)),
+            ).unwrap();
+            let moved = owner;
+            assert!(TRACE.lock().unwrap().is_empty());
+            drop(moved);
+            assert_eq!(*TRACE.lock().unwrap(), [9, 4, 3, 8, 2, 1]);
+        }
+    });
+}
+
+#[test]
+fn emits_exact_ordinary_cleanup_order_for_partial_owner() {
+    run_exact_ordinary_cleanup(|names| {
+        let [leaf, branch, owner] = names else { unreachable!() };
+        quote! {
+            let nested_failure = #owner::__llmlang_try_new(
+                || { remember(10); Ok(#leaf::__llmlang_new(1)) },
+                || #branch::__llmlang_try_new(
+                    || { remember(20); Ok(#leaf::__llmlang_new(2)) },
+                    || { remember(21); Err("parent tail") },
+                ),
+                || panic!("first own field must stay uninitialized"),
+                || panic!("second own field must stay uninitialized"),
+            );
+            assert!(matches!(nested_failure, Err("parent tail")));
+            assert_eq!(std::mem::take(&mut *TRACE.lock().unwrap()), [10, 20, 21, 2, 1]);
+
+            let field_failure = #owner::__llmlang_try_new(
+                || Ok(#leaf::__llmlang_new(1)),
+                || Ok(#branch::__llmlang_new(#leaf::__llmlang_new(2), 0)),
+                || Ok(#leaf::__llmlang_new(3)),
+                || Err("final own field"),
+            );
+            assert!(matches!(field_failure, Err("final own field")));
+            assert_eq!(*TRACE.lock().unwrap(), [3, 8, 2, 1]);
+        }
+    });
 }

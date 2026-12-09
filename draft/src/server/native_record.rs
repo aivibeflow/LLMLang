@@ -873,6 +873,8 @@ pub(super) fn exact_record_definition<'a>(
     let mut accessors = TokenStream::new();
     #[cfg(test)]
     let mut explicit_drops = Vec::new();
+    #[cfg(test)]
+    let mut fallible_members = Vec::new();
     for (index, (field, kind)) in members.enumerate() {
         let member = field_ident(field)?;
         let ty = match kind {
@@ -888,6 +890,10 @@ pub(super) fn exact_record_definition<'a>(
         };
         let arg = format_ident!("value_{index}");
         arguments.push(quote!(#arg: #ty));
+        #[cfg(test)]
+        if ordinary_cleanup.is_some() {
+            fallible_members.push((arg.clone(), ty.clone()));
+        }
         match layout.field_byte_order(field) {
             ByteOrder::Host => {
                 #[cfg(test)]
@@ -949,8 +955,23 @@ pub(super) fn exact_record_definition<'a>(
     #[cfg(test)]
     let definition = if let Some(function) = ordinary_cleanup {
         let reverse_drops = explicit_drops.iter().rev();
+        let parameters = fallible_members.iter().map(|(arg, ty)| {
+            quote!(#arg: impl FnOnce() -> core::result::Result<#ty, InitError>)
+        });
+        let evaluation = fallible_members.iter().map(|(arg, _)| quote!(let #arg = #arg()?;));
+        let values = fallible_members.iter().map(|(arg, _)| arg);
         quote! {
             #definition
+            impl #name {
+                pub(crate) fn __llmlang_try_new<InitError>(
+                    #(#parameters),*
+                ) -> core::result::Result<Self, InitError> {
+                    // Scope-owned locals carry just the completed initialization prefix.
+                    // The first error drops that prefix in reverse without creating Self.
+                    #(#evaluation)*
+                    Ok(Self::__llmlang_new(#(#values),*))
+                }
+            }
             impl core::ops::Drop for #name {
                 fn drop(&mut self) {
                     #function(self);
