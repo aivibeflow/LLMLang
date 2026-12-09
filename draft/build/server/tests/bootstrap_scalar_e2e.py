@@ -1,4 +1,4 @@
-"""Build the canonical LLMLang scalar kernel and check its emitted Rust."""
+"""Import the current compiler and verify its native framed emitter."""
 
 import os
 from pathlib import Path
@@ -10,6 +10,14 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
+COMPILER = "bootstrap_rust_compiller"
+COMPILER_SNAPSHOT = "44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81"
+COMPILER_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+COMPILER_BINDINGS = {
+    f"{COMPILER}.main": "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac",
+    f"{COMPILER}.run_frame": "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45",
+}
+
 
 
 def kernel(artifact, input_bytes, *, status=0):
@@ -92,6 +100,28 @@ def check_emitter(artifact, work):
         kernel(artifact, invalid, status=1)
 
 
+def check_compiler_import(client):
+    snapshot = client.call("import_package", {"path": str(PACKAGES / COMPILER)})
+    assert snapshot["snapshot_id"] == COMPILER_SNAPSHOT, snapshot
+    assert snapshot["verification_status"] == "unchecked", snapshot
+    observed = client.call("inspect_spg", {"snapshot_id": COMPILER_SNAPSHOT})
+    assert (observed["name"], observed["version"]) == (COMPILER, "24")
+    tables = observed["tables"]
+    interfaces = tables["interfaces"]
+    assert {row["name"] for row in interfaces.values()} == COMPILER_BINDINGS.keys()
+    version, = tables["versions"]
+    bindings = {
+        interfaces[row["interfaceHash"]]["name"]: row["implHash"]
+        for row in tables["bindings"].values()
+        if (row["versionHash"], row["arch"], row["os"]) == (version, "x86_64", "linux")
+    }
+    assert bindings == COMPILER_BINDINGS, bindings
+    assert all(row["publicContractHash"] == COMPILER_CONTRACT for row in interfaces.values())
+    main = tables["functions"][COMPILER_BINDINGS[f"{COMPILER}.main"]]["canonicalBody"]
+    assert f"{COMPILER}::run_frame()" in main
+    assert "bootstrap_scalar::run_frame()" not in main
+
+
 def main():
     executable = Path(sys.argv[1]).resolve()
     with tempfile.TemporaryDirectory() as work:
@@ -100,12 +130,14 @@ def main():
             with server(executable, work / "state") as client:
                 for dependency in ("builtin", "syscalls", "stdlib"):
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
-                snapshot = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar")})
-                assert snapshot["verification_status"] == "unchecked", snapshot
-                artifact = client.call("build_package", {
-                    "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
-                })["artifact"]
-                check_emitter(artifact, work)
+                check_compiler_import(client)
+                for optimize in (False, True):
+                    built = client.call("build_package", {
+                        "snapshot_id": COMPILER_SNAPSHOT, "target": "linux-x86_64", "optimize": optimize,
+                    })
+                    run_frame = f"{COMPILER}.run_frame"
+                    assert built["exports"] == {run_frame: f"llmlang_source_{COMPILER_BINDINGS[run_frame]}"}
+                    check_emitter(built["artifact"], work)
         finally:
             shutdown_suite_daemons()
     print("bootstrap_scalar_e2e: passed")

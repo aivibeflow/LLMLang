@@ -16,7 +16,7 @@ fn unsupported(message: &str) -> ServerError {
 }
 
 /// Emit a standalone Rust module for a committed package interface through
-/// the caller-supplied native artifact of the LLMLang bootstrap_scalar kernel.
+/// the caller-supplied native artifact of the LLMLang bootstrap_rust_compiller kernel.
 pub fn emit_bootstrap_scalar(package: &Path, interface: &str, kernel: &Path) -> Result<Vec<u8>> {
     // Use exactly the server's package identity and semantic admission checks.
     let state = tempfile::Builder::new()

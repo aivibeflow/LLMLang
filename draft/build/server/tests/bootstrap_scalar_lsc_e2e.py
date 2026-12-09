@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from bootstrap_scalar_e2e import PACKAGES, kernel, run_rust
+from bootstrap_scalar_e2e import COMPILER, PACKAGES, kernel, run_rust
 from bootstrap_scalar_lsx_e2e import constant, program, record
 from bootstrap_scalar_lsw_e2e import wide_program
 from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
@@ -189,7 +189,7 @@ def main():
             with server(executable, work / "state") as client:
                 for dependency in ("builtin", "syscalls", "stdlib"):
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
-                snapshot = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar")})
+                snapshot = client.call("import_package", {"path": str(PACKAGES / COMPILER)})
                 artifact = client.call("build_package", {
                     "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64",
                 })["artifact"]
