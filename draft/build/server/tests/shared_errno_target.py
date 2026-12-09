@@ -206,12 +206,11 @@ def check_shared_errno(executable, root):
                 "native_archives": {file_digest(archive): str(archive)},
             })
             assert {row["symbol"] for row in program["native_imports"].values()} == {
-                "probe_delegated_errno", "prepare_fiber_cancel_read", "run_fiber_cancel_read",
+                "probe_checked_movable_receipt", "prepare_fiber_cancel_read", "run_fiber_cancel_read",
                 "wait_fiber_cancel_read", "release_fiber_cancel_read", "verify_fiber_cancel_read_closed",
             }
             assert program["runtime_provider"] == provider, program
-            with step("command", f"run-checked-movable-offload-{label}"):
-                subprocess.run([program["artifact"]], check=True, timeout=10, env=environment)
+            check_movable_offload_receipt(root, library, program, optimize, environment)
 
             check_task_errno_callback(root, client, packages, library, target, environment)
 
@@ -477,7 +476,7 @@ def author_checked_movable_offload(client, packages, archive):
         plain,
         *({"op": "pin_dependency", "name": dep, "version": packages[dep]["version"], "expected_version": None}
           for dep in ("builtin", "libc", "stdlib")),
-        declaration("delegate_c", "probe_delegated_errno", archive), *binding("delegate_c", target=True),
+        declaration("delegate_c", "probe_checked_movable_receipt", archive), *binding("delegate_c", target=True),
         *cancellation_imports,
         *export("delegate", "(destination: I32) -> I64", "{ checked_movable_offload::delegate_c(destination) as I64 }"),
         *export("blocking_read", "(descriptor: I32) -> I64",
@@ -489,7 +488,9 @@ def author_checked_movable_offload(client, packages, archive):
                 _ => return -1i64,
             }
             libc::errno_set(61i32);
+            if libc::errno_get() != 61i32 { return -6i64; }
             if !builtin::task_fiber_switch_worker() { return -2i64; }
+            if libc::errno_get() != 61i32 { return -7i64; }
             match builtin::task_fiber_offload_libc_i64(move || checked_movable_offload::delegate(marker)) {
                 Some(receipt) if receipt.value == -1i64 && receipt.errno == 9i32 => {
                     if libc::errno_get() != 61i32 { return -3i64; }
@@ -527,11 +528,12 @@ def author_checked_movable_offload(client, packages, archive):
             19i64
         }"""),
         *export("main", "() -> ExitStatus", """{
+            let caller = unsafe { libc::errno_location() };
             libc::errno_set(87i32);
             if builtin::task_run_movable_fiber_i64(|| checked_movable_offload::entry()) != Some(19i64) {
                 return 1;
             }
-            if libc::errno_get() != 87i32 { return 2; }
+            if libc::errno_get() != 87i32 || unsafe { libc::errno_location() } != caller { return 2; }
             if checked_movable_offload::prepare_read(0i32) != 1i32 { return 3; }
             match builtin::task_run_cancellable_movable_fiber_pair_i64(
                 || checked_movable_offload::cancelled_entry(),
@@ -600,6 +602,21 @@ def author_checked_movable_offload(client, packages, archive):
         ]), succeeds=False)
         assert diagnostic in rejected["message"], rejected
     return client.call("commit_workspace", scope(edited))
+
+
+def check_movable_offload_receipt(root, library, program, optimize, environment):
+    level = 3 if optimize else 0
+    source = Path(__file__).with_name("fixtures") / "movable_offload_receipt.c"
+    preload = root / f"libmovable-offload-receipt-O{level}.so"
+    with step("compiler", f"cc-movable-offload-receipt-O{level}"):
+        subprocess.run([
+            "cc", "-std=c17", "-D_GNU_SOURCE", "-Wall", "-Wextra", "-Werror", f"-O{level}",
+            "-shared", "-fPIC", source, library["runtime_provider"]["artifact"],
+            "-pthread", "-ldl", "-o", preload,
+        ], check=True, timeout=30)
+    with step("command", f"run-checked-movable-offload-O{level}"):
+        subprocess.run([program["artifact"]], check=True, timeout=10,
+                       env={**environment, "LD_PRELOAD": str(preload)})
 
 
 def check_checked_movable_errno(root, client, package, library, provider, target):

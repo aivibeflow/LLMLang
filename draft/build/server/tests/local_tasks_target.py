@@ -950,6 +950,96 @@ def check_scoped_movable_join_source(executable, root):
                     _ => -4i64,
                 }
             }"""),
+            *export("parked_child", "async () -> I64", """{
+                builtin::task_sleep_for(60_000u32).await;
+                -1i64
+            }"""),
+            *export("observe_child", "async (view: TaskCompletion) -> I64", """{
+                builtin::task_completion_wait(&view).await;
+                67i64
+            }"""),
+            # All four children start on the same FIFO dispatcher and never
+            # switch workers. The last child's completion marks both observer
+            # polls. The producer is cancelled separately after the first waiter settles.
+            *export("settle_two_waiters",
+                    "(child: MovableChildI64Mut, "
+                    "cancelled: MovableChildI64Mut, survivor: MovableChildI64Mut, marker: TaskCompletionRef) -> I64",
+                    """{
+                let target_view = builtin::task_movable_child_completion(child);
+                let cancelled_view = builtin::task_movable_child_completion(cancelled);
+                let survivor_view = builtin::task_movable_child_completion(survivor);
+                if builtin::task_completion_block_for(marker, 5000u32) != Some(true) {
+                    return 11i64;
+                }
+                if builtin::task_completion_is_ready(&target_view)
+                    || builtin::task_completion_is_ready(&cancelled_view)
+                    || builtin::task_completion_is_ready(&survivor_view) {
+                    return 12i64;
+                }
+                if !builtin::task_cancel_movable_child_i64(cancelled)
+                    || builtin::task_cancel_movable_child_i64(cancelled)
+                    || builtin::task_completion_block_for(&cancelled_view, 5000u32) != Some(true) {
+                    return 13i64;
+                }
+                match builtin::task_take_movable_result_i64(cancelled) {
+                    Ok(Some(None)) => (),
+                    _ => return 14i64,
+                };
+                if builtin::task_completion_is_ready(&target_view)
+                    || builtin::task_completion_is_ready(&survivor_view) {
+                    return 15i64;
+                }
+                match builtin::task_take_movable_result_i64(child) {
+                    Ok(None) => (),
+                    _ => return 16i64,
+                };
+                if !builtin::task_cancel_movable_child_i64(child) { return 26i64; }
+                if builtin::task_completion_block_for(&survivor_view, 5000u32) != Some(true) {
+                    return 17i64;
+                }
+                match builtin::task_take_movable_result_i64(survivor) {
+                    Ok(Some(Some(67i64))) => (),
+                    _ => return 18i64,
+                };
+                match builtin::task_take_movable_result_i64(child) {
+                    Ok(Some(None)) => (),
+                    _ => return 19i64,
+                };
+                match builtin::task_take_movable_result_i64(child) {
+                    Err(_) => 0i64,
+                    _ => 20i64,
+                }
+            }"""),
+            *export("two_waiters", "(scope: MovableScopeRef) -> I64", """{
+                let mut child = match builtin::task_submit_movable_child_i64(
+                    scope, scoped_movable_join::parked_child()) {
+                    Some(child) => child,
+                    None => return 21i64,
+                };
+                let first_view = builtin::task_movable_child_completion(&child);
+                let mut cancelled = match builtin::task_submit_movable_child_i64(
+                    scope, scoped_movable_join::observe_child(first_view)) {
+                    Some(child) => child,
+                    None => return 22i64,
+                };
+                let second_view = builtin::task_movable_child_completion(&child);
+                let mut survivor = match builtin::task_submit_movable_child_i64(
+                    scope, scoped_movable_join::observe_child(second_view)) {
+                    Some(child) => child,
+                    None => return 23i64,
+                };
+                let marker = match builtin::task_submit_movable_child_i64(scope, scoped_movable_join::child()) {
+                    Some(child) => child,
+                    None => return 24i64,
+                };
+                let marker_view = builtin::task_movable_child_completion(&marker);
+                match builtin::thread_run_scoped_i64(
+                    || scoped_movable_join::settle_two_waiters(
+                        &mut child, &mut cancelled, &mut survivor, &marker_view), || {}) {
+                    Ok(code) => code,
+                    Err(_) => 25i64,
+                }
+            }"""),
             *export("main", "() -> ExitStatus", """{
                 let result = builtin::task_run_movable_scope_i64(|scope| {
                     let mut child = match builtin::task_submit_movable_child_i64(scope, scoped_movable_join::child()) {
@@ -966,7 +1056,13 @@ def check_scoped_movable_join_source(executable, root):
                         _ => -6i64,
                     }
                 });
-                match result { Some(0i64) => 0, _ => 1 }
+                match result { Some(0i64) => (), _ => return 1 };
+                let waiters = builtin::task_run_movable_scope_i64(|scope| {
+                    let code = scoped_movable_join::two_waiters(scope);
+                    if code != 0i64 { builtin::task_cancel_movable_scope(scope); }
+                    code
+                });
+                match waiters { Some(code) => code as I32, None => 2 }
             }"""),
         ])
         for snapshot in (builtin, app):
