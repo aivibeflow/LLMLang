@@ -1,0 +1,6 @@
+[
+{"checkedAt":"1796819944077829108","obligationHash":"eeac93bdf9e7575ee8404c8909fa113c8f1cfe05316f26415170c5f8b99a0c99","runId":"1ffc63116007c1d9551c9d049c6c5fd4ebe34af12efa84e2129fcda641dd7812","status":"VERIFIED","toolchainDigest":"0ad1c08aaa1ecaf8d14ecd48ff53158ad606dd01ec30c9666b43e07872dd2123"},
+{"checkedAt":"1796819944077829108","obligationHash":"a5fd8239039657cb005132193412e1fdac004161b2d9da3b2db3c1328213f07e","runId":"29179fff5590a731b11eed2f65b5a941a6284aa8c1095fe0269ffed9d20057c4","status":"PROVED_UNDER_ASSUMPTION","toolchainDigest":"0ad1c08aaa1ecaf8d14ecd48ff53158ad606dd01ec30c9666b43e07872dd2123"},
+{"checkedAt":"1796819944077829108","obligationHash":"06754d47802ef72b54c758ea4bb4a1fcc8186e0da3c2ed885c65ffeb84d0e29b","runId":"5b77a43a53d1ea3ab167402eae31e2b790ff3e00299c064216b7433a6ab923e7","status":"VERIFIED","toolchainDigest":"0ad1c08aaa1ecaf8d14ecd48ff53158ad606dd01ec30c9666b43e07872dd2123"},
+{"checkedAt":"1796819944077829108","obligationHash":"d38496bbff6b4f2f56527eefbd58539c9f4cb4d2965dcd1562286f3e8347871a","runId":"71e0556b3b5725e8e51b2c9adf1d2075f0d9ab3cc0d90d5e166bd5995353c7a0","status":"PROVED_UNDER_ASSUMPTION","toolchainDigest":"0ad1c08aaa1ecaf8d14ecd48ff53158ad606dd01ec30c9666b43e07872dd2123"}
+]
