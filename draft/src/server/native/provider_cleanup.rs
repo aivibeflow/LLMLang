@@ -7,7 +7,7 @@ use super::{
 use crate::{
     boogie_lower, contract_frontend, hash, native_resource::direct_acquisition_exit,
     obligations::{self, ResolvedCall}, scalar_backend, scalar_source, snapshot_id, validation,
-    verification_runs, Package, Program, Result, Server,
+    verification_runs, run_timing, Package, Program, Result, Server,
 };
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -92,10 +92,12 @@ impl Server {
             return Ok(None);
         }
         let exports = BTreeMap::from([(name.clone(), provider.to_owned())]);
-        let output = super::lower(&program.name, package, &exports, &bindings, &owners,
-            LINUX_X86_64, None,
-            #[cfg(test)]
-            None)?;
+        let output = run_timing::measure("generator", "cleanup provider library root lowering", || {
+            super::lower(&program.name, package, &exports, &bindings, &owners,
+                LINUX_X86_64, None,
+                #[cfg(test)]
+                None)
+        })?;
         let proof = prove_emitted_provider(package, &output, &bindings, &owners, binding,
             record, verifier, projection)?;
         Ok(proof.filter(|proof| {
@@ -210,7 +212,10 @@ impl Server {
         if (edge.target_arch.as_str(), edge.target_os.as_str()) != LINUX_X86_64
             || (edge.binding_arch.as_str(), edge.binding_os.as_str()) != LINUX_X86_64
             || binding.select(LINUX_X86_64, &provider.tables["functions"])? != (LINUX_X86_64, &call.callee_impl_hash)
-            || package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == call.required_contract_hash)
+            || run_timing::measure("backend-detail", "imported cleanup caller public domain", || {
+                Ok::<_, crate::ServerError>(package.tables["contract_rules"].values()
+                    .any(|rule| rule["contract_hash"] == call.required_contract_hash))
+            })?
         {
             return Ok(None);
         }
@@ -221,20 +226,30 @@ impl Server {
 
         // Regenerate the provider's own scoped plan from the exact snapshot.
         // No history input is supplied to the independent verification.
-        let provider_package = self.validate(provider)?;
+        let provider_package = run_timing::measure(
+            "backend-detail", "imported cleanup provider validation", || self.validate(provider),
+        )?;
         let roots = BTreeSet::from([call.callee_impl_hash.as_str()]);
         let projection = self.generator_inputs("llmlang-imported-cleanup-provider/v1", provider,
             Some(&roots), Some(&provider_package.tables["verification_obligations"]))?;
-        let plan = self.prepare_backend("verify", provider, &provider_package, Some(&roots))?;
-        let Some(proof) = self.prove_own_cleanup_provider(provider, &provider_package, &plan.unsupported, &projection)?
-        else { return Ok(None) };
+        let plan = run_timing::measure("generator", "imported cleanup provider scoped plan", || {
+            self.prepare_backend("verify", provider, &provider_package, Some(&roots))
+        })?;
+        let Some(proof) = run_timing::measure(
+            "backend-detail", "imported cleanup native provider proof", || {
+                self.prove_own_cleanup_provider(provider, &provider_package, &plan.unsupported, &projection)
+            },
+        )? else { return Ok(None) };
         if proof.cleanup.caller != call.callee_impl_hash || proof.cleanup.record != record
             || proof.public_contract != call.required_contract_hash || proof.interface != edge.interface.interface_hash
         {
             return Ok(None);
         }
         let remaining = plan.unsupported.iter().filter(|row| !proof.covers(row)).collect::<Vec<_>>();
-        if self.check_plan("verify", &plan, &provider_package, None, &remaining)?["ok"] != true {
+        let checked = run_timing::measure("backend-detail", "imported cleanup provider remaining checks", || {
+            self.check_plan("verify", &plan, &provider_package, None, &remaining)
+        })?;
+        if checked["ok"] != true {
             return Ok(None);
         }
         let proof_hash = hash(&("llmlang-imported-cleanup-call/v1", snapshot, caller, call, &proof.proof_hash))?;
