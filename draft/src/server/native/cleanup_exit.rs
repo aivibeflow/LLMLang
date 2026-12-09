@@ -372,6 +372,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     let mut fixture = test_package_with_returns(37, 36, Some("result >= 0"), None, Some("cleanup-checked"));
     let reviewed = fixture.server.call("verify_workspace", fixture.revision.clone()).unwrap();
     assert_eq!(reviewed["report"]["ok"], true, "{reviewed}");
+    assert!(reviewed["cache_stats"].get("native_cleanup_proofs").is_none());
     let checks = reviewed["report"]["report"]["native_cleanup_checks"].as_array().unwrap();
     assert_eq!(checks.len(), 2);
     assert_eq!(checks[0]["returns"], json!([37, 36]));
@@ -476,6 +477,12 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
         let report = &verified["report"]["report"];
         assert_eq!(verified["report"]["ok"], required_failure.is_none(), "{verified}");
         let uses_provider_proof = matches!(name, "linux_verified_package_user" | "linux_reissued_package_user");
+        let native_stats = &verified["cache_stats"]["native_cleanup_proofs"];
+        if uses_provider_proof || name == "linux_unproved_package_user" {
+            assert_eq!(*native_stats, json!({"hits": 0, "misses": 1}), "{verified}");
+        } else {
+            assert!(native_stats.is_null(), "{verified}");
+        }
         if uses_provider_proof {
             let checks = report["native_cleanup_checks"].as_array().unwrap();
             let [proof] = checks.as_slice() else { panic!("expected only the call refinement: {checks:?}") };
@@ -492,6 +499,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
             assert!(proof.get("cleanup").is_none() && proof.get("returns").is_none());
             let repeated = consumer.call("verify_workspace", revision.clone()).unwrap();
             assert_eq!(repeated["report"]["report"]["native_cleanup_checks"], report["native_cleanup_checks"]);
+            assert_eq!(repeated["cache_stats"]["native_cleanup_proofs"], json!({"hits": 1, "misses": 0}));
         } else {
             assert!(report["native_cleanup_checks"].is_null(), "{verified}");
         }
@@ -503,6 +511,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
         } else {
             let published = committed.unwrap();
             if uses_provider_proof {
+                assert_eq!(published["cache_stats"]["native_cleanup_proofs"], json!({"hits": 1, "misses": 0}));
                 let snapshot = published["snapshot_id"].as_str().unwrap();
                 let program = &consumer.state.snapshots[snapshot];
                 let (key, _) = program.tables["verification_obligations"].iter().find(|(_, row)| {
