@@ -121,7 +121,26 @@ refuses the proof. The caller's resolved edge still carries the plain
 public contract, which permits a negative result and cannot establish the
 private guarantee.
 
-This fixture supplies internal evidence only. Provider commitment and
-import admission still require a production hook for this proof.
+Shared workspace verification checks this bounded provider under its
+existing Linux binding before commit. It discharges exactly the matching
+cleanup, body conformance, and public refinement obligations after checking
+the emitted facts. The existing body and refinement history rows bind the
+provider proof digest in their context. All remaining obligations still
+go through the ordinary verifier. A local call can require refinement at
+its own edge, even when the provider's standalone refinement has been
+checked. Such a call remains unsupported until independently discharged.
+
+A private provider rule adds a body proof and a refinement obligation at
+each call to that provider, even though the caller's required contract is
+still plain. Import reports unchecked. A Linux-pinned caller with one bare qualified
+call and a plain contract can use an imported provider's matching plain
+public guarantee. The verifier regenerates the exact provider snapshot's
+scoped plan, rechecks the provider's own cleanup and result obligations, and
+discharges only that caller edge's refinement. The caller report carries
+the public contract and proof digest. It exposes no private return facts.
+A caller requiring a stronger guarantee remains unsupported. A portable
+caller cannot use this Linux-only route, even when the provider passed
+independent verification.
 
     cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_linux_cleanup_provider_checks_both_returns_before_publication -- --exact
+    cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract -- --ignored --exact
