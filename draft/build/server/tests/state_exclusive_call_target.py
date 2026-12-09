@@ -211,6 +211,7 @@ def check_projected_exclusive_call(executable, root):
             version("2", "1"), PLAIN,
             function("staged_alias", signature, f"{{ self.left.base.upper = 1i64; {alias} }}"),
             function("repeated", signature, f"{{ {exact} {exact} }}"),
+            function("repeated_alias", signature, f"{{ {alias} {exact} }}"),
             function("guarded", signature, f"{{ if self.left.base.lower == 0i64 {{ {exact} }} }}"),
         ]))
         denied = client.call("commit_workspace", scope(indirect), succeeds=False)
@@ -218,7 +219,8 @@ def check_projected_exclusive_call(executable, root):
         unsupported = {row["evidence"]["implementation_hash"] for row in denied["verification"]["failures"]
                        if row["kind"] == "unsupported-state-contract" and row["evidence"].get("callee_impl_hash") == callee
                        and row["evidence"].get("required_contract_hash") == required}
-        assert unsupported == {indirect["identities"][name] for name in ("staged_alias", "repeated", "guarded")}, denied
+        assert unsupported == {indirect["identities"][name]
+                               for name in ("staged_alias", "repeated", "repeated_alias", "guarded")}, denied
 
     with server(executable, root / "projected-import") as client:
         for snapshot in (dependency, published):

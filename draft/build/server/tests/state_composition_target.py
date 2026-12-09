@@ -172,7 +172,7 @@ def check_composed_constructor(executable, root):
             ("update_transition", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
             ("update_transition_rejected", "0i64", "0i64", "self.left.amount = 0i64", "REJECTED", []),
             ("parent_updated", "0i64", "0i64", "self.left.amount = 1i64", "VERIFIED", None),
-            ("parent_exact_call", "0i64", "0i64", parent_call, "UNSUPPORTED", None),
+            ("parent_exact_call", "0i64", "0i64", parent_call, "VERIFIED", None),
             ("parent_component", "0i64", "0i64", "self.left.amount = -1i64", "REJECTED", ["left"]),
             ("parent_enclosing", "0i64", "0i64", "self.right.amount = 1i64", "REJECTED", []),
             ("diamond_updated", "0i64", "0i64", "self.left.base.amount = 1i64", "VERIFIED", None),
@@ -359,7 +359,34 @@ def check_composed_constructor(executable, root):
                 assert reused["state_construction_checks"] == checks and reused["reused_state_checks"] >= 3, reused
                 mutation_checks = report["state_mutation_checks"]
                 assert reused["state_mutation_checks"] == mutation_checks, reused
-                if update is not None:
+                if variant == "parent_exact_call":
+                    uri = f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{ids['update']}"
+                    caller = read_object(client, uri)
+                    assert "&mutself.left" in "".join(caller["row"]["canonical_body"].split()), caller
+                    assert any(edge["relation"] == "Callee" and edge["uri"].endswith(f"/functions/{set_one}")
+                               for edge in caller["outgoing"]), caller
+                    assert any(edge["relation"] == "RequiredContract" and edge["uri"].endswith(f"/contracts/{required}")
+                               for edge in caller["outgoing"]), caller
+                    leaf, = [row for row in mutation_checks if row["implementation_hash"] == set_one]
+                    assert leaf["status"] == "VERIFIED" and leaf["writes"] == [["amount"]], leaf
+                    assert leaf["struct_impl_hash"] == part and leaf["contract_hash"] == part_rules, leaf
+                    projected = [row for row in mutation_checks if row["implementation_hash"] == ids["update"]]
+                    expected = {(path, "observation") for path in ((), left_component, right_component)}
+                    expected.update({((), "write"), (left_component, "operation_exit"),
+                                     (right_component, "operation_exit")})
+                    assert len(projected) == len(expected) and {
+                        (tuple(row["component_path"]), row["check_boundary"]) for row in projected
+                    } == expected, projected
+                    assert len(mutation_checks) == len(projected) + 1, mutation_checks
+                    assert all(row["status"] == "VERIFIED" and row["root_struct_impl_hash"] == ids["outer"]
+                               and row["callee_impl_hash"] == set_one and row["required_contract_hash"] == required
+                               and row["component_projection"] == [{"name": "left", "struct_impl_hash": part}]
+                               and row["step"] == 1 and row["reads"] == []
+                               and row["writes"] == ([] if row["check_boundary"] == "observation" else [left_path])
+                               for row in projected), projected
+                    write, = [row for row in projected if row["check_boundary"] == "write"]
+                    assert write["callee_step"] == 1 and write["contract_hash"] == ids["outer_rules"], write
+                elif update is not None:
                     expected_checks = 7 if sequence else 5 if pair else 3 + transition_count
                     assert reused["reused_state_checks"] >= 3 + expected_checks, reused
                     assert len(mutation_checks) == expected_checks and all(
@@ -390,43 +417,12 @@ def check_composed_constructor(executable, root):
                 runs = [run for run, obligation in published_verification_runs(snapshot["package_path"])
                         if obligation["kind"] == "structure_contract_check"]
                 assert all(run["status"] == "VERIFIED" for run in runs), runs
-                assert len({run["obligationHash"] for run in runs}) == len(checks) + len(mutation_checks), runs
+                local_mutations = [row for row in mutation_checks if row["implementation_hash"] == ids.get("update")]
+                assert len({run["obligationHash"] for run in runs}) == len(checks) + len(local_mutations), runs
                 continue
             if status == "UNSUPPORTED":
                 assert verified["failures"] and all(failure["kind"] == "unsupported-state-contract"
                            for failure in verified["failures"]), verified
-                if variant == "parent_exact_call":
-                    uri = f"llmlang://workspace/{workspace['workspace_id']}/object/functions/{ids['update']}"
-                    caller = read_object(client, uri)
-                    body = caller["row"]["canonical_body"]
-                    assert "&mutself.left" in "".join(body.split()), caller
-                    assert any(edge["relation"] == "Callee" and edge["uri"].endswith(f"/functions/{set_one}")
-                               for edge in caller["outgoing"]), caller
-                    assert any(edge["relation"] == "RequiredContract" and edge["uri"].endswith(f"/contracts/{required}")
-                               for edge in caller["outgoing"]), caller
-                    leaf, = report["state_mutation_checks"]
-                    assert leaf["implementation_hash"] == set_one and leaf["status"] == "VERIFIED", leaf
-                    assert leaf["struct_impl_hash"] == part and leaf["contract_hash"] == part_rules, leaf
-                    assert leaf["writes"] == [["amount"]], leaf
-                    missing_call, = [failure["evidence"] for failure in verified["failures"]
-                                     if failure["evidence"].get("callee_impl_hash") == set_one]
-                    assert missing_call["implementation_hash"] == ids["update"], missing_call
-                    assert missing_call.get("required_contract_hash") == required, missing_call
-                    assert missing_call["struct_impl_hash"] == part and missing_call["contract_hash"] == part_rules, missing_call
-                    assert missing_call["rule_hash"] == leaf["rule_hash"], missing_call
-                    assert missing_call["reason"] == "the verifier cannot track contracted state across this call", missing_call
-                    assert any(failure["evidence"]["struct_impl_hash"] == ids["outer"]
-                               and failure["evidence"]["contract_hash"] == ids["outer_rules"]
-                               for failure in verified["failures"]), verified
-                    unsupported_runs = []
-                    uri = f"llmlang://workspace/{workspace['workspace_id']}/object"
-                    for run_id in verified["run_ids"]:
-                        run = read_object(client, f"{uri}/verification_runs/{run_id}")["row"]
-                        obligation = read_object(client, f"{uri}/verification_obligations/{run['obligation_hash']}")["row"]
-                        if (run["status"] == "UNSUPPORTED" and obligation["kind"] == "structure_contract_check"
-                                and obligation["caller_impl_hash"] == ids["update"]):
-                            unsupported_runs.append(obligation)
-                    assert part in {obligation["struct_impl_hash"] for obligation in unsupported_runs}, unsupported_runs
                 if deep:
                     assert not report["state_mutation_checks"], report
                     assert all(failure["evidence"]["implementation_hash"] == ids["update"]
