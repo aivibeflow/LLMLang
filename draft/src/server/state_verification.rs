@@ -431,7 +431,15 @@ fn composed_exclusive_call(
     (before, after): (&[Stmt], &[Stmt]),
 ) -> Result<Option<Value>> {
     let Some(pin) = exact_state_call(call, pins) else { return Ok(None) };
-    let Expr::Reference(argument) = &call.args[2] else { return Ok(None) };
+    let (before, argument) = match (before, after, &call.args[2]) {
+        (_, _, Expr::Reference(argument)) => (before, argument),
+        ([Stmt::Local(local)], [], argument) if local.attrs.is_empty() => {
+            let Some(reference) = local_call_reference(local, argument) else { return Ok(None) };
+            // A direct loan consumed by the sole call adds no state write.
+            (&[][..], reference)
+        }
+        _ => return Ok(None),
+    };
     if argument.mutability.is_none() {
         return Ok(None);
     }
@@ -672,20 +680,24 @@ fn composed_observer_call(statements: &[Stmt]) -> Option<(&syn::ExprCall, &Expr)
             (call, reference)
         }
         [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] => {
-            let Pat::Ident(alias) = &local.pat else { return None };
-            let initializer = local.init.as_ref()?;
-            if alias.ident == "self" || alias.by_ref.is_some() || alias.mutability.is_some()
-                || alias.subpat.is_some() || initializer.diverge.is_some()
-                || scalar_name(call.args.iter().nth(2)?)? != alias.ident.to_string()
-            {
-                return None;
-            }
-            let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
-            (call, reference)
+            (call, local_call_reference(local, call.args.iter().nth(2)?)?)
         }
         _ => return None,
     };
     reference.mutability.is_none().then_some((call, reference.expr.as_ref()))
+}
+
+fn local_call_reference<'a>(local: &'a syn::Local, argument: &Expr) -> Option<&'a syn::ExprReference> {
+    let Pat::Ident(alias) = &local.pat else { return None };
+    let initializer = local.init.as_ref()?;
+    if alias.ident == "self" || alias.by_ref.is_some() || alias.mutability.is_some()
+        || alias.subpat.is_some() || initializer.diverge.is_some()
+        || scalar_name(argument)? != alias.ident.to_string()
+    {
+        return None;
+    }
+    let Expr::Reference(reference) = initializer.expr.as_ref() else { return None };
+    Some(reference)
 }
 
 fn composed_invariant_scopes(

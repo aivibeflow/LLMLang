@@ -98,9 +98,11 @@ def check_projected_exclusive_call(executable, root):
             owner_type = f"Structure<{consumer}.Owner>"
             signature = f"(self: {borrow(owner_type, 'exclusive')}) -> Unit"
             exact = f'call("{callee}", "{required}", &mut self.left.base);'
+            alias = f'let slot = &mut self.left.base; call("{callee}", "{required}", slot);'
             workspace = client.call("create_package", {"name": consumer, "language_version": EDITION})
             staged = [function("staged", signature, f"{{ self.left.base.upper = 1i64; {exact} self.left.base.upper = 2i64; }}"),
-                      *bind("staged")] if allowed else []
+                      *bind("staged"), function("aliased", signature, f"{{ {alias} }}"),
+                      *bind("aliased")] if allowed else []
             candidate = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "call", [
                 version("1"), PLAIN,
                 {"op": "pin_dependency", "name": provider, "version": dependency["version"], "expected_version": None},
@@ -150,6 +152,9 @@ def check_projected_exclusive_call(executable, root):
                 denied = client.call("commit_workspace", scope(candidate), succeeds=False)
                 assert denied["code"] == "VerificationFailed" and denied["verification"]["failures"] == verified["failures"], denied
                 continue
+            alias_checks = [row for row in report["state_mutation_checks"]
+                            if row["implementation_hash"] == ids["aliased"]]
+            assert alias_checks == [{**row, "implementation_hash": ids["aliased"]} for row in checks], alias_checks
             warm = client.call("verify_workspace", scope(candidate))["report"]["report"]
             assert warm["state_mutation_checks"] == report["state_mutation_checks"] and warm["reused_state_checks"] > 0, warm
             staged_checks = [row for row in report["state_mutation_checks"] if row["implementation_hash"] == ids["staged"]]
@@ -204,7 +209,7 @@ def check_projected_exclusive_call(executable, root):
         workspace = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
         indirect = client.call("apply_change_set", apply_request(workspace["workspace_id"], workspace["revision"], "alias", [
             version("2", "1"), PLAIN,
-            function("alias", signature, f'{{ let slot = &mut self.left.base; call("{callee}", "{required}", slot); }}'),
+            function("staged_alias", signature, f"{{ self.left.base.upper = 1i64; {alias} }}"),
             function("repeated", signature, f"{{ {exact} {exact} }}"),
             function("guarded", signature, f"{{ if self.left.base.lower == 0i64 {{ {exact} }} }}"),
         ]))
@@ -213,7 +218,7 @@ def check_projected_exclusive_call(executable, root):
         unsupported = {row["evidence"]["implementation_hash"] for row in denied["verification"]["failures"]
                        if row["kind"] == "unsupported-state-contract" and row["evidence"].get("callee_impl_hash") == callee
                        and row["evidence"].get("required_contract_hash") == required}
-        assert unsupported == {indirect["identities"][name] for name in ("alias", "repeated", "guarded")}, denied
+        assert unsupported == {indirect["identities"][name] for name in ("staged_alias", "repeated", "guarded")}, denied
 
     with server(executable, root / "projected-import") as client:
         for snapshot in (dependency, published):
@@ -225,10 +230,14 @@ def check_projected_exclusive_call(executable, root):
             level = 3 if optimize else 0
             output = client.call("build_package", {"snapshot_id": published["snapshot_id"],
                                                     "target": "linux-x86_64", "optimize": optimize})
-            make, update, staged = (output["exports"][f"{consumer}.{name}"] for name in ("make", "update", "staged"))
+            make, update, staged, aliased = (output["exports"][f"{consumer}.{name}"]
+                                             for name in ("make", "update", "staged", "aliased"))
             source.write_text(f"""fn main() {{
                 let mut value = llmlang_native::{make}();
                 llmlang_native::{update}(&mut value);
+                assert_eq!((value.left.base.lower, value.left.base.upper, value.reserve), (1, 2, 7));
+                let mut value = llmlang_native::{make}();
+                llmlang_native::{aliased}(&mut value);
                 assert_eq!((value.left.base.lower, value.left.base.upper, value.reserve), (1, 2, 7));
                 let mut value = llmlang_native::{make}();
                 llmlang_native::{staged}(&mut value);
