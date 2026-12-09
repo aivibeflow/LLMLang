@@ -10,10 +10,13 @@ separates caller checks from provider conformance.
 ## Bounded server route
 
 The shared revision verifier recognizes one unscoped, bound, synchronous
-`() -> I32` function whose body is a bare parameterless call to a qualified
-interface in one pinned dependency. The caller publishes the same single
-result guarantee it provides. The route covers target-varying selections
-with scalar callees. Entry points, additional functions or interfaces,
+function that returns `I32` from a bare qualified call into one pinned
+dependency. The call takes no arguments or forwards the caller's sole
+`I32` parameter unchanged. Every selected provider must use the same
+signature, including the parameter name. The caller publishes the same
+single result guarantee it provides. For a forwarded parameter, the caller
+and the interface may each have one precondition. The route covers
+target-varying selections with scalar callees. Entry points, additional functions or interfaces,
 constants, structures, explicit implementation pins, and other caller
 expressions use the ordinary planner. The genuine floating-point route
 continues to follow [ADR-044](../adr/044-floating-point-contract-verification.md).
@@ -22,7 +25,10 @@ The [Boogie emitter](../src/server/boogie_lower.rs) represents the required
 public guarantee as a bodyless procedure. Its identity covers the edition,
 registry, interface, required contract, and scalar signature. It emits
 caller body conformance and public refinement checks and never assigns a
-synthetic body to the provider. The caller solver key is independent of the
+synthetic body to the provider. A forwarding caller must establish the
+interface precondition for the actual argument. For example, `value > 0`
+suffices to call an interface requiring that predicate, while
+`value >= 0` leaves the call at zero unproved. The caller solver key is independent of the
 provider selection, so an unchanged public premise can reuse that query.
 
 [Provider admission](../src/server/provider_admission.rs) verifies the exact
@@ -57,11 +63,15 @@ With Boogie and Z3 selected in the environment, run the MCP dispatch
 regression for the bounded route.
 
     cargo test --manifest-path draft/build/server/Cargo.toml --lib provider_admission::portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit -- --ignored --exact
+    cargo test --manifest-path draft/build/server/Cargo.toml --lib provider_admission::forwarded_i32_requires_public_precondition_and_rechecks_changed_provider -- --ignored --exact
 
-The test authors, verifies, publishes, and imports actual SPG packages. It
-checks both dispatches with conforming and changed conforming providers,
-refuses a literal-only claim, and interrupts both dispatches with a broken
-provider after a caller solver cache hit. Refused attempts leave history
+The tests author, verify, publish, and import actual SPG packages. They
+check both dispatches with conforming and changed conforming providers,
+refuse a literal-only claim and a weaker caller precondition, and block
+both dispatches with a broken provider after a caller solver cache hit.
+An insufficient precondition can yield an `UNKNOWN` solver report when
+source replay has no implementation for the bodyless declaration. The
+publication gate requires a verified proof. Refused attempts leave history
 unchanged and create no package directory. The existing MCP suite also
 checks the bare, conditional, and floating-point caller cases.
 
