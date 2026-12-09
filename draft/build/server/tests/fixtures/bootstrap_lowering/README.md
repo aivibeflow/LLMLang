@@ -146,6 +146,11 @@ for the call with `end`. Private probes check larger coordinates and
 refuse excess source bytes or tokens with empty stdout. The span body
 still reaches the existing typed graph lowerer. These token locations
 do not constitute a parser for the full span body.
+
+Within that graph, the addition assigned to `last` and the following read
+are lowered from the authenticated source. The probe verifies the I32
+operand order, the borrowed input position and both original ranges. See
+the [prepared command's source inventory](../../../../../../tools/bootstrap/c11-prepared-closure.md).
 Changed source, missing, duplicated and reordered rows, wrong pins
 and cross-snapshot requests refuse with empty stdout.
 
