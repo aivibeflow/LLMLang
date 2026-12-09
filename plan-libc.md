@@ -277,6 +277,16 @@ the parent's installed TLS nor the prepared worker errno slot changed.
 The caller unmaps its prepared stack and probes every page with
 `mincore` for `ENOMEM`. This checks caller ownership on a failed launch.
 
+The Rust fixture owns the stack and its separate TLS and clear-TID
+control page in one mapping. It parks the worker after publishing its
+result and rejects reclamation while the TID is still live. Joining
+after the kernel clears the TID permits release, and `mincore` checks
+that the stack, guard, and control pages are unmapped. An injected
+launch failure returns the same prepared owner for release. The
+fixture's checked state transitions surround an unsafe Linux launch
+boundary. Package-level worker admission still requires the scoped
+mapping and kernel TID capabilities below.
+
 A source package can already allocate, protect and unmap a stack through
 the exact syscall bindings, and apply release/acquire to an LLMLang
 atomic. The unchecked address word from `mmap` currently carries no
