@@ -93,11 +93,35 @@ def check_exact_private_observation(executable, root):
         ]), succeeds=False)
         assert "exact state observers require a private implementation" in direct["message"], direct
 
-        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], declared["revision"], "call-observer", [
+        def forward(identifier, implementation, required, argument="owner"):
+            return {"op": "put_function", "id": identifier,
+                    "signature": f"(owner: Structure<{PACKAGE}.Envelope>) -> I64",
+                    "canonical_body": f'{{ call("{implementation}", "{required}", {argument}) }}',
+                    "provided_contract": local("plain"), **SCOPE}
+
+        forwarded = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], declared["revision"], "forward-observer", [
+                plain, forward("forward_balance", ids["balance_observer"], ids["plain"]),
+            ]))
+        forward_balance = forwarded["identities"]["forward_balance"]
+        mutating = forward("bad_forward", ids["balance_observer"], ids["plain"], "staged")
+        mutating["canonical_body"] = mutating["canonical_body"].replace(
+            "{ call", "{ let mut staged = owner; staged.account.balance = 0i64; call", 1)
+        for label, body in (
+            ("too-deep", forward("bad_forward", forward_balance, ids["plain"])),
+            ("wrong-pin", forward("bad_forward", ids["balance_observer"], ids["account_rules"])),
+            ("unknown-callee", forward("bad_forward", "f" * 64, ids["plain"])),
+            ("escaping-borrow", forward("bad_forward", ids["balance_observer"], ids["plain"], "&owner")),
+            ("overlapping-write", mutating),
+        ):
+            client.call("apply_change_set", apply_request(
+                workspace["workspace_id"], forwarded["revision"], label, [plain, body]), succeeds=False)
+        # Reusing the revision also proves all the refused edits left it unchanged.
+        authored = client.call("apply_change_set", apply_request(workspace["workspace_id"], forwarded["revision"], "call-observer", [
             plain, *factory("observe", observer_call(ids["observer"], ids["plain"], 42), "() -> U16"),
             {"op": "put_export", "interface": local("observe_api"),
              "declaration": {"abi": TARGET["abi"], "symbol": "llmlang_c_exact_observe"}},
-            *factory("observe_staged", staged_call(ids["balance_observer"], ids["plain"], 42, 59), "() -> I64"),
+            *factory("observe_staged", staged_call(forward_balance, ids["plain"], 42, 59), "() -> I64"),
             {"op": "put_export", "interface": local("observe_staged_api"),
              "declaration": {"abi": TARGET["abi"], "symbol": "llmlang_c_exact_staged_balance"}},
             *factory("observe_transition", staged_call(ids["transition_observer"], ids["plain"], 42, 57, "Transition"),
@@ -127,7 +151,7 @@ def check_exact_private_observation(executable, root):
             field_name = "balance" if row["component_path"] else "account.balance"
             assert row["step"] == 4 and row["writes"] == row["reads"] == [["account", "balance"]], row
             assert row["state"][field_name] == 59 and row["before"][field_name] == 42, row
-            assert row["callee_impl_hash"] == ids["balance_observer"] and row["required_contract_hash"] == ids["plain"], row
+            assert row["callee_impl_hash"] == forward_balance and row["required_contract_hash"] == ids["plain"], row
             assert row["type_hash"] == ids[f"{name}_type"] and row["layout_hash"] == ids[f"{name}_layout"], row
         write, = [row for row in staged if row["kind"] == "structure_mutation"]
         assert write["check_boundary"] == "write" and write["step"] == 3 and write["component_path"] == [], write
@@ -173,7 +197,7 @@ def check_exact_private_observation(executable, root):
         assert "require an admitted state and cleanup model" in forged["message"], forged
         invalid = client.call("apply_change_set", apply_request(reopened["workspace_id"], reopened["revision"], "unsafe-observation", [
             version, plain, *factory("invalid", observer_call(ids["observer"], ids["plain"], -1), "() -> U16"),
-            *factory("invalid_staged", staged_call(ids["balance_observer"], ids["plain"], 42, -1), "() -> I64"),
+            *factory("invalid_staged", staged_call(forward_balance, ids["plain"], 42, -1), "() -> I64"),
             *factory("invalid_write", staged_call(ids["balance_observer"], ids["plain"], 42, 80), "() -> I64"),
             *factory("invalid_initial", staged_call(ids["balance_observer"], ids["plain"], -1, 7), "() -> I64"),
             *factory("invalid_transition_exit", staged_call(ids["transition_observer"], ids["plain"], 42, 41, "Transition"),
@@ -205,6 +229,8 @@ def check_exact_private_observation(executable, root):
         assert staged_failure["component_path"] == ["account"], staged_failure
         assert staged_failure["before"]["balance"] == 42 and staged_failure["state"]["balance"] == -1, staged_failure
         assert staged_failure["step"] == 4 and staged_failure["writes"] == [["account", "balance"]], staged_failure
+        assert staged_failure["callee_impl_hash"] == forward_balance, staged_failure
+        assert staged_failure["reads"] == [["account", "balance"]], staged_failure
         premature = failures[(failed_ids["invalid_initial"], "state-invariant-on-construction")]["evidence"]
         assert premature["component_path"] == ["account"] and premature["state"]["balance"] == -1, premature
         for phase, boundary, path, declaration, field_name, initial, final in (

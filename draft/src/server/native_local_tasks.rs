@@ -2106,9 +2106,13 @@ mod __llmlang_local_tasks {
             active.context.heavy_dispatch.set(cpu_started.then_some(interval));
             // A started fiber must leave its own stack through ordinary returns.
             let resume_for_cleanup = resume_live[interval.task] && interval.generation > 1;
+            // A failed start sample leaves a cold heavy entry without a budget.
+            // Settle its captures without running it. If a stack was already
+            // saved, continue the existing drain path so its cleanup can run.
+            let cold_heavy_without_clock = interval.heavy && interval.generation == 1 && !cpu_started;
             let outcome = if let Some(value) = pending_exit[interval.task].take() {
                 Poll::Ready(value)
-            } else if interval.cancel_requested && !resume_for_cleanup {
+            } else if cold_heavy_without_clock || (interval.cancel_requested && !resume_for_cleanup) {
                 Poll::Ready(None)
             } else {
                 let waker = Waker::from(Arc::new(Registration {
@@ -4177,6 +4181,58 @@ mod __llmlang_local_tasks {
             assert_eq!(lane.charged_cpu_ns, 16);
             assert_eq!(lane.live, 0);
             assert_eq!(state.slots[completion.task].execution, Execution::Terminal);
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn failed_first_dispatch_sample_skips_the_cold_heavy_body() {
+            thread_local! {
+                static READS: Cell<usize> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                let index = READS.get();
+                READS.set(index + 1);
+                // The launcher probe is valid. The dispatch start is not.
+                (index == 0).then_some(7)
+            }
+            struct Cleanup<'a>(&'a Cell<usize>);
+            impl Drop for Cleanup<'_> {
+                fn drop(&mut self) {
+                    self.0.set(self.0.get() + 1);
+                }
+            }
+
+            let first = task_cancel_new();
+            let peer = task_cancel_new();
+            let body_ran = Cell::new(false);
+            let drops = Cell::new(0);
+            let cleanup = Cleanup(&drops);
+            let entered = &body_ran;
+            let result = unsafe {
+                run_checked_pair_with_clock(Some(10.try_into().unwrap()), || Some(clock), |_| {}, &first, move || {
+                    let _cleanup = cleanup;
+                    entered.set(true);
+                    Some(3)
+                }, &peer, async {
+                    let completion = task_completion(&first).unwrap();
+                    assert!(task_completion_is_ready(&completion));
+                    assert_eq!(drops.get(), 1);
+                    5
+                })
+            };
+            assert!(result.is_none());
+            assert!(!body_ran.get());
+            assert_eq!(drops.get(), 1);
+            assert_eq!(READS.get(), 2);
+            assert!(task_completion_is_ready(&task_completion(&peer).unwrap()));
+            assert!(!task_cancel(&first));
+            let completion = task_completion(&first).unwrap();
+            let state = completion.queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert!(lane.clock_failed);
+            assert_eq!((state.outstanding, lane.live, lane.charged_cpu_ns), (0, 0, 0));
+            assert_eq!(state.slots[completion.task].generation, 1);
+            assert!(state.slots[completion.task].permit.is_none());
         }
 
         #[cfg(test)]
