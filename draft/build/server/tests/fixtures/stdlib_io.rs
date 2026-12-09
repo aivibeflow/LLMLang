@@ -12,6 +12,8 @@ use ReadOutcome::*;
 extern "C" {
     fn script_io(operation: i32, path: *const std::ffi::c_char, failure: i32);
     fn script_calls() -> i32;
+    #[cfg(llmlang_raw_syscalls)]
+    fn script_close_failed() -> i32;
 }
 
 fn options(access: FileAccess, creation: FileCreation) -> OpenOptions {
@@ -282,6 +284,15 @@ fn main() {
     }
     #[cfg(all(llmlang_raw_syscalls, not(llmlang_uninstrumented_syscalls)))]
     {
+        for errno in [4, 5] { // EINTR and EIO, after the kernel releases the descriptor.
+            {
+                let _owner = file(path, options(ReadOnly, OpenExisting));
+                unsafe { script_io(3, c_path.as_ptr().cast(), errno) };
+            }
+            assert_eq!(unsafe { script_close_failed() }, 1, "close error was not injected");
+            assert_eq!(unsafe { script_calls() }, 1, "implicit cleanup retried close");
+        }
+
         unsafe { script_io(4, c_path.as_ptr().cast(), 5) };
         assert_eq!(open(path, options(ReadOnly, OpenExisting)).err(), Some(Other));
         assert_eq!(unsafe { script_calls() }, 2);
