@@ -17,7 +17,7 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "afaedf7134db3d6819756d2da03d0e45cca131f142cc0817f9d270bbc5359a96"
+LOWERING_SNAPSHOT = "447e06b959b8548d17071a6567a284e04807f99c1cde40fad81d6271c38c0832"
 LOWERING_EXPORT = "llmlang_source_a368bf0f497b42a2c0ed7795aac42b8db2a1b6d077e051abfb702b27529e7d5b"
 C11_EXPORT = "llmlang_source_a83bc2e40c71afdb0bd53b71e6c6bd14de2d51c8876d0e3fb7d2699005f5c690"
 READ_LOWERING_EXPORT = "llmlang_source_b912f265e75782972b56d5278de4f160384dcc6fd7055663cb90bc14d145354a"
@@ -47,8 +47,9 @@ BUNDLE_EMIT_EXPORT = "llmlang_source_f5e3f8979d03ba11cccc7fb03aa881779cf5ce7fd8e
 CAPACITY_EMIT_EXPORT = "llmlang_source_417c32d476319aaa768d2330c8ad1b44fec305eaba096c0e2953c09c3d5baa85"
 SCOPE_LOWER_EXPORT = "llmlang_source_26a4660969044bac1420766ccf50f52c2c6ba8c02bc1f8f65f1cef05393b2a83"
 SCOPE_EMIT_EXPORT = "llmlang_source_653637012d0a3c27359d7a9597c1dd4a087d7a61869502e1ddb53257ab1c8ee4"
-OPERAND_LOWER_EXPORT = "llmlang_source_daf540d395220a8f664d14783d25ca2ccd085eb6e5fba6be194cd157203294e4"
-OPERAND_EMIT_EXPORT = "llmlang_source_214662ad4562cd5cad1251beacd8fe358ea896cfada4139386eeaa0fef38056d"
+OPERAND_LOWER_EXPORT = "llmlang_source_9e719be7744cec235fd97a95c6eb1192bb18c92ce2a9e81359b79c8349a50e98"
+VALIDATOR_EMIT_EXPORT = "llmlang_source_ef9e7cf0498f38dcaced6f790df1b52b418e63014e075e5b889b65edc2ace101"
+OPERAND_EMIT_EXPORT = "llmlang_source_219859121f9123f3f7a8e1e545ee6f79a57708463097a706023e794bd21371d9"
 OFFSET = "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139"
 VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
 
@@ -283,6 +284,7 @@ def main():
                         "bootstrap_lowering.emit_validator_scope_c11": SCOPE_EMIT_EXPORT,
                         "bootstrap_lowering.lower_validator_operands": OPERAND_LOWER_EXPORT,
                         "bootstrap_lowering.emit_validator_operands_c11": OPERAND_EMIT_EXPORT,
+                        "bootstrap_lowering.emit_validator_c11": VALIDATOR_EMIT_EXPORT,
                         "bootstrap_lowering.emit_c11": C11_EXPORT,
                     }
                     lower = link_adapter(work, built["artifact"], level, LOWERING_EXPORT)
