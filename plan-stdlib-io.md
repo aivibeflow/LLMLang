@@ -181,3 +181,10 @@ provider publications with different versions. Each first attempt must
 lower and check both arms, and repeated attempts should retain the same
 proof digest without those stages. The regression also retains the
 unchecked broken-provider refusal.
+
+The verify and commit `cache_stats` responses include optional
+`native_cleanup_proofs.hits` and `native_cleanup_proofs.misses` when an
+eligible imported provider actually reaches the process-local lookup.
+The group is absent on unrelated calls. The existing generation totals
+still count the underlying cache lookup. Solver verdict, package history,
+and certificate counters retain their existing meanings.

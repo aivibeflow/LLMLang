@@ -100,10 +100,15 @@ impl Server {
         let cache_key = imported_snapshot.map(|snapshot| {
             imported_native_proof_key(snapshot, projection, verifier, &binding.pin, &expected)
         }).transpose()?;
-        if let Some(proof) = cache_key.as_deref().and_then(|key| self.imported_cleanup_proofs.get(key)) {
-            return run_timing::measure("backend-detail", "imported cleanup native proof cache hit", || {
-                Ok(covers_own_obligations(&proof).then_some(proof))
-            });
+        if let Some(key) = cache_key.as_deref() {
+            if let Some(proof) = self.imported_cleanup_proofs.get(key) {
+                return run_timing::measure("backend-detail", "imported cleanup native proof cache hit", || {
+                    let admitted = covers_own_obligations(&proof);
+                    crate::cache_stats::native_cleanup_proof_lookup(admitted);
+                    Ok(admitted.then_some(proof))
+                });
+            }
+            crate::cache_stats::native_cleanup_proof_lookup(false);
         }
 
         let exports = BTreeMap::from([(name.clone(), provider.to_owned())]);
