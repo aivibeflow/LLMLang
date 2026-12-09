@@ -8,6 +8,7 @@ import sys
 
 from bootstrap import v24_entry_rewrite as entry, v24_link_closure as closure, v24_own_package as prior
 from bootstrap import v24_package_dispatch as dispatch, v24_provider_package as package, v24_two_stage as stage
+from bootstrap import v24_examples as examples
 from bootstrap import v24_support_source as support_source
 from bootstrap.native_source_seam import IsolatedTransport
 from bootstrap_conformance import BootstrapError, Run, TARGET, digest, executable, native_artifact, require
@@ -302,6 +303,7 @@ def verify(args):
     hashes = args.checkout / support_source.SOURCE_PATH / "package-rust-pins.json"
     stage.pins_match(hashes, BASELINE_HASHES, "prior package Rust comparison hashes")
     expected_package_rust = json.loads(hashes.read_bytes())
+    suite = examples.load(run, args)
     if args.baseline:
         stage.pins_match(args.baseline, BASELINE_RECEIPT, "prior complete package proof")
         baseline = json.loads(args.baseline.read_bytes())
@@ -343,7 +345,12 @@ def verify(args):
     main_span = closure.named_span(oracle, "main")
     for start, _, end in sorted([main_span, *spans], reverse=True):
         oracle = oracle[:start] + oracle[end:]
-    host = (oracle + MAIN + BYTE_ABI + support_data + SHA_TRANSPORT
+    main = MAIN
+    if suite:
+        marker = b'    if args.first().is_some_and'
+        require(main.count(marker) == 1, "unexpected v24 transport entry")
+        main = main.replace(marker, examples.MAIN_PREFIX + marker)
+    host = (oracle + main + BYTE_ABI + support_data + SHA_TRANSPORT
             + b"\nuse self::llmlang_source_" + entry.FIELD_END.encode() + b" as field_end;\n")
 
     results, parity = {}, None
@@ -413,11 +420,14 @@ fn main() {
         require(entry.checksum(modules[prior.FULL_LOWERER]) == stage.NATIVE_RUST_SHA256,
                 "live full-lowerer Rust differs from published result")
         prepared_support = support.copy()
+        example_modules = suite.prepare(tools, emitter, emit_source) if suite else {}
         support_origin = {**warmup, "scanner_preparation_elf_sha256": digest(emitter)}
         if args.fresh_live:
             emitter.unlink()
             lower_elf.unlink()
         active = join_compiler(host, rows, modules, support)
+        if suite:
+            active += suite.assemble(example_modules)
         _, omission = link(run, args, level, "omit-policy", active, crypto=True, omit=True)
         require(b"E0433" in omission.stderr and b"v24_row_policy" in omission.stderr, "policy omission did not fail closed")
         passes = []
@@ -453,6 +463,18 @@ fn main() {
             fresh_support = emit_support(isolated, compiler, support_inputs, count)
             require(fresh_support == prepared_support, "measured support Rust differs from its prepared counterpart")
             linked = join_compiler(host, rows, emitted, fresh_support)
+            example_cases = {}
+            example_origin = {}
+            if suite:
+                require(active.count(suite.assemble(example_modules)) == 1,
+                        "the current compiler did not link its declared example modules")
+                example_origin = {"producer": support_origin,
+                                  "rust_sha256": {route: entry.checksum(raw)
+                                                 for route, raw in example_modules.items()}}
+                fresh_examples, example_cases = suite.measure(run, args, isolated, compiler, level, count, link)
+                require(fresh_examples == example_modules, "fresh example module differs from the linked input")
+                linked += suite.assemble(fresh_examples)
+                example_modules = fresh_examples
             passes.append({"compiler": native_artifact(compiler), "emitted": emitted_hashes,
                            "linked_rust_sha256": entry.checksum(linked + policy), "requests": isolated.commands,
                            "frontend_producer_elf_sha256": origin["producer_elf_sha256"],
@@ -463,6 +485,7 @@ fn main() {
                            "selected_policy_rust_sha256": entry.checksum(policy),
                            "exported_inputs": exporter.commands[first_invocation:],
                            "input_support_origin": support_origin,
+                           "examples": example_cases, "input_example_modules": example_origin,
                            "emitted_support": {role: entry.checksum(raw) for role, raw in fresh_support.items()}})
             active = linked
             support_origin = {"kind": "measured-package-producer", "generation": count,
@@ -484,6 +507,18 @@ fn main() {
             require(not target.exists() and any(b"E0425" in line and symbol.encode() in line
                         for line in absent.stderr.splitlines()), f"{role}: missing measured support was not required")
             omitted[role] = symbol
+        if suite:
+            for route, raw in example_modules.items():
+                span = b"pub(super) " + raw
+                marker = f"mod {route}_projector {{\nuse super::{{projector_append, projector_bytes}};\n".encode()
+                needle = marker + span
+                require(witness_rust.count(needle) == 1, f"{route}: missing measured example origin")
+                target, absent = link(run, args, level, f"omit-example-{route}",
+                                      witness_rust.replace(needle, marker), crypto=True, omit=True)
+                require(not target.exists() and b"lower_command_entry" in absent.stderr
+                        and (b"E0425" in absent.stderr or b"E0432" in absent.stderr),
+                        f"{route}: regenerated example omission did not fail closed")
+                omitted[f"example-{route}"] = examples.SYMBOL
         isolated = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, witness)
         for name, (source, status, argv, pin) in fixtures.items():
             out = isolated.call(name, witness, *argv, stdin=source.read_bytes(), status=status)
@@ -503,6 +538,10 @@ fn main() {
     receipt.write_text(json.dumps({
         "scope": "adr016-v24-complete-package-with-measured-support",
         "baseline_receipt_sha256": BASELINE_RECEIPT if args.baseline else None,
+        "example_inputs": {"reference_revision": examples.REFERENCE_REVISION, "comparison_sha256": examples.REFERENCE,
+                           "source_package_publications": "recorded-canonical-spg",
+                           "program_comparison": "pinned-unified-authored-suite", "native_replayed": False}
+                          if suite else None,
         "package_rust_comparison_sha256": BASELINE_HASHES,
         "support_sources": {role: {key: value for key, value in module.items() if key != "path"}
                             for role, module in support_inputs.items()},
@@ -526,12 +565,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkout", "bundle", "frontend", "output", "rustc", "linker"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    for name in ("policy", "oracle", "baseline", "fresh-live", "stage0", "z3"):
+    for name in ("policy", "oracle", "baseline", "fresh-live", "stage0", "z3", "example-suite", "example-publications"):
         parser.add_argument(f"--{name}", type=Path)
     parser.add_argument("--bwrap", type=Path, default=Path("/usr/bin/bwrap"))
     parser.add_argument("--policy-sha256")
     parser.add_argument("--frontend-sha256", required=True)
     args = parser.parse_args()
+    if bool(args.example_suite) != bool(args.example_publications):
+        parser.error("--example-suite and --example-publications must be supplied together")
     if args.fresh_live:
         if not all((args.stage0, args.z3)) or any((args.oracle, args.policy, args.policy_sha256)):
             parser.error("--fresh-live requires --stage0 and --z3 and forbids --oracle, --policy and --policy-sha256")
