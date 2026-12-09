@@ -1,4 +1,4 @@
-# C11 bootstrap fixture for the v24 record-offset and opcode-read helpers
+# C11 bootstrap fixture for the v24 frame-span loop and helpers
 
 This private test package exercises a target-independent lowering step
 and a C11 emitter for the [C11 bootstrap plan](../../../../../../plan-bootstrap.md).
@@ -14,7 +14,8 @@ reads, I32 constants, signed less-than, forward guards, early returns,
 and checked addition and multiplication. The opcode route takes a
 borrowed byte slice and an I32 offset, and supports the exact four-record
 shape of the current LSR projector. Both return an empty vector for
-unsupported or invalid input.
+unsupported or invalid input. `lower_span` and `emit_span_c11` add the
+exact frame-span caller and its loop.
 
 ## Reachable source
 
@@ -39,13 +40,16 @@ function and matching signature through the indexed SPG reader. The
 existing `project-guard` command checks the implementation, required
 contract and signature pins and produces LSX for offset and LSR for read.
 
-The broader closure still needs slice and array operations, more scalar
-types, casts, loops, mutation, resolved calls, matches, ownership,
-cleanup, and host I/O. The existing source projectors cover some of these
-as separate LS* forms. This package reads only the scalar LSX subset
-and the guarded LSR read. The projections carry record order and
-indices. Source spans from the original SPG body need a separate
-handoff for source diagnostics.
+The frame validator also calls the pinned span helper
+`(input: ByteSlice, count: I32) -> I32`. That helper calls record offset
+once and opcode read twice in its stored body. The loop uses
+`offset(index)` and `read(input, last)`; the trailing-byte check uses
+`read(input, end)`.
+
+The broader closure still needs general calls and loops, slice formation
+and mutation, more scalar types, casts, matches, ownership, cleanup,
+and host I/O. The projections carry record order and indices. Source
+spans from the original SPG body need a separate handoff for diagnostics.
 
 ## Fixture encoding
 
@@ -92,6 +96,39 @@ and representative overflow controls plus the opcode-read projection.
 Slice formation and mutation, general loop and call projection, stream
 I/O, and self-build require additional coverage.
 
+## Exact frame-span calls
+
+The span request contains the selected caller's implementation, contract
+and signature hashes, followed by the two ordered callee implementation
+and contract pairs. Each hash occupies 64 ASCII bytes. An indexed SPG
+function/signature row pair follows. `lower_span` requires the exact
+seven pins and calls the maintained frame-span projector to reuse its
+whole-source and call-operand admission. It only tests whether admission
+refused. The C11 path consumes typed records independently of the
+projector's Rust output.
+
+The typed span output starts with `LF1` and the four callee pins. It
+uses the existing seven-byte operation/type/effect/operand layout for
+the admitted span shape. It describes value slots, range returns, the
+loop and checked increments, and three call records. Call slot 0 is
+the record-offset function. Its failure returns the source's value
+`0`. Call slot 1 is the guarded opcode reader. It takes the borrowed
+slice before the signed offset. The loop passes `last`, while the
+trailing check passes `end`. Bounds failure and overflow remain distinct
+from an ordinary unsuccessful span result.
+
+The C11 test independently compiles and links caller, offset, and read
+units. The callee units come from the earlier LSX and LSR routes using
+the same pinned source rows. The Rust baseline uses the maintained
+`project-frame` and `project-helper` commands. Tests include complete,
+truncated, and trailing data for every admitted count, and boundary
+counts outside the range. Separate controls replace one callee at a
+time to check the offset failure's successful `0` and the read
+failure's propagated failure. Wrong pins, swapped targets, swapped
+read arguments, and substitutions between `last` and `end` refuse with
+empty stdout. This proves one pinned loop and its calls. General function
+resolution and linking across packages remain future work.
+
 ## Run the fixture
 
 Use a compatible MCP server, Z3, Rust toolchain, and C compiler on
@@ -108,5 +145,7 @@ this fixture. A refusal leaves stdout empty.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_lowering_e2e.py \
+  /absolute/path/to/llmlang-server
+python3 -B draft/build/server/tests/bootstrap_c11_span_e2e.py \
   /absolute/path/to/llmlang-server
 ```

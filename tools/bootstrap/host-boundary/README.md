@@ -154,3 +154,50 @@ The fixture exercises one-byte borrowing through the real C read and write
 symbols. Borrowed argv, larger LLMLang buffer extents, and a Rust-free
 bootstrap remain outside this evidence. The generated executable uses
 the existing hosted Rust route.
+
+## Bounded package-file reads
+
+The [v24 directory transport](../v24_own_directory_io.rs) constructs paths
+from native argv bytes and an optional `LLMLANG_BOOTSTRAP_DEPENDENCIES`
+value. It requires absolute package and dependency roots. It reads the
+exact `package.json` declaration before selecting the directory route.
+It then reads the frozen table inventory using the prepared lengths,
+prefixes each input with its little-endian length, and authenticates the
+bundle before projecting source. The [preparation tool](../v24_own_directory.py)
+caps each file at 1 MiB. The [snapshot staging tool](../v24_own_package.py)
+checks the inventory and copies matching bytes into a prepared bundle.
+
+| Directory transport operation | Existing Linux x86-64 boundary |
+| --- | --- |
+| Byte paths and path resolution | [stdlib open](../../../draft/packages/stdlib/README.md) accepts native byte slices and rejects embedded NUL. It opens with `syscalls::openat` and keeps the returned descriptor within its affine `File`. Absolute-root and environment selection remain launcher policy. |
+| Regular-file admission | stdlib uses nonblocking open and checks the opened descriptor with `syscalls::fstat`. The Rust transport also uses `O_NOFOLLOW` for the final component. Public stdlib open follows a final symlink to a regular file. |
+| Exact, bounded input | Use `read_exact` on a caller-provided slice, then a one-byte `read_exact` on the same owner. EOF on the first read is short input. EOF on the one-byte probe confirms the declared extent. Both calls reuse the stdlib interruption policy. No size query or second path lookup is needed. |
+| Release and publication | Ordinary scope cleanup releases the file on every exit. The caller may publish the filled slice only after success. A failed read can already have modified the prefix. Digest, inventory, identity, and framing checks remain with the authored reader. |
+
+Run the focused evidence via ordinary MCP:
+
+```sh
+RUSTC=/path/to/rustc Z3=/path/to/z3 \
+  python3 -B tools/bootstrap/check_directory_read_mcp.py /path/to/llmlang-server
+```
+
+The fixture imports the checked-in `builtin` 0.4.32, `syscalls` 39, and
+`stdlib` 0.9.41 in that order. It passed at O0 and O3 with frozen #1049
+daemon artifact `16286471996` from `cc2da6cb00f76db952e324f9984ac60af3027c63`,
+Rust 1.85.1, and Z3 4.13.3. It preserves all 165 bytes of the current v24
+package declaration through a non-UTF-8 filename. The generated program
+rejects embedded NUL, missing input, a directory, a FIFO, and short and
+long regular files. A final symlink to the same bytes succeeds, which
+exposes the difference from the Rust transport.
+
+The same authored extent helper can serve both future emitters once
+they can lower its checked stdlib calls and supply bounded writable
+storage. For exact v24 directory behavior, the remaining file boundary
+is an owned read-only open with atomic final-component no-follow and
+same-descriptor regular-file validation. Existing Linux `openat`,
+`fstat`, and `close` supply the primitives. The public stdlib interface
+does not expose that open policy or a constructor for turning a raw
+descriptor into `File`. The current test does not adopt an ownership
+boundary or protect a mutable package namespace. Use a private,
+prepared workspace for this subset. Keep the manifest and file-length
+pins, frame bounds, and bundle authentication checks for any integration.

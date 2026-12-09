@@ -17,7 +17,7 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "1853556abce3543b0d869b24d70486f9519cc1d12e2753b87a2869ddfd5a4d73"
+LOWERING_SNAPSHOT = "7ba6f59daf091ca2593eb3e080213f97debc8bdc2d0f639423422c9ba8620dea"
 LOWERING_EXPORT = "llmlang_source_1cf72ddd0e8fb3343e78417d873fca929caf82e1f961546c58fe6ff96fde8048"
 C11_EXPORT = "llmlang_source_ca9d119ad51ea4e6c2a673835f991e870c6825acb400c7ed83ab77c86fabb5ed"
 READ_LOWERING_EXPORT = "llmlang_source_b912f265e75782972b56d5278de4f160384dcc6fd7055663cb90bc14d145354a"
@@ -41,6 +41,8 @@ fn main() {
 }
 """
 
+SPAN_LOWER_EXPORT = "llmlang_source_ef91de0a13969282e5e5bd1748b153898c04773dd47afb3d20deb48a33545c23"
+SPAN_EMIT_EXPORT = "llmlang_source_81f287feae615eac2ee607d2300b45f312aabe26d3575ad1280f5e9b46f98a36"
 OFFSET = "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139"
 VALIDATOR = "8dc9f7c8411264f3d20a5d692a51828960aa010e4a3bbbdc89606a0f9a10dda4"
 
@@ -267,6 +269,8 @@ def main():
                     assert built["exports"] == {
                         "bootstrap_lowering.lower_lsx": LOWERING_EXPORT,
                         "bootstrap_lowering.lower_lsr": READ_LOWERING_EXPORT,
+                        "bootstrap_lowering.lower_span": SPAN_LOWER_EXPORT,
+                        "bootstrap_lowering.emit_span_c11": SPAN_EMIT_EXPORT,
                         "bootstrap_lowering.emit_c11": C11_EXPORT,
                     }
                     lower = link_adapter(work, built["artifact"], level, LOWERING_EXPORT)
