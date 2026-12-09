@@ -77,9 +77,62 @@ fn verified_exact_provider(report: &Value, implementation: &str, provided: &Valu
     })
 }
 
+// The fixture evaluates a conditional caller query and closes it using the
+// current providers. The conditional cache is independent of provider checks.
+struct PortableAttempt {
+    caller_input: Value,
+    caller_report: Value,
+    admission: Result<BTreeSet<String>>,
+}
+
+impl Server {
+    fn verify_portable_fixture(
+        &self, snapshot: &str, pin: &native::InterfacePin, caller_ensures: &str,
+    ) -> Result<PortableAttempt> {
+        use serde_json::json;
+        use super::{boogie_lower, boogie_verify, contract_frontend};
+
+        let program = self.state.snapshots.get(snapshot)
+            .ok_or_else(|| validation("portable provider snapshot is not registered"))?;
+        let rules = program.tables["contract_rules"].values()
+            .filter(|rule| rule["contract_hash"] == pin.required_contract_hash)
+            .collect::<Vec<_>>();
+        let [rule] = rules.as_slice() else {
+            return Err(validation("portable fixture requires one public guarantees rule"));
+        };
+        if rule["kind"] != "ensures" || !rule["error_label"].is_null() || !rule["check_boundary"].is_null() {
+            return Err(validation("portable fixture requires a scalar result guarantee"));
+        }
+        let compile = |predicate: &str| contract_frontend::compile(&json!({
+            "parameters": [], "returns": "I32", "requires": [],
+            "ensures": [predicate], "errors": {},
+        }));
+        let public = compile(rule["predicate"].as_str().ok_or_else(|| validation("missing public guarantee"))?)?;
+        let goal = compile(caller_ensures)?;
+        let manifest = json!(program.manifest);
+        let (caller, contracts, prepared) =
+            boogie_lower::prepare_portable_fixture(&manifest, pin, &public, &goal, &self.boogie_queries)?;
+        let caller_input = prepared["proof_inputs"]["portable_test_caller"].clone();
+        let request = json!({
+            "package": {"manifest": manifest},
+            "proof_cache": {"directory": self.root.join("portable-fixture-caller-cache"),
+                            "server_digest": verification_runs::server_digest()?},
+        });
+        let caller_report = boogie_verify::verify(
+            &request, &caller, &contracts, &std::sync::OnceLock::from(prepared), &self.boogie_queries,
+        )?;
+        let admission = if caller_report["status"] == "VERIFIED" {
+            self.verify_portable_scalar_providers(snapshot, pin)
+        } else {
+            Err(ServerError::new("VerificationFailed", "conditional portable caller did not verify"))
+        };
+        Ok(PortableAttempt { caller_input, caller_report, admission })
+    }
+}
+
 #[test]
 #[ignore = "requires the pinned Boogie and Z3 toolchain"]
-fn unchecked_import_rechecks_both_target_providers_and_rejects_a_changed_body() {
+fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
     use super::tests::private_state_directory;
     use serde_json::json;
 
@@ -88,6 +141,7 @@ fn unchecked_import_rechecks_both_target_providers_and_rejects_a_changed_body() 
     let imported = private_state_directory();
     let mut consumer = Server::open(imported.path()).unwrap();
     let mut admitted = BTreeSet::new();
+    let mut original_input = Value::Null;
     for (version, darwin_body) in [("1", "{ return 81i32; }"), ("2", "{ return -1i32; }")] {
         let workspace = author.call("create_package", json!({
             "name": "portable_provider_fixture",
@@ -123,11 +177,20 @@ fn unchecked_import_rechecks_both_target_providers_and_rejects_a_changed_body() 
             let snapshot = loaded["snapshot_id"].as_str().unwrap();
             let pin = Server::native_catalog(&consumer.state.snapshots[snapshot]).unwrap()
                 [catalog_name].pin.clone();
-            admitted = consumer.verify_portable_scalar_providers(snapshot, &pin).unwrap();
+            let attempt = consumer.verify_portable_fixture(snapshot, &pin, "result >= 0").unwrap();
+            assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
+            assert!(attempt.caller_report.get("reused_obligations").is_none());
+            assert!(!attempt.caller_input.is_null());
+            original_input = attempt.caller_input;
+            admitted = attempt.admission.unwrap();
             assert_eq!(admitted, BTreeSet::from([
                 edited["identities"]["default"].as_str().unwrap().to_owned(), darwin.to_owned(),
             ]));
-            assert_eq!(consumer.verify_portable_scalar_providers(snapshot, &pin).unwrap(), admitted);
+            let literal = consumer.verify_portable_fixture(snapshot, &pin, "result == 37").unwrap();
+            assert!(matches!(literal.caller_report["status"].as_str(), Some("REJECTED" | "UNKNOWN")),
+                    "{}", literal.caller_report);
+            let refusal = literal.admission.unwrap_err();
+            assert_eq!(refusal.message, "conditional portable caller did not verify");
         } else {
             assert!(!admitted.contains(darwin));
             // Preserve the authored candidate before commit records its failed proof.
@@ -140,7 +203,11 @@ fn unchecked_import_rechecks_both_target_providers_and_rejects_a_changed_body() 
             let pin = Server::native_catalog(&program).unwrap()[catalog_name].pin.clone();
             let loaded = consumer.import_snapshot(program, snapshot.clone()).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
-            let failure = consumer.verify_portable_scalar_providers(&snapshot, &pin).unwrap_err();
+            let attempt = consumer.verify_portable_fixture(&snapshot, &pin, "result >= 0").unwrap();
+            assert_eq!(attempt.caller_input, original_input);
+            assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
+            assert_eq!(attempt.caller_report["reused_checks"], 1, "{}", attempt.caller_report);
+            let failure = attempt.admission.unwrap_err();
             assert_eq!(failure.code, "VerificationFailed");
             assert!(failure.message.contains(darwin), "{failure}");
         }

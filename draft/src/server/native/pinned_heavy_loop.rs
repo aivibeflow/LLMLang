@@ -383,7 +383,8 @@ pub(crate) fn execute_experimental_pair([first, second]: [Function; 2]) {
         fn generated_dual_pinned_pair() {
             use __llmlang_local_tasks::{
                 run_checked_two_pinned_with_clock, task_cancel, task_cancel_new,
-                task_completion, task_completion_is_ready, task_fiber_cancel_current,
+                task_completion, task_completion_is_ready, task_current_cancel_requested,
+                task_fiber_cancel_current, FiberLocalError, FiberLocalKey, TaskCompletion,
                 TaskPairOutcomeI64,
             };
             use std::cell::Cell;
@@ -391,12 +392,36 @@ pub(crate) fn execute_experimental_pair([first, second]: [Function; 2]) {
             thread_local! {
                 static CPU_NS: Cell<u64> = const { Cell::new(0) };
                 static NEXT_CHECK_IS_DUE: Cell<bool> = const { Cell::new(false) };
+                static CLEANUP_COUNT: Cell<usize> = const { Cell::new(0) };
             }
             fn clock() -> Option<u64> {
                 if NEXT_CHECK_IS_DUE.replace(false) {
                     CPU_NS.set(11);
                 }
                 Some(CPU_NS.get())
+            }
+
+            #[derive(Default)]
+            struct FrameLocal {
+                value: i64,
+                cleanup: Option<TerminalCleanup>,
+            }
+            static FRAME_LOCAL: FiberLocalKey<FrameLocal> = FiberLocalKey::new(FrameLocal::default);
+
+            struct TerminalCleanup {
+                task: TaskCompletion,
+                owner: std::thread::ThreadId,
+            }
+            impl Drop for TerminalCleanup {
+                fn drop(&mut self) {
+                    assert_eq!(std::thread::current().id(), self.owner);
+                    assert_eq!(self.task.matches_current_task(), Some(true));
+                    assert_eq!(self.task.pinned_probe_grant_generation(), Some(2));
+                    assert_eq!(task_current_cancel_requested(), Some(true));
+                    assert!(!task_completion_is_ready(&self.task));
+                    assert_eq!(FRAME_LOCAL.with(|_| ()), Err(FiberLocalError::TearingDown));
+                    CLEANUP_COUNT.set(CLEANUP_COUNT.get() + 1);
+                }
             }
 
             let left = task_cancel_new();
@@ -409,16 +434,32 @@ pub(crate) fn execute_experimental_pair([first, second]: [Function; 2]) {
                     assert_eq!(left_task.matches_current_task(), Some(true));
                     assert_eq!(std::thread::current().id(), owner);
 
+                    // This private wrapper leaves the proved scalar provider
+                    // unchanged. Scoped FLS access ends before the backedge.
+                    let address = FRAME_LOCAL.with(|slot| {
+                        assert!(slot.cleanup.is_none());
+                        slot.value = 41;
+                        slot.cleanup = Some(TerminalCleanup { task: left_task.clone(), owner });
+                        std::ptr::from_ref(slot).addr()
+                    }).unwrap();
+
                     // The generated backedge consumes this sample. The
                     // wrapper itself cannot hand off the worker.
                     NEXT_CHECK_IS_DUE.set(true);
-                    assert_eq!(#first_name(), Some(19));
+                    let result = #first_name();
+                    assert_eq!(result, Some(19));
 
                     assert_eq!(left_task.pinned_probe_grant_generation(), Some(2));
                     assert_eq!(left_task.matches_current_task(), Some(true));
                     assert_eq!(std::thread::current().id(), owner);
                     assert!(task_fiber_cancel_current());
-                    None
+                    assert_eq!(CLEANUP_COUNT.get(), 0);
+                    FRAME_LOCAL.with(|slot| {
+                        assert_eq!(slot.value, 41);
+                        assert_eq!(std::ptr::from_ref(slot).addr(), address);
+                    }).unwrap();
+                    // A cancellation request still permits normal return.
+                    result
                 }), (&right, || {
                     let left_task = task_completion(&left).unwrap();
                     let right_task = task_completion(&right).unwrap();
@@ -429,12 +470,21 @@ pub(crate) fn execute_experimental_pair([first, second]: [Function; 2]) {
                     assert_eq!(right_task.matches_current_task(), Some(true));
                     assert_eq!(std::thread::current().id(), owner);
 
+                    assert_eq!(CLEANUP_COUNT.get(), 0);
+                    FRAME_LOCAL.with(|slot| {
+                        assert_eq!(slot.value, 0);
+                        assert!(slot.cleanup.is_none());
+                        slot.value = 72;
+                    }).unwrap();
                     let result = #second_name();
                     assert!(task_cancel(&left));
+                    assert!(!task_cancel(&left));
                     result
                 }))
             };
-            assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(19) }));
+            assert_eq!(result, Some(TaskPairOutcomeI64 { first: Some(19), second: Some(19) }));
+            assert_eq!(CLEANUP_COUNT.get(), 1);
+            assert_eq!(FRAME_LOCAL.with(|_| ()), Err(FiberLocalError::NoTask));
             for control in [&left, &right] {
                 let task = task_completion(control).unwrap();
                 assert!(task_completion_is_ready(&task));

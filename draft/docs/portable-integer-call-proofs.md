@@ -38,6 +38,15 @@ calls or platform facts still require evidence applicable to each selected
 binding. Caller publication must invoke this independent check before it
 can accept a conditional solver result.
 
+The ignored Rust test
+`provider_admission::portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit`
+composes the bodyless Boogie query with that scoped provider check. It
+accepts the public nonnegative guarantee, refuses the private literal, and
+then requires a real caller cache hit on byte-identical solver inputs after
+the Darwin implementation changes. The changed provider still has to pass
+scoped verification. The test rejects that attempt when the body fails.
+The production entry still supplies an empty declaration set.
+
 ## Proposed internal request
 
 - The [server planner](../src/server/lib.rs) should use the caller's pinned
