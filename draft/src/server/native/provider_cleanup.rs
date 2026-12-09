@@ -2,7 +2,7 @@
 
 use super::{
     cleanup_edge::{bind_exit, CleanupExit}, cleanup_verification::{cleanup_subject, Emission},
-    CallBindings, InterfaceBinding, Output, LINUX_X86_64,
+    CallBindings, InterfaceBinding, InterfacePin, Output, LINUX_X86_64,
 };
 use crate::{
     boogie_lower, contract_frontend, hash, native_resource::direct_acquisition_exit,
@@ -10,7 +10,7 @@ use crate::{
     verification_runs, run_timing, Package, Program, Result, Server,
 };
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
 
 pub(crate) struct ProviderProof {
     pub(super) cleanup: CleanupExit,
@@ -56,7 +56,8 @@ impl ProviderProof {
 impl Server {
     pub(crate) fn prove_own_cleanup_provider(
         &self, program: &Program, package: &Package, unsupported: &[Value], projection: &str,
-    ) -> Result<Option<ProviderProof>> {
+        imported_snapshot: Option<&str>,
+    ) -> Result<Option<Arc<ProviderProof>>> {
         if program.name != "stdlib" || program.selection.entry_point.is_some()
             || program.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         {
@@ -88,9 +89,23 @@ impl Server {
         let verifier = verification_runs::server_digest()?;
         let bindings = self.native_catalogs(program)?;
         let owners = self.native_owners(program, package)?;
-        if bind_exit(package, &bindings, &owners, provider, record, LINUX_X86_64, None)?.is_none() {
-            return Ok(None);
+        let Some(expected) = bind_exit(package, &bindings, &owners, provider, record, LINUX_X86_64, None)?
+        else { return Ok(None) };
+        let covers_own_obligations = |proof: &ProviderProof| {
+            proof.cleanup == expected
+                && ["structure_cleanup", "body_conformance", "public_refinement"].iter().all(|kind| {
+                    locals.iter().filter(|row| row["kind"] == *kind && proof.covers(row)).count() == 1
+                })
+        };
+        let cache_key = imported_snapshot.map(|snapshot| {
+            imported_native_proof_key(snapshot, projection, verifier, &binding.pin, &expected)
+        }).transpose()?;
+        if let Some(proof) = cache_key.as_deref().and_then(|key| self.imported_cleanup_proofs.get(key)) {
+            return run_timing::measure("backend-detail", "imported cleanup native proof cache hit", || {
+                Ok(covers_own_obligations(&proof).then_some(proof))
+            });
         }
+
         let exports = BTreeMap::from([(name.clone(), provider.to_owned())]);
         let output = run_timing::measure("generator", "cleanup provider library root lowering", || {
             super::lower(&program.name, package, &exports, &bindings, &owners,
@@ -99,19 +114,27 @@ impl Server {
                 None)
         })?;
         let proof = prove_emitted_provider(package, &output, &bindings, &owners, binding,
-            record, verifier, projection)?;
-        Ok(proof.filter(|proof| {
-            ["structure_cleanup", "body_conformance", "public_refinement"].iter().all(|kind| {
-                locals.iter().filter(|row| row["kind"] == *kind && proof.covers(row)).count() == 1
-            })
-        }))
+            record, verifier, projection)?.filter(covers_own_obligations).map(Arc::new);
+        if let (Some(key), Some(proof)) = (cache_key, &proof) {
+            self.imported_cleanup_proofs.save(key, proof.clone());
+        }
+        Ok(proof)
     }
+}
+
+// Projection binds the provider edition, registry, selected roots, call
+// rows, and exact transitive dependency snapshots. The bound exit supplies
+// the fresh owner and acquisition/disposal/release selections on this target.
+pub(super) fn imported_native_proof_key(
+    snapshot: &str, projection: &str, verifier: &str, pin: &InterfacePin, exit: &CleanupExit,
+) -> Result<String> {
+    hash(&("llmlang-imported-native-cleanup-proof/v1", snapshot, projection, verifier, pin, exit))
 }
 
 pub(crate) struct ImportedCallProof {
     caller: String,
     call: ResolvedCall,
-    provider: ProviderProof,
+    provider: Arc<ProviderProof>,
     proof_hash: String,
 }
 
@@ -237,7 +260,7 @@ impl Server {
         })?;
         let Some(proof) = run_timing::measure(
             "backend-detail", "imported cleanup native provider proof", || {
-                self.prove_own_cleanup_provider(provider, &provider_package, &plan.unsupported, &projection)
+                self.prove_own_cleanup_provider(provider, &provider_package, &plan.unsupported, &projection, Some(snapshot))
             },
         )? else { return Ok(None) };
         if proof.cleanup.caller != call.callee_impl_hash || proof.cleanup.record != record

@@ -280,6 +280,7 @@ pub struct Server {
     call_projections: proof_derivations::Derivations<Rows>,
     scalar_projections: proof_derivations::Derivations<scalar_backend::Projection>,
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
+    imported_cleanup_proofs: proof_derivations::Derivations<native::provider_cleanup::ProviderProof>,
     public_float_queries: proof_derivations::Derivations<Value>,
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
@@ -374,6 +375,7 @@ impl Server {
             call_projections: Default::default(),
             scalar_projections: Default::default(),
             boogie_queries: Default::default(),
+            imported_cleanup_proofs: Default::default(),
             public_float_queries: Default::default(),
             state_compositions: Default::default(),
             principal_uid: metadata.uid(),
@@ -1464,7 +1466,7 @@ impl Server {
         })?;
         let history_program = (action == "verify" && roots.is_none()).then_some(program);
         let provider = if history_program.is_some() {
-            self.prove_own_cleanup_provider(program, package, &plan.unsupported, &key)?
+            self.prove_own_cleanup_provider(program, package, &plan.unsupported, &key, None)?
         } else {
             None
         };
