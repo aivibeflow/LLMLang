@@ -419,7 +419,7 @@ fn check_portable_provider_variants(forward: bool) {
 
             if version == "1" {
                 let caller = author_qualified_fixture(&mut consumer, version, forward, true);
-                assert_portable_refusal(&mut consumer, &caller, "conditional portable caller did not verify", false);
+                assert_portable_refusal(&mut consumer, &caller, "conditional portable caller did not verify", false, forward);
             }
         } else {
             // Preserve the authored candidate before commit records its failed proof.
@@ -432,13 +432,15 @@ fn check_portable_provider_variants(forward: bool) {
             let loaded = consumer.import_snapshot(program, snapshot).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
             let caller = author_qualified_fixture(&mut consumer, version, forward, false);
-            assert_portable_refusal(&mut consumer, &caller, darwin, true);
+            assert_portable_refusal(&mut consumer, &caller, darwin, true, false);
         }
     }
 }
 
 #[cfg(test)]
-fn assert_portable_refusal(server: &mut Server, caller: &Value, reason: &str, cached: bool) {
+fn assert_portable_refusal(
+    server: &mut Server, caller: &Value, reason: &str, cached: bool, weak_precondition: bool,
+) {
     let revision = serde_json::from_value(caller.clone()).unwrap();
     let program = &server.checked_workspace(&revision).unwrap().program;
     let before = program.tables.clone();
@@ -455,6 +457,17 @@ fn assert_portable_refusal(server: &mut Server, caller: &Value, reason: &str, ca
         if cached {
             assert_eq!(verification["report"]["report"]["conditional_status"], "VERIFIED");
             assert_eq!(verification["report"]["report"]["reused_checks"], 1);
+        }
+        if weak_precondition {
+            let report = &verification["report"]["report"];
+            assert_eq!(report["conditional_status"], "REJECTED", "{report}");
+            let witnesses = report["checks"][0]["body_counterexamples"].as_array().unwrap();
+            assert!(witnesses.iter().any(|witness| {
+                witness["kind"] == "callee-precondition"
+                    && witness["status"] == "confirmed-contract"
+                    && witness["invalid_call"]["arguments"] == json!({"value": 0})
+                    && witness.get("observed_outcome").is_none()
+            }), "{report}");
         }
         assert_eq!(server.checked_workspace(&revision).unwrap().program.tables, before);
         assert!(!path.exists());

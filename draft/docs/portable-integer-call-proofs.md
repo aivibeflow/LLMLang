@@ -69,9 +69,12 @@ The tests author, verify, publish, and import actual SPG packages. They
 check both dispatches with conforming and changed conforming providers,
 refuse a literal-only claim and a weaker caller precondition, and block
 both dispatches with a broken provider after a caller solver cache hit.
-An insufficient precondition can yield an `UNKNOWN` solver report when
-source replay has no implementation for the bodyless declaration. The
-publication gate requires a verified proof. Refused attempts leave history
+For direct forwarding, the reporter can independently validate a failed
+call precondition. It checks the exact input against the caller's assumption
+and the required public predicate. A witness of zero under `value >= 0`
+violates a public `value > 0` premise and is reported as a confirmed contract
+failure at the call. Whole-body and refinement replay still need evidence
+for their own claims. The publication gate requires a verified proof. Refused attempts leave history
 unchanged and create no package directory. The existing MCP suite also
 checks the bare, conditional, and floating-point caller cases.
 

@@ -777,8 +777,11 @@ pub(super) fn prepare_portable_call(
         "params": params, "result": result, "body": [["return", ["call", alias, arguments, identity]]],
     }}});
     let contract = json!({"ir": goal.ir, "hash": goal.hash});
-    let contracts = json!({"portable_caller": {"provided": contract, "public": contract}});
+    let mut contracts = json!({"portable_caller": {"provided": contract, "public": contract}});
     let prepared = lower_with_public_declarations(&program, &contracts, manifest, cache, &[declaration])?;
+    // Carry only the declaration used for this proof into diagnostic replay.
+    // It is not an executable function or part of the proof cache input.
+    contracts[&alias] = json!({"declaration_identity": identity, "public": {"ir": public.ir}});
     Ok((program, contracts, prepared))
 }
 
