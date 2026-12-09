@@ -129,6 +129,23 @@ distinguishes its `last` and `end` reads of the same callee. The
 validator receipt records both ordered capacity calls, its span call,
 offset call and guarded read. The probe checks the source bytes and
 ordered argument expressions. Receipts stay within the fixture.
+
+The shared ASCII source tokenizer keeps original byte positions as
+little-endian U32 half-open ranges, independent of the typed operand
+slots. The input is capped at 1 MiB, the existing exporter limit. Each
+token stores eight bytes. The 4,096-token limit caps the location tape
+at 32 KiB even for punctuation-dense inputs. Quoted 64-digit lowercase
+hex pins form single tokens. The narrow scalar adapter retains its
+255-byte and 96-token limits and converts locations only after the
+source length is checked.
+
+For the authenticated 951-byte span row the typed command checks two
+token sequences with the same selected callee and contract. The ranges
+are [506, 659) for the call with the local named `last` and [751, 903)
+for the call with `end`. Private probes check larger coordinates and
+refuse excess source bytes or tokens with empty stdout. The span body
+still reaches the existing typed graph lowerer. These token locations
+do not constitute a parser for the full span body.
 Changed source, missing, duplicated and reordered rows, wrong pins
 and cross-snapshot requests refuse with empty stdout.
 
@@ -159,10 +176,27 @@ probes exercise wrong integer types, unknown names, truncation and
 trailing input. Modified original rows are rejected under their
 original pins.
 
-The selected span caller, guarded byte reader and validator still
-use their existing exact projections. Local declarations, borrowed
-types, loops, and pinned calls in general source need additional
-grammar and type rules.
+The guarded byte reader takes one immutable I32-to-Usize local between
+the signed-negative and upper-bound checks. The parser checks that the
+local is used for both the comparison against the input slice length
+and the final byte index. It parses the two negative I32 fallback
+literals and requires the same value. The result uses the existing
+typed guarded-read operation and I32 byte conversion. The prepared
+command accepts the original read row as a single graph and uses the
+same source parser for the read helper in the span and validator graphs.
+
+For the 164-byte canonical read body, the private receipt identifies
+the upper-bound comparison at bytes [84, 110) and the converted byte
+read at [141, 160). The differential compares a separately compiled
+C11 consumer with the existing Rust projection, including empty and
+maximum-length slices, all byte values and both fallback paths.
+Substituting another local, changing the indexed local, or making the
+two fallbacks disagree refuses in the private parser. The authenticated
+routes also refuse those changed bodies under the original row pins.
+
+The span caller and validator retain their existing exact projections.
+General declarations, loops, and pinned calls require additional
+source rules.
 
 ## Exact frame-span calls
 
