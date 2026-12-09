@@ -755,8 +755,7 @@ fn lower_with_public_declarations(
     Ok(json!({"source":source, "checks":checks, "proof_inputs":proof_inputs}))
 }
 
-#[cfg(test)]
-pub(super) fn prepare_portable_fixture(
+pub(super) fn prepare_portable_call(
     implementation: &str, manifest: &Value, pin: &super::native::InterfacePin,
     public: &super::contract_frontend::Contract, goal: &super::contract_frontend::Contract,
     cache: &super::proof_derivations::Derivations<Chunk>,
@@ -772,12 +771,12 @@ pub(super) fn prepare_portable_fixture(
     };
     let identity = declaration.identity(manifest)?;
     let alias = format!("interface_{identity}");
-    let program = json!({"functions": {"portable_test_caller": {
+    let program = json!({"functions": {"portable_caller": {
         "impl_hash": implementation, "provided_contract_hash": goal.hash,
         "params": params, "result": result, "body": [["return", ["call", alias, [], identity]]],
     }}});
     let contract = json!({"ir": goal.ir, "hash": goal.hash});
-    let contracts = json!({"portable_test_caller": {"provided": contract, "public": contract}});
+    let contracts = json!({"portable_caller": {"provided": contract, "public": contract}});
     let prepared = lower_with_public_declarations(&program, &contracts, manifest, cache, &[declaration])?;
     Ok((program, contracts, prepared))
 }

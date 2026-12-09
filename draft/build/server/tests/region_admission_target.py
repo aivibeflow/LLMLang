@@ -12,12 +12,10 @@ import run_timing
 
 def check_region_admission(executable, root):
     root = Path(root)
-    # The author, builder, and typed blocks share the suite catalog; the
-    # binding versions distinguish the publications in that catalog.
     with server(executable, root) as client:
         primitives = publish(client.call, host_threads=True)
         published = author(client, primitives["version"])
-    with server(executable, root) as client:
+    with server(executable, root / "fresh-import") as client:
         client.call("import_package", {"path": primitives["package_path"]})
         imported = client.call("import_package", {"path": published["package_path"]})
         assert imported["snapshot_id"] == published["snapshot_id"], imported
@@ -298,15 +296,35 @@ def author(client, builtin_version, *, mismatched_mapping=False, version_suffix=
                                 let next = builtin::atomic_load_i64(&phase, Acquire);
                                 if next > 1i64 {{ break; }}
                             }}
-                            let after = region_read(&region, |view| (
+                            let after_refusal = region_read(&region, |view| (
                                 view.left.balance, view.right.balance, view.journal.entries,
                             ));
-                            if before == (6i64, 7i64, 1i64) && after == (5i64, 8i64, 2i64)
+                            builtin::atomic_store_i64(&phase, 3i64, Release);
+                            loop {{
+                                if builtin::atomic_load_i64(&phase, Acquire) > 3i64 {{ break; }}
+                            }}
+                            let after_commit = region_read(&region, |view| (
+                                view.left.balance, view.right.balance, view.journal.entries,
+                            ));
+                            if before == (6i64, 7i64, 1i64) && after_refusal == before
+                                && after_commit == (5i64, 8i64, 2i64)
+                                && builtin::atomic_load_i64(&phase, Acquire) == 4i64
                                 && region_admission::read_source(&region) == 5i64 {{ 0i64 }}
                             else {{ 1i64 }}
                         }}, || {{
                             loop {{
                                 if builtin::atomic_load_i64(&phase, Acquire) == 1i64 {{ break; }}
+                            }}
+                            let refused = !region_update_shared(&region, 1i64, |draft, request| {{
+                                draft.left.balance = draft.left.balance - request;
+                                draft.right.balance = draft.right.balance + request;
+                                draft.journal.entries = 9223372036854775807i64;
+                                draft.journal.entries = draft.journal.entries + request;
+                                true
+                            }});
+                            builtin::atomic_store_i64(&phase, 2i64, Release);
+                            loop {{
+                                if builtin::atomic_load_i64(&phase, Acquire) == 3i64 {{ break; }}
                             }}
                             let committed = region_update_shared(&region, 1i64, |draft, request| {{
                                 draft.left.balance = draft.left.balance - request;
@@ -314,7 +332,7 @@ def author(client, builtin_version, *, mismatched_mapping=False, version_suffix=
                                 draft.journal.entries = 2i64;
                                 true
                             }});
-                            builtin::atomic_store_i64(&phase, if committed {{ 2i64 }} else {{ 3i64 }}, Release);
+                            builtin::atomic_store_i64(&phase, if refused && committed {{ 4i64 }} else {{ 5i64 }}, Release);
                         }});
                         match worker {{
                             Ok(0) => (), _ => return 23,
@@ -341,4 +359,7 @@ def author(client, builtin_version, *, mismatched_mapping=False, version_suffix=
                for edge in signature["outgoing"]), signature
     assert any(edge["relation"] == "Structure" and edge["uri"].endswith(ids["ledger"])
                for edge in signature["outgoing"]), signature
+    if not mismatched_mapping:
+        verified = client.call("verify_workspace", scope(program))["report"]
+        assert verified["ok"], verified
     return client.call("commit_workspace", scope(program))
