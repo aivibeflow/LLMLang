@@ -757,7 +757,7 @@ fn lower_with_public_declarations(
 
 #[cfg(test)]
 pub(super) fn prepare_portable_fixture(
-    manifest: &Value, pin: &super::native::InterfacePin,
+    implementation: &str, manifest: &Value, pin: &super::native::InterfacePin,
     public: &super::contract_frontend::Contract, goal: &super::contract_frontend::Contract,
     cache: &super::proof_derivations::Derivations<Chunk>,
 ) -> Result<(Value, Value, Value)> {
@@ -773,7 +773,7 @@ pub(super) fn prepare_portable_fixture(
     let identity = declaration.identity(manifest)?;
     let alias = format!("interface_{identity}");
     let program = json!({"functions": {"portable_test_caller": {
-        "impl_hash": "portable-test-caller", "provided_contract_hash": goal.hash,
+        "impl_hash": implementation, "provided_contract_hash": goal.hash,
         "params": params, "result": result, "body": [["return", ["call", alias, [], identity]]],
     }}});
     let contract = json!({"ir": goal.ir, "hash": goal.hash});
