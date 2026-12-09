@@ -4443,6 +4443,7 @@ pub(super) struct CheckedMovableLaunch {
     pins: movable_handoff::Pins,
     launcher_symbol: syn::Ident,
     entry_symbol: syn::Ident,
+    emitted_source: String,
 }
 
 #[cfg(test)]
@@ -4454,12 +4455,49 @@ impl CheckedMovableLaunch {
     pub(super) fn symbols(&self) -> (&syn::Ident, &syn::Ident) {
         (&self.launcher_symbol, &self.entry_symbol)
     }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    pub(super) fn run_linked_two_executor_test(self) {
+        const TEST: &str = "generated_private_movable_handoff";
+        let Self { pins, launcher_symbol: _, entry_symbol, mut emitted_source } = self;
+
+        // The compiler supplies only a typed reference to the bound symbol.
+        // All authored code stays in the original verified translation unit.
+        let driver = quote! {
+            #[test]
+            fn generated_private_movable_handoff() {
+                // The private binding proved this exact emitted entry and its
+                // launch occurrence using the normal native admission checks.
+                unsafe { __llmlang_local_tasks::run_checked_movable_handoff_test(#entry_symbol) }
+            }
+        };
+        emitted_source.push('\n');
+        emitted_source.push_str(&driver.to_string());
+        let directory = tempfile::tempdir().unwrap();
+        let input = directory.path().join("movable_handoff.rs");
+        let output = directory.path().join("movable-handoff");
+        fs::write(&input, emitted_source).unwrap();
+        let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| OsString::from("rustc"));
+        for level in ["opt-level=0", "opt-level=3"] {
+            let compiled = Command::new(&rustc).args([
+                "--edition=2021", "--test", "--target", "x86_64-unknown-linux-gnu",
+                "--cfg", "llmlang_stackful", "-C", "target-cpu=x86-64",
+                "-C", "overflow-checks=yes", "-C", level,
+            ]).arg(&input).arg("-o").arg(&output).output().unwrap();
+            assert!(compiled.status.success(), "snapshot {} ({level}): {}",
+                pins.snapshot, String::from_utf8_lossy(&compiled.stderr));
+            let run = Command::new(&output).args(["--exact", TEST]).output().unwrap();
+            let stdout = String::from_utf8_lossy(&run.stdout);
+            assert!(run.status.success() && stdout.contains("1 passed"),
+                "snapshot {} ({level}): {stdout}\n{}", pins.snapshot, String::from_utf8_lossy(&run.stderr));
+        }
+    }
 }
 
 #[cfg(test)]
 pub(super) fn bind_checked_movable_launch(
     package: &Package,
-    output: &Output,
+    output: Output,
     bindings: &CallBindings,
     launcher: &InterfaceBinding,
     snapshot: String,
@@ -4468,7 +4506,8 @@ pub(super) fn bind_checked_movable_launch(
 ) -> Result<CheckedMovableLaunch> {
     use movable_handoff::{Pins, ProviderPin, BUILTIN_SOURCE};
 
-    if target != LINUX_X86_64 || !output.stackful
+    if target != LINUX_X86_64 || !output.stackful || output.freestanding
+        || output.executable || !output.imports.is_empty() || output.pinned_heavy_policy
         || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
     {
         return Err(validation("private movable handoff requires checked hosted Linux x86-64 stackful lowering"));
@@ -4524,7 +4563,7 @@ pub(super) fn bind_checked_movable_launch(
     let entry_symbol = source_symbol(&entry.implementation);
     let pins = Pins { snapshot, target: (target.0.into(), target.1.into()), launcher: launch_pin, primitive, entry };
     movable_handoff::check_pins(request.expected, &pins).map_err(validation)?;
-    Ok(CheckedMovableLaunch { pins, launcher_symbol, entry_symbol })
+    Ok(CheckedMovableLaunch { pins, launcher_symbol, entry_symbol, emitted_source: output.source })
 }
 
 pub(super) fn compile(
