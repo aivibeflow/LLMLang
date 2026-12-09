@@ -3,8 +3,8 @@
 use crate::native::{self, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
 use crate::{
     native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedBinding, ResolvedCall},
-    native_resource::affine::cleanup_exit::{check_exit, CheckedExit, CleanupExit, Disposal, ExitArm},
-    primitive_contracts, syscall_contracts, validation, Package, Result,
+    native_resource::affine::cleanup_exit::{check_exit, CheckedExit, CleanupExit, CleanupJob, Disposal, ExitArm},
+    primitive_contracts, syscall_contracts, validation, Package, Program, Result, Server, VerificationPlan,
 };
 use llmlang_spg::structure::ResourceProfile;
 use quote::ToTokens;
@@ -212,7 +212,54 @@ fn lower_checked_exit(
     }))
 }
 
+// The production planner still emits the unsupported cleanup entry. This private
+// adapter replaces one exact entry in a disposable plan with an affine job.
+#[cfg(test)]
+impl Server {
+    fn prepare_backend_with_cleanup(
+        &self,
+        program: &Program,
+        package: &Package,
+        caller: &str,
+        target: Target<'_>,
+        candidate: Option<(&LoweredCleanup, &CleanupExit, ExitArm)>,
+    ) -> Result<(VerificationPlan, Option<CleanupJob>)> {
+        let roots = BTreeSet::from([caller]);
+        let mut plan = self.prepare_backend("verify", program, package, Some(&roots))?;
+        let Some((lowered, expected, arm)) = candidate else { return Ok((plan, None)) };
+        if target != lowered.fact.target || caller != lowered.fact.caller {
+            return Ok((plan, None));
+        }
+        let Some(slot) = plan.unsupported.iter().position(|row| {
+            row["kind"] == "structure_cleanup" && row["implementation_hash"] == caller
+                && row["struct_impl_hash"] == lowered.fact.record
+        }) else { return Ok((plan, None)) };
+
+        let projection = self.generator_inputs("llmlang-backend-obligation-input/v1",
+            program, Some(&roots), Some(&package.tables["verification_obligations"]))?;
+        let verifier = crate::verification_runs::server_digest()?;
+        let disposal = Disposal {
+            owner: &lowered.witness.success_owner,
+            call: &lowered.fact.disposal,
+            release: &lowered.emitted_release,
+            release_contract: &lowered.fact.release_syscall_contract,
+        };
+        let disposals = match arm {
+            ExitArm::Success => std::slice::from_ref(&disposal),
+            ExitArm::Failure => &[],
+        };
+        let job = CleanupJob::prepare(&lowered.fact, expected, arm, disposals, verifier, &projection)?;
+        if job.is_some() {
+            plan.unsupported.remove(slot);
+        }
+        Ok((plan, job))
+    }
+}
+
 struct TestPackage {
+    server: Server,
+    program: Program,
+    _directory: tempfile::TempDir,
     package: Package,
     bindings: CallBindings,
     owners: BTreeMap<String, Option<String>>,
@@ -228,7 +275,7 @@ impl TestPackage {
 }
 
 fn test_package() -> TestPackage {
-    use crate::{tests::private_state_directory, Server};
+    use crate::tests::private_state_directory;
     use serde_json::json;
     use std::path::Path;
 
@@ -260,10 +307,12 @@ fn test_package() -> TestPackage {
     let edited = server.call("apply_change_set", json!({
         "workspace_id": id, "expected_revision": workspace["revision"], "idempotency_key": "cleanup-exit",
         "operations": [
-            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_contract", "id": "exit_contract", "rules": [
+                {"kind": "ensures", "predicate": "result < 0"}
+            ]},
             {"op": "put_function", "id": "exit", "signature": "() -> I32",
              "arch": "x86_64", "os": "linux", "canonical_body": source,
-             "provided_contract": {"local": "plain"}},
+             "provided_contract": {"local": "exit_contract"}},
         ],
     })).unwrap();
     let caller = edited["identities"]["exit"].as_str().unwrap().to_owned();
@@ -272,7 +321,8 @@ fn test_package() -> TestPackage {
         .map(|id| (id.clone(), Some(program.name.clone()))).collect();
     let package = server.combined_package(program).unwrap();
     let bindings = server.native_catalogs(program).unwrap();
-    TestPackage { package, bindings, owners, caller, record }
+    let program = program.clone();
+    TestPackage { server, program, _directory: directory, package, bindings, owners, caller, record }
 }
 
 // From the repository root, with the locked dependencies already cached:
@@ -348,10 +398,38 @@ fn package_cleanup_witness_drives_affine_verdict() {
     assert_eq!(lowered.check(&fact, ExitArm::Success).unwrap().unwrap().release_attempts, 1);
     assert_eq!(lowered.check(&fact, ExitArm::Failure).unwrap().unwrap().release_attempts, 0);
 
+    let plan = |target, candidate| fixture.server.prepare_backend_with_cleanup(
+        &fixture.program, &fixture.package, &fixture.caller, target, candidate,
+    ).unwrap();
+    let has_cleanup_refusal = |plan: &VerificationPlan| plan.unsupported.iter().any(|row| {
+        row["kind"] == "structure_cleanup" && row["implementation_hash"] == fact.caller
+            && row["struct_impl_hash"] == fact.record
+    });
+    let (baseline, missing) = plan(LINUX_X86_64, None);
+    assert!(has_cleanup_refusal(&baseline));
+    assert!(missing.is_none());
+
+    let (success_plan, job) = plan(LINUX_X86_64, Some((&lowered, &fact, ExitArm::Success)));
+    assert!(!has_cleanup_refusal(&success_plan));
+    let job = job.unwrap();
+    assert_eq!(job.solve().unwrap().unwrap().release_attempts, 1);
+    let (failure_plan, failure) = plan(LINUX_X86_64, Some((&lowered, &fact, ExitArm::Failure)));
+    assert!(!has_cleanup_refusal(&failure_plan));
+    let failure = failure.unwrap();
+    assert_eq!(failure.solve().unwrap().unwrap().release_attempts, 0);
+    assert_ne!(job.receipt_key, failure.receipt_key);
+
+    let (wrong_target, job) = plan(("aarch64", "linux"), Some((&lowered, &fact, ExitArm::Success)));
+    assert!(has_cleanup_refusal(&wrong_target));
+    assert!(job.is_none());
+
     let mut stale_disposal = fact.clone();
     stale_disposal.disposal.callee_impl_hash = fact.caller.clone();
     assert!(lowered.check(&stale_disposal, ExitArm::Success).unwrap().is_none());
     assert!(lower_fixture(&stale_disposal).unwrap().is_none());
+    let (stale_plan, job) = plan(LINUX_X86_64, Some((&lowered, &stale_disposal, ExitArm::Success)));
+    assert!(has_cleanup_refusal(&stale_plan));
+    assert!(job.is_none());
 
     let mut stale_record = fact.clone();
     stale_record.record = "0".repeat(64);
