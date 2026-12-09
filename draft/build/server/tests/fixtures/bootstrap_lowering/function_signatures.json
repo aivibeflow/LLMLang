@@ -6,9 +6,11 @@
 {"functionSignatureContent":"(lowered: ByteSlice, name: ByteSlice, callee_arity: U8, reads: Bool) -> ByteVec","functionSignatureHash":"5fe488406f28aa1b6c688808eee0051bc3b98626d769e7a9322e4ac394c088b6"},
 {"functionSignatureContent":"(input: ByteSlice, callee_arity: U8, extended_profile: Bool) -> ByteVec","functionSignatureHash":"9992f2e2733b0600dd3e788a1dae52cd554687ae9ff6cb0ec5883254a78e4d8c"},
 {"functionSignatureContent":"(pins: ByteSlice) -> ByteVec","functionSignatureHash":"a0fd09fc24413af26b3db7188d18a3b9c9d644a7b537f12ef04ae4195592cdcb"},
+{"functionSignatureContent":"(row: ByteSlice, name: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"a323a5156062dc8b6888bf8a4d8ed8489a055e578238e41caa6d96ec610c92c3"},
 {"functionSignatureContent":"(input: ByteSlice) -> ByteVec","functionSignatureHash":"c076e4cb1447ba9d0e87f0df1ba24011c82a203493701d6637cdbad09a6a6db2"},
 {"functionSignatureContent":"(source: ByteSlice, tokens: ByteSlice, start: Usize, expected: ByteSlice) -> Usize","functionSignatureHash":"c3d032fd8a68a70dba20b1276ff7e3f0ce1e8d3b3cc13017d30fec2526d7baa0"},
 {"functionSignatureContent":"(source: ByteSlice, left: ByteSlice, right: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"d9d0260321ad849de46dc4ec306f313f6a801188c1bff6e67a8efb1185d1cbac"},
+{"functionSignatureContent":"(source: ByteSlice, receipt: Bool) -> ByteVec","functionSignatureHash":"e5f7d70e67617d43fc8df885bc7dd1843120ae2690f397009c9c719331d74c7a"},
 {"functionSignatureContent":"(row: ByteSlice) -> ByteVec","functionSignatureHash":"ea65252d81634360b720c04a3a3e4098285c598b17245ab972ffaecf683badeb"},
 {"functionSignatureContent":"(input: ByteSlice, closed: Bool) -> ByteVec","functionSignatureHash":"eba0829ed7c7874699eac8b81fb29a06b07cf90deb6cc2725806957053d6a76b"},
 {"functionSignatureContent":"(source: ByteSlice, tokens: ByteSlice, left: ByteSlice, right: ByteSlice, initial: U8) -> ByteVec","functionSignatureHash":"f8322a5455660d0740cc19b3c10725962ac046a7f3925574559eabd60120c91b"}

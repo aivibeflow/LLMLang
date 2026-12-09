@@ -159,10 +159,27 @@ probes exercise wrong integer types, unknown names, truncation and
 trailing input. Modified original rows are rejected under their
 original pins.
 
-The selected span caller, guarded byte reader and validator still
-use their existing exact projections. Local declarations, borrowed
-types, loops, and pinned calls in general source need additional
-grammar and type rules.
+The guarded byte reader takes one immutable I32-to-Usize local between
+the signed-negative and upper-bound checks. The parser checks that the
+local is used for both the comparison against the input slice length
+and the final byte index. It parses the two negative I32 fallback
+literals and requires the same value. The result uses the existing
+typed guarded-read operation and I32 byte conversion. The prepared
+command accepts the original read row as a single graph and uses the
+same source parser for the read helper in the span and validator graphs.
+
+For the 164-byte canonical read body, the private receipt identifies
+the upper-bound comparison at bytes [84, 110) and the converted byte
+read at [141, 160). The differential compares a separately compiled
+C11 consumer with the existing Rust projection, including empty and
+maximum-length slices, all byte values and both fallback paths.
+Substituting another local, changing the indexed local, or making the
+two fallbacks disagree refuses in the private parser. The authenticated
+routes also refuse those changed bodies under the original row pins.
+
+The span caller and validator retain their existing exact projections.
+General declarations, loops, and pinned calls require additional
+source rules.
 
 ## Exact frame-span calls
 

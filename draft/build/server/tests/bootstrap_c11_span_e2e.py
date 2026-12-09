@@ -14,7 +14,7 @@ from bootstrap_c11_fixture import (
 )
 from bootstrap_lowering_e2e import (
     BUNDLE_EMIT_EXPORT, C11_EXPORT, CAPACITY_EMIT_EXPORT, LOWERING, LOWERING_SNAPSHOT,
-    OFFSET, READ, SPAN_EMIT_EXPORT, SPAN_LOWER_EXPORT, VALIDATOR, link_adapter, record,
+    OFFSET, READ, READ_CONSUMER, READ_RUST_CONSUMER, SPAN_EMIT_EXPORT, SPAN_LOWER_EXPORT, VALIDATOR, link_adapter, record,
 )
 from bootstrap_scalar_call_projection_e2e import corrupt_hash, field_spans, observe
 from bootstrap_scalar_e2e import COMPILER, COMPILER_SNAPSHOT, PACKAGES, kernel
@@ -28,8 +28,9 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 SCALAR_PROBE = "bootstrap_c11_scalar_source_probe"
-PARSE_SOURCE = "fd0a867294d2c75ea0bac9d13e435d88518ccc9675887099544f59b063991d28"
-AUTH_PARSE_SOURCE = "791bbd3dd60705f8894b6f55f35b76cae21dd4b7888c5d012ef6ca27cf0d9fc6"
+PARSE_SOURCE = "6004a9f958223f87921d28c46e480d6c06a4952546e521007d1565ae717b2ca0"
+AUTH_PARSE_SOURCE = "223dd7553ede3d788bc8438576c93b078bebb206840936f62db22eb12fdb5c92"
+PARSE_READ_SOURCE = "217e61ae0c34eb2e5e4915e8c36bc5ddb4579c6672ebf1e7bcea0278f9eb7cbe"
 GRAPH_SITE_INTERFACE = "bootstrap_c11_span_source_probe.graph_sites"
 GRAPH_SITES = "bb908e3a80bd15f340ee6ec96b5d94b911fbe6d9f1904cbb89b8f1d1b1923084"
 SITE_INTERFACE = "bootstrap_c11_span_source_probe.sites"
@@ -167,12 +168,15 @@ def verify_source_sites(probe, row, tape):
 
 def scalar_source_probe(client, snapshot, rows):
     declarations = []
-    for name, left, right in (("offset", "index", ""), ("capacity", "length", "capacity")):
+    for name, left, right in (("offset", "index", ""), ("capacity", "length", "capacity"),
+                             ("read", "input", "offset")):
         digest = "".join(f"\\x{byte:02x}" for byte in sha256(rows[name]).digest())
         body = f'{{ call("{AUTH_PARSE_SOURCE}", "{CONTRACT}", row, b"{digest}", b"{left}", b"{right}", true) }}'
         declarations.extend(export(f"{SCALAR_PROBE}.{name}", "(row: ByteSlice) -> ByteVec", body))
     body = f'{{ call("{PARSE_SOURCE}", "{CONTRACT}", source, b"index", b"", true) }}'
     declarations.extend(export(f"{SCALAR_PROBE}.parse", "(source: ByteSlice) -> ByteVec", body))
+    read = f'{{ call("{PARSE_READ_SOURCE}", "{CONTRACT}", source, true) }}'
+    declarations.extend(export(f"{SCALAR_PROBE}.parse_read", "(source: ByteSlice) -> ByteVec", read))
     return publish_package(client.call, SCALAR_PROBE, {"bootstrap_lowering": snapshot}, declarations)
 
 
@@ -210,6 +214,41 @@ def check_scalar_source_receipts(work, level, built, rows):
     ):
         kernel(parser, refused, status=1)
     return identities
+
+
+def check_parsed_read(work, level, command, compiler, pins, row, built):
+    sites = link_adapter(work, built["artifact"], level, built["exports"][f"{SCALAR_PROBE}.read"])
+    parser = link_adapter(work, built["artifact"], level, built["exports"][f"{SCALAR_PROBE}.parse_read"])
+    body = row[field_spans(row)[1]]
+    assert len(body) == 164
+    identity, ranges = verify_graph_sites(sites, row, (b"index >= slice::len(input)", b"input[index] as I32"))
+    assert ranges == [(84, 110), (141, 160)]
+    assert kernel(parser, body) == kernel(sites, row)
+    for changed in (
+        body.replace(b"index >=", b"other >=", 1),
+        body.replace(b"input[index]", b"input[other]", 1),
+        body[:121] + b"2" + body[122:],
+    ):
+        assert changed != body and len(changed) == len(body)
+        stale = row.replace(body, changed, 1)
+        kernel(parser, changed, status=1)
+        kernel(sites, stale, status=1)
+        kernel(command, prepared_request((stale,)), status=1)
+    kernel(command, prepared_request((corrupt_hash(row, field_spans(row)[2].start),)), status=1)
+
+    c = kernel(command, prepared_request((row,)))
+    rust = kernel(compiler, project(compiler, pins, row)) + READ_RUST_CONSUMER
+    lengths = (0, 1, 2, 127, 128, 256, 1284, 1285)
+    offsets = {-2_147_483_648, -1, 2_147_483_647, *range(256)}
+    offsets.update(length + delta for length in lengths for delta in (-1, 0, 1))
+    cases = [(length, offset) for length in lengths for offset in sorted(offsets)]
+    data = "".join(f"{length} {offset}\n" for length, offset in cases).encode()
+    wanted = "".join(f"ok:{offset % 256 if 0 <= offset < length else -1}\n"
+                     for length, offset in cases).encode()
+    output_hash = compile_and_compare(work, level, c, rust, READ_CONSUMER, data, wanted)
+    print(f"C11 parsed guarded read O{level}: {len(cases)} cases, source {identity}, "
+          f"ranges {ranges}, C11 {output_hash}", flush=True)
+    return c
 
 
 def verify_graph_sites(probe, row, anchors):
@@ -379,7 +418,7 @@ def main():
                 request = pin_bytes + selected["span"]
                 prepared = compiler_package(client, snapshot, prepared_spg=True)
                 sites = source_site_probe(client, snapshot)
-                scalar_rows = {"offset": selected["offset"], "capacity": capacity_row}
+                scalar_rows = {"offset": selected["offset"], "read": selected["byte"], "capacity": capacity_row}
                 scalar_sites = scalar_source_probe(client, snapshot, scalar_rows)
                 previous = None
                 previous_closed = None
@@ -426,12 +465,14 @@ def main():
                     comparison_sites = link_adapter(work, source["artifact"], level, source["exports"][GRAPH_SITE_INTERFACE])
                     parser_probe = client.call("build_package", {"snapshot_id": scalar_sites["snapshot_id"], **settings})
                     scalar_receipts = check_scalar_source_receipts(work, level, parser_probe, scalar_rows)
+                    read = check_parsed_read(work, level, command["artifact"], compiler,
+                                             pins["byte"], selected["byte"], parser_probe)
                     checked = check_capacity(
                         work, level, capacity, compiler, command["artifact"], comparison_sites, capacity_pins, capacity_row,
                     )
                     if previous_closed is not None:
-                        assert (closed, checked, scalar_receipts) == previous_closed
-                    previous_closed = closed, checked, scalar_receipts
+                        assert (closed, checked, scalar_receipts, read) == previous_closed
+                    previous_closed = closed, checked, scalar_receipts, read
         finally:
             shutdown_suite_daemons()
     print("bootstrap_c11_span_e2e: passed")
