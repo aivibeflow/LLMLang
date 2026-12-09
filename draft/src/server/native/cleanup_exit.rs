@@ -3,7 +3,7 @@
 use super::super::{self as native, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
 use crate::{
     native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedBinding, ResolvedCall},
-    native_resource::affine::cleanup_exit::{check_exit, CleanupExit, Disposal, ExitArm},
+    native_resource::affine::cleanup_exit::{check_exit, CheckedExit, CleanupExit, Disposal, ExitArm},
     primitive_contracts, syscall_contracts, validation, Package, Result,
 };
 use llmlang_spg::structure::ResourceProfile;
@@ -150,13 +150,37 @@ fn approved_release(
     }).and_then(|row| row["syscall_contract_hash"].as_str()).map(str::to_owned))
 }
 
+struct LoweredCleanup {
+    witness: cleanup_lowering::Witness,
+    fact: CleanupExit,
+    emitted_release: ResolvedCall,
+}
+
+impl LoweredCleanup {
+    fn check(&self, expected: &CleanupExit, arm: ExitArm) -> Result<Option<CheckedExit>> {
+        let key = expected.key(arm)?;
+        let disposal = Disposal {
+            owner: &self.witness.success_owner,
+            // The witness checked the emitted Drop dispatch against this exact pin.
+            call: &self.fact.disposal,
+            release: &self.emitted_release,
+            release_contract: &self.fact.release_syscall_contract,
+        };
+        let disposals = match arm {
+            ExitArm::Success => std::slice::from_ref(&disposal),
+            ExitArm::Failure => &[],
+        };
+        check_exit(Some(&self.fact), arm, Some(&key), disposals)
+    }
+}
+
 // Only the test harness invokes this pass over shared native lowering output.
 fn lower_checked_exit(
     package: &Package,
     bindings: &CallBindings,
     owners: &BTreeMap<String, Option<String>>,
     plan: &CleanupExit,
-) -> Result<Option<syn::Block>> {
+) -> Result<Option<LoweredCleanup>> {
     let Some(fact) = bind_exit(
         package, bindings, owners, &plan.caller, &plan.record, plan.target, Some(plan),
     )? else { return Ok(None) };
@@ -165,9 +189,12 @@ fn lower_checked_exit(
     )]);
     let output = native::lower(&fact.owner_package, package, &exports, bindings, owners,
         fact.target, None)?;
+    let Some(emitted_release) = output.calls.get(&fact.disposal.callee_impl_hash)
+        .filter(|calls| calls.len() == 1)
+        .and_then(|calls| calls.first())
+    else { return Ok(None) };
     if output.calls.get(&fact.caller) != Some(&BTreeSet::from([fact.acquisition.clone()]))
-        || output.calls.get(&fact.disposal.callee_impl_hash)
-            != Some(&BTreeSet::from([fact.release.clone()]))
+        || emitted_release != &fact.release
     {
         return Ok(None);
     }
@@ -176,14 +203,19 @@ fn lower_checked_exit(
     let source = syn::parse_str(source).map_err(validation)?;
     let Some(exit) = direct_acquisition_exit(&source, 0, &fact.record) else { return Ok(None) };
     let emitted = syn::parse_file(&output.source).map_err(validation)?;
-    Ok(cleanup_lowering::witness(
+    let witness = cleanup_lowering::witness(
         &emitted, &native::source_symbol(&fact.caller), &native_record::symbol(&fact.record),
         &native::source_symbol(&fact.disposal.callee_impl_hash), &exit,
-    ))
+    );
+    Ok(witness.map(|witness| LoweredCleanup {
+        witness, fact, emitted_release: emitted_release.clone(),
+    }))
 }
 
+// From the repository root, with the locked dependencies already cached:
+// CARGO_BUILD_JOBS=1 cargo test --offline --locked --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::package_cleanup_witness_drives_affine_verdict -- --exact
 #[test]
-fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
+fn package_cleanup_witness_drives_affine_verdict() {
     use crate::{tests::private_state_directory, Server};
     use serde_json::json;
     use std::{path::Path, sync::Arc};
@@ -244,27 +276,18 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
     assert_eq!(bind(&bindings, Some(&fact)).unwrap().as_ref(), Some(&fact));
 
     let lowered = lower_checked_exit(&package, &bindings, &owners, &fact).unwrap().unwrap();
-    let rust = lowered.to_token_stream().to_string();
+    let rust = lowered.witness.body.to_token_stream().to_string();
     assert!(rust.contains("let __llmlang_exit_result = - 37i32 ; :: core :: mem :: drop (file) ; return __llmlang_exit_result"));
     assert!(rust.contains("Err (_) => return - 9i32"));
     assert_eq!(rust.matches(":: core :: mem :: drop").count(), 1);
 
-    // The action is backed by the exact acquired type and its emitted Drop implementation.
-    let action = Disposal {
-        owner: &fact.owner_binding,
-        call: &fact.disposal,
-        release: &fact.release,
-        release_contract: &fact.release_syscall_contract,
-    };
-    let success_key = fact.key(ExitArm::Success).unwrap();
-    let failure_key = fact.key(ExitArm::Failure).unwrap();
-    assert_eq!(check_exit(Some(&fact), ExitArm::Success, Some(&success_key), &[action])
-        .unwrap().unwrap().release_attempts, 1);
-    assert_eq!(check_exit(Some(&fact), ExitArm::Failure, Some(&failure_key), &[])
-        .unwrap().unwrap().release_attempts, 0);
+    assert_eq!(lowered.fact, fact);
+    assert_eq!(lowered.check(&fact, ExitArm::Success).unwrap().unwrap().release_attempts, 1);
+    assert_eq!(lowered.check(&fact, ExitArm::Failure).unwrap().unwrap().release_attempts, 0);
 
     let mut changed = fact.clone();
     changed.disposal.callee_impl_hash = fact.caller.clone();
+    assert!(lowered.check(&changed, ExitArm::Success).unwrap().is_none());
     assert!(lower_checked_exit(&package, &bindings, &owners, &changed).unwrap().is_none());
     changed = fact.clone();
     changed.record = "0".repeat(64);

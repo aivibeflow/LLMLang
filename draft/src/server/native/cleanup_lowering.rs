@@ -2,7 +2,12 @@
 
 use crate::native_resource::DirectAcquisitionExit;
 use quote::{quote, ToTokens};
-use syn::{parse_quote, Block, Expr, ExprReturn, File, Ident, Item, Path, Stmt, Type};
+use syn::{parse_quote, Block, Expr, ExprReturn, File, Ident, Item, Pat, Path, Stmt, Type};
+
+pub(super) struct Witness {
+    pub body: Block,
+    pub success_owner: String,
+}
 
 pub(super) fn witness(
     emitted: &File,
@@ -10,7 +15,7 @@ pub(super) fn witness(
     record: &Ident,
     disposal: &Ident,
     exit: &DirectAcquisitionExit<'_>,
-) -> Option<Block> {
+) -> Option<Witness> {
     let mut caller_body = None;
     let mut drop_impl = None;
     let mut items = emitted.items.iter().collect::<Vec<_>>();
@@ -62,11 +67,14 @@ pub(super) fn witness(
     }
 
     let [success, failure] = matched.arms.as_mut_slice() else { return None };
-    let owner = exit.owner;
+    let Pat::TupleStruct(pattern) = &success.pat else { return None };
+    let Some(Pat::Ident(binding)) = pattern.elems.first() else { return None };
+    let owner = &binding.ident;
     let emitted_return = terminal_return(&success.body)?;
     if !success.attrs.is_empty() || !failure.attrs.is_empty()
         || success.guard.is_some() || failure.guard.is_some()
         || tokens(&success.pat) != quote!(Ok(#owner)).to_string()
+        || owner != exit.owner
         || tokens(&failure.pat) != quote!(Err(_)).to_string()
         || tokens(emitted_return) != tokens(exit.success_exit)
         || tokens(terminal_return(&failure.body)?) != tokens(exit.failure_exit)
@@ -86,7 +94,8 @@ pub(super) fn witness(
         ::core::mem::drop(#owner);
         return #result;
     }));
-    Some(body)
+    let success_owner = owner.to_string();
+    Some(Witness { body, success_owner })
 }
 
 fn terminal_return(expr: &Expr) -> Option<&ExprReturn> {
@@ -113,7 +122,7 @@ mod tests {
 
     const RECORD: &str = "1111111111111111111111111111111111111111111111111111111111111111";
 
-    fn witness_example(owner: &Ident, emitted_body: Block, drop_body: Block) -> Option<Block> {
+    fn witness_example(owner: &Ident, emitted_body: Block, drop_body: Block) -> Option<Witness> {
         let record = format_ident!("Record_{RECORD}");
         let access = format_ident!("Constant_{}", "2".repeat(64));
         let source = parse_quote!({
@@ -148,7 +157,8 @@ mod tests {
             }
         });
         let lowered = witness_example(&owner, body, parse_quote!({ dispose(self); })).unwrap();
-        assert_eq!(tokens(&lowered), quote!({
+        assert_eq!(lowered.success_owner, owner.to_string());
+        assert_eq!(tokens(&lowered.body), quote!({
             match #record::__llmlang_resource_acquire(0u8, raw()) {
                 Ok(#owner) => {
                     let __llmlang_exit_value = -37i32;
