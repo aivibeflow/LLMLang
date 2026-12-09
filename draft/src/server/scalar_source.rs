@@ -3,8 +3,11 @@
 use super::{validation, Package, Result};
 use proc_macro2::Span;
 use serde_json::{json, Value};
-use std::borrow::Cow;
-use syn::{spanned::Spanned, BinOp, Block, Expr, ExprIf, Lit, LitInt, Pat, Stmt, UnOp};
+use std::{borrow::Cow, collections::BTreeMap};
+use syn::{
+    spanned::Spanned, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprIf, Lit, LitInt, Pat,
+    Stmt, UnOp,
+};
 
 fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError {
     let start = span.start();
@@ -122,6 +125,73 @@ pub(super) fn supported_signature(package: &Package, row: &Value) -> bool {
         return false;
     }
     proof_signature(package, row).is_ok()
+}
+
+// Project only the scalar proof body. The authored source and its binding
+// identity still pass through the native resolver and package validation.
+pub(super) fn portable_interface_body(
+    owner: &str, package: &Package, row: &Value, catalogs: &super::native::CallBindings,
+) -> Option<Result<Value>> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || llmlang_spg::target_scope(row).ok()? != ("", "")
+        || supported_signature(package, row)
+    {
+        return None;
+    }
+    package.function_signature(row).ok()?.into_scalar().ok()?;
+    let source = row["canonical_body"].as_str()?;
+    if !source.contains("::") {
+        return None;
+    }
+    let calls = super::native::proof_call_names(owner, package, row, catalogs).ok()?;
+    let functions = &package.tables["functions"];
+    if calls.is_empty() || !calls.values().all(|(implementation, _)| {
+        functions.get(implementation).is_some_and(|callee| supported_signature(package, callee))
+    }) {
+        return None;
+    }
+
+    struct PinCalls<'a>(&'a BTreeMap<String, (String, String)>);
+    impl VisitMut for PinCalls<'_> {
+        fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+            visit_mut::visit_expr_call_mut(self, call);
+            let Expr::Path(path) = call.func.as_ref() else { return };
+            if !call.attrs.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
+                || path.path.leading_colon.is_some()
+                || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
+            {
+                return;
+            }
+            let name = super::native::call_spelling(&path.path);
+            if let Some((implementation, required)) = self.0.get(&name) {
+                call.func = Box::new(syn::parse_quote!(call));
+                call.args.insert(0, syn::parse_quote!(#required));
+                call.args.insert(0, syn::parse_quote!(#implementation));
+            }
+        }
+    }
+
+    let mut block = syn::parse_str::<Block>(source).ok()?;
+    PinCalls(&calls).visit_block_mut(&mut block);
+    if let Some(Stmt::Expr(value, semicolon @ None)) = block.stmts.last_mut() {
+        *value = syn::parse_quote!(return #value);
+        *semicolon = Some(Default::default());
+    }
+    let body = json!(statements(&block).ok()?);
+    let catalog = catalogs.interfaces.get(row["impl_hash"].as_str()?)?;
+    for (name, (implementation, required)) in &calls {
+        let binding = super::native::interface_call(name, catalog).ok()?;
+        if binding.pin.required_contract_hash != *required
+            || !llmlang_spg::BUILD_TARGETS.iter().all(|&target| {
+                binding.select(target, functions).ok().is_some_and(|(_, selected)| selected == implementation.as_str())
+            })
+        {
+            return Some(Err(validation(
+                "portable scalar call requires the same implementation on every supported target",
+            )));
+        }
+    }
+    Some(Ok(body))
 }
 
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {

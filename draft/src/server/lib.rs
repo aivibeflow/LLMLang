@@ -1471,6 +1471,7 @@ impl Server {
         let obligations = verification_report::behavioral_checks(package, &checked);
         let generic_providers = generic_arithmetic::providers(package, &checked)?;
         let mut floating_jobs = Vec::new();
+        let mut portable_scalar_bodies = BTreeMap::new();
         let mut state_compatibility_jobs = Vec::new();
         let mut state_composition = Value::Null;
         let mut state_construction_jobs = Vec::new();
@@ -1815,6 +1816,12 @@ impl Server {
                     }
                 }
             }
+            for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                if let Some(body) = scalar_source::portable_interface_body(&program.name, package, row, &catalogs) {
+                    portable_scalar_bodies.insert(hash, body);
+                }
+            }
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
@@ -1823,7 +1830,9 @@ impl Server {
                 }
                 let row = &package.tables["functions"][hash];
                 let dependencies = boundaries.dependencies.get(hash);
-                if dependencies.is_none() && scalar_source::supported_signature(package, row) {
+                if dependencies.is_none() && (portable_scalar_bodies.contains_key(hash)
+                    || scalar_source::supported_signature(package, row))
+                {
                     pending.push(hash);
                     continue;
                 }
@@ -1974,13 +1983,17 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
-            if !scalar_source::supported_signature(package, row) {
+            let (body, premises) = if let Some(body) = portable_scalar_bodies.remove(hash) {
+                (body?, Vec::new())
+            } else if scalar_source::supported_signature(package, row) {
+                let (body, premises) = scalar_source::proof_body(package, row)?;
+                (body.into_owned(), premises)
+            } else {
                 tables.get_mut("functions").unwrap().remove(hash);
                 continue;
-            }
+            };
             let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
-            let (body, premises) = scalar_source::proof_body(package, row)?;
-            view["canonical_body"] = body.into_owned();
+            view["canonical_body"] = body;
             if !premises.is_empty() {
                 view["platform_premises"] = json!(premises);
                 if action == "verify" {
