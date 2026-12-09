@@ -13,7 +13,7 @@ fn main() -> std::process::ExitCode {
     if !llmlang_native::authenticated_sha256(&frame, &mut digest) {
         return 2.into();
     }
-    let mut input = Vec::new();
+    let mut input = TRUSTED_ROUTE_GATE.to_vec();
     let Ok(count) = u32::try_from(args.len()) else { return 2.into() };
     input.extend_from_slice(&count.to_le_bytes());
     for argument in &args {
