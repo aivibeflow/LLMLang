@@ -169,6 +169,8 @@ def check_staged_projected_observation(executable, root):
     inner = f"Structure<{package}.Leaf>"
     outer = f"Structure<{package}.Owner>"
     place = "self.left.base"
+    sibling_type = f"Structure<{package}.Audit>"
+    sibling_read = ["right", "stamp"]
     lower, upper = ([*place.split(".")[1:], name] for name in ("lower", "upper"))
     audit = [*place.split(".")[1:], "audit"]
     zero, one = ({"op": "int", "value": value} for value in (0, 1))
@@ -193,16 +195,22 @@ def check_staged_projected_observation(executable, root):
             *projected_record("leaf", f"{package}.Leaf", [("lower", "I64"), ("upper", "I64"), ("audit", "I64")],
                               contract=local("leaf_rules")),
             *projected_record("branch", f"{package}.Branch", [("base", {"struct_impl_hash": local("leaf")})]),
-            *projected_record("owner", f"{package}.Owner", [],
-                              [{"name": "left", "struct_impl_hash": local("branch")}], local("owner_rules")),
+            *projected_record("audit", f"{package}.Audit", [("stamp", "I64")]),
+            *projected_record("owner", f"{package}.Owner", [], [
+                {"name": "left", "struct_impl_hash": local("branch")},
+                {"name": "right", "struct_impl_hash": local("audit")},
+            ], local("owner_rules")),
             function("make", f"() -> {outer}", f"""{{ record::{package}::Owner {{
                 left: record::{package}::Branch {{ base: record::{package}::Leaf {{ lower: 0i64, upper: 0i64, audit: 7i64 }} }},
+                right: record::{package}::Audit {{ stamp: 29i64 }},
             }} }}"""), *bind("make"),
             function("inspect", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.upper }"), *bind("inspect"),
             function("inspect_lower", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.lower }"),
             *bind("inspect_lower"),
             function("inspect_audit", f"(self: {borrow(inner, 'shared')}) -> I64", "{ self.audit }"),
             *bind("inspect_audit"),
+            function("inspect_sibling", f"(self: {borrow(sibling_type, 'shared')}) -> I64", "{ self.stamp }"),
+            *bind("inspect_sibling"),
         ]))
         ids = base["identities"]
         published = client.call("commit_workspace", scope(base))
@@ -210,8 +218,8 @@ def check_staged_projected_observation(executable, root):
         published_bytes = {path.name: path.read_bytes() for path in published_path.iterdir() if path.is_file()}
         accepted = {}
 
-        def observe(callee):
-            return f'call("{callee}", "{ids["plain"]}", &{place});'
+        def observe(callee, argument=place):
+            return f'call("{callee}", "{ids["plain"]}", &{argument});'
 
         def write(path):
             return f"self.{'.'.join(path)} = 1i64;"
@@ -221,34 +229,41 @@ def check_staged_projected_observation(executable, root):
             ("left", "branch"), ("base", "leaf"),
         )]
 
-        cases = ("single", "good", "bad", "opaque", "disjoint", "disjoint-opaque", "disjoint-invalid")
+        cases = ("single", "good", "bad", "opaque", "disjoint", "disjoint-opaque", "disjoint-invalid",
+                 "sibling", "sibling-opaque", "sibling-invalid")
         for kind in cases:
             branch = client.call("open_workspace", {"snapshot_id": published["snapshot_id"]})
-            invalid_midpoint = kind in {"bad", "disjoint-invalid"}
+            invalid_midpoint = kind == "bad" or kind.endswith("-invalid")
             disjoint = kind.startswith("disjoint")
-            opaque_reader = kind in {"opaque", "disjoint-opaque"}
+            sibling = kind.startswith("sibling")
+            opaque_reader = kind == "opaque" or kind.endswith("-opaque")
             first, second = (lower, upper) if invalid_midpoint else (upper, lower)
-            first_observer = "inspect_audit" if disjoint else "inspect"
-            first_call = observe(ids[first_observer])
+            first_observer, first_read, first_place = "inspect", upper, place
+            if disjoint:
+                first_observer, first_read = "inspect_audit", audit
+            if sibling:
+                first_observer, first_read, first_place = "inspect_sibling", sibling_read, "self.right"
+            first_call = observe(ids[first_observer], first_place)
             last_call = observe(ids["inspect_lower"])
             if opaque_reader:
-                field_name = "audit" if disjoint else "upper"
+                field_name = first_read[-1]
+                observer_type = sibling_type if sibling else inner
                 opaque = client.call("apply_change_set", apply_request(
                     branch["workspace_id"], branch["revision"], "opaque-reader", [
                         PLAIN,
-                        function("opaque", f"(self: {borrow(inner, 'shared')}) -> I64",
+                        function("opaque", f"(self: {borrow(observer_type, 'shared')}) -> I64",
                                  f"{{ let copy = self.{field_name}; copy }}"),
                     ]))
                 branch = opaque
-                opaque_call = observe(opaque["identities"]["opaque"])
-                if disjoint:
+                opaque_call = observe(opaque["identities"]["opaque"], first_place)
+                if disjoint or sibling:
                     first_call = opaque_call
                 else:
                     last_call = opaque_call
 
             writes_in_order = [first, second]
             statements = [write(first), first_call, write(second)]
-            expected_observations = [(2, first_observer, audit if disjoint else upper)]
+            expected_observations = [(2, first_observer, first_read)]
             expected_write_steps = [1, 3]
             if kind in {"good", "bad", "opaque"}:
                 # The last two calls see the same state but have distinct source positions.
@@ -292,11 +307,16 @@ def check_staged_projected_observation(executable, root):
             for step, callee, read_path in expected_observations:
                 entries = [item for item in observations if item["step"] == step]
                 assert all(item["reads"] == [read_path] and item["writes"] == []
-                           and item["component_projection"] == projection
                            and item["root_struct_impl_hash"] == ids["owner"]
                            and item["callee_impl_hash"] == ids[callee]
                            and item["required_contract_hash"] == ids["plain"]
                            for item in entries), entries
+                if sibling:
+                    assert all(item["parent_projection"] == [
+                        {"name": "right", "struct_impl_hash": ids["audit"]},
+                    ] for item in entries), entries
+                else:
+                    assert all(item["component_projection"] == projection for item in entries), entries
                 assert {(tuple(item["component_path"]), item["struct_impl_hash"], item["contract_hash"])
                         for item in entries} == {
                     ((), ids["owner"], ids["owner_rules"]),
@@ -316,7 +336,7 @@ def check_staged_projected_observation(executable, root):
             if not invalid_midpoint:
                 assert all(item["status"] == "VERIFIED" for item in observations), observations
                 committed = client.call("commit_workspace", scope(candidate))
-                if kind in {"good", "disjoint"}:
+                if kind in {"good", "disjoint", "sibling"}:
                     accepted[kind] = committed
                     saved = {(run["obligationHash"], run["status"])
                              for run, obligation in published_verification_runs(committed["package_path"])
@@ -329,7 +349,7 @@ def check_staged_projected_observation(executable, root):
                 evidence = failure["evidence"]
                 assert failure["kind"] == "state-invariant-on-observation" and evidence in observations, failure
                 assert evidence["step"] == 2 and evidence["component_path"] == [], evidence
-                assert evidence["reads"] == [audit if disjoint else upper], evidence
+                assert evidence["reads"] == [first_read], evidence
                 assert evidence["contract_hash"] == ids["owner_rules"], evidence
                 assert all(item["status"] == "VERIFIED" for item in observations if item != evidence), observations
                 assert evidence["rule_hash"] == failure["contract"]["rules"][0]["rule_hash"], failure
@@ -352,6 +372,7 @@ def check_staged_projected_observation(executable, root):
     assert_eq!((owner.left.base.lower, owner.left.base.upper), (0, 0));
     llmlang_native::{advance}(&mut owner);
     assert_eq!((owner.left.base.lower, owner.left.base.upper, owner.left.base.audit), (1, 1, 7));
+    assert_eq!(owner.right.stamp, 29);
 }}
 """)
                 subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", probe,
