@@ -17,7 +17,7 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "952f79751eafdbea01c4b7de9ebdb86c37ad0a7576fada4a5c884302c49de0d6"
+LOWERING_SNAPSHOT = "2833bf8ba0fe7ba5e497e8eb2c27009cf904fcb82b5d4113218d710e50ae708a"
 LOWERING_EXPORT = "llmlang_source_eed52b92a4f0cb33ea8a62eb0d456530c4305b193320b1da8d624eaa89b3f485"
 PROGRAM_EMIT_EXPORT = "llmlang_source_f2a9c950c17a008fdb8876c8a411b1ef3e0d3b83901ad5f29cc46bcfee2868d8"
 C11_EXPORT = "llmlang_source_a37cfa00e909bc2a9d744776ace7ed25f4f9065126d61c3b1d2492189f5b70a4"

@@ -6,8 +6,10 @@ import re
 import sys
 import tempfile
 
-from bootstrap_c11_fixture import compile_and_compare
-from bootstrap_c11_span_e2e import pack_rows
+from bootstrap_c11_fixture import compile_and_compare, compiler_package
+from bootstrap_c11_span_e2e import (
+    GRAPH_SITE_INTERFACE, pack_rows, prepared_request, source_site_probe, verify_graph_sites,
+)
 from bootstrap_lowering_e2e import (
     BUNDLE_EMIT_EXPORT, CAPACITY_EMIT_EXPORT, LOWERING, LOWERING_SNAPSHOT, OPERAND_EMIT_EXPORT,
     OPERAND_LOWER_EXPORT, SCOPE_EMIT_EXPORT, SCOPE_LOWER_EXPORT, VALIDATOR, VALIDATOR_EMIT_EXPORT,
@@ -315,7 +317,7 @@ def borrowed_and_call_cases(programs):
     return borrowed, borrowed_controls, calls, call_controls
 
 
-def check_operands(work, level, fixture, scope, pin_bytes, selected, rust):
+def check_operands(work, level, fixture, scope, pin_bytes, selected, rust, command, graph_probe):
     lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
     emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
     request = pin_bytes + selected["validate"]
@@ -343,6 +345,36 @@ def check_operands(work, level, fixture, scope, pin_bytes, selected, rust):
     bundle = link_adapter(work, fixture, level, BUNDLE_EMIT_EXPORT)
     span = kernel(bundle, pack_rows(selected[name] for name in ("span", "offset", "read")))
     capacity = kernel(link_adapter(work, fixture, level, CAPACITY_EMIT_EXPORT), selected["capacity"])
+    span_rows = tuple(selected[name] for name in ("span", "offset", "read"))
+    assert kernel(command, prepared_request(span_rows)) == span
+    assert kernel(command, prepared_request((selected["capacity"],))) == capacity
+    graph = (row, selected["capacity"], *span_rows)
+    packet = prepared_request(graph)
+    c_source = kernel(command, packet)
+    assert c_source == b"".join((entry, c, scope, span, capacity))
+    assert c_source == kernel(command, packet)
+    source_anchors = re.findall(rb'call\("[0-9a-f]{64}", "[0-9a-f]{64}", [^\n()]+\)', row[body])
+    assert len(source_anchors) == 5
+    identity, ranges = verify_graph_sites(graph_probe, row, source_anchors)
+    stale = row[:body.start] + wrong + row[body.stop:]
+    kernel(graph_probe, stale, status=1)
+    wrong_pin = corrupt_hash(row, field_spans(row)[2].start)
+    kernel(graph_probe, wrong_pin, status=1)
+    malformed = (
+        prepared_request(graph[:-1]),
+        prepared_request((*graph[:-1], graph[3])),
+        LOWERING_SNAPSHOT.encode() + packet[64:],
+        prepared_request((stale, *graph[1:])),
+        prepared_request((wrong_pin, *graph[1:])),
+        prepared_request((row, graph[2], graph[1], *graph[3:])),
+        packet[:-1],
+        packet + bytes(16385 - len(packet)),
+    )
+    for refused in malformed:
+        kernel(command, refused, status=1)
+    print(f"Prepared validator O{level}: {len(packet)} bytes, {len(malformed)} silent refusals, "
+          f"body {identity}, calls {ranges}", flush=True)
+
     programs = cases()
     scalar = programs["scalar arithmetic"][0]
     guard = programs["guard closes"][0]
@@ -406,11 +438,11 @@ fn main() {
     data = "".join(
         f"{len(frame)} {arity} " + " ".join(map(str, frame)) + "\n" for arity, frame in ordered
     ).encode()
-    digest = compile_and_compare(work, level, (entry, c, scope, span, capacity), oracle, OPERAND_CONSUMER, data, None)
+    digest = compile_and_compare(work, level, c_source, oracle, OPERAND_CONSUMER, data, None)
     print(f"C11 assembled validator O{level}: {len(ordered)} frames, {len(source_opcodes)} source opcodes "
           f"({len(frames)} LS1/LSX, {len(lsl_frames)} LSL, {len(storage_frames)} storage, "
           f"{len(borrowed_cases)} borrowed-slice, {len(calls)} local-call cases), {digest}", flush=True)
-    return entry, c
+    return c_source
 
 
 def main():
@@ -426,10 +458,12 @@ def main():
                 assert imported[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
                 fixture = client.call("import_package", {"path": str(LOWERING)})
                 assert fixture["snapshot_id"] == LOWERING_SNAPSHOT
-                replay, pins = publish_exact_validator(client, COMPILER_SNAPSHOT)
+                _, pins = publish_exact_validator(client, COMPILER_SNAPSHOT)
                 assert pins["validate"][0] == VALIDATOR
                 observer = make_byte_observer(client, imported["bootstrap_spg_framing"])
-                selected = observe_functions(observer, Path(replay["package_path"]), pins)
+                selected = observe_functions(observer, PACKAGES / COMPILER, pins)
+                prepared = compiler_package(client, fixture, prepared_spg=True)
+                sites = source_site_probe(client, fixture)
                 inputs = scope_cases()
                 raw = "".join(" ".join(map(str, case)) + "\n" for case in inputs).encode()
                 wanted = b"".join(expected_state(*case) for case in inputs)
@@ -453,9 +487,13 @@ def main():
                     reference = c
                     digest = compile_and_compare(work, level, c, rust_consumer(modules, validator), CONSUMER, raw, wanted)
                     reject_changed_requests(lower, emitter, pin_bytes, selected)
+                    command = client.call("build_package", {"snapshot_id": prepared["snapshot_id"], **settings})
+                    assert not command.get("native_imports"), command
+                    site_source = client.call("build_package", {"snapshot_id": sites["snapshot_id"], **settings})
+                    graph_probe = link_adapter(work, site_source["artifact"], level, site_source["exports"][GRAPH_SITE_INTERFACE])
                     operands = check_operands(
                         work, level, built["artifact"], c, pin_bytes, selected,
-                        b"".join(modules) + validator,
+                        b"".join(modules) + validator, command["artifact"], graph_probe,
                     )
                     if operand_reference is not None:
                         assert operands == operand_reference

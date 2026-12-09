@@ -1,6 +1,6 @@
 [
 {"functionSignatureContent":"(input: ByteSlice, name: ByteSlice) -> ByteVec","functionSignatureHash":"07fce5aab21b41301e2d50165671cc49b50dbb06e8b114dc09232f7ec80de179"},
-{"functionSignatureContent":"(prepared_span: Bool) -> U8","functionSignatureHash":"53d6add6ece42c239f5774f2274ae609bb080d3258799fe92dfaa5a336f770da"},
+{"functionSignatureContent":"(prepared_spg: Bool) -> U8","functionSignatureHash":"5fa07abae230bdfcbb5b3c93eaefaa637e9c453f85b88ebf96dccd8ce9fbcd54"},
 {"functionSignatureContent":"(lowered: ByteSlice, name: ByteSlice, callee_arity: U8, reads: Bool) -> ByteVec","functionSignatureHash":"5fe488406f28aa1b6c688808eee0051bc3b98626d769e7a9322e4ac394c088b6"},
 {"functionSignatureContent":"(input: ByteSlice, callee_arity: U8, extended_profile: Bool) -> ByteVec","functionSignatureHash":"9992f2e2733b0600dd3e788a1dae52cd554687ae9ff6cb0ec5883254a78e4d8c"},
 {"functionSignatureContent":"(pins: ByteSlice) -> ByteVec","functionSignatureHash":"a0fd09fc24413af26b3db7188d18a3b9c9d644a7b537f12ef04ae4195592cdcb"},
