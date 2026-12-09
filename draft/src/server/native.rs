@@ -1759,6 +1759,11 @@ fn source_calls<'a>(
                 named_nonparking_scalar(package, catalog, target, path).unwrap_or(false)
             })?;
         }
+        if calls.package.is_some() {
+            calls.local_cleanup_records.extend(native_record::retained_parameter_records(
+                package, &signature.typed, &mut body,
+            )?);
+        }
         calls.visit_block_mut(&mut body);
     }
     if let Some(error) = calls.error.take() {

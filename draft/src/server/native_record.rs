@@ -174,11 +174,33 @@ pub(super) fn scope_owned_records(package: &Package, block: &mut Block) -> Resul
     let mut uses = OwnershipUses::default();
     for statement in block.stmts[first..].iter_mut().rev() {
         if let Some((name, hash)) = named_record_binding(statement) {
-            if uses.retains_record(package, name, &hash)? {
+            if uses.retains_record(package, &name.unraw().to_string(), &hash)? {
                 records.insert(hash);
             }
         }
         uses.visit_stmt_mut(statement);
+    }
+    Ok(records)
+}
+
+/// Check by-value record parameters whose ownership stays in the function.
+/// These drop in the body or when the coroutine frame is destroyed.
+pub(super) fn retained_parameter_records(
+    package: &Package, signature: &Value, body: &mut Block,
+) -> Result<BTreeSet<String>> {
+    let mut owned = signature["parameters"].as_array().into_iter().flatten().filter_map(|parameter| {
+        Some((parameter["name"].as_str()?, parameter["type"]["struct_impl_hash"].as_str()?))
+    }).peekable();
+    let mut records = BTreeSet::new();
+    if owned.peek().is_none() {
+        return Ok(records);
+    }
+    let mut uses = OwnershipUses::default();
+    uses.visit_block_mut(body);
+    for (name, hash) in owned {
+        if uses.retains_record(package, name, hash)? {
+            records.insert(hash.to_owned());
+        }
     }
     Ok(records)
 }
@@ -191,12 +213,12 @@ struct OwnershipUses {
 }
 
 impl OwnershipUses {
-    fn retains_record(&self, package: &Package, name: &Ident, hash: &str) -> Result<bool> {
-        let name = name.unraw().to_string();
-        if self.names.contains(&name) {
+    fn retains_record(&self, package: &Package, name: &str, hash: &str) -> Result<bool> {
+        let name = name.trim_start_matches("r#");
+        if self.names.contains(name) {
             return Ok(false);
         }
-        let Some(fields) = self.exclusive_fields.get(&name) else {
+        let Some(fields) = self.exclusive_fields.get(name) else {
             return Ok(true);
         };
         let record = declaration(package, hash)?;

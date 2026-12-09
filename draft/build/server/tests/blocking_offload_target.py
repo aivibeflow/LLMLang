@@ -306,6 +306,13 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
             function("exclusive_move_out", "async () -> Structure<cleanup_effects.Blocking>",
                      f"{{ let mut guard = {blocking}; (&mut guard).value = 13i64; guard }}"),
             *bind("exclusive_move_out"),
+            function("parameter_move_out",
+                     "async (guard: Structure<cleanup_effects.Blocking>) -> Structure<cleanup_effects.Blocking>",
+                     "{ guard }"), *bind("parameter_move_out"),
+            function("borrowed_parameter", f"async (guard: {borrow('Structure<cleanup_effects.Blocking>', 'shared')}) -> I64",
+                     "{ 11i64 }"), *bind("borrowed_parameter"),
+            function("discard_parameter", "(guard: Structure<cleanup_effects.Blocking>) -> I64",
+                     "{ 11i64 }"), *bind("discard_parameter"),
             function("offloaded", "async () -> I64", """{
                 match builtin::task_offload_i64(move || cleanup_effects::exclusive_discard()).await {
                     Some(receipt) => receipt.value,
@@ -332,6 +339,12 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
         for label, signature, body, prefix in [
             ("stackless", "async () -> I64", f"{{ let _ = {blocking}; 1i64 }}", ""),
             ("nested", "async () -> I64", f"{{ let _ = {nested}; 1i64 }}", ""),
+            ("owned-parameter-stackless", "async (guard: Structure<cleanup_effects.Blocking>) -> I64",
+             "{ 11i64 }", ""),
+            ("owned-parameter-stackful", "(guard: Structure<cleanup_effects.Blocking>) -> I64 effects(suspends)",
+             "{ 11i64 }", ""),
+            ("owned-parameter-inline", "() -> I64 effects(suspends)",
+             f"{{ cleanup_effects::discard_parameter({blocking}) }}", "cleanup_effects::discard_parameter -> "),
             ("named-stackless", "async () -> I64", named_scope(blocking, 7), ""),
             ("named-stackful", "() -> I64 effects(suspends)", "{ cleanup_effects::named_discard() }",
              "cleanup_effects::named_discard -> "),
