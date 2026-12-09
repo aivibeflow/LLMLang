@@ -234,7 +234,7 @@ pub(super) fn execute(
     if !output.executable {
         return Err(validation("process cases require an executable"));
     }
-    native::compile(&output, &artifact, native::LINUX_X86_64, false, false, &BTreeMap::new())?;
+    native::compile(&output, &artifact, native::LINUX_X86_64, false, false, Some(&server.root))?;
     Ok(Value::Array(
         cases
             .iter()

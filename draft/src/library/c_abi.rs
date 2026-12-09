@@ -140,10 +140,14 @@ impl CImportProvider {
         match (self.linkage, self.archive_sha256.as_deref(), self.library.as_deref()) {
             (CImportLinkage::StaticArchive, Some(digest), None) =>
                 super::check_hash(digest).map_err(|_| invalid("invalid C import archive SHA-256")),
+            (CImportLinkage::StaticArchive, None, Some(library))
+                if !library.is_empty()
+                    && library.bytes().all(|b| b.is_ascii_alphanumeric() || b"_+-.".contains(&b))
+                    && library.bytes().any(|b| b.is_ascii_alphanumeric()) => Ok(()),
             (CImportLinkage::SystemLibrary, None, Some(library))
                 if self.abi == MACOS_AARCH64_C_ABI && !library.is_empty()
                     && library.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') => Ok(()),
-            _ => Err(invalid("C import requires a static archive digest or an admitted system library name")),
+            _ => Err(invalid("C import requires a library name compatible with its ABI and linkage")),
         }
     }
 }
@@ -236,6 +240,15 @@ pub enum CImportEffect {
 }
 
 impl CImport {
+    /// The name searched by the native builder. Legacy archives use their digest as a filename.
+    pub fn archive_name(&self) -> Option<&str> {
+        if matches!(self.linkage, CImportLinkage::StaticArchive) {
+            self.library.as_deref().or(self.archive_sha256.as_deref())
+        } else {
+            None
+        }
+    }
+
     pub fn target(&self) -> Result<(&'static str, &'static str)> {
         import_target(&self.abi)
     }

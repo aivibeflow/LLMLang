@@ -775,7 +775,7 @@ before storing the provider and foreign body.
 {
   "abi": "linux-x86_64-sysv",
   "linkage": "static_archive",
-  "archive_sha256": "<64 lowercase hexadecimal digits>"
+  "library": "transform"
 }
 ```
 
@@ -785,15 +785,20 @@ author supplies the matching C prototype and ensures the foreign call
 observes its contract and returns without unwinding across the ABI.
 Verification records the foreign boundary as an assumption.
 
-In `build_package`, pass `native_archives` as a map from the declared
-digest to the archive path. The path is specific to the build. The
-snapshot stores the digest, linkage and symbol. The compiler checks the
-archive hash, ELF target and definition of each reached symbol. It
-binds each import to its selected archive even when several archives
-define the same C name. It selects the required archive members before
-linking the host runtime. Use position-independent C objects when
-building a shared library. Successful builds report the declarations
-used under `native_imports`, keyed by LLMLang implementation hash.
+The server resolves `library: "transform"` to `libtransform.a`. It searches
+`<state-dir>/native-libraries/<target>/` first, then the absolute directories
+in the daemon's `LIBRARY_PATH` in order. On native Linux x86-64 it also asks
+the system C compiler for its default archive location. A build request
+selects a target and a snapshot. The server checks the selected archive's
+object format and the definition of each reached symbol. It binds each
+import to its selected archive even when several archives define the
+same C name. It selects the required archive members before linking the
+host runtime. Use position-independent C objects when building a shared
+library. Successful builds report the declarations used under
+`native_imports`, keyed by LLMLang implementation hash.
+
+Legacy snapshots that pin an archive digest resolve `lib<digest>.a`
+through the same search and still verify the file's SHA-256.
 
 The [import fixture](tests/c_import_target.py) links independently built
 C archives and exercises a C call back into a named LLMLang export.
@@ -831,8 +836,10 @@ Set operations share a provider declaration with any other functions from
 ]
 ```
 
-Use `static_archive` and `archive_sha256` for an arm64 Mach-O archive.
-Pass its path in `build_package.native_archives`. The compiler rejects
+Use `static_archive` and the base `library` name for an arm64 Mach-O archive.
+For example, install `libexample.a` under
+`<state-dir>/native-libraries/macos-aarch64/` and declare `library: "example"`.
+The compiler rejects
 missing, mismatched, and ambiguous providers, including symbols referenced
 by one archive and defined by another. For a `system_library`, the compiler
 checks the symbol against that library in the macOS SDK. The generated

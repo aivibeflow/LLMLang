@@ -7,7 +7,7 @@ import subprocess
 
 from mcp_e2e import apply_request, local, scope, server
 from atomic_builtins import EDITION, publish
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from libc_fixtures import export, publish_package, publish_scoped_errno
 from run_timing import step
 
@@ -1122,9 +1122,9 @@ def check_movable_scope_unwind(executable, root):
         for optimize in (False, True):
             level = 3 if optimize else 0
             with step("scenario", f"movable scope unwind build O{level}"):
+                client.install_archives(archive)
                 artifact = client.call("build_package", {
                     "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-                    "native_archives": {file_digest(archive): str(archive)},
                 })["artifact"]
             with step("command", f"movable scope unwind exits without waiting for timer O{level}"):
                 result = subprocess.run([artifact], capture_output=True, text=True, timeout=10)

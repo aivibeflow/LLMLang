@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from libc_fixtures import export, load_libc, publish_package
 from mcp_e2e import apply_request, scope, server
 from run_timing import step
@@ -173,9 +173,9 @@ def check_shared_errno(executable, root):
             callback = client.call("build_package", {
                 **target, "snapshot_id": observer["snapshot_id"], "artifact_kind": "c_shared",
             })
+            client.install_archives(archive, workers)
             program = client.call("build_package", {
                 **target, "snapshot_id": consumer["snapshot_id"],
-                "native_archives": {file_digest(path): str(path) for path in (archive, workers)},
             })
             assert {row["symbol"] for row in program["native_imports"].values()} == {
                 "probe_shared_errno", "probe_delegated_errno", "handoff_worker_id", "handoff_tls_exchange",
@@ -201,9 +201,9 @@ def check_shared_errno(executable, root):
             check_header_errno_context(root, library, callback, provider, optimize)
             check_movable_fiber_errno(root, provider, workers, optimize, environment)
             check_checked_movable_errno(root, client, checked_fiber, library, provider, target)
+            client.install_archives(archive)
             program = client.call("build_package", {
                 **target, "snapshot_id": checked_offload["snapshot_id"],
-                "native_archives": {file_digest(archive): str(archive)},
             })
             assert {row["symbol"] for row in program["native_imports"].values()} == {
                 "probe_checked_movable_receipt", "prepare_fiber_cancel_read", "run_fiber_cancel_read",
@@ -409,9 +409,9 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             assert rejected["code"] == "ValidationFailed", rejected
             assert "movable fiber requires an explicitly movable direct provider" in rejected["message"], rejected
 
+    client.install_archives(archive)
     output = client.call("build_package", {
         **target, "snapshot_id": program["snapshot_id"],
-        "native_archives": {file_digest(archive): str(archive)},
     })
     assert output["runtime_provider"] == library["runtime_provider"], output
     with step("command", f"run-fls-errno-function-pointer-{level}"):

@@ -3,7 +3,7 @@
 from pathlib import Path
 import subprocess
 
-from c_import_target import EDITION, PLAIN, VERSION, binding, declaration, file_digest, make_archive
+from c_import_target import EDITION, PLAIN, VERSION, binding, declaration, make_archive
 from mcp_e2e import apply_request, local, scope, server
 
 
@@ -86,9 +86,10 @@ int32_t *next_slot(int32_t *p) { return p == 0 ? 0 : p + 1; }
         loaded = client.call("import_package", {"path": str(path)})
         assert loaded["snapshot_id"] == main["snapshot_id"]
         for optimize in (False, True):
+            client.install_archives(archive)
             output = client.call("build_package", {
                 "snapshot_id": loaded["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
-                "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
+                "optimize": optimize,
             })
             check_pointer_artifact(root, output)
         assert before == {item.name: item.read_bytes() for item in path.iterdir() if item.is_file()}

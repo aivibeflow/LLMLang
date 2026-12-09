@@ -1,6 +1,5 @@
 """Exercise a pinned C archive through both directions of the hosted C ABI."""
 
-import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -12,10 +11,6 @@ EDITION = "2.5.8.1.1"
 ABI = "linux-x86_64-sysv"
 VERSION = {"op": "set_version", "version": "1", "expected_version": None}
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
-
-
-def file_digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def make_archive(root, name, source, *flags):
@@ -43,11 +38,17 @@ def binding(name, *, target=False, exported=False):
     return operations
 
 
+def archive_name(archive):
+    archive = Path(archive)
+    assert archive.name.startswith("lib") and archive.suffix == ".a", archive
+    return archive.stem[3:]
+
+
 def declaration(name, symbol, archive):
     return {"op": "put_function", "id": name, "signature": "(value: I32) -> I32",
             "provided_contract": local("plain"), "arch": "x86_64", "os": "linux",
             "c_import": {"abi": ABI, "linkage": "static_archive", "symbol": symbol,
-                         "archive_sha256": file_digest(archive),
+                         "library": archive_name(archive),
                          "signature": {"parameters": ["int"], "result": "int"}}}
 
 
@@ -109,17 +110,17 @@ int transform(int value) { return llmlang_c_feedback(value) + 1; }
             imported = client.call("import_package", {"path": str(path)})
             assert imported["snapshot_id"] == snapshot["snapshot_id"]
         args = {"snapshot_id": consumer["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared"}
-        verify_failed_build(client, args, {}, "missing C import archive")
-        supplied = {file_digest(provider): str(provider), file_digest(alternate): str(alternate)}
-        verify_failed_build(client, args, {**supplied, file_digest(provider): str(unrelated)}, "SHA-256 mismatch")
+        verify_failed_build(client, args, "missing C import archive")
+        client.install_archives(provider, alternate, unrelated, foreign_target)
         verify_failed_build(client, {**args, "snapshot_id": missing_symbol["snapshot_id"]},
-                            {file_digest(unrelated): str(unrelated)}, "must define function symbol transform exactly once")
+                            "must define function symbol transform exactly once")
         verify_failed_build(client, {**args, "snapshot_id": wrong_target["snapshot_id"]},
-                            {file_digest(foreign_target): str(foreign_target)}, "requires x86-64 ELF relocatable")
+                            "requires x86-64 ELF relocatable")
         for optimize in (False, True):
-            output = client.call("build_package", {**args, "optimize": optimize,
-                                "native_archives": supplied})
-            assert {item["archive_sha256"] for item in output["native_imports"].values()} == set(supplied)
+            output = client.call("build_package", {**args, "optimize": optimize})
+            assert {item["library"] for item in output["native_imports"].values()} == {
+                archive_name(provider), archive_name(alternate),
+            }
             assert all(item["symbol"] == "transform" for item in output["native_imports"].values())
             check_artifact(root, output)
         assert original == [{p.name: p.read_bytes() for p in path.iterdir() if p.is_file()} for path in packages]
@@ -155,8 +156,8 @@ def author_consumer(client, dependency, name, *, also=None):
     return client.call("commit_workspace", scope(edited))
 
 
-def verify_failed_build(client, args, archives, diagnostic):
-    error = client.call("build_package", {**args, "native_archives": archives}, succeeds=False)
+def verify_failed_build(client, args, diagnostic):
+    error = client.call("build_package", args, succeeds=False)
     assert error["code"] == "BuildFailed" and diagnostic in error["message"], error
 
 
@@ -199,7 +200,6 @@ def check_system_archive(client):
     committed = client.call("commit_workspace", scope(edited))
     result = client.call("build_package", {
         "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64",
-        "native_archives": {file_digest(libc): str(libc)},
     })
     program = subprocess.run([result["artifact"]], timeout=10)
     assert program.returncode == 23, (program.returncode, result)
@@ -270,10 +270,11 @@ Packet update_packet(Packet input) {
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "aggregate-import", operations))
     committed = client.call("commit_workspace", scope(edited))
     shapes = edited["identities"]
+    client.install_archives(archive)
     for optimize in (False, True):
         output = client.call("build_package", {
             "snapshot_id": committed["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
-            "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
+            "optimize": optimize,
         })
         library = Path(output["artifact"])
         header = Path(output["header"])

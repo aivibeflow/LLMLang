@@ -1,7 +1,6 @@
 """Publish stdlib.io and run native Mach-O I/O tests on Apple Silicon."""
 
 import argparse
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -66,15 +65,14 @@ def publish_consumer(client, version, *, provider=None, symbol="abs", name="maco
     return client.call("commit_workspace", scope(updated))
 
 
-def make_colliding_archive(work):
-    source = work / "colliding.c"
-    obj = work / "colliding.o"
-    archive = work / "colliding.a"
+def make_archive(work, name, *, colliding=False):
+    source = work / f"{name}.c"
+    obj = work / f"{name}.o"
+    archive = work / f"lib{name}.a"
     source.write_text("""
         #include <unistd.h>
         int fixture_abs(int value) { return value < 0 ? -value : value; }
-        int close(int fd) { return fd; }
-    """)
+    """ + ("int close(int fd) { return fd; }\n" if colliding else ""))
     subprocess.run(["clang", "-arch", "arm64", "-c", source, "-o", obj], check=True, timeout=30)
     subprocess.run(["ar", "crs", archive, obj], check=True, timeout=30)
     return archive
@@ -176,8 +174,8 @@ def check_library(built, package, work):
         os.close(write_end)
 
 
-def check_system_import_library(built, work):
-    wrapper = built["exports"]["macos_io_lib.abs"]
+def check_import_library(built, work, package):
+    wrapper = built["exports"][f"{package}.abs"]
     harness = work / "system_import.rs"
     harness.write_text(f"fn main() {{ assert_eq!(unsafe {{ llmlang_native::{wrapper}(-7) }}, 7); }}")
     executable = work / "system_import"
@@ -207,11 +205,16 @@ def main():
                 wrong_system = publish_consumer(client, stdlib["version"], name="wrong_system",
                                                 provider={"abi": "macos-aarch64-c", "linkage": "system_library",
                                                           "library": "z"})
-                colliding_archive = make_colliding_archive(work)
-                archive_hash = sha256(colliding_archive.read_bytes()).hexdigest()
+                colliding_archive = make_archive(work, "colliding", colliding=True)
                 colliding = publish_consumer(client, stdlib["version"], name="colliding_archive",
                                              provider={"abi": "macos-aarch64-c", "linkage": "static_archive",
-                                                       "archive_sha256": archive_hash}, symbol="fixture_abs")
+                                                       "library": "colliding"}, symbol="fixture_abs")
+                static_archive = make_archive(work, "named_static")
+                static_library = publish_consumer(
+                    client, stdlib["version"], name="macos_static_lib", executable=False,
+                    provider={"abi": "macos-aarch64-c", "linkage": "static_archive", "library": "named_static"},
+                    symbol="fixture_abs",
+                )
 
             package = Path(stdlib["package_path"])
             boundary = Path(stdlib["boundary_path"])
@@ -220,7 +223,7 @@ def main():
             with server(args.server.resolve(), work / "reload", timeout=300) as client:
                 for dependency in (DRAFT / "packages" / "builtin", boundary):
                     client.call("import_package", {"path": str(dependency)})
-                for snapshot in (stdlib, consumer, library, wrong_system, colliding):
+                for snapshot in (stdlib, consumer, library, wrong_system, colliding, static_library):
                     loaded = client.call("import_package", {"path": snapshot["package_path"]})
                     assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
 
@@ -240,9 +243,22 @@ def main():
                     "snapshot_id": wrong_system["snapshot_id"], "target": TARGET,
                 }, succeeds=False)
                 assert "cannot resolve C imports from macOS system library z" in wrong_library["message"], wrong_library
+                static_request = {"snapshot_id": static_library["snapshot_id"], "target": TARGET}
+                obsolete_request = client.call("build_package", {
+                    **static_request, "native_archives": {},
+                }, succeeds=False)
+                assert "native_archives" in obsolete_request["message"], obsolete_request
+                missing = client.call("build_package", static_request, succeeds=False)
+                assert "missing C import archive libnamed_static.a" in missing["message"], missing
+                client.install_archives(colliding_archive, static_archive, target=TARGET)
+                named_static = client.call("build_package", static_request)
+                provider, = named_static["native_imports"].values()
+                assert provider["library"] == "named_static" and provider["linkage"] == "static_archive", provider
+                static_work = work / "static"
+                static_work.mkdir()
+                check_import_library(named_static, static_work, "macos_static_lib")
                 collision = client.call("build_package", {
                     "snapshot_id": colliding["snapshot_id"], "target": TARGET,
-                    "native_archives": {archive_hash: str(colliding_archive)},
                 }, succeeds=False)
                 assert "C import symbol close is also defined by archive" in collision["message"], collision
 
@@ -259,7 +275,7 @@ def main():
                                for entry in imports), stdlib_artifact
                     artifacts = work / str(optimize)
                     check_library(stdlib_artifact, package, artifacts)
-                    check_system_import_library(build(library), artifacts)
+                    check_import_library(build(library), artifacts, "macos_io_lib")
                     built = build(consumer)
                     assert any(entry.get("library") == "System" and entry["symbol"] == "abs"
                                for entry in built["native_imports"].values()), built

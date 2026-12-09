@@ -4,7 +4,7 @@ import ctypes
 import subprocess
 
 from associated_operations_target import PLAIN, borrow, function, publish_as, version
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from mcp_e2e import apply_request, local, scope, server
 import run_timing
 
@@ -206,16 +206,17 @@ int release_attempts(int unused) { (void)unused; return attempts; }
         snapshot = client.call("commit_workspace", scope(edited))
         restored = client.call("import_package", {"path": snapshot["package_path"]})
         for optimize in (False, True):
+            client.install_archives(archive)
             built = client.call("build_package", {
                 "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64",
-                "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
+                "optimize": optimize,
             })
             subprocess.run([built["artifact"]], check=True, timeout=10)
         # A C build exports only exercise. The cleanup provider must be found
         # through record reachability, even though no body calls it explicitly.
         shared = client.call("build_package", {
             "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64",
-            "artifact_kind": "c_shared", "native_archives": {file_digest(archive): str(archive)},
+            "artifact_kind": "c_shared",
         })
         library = ctypes.CDLL(shared["artifact"])
         assert library.llmlang_c_exercise() == 0
@@ -369,9 +370,9 @@ int take_trace(int unused)
         for optimize in (False, True):
             level = 3 if optimize else 0
             with run_timing.step("scenario", f"parent-cleanup/build O{level}"):
+                client.install_archives(archive)
                 built = client.call("build_package", {
                     "snapshot_id": restored["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-                    "native_archives": {file_digest(archive): str(archive)},
                 })
             with run_timing.step("scenario", f"parent-cleanup/execution O{level}"):
                 subprocess.run([built["artifact"]], check=True, timeout=10)

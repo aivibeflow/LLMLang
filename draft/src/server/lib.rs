@@ -2648,7 +2648,7 @@ impl Server {
             #[cfg(test)]
             None,
         )?;
-        let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, &args.native_archives)?;
+        let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -3223,8 +3223,6 @@ struct Build {
     runtime_profile: RuntimeProfile,
     #[serde(default)]
     optimize: bool,
-    #[serde(default)]
-    native_archives: BTreeMap<String, PathBuf>,
     #[serde(default)]
     pinned_heavy_loop: Option<String>,
     #[serde(default, deserialize_with = "present_build_option")]

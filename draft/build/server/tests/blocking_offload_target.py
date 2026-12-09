@@ -6,7 +6,7 @@ import subprocess
 
 from libc_fixtures import EDITION, load_libc
 from associated_operations_target import borrow, publish_as
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from local_tasks_target import bind, function
 from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
@@ -568,9 +568,9 @@ def check_blocking_offload(executable, root):
             library = client.call("build_package", {
                 **target, "snapshot_id": packages["libc"]["snapshot_id"], "artifact_kind": "c_shared",
             })
+            client.install_archives(archive)
             output = client.call("build_package", {
                 **target, "snapshot_id": application["snapshot_id"],
-                "native_archives": {file_digest(archive): str(archive)},
             })
             assert {row["symbol"] for row in output["native_imports"].values()} == {
                 "owner_prepare", "blocking_failure", "sibling_release", "blocking_libc_failure",

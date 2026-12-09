@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from c_import_target import binding, declaration, file_digest, make_archive
+from c_import_target import binding, declaration, make_archive
 from mcp_e2e import apply_request, local, scope, server
 from pthread_packages import declarations
 from run_timing import step
@@ -167,6 +167,7 @@ Entry source_pthread_entry(int unused)
         for package in (*packages.values(), snapshot, program):
             loaded = client.call("import_package", {"path": package["package_path"]})
             assert loaded["snapshot_id"] == package["snapshot_id"]
+        client.install_archives(worker)
         for optimize in (False, True):
             level = "O3" if optimize else "O0"
             with step("scenario", f"POSIX pthread library build {level}"):
@@ -177,7 +178,6 @@ Entry source_pthread_entry(int unused)
             run_thread_probe(root, output, optimize)
             arguments = {
                 "snapshot_id": program["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-                "native_archives": {file_digest(worker): str(worker)},
             }
             rejected = client.call("build_package", {
                 **arguments, "runtime_profile": "independent",

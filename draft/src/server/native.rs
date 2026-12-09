@@ -4156,7 +4156,7 @@ pub(super) fn lower(
                 .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
                 .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
             let prototype = json!([fixed, typed["result"], abi]);
-            let scope = if target == MACOS_AARCH64 { None } else { import.archive_sha256.clone() };
+            let scope = (target != MACOS_AARCH64).then(|| c_abi::archive_namespace(&import));
             let provider = (import.archive_sha256.clone(), import.library.clone());
             let key = (scope, import.symbol.clone());
             let declaration = (provider, prototype);
@@ -4583,10 +4583,10 @@ pub(super) fn bind_checked_movable_launch(
 
 pub(super) fn compile(
     output: &Output, artifact: &Path, target: Target<'_>, c_shared: bool, optimize: bool,
-    native_archives: &BTreeMap<String, PathBuf>,
+    state_root: Option<&Path>,
 ) -> Result<Option<PathBuf>> {
     let directory = tempfile::tempdir()?;
-    let link_inputs = c_abi::stage_archives(&output.imports, native_archives, directory.path(), target)?;
+    let link_inputs = c_abi::stage_archives(&output.imports, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());

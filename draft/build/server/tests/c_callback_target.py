@@ -3,7 +3,7 @@
 from pathlib import Path
 import subprocess
 
-from c_import_target import EDITION, PLAIN, VERSION, binding, declaration, file_digest, make_archive
+from c_import_target import EDITION, PLAIN, VERSION, binding, declaration, make_archive
 from c_pointer_target import function
 from mcp_e2e import apply_request, local, scope, server
 
@@ -121,9 +121,10 @@ int32_t run_transform(Transform callback, int32_t left, int32_t right) {
         loaded = client.call("import_package", {"path": snapshot["package_path"]})
         assert loaded["snapshot_id"] == snapshot["snapshot_id"]
         for optimize in (False, True):
+            client.install_archives(archive)
             output = client.call("build_package", {
                 "snapshot_id": snapshot["snapshot_id"], "target": "linux-x86_64", "artifact_kind": "c_shared",
-                "optimize": optimize, "native_archives": {file_digest(archive): str(archive)},
+                "optimize": optimize,
             })
             level = 3 if optimize else 0
             run_independent_c(root, output, level)
