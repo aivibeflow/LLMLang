@@ -1,6 +1,6 @@
-//! Exercise independent admission without enabling conditional caller proofs.
+//! Prove bounded portable integer calls against independently checked providers.
 
-use super::{hash, native, obligations, scalar_source, snapshot_id, validation, verification_runs, Result, RevisionInput, Server, ServerError};
+use super::{hash, native, obligations, scalar_source, snapshot_id, validation, verification_runs, Result, Server, ServerError};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -26,6 +26,9 @@ impl Server {
             .ok_or_else(|| validation("portable provider snapshot is not registered"))?;
         if snapshot_id(program)? != snapshot {
             return Err(validation("portable provider snapshot identity mismatch"));
+        }
+        if !program.manifest.dependencies.is_empty() {
+            return Err(unsupported_provider(&pin.name));
         }
         let catalog = Self::native_catalog(program)?;
         let binding = catalog.get(&pin.name).filter(|binding| &binding.pin == pin && !binding.associated)
@@ -53,7 +56,7 @@ impl Server {
             obligations::collect_pins(&body, &mut calls);
             // The existing backend takes proof roots, not an arbitrary target.
             // A leaf scalar body can be rechecked without selecting a target.
-            if !calls.is_empty() || !platform_premises.is_empty() {
+            if !body.is_array() || !calls.is_empty() || !platform_premises.is_empty() {
                 return Err(unsupported_provider(implementation));
             }
         }
@@ -97,71 +100,77 @@ fn verified_exact_provider(report: &Value, implementation: &str, provided: &Valu
     })
 }
 
-// The fixture evaluates a conditional caller query and closes it using the
-// current providers. The conditional cache is independent of provider checks.
+// A conditional result reaches history through close, including cache hits.
 pub(super) struct PortableAttempt {
     caller_snapshot: String,
     caller_implementation: String,
     caller_input: Value,
-    caller_report: Value,
+    pub(super) caller_report: Value,
     admission: Result<ProviderAdmission>,
 }
 
 impl Server {
-    fn verify_portable_fixture(&self, revision: &RevisionInput) -> Result<PortableAttempt> {
-        use serde_json::json;
+    pub(super) fn verify_portable_call(
+        &self, program: &super::Program, package: &llmlang_spg::Package,
+    ) -> Result<Option<PortableAttempt>> {
         use super::{boogie_lower, boogie_verify};
 
-        // Same revision and package validation used by verify_revision before
-        // dispatching the production backend. The fixture stops at one root.
-        let program = &self.checked_workspace(revision)?.program;
-        let package = self.validate(program)?;
-        let functions: Vec<_> = program.tables["functions"].iter().collect();
-        let [(implementation, row)] = functions.as_slice() else {
-            return Err(validation("portable fixture requires one caller"));
-        };
-        let binding_rows: Vec<_> = program.tables["bindings"].values().collect();
-        let [entry] = binding_rows.as_slice() else {
-            return Err(validation("portable fixture requires one caller binding"));
-        };
-        let interface = &program.tables["interfaces"][entry["interface_hash"].as_str()
-            .ok_or_else(|| validation("missing caller interface pin"))?];
-        let provided = &row["provided_contract_hash"];
-        let signature = package.function_signature(row).map_err(validation)?.into_scalar()
-            .map_err(validation)?.typed;
-        if revision.run_process_cases || program.selection.entry_point.is_some()
-            || entry["impl_hash"] != implementation.as_str()
-            || interface["public_contract_hash"] != *provided
-            || signature != json!({"params": [], "result": "i32"})
-            || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
+        // This route discharges all obligations for one plain bound caller.
+        // Leave packages with additional roots or other proof surfaces in
+        // the ordinary planner.
+        if program.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            || program.selection.entry_point.is_some()
+            || program.selection.binding_version.is_none()
+            || program.manifest.dependencies.len() != 1
+            || ["functions", "interfaces", "bindings", "contracts", "contract_rules"]
+                .iter().any(|table| program.tables[*table].len() != 1)
+            || ["constants", "structures", "structure_bindings", "structure_types", "structure_layouts"]
+                .iter().any(|table| !program.tables[*table].is_empty())
         {
-            return Err(validation("portable fixture requires one unscoped I32 caller and matching public contract"));
+            return Ok(None);
+        }
+        let (implementation, row) = program.tables["functions"].iter().next().unwrap();
+        let entry = program.tables["bindings"].values().next().unwrap();
+        let interface = program.tables["interfaces"].values().next().unwrap();
+        let provided = &row["provided_contract_hash"];
+        let signature = package.function_signature(row).ok()
+            .and_then(|signature| signature.into_scalar().ok());
+        if entry["impl_hash"] != implementation.as_str()
+            || entry["interface_hash"] != interface["interface_hash"]
+            || interface["public_contract_hash"] != *provided
+            || signature.is_none_or(|signature| signature.typed != json!({"params": [], "result": "i32"}))
+            || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
+            || llmlang_spg::target_scope(entry).map_err(validation)? != ("", "")
+        {
+            return Ok(None);
         }
 
-        let body: syn::Block = syn::parse_str(row["canonical_body"].as_str()
-            .ok_or_else(|| validation("missing portable caller body"))?).map_err(validation)?;
+        let Some(body) = row["canonical_body"].as_str().and_then(|body| syn::parse_str::<syn::Block>(body).ok()) else {
+            return Ok(None);
+        };
         let [syn::Stmt::Expr(syn::Expr::Call(call), None)] = body.stmts.as_slice() else {
-            return Err(validation("portable fixture requires a qualified tail call"));
+            return Ok(None);
         };
         let syn::Expr::Path(path) = call.func.as_ref() else {
-            return Err(validation("portable fixture requires a qualified tail call"));
+            return Ok(None);
         };
         if !call.attrs.is_empty() || !call.args.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
             || path.path.leading_colon.is_some() || path.path.segments.len() != 2
             || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
         {
-            return Err(validation("portable fixture requires a parameterless qualified tail call"));
+            return Ok(None);
         }
 
         let namespace = path.path.segments[0].ident.to_string();
-        let version = program.manifest.dependencies.get(&namespace)
-            .ok_or_else(|| validation("portable fixture requires a pinned dependency"))?;
+        let Some(version) = program.manifest.dependencies.get(&namespace) else {
+            return Ok(None);
+        };
         let (snapshot, provider) = self.dependency(&namespace, version)?;
         let catalogs = self.native_catalogs(program)?;
         let catalog = catalogs.interfaces.get(implementation.as_str())
             .ok_or_else(|| validation("portable caller catalog is absent"))?;
         let binding = native::interface_call(&native::call_spelling(&path.path), catalog)?;
-        let selected = native::resolved_calls(&program.name, &package, row, &catalogs)?;
+        let selected = native::resolved_calls(&program.name, package, row, &catalogs)?;
         let mut calls = selected.iter();
         let chosen = calls.next().ok_or_else(|| validation("missing exact portable call edge"))?;
         if calls.next().is_some() || chosen.binding.as_ref().is_none_or(|edge| edge.interface != binding.pin)
@@ -169,16 +178,36 @@ impl Server {
         {
             return Err(validation("qualified call disagrees with its exact binding pin"));
         }
+        if binding.associated {
+            return Ok(None);
+        }
+        let functions = &package.tables["functions"];
+        let selected = functions.get(&chosen.callee_impl_hash)
+            .ok_or_else(|| validation("missing portable callee implementation"))?;
+        // Positively classify the selected implementation as scalar before
+        // intercepting the call. An I32 result alone also permits ADR-044.
+        let Some((body, _)) = scalar_source::proof_body(package, selected).ok() else {
+            return Ok(None);
+        };
+        if !body.is_array() {
+            return Ok(None);
+        }
+        if llmlang_spg::BUILD_TARGETS.iter().all(|&target| binding.select(target, functions)
+            .is_ok_and(|(_, implementation)| implementation == chosen.callee_impl_hash))
+        {
+            return Ok(None);
+        }
+
         let pin = &binding.pin;
-        let public = fixture_contract(provider, &json!(pin.required_contract_hash))?;
-        let goal = fixture_contract(program, provided)?;
+        let public = scalar_result_contract(provider, &json!(pin.required_contract_hash))?;
+        let goal = scalar_result_contract(program, provided)?;
         let manifest = json!(program.manifest);
         let (caller, contracts, prepared) =
-            boogie_lower::prepare_portable_fixture(implementation, &manifest, pin, &public, &goal, &self.boogie_queries)?;
-        let caller_input = prepared["proof_inputs"]["portable_test_caller"].clone();
+            boogie_lower::prepare_portable_call(implementation, &manifest, pin, &public, &goal, &self.boogie_queries)?;
+        let caller_input = prepared["proof_inputs"]["portable_caller"].clone();
         let request = json!({
             "package": {"manifest": manifest},
-            "proof_cache": {"directory": self.root.join("portable-fixture-caller-cache"),
+            "proof_cache": {"directory": self.root.join("portable-caller-cache"),
                             "server_digest": verification_runs::server_digest()?},
         });
         let caller_report = boogie_verify::verify(
@@ -189,13 +218,13 @@ impl Server {
         } else {
             Err(ServerError::new("VerificationFailed", "conditional portable caller did not verify"))
         };
-        Ok(PortableAttempt {
+        Ok(Some(PortableAttempt {
             caller_snapshot: snapshot_id(program)?,
             caller_implementation: implementation.to_string(),
             caller_input,
             caller_report,
             admission,
-        })
+        }))
     }
 }
 
@@ -223,16 +252,16 @@ impl PortableAttempt {
     }
 }
 
-fn fixture_contract(program: &super::Program, hash: &Value) -> Result<super::contract_frontend::Contract> {
+fn scalar_result_contract(program: &super::Program, hash: &Value) -> Result<super::contract_frontend::Contract> {
     use serde_json::json;
     let rules = program.tables["contract_rules"].values()
         .filter(|rule| rule["contract_hash"] == *hash)
         .collect::<Vec<_>>();
     let [rule] = rules.as_slice() else {
-        return Err(validation("portable fixture requires one scalar result guarantee"));
+        return Err(ServerError::new("UnsupportedProfile", "portable integer call requires one scalar result guarantee"));
     };
     if rule["kind"] != "ensures" || !rule["error_label"].is_null() || !rule["check_boundary"].is_null() {
-        return Err(validation("portable fixture requires a scalar result guarantee"));
+        return Err(ServerError::new("UnsupportedProfile", "portable integer call requires a scalar result guarantee"));
     }
     super::contract_frontend::compile(&json!({
         "parameters": [], "returns": "I32", "requires": [],
@@ -240,10 +269,16 @@ fn fixture_contract(program: &super::Program, hash: &Value) -> Result<super::con
     }))
 }
 
+#[cfg(test)]
 fn author_qualified_fixture(server: &mut Server, version: &str, guarantee: &str) -> Value {
     use serde_json::json;
+    let name = if guarantee == "result == 37" {
+        "portable_literal_fixture"
+    } else {
+        "portable_caller_fixture"
+    };
     let workspace = server.call("create_package", json!({
-        "name": "portable_caller_fixture",
+        "name": name,
         "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
     })).unwrap();
     let edited = server.call("apply_change_set", json!({
@@ -274,9 +309,7 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
     let mut author = Server::open(authored.path()).unwrap();
     let imported = private_state_directory();
     let mut consumer = Server::open(imported.path()).unwrap();
-    let mut first_context = None;
     let mut recorded_obligations = BTreeSet::new();
-    let mut original_input = Value::Null;
     for (version, darwin_result) in [("1", 81), ("2", 91), ("3", -1)] {
         let darwin_body = format!("{{ return {darwin_result}i32; }}");
         let darwin_contract = format!("result == {}", if darwin_result < 0 { 81 } else { darwin_result });
@@ -312,49 +345,24 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             assert_eq!(loaded["verification_status"], "unchecked");
             let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
             let caller_revision = serde_json::from_value(caller.clone()).unwrap();
+            let checked = consumer.call("verify_workspace", caller.clone()).unwrap();
+            assert_eq!(checked["report"]["report"]["status"], "VERIFIED", "{checked}");
             if version == "2" {
-                let attempt = consumer.verify_portable_fixture(&caller_revision).unwrap();
-                assert_eq!(attempt.caller_input, original_input);
-                assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
-                assert_eq!(attempt.caller_report["reused_checks"], 1, "{}", attempt.caller_report);
-                assert_ne!(Some(attempt.admission.as_ref().unwrap().context_hash.clone()), first_context);
-                let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
-                let verification = verification_runs::record_portable(&consumer, &mut program, attempt).unwrap();
-                assert_portable_runs(&program, &verification, &recorded_obligations);
-                continue;
+                assert_eq!(checked["report"]["report"]["reused_checks"], 1, "{checked}");
             }
-            // Both production dispatches still use verify_revision and refuse
-            // this shape. The conditional backend is exercised only below.
-            for method in ["verify_workspace", "commit_workspace"] {
-                let refusal = consumer.call(method, caller.clone()).unwrap_err();
-                assert_eq!(refusal.code, "UnsupportedProfile", "{refusal}");
-                assert!(refusal.message.contains("same implementation on every supported target"), "{refusal}");
+
+            let program = &consumer.checked_workspace(&caller_revision).unwrap().program;
+            recorded_obligations = assert_portable_runs(program, &checked, &recorded_obligations);
+            let published = consumer.call("commit_workspace", caller).unwrap();
+            let snapshot = published["snapshot_id"].as_str().unwrap();
+            let program = &consumer.state.snapshots[snapshot];
+            assert_eq!(program.tables["verification_runs"].len(), 4);
+            assert!(std::path::Path::new(published["package_path"].as_str().unwrap()).is_dir());
+
+            if version == "1" {
+                let caller = author_qualified_fixture(&mut consumer, version, "result == 37");
+                assert_portable_refusal(&mut consumer, &caller, "conditional portable caller did not verify", false);
             }
-            let attempt = consumer.verify_portable_fixture(&caller_revision).unwrap();
-            assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
-            assert!(attempt.caller_report.get("reused_obligations").is_none());
-            assert!(!attempt.caller_input.is_null());
-            original_input = attempt.caller_input.clone();
-            let context_hash = attempt.admission.as_ref().unwrap().context_hash.clone();
-            let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
-            let verification = verification_runs::record_portable(&consumer, &mut program, attempt).unwrap();
-            recorded_obligations = assert_portable_runs(&program, &verification, &BTreeSet::new());
-            let repeated = consumer.verify_portable_fixture(&caller_revision).unwrap();
-            assert_eq!(repeated.admission.as_ref().unwrap().context_hash, context_hash);
-            first_context = Some(context_hash);
-            let caller = author_qualified_fixture(&mut consumer, version, "result == 37");
-            let caller_revision = serde_json::from_value(caller).unwrap();
-            let literal = consumer.verify_portable_fixture(&caller_revision).unwrap();
-            assert!(matches!(literal.caller_report["status"].as_str(), Some("REJECTED" | "UNKNOWN")),
-                    "{}", literal.caller_report);
-            let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
-            let before = program.tables.clone();
-            let stale = verification_runs::record_portable(&consumer, &mut program, repeated).unwrap_err();
-            assert_eq!(stale.message, "portable caller revision changed before proof recording");
-            assert_eq!(program.tables, before);
-            let refusal = verification_runs::record_portable(&consumer, &mut program, literal).unwrap_err();
-            assert_eq!(refusal.message, "conditional portable caller did not verify");
-            assert_eq!(program.tables, before);
         } else {
             // Preserve the authored candidate before commit records its failed proof.
             let program = author.workspace(workspace_id).unwrap().program.clone();
@@ -366,21 +374,36 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             let loaded = consumer.import_snapshot(program, snapshot).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
             let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
-            let caller_revision = serde_json::from_value(caller).unwrap();
-            let attempt = consumer.verify_portable_fixture(&caller_revision).unwrap();
-            assert_eq!(attempt.caller_input, original_input);
-            assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
-            assert_eq!(attempt.caller_report["reused_checks"], 1, "{}", attempt.caller_report);
-            let mut program = consumer.checked_workspace(&caller_revision).unwrap().program.clone();
-            let before = program.tables.clone();
-            let failure = verification_runs::record_portable(&consumer, &mut program, attempt).unwrap_err();
-            assert_eq!(program.tables, before);
-            assert_eq!(failure.code, "VerificationFailed");
-            assert!(failure.message.contains(darwin), "{failure}");
+            assert_portable_refusal(&mut consumer, &caller, darwin, true);
         }
     }
 }
 
+#[cfg(test)]
+fn assert_portable_refusal(server: &mut Server, caller: &Value, reason: &str, cached: bool) {
+    let revision = serde_json::from_value(caller.clone()).unwrap();
+    let program = &server.checked_workspace(&revision).unwrap().program;
+    let before = program.tables.clone();
+    let path = server.package_path(program).unwrap();
+    assert!(!path.exists());
+    for method in ["verify_workspace", "commit_workspace"] {
+        let refusal = server.call(method, caller.clone()).unwrap_err();
+        assert_eq!(refusal.code, "VerificationFailed", "{refusal}");
+        assert!(refusal.message.contains(reason), "{refusal}");
+        let verification = refusal.verification.unwrap();
+        assert!(verification.get("run_ids").is_none());
+        assert_eq!(verification["report"]["ok"], false);
+        assert_eq!(verification["report"]["report"]["status"], "REJECTED");
+        if cached {
+            assert_eq!(verification["report"]["report"]["conditional_status"], "VERIFIED");
+            assert_eq!(verification["report"]["report"]["reused_checks"], 1);
+        }
+        assert_eq!(server.checked_workspace(&revision).unwrap().program.tables, before);
+        assert!(!path.exists());
+    }
+}
+
+#[cfg(test)]
 fn assert_portable_runs(
     program: &super::Program, verification: &Value, previous_obligations: &BTreeSet<String>,
 ) -> BTreeSet<String> {
