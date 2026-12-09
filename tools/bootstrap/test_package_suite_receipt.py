@@ -13,10 +13,10 @@ if not __package__:
 from bootstrap_conformance import BootstrapError, digest
 
 if __package__:
-    from .cold_package_suite import normalized, reference_paths
+    from .cold_package_suite import authenticated_publication, checked_publications, normalized
     from .package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
 else:
-    from cold_package_suite import normalized, reference_paths
+    from cold_package_suite import authenticated_publication, checked_publications, normalized
     from package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
 
 
@@ -46,7 +46,7 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         self.contracts = read_contracts(EXAMPLES)
         self.cycle = {"levels": {}, "hello_capture": {}}
         sample = {name: sample_observations(cases) for name, cases in self.contracts.items()}
-        self.report = {"native_reference": sample, "passes": {}, "commands": []}
+        self.report = {"passes": {}, "commands": []}
         for level in ("O0", "O3"):
             self.report["passes"][level] = []
             self.cycle["levels"][level] = {
@@ -136,6 +136,15 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         with self.assertRaisesRegex(BootstrapError, "wrong exit status"):
             self.check()
 
+    def test_unspecified_native_result_still_requires_raw_stage_parity(self):
+        package = self.report["passes"]["O3"][1]["packages"]["0001-hello-world"]
+        case = next(item for item in package["cases"] if item["case"] == "hello-full-stdout")
+        self.assertEqual(case["expected"]["exit"], {"nonzero": True})
+        case["observed"]["exit"] = 2
+        checked_cases(package["cases"], self.contracts["0001-hello-world"], "hello")
+        with self.assertRaisesRegex(BootstrapError, "raw process results differ"):
+            self.check()
+
     def test_mismatched_captures_and_wrong_live_receipt_refused(self):
         self.report["cycle_receipt_sha256"] = "old"
         with self.assertRaisesRegex(BootstrapError, "different live receipt"):
@@ -185,10 +194,53 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         with self.assertRaisesRegex(BootstrapError, "package used another compiler"):
             normalized(report, live, self.root, examples)
 
-    def test_comparison_receipts_must_be_explicit_and_exact(self):
-        self.write("hello-stage-cycle.json", b"{}")
-        with self.assertRaisesRegex(BootstrapError, "missing or changed reference"):
-            reference_paths(self.root)
+    def test_fresh_publication_binding_needs_no_historical_files(self):
+        example = Path("draft/examples/0001-hello-world")
+        files = self.root / example
+        files.mkdir(parents=True)
+        checked = files / "functions.dump"
+        checked.write_bytes(b"known source")
+        package = self.root / "portable-package"
+        package.mkdir()
+        snapshot, implementation, contract, signature, dep = ("1"*64, "2"*64, "3"*64, "4"*64, "5"*64)
+        manifest = package / "package.json"
+        manifest.write_text(json.dumps({"snapshot_id": snapshot}))
+        pins = ("project-hello-module", snapshot, implementation, contract, signature, dep)
+        parts = [implementation.encode(), b"authored", contract.encode(), signature.encode(), b"", b"",
+                 signature.encode(), b"(input: ByteSlice) -> ByteVec"]
+        inventory = [("root/functions.dump", checked.stat().st_size, digest(checked), "F")]
+        def publication(selected=pins, rows=inventory):
+            frame = b"".join(len(part).to_bytes(4, "little") + part for part in parts)
+            return authenticated_publication(self.root, example, package, frame, parts, selected, rows,
+                                             "(input: ByteSlice) -> ByteVec", contract, body="authored")
+        expected = publication()
+        comparisons = self.root / "old-comparisons"
+        self.assertFalse(comparisons.exists())
+        comparisons.mkdir()
+        (comparisons / "hello-stage-cycle.json").write_text('{"source_snapshot": "wrong"}')
+        self.assertEqual(publication(), expected)
+        with self.assertRaisesRegex(BootstrapError, "authenticated metadata"):
+            publication((*pins[:2], "9"*64, *pins[3:]))
+        with self.assertRaisesRegex(BootstrapError, "authoritative bytes differ"):
+            publication(rows=[("root/functions.dump", 1, digest(checked), "F")])
+        with self.assertRaisesRegex(BootstrapError, "duplicate authoritative inventory"):
+            publication(rows=inventory * 2)
+        parts[1] = b"substitute"
+        with self.assertRaisesRegex(BootstrapError, "authenticated metadata"):
+            publication()
+
+    def test_verifier_must_consume_the_gate_publications(self):
+        reports, receipts = {}, {}
+        for route in ("hello", "echo", "calculator"):
+            path = str(self.root / route / "portable-package")
+            reports[route] = {"pins": [route], "sha256": route + "-row", "publication": path,
+                              "authoritative_files": [[route]], "authority_sha256": route + "-authority"}
+            receipts[route] = {"pins": [route], "row_sha256": route + "-row", "portable_package": path,
+                               "inventory": [[route]], "authority_sha256": route + "-authority"}
+        checked_publications({"module_rows": reports}, receipts)
+        reports["echo"]["authority_sha256"] = "wrong"
+        with self.assertRaisesRegex(BootstrapError, "authenticated different fresh publication inputs"):
+            checked_publications({"module_rows": reports}, receipts)
 
     def test_unlinked_or_copied_module_refused(self):
         compiler = self.report["passes"]["O3"][1]["compiler"]
