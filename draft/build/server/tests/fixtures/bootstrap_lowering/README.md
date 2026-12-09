@@ -101,34 +101,41 @@ self-build require additional coverage.
 
 ## Prepared SPG command
 
-The span test imports the checked-in v24 package at the explicit
-compiler snapshot. The maintained indexed reader decodes the original
-function and signature dumps. The harness selects three verified row
-pairs by their implementation and signature pins, in caller, offset,
-and read order. Its prepared request uses the existing length-prefixed
-row format. The command receives that request on stdin.
+The tests import the checked-in v24 package at the explicit compiler
+snapshot. The maintained indexed reader decodes the original function
+and signature dumps. The harness selects verified row pairs by their
+implementation and signature pins. A request begins with the 64-byte
+ASCII snapshot selector, followed by the existing little-endian
+length-prefixed SPG row pairs. Requests are limited to 16,384 bytes.
 
-MCP builds one hosted compiler executable per optimization level.
-The executable checks the exact selected row digests and runs the
-existing pinned span and helper projectors. The LLMLang typed lowering
-and renderer emit the complete C11 translation unit. The regression
-compiles the bytes returned by that executable and compares the result
-against Rust projected from the same original rows. The compiler
-receives the original rows and keeps the typed records inside that
-process.
+| Selected root | Ordered prepared rows | Generated C11 entry |
+| --- | --- | --- |
+| Capacity | Capacity | `bootstrap_capacity_i32` |
+| Span | Span, offset, guarded read | `bootstrap_frame_span` |
+| Validator | Validator, capacity, span, offset, guarded read | `bootstrap_frame_validate` |
 
-Before projection, the span gate identifies the canonical source body
-by SHA-256 and locates the two exact call occurrences as half-open byte
-ranges. Both target the same read implementation and contract.
-The first supplies `last` and the second supplies `end`. A private test
-probe checks the two source slices and their relationship to the
-ordered typed call records. This receipt stays inside the fixture.
-Swapped call operands, stale body bytes, wrong rows, and malformed
-requests refuse with empty stdout.
+MCP builds one hosted executable per optimization level. The same
+executable accepts all three requests. It checks the exact selected raw
+row digests. For the validator it extracts the verified implementation,
+contract and signature fields and passes them to the existing typed
+lowerers. The generated translation unit includes the validator and
+its four selected dependencies. The regressions compile the command's
+actual stdout and compare against the pinned Rust projections.
 
-This command covers three selected functions and accepts prepared
-row bytes. The reader and package import run before that command.
-Directory transport and compiler self-build remain separate.
+Before projection, a private fixture receipt records the SHA-256 and
+half-open byte ranges within each selected canonical root body. The
+capacity receipt names its signed comparison. The span receipt
+distinguishes its `last` and `end` reads of the same callee. The
+validator receipt records both ordered capacity calls, its span call,
+offset call and guarded read. The probe checks the source bytes and
+ordered argument expressions. Receipts stay within the fixture.
+Changed source, missing, duplicated and reordered rows, wrong pins
+and cross-snapshot requests refuse with empty stdout.
+
+The compiler accepts only these prepared graphs from the explicit
+snapshot. The reader and package import run before the command.
+Directory authentication, no-follow transport and self-build are
+separate boundaries.
 
 ## Exact frame-span calls
 

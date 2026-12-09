@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 
-STDIN_IMPLEMENTATION = "1def22ee7f2db40428cb005299282c463161130f11b4b4b469960e7c9bafb480"
+STDIN_IMPLEMENTATION = "51749efb8e772fd5bcaef35e7be70ee08cab610fd031e1e0b124af52fd8ad9e7"
 CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_scalar_consumer.c"
 
@@ -68,11 +68,11 @@ def compile_and_compare(work, level, c, rust, c_consumer, data, wanted):
     return hashlib.sha256(b"".join(modules)).hexdigest()
 
 
-def compiler_package(client, fixture, *, prepared_span=False):
+def compiler_package(client, fixture, *, prepared_spg=False):
     from libc_fixtures import export, publish_package
     from mcp_e2e import local
 
-    mode = str(prepared_span).lower()
+    mode = str(prepared_spg).lower()
     source = f'{{ call("{STDIN_IMPLEMENTATION}", "{CONTRACT}", {mode}) as I32 }}'
     return publish_package(client.call, "bootstrap_c11_stdin", {"bootstrap_lowering": fixture}, [
         *export("main", "() -> ExitStatus", source),
