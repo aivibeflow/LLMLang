@@ -14,6 +14,7 @@ mod direct_await;
 mod hosted_main;
 pub(super) mod cleanup_edge;
 mod cleanup_lowering;
+pub(super) mod cleanup_verification;
 mod pinned_heavy_loop;
 pub(super) use pinned_heavy_loop::{PinnedHeavyLoop, PinnedHeavyPolicy};
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]

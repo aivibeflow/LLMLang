@@ -8,7 +8,6 @@ use llmlang_spg::{
 use serde_json::Value;
 use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
-#[cfg(test)]
 pub(super) mod affine;
 #[cfg(test)]
 mod direct_acquisition_tests;

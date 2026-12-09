@@ -1,10 +1,9 @@
 //! A private Linux test target for a selected exact-layout hosted binding.
-//! The fixture supplies a Rust-compatible test body. This exercises selection,
-//! signature identity, argument conversion and emission without admitting
-//! LaunchArgs or ExitStatus into the public exact-layout body checker.
+//! The checked path lowers a literal LLMLang exit status. A separate Rust
+//! fixture probes raw argument transport through the same selected adapter.
 
 use super::emit;
-use crate::{changes, native::{InterfacePin, Target, LINUX_X86_64}, native_record, validation, Package, Program, Result, Selection, Server};
+use crate::{changes, native::{InterfacePin, Target, LINUX_X86_64}, native_exact_body, native_record, validation, Package, Program, Result, Selection, Server};
 use llmlang_spg::{language_component_registry_digest, CallableKind, Manifest, EXACT_LAYOUTS_LANGUAGE_VERSION};
 use quote::quote;
 use serde_json::{json, Value};
@@ -15,6 +14,16 @@ fn exact_hosted_source(
     target: Target<'_>,
     expected: &InterfacePin,
     signature_hash: &str,
+) -> Result<String> {
+    exact_hosted_source_with_body(program, target, expected, signature_hash, native_exact_body::lower_hosted_entry)
+}
+
+fn exact_hosted_source_with_body(
+    program: &Program,
+    target: Target<'_>,
+    expected: &InterfacePin,
+    signature_hash: &str,
+    lower: impl FnOnce(&Package, &crate::native::Catalog, &Value, &str) -> Result<syn::Block>,
 ) -> Result<String> {
     let package = program.package();
     if target != LINUX_X86_64 || package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
@@ -53,7 +62,7 @@ fn exact_hosted_source(
         return Err(validation("hosted main implementation identity mismatch"));
     }
     let source = row["canonical_body"].as_str().ok_or_else(|| validation("missing hosted test source"))?;
-    let body = syn::parse_str(source).map_err(validation)?;
+    let body = lower(&package, &catalog, &signature.typed, source)?;
     let (function, wrapper, requires_std) = emit(&signature.typed, body, Some(program.name.clone()))?;
     if !requires_std {
         return Err(validation("the private hosted shim exercises the LaunchArgs form only"));
@@ -67,8 +76,12 @@ fn exact_hosted_source(
 }
 
 fn fixture(typed: Value, source: &str) -> (Program, InterfacePin, String) {
+    fixture_for_edition(typed, source, EXACT_LAYOUTS_LANGUAGE_VERSION)
+}
+
+fn fixture_for_edition(typed: Value, source: &str, edition: &str) -> (Program, InterfacePin, String) {
     let mut package = Package::empty(Manifest {
-        language_version: EXACT_LAYOUTS_LANGUAGE_VERSION.into(),
+        language_version: edition.into(),
         language_component_registry_digest: language_component_registry_digest(),
         dependencies: BTreeMap::new(),
     });
@@ -83,7 +96,7 @@ fn fixture(typed: Value, source: &str) -> (Program, InterfacePin, String) {
         ("bindings", "selected-main", json!({"version_hash": version, "interface_hash": interface,
             "impl_hash": provider, "arch": "x86_64", "os": "linux"})),
         ("functions", provider.as_str(), json!({"function_signature_hash": signature, "canonical_body": source,
-            "provided_contract_hash": contract, "arch": "x86_64", "os": "linux"})),
+            "provided_contract_hash": contract, "impl_hash": provider, "arch": "x86_64", "os": "linux"})),
         ("contracts", contract.as_str(), json!({"contract_kind": "function"})),
     ] {
         package.tables.get_mut(table).unwrap().insert(key.into(), row);
@@ -111,7 +124,9 @@ fn exact_hosted_emitter_runs_the_pinned_main_with_raw_argv() {
         if args == [vec![0xff, 0x80], vec![], b"a b".to_vec()] { 37 } else { 91 }
     }"#;
     let (program, expected, signature) = fixture(launch_signature(), body);
-    let emitted = exact_hosted_source(&program, LINUX_X86_64, &expected, &signature).unwrap();
+    let emitted = exact_hosted_source_with_body(
+        &program, LINUX_X86_64, &expected, &signature, |_, _, _, source| syn::parse_str(source).map_err(validation),
+    ).unwrap();
     let directory = tempfile::tempdir().unwrap();
     let source = directory.path().join("main.rs");
     let executable = directory.path().join("program");
@@ -149,7 +164,7 @@ fn exact_hosted_emitter_refuses_wrong_shape_target_and_pins() {
     let (wrong_shape, binding, hash) = fixture(
         json!({"parameters": [{"name": "args", "type": "I32"}], "result": "ExitStatus"}), "{ 0 }",
     );
-    assert!(error(&wrong_shape, LINUX_X86_64, &binding, &hash).contains("ordinary main parameters"));
+    assert!(error(&wrong_shape, LINUX_X86_64, &binding, &hash).contains("(LaunchArgs) -> ExitStatus"));
 }
 
 #[test]
@@ -160,4 +175,150 @@ fn ordinary_no_argument_main_keeps_the_existing_runtime_choice() {
     assert_eq!(wrapper.to_string(), quote! {
         fn main() { std::process::exit(llmlang_main()); }
     }.to_string());
+}
+
+#[test]
+fn exact_hosted_entry_lowers_a_checked_llmlang_status() {
+    let (program, binding, signature) = fixture(launch_signature(), "{ 37i32 }");
+    let emitted = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("main.rs");
+    let executable = directory.path().join("program");
+    fs::write(&source, emitted).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        let status = Command::new(&executable).arg(OsString::from_vec(vec![0xff])).status().unwrap();
+        assert_eq!(status.code(), Some(37));
+    }
+
+    for (body, message) in [
+        ("{ args }", "literal exit status"),
+        ("{ 37u32 }", "I32 exit status"),
+        ("{ 256i32 }", "0..=255"),
+    ] {
+        let (program, binding, signature) = fixture(launch_signature(), body);
+        let error = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap_err();
+        assert!(error.message.contains(message), "{body}: {error}");
+    }
+}
+
+#[test]
+fn exact_hosted_entry_types_remain_outside_library_lowering() {
+    let (program, _, _) = fixture(launch_signature(), "{ 37i32 }");
+    let package = Package::empty(program.manifest);
+    let graph = llmlang_spg::Graph::from_package(&package).unwrap();
+    let catalog = crate::native::Catalog::new();
+    for signature in [
+        json!({"parameters": [{"name": "args", "type": "LaunchArgs"}], "result": "I32"}),
+        json!({"parameters": [], "result": "ExitStatus"}),
+    ] {
+        let Err(error) = native_exact_body::lower(&graph, &package, &catalog, &signature, "{ 37i32 }", true)
+        else { panic!("entry-only signature accepted in library lowering: {signature}") };
+        assert!(error.message.contains("unsupported exact-layout function type"), "{error}");
+    }
+}
+
+#[test]
+fn exact_hosted_entry_counts_raw_argument_elements() {
+    let body = "{ if slice::len(args) != 2 { 91i32 } else { 37i32 } }";
+    let (program, binding, signature) = fixture(launch_signature(), body);
+    let emitted = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("main.rs");
+    let executable = directory.path().join("program");
+    fs::write(&source, emitted).unwrap();
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for optimization in ["opt-level=0", "opt-level=3"] {
+        let output = Command::new(&rustc).args(["--edition=2021", "-C", optimization])
+            .arg(&source).arg("-o").arg(&executable).output().unwrap();
+        assert!(output.status.success(), "{optimization}: {}", String::from_utf8_lossy(&output.stderr));
+        let raw = OsString::from_vec(vec![0xff, 0x80, 0xfe]);
+        let name = OsString::from_vec(vec![0xfd]);
+        let status = Command::new(&executable).arg0(&name).arg(&raw).arg("").status().unwrap();
+        assert_eq!(status.code(), Some(37));
+        let status = Command::new(&executable).arg0(&name).arg(&raw).status().unwrap();
+        assert_eq!(status.code(), Some(91));
+    }
+
+    let mut catalog = Server::native_catalog(&program).unwrap();
+    catalog.insert("slice.len".into(), catalog["example.main"].clone());
+    let Err(shadowed) = native_exact_body::lower_hosted_entry(&program.package(), &catalog, &launch_signature(), body)
+    else { panic!("private entry bypassed a selected slice.len binding") };
+    assert!(shadowed.message.contains("unshadowed slice::len"));
+
+    for body in [
+        "{ if slice::len(args[0]) != 2 { 91i32 } else { 37i32 } }",
+        "{ if slice::len(args) != 2i32 { 91i32 } else { 37i32 } }",
+    ] {
+        let (program, binding, signature) = fixture(launch_signature(), body);
+        let error = exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap_err();
+        assert!(error.message.contains("unsuffixed Usize literal"), "{body}: {error}");
+    }
+}
+
+fn compile_legacy_cli(body: &str, executable: &std::path::Path, optimize: bool) {
+    let (program, pin, _) = fixture_for_edition(
+        launch_signature(), body, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+    );
+    let package = program.package();
+    let catalog = Server::native_catalog(&program).unwrap();
+    let (_, implementation) = catalog[&pin.name].select(LINUX_X86_64, &package.tables["functions"]).unwrap();
+    let exports = BTreeMap::from([(pin.name, implementation.to_owned())]);
+    let owners = BTreeMap::from([(implementation.to_owned(), Some(program.name.clone()))]);
+    let mut bindings = crate::native::CallBindings::default();
+    bindings.interfaces.insert(implementation.into(), catalog.into());
+    let output = crate::native::lower(
+        &program.name, &package, &exports, &bindings, &owners, LINUX_X86_64, None, None,
+    ).unwrap();
+    crate::native::compile(&output, executable, LINUX_X86_64, false, optimize, &BTreeMap::new()).unwrap();
+}
+
+#[test]
+fn exact_hosted_cli_matches_legacy_for_guarded_raw_arguments() {
+    // The first body is the terminal CLI case in native_build_e2e.check_slice_length.
+    // The second compares bytes at a guarded index so the parity test distinguishes
+    // two non-UTF-8 inputs of the same length.
+    let cases = [
+        ("{ if slice::len(args) == 3 && slice::len(args[1]) == 0 { 0 } else { 5 } }", [0, 0, 5]),
+        (r#"{ if slice::len(args) == 3 && args[2] == b"\xff" { 0 } else { 5 } }"#, [0, 5, 5]),
+    ];
+    let inputs: [&[&[u8]]; 3] = [&[b"first", b"", b"\xff"], &[b"first", b"", b"\xfe"], &[b"first"]];
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("exact.rs");
+    let exact = directory.path().join("exact");
+    let legacy = directory.path().join("legacy");
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    for (body, expected) in cases {
+        let (program, binding, signature) = fixture(launch_signature(), body);
+        fs::write(&source, exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).unwrap()).unwrap();
+        for optimize in [false, true] {
+            compile_legacy_cli(body, &legacy, optimize);
+            let level = if optimize { "opt-level=3" } else { "opt-level=0" };
+            let compiled = Command::new(&rustc).args(["--edition=2021", "-C", level])
+                .arg(&source).arg("-o").arg(&exact).output().unwrap();
+            assert!(compiled.status.success(), "{level}: {}", String::from_utf8_lossy(&compiled.stderr));
+            for (argv, status) in inputs.iter().zip(expected) {
+                let run = |executable: &std::path::Path| {
+                    let result = Command::new(executable).arg0(OsString::from_vec(vec![0xfd]))
+                        .args(argv.iter().map(|arg| OsString::from_vec(arg.to_vec()))).output().unwrap();
+                    (result.status.code(), result.stdout, result.stderr)
+                };
+                let baseline = run(&legacy);
+                assert_eq!(baseline, (Some(status), Vec::new(), Vec::new()), "{level} {argv:?}");
+                assert_eq!(run(&exact), baseline, "{level} {argv:?}");
+            }
+        }
+    }
+
+    for body in [
+        r#"{ if slice::len(args) == 2 && args[2] == b"\xff" { 0 } else { 5 } }"#,
+        r#"{ if args[0] == b"\xff" { 0 } else { 5 } }"#,
+        r#"{ if slice::len(args) == 3 && args[2] == "text" { 0 } else { 5 } }"#,
+    ] {
+        let (program, binding, signature) = fixture(launch_signature(), body);
+        assert!(exact_hosted_source(&program, LINUX_X86_64, &binding, &signature).is_err(), "{body}");
+    }
 }

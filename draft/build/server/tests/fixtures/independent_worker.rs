@@ -1,8 +1,7 @@
 use core::ptr;
 use core::sync::atomic::{AtomicI32, AtomicUsize, Ordering::*};
 
-const STACK_LEN: usize = 64 * 1024;
-const PAGE: usize = 4096;
+use independent_worker::{PAGE, STACK_LEN};
 const FUTEX_WAIT: usize = 0; // Linux uses the shared key for clear-TID wake.
 const FUTEX_WAKE: usize = 1;
 const INTERRUPTED: isize = -4;
@@ -174,80 +173,27 @@ unsafe extern "C" fn unexpected_entry(_: *mut u8) {
 
 mod ownership {
     use super::*;
-    use super::independent_worker::{self, PinnedEntry, StartError, Storage};
+    use super::independent_worker::{self, MappingError, PinnedEntry, StartError, Storage, MAPPING_LEN};
 
-    const MAPPING_LEN: usize = STACK_LEN + PAGE;
     const OUT_OF_MEMORY: isize = -12;
+    type Mapping = independent_worker::Mapping<Worker>;
 
-    #[repr(C)]
-    struct Control {
-        tls: LlmlangThreadTls,
-        clear_tid: AtomicI32,
-        worker: Worker,
-    }
-
-    const _: () = assert!(core::mem::size_of::<Control>() <= PAGE);
-    const _: () = assert!(PAGE % core::mem::align_of::<Control>() == 0);
-
-    // Keeping the control state in the same mapping as the stack means
-    // forgetting the owner leaks stable storage rather than dangling it.
-    struct Mapping(usize);
-
-    impl Mapping {
-        fn control(&self) -> *mut Control {
-            (self.0 + STACK_LEN) as *mut Control
+    fn unmap_and_check(storage: Mapping) -> bool {
+        let base = storage.base();
+        if storage.release() != 0 {
+            return false;
         }
-
-        fn worker(&self) -> &Worker {
-            unsafe { &(*self.control()).worker }
-        }
-
-        fn tid(&self) -> &AtomicI32 {
-            unsafe { &(*self.control()).clear_tid }
-        }
-
-        fn errno(&self) -> *mut i32 {
-            unsafe { ptr::addr_of_mut!((*self.control()).tls.errno) }
-        }
-
-        fn unmap_and_check(self) -> bool {
-            if unsafe { raw_syscall(SYS_MUNMAP, [self.0, MAPPING_LEN, 0, 0, 0, 0]) } != 0 {
+        for offset in (0..MAPPING_LEN).step_by(PAGE) {
+            let mut residency = 0u8;
+            let result = unsafe {
+                raw_syscall(SYS_MINCORE, [base + offset, PAGE,
+                    ptr::addr_of_mut!(residency) as usize, 0, 0, 0])
+            };
+            if result != OUT_OF_MEMORY {
                 return false;
             }
-            for offset in (0..MAPPING_LEN).step_by(PAGE) {
-                let mut residency = 0u8;
-                let result = unsafe {
-                    raw_syscall(
-                        SYS_MINCORE,
-                        [self.0 + offset, PAGE, ptr::addr_of_mut!(residency) as usize, 0, 0, 0],
-                    )
-                };
-                if result != OUT_OF_MEMORY {
-                    return false;
-                }
-            }
-            true
         }
-    }
-
-    // The guard page, stack and control record are backed by one stable
-    // mapping. None of these projections can outlive or free the owner.
-    unsafe impl Storage for Mapping {
-        fn stack_top(&self) -> ptr::NonNull<u8> {
-            ptr::NonNull::new(self.control().cast()).unwrap()
-        }
-
-        fn tls(&self) -> ptr::NonNull<LlmlangThreadTls> {
-            unsafe { ptr::NonNull::new_unchecked(ptr::addr_of_mut!((*self.control()).tls)) }
-        }
-
-        fn clear_tid(&self) -> &AtomicI32 {
-            self.tid()
-        }
-
-        fn argument(&self) -> ptr::NonNull<u8> {
-            unsafe { ptr::NonNull::new_unchecked(ptr::addr_of_mut!((*self.control()).worker).cast()) }
-        }
+        true
     }
 
     struct WorkerEntry;
@@ -270,30 +216,24 @@ mod ownership {
 
     impl Prepared {
         pub(super) fn allocate() -> Result<Self, ExitStatus> {
-            let address = unsafe { raw_syscall(SYS_MMAP, [0, MAPPING_LEN, 3, 0x22, usize::MAX, 0]) };
-            if address < 0 {
-                return Err(1);
-            }
-            let mapping = Mapping(address as usize);
-            if unsafe { raw_syscall(SYS_MPROTECT, [mapping.0, PAGE, 0, 0, 0, 0]) } != 0 {
-                return Err(if mapping.unmap_and_check() { 2 } else { 9 });
-            }
-            let control = mapping.control();
-            unsafe {
-                initialize_thread_tls(ptr::addr_of_mut!((*control).tls));
-                ptr::addr_of_mut!((*control).clear_tid).write(AtomicI32::new(0));
-                ptr::addr_of_mut!((*control).worker).write(Worker {
-                    ready: AtomicI32::new(0),
-                    release: AtomicI32::new(0),
-                    completed: AtomicI32::new(0),
-                    exit_permitted: AtomicI32::new(0),
-                    pid: AtomicI32::new(0),
-                    worker_tid: AtomicI32::new(0),
-                    errno_slot: AtomicUsize::new(0),
-                    stack_address: AtomicUsize::new(0),
-                });
-            }
-            Ok(Self(independent_worker::Prepared::new(mapping)))
+            Mapping::allocate(Worker {
+                ready: AtomicI32::new(0),
+                release: AtomicI32::new(0),
+                completed: AtomicI32::new(0),
+                exit_permitted: AtomicI32::new(0),
+                pid: AtomicI32::new(0),
+                worker_tid: AtomicI32::new(0),
+                errno_slot: AtomicUsize::new(0),
+                stack_address: AtomicUsize::new(0),
+            }).map(Self).map_err(|error| match error {
+                MappingError::Protect { rollback: 0, .. } => 2,
+                MappingError::Protect { .. } => 9,
+                _ => 1,
+            })
+        }
+
+        pub(super) fn base(&self) -> usize {
+            self.0.storage().base()
         }
 
         pub(super) fn start(self) -> Result<Live, (Self, StartError)> {
@@ -310,13 +250,13 @@ mod ownership {
 
         pub(super) fn rejects_dirty_tid(self) -> bool {
             let storage = self.0.into_storage();
-            storage.tid().store(1, Relaxed);
+            storage.clear_tid().store(1, Relaxed);
             let prepared = Self(independent_worker::Prepared::new(storage));
             match prepared.start_unexpected() {
                 Err((returned, StartError::Unprepared)) => {
                     let storage = returned.0.into_storage();
-                    let unchanged = storage.tid().load(Relaxed) == 1;
-                    storage.unmap_and_check() && unchanged
+                    let unchanged = storage.clear_tid().load(Relaxed) == 1;
+                    unmap_and_check(storage) && unchanged
                 }
                 _ => exit_process(28),
             }
@@ -324,12 +264,13 @@ mod ownership {
 
         pub(super) fn unchanged_and_release(self) -> (bool, bool) {
             let mapping = self.0.into_storage();
-            let unchanged = mapping.tid().load(Relaxed) == 0 && unsafe { mapping.errno().read() } == 0;
-            (unchanged, mapping.unmap_and_check())
+            let unchanged = mapping.clear_tid().load(Relaxed) == 0
+                && unsafe { mapping.tls().as_ref().errno == 0 };
+            (unchanged, unmap_and_check(mapping))
         }
 
         pub(super) fn release(self) -> bool {
-            self.0.into_storage().unmap_and_check()
+            unmap_and_check(self.0.into_storage())
         }
     }
 
@@ -341,23 +282,23 @@ mod ownership {
         }
 
         pub(super) fn worker(&self) -> &Worker {
-            self.mapping().worker()
+            self.mapping().worker_argument()
         }
 
         pub(super) fn check_location(&self, parent_errno: *mut i32) -> bool {
             let worker = self.worker();
-            let stack = self.mapping().0;
-            self.mapping().tid().load(Relaxed) == self.0.tid()
+            let stack = self.mapping().base();
+            self.mapping().clear_tid().load(Relaxed) == self.0.tid()
                 && self.0.tid() == worker.worker_tid.load(Relaxed)
                 && self.0.tid() != thread_id()
                 && worker.pid.load(Relaxed) == process_id()
                 && (stack + PAGE..stack + STACK_LEN).contains(&worker.stack_address.load(Relaxed))
-                && worker.errno_slot.load(Relaxed) == self.mapping().errno() as usize
+                && worker.errno_slot.load(Relaxed) == unsafe { ptr::addr_of_mut!((*self.mapping().tls().as_ptr()).errno) as usize }
                 && worker.errno_slot.load(Relaxed) != parent_errno as usize
         }
 
         pub(super) fn check_live_tid_timeout(&self) {
-            let tid = self.mapping().tid();
+            let tid = self.mapping().clear_tid();
             let timeout = RelativeTimeout { seconds: 0, nanoseconds: 2_000_000 };
             loop {
                 match futex(tid, FUTEX_WAIT, self.0.tid(), &timeout) {
@@ -373,7 +314,7 @@ mod ownership {
         }
 
         pub(super) fn join(self) -> Reclaimable {
-            if wait_for_change(self.mapping().tid(), self.0.tid()) != 0 {
+            if wait_for_change(self.mapping().clear_tid(), self.0.tid()) != 0 {
                 exit_process(7);
             }
             match self.try_reclaim() {
@@ -385,11 +326,11 @@ mod ownership {
 
     impl Reclaimable {
         pub(super) fn result(&self) -> i32 {
-            self.0.worker().completed.load(Acquire)
+            self.0.worker_argument().completed.load(Acquire)
         }
 
         pub(super) fn release(self) -> bool {
-            self.0.unmap_and_check()
+            unmap_and_check(self.0)
         }
     }
 }
@@ -409,12 +350,14 @@ fn check_start_failure(parent_errno: *mut i32) -> ExitStatus {
         Ok(prepared) => prepared,
         Err(_) => return 23,
     };
+    let original = prepared.base();
     let prepared = match prepared.start_unexpected() {
         Err((prepared, independent_worker::StartError::Clone(-11))) => prepared,
         _ => exit_process(25),
     };
+    let same_mapping = prepared.base() == original;
     let (unchanged, released) = prepared.unchanged_and_release();
-    if !unchanged
+    if !same_mapping || !unchanged
         || __llmlang_thread_errno_slot() != parent_errno
         || unsafe { parent_errno.read() } != 71
     {
@@ -427,6 +370,13 @@ fn check_start_failure(parent_errno: *mut i32) -> ExitStatus {
 }
 
 fn llmlang_main() -> ExitStatus {
+    #[repr(align(8192))]
+    struct Overaligned;
+    if !matches!(independent_worker::Mapping::allocate(Overaligned),
+        Err(independent_worker::MappingError::Layout))
+    {
+        return 30;
+    }
     let prepared = match Prepared::allocate() {
         Ok(prepared) => prepared,
         Err(status) => return status,

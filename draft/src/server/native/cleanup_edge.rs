@@ -8,8 +8,7 @@ use crate::{
 use llmlang_spg::structure::ResourceProfile;
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(test, derive(serde::Serialize))]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub(crate) struct CleanupExit {
     pub caller: String,
     pub owner_package: String,

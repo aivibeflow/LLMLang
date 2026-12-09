@@ -391,7 +391,7 @@ fn workspace_pinned_call_plans_cleanup_for_the_platform_implementation_only() {
     let mut linked = fixture.package.clone();
     // Export only the caller as a fixture entry so unrelated stdlib exports do
     // not participate in proof admission. Its body still makes a normal pinned call.
-    let (output, header) = fixture.server.native_output_for(
+    let (mut output, header) = fixture.server.native_output_for(
         &fixture.program, &mut linked, LINUX_X86_64, true, RuntimeProfile::Auto, None, None,
     ).unwrap();
     assert!(header.unwrap().contains("llmlang_c_cleanup_edge_caller"));
@@ -416,6 +416,33 @@ fn workspace_pinned_call_plans_cleanup_for_the_platform_implementation_only() {
     assert!(cleanup_refusal(&ordinary, &fact.caller));
     assert!(!cleanup_refusal(&ordinary, &fixture.entry));
     assert!(missing.is_none());
+
+    // Use the same per-invocation filter as real scoped native verification.
+    // An unrelated rejection and the original (cacheable) plan stay intact.
+    let mut unsupported = ordinary.unsupported.clone();
+    let unrelated = serde_json::json!({"kind": "some_other_unmodeled_operation"});
+    unsupported.push(unrelated.clone());
+    let roots = BTreeSet::from([fixture.entry.as_str()]);
+    let remaining = |output: &native::Output, roots: &BTreeSet<&str>, linked: &Package| {
+        native::cleanup_verification::Emission::for_target(
+            LINUX_X86_64, output, &fixture.bindings, &fixture.owners,
+        ).unwrap().remaining(linked, roots, &unsupported, "test-verifier", "test-projection")
+    };
+    assert!(native::cleanup_verification::Emission::for_target(
+        ("aarch64", "linux"), &output, &fixture.bindings, &fixture.owners,
+    ).is_none());
+    let filtered = remaining(&output, &roots, &linked);
+    assert!(filtered.contains(&&unrelated));
+    assert_eq!(filtered.len() + 1, unsupported.len());
+    assert!(cleanup_refusal(&ordinary, &fact.caller));
+    assert_eq!(remaining(&output, &BTreeSet::from([fact.caller.as_str()]), &linked).len(),
+        unsupported.len());
+    let mut missing_edge = linked.clone();
+    missing_edge.tables.get_mut("verification_obligations").unwrap().clear();
+    assert_eq!(remaining(&output, &roots, &missing_edge).len(), unsupported.len());
+    let source = std::mem::take(&mut output.source);
+    assert_eq!(remaining(&output, &roots, &linked).len(), unsupported.len());
+    output.source = source;
 
     let (private, success) = plan(LINUX_X86_64, Some((&candidate, &fact, ExitArm::Success)));
     let success = success.unwrap();

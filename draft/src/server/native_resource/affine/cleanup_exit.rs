@@ -56,7 +56,6 @@ impl CleanupExit {
 
 /// Check the candidate disposal sequence against a freshly bound identity.
 /// The caller supplies the exact candidate edge and its expected key.
-#[cfg(test)]
 pub(crate) fn check_exit(
     bound: Option<&CleanupExit>,
     arm: ExitArm,
@@ -90,7 +89,6 @@ pub(crate) fn check_exit(
     Ok(Some(CheckedExit { release_attempts: attempts }))
 }
 
-#[cfg(test)]
 fn receipt_key_for_edge(
     edge: &str,
     acquisition_ordinal: usize,
@@ -107,7 +105,6 @@ fn receipt_key_for_edge(
     )
 }
 
-#[cfg(test)]
 pub(crate) struct CleanupJob {
     bound: CleanupExit,
     arm: ExitArm,
@@ -115,8 +112,16 @@ pub(crate) struct CleanupJob {
     pub receipt_key: String,
 }
 
-#[cfg(test)]
 impl CleanupJob {
+    pub(crate) fn expected_receipt_key(
+        expected: &CleanupExit,
+        arm: ExitArm,
+        verifier_fingerprint: &str,
+        projection_digest: &str,
+    ) -> Result<Option<String>> {
+        Ok(receipt_key_for_edge(&expected.key(arm)?, 0, verifier_fingerprint, projection_digest))
+    }
+
     pub(crate) fn prepare(
         bound: &CleanupExit,
         expected: &CleanupExit,
@@ -154,7 +159,6 @@ impl CleanupJob {
     }
 }
 
-#[cfg(test)]
 fn matches_disposals(bound: &CleanupExit, arm: ExitArm, disposals: &[Disposal<'_>]) -> bool {
     match (arm, disposals) {
         (ExitArm::Success, [action]) => action.owner == bound.owner_binding
