@@ -2,6 +2,7 @@
 """Build and verify the pinned ADR-016 live two-pass proof from clean sources."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -68,6 +69,9 @@ def preflight(args):
 
     source_pins = PINS
     if getattr(args, "v24", False):
+        attached = subprocess.run([GIT, "-C", checkout, "symbolic-ref", "--quiet", "HEAD"], env=ENV,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(attached.returncode == 1, "v24 cold checkout must be detached at the exact source commit")
         from v24_clean_gate import FRONTEND, PACKAGE_REFERENCE, SOURCE, SUPPORT_REFERENCE, SUPPORT_SOURCE
         from v24_unified_receipt import VERIFIER
 
@@ -125,19 +129,33 @@ def preflight(args):
     if getattr(args, "v24", False):
         from v24_clean_gate import (
             FRONTEND, PACKAGE_REFERENCE, PACKAGE_REFERENCE_RECEIPT, POLICY, PRIMITIVES,
-            SUPPORT_REFERENCE, SUPPORT_REFERENCE_RECEIPT, SUPPORT_SOURCE, V24_PREREQUISITES, package_inputs,
+            SUPPORT_REFERENCE, SUPPORT_REFERENCE_RECEIPT, SUPPORT_SOURCE, V24_PREREQUISITES, host_primitives, package_inputs,
         )
+        from v24_cold_capacity import snapshot
+        from v24_native_abi import HOST
+
 
         git(checkout, "cat-file", "-t", f"{FRONTEND}:tools/bootstrap/v24_frontend_regeneration.py")
         git(checkout, "cat-file", "-t", f"{PACKAGE_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{SUPPORT_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{SUPPORT_SOURCE}:tools/bootstrap/v24_link_row_policy.py")
         git(checkout, "cat-file", "-t", f"{VERIFIER}:tools/bootstrap/v24_examples.py")
+        package = package_inputs(checkout, git, ENV)
+        abi = (json.dumps(package["abi"], indent=2, sort_keys=True) + "\n").encode()
+        host_source = git(checkout, "rev-parse", f"{head}:tools/bootstrap/v24_host_primitives.rs")
+        checked_host_source = git(checkout, "hash-object", str(HOST))
+        require(host_source == checked_host_source, "v24 host primitives differ from the detached checkout")
         plan["v24"] = {
             "status": "preflight-only-awaiting-fresh-v24-package-harness",
-            "package": package_inputs(checkout, git, ENV),
+            "package": package,
+            "capacity": snapshot(output),
+            "native_abi": {"metadata_sha256": sha256(abi).hexdigest(),
+                           "host_source_sha256": digest(HOST)},
+            "cold_launch": {"directory_evidence": "not-pinned", "cargo": ["--locked", "--offline", "--jobs", "1"],
+                            "target": str(output / "target"), "attempts": 1},
             "compiler_policy": sorted(POLICY),
             "host_primitives": sorted(PRIMITIVES),
+            "host_crypto": host_primitives(),
             "frontend_phase": {"revision": FRONTEND, "entry": "tools/bootstrap/v24_fresh_frontend.py",
                                "requires": ["live-cycle.json", "live-captures", "carrier/authored.rs"]},
             "package_reference": {"revision": PACKAGE_REFERENCE, "receipt_sha256": PACKAGE_REFERENCE_RECEIPT,
@@ -303,8 +321,13 @@ def capture_provenance(run, live, captures, carrier):
 
 
 def prove(checkout, output, plan):
-    require("v24" not in plan,
-            "the bound v24 gate needs a pinned fresh two-stage package and policy proof before Cargo")
+    if "v24" in plan:
+        from v24_cold_capacity import snapshot
+
+        current = snapshot(output)
+        blocked = "; ".join(current["blocked_by"])
+        raise BootstrapError("the bound v24 gate needs a pinned fresh two-stage package and policy proof before Cargo"
+                             + (f". Capacity: {blocked}" if blocked else ""))
     run = Run(output, plan)
     target = output / "target"
     live_source = checkout_sources(run, checkout, "live-source", LIVE, ("draft",))

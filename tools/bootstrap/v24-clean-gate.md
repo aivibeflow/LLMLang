@@ -134,3 +134,39 @@ fresh example publications generated during the replay. The recorded
 compiled v24 package definitions and example outcomes used the same
 ELF in each stage and optimization level. The replay receipt remains
 distinct from a real clean-checkout closure.
+
+## Before the one-shot cold run
+
+Use an isolated detached checkout of the exact approved gate commit,
+with the required pinned Git objects and an offline Cargo home. Choose
+a new output directory on the intended target volume. Run:
+
+    python3 -B tools/bootstrap/clean_live_gate.py \
+      --checkout "$detached_checkout" --output "$new_run" \
+      --toolchain-bin "$rust_toolchain_bin" --cargo-home "$offline_cargo_home" \
+      --linker "$linker" --linker-sha256 "$linker_sha256" \
+      --z3 "$z3" --z3-sha256 "$z3_sha256" --v24 --preflight-only
+
+The report includes the ABI metadata digest, committed host primitive
+source digest, declared crypto artifact digests, and the intended Cargo
+target path. It records available RAM after any reported cgroup limit,
+free space on the output volume, and competing compiler process names.
+The launch floors are 5 GiB RAM and 2 GiB free target volume. Any current
+compiler or Cargo process also prevents a cold attempt. Recheck these
+values at launch rather than relying on an earlier JSON report.
+
+This checkpoint has no pinned own-package-directory evidence, so
+removing `--preflight-only` still stops before Cargo. After the exact
+directory verifier is integrated and the capacity checks pass, the
+launch command uses the same arguments without `--preflight-only`.
+It is one locked, offline, single-job attempt against the new target.
+The enclosing run must supply all live captures, front-end outputs,
+source support and SPG publications. No replay artifacts are cold
+inputs.
+
+The final directory receipt requires the actual compiler executable
+to emit complete Rust from the frozen package directory and to emit
+all three example programs for the 41 contracts. Each own-package
+Rust output must link. The Pass 1 link must be the exact executable
+used as Pass 2, with a final linked witness from Pass 2. Raw streams,
+statuses, complete Rust, and same-ELF case provenance remain required.
