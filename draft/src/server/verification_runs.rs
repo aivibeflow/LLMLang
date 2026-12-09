@@ -153,7 +153,8 @@ fn state_context(check: &Value) -> Value {
         }
     }
     for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
-                "parent_projection", "component_projection", "callee_step", "certificate_query_digest"] {
+                "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
+                "observation_call_chain"] {
         if let Some(value) = check.get(key) {
             context[key] = value.clone();
         }
@@ -701,6 +702,37 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exact_observation_receipt_identity_includes_each_forwarded_edge() {
+        let mut observation = json!({
+            "kind": "structure_construction", "implementation_hash": "caller",
+            "struct_impl_hash": "record", "check_boundary": "observation",
+            "callee_impl_hash": "wrapper", "required_contract_hash": "outer-contract",
+            "reads": [["account", "balance"]], "step": 4,
+        });
+        let receipt = |check: &Value| obligation(&mut state_row(check), &state_context(check), "same-input").unwrap();
+        let direct = receipt(&observation);
+        assert!(state_context(&observation).get("observation_call_chain").is_none());
+
+        observation["observation_call_chain"] = json!([
+            {"callee_impl_hash": "wrapper", "required_contract_hash": "outer-contract", "binding": null},
+            {"callee_impl_hash": "leaf", "required_contract_hash": "inner-contract", "binding": null},
+        ]);
+        let forwarded = receipt(&observation);
+        assert_ne!(forwarded, direct);
+
+        for (field, replacement) in [
+            ("callee_impl_hash", "other-leaf"),
+            ("required_contract_hash", "other-contract"),
+        ] {
+            let mut changed = observation.clone();
+            changed["observation_call_chain"][1][field] = json!(replacement);
+            assert_ne!(receipt(&changed), forwarded);
+        }
+        observation["observation_call_chain"].as_array_mut().unwrap().reverse();
+        assert_ne!(receipt(&observation), forwarded);
+    }
 
     #[test]
     fn local_run_inlines_only_complete_certificates_below_ten_thousand_bytes() {

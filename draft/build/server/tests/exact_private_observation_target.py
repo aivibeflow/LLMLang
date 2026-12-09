@@ -104,6 +104,10 @@ def check_exact_private_observation(executable, root):
                 plain, forward("forward_balance", ids["balance_observer"], ids["plain"]),
             ]))
         forward_balance = forwarded["identities"]["forward_balance"]
+        call_chain = [
+            {"callee_impl_hash": implementation, "required_contract_hash": ids["plain"], "binding": None}
+            for implementation in (forward_balance, ids["balance_observer"])
+        ]
         mutating = forward("bad_forward", ids["balance_observer"], ids["plain"], "staged")
         mutating["canonical_body"] = mutating["canonical_body"].replace(
             "{ call", "{ let mut staged = owner; staged.account.balance = 0i64; call", 1)
@@ -140,6 +144,7 @@ def check_exact_private_observation(executable, root):
             assert row["check_boundary"] == "observation" and row["step"] == 2, row
             assert row["callee_impl_hash"] == ids["observer"] and row["required_contract_hash"] == ids["plain"], row
             assert row["reads"] == [["account", "port"]], row
+            assert "observation_call_chain" not in row, row
             assert row["root_type_hash"] == ids["envelope_type"] and row["root_layout_hash"] == ids["envelope_layout"], row
             assert row["type_hash"] == ids[f"{name}_type"] and row["layout_hash"] == ids[f"{name}_layout"], row
         staged = [row for row in checks if row["implementation_hash"] == authored["identities"]["observe_staged"]]
@@ -152,9 +157,11 @@ def check_exact_private_observation(executable, root):
             assert row["step"] == 4 and row["writes"] == row["reads"] == [["account", "balance"]], row
             assert row["state"][field_name] == 59 and row["before"][field_name] == 42, row
             assert row["callee_impl_hash"] == forward_balance and row["required_contract_hash"] == ids["plain"], row
+            assert row["observation_call_chain"] == call_chain, row
             assert row["type_hash"] == ids[f"{name}_type"] and row["layout_hash"] == ids[f"{name}_layout"], row
         write, = [row for row in staged if row["kind"] == "structure_mutation"]
         assert write["check_boundary"] == "write" and write["step"] == 3 and write["component_path"] == [], write
+        assert write["observation_call_chain"] == call_chain, write
         transition_impl = authored["identities"]["observe_transition"]
         transitions = [row for row in checks if row["implementation_hash"] == transition_impl
                        and row.get("rule_kind") == "transition"]
@@ -230,6 +237,7 @@ def check_exact_private_observation(executable, root):
         assert staged_failure["before"]["balance"] == 42 and staged_failure["state"]["balance"] == -1, staged_failure
         assert staged_failure["step"] == 4 and staged_failure["writes"] == [["account", "balance"]], staged_failure
         assert staged_failure["callee_impl_hash"] == forward_balance, staged_failure
+        assert staged_failure["observation_call_chain"] == call_chain, staged_failure
         assert staged_failure["reads"] == [["account", "balance"]], staged_failure
         premature = failures[(failed_ids["invalid_initial"], "state-invariant-on-construction")]["evidence"]
         assert premature["component_path"] == ["account"] and premature["state"]["balance"] == -1, premature
