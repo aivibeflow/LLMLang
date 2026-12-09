@@ -8,7 +8,7 @@ import unittest
 from bootstrap_conformance import BootstrapError, digest
 from clean_live_gate import prove
 from package_suite_receipt import EMPTY_SHA256, read_contracts
-from test_package_suite_receipt import archived_examples, sample_observations
+from test_package_suite_receipt import copy_pinned_examples, sample_observations
 from v24_clean_gate import DEPENDENCIES, PACKAGE, POLICY, SCOPE, SNAPSHOT, SUPPORT_ROLES, check_abi, check_closure
 
 
@@ -19,8 +19,7 @@ class V24EvidenceTest(unittest.TestCase):
         self.root = root = Path(temp.name).resolve()
         self.package = root / "v24-input/bootstrap_scalar"
         self.package.mkdir(parents=True)
-        self.example_root = root / "examples"
-        archived_examples(root).rename(self.example_root)
+        self.example_root = copy_pinned_examples(root / "examples")
         contracts = read_contracts(self.example_root)
         self.observations = {name: sample_observations(cases) for name, cases in contracts.items()}
         frozen = self.write("v24-input/bootstrap_scalar/functions.dump", b"fixture input")

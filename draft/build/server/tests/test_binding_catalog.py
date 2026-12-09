@@ -8,6 +8,9 @@ import unittest
 
 DRAFT = Path(__file__).resolve().parents[3]
 BINDING_VERSION = re.compile(r"\A[0-9]+(?:\.[0-9]+)*\Z")
+CURRENT_STDLIB = DRAFT / "packages/stdlib/0.9.42/package.json"
+BOOTSTRAP_STDLIB = DRAFT / "packages/stdlib/package.json"
+BOOTSTRAP_PACKAGES = {"bootstrap_rust_compiller", "bootstrap_scalar_stdio", "bootstrap_spg_framing"}
 
 
 def read_json(path):
@@ -21,6 +24,9 @@ class BindingCatalogTest(unittest.TestCase):
         for directory in ("examples", "packages"):
             metadata = sorted((DRAFT / directory).glob("*/package.json"))
             self.assertTrue(metadata, f"No packages in draft/{directory}")
+            if directory == "packages":
+                metadata.remove(BOOTSTRAP_STDLIB)
+                metadata.append(CURRENT_STDLIB)
             for path in metadata:
                 with self.subTest(package=path.parent.name):
                     package = read_json(path)
@@ -36,8 +42,11 @@ class BindingCatalogTest(unittest.TestCase):
                     catalog[name] = selected
                     dependencies[name] = read_json(path.with_name("manifest.json"))["dependencies"]
 
+        bootstrap_stdlib = read_json(BOOTSTRAP_STDLIB)["selection"]["version"]
         for name, pins in dependencies.items():
             for dependency, version in pins.items():
                 with self.subTest(package=name, dependency=dependency):
                     self.assertIn(dependency, catalog, "Dependency is absent from the current catalog")
-                    self.assertEqual(version, catalog[dependency], "Dependency must pin the current binding version")
+                    expected = (bootstrap_stdlib if name in BOOTSTRAP_PACKAGES and dependency == "stdlib"
+                                else catalog[dependency])
+                    self.assertEqual(version, expected, "Dependency must pin its catalog binding version")

@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import shutil
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -10,23 +11,19 @@ import unittest
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bootstrap.hello_world_fields import SOURCE
-from bootstrap.native_launch_producer import archive
 from bootstrap_conformance import BootstrapError, digest
 
 if __package__:
     from .cold_package_suite import authenticated_publication, checked_publications, normalized
-    from .package_suite_receipt import EMPTY_SHA256, PACKAGES, check_package_suite, checked_cases, read_contracts
+    from .package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
 else:
     from cold_package_suite import authenticated_publication, checked_publications, normalized
-    from package_suite_receipt import EMPTY_SHA256, PACKAGES, check_package_suite, checked_cases, read_contracts
+    from package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
 
 
-def archived_examples(root):
-    checkout = Path(__file__).resolve().parents[2]
-    examples = Path("draft/examples")
-    archive(checkout, SOURCE, [examples / name for name in PACKAGES], root)
-    return root / examples
+def copy_pinned_examples(destination):
+    source = Path(__file__).with_name("test_fixtures") / "package_suite"
+    return Path(shutil.copytree(source, destination))
 
 
 def sample_observations(expected):
@@ -49,7 +46,7 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         self.captures = root / "captures"
         self.captures.mkdir()
         self.live = root / "live.json"
-        self.examples = archived_examples(root / "pinned")
+        self.examples = copy_pinned_examples(root / "pinned-examples")
         self.contracts = read_contracts(self.examples)
         self.cycle = {"levels": {}, "hello_capture": {}}
         sample = {name: sample_observations(cases) for name, cases in self.contracts.items()}
