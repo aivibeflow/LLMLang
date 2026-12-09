@@ -169,6 +169,61 @@ def signed_journal_body(domain, ledger):
             .replace("None => 0u64", "None => -8i64"))
 
 
+def alternative_journal_layout(ids, abi):
+    # Keep both declarations and all role bindings identical, but change one nested encoding.
+    return [
+        {"op": "put_structure_layout", "id": "network_journal_layout", "structure": ids["journal"],
+         "target_abi_profile": abi, "fields": [{"name": "debit", "options": [{"byte_order": "net"}]}]},
+        {"op": "put_structure_type", "id": "network_journal_type", "layout": local("network_journal_layout")},
+        {"op": "put_structure_layout", "id": "network_ledger_layout", "structure": ids["ledger"],
+         "target_abi_profile": abi, "fields": [
+             {"name": member, "options": [{"layout_hash": layout}]}
+             for member, layout in (("source", ids["account_layout"]), ("destination", ids["account_layout"]),
+                                    ("journal", local("network_journal_layout")))
+         ]},
+        {"op": "put_structure_type", "id": "network_ledger_type", "layout": local("network_ledger_layout")},
+    ]
+
+
+def check_imported_managed_view_pins(client, snapshot, ids, alternate, source):
+    objects = f"llmlang://snapshot/{snapshot}/object"
+    host_type, network_type = ids["ledger_type"], alternate["network_ledger_type"]
+    assert host_type != network_type
+    for kind, type_hash, layout_hash, journal_layout in (
+        ("host", host_type, ids["ledger_layout"], ids["journal_layout"]),
+        ("network", network_type, alternate["network_ledger_layout"], alternate["network_journal_layout"]),
+    ):
+        row = read_object(client, f"{objects}/structure_types/{type_hash}")["row"]
+        assert row == {"type_hash": type_hash, "layout_hash": layout_hash}, (kind, row)
+        layout = read_object(client, f"{objects}/structure_layouts/{layout_hash}")["row"]
+        assert layout["struct_impl_hash"] == ids["ledger"], (kind, layout)
+        assert layout["layout_descriptor"]["fields"]["journal"]["layout_hash"] == journal_layout, (kind, layout)
+
+    workspace = client.call("open_workspace", {"snapshot_id": snapshot})
+    view = {"workspace_id": workspace["workspace_id"]}
+    before = client.call("inspect_workspace", view)
+    other_pin = source.replace(host_type, network_type, 1)
+    matching_candidate = (other_pin
+                          .replace(f"record::{PACKAGE}::Ledger", f"Record_{network_type}")
+                          .replace(f"record::{PACKAGE}::Journal", f'Record_{alternate["network_journal_type"]}'))
+    for key, body, diagnostic in (
+        ("imported-mismatched-layout", other_pin, "managed admission requires an inline candidate of its exact record revision"),
+        ("imported-network-layout", matching_candidate, "exact managed regions require host byte order throughout the record"),
+        ("imported-escaping-view", source.replace("|view| view.journal.entries", "|view| &view.journal"),
+         "runtime managed reads require an inline field projection"),
+    ):
+        assert body != source
+        rejected = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], key, [
+                {"op": "put_function", "id": "unpublished_probe", "arch": "x86_64", "os": "linux",
+                 "provided_contract": ids["plain"], "signature": "(inject_failure: Bool) -> I64",
+                 "canonical_body": body},
+            ],
+        ), succeeds=False)
+        assert diagnostic in rejected["message"], rejected
+        assert client.call("inspect_workspace", view) == before
+
+
 def check_exact_managed_transfer(executable, root):
     from native_build_e2e import read_package
 
@@ -189,7 +244,8 @@ def check_exact_managed_transfer(executable, root):
         domain["id"] = "limited_domain"
         contract = client.call("apply_change_set", apply_request(
             workspace["workspace_id"], workspace["expected_revision"], "runtime-domains",
-            [domain, sequence_domain(managed, ids), journal_only_domain(managed, ids)],
+            [domain, sequence_domain(managed, ids), journal_only_domain(managed, ids),
+             *alternative_journal_layout(ids, managed["SYSTEM_V"])],
         ))
         limit = contract["identities"]["limited_domain"]
         sequence = contract["identities"]["sequence_domain"]
@@ -377,6 +433,9 @@ int main(void)
         imported = client.call("import_package", {"path": committed["package_path"]})
         snapshot = imported["snapshot_id"]
         assert snapshot == committed["snapshot_id"], imported
+        check_imported_managed_view_pins(
+            client, snapshot, ids, contract["identities"], signed_journal[0]["canonical_body"],
+        )
         for implementation, domain in implementations.items():
             row = read_object(client, f"llmlang://snapshot/{snapshot}/object/functions/{implementation}")
             assert {edge["uri"].rsplit("/object/", 1)[-1] for edge in row["outgoing"]} >= {
