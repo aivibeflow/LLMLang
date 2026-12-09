@@ -351,11 +351,18 @@ The hosted runtime also accepts `region_update_shared(&region, input, edit)`
 with the same bounded checked edit. Scoped workers can read one published
 version as a tuple of field projections. A single writer stages and checks
 the whole candidate while readers can still observe the prior version.
-The production MCP fixture runs a scoped worker and a shared-borrow update.
-A runtime fixture uses barriers to hold a read across publication and
+The hosted v15 MCP fixture uses release/acquire handoffs to read one
+complete tuple before the shared update, after a journal addition
+overflows following both staged balance writes, and after a successful
+retry. It verifies before commit, imports into a separate catalog, and
+preserves authoring refusal for a view that returns a field reference.
+The runtime fixture uses barriers to hold a read across publication and
 force a competing writer during staging, then observes the whole published
-or rolled-back state.
-Both fixtures run at optimization levels 0 and 3.
+or rolled-back state. The authored edit permits only its checked field
+operations, so its synchronization handoffs occur between edits.
+Both fixtures run at optimization levels 0 and 3. The exact-layout
+v16 lowering admits the exclusive `region_update` form. It does not
+admit `region_update_shared` or a scoped worker reading that handle.
 
 The local edit profile supports checked scalar addition, subtraction and
 signed negation, and a pure `if condition { return false; }` guard. Overflow

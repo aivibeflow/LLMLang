@@ -577,11 +577,10 @@ pub(super) fn record(
     Ok(())
 }
 
-#[cfg(test)]
 pub(super) fn record_portable(
     server: &Server, program: &mut Program, attempt: super::provider_admission::PortableAttempt,
 ) -> Result<Value> {
-    let (caller, input, admission, report) = attempt.close(program)?;
+    let (caller, input, admission, mut report) = attempt.close(program)?;
     let provided = &program.tables["functions"][&caller]["provided_contract_hash"];
     let binding = program.tables["bindings"].values().next()
         .expect("validated single portable caller binding");
@@ -604,6 +603,12 @@ pub(super) fn record_portable(
         obligations: BTreeMap::from([(body_id, body), (refinement_id, refinement)]),
         outcomes,
     };
+    let alias = report["checks"][0]["function"].as_str()
+        .ok_or_else(|| super::validation("missing portable caller proof identity"))?;
+    report["identities"] = json!({(alias): {
+        "implementation_hash": caller, "provided_contract_hash": provided,
+        "required_or_public_contract_hash": provided,
+    }});
     let ids = record_projection(server, program, &report, projection)?;
     Ok(json!({"report": {"ok": true, "report": report}, "run_ids": ids}))
 }
