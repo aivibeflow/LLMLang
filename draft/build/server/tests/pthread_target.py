@@ -255,6 +255,7 @@ def run_thread_probe(root, output, optimize):
     library = Path(output["artifact"])
     source = root / "pthread_consumer.c"
     source.write_text(f"""
+#define _POSIX_C_SOURCE 200809L
 #include "{header.name}"
 #include <assert.h>
 #include <errno.h>
@@ -396,6 +397,83 @@ static void check_concurrent_joins(void) {{
     assert(pthread_mutex_destroy(&state.lock) == 0);
 }}
 
+struct DeferredJoin {{
+    uint64_t token;
+    void *result;
+    pthread_barrier_t gate;
+    unsigned target_cleanups_before;
+    unsigned cleanups;
+    bool joined;
+}};
+
+static void wait_join_gate(pthread_barrier_t *gate) {{
+    int status = pthread_barrier_wait(gate);
+    assert(status == 0 || status == PTHREAD_BARRIER_SERIAL_THREAD);
+}}
+
+static void record_joiner_cleanup(void *arg) {{
+    struct DeferredJoin *attempt = arg;
+    assert(attempt->joined && LLMLANG_ERRNO == 81);
+    ++attempt->cleanups;
+}}
+
+static void *join_with_deferred_request(void *arg) {{
+    struct DeferredJoin *attempt = arg;
+    int previous_state;
+    assert(pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, NULL) == 0);
+    assert(pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &previous_state) == 0);
+    assert(previous_state == PTHREAD_CANCEL_ENABLE);
+    pthread_cleanup_push(record_joiner_cleanup, attempt);
+    wait_join_gate(&attempt->gate);
+    wait_join_gate(&attempt->gate);
+    LLMLANG_ERRNO = 81;
+    errno = EDOM;
+    assert(join(attempt->token, &attempt->result) == 0);
+    assert(LLMLANG_ERRNO == 81 && errno == EDOM);
+    assert(atomic_load_explicit(&cleaned, memory_order_relaxed) ==
+           attempt->target_cleanups_before + 1);
+    attempt->joined = true;
+    assert(pthread_setcancelstate(previous_state, NULL) == 0);
+    pthread_testcancel();
+    pthread_cleanup_pop(0);
+    return attempt;
+}}
+
+static void check_deferred_join(bool queue_request) {{
+    struct State state = {{
+        .lock = PTHREAD_MUTEX_INITIALIZER, .change = PTHREAD_COND_INITIALIZER,
+        .check_live_join = true, .input = 21,
+    }};
+    struct DeferredJoin attempt = {{
+        .result = &state.input,
+        .target_cleanups_before = atomic_load_explicit(&cleaned, memory_order_relaxed),
+    }};
+    assert(start(&attempt.token, NULL, entry, &state) == 0);
+    assert(pthread_mutex_lock(&state.lock) == 0);
+    state.token = attempt.token;
+    state.proceed = true;
+    assert(pthread_cond_broadcast(&state.change) == 0);
+    assert(pthread_mutex_unlock(&state.lock) == 0);
+    /* The worker checks self-join and waits for the joiner's claim before exiting. */
+    assert(pthread_barrier_init(&attempt.gate, NULL, 2) == 0);
+    pthread_t joiner;
+    assert(pthread_create(&joiner, NULL, join_with_deferred_request, &attempt) == 0);
+    wait_join_gate(&attempt.gate);
+    if (queue_request)
+        assert(pthread_cancel(joiner) == 0);
+    wait_join_gate(&attempt.gate);
+    void *status = NULL;
+    assert(pthread_join(joiner, &status) == 0);
+    assert(status == (queue_request ? PTHREAD_CANCELED : (void *)&attempt));
+    assert(attempt.joined && attempt.cleanups == (queue_request ? 1u : 0u));
+    assert(attempt.result == &state.output && state.output == 42);
+    assert(join(attempt.token, &attempt.result) == ESRCH && attempt.result == &state.output);
+    assert(LLMLANG_ERRNO == 72);
+    assert(pthread_barrier_destroy(&attempt.gate) == 0);
+    assert(pthread_cond_destroy(&state.change) == 0);
+    assert(pthread_mutex_destroy(&state.lock) == 0);
+}}
+
 static void *unexpected_entry(void *arg) {{
     (void)arg;
     abort();
@@ -462,6 +540,8 @@ int main(int argc, char **argv) {{
     assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == 2);
     check_concurrent_joins();
     assert(atomic_load_explicit(&cleaned, memory_order_relaxed) == 3);
+    check_deferred_join(false);
+    check_deferred_join(true);
     assert(llmlang_c_language_thread() == 57 && LLMLANG_ERRNO == 72);
     assert(pthread_key_delete(cleanup_key) == 0);
     assert(pthread_cond_destroy(&state.change) == 0);
