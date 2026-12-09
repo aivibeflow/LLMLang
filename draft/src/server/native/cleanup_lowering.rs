@@ -3,18 +3,14 @@
 use crate::native_resource::DirectAcquisitionExit;
 use quote::{quote, ToTokens};
 use syn::{parse_quote, Block, Expr, ExprReturn, Ident, Pat, Path, Stmt};
-#[cfg(test)]
 use syn::{File, Item, Type};
 
 pub(super) struct Witness {
     pub body: Block,
-    #[cfg(test)]
     pub success_owner: String,
-    #[cfg(test)]
     pub was_emitted: bool,
 }
 
-#[cfg(test)]
 pub(super) fn witness(
     emitted: &File,
     caller: &Ident,
@@ -110,14 +106,11 @@ pub(super) fn rewrite_body(
     if !was_emitted && tokens(terminal_return(&success.body)?) != tokens(exit.success_exit) {
         return None;
     }
-    #[cfg(test)]
     let success_owner = owner.to_string();
     success.body = Box::new(replacement);
     Some(Witness {
         body,
-        #[cfg(test)]
         success_owner,
-        #[cfg(test)]
         was_emitted,
     })
 }

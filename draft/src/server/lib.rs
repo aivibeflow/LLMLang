@@ -1063,11 +1063,12 @@ impl Server {
                 }
             }
         }
+        let bindings = self.native_catalogs(program)?;
         let mut output = native::lower(
             &program.name,
             package,
             &exports,
-            &self.native_catalogs(program)?,
+            &bindings,
             &owners,
             target,
             pinned_heavy_loop,
@@ -1121,7 +1122,10 @@ impl Server {
             .collect::<BTreeSet<_>>();
         if needs_existing_proofs || !scoped_proof_roots.is_empty() {
             let roots = if needs_existing_proofs { &emitted } else { &scoped_proof_roots };
-            let report = self.backend("verify", program, package, Some(roots))?;
+            let cleanup = native::cleanup_verification::Emission::for_target(
+                target, &output, &bindings, &owners,
+            );
+            let report = self.backend_with_native_cleanup("verify", program, package, Some(roots), cleanup)?;
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
@@ -1374,6 +1378,17 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<Value> {
+        self.backend_with_native_cleanup(action, program, package, roots, None)
+    }
+
+    fn backend_with_native_cleanup(
+        &self,
+        action: &str,
+        program: &Program,
+        package: &Package,
+        roots: Option<&BTreeSet<&str>>,
+        cleanup: Option<native::cleanup_verification::Emission<'_>>,
+    ) -> Result<Value> {
         let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
             .then(cache_stats::Scope::start);
         let (domain, step) = if action == "verify" {
@@ -1382,11 +1397,24 @@ impl Server {
             ("llmlang-backend-validation-input/v1", "workspace validation obligations")
         };
         let key = self.generator_inputs(domain, program, roots, Some(&package.tables["verification_obligations"]))?;
-        let plan = self.verification_plans.get_or_generate(key, || {
+        let plan = self.verification_plans.get_or_generate(key.clone(), || {
             run_timing::measure("generator", step, || self.prepare_backend(action, program, package, roots))
         })?;
         let history_program = (action == "verify" && roots.is_none()).then_some(program);
-        let result = self.check_plan(action, &plan, package, history_program);
+        // The cached plan is target-independent. Only this scoped check can
+        // consume the emitted proof, and the cached refusal stays intact.
+        let unsupported = match (cleanup, roots) {
+            (Some(emission), Some(roots)) if action == "verify" && plan.unsupported.iter()
+                .any(|row| row["kind"] == "structure_cleanup") =>
+            {
+                match verification_runs::server_digest() {
+                    Ok(verifier) => emission.remaining(package, roots, &plan.unsupported, verifier, &key),
+                    Err(_) => plan.unsupported.iter().collect(),
+                }
+            }
+            _ => plan.unsupported.iter().collect(),
+        };
+        let result = self.check_plan(action, &plan, package, history_program, &unsupported);
         if let Some(stats) = stats {
             let evidence = result.as_ref().ok().map_or(&Value::Null, |row| &row["report"]);
             cache_stats::journal("build_verification", &stats.report(evidence));
@@ -2032,6 +2060,7 @@ impl Server {
     fn check_plan(
         &self, action: &str, plan: &VerificationPlan, package: &Package,
         history_program: Option<&Program>,
+        unsupported: &[&Value],
     ) -> Result<Value> {
         let mut platform_refusals = Vec::new();
         for premise in &plan.platform_premises {
@@ -2055,7 +2084,7 @@ impl Server {
             ))?;
         }
         if plan.no_solver_jobs {
-            let mut reply = if plan.unsupported.is_empty() {
+            let mut reply = if unsupported.is_empty() {
                 let status = if plan.primitive_boundaries.is_empty() {
                     "NO_OBLIGATIONS"
                 } else {
@@ -2066,7 +2095,7 @@ impl Server {
                     "primitive_boundaries": plan.primitive_boundaries}})
             } else {
                 json!({"ok": false, "message": "required obligations are unsupported",
-                    "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": plan.unsupported,
+                    "report": {"status": "UNSUPPORTED", "checks": [], "unsupported": unsupported,
                     "no_behavioral_obligations": plan.no_behavioral_obligations,
                     "primitive_boundaries": plan.primitive_boundaries}})
             };
@@ -2137,8 +2166,8 @@ impl Server {
                 return Err(ServerError::new("ToolError", "backend omitted required managed publication proofs"));
             }
             reply["report"]["no_behavioral_obligations"] = json!(plan.no_behavioral_obligations);
-            if !plan.unsupported.is_empty() {
-                reply["report"]["unsupported"] = json!(plan.unsupported);
+            if !unsupported.is_empty() {
+                reply["report"]["unsupported"] = json!(unsupported);
                 if reply["ok"] == true {
                     reply["ok"] = json!(false);
                     reply["report"]["status"] = json!("UNSUPPORTED");
