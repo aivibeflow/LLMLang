@@ -11,7 +11,7 @@ from the maintained compiler's policy-checked source projection. The
 lowerer reuses the v24 frame validator by exact implementation and
 contract. The offset route takes one I32 argument and supports parameter
 reads, I32 constants, signed less-than, forward guards, early returns,
-and checked addition and multiplication. The opcode route takes a
+and checked addition, subtraction and multiplication. The opcode route takes a
 borrowed byte slice and an I32 offset, and supports the exact four-record
 shape of the current LSR projector. Both return an empty vector for
 unsupported or invalid input. `lower_span` and `emit_span_c11` add the
@@ -58,6 +58,7 @@ operation, result type, failure kind, and four operand bytes. Result type
 0 denotes an operation with no value, 1 denotes I32, 2 denotes Bool, and
 3 denotes a borrowed byte slice. The `G` record names the slice, signed
 offset, and I32 fallback. Failure kind 1 means signed I32 overflow.
+The local-call record `C` uses failure kind 2 for a false callee result.
 Kind 0 has no explicit failure edge. Operand bytes retain the source
 frame's record indices and constant bit order. A forward
 guard falls through to its saved successor when false. A taken guard
@@ -75,8 +76,8 @@ The generated unit provides `bool bootstrap_scalar_i32(int32_t input,
 int32_t *out)`. A true result writes an I32 to the caller's output slot.
 A false result signals overflow and leaves that slot untouched. The
 caller supplies a valid output pointer. The emitter reconstructs signed
-constants in I64, widens both arithmetic operands before adding or
-multiplying, checks the I32 bounds, and narrows only on success. Each
+constants in I64, widens both arithmetic operands before adding, subtracting
+or multiplying, checks the I32 bounds, and narrows only on success. Each
 guard becomes a C `if` block. Its return exits before later records
 execute. The complete unit uses C11 standard headers and compiles
 separately from the test consumer.
@@ -93,8 +94,8 @@ The import and test path uses fixture SPG under `tests/fixtures`. The
 compiler's checked-in package and bootstrap proof inputs retain their
 existing identities. This fixture covers the scalar offset projection
 and representative overflow controls plus the opcode-read projection.
-Slice formation and mutation, general loop and call projection, stream
-I/O, and self-build require additional coverage.
+Slice formation and mutation, general loop and call projection, and
+self-build require additional coverage.
 
 ## Exact frame-span calls
 
@@ -270,6 +271,47 @@ match's 29 opcodes and compares them to the typed table. Malformed or
 changed source rows and wrong helper pins refuse with empty output.
 The frame corpus covers invalid header, extent, operand order and kind,
 arity, forward reference, and padding as well as admitted frames.
+
+## Scoped stdin compiler
+
+The MCP-built `bootstrap-c11-O0` and `bootstrap-c11-O3` commands read a
+single binary frame through the pinned stdlib input API. The fixture
+uses the exact v24 validator implementation and contract and its
+four pinned helpers. The compiler accepts LSX or the existing LSC
+envelope, a two-byte big-endian helper length followed by an LSW helper
+and an LSW caller. It validates the helper with no callee and validates
+the caller against the helper's actual arity. Both bodies must lower
+to supported typed records before it renders either function.
+
+The same scalar renderer emits checked addition, subtraction and
+multiplication, forward guards, and direct calls to the one helper
+in the module. Argument indices preserve the frame's order. The
+caller uses the helper's `bool` result before reading the written I32.
+Returning `-1` is independent of arithmetic failure. The translation
+includes a small C11 `main` accepting one decimal argument per frame
+parameter. The compiler supports a 1,284-byte input limit. The bounded
+number of opcode records and fixed output fragments bound memory use
+during translation. The command checks the final size before writing
+any bytes. It returns 0 on success, 1 on refused input, or 2 on stream
+I/O failure.
+
+The differential builds the hosted compiler through MCP, feeds real
+LSX and LSC bytes to stdin, then compiles its C11 output and compares
+raw status, stdout and stderr with the existing Rust projector and
+checked arithmetic expectations. Full C11 output is identical at O0
+and O3. The comparison covers a reversed two-argument call, genuine
+`-1`, helper and caller overflow, and input refusal with empty output.
+This route covers a binary frame to a C11 executable. Package-directory
+admission, general opcode emission, and compiler self-build remain open.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_c11_stdin_e2e.py \
+  /absolute/path/to/llmlang-server --compiler-out /tmp/bootstrap-c11
+python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex("4c535801700000000063000000012d00010000"))' \
+  | /tmp/bootstrap-c11/bootstrap-c11-O3 > /tmp/scalar.c
+cc -std=c11 -O3 /tmp/scalar.c -o /tmp/scalar
+/tmp/scalar 0
+```
 
 ## Run the fixture
 
