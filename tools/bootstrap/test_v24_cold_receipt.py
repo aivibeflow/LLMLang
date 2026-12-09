@@ -2,12 +2,14 @@
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from bootstrap_conformance import BootstrapError
-from clean_live_gate import V24_DIRECTORY, prove
+from clean_live_gate import ENV, V24_DIRECTORY, prove
 from v24_cold_receipt import check_cold, check_directory_refusals, REFUSALS
 from package_suite_receipt import EMPTY_SHA256
 
@@ -17,6 +19,13 @@ class ColdDirectoryTests(unittest.TestCase):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+
+    def test_unified_cli_starts_in_clean_launch_environment(self):
+        script = Path(__file__).with_name("v24_unified_phase.py").resolve()
+        result = subprocess.run([sys.executable, "-B", script, "--help"], cwd=self.root, env=ENV,
+                                capture_output=True, text=True, check=True)
+        self.assertIn("--server", result.stdout)
+        self.assertEqual("", result.stderr)
 
     def test_capacity_refuses_before_creating_run(self):
         output = self.root / "unstarted"
