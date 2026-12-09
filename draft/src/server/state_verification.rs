@@ -69,6 +69,60 @@ impl ExactConstruction {
         self.jobs.extend(checks);
         true
     }
+
+    pub(super) fn observe_after_parent_writes(
+        &mut self, call: &ResolvedCall, forwarded: &[ResolvedCall], read: &[String],
+        writes: [(&[String], &Expr); 2],
+    ) -> bool {
+        let [Some(first), Some(second)] = writes.map(|(_, value)| {
+            exact_literal(value).then(|| literal("I64", value)).flatten()
+        }) else { return false };
+        let mut checks = Vec::new();
+        for initial in &self.jobs {
+            let path: Vec<String> = serde_json::from_value(initial["construction"]["component_path"].clone())
+                .expect("exact construction component path");
+            let rules = initial["rules"].as_array().expect("exact construction rules");
+            let write_rules: Vec<_> = rules.iter().filter(|rule| rule["check_boundary"] == "write").collect();
+            let exit_rules: Vec<_> = rules.iter().filter(|rule| {
+                rule["check_boundary"] == "operation_exit" && rule["kind"] == "transition"
+            }).collect();
+            let mut current = initial.clone();
+            record_exact_observation(&mut current, call, forwarded, read, 6);
+            let mut affected = Vec::new();
+            for (index, ((write, _), value)) in writes.into_iter().zip([&first, &second]).enumerate() {
+                let Some(relative) = write.strip_prefix(path.as_slice()) else { continue };
+                let before = current["construction"]["fields"].clone();
+                let Some(field) = current["construction"]["fields"].get_mut(relative.join(".")) else { return false };
+                *field = value.clone();
+                affected.push(write);
+                if !write_rules.is_empty() {
+                    let mut mutation = current.clone();
+                    mutation.as_object_mut().expect("exact check object").remove("observation");
+                    mutation["rules"] = json!(write_rules);
+                    mutation["staged_write"] = json!({
+                        "before": before, "writes": [write], "step": index + 4,
+                        "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+                    });
+                    checks.push(mutation);
+                }
+            }
+            if !affected.is_empty() {
+                current["staged_write"] = json!({
+                    "before": initial["construction"]["fields"], "writes": affected, "step": 5,
+                    "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+                });
+                if !exit_rules.is_empty() {
+                    let mut exit = current.clone();
+                    exit.as_object_mut().expect("exact check object").remove("observation");
+                    exit["rules"] = json!(exit_rules);
+                    checks.push(exit);
+                }
+            }
+            checks.push(current);
+        }
+        self.jobs.extend(checks);
+        true
+    }
 }
 
 fn record_exact_observation(
