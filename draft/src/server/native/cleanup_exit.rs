@@ -1,6 +1,6 @@
 //! Bind the bounded cleanup exit before it becomes a verifier input.
 
-use super::super::{self as native, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
+use crate::native::{self, cleanup_provider, resolve_source_body, syscall_target, CallBindings, Target, LINUX_X86_64};
 use crate::{
     native_record, native_resource::direct_acquisition_exit, obligations::{self, ResolvedBinding, ResolvedCall},
     native_resource::affine::cleanup_exit::{check_exit, CleanupExit, Disposal, ExitArm},
@@ -222,12 +222,12 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
     assert_eq!(check_exit(Some(&fact), ExitArm::Failure, Some(&failure_key), &[])
         .unwrap().unwrap().release_attempts, 0);
 
-    let mut stale = bind(&bindings, None).unwrap().unwrap();
-    stale.disposal_provided_contract.push_str("-changed");
-    assert!(bind(&bindings, Some(&stale)).unwrap().is_none());
-    stale = bind(&bindings, None).unwrap().unwrap();
-    stale.release_syscall_contract.push_str("-changed");
-    assert!(bind(&bindings, Some(&stale)).unwrap().is_none());
+    let mut stale_disposal = fact.clone();
+    stale_disposal.disposal_provided_contract.push_str("-changed");
+    assert!(bind(&bindings, Some(&stale_disposal)).unwrap().is_none());
+    let mut stale_release = fact.clone();
+    stale_release.release_syscall_contract.push_str("-changed");
+    assert!(bind(&bindings, Some(&stale_release)).unwrap().is_none());
 
     let disposal = &fact.disposal.callee_impl_hash;
     let catalog = Arc::make_mut(bindings.interfaces.get_mut(disposal).unwrap());
