@@ -1,5 +1,9 @@
 # Measure the complete bound v24 compiler package twice
 
+This records the proof at 18e381df0b67b52fc15059d32dade5f73451a94c.
+See the [support regeneration proof](v24-support-regeneration.md) for the
+current command and its additional receipt inputs.
+
 This proof uses the [partial package composition](v24-linked-row-policy.md)
 as a baseline. The authored SPG exporter is published at
 9f524f73bcda14e70a3d94c1724b50c79bdbe511. The separate measured frontend

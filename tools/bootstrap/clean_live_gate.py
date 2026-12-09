@@ -68,9 +68,12 @@ def preflight(args):
 
     source_pins = PINS
     if getattr(args, "v24", False):
-        from v24_clean_gate import SOURCE
+        from v24_clean_gate import FRONTEND, PACKAGE_REFERENCE, SOURCE, SUPPORT_REFERENCE, SUPPORT_SOURCE
+        from v24_unified_receipt import VERIFIER
 
-        source_pins = PINS | {"bound_v24_package": SOURCE}
+        source_pins = PINS | {"bound_v24_package": SOURCE, "v24_frontend": FRONTEND,
+                              "v24_package_reference": PACKAGE_REFERENCE, "v24_support_reference": SUPPORT_REFERENCE,
+                              "v24_support_source": SUPPORT_SOURCE, "v24_unified_verifier": VERIFIER}
     for label, revision in source_pins.items():
         command = [GIT, "-C", checkout, "cat-file", "-e", revision + "^{commit}"]
         if subprocess.run(command, env=ENV, stderr=subprocess.DEVNULL).returncode:
@@ -120,13 +123,34 @@ def preflight(args):
     ):
         git(checkout, "cat-file", "-t", f"{revision}:{path}")
     if getattr(args, "v24", False):
-        from v24_clean_gate import POLICY, PRIMITIVES, package_inputs
+        from v24_clean_gate import (
+            FRONTEND, PACKAGE_REFERENCE, PACKAGE_REFERENCE_RECEIPT, POLICY, PRIMITIVES,
+            SUPPORT_REFERENCE, SUPPORT_REFERENCE_RECEIPT, SUPPORT_SOURCE, V24_PREREQUISITES, package_inputs,
+        )
 
+        git(checkout, "cat-file", "-t", f"{FRONTEND}:tools/bootstrap/v24_frontend_regeneration.py")
+        git(checkout, "cat-file", "-t", f"{PACKAGE_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
+        git(checkout, "cat-file", "-t", f"{SUPPORT_REFERENCE}:tools/bootstrap/v24_link_row_policy.py")
+        git(checkout, "cat-file", "-t", f"{SUPPORT_SOURCE}:tools/bootstrap/v24_link_row_policy.py")
+        git(checkout, "cat-file", "-t", f"{VERIFIER}:tools/bootstrap/v24_examples.py")
         plan["v24"] = {
-            "status": "preflight-only-awaiting-v24-harness",
+            "status": "preflight-only-awaiting-fresh-v24-package-harness",
             "package": package_inputs(checkout, git, ENV),
             "compiler_policy": sorted(POLICY),
             "host_primitives": sorted(PRIMITIVES),
+            "frontend_phase": {"revision": FRONTEND, "entry": "tools/bootstrap/v24_fresh_frontend.py",
+                               "requires": ["live-cycle.json", "live-captures", "carrier/authored.rs"]},
+            "package_reference": {"revision": PACKAGE_REFERENCE, "receipt_sha256": PACKAGE_REFERENCE_RECEIPT,
+                                  "role": "evidence-only"},
+            "support_reference": {"revision": SUPPORT_REFERENCE, "receipt_sha256": SUPPORT_REFERENCE_RECEIPT,
+                                  "role": "evidence-only"},
+            "support_source": {"revision": SUPPORT_SOURCE,
+                               "abi_adapter": "tools/bootstrap/v24_package_data_abi.patch",
+                               "host_primitives": "tools/bootstrap/v24_host_primitives.rs"},
+            "unified_phase": {"revision": VERIFIER, "entry": "tools/bootstrap/v24_unified_phase.py",
+                              "requires": ["same-run front-end", "same-run SPG publications"],
+                              "own_package_input": "authenticated-selected-spg-frames"},
+            "pending": list(V24_PREREQUISITES),
         }
     return checkout, output, plan
 
@@ -263,6 +287,21 @@ def prove_packages(run, checkout, tools, echo, captures, live, carrier, server, 
     return suite, inputs, publications
 
 
+
+def capture_provenance(run, live, captures, carrier):
+    """Seal the live command's outputs while the clean runner still owns the run."""
+    data = json.loads(live.read_bytes())
+    require(run.commands[-1]["step"] == "live-two-pass", "live capture was not the command just executed")
+    path = run.output / "live-capture-provenance.json"
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump({"scope": "adr016-clean-live-capture", "root": str(run.output), "suite_revision": LIVE,
+                   "live_receipt_sha256": digest(live), "captures": str(captures),
+                   "capture_hashes": data["hello_capture"], "host_sha_source_sha256": digest(carrier),
+                   "command": run.commands[-1]}, stream, indent=2, sort_keys=True)
+        stream.write("\n")
+    return path
+
+
 def prove(checkout, output, plan):
     require("v24" not in plan,
             "the bound v24 gate needs a pinned fresh two-stage package and policy proof before Cargo")
@@ -318,6 +357,7 @@ def prove(checkout, output, plan):
              *stamped("live-lowerer-receiver", receiver), *stamped("authored-lowerer-input-receipt", carrier),
              cwd=live_source)
     check_live(json.loads(live.read_text(encoding="utf-8")))
+    capture_stamp = capture_provenance(run, live, captures, carrier.parent / "authored.rs")
     suite, suite_inputs, publications = prove_packages(run, live_source, unified_tools, echo_tools, captures, live, carrier, server,
                                          field_reader)
     for name, tool in run.tools.items():
@@ -326,7 +366,7 @@ def prove(checkout, output, plan):
     evidence = {
         "scope": "adr016-pinned-clean-checkout-live-two-pass", "inputs": plan, "commands": run.commands,
         "receipts": {str(path.relative_to(output)): digest(path)
-                     for path in (stdio, handoff, observer, carrier, live, suite, suite_inputs, publications)},
+                     for path in (stdio, handoff, observer, carrier, live, capture_stamp, suite, suite_inputs, publications)},
         "artifacts": {"server_elf_sha256": digest(server), "field_reader_elf_sha256": digest(field_reader),
                       "live_receiver_rust_sha256": digest(receiver)},
     }

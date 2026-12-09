@@ -76,7 +76,16 @@ It imports both packages into a fresh server before both native builds.
 
 **Acceptance.** For a pinned `A, B` query, find both `(A, B)` and `(B, A)`; reject `(A, B, C)` and `(A, A)`. Check two copies of one type, exact revision mismatch, passing-mode constraints, target and visibility boundaries, stable pagination and stale workspace revisions. The compiler still checks order, ownership, and call contracts when a discovered function is used. Old published packages reimport and build unchanged; the adopting edition rejects dot calls and bound methods. Test the cleanup binding with an arbitrary parameter name while preserving legacy exact signatures.
 
-The [qualified operation profile](draft/build/server/README.md#qualified-structure-operations) and its fixture are legacy evidence, not evidence that the new query or edition exists.
+The [parameter discovery fixture](draft/build/server/tests/parameter_discovery.py)
+checks whole-list multiset matching, exact revisions, passing modes,
+visibility, targets, pagination, stale revisions and read-only behavior.
+A dependent package uses a binding discovered with selectors in reverse
+order. A qualified call in declared order runs at O0 and O3. A separate
+native build with reversed arguments is refused and reports both exact
+record types. These calls use the existing legacy edition. The [qualified
+operation profile](draft/build/server/README.md#qualified-structure-operations)
+continues to exercise legacy dot calls and bound methods. The adopting
+edition still needs its rejection and cleanup conformance cases.
 
 ## C05. Generate and discharge state obligations
 
@@ -554,7 +563,7 @@ no runnable bundle.
 | Gate | Scenario | Evidence |
 | --- | --- | --- |
 | C01–C03 and C08, declaration and layout round trip | Verify and import the seven v16 declarations, retaining signedness, offsets and nested pins. Reject a journal layout selected for an account member. Exercise same-type parent subobjects in the v15 dependent-record fixture. | [Managed layout migration](draft/build/server/tests/managed_layout_migration.py) · [Dependent record fixture](draft/build/server/tests/dependent_record_target.py) |
-| C04, legacy call compatibility | Qualified and dot calls select the same legacy provider, evaluate an effectful receiver once, and reject incompatible exact revisions. | [Associated operations fixture](draft/build/server/tests/associated_operations_target.py). The adopting edition and MCP search still need the C04 acceptance tests. |
+| C04, legacy call compatibility | Qualified and dot calls select the same legacy provider, evaluate an effectful receiver once, and reject incompatible exact revisions. | [Associated operations fixture](draft/build/server/tests/associated_operations_target.py). [MCP discovery and ordinary call order](draft/build/server/tests/parameter_discovery.py) cover the read-only query and the legacy compiler's positional type checks. Adopting-edition conformance remains open. |
 | C05, construction proof | An exact record with a known balance passes its invariant. A negative balance yields a concrete state witness and blocks commit. A dynamic initializer requires additional proof. | [Exact construction fixture](draft/build/server/tests/exact_construction_target.py) |
 | C06, observation and write boundaries | A v15 projected call observes staged state at entry. An invalid midpoint blocks publication even when both exits pass. A separate case fails the caller transition while the narrower callee transition passes. In v16, one typed alias writes to a known owned record before a private observer reads it. Separate violations of the enclosing write transition and the component exit transition report the exact before and after states and block publication. | [Projected call fixture](draft/build/server/tests/state_exclusive_call_target.py) · [Merged PR #927](https://github.com/aivibeflow/LLMLang/pull/927) · [Exact private observer fixture](draft/build/server/tests/exact_private_observation_target.py) |
 | C07 and C11, managed publication | The v15 C client exercises static symbolic balances and a bad journal yields a solver witness. An unsupported static update blocks commit. The v16 C client observes the guarded transfer and both runtime rollback paths at O0 and O3. | [Native package suite](draft/build/server/tests/native_build_e2e.py) · [Static region proof fixture](draft/build/server/tests/region_static_proof_target.py) · [Merged PR #931](https://github.com/aivibeflow/LLMLang/pull/931) · [Exact managed transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py) |

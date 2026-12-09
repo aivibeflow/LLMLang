@@ -103,6 +103,36 @@ fn check_shared_stdio_position() {
     assert_eq!(read(&mut inherited, &mut bytes), Ok(Eof));
 }
 
+#[cfg(all(llmlang_uninstrumented_syscalls, target_os = "linux"))]
+fn stdio_file_descriptors() -> Vec<u32> {
+    use std::os::unix::fs::MetadataExt;
+
+    let expected = std::fs::metadata("/proc/self/fd/0").unwrap();
+    let mut descriptors: Vec<_> = std::fs::read_dir("/proc/self/fd").unwrap().filter_map(|entry| {
+        let entry = entry.unwrap();
+        let actual = entry.path().metadata().ok()?;
+        (actual.dev() == expected.dev() && actual.ino() == expected.ino())
+            .then(|| entry.file_name().to_str().unwrap().parse().unwrap())
+    }).collect();
+    descriptors.sort_unstable();
+    descriptors
+}
+
+#[cfg(all(llmlang_uninstrumented_syscalls, target_os = "linux"))]
+fn check_stdio_close_on_exec(control: u32) {
+    use std::os::unix::process::CommandExt;
+
+    assert_eq!(stdio_file_descriptors(), [0, 1, 2, control]);
+    let owned = (stdin().unwrap(), stdout().unwrap(), stderr().unwrap());
+    let descriptors = stdio_file_descriptors();
+    assert_eq!(descriptors.len(), 7);
+    assert!(descriptors.contains(&control));
+    let error = std::process::Command::new(std::env::current_exe().unwrap())
+        .arg("--stdio-after-exec").arg(control.to_string()).exec();
+    drop(owned);
+    panic!("re-exec failed: {error}");
+}
+
 fn main() {
     #[cfg(llmlang_uninstrumented_syscalls)]
     match std::env::args().nth(1).as_deref() {
@@ -123,6 +153,17 @@ fn main() {
         #[cfg(target_os = "linux")]
         Some("--stdio-shared-position") => {
             check_shared_stdio_position();
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        Some("--stdio-close-on-exec") => {
+            check_stdio_close_on_exec(std::env::args().nth(2).unwrap().parse().unwrap());
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        Some("--stdio-after-exec") => {
+            let control = std::env::args().nth(2).unwrap().parse().unwrap();
+            assert_eq!(stdio_file_descriptors(), [0, 1, 2, control]);
             return;
         }
         #[cfg(target_os = "macos")]
