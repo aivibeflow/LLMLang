@@ -3173,6 +3173,118 @@ mod __llmlang_local_tasks {
             }
         }
 
+        #[cfg(llmlang_heavy_policy_probe)]
+        #[test]
+        fn uniform_rotates_long_pinned_work_behind_a_short_job_and_ordinary_peer() {
+            use crate::heavy_policy::Policy;
+            use std::num::NonZeroU64;
+
+            thread_local! {
+                static CPU_NS: Cell<u64> = const { Cell::new(0) };
+            }
+            fn clock() -> Option<u64> {
+                Some(CPU_NS.get())
+            }
+
+            const LONG: usize = 0;
+            const SHORT: usize = 1;
+            const ORDINARY: usize = 2;
+            CPU_NS.set(0);
+            let quantum = NonZeroU64::new(10).unwrap();
+            let mut state = State::new(0);
+            state.heavy_lane = Some(HeavyLane {
+                limit: std::num::NonZeroUsize::MIN,
+                quantum_cpu_ns: Some(quantum),
+                live: 0,
+                charged_cpu_ns: 0,
+                clock_failed: false,
+                drain_on_clock_failure: false,
+                policy: Some(checked_pinned_policy(Policy::Uniform(quantum))),
+            });
+            state.admit_task(true);
+            state.admit_task(true);
+            state.admit();
+            let queue = Queue::with_cpu_clock(state, Some(clock));
+            let _execution = ExecutionGuard::enter().unwrap();
+            let owner = std::thread::current().id();
+            let trace = RefCell::new(Vec::new());
+            let long = Fiber::new(|| {
+                trace.borrow_mut().push("long start");
+                let saved = std::hint::black_box(37);
+                let address = std::ptr::addr_of!(saved);
+                fiber_local_with_i64(|value| *value = 91).unwrap();
+                CPU_NS.set(12);
+                assert!(unsafe { checked_cpu_checkpoint() });
+
+                trace.borrow_mut().push("long resume");
+                {
+                    let state = queue.state.lock().unwrap();
+                    let lane = state.heavy_lane.as_ref().unwrap();
+                    assert_eq!((lane.live, lane.charged_cpu_ns), (1, 17));
+                    let permit = state.slots[LONG].permit.unwrap();
+                    assert_eq!(permit.cpu_start, Some(117));
+                    assert!(!permit.pause_requested);
+                    assert_eq!(state.slots[LONG].generation, 2);
+                    assert!(state.slots[SHORT].permit.is_none());
+                }
+                assert_eq!(std::thread::current().id(), owner);
+                assert_eq!(std::ptr::addr_of!(saved), address);
+                assert_eq!(std::hint::black_box(saved), 37);
+                assert_eq!(fiber_local_with_i64(|value| *value), Ok(91));
+                CPU_NS.set(120);
+                Some(saved)
+            }).unwrap();
+            let short = Fiber::new(|| {
+                trace.borrow_mut().push("short");
+                let state = queue.state.lock().unwrap();
+                let lane = state.heavy_lane.as_ref().unwrap();
+                assert_eq!((lane.live, lane.charged_cpu_ns), (1, 12));
+                assert_eq!(state.slots[LONG].execution, Execution::Runnable);
+                assert!(state.slots[LONG].permit.is_none());
+                assert!(state.slots[SHORT].permit.is_some());
+                assert_eq!(fiber_local_with_i64(|value| *value), Ok(0));
+                CPU_NS.set(17);
+                Some(23)
+            }).unwrap();
+            let ordinary = async {
+                trace.borrow_mut().push("ordinary");
+                let state = queue.state.lock().unwrap();
+                let lane = state.heavy_lane.as_ref().unwrap();
+                assert_eq!((lane.live, lane.charged_cpu_ns), (0, 17));
+                assert!(state.slots[ORDINARY].permit.is_none());
+                CPU_NS.set(117);
+                31
+            };
+            let outcomes = drive_pinned_on(
+                Arc::clone(&queue), Worker::Source,
+                [Some(Computation::Fiber(Box::pin(long))), Some(Computation::Fiber(Box::pin(short))),
+                 Some(Computation::Stackless(Box::pin(ordinary)))],
+                [None, None, None],
+                |interval| {
+                    if interval.task == LONG && interval.generation == 1 {
+                        // The saved fiber has returned to the dispatcher. Its
+                        // grant remains live until the handoff is committed.
+                        let state = queue.state.lock().unwrap();
+                        let lane = state.heavy_lane.as_ref().unwrap();
+                        assert_eq!((lane.live, lane.charged_cpu_ns), (1, 0));
+                        assert!(state.slots[LONG].permit.unwrap().pause_requested);
+                        assert_eq!(state.slots[SHORT].execution, Execution::Runnable);
+                        assert!(state.slots[SHORT].permit.is_none());
+                    }
+                },
+            );
+            assert_eq!(outcomes, [Some(37), Some(23), Some(31)]);
+            assert_eq!(trace.into_inner(), ["long start", "short", "ordinary", "long resume"]);
+            let state = queue.state.lock().unwrap();
+            let lane = state.heavy_lane.as_ref().unwrap();
+            assert_eq!(state.outstanding, 0);
+            assert_eq!((lane.live, lane.charged_cpu_ns), (0, 20));
+            assert!(!lane.clock_failed);
+            assert!(state.slots.iter().all(|slot| {
+                slot.worker == Worker::Source && slot.execution == Execution::Terminal && slot.permit.is_none()
+            }));
+        }
+
         #[cfg(all(test, llmlang_heavy_policy_probe))]
         fn wait_for_pinned_probe(mut predicate: impl FnMut() -> bool) {
             let deadline = Instant::now() + Duration::from_secs(5);
