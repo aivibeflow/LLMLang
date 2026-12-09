@@ -52,3 +52,59 @@ distinct normal exit statuses. The host object may refer only to its program
 entry and libc's `__errno_location`, `read`, `strlen` and `write`. The linked ELF lists only `libc.so.6`
 as a dynamic dependency. The host toolchain's startup objects still need exact pins before
 an adopted bootstrap. Both modes passed with GCC 14.2.0 and GNU Binutils 2.44.
+
+## Authored LLMLang interoperability
+
+Run `python3 -B tools/bootstrap/test_counted_host_mcp.py /path/to/llmlang-server`
+from the repository root with `RUSTC` selecting a native Rust compiler.
+The fixture uses ordinary MCP authoring, commit, and `build_package`.
+The existing Linux C import profile admits `CMutPtr<U8>, U64` and
+`I32, CConstPtr<U8>, U64`. The caller borrows one initialized local
+byte for each synchronous call and supplies a count of one. There is
+no allocation, retry, or new foreign effect declaration. The same
+fixture requests automatic expansion of an explicitly unsafe
+`"&mut [U8]"` parameter and checks
+`ValidationFailed: unsupported C import type "&mut [U8]"` on Linux.
+
+The recorded run used GCC 14.2.0, Rust 1.85.1, and daemon artifact
+`16284330111` from frozen #1046 head
+`9126b4f564bb7efcc5e92bb188806a69ca2a87f1` (ZIP SHA-256
+`61e9e64bead36647034fa4d2ed815c3539f6be1e6aaf420defccfb8fcb9a9bac`).
+The C compile and archive commands ran once with each of `-O0` and
+`-O3`. Only temporary paths are shown symbolically below.
+
+```sh
+cc -std=c11 -D_POSIX_C_SOURCE=200809L -DLLMLANG_BOOTSTRAP_HOST_NO_ENTRY \
+  -pedantic-errors -Wall -Wextra -Werror -fPIC -O0 \
+  -c tools/bootstrap/host-boundary/counted_host.c -o "$work/counted_host.o"
+ar rcs "$work/libcounted_host.a" "$work/counted_host.o"
+```
+
+MCP selected `linux-x86_64`, `optimize: false` and `optimize: true`,
+and passed the corresponding archive by digest. The captured native
+invocations were:
+
+```sh
+rustc --edition=2021 --target x86_64-unknown-linux-gnu --crate-name llmlang_native \
+  --crate-type bin -C overflow-checks=yes -C target-cpu=x86-64 -L "$build" \
+  -l static=llmlang_import_5a5c97e2ea8febfb62a63783f3b7e3ade87318fa7d5e3127a7e37813051ee7de \
+  -C debuginfo=2 -o "$output" "$build/package.rs"
+rustc --edition=2021 --target x86_64-unknown-linux-gnu --crate-name llmlang_native \
+  --crate-type bin -C overflow-checks=yes -C target-cpu=x86-64 -L "$build" \
+  -l static=llmlang_import_aaf9fe698b90981f7218edc799b4aa1b241916aba61af2253cee7179429458bd \
+  -C debuginfo=2 -C opt-level=3 -o "$output" "$build/package.rs"
+```
+
+Both runs produced the following results. Bytes are shown in hexadecimal.
+
+| stdin | stdout | stderr | Status |
+| --- | --- | --- | ---: |
+| Empty | Empty | Empty | 47 |
+| `00` | `00` | Empty | 37 |
+| `ff` | `ff` | Empty | 37 |
+| `ff` | `/dev/full` reports `ENOSPC` | Empty | 49 |
+
+The fixture exercises one-byte borrowing through the real C read and write
+symbols. Borrowed argv, larger LLMLang buffer extents, and a Rust-free
+bootstrap remain outside this evidence. The generated executable uses
+the existing hosted Rust route.

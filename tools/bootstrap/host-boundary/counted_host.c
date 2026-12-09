@@ -14,12 +14,14 @@ _Static_assert(CHAR_BIT == 8 && sizeof(int) == sizeof(int32_t) &&
                sizeof(size_t) == sizeof(uint64_t) && SSIZE_MAX == INT64_MAX,
                "Unexpected host ABI");
 
+#ifndef LLMLANG_BOOTSTRAP_HOST_NO_ENTRY
 int main(int argc, char **argv)
 {
     if (argc == 0)
         return llmlang_bootstrap_program(0, NULL);
     return llmlang_bootstrap_program((uint64_t)(argc - 1), argv + 1);
 }
+#endif
 
 int64_t llmlang_bootstrap_arg_at(char *const *args, uint64_t count, uint64_t index,
                                 const uint8_t **bytes)
