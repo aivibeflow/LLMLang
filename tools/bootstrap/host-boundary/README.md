@@ -44,8 +44,10 @@ for an adopted runtime.
 ## Reproduction
 
 Run `python3 -B tools/bootstrap/test_counted_host.py` from the repository root
-with GCC and GNU Binutils (`ld.bfd`, `ar`, `nm` and `readelf`). The test separately
-compiles both translation units at O0 and O3, then runs the linked executable.
+with the default C compiler (or `CC`), `nm`, and `readelf`. This is the
+functional check used by repository-structure discovery. It compiles both
+translation units at O0 and O3, links them with the compiler's default
+linker, and runs the resulting executable.
 It checks argument zero exclusion, empty and non-UTF-8 arguments, bounded
 short input, EOF, stdout and stderr bytes, actual `EBADF` and `ENOSPC`, and
 distinct normal exit statuses. The host object may refer only to its program
@@ -55,9 +57,11 @@ an adopted bootstrap. Both modes passed with GCC 14.2.0 and GNU Binutils 2.44.
 
 ## Link evidence for the C11 probe
 
-The test forces GNU ld.bfd PIE linking with LTO and the linker plugin
-disabled. It adopts the trace-and-hash principle from the [RT-10 libc
-probe](../../../research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py).
+Run `python3 -B tools/bootstrap/check_counted_host_link.py` explicitly
+with the supported Linux x86-64 GCC and GNU ld.bfd glibc profile. This
+check is outside default Python discovery. It forces GNU ld.bfd PIE
+linking with LTO and the linker plugin disabled. It adopts the trace-and-hash
+principle from the [RT-10 libc probe](../../../research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py).
 The separate caller is a direct object. The host object is the one member
 of a project archive. The gate matches the distinct paths in the doubled
 GNU ld trace against the map's `LOAD` entries. It checks the member trace
@@ -76,7 +80,8 @@ To retain the exact artifacts and machine-readable receipts, use a new
 directory:
 
 ```sh
-LLMLANG_HOST_LINK_EVIDENCE_DIR=/tmp/llmlang-host-link-example   python3 -B tools/bootstrap/test_counted_host.py
+LLMLANG_HOST_LINK_EVIDENCE_DIR=/tmp/llmlang-host-link-example \
+  python3 -B tools/bootstrap/check_counted_host_link.py
 ```
 
 Each optimization directory retains the two actual ELFs, the project
