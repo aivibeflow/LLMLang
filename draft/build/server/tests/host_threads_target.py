@@ -200,8 +200,10 @@ def check_host_threads(client, directory, executable):
     check_atomic_publication(client, directory, executable, primitives, compiler, fault_library)
 
 
-def check_atomic_publication(client, directory, executable, primitives, compiler, fault_library):
-    source = """{
+PUBLICATION_NAME = "0011-atomic-publication"
+PUBLICATION_PACKAGE = Path(__file__).resolve().with_name("fixtures") / PUBLICATION_NAME
+PUBLICATION_PREDICATE = "result == -1 or (result >= 0 and result != 2)"
+PUBLICATION_BODY = """{
         let payload = builtin::atomic_new_i64(0i64);
         let flag = builtin::atomic_new_i64(0i64);
         match builtin::thread_run_scoped_i64(|| {
@@ -217,20 +219,57 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
         }
     }"""
 
-    def author(label, body, predicate="result == -1 or (result >= 0 and result != 2)", *, succeeds=True):
-        workspace = client.call("create_package", {"name": label, "language_version": EDITION})
-        return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, label, [
-            {"op": "set_version", "version": "1", "expected_version": None},
-            {"op": "pin_dependency", "name": "builtin", "version": primitives["version"], "expected_version": None},
-            {"op": "put_contract", "id": "guarantee", "rules": [{"kind": "ensures", "predicate": predicate}]},
-            {"op": "put_function", "id": "probe", "signature": "() -> I64",
-             "canonical_body": body, "provided_contract": local("guarantee")},
-            {"op": "put_interface", "id": "probe_api", "name": "probe", "public_contract": local("guarantee")},
-            {"op": "bind", "interface": local("probe_api"), "implementation": local("probe"),
-             "expected_implementation": None},
-        ]), succeeds=succeeds)
 
-    positive = author("concurrent_publish", source)
+def author_atomic_probe(client, primitives, label, body, predicate=PUBLICATION_PREDICATE, *, succeeds=True):
+    workspace = client.call("create_package", {"name": label, "language_version": EDITION})
+    return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, label, [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        {"op": "pin_dependency", "name": "builtin", "version": primitives["version"], "expected_version": None},
+        {"op": "put_contract", "id": "guarantee", "rules": [{"kind": "ensures", "predicate": predicate}]},
+        {"op": "put_function", "id": "probe", "signature": "() -> I64",
+         "canonical_body": body, "provided_contract": local("guarantee")},
+        {"op": "put_interface", "id": "probe_api", "name": "probe", "public_contract": local("guarantee")},
+        {"op": "bind", "interface": local("probe_api"), "implementation": local("probe"),
+         "expected_implementation": None},
+    ]), succeeds=succeeds)
+
+
+def publication_files(directory):
+    return {path.name: path.read_bytes() for path in directory.iterdir()
+            if path.suffix in {".dump", ".json"}}
+
+
+def check_publication_roundtrip(committed):
+    checked_in = publication_files(PUBLICATION_PACKAGE)
+    regenerated = publication_files(Path(committed["package_path"]))
+    assert checked_in.keys() == regenerated.keys(), (
+        checked_in.keys() - regenerated.keys(), regenerated.keys() - checked_in.keys())
+    # A fresh verification has its own evidence context and check time.
+    # The authored tables and structural call obligations must still match.
+    for name in sorted(checked_in.keys() - {"package.json"}):
+        if name.startswith(("verification_runs.", "verification_obligations.")):
+            continue
+        assert checked_in[name] == regenerated[name], name
+    calls = [
+        [row for row in json.loads(files["verification_obligations.json"])
+         if row["kind"] == "call_compatibility"]
+        for files in (checked_in, regenerated)
+    ]
+    assert calls[0] and calls[0] == calls[1], calls
+    metadata = json.loads(checked_in["package.json"])
+    regenerated_metadata = json.loads(regenerated["package.json"])
+    assert regenerated_metadata.pop("snapshot_id") == committed["snapshot_id"], regenerated_metadata
+    assert regenerated_metadata == {key: value for key, value in metadata.items() if key != "snapshot_id"}, metadata
+    return {"snapshot_id": metadata["snapshot_id"], "package_path": str(PUBLICATION_PACKAGE)}, checked_in
+
+
+def check_atomic_publication(client, directory, executable, primitives, compiler, fault_library):
+    source = PUBLICATION_BODY
+
+    def author(label, body, predicate=PUBLICATION_PREDICATE, *, succeeds=True):
+        return author_atomic_probe(client, primitives, label, body, predicate, succeeds=succeeds)
+
+    positive = author(PUBLICATION_NAME, source)
     verified = client.call("verify_workspace", scope(positive))["report"]
     assert verified["ok"], verified
     checks = verified["report"]["concurrency_checks"]
@@ -245,10 +284,14 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     assert repeated["reused_concurrency_checks"] == len(checks), repeated
     assert repeated["concurrency_checks"] == checks, repeated
     committed = client.call("commit_workspace", scope(positive))
-    proof = [(run, obligation) for run, obligation in published_verification_runs(committed["package_path"])
-             if obligation["callerImplHash"] == positive["identities"]["probe"]]
-    assert {obligation["kind"] for _, obligation in proof} == {"body_conformance", "public_refinement"}, proof
-    assert all(run["status"] == "PROVED_UNDER_ASSUMPTION" for run, _ in proof), proof
+    published, published_files = check_publication_roundtrip(committed)
+    for path in (Path(committed["package_path"]), PUBLICATION_PACKAGE):
+        proof = [(run, obligation) for run, obligation in published_verification_runs(path)
+                 if obligation["callerImplHash"] == positive["identities"]["probe"]
+                 and obligation["kind"] in {"body_conformance", "public_refinement"}]
+        assert {obligation["kind"] for _, obligation in proof} == {
+            "body_conformance", "public_refinement"}, proof
+        assert all(run["status"] == "PROVED_UNDER_ASSUMPTION" for run, _ in proof), proof
 
     relaxed = author("concurrent_relaxed", source.replace("Acquire", "Relaxed").replace("Release", "Relaxed"))
     rejected = client.call("commit_workspace", scope(relaxed), succeeds=False)
@@ -373,8 +416,19 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
     with server(executable, directory / "atomic-publication-import") as fresh:
         loaded = fresh.call("import_package", {"path": primitives["package_path"]})
         assert loaded["snapshot_id"] == primitives["snapshot_id"], loaded
+        loaded = fresh.call("import_package", {"path": published["package_path"]})
+        assert loaded["snapshot_id"] == published["snapshot_id"], loaded
+        assert loaded["verification_status"] == "unchecked", loaded
+        workspace = fresh.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
+        rechecked = fresh.call("verify_workspace", scope(workspace))["report"]
+        assert rechecked["ok"], rechecked
+        fresh_checks = rechecked["report"]["concurrency_checks"]
+        assert {row["kind"] for row in fresh_checks} == {"body_conformance", "public_refinement"}, fresh_checks
+        assert all(row["status"] == "VERIFIED" and row["possible_results"] == [-1, 0, 1, 3]
+                   for row in fresh_checks), fresh_checks
+        check_native_atomic_outcomes(fresh, directory, compiler, fault_library, published,
+                                     f"{PUBLICATION_NAME}.probe", [0, 1, 3])
         for snapshot, export, outcomes in (
-            (committed, "concurrent_publish.probe", [-1, 0, 1, 3]),
             (relay_committed, "concurrent_relay.probe", [-1, 0, 1, 3, 5]),
             (wrapping_committed, "concurrent_wrapping_rmw.probe", [-(1 << 63), -1, (1 << 63) - 1]),
             *ordered_fetch_add_snapshots,
@@ -404,6 +458,7 @@ def check_atomic_publication(client, directory, executable, primitives, compiler
             loaded = fresh.call("import_package", {"path": snapshot["package_path"]})
             assert loaded["snapshot_id"] == snapshot["snapshot_id"], loaded
             check_native_atomic_outcomes(fresh, directory, compiler, fault_library, snapshot, export, outcomes)
+    assert publication_files(PUBLICATION_PACKAGE) == published_files
 
 
 def check_ordered_fetch_add(client, author, source):

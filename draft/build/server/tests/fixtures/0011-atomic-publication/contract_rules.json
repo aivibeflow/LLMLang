@@ -1,0 +1,3 @@
+[
+{"contractHash":"f9c3525f52255e6ab72b4552276ac430bba5cffabe801fde5a818bae6298761a","kind":"ensures","predicate":{"expression":"result == -1 or (result >= 0 and result != 2)"},"ruleHash":"d3df17a4b6cc67715805ccfa81ed06dc36bfb3fb18ec802d68f43fed7a8d8603"}
+]
