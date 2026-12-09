@@ -433,7 +433,7 @@ def check_spg_webview(executable, state):
                 (key, binding["interfaceHash"]) for key, binding in raw["tables"]["bindings"].items()
             }
 
-            for name in ("syscalls", "stdlib"):
+            for name in ("syscalls", "darwin_io", "stdlib/0.9.42"):
                 call("import_package", {"path": str(packages / name)})
             calculator = call("import_package", {
                 "path": str(packages.parent / "examples" / "0003-calculator"),
@@ -475,7 +475,7 @@ def check_spg_webview(executable, state):
                         or source["key"] in external.get(source["table"], {}))
                 if target["key"] not in open_view["tables"][target["table"]]:
                     dependency = external[target["table"]][target["key"]]
-                    assert dependency["package"] in {"builtin", "syscalls", "stdlib"}
+                    assert dependency["package"] in {"builtin", "syscalls", "darwin_io", "stdlib"}
                     assert dependency["row"]
             dependencies = external["functions"]
             assert any(names[key] == "builtin.syscall" for key in dependencies if key in names)

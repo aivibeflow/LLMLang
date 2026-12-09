@@ -1,0 +1,12 @@
+[
+{"functionSignatureContent":"unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32","functionSignatureHash":"162353b6fd94cb35e5a6bde9dbd0256f699878ac61cd0d143540513de35cb890"},
+{"functionSignatureContent":"unsafe (fd: I32) -> I32","functionSignatureHash":"28256ef8eefb87be436c57e7744cde3b01b76c54d8974228dbcd4c4bc2841275"},
+{"functionSignatureContent":"unsafe (fd: I32, src: \"&[U8]\") -> I64","functionSignatureHash":"373679ad66c7d9ac89062ded2cd8259a060bdb8190fd1c32582219b81615eb92"},
+{"functionSignatureContent":"unsafe (path: ByteSlice, result: MutSequence<U64>) -> I32","functionSignatureHash":"388057c5a9fa6f4b81b79137ea13e2a69d7aa34df908af6d3c3fe3d141cd01b3"},
+{"functionSignatureContent":"unsafe (fd: I32, dst: \"&mut [U8]\") -> I64","functionSignatureHash":"3d0bcfeff821116f59ea45add5bdbd91f2c94355d8f45ab9b008889bdb4cf0e5"},
+{"functionSignatureContent":"unsafe (fd: I32, command: I32, minimum: I32) -> I32","functionSignatureHash":"70fcafb278340055b19b1ba664c04f3c431f020d1fafa95bcc8958a3d7873242"},
+{"functionSignatureContent":"unsafe (fd: I32, offset: I64, origin: I32) -> I64","functionSignatureHash":"98717f6a9c82fd3186a12a332b599773911a834da59eabff04b2b2d90c6e01ae"},
+{"functionSignatureContent":"unsafe () -> CMutPtr<I32>","functionSignatureHash":"b2a5499e444501335bfd86bb925a3d260e8f1c0d4efd818eda689f5580e4c8f9"},
+{"functionSignatureContent":"unsafe (fd: I32, result: MutSequence<U64>) -> I32","functionSignatureHash":"b41a753659eb019bc5112e2cb85477584b86273b74d7806c7030a06daaf9ee31"},
+{"functionSignatureContent":"unsafe (fd: I32, command: I32) -> I32","functionSignatureHash":"de2af7425bbf669cdbc660fa1a5f2dca8db7a4e0396df68a8de7c4b3995e2327"}
+]

@@ -753,6 +753,8 @@ def check_program_contracts(client, state, *, execute_process_cases=False):
             check_primitive_boundaries(client, imported["snapshot_id"])
         if name == "stdlib":
             check_unsigned_abs_contract(client, package, imported["snapshot_id"])
+    for name in ("darwin_io", "stdlib/0.9.42"):
+        client.call("import_package", {"path": str(DRAFT / "packages" / name)})
     workspaces = {}
     for name, scalar_proof_count, sequence_predicates in (
         ("0001-hello-world", 0, ()),

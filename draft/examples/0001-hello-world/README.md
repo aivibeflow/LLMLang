@@ -1,9 +1,10 @@
 # 0001 — Hello, World!
 
 The function body for [Task 0001](../../../examples/0001-hello-world.md) is in
-[`functions.json`](functions.json). Import `draft/packages/builtin`, `draft/packages/syscalls`, and
-`draft/packages/stdlib` before importing and building this package with MCP
-for `linux-x86_64`.
+[`functions.json`](functions.json). Import `builtin`, `syscalls`,
+`darwin_io`, and `stdlib/0.9.42` from `draft/packages` in that order.
+Import this package once and pass its snapshot ID to `build_package` with
+`linux-x86_64` or `macos-aarch64`.
 
 | Requirements | Implementation |
 |---|---|

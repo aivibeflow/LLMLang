@@ -10,17 +10,23 @@ import unittest
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from bootstrap.hello_world_fields import SOURCE
+from bootstrap.native_launch_producer import archive
 from bootstrap_conformance import BootstrapError, digest
 
 if __package__:
     from .cold_package_suite import authenticated_publication, checked_publications, normalized
-    from .package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
+    from .package_suite_receipt import EMPTY_SHA256, PACKAGES, check_package_suite, checked_cases, read_contracts
 else:
     from cold_package_suite import authenticated_publication, checked_publications, normalized
-    from package_suite_receipt import EMPTY_SHA256, check_package_suite, checked_cases, read_contracts
+    from package_suite_receipt import EMPTY_SHA256, PACKAGES, check_package_suite, checked_cases, read_contracts
 
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "draft/examples"
+def archived_examples(root):
+    checkout = Path(__file__).resolve().parents[2]
+    examples = Path("draft/examples")
+    archive(checkout, SOURCE, [examples / name for name in PACKAGES], root)
+    return root / examples
 
 
 def sample_observations(expected):
@@ -43,7 +49,8 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         self.captures = root / "captures"
         self.captures.mkdir()
         self.live = root / "live.json"
-        self.contracts = read_contracts(EXAMPLES)
+        self.examples = archived_examples(root / "pinned")
+        self.contracts = read_contracts(self.examples)
         self.cycle = {"levels": {}, "hello_capture": {}}
         sample = {name: sample_observations(cases) for name, cases in self.contracts.items()}
         self.report = {"passes": {}, "commands": []}
@@ -77,7 +84,7 @@ class PackageSuiteReceiptTest(unittest.TestCase):
                 for name in sample:
                     token = f"{suffix}-{name}"
                     rust = self.write(f"{token}.rs", f"// completed {name}".encode())
-                    emit = self.command(f"emit-{token}", [str(compiler), str(EXAMPLES / name)], rust.read_bytes())
+                    emit = self.command(f"emit-{token}", [str(compiler), str(self.examples / name)], rust.read_bytes())
                     module = f"// module from {name}\n".encode()
                     modules.append(module)
                     project = self.command(f"regenerate-{token}", [str(producer), "project", name], module)
@@ -111,7 +118,7 @@ class PackageSuiteReceiptTest(unittest.TestCase):
         self.report["cycle_receipt_sha256"] = digest(self.live)
 
     def check(self):
-        check_package_suite(self.report, self.live, self.captures, self.root, EXAMPLES)
+        check_package_suite(self.report, self.live, self.captures, self.root, self.examples)
 
     def test_three_packages_four_compilers_all_41_raw_contracts(self):
         self.assertEqual([len(items) for items in self.contracts.values()], [5, 9, 27])

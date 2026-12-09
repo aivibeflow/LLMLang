@@ -556,10 +556,9 @@ before publication.
 
 ### Build an existing native program
 
-1. Call `import_package` for [`draft/packages/builtin`](../packages/builtin/README.md).
-2. Call `import_package` with the absolute path to the checkout's [Linux syscall package](../packages/syscalls/README.md) at `draft/packages/syscalls`. This registers the dependency at version `v6.12-33`.
-3. Call `import_package` with the absolute path to `draft/examples/0004-syscall-echo`. Use its returned `snapshot_id` and `target: "linux-x86_64"` in `build_package`.
-4. Run the returned `artifact` and pass input on stdin. For example, `printf '%s\n' 'hello' | /path/to/artifact` prints the input unchanged. Building the dependency snapshot itself produces a Rust `rlib`.
+1. Import the dependencies of [`libc`](../packages/libc/README.md) and then `libc` itself.
+2. Call `import_package` with the absolute path to `draft/examples/0004-syscall-echo`. Use its returned `snapshot_id` and `target: "linux-x86_64"` in `build_package`.
+3. Run the returned `artifact` and pass input on stdin. For example, `printf '%s\n' 'hello' | /path/to/artifact` prints the input unchanged. Building the dependency snapshot itself produces a Rust `rlib`.
 
 The native build resolves `<package>.main` through the selected version's bindings. The supported entry signatures are `main() -> ExitStatus` and `main(args: LaunchArgs) -> ExitStatus`. `LaunchArgs` excludes the program name and preserves each Unix argument's bytes. Import and build return `verification_status: "unchecked"`. Call `verify_workspace` to obtain a proof report. [Native examples](../examples/README.md#linux-syscall-program-packages) · [Native MCP test](../build/server/tests/native_build_e2e.py)
 

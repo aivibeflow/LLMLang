@@ -1,0 +1,12 @@
+[
+{"interfaceHash":"14ec136dd7010d7aa2bd0012a316ce9614335b084bc788f7bfbc49a57f92aa14","name":"darwin_io.errno_location","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"19402af0d6d5c0260441f09cbb10bfd24bc27dbf62a4b22839f9d5d8987d7b9f","name":"darwin_io.open","publicContractHash":"d79b5c2f906a5a6dc1c87e09a01a6f9a4e6202faf2dacd09acaae371e8d3f0b1"},
+{"interfaceHash":"258b199c93875d5808bf25966c8d07b65f9f801f5186762c7a2f90a317348e83","name":"darwin_io.duplicate","publicContractHash":"86ddd46ccdfb9b115299400d1c536dd43c4828011c4ea8d14f87880aeb9eb7ac"},
+{"interfaceHash":"28b313980f7a9d081ecd5997df2200d661ac6ce8cd3875aa4f1f7de02931a7f2","name":"darwin_io.stat","publicContractHash":"3be144eb56e0f2cf55febebdce22fad4c12d1d768cbef903818051a55096515d"},
+{"interfaceHash":"2db13f50a0fccda4a36836a5272c8afa1f51676be21d20930486561cb1ec9ff0","name":"darwin_io.get_flags","publicContractHash":"0f16a63fbd5b9bc2179579af2ecedf2e785e734cb9a62fbc27080bb70c14a101"},
+{"interfaceHash":"2f6164bbe1f6e9e7dc16eaab36ef2883fa2b2657912f62311a5e8e7033065d52","name":"darwin_io.write","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"728bba5b55617ace5baaa12a3ca66d5f7df601d658ed2cbb4f32fb4580635ec0","name":"darwin_io.lseek","publicContractHash":"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"},
+{"interfaceHash":"b726b989dc1b20fb41d0d4a263db75c6934faa14bb47010e7f54ef74816d01ac","name":"darwin_io.close","publicContractHash":"a1f5ae672fc23062b8f4fa05074d8b2d983160fca0c8214647e5e33433ef1842"},
+{"interfaceHash":"d6533778e53945d547f4728e45b5f2d33911072a6afeb9bfac02a033e00d75af","name":"darwin_io.read","publicContractHash":"6f0c9513e66ad8a179e93c4c6360654c341f6d483db1f31dacfe615e42f115fc"},
+{"interfaceHash":"f70c7bbf37322e9261d249223054504980355d3333937e9ba673870d01c8c0aa","name":"darwin_io.fstat","publicContractHash":"71ed2106ae621ec71ff89b1f8a4629a8f737864e1dba2f674f074fe7e008c937"}
+]

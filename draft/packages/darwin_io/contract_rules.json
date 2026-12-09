@@ -1,0 +1,11 @@
+[
+{"contractHash":"0f16a63fbd5b9bc2179579af2ecedf2e785e734cb9a62fbc27080bb70c14a101","kind":"foreign_abi","predicate":{"foreignAbi":{"variadicAfter":2}},"ruleHash":"9264dcac5e581df5c7c7d168d150ad41b0da55c9c0bf5d392ca7ec266a79ab74"},
+{"contractHash":"3be144eb56e0f2cf55febebdce22fad4c12d1d768cbef903818051a55096515d","kind":"foreign_abi","predicate":{"foreignAbi":{"pointerOnly":[0,1]}},"ruleHash":"1832d2a1f0abf34ad160d68e9e7f8dfe927f355102cf02d6380215314e628ffd"},
+{"contractHash":"6f0c9513e66ad8a179e93c4c6360654c341f6d483db1f31dacfe615e42f115fc","kind":"foreign_effect","predicate":{"expression":"read_prefix"},"ruleHash":"a7f3b11ea8bd40f2b4c174495a229a973b0334f775735e4160d918905bbb7bdf"},
+{"contractHash":"71ed2106ae621ec71ff89b1f8a4629a8f737864e1dba2f674f074fe7e008c937","kind":"foreign_abi","predicate":{"foreignAbi":{"pointerOnly":[1]}},"ruleHash":"d43dbedca60f804a2b519a327fcdb9ad652c5b777eb4346b59076b6609a07fb4"},
+{"contractHash":"86ddd46ccdfb9b115299400d1c536dd43c4828011c4ea8d14f87880aeb9eb7ac","kind":"foreign_effect","predicate":{"expression":"acquire_descriptor"},"ruleHash":"62c703e4f7fe4c9e8fc3e97310ceacf650872bf528ae290cb8d73817168d7937"},
+{"contractHash":"86ddd46ccdfb9b115299400d1c536dd43c4828011c4ea8d14f87880aeb9eb7ac","kind":"foreign_abi","predicate":{"foreignAbi":{"variadicAfter":2}},"ruleHash":"9264dcac5e581df5c7c7d168d150ad41b0da55c9c0bf5d392ca7ec266a79ab74"},
+{"contractHash":"a1f5ae672fc23062b8f4fa05074d8b2d983160fca0c8214647e5e33433ef1842","kind":"foreign_effect","predicate":{"expression":"close_descriptor"},"ruleHash":"cf2c3bf6c994233ee0a3596eb78c6275f3956ea4dfbfd8f663570f83ddf72928"},
+{"contractHash":"d79b5c2f906a5a6dc1c87e09a01a6f9a4e6202faf2dacd09acaae371e8d3f0b1","kind":"foreign_effect","predicate":{"expression":"acquire_descriptor"},"ruleHash":"62c703e4f7fe4c9e8fc3e97310ceacf650872bf528ae290cb8d73817168d7937"},
+{"contractHash":"d79b5c2f906a5a6dc1c87e09a01a6f9a4e6202faf2dacd09acaae371e8d3f0b1","kind":"foreign_abi","predicate":{"foreignAbi":{"pointerOnly":[0],"variadicAfter":2}},"ruleHash":"9bcfcf21da7004dea29d821370b0f7c8b86d8a0f67a6abf66324a58380ac139e"}
+]

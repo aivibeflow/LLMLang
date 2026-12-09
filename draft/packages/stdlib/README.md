@@ -49,21 +49,20 @@ verified contract gives `Some(result)` for a representable result and
 `stdlib::unsigned_abs(value)` returns the unsigned magnitude of any `I64`.
 The verified `U64` result includes the magnitude of the minimum `I64`.
 
-Binding version `0.9.41` includes the synchronous file and standard-stream backend for hosted
-Linux x86-64 in LLMLang edition `2.5.8.1.1`. Its paths are byte slices.
-Import the Linux backend dependencies before importing this package. The
-backend calls Linux syscall interfaces, uses ABI constants from the
-[syscalls](../syscalls/README.md) package, and translates raw results to the
-portable types.
-[builtin 0.4.27](../builtin/README.md) ·
-[syscalls v6.12-34](../syscalls/README.md)
+Binding version `0.9.42` supplies synchronous file and standard-stream I/O
+for Linux x86-64 and Apple Silicon macOS. Import `builtin` `0.4.32`,
+`syscalls` `39`, and `darwin_io` `0.3.0` before importing the
+[`0.9.42` package](0.9.42/manifest.json). Both targets use the same public
+interfaces and contracts. The build target selects the `stdlib.io`
+implementation in `bindings` and the `stdlib.File` record in
+`structure_bindings`.
 
-The source publisher also supports hosted Apple Silicon macOS. The macOS
-package implements the same synchronous I/O interfaces by directly
-importing `libSystem` symbols in the `darwin_io` package. It accepts
-native byte paths without NUL bytes and uses close-on-exec for owned file and
-stream descriptors. The read-prefix proof depends on the admitted Darwin
-`read` boundary. [Server setup and publication](../../build/server/README.md#apple-silicon-file-and-stream-io)
+The Linux backend uses [syscalls](../syscalls/README.md). The macOS backend
+uses [direct libSystem imports](../darwin_io/imports.json) through
+`darwin_io`. Both accept byte paths and translate native results to the
+portable I/O types. The macOS backend uses close-on-exec for owned file and
+stream descriptors. Its read-prefix proof depends on the admitted Darwin
+`read` boundary. [Publication and integration checks](../../build/server/README.md#apple-silicon-file-and-stream-io)
 
 ## Sequence traversal
 
@@ -110,11 +109,11 @@ the yielded item in `Some` or returns `None` with the iterator state
 left by that empty step. It replaces `builtin::next`.
 
 The [earlier source publisher](../../build/server/stdlib_io_packages.py)
-records the authoring workflow for binding version `0.9.21`. Binding version
-`0.9.41` retains the implementations and pins `syscalls` binding version
-`39`. Publication metadata records the actual verification run, so two
-publications can have different snapshot identifiers. Superseded snapshots
-remain recoverable from Git history.
+records the authoring workflow for binding version `0.9.21`. The package
+at this directory's root is the frozen `0.9.41` Linux input used in
+bootstrap evidence. The current publisher uses that input to add the
+macOS bindings for `0.9.42`. Publication metadata records the actual
+verification run, so regenerating a package can change its snapshot ID.
 
 ### Iterator filtering
 

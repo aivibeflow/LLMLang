@@ -2,18 +2,14 @@
 
 from copy import deepcopy
 from pathlib import Path
-import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
 from bootstrap_conformance import BootstrapError, digest
 from clean_live_gate import prove
 from package_suite_receipt import EMPTY_SHA256, read_contracts
-from test_package_suite_receipt import sample_observations
+from test_package_suite_receipt import archived_examples, sample_observations
 from v24_clean_gate import DEPENDENCIES, PACKAGE, POLICY, SCOPE, SNAPSHOT, SUPPORT_ROLES, check_abi, check_closure
-
-
-EXAMPLES = Path(__file__).resolve().parents[2] / "draft/examples"
 
 
 class V24EvidenceTest(unittest.TestCase):
@@ -24,9 +20,8 @@ class V24EvidenceTest(unittest.TestCase):
         self.package = root / "v24-input/bootstrap_scalar"
         self.package.mkdir(parents=True)
         self.example_root = root / "examples"
-        contracts = read_contracts(EXAMPLES)
-        for name in contracts:
-            shutil.copytree(EXAMPLES / name, self.example_root / name)
+        archived_examples(root).rename(self.example_root)
+        contracts = read_contracts(self.example_root)
         self.observations = {name: sample_observations(cases) for name, cases in contracts.items()}
         frozen = self.write("v24-input/bootstrap_scalar/functions.dump", b"fixture input")
         self.modules = {f"implementation-{i}" for i in range(32)}

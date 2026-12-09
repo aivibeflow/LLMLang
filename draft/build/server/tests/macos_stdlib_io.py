@@ -12,7 +12,7 @@ import tempfile
 
 from mcp_e2e import apply_request, local, scope, server, shutdown_suite_daemons
 from stdlib_io_fixtures import check_stdio_fixture
-from stdlib_io_packages import DARWIN_TARGET, DRAFT, EDITION, publish
+from stdlib_io_packages import DARWIN_TARGET, DRAFT, EDITION, UNIFIED_VERSION, publish
 
 TARGET = "macos-aarch64"
 SYSTEM_PROVIDER = {"abi": "macos-aarch64-c", "linkage": "system_library", "library": "System"}
@@ -145,12 +145,20 @@ def check_library(built, package, work):
     os.mkfifo(work / "fifo")
     exports = built["exports"]
     imports = [f"use llmlang_native::{exports['stdlib.io.' + name]} as {name};" for name in OPERATIONS]
+    version = json.loads((package / "package.json").read_text())["selection"]["version"]
+    selected, = (row["versionHash"] for row in json.loads((package / "versions.json").read_text())
+                 if row["version"] == version)
+    file_impl, = (row["structImplHash"] for row in json.loads((package / "structure_bindings.json").read_text())
+                  if row["versionHash"] == selected and row["name"] == "stdlib.File"
+                  and (row["arch"], row["os"]) == ("aarch64", "macos"))
     for table, identity, prefix in (
         ("structures", "structImplHash", "Record"),
         ("constants", "constantHash", "Constant"),
     ):
         for row in json.loads((package / f"{table}.json").read_text()):
             name = row.get("name") or row["canonicalDeclaration"]["name"]
+            if name == "stdlib.File" and row[identity] != file_impl:
+                continue
             if name != "stdlib.DecimalDigits":
                 imports.append(f"use llmlang_native::{prefix}_{row[identity]} as {name.split('.')[-1]};")
     fixture = Path(__file__).with_name("fixtures") / "stdlib_io.rs"
@@ -186,6 +194,23 @@ def check_import_library(built, work, package):
     subprocess.run([executable], check=True, timeout=10)
 
 
+def check_shipped_hello(executable, state):
+    packages = DRAFT / "packages"
+    with server(executable, state) as client:
+        boundary = packages / "darwin_io"
+        check_import_storage(boundary, IO_SYMBOLS)
+        for dependency in (packages / "builtin", packages / "syscalls", boundary,
+                           packages / "stdlib" / UNIFIED_VERSION):
+            client.call("import_package", {"path": str(dependency)})
+        hello = DRAFT / "examples" / "0001-hello-world"
+        imported = client.call("import_package", {"path": str(hello)})
+        assert imported["snapshot_id"] == json.loads((hello / "package.json").read_text())["snapshot_id"]
+        built = client.call("build_package", {"snapshot_id": imported["snapshot_id"], "target": TARGET})
+        assert {entry["library"] for entry in built["native_imports"].values()} == {"System"}
+        result = subprocess.run([built["artifact"]], capture_output=True, check=True, timeout=10)
+        assert result.stdout == b"Hello, world!\n" and result.stderr == b""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
@@ -197,9 +222,10 @@ def main():
     with tempfile.TemporaryDirectory(prefix="llmlang-macos-io-") as directory:
         try:
             work = Path(directory)
+            check_shipped_hello(args.server.resolve(), work / "shipped")
             with server(args.server.resolve(), work / "server", timeout=300) as client:
                 check_invalid_foreign_abi(client)
-                stdlib = publish(client.call, TARGET)
+                stdlib = publish(client.call)
                 consumer = publish_consumer(client, stdlib["version"])
                 library = publish_consumer(client, stdlib["version"], name="macos_io_lib", executable=False)
                 wrong_system = publish_consumer(client, stdlib["version"], name="wrong_system",
@@ -221,7 +247,7 @@ def main():
             check_import_storage(boundary, IO_SYMBOLS)
             check_import_storage(Path(consumer["package_path"]), ("abs",))
             with server(args.server.resolve(), work / "reload", timeout=300) as client:
-                for dependency in (DRAFT / "packages" / "builtin", boundary):
+                for dependency in (DRAFT / "packages" / "builtin", DRAFT / "packages" / "syscalls", boundary):
                     client.call("import_package", {"path": str(dependency)})
                 for snapshot in (stdlib, consumer, library, wrong_system, colliding, static_library):
                     loaded = client.call("import_package", {"path": snapshot["package_path"]})

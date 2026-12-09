@@ -2,7 +2,7 @@
 
 [Task 0002](../../../examples/0002-echo.md) is implemented by the entry
 in [functions.json](functions.json) in LLMLang `2.5.8.1.1`. Import `builtin`,
-`syscalls`, `stdlib`,
+`syscalls`, `darwin_io`, `stdlib/0.9.42` under `draft/packages`,
 and this package in that order before building for Linux x86-64.
 [Import and build](../../docs/bootstrap.md#build-and-run-native-examples)
 

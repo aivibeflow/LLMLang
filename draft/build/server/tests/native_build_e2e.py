@@ -2859,7 +2859,8 @@ def exercise(executable, directory, qemu=None, suite="all"):
                 run_timing.scenario(check_stdlib_source, artifact, build["exports"], directory)
                 stdlib_exports = selected_exports(before)
                 stdlib_catalog = imported
-                client.call("import_package", {"path": str(libc)})
+                for dependency_package in (PACKAGES / "darwin_io", stdlib / "0.9.42", libc):
+                    client.call("import_package", {"path": str(dependency_package)})
                 libc_exports = selected_exports(original_dependencies[libc])
                 continue
 

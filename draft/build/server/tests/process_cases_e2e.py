@@ -17,7 +17,7 @@ def check_program_process_cases(client, state):
 
 def check_native_publication(executable, root):
     with server(executable, root / "publication") as client:
-        for name in ("builtin", "syscalls", "stdlib"):
+        for name in ("builtin", "syscalls", "darwin_io", "stdlib/0.9.42"):
             client.call("import_package", {"path": str(DRAFT / "packages" / name)})
         hello = DRAFT / "examples" / "0001-hello-world"
         package = read_package(hello)

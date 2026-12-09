@@ -137,15 +137,17 @@ Recording and summarizing diagnostic counters do not gate merging.
 ### Apple Silicon file and stream I/O
 
 Install the macOS Command Line Tools and make the native Rust toolchain,
-Boogie, and Z3 available as described above. Use a server state directory
-to publish the Apple Silicon I/O backend.
+Boogie, and Z3 available as described above. You can import the
+[checked-in packages](../../packages/stdlib/README.md#available-backends)
+or use a fresh server state directory to regenerate the unified release.
 
 ```sh
-python3 draft/build/server/stdlib_io_packages.py --target macos-aarch64 \
+python3 draft/build/server/stdlib_io_packages.py \
   --state-dir /path/to/llmlang-state --server draft/build/server/target/debug/llmlang-server
 ```
 
-The publisher imports `builtin` and publishes the `darwin_io` dependency.
+The publisher imports the Linux `stdlib` baseline and its dependencies,
+publishes `darwin_io`, and adds the macOS bindings to `stdlib` `0.9.42`.
 Open `imports.json` at the printed `boundary_path` to inspect the
 `system_library` provider for `libSystem`. Its functions refer directly
 to the C symbols through `canonicalBody.foreign`.

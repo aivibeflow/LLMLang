@@ -4,15 +4,15 @@ This SPG package implements [Task 0010](../../../examples/0010-balance-transfer.
 in LLMLang `2.5.8.1.1`.
 The program body is stored as `canonicalBody` in [functions.json](functions.json).
 The package exports `main(args: LaunchArgs) -> ExitStatus`. It uses
-`stdlib` binding version `0.9.41` for input validation, option handling, and writing
+`stdlib` binding version `0.9.42` for input validation, option handling, and writing
 reports and diagnostics through `stdlib::io`.
 
 ## Build and run
 
 Start the [MCP server](../../docs/bootstrap.md#build-and-run-native-examples)
 on Linux x86-64. Call `import_package` with `draft/packages/builtin`,
-`draft/packages/syscalls`,
-`draft/packages/stdlib`, and `draft/examples/0010-balance-transfer` in
+`draft/packages/syscalls`, `draft/packages/darwin_io`,
+`draft/packages/stdlib/0.9.42`, and `draft/examples/0010-balance-transfer` in
 that order. Pass the example import's
 `snapshot_id` and the target `linux-x86_64` to `build_package`. Run its
 returned artifact.
