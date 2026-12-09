@@ -277,6 +277,16 @@ impl Replayer<'_> {
         let expected = messages
             .lines()
             .find_map(|message| message.strip_prefix(boogie_lower::CALL_REQUIREMENT));
+        if let Some(callee) = expected {
+            let declaration = &self.contracts[callee];
+            if let Some(identity) = declaration["declaration_identity"].as_str() {
+                if !self.program["functions"][callee].is_null() || !completed.is_empty() {
+                    return Err("public call replay needs an explicit input and a bodyless declaration".into());
+                }
+                let public = &declaration["public"]["ir"];
+                return replay_forwarded_precondition(function, callee, identity, public, &arguments, row);
+            }
+        }
         let observed =
             scalar_replay::evaluate(self.program, name, &arguments, |caller, callee, values| {
                 if caller == name && Some(callee) == expected {
@@ -317,6 +327,32 @@ impl Replayer<'_> {
         }
         Ok(())
     }
+}
+
+// The entry assumptions and the typed input were checked by Replayer. This
+// shape reaches the call immediately, so there is no provider execution to replay.
+fn replay_forwarded_precondition(
+    function: &Value, callee: &str, identity: &str, public: &Value,
+    arguments: &Map<String, Value>, row: &mut Value,
+) -> WitnessResult<()> {
+    let Some(name) = arguments.keys().next() else {
+        return Err("missing forwarded argument".into());
+    };
+    if callee != format!("interface_{identity}")
+        || function["params"] != json!([[name, "i32"]])
+        || function["result"] != "i32"
+        || function["body"] != json!([["return", ["call", callee, [["var", name]], identity]]])
+        || public["parameters"] != json!([{"name": name, "type": "I32"}])
+        || public["returns"] != "I32"
+    {
+        return Err("public call replay requires an exact directly forwarded I32 argument".into());
+    }
+    row["kind"] = json!("callee-precondition");
+    if !holds(&public["requires"], arguments)? {
+        row["invalid_call"] = json!({"callee": callee, "arguments": arguments});
+        row["status"] = json!("confirmed-contract");
+    }
+    Ok(())
 }
 
 fn witness_issue(message: &str) -> scalar_replay::ReplayError {
@@ -466,4 +502,46 @@ pub(super) fn diagnostic(output: &str) -> String {
         .join("\n")
         .trim()
         .to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn public_precondition_replay_confirms_only_exact_forwarded_inputs() {
+        let compile = |predicate| super::super::contract_frontend::compile(&json!({
+            "parameters": [["value", "I32"]], "returns": "I32",
+            "requires": [predicate], "ensures": ["result >= value"], "errors": {},
+        })).unwrap();
+        let pin = super::super::native::InterfacePin {
+            name: "read".into(), version_hash: "version".into(),
+            interface_hash: "interface".into(), required_contract_hash: "required".into(),
+        };
+        let manifest = json!({"language_version": "2.5.8.1.1", "language_component_registry_digest": "registry"});
+        let (mut program, contracts, _) = boogie_lower::prepare_portable_call(
+            "caller", &manifest, &pin, Some("value"), &compile("value > 0"), &compile("value >= 0"),
+            &Default::default(),
+        ).unwrap();
+        let body = &program["functions"]["portable_caller"]["body"];
+        let callee = body[0][1][1].as_str().unwrap().to_owned();
+        let message = format!("{}{callee}", boogie_lower::CALL_REQUIREMENT);
+        let witness = |program: &Value, obligation, message, arg: &str| Replayer {
+            program, contracts: &contracts, error_tags: BTreeMap::new(),
+        }.witness("portable_caller", obligation, message,
+            &format!("*** STATE <initial>\n  arg_0 -> {arg}\n*** END_STATE\n"));
+        let checked = witness(&program, "body", &message, "0");
+        assert_eq!(checked["status"], "confirmed-contract", "{checked}");
+        assert_eq!(checked["kind"], "callee-precondition");
+        assert_eq!(checked["invalid_call"]["arguments"], json!({"value": 0}));
+        assert!(checked.get("observed_outcome").is_none());
+
+        for arg in ["", "1", "-1", "2147483648"] {
+            assert_eq!(witness(&program, "body", &message, arg)["status"], "unconfirmed", "{arg:?}");
+        }
+        assert_eq!(witness(&program, "refinement", &message, "0")["status"], "unconfirmed");
+        assert_eq!(witness(&program, "body", "postcondition failed", "0")["status"], "unconfirmed");
+        program["functions"]["portable_caller"]["body"][0][1][2][0] = json!(["i32", 0]);
+        assert_eq!(witness(&program, "body", &message, "0")["status"], "unconfirmed");
+    }
 }
