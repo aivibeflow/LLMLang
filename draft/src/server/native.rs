@@ -11,6 +11,8 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+pub(super) mod cleanup_edge;
+mod cleanup_lowering;
 mod pinned_heavy_loop;
 pub(super) use pinned_heavy_loop::{PinnedHeavyLoop, PinnedHeavyPolicy};
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
@@ -4407,6 +4409,7 @@ pub(super) fn lower(
     if exact_layouts {
         records.resolve_exact_paths(exports, &resolved_calls);
     }
+    cleanup_edge::lower_returns(package, bindings, owners, target, &resolved_calls, &cleanups, &mut functions);
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
     translation_unit.push_str(&record_source);
     Ok(Output {
