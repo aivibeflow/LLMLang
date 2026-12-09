@@ -734,3 +734,167 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod lifecycle_admission {
+    use super::*;
+    use syn::{File, Item};
+
+    /// Exact symbols from the resolved native output of a verified snapshot.
+    /// This private proof examines one closed normal-return cleanup shape.
+    struct Pins<'a> {
+        wrapper: &'a Ident,
+        scalar: &'a Ident,
+        owner: &'a Ident,
+        dispose: &'a Ident,
+        key: &'a str,
+    }
+
+    impl Pins<'_> {
+        fn prove(&self, file: &File, owner_module: &Ident) -> Result<()> {
+            let Self { wrapper, scalar, owner, dispose, key } = *self;
+            if key.len() != 64 || !key.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) {
+                return Err(validation("lifecycle proof requires an exact constant key"));
+            }
+            let constant = format_ident!("Constant_{key}");
+            if !file.items.iter().any(|item| matches!(item, Item::Const(item)
+                if item.ident == constant
+                    && item.ty.to_token_stream().to_string() == quote!(i64).to_string()
+                    && item.expr.to_token_stream().to_string() == quote!(0).to_string()))
+            {
+                return Err(validation("lifecycle proof requires the selected I64 FLS key"));
+            }
+            let items = file.items.iter().find_map(|item| match item {
+                Item::Mod(module) if module.ident == *owner_module => {
+                    module.content.as_ref().map(|(_, items)| items)
+                }
+                _ => None,
+            }).ok_or_else(|| validation("lifecycle proof requires the selected native owner module"))?;
+            let function = |name: &Ident| items.iter().find_map(|item| match item {
+                Item::Fn(function) if function.sig.ident == *name && function.attrs.is_empty() => Some(function),
+                _ => None,
+            }).ok_or_else(|| validation(format!("missing lifecycle function {name}")));
+
+            let scalar_body = function(scalar)?;
+            if scalar_body.sig.to_token_stream().to_string() !=
+                quote!(fn #scalar() -> core::option::Option<i64>).to_string()
+            {
+                return Err(validation("lifecycle proof requires the exact scalar provider signature"));
+            }
+            // The scalar proof owns its own copy and has no lifecycle exception.
+            instrument_scalar_loops(&mut scalar_body.block.as_ref().clone(), true)
+                .map_err(|error| validation(error.detail()))?;
+
+            if !items.iter().any(|item| matches!(item, Item::Struct(record) if record.ident == *owner
+                && record.to_token_stream().to_string() ==
+                    quote!(#[repr(C)] pub struct #owner { pub restore: i64, }).to_string()))
+            {
+                return Err(validation("lifecycle proof requires one scalar owning record"));
+            }
+            if !items.iter().any(|item| matches!(item, Item::Impl(drop) if drop.to_token_stream().to_string() ==
+                quote!(impl core::ops::Drop for #owner { fn drop(&mut self) { #dispose(self); } }).to_string()))
+            {
+                return Err(validation("lifecycle proof requires the exact emitted Drop provider"));
+            }
+            let dispose = function(dispose)?;
+            let dispose_name = &dispose.sig.ident;
+            if dispose.sig.to_token_stream().to_string() !=
+                quote!(fn #dispose_name(__llmlang_self: &mut #owner) -> ()).to_string()
+                || dispose.block.to_token_stream().to_string() != quote!({
+                    let restore = __llmlang_self.restore;
+                    __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
+                        *slot = restore;
+                        *slot
+                    });
+                }).to_string()
+            {
+                return Err(validation("lifecycle teardown requires one bounded scoped I64 FLS write"));
+            }
+
+            let entry = function(wrapper)?;
+            // The failure arm precedes owner creation. The success arm holds
+            // one unmoved owner, and carries only an owned scalar out of the
+            // FLS callback before calling the independently checked provider.
+            // Normal Rust scope exit drops that owner before returning.
+            if entry.sig.to_token_stream().to_string() !=
+                quote!(fn #wrapper() -> core::option::Option<i64>).to_string()
+                || entry.block.to_token_stream().to_string() != quote!({
+                    core::option::Option::Some({
+                        if __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
+                            *slot = 41i64;
+                            *slot
+                        }) != Ok(41i64) {
+                            return core::option::Option::Some(-1i64);
+                        }
+                        let owner = #owner { restore: 7i64 };
+                        (#scalar())?
+                    })
+                }).to_string()
+            {
+                return Err(validation("lifecycle entry requires scoped FLS access and one normal scope exit"));
+            }
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn normal_return_has_a_bounded_cleanup_for_the_exact_frame_owner() {
+        let key = "a".repeat(64);
+        let constant = format_ident!("Constant_{key}");
+        let lowered = quote! {
+            pub const #constant: i64 = 0;
+            mod checked_package {
+                #[repr(C)]
+                pub struct Owner { pub restore: i64, }
+                impl core::ops::Drop for Owner {
+                    fn drop(&mut self) { dispose(self); }
+                }
+                pub fn dispose(__llmlang_self: &mut Owner) -> () {
+                    let restore = __llmlang_self.restore;
+                    __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
+                        *slot = restore;
+                        *slot
+                    });
+                }
+                pub fn countdown() -> core::option::Option<i64> {
+                    core::option::Option::Some({
+                        let mut remaining: u64 = 128u64;
+                        while remaining > 0u64 { remaining = remaining - 1u64; }
+                        19i64
+                    })
+                }
+                pub fn wrapped() -> core::option::Option<i64> {
+                    core::option::Option::Some({
+                        if __llmlang_local_tasks::task_local_with_constant(#key, 0i64, |slot| {
+                            *slot = 41i64;
+                            *slot
+                        }) != Ok(41i64) {
+                            return core::option::Option::Some(-1i64);
+                        }
+                        let owner = Owner { restore: 7i64 };
+                        (countdown())?
+                    })
+                }
+            }
+        }.to_string();
+        let pins = Pins {
+            wrapper: &parse_quote!(wrapped),
+            scalar: &parse_quote!(countdown),
+            owner: &parse_quote!(Owner),
+            dispose: &parse_quote!(dispose),
+            key: &key,
+        };
+        let module = parse_quote!(checked_package);
+        pins.prove(&syn::parse_file(&lowered).unwrap(), &module).unwrap();
+        for (original, replacement) in [
+            ("* slot = 41i64 ; * slot", "* slot = 41i64 ; slot"),
+            ("let restore = __llmlang_self . restore", "thread_blocking_call () ; let restore = __llmlang_self . restore"),
+            ("dispose (self) ;", "dispose (self) ; dispose (self) ;"),
+            ("remaining = remaining - 1u64", "remaining = remaining - 2u64"),
+        ] {
+            assert!(lowered.contains(original));
+            let mutation = lowered.replacen(original, replacement, 1);
+            assert!(pins.prove(&syn::parse_file(&mutation).unwrap(), &module).is_err(), "{mutation}");
+        }
+    }
+}
