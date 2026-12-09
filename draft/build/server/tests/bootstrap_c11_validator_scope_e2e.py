@@ -1,16 +1,20 @@
 """Compare the authenticated v24 validator's bounded scope tail in C11 and Rust."""
 
+import json
 from pathlib import Path
 import re
 import sys
 import tempfile
 
 from bootstrap_c11_fixture import compile_and_compare
+from bootstrap_c11_span_e2e import pack_rows
 from bootstrap_lowering_e2e import (
-    LOWERING, LOWERING_SNAPSHOT, SCOPE_EMIT_EXPORT, SCOPE_LOWER_EXPORT, VALIDATOR, link_adapter, record,
+    BUNDLE_EMIT_EXPORT, CAPACITY_EMIT_EXPORT, LOWERING, LOWERING_SNAPSHOT, OPERAND_EMIT_EXPORT,
+    OPERAND_LOWER_EXPORT, SCOPE_EMIT_EXPORT, SCOPE_LOWER_EXPORT, VALIDATOR, link_adapter, record,
 )
 from bootstrap_scalar_call_projection_e2e import corrupt_hash, field_spans
 from bootstrap_scalar_e2e import COMPILER, COMPILER_SNAPSHOT, PACKAGES, kernel
+from bootstrap_scalar_lsx_e2e import constant, program, record as frame_record
 from bootstrap_scalar_own_validator_e2e import (
     cases, check_source_rejections, observe_functions, project_validator_closure, publish_exact_validator,
 )
@@ -19,6 +23,24 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_scope_consumer.c"
+OPERAND_CONSUMER = Path(__file__).with_name("fixtures") / "bootstrap_c11_operand_consumer.c"
+OPERAND_RULES = b"VO1" + b"".join((
+    record("p", ord("i"), 0, 0, 2, 0, 1),
+    record("c", ord("i"), 0, 0),
+    *(record(op, ord("i"), ord("i"), ord("i"), 1) for op in "+-*"),
+    record("t", ord("b"), 0, 0, 2, 1, 2),
+    record("i", ord("i"), ord("i"), 0, 2, 1),
+    record("q", ord("b"), ord("b"), 0, 2, 1),
+    *(record(op, ord("b"), ord("i"), ord("i"), 1, 1) for op in "<="),
+    record("b", 0, ord("b"), 0, 1, 1, 3),
+    record("r", 0, ord("i"), 0, 2, 1),
+    record("m", ord("i"), ord("i"), 0, 2, 2, 4),
+    record("n", ord("b"), ord("b"), 0, 2, 2, 4),
+    record("s", 0, 0, 0, 1, 2, 5),
+    record("w", 0, 0, 0, 2, 2, 6),
+    record("x", 0, ord("b"), 0, 1, 2, 7),
+    record("e", 0, 0, 0, 2, 2, 8),
+))
 SCOPE_TAPE = b"VK1" + b"".join((
     record("b", 0, 0, 0),
     record("L", 0, 0, 0, 3),
@@ -135,6 +157,119 @@ def reject_changed_requests(lower, emitter, pins, selected):
         kernel(emitter, request, status=1)
 
 
+def mutate_frames(frames, seeds):
+    # Hold the profile tag fixed so the differential stays in this subset.
+    for seed in seeds:
+        for index in range(3, len(seed)):
+            for byte in range(256):
+                if seed[index] != byte:
+                    frames.add(seed[:index] + bytes((byte,)) + seed[index + 1:])
+
+
+def replace_record(frame, index, replacement):
+    start = 4 + 5 * index
+    return frame[:start] + replacement + frame[start + 5:]
+
+
+def loop_cases(programs):
+    integer = programs["mutable countdown"][0]
+    boolean = program(
+        frame_record("t", 1), frame_record("n", 0), frame_record("t", 0), constant(7),
+        frame_record("w", 8), frame_record("x", 1, 8), frame_record("s", 1, 2),
+        frame_record("e", 4), frame_record("i", 3), version=b"LSL",
+    )
+    two_loops = boolean[:-5] + frame_record("w", 11) + frame_record("x", 1, 11) + frame_record("e", 8) + boolean[-5:]
+    cases = {
+        "integer mutation": (integer, True),
+        "Bool mutation": (boolean, True),
+        "two loops": (two_loops, True),
+        "second loop cannot reuse the first exit": (replace_record(two_loops, 9, frame_record("q", 1)), False),
+        "wrong exit target": (programs["wrong loop exit target"][0], False),
+        "no exit seen": (replace_record(integer, 7, frame_record("q", 6)), False),
+        "wrong backedge": (replace_record(integer, 12, frame_record("e", 6)), False),
+        "assignment to an immutable slot": (replace_record(integer, 9, frame_record("s", 0, 8)), False),
+        "assignment changes the slot type": (replace_record(integer, 9, frame_record("s", 4, 6)), False),
+        "mutable declaration within loop": (replace_record(integer, 8, frame_record("m", 4)), False),
+        "guard nested in loop": (replace_record(integer, 7, frame_record("b", 6, 12)), False),
+        "use loop-local after close": (replace_record(integer, 13, frame_record("i", 8)), False),
+        "wrong closing opcode": (replace_record(integer, 12, frame_record("i", 4)), False),
+        "exit outside loop": (boolean + frame_record("x", 1, 0) + frame_record("i", 3), False),
+        "wrong profile": (b"LSX" + integer[3:], False),
+    }
+    return (integer, boolean), cases
+
+
+def check_operands(work, level, fixture, scope, pin_bytes, selected, rust):
+    lower = link_adapter(work, fixture, level, OPERAND_LOWER_EXPORT)
+    emitter = link_adapter(work, fixture, level, OPERAND_EMIT_EXPORT)
+    request = pin_bytes + selected["validate"]
+    assert kernel(lower, request) == OPERAND_RULES
+    c = kernel(emitter, request)
+    assert c == kernel(emitter, request)
+    reject_changed_requests(lower, emitter, pin_bytes, selected)
+
+    # The selected validator's source guard uses both operand types.
+    row = selected["validate"]
+    body = field_spans(row)[1]
+    wrong = row[body].replace(b"left == b'i' && right == b'i'", b"left == b'i' || right == b'i'", 1)
+    assert wrong != row[body] and len(wrong) == body.stop - body.start
+    for executable in (lower, emitter):
+        kernel(executable, pin_bytes + row[:body.start] + wrong + row[body.stop:], status=1)
+
+    bundle = link_adapter(work, fixture, level, BUNDLE_EMIT_EXPORT)
+    span = kernel(bundle, pack_rows(selected[name] for name in ("span", "offset", "read")))
+    capacity = kernel(link_adapter(work, fixture, level, CAPACITY_EMIT_EXPORT), selected["capacity"])
+    programs = cases()
+    scalar = programs["scalar arithmetic"][0]
+    guard = programs["guard closes"][0]
+    all_ops = program(
+        frame_record("p"), constant(1), frame_record("+", 0, 1), frame_record("-", 2, 1),
+        frame_record("*", 3, 1), frame_record("<", 0, 1), frame_record("=", 2, 3),
+        frame_record("q", 5), frame_record("i", 4), arity=1,
+    )
+    known = [(scalar, True), (guard, True), (all_ops, True),
+             (programs["use local outside guard"][0], False),
+             (guard[:-5] + frame_record("i", 0), False),
+             (guard[:-5] + frame_record("z"), False),
+             (guard[:-5] + bytes((ord("i"), 1, 0, 1, 0)), False),
+             (scalar[:-1], False), (scalar + b"\0", False)]
+    loop_seeds, loops = loop_cases(programs)
+    controls = {f"scalar {index}": pair for index, pair in enumerate(known)}
+    controls.update(loops)
+    checks = "".join(
+        f"    assert_eq!(validate(&{list(frame)}, 255), {str(valid).lower()}, {json.dumps(label)});\n"
+        for label, (frame, valid) in controls.items()
+    )
+    oracle = rust + b"""
+fn main() {
+    use std::io::{self, BufRead};
+    CURATED
+    for line in io::stdin().lock().lines() {
+        let line = line.unwrap();
+        let mut fields = line.split_ascii_whitespace();
+        let length = fields.next().unwrap().parse::<usize>().unwrap();
+        let frame: Vec<u8> = fields.map(|byte| byte.parse().unwrap()).collect();
+        assert_eq!(length, frame.len());
+        println!("{}", usize::from(validate(&frame, 255)));
+    }
+}
+""".replace(b"CURATED", checks.encode())
+    frames = {frame for frame, _ in known}
+    frames.add(program(*(constant(1),) * 256, version=b"LS1"))
+    mutate_frames(frames, (scalar, guard, all_ops))
+    assert len(frames) == 23_722
+    lsl_frames = {frame for frame, _ in loops.values()} - frames
+    mutate_frames(lsl_frames, loop_seeds)
+    assert not frames & lsl_frames
+    data = "".join(
+        f"{len(frame)} " + " ".join(map(str, frame)) + "\n" for frame in sorted(frames | lsl_frames)
+    ).encode()
+    digest = compile_and_compare(work, level, (c, scope, span, capacity), oracle, OPERAND_CONSUMER, data, None)
+    print(f"C11 validator operands O{level}: {len(frames)} prior frames and {len(lsl_frames)} LSL cases, {digest}",
+          flush=True)
+    return c
+
+
 def main():
     server_binary = Path(sys.argv[1]).resolve(strict=True)
     with tempfile.TemporaryDirectory() as temporary:
@@ -156,6 +291,7 @@ def main():
                 raw = "".join(" ".join(map(str, case)) + "\n" for case in inputs).encode()
                 wanted = b"".join(expected_state(*case) for case in inputs)
                 reference = None
+                operand_reference = None
                 for level in (0, 3):
                     settings = {"target": "linux-x86_64", "optimize": level == 3}
                     compiler = client.call("build_package", {"snapshot_id": COMPILER_SNAPSHOT, **settings})["artifact"]
@@ -174,6 +310,13 @@ def main():
                     reference = c
                     digest = compile_and_compare(work, level, c, rust_consumer(modules, validator), CONSUMER, raw, wanted)
                     reject_changed_requests(lower, emitter, pin_bytes, selected)
+                    operands = check_operands(
+                        work, level, built["artifact"], c, pin_bytes, selected,
+                        b"".join(modules) + validator,
+                    )
+                    if operand_reference is not None:
+                        assert operands == operand_reference
+                    operand_reference = operands
                     print(f"C11 validator scope O{level}: {len(inputs)} states, {digest}", flush=True)
         finally:
             shutdown_suite_daemons()
