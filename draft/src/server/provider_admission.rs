@@ -1,13 +1,27 @@
 //! Exercise independent admission without enabling conditional caller proofs.
 
-use super::{native, obligations, scalar_source, snapshot_id, validation, verification_runs, Result, RevisionInput, Server, ServerError};
-use serde_json::Value;
+use super::{hash, native, obligations, scalar_source, snapshot_id, validation, verification_runs, Result, RevisionInput, Server, ServerError};
+use serde::Serialize;
+use serde_json::{json, Value};
 use std::collections::BTreeSet;
+
+#[derive(Debug, Serialize)]
+struct ProviderSelection<'a> {
+    target: native::Target<'static>,
+    binding_scope: native::Target<'a>,
+    implementation: &'a str,
+    provided_contract: &'a str,
+}
+
+#[derive(Debug)]
+struct ProviderAdmission {
+    context_hash: String,
+}
 
 impl Server {
     fn verify_portable_scalar_providers(
         &self, snapshot: &str, pin: &native::InterfacePin,
-    ) -> Result<BTreeSet<String>> {
+    ) -> Result<ProviderAdmission> {
         let program = self.state.snapshots.get(snapshot)
             .ok_or_else(|| validation("portable provider snapshot is not registered"))?;
         if snapshot_id(program)? != snapshot {
@@ -17,16 +31,19 @@ impl Server {
         let binding = catalog.get(&pin.name).filter(|binding| &binding.pin == pin && !binding.associated)
             .ok_or_else(|| validation("portable provider interface pin mismatch"))?;
         let functions = &program.tables["functions"];
-        let roots = llmlang_spg::BUILD_TARGETS.iter()
-            .map(|&target| binding.select(target, functions).map(|(_, implementation)| implementation))
-            .collect::<Result<BTreeSet<_>>>()?;
+        let selections = llmlang_spg::BUILD_TARGETS.iter().map(|&target| {
+            let (binding_scope, implementation) = binding.select(target, functions)?;
+            let provided_contract = functions[implementation]["provided_contract_hash"].as_str()
+                .ok_or_else(|| validation("portable provider has no provided contract pin"))?;
+            Ok(ProviderSelection { target, binding_scope, implementation, provided_contract })
+        }).collect::<Result<Vec<_>>>()?;
+        let roots = selections.iter().map(|selection| selection.implementation).collect::<BTreeSet<_>>();
         let package = self.validate(program)?;
-        let mut common_signature = None;
+        let signature = json!({"params": [], "result": "i32"});
         for &implementation in &roots {
             let row = &functions[implementation];
-            let signature = package.function_signature(row).map_err(validation)?
-                .into_scalar().map_err(validation)?.typed;
-            if common_signature.get_or_insert(signature.clone()) != &signature
+            if package.function_signature(row).map_err(validation)?
+                .into_scalar().map_err(validation)?.typed != signature
                 || !scalar_source::supported_signature(&package, row)
             {
                 return Err(unsupported_provider(implementation));
@@ -54,7 +71,10 @@ impl Server {
         if verification["ok"] != true || report["status"] != "VERIFIED" {
             return Err(ServerError::new("VerificationFailed", "portable provider proof set did not verify"));
         }
-        Ok(roots.into_iter().map(str::to_owned).collect())
+        let context_hash = hash(&(
+            "llmlang-portable-provider-admission/v1", snapshot, pin, &signature, &selections,
+        ))?;
+        Ok(ProviderAdmission { context_hash })
     }
 }
 
@@ -82,7 +102,7 @@ fn verified_exact_provider(report: &Value, implementation: &str, provided: &Valu
 struct PortableAttempt {
     caller_input: Value,
     caller_report: Value,
-    admission: Result<BTreeSet<String>>,
+    admission: Result<ProviderAdmission>,
 }
 
 impl Server {
@@ -222,9 +242,11 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
     let mut author = Server::open(authored.path()).unwrap();
     let imported = private_state_directory();
     let mut consumer = Server::open(imported.path()).unwrap();
-    let mut admitted = BTreeSet::new();
+    let mut first_context = None;
     let mut original_input = Value::Null;
-    for (version, darwin_body) in [("1", "{ return 81i32; }"), ("2", "{ return -1i32; }")] {
+    for (version, darwin_result) in [("1", 81), ("2", 91), ("3", -1)] {
+        let darwin_body = format!("{{ return {darwin_result}i32; }}");
+        let darwin_contract = format!("result == {}", if darwin_result < 0 { 81 } else { darwin_result });
         let workspace = author.call("create_package", json!({
             "name": "portable_provider_fixture",
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -236,7 +258,7 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
                 {"op": "set_version", "version": version, "expected_version": null},
                 {"op": "put_contract", "id": "public", "rules": [{"kind": "ensures", "predicate": "result >= 0"}]},
                 {"op": "put_contract", "id": "default_contract", "rules": [{"kind": "ensures", "predicate": "result == 37"}]},
-                {"op": "put_contract", "id": "darwin_contract", "rules": [{"kind": "ensures", "predicate": "result == 81"}]},
+                {"op": "put_contract", "id": "darwin_contract", "rules": [{"kind": "ensures", "predicate": darwin_contract}]},
                 {"op": "put_function", "id": "default", "signature": "() -> I32",
                  "canonical_body": "{ return 37i32; }", "provided_contract": {"local": "default_contract"}},
                 {"op": "put_function", "id": "darwin", "signature": "() -> I32", "arch": "aarch64", "os": "macos",
@@ -251,11 +273,19 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
         let revision = json!({"workspace_id": edited["workspace_id"], "expected_revision": edited["revision"]});
         let darwin = edited["identities"]["darwin"].as_str().unwrap();
         let workspace_id = edited["workspace_id"].as_str().unwrap();
-        if version == "1" {
+        if darwin_result >= 0 {
             let published = author.call("commit_workspace", revision).unwrap();
             let loaded = consumer.call("import_package", json!({"path": published["package_path"]})).unwrap();
             assert_eq!(loaded["verification_status"], "unchecked");
             let caller = author_qualified_fixture(&mut consumer, version, "result >= 0");
+            if version == "2" {
+                let attempt = consumer.verify_portable_fixture(&serde_json::from_value(caller).unwrap()).unwrap();
+                assert_eq!(attempt.caller_input, original_input);
+                assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
+                assert_eq!(attempt.caller_report["reused_checks"], 1, "{}", attempt.caller_report);
+                assert_ne!(Some(attempt.admission.unwrap().context_hash), first_context);
+                continue;
+            }
             // Both production dispatches still use verify_revision and refuse
             // this shape. The conditional backend is exercised only below.
             for method in ["verify_workspace", "commit_workspace"] {
@@ -263,15 +293,15 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
                 assert_eq!(refusal.code, "UnsupportedProfile", "{refusal}");
                 assert!(refusal.message.contains("same implementation on every supported target"), "{refusal}");
             }
-            let attempt = consumer.verify_portable_fixture(&serde_json::from_value(caller).unwrap()).unwrap();
+            let attempt = consumer.verify_portable_fixture(&serde_json::from_value(caller.clone()).unwrap()).unwrap();
             assert_eq!(attempt.caller_report["status"], "VERIFIED", "{}", attempt.caller_report);
             assert!(attempt.caller_report.get("reused_obligations").is_none());
             assert!(!attempt.caller_input.is_null());
             original_input = attempt.caller_input;
-            admitted = attempt.admission.unwrap();
-            assert_eq!(admitted, BTreeSet::from([
-                edited["identities"]["default"].as_str().unwrap().to_owned(), darwin.to_owned(),
-            ]));
+            let context_hash = attempt.admission.unwrap().context_hash;
+            let repeated = consumer.verify_portable_fixture(&serde_json::from_value(caller.clone()).unwrap()).unwrap();
+            assert_eq!(repeated.admission.unwrap().context_hash, context_hash);
+            first_context = Some(context_hash);
             let caller = author_qualified_fixture(&mut consumer, version, "result == 37");
             let literal = consumer.verify_portable_fixture(&serde_json::from_value(caller).unwrap()).unwrap();
             assert!(matches!(literal.caller_report["status"].as_str(), Some("REJECTED" | "UNKNOWN")),
@@ -279,7 +309,6 @@ fn portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit() {
             let refusal = literal.admission.unwrap_err();
             assert_eq!(refusal.message, "conditional portable caller did not verify");
         } else {
-            assert!(!admitted.contains(darwin));
             // Preserve the authored candidate before commit records its failed proof.
             let program = author.workspace(workspace_id).unwrap().program.clone();
             let failure = author.call("commit_workspace", revision).unwrap_err();
