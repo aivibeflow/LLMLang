@@ -829,6 +829,8 @@ impl Reachable {
                 let owner = declaration.name.rsplit_once('.').expect("admitted qualified declaration").0;
                 let (name, definition) = exact_record_definition(
                     &declaration, layout, &graph, &mut pending,
+                    #[cfg(test)]
+                    None,
                 )?;
                 definitions.entry(owner.into()).or_default().push((name, definition));
             }
@@ -853,11 +855,12 @@ fn check_geometry<'a>(
     }
 }
 
-fn exact_record_definition<'a>(
+pub(super) fn exact_record_definition<'a>(
     declaration: &Declaration,
     layout: &'a ExactLayout,
     graph: &'a Graph,
     pending: &mut Vec<&'a ExactLayout>,
+    #[cfg(test)] ordinary_cleanup: Option<&Ident>,
 ) -> Result<(Ident, TokenStream)> {
     let name = symbol(&layout.type_hash().map_err(validation)?);
     let members = declaration.parents.iter().map(|parent| {
@@ -868,6 +871,8 @@ fn exact_record_definition<'a>(
     let mut arguments = Vec::new();
     let mut initializers = Vec::new();
     let mut accessors = TokenStream::new();
+    #[cfg(test)]
+    let mut explicit_drops = Vec::new();
     for (index, (field, kind)) in members.enumerate() {
         let member = field_ident(field)?;
         let ty = match kind {
@@ -885,6 +890,19 @@ fn exact_record_definition<'a>(
         arguments.push(quote!(#arg: #ty));
         match layout.field_byte_order(field) {
             ByteOrder::Host => {
+                #[cfg(test)]
+                if ordinary_cleanup.is_some() && layout.nested_layout_hash(field).is_some() {
+                    // Preserve the admitted C layout and suppress automatic forward drops.
+                    member_definitions.extend(quote!(#member: core::mem::ManuallyDrop<#ty>,));
+                    initializers.push(quote!(#member: core::mem::ManuallyDrop::new(#arg)));
+                    explicit_drops.push(quote! {
+                        // Each initializer takes an owned value. It stays private and is dropped
+                        // exactly once here, after the exclusive call to the owner's hook.
+                        unsafe { core::mem::ManuallyDrop::drop(&mut self.#member); }
+                    });
+                    field_names.push(member);
+                    continue;
+                }
                 member_definitions.extend(quote!(pub #member: #ty,));
                 initializers.push(quote!(#member: #arg));
             }
@@ -927,6 +945,21 @@ fn exact_record_definition<'a>(
         }
 
         #geometry
+    };
+    #[cfg(test)]
+    let definition = if let Some(function) = ordinary_cleanup {
+        let reverse_drops = explicit_drops.iter().rev();
+        quote! {
+            #definition
+            impl core::ops::Drop for #name {
+                fn drop(&mut self) {
+                    #function(self);
+                    #(#reverse_drops)*
+                }
+            }
+        }
+    } else {
+        definition
     };
     Ok((name, definition))
 }
