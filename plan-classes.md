@@ -360,9 +360,55 @@ The runtime fixture uses barriers to hold a read across publication and
 force a competing writer during staging, then observes the whole published
 or rolled-back state. The authored edit permits only its checked field
 operations, so its synchronization handoffs occur between edits.
-Both fixtures run at optimization levels 0 and 3. The exact-layout
-v16 lowering admits the exclusive `region_update` form. It does not
-admit `region_update_shared` or a scoped worker reading that handle.
+Both fixtures run at optimization levels 0 and 3.
+
+The exact-layout v16 profile admits a local bounded `region_read` and
+exclusive `region_update`. [Signature validation](draft/src/library/signature.rs)
+limits the branded `managed_region` parameter to callable-effects v15,
+where its record identity is a `struct_impl_hash`. Assigning it to v16
+requires a decision on the exact type and layout identity used to brand
+the handle and which scoped worker can borrow it. Independently, the
+[exact managed body checker](draft/src/server/native_region/runtime_checked.rs)
+rejects `region_update_shared` even on its admitted local handle. A read
+callback must be a direct field projection, so authored code cannot
+pause it across publication. The native runtime can hold a copied view
+across publication without holding the publication mutex. Its existing
+barrier test is evidence for that runtime behavior.
+
+The [exact transfer fixture](draft/build/server/tests/exact_managed_transfer_target.py)
+exercises the signature, shared update and read callback refusals
+without changing the workspace revision. The local signed journal
+projection remains the passing control.
+
+**Proposed v16 handle identity.** Keep the v15 descriptor and hashes.
+Its native brand combines the record type selected by `struct_impl_hash`
+with the digest of the domain contract and complete role mapping. A v16 descriptor should require a `type_hash` in the record
+slot. Resolve it through the imported graph to its `layout_hash`, logical
+declaration, target ABI, and selected nested layouts. The server derives
+the layout hash from that type pin.
+Reusing the generic `Region<Record, DomainAndMapping>` is sufficient in
+native code when its record parameter is the generated exact type. The
+public descriptor would still be a new checked v16 profile because the
+logical declaration alone can name more than one physical layout.
+
+**Proposed v16 scope.** The owner lends a shared read capability to a
+scoped worker joined before the loan ends. A read returns owned scalar
+projections from a copy of one published version. Take that copy under
+the existing publication mutex and release the mutex before invoking the
+callback. A retained view continues to read that copy after publication.
+Its lifetime ends with the callback, which excludes escape and suspension.
+A shared read conveys only read permission. The updating caller reserves
+one writer and checks the private candidate against the existing publication
+and rollback rules. This requires no public generation counter.
+
+The imported fixture resolves two type and layout pins for one ledger
+declaration and distinguishes their nested journal layouts. It rejects
+a matching logical declaration with the wrong candidate type, a
+non-host journal encoding, and a callback returning an embedded record
+reference. If the v16 profile is approved, extend this fixture to check
+changed domain and role-map pins, worker escape and suspension, and a
+held read across a successful publish and a refused edit. A later read
+must see the complete new version only after successful publication.
 
 The local edit profile supports checked scalar addition, subtraction and
 signed negation, and a pure `if condition { return false; }` guard. Overflow

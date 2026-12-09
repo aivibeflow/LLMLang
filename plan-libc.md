@@ -543,6 +543,28 @@ syscalls without POSIX cancellation points. Implementing POSIX
 cancellation points and handling requests racing blocking I/O remain
 separate work.
 
+The [hosted pthread fixture](draft/build/server/tests/pthread_target.py)
+covers a host C joiner that disables deferred cancellation before entering
+the generated join. The controller optionally queues a request before
+releasing that caller. The generated worker waits for the join claim
+before exiting. The join publishes the result, consumes the token, and
+preserves both errno slots. The joiner then restores the host cancellation
+state and checks for cancellation in C. The queued case terminates as
+`PTHREAD_CANCELED` and runs its host cleanup once, after the generated
+worker's cleanup. The control returns normally at both optimization
+levels.
+
+A future cancellation-enabled join needs a boundary that keeps foreign
+unwind out of generated frames. For cancellation confirmed before the host
+consumes the target, a candidate contract would return the same join
+authority to its registry token and leave the output untouched. An
+early-cancellation test can hold the target before exit, observe the
+active claim, cancel and join the waiter, and check that its output
+stayed untouched. The controller can then release the target and check
+that a second authorized joiner receives the result after one target
+cleanup. Cancellation racing completed host join needs a separate rule
+for when the claim and result become irrevocable.
+
 The [atomic pipe write fixture](draft/build/server/tests/fixtures/posix_atomic_pipe_write.c)
 leaves one byte free in a nonblocking pipe. A two-byte write within
 `PIPE_BUF` returns `EAGAIN` and sets only the adapter's errno slot.
