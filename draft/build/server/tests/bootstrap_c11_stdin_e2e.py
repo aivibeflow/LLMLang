@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
+from bootstrap_c11_fixture import check_compiler_io, compiler_package
 from bootstrap_c11_validator_scope_e2e import loop_cases, storage_cases
 from bootstrap_lowering_e2e import LOWERING, LOWERING_SNAPSHOT, READ, READ_SIGNATURE, VALIDATOR
 from bootstrap_scalar_call_projection_e2e import field_spans, observe
@@ -24,12 +25,9 @@ from bootstrap_scalar_own_read_e2e import guarded_read
 from bootstrap_scalar_own_validator_e2e import cases as validator_cases
 from bootstrap_scalar_own_validator_e2e import observe_functions, publish_exact_validator
 from bootstrap_spg_framing_e2e import make_byte_observer
-from libc_fixtures import export, publish_package
-from mcp_e2e import local, server, shutdown_suite_daemons
+from mcp_e2e import server, shutdown_suite_daemons
 
 
-STDIN_IMPLEMENTATION = "f8b530decbecd86712b6282e247dd5937f97d500ced6e5ce126bc6c36173c4c4"
-CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 MIN, MAX = -(1 << 31), (1 << 31) - 1
 BOUNDARIES = (MIN, MIN + 1, -7, -2, -1, 0, 1, 2, 9, 20, MAX - 1, MAX)
 
@@ -387,31 +385,6 @@ def generated_digest(sources):
         digest.update(len(c).to_bytes(4, "little"))
         digest.update(c)
     return digest.hexdigest()
-
-
-def compiler_package(client, fixture):
-    source = f'{{ call("{STDIN_IMPLEMENTATION}", "{CONTRACT}") as I32 }}'
-    return publish_package(client.call, "bootstrap_c11_stdin", {"bootstrap_lowering": fixture}, [
-        *export("main", "() -> ExitStatus", source),
-        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
-    ])
-
-
-def check_compiler_io(compiler, admitted, work):
-    with open("/dev/full", "wb") as output:
-        result = subprocess.run([compiler], input=admitted, stdout=output, stderr=subprocess.PIPE, timeout=10)
-        assert (result.returncode, result.stderr) == (2, b""), result
-    reader, writer = os.pipe()
-    os.close(reader)
-    with os.fdopen(writer, "wb") as output:
-        result = subprocess.run([compiler], input=admitted, stdout=output, stderr=subprocess.PIPE, timeout=10)
-        assert (result.returncode, result.stderr) == (2, b""), result
-    directory = os.open(work, os.O_RDONLY)
-    try:
-        result = subprocess.run([compiler], stdin=directory, capture_output=True, timeout=10)
-        assert (result.returncode, result.stdout, result.stderr) == (2, b"", b""), result
-    finally:
-        os.close(directory)
 
 
 def check_frames(work, level, compiler, baseline, projection, validator_source):
