@@ -137,6 +137,33 @@ snapshot. The reader and package import run before the command.
 Directory authentication, no-follow transport and self-build are
 separate boundaries.
 
+## Scalar source lowering
+
+The prepared capacity root and the span graph's offset helper use the
+same scalar parser. Its byte cursor follows the ASCII whitespace and
+maximal-word rules in the [historical v24 full lexer](../../../../../../tools/bootstrap/v24-support-source/full-lexer.ll).
+It uses the pinned v24 decimal I32 reader. The parser resolves exact
+I32 parameter names and emits typed records for checked addition,
+subtraction, and multiplication. Multiplication binds first.
+It accepts a braced body, zero or more `if lhs < rhs { return value; }`
+guards, and a terminal I32 return. Decimal constants use the `_i32`
+suffix and allow a leading minus within the signed magnitude supported
+by that reader. Source bodies are bounded to 255 bytes and 96 tokens.
+
+The prepared graph checks the row digest and uses the respective
+parameter names from the pinned signature before parsing. The private
+receipt pairs the canonical body hash with half-open token byte
+ranges from the pre-normalization cursor. The MCP test confirms those
+ranges against the two original bodies. Separate private parser
+probes exercise wrong integer types, unknown names, truncation and
+trailing input. Modified original rows are rejected under their
+original pins.
+
+The selected span caller, guarded byte reader and validator still
+use their existing exact projections. Local declarations, borrowed
+types, loops, and pinned calls in general source need additional
+grammar and type rules.
+
 ## Exact frame-span calls
 
 The span request contains the selected caller's implementation, contract
