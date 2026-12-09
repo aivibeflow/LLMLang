@@ -75,8 +75,12 @@ impl Server {
         if exports.next().is_some() {
             return Ok(None);
         }
-        let locals = unsupported.iter().filter(|row| row["implementation_hash"] == provider)
-            .collect::<Vec<_>>();
+        // Call refinement belongs to a particular caller edge, even though
+        // the planner indexes it by the provider implementation. Leave those
+        // rows in the ordinary plan and check only the provider's own subjects.
+        let locals = unsupported.iter().filter(|row| {
+            row["implementation_hash"] == provider && row["kind"] != "call_refinement"
+        }).collect::<Vec<_>>();
         if locals.len() != 3 {
             return Ok(None);
         }

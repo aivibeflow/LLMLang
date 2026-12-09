@@ -126,11 +126,18 @@ existing Linux binding before commit. It discharges exactly the matching
 cleanup, body conformance, and public refinement obligations after checking
 the emitted facts. The existing body and refinement history rows bind the
 provider proof digest in their context. All remaining obligations still
-go through the ordinary verifier.
+go through the ordinary verifier. A local call can require refinement at
+its own edge, even when the provider's standalone refinement has been
+checked. Such a call remains unsupported until independently discharged.
 
-Import still reports unchecked. An ordinary caller consumes only the plain
-public contract, and the portable scalar admission route still does not
-admit this resource-owning provider.
+Import reports unchecked. A Linux-pinned caller of the plain provider
+with matching empty provided and public contracts can publish without
+asserting a stronger guarantee. A stronger caller is refused, and an
+imported provider with a stronger private contract still requires an
+independent call refinement even for a plain Linux caller. The portable
+proof case has no compatible provider outside Linux x86-64. Its authoring
+edge can resolve on Linux, but that edge cannot supply the missing target
+selections or a stronger public theorem.
 
     cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_linux_cleanup_provider_checks_both_returns_before_publication -- --exact
     cargo test --manifest-path draft/build/server/Cargo.toml --lib native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract -- --ignored --exact
