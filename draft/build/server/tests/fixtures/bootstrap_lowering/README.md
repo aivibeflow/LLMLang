@@ -279,11 +279,25 @@ arity, forward reference, and padding as well as admitted frames.
 The MCP-built `bootstrap-c11-O0` and `bootstrap-c11-O3` commands read a
 single binary frame through the pinned stdlib input API. The fixture
 uses the exact v24 validator implementation and contract and its
-four pinned helpers. The compiler accepts standalone LSX, LSL, LSB
-and LSW frames and the existing LSC envelope, a two-byte big-endian helper length followed by an LSW helper
-and an LSW caller. It validates the helper with no callee and validates
+four pinned helpers. The LSC envelope contains a two-byte big-endian
+helper length followed by an LSW helper and an LSW caller. It validates
+the helper with no callee and validates
 the caller against the helper's actual arity. Both bodies must lower
 to supported typed records before it renders either function.
+
+| Frame | Admitted operations in this stdin compiler |
+| --- | --- |
+| LS1 | `p c + - *` with zero, one or two I32 parameters |
+| LSX | LS1 plus `t i q < = b r` |
+| LSL | LSX plus `m n s w x e` |
+| LSB | LSL plus `a u j k R W` |
+| LSW | LSB plus `A l d` |
+| LSR | LSX plus `G` with a borrowed byte slice and an I32 offset |
+| LSC | An LSW helper and caller. The caller can also use `C` with 0–2 I32 operands. |
+
+The v24 validator checks operands, scope, extent, and final I32 type.
+The stdin compiler refuses operations outside the selected row. LSC owns its arrays separately in each function and passes only
+I32 arguments across the call.
 
 The same scalar renderer emits checked addition, subtraction and
 multiplication, forward guards, and direct calls to the one helper
@@ -292,27 +306,40 @@ assignment, and bounded frame validation of loop targets. C11
 declarations, assignments, and `while`/`break` preserve slot
 lifetime and transfer order. A taken break bypasses operations
 in the rest of the loop body. Argument indices preserve the frame's
-order. The caller uses the helper's `bool` result before reading the written I32.
-Returning `-1` is independent of arithmetic failure. The translation
-includes a small C11 `main` accepting one decimal argument per frame
-parameter. The compiler supports a 1,284-byte input limit. The bounded
-number of opcode records and fixed output fragments bound memory use
+order. The caller uses the helper's `bool` result before reading the
+written I32. Returning `-1` is independent of arithmetic failure. The translation
+includes a C11 `main` accepting one decimal argument per scalar
+parameter. The generated LSR executable instead takes one signed
+offset argument and reads the borrowed bytes from its own stdin.
+It passes the pointer and exact received length to its generated
+function during that call. Empty input supplies a null pointer and
+zero length. Up to 1,285 raw bytes are accepted and an oversize or
+failed read exits 2. The frame and its runtime byte payload go to
+separate processes. The compiler supports a 1,284-byte input limit.
+The number of opcode records and fixed output fragments bound memory use
 during translation. The command checks the final size before writing
 any bytes. It returns 0 on success, 1 on refused input, or 2 on stream
 I/O failure.
 
-The differential builds the hosted compiler through MCP, feeds real
-LSX and LSC bytes to stdin, then compiles its C11 output and compares
+The differential builds the hosted compiler through MCP and sends
+each direct frame profile to the same stdin entry. It derives the
+opcode groups from the pinned v24 validator row and verifies that
+each opcode admitted by each profile appears in a frame whose
+generated C11 was compiled and executed. It compares
 raw status, stdout and stderr with the existing Rust projector and
 checked arithmetic expectations. Full C11 output is identical at O0
-and O3. The comparison covers a reversed two-argument call, genuine
-`-1`, helper and caller overflow, and input refusal with empty output.
+and O3. LS1 exercises checked arithmetic without guard operations.
+LSX covers both outcomes of a guard, I32 and Bool copies,
+equality, and a closed slot that cannot be read later. The comparison
+also covers a reversed two-argument call, genuine `-1`, helper and
+caller overflow, and input refusal with empty output.
 The existing authored countdown frame exercises zero, one and multiple
 iterations and checked accumulation. Separate cases cover a Bool
 assignment observed after the backedge and an exit that skips an
 otherwise overflowing instruction. Invalid assignment, loop exit
 and backedge targets, and reads from a closed loop refuse before
 writing C11.
+
 The LSB and LSW paths use the same validator and typed renderer.
 `a` and `A` declare independent fixed arrays initialized to zero.
 `R` copies a byte to a U8 slot and `W` writes one byte after
@@ -321,8 +348,7 @@ checked narrowing, and widening. LSW adds `l` for array length and
 `d` for a checked cursor advance. Cursor advance allows the one-past
 position. A read or write at that position refuses before indexing.
 The C11 path computes the sum in I64 before checking capacity and
-narrowing. The LSC helper and caller retain their existing emission
-subset.
+narrowing. The same storage rules apply within each LSC module body.
 
 The storage comparison runs the existing 1,285-byte fill loop, separate
 read and write bounds cases, cursor and narrowing failures, and an
@@ -330,8 +356,17 @@ overwrite that leaves a previously loaded byte and a second array
 unchanged. Runtime bounds failures return status 1 from the generated
 program. Invalid capacities and operand types return status 1 from the
 compiler with empty stdout.
-This route covers a binary frame to a C11 executable. Package-directory
-admission, general opcode emission, and compiler self-build remain open.
+The borrowed-read differential projects the checked-in v24 opcode
+reader from its pinned SPG implementation and signature. It checks an
+empty span, binary bytes including NUL and high bytes, the exact maximum
+input size, and negative and large offsets. Additional LSR frames verify
+`INT32_MIN` and `INT32_MAX` as successful fallback values. The storage
+call test reverses the I32 arguments and reads the caller's array again
+after the callee has written to its own array.
+This route covers direct binary frames through to a C11 executable
+for the profiles above. The hosted fixture is built by the native
+Rust backend. Reading a package directory, authenticating its source
+closure, and rebuilding the compiler in C11 are separate milestones.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_c11_stdin_e2e.py \
