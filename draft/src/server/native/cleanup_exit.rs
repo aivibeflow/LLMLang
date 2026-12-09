@@ -7,6 +7,10 @@ use crate::{
     primitive_contracts, syscall_contracts, validation, Package, Result,
 };
 use llmlang_spg::structure::ResourceProfile;
+use quote::ToTokens;
+
+#[path = "cleanup_lowering.rs"]
+mod cleanup_lowering;
 use std::collections::{BTreeMap, BTreeSet};
 
 // The caller's content identity fixes this terminal match and both arms.
@@ -146,6 +150,38 @@ fn approved_release(
     }).and_then(|row| row["syscall_contract_hash"].as_str()).map(str::to_owned))
 }
 
+// Only the test harness invokes this pass over shared native lowering output.
+fn lower_checked_exit(
+    package: &Package,
+    bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>,
+    plan: &CleanupExit,
+) -> Result<Option<syn::Block>> {
+    let Some(fact) = bind_exit(
+        package, bindings, owners, &plan.caller, &plan.record, plan.target, Some(plan),
+    )? else { return Ok(None) };
+    let exports = BTreeMap::from([(
+        format!("{}.cleanup_witness", fact.owner_package), fact.caller.clone(),
+    )]);
+    let output = native::lower(&fact.owner_package, package, &exports, bindings, owners,
+        fact.target, None)?;
+    if output.calls.get(&fact.caller) != Some(&BTreeSet::from([fact.acquisition.clone()]))
+        || output.calls.get(&fact.disposal.callee_impl_hash)
+            != Some(&BTreeSet::from([fact.release.clone()]))
+    {
+        return Ok(None);
+    }
+    let source = package.tables["functions"][&fact.caller]["canonical_body"]
+        .as_str().expect("bound cleanup source");
+    let source = syn::parse_str(source).map_err(validation)?;
+    let Some(exit) = direct_acquisition_exit(&source, 0, &fact.record) else { return Ok(None) };
+    let emitted = syn::parse_file(&output.source).map_err(validation)?;
+    Ok(cleanup_lowering::witness(
+        &emitted, &native::source_symbol(&fact.caller), &native_record::symbol(&fact.record),
+        &native::source_symbol(&fact.disposal.callee_impl_hash), &exit,
+    ))
+}
+
 #[test]
 fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
     use crate::{tests::private_state_directory, Server};
@@ -207,8 +243,13 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
     assert!(fact.release_syscall_contract.starts_with("sha256:"));
     assert_eq!(bind(&bindings, Some(&fact)).unwrap().as_ref(), Some(&fact));
 
-    // Supply the candidate edge to the verifier. Shared lowering will need to
-    // corroborate the edge before this bounded result can be used there.
+    let lowered = lower_checked_exit(&package, &bindings, &owners, &fact).unwrap().unwrap();
+    let rust = lowered.to_token_stream().to_string();
+    assert!(rust.contains("let __llmlang_exit_result = - 37i32 ; :: core :: mem :: drop (file) ; return __llmlang_exit_result"));
+    assert!(rust.contains("Err (_) => return - 9i32"));
+    assert_eq!(rust.matches(":: core :: mem :: drop").count(), 1);
+
+    // The action is backed by the exact acquired type and its emitted Drop implementation.
     let action = Disposal {
         owner: &fact.owner_binding,
         call: &fact.disposal,
@@ -221,6 +262,13 @@ fn binds_exact_exit_and_refuses_changed_or_missing_release_pins() {
         .unwrap().unwrap().release_attempts, 1);
     assert_eq!(check_exit(Some(&fact), ExitArm::Failure, Some(&failure_key), &[])
         .unwrap().unwrap().release_attempts, 0);
+
+    let mut changed = fact.clone();
+    changed.disposal.callee_impl_hash = fact.caller.clone();
+    assert!(lower_checked_exit(&package, &bindings, &owners, &changed).unwrap().is_none());
+    changed = fact.clone();
+    changed.record = "0".repeat(64);
+    assert!(lower_checked_exit(&package, &bindings, &owners, &changed).unwrap().is_none());
 
     let mut stale = bind(&bindings, None).unwrap().unwrap();
     stale.disposal_provided_contract.push_str("-changed");
