@@ -2734,51 +2734,32 @@ mod __llmlang_local_tasks {
             request.request_when_returned()
         }
 
+        /// # Safety
+        /// The entry must be an exact checked movable provider. It must
+        /// transfer at its declared park and cooperatively return cancellation.
         #[cfg(test)]
-        #[test]
-        fn checked_stackful_park_routes_original_cancellation_across_queues() {
+        pub(crate) unsafe fn run_checked_movable_handoff_test(entry: fn() -> Option<i64>) {
             const TIMEOUT: Duration = Duration::from_secs(5);
             type Tid = std::thread::ThreadId;
 
             struct Cleanup {
                 completion: TaskCompletion,
                 reports: mpsc::Sender<Tid>,
+                fls_address: usize,
+                errno_address: usize,
             }
 
             impl Drop for Cleanup {
                 fn drop(&mut self) {
                     assert_eq!(self.completion.matches_current_task(), Some(true));
                     assert!(!task_completion_is_ready(&self.completion));
-                    assert_eq!(fiber_local_with_i64(|slot| *slot), Ok(73));
-                    assert_eq!(unsafe { *current_errno().unwrap() }, 41);
+                    assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)),
+                        Ok((self.fls_address, 73)));
+                    let errno = current_errno().unwrap();
+                    assert_eq!(errno.addr(), self.errno_address);
+                    assert_eq!(unsafe { *errno }, 41);
                     self.reports.send(std::thread::current().id()).unwrap();
                 }
-            }
-
-            // The recursive frames carry scalar data and an owned test sender.
-            // The fixture uses the same private native entry contract as the
-            // existing movable-fiber tests, including the checked host target.
-            #[inline(never)]
-            fn descend(
-                depth: i64, address: usize, errno_address: usize, arrived: mpsc::Sender<Tid>,
-            ) -> Option<i64> {
-                if depth != 0 {
-                    let result = descend(depth - 1, address, errno_address, arrived);
-                    return result.map(|value| value + std::hint::black_box(depth));
-                }
-                {
-                    let foreign = enter_foreign();
-                    assert!(!task_fiber_switch_worker());
-                    drop(foreign);
-                }
-                assert_eq!(fiber_local_with_i64(|_| task_fiber_switch_worker()), Ok(false));
-                assert!(task_fiber_switch_worker());
-                assert_eq!(current_errno().unwrap().addr(), errno_address);
-                assert_eq!(fiber_local_with_i64(|slot| (std::ptr::from_mut(slot).addr(), *slot)), Ok((address, 73)));
-                arrived.send(std::thread::current().id()).unwrap();
-                assert!(task_fiber_wait_cancel());
-                assert!(task_fiber_cancel_current());
-                None
             }
 
             struct DrainOnFailure<'a>(&'a Queue);
@@ -2801,10 +2782,8 @@ mod __llmlang_local_tasks {
             let entry_view = view.clone();
             let (poll_report, polls) = mpsc::channel::<(Tid, Waker)>();
             let (cleanup_report, cleanup) = mpsc::channel::<Tid>();
-            let (arrived_report, arrived) = mpsc::channel::<Tid>();
             let frame = Fiber::new(move || {
-                let _cleanup = Cleanup { completion: entry_view.clone(), reports: cleanup_report };
-                let address = fiber_local_with_i64(|slot| {
+                let fls_address = fiber_local_with_i64(|slot| {
                     *slot = 73;
                     std::ptr::from_mut(slot).addr()
                 }).unwrap();
@@ -2813,9 +2792,12 @@ mod __llmlang_local_tasks {
                     unsafe { *slot = 41; }
                     slot.addr()
                 };
+                let _cleanup = Cleanup {
+                    completion: entry_view, reports: cleanup_report, fls_address, errno_address,
+                };
                 let old_wake = unsafe { (*ACTIVE_FIBER.get()).waker.as_ref().unwrap().clone() };
                 poll_report.send((std::thread::current().id(), old_wake)).unwrap();
-                descend(4, address, errno_address, arrived_report)
+                entry()
             }).expect("source stack target");
             let source_store = Mutex::new(vec![Some(MovableTask::new(MovableFiber(frame)))]);
 
@@ -2859,7 +2841,7 @@ mod __llmlang_local_tasks {
                         Some(&PrivateStackfulHandoff { destination: &destination, store: &destination_store }));
                 }
                 let (source, old_wake) = polls.recv_timeout(TIMEOUT).unwrap();
-                let dest = arrived.recv_timeout(TIMEOUT).unwrap();
+                let dest = worker.thread().id();
                 assert_ne!(source, dest);
                 old_wake.wake_by_ref();
                 old_wake.wake_by_ref();
@@ -2868,7 +2850,9 @@ mod __llmlang_local_tasks {
                 assert!(!task_completion_is_ready(&view));
                 let deadline = Instant::now() + TIMEOUT;
                 loop {
-                    if destination.state.lock().unwrap().slots[0].execution == Execution::Waiting {
+                    if destination.state.lock().unwrap().slots.first()
+                        .is_some_and(|slot| slot.execution == Execution::Waiting)
+                    {
                         break;
                     }
                     assert!(Instant::now() < deadline, "destination did not park for cancellation");
@@ -2884,6 +2868,32 @@ mod __llmlang_local_tasks {
                 assert!(matches!(cleanup.try_recv(), Err(mpsc::TryRecvError::Disconnected)));
                 assert!(home.next().is_none());
             });
+        }
+
+        #[cfg(test)]
+        #[test]
+        fn checked_stackful_park_routes_original_cancellation_across_queues() {
+            #[inline(never)]
+            fn descend(depth: i64) -> Option<i64> {
+                if depth != 0 {
+                    let result = descend(depth - 1);
+                    return result.map(|value| value + std::hint::black_box(depth));
+                }
+                {
+                    let foreign = enter_foreign();
+                    assert!(!task_fiber_switch_worker());
+                    drop(foreign);
+                }
+                assert_eq!(fiber_local_with_i64(|_| task_fiber_switch_worker()), Ok(false));
+                assert!(task_fiber_switch_worker());
+                assert!(task_fiber_wait_cancel());
+                assert!(task_fiber_cancel_current());
+                None
+            }
+
+            // The fixture uses the existing private native entry contract.
+            // Its only state across the park is the scalar recursion depth.
+            unsafe { run_checked_movable_handoff_test(|| descend(4)) }
         }
 
         #[test]
@@ -4847,6 +4857,10 @@ mod __llmlang_local_tasks {
             assert_eq!(result, Some(TaskPairOutcomeI64 { first: None, second: Some(43) }));
         }
     }
+
+    #[cfg(all(test, llmlang_stackful))]
+    #[allow(unused_imports)]
+    pub(crate) use pinned_fiber::run_checked_movable_handoff_test;
 
     #[cfg(llmlang_stackful)]
     #[allow(unused_imports)]

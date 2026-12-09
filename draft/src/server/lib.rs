@@ -1046,6 +1046,9 @@ impl Server {
         target: native::Target<'_>,
         request: native::movable_handoff::Request<'_>,
     ) -> Result<native::CheckedMovableLaunch> {
+        if target != native::LINUX_X86_64 {
+            return Err(validation("private movable handoff requires Linux x86-64"));
+        }
         let program = self.state.snapshots.get(&request.expected.snapshot)
             .ok_or_else(|| validation("private movable handoff snapshot is not published or imported"))?;
         let snapshot = snapshot_id(program)?;
@@ -1060,7 +1063,7 @@ impl Server {
         let launcher = exports.get(request.launcher_export)
             .ok_or_else(|| validation("private movable handoff launcher export is absent"))?;
         let bindings = self.native_catalogs(program)?;
-        native::bind_checked_movable_launch(&package, &output, &bindings, launcher, snapshot, target, request)
+        native::bind_checked_movable_launch(&package, output, &bindings, launcher, snapshot, target, request)
     }
 
     fn native_output_for(
@@ -3304,8 +3307,9 @@ mod tests {
         native::execute_experimental_pair(pair);
     }
 
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     #[test]
-    fn private_movable_launch_binds_imported_provider_and_rejects_stale_contract() {
+    fn private_movable_launch_runs_imported_provider_across_two_executors() {
         use native::movable_handoff::{Pins, ProviderPin, Request};
 
         fn publish(server: &mut Server, name: &str, dependency: Option<&Value>,
@@ -3399,17 +3403,20 @@ mod tests {
             primitive: pin(&builtin_pins, "task_run_cancellable_movable_fiber_pair_i64"),
             entry: pin(&app_pins, "entry"),
         };
-        let bind = |expected: &Pins| fresh.bind_private_movable_handoff(native::LINUX_X86_64, Request {
+        let bind = |target, expected: &Pins| fresh.bind_private_movable_handoff(target, Request {
             launcher_export: "movable_check.launch", entry_source: "movable_check::entry", expected,
         });
-        let checked = bind(&expected).unwrap();
+        let error = bind(native::MACOS_AARCH64, &expected).err().expect("foreign target must refuse");
+        assert!(error.message.contains("Linux x86-64"), "{error}");
+        let checked = bind(native::LINUX_X86_64, &expected).unwrap();
         assert_eq!(checked.pins(), &expected);
         let (launcher, entry) = checked.symbols();
         assert_eq!(*launcher, native::source_symbol(&expected.launcher.implementation));
         assert_eq!(*entry, native::source_symbol(&expected.entry.implementation));
         expected.entry.required_contract = "f".repeat(64);
-        let error = bind(&expected).err().expect("stale entry contract must refuse");
+        let error = bind(native::LINUX_X86_64, &expected).err().expect("stale entry contract must refuse");
         assert!(error.message.contains("entry pin mismatch"), "{error}");
+        checked.run_linked_two_executor_test();
     }
 
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
