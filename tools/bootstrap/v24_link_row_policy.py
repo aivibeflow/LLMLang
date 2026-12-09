@@ -1,7 +1,6 @@
 """Link the published authored selected-row provider into the measured v24 package command."""
 
 import argparse
-import ast
 import json
 from pathlib import Path
 import subprocess
@@ -9,21 +8,22 @@ import sys
 
 from bootstrap import v24_entry_rewrite as entry, v24_link_closure as closure, v24_own_package as prior
 from bootstrap import v24_package_dispatch as dispatch, v24_provider_package as package, v24_two_stage as stage
+from bootstrap import v24_support_source as support_source
 from bootstrap.native_source_seam import IsolatedTransport
 from bootstrap_conformance import BootstrapError, Run, TARGET, digest, executable, native_artifact, require
 
 
 FRONTEND_REV = "64c6c91cea391ee4a5ca3fa612b704c5e0311213"
 GATE_RUST = "df636b6c6f73df611b4ed10f0ba6e00064c4e5495269a91943955f20997a5bc3"
+BASELINE_HASHES = "bc73ca60c4eb1ed03dad6d7702bf106014270741a0eed922da7658d116e9fd6e"
+REWRITER_RUST = "dfeb31d3c06ec53a7bb17f4077f4928ce874e23100d1f465f77513c104855f02"
+REWRITER_FRAME = "f3fe209f3e79c20edfa22745e08af301403fda5a04f33933457d981eece3661b"
 BASELINE_RECEIPT = "3e8f5437ef6cc64a3e2b9ed4094521f2aa5ad840b6029c8a945edcf0add3aded"
 SUPPORT_OPERATION = "project-v24-support"
 SUPPORT_SIGNATURES = {
-    "scanner": ("lower_authenticated_source", entry.REWRITER_SIGNATURE,
-                "fn lower_authenticated_source(input: &[u8], links: &[u8]) -> Vec<u8> "),
-    "full-lexer": ("v24_lower_full", entry.REWRITER_SIGNATURE,
-                   "fn v24_lower_full(input: &[u8], links: &[u8]) -> Vec<u8> "),
-    "package-launcher": ("llmlang_package_entry", "(args: LaunchArgs) -> ExitStatus",
-                         "fn llmlang_package_entry(args: LaunchArgs) -> ExitStatus "),
+    "scanner": ("lower_authenticated_source", entry.REWRITER_SIGNATURE),
+    "full-lexer": ("v24_lower_full", entry.REWRITER_SIGNATURE),
+    "package-launcher": ("llmlang_package_entry", "(args: LaunchArgs) -> ExitStatus"),
 }
 POLICY_REV = "e8ce710bd2a871442eaec8d2fbeb13df38b8bcad"
 POLICY_RUST = "776e0d74c7aff7df08aa94e58155c6b3e0bfe1f7aeb6114740f32a39e83a573f"
@@ -92,112 +92,6 @@ def blob(run, args, rev, path, label):
     data = run.command(label, "/usr/bin/git", "-C", args.checkout, "show", f"{rev}:{path}")
     require(not data.stderr and data.stdout, f"{label}: missing published source")
     return data.stdout
-
-
-def load_authored_lowering(run, args, rows):
-    source = blob(run, args, LOWER_REV, "tools/bootstrap/v24_full_lowerer_rewrite.py", "published-lowering-source")
-    constants = {}
-    for node in ast.parse(source.decode()).body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            if node.targets[0].id in ("LOWER", "STD_VEC", "STD_EXTEND"):
-                constants[node.targets[0].id] = ast.literal_eval(node.value)
-    signature = prior.split_fields(rows[prior.FULL_LOWERER]["frame"])[-1].decode("ascii")
-    lower = constants["LOWER"].replace("@SIGNATURE@", json.dumps(signature))
-    lower = lower.replace("@VEC@", constants["STD_VEC"]).replace("@EXTEND@", constants["STD_EXTEND"])
-    # Adapt the published standalone emitter's status returns to its linked
-    # byte-vector interface. Its lexer, operand rules and output stay authored.
-    lower = lower.replace("return 1;", 'return stdlib::to_vec(b"");')
-    lowering = run.root / "authored-lower.body"
-    lowering.write_text(
-        "{\n    let used = slice::len(input);\n"
-        "    if slice::len(links) != 192 { return stdlib::to_vec(b\"\"); }\n"
-        "    let args = [&b\"\"[..], &b\"\"[..], &b\"\"[..], &links[..64], &links[64..128], &links[128..192]];\n"
-        + lower + "\n    output\n}\n", encoding="ascii",
-    )
-    return lowering
-
-
-def launcher_body(own, rows):
-    old = dispatch.authored_dispatch(own).decode("ascii")
-    old = closure.replace_once(old, 'b"project-v24-module" => 12,',
-                               'b"project-v24-module" => 12,\n'
-                               '        9 if &args[0][..] == b"project-v24-support" => 13,')
-    old = closure.replace_once(old, "if mode == 12 && (", "if (mode == 12 || mode == 13) && (")
-    old = closure.replace_once(old, "match mode { 12 => 125129,", "match mode { 12 | 13 => 125129,")
-    marker = "    if mode == 12 {\n"
-    support_route = """    if mode == 13 {
-        let digest = v24_digest(bytes);
-        let mut selector = &b""[..];
-        let mut index: Usize = 0;
-        while index < V24_SUPPORT_ROWS.len() {
-            let row = V24_SUPPORT_ROWS[index];
-            if &args[3][..] == row.0 && &args[4][..] == row.1 && &digest[..] == row.2
-                && &args[5][..] == row.3 {
-                selector = row.4;
-                break;
-            }
-            index += 1;
-        }
-        if slice::len(selector) == 0 { return 1; }
-        lower_authenticated_source(bytes, selector)
-    } else """
-    prefix = f'''    if mode == 12 && (&args[3][..] == b"{prior.ENTRY}" || &args[3][..] == b"{prior.FULL_LOWERER}") {{
-        let admitted = v24_policy_bytes(&args, bytes);
-        if slice::len(&admitted[..]) == 0 {{ return 1; }}
-        if &args[3][..] == b"{prior.FULL_LOWERER}" {{
-            let mut pins = stdlib::to_vec(&args[3][..]);
-            stdlib::extend_from_slice(pins, &args[4][..]);
-            stdlib::extend_from_slice(pins, &args[5][..]);
-            v24_lower_full(&admitted[..], &pins[..])
-        }} else {{
-            let start = field_end(&admitted[..], 0);
-            let end = field_end(&admitted[..], start);
-            if end > slice::len(&admitted[..]) || end < start + 4 {{ return 1; }}
-            lower_authenticated_source(&admitted[start + 4..end], b"(args: LaunchArgs) -> ExitStatus")
-        }}
-    }} else '''
-    return closure.replace_once(old, marker, support_route + prefix.lstrip() + manifest_route(rows)
-                                + marker.lstrip()).encode("ascii")
-
-
-def manifest_route(rows):
-    """Pin the exact verified frame envelope for the non-provider routes."""
-    arms = []
-    for impl, row in rows.items():
-        if impl in (prior.ENTRY, prior.FULL_LOWERER, entry.FIELD_END):
-            continue
-        digest_bytes = "".join("\\x" + row["frame_sha256"][i:i + 2] for i in range(0, 64, 2))
-        arms.append(f'            b"{impl}" => &args[4][..] == b"{row["pins"][1]}"'
-                    f' && &args[5][..] == b"{row["pins"][2]}" && &digest[..] == b"{digest_bytes}",')
-    signature_only = " || ".join(f'&args[3][..] == b"{impl}"' for impl in SIGNATURE_ONLY)
-    return f'''if mode == 12 && &args[3][..] != b"{entry.FIELD_END}" {{
-        let digest = v24_digest(bytes);
-        let selected = match &args[3][..] {{
-{chr(10).join(arms)}
-            _ => false,
-        }};
-        if !selected {{ return 1; }}
-        let mut offset: Usize = 0;
-        let mut field: Usize = 0;
-        let mut body = &b""[..];
-        let mut signature = &b""[..];
-        while field < 8 {{
-            let end = field_end(bytes, offset);
-            if end > used || end < offset + 4 {{ return 1; }}
-            if field == 1 {{ body = &bytes[offset + 4..end]; }}
-            if field == 7 {{ signature = &bytes[offset + 4..end]; }}
-            offset = end;
-            field += 1;
-        }}
-        if offset != used {{ return 1; }}
-        let mut selector = stdlib::to_vec(b"");
-        if !({signature_only}) {{
-            stdlib::extend_from_slice(selector, &args[3][..]);
-            stdlib::extend_from_slice(selector, b" ");
-        }}
-        stdlib::extend_from_slice(selector, signature);
-        lower_authenticated_source(body, &selector[..])
-    }} else '''
 
 
 def verified_frontends(run, args):
@@ -278,34 +172,18 @@ def export_same_rows(args, transport, reference):
             for impl in reference}
 
 
-def scanner_body(run, args, rows, oracle, exporter):
+def index_rows(run, args, rows, exporter):
     functions, signatures = entry.inventory(args.bundle)
-    base = stage.export_row(exporter, exporter.reader, args.bundle,
-                            functions, signatures, stage.REWRITER, {stage.REWRITER: {
-                                "frame_sha256": "f3fe209f3e79c20edfa22745e08af301403fda5a04f33933457d981eece3661b",
-                                "frame_bytes": 3323,
-                            }})
+    base = stage.export_row(exporter, exporter.reader, args.bundle, functions, signatures, stage.REWRITER,
+                            {stage.REWRITER: {"frame_sha256": REWRITER_FRAME, "frame_bytes": 3323}})
     indexed = {}
     for impl, row in rows.items():
         parts = prior.split_fields(row["frame"])
         body = run.root / f"{impl[:8]}.body"
         body.write_bytes(parts[1])
         signature = parts[-1].decode()
-        indexed[impl] = {"body": body, "signature": signature, "selector": impl + " " + signature,
-                         "role": "capacity" if signature.startswith("(length: I32") else "offset"}
-    authored = entry.extend_rewriter(prior.split_fields(base["frame"])[1], indexed, functions, args.bundle)
-    skip = (prior.ENTRY, prior.FULL_CHECKER, prior.LEGACY_LOWERER, prior.FULL_LOWERER)
-    extended = closure.scanner_text(authored.decode("ascii"), oracle,
-                                   {impl: row for impl, row in indexed.items() if impl not in skip}, functions)
-    marker = "    let header = if links == "
-    tagged = []
-    for role, (_, signature, header) in SUPPORT_SIGNATURES.items():
-        tagged.append(f'links == b{json.dumps(role + " " + signature)} {{\n'
-                      f'        &b{json.dumps(header)}[..]\n    }} else if ')
-    extended = closure.replace_once(extended, marker, "    let header = if " + "".join(tagged) + "links == ")
-    path = run.root / "authored-scanner.body"
-    path.write_text(extended, encoding="ascii")
-    return path, indexed, base
+        indexed[impl] = {"body": body, "signature": signature, "selector": impl + " " + signature}
+    return indexed, base
 
 
 def emit_source(transport, compiler, label, source, selector, symbol):
@@ -314,21 +192,28 @@ def emit_source(transport, compiler, label, source, selector, symbol):
     return result
 
 
-def support_manifest(scanner, lowering, launcher, rows, rewriter):
+def support_manifest(run, sources, rows, rewriter):
     inputs = {
-        "scanner": (scanner, {"source": prior.SOURCE, "implementation": stage.REWRITER,
-                              "frame_sha256": rewriter["frame_sha256"],
-                              "abi_headers_oracle_sha256": prior.BASE_RUST}),
-        "full-lexer": (lowering, {"lexer_source": LOWER_REV, "implementation": prior.FULL_LOWERER,
-                                 "frame_sha256": rows[prior.FULL_LOWERER]["frame_sha256"]}),
-        "package-launcher": (launcher, {"source": prior.SOURCE, "implementation": prior.ENTRY,
-                                        "frame_sha256": rows[prior.ENTRY]["frame_sha256"],
-                                        "ordered_package_frames_sha256": FRAME_SET_SHA256}),
+        "scanner": {
+            "source": prior.SOURCE, "implementation": stage.REWRITER,
+            "frame_sha256": rewriter["frame_sha256"], "abi_headers_oracle_sha256": prior.BASE_RUST,
+        },
+        "full-lexer": {
+            "lexer_source": LOWER_REV, "implementation": prior.FULL_LOWERER,
+            "frame_sha256": rows[prior.FULL_LOWERER]["frame_sha256"],
+        },
+        "package-launcher": {
+            "source": prior.SOURCE, "implementation": prior.ENTRY,
+            "frame_sha256": rows[prior.ENTRY]["frame_sha256"], "ordered_package_frames_sha256": FRAME_SET_SHA256,
+        },
     }
-    return {role: {"path": path, "sha256": digest(path), "identity": identity,
-                   "symbol": SUPPORT_SIGNATURES[role][0], "signature": SUPPORT_SIGNATURES[role][1],
-                   "selector": role + " " + SUPPORT_SIGNATURES[role][1]}
-            for role, (path, identity) in inputs.items()}
+    result = {}
+    for role, (symbol, signature) in SUPPORT_SIGNATURES.items():
+        path = run.root / f"support-{role}.body"
+        path.write_bytes(sources[role])
+        result[role] = {"path": path, "sha256": support_source.PINS[role], "identity": inputs[role],
+                        "symbol": symbol, "signature": signature, "selector": f"{role} {signature}"}
+    return result
 
 
 def support_descriptor(inputs):
@@ -381,11 +266,47 @@ def link(run, args, level, name, rust, *, crypto=False, omit=False):
     return binary, executed
 
 
+def fresh_rewriter(run, args, level, frontend):
+    # The native frontend and the initial support build must consume the
+    # same enclosing run's authored output. Re-link only the verified span.
+    live_path = args.fresh_live.resolve(strict=True)
+    require(args.frontend.resolve() == live_path.parent / "v24-frontend",
+            "fresh frontend is outside the enclosing live run")
+    stage.pins_match(live_path, frontend["live_receipt_sha256"], "enclosing live run")
+    live = json.loads(live_path.read_bytes())
+    capture_dir = live_path.parent / "live-captures"
+    capture = capture_dir / f"producer-{level}-2.rs"
+    require(not capture_dir.is_symlink() and not capture.is_symlink(),
+            "fresh measured output must be local to its live run")
+    first, second = live["levels"][level]["passes"]
+    require(first["generation"] == 1 and second["generation"] == 2, "wrong enclosing generations")
+    produced = first["producer"]["outputs"]["checker-rewriter"]
+    linked = second["producer"]["compiler_owned_inputs"]["lower_authenticated_source"]
+    require(produced == {"rust_sha256": REWRITER_RUST,
+                         "producer_elf_sha256": first["producer"]["executed_elf_sha256"]}
+            and linked == {**produced, "origin": "producer_pass_1"},
+            "the enclosing producer did not regenerate the warmup rewriter")
+    pin = second["producer"]["assembled_rust_sha256"]
+    require(live["hello_capture"][capture.name] == pin, "inconsistent enclosing producer Rust")
+    raw = capture.read_bytes()
+    require(entry.checksum(raw) == pin, "enclosing produced Rust does not match the receipt")
+    span = prior.exact_component(raw, b"fn lower_authenticated_source(", REWRITER_RUST)
+    rewriter, _ = link(run, args, level, "initial-rewriter", prior.REWRITER_WRAPPER + span + b"\n")
+    return rewriter, {"kind": "enclosing-run-authored-preparation",
+                      "live_receipt_sha256": frontend["live_receipt_sha256"], "produced_module": linked}
+
+
 def verify(args):
+    sources = support_source.load(args.checkout)
     run = Run(args.output.resolve(), args.output.resolve())
-    stage.pins_match(args.baseline, BASELINE_RECEIPT, "prior complete package proof")
-    baseline = json.loads(args.baseline.read_bytes())
-    expected_package_rust = baseline["levels"]["O0"]["passes"][0]["emitted"]
+    hashes = args.checkout / support_source.SOURCE_PATH / "package-rust-pins.json"
+    stage.pins_match(hashes, BASELINE_HASHES, "prior package Rust comparison hashes")
+    expected_package_rust = json.loads(hashes.read_bytes())
+    if args.baseline:
+        stage.pins_match(args.baseline, BASELINE_RECEIPT, "prior complete package proof")
+        baseline = json.loads(args.baseline.read_bytes())
+        require(expected_package_rust == baseline["levels"]["O0"]["passes"][0]["emitted"],
+                "package comparison hash table differs from the prior proof")
     require(len(expected_package_rust) == 32, "incomplete package baseline")
     frontends, frontend_proof = verified_frontends(run, args)
     initial_exporter = frontends["O0", 1][0]
@@ -399,17 +320,24 @@ def verify(args):
     stage.pins_match(HOST_CRYPTO, CRYPTO_PIN, "host SHA-256 archive")
     for dependency, pin in COMPRESSION_PINS.items():
         stage.pins_match(HOST_CRYPTO.with_name(f"lib{dependency}.a"), pin, "host crypto dependency")
-    stage.pins_match(args.oracle, prior.BASE_RUST, "bound Stage 0 ABI oracle")
-    policy_receipt = args.policy / "v24-row-policy.json"
-    stage.pins_match(policy_receipt, args.policy_sha256, "published policy proof")
-    proof = json.loads(policy_receipt.read_bytes())
-    oracle = args.oracle.read_bytes()
-    lowering = load_authored_lowering(run, args, rows)
-    scanner_ll, indexed, rewriter_row = scanner_body(run, args, rows, oracle, initial_exporter)
+    if args.fresh_live:
+        args.stage0 = executable(args.stage0)
+        z3 = executable(args.z3)
+        stage.pins_match(args.stage0, prior.PINS["stage0"], "bound Stage 0 producer")
+        stage.pins_match(z3, prior.PINS["z3"], "Stage 0 solver")
+        run.environment.update(RUSTC=str(args.rustc), Z3=str(z3))
+        oracle_path = prior.stage0_entry(run, args, args.bundle)
+        proof = None
+    else:
+        oracle_path = args.oracle
+        stage.pins_match(oracle_path, prior.BASE_RUST, "bound Stage 0 ABI oracle")
+        policy_receipt = args.policy / "v24-row-policy.json"
+        stage.pins_match(policy_receipt, args.policy_sha256, "published policy proof")
+        proof = json.loads(policy_receipt.read_bytes())
+    oracle = oracle_path.read_bytes()
+    indexed, rewriter_row = index_rows(run, args, rows, initial_exporter)
     preparation_exports = initial_exporter.commands.copy()
-    launcher = run.root / "package-entry.body"
-    launcher.write_bytes(launcher_body(prior.split_fields(rows[prior.ENTRY]["frame"])[1], rows))
-    support_inputs = support_manifest(scanner_ll, lowering, launcher, rows, rewriter_row)
+    support_inputs = support_manifest(run, sources, rows, rewriter_row)
     support_data = support_descriptor(support_inputs)
     spans = [closure.named_span(oracle, row["symbol"]) for row in rows.values()]
     main_span = closure.named_span(oracle, "main")
@@ -437,11 +365,18 @@ def verify(args):
     require(len(fixtures) == 27, "unexpected runtime fixture count")
     argv_for = lambda row: stage.projection(row, stage.PACKAGE_OPERATION)
     for level in stage.OPT_LEVELS:
-        rewriter = executable(args.policy / f"rewriter-{level}")
-        stage.pins_match(rewriter, proof["levels"][level]["rewriter_elf_sha256"], "captured authored rewriter")
+        if args.fresh_live:
+            rewriter, warmup = fresh_rewriter(run, args, level, frontend_proof)
+        else:
+            rewriter = executable(args.policy / f"rewriter-{level}")
+            stage.pins_match(rewriter, proof["levels"][level]["rewriter_elf_sha256"], "captured authored rewriter")
+            warmup = {"kind": "archived-authored-preparation"}
         prep = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, rewriter)
-        scanner = emit_source(prep, rewriter, "regenerate-scanner", scanner_ll, entry.REWRITER_SIGNATURE,
-                              "lower_authenticated_source")
+        scanner = emit_source(prep, rewriter, "regenerate-scanner", support_inputs["scanner"]["path"],
+                              entry.REWRITER_SIGNATURE, "lower_authenticated_source")
+        warmup["rewriter_elf_sha256"] = digest(rewriter)
+        if args.fresh_live:
+            rewriter.unlink()
         emitter, _ = link(run, args, level, "scanner", prior.REWRITER_WRAPPER + scanner)
         tools = IsolatedTransport(args.bwrap, frontends[level, 1][0].reader, emitter)
         support = {"scanner": scanner}
@@ -478,8 +413,10 @@ fn main() {
         require(entry.checksum(modules[prior.FULL_LOWERER]) == stage.NATIVE_RUST_SHA256,
                 "live full-lowerer Rust differs from published result")
         prepared_support = support.copy()
-        support_origin = {"kind": "archived-authored-preparation", "rewriter_elf_sha256": digest(rewriter),
-                          "scanner_preparation_elf_sha256": digest(emitter)}
+        support_origin = {**warmup, "scanner_preparation_elf_sha256": digest(emitter)}
+        if args.fresh_live:
+            emitter.unlink()
+            lower_elf.unlink()
         active = join_compiler(host, rows, modules, support)
         _, omission = link(run, args, level, "omit-policy", active, crypto=True, omit=True)
         require(b"E0433" in omission.stderr and b"v24_row_policy" in omission.stderr, "policy omission did not fail closed")
@@ -565,7 +502,8 @@ fn main() {
     receipt = run.root / "v24-complete-package.json"
     receipt.write_text(json.dumps({
         "scope": "adr016-v24-complete-package-with-measured-support",
-        "baseline_receipt_sha256": BASELINE_RECEIPT,
+        "baseline_receipt_sha256": BASELINE_RECEIPT if args.baseline else None,
+        "package_rust_comparison_sha256": BASELINE_HASHES,
         "support_sources": {role: {key: value for key, value in module.items() if key != "path"}
                             for role, module in support_inputs.items()},
         "support_descriptor_sha256": entry.checksum(support_data),
@@ -586,13 +524,21 @@ fn main() {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("checkout", "bundle", "frontend", "policy", "oracle", "output", "rustc", "linker", "baseline"):
+    for name in ("checkout", "bundle", "frontend", "output", "rustc", "linker"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    for name in ("policy", "oracle", "baseline", "fresh-live", "stage0", "z3"):
+        parser.add_argument(f"--{name}", type=Path)
     parser.add_argument("--bwrap", type=Path, default=Path("/usr/bin/bwrap"))
-    parser.add_argument("--policy-sha256", required=True)
+    parser.add_argument("--policy-sha256")
     parser.add_argument("--frontend-sha256", required=True)
+    args = parser.parse_args()
+    if args.fresh_live:
+        if not all((args.stage0, args.z3)) or any((args.oracle, args.policy, args.policy_sha256)):
+            parser.error("--fresh-live requires --stage0 and --z3 and forbids --oracle, --policy and --policy-sha256")
+    elif args.stage0 or args.z3 or not all((args.oracle, args.policy, args.policy_sha256)):
+        parser.error("provide --fresh-live, --stage0 and --z3, or --oracle, --policy and --policy-sha256")
     try:
-        print(verify(parser.parse_args()))
+        print(verify(args))
     except (BootstrapError, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(error, file=sys.stderr)
         return 1
