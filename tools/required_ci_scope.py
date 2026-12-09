@@ -10,6 +10,7 @@ from pathlib import Path
 PLANS_AND_ARCHITECTURE = frozenset({
     b"draft/ARCHITECTURE-DECISIONS.md",
     b"draft/RFC.md",
+    b"plan-bootstrap.md",
     b"plan-classes.md",
     b"plan-libc.md",
     b"plan-stdlib-io.md",
