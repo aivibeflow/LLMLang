@@ -26,7 +26,7 @@ A conforming software implementation may advertise the same flag as a native imp
 
 ### Capability classification
 
-**Proposed unflagged core.** Require the same typed meaning on every admitted runtime: Boolean and unit values; edition-defined scalar integers through 32 bits and their declared arithmetic/error rules; local values and bindings; ordinary control flow and direct typed calls; target-independent aggregates (ordinary records and fixed-size arrays without native layout commitments); static name/type checking, ownership and borrow rules; and standard contract attachment and verification policy. Statically specialized generics do not by themselves require a runtime feature: count the actual types and operations of the specialization. A core guarantee concerns the selected source semantics, not whether a particular optimization or proof backend is available. These are proposed core requirements, not evidence that every target already implements them.
+**Proposed unflagged core.** Require the same typed meaning on every admitted runtime: Boolean and unit values; edition-defined scalar integers through 32 bits and their declared arithmetic/error rules; local values and bindings; ordinary control flow and direct typed calls; target-independent aggregates (ordinary records and fixed-size arrays without native layout commitments); static name/type checking, ownership and borrow rules; and standard contract attachment and verification policy. Statically specialized generics do not by themselves require a runtime feature: count the actual types and operations of the specialization. A core guarantee concerns the selected source semantics, not whether a particular optimization or proof backend is available. These are proposed core requirements, not evidence that every target already implements them. Closed nominal enums, payload checks and exhaustive matching are part of the unflagged core. Explicit field byte order is an unflagged typed-layout rule: a backend may implement it with byte operations. Validate any exact C ABI or MMIO access separately. The source memory model, including its race and publication rules, is not a switch. Check whether a target supplies any required shared storage through the selected execution/provider binding; flag only the specific atomic language operations the program uses.
 
 **Optional language semantics.** These names describe what the compiler must preserve even if the implementation is entirely in software. A family that varies independently by type, operation or width uses exact registered names rather than a blanket family flag.
 
@@ -35,13 +35,10 @@ A conforming software implementation may advertise the same flag as a native imp
 | `lang.indirect_call` | Invocation through a typed callable value when it can select its callee at runtime; a direct call does not use this flag |
 | `lang.recursion` | Reachable self or mutual recursion, including when implemented with a trampoline |
 | `lang.task_stackless` | Language-defined `async`/`await` and frame suspension/resumption with the specified lifetime and cleanup rules |
-| `lang.fiber_stackful` | The stackful suspension contract, including ordinary `suspends` calls and required lifetime guarantees |
+| `lang.task_stackful` | The stackful suspension contract, including ordinary `suspends` calls and required lifetime guarantees |
 | `lang.cleanup` | Compiler-generated automatic cleanup of owned objects, including required order and exits |
-| `lang.enum.closed` | Closed nominal enum values, payloads and exhaustive matching |
 | `lang.utf8.constant` | Named immutable `Utf8` constants and their read-only value/view semantics |
 | `lang.static.package` | Package-private static storage with edition-defined initialization and identity |
-| `lang.layout.field_byte_order` | Explicit per-field byte order and its layout/access semantics |
-| `lang.memory.shared` | Source-defined sharing, publication and data-race guarantees for concurrent access |
 | `lang.num.i64` | Signed 64-bit integer representation and required exact arithmetic under the edition |
 | `lang.num.u64` | Unsigned 64-bit integer representation and required exact arithmetic under the edition |
 | `lang.num.f8e4m3fn` | The edition's E4M3FN representation, arithmetic and conversions |
@@ -60,19 +57,29 @@ A conforming software implementation may advertise the same flag as a native imp
 | `lang.block.read.i32x4` | Typed read-block borrow with the declared scalar extent and lane order |
 | `lang.block.write.i32x4` | Typed write-block borrow with the declared scalar extent and aliasing guarantees |
 
-### Atomic flag families
+### Atomic flags
 
-ADR-052 defines `Atomic<T>`, ordering and atomic operations as language semantics. The following finite name families describe the proposed registry expansion. The adopting edition records the exact admitted suffixes and operations; these templates are notation only and must not be stored or used literally in a contract. Use width suffixes `8`, `16`, `32`, `64` and `bool` where the edition defines the operation. For fetch, name the exact declared operation, for example `lang.atomic.fetch.add.32`. Reject undeclared Boolean arithmetic or unsupported width/operation combinations. A validated software implementation may advertise the same flag, but it does not imply lock-free execution, ISR safety, stronger ordering or support for device memory.
+ADR-052 defines atomic operations and memory ordering as language semantics. Register the concrete names below; `lang.atomic.*` is prose shorthand, never a flag or an allowlist wildcard. Flag the actual operation and width. A program that creates an `Atomic<U32>` and stores to it uses `lang.atomic.value.32` and `lang.atomic.store.32`; that does not admit a load, a CAS, or a 64-bit store. An adopting edition advertises a name on a profile only after checking the exact operations, signedness and applicable memory orders it promises. A flag never makes an operation legal for a type not admitted by the edition. For signed/unsigned min and max the operation names remain distinct; no Boolean fetch/RMW arithmetic is claimed by this registry.
 
-| Flag or flag family | Direct language guarantee |
+| Exact textual flags | Direct language guarantee |
 | --- | --- |
-| `lang.atomic.value.<width>` | Creation and representation of an edition-defined atomic value |
-| `lang.atomic.load.<width>` | Atomic load under the edition's memory model |
-| `lang.atomic.store.<width>` | Atomic store under the edition's memory model |
-| `lang.atomic.cas.<width>` | Declared weak/strong compare-exchange semantics and legal orders |
-| `lang.atomic.exchange.<width>` | Atomic exchange |
-| `lang.atomic.fetch.<operation>.<width>` | An independently admitted arithmetic or bitwise read-modify-write operation |
-| `lang.atomic.fence` | Fence semantics independent of any specific register instruction |
+| `lang.atomic.value.8`, `lang.atomic.value.16`, `lang.atomic.value.32`, `lang.atomic.value.64`, `lang.atomic.value.bool` | Construct or use the declared atomic value representation |
+| `lang.atomic.load.8`, `lang.atomic.load.16`, `lang.atomic.load.32`, `lang.atomic.load.64`, `lang.atomic.load.bool` | Atomic load |
+| `lang.atomic.store.8`, `lang.atomic.store.16`, `lang.atomic.store.32`, `lang.atomic.store.64`, `lang.atomic.store.bool` | Atomic store |
+| `lang.atomic.cas.8`, `lang.atomic.cas.16`, `lang.atomic.cas.32`, `lang.atomic.cas.64`, `lang.atomic.cas.bool` | Weak/strong compare-exchange with legal ordering pairs |
+| `lang.atomic.exchange.8`, `lang.atomic.exchange.16`, `lang.atomic.exchange.32`, `lang.atomic.exchange.64`, `lang.atomic.exchange.bool` | Atomic exchange |
+| `lang.atomic.fetch.add.8`, `lang.atomic.fetch.add.16`, `lang.atomic.fetch.add.32`, `lang.atomic.fetch.add.64` | Atomic integer read-modify-write: add |
+| `lang.atomic.fetch.sub.8`, `lang.atomic.fetch.sub.16`, `lang.atomic.fetch.sub.32`, `lang.atomic.fetch.sub.64` | Atomic integer read-modify-write: sub |
+| `lang.atomic.fetch.and.8`, `lang.atomic.fetch.and.16`, `lang.atomic.fetch.and.32`, `lang.atomic.fetch.and.64` | Atomic integer read-modify-write: and |
+| `lang.atomic.fetch.or.8`, `lang.atomic.fetch.or.16`, `lang.atomic.fetch.or.32`, `lang.atomic.fetch.or.64` | Atomic integer read-modify-write: or |
+| `lang.atomic.fetch.xor.8`, `lang.atomic.fetch.xor.16`, `lang.atomic.fetch.xor.32`, `lang.atomic.fetch.xor.64` | Atomic integer read-modify-write: xor |
+| `lang.atomic.fetch.min_signed.8`, `lang.atomic.fetch.min_signed.16`, `lang.atomic.fetch.min_signed.32`, `lang.atomic.fetch.min_signed.64` | Atomic integer read-modify-write: min signed |
+| `lang.atomic.fetch.max_signed.8`, `lang.atomic.fetch.max_signed.16`, `lang.atomic.fetch.max_signed.32`, `lang.atomic.fetch.max_signed.64` | Atomic integer read-modify-write: max signed |
+| `lang.atomic.fetch.min_unsigned.8`, `lang.atomic.fetch.min_unsigned.16`, `lang.atomic.fetch.min_unsigned.32`, `lang.atomic.fetch.min_unsigned.64` | Atomic integer read-modify-write: min unsigned |
+| `lang.atomic.fetch.max_unsigned.8`, `lang.atomic.fetch.max_unsigned.16`, `lang.atomic.fetch.max_unsigned.32`, `lang.atomic.fetch.max_unsigned.64` | Atomic integer read-modify-write: max unsigned |
+| `lang.atomic.fence` | Standalone atomic fence under the edition's memory model |
+
+Support from software is valid only if it preserves the complete applicable operation contract. Lock-free execution, ISR safety, device-memory support, or any extra progress guarantee are separate exact checks. Shared storage supplied by the selected execution environment is not itself a language flag. The memory model applies whenever sharing occurs.
 
 ### What belongs to packages and bindings
 
@@ -148,7 +155,7 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `bare_board` | `lang.indirect_call`, `lang.recursion` |
 | `mcu` | `[]` for the core-only pilot |
 | `core` | `lang.indirect_call`, `lang.recursion` |
-| `core_tasks` | `lang.fiber_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
+| `core_tasks` | `lang.task_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
 
 | `arch` | `os` | Example profile | Status or condition |
 | --- | --- | --- | --- |
