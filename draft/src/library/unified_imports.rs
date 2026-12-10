@@ -508,3 +508,94 @@ mod tests {
         assert_eq!(serde_json::from_value::<Import>(json).unwrap(), row);
     }
 }
+
+
+/// Split authored package/interface paths without losing segment boundaries.
+/// Both dotted names and source namespace separators are accepted; a lone
+/// colon or empty segment is invalid. The catalog retains exact names.
+fn qualified_segments(path: &str) -> Result<Vec<&str>> {
+    let mut parts = Vec::new();
+    let mut rest = path;
+    loop {
+        let end = rest.find(|c| c == '.' || c == ':').unwrap_or(rest.len());
+        let part = &rest[..end];
+        if part.is_empty() || part.chars().any(char::is_whitespace) {
+            return Err(invalid("invalid qualified path segment"));
+        }
+        parts.push(part);
+        if end == rest.len() { break; }
+        let separator = &rest[end..];
+        rest = if let Some(tail) = separator.strip_prefix("::") {
+            tail
+        } else if let Some(tail) = separator.strip_prefix('.') {
+            tail
+        } else {
+            return Err(invalid("invalid qualified path separator"));
+        };
+    }
+    Ok(parts)
+}
+
+/// Resolve against exact import slots and explicit (slot, qualified interface)
+/// pairs from an already authorized catalog. Does not select a snapshot or
+/// infer ownership from a flattened name. Reject every ambiguous match.
+pub fn resolve_qualified_interface<'a>(
+    authored: &str,
+    imports: &[Import],
+    candidates: &'a [(String, String)],
+) -> Result<(&'a str, &'a str)> {
+    validate_imports(imports, false)?;
+    let wanted = qualified_segments(authored)?;
+    let mut matches = BTreeSet::new();
+    for (slot, interface) in candidates {
+        let prefix = qualified_segments(slot)?;
+        let full = qualified_segments(interface)?;
+        if prefix.len() >= full.len() || !full.starts_with(&prefix) {
+            return Err(invalid("qualified interface does not belong to package slot"));
+        }
+        if full == wanted && imports.iter().any(|row|
+            row.kind == ImportType::NativePackage && row.library == *slot)
+        {
+            matches.insert((slot.as_str(), interface.as_str()));
+        }
+    }
+    if matches.len() != 1 {
+        return Err(invalid(if matches.is_empty() {
+            "missing qualified package interface"
+        } else {
+            "ambiguous qualified package interface"
+        }));
+    }
+    Ok(matches.into_iter().next().unwrap())
+}
+
+#[cfg(test)]
+mod qualified_interface_tests {
+    use super::*;
+    fn slot(name: &str) -> Import {
+        Import { library: name.into(), kind: ImportType::NativePackage, version: None }
+    }
+
+    #[test]
+    fn exact_dotted_slot_and_nested_namespace() {
+        let candidates = vec![("org.pkg".into(), "org.pkg.io.read".into())];
+        assert_eq!(resolve_qualified_interface("org.pkg::io::read", &[slot("org.pkg")], &candidates).unwrap(),
+            ("org.pkg", "org.pkg.io.read"));
+        assert_eq!(resolve_qualified_interface("org::pkg::io::read", &[slot("org.pkg")], &candidates).unwrap(),
+            ("org.pkg", "org.pkg.io.read"));
+        for malformed in ["org:pkg::io::read", "org..pkg::io::read", "::org.pkg::io::read", "org.pkg::io::read::", "alias::io::read", "org.pkg::write"] {
+            assert!(resolve_qualified_interface(malformed, &[slot("org.pkg")], &candidates).is_err());
+        }
+        assert!(resolve_qualified_interface("org.pkg::io::read", &[slot("org")], &candidates).is_err());
+    }
+
+    #[test]
+    fn overlapping_slots_do_not_guess_longest_prefix() {
+        let candidates = vec![
+            ("org".into(), "org.pkg.io.read".into()),
+            ("org.pkg".into(), "org.pkg.io.read".into()),
+        ];
+        assert!(resolve_qualified_interface("org::pkg::io::read", &[slot("org"), slot("org.pkg")], &candidates).is_err());
+        assert_eq!(resolve_qualified_interface("org::pkg::io::read", &[slot("org.pkg")], &candidates).unwrap().0, "org.pkg");
+    }
+}
