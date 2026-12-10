@@ -275,3 +275,85 @@ mod scalar_projection_tests {
             &json!([["return",["bin","+",["i64",1],["i64",2]]]])).is_err());
     }
 }
+
+
+/// Strict version envelope for the currently supported subset. This is not
+/// the production wire profile; unsupported versions and bodies fail closed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AstEnvelope {
+    pub encoding_version: u32,
+    pub body: ScalarBody,
+}
+
+impl AstEnvelope {
+    pub fn validate(&self) -> Result<()> {
+        if self.encoding_version != 1 {
+            return Err(invalid("unsupported canonical AST encoding version"));
+        }
+        self.body.validate()
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self> {
+        let value: Self = serde_json::from_slice(bytes)?;
+        value.validate()?;
+        Ok(value)
+    }
+}
+
+/// A direct implementation reference is never substituted by a name lookup.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DirectCall {
+    pub impl_hash: String,
+    pub required_contract_hash: String,
+}
+impl DirectCall {
+    pub fn validate(&self) -> Result<()> {
+        crate::check_hash(&self.impl_hash)?;
+        crate::check_hash(&self.required_contract_hash)
+    }
+}
+
+#[cfg(test)]
+mod reference_and_encoding_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn exact_reference_excludes_provider_selection() {
+        let reference = PackageCall {
+            package_slot: "org.pkg".into(),
+            qualified_interface: "org.pkg.io.read".into(),
+            required_interface_hash: "ab".repeat(32),
+            required_contract_hash: "cd".repeat(32),
+            function_signature_hash: "ef".repeat(32),
+        };
+        reference.validate().unwrap();
+        let mut row = serde_json::to_value(&reference).unwrap();
+        row["version"] = json!("01".repeat(32));
+        assert!(serde_json::from_value::<PackageCall>(row).is_err());
+        let mut bad = reference.clone();
+        bad.qualified_interface = "other.io.read".into();
+        assert!(bad.validate().is_err());
+        let direct = DirectCall { impl_hash: "ab".repeat(32), required_contract_hash: "cd".repeat(32) };
+        direct.validate().unwrap();
+        let mut row = serde_json::to_value(&direct).unwrap();
+        row["name"] = json!("replacement");
+        assert!(serde_json::from_value::<DirectCall>(row).is_err());
+    }
+
+    #[test]
+    fn envelope_rejects_unknown_versions_and_fields() {
+        let body = ScalarBody::normalize(&[], ScalarType::Bool,
+            &[AuthoredStatement::Return(AuthoredExpression::Bool(true))]).unwrap();
+        let envelope = AstEnvelope { encoding_version: 1, body };
+        let mut value = serde_json::to_value(&envelope).unwrap();
+        assert_eq!(AstEnvelope::decode(&serde_json::to_vec(&value).unwrap()).unwrap(), envelope);
+        value["encoding_version"] = json!(2);
+        assert!(AstEnvelope::decode(&serde_json::to_vec(&value).unwrap()).is_err());
+        value["encoding_version"] = json!(1);
+        value["unknown"] = json!(true);
+        assert!(AstEnvelope::decode(&serde_json::to_vec(&value).unwrap()).is_err());
+    }
+}
