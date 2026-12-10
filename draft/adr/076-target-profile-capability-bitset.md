@@ -81,11 +81,25 @@ ADR-052 defines atomic operations and memory ordering as language semantics. Reg
 
 Support from software is valid only if it preserves the complete applicable operation contract. Lock-free execution, ISR safety, device-memory support, or any extra progress guarantee are separate exact checks. Shared storage supplied by the selected execution environment is not itself a language flag. The memory model applies whenever sharing occurs.
 
+### Explicit hardware interface flags
+
+Hardware flags are separate from source-language flags. Their purpose is to let a profile and `only_features` describe **direct, explicitly exposed hardware access** of a selected implementation. They do not enumerate devices or change what qualifies as an optional language capability.
+
+| Flag | What must be exposed by the selected provider | Exact checks that the flag does not replace |
+| --- | --- | --- |
+| `hw.mmio` | Direct register access through memory-mapped I/O | Device, mapping and address range, access width, ordering and side effects |
+| `hw.port_io` | Direct access to a separate I/O port address space, such as x86 port instructions | ISA support, execution domain, permitted port range, widths and runtime authorization |
+| `hw.interrupts` | Direct interrupt handling through an admitted entry/return or controller interface | Handler ABI, interrupt controller and line, registration rights and execution context |
+
+Infer the appropriate hardware flag when the reachable typed operations or a selected provider's exact checked boundary expose direct hardware access to that code. An ordinary call to a Linux driver that mediates device access does not acquire a raw hardware flag merely because the implementation of the OS driver touches hardware. If the interface exposes direct access, for example an exact device mapping handed to the caller, validate the applicable flag and grant at that boundary. A wrapper cannot hide direct port I/O behind a different function name. Hardware flags identify classes of access; neither an allowed flag nor a binding match grants access.
+
+For x86, `arch = "x86_64", os = "linux"` does not imply `hw.port_io`. A regular userspace profile excludes it; an explicitly authorized userspace provider requires evidence for the requested port scope and runtime permissions. A kernel or bare-metal profile may admit it for an exact machine; do not infer it from x86 alone. See [Linux I/O port permissions](https://man7.org/linux/man-pages/man2/ioperm.2.html) and [Linux device I/O documentation](https://docs.kernel.org/driver-api/device-io.html).
+
 ### What belongs to packages and bindings
 
-Do not register ordinary interfaces or native providers as language capabilities. MMIO, interrupt controllers and handler installation, timers, allocators, threads, schedulers, TLS/FLS services, files, sockets, processes, dynamic loading, C/host imports and exports, startup code, register assembly, and concrete hardware acceleration belong to packages, exact interfaces and target bindings. C declaration metadata and calling conventions remain subject to exact ABI checks; they are not extra source-language flags. The vector value and block borrow types are language capabilities; lane arithmetic exposed by `libm`, SSE/NEON instructions and their dispatch paths are package/provider choices. A library may still use optional language semantics internally and thus contribute those flags through its resolved body or verified boundary summary. For example, an async file library that uses language-level stackless suspension contributes `lang.task_stackless`; choosing its file provider and granting access do not.
+Do not register ordinary interfaces or native providers as language capabilities. Device-specific MMIO implementations, interrupt controllers and handler installation, timers, allocators, threads, schedulers, TLS/FLS services, files, sockets, processes, dynamic loading, C/host imports and exports, startup code, register assembly, and concrete hardware acceleration belong to packages, exact interfaces and target bindings. The three hardware flags above classify raw access at those boundaries; they do not replace the providers. C declaration metadata and calling conventions remain subject to exact ABI checks; they are not extra source-language flags. The vector value and block borrow types are language capabilities; lane arithmetic exposed by `libm`, SSE/NEON instructions and their dispatch paths are package/provider choices. A library may still use optional language semantics internally and thus contribute those flags through its resolved body or verified boundary summary. For example, an async file library that uses language-level stackless suspension contributes `lang.task_stackless`; choosing its file provider and granting access do not.
 
-The initial registered vocabulary is limited to `lang.` names. Existing namespace grammar leaves room for future formally defined language mechanisms, but the availability of a system service or a piece of hardware is not sufficient justification to add a flag. Keep the coverage gate: any further nonuniversal language mechanism must acquire an exact name before admission.
+The initial vocabulary uses `lang.` for optional language semantics and `hw.` for explicitly exposed direct hardware access. No generic OS/library service flags are introduced. A system service or a piece of hardware being present does not itself justify admitting a profile feature. Keep the coverage gate: any further nonuniversal language mechanism must acquire an exact name before admission.
 
 Exact instruction forms, atomic memory orders, lock-free guarantees, interrupt context, device identities, memory maps, ABI and resource limits remain typed checks. Explicit host imports carry a separate exact list of module, name, signature and required behavior or grants. An empty feature set does not authorize or deny those imports or say that the program has no externally observable effects.
 
@@ -112,7 +126,7 @@ The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, boar
 Add a compile-time rule available to any contract kind. The rule does not require the subject to be a function. The source rendering uses backtick-delimited feature names:
 
 ```text
-only_features(`lang.indirect_call`, `lang.recursion`)
+only_features(`hw.mmio`, `hw.interrupts`, `lang.indirect_call`, `lang.recursion`)
 ```
 
 This is a static allowlist, not a runtime predicate or permission grant. Accept at most one clause of this kind per contract. `only_features()` is valid and permits no registered feature. Omission imposes no extra allowlist; ordinary target and contract checks still apply. The clause's canonical rule payload is `{ "kind": "only_features", "allowed_features": [...] }`, with the required canonical textual set. Argument order is immaterial. An unknown feature or duplicate name is rejected. Adding, removing or changing an allowed name changes contract identity, but authoring the clause does not change inferred metadata. An applicable public-interface allowlist constrains the exact provider closure; a broader or absent provider declaration is not accepted as evidence of refinement. Check the actual resolved closure. When several contracts apply to the same executable subject, enforce every applicable rule; for the same closure the effective allowlist is their intersection. No rule releases restrictions imposed by another applicable contract.
@@ -141,7 +155,7 @@ flowchart LR
     G --> R["Checked result or exact diagnostic"]
 ```
 
-MMIO and interrupts are checked through the selected bare-metal interfaces and machine-specific providers, not added to the allowlist. The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
+This example permits MMIO and interrupts through the selected bare-metal interfaces. It does not permit direct port I/O; a kernel that needs it must add `hw.port_io` and separately pass machine and access checks. The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
 
 ### Candidate `arch/os` profiles
 
@@ -152,8 +166,9 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | Profile | Textual `available_features` |
 | --- | --- |
 | `bare_compute` | `lang.indirect_call`, `lang.recursion` |
-| `bare_board` | `lang.indirect_call`, `lang.recursion` |
-| `mcu` | `[]` for the core-only pilot |
+| `bare_board` | `hw.interrupts`, `hw.mmio`, `lang.indirect_call`, `lang.recursion` after provider admission |
+| `bare_board_port_io` | `hw.interrupts`, `hw.mmio`, `hw.port_io`, `lang.indirect_call`, `lang.recursion` after provider admission on the exact x86 target |
+| `mcu` | `hw.interrupts`, `hw.mmio` after provider admission; the core-only profile without those providers is `[]` |
 | `core` | `lang.indirect_call`, `lang.recursion` |
 | `core_tasks` | `lang.task_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
 
@@ -180,11 +195,11 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `wasm32` | `bare-metal` | `core` | Proposed pair; import-free module |
 | `wasm32` | `core` | `browser` | Proposed pair; explicit browser host |
 | `wasm32` | `core` | `wasi` | Proposed pair; WASI Preview 1 with specified grants |
-| `i686` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
-| `x86_64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
+| `i686` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
+| `x86_64` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
 | `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
 
-- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` has the same language feature set and separately supplies explicit MMIO and interrupt providers on the selected machine. They do not implicitly supply any hosted providers. A freestanding profile must link its actual startup/runtime and reject any reachable hosted dependency it does not explicitly supply.
+- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` has the same language feature set plus `hw.mmio` and `hw.interrupts` once it supplies the exact providers. For x86, `bare_board_port_io` adds `hw.port_io` only when explicitly admitted. They do not implicitly supply any hosted providers. A freestanding profile must link its actual startup/runtime and reject any reachable hosted dependency it does not explicitly supply.
 - `core` can have identical feature names on Linux, a mobile target and WebAssembly without making their libraries interchangeable. `core_tasks` is an optional expansion for runtimes that validate both forms of suspension; a stackless-only profile adds only `lang.task_stackless`. Local storage, clocks and other runtime contracts are checked separately.
 - A WASI Preview 1 profile with read-only grants can pass the same language-feature test as a writable profile. Only the exact dependency and grant checks can approve a regular-file write. Browser and import-free WebAssembly also share the core feature set without sharing either provider.
 
@@ -199,5 +214,5 @@ A numeric bitmap makes ordering and encoding part of the format without helping 
 - Insert or edit a function with no user annotation and verify immediate direct inference. Invalidate the summary and closure when their exact inputs change.
 - Accept the sample allowlist for a fully resolved freestanding closure. Check a public-interface restriction against its provider and a structure/domain restriction against governed operations, including cases with intersecting allowlists and unavailable executable bindings. Reject disallowed transitive calls, an implicit cleanup edge, a startup-injected feature outside the allowlist, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
 - Exercise a guarded accelerator, a software substitute and a deliberately unsupported CPU probe; check separate sync/async read/write, import-free WebAssembly and wrong host imports. Preserve exact binding priority and no silent substitution.
-- Compare two profiles with the same language feature set but different MMIO/interrupt bindings, file grants or allocators; their provider checks must differ. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
+- Compare two profiles with the same language feature set but different hardware bindings, file grants or allocators; their provider checks must differ. Reject raw port I/O in ordinary Linux userspace and a profile with no port authorization. Verify that a mediated device call does not inherit raw port I/O and that adding `hw.port_io` to an allowlist alone cannot grant access. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
 - Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.
