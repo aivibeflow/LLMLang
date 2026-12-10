@@ -170,6 +170,7 @@ pub enum Expression {
     Integer { ty: ScalarType, value: String },
     Binding { id: u32 },
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
+    PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
     IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<Expression> },
     Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
@@ -241,6 +242,7 @@ pub enum AuthoredExpression {
     Integer { ty: ScalarType, value: String },
     Name(String),
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
+    PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
     IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<AuthoredExpression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     Compare {
@@ -276,6 +278,11 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         AuthoredExpression::Name(name) => Expression::Binding {
             id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
                 .ok_or_else(|| invalid("unresolved lexical binding"))?,
+        },
+        AuthoredExpression::PackageCall { reference, signature, arguments } => Expression::PackageCall {
+            reference: reference.clone(),
+            signature: signature.clone(),
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::DirectCall { reference, signature, arguments } => Expression::DirectCall {
             reference: reference.clone(),
@@ -333,6 +340,18 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<Sc
         Expression::I64 { .. } => Ok(ScalarType::I64),
         Expression::Integer { ty, value } => { ty.validate_integer(value)?; Ok(*ty) }
         Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
+        Expression::PackageCall { reference, signature, arguments } => {
+            reference.validate()?;
+            if arguments.len() != signature.parameters.len() {
+                return Err(invalid("package call argument count mismatch"));
+            }
+            for (argument, expected) in arguments.iter().zip(&signature.parameters) {
+                if expr_type(argument, active)? != *expected {
+                    return Err(invalid("package call argument type mismatch"));
+                }
+            }
+            Ok(signature.result)
+        }
         Expression::DirectCall { reference, signature, arguments } => {
             reference.validate()?;
             if arguments.len() != signature.parameters.len() {
@@ -448,7 +467,7 @@ impl ScalarBody {
 }
 
 /// Exact semantic reference, independent of selected provider version.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackageCall {
     pub package_slot: String,
@@ -535,6 +554,10 @@ pub struct ScalarCallSignature {
 /// exact implementation AND required contract, never a spelling or alias.
 pub type ScalarCallCatalog = BTreeMap<(String, String), ScalarCallSignature>;
 
+/// Exact required interface references, independent of provider selections.
+/// All keys and signatures must originate in the authorized semantic resolver.
+pub type ScalarPackageCallCatalog = BTreeMap<PackageCall, ScalarCallSignature>;
+
 /// Project direct calls before proof lowering introduces temporary aliases.
 /// Graph admission must independently verify each catalog entry against its
 /// implementation, signature, required contract, target and visibility.
@@ -544,14 +567,50 @@ pub fn project_scalar_ir_with_calls(
     ir: &Value,
     calls: &ScalarCallCatalog,
 ) -> Result<ScalarBody> {
+    project_scalar_ir_with_references(parameters, result, ir, calls, &BTreeMap::new())
+}
+
+/// Project already-resolved package call objects, never provider-pinned proof IR.
+/// The intermediate object has exactly package_call and arguments fields.
+/// A source adapter must resolve qualified paths against the caller's imports
+/// and authorized interface catalog before constructing these objects.
+pub fn project_scalar_ir_with_references(
+    parameters: &[(String, ScalarType)],
+    result: ScalarType,
+    ir: &Value,
+    calls: &ScalarCallCatalog,
+    packages: &ScalarPackageCallCatalog,
+) -> Result<ScalarBody> {
     let mut types = BTreeMap::new();
     for (name, ty) in parameters {
         if types.insert(name.clone(), *ty).is_some() {
             return Err(invalid("duplicate parameter"));
         }
     }
-    fn expr(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog) -> Result<(AuthoredExpression, ScalarType)> {
+    fn expr(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog, packages: &ScalarPackageCallCatalog) -> Result<(AuthoredExpression, ScalarType)> {
         if let Some(fields) = value.as_object() {
+            if let Some(required) = fields.get("package_call") {
+                if fields.len() != 2 || !fields.contains_key("arguments") {
+                    return Err(invalid("unexpected package call fields"));
+                }
+                let reference: PackageCall = serde_json::from_value(required.clone())?;
+                reference.validate()?;
+                let signature = packages.get(&reference)
+                    .ok_or_else(|| invalid("unresolved exact package interface requirement"))?;
+                let args = value["arguments"].as_array().ok_or_else(|| invalid("missing package call arguments"))?;
+                if args.len() != signature.parameters.len() {
+                    return Err(invalid("package call argument count mismatch"));
+                }
+                let mut arguments = Vec::new();
+                for (arg, expected) in args.iter().zip(&signature.parameters) {
+                    let (arg, actual) = expr(arg, types, calls, packages)?;
+                    if actual != *expected { return Err(invalid("package call argument type mismatch")); }
+                    arguments.push(arg);
+                }
+                return Ok((AuthoredExpression::PackageCall {
+                    reference, signature: signature.clone(), arguments,
+                }, signature.result));
+            }
             if fields.len() != 3 {
                 return Err(invalid("unexpected direct call fields"));
             }
@@ -568,7 +627,7 @@ pub fn project_scalar_ir_with_calls(
             }
             let mut arguments = Vec::new();
             for (arg, expected) in args.iter().zip(&signature.parameters) {
-                let (arg, actual) = expr(arg, types, calls)?;
+                let (arg, actual) = expr(arg, types, calls, packages)?;
                 if actual != *expected { return Err(invalid("direct call argument type mismatch")); }
                 arguments.push(arg);
             }
@@ -609,15 +668,15 @@ pub fn project_scalar_ir_with_calls(
                 let target = ScalarType::from_integer_tag(target)
                     .ok_or_else(|| invalid("invalid integer conversion target"))?;
                 let mode = ConversionMode::from_ir(mode)?;
-                let (operand, source) = expr(operand, types, calls)?;
+                let (operand, source) = expr(operand, types, calls, packages)?;
                 conversion_type(source, target)?;
                 Ok((AuthoredExpression::IntegerConversion {
                     source, target, mode, operand: Box::new(operand),
                 }, target))
             }
             Some([tag, operator, left, right]) if tag == "bin" => {
-                let (left, left_type) = expr(left, types, calls)?;
-                let (right, right_type) = expr(right, types, calls)?;
+                let (left, left_type) = expr(left, types, calls, packages)?;
+                let (right, right_type) = expr(right, types, calls, packages)?;
                 if let Some(operator) = CheckedArithmetic::from_ir(operator) {
                     let result = operator.result_type(left_type, right_type)?;
                     return Ok((AuthoredExpression::CheckedArithmetic {
@@ -639,6 +698,7 @@ pub fn project_scalar_ir_with_calls(
         ir: &Value,
         mut types: BTreeMap<String, ScalarType>,
         calls: &ScalarCallCatalog,
+        packages: &ScalarPackageCallCatalog,
     ) -> Result<Vec<AuthoredStatement>> {
         let items = ir.as_array().ok_or_else(|| invalid("expected scalar IR statements"))?;
         let mut authored = Vec::with_capacity(items.len());
@@ -646,19 +706,19 @@ pub fn project_scalar_ir_with_calls(
             authored.push(match item.as_array().map(Vec::as_slice) {
                 Some([tag, name, value]) if tag == "let" => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
-                    let (initializer, ty) = expr(value, &types, calls)?;
+                    let (initializer, ty) = expr(value, &types, calls, packages)?;
                     types.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty, initializer }
                 }
                 Some([tag, value]) if tag == "return" => {
-                    AuthoredStatement::Return(expr(value, &types, calls)?.0)
+                    AuthoredStatement::Return(expr(value, &types, calls, packages)?.0)
                 }
                 Some([tag, error]) if tag == "fail" => AuthoredStatement::Fail(ScalarError::from_ir(error)?),
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
-                        condition: expr(condition, &types, calls)?.0,
-                        then_branch: block(then_branch, types.clone(), calls)?,
-                        else_branch: block(else_branch, types.clone(), calls)?,
+                        condition: expr(condition, &types, calls, packages)?.0,
+                        then_branch: block(then_branch, types.clone(), calls, packages)?,
+                        else_branch: block(else_branch, types.clone(), calls, packages)?,
                     }
                 }
                 _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
@@ -666,7 +726,7 @@ pub fn project_scalar_ir_with_calls(
         }
         Ok(authored)
     }
-    let authored = block(ir, types, calls)?;
+    let authored = block(ir, types, calls, packages)?;
     ScalarBody::normalize(parameters, result, &authored)
 }
 
@@ -683,6 +743,54 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn package_calls_preserve_exact_requirements_without_provider_identity() {
+        let reference = PackageCall {
+            package_slot: "org.pkg".into(),
+            qualified_interface: "org.pkg.io.read".into(),
+            required_interface_hash: "ab".repeat(32),
+            required_contract_hash: "cd".repeat(32),
+            function_signature_hash: "ef".repeat(32),
+        };
+        let signature = ScalarCallSignature {
+            parameters: vec![ScalarType::I64, ScalarType::I64], result: ScalarType::I64,
+        };
+        let params = [("a".into(), ScalarType::I64), ("b".into(), ScalarType::I64)];
+        let args = json!([["var","a"],["var","b"]]);
+        let ir = |reference: &PackageCall, arguments: Value| json!([["return", {
+            "package_call":reference, "arguments":arguments
+        }]]);
+        let original = ir(&reference, args.clone());
+        let direct = BTreeMap::new();
+        let packages = BTreeMap::from([(reference.clone(), signature.clone())]);
+        let project = |value: &Value| project_scalar_ir_with_references(&params, ScalarType::I64, value, &direct, &packages);
+        assert!(project_scalar_ir(&params, ScalarType::I64, &original).is_err());
+        let body = project(&original).unwrap();
+        assert_ne!(body.body_hash().unwrap(), project(&ir(&reference, json!([["var","b"],["var","a"]]))).unwrap().body_hash().unwrap());
+        assert!(project(&ir(&reference, json!([["bool",true],["var","b"]]))).is_err());
+        assert!(project(&ir(&reference, json!([["var","a"]]))).is_err());
+        for field in ["required_interface_hash", "required_contract_hash", "function_signature_hash"] {
+            let mut changed = serde_json::to_value(&reference).unwrap();
+            changed[field] = json!("12".repeat(32));
+            let changed: PackageCall = serde_json::from_value(changed).unwrap();
+            let changed_ir = ir(&changed, args.clone());
+            assert!(project(&changed_ir).is_err());
+            let catalog = BTreeMap::from([(changed, signature.clone())]);
+            let resolved = project_scalar_ir_with_references(&params, ScalarType::I64, &changed_ir, &direct, &catalog).unwrap();
+            assert_ne!(body.body_hash().unwrap(), resolved.body_hash().unwrap());
+        }
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        for field in ["version", "snapshot_id", "selected_impl_hash"] {
+            let mut bad = original.clone();
+            bad[0][1]["package_call"][field] = json!("34".repeat(32));
+            assert!(project(&bad).is_err());
+            let mut bad = ast.clone();
+            bad["body"]["statements"][0]["value"]["reference"][field] = json!("34".repeat(32));
+            assert!(encode_body(&bad).is_err());
+        }
     }
 
     #[test]
