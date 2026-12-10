@@ -3,7 +3,7 @@
 - **Status** — Proposed
 - **Date** — 2026-12-10
 - **Scope** — Named target capabilities, automatically derived function metadata, compile-time feature allowlists and freestanding target profiles
-- **Related decisions** — [ADR-026](026-structure-contracts-and-invariant-verification.md), [ADR-029](029-caller-scoped-verification-obligations.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-037](037-scalar-contract-language.md), [ADR-038](038-composite-language-version.md), [ADR-043](043-versioned-binary-floating-point-formats.md), [ADR-047](047-x87-extended-floating-point.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-052](052-ownership-and-memory-model.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-060](060-stdlib-io-sync-files.md), [ADR-063](063-structure-cleanup.md), [ADR-072](072-stdlib-aio-async-files.md) (proposed), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
+- **Related decisions** — [ADR-026](026-structure-contracts-and-invariant-verification.md), [ADR-029](029-caller-scoped-verification-obligations.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-037](037-scalar-contract-language.md), [ADR-038](038-composite-language-version.md), [ADR-043](043-versioned-binary-floating-point-formats.md), [ADR-046](046-generic-user-functions.md), [ADR-047](047-x87-extended-floating-point.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-052](052-ownership-and-memory-model.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-054](054-structure-operations-and-object-behavior.md), [ADR-060](060-stdlib-io-sync-files.md), [ADR-063](063-structure-cleanup.md), [ADR-066](066-closed-enums.md), [ADR-067](067-utf8-constant-values.md), [ADR-068](068-network-byte-order-in-structure-layouts.md), [ADR-072](072-stdlib-aio-async-files.md) (proposed), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
 - **Research** — [RT-13 target capability analysis](../../research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md#33-analyze-target-capabilities), [RT-37 freestanding firmware](../../research/runtime-and-systems/RT-37/README.md), [RT-38 kernels](../../research/runtime-and-systems/RT-38/README.md)
 
 ## Context
@@ -14,7 +14,7 @@ An agent targeting a kernel, board or WebAssembly host needs to know which sourc
 
 ### Textual feature registry
 
-A feature flag is a stable, case-sensitive ASCII name such as `hw.mmio`. The grammar is `(hw|lang|os)\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*`. The registry identifies each feature by its full name. **No flag has a bit position, ordinal, or numeric encoding.** Every persisted or exchanged feature set is a unique array of complete strings sorted by ASCII bytes; this includes SPG-derived metadata, profiles, contract payloads, indexes and receipts. Text names remain strings inside binary containers. New names do not renumber or silently change existing names. An empty set means a completed result with no features; unknown analysis is represented separately. Reject unregistered names, duplicates in contract source, aliases, and noncanonical stored lists. The exact registry revision is pinned by digest in analysis, profiles and evidence; a change to the meaning of an existing name requires explicit migration or a new name. The list below is the initial vocabulary, not a closed numeric address space.
+A feature flag is a stable, case-sensitive ASCII name such as `lang.recursion`. The grammar is `(hw|lang|os)\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*`. The registry identifies each feature by its full name. **No flag has a bit position, ordinal, or numeric encoding.** Every persisted or exchanged feature set is a unique array of complete strings sorted by ASCII bytes; this includes SPG-derived metadata, profiles, contract payloads, indexes and receipts. Text names remain strings inside binary containers. New names do not renumber or silently change existing names. An empty set means a completed result with no features; unknown analysis is represented separately. Reject unregistered names, duplicates in contract source, aliases, and noncanonical stored lists. The exact registry revision is pinned by digest in analysis, profiles and evidence; a change to the meaning of an existing name requires explicit migration or a new name. The list below is the initial vocabulary, not a closed numeric address space.
 
 ### Universal core and mandatory flags
 
@@ -24,34 +24,61 @@ Classify the full surface of the edition, including typed operations, exposed ty
 
 A conforming software implementation may advertise the same flag as a native implementation. For example, a backend can advertise `lang.num.f64` after demonstrating LLMLang's binary64 contract in software. A function that uses binary64 semantics still requires that textual flag if binary64 is outside the universal core. If every admitted runtime guarantees a capability, it may belong to the unflagged core regardless of how each runtime implements it. Instruction selection, optional accelerators and an FPU are exact target facts, not alternative spellings for a language capability. Transformed JS continuations may advertise a native stackful capability only if they meet its complete published contract; equivalent output on one example is not enough.
 
-| Group | Stable name | What the profile must supply when required |
-| --- | --- | --- |
-| Hardware | `hw.mmio` | Target lowering and admitted semantics for checked low-level MMIO operations |
-| Hardware | `hw.interrupts` | Target lowering and admitted semantics for interrupt entry, return and registered handlers |
-| Language/runtime | `lang.indirect_call` | Reachable indirect calls left after lowering or specialization |
-| Language/runtime | `lang.recursion` | Reachable recursion left after lowering |
-| Language/runtime | `lang.task_stackless` | Lowering and runtime support for language-defined stackless suspension and resumption, including live frames and cleanup |
-| Language/runtime | `lang.fiber_stackful` | Lowering and runtime support for language-defined suspension and resumption across a retained call stack |
-| Language/runtime | `lang.num.i64` | Signed 64-bit integer representation and required exact arithmetic under the edition |
-| Language/runtime | `lang.num.u64` | Unsigned 64-bit integer representation and required exact arithmetic under the edition |
-| Language/runtime | `lang.num.f8e4m3fn` | The edition's E4M3FN representation, arithmetic and conversions |
-| Language/runtime | `lang.num.f8e5m2` | The edition's E5M2 representation, arithmetic and conversions |
-| Language/runtime | `lang.num.f16` | The edition's binary16 representation, arithmetic and conversions |
-| Language/runtime | `lang.num.f32` | The edition's binary32 representation, arithmetic and conversions |
-| Language/runtime | `lang.num.f64` | The edition's binary64 representation, arithmetic and conversions |
-| Language/runtime | `lang.num.f80` | The edition's F80 representation, arithmetic and conversions, regardless of hardware provider |
-| Language/runtime | `lang.simd.v128` | The exact admitted 128-bit vector operations under the edition, including required observable semantics |
-| Language/runtime | `lang.atomic.load_store32` | The admitted 32-bit atomic loads and stores under the edition's memory model |
-| Language/runtime | `lang.atomic.cas32` | The admitted 32-bit atomic compare-exchange under the edition's memory model |
-| Language/runtime | `lang.atomic.load_store64` | The admitted 64-bit atomic loads and stores under the edition's memory model |
-| Language/runtime | `lang.atomic.cas64` | The admitted 64-bit atomic compare-exchange under the edition's memory model |
-| Language/runtime | `lang.cleanup` | Compiler-generated automatic cleanup of owned objects with the edition's order and exit guarantees |
-| Language/runtime | `lang.ffi.c_import` | Source-level foreign C declarations and lowering of calls under a validated ABI |
-| Language/runtime | `lang.ffi.c_export` | Source-level C exports and emission of callable entry points under a validated ABI |
+### Capability classification
 
-The table is a proposed starting vocabulary, not a coverage claim. Fixed-width formats, atomic operation classes and SIMD shapes that are outside the universal core must be registered at the granularity their support varies. For example, an atomic flag does not imply lock-free execution, and a vector or foreign ABI claim still needs its exact operation or signature profile. Register any remaining nonuniversal constructs before admitting them; do not allow them as unflagged features.
+**Proposed unflagged core.** Require the same typed meaning on every admitted runtime: Boolean and unit values; edition-defined scalar integers through 32 bits and their declared arithmetic/error rules; local values and bindings; ordinary control flow and direct typed calls; target-independent aggregates (ordinary records and fixed-size arrays without native layout commitments); static name/type checking, ownership and borrow rules; and standard contract attachment and verification policy. Statically specialized generics do not by themselves require a runtime feature: count the actual types and operations of the specialization. A core guarantee concerns the selected source semantics, not whether a particular optimization or proof backend is available. These are proposed core requirements, not evidence that every target already implements them.
 
-The registry describes language and lowering guarantees, not a catalog of system APIs. A library's actual implementation or checked boundary summary contributes any optional language features it uses. For example, an async file library can require `lang.task_stackless` if it uses that suspension model; the file provider and its resource grants remain exact dependency or effect checks. TLS/FLS services, OS threads, network APIs, clocks, files, external allocators, process creation and dynamic loaders are not feature flags merely because a library calls them. Source-level C import/export lowering is a language capability distinct from the exact foreign provider and ABI. The `os.` namespace remains available for an OS facility only where the language design assigns it a distinct nonuniversal semantic guarantee.
+**Optional language semantics.** These names describe what the compiler must preserve even if the implementation is entirely in software. A family that varies independently by type, operation or width uses exact registered names rather than a blanket family flag.
+
+| Flag | Direct language guarantee |
+| --- | --- |
+| `lang.indirect_call` | Invocation through a typed callable value when it can select its callee at runtime; a direct call does not use this flag |
+| `lang.recursion` | Reachable self or mutual recursion, including when implemented with a trampoline |
+| `lang.task_stackless` | Language-defined `async`/`await` and frame suspension/resumption with the specified lifetime and cleanup rules |
+| `lang.fiber_stackful` | The stackful suspension contract, including ordinary `suspends` calls and required lifetime guarantees |
+| `lang.cleanup` | Compiler-generated automatic cleanup of owned objects, including required order and exits |
+| `lang.enum.closed` | Closed nominal enum values, payloads and exhaustive matching |
+| `lang.utf8.constant` | Named immutable `Utf8` constants and their read-only value/view semantics |
+| `lang.static.package` | Package-private static storage with edition-defined initialization and identity |
+| `lang.layout.field_byte_order` | Explicit per-field byte order and its layout/access semantics |
+| `lang.memory.shared` | Source-defined sharing, publication and data-race guarantees for concurrent access |
+| `lang.num.i64` | Signed 64-bit integer representation and required exact arithmetic under the edition |
+| `lang.num.u64` | Unsigned 64-bit integer representation and required exact arithmetic under the edition |
+| `lang.num.f8e4m3fn` | The edition's E4M3FN representation, arithmetic and conversions |
+| `lang.num.f8e5m2` | The edition's E5M2 representation, arithmetic and conversions |
+| `lang.num.f16` | The edition's binary16 representation, arithmetic and conversions |
+| `lang.num.f32` | The edition's binary32 representation, arithmetic and conversions |
+| `lang.num.f64` | The edition's binary64 representation, arithmetic and conversions |
+| `lang.num.f80` | The edition's F80 representation, arithmetic and conversions, regardless of hardware provider |
+| `lang.vector.u8x16` | Fixed-width vector value representation and typed parameter/result passing |
+| `lang.block.read.u8x16` | Typed read-block borrow with the declared scalar extent and lane order |
+| `lang.block.write.u8x16` | Typed write-block borrow with the declared scalar extent and aliasing guarantees |
+| `lang.vector.i16x8` | Fixed-width vector value representation and typed parameter/result passing |
+| `lang.block.read.i16x8` | Typed read-block borrow with the declared scalar extent and lane order |
+| `lang.block.write.i16x8` | Typed write-block borrow with the declared scalar extent and aliasing guarantees |
+| `lang.vector.i32x4` | Fixed-width vector value representation and typed parameter/result passing |
+| `lang.block.read.i32x4` | Typed read-block borrow with the declared scalar extent and lane order |
+| `lang.block.write.i32x4` | Typed write-block borrow with the declared scalar extent and aliasing guarantees |
+
+### Atomic flag families
+
+ADR-052 defines `Atomic<T>`, ordering and atomic operations as language semantics. The following finite name families describe the proposed registry expansion. The adopting edition records the exact admitted suffixes and operations; these templates are notation only and must not be stored or used literally in a contract. Use width suffixes `8`, `16`, `32`, `64` and `bool` where the edition defines the operation. For fetch, name the exact declared operation, for example `lang.atomic.fetch.add.32`. Reject undeclared Boolean arithmetic or unsupported width/operation combinations. A validated software implementation may advertise the same flag, but it does not imply lock-free execution, ISR safety, stronger ordering or support for device memory.
+
+| Flag or flag family | Direct language guarantee |
+| --- | --- |
+| `lang.atomic.value.<width>` | Creation and representation of an edition-defined atomic value |
+| `lang.atomic.load.<width>` | Atomic load under the edition's memory model |
+| `lang.atomic.store.<width>` | Atomic store under the edition's memory model |
+| `lang.atomic.cas.<width>` | Declared weak/strong compare-exchange semantics and legal orders |
+| `lang.atomic.exchange.<width>` | Atomic exchange |
+| `lang.atomic.fetch.<operation>.<width>` | An independently admitted arithmetic or bitwise read-modify-write operation |
+| `lang.atomic.fence` | Fence semantics independent of any specific register instruction |
+
+### What belongs to packages and bindings
+
+Do not register ordinary interfaces or native providers as language capabilities. MMIO, interrupt controllers and handler installation, timers, allocators, threads, schedulers, TLS/FLS services, files, sockets, processes, dynamic loading, C/host imports and exports, startup code, register assembly, and concrete hardware acceleration belong to packages, exact interfaces and target bindings. C declaration metadata and calling conventions remain subject to exact ABI checks; they are not extra source-language flags. The vector value and block borrow types are language capabilities; lane arithmetic exposed by `libm`, SSE/NEON instructions and their dispatch paths are package/provider choices. A library may still use optional language semantics internally and thus contribute those flags through its resolved body or verified boundary summary. For example, an async file library that uses language-level stackless suspension contributes `lang.task_stackless`; choosing its file provider and granting access do not.
+
+The initial registered vocabulary is limited to `lang.` names. Existing namespace grammar leaves room for future formally defined language mechanisms, but the availability of a system service or a piece of hardware is not sufficient justification to add a flag. Keep the coverage gate: any further nonuniversal language mechanism must acquire an exact name before admission.
 
 Exact instruction forms, atomic memory orders, lock-free guarantees, interrupt context, device identities, memory maps, ABI and resource limits remain typed checks. Explicit host imports carry a separate exact list of module, name, signature and required behavior or grants. An empty feature set does not authorize or deny those imports or say that the program has no externally observable effects.
 
@@ -78,7 +105,7 @@ The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, boar
 Add a compile-time rule available to any contract kind. The rule does not require the subject to be a function. The source rendering uses backtick-delimited feature names:
 
 ```text
-only_features(`hw.mmio`, `hw.interrupts`, `lang.indirect_call`, `lang.recursion`)
+only_features(`lang.indirect_call`, `lang.recursion`)
 ```
 
 This is a static allowlist, not a runtime predicate or permission grant. Accept at most one clause of this kind per contract. `only_features()` is valid and permits no registered feature. Omission imposes no extra allowlist; ordinary target and contract checks still apply. The clause's canonical rule payload is `{ "kind": "only_features", "allowed_features": [...] }`, with the required canonical textual set. Argument order is immaterial. An unknown feature or duplicate name is rejected. Adding, removing or changing an allowed name changes contract identity, but authoring the clause does not change inferred metadata. An applicable public-interface allowlist constrains the exact provider closure; a broader or absent provider declaration is not accepted as evidence of refinement. Check the actual resolved closure. When several contracts apply to the same executable subject, enforce every applicable rule; for the same closure the effective allowlist is their intersection. No rule releases restrictions imposed by another applicable contract.
@@ -107,7 +134,7 @@ flowchart LR
     G --> R["Checked result or exact diagnostic"]
 ```
 
-The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
+MMIO and interrupts are checked through the selected bare-metal interfaces and machine-specific providers, not added to the allowlist. The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
 
 ### Candidate `arch/os` profiles
 
@@ -118,8 +145,8 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | Profile | Textual `available_features` |
 | --- | --- |
 | `bare_compute` | `lang.indirect_call`, `lang.recursion` |
-| `bare_board` | `hw.interrupts`, `hw.mmio`, `lang.indirect_call`, `lang.recursion` |
-| `mcu` | `hw.interrupts`, `hw.mmio` |
+| `bare_board` | `lang.indirect_call`, `lang.recursion` |
+| `mcu` | `[]` for the core-only pilot |
 | `core` | `lang.indirect_call`, `lang.recursion` |
 | `core_tasks` | `lang.fiber_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
 
@@ -150,7 +177,7 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `x86_64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
 | `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
 
-- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` also admits MMIO and interrupts on the selected machine. They do not implicitly supply any hosted providers. A freestanding profile must link its actual startup/runtime and reject any reachable hosted dependency it does not explicitly supply.
+- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` has the same language feature set and separately supplies explicit MMIO and interrupt providers on the selected machine. They do not implicitly supply any hosted providers. A freestanding profile must link its actual startup/runtime and reject any reachable hosted dependency it does not explicitly supply.
 - `core` can have identical feature names on Linux, a mobile target and WebAssembly without making their libraries interchangeable. `core_tasks` is an optional expansion for runtimes that validate both forms of suspension; a stackless-only profile adds only `lang.task_stackless`. Local storage, clocks and other runtime contracts are checked separately.
 - A WASI Preview 1 profile with read-only grants can pass the same language-feature test as a writable profile. Only the exact dependency and grant checks can approve a regular-file write. Browser and import-free WebAssembly also share the core feature set without sharing either provider.
 
@@ -165,5 +192,5 @@ A numeric bitmap makes ordering and encoding part of the format without helping 
 - Insert or edit a function with no user annotation and verify immediate direct inference. Invalidate the summary and closure when their exact inputs change.
 - Accept the sample allowlist for a fully resolved freestanding closure. Check a public-interface restriction against its provider and a structure/domain restriction against governed operations, including cases with intersecting allowlists and unavailable executable bindings. Reject disallowed transitive calls, an implicit cleanup edge, a startup-injected feature outside the allowlist, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
 - Exercise a guarded accelerator, a software substitute and a deliberately unsupported CPU probe; check separate sync/async read/write, import-free WebAssembly and wrong host imports. Preserve exact binding priority and no silent substitution.
-- Compare two profiles with the same language feature set but different file grants or allocators; their provider checks must differ. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
+- Compare two profiles with the same language feature set but different MMIO/interrupt bindings, file grants or allocators; their provider checks must differ. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
 - Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.
