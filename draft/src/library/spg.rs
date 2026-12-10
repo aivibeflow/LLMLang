@@ -1,6 +1,7 @@
 //! Deterministic repository persistence for LLMLang Semantic Program Graph tables.
 
 pub mod unified_imports;
+pub mod semantic_identity;
 mod c_abi;
 mod atomic_type;
 pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
