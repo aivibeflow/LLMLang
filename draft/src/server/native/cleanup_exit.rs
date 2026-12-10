@@ -687,7 +687,7 @@ fn workspace_pinned_call_plans_cleanup_for_the_platform_implementation_only() {
     let fixture = test_package();
     let fact = fixture.bind(None).unwrap().unwrap();
     let entry = &fixture.package.tables["functions"][fixture.entry()];
-    assert_eq!(llmlang_spg::target_scope(entry).unwrap(), ("", ""));
+    assert_eq!(llmlang_spg::target_scope(entry).unwrap(), LINUX_X86_64);
     let calls = native::resolved_calls(&fixture.program.name, &fixture.package, entry,
         &fixture.bindings).unwrap();
     assert_eq!(calls.len(), 1);
