@@ -18,27 +18,16 @@ A feature flag is a stable, case-sensitive ASCII name such as `hw.mmio`. The gra
 
 | Group | Stable name | What the profile must supply when required |
 | --- | --- | --- |
-| Hardware | `hw.mmio` | Access to admitted memory-mapped device registers |
-| Hardware | `hw.interrupts` | Delivery and handling of admitted hardware interrupts |
+| Hardware | `hw.mmio` | Target lowering and admitted semantics for checked low-level MMIO operations |
+| Hardware | `hw.interrupts` | Target lowering and admitted semantics for interrupt entry, return and registered handlers |
 | Language/runtime | `lang.indirect_call` | Reachable indirect calls left after lowering or specialization |
 | Language/runtime | `lang.recursion` | Reachable recursion left after lowering |
-| Language/runtime | `lang.task_stackless` | A stackless-task executor |
-| Language/runtime | `lang.fiber_stackful` | A stackful-fiber executor |
-| Language/runtime | `lang.fls` | Fiber-local storage under the selected execution contract |
-| OS/host | `os.mem` | A heap allocator supplied by the selected OS, host, or runtime outside the resolved code; does not imply virtual memory or prohibit internal allocation |
-| OS/host | `os.threads` | Host or OS thread creation and execution |
-| OS/host | `os.tls` | Thread-local storage under the selected thread/ABI contract |
-| OS/host | `os.time.monotonic` | An admitted monotonic clock |
-| OS/host | `os.time.wall_clock` | An admitted civil-time clock source |
-| OS/host | `os.fs.sync.read` | Synchronous regular-file reads through an admitted provider |
-| OS/host | `os.fs.sync.write` | Synchronous regular-file writes through an admitted provider |
-| OS/host | `os.fs.async.read` | Asynchronous regular-file reads under the selected completion contract |
-| OS/host | `os.process.spawn` | Creation of a separate process |
-| OS/host | `os.ffi.native` | Calls through an admitted native ABI |
-| OS/host | `os.dynamic_load` | Dynamic loading of libraries at runtime |
-| OS/host | `os.fs.async.write` | Asynchronous regular-file writes under the selected completion contract |
+| Language/runtime | `lang.task_stackless` | Lowering and runtime support for language-defined stackless suspension and resumption, including live frames and cleanup |
+| Language/runtime | `lang.fiber_stackful` | Lowering and runtime support for language-defined suspension and resumption across a retained call stack |
 
-Numeric formats, optional SIMD and ordinary atomics do not have platform flags simply because a backend uses them. A contract-preserving software substitute does not require the capability it has replaced, but its own calls and requirements still count. Exact instructions, memory orders, lock-free guarantees, interrupt context, device identities, memory maps, ABIs, and resource limits remain typed checks. Synchronous and asynchronous reads and writes are four independent features: an async-read-only provider never authorizes a sync read or any write. Native ABI calls use `os.ffi.native`; exact foreign symbols and calling conventions are still validated. Network access uses the normal exact library, import and device resolution rules; no generic network or protocol flags are defined. A policy that forbids network access must check the applicable effects of reachable code and foreign providers. Passing `only_features` alone does not establish that no network effect occurs. Host imports are a separate exact list of module, name, signature and required behavior/grants, not a general flag. The freestanding profiles below forbid unresolved or external execution-host imports; this does not forbid ordinary exact calls to linked LLMLang packages.
+Only semantics that the language, compiler or its generated runtime must implement belong in this registry. The six baseline flags cover call forms, the two distinct suspension models and checked hardware boundaries exposed to systems code. They do not enumerate library APIs. A library call contributes features only through its actual implementation or a checked boundary summary. For example, an async file library can require `lang.task_stackless` if it uses that suspension model; file access, its completion provider and the grant for the resource remain exact dependency or effect checks. TLS, FLS, OS threads, clocks, files, network APIs, external allocation, native FFI, process creation and dynamic loading are not feature flags in this initial vocabulary. A lowering path that needs one of these services must still resolve and validate it. The `os.` namespace remains available for an OS capability only if a later design demonstrates that it is itself needed to implement a distinct language guarantee, rather than merely to call a library.
+
+The edition and backend still decide whether a source construct is supported. Do not assign new flags simply for syntax, fixed-width arithmetic, generics, optional SIMD or ordinary atomics if they can lower under the same semantics. A contract-preserving software substitute does not require the capability it has replaced; its own calls and requirements still count. Exact instructions, memory order, lock-free guarantees, interrupt context, device identities, memory maps, ABI and resource limits remain typed checks. Explicit host imports carry a separate exact list of module, name, signature and required behavior or grants. An empty feature set does not authorize or deny those imports or say that the program has no externally observable effects.
 
 ### Automatic inference at SPG insertion
 
@@ -92,7 +81,7 @@ flowchart LR
     G --> R["Checked result or exact diagnostic"]
 ```
 
-For example, the kernel entry-point clause above rejects a dependency on an external heap allocator when its feature `os.mem` is reached only through a static initializer. It also rejects a file write hidden in cleanup. It does not reject a package merely because another unreachable export needs files. A checked build with full evidence establishes that this exact reachable image stays within the allowlist. The allowlist alone cannot make a kernel buildable: a chosen machine still needs compatible startup, ABI, linker, interrupt/MMIO support and other necessary target guarantees.
+The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
 
 ### Candidate `arch/os` profiles
 
@@ -105,43 +94,39 @@ These are proposed **example available sets**, not currently supported declarati
 | `bare_compute` | `lang.indirect_call`, `lang.recursion` |
 | `bare_board` | `hw.interrupts`, `hw.mmio`, `lang.indirect_call`, `lang.recursion` |
 | `mcu` | `hw.interrupts`, `hw.mmio` |
-| `desktop` | `lang.indirect_call`, `lang.recursion`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
-| `mobile` | `lang.indirect_call`, `lang.recursion`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
-| `wasi` | `lang.indirect_call`, `lang.recursion`, `os.fs.sync.read`, `os.fs.sync.write`, `os.time.monotonic`, `os.time.wall_clock` |
-| `browser` | `lang.indirect_call`, `lang.recursion` |
-| `wasm_freestanding` | `lang.indirect_call`, `lang.recursion` |
-| `desktop_tasks` | `lang.fiber_stackful`, `lang.fls`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+| `core` | `lang.indirect_call`, `lang.recursion` |
+| `core_tasks` | `lang.fiber_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
 
 | `arch` | `os` | Example profile | Status or condition |
 | --- | --- | --- | --- |
-| `x86_64` | `linux` | `desktop` | Existing pair; proposed profile |
-| `aarch64` | `linux` | `desktop` | Existing pair; proposed profile |
-| `i686` | `linux` | `desktop` | Existing pair; proposed profile |
-| `x86_64` | `windows` | `desktop` | Existing pair; proposed profile |
-| `aarch64` | `windows` | `desktop` | Existing pair; proposed profile |
-| `aarch64` | `macos` | `desktop` | Existing pair; proposed profile |
-| `x86_64` | `macos` | `desktop` | Existing pair; proposed profile |
-| `aarch64` | `android` | `mobile` | Existing pair; proposed profile |
-| `armv7` | `android` | `mobile` | Existing pair; proposed profile |
-| `x86_64` | `android` | `mobile` | Existing pair; proposed profile |
-| `i686` | `android` | `mobile` | Existing pair; proposed profile |
-| `aarch64` | `ios` | `mobile` | Existing pair; proposed profile |
-| `aarch64` | `ios-simulator` | `mobile` | Existing pair; proposed profile |
-| `x86_64` | `ios-simulator` | `mobile` | Existing pair; proposed profile |
+| `x86_64` | `linux` | `core` | Existing pair; proposed profile |
+| `aarch64` | `linux` | `core` | Existing pair; proposed profile |
+| `i686` | `linux` | `core` | Existing pair; proposed profile |
+| `x86_64` | `windows` | `core` | Existing pair; proposed profile |
+| `aarch64` | `windows` | `core` | Existing pair; proposed profile |
+| `aarch64` | `macos` | `core` | Existing pair; proposed profile |
+| `x86_64` | `macos` | `core` | Existing pair; proposed profile |
+| `aarch64` | `android` | `core` | Existing pair; proposed profile |
+| `armv7` | `android` | `core` | Existing pair; proposed profile |
+| `x86_64` | `android` | `core` | Existing pair; proposed profile |
+| `i686` | `android` | `core` | Existing pair; proposed profile |
+| `aarch64` | `ios` | `core` | Existing pair; proposed profile |
+| `aarch64` | `ios-simulator` | `core` | Existing pair; proposed profile |
+| `x86_64` | `ios-simulator` | `core` | Existing pair; proposed profile |
 | `thumbv7m` | `bare-metal` | `mcu` | Proposed pair; board required |
 | `thumbv7em` | `bare-metal` | `mcu` | Proposed pair; board required |
 | `xtensa-lx6` | `bare-metal` | `mcu` | Proposed pair; board required |
 | `riscv32` | `bare-metal` | `mcu` | Proposed pair; board required |
-| `wasm32` | `bare-metal` | `wasm_freestanding` | Proposed pair; import-free module |
-| `wasm32` | `browser` | `browser` | Proposed pair; explicit browser host |
-| `wasm32` | `wasi` | `wasi` | Proposed pair; WASI Preview 1 with specified grants |
+| `wasm32` | `bare-metal` | `core` | Proposed pair; import-free module |
+| `wasm32` | `core` | `browser` | Proposed pair; explicit browser host |
+| `wasm32` | `core` | `wasi` | Proposed pair; WASI Preview 1 with specified grants |
 | `i686` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
 | `x86_64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
 | `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
 
-- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` also admits MMIO and interrupts on the selected machine. Neither assumes filesystem, heap, networking or executors. A profile supplying an allocator explicitly may add `os.mem`. A linked allocator that needs no provider is not itself a requirement for `os.mem`.
-- `desktop` and `mobile` include synchronous file read/write only after admitting the corresponding providers; `mobile` does not assume process spawn or dynamic loading. Neither assumes async file I/O or executors; `desktop_tasks` is an explicit executor variant.
-- The example `wasi` uses Preview 1 with admitted clocks and synchronous regular-file read/write grants; read-only removes `os.fs.sync.write`, and no-file removes both. The `browser` profile relies on the exact browser import list and does not promise generic file or socket services. Equal feature sets do not make those import environments interchangeable.
+- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` also admits MMIO and interrupts on the selected machine. They do not implicitly supply any hosted providers. A freestanding profile must link its actual startup/runtime and reject any reachable hosted dependency it does not explicitly supply.
+- `core` can have identical feature names on Linux, a mobile target and WebAssembly without making their libraries interchangeable. `core_tasks` is an optional expansion for runtimes that validate both forms of suspension; a stackless-only profile adds only `lang.task_stackless`. Local storage, clocks and other runtime contracts are checked separately.
+- A WASI Preview 1 profile with read-only grants can pass the same language-feature test as a writable profile. Only the exact dependency and grant checks can approve a regular-file write. Browser and import-free WebAssembly also share the core feature set without sharing either provider.
 
 ## Alternatives and consequences
 
@@ -151,6 +136,7 @@ A numeric bitmap makes ordering and encoding part of the format without helping 
 
 - Verify deterministic textual round-trips, index queries, empty/unknown distinction, rejection of duplicate or unknown names, and no numeric feature serialization.
 - Insert or edit a function with no user annotation and verify immediate direct inference. Invalidate the summary and closure when their exact inputs change.
-- Accept the sample allowlist for a fully resolved freestanding closure. Check a public-interface restriction against its provider and a structure/domain restriction against governed operations, including cases with intersecting allowlists and unavailable executable bindings. Reject disallowed transitive calls, an implicit cleanup edge, startup that reaches `os.mem`, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
+- Accept the sample allowlist for a fully resolved freestanding closure. Check a public-interface restriction against its provider and a structure/domain restriction against governed operations, including cases with intersecting allowlists and unavailable executable bindings. Reject disallowed transitive calls, an implicit cleanup edge, a startup-injected feature outside the allowlist, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
 - Exercise a guarded accelerator, a software substitute and a deliberately unsupported CPU probe; check separate sync/async read/write, import-free WebAssembly and wrong host imports. Preserve exact binding priority and no silent substitution.
+- Compare two profiles with the same language feature set but different file grants or allocators; their provider checks must differ. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
 - Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.
