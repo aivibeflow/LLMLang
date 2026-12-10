@@ -1,6 +1,7 @@
 # ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions
 
-- **Status** — Proposed (draft PR; design agreed in discussion, repository review pending)
+- **Status** — Accepted
+- **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
 - **Scope** — SPG imports, dependency resolution, foreign declarations, ABI lowering and migration
 - **Related decisions** — [ADR-019](019-bidirectional-native-library-abi.md), [ADR-020](020-immutable-objects-and-implhash-calls.md), [ADR-035](035-platform-specific-bindings.md), [ADR-061](061-exact-package-dependency-versions.md)
@@ -10,7 +11,7 @@
 
 The manifest currently pins package dependencies independently of the existing IMPORTS table, which identifies native providers. A multi-target stdlib declares both syscalls and darwin_io even when only one backend is needed. Native imports currently contain a concrete ABI, although calling conventions are properties of callable declarations and one library can expose multiple conventions.
 
-## Decision proposed for repository review
+## Decision
 
 ### Unified IMPORTS
 
@@ -22,7 +23,7 @@ Use a flat relational schema without importHash:
 | type | Enum | native_package, shared_library_only, shared_library_first, static_library_only, static_library_first |
 | version | Optional<String> | Exact selected binding VersionHash for native_package; optional native-library version otherwise |
 
-Proposed key: (library, type). A native_package slot is exactly its library name, with no aliases. Native declarations reference the exact (library, type) tuple; this avoids ambiguity if the same name is used with different policies. No platform selector is stored in IMPORTS. The version column records the selected dependency version, but is not part of the import key, caller implementation identity, or importing package VersionHash (ADR-075). For native_package a selected version is required in a published snapshot; an unresolved workspace may omit it only until selection. For native libraries version remains optional and constrains provider resolution when present.
+Primary key: (library, type). A native_package slot is exactly its library name, with no aliases. Native declarations reference the exact (library, type) tuple; this avoids ambiguity if the same name is used with different policies. No platform selector is stored in IMPORTS. The version column records the selected dependency version, but is not part of the import key, caller implementation identity, or importing package VersionHash (ADR-075). For native_package a selected version is required in a published snapshot; an unresolved workspace may omit it only until selection. For native libraries version remains optional and constrains provider resolution when present.
 
 | type | Both forms available | Shared only available | Static only available | Neither available |
 | --- | --- | --- | --- | --- |
@@ -119,4 +120,4 @@ Compute the concrete Function ABI Contract during build from the full target pro
 
 ## Scope of this draft
 
-This is a documentation-only proposal. No schema, production package, implementation or generated fixture has been modified. Implementation details, supported convention registry and canonical qualified-path grammar require follow-up specification and validation before implementation acceptance.
+This is an accepted architectural decision; implementation is pending. No schema, production package, implementation or generated fixture has been modified. Implementation details, supported convention registry and canonical qualified-path grammar require follow-up specification and validation before implementation acceptance.
