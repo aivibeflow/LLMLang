@@ -139,6 +139,29 @@ impl CheckedArithmetic {
     }
 }
 
+/// Conversion policy is semantic; source coordinates are diagnostic only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConversionMode { Proof, Runtime, Disable }
+
+impl ConversionMode {
+    fn from_ir(mode: &Value) -> Result<Self> {
+        match mode.as_str() {
+            Some("proof") => Ok(Self::Proof),
+            Some("runtime") => Ok(Self::Runtime),
+            Some("disable") => Ok(Self::Disable),
+            _ => Err(invalid("unsupported integer conversion mode")),
+        }
+    }
+}
+
+fn conversion_type(source: ScalarType, target: ScalarType) -> Result<ScalarType> {
+    if source.integer_bounds().is_none() || target.integer_bounds().is_none() {
+        return Err(invalid("conversion requires fixed-width integer types"));
+    }
+    Ok(target)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Expression {
@@ -146,6 +169,7 @@ pub enum Expression {
     I64 { value: i64 },
     Integer { ty: ScalarType, value: String },
     Binding { id: u32 },
+    IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<Expression> },
     Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
 }
@@ -178,6 +202,7 @@ pub enum AuthoredExpression {
     I64(i64),
     Integer { ty: ScalarType, value: String },
     Name(String),
+    IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<AuthoredExpression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     Compare {
         operator: Comparison,
@@ -211,6 +236,10 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         AuthoredExpression::Name(name) => Expression::Binding {
             id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
                 .ok_or_else(|| invalid("unresolved lexical binding"))?,
+        },
+        AuthoredExpression::IntegerConversion { source, target, mode, operand } => Expression::IntegerConversion {
+            source: *source, target: *target, mode: *mode,
+            operand: Box::new(normalize_expr(operand, scopes)?),
         },
         AuthoredExpression::CheckedArithmetic { operator, left, right } => Expression::CheckedArithmetic {
             operator: *operator,
@@ -258,6 +287,12 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<Sc
         Expression::I64 { .. } => Ok(ScalarType::I64),
         Expression::Integer { ty, value } => { ty.validate_integer(value)?; Ok(*ty) }
         Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
+        Expression::IntegerConversion { source, target, operand, .. } => {
+            if expr_type(operand, active)? != *source {
+                return Err(invalid("integer conversion source type mismatch"));
+            }
+            conversion_type(*source, *target)
+        }
         Expression::CheckedArithmetic { operator, left, right } => {
             operator.result_type(expr_type(left, active)?, expr_type(right, active)?)
         }
@@ -397,7 +432,7 @@ mod tests {
 
 /// Project the already-lowered scalar IR (server/scalar_source.rs) into the
 /// experimental subset. The caller supplies resolved parameter/result types.
-/// Every other IR form is rejected, including conversions and direct calls.
+/// Unsupported IR forms, including direct calls, are rejected.
 pub fn project_scalar_ir(
     parameters: &[(String, ScalarType)],
     result: ScalarType,
@@ -435,6 +470,19 @@ pub fn project_scalar_ir(
                 let name = value.as_str().ok_or_else(|| invalid("invalid local reference"))?;
                 Ok((AuthoredExpression::Name(name.into()), *types.get(name)
                     .ok_or_else(|| invalid("unresolved local reference"))?))
+            }
+            Some([tag, target, mode, line, column, operand]) if tag == "integer_conversion" => {
+                if !line.as_u64().is_some_and(|n| n > 0) || !column.as_u64().is_some_and(|n| n > 0) {
+                    return Err(invalid("invalid integer conversion diagnostic coordinates"));
+                }
+                let target = ScalarType::from_integer_tag(target)
+                    .ok_or_else(|| invalid("invalid integer conversion target"))?;
+                let mode = ConversionMode::from_ir(mode)?;
+                let (operand, source) = expr(operand, types)?;
+                conversion_type(source, target)?;
+                Ok((AuthoredExpression::IntegerConversion {
+                    source, target, mode, operand: Box::new(operand),
+                }, target))
             }
             Some([tag, operator, left, right]) if tag == "bin" => {
                 let (left, left_type) = expr(left, types)?;
@@ -502,6 +550,36 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn integer_conversion_hash_preserves_policy_and_types_not_coordinates() {
+        let project = |mode: &str, line: u64, column: u64, source: Value| {
+            project_scalar_ir(&[], ScalarType::U8, &json!([
+                ["return", ["integer_conversion", "u8", mode, line, column, source]]
+            ]))
+        };
+        let hashes: std::collections::BTreeSet<_> = ["proof", "runtime", "disable"].iter()
+            .map(|mode| project(mode, 1, 1, json!(["i64", 256])).unwrap().body_hash().unwrap())
+            .collect();
+        assert_eq!(hashes.len(), 3);
+        let body = project("proof", 1, 1, json!(["i64", 256])).unwrap();
+        assert_eq!(body.body_hash().unwrap(),
+            project("proof", 100, 25, json!(["i64", 256])).unwrap().body_hash().unwrap());
+        assert_ne!(body.body_hash().unwrap(),
+            project("proof", 1, 1, json!(["u64", 256])).unwrap().body_hash().unwrap());
+        assert!(project("unknown", 1, 1, json!(["i64", 1])).is_err());
+        assert!(project("proof", 0, 1, json!(["i64", 1])).is_err());
+        assert!(project("proof", 1, 1, json!(["bool", true])).is_err());
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        let bytes = encode_body(&ast).unwrap();
+        assert_eq!(decode_body(&bytes).unwrap(), ast);
+        for (field, value) in [("source", json!("u64")), ("target", json!("bool")),
+            ("mode", json!("unknown")), ("line", json!(1))] {
+            let mut bad = ast.clone();
+            bad["body"]["statements"][0]["value"][field] = value;
+            assert!(encode_body(&bad).is_err());
+        }
     }
 
     #[test]
