@@ -1,10 +1,11 @@
 # ADR-074 — Canonical AST body identity and advisory duplicate discovery
 
-- **Status** — Proposed (draft PR; design agreed in discussion, repository review pending)
+- **Status** — Accepted
+- **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
 - **Scope** — Function identity, canonical AST, target applicability, secondary indexes and MCP authoring diagnostics
 - **Related decisions** — [ADR-020](020-immutable-objects-and-implhash-calls.md), [ADR-035](035-platform-specific-bindings.md), [ADR-050](050-function-target-scopes.md)
-- **Related draft** — [ADR-073](073-unified-imports-and-foreign-calling-conventions.md) (same draft PR #1067), unified imports and foreign calling conventions
+- **Related draft** — [ADR-073](073-unified-imports-and-foreign-calling-conventions.md) (same acceptance PR #1067), unified imports and foreign calling conventions
 - **Related research** — [RT-35](../../research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md)
 
 ## Decision
@@ -85,7 +86,7 @@ The warning is non-blocking: no special approval, override marker or forced dedu
 ### Implementation and acceptance
 
 - Specify canonical AST representation and versioned hash vectors across Toolchain implementations and supported syntaxes. Cover comments, formatting, local renames, shadowing, capture, types, constants, control flow, effects, foreign convention and resolved references.
-- Introduce the new SPG profile, migrate identities and references deterministically, preserve old snapshots/replay, and revalidate affected proof evidence. Coordinate with ADR-073 if accepted; do not assume its draft schema is already shipped.
+- Introduce the new SPG profile, migrate identities and references deterministically, preserve old snapshots/replay, and revalidate affected proof evidence. Coordinate with ADR-073; its accepted schema is not yet shipped.
 - Implement/rebuild the BodyHash index; test staged duplicates, rollback, persistence/reload, deterministic ordering, permission isolation and collision rejection.
 - Verify identical AST/signature/contract and declared scope produce one object, including when referenced by multiple eligible bindings; different signatures, contracts or declared arch/os scopes produce distinct objects sharing BodyHash. Verify cross-scope duplicate warnings and rejection of reuse outside the candidate's declared scope.
 - Verify the MCP authoring response warns and suggests reuse, but permits body duplicates without a waiver. Exact duplicate insertion is idempotent. Verify incompatible candidates are not silently selected and ordinary verification failures still block acceptance.
