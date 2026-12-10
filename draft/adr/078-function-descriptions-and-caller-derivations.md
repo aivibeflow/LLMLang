@@ -1,6 +1,6 @@
 # ADR-078 — Function descriptions and caller contract derivations
 
-- **Status** — Proposed
+- **Status** — Accepted on 2026-12-10
 - **Date** — 2026-12-10
 - **Scope** — SPG authoring metadata, publication, and discovery
 - **Related** — [SPG projection](027-scalar-spg-relational-projection.md), [caller evidence](029-caller-scoped-verification-obligations.md), [MCP authoring](031-llmlang-server-mcp-package-authoring.md), [canonical body identity](074-bodyhash-and-duplicate-discovery.md), [publication identity](075-content-addressed-binding-versions.md), [semantic discovery research](../../research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md)
@@ -14,7 +14,7 @@ for a helper can also be motivated by a caller's contract. The origin of
 that requirement should remain visible without storing an agent's explanation
 as a verbatim user request or as proof.
 
-## Proposed decision
+## Decision
 
 Store immutable description text once, associate it with implementations
 through a many-to-many relation, and allow a single preferred description

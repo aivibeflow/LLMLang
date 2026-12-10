@@ -34,8 +34,8 @@ requests, tool arguments, and resource reads. Use the
 
 ## Authoring metadata in supported profiles
 
-Use the following rules only when the Toolchain advertises the proposed
-metadata fields. They are not parameters of the current legacy MCP tools.
+Use the following rules only when the Toolchain advertises support for the
+accepted metadata fields. They are not parameters of the current legacy MCP tools.
 See the [architecture RFC](llmlang://doc/rfc.md) for the adoption boundary.
 
 - Link a concise purpose and applicable guarantees to a function through

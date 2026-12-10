@@ -1816,6 +1816,79 @@ bound public contract, and any contract required by a caller. State
 contracts declare typed variables for invariants and transitions and set
 check boundaries where applicable. Request texts and review records are package metadata in the legacy profile. In the new profile selected request texts additionally enter VersionHash independently of behavioral ContractHash; review records remain excluded.
 
+#### Function descriptions and caller derivations (accepted, adopting profile)
+
+Store descriptions as immutable authoring metadata. An implementation
+without a public interface can have several descriptions, and several
+implementations can reuse one description. A description explains a
+purpose or a guarantee for discovery; the typed contract and exact
+implementation still govern invocation.
+
+| Table | New column | Logical type and constraints |
+| --- | --- | --- |
+| `FUNCTION_DESCRIPTIONS` | `function_description_hash` | Required `Hash`, primary key. Recompute from the text. |
+| `FUNCTION_DESCRIPTIONS` | `text` | Required UTF-8 string containing text besides ASCII whitespace. Preserve exact bytes. |
+| `FUNCTION_DESCRIPTION_LINKS` | `impl_hash` | Required `Hash`, FK to local `FUNCTIONS.impl_hash`, first part of the composite primary key. |
+| `FUNCTION_DESCRIPTION_LINKS` | `function_description_hash` | Required `Hash`, FK to local `FUNCTION_DESCRIPTIONS.function_description_hash`, second part of the composite primary key. |
+| `INTERFACES` | `function_description_hash` | Optional `Hash`, FK to local `FUNCTION_DESCRIPTIONS.function_description_hash`. Not part of the key. |
+| `EXPORTS` | `function_description_hash` | Optional `Hash`, FK to local `FUNCTION_DESCRIPTIONS.function_description_hash`. Stored beside the export declaration. The key stays `(version_hash, interface_hash)`. |
+| `CONTRACTS` | `caller_derivations` | Optional set of `CallerDerivation` records. Absent and empty denote the same set. Nonempty only for function contracts. |
+
+A `Hash` here is an exact 64-digit lowercase hexadecimal SHA-256 identity.
+Compute the description hash over the UTF-8 bytes of
+`llmlang-function-description/v1`, one zero byte, and the exact UTF-8
+text. Do not normalize the text. Reuse an identical row and treat repeated
+insertion of the same link as idempotent. Reject conflicting content under
+the same key and dangling links. To revise one use, change its link to
+the new row without mutating the shared text. An interface or export can
+prefer a description without an implementation link. An export with no
+description can display the interface description. Neither preference
+changes provider selection.
+
+```mermaid
+erDiagram
+    FUNCTIONS ||--o{ FUNCTION_DESCRIPTION_LINKS : described_by
+    FUNCTION_DESCRIPTIONS ||--o{ FUNCTION_DESCRIPTION_LINKS : reused_by
+    FUNCTION_DESCRIPTIONS o|--o{ INTERFACES : preferred_for
+    FUNCTION_DESCRIPTIONS o|--o{ EXPORTS : preferred_for
+```
+
+A `CallerDerivation` is a closed record on the derived contract. It has
+required nonempty UTF-8 `text` explaining the requirement and a required
+`caller_ref` of either `{kind: "implementation", impl_hash: Hash}` or
+`{kind: "interface", interface_hash: Hash}`. Its required
+`caller_contract_hash: Hash` must be the referenced implementation's
+provided function contract or the referenced interface's public function
+contract, respectively. Optional `rule_links` is a set of
+`{caller_rule_hash: Hash, derived_rule_hash: Hash}` pairs. Each hash
+must belong to the caller contract or the containing contract,
+respectively. Resolve all references exactly through the authorized
+candidate snapshot or pinned dependency closure. Canonicalize link
+pairs by the exact pair, and order distinct derivations by the
+lexicographic bytes of compact sorted-key UTF-8 JSON with optional empty
+collections omitted. Do not copy explanatory text into verbatim user
+requests. A derivation informs provenance, not call reachability,
+compatibility, or proof.
+
+Keep all new metadata outside BodyHash, ImplHash, ContractHash,
+interface identity, and VersionHash. Preserve the existing VersionHash
+input for selected verbatim `user_request_texts`. For export projection,
+exclude the optional description column and retain the complete semantic
+declaration. Include authorized selected metadata in the immutable
+snapshot without importing unrelated catalog rows; changing it can
+change Snapshot ID. Keep historical wire profiles unchanged.
+
+In adopting authoring tools, link a description when authoring or
+reusing a function for a distinct purpose, populate a preferred
+description on new interfaces and exports, and record a caller
+derivation when a helper obligation comes from a caller. Do not invent
+provenance or claim unproved guarantees. Search authorizes each exact
+association and derivation before returning it and still checks
+compatibility before offering executable bindings. Publishing a function
+does not publish its private request texts or private caller references.
+
+#### Rule and contract identities
+
 A scalar rule hash covers its kind and applicable payload fields under
 `llmlang-server-rule-v1`. The contract hash covers `kind`, `state_signature`
 (null for a function contract), `language_version`,
@@ -3419,7 +3492,7 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The accepted checked-callback source form still needs edition registration, source parsing and canonical SPG elaboration, binding and call-site verification, and indirect feature-closure conformance. The legacy callable families and C callback support do not implement this form.
 
-A proposed SPG metadata extension stores immutable description text in `FUNCTION_DESCRIPTIONS`, relates descriptions and implementations through `FUNCTION_DESCRIPTION_LINKS`, and adds an optional `function_description_hash` to interfaces and exports. It allows private functions to carry multiple descriptions without creating public interfaces or changing implementation identity. It also adds optional `CONTRACTS.caller_derivations`: an explanation, exact caller subject and caller contract, and optional pairs of exact rule references. These records are provenance, not proofs; they do not replace verbatim user requests. The proposed metadata is outside the behavioral hashes and VersionHash; selected metadata may change immutable Snapshot ID. Store it only in an adopting profile. Codec, publication admission, access-controlled discovery, and authoring integration remain open.
+The accepted function-description and caller-derivation design still needs an adopting storage codec, Change Set and MCP integration, publication validation, access-controlled discovery, and historical replay tests. Existing Toolchains do not accept these fields merely because the architecture specifies them.
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
@@ -3651,6 +3724,6 @@ heavy stacks remain separate capabilities.
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md)
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted.
-- [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Proposed.
+- [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted.
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

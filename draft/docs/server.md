@@ -345,6 +345,18 @@ object identities, exports, entry point, and resolved calls. A rejected batch
 leaves the workspace revision and graph intact. Contract proofs run in `verify_workspace` and are required by
 `commit_workspace` before publication.
 
+## Function descriptions and caller derivations
+
+The architecture specifies these metadata fields for an adopting profile.
+Current legacy MCP methods do not accept them. When a Toolchain advertises
+support, follow the [agent authoring checklist](bootstrap.md#authoring-metadata-in-supported-profiles)
+and submit the description, links, or contract provenance only through the
+advertised snapshot-scoped operations. Do not extend existing request
+payloads with unknown fields or reclassify agent prose as
+`user_request_texts`. Use [the bundled resource](llmlang://doc/rfc.md) or
+[the repository RFC](../RFC.md#function-descriptions-and-caller-derivations-accepted-adopting-profile)
+for schema and publication rules.
+
 ## Usage scenarios
 
 The lifecycle below shows where verification, publication, and build occur. An imported snapshot can be built immediately or used to open another workspace.

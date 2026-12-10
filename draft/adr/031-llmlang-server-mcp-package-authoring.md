@@ -88,6 +88,8 @@ sequenceDiagram
     A->>S: open_workspace
 ```
 
+In an adopting profile, [function descriptions and caller derivations](078-function-descriptions-and-caller-derivations.md) are snapshot-scoped authoring metadata subject to Change Set validation and visibility checks. Agents use advertised operations only; legacy MCP requests do not accept the added fields.
+
 ## Alternatives and scope
 
 A file-editing API would require the client to manage textual placement and semantic consistency across objects. A dedicated tool for every row type would make edits that span multiple entities harder to submit atomically. A typed batch allows one request to create the contract, private implementation, exported implementation, public interface, and binding. Raw source import may serve interoperability through a separate Toolchain path.
