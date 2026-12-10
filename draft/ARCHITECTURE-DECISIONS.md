@@ -63,6 +63,7 @@
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md) — Accepted on 2026-12-10.
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
+- [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

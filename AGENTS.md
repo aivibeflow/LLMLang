@@ -14,6 +14,25 @@ Write project files in English. Follow the [project language rule](CONTRIBUTING.
 
 When adding or changing an ADR under `draft/adr/`, follow the [contribution rule for updating the RFC in the same change](CONTRIBUTING.md#keep-the-rfc-in-sync-with-adrs). Make each ADR and the RFC self-contained within its scope. Include the complete design information in the document, including columns, types, keys, and constraints for any schema it defines. Keep ADR links in the RFC's Sources section.
 
+## Function descriptions and contract provenance
+
+When the repository profile and authoring API support the fields described
+in [the function-description design](draft/adr/078-function-descriptions-and-caller-derivations.md):
+
+- Attach a concise description to each function you author for a new purpose,
+  including private helpers. Reuse matching description text; link different
+  purposes separately rather than duplicating a function for the description.
+- Set `function_description_hash` on new interfaces and exports to describe
+  the role exposed at that boundary. Reuse the same description when it is
+  accurate; use a different one when the audience or purpose differs.
+- Populate `caller_derivations` on a helper contract when a requirement
+  comes from a caller. Explain what you take from the caller, pin the exact
+  caller and its contract, and link specific rules when known. Do not invent
+  a derivation for an independently designed contract.
+- Keep approved verbatim user requests in `user_request_texts`, separate
+  from agent-authored prose. Do not use prose as proof. Do not publish private
+  source text or provenance, or send unsupported fields to legacy Toolchains.
+
 ## Research deliverables: explanations and visual evidence
 
 Research deliverables MUST be self-contained in the repository. Do not leave material explanations, diagrams, comparisons, or experimental charts exclusively in a chat response, PR description, or issue comment.

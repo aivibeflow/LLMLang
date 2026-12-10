@@ -3419,6 +3419,8 @@ JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in na
 
 The accepted checked-callback source form still needs edition registration, source parsing and canonical SPG elaboration, binding and call-site verification, and indirect feature-closure conformance. The legacy callable families and C callback support do not implement this form.
 
+A proposed SPG metadata extension stores immutable description text in `FUNCTION_DESCRIPTIONS`, relates descriptions and implementations through `FUNCTION_DESCRIPTION_LINKS`, and adds an optional `function_description_hash` to interfaces and exports. It allows private functions to carry multiple descriptions without creating public interfaces or changing implementation identity. It also adds optional `CONTRACTS.caller_derivations`: an explanation, exact caller subject and caller contract, and optional pairs of exact rule references. These records are provenance, not proofs; they do not replace verbatim user requests. The proposed metadata is outside the behavioral hashes and VersionHash; selected metadata may change immutable Snapshot ID. Store it only in an adopting profile. Codec, publication admission, access-controlled discovery, and authoring integration remain open.
+
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
 The Linux x86-64 implementation exercises a bounded shared-memory model and selected hosted atomic, synchronization, and handoff paths. General optimization preservation, lifetime transitions, live-state and destructor-obligation analysis across suspension, synchronization proof coverage, and the typed lifecycle of independent native workers remain open. `WaitFor(<future>)` describes completion observation; the source API and execution mechanism are separate from the memory model.
@@ -3649,5 +3651,6 @@ heavy stacks remain separate capabilities.
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md)
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted.
+- [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Proposed.
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
