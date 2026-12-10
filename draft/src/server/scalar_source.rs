@@ -61,6 +61,41 @@ pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
     Ok(json!(statements(block)?))
 }
 
+/// Experimental canonical projection of the resolved scalar source boundary.
+/// This does not replace production package/contract/edition admission.
+#[allow(dead_code)]
+pub(super) fn project_canonical_source(
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+    language_version: &str,
+) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
+    use llmlang_spg::canonical_ast::{project_scalar_ir, ScalarCallableForm, ScalarType};
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let (form, signature, ir) = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && overflow_option_type(&signature, source).is_some()
+    {
+        (ScalarCallableForm::OverflowOption, project_signature(signature, source).map_err(validation)?,
+            lower_overflow_option(source)?)
+    } else {
+        let form = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && total_body(&syntax).is_some()
+        {
+            ScalarCallableForm::Total
+        } else {
+            ScalarCallableForm::Ordinary
+        };
+        (form, signature.into_scalar().map_err(validation)?, lower(source, language_version)?)
+    };
+    let scalar_type = |value: &Value| serde_json::from_value::<ScalarType>(value.clone()).map_err(validation);
+    let params = signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
+        .iter().map(|param| {
+            let name = param[0].as_str().ok_or_else(|| validation("missing scalar parameter name"))?;
+            Ok((name.to_owned(), scalar_type(&param[1])?))
+        }).collect::<Result<Vec<_>>>()?;
+    let result = scalar_type(&signature.typed["result"])?;
+    project_scalar_ir(&params, result, &ir).and_then(|body| body.with_callable_form(form)).map_err(validation)
+}
+
 // A checked-arithmetic Option is projected to the existing success and
 // ArithmeticOverflow outcomes for proof. The public signature stays Option.
 fn overflow_option_type(signature: &llmlang_spg::FunctionSignature, source: &str) -> Option<String> {
@@ -907,13 +942,37 @@ mod canonical_ast_tests {
     }
 
     #[test]
+    fn canonical_source_retains_callable_boundary_before_proof_projection() {
+        use llmlang_spg::canonical_ast::ScalarCallableForm;
+        let signature = |result: &str| llmlang_spg::FunctionSignature {
+            typed: json!({"parameters":[{"name":"a","type":"I64"}],"result":result}),
+        };
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let ordinary = project_canonical_source(signature("I64"), "{ return a + 1; }", edition).unwrap();
+        let total = project_canonical_source(signature("I64"), "{ total_scalar({ return a + 1; }) }", edition).unwrap();
+        let option = project_canonical_source(signature("Option<I64>"), "{ return try_arithmetic(a + 1); }", edition).unwrap();
+        assert_eq!(ordinary.statements, total.statements);
+        assert_eq!(ordinary.statements, option.statements);
+        assert_eq!(ordinary.callable_form, ScalarCallableForm::Ordinary);
+        assert_eq!(total.callable_form, ScalarCallableForm::Total);
+        assert_eq!(option.callable_form, ScalarCallableForm::OverflowOption);
+        assert_ne!(ordinary.body_hash().unwrap(), total.body_hash().unwrap());
+        assert_ne!(total.body_hash().unwrap(), option.body_hash().unwrap());
+        assert!(project_canonical_source(signature("I64"), "{ total_scalar({ return a + 1; }) }",
+            llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).is_err());
+        assert!(project_canonical_source(signature("Option<I64>"), "{ return try_arithmetic(a / 1); }", edition).is_err());
+        assert!(project_canonical_source(signature("I64"), "{ return try_arithmetic(a + 1); }", edition).is_err());
+        assert!(project_canonical_source(signature("Option<U64>"), "{ return try_arithmetic(a + 1); }", edition).is_err());
+    }
+
+    #[test]
     fn canonical_integer_conversion_preserves_policy_and_replay_outcomes() {
         for (initializer, mode) in [
             ("a", ConversionMode::Proof),
             ("narrow_u8(a, runtime)", ConversionMode::Runtime),
             ("narrow_u8(a, disable)", ConversionMode::Disable),
         ] {
-            let source = format!("{{ let b: u8 = {}; return b; }}", initializer);
+            let source = format!("{{ let b: U8 = {}; return b; }}", initializer);
             let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
             let params = [("a".to_owned(), ScalarType::I64)];
             let body = project_scalar_ir(&params, ScalarType::U8, &ir).unwrap();
@@ -924,7 +983,7 @@ mod canonical_ast_tests {
                     operand: Box::new(Expression::Binding { id: 0 }),
                 },
             });
-            let reformatted = format!("{{\n // shift diagnostic position\n let b: u8 = {}; return b; }}", initializer);
+            let reformatted = format!("{{\n // shift diagnostic position\n let b: U8 = {}; return b; }}", initializer);
             let shifted = lower(&reformatted, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
             assert_eq!(body.body_hash().unwrap(),
                 project_scalar_ir(&params, ScalarType::U8, &shifted).unwrap().body_hash().unwrap());

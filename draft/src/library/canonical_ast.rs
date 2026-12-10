@@ -187,9 +187,25 @@ pub enum Statement {
     Return { value: Expression },
 }
 
+/// The callable boundary must survive projection to scalar proof IR.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScalarCallableForm {
+    #[default]
+    Ordinary,
+    Total,
+    OverflowOption,
+}
+
+impl ScalarCallableForm {
+    fn is_ordinary(&self) -> bool { *self == Self::Ordinary }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScalarBody {
+    #[serde(default, skip_serializing_if = "ScalarCallableForm::is_ordinary")]
+    pub callable_form: ScalarCallableForm,
     pub parameters: Vec<ScalarType>,
     pub result: ScalarType,
     pub statements: Vec<Statement>,
@@ -344,12 +360,34 @@ impl ScalarBody {
             }
         }
         let statements = normalize_block(statements, &mut vec![names], &mut next)?;
-        let body = Self { parameters: parameters.iter().map(|(_, ty)| *ty).collect(), result, statements };
+        let body = Self { callable_form: ScalarCallableForm::Ordinary, parameters: parameters.iter().map(|(_, ty)| *ty).collect(), result, statements };
         body.validate()?;
         Ok(body)
     }
 
+    /// Set the form supplied by the resolved source boundary, not by proof IR.
+    pub fn with_callable_form(mut self, form: ScalarCallableForm) -> Result<Self> {
+        self.callable_form = form;
+        self.validate()?;
+        Ok(self)
+    }
+
     pub fn validate(&self) -> Result<()> {
+        if self.callable_form == ScalarCallableForm::OverflowOption {
+            fn arithmetic_operand(expr: &Expression) -> bool {
+                match expr {
+                    Expression::I64 { .. } | Expression::Integer { .. } | Expression::Binding { .. } => true,
+                    Expression::CheckedArithmetic { operator, left, right } =>
+                        *operator != CheckedArithmetic::Divide && arithmetic_operand(left) && arithmetic_operand(right),
+                    _ => false,
+                }
+            }
+            if self.result.integer_bounds().is_none()
+                || !matches!(self.statements.as_slice(), [Statement::Return { value }] if arithmetic_operand(value))
+            {
+                return Err(invalid("overflow-option requires one fixed-width integer arithmetic return"));
+            }
+        }
         let mut next = 0;
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, *ty); }
@@ -550,6 +588,38 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn callable_form_preserves_boundary_and_rejects_unsupported_option_bodies() {
+        let parameters = [("a".into(), ScalarType::I64)];
+        let ordinary = project_scalar_ir(&parameters, ScalarType::I64,
+            &json!([["return", ["bin", "+", ["var", "a"], ["i64", 1]]]])).unwrap();
+        let total = ordinary.clone().with_callable_form(ScalarCallableForm::Total).unwrap();
+        let option = ordinary.clone().with_callable_form(ScalarCallableForm::OverflowOption).unwrap();
+        let hashes: std::collections::BTreeSet<_> = [&ordinary, &total, &option].iter()
+            .map(|body| body.body_hash().unwrap()).collect();
+        assert_eq!(hashes.len(), 3);
+        for body in [ordinary.clone(), total, option] {
+            let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+            assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        }
+        let mut ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: ordinary }).unwrap();
+        assert!(ast["body"].get("callable_form").is_none());
+        ast["body"]["callable_form"] = json!("ordinary");
+        assert!(encode_body(&ast).is_err());
+        ast["body"]["callable_form"] = json!("unsupported");
+        assert!(encode_body(&ast).is_err());
+        for ir in [
+            json!([["return", ["bin", "/", ["var", "a"], ["i64", 1]]]]),
+            json!([["let", "x", ["var", "a"]], ["return", ["var", "x"]]]),
+            json!([["return", ["integer_conversion", "i64", "proof", 1, 1, ["var", "a"]]]]),
+        ] {
+            assert!(project_scalar_ir(&parameters, ScalarType::I64, &ir).unwrap()
+                .with_callable_form(ScalarCallableForm::OverflowOption).is_err());
+        }
+        assert!(project_scalar_ir(&[], ScalarType::Bool, &json!([["return", ["bool", true]]])).unwrap()
+            .with_callable_form(ScalarCallableForm::OverflowOption).is_err());
     }
 
     #[test]
