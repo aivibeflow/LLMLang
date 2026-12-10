@@ -574,6 +574,7 @@ impl Server {
         let authorized = graph_validation::AuthorizedGraph {
             local: program,
             dependencies: &dependencies,
+            combine: &|owner| self.combined_package(owner),
         };
         graph_validation::validate_call_membership(&authorized, combined)
     }
