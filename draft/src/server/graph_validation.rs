@@ -1,13 +1,15 @@
-//! Production admission gate for direct-call graph membership.
+//! Production admission gate for resolved-call graph membership.
 //!
-//! Every direct scalar call pin (`callee_impl_hash`,
-//! `required_contract_hash`) projected from a candidate's function bodies is
-//! admitted only when an exact immutable authorized snapshot owns both the
-//! callee implementation row and the complete required function contract,
-//! the callee row re-derives its implementation identity, and the callee's
-//! declared target scope covers the caller scope. Rows merged into the
-//! combined package lose their owning snapshot, so attribution always
-//! consults the authorized snapshots, never the merged table.
+//! Every call pin projected from a candidate's function bodies is admitted
+//! only when an exact immutable authorized snapshot owns both the callee
+//! implementation row and the complete required function contract, the callee
+//! row re-derives its implementation identity, and the callee's declared
+//! target scope covers the caller scope. Pins come from two projections: the
+//! direct scalar pins (`callee_impl_hash`, `required_contract_hash`) lowered
+//! from candidate bodies, and the native resolved interface pins a native
+//! body's binding catalog selects. Rows merged into the combined package lose
+//! their owning snapshot, so attribution always consults the authorized
+//! snapshots, never the merged table.
 
 use super::{changes, native, obligations, scalar_source, validation, Package, Program, Result, ServerError};
 use serde_json::Value;
@@ -35,15 +37,20 @@ struct Snapshot<'a> {
     catalog: Option<native::Catalog>,
 }
 
-/// Authorize every direct call pin against the exact authorized snapshots.
+/// Authorize every resolved call pin against the exact authorized snapshots.
 ///
 /// Contract: `authorized` supplies the candidate program and the dependency
 /// snapshots resolved by its exact manifest pins; `combined` is the merged
 /// package whose functions, contracts and obligations the graph actually
-/// resolves. For each direct pin found in a candidate body the validator
-/// requires an authorized snapshot that owns the callee implementation row
-/// (local first, then dependencies in snapshot ID order) and, for that same
-/// snapshot:
+/// resolves. The pins come from two projections. First, each direct pin found
+/// in a lowered candidate body (`callee_impl_hash`,
+/// `required_contract_hash`). Second, each native resolved interface pin: a
+/// native body's interface call resolved through the candidate's own binding
+/// catalog to an exact implementation and required contract, using the same
+/// [`native::resolved_calls`] mechanism the authoring path and obligation
+/// derivation use. For each pin the validator requires an authorized snapshot
+/// that owns the callee implementation row (local first, then dependencies in
+/// snapshot ID order) and, for that same snapshot:
 ///
 /// 1. owns the required contract with complete, identity-consistent rule
 ///    membership ([`changes::check_exact_function_contract`]);
@@ -90,36 +97,7 @@ pub(super) fn validate_call_membership(
             .ok_or_else(|| validation("caller row disappeared from the candidate"))?;
         let caller_scope = llmlang_spg::target_scope(caller_row).map_err(validation)?;
         for call in pins {
-            // The merged graph the obligations and backend resolve against
-            // must contain the pinned implementation before attribution.
-            if !combined.tables["functions"].contains_key(&call.callee_impl_hash) {
-                return Err(rejected(
-                    call,
-                    "the combined graph does not resolve the pinned implementation",
-                ));
-            }
-            let mut first_rejection = None;
-            let mut admitted = false;
-            for (index, owner) in owners.iter().enumerate() {
-                let Some(row) = owner.tables["functions"].get(&call.callee_impl_hash) else {
-                    continue;
-                };
-                let snapshot = snapshots[index].get_or_insert_with(|| Snapshot::new(owner));
-                match snapshot.admit(authorized, row, caller_scope, call)? {
-                    None => {
-                        admitted = true;
-                        break;
-                    }
-                    Some(reason) if first_rejection.is_none() => first_rejection = Some(reason),
-                    Some(_) => {}
-                }
-            }
-            if !admitted {
-                let reason = first_rejection.unwrap_or_else(|| {
-                    "no authorized snapshot owns the pinned implementation".to_owned()
-                });
-                return Err(rejected(call, &reason));
-            }
+            admit_pin(authorized, combined, &owners, &mut snapshots, caller_scope, call)?;
         }
     }
     // ADR-073 package call references: the caller must declare the exact
@@ -165,6 +143,114 @@ pub(super) fn validate_call_membership(
                 });
                 return Err(rejected_package(reference, &reason));
             }
+        }
+    }
+    // Native resolved interface pins: the same owner attribution for the
+    // implementation rows the candidate's binding catalog selects.
+    validate_native_resolved_pins(authorized, combined, &owners, &mut snapshots)
+}
+
+/// Admit one resolved call pin: the merged graph the obligations and backend
+/// resolve against must contain the pinned implementation before attribution,
+/// and one authorized snapshot must own that implementation row with the
+/// complete required contract, a re-derivable callee identity and caller
+/// target coverage. `Err` rejects the pin fail-closed with one deterministic
+/// diagnostic naming it and the first rejection reason.
+fn admit_pin<'a>(
+    authorized: &AuthorizedGraph<'_>,
+    combined: &Package,
+    owners: &[&'a Program],
+    snapshots: &mut [Option<Snapshot<'a>>],
+    caller_scope: (&str, &str),
+    call: &obligations::ResolvedCall,
+) -> Result<()> {
+    if !combined.tables["functions"].contains_key(&call.callee_impl_hash) {
+        return Err(rejected(
+            call,
+            "the combined graph does not resolve the pinned implementation",
+        ));
+    }
+    let mut first_rejection = None;
+    for (index, owner) in owners.iter().enumerate() {
+        let Some(row) = owner.tables["functions"].get(&call.callee_impl_hash) else {
+            continue;
+        };
+        let snapshot = snapshots[index].get_or_insert_with(|| Snapshot::new(owner));
+        match snapshot.admit(authorized, row, caller_scope, call)? {
+            None => return Ok(()),
+            Some(reason) if first_rejection.is_none() => first_rejection = Some(reason),
+            Some(_) => {}
+        }
+    }
+    let reason = first_rejection
+        .unwrap_or_else(|| "no authorized snapshot owns the pinned implementation".to_owned());
+    Err(rejected(call, &reason))
+}
+
+/// ADR-073 native resolved interface pins: an interface call in a native body
+/// resolves through the caller's own binding catalog to an exact implementation
+/// row and required contract. Those pins are invisible to the lowered-body scan
+/// above (native bodies stay plain source), so the gate resolves them with the
+/// same production mechanism the authoring path and obligation derivation use —
+/// [`native::resolved_calls`] over catalogs rebuilt exactly like
+/// [`super::Server::native_catalogs`] — and attributes every resolved pin
+/// through the same owner admission as a direct pin. Resolution runs last so
+/// the direct-pin and package-call diagnostics keep their historical
+/// precedence, and only when the candidate actually has native rows, so pure
+/// scalar candidates pay nothing.
+fn validate_native_resolved_pins<'a>(
+    authorized: &AuthorizedGraph<'_>,
+    combined: &Package,
+    owners: &[&'a Program],
+    snapshots: &mut [Option<Snapshot<'a>>],
+) -> Result<()> {
+    // The candidate's native rows: the exact branch condition of the resolved
+    // call obligation derivation (non-C-import, non-package-call, non-scalar).
+    let mut native_rows = Vec::new();
+    for (_, row) in &authorized.local.tables["functions"] {
+        if combined.c_import(row).map_err(validation)?.is_some() {
+            continue;
+        }
+        if let Some(text) = row["canonical_body"].as_str() {
+            if scalar_source::package_call_context(combined, text)?.is_some() {
+                continue;
+            }
+        }
+        if scalar_source::supported_signature(combined, row) {
+            continue;
+        }
+        native_rows.push(row);
+    }
+    if native_rows.is_empty() {
+        return Ok(());
+    }
+    // Rebuild the resolved-call inputs exactly like the obligation derivation:
+    // every authorized candidate contributes its syscall contract registry and
+    // its own binding catalog merged with its declared dependency pins, keyed
+    // by implementation identity with local rows taking precedence.
+    let mut bindings = native::CallBindings::default();
+    for candidate in std::iter::once(authorized.local).chain(authorized.dependencies.values().copied()) {
+        bindings.syscall_contracts.insert(
+            &candidate.tables["functions"], &candidate.tables["contract_rules"],
+        )?;
+        let catalog = std::sync::Arc::new(owning_catalog(authorized, candidate)?);
+        for implementation in candidate.tables["functions"].keys() {
+            bindings.interfaces
+                .entry(implementation.clone())
+                .or_insert_with(|| catalog.clone());
+        }
+    }
+    let mut resolved = Vec::new();
+    for row in &native_rows {
+        let caller_scope = llmlang_spg::target_scope(row).map_err(validation)?;
+        let pins = native::resolved_calls(authorized.local.name.as_str(), combined, row, &bindings)?;
+        if !pins.is_empty() {
+            resolved.push((caller_scope, pins));
+        }
+    }
+    for (caller_scope, pins) in &resolved {
+        for call in pins {
+            admit_pin(authorized, combined, owners, snapshots, *caller_scope, call)?;
         }
     }
     Ok(())
@@ -428,6 +514,22 @@ mod tests {
         ]
     }
 
+    /// Stage a native caller whose provided contract differs from the provider
+    /// interface's public contract, so the merged requirement catalog retains
+    /// no association for the qualified spelling and the call keeps the
+    /// historical native resolution through the binding catalog.
+    fn native_caller_operations(body: String) -> Vec<Value> {
+        vec![
+            json!({"op": "put_contract", "id": "caller_provided", "rules": []}),
+            json!({"op": "put_function", "id": "probe", "signature": "() -> I32",
+                "canonical_body": body, "provided_contract": {"local": "caller_provided"}}),
+            json!({"op": "put_interface", "id": "probe_api", "name": "membership_consumer.probe",
+                "public_contract": {"local": "caller_provided"}}),
+            json!({"op": "bind", "interface": {"local": "probe_api"},
+                "implementation": {"local": "probe"}, "expected_implementation": null}),
+        ]
+    }
+
     fn provider_snapshot_id(consumer: &Server) -> String {
         consumer.state.snapshots.iter()
             .find(|(_, program)| program.name == "membership_providers")
@@ -593,6 +695,119 @@ mod tests {
         })).err().expect("a narrower callee scope must fail");
         assert!(refused.message.contains("call membership rejected"), "{refused}");
         assert!(refused.message.contains("does not cover the caller scope"), "{refused}");
+    }
+
+    /// The native resolved-pin scenario: a native caller body calls the
+    /// provider through its binding catalog (`membership_providers::bounded`).
+    /// The gate resolves the interface call with the production mechanism and
+    /// attributes the selected implementation row and required contract to the
+    /// owning provider snapshot, so the change set is admitted.
+    #[test]
+    fn native_resolved_pin_requires_authorized_binding_owner() {
+        let provider_dir = state_directory();
+        let (_path, _pins) = publish_provider(provider_dir.path(), "1", false);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
+        let (scope, workspace_id, _goal) = stage_consumer(&mut consumer, &_path, goal);
+        let body = "{ return membership_providers::bounded(); }".to_owned();
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-native-resolved",
+            "operations": native_caller_operations(body),
+        })).unwrap();
+        assert_eq!(changed["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
+        assert!(changed["identities"]["probe"].is_string());
+    }
+
+    /// Removing the pinned implementation row from the owning provider snapshot
+    /// leaves the resolved interface call without a provider: neither the
+    /// binding resolution nor any authorized owner can supply it, so the
+    /// change set fails closed atomically.
+    #[test]
+    fn resolved_pin_missing_provider_snapshot_fails() {
+        let provider_dir = state_directory();
+        let (_path, (callee, _required)) = publish_provider(provider_dir.path(), "1", false);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
+        let (scope, workspace_id, _goal) = stage_consumer(&mut consumer, &_path, goal);
+        let dependency_id = provider_snapshot_id(&consumer);
+        let mut corrupted = consumer.state.snapshots[&dependency_id].clone();
+        corrupted.tables.get_mut("functions").unwrap().remove(&callee).unwrap();
+        consumer.state.snapshots.insert(dependency_id, corrupted);
+        let body = "{ return membership_providers::bounded(); }".to_owned();
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-resolved-missing",
+            "operations": native_caller_operations(body),
+        })).err().expect("a resolved pin without its provider implementation row must fail");
+        assert!(refused.message.contains("unresolved native implementation"), "{refused}");
+        assert_eq!(
+            consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
+                .unwrap()["revision"],
+            scope["expected_revision"],
+        );
+    }
+
+    /// The owning provider snapshot must admit the resolved pin's required
+    /// contract: removing one rule row from the provider's public contract
+    /// breaks the contract membership and fails the caller change set, even
+    /// though the caller staged its own contract locally.
+    #[test]
+    fn resolved_pin_owner_without_required_contract_fails() {
+        let provider_dir = state_directory();
+        let (_path, (_callee, required)) = publish_provider(provider_dir.path(), "1", false);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
+        let (scope, workspace_id, staged_goal) = stage_consumer(&mut consumer, &_path, goal);
+        assert_eq!(staged_goal, required);
+        let dependency_id = provider_snapshot_id(&consumer);
+        let rule_key = consumer.state.snapshots[&dependency_id].tables["contract_rules"].keys()
+            .find(|key| key.starts_with(&format!("{required}:")))
+            .expect("provider rule row").clone();
+        let mut corrupted = consumer.state.snapshots[&dependency_id].clone();
+        corrupted.tables.get_mut("contract_rules").unwrap().remove(&rule_key);
+        consumer.state.snapshots.insert(dependency_id, corrupted);
+        let body = "{ return membership_providers::bounded(); }".to_owned();
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-resolved-incomplete",
+            "operations": native_caller_operations(body),
+        })).err().expect("an incomplete provider contract must fail the resolved pin");
+        assert!(refused.message.contains("call membership rejected"), "{refused}");
+        assert!(refused.message.contains("does not admit the required contract"), "{refused}");
+        assert_eq!(
+            consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
+                .unwrap()["revision"],
+            scope["expected_revision"],
+        );
+    }
+
+    /// A portable caller cannot resolve an interface call to a provider whose
+    /// declared target scope is narrower than the caller scope.
+    #[test]
+    fn resolved_pin_scope_mismatch_fails() {
+        let provider_dir = state_directory();
+        let (_path, _pins) = publish_provider(provider_dir.path(), "1", true);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
+        let (scope, workspace_id, _goal) = stage_consumer(&mut consumer, &_path, goal);
+        let body = "{ return membership_providers::bounded(); }".to_owned();
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-resolved-narrow-scope",
+            "operations": native_caller_operations(body),
+        })).err().expect("a narrower resolved provider scope must fail");
+        assert!(refused.message.contains("call membership rejected"), "{refused}");
+        assert!(refused.message.contains("does not cover the caller scope"), "{refused}");
+        assert_eq!(
+            consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
+                .unwrap()["revision"],
+            scope["expected_revision"],
+        );
     }
 
     /// Re-publishing the identical provider content under another binding
