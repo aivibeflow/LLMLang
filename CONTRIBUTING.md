@@ -30,16 +30,13 @@ The pre-commit hook checks the staged contents of every Markdown file for valid 
 
 The required `ci-required` check always reports a result. A pull request
 uses the documentation fast path when its checked-out merge candidate
-only edits existing regular files in the architecture RFC and decision
-index, the allowlisted root implementation plans, `AGENTS.md`,
-`CONTRIBUTING.md`, `draft/docs/bootstrap.md`, `draft/docs/server.md`,
-numbered ADRs in `draft/adr/`, or Markdown under `draft/research/`. It also permits
-adding regular, non-executable files matching the numbered ADR naming
-rule or the research Markdown rule. The fast path checks all tracked
-Markdown for valid UTF-8 text. Other additions, removals, renames, mode
-changes, edits outside the allowlist, uncertain classification, pushes
-to `main`, and manual runs run the full suites. In particular, package,
-toolchain, workflow, and test fixture edits do not skip regressions.
+only adds or edits regular, non-executable files matching `*.md` in any
+directory. The suffix is case-sensitive. The fast path checks all tracked
+Markdown for valid UTF-8 text. Other changes, including non-Markdown
+changes, removals, renames, file mode changes, and uncertain
+classifications, use the full suites. Pushes to `main` and manual runs
+also use the full suites. The classifier is taken from the base branch,
+so a pull request that changes CI rules still runs full CI.
 
 ## Optional process-case CI
 
