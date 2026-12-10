@@ -78,6 +78,30 @@ impl Comparison {
     }
 }
 
+/// Ordinary checked I64 arithmetic. Other callable forms require separate admission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CheckedArithmetic { Add, Subtract, Multiply, Divide }
+
+impl CheckedArithmetic {
+    fn from_ir(operator: &Value) -> Option<Self> {
+        match operator.as_str()? {
+            "+" => Some(Self::Add),
+            "-" => Some(Self::Subtract),
+            "*" => Some(Self::Multiply),
+            "/" => Some(Self::Divide),
+            _ => None,
+        }
+    }
+
+    fn result_type(self, left: ScalarType, right: ScalarType) -> Result<ScalarType> {
+        if left != ScalarType::I64 || right != ScalarType::I64 {
+            return Err(invalid("checked arithmetic requires i64 operands"));
+        }
+        Ok(ScalarType::I64)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Expression {
@@ -85,6 +109,7 @@ pub enum Expression {
     I64 { value: i64 },
     Binding { id: u32 },
     Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
+    CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -114,6 +139,7 @@ pub enum AuthoredExpression {
     Bool(bool),
     I64(i64),
     Name(String),
+    CheckedArithmetic { operator: CheckedArithmetic, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     Compare {
         operator: Comparison,
         left: Box<AuthoredExpression>,
@@ -145,6 +171,11 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         AuthoredExpression::Name(name) => Expression::Binding {
             id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
                 .ok_or_else(|| invalid("unresolved lexical binding"))?,
+        },
+        AuthoredExpression::CheckedArithmetic { operator, left, right } => Expression::CheckedArithmetic {
+            operator: *operator,
+            left: Box::new(normalize_expr(left, scopes)?),
+            right: Box::new(normalize_expr(right, scopes)?),
         },
         AuthoredExpression::Compare { operator, left, right } => Expression::Compare {
             operator: *operator,
@@ -186,6 +217,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<Sc
         Expression::Bool { .. } => Ok(ScalarType::Bool),
         Expression::I64 { .. } => Ok(ScalarType::I64),
         Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
+        Expression::CheckedArithmetic { operator, left, right } => {
+            operator.result_type(expr_type(left, active)?, expr_type(right, active)?)
+        }
         Expression::Compare { operator, left, right } => {
             operator.result_type(expr_type(left, active)?, expr_type(right, active)?)
         }
@@ -350,9 +384,15 @@ pub fn project_scalar_ir(
                     .ok_or_else(|| invalid("unresolved local reference"))?))
             }
             Some([tag, operator, left, right]) if tag == "bin" => {
-                let operator = Comparison::from_ir(operator)?;
                 let (left, left_type) = expr(left, types)?;
                 let (right, right_type) = expr(right, types)?;
+                if let Some(operator) = CheckedArithmetic::from_ir(operator) {
+                    let result = operator.result_type(left_type, right_type)?;
+                    return Ok((AuthoredExpression::CheckedArithmetic {
+                        operator, left: Box::new(left), right: Box::new(right),
+                    }, result));
+                }
+                let operator = Comparison::from_ir(operator)?;
                 let result = operator.result_type(left_type, right_type)?;
                 Ok((AuthoredExpression::Compare {
                     operator,
@@ -408,7 +448,29 @@ mod scalar_projection_tests {
             &json!([["let","y",["var","x"]],["return",["var","y"]]])).unwrap();
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
-            &json!([["return",["bin","+",["i64",1],["i64",2]]]])).is_err());
+            &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn checked_arithmetic_preserves_operator_order_and_nesting() {
+        let project = |value: Value| project_scalar_ir(&[], ScalarType::I64,
+            &json!([["return", value]]));
+        let hash = |value| project(value).unwrap().body_hash().unwrap();
+        let hashes: std::collections::BTreeSet<_> = ["+", "-", "*", "/"].iter()
+            .map(|op| hash(json!(["bin", op, ["i64", 7], ["i64", 2]]))).collect();
+        assert_eq!(hashes.len(), 4);
+        assert_ne!(hash(json!(["bin", "-", ["i64", 7], ["i64", 2]])),
+                   hash(json!(["bin", "-", ["i64", 2], ["i64", 7]])));
+        assert_ne!(hash(json!(["bin", "+", ["bin", "+", ["i64", 1], ["i64", 2]], ["i64", 3]])),
+                   hash(json!(["bin", "+", ["i64", 1], ["bin", "+", ["i64", 2], ["i64", 3]]])));
+        assert!(project(json!(["bin", "+", ["bool", true], ["i64", 2]])).is_err());
+        let body = project(json!(["bin", "/", ["i64", i64::MIN], ["i64", -1]])).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        let bytes = encode_body(&ast).unwrap();
+        assert_eq!(decode_body(&bytes).unwrap(), ast);
+        let mut bad = ast;
+        bad["body"]["statements"][0]["value"]["left"] = json!({"kind":"bool","value":true});
+        assert!(encode_body(&bad).is_err());
     }
 
     #[test]
