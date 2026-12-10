@@ -22,7 +22,7 @@ A feature flag is a stable, case-sensitive ASCII name such as `lang.recursion`. 
 
 Classify the full surface of the edition, including typed operations, exposed types and layouts, control-flow and execution mechanisms, generated lifecycle hooks and foreign-boundary language constructs. The classification must be exhaustive: a capability is either guaranteed by the universal core or mapped to one or more registered flags, with a precise semantic scope. Different independently supported guarantees get distinct names; a family name must not hide a partially supported operation. A missing classification is an incomplete analysis, not an empty feature set. Record for each admitted profile how it implements each capability it advertises, and validate the claimed conformance.
 
-A conforming software implementation may advertise the same flag as a native implementation. For example, a backend can advertise `lang.num.f64` after demonstrating LLMLang's binary64 contract in software. A function that uses binary64 semantics still requires that textual flag if binary64 is outside the universal core. If every admitted runtime guarantees a capability, it may belong to the unflagged core regardless of how each runtime implements it. Instruction selection, optional accelerators and an FPU are exact target facts, not alternative spellings for a language capability. Transformed JS continuations may advertise a native stackful capability only if they meet its complete published contract; equivalent output on one example is not enough.
+A conforming software implementation may advertise the same flag as a native implementation. For example, a backend can advertise `lang.type.f64` after demonstrating LLMLang's binary64 contract in software. A function that uses binary64 semantics still requires that textual flag if binary64 is outside the universal core. If every admitted runtime guarantees a capability, it may belong to the unflagged core regardless of how each runtime implements it. Instruction selection, optional accelerators and an FPU are exact target facts, not alternative spellings for a language capability. Transformed JS continuations may advertise a native stackful capability only if they meet its complete published contract; equivalent output on one example is not enough.
 
 ### Capability classification
 
@@ -39,14 +39,14 @@ A conforming software implementation may advertise the same flag as a native imp
 | `lang.cleanup` | Compiler-generated automatic cleanup of owned objects, including required order and exits |
 | `lang.utf8.constant` | Named immutable `Utf8` constants and their read-only value/view semantics |
 | `lang.static.package` | Package-private static storage with edition-defined initialization and identity |
-| `lang.num.i64` | Signed 64-bit integer representation and required exact arithmetic under the edition |
-| `lang.num.u64` | Unsigned 64-bit integer representation and required exact arithmetic under the edition |
-| `lang.num.f8e4m3fn` | The edition's E4M3FN representation, arithmetic and conversions |
-| `lang.num.f8e5m2` | The edition's E5M2 representation, arithmetic and conversions |
-| `lang.num.f16` | The edition's binary16 representation, arithmetic and conversions |
-| `lang.num.f32` | The edition's binary32 representation, arithmetic and conversions |
-| `lang.num.f64` | The edition's binary64 representation, arithmetic and conversions |
-| `lang.num.f80` | The edition's F80 representation, arithmetic and conversions, regardless of hardware provider |
+| `lang.type.i64` | Signed 64-bit integer representation and required exact arithmetic under the edition |
+| `lang.type.u64` | Unsigned 64-bit integer representation and required exact arithmetic under the edition |
+| `lang.type.f8e4m3fn` | The edition's E4M3FN representation, arithmetic and conversions |
+| `lang.type.f8e5m2` | The edition's E5M2 representation, arithmetic and conversions |
+| `lang.type.f16` | The edition's binary16 representation, arithmetic and conversions |
+| `lang.type.f32` | The edition's binary32 representation, arithmetic and conversions |
+| `lang.type.f64` | The edition's binary64 representation, arithmetic and conversions |
+| `lang.type.f80` | The edition's F80 representation, arithmetic and conversions, regardless of hardware provider |
 | `lang.vector.u8x16` | Fixed-width vector value representation and typed parameter/result passing |
 | `lang.block.read.u8x16` | Typed read-block borrow with the declared scalar extent and lane order |
 | `lang.block.write.u8x16` | Typed write-block borrow with the declared scalar extent and aliasing guarantees |
