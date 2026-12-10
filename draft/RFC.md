@@ -39,7 +39,7 @@ In direct-entry mode for that profile, the target image supplies the checked val
 
 - **Built-in functions.** Every LLMLang built-in function name starts with `builtin__`, with two underscores after `builtin`. For example, the system call built-in is named `builtin__syscall`. Only code in the package named `builtin` may reference or call a built-in function directly. The toolchain checks the owning package of each implementation, including dependency and unbound implementations. The `builtin` library wraps supported primitives in typed interfaces. Consumers call those interfaces through bindings and retain their required contracts. An operation expressible with existing LLMLang types, atomics, and `syscalls` while preserving its required checked contract belongs in a package. A new primitive requires a language-semantic or target operation that those facilities cannot express with the required contract. Its evidence records effects, target assumptions, and exact implementation identity. Extend verification when the checker lacks support for an expressible package body. Keep primitive wrappers in `builtin`, general-purpose package functions in `stdlib`, and specialized functions in their library package.
 - **Source dialects.** A build declares dialect and frontend versions. Conforming dialects lower their supported constructs into the same typed SPG with the same observable semantics, exact call bindings and applicable semantic identities. Source locations and formatting can be retained for tooling. A renderer can emit a dialect for the subset it supports, with a reparse and equivalence check.
-- **Immutable objects and calls.** Changes produce new semantic objects or component versions. `ImplHash` identifies a canonical implementation with its provided contract and hash-relevant dependencies. A caller retains its required contract reference. A direct call pins an exact, platform-independent callee. A qualified public name resolves to an interface revision in a pinned version. The build selects its implementation through a binding for the target. The build rejects missing pins and incompatible calls. Build-time callable compatibility is scoped to one coherent Toolchain version.
+- **Immutable objects and calls.** Changes produce new semantic objects or component versions. `ImplHash` identifies a canonical implementation with its provided contract and hash-relevant dependencies. A caller retains its required contract reference. A direct call pins an exact, platform-independent callee. A qualified public name resolves through the caller's selected import; the caller retains its exact required interface revision, signature and contract, independently of the resolved provider revision. The build selects its implementation through a binding for the target. The build rejects missing pins and incompatible calls. Build-time callable compatibility is scoped to one coherent Toolchain version.
 - **Behavioral verification.** A public interface revision specifies the contract callers can rely on. Provider admission checks the callable signature and two distinct obligations. The body must satisfy the provided contract, and that contract must refine the public contract under the owning language definition and applicable assumptions. Evidence binds to the exact revisions.
 - **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape. In the exact-layout model, Layout Hash binds a declaration to its resolved target representation, and Type Hash pins that layout. Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. Function contracts govern operation behavior. Verify both the function obligations and the applicable state obligations for every affected instance. Use conservative dependency analysis to find those instances, including updates through aliases and rules spanning several structures. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Applicable invariants must hold whenever a callback or concurrent reader can observe that state. Managed-state commit publishes the whole verified change or retains the previous state. In the default profile, stage irreversible external effects until verification succeeds. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and make one or two successive literal assignments through it. Verification uses the borrowed field's exact path for each write. Two direct literal writes can target fields of the same named parent subobject. Two simultaneously held exclusive scalar loans may each write one literal `I64` when their paths start at distinct named parents, and every component of either path is an explicit parent. At each write, check the write rules of the enclosing record and of the parent subobjects on the written path. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
 
@@ -1460,7 +1460,7 @@ published selection of interfaces and providers within that package. Declare a
 dependency as the exact pair `(package name, binding version)`. The matching
 selection supplies the public interfaces and target bindings used to resolve
 calls. Each selected function binding points to the exact `impl_hash` of its
-provider. A published pair identifies one immutable selection. The same
+provider. A published pair identifies one immutable semantic selection in the new profile, but may have multiple historical snapshots differing in excluded fields. The same
 rules apply through transitive dependencies. The consumer and each
 dependency must use the same language component registry
 digest. Language editions must match. The registered cross-edition
@@ -1498,7 +1498,11 @@ and an `expected_version` string that must match the entry before
 removal. Import and commit return the selected version alongside the
 snapshot ID used by workspace and build requests.
 
+The preceding label-based dependency operations describe the existing legacy profile. Under [ADR-073](adr/073-unified-imports-and-foreign-calling-conventions.md) and [ADR-075](adr/075-content-addressed-binding-versions.md), new authoring uses snapshot-scoped IMPORTS operations or compatibility adapters, with expected-revision and atomic Change Set validation. Package dependencies select an exact provider VersionHash, not a manually assigned label. The build context supplies one applicable snapshot for each selected package/version; historical snapshots remain available for replay. No implicit latest fallback or alias is permitted. The exact build/verification receipt records the selected snapshot, interface revision, required and provided contracts, implementation, target and applicable assumptions. A receipt permits replay of the actual resolution when its inputs remain available. No additional dependency-resolution table is required by these decisions.
+
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
+
+In the new profile, `verify` and `workspace.commit` enforce the same dependency-upgrade compatibility rules on the exact candidate. For every affected call across all supported target bindings, resolve the candidate provider by qualified interface name, check signature/type/layout/effect compatibility, and prove that the caller's required precondition implies the new public precondition and that the new public guarantees under the caller's admitted inputs imply the required guarantees (including state, outcomes and effects). Separately establish provider body conformance and refinement of the candidate public contract. Follow affected internal calls, callbacks, type/contract references and transitive proof dependencies. A changed interface revision may be compatible; exact direct ImplHash pins cannot be substituted. Verify is non-publishing; commit rejects missing, incompatible, unsupported or inconclusive evidence atomically, retaining the workspace and old snapshot. Reuse evidence only when its consumed premises and inputs remain applicable to the candidate resolution; changed transitive implementations do not require reproving callers whose contract-level premises remain valid. A prior verify cannot authorize a different candidate or changed applicable context without validation.
 
 Obtain the exact candidate's current applicable obligations before looking
 up proofs. For generation reuse, compare a versioned key covering all
@@ -1551,9 +1555,7 @@ whether a requested process case executes.
 
 ### Repository package format
 
-A program package is a Git-tracked directory with a separate package manifest
-and declared dependencies. The manifest selects the repository encoding
-and language definition.
+A program package is a Git-tracked directory with a separate package manifest and relational table dumps. The manifest selects the repository encoding and language definition. The following v15 manifest and label-based descriptor describe the legacy implementation; the accepted new profile replaces manifest dependencies and version labels as specified below.
 
 | Field | Meaning |
 | --- | --- |
@@ -1571,6 +1573,51 @@ use `1`, `2`, or `0.9.41`. Each label identifies one immutable selection per
 package name. Record feature descriptions in documentation. Historical
 package imports and dependency pins keep their original opaque labels
 and match them exactly.
+
+#### Unified imports and content-addressed versions (accepted new profile)
+
+The new profile removes the manifest `dependencies` field and represents package and native-library imports in one flat `IMPORTS` table. Historical encodings and labels remain readable under their own profiles. The new physical profile identifier, codec and migration are implementation work, not claims about the existing v15 loader.
+
+| Column | Meaning |
+| --- | --- |
+| `library` | Nonempty logical native library name or exact LLMLang package name |
+| `type` | `native_package`, `shared_library_only`, `shared_library_first`, `static_library_only`, or `static_library_first` |
+| `version` | Exact selected provider VersionHash for a published native_package import; optional native-library version constraint otherwise |
+
+The primary key is `(library, type)`; no `importHash`, ABI or platform selector is stored in IMPORTS. A native_package slot is its exact package name, without aliases. An unresolved workspace may omit the package version until selection. All import fields enter Snapshot ID; only `(library, type)` enters VersionHash. The version is not part of caller ImplHash. A foreign declaration refers to the exact native-library tuple and never to a native_package row.
+
+| Policy | Both eligible | Shared only | Static only | Neither |
+| --- | --- | --- | --- | --- |
+| shared_library_only | Shared | Shared | Error | Error |
+| shared_library_first | Shared | Shared | Static | Error |
+| static_library_only | Static | Error | Static | Error |
+| static_library_first | Static | Shared | Static | Error |
+
+Eligibility includes target, ABI and provider constraints; selection within an eligible class is deterministic. A first policy falls back only when the preferred eligible class is empty, never after mandatory post-selection validation or contract verification fails. Record actual linkage and artifact provenance in receipts.
+
+Select target bindings and structure bindings before traversing dependency edges. Starting from entry/export roots and required initialization, cleanup and verification roots, traverse selected functions, types, constants, contracts, layouts, foreign declarations, callbacks and conservative indirect targets to a fixed point. Resolve only reached package and native-library imports for that build; an unused opposite-platform backend need not be present. Publication validates the full declared import set and all supported target roots. Preserve edition, authorization, cycle and initialization rules. Reachability is not optimizer dead-code elimination.
+
+New publications use content-addressed VersionHash within the package-name namespace. `VERSIONS` retains `versionHash` as identity, eliminating the old `version` and `bindingHash` columns. The canonical selected manifest or reconstructible membership must be retained. Compute a domain-separated, versioned hash of the complete published selection across targets, before stamping its digest into version foreign keys:
+
+```text
+VersionHash = Hash(
+    sorted selected ImplHashes,
+    sorted selected InterfaceHashes,
+    sorted function binding tuples (interfaceHash, arch, os, implHash),
+    sorted structure binding tuples (all semantic selection fields),
+    sorted import tuples (library, type),
+    sorted export tuples (interfaceHash, declaration),
+    sorted selected ConstantHashes,
+    sorted selected StructImplHashes,
+    sorted selected StaticVariableHashes,
+    sorted contract request tuples (contractHash, canonical userRequestTexts),
+    other selected semantic roots not transitively committed above
+)
+```
+
+Use framed collections, canonical ordering and collision/content checks. Structure bindings include the name, target selector and selected type or structure identity under their applicable schema. Exclude enclosing versionHash and other derived identity fields from all tuples. Export declarations include all semantic fields including symbol and ABI attributes. Include entry/root selection and semantic profile identity when not already committed. Selected internal objects count; unrelated historical objects do not. Include constants via constantHash, structures directly via structImplHash and static declarations via staticVariableHash (including initializer, name, owning package, structure and language profile). Runtime mutable values, review records, obligations and verification runs are excluded. Preserve exact selected userRequestTexts with their contractHash in the immutable snapshot selection; their change alters VersionHash but not behavioral ContractHash. The physical association and complete root membership/codec remain implementation specification items.
+
+Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or resolved IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS and EXPORTS after calculation; reconstruct and verify the unversioned projection on import. Local calls must not pin their enclosing version digest. Identical semantic selections publish idempotently; distinct canonical content under the same digest is an integrity error. Distinct snapshots sharing a VersionHash are not collisions merely because selected import versions or verification history differ. A compatible dependency-version-only change preserves caller ImplHash and importing VersionHash but changes Snapshot ID. Exact historical replay uses the recorded resolution inputs; preserve old profiles and identity mappings. Human release tags are external metadata, not dependency selectors.
 
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency
@@ -1623,7 +1670,7 @@ flowchart LR
 
 The Toolchain builds the projection from validated canonical package inputs. Versions select structure types and provide bindings for exact interface implementations. A structure declaration stores its ordered named field types and can pin its own contract.
 
-The current native profile predates exact layout bindings. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records and pins exact declarations in canonical record types. The implementation and projection diagram below use that profile. The exact-layout model has its own schema in this section.
+The current native profile predates exact layout bindings. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records and pins exact declarations in canonical record types. The implementation and projection diagram below use that legacy profile. The accepted new-profile logical deltas are specified in the unified imports and content-addressed versions section and the canonical AST section below. The exact-layout model has its own schema in this section.
 
 In that native profile, the server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected binding version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
 
@@ -1636,6 +1683,19 @@ Code that can name an exact structure revision may project its fields and parent
 Each `FUNCTIONS` row references one `FUNCTION_SIGNATURES` row through `function_signature_hash`. The signature row stores `function_signature_content` as canonical text encoding ordered parameter names and types, the result type, and exact type references. Its primary key is a digest computed under the applicable signature encoding. Its SHA-256 input concatenates the ASCII domain `llmlang-function-signature/v2`, the owning language version, the registry digest and the canonical UTF-8 signature text, with one zero byte between adjacent parts. In this input only, the registry digest consists of the ASCII literal `sha256:` followed by the 64 lowercase hexadecimal digits from the manifest. This preserves the existing digest calculation. The signature text carries the parameter and result syntax, and the manifest supplies the grammar and type rules. Several functions can share one signature row. Reusing a hash requires a byte-for-byte match. Publish each function and its signature reference atomically.
 
 A stored `FUNCTIONS` row has exactly one of `canonical_body`, the function's UTF-8 source block, and `c_import`, its typed C import declaration. Verification obligations record resolved call pins. The Toolchain resolves the signature from the package or its pinned dependencies, verifies the hash and canonical text, and parses the text into a typed signature with validated type references. A missing signature or unresolved pin rejects the import. The recovered signature supplies parameter declarations for body checking and callable compatibility and participates in computing `ImplHash` from the reconstructed canonical implementation. The provided contract reference resolves to a function contract.
+
+#### Canonical AST identity and duplicate discovery (accepted new profile)
+
+[ADR-074](adr/074-bodyhash-and-duplicate-discovery.md) introduces `bodyHash` in FUNCTIONS and deterministic canonical semantic AST identity. The logical formulas are:
+
+```text
+BodyHash = Hash(canonical semantic AST)
+ImplHash = Hash(FunctionSignatureHash, BodyHash, ProvidedContractHash, arch, os)
+```
+
+Preserve ADR-050 portable versus restricted encoding distinctions in the new versioned, domain-separated codec. Declared arch/os remain in FUNCTIONS and ImplHash, not BodyHash merely as scope fields. Canonicalization removes trivia and normalizes bound names without altering capture, scoping, evaluation order, types, constants, ownership/effects, control flow, exact direct callee pins, external interface references or foreign declaration fields. Preserve all hash-relevant dependencies. Verify hashes by recomputation and reject collisions or unsupported codecs. Equal BodyHash alone is neither proof of behavioral equivalence nor evidence of target compatibility. Equal complete implementation identity is an idempotent insertion; different scopes, signatures or contracts may yield distinct ImplHashes with the same BodyHash. Preserve historical identities and target restrictions during migration.
+
+Maintain a derived, rebuildable `BodyHash -> Set<ImplHash>` index transactionally with Change Set application and rollback. Search authorized catalog and workspace objects, including staged candidates. MCP function authoring returns non-blocking structured duplicate warnings with candidate identities, signature/contract identities, arch/os and compatibility status; recommend compatible reuse without automatic substitution, scope widening, disclosure of inaccessible objects or special waiver requirements. Ordinary verification gates still apply. The canonical AST codec, index and diagnostic wire format require implementation specification.
 
 Each `INTERFACES` row stores a public name and a `public_contract_hash`
 foreign key to a function contract. Its `interface_hash` identifies those
@@ -1650,8 +1710,7 @@ Function contracts carry rules without a stored signature. The checked
 implementation supplies the signature for its provided contract, its
 bound public contract, and any contract required by a caller. State
 contracts declare typed variables for invariants and transitions and set
-check boundaries where applicable. Request texts and review records are
-package metadata.
+check boundaries where applicable. Request texts and review records are package metadata in the legacy profile. In the new profile selected request texts additionally enter VersionHash independently of behavioral ContractHash; review records remain excluded.
 
 A scalar rule hash covers its kind and applicable payload fields under
 `llmlang-server-rule-v1`. The contract hash covers `kind`, `state_signature`
@@ -2112,7 +2171,7 @@ define how a static selects its exact type and layout.
 
 Compute the row digest using the existing canonical Content Hash envelope, with domain `llmlang-static-variable-v1` and an object containing `name`, `struct_impl_hash`, `canonical_initializer`, the owning package name, and the manifest's `language_version` and `language_component_registry_digest`. Use lowercase hexadecimal digests in this payload and compare canonical content on hash reuse. Changes in the table affect the Snapshot ID. In a repository profile supporting the table, emit one dump and one index per package, including an empty pair. Order records by `name` in ascending ASCII byte order. The repository profile must assign versioned Protobuf encoding and physical names before implementation. Existing profiles remain readable, with no static declarations in their semantic model. The language component registry must identify the new syntax and semantics before use.
 
-A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes the row hash and the package snapshot while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current row hash. Verification inputs include the exact information consumed by each proof, including the current row hash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
+A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes the row hash and the package snapshot, and in the new profile also VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current row hash. Verification inputs include the exact information consumed by each proof, including the current row hash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
 
 #### Platform-specific bindings
 
@@ -2120,8 +2179,7 @@ A reference to a static uses its local name. Resolve that name in the owning pac
 `version_hash`, `interface_hash`, and `impl_hash` reference `VERSIONS`,
 `INTERFACES`, and `FUNCTIONS`, respectively. Each key is unique. A qualified
 name identifies one interface revision per version across its binding rows.
-The version's `binding_hash` covers both target columns and the implementation
-hash of each row. Repository profile v15 stores both columns in Protobuf
+In legacy v15 the version's `binding_hash` covers both target columns and the implementation hash of each row. The new profile instead includes the canonical unversioned binding tuple in VersionHash. Repository profile v15 stores both columns in Protobuf
 fields 6 and 7 and includes both in the key used for the record Content Hash.
 
 `arch` and `os` are required, case-sensitive ASCII strings. Each value must
@@ -2181,8 +2239,7 @@ version, architecture, and OS. An invalid selected row fails validation at
 its priority. Each provider must match the callable signature and refine the
 public contract on every supported target covered by the row.
 
-An interface call retains its pinned version context, interface revision,
-and required contract until the build selects a binding. The caller
+An interface call retains its required interface revision, signature and required contract until the build selects a binding. In the new profile the caller's snapshot selects the imported version, and a compatible candidate interface revision need not have the same hash as the required revision. The caller
 proves the public preconditions for its actual arguments and may rely on
 the public guarantees. Separately, the Toolchain checks that the selected
 provider has a compatible signature and refines the public contract in
@@ -2443,6 +2500,8 @@ symbol version in the binding when relevant. Use the foreign declarations
 for signatures and layout and express behavioral claims in explicit
 contracts or assumptions. The current archive import encoding identifies
 the provider by archive SHA-256.
+
+In the accepted ADR-073 profile, each foreign function declaration must carry an explicit `callingConvention`, its symbol and the exact native-library `(library, type)` import reference. The convention participates in canonical implementation identity; IMPORTS has neither `abi` nor `callingConvention`. `C` denotes the target default C convention. Unsupported or incompatible conventions fail, without fallback. Function pointers and callbacks crossing the native boundary retain compatible convention information. Compute the concrete Function ABI Contract at build time from the full target ABI profile, convention, exact signature and target-selected layouts, including argument/result passing, alignment, data model, supported variadic rules and ABI attributes. OS and architecture alone are insufficient. Resolve eligible providers deterministically without host substitution; record exact artifact, symbol, linkage, ABI and assumptions. Foreign behavioral claims remain external assumptions unless established by applicable evidence.
 
 Compile explicitly exported interfaces with ABI-representable parameters
 and results or explicit adapters. Produce static archives and shared
@@ -3364,5 +3423,8 @@ heavy stacks remain separate capabilities.
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md)
 - [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md)
 - [ADR-072 — Define asynchronous file I/O in stdlib.aio](adr/072-stdlib-aio-async-files.md)
+- [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](adr/073-unified-imports-and-foreign-calling-conventions.md)
+- [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md)
+- [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
