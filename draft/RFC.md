@@ -3196,6 +3196,8 @@ memory boundaries and negative controls for both results and traces.
 
 ## Boundaries and open work
 
+A proposed target-profile capability registry would encode 21 mandatory requirements in hardware, language/runtime and OS/host order. An exact build profile would pin the language definition, toolchain, backend/ABI, board or execution host, runtime and grants. Candidate profiles would provide a guarantee mask; the Toolchain would derive a requirement mask from the selected implementation and its reachable dependencies, including initialization and cleanup. An agent could query allowed source constructs and usable package interfaces separately. Mask matching would be a prefilter: exact instructions, ABI, imports, permissions, peripheral facts and behavioral contracts would still be checked. A contract-preserving software fallback would not require the optional capability it replaces. The proposal evaluates `bare-metal` as a freestanding OS-column value, distinct from the existing wildcard, and `browser` and `wasi` as separate WebAssembly execution environments. Candidate masks require profile admission and do not establish support. Existing registered pairs, binding priority and package identities are unchanged pending acceptance.
+
 JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in native binaries belong to different boundaries. They serve agent-facing exchange, repository reconstruction, and native library inspection, respectively. Open work includes the complete language grammar, hash inputs for additional object types, several runtime semantics including nested transactions and reentrancy, full target coverage, and validation of the database implementation and migration. The [draft server](build/server/README.md) supports contract proofs for the checked scalar fragment. The [standalone scalar MVP release] records earlier evidence for the CLI and its Stage 0 compiler. Broader conformance depends on the relevant semantics, implementation and evidence.
 
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
@@ -3426,5 +3428,6 @@ heavy stacks remain separate capabilities.
 - [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](adr/073-unified-imports-and-foreign-calling-conventions.md)
 - [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md)
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md)
+- [ADR-076 — Target profile capability bitset](adr/076-target-profile-capability-bitset.md) — Proposed.
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
