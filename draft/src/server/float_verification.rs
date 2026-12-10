@@ -516,7 +516,7 @@ fn expression(expr: &Expr) -> Option<Value> {
 mod canonical_projection_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
-        project_float_ir, BodyType, Expression, FloatType, Statement,
+        project_float_ir, BodyType, Expression, FloatType, ScalarType, Statement,
     };
 
     fn project(source: &str, parameter_type: FloatType) -> llmlang_spg::Result<llmlang_spg::canonical_ast::ScalarBody> {
@@ -587,11 +587,141 @@ mod canonical_projection_tests {
         let fall_through: syn::Block =
             syn::parse_str("{ if x < 1.0 { return 0.5; } }").unwrap();
         assert!(block(&fall_through, Tail::Function).is_none());
-        // Calls and casts are later increments and fail closed here.
+        // Calls are later increments and fail closed here; casts and bit
+        // reinterpretation project (see the conversion fixture below), and a
+        // cast result that disagrees with the body result still fails closed.
         assert!(project("{ other(x) * 2.0 }", FloatType::F64).is_err());
         assert!(project("{ (x as F32) * 2.0 }", FloatType::F64).is_err());
         // Mixed formats fail closed.
         let mixed = project("{ let y: F64 = x + 1.5; y }", FloatType::F32);
         assert!(mixed.is_err());
+    }
+
+    /// Conversion and bit-reinterpretation sources lower through the proof
+    /// job's own lowering and project into the typed nodes: casts, bitcast
+    /// pairs, the canonical F80 words, the word-only U128 with word casts,
+    /// and the minimal integer-option forms.
+    #[test]
+    fn float_conversion_sources_project_through_the_proof_lowering() {
+        let project = |source: &str, parameters: &[(String, BodyType)], result: BodyType| {
+            let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+            let ir = block(&syntax, Tail::Function).expect("fixture lowers to float proof IR");
+            project_float_ir(parameters, result, &ir)
+        };
+        let float = |name: &str, ty: FloatType| (name.to_owned(), BodyType::Float(ty));
+        let scalar = |name: &str, ty: ScalarType| (name.to_owned(), BodyType::Scalar(ty));
+        use llmlang_spg::canonical_ast::{AstEnvelope, WordType};
+
+        // A narrowing cast projects into the typed float_cast node with the
+        // exact source and target formats.
+        let casted = project(
+            "{ (x as F32) * 2.0f32 }",
+            &[float("x", FloatType::F64)],
+            BodyType::Float(FloatType::F32),
+        ).unwrap();
+        match casted.statements.as_slice() {
+            [Statement::Return { value: Expression::FloatArithmetic { left, .. } }] => {
+                assert!(matches!(
+                    **left,
+                    Expression::FloatCast {
+                        source: FloatType::F64,
+                        target: FloatType::F32,
+                        ..
+                    }
+                ));
+            }
+            other => panic!("expected a cast return: {other:?}"),
+        }
+        // Bit reinterpretation keeps the exact word pairs per format.
+        let to_bits = project(
+            "{ bitcast::<F64, U64>(x) }",
+            &[float("x", FloatType::F64)],
+            BodyType::Scalar(ScalarType::U64),
+        ).unwrap();
+        assert!(matches!(
+            to_bits.statements.as_slice(),
+            [Statement::Return { value: Expression::FloatToBits { ty: FloatType::F64, .. } }]
+        ));
+        let from_bits = project(
+            "{ bitcast::<U64, F64>(w) }",
+            &[scalar("w", ScalarType::U64)],
+            BodyType::Float(FloatType::F64),
+        ).unwrap();
+        assert!(matches!(
+            from_bits.statements.as_slice(),
+            [Statement::Return { value: Expression::FloatFromBits { ty: FloatType::F64, .. } }]
+        ));
+        // F80 has no single word: its two canonical words are separate
+        // operations, and the assembled value round-trips through the codec.
+        let rebuilt = project(
+            "{ f80::from_words(f80::sign_exponent(z), f80::significand(z)) }",
+            &[float("z", FloatType::F80)],
+            BodyType::Float(FloatType::F80),
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: rebuilt }).unwrap();
+        assert_eq!(
+            ast["body"]["statements"][0]["value"],
+            serde_json::json!({"kind": "f80_from_words",
+                "sign_exponent": {"kind": "f80_sign_exponent",
+                    "operand": {"id": 0, "kind": "binding"}},
+                "significand": {"kind": "f80_significand",
+                    "operand": {"id": 0, "kind": "binding"}}})
+        );
+        assert_eq!(
+            llmlang_spg::canonical_ast::decode_body(
+                &llmlang_spg::canonical_ast::encode_body(&ast).unwrap(),
+            ).unwrap(),
+            ast,
+            "the word body round-trips through the strict codec",
+        );
+        // The word-only U128 literal narrows through a word cast; other
+        // uses (word shifts) are later increments and fail closed.
+        let narrowed = project(
+            "{ let w: U128 = 5u128; w as U64 }",
+            &[],
+            BodyType::Scalar(ScalarType::U64),
+        ).unwrap();
+        match narrowed.statements.as_slice() {
+            [Statement::Let { initializer: Expression::U128 { value }, .. },
+             Statement::Return { value: Expression::WordCast {
+                 source: WordType::U128, target: WordType::U64, .. } }] => {
+                assert_eq!(value, "5");
+            }
+            other => panic!("expected a word cast body: {other:?}"),
+        }
+        let shift = project(
+            "{ let w: U128 = 1u128; w << 1u128 }",
+            &[],
+            BodyType::Scalar(ScalarType::U64),
+        );
+        assert!(shift.is_err(), "word shifts are a later increment");
+        // The minimal option forms project with their payloads; None infers
+        // its payload from the body result and fails closed without one.
+        // Non-U128 integer literals stay outside the fragment, so the Some
+        // operand arrives through a word cast.
+        let option = |payload| BodyType::IntegerOption(payload);
+        let some = project(
+            "{ let w: U128 = 5u128; let n: U64 = w as U64; Some(n) }",
+            &[],
+            option(ScalarType::U64),
+        ).unwrap();
+        assert!(matches!(
+            some.statements.as_slice(),
+            [Statement::Let { .. }, Statement::Let { .. },
+             Statement::Return { value: Expression::SomeInteger { payload: ScalarType::U64, .. } }]
+        ));
+        let none = project("{ None }", &[], option(ScalarType::U64)).unwrap();
+        assert!(matches!(
+            none.statements.as_slice(),
+            [Statement::Return { value: Expression::OptionNone { payload: ScalarType::U64 } }]
+        ));
+        assert!(project("{ None }", &[], BodyType::Float(FloatType::F64)).is_err());
+        // A float body cannot compare the option forms: the tag is observed
+        // only through the contract.
+        assert!(project(
+            "{ Some(5u64) == None }",
+            &[],
+            BodyType::Scalar(ScalarType::Bool),
+        ).is_err());
     }
 }

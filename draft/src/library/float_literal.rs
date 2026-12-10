@@ -78,7 +78,7 @@ pub enum FloatLiteralBits {
 
 /// Literal rejection reasons. The F80 renderings double as the historical
 /// native-lowering diagnostics.
-enum LiteralError {
+pub(crate) enum LiteralError {
     Length,
     ExponentSyntax,
     ExponentRange,
@@ -87,7 +87,7 @@ enum LiteralError {
 }
 
 impl LiteralError {
-    fn message(self, name: &str) -> String {
+    pub(crate) fn message(self, name: &str) -> String {
         match self {
             Self::Length => format!("{name} literal exceeds 128 characters"),
             Self::ExponentSyntax => format!("invalid {name} literal exponent"),
@@ -109,21 +109,21 @@ impl LiteralError {
     }
 }
 
-struct BinaryFormat {
-    name: &'static str,
+pub(crate) struct BinaryFormat {
+    pub(crate) name: &'static str,
     /// Significand precision in bits, including the leading bit.
-    precision: u32,
+    pub(crate) precision: u32,
     /// Stored exponent field width.
-    exponent_bits: u32,
+    pub(crate) exponent_bits: u32,
     /// Unbiased minimum normal exponent (subnormal spacing below).
-    min_exponent: i64,
-    max_exponent: i64,
-    bias: i64,
-    overflow: Overflow,
+    pub(crate) min_exponent: i64,
+    pub(crate) max_exponent: i64,
+    pub(crate) bias: i64,
+    pub(crate) overflow: Overflow,
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Overflow {
+pub(crate) enum Overflow {
     /// IEEE overflow to signed infinity (F16, F8E5M2, F32, F64).
     Infinity,
     /// Overflow past the finite range yields the canonical NaN. This also
@@ -134,7 +134,7 @@ enum Overflow {
     Reject,
 }
 
-const F16_FORMAT: BinaryFormat = BinaryFormat {
+pub(crate) const F16_FORMAT: BinaryFormat = BinaryFormat {
     name: "F16",
     precision: 11,
     exponent_bits: 5,
@@ -143,7 +143,25 @@ const F16_FORMAT: BinaryFormat = BinaryFormat {
     bias: 15,
     overflow: Overflow::Infinity,
 };
-const F80_FORMAT: BinaryFormat = BinaryFormat {
+pub(crate) const F32_FORMAT: BinaryFormat = BinaryFormat {
+    name: "F32",
+    precision: 24,
+    exponent_bits: 8,
+    min_exponent: -126,
+    max_exponent: 127,
+    bias: 127,
+    overflow: Overflow::Infinity,
+};
+pub(crate) const F64_FORMAT: BinaryFormat = BinaryFormat {
+    name: "F64",
+    precision: 53,
+    exponent_bits: 11,
+    min_exponent: -1022,
+    max_exponent: 1023,
+    bias: 1023,
+    overflow: Overflow::Infinity,
+};
+pub(crate) const F80_FORMAT: BinaryFormat = BinaryFormat {
     name: "F80",
     precision: 64,
     exponent_bits: 15,
@@ -152,7 +170,7 @@ const F80_FORMAT: BinaryFormat = BinaryFormat {
     bias: 16383,
     overflow: Overflow::Reject,
 };
-const F8E4M3FN_FORMAT: BinaryFormat = BinaryFormat {
+pub(crate) const F8E4M3FN_FORMAT: BinaryFormat = BinaryFormat {
     name: "F8E4M3FN",
     precision: 4,
     exponent_bits: 4,
@@ -161,7 +179,7 @@ const F8E4M3FN_FORMAT: BinaryFormat = BinaryFormat {
     bias: 7,
     overflow: Overflow::CanonicalNan,
 };
-const F8E5M2_FORMAT: BinaryFormat = BinaryFormat {
+pub(crate) const F8E5M2_FORMAT: BinaryFormat = BinaryFormat {
     name: "F8E5M2",
     precision: 3,
     exponent_bits: 5,
@@ -171,15 +189,15 @@ const F8E5M2_FORMAT: BinaryFormat = BinaryFormat {
     overflow: Overflow::Infinity,
 };
 
-/// The result of exactly rounding one positive decimal value to a format's
+/// The result of exactly rounding one positive rational value to a format's
 /// grid. `exponent` is unbiased and `significand` includes the leading bit.
-enum Rounded {
+pub(crate) enum Rounded {
     Value(i64, BigUint),
     Infinity,
     CanonicalNan,
 }
 
-fn exact_round(
+pub(crate) fn exact_round(
     format: &BinaryFormat,
     mut numerator: BigUint,
     denominator: BigUint,
@@ -285,7 +303,7 @@ fn exact_literal(format: &BinaryFormat, spelling: &str) -> std::result::Result<R
     exact_round(format, numerator, denominator)
 }
 
-fn encode_words(format: &BinaryFormat, rounded: Rounded) -> std::result::Result<(u16, u64), LiteralError> {
+pub(crate) fn encode_words(format: &BinaryFormat, rounded: Rounded) -> std::result::Result<(u16, u64), LiteralError> {
     // Only F80 uses this pair encoding: subnormals keep the integer bit
     // clear and zero encodes as the all-zero pair.
     let Rounded::Value(exponent, significand) = rounded else {
@@ -300,7 +318,7 @@ fn encode_words(format: &BinaryFormat, rounded: Rounded) -> std::result::Result<
     Ok((biased_exponent, significand))
 }
 
-fn encode_compact(format: &BinaryFormat, rounded: Rounded) -> std::result::Result<u64, LiteralError> {
+pub(crate) fn encode_compact(format: &BinaryFormat, rounded: Rounded) -> std::result::Result<u64, LiteralError> {
     let leading: u64 = 1 << (format.precision - 1);
     let all_ones_exponent: u64 = (1 << format.exponent_bits) - 1;
     match rounded {
