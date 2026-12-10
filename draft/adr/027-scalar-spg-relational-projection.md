@@ -124,6 +124,8 @@ Body conformance leaves both comparison-contract fields empty. For each refineme
 
 Multiple attempts can belong to one obligation. Admission requires applicable evidence accepted by the verification policy. The run summaries in the package record outcomes for audit. Timestamps alone establish no applicability.
 
+The historical projection above does not include function description metadata. In an adopting profile, [function descriptions and caller derivations](078-function-descriptions-and-caller-derivations.md) add description/link tables, optional interface and export references, and a distinct contract provenance collection without changing historical identities or codecs.
+
 ## Data resolution and write sequences
 
 ### 1. Normalize, import, and publish a program version

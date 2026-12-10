@@ -32,6 +32,22 @@ requests, tool arguments, and resource reads. Use the
 | Install the server and run it as a daemon | Follow [Build, install, and run the server as a daemon](#build-install-and-run-the-server-as-a-daemon). |
 | Inspect an existing package | Import its dependencies and the package, then use [MCP resource reads](server.md#tools-and-resources) to inspect the returned snapshot's objects and links. |
 
+## Authoring metadata in supported profiles
+
+Use the following rules only when the Toolchain advertises support for the
+accepted metadata fields. They are not parameters of the current legacy MCP tools.
+See the [architecture RFC](llmlang://doc/rfc.md) for the adoption boundary.
+
+- Link a concise purpose and applicable guarantees to a function through
+  `FUNCTION_DESCRIPTION_LINKS`, even for private functions. Reuse matching
+  text and add another link for a distinct use.
+- Set `function_description_hash` when authoring an interface or export.
+  Describe the operation at that boundary rather than creating duplicate code.
+- When a helper contract derives a requirement from a caller, fill
+  `caller_derivations` with the exact caller and contract references and
+  explain the relationship. Include exact rule links when known. Do not
+  present the explanation as a proof or a verbatim user request.
+
 ## Build, install, and run the server as a daemon
 
 This procedure builds the server, installs it under `~/.local/bin`, and runs
