@@ -33,14 +33,12 @@ A feature flag is a stable, case-sensitive ASCII name such as `hw.mmio`. The gra
 | OS/host | `os.fs.sync.read` | Synchronous regular-file reads through an admitted provider |
 | OS/host | `os.fs.sync.write` | Synchronous regular-file writes through an admitted provider |
 | OS/host | `os.fs.async.read` | Asynchronous regular-file reads under the selected completion contract |
-| OS/host | `os.net.tcp` | TCP through the selected provider |
-| OS/host | `os.net.udp` | UDP through the selected provider |
 | OS/host | `os.process.spawn` | Creation of a separate process |
 | OS/host | `os.ffi.native` | Calls through an admitted native ABI |
 | OS/host | `os.dynamic_load` | Dynamic loading of libraries at runtime |
 | OS/host | `os.fs.async.write` | Asynchronous regular-file writes under the selected completion contract |
 
-Numeric formats, optional SIMD and ordinary atomics do not have platform flags simply because a backend uses them. A contract-preserving software substitute does not require the capability it has replaced, but its own calls and requirements still count. Exact instructions, memory orders, lock-free guarantees, interrupt context, device identities, memory maps, ABIs, and resource limits remain typed checks. Synchronous and asynchronous reads and writes are four independent features: an async-read-only provider never authorizes a sync read or any write. Native ABI calls use `os.ffi.native`; exact foreign symbols and calling conventions are still validated. Host imports are a separate exact list of module, name, signature and required behavior/grants, not a general flag. The freestanding profiles below forbid unresolved or external execution-host imports; this does not forbid ordinary exact calls to linked LLMLang packages.
+Numeric formats, optional SIMD and ordinary atomics do not have platform flags simply because a backend uses them. A contract-preserving software substitute does not require the capability it has replaced, but its own calls and requirements still count. Exact instructions, memory orders, lock-free guarantees, interrupt context, device identities, memory maps, ABIs, and resource limits remain typed checks. Synchronous and asynchronous reads and writes are four independent features: an async-read-only provider never authorizes a sync read or any write. Native ABI calls use `os.ffi.native`; exact foreign symbols and calling conventions are still validated. Network access uses the normal exact library, import and device resolution rules; no generic network or protocol flags are defined. A policy that forbids network access must check the applicable effects of reachable code and foreign providers. Passing `only_features` alone does not establish that no network effect occurs. Host imports are a separate exact list of module, name, signature and required behavior/grants, not a general flag. The freestanding profiles below forbid unresolved or external execution-host imports; this does not forbid ordinary exact calls to linked LLMLang packages.
 
 ### Automatic inference at SPG insertion
 
@@ -107,12 +105,12 @@ These are proposed **example available sets**, not currently supported declarati
 | `bare_compute` | `lang.indirect_call`, `lang.recursion` |
 | `bare_board` | `hw.interrupts`, `hw.mmio`, `lang.indirect_call`, `lang.recursion` |
 | `mcu` | `hw.interrupts`, `hw.mmio` |
-| `desktop` | `lang.indirect_call`, `lang.recursion`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.net.tcp`, `os.net.udp`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
-| `mobile` | `lang.indirect_call`, `lang.recursion`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.net.tcp`, `os.net.udp`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+| `desktop` | `lang.indirect_call`, `lang.recursion`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+| `mobile` | `lang.indirect_call`, `lang.recursion`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
 | `wasi` | `lang.indirect_call`, `lang.recursion`, `os.fs.sync.read`, `os.fs.sync.write`, `os.time.monotonic`, `os.time.wall_clock` |
 | `browser` | `lang.indirect_call`, `lang.recursion` |
 | `wasm_freestanding` | `lang.indirect_call`, `lang.recursion` |
-| `desktop_tasks` | `lang.fiber_stackful`, `lang.fls`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.net.tcp`, `os.net.udp`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+| `desktop_tasks` | `lang.fiber_stackful`, `lang.fls`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
 
 | `arch` | `os` | Example profile | Status or condition |
 | --- | --- | --- | --- |
