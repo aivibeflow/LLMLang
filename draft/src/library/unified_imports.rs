@@ -31,6 +31,28 @@ pub enum Linkage {
 }
 
 impl ImportType {
+    /// Canonical enum spelling, also used in the composite storage key.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::NativePackage => "native_package",
+            Self::SharedLibraryOnly => "shared_library_only",
+            Self::SharedLibraryFirst => "shared_library_first",
+            Self::StaticLibraryOnly => "static_library_only",
+            Self::StaticLibraryFirst => "static_library_first",
+        }
+    }
+
+    pub fn parse(value: &str) -> Result<Self> {
+        match value {
+            "native_package" => Ok(Self::NativePackage),
+            "shared_library_only" => Ok(Self::SharedLibraryOnly),
+            "shared_library_first" => Ok(Self::SharedLibraryFirst),
+            "static_library_only" => Ok(Self::StaticLibraryOnly),
+            "static_library_first" => Ok(Self::StaticLibraryFirst),
+            _ => Err(invalid("unknown unified import type")),
+        }
+    }
+
     /// Input availability must already incorporate target, provider and ABI eligibility.
     /// Call once during selection; a subsequent verification failure is not a fallback trigger.
     pub fn select_linkage(self, shared: bool, static_: bool) -> Result<Linkage> {
@@ -43,6 +65,34 @@ impl ImportType {
             _ => Err(invalid("no eligible native linkage for import policy")),
         }
     }
+}
+
+impl Import {
+    /// Version-independent composite key. The enum suffix has no colon,
+    /// so splitting at the last colon recovers the exact library name.
+    pub fn key(&self) -> String {
+        format!("{}:{}", self.library, self.kind.as_str())
+    }
+}
+
+/// Convert logical import rows into a deterministic keyed table.
+pub fn to_rows(imports: &[Import], published: bool) -> Result<crate::Rows> {
+    validate_imports(imports, published)?;
+    imports.iter().map(|row| Ok((row.key(), serde_json::to_value(row)?))).collect()
+}
+
+/// Reject mismatched keys, unknown fields and noncanonical optional values.
+pub fn from_rows(rows: &crate::Rows, published: bool) -> Result<Vec<Import>> {
+    let mut imports = Vec::new();
+    for (key, value) in rows {
+        let row: Import = serde_json::from_value(value.clone())?;
+        if row.key() != *key || serde_json::to_value(&row)? != *value {
+            return Err(invalid("noncanonical unified import row"));
+        }
+        imports.push(row);
+    }
+    validate_imports(&imports, published)?;
+    Ok(imports)
 }
 
 pub fn validate_imports(imports: &[Import], published: bool) -> Result<()> {
@@ -167,6 +217,37 @@ mod tests {
         assert_eq!(changed_package_pins(&old, &next).unwrap(), BTreeSet::from(["darwin_io".into()]));
         next.pop();
         assert_eq!(changed_package_pins(&old, &next).unwrap(), BTreeSet::from(["darwin_io".into(), "syscalls".into()]));
+    }
+
+    #[test]
+    fn canonical_table_roundtrip() {
+        let rows: Vec<_> = [
+            ImportType::NativePackage,
+            ImportType::SharedLibraryOnly,
+            ImportType::SharedLibraryFirst,
+            ImportType::StaticLibraryOnly,
+            ImportType::StaticLibraryFirst,
+        ].into_iter().map(|kind| Import {
+            library: "exact.package:slot".into(), kind,
+            version: Some(if kind == ImportType::NativePackage { "ab".repeat(32) } else { "1.2".into() }),
+        }).collect();
+        for row in &rows {
+            assert_eq!(ImportType::parse(row.kind.as_str()).unwrap(), row.kind);
+            assert_eq!(serde_json::to_value(row).unwrap()["type"], row.kind.as_str());
+        }
+        let table = to_rows(&rows, true).unwrap();
+        let mut reordered = rows.clone();
+        reordered.reverse();
+        assert_eq!(table, to_rows(&reordered, true).unwrap());
+        assert_eq!(to_rows(&from_rows(&table, true).unwrap(), true).unwrap(), table);
+        let mut invalid_table = table.clone();
+        invalid_table.insert("wrong:key".into(), table.values().next().unwrap().clone());
+        assert!(from_rows(&invalid_table, true).is_err());
+        let mut unresolved = rows[0].clone();
+        unresolved.version = None;
+        assert!(to_rows(&[unresolved.clone()], true).is_err());
+        assert!(to_rows(&[unresolved], false).is_ok());
+        assert!(ImportType::parse("unknown").is_err());
     }
 
     #[test]
