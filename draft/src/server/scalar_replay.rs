@@ -158,6 +158,11 @@ where
         depth: usize,
     ) -> Result<Typed<'a>, ReplayError> {
         self.tick(depth)?;
+        if expression.get("package_call").is_some() {
+            return Err(invalid(
+                "package calls require resolved provider compatibility",
+            ));
+        }
         match list(expression)? {
             [tag, value] if tag == "var" => {
                 let variable = name(value)?;

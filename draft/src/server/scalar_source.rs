@@ -3,10 +3,10 @@
 use super::{validation, Package, Result};
 use proc_macro2::Span;
 use serde_json::{json, Value};
-use std::{borrow::Cow, collections::BTreeMap};
+use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
 use syn::{
-    spanned::Spanned, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprIf, Lit, LitInt, Pat,
-    Stmt, UnOp,
+    spanned::Spanned, visit_mut::{self, VisitMut}, BinOp, Block, Expr, ExprCall, ExprIf, Lit, LitInt,
+    Pat, Stmt, UnOp,
 };
 
 fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError {
@@ -284,6 +284,21 @@ pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Valu
 pub(super) fn proof_body<'a>(package: &Package, row: &'a Value) -> Result<(Cow<'a, Value>, Vec<Value>)> {
     let mut platform_premises = Vec::new();
     let source = &row["canonical_body"];
+    if let Some(text) = source.as_str() {
+        // Package-call bodies lower with the exact requirement resolver so the
+        // resolved package call references stay visible to graph admission and
+        // obligation derivation. Their proof lowering still rejects the nodes.
+        if let Some(scalar) = package.function_signature(row).ok()
+            .and_then(|signature| signature.into_scalar().ok())
+        {
+            if let Ok(parameters) = scalar_parameter_tags(&scalar) {
+                if let Some(context) = package_call_context(package, text)? {
+                    let body = lower_with_requirements(text, &package.manifest.language_version, &parameters, &context)?;
+                    return Ok((Cow::Owned(body), platform_premises));
+                }
+            }
+        }
+    }
     if supported_signature(package, row) {
         if let Some(projected) = super::native_region::exact_guarded_result(package, row) {
             return lower(&projected, &package.manifest.language_version).map(|body| (Cow::Owned(body), platform_premises));
@@ -472,6 +487,266 @@ pub(super) fn render(value: &Value) -> Result<String> {
 struct QualifiedCalls<'a> {
     imports: &'a [llmlang_spg::unified_imports::Import],
     packages: &'a llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+}
+
+/// The production ADR-073 resolver context for qualified package calls: the
+/// caller's declared native package slots and the exact retained requirement
+/// catalog rebuilt from candidate-owned interface, signature and association
+/// rows. Provider versions and selected implementations never enter it.
+pub(super) struct RequirementContext {
+    imports: Vec<llmlang_spg::unified_imports::Import>,
+    packages: llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+}
+
+fn has_qualified_calls(source: &str) -> bool {
+    use syn::visit_mut::VisitMut;
+    if !source.contains("::") {
+        return false;
+    }
+    struct Qualified(bool);
+    impl VisitMut for Qualified {
+        fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+            if let Expr::Path(path) = call.func.as_ref() {
+                self.0 |= path.qself.is_none() && path.path.segments.len() >= 2;
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+    }
+    let Ok(mut block) = syn::parse_str::<Block>(source) else {
+        return false;
+    };
+    let mut visit = Qualified(false);
+    visit.visit_block_mut(&mut block);
+    visit.0
+}
+
+fn qualified_spellings(source: &str) -> Vec<String> {
+    use syn::visit_mut::VisitMut;
+    struct Spellings(Vec<String>);
+    impl VisitMut for Spellings {
+        fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+            if let Expr::Path(path) = call.func.as_ref() {
+                if path.qself.is_none() && path.path.segments.len() >= 2 {
+                    self.0.push(super::native::call_spelling(&path.path));
+                }
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+    }
+    let Ok(mut block) = syn::parse_str::<Block>(source) else {
+        return Vec::new();
+    };
+    let mut visit = Spellings(Vec::new());
+    visit.visit_block_mut(&mut block);
+    visit.0
+}
+
+/// Rebuild the caller's exact retained requirement catalog from candidate-owned
+/// rows: every declared native package slot, every interface row whose
+/// qualified name that slot prefixes, and every signature revision committed by
+/// an implementation row through the interface's public contract. The mandatory
+/// admission callback re-checks ownership and the exact signature/contract
+/// association in the candidate package itself. Provider versions and selected
+/// implementations stay outside the catalog (ADR-073).
+fn requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
+    use llmlang_spg::canonical_ast::{build_exact_scalar_package_catalog, PackageCall};
+    use llmlang_spg::unified_imports::{slot_prefixes_interface, Import, ImportType};
+    let imports: Vec<_> = package.manifest.dependencies.keys()
+        .map(|library| Import { library: library.clone(), kind: ImportType::NativePackage, version: None })
+        .collect();
+    let mut requirements = BTreeSet::new();
+    for (slot, _) in &package.manifest.dependencies {
+        for (hash, row) in &package.tables["interfaces"] {
+            let name = row["name"].as_str().ok_or_else(|| validation("missing interface name"))?;
+            if !slot_prefixes_interface(slot, name).map_err(validation)? {
+                continue;
+            }
+            let public = row["public_contract_hash"].as_str()
+                .ok_or_else(|| validation("missing interface contract"))?;
+            for function in package.tables["functions"].values() {
+                if function["provided_contract_hash"].as_str() != Some(public) {
+                    continue;
+                }
+                let signature = function["function_signature_hash"].as_str()
+                    .ok_or_else(|| validation("missing function signature identity"))?;
+                requirements.insert(PackageCall {
+                    package_slot: slot.clone(),
+                    qualified_interface: name.to_owned(),
+                    required_interface_hash: hash.clone(),
+                    required_contract_hash: public.to_owned(),
+                    function_signature_hash: signature.to_owned(),
+                });
+            }
+        }
+    }
+    if requirements.is_empty() {
+        // No retained requirements: qualified spellings cannot be exact package
+        // calls, so the historical lowering keeps handling the source.
+        return Ok(None);
+    }
+    let requirements: Vec<_> = requirements.into_iter().collect();
+    let packages = build_exact_scalar_package_catalog(
+        &package.manifest, &imports, &package.tables["interfaces"],
+        &package.tables["function_signatures"], &requirements,
+        super::changes::exact_package_requirement_admission(package),
+    ).map_err(|error| validation(error.to_string()))?;
+    Ok(Some(RequirementContext { imports, packages }))
+}
+
+/// The resolver context for a scalar source body: `Some` only in the
+/// callable-effects edition when the source contains qualified call paths and
+/// the candidate retains package requirements that resolve every one of them.
+/// Unknown spellings, ambiguous slots and requirement revisions fail closed,
+/// so an adopted caller cannot silently fall back to the historical native
+/// resolution. Everything else keeps the historical lowering unchanged.
+pub(super) fn package_call_context(package: &Package, source: &str) -> Result<Option<RequirementContext>> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || !has_qualified_calls(source)
+    {
+        return Ok(None);
+    }
+    let requirements = match requirement_context(package)? {
+        Some(context) => context,
+        None => return Ok(None),
+    };
+    for spelling in qualified_spellings(source) {
+        llmlang_spg::canonical_ast::resolve_scalar_package_call(
+            &spelling, &requirements.imports, &requirements.packages,
+        ).map_err(|error| validation(error.to_string()))?;
+    }
+    Ok(Some(requirements))
+}
+
+/// Scalar parameters of a resolved signature as IR type tags.
+pub(super) fn scalar_parameter_tags(signature: &llmlang_spg::FunctionSignature) -> Result<Vec<(String, String)>> {
+    signature.typed["params"].as_array().ok_or_else(|| validation("missing scalar parameters"))?
+        .iter().map(|param| Ok((
+            param[0].as_str().ok_or_else(|| validation("missing scalar parameter name"))?.to_owned(),
+            param[1].as_str().ok_or_else(|| validation("missing scalar parameter type"))?.to_lowercase(),
+        ))).collect()
+}
+
+/// Lowering with the exact requirement resolver: identical mechanics to
+/// [`lower`] except that qualified call paths resolve against the retained
+/// requirements. Package call arguments are checked against the exact required
+/// signature (count and IR-inferable types) before the body is admitted.
+pub(super) fn lower_with_requirements(
+    source: &str, language_version: &str, parameters: &[(String, String)], context: &RequirementContext,
+) -> Result<Value> {
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        total_body(&syntax).unwrap_or(&syntax)
+    } else {
+        &syntax
+    };
+    if block.stmts.is_empty() {
+        return Err(diagnostic(block.span(), "expected a nonempty function body"));
+    }
+    let qualified = QualifiedCalls { imports: &context.imports, packages: &context.packages };
+    let ir = json!(statements_with_calls(block, Some(&qualified))?);
+    check_package_call_arguments(&ir, parameters, context)?;
+    Ok(ir)
+}
+
+/// Infer the scalar IR type tag of an expression. Direct calls have no IR-level
+/// type, so package call arguments pinned through them cannot be checked here.
+fn ir_type(
+    value: &Value, types: &BTreeMap<String, String>, context: &RequirementContext,
+) -> Option<String> {
+    match value.as_array().map(Vec::as_slice) {
+        Some([tag, _]) if tag == "bool" => Some("bool".into()),
+        Some([tag, _]) if tag == "i64" => Some("i64".into()),
+        Some([tag, _]) if tag.as_str().and_then(rust_integer).is_some() => {
+            Some(tag.as_str().unwrap_or_default().to_owned())
+        }
+        Some([tag, name]) if tag == "var" => types.get(name.as_str()?).cloned(),
+        Some([tag, operator, left, _]) if tag == "bin" => {
+            if matches!(operator.as_str(), Some("==" | "!=" | "<" | "<=" | ">" | ">=")) {
+                Some("bool".into())
+            } else {
+                ir_type(left, types, context)
+            }
+        }
+        Some([tag, target, ..]) if tag == "integer_conversion" => target.as_str().map(str::to_owned),
+        _ => {
+            let reference: llmlang_spg::canonical_ast::PackageCall =
+                serde_json::from_value(value.get("package_call")?.clone()).ok()?;
+            let signature = context.packages.get(&reference)?;
+            serde_json::to_value(&signature.result).ok()?
+                .as_str().map(|tag| tag.to_lowercase())
+        }
+    }
+}
+
+/// Check every package call in the lowered IR against its exact required
+/// signature. Counts and IR-inferable argument types must match; arguments of
+/// unknown IR type (direct pins) fail closed instead of deferring the check.
+fn check_package_call_arguments(
+    ir: &Value, parameters: &[(String, String)], context: &RequirementContext,
+) -> Result<()> {
+    fn walk(value: &Value, types: &mut BTreeMap<String, String>, context: &RequirementContext) -> Result<()> {
+        match value.as_array().map(Vec::as_slice) {
+            Some([tag, name, initializer]) if tag == "let" => {
+                walk(initializer, types, context)?;
+                if let Some(kind) = ir_type(initializer, types, context) {
+                    let name = name.as_str().ok_or_else(|| validation("missing scalar binding"))?;
+                    types.insert(name.to_owned(), kind);
+                }
+                Ok(())
+            }
+            Some([tag, value]) if tag == "return" => walk(value, types, context),
+            Some([tag, _]) if tag == "fail" => Ok(()),
+            Some([tag, condition, yes, no]) if tag == "if" => {
+                walk(condition, types, context)?;
+                walk(yes, types, context)?;
+                walk(no, types, context)
+            }
+            Some(items) => {
+                for item in items {
+                    walk(item, types, context)?;
+                }
+                Ok(())
+            }
+            None if value.is_object() => {
+                if let Some(reference) = value.get("package_call") {
+                    let parsed: llmlang_spg::canonical_ast::PackageCall =
+                        serde_json::from_value(reference.clone())
+                            .map_err(|error| validation(format!("invalid package call reference: {error}")))?;
+                    let signature = context.packages.get(&parsed)
+                        .ok_or_else(|| validation("unresolved exact package interface requirement"))?;
+                    let arguments = value["arguments"].as_array()
+                        .ok_or_else(|| validation("missing package call arguments"))?;
+                    if arguments.len() != signature.parameters.len() {
+                        return Err(validation("package call argument count mismatch"));
+                    }
+                    for (argument, expected) in arguments.iter().zip(&signature.parameters) {
+                        walk(argument, types, context)?;
+                        let actual = ir_type(argument, types, context).ok_or_else(|| {
+                            validation("package call argument type cannot be checked in the scalar fragment")
+                        })?;
+                        let expected = serde_json::to_value(expected).ok()
+                            .and_then(|tag| tag.as_str().map(str::to_owned))
+                            .ok_or_else(|| validation("invalid package call parameter type"))?
+                            .to_lowercase();
+                        if actual != expected {
+                            return Err(validation(format!(
+                                "package call argument type mismatch: expected {expected}, got {actual}")));
+                        }
+                    }
+                    return Ok(());
+                }
+                if let Some(arguments) = value.get("arguments") {
+                    return walk(arguments, types, context);
+                }
+                Ok(())
+            }
+            None => Ok(()),
+        }
+    }
+    let mut types = parameters.iter()
+        .map(|(name, kind)| (name.clone(), kind.clone()))
+        .collect();
+    walk(ir, &mut types, context)
 }
 
 fn statements(block: &Block) -> Result<Vec<Value>> {
@@ -833,6 +1108,9 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 
     fn operand(value: &Value) -> Result<TokenStream> {
         if value.is_object() {
+            if value.get("package_call").is_some() {
+                return Err(validation("package calls require resolved provider compatibility"));
+            }
             let callee = value["callee_impl_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing call implementation"))?;
@@ -955,6 +1233,51 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 mod canonical_ast_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{project_scalar_ir, CheckedArithmetic, Comparison, ConversionMode, Expression, ScalarType, Statement};
+
+    /// Fail-closed downstream: replay, checked compilation and the Boogie
+    /// emitter keep rejecting package call nodes until provider resolution
+    /// reaches production (ADR-073 steps 040 and later).
+    #[test]
+    fn replay_rejects_package_call_bodies() {
+        let reference = json!({
+            "package_slot": "org.pkg", "qualified_interface": "org.pkg.io.read",
+            "required_interface_hash": "ab".repeat(32),
+            "required_contract_hash": "cd".repeat(32),
+            "function_signature_hash": "ef".repeat(32),
+        });
+        let ir = json!([["return", {"package_call": reference, "arguments": []}]]);
+        let program = json!({"schema": "llmlang-spg/v1", "functions": {"f": {
+            "params": [], "result": "i64", "body": ir,
+        }}});
+        let replay = super::super::scalar_replay::evaluate(
+            &program, "f", &serde_json::Map::new(), |_, _, _| Ok(()),
+        ).unwrap_err();
+        assert!(replay.diagnostic().contains("package call"), "{}", replay.diagnostic());
+        assert!(compile(&ir).err().is_some_and(|error| error.message.contains("package call")));
+
+        let manifest = json!({
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "language_component_registry_digest": "test-registry",
+        });
+        let guarantee = json!({
+            "parameters": [], "requires": [],
+            "ensures": [{"op": ">=", "args": [
+                {"op": "variable", "name": "result", "type": "Int"},
+                {"op": "literal", "value": "0", "type": "Int"},
+            ]}],
+            "errors": {},
+        });
+        let boogie_program = json!({"functions": {"caller": {
+            "impl_hash": "caller-implementation", "provided_contract_hash": "caller-contract",
+            "params": [], "result": "i64", "body": ir,
+        }}});
+        let contract = json!({"ir": guarantee, "hash": "caller-contract"});
+        let contracts = json!({"caller": {"provided": contract, "public": contract}});
+        let lowered = super::super::boogie_lower::lower(
+            &boogie_program, &contracts, &manifest, &Default::default(),
+        ).unwrap_err();
+        assert!(lowered.message.contains("package call"), "{}", lowered.message);
+    }
 
     #[test]
     fn body_identity_ignores_scalar_source_spelling() {

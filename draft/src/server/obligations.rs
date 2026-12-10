@@ -23,17 +23,53 @@ pub(super) struct ResolvedBinding {
 
 pub(super) type CallsByCaller = BTreeMap<String, BTreeSet<ResolvedCall>>;
 
-pub(super) fn from_ir(package: &Package) -> Result<CallsByCaller> {
+/// Exact retained package requirements per caller, projected from lowered
+/// scalar bodies. Provider resolution obligations stay separate (ADR-073
+/// provider compatibility is a later implementation step).
+pub(super) type PackageCallsByCaller = BTreeMap<String, BTreeSet<llmlang_spg::canonical_ast::PackageCall>>;
+
+pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsByCaller)> {
     let mut result = BTreeMap::new();
+    let mut packages: PackageCallsByCaller = BTreeMap::new();
     for (caller, row) in &package.tables["functions"] {
         let mut calls = BTreeSet::new();
         let body = scalar_source::body(package, row)?;
         collect_pins(&body, &mut calls);
+        collect_package_calls(&body, packages.entry(caller.clone()).or_default())?;
         if !calls.is_empty() {
             result.insert(caller.clone(), calls);
         }
     }
-    Ok(result)
+    packages.retain(|_, references| !references.is_empty());
+    Ok((result, packages))
+}
+
+fn collect_package_calls(
+    value: &Value,
+    calls: &mut BTreeSet<llmlang_spg::canonical_ast::PackageCall>,
+) -> Result<()> {
+    match value {
+        Value::Object(fields) => {
+            if let Some(reference) = fields.get("package_call") {
+                let parsed: llmlang_spg::canonical_ast::PackageCall =
+                    serde_json::from_value(reference.clone()).map_err(|error| {
+                        validation(format!("invalid package call reference: {error}"))
+                    })?;
+                parsed.validate().map_err(|error| validation(error.to_string()))?;
+                calls.insert(parsed);
+            }
+            for child in fields.values() {
+                collect_package_calls(child, calls)?;
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                collect_package_calls(item, calls)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 pub(super) fn collect_pins(value: &Value, calls: &mut BTreeSet<ResolvedCall>) {

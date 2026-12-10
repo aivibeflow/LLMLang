@@ -1303,7 +1303,7 @@ impl Server {
             return self.exact_call_rows(program, package);
         }
         let catalogs = self.native_catalogs(program)?;
-        let mut calls = obligations::from_ir(&program.package())?;
+        let (mut calls, _) = obligations::from_ir(&program.package())?;
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 native::check_direct_target(callee)?;
@@ -1334,6 +1334,21 @@ impl Server {
                 continue;
             }
             let source = &row["canonical_body"];
+            // ADR-073 package-call bodies: identity is the authored source
+            // identity and the calls stay provider-unresolved, so no native
+            // resolution and no call compatibility obligations apply yet.
+            if let Some(text) = source.as_str() {
+                if scalar_source::package_call_context(package, text)?.is_some() {
+                    let authored = changes::function_identity(
+                        &signature.typed, source, contract,
+                        llmlang_spg::target_scope(row).map_err(validation)?,
+                    )?;
+                    if authored != *implementation {
+                        return Err(validation("function source identity mismatch"));
+                    }
+                    continue;
+                }
+            }
             let authored = changes::function_identity(
                 &signature.typed, source, contract, llmlang_spg::target_scope(row).map_err(validation)?,
             )?;

@@ -542,6 +542,17 @@ fn qualified_segments(path: &str) -> Result<Vec<&str>> {
     Ok(parts)
 }
 
+/// Does the declared package slot prefix the qualified interface name as an
+/// exact path prefix (no partial segments and never a whole-name match)?
+/// Resolution accepts a qualified interface only under slots satisfying this
+/// relation, so callers can enumerate retained requirements without
+/// re-implementing the segment rules.
+pub fn slot_prefixes_interface(slot: &str, interface: &str) -> Result<bool> {
+    let prefix = qualified_segments(slot)?;
+    let full = qualified_segments(interface)?;
+    Ok(prefix.len() < full.len() && full.starts_with(&prefix))
+}
+
 /// Resolve against exact import slots and explicit (slot, qualified interface)
 /// pairs from an already authorized catalog. Does not select a snapshot or
 /// infer ownership from a flattened name. Reject every ambiguous match.

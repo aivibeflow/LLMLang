@@ -455,14 +455,12 @@ impl Graph {
         }
     }
 
-    /// Resolve logical rows already in memory. The caller must include dependency rows
-    /// in the supplied package and clear the resolved dependency selections.
+    /// Resolve logical rows already in memory. The caller must include
+    /// dependency rows in the supplied package. Declared manifest pins are the
+    /// package's native package slots for package-call admission; rows that a
+    /// package call requires from an unmerged dependency still fail pin
+    /// resolution, so an unmerged view cannot silently admit such references.
     pub fn from_package(package: &Package) -> Result<Self> {
-        if !package.manifest.dependencies.is_empty() {
-            return Err(invalid(
-                "resolve package dependencies before building the in-memory graph",
-            ));
-        }
         if !super::valid_table_layout(&package.tables) {
             return Err(invalid("expected the declared SPG tables"));
         }
@@ -584,6 +582,12 @@ impl Graph {
 
     fn resolve(&mut self) -> Result<()> {
         self.check_staged_scheduling_rules()?;
+        let declared: BTreeSet<&str> = self
+            .manifest
+            .dependencies
+            .keys()
+            .map(String::as_str)
+            .collect();
         match self.manifest.language_version.as_str() {
             super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
                 super::state_contract::validate_graph(self)?;
@@ -696,7 +700,7 @@ impl Graph {
             let body_records;
             let region_pins;
             let body_constants;
-            let mut references = object.row.references()?;
+            let mut references = object.row.references(&declared)?;
             if let Row::Function(function) = &object.row {
                 if let Some(source) = function.canonical_body.as_ref().and_then(Value::as_str) {
                     body_constants = super::constant::body_constant_pins(source)?;
@@ -765,6 +769,7 @@ impl Graph {
                 }
                 ir_pins(
                     &signature.typed,
+                    &declared,
                     &mut references.pins,
                     &mut references.calls,
                 )?;
@@ -935,7 +940,7 @@ impl Row {
         key.into_iter().map(Cow::Borrowed).collect()
     }
 
-    fn references(&self) -> Result<References<'_>> {
+    fn references(&self, declared: &BTreeSet<&str>) -> Result<References<'_>> {
         use Relation::*;
         let mut pins: BTreeSet<Pin<'_>> = BTreeSet::new();
         let mut calls = CallPins::new();
@@ -959,14 +964,14 @@ impl Row {
                 add(ProvidedContract, "contracts", &r.provided_contract_hash);
                 add(Signature, "function_signatures", &r.function_signature_hash);
                 if let Some(body) = &r.canonical_body {
-                    ir_pins(body, &mut pins, &mut calls)?;
+                    ir_pins(body, declared, &mut pins, &mut calls)?;
                 }
             }
             Self::SignatureRow(_) => {}
             Self::Contract(r) => match (&*r.contract_kind, &r.state_signature) {
                 ("function", None) => {}
                 ("structure" | "domain", Some(signature)) => {
-                    ir_pins(signature, &mut pins, &mut calls)?;
+                    ir_pins(signature, declared, &mut pins, &mut calls)?;
                 }
                 _ => return Err(invalid("contract kind and signature do not agree")),
             },
@@ -979,7 +984,7 @@ impl Row {
                     add(Implementation, "functions", implementation);
                 }
                 for ir in [&r.predicate, &r.check_boundary].into_iter().flatten() {
-                    ir_pins(ir, &mut pins, &mut calls)?;
+                    ir_pins(ir, declared, &mut pins, &mut calls)?;
                 }
             }
             Self::Binding(r) => {
@@ -992,11 +997,11 @@ impl Row {
                 if let Some(hash) = &r.contract_hash {
                     add(OwningContract, "contracts", hash);
                 }
-                ir_pins(&r.canonical_declaration, &mut pins, &mut calls)?;
+                ir_pins(&r.canonical_declaration, declared, &mut pins, &mut calls)?;
             }
             Self::StructureType(r) => {
                 for ir in &r.ordered_member_types {
-                    ir_pins(ir, &mut pins, &mut calls)?;
+                    ir_pins(ir, declared, &mut pins, &mut calls)?;
                 }
             }
             Self::StructureLayout(r) => add(StructureType, "structure_types", &r.type_hash),
@@ -1004,7 +1009,7 @@ impl Row {
                 if let Some(hash) = &r.contract_hash {
                     add(OwningContract, "contracts", hash);
                 }
-                ir_pins(&r.canonical_declaration, &mut pins, &mut calls)?;
+                ir_pins(&r.canonical_declaration, declared, &mut pins, &mut calls)?;
             }
             Self::ExactStructureLayout(r) => {
                 add(Structure, "structures", &r.struct_impl_hash);
@@ -1068,11 +1073,43 @@ impl Row {
 
 fn ir_pins<'a>(
     ir: &'a Value,
+    declared: &BTreeSet<&str>,
     pins: &mut BTreeSet<Pin<'a>>,
     calls: &mut CallPins<'a>,
 ) -> Result<()> {
     match ir {
         Value::Object(object) => {
+            if let Some(reference) = object.get("package_call") {
+                // ADR-073 package call reference: exact interface, required
+                // contract and signature pins plus a declared native package
+                // slot. Missing rows fail through the ordinary pin resolution.
+                if object.len() != 2 || !object.contains_key("arguments") {
+                    return Err(invalid("unexpected package call fields"));
+                }
+                let parsed: super::canonical_ast::PackageCall =
+                    serde_json::from_value(reference.clone())
+                        .map_err(|error| invalid(format!("invalid package call reference: {error}")))?;
+                parsed.validate().map_err(|error| invalid(error.to_string()))?;
+                if !declared.contains(parsed.package_slot.as_str()) {
+                    return Err(invalid(format!(
+                        "package call references an undeclared package slot {}",
+                        parsed.package_slot
+                    )));
+                }
+                let required_interface = pin_str(reference.get("required_interface_hash")
+                    .ok_or_else(|| invalid("missing package call interface pin"))?)?;
+                let required_contract = pin_str(reference.get("required_contract_hash")
+                    .ok_or_else(|| invalid("missing package call contract pin"))?)?;
+                let signature = pin_str(reference.get("function_signature_hash")
+                    .ok_or_else(|| invalid("missing package call signature pin"))?)?;
+                pins.insert((Relation::Interface, "interfaces", required_interface));
+                pins.insert((Relation::RequiredContract, "contracts", required_contract));
+                pins.insert((Relation::Signature, "function_signatures", signature));
+                if let Some(arguments) = object.get("arguments") {
+                    ir_pins(arguments, declared, pins, calls)?;
+                }
+                return Ok(());
+            }
             if let Some(hash) = object.get("struct_impl_hash") {
                 pins.insert((Relation::Structure, "structures", pin_str(hash)?));
             }
@@ -1098,12 +1135,12 @@ fn ir_pins<'a>(
                 }
             }
             for child in object.values() {
-                ir_pins(child, pins, calls)?;
+                ir_pins(child, declared, pins, calls)?;
             }
         }
         Value::Array(items) => {
             for child in items {
-                ir_pins(child, pins, calls)?;
+                ir_pins(child, declared, pins, calls)?;
             }
         }
         _ => {}

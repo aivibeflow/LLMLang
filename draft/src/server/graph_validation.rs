@@ -79,7 +79,7 @@ pub(super) fn validate_call_membership(
         // lowering; scalar catalog membership there remains future work.
         return Ok(());
     }
-    let calls = obligations::from_ir(&authorized.local.package())?;
+    let (calls, package_calls) = obligations::from_ir(&authorized.local.package())?;
     let owners: Vec<&Program> = std::iter::once(authorized.local)
         .chain(authorized.dependencies.values().copied())
         .collect();
@@ -122,6 +122,51 @@ pub(super) fn validate_call_membership(
             }
         }
     }
+    // ADR-073 package call references: the caller must declare the exact
+    // package slot, the combined graph must resolve the retained
+    // interface/contract/signature rows, and one authorized snapshot must own
+    // the requirement with its committed signature/contract association.
+    for references in package_calls.values() {
+        for reference in references {
+            if !authorized.local.manifest.dependencies.contains_key(&reference.package_slot) {
+                return Err(rejected_package(
+                    reference,
+                    "the caller does not declare the package import slot",
+                ));
+            }
+            if !combined.tables["interfaces"].contains_key(&reference.required_interface_hash)
+                || !combined.tables["contracts"].contains_key(&reference.required_contract_hash)
+                || !combined.tables["function_signatures"]
+                    .contains_key(&reference.function_signature_hash)
+            {
+                return Err(rejected_package(
+                    reference,
+                    "the combined graph does not resolve the required interface, contract and signature rows",
+                ));
+            }
+            let mut first_rejection = None;
+            let mut admitted = false;
+            for (index, owner) in owners.iter().enumerate() {
+                let snapshot = snapshots[index].get_or_insert_with(|| Snapshot::new(owner));
+                match changes::exact_package_requirement_admission(&snapshot.package)(reference) {
+                    Ok(()) => {
+                        admitted = true;
+                        break;
+                    }
+                    Err(error) if first_rejection.is_none() => {
+                        first_rejection = Some(error.to_string())
+                    }
+                    Err(_) => {}
+                }
+            }
+            if !admitted {
+                let reason = first_rejection.unwrap_or_else(|| {
+                    "no authorized snapshot owns the retained requirement".to_owned()
+                });
+                return Err(rejected_package(reference, &reason));
+            }
+        }
+    }
     Ok(())
 }
 
@@ -129,6 +174,16 @@ fn rejected(call: &obligations::ResolvedCall, reason: &str) -> ServerError {
     validation(format!(
         "call membership rejected for callee {} with required contract {}: {reason}",
         call.callee_impl_hash, call.required_contract_hash,
+    ))
+}
+
+fn rejected_package(
+    reference: &llmlang_spg::canonical_ast::PackageCall,
+    reason: &str,
+) -> ServerError {
+    validation(format!(
+        "package call membership rejected for interface {} in package slot {}: {reason}",
+        reference.qualified_interface, reference.package_slot,
     ))
 }
 
@@ -595,5 +650,232 @@ mod tests {
             "operations": caller_operations(body, &goal),
         })).unwrap();
         assert_eq!(accepted["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
+    }
+
+    /// Publish a minimal empty provider snapshot under an exact name and
+    /// version so the consumer can declare the slot and import it. The
+    /// requirement rows live in the caller; provider resolution itself stays a
+    /// later ADR-073 step.
+    fn publish_requirement_provider(dir: &Path, name: &str, version: &str) -> String {
+        let mut server = Server::open(dir).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": format!("requirement-provider-{name}-{version}"),
+            "operations": [
+                {"op": "set_version", "version": version, "expected_version": null},
+            ],
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let program = server.state.workspaces[&workspace_id].program.clone();
+        let path = dir.join("packages").join(name).join(version);
+        std::fs::create_dir_all(path.parent().expect("package parent directory")).unwrap();
+        llmlang_spg::save(&path, &program.package(), llmlang_spg::SaveOptions::default()).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: snapshot_id(&program).unwrap(),
+        }).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    /// Stage the caller-owned retained requirement rows (an exact function
+    /// contract, a qualified interface naming the required revision, and a
+    /// requirement anchor implementation committing the signature/contract
+    /// association) plus the declared native package slots backed by imported
+    /// provider snapshots.
+    fn stage_requirement_consumer(
+        consumer: &mut Server, slots: &[(&str, &str)], interface_name: &str, keys: &str,
+    ) -> (Value, String, String, String) {
+        let workspace = consumer.call("create_package", json!({
+            "name": "requirement_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let mut operations = vec![json!({
+            "op": "set_version", "version": "1", "expected_version": null,
+        })];
+        for (slot, version) in slots {
+            let provider_dir = state_directory();
+            let path = publish_requirement_provider(provider_dir.path(), slot, version);
+            consumer.call("import_package", json!({"path": path})).unwrap();
+            operations.push(json!({
+                "op": "pin_dependency", "name": slot, "version": version, "expected_version": null,
+            }));
+        }
+        operations.extend([
+            json!({"op": "put_contract", "id": "public", "rules": []}),
+            json!({"op": "put_interface", "id": "api", "name": interface_name,
+                   "public_contract": {"local": "public"}}),
+            json!({"op": "put_function", "id": "requirement", "signature": "(a: I64) -> I64",
+                   "canonical_body": "{ return a; }", "provided_contract": {"local": "public"}}),
+        ]);
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": format!("requirement-consumer-stage-{keys}"),
+            "operations": operations,
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": changed["revision"]});
+        let interface = changed["identities"]["api"].as_str().unwrap().to_owned();
+        let public = changed["identities"]["public"].as_str().unwrap().to_owned();
+        (scope, workspace_id, interface, public)
+    }
+
+    fn caller_apply(
+        consumer: &mut Server, scope: &Value, key: &str, body: &str, contract: &str,
+    ) -> Result<Value> {
+        consumer.call("apply_change_set", json!({
+            "workspace_id": scope["workspace_id"],
+            "expected_revision": scope["expected_revision"],
+            "idempotency_key": format!("requirement-consumer-caller-{key}"),
+            "operations": [
+                {"op": "put_function", "id": "caller", "signature": "(a: I64) -> I64",
+                 "canonical_body": body, "provided_contract": contract},
+            ],
+        }))
+    }
+
+    /// The ADR-073 production authoring path: a qualified package call resolves
+    /// against the declared slot and the caller-owned retained requirement, the
+    /// source spelling stays the stored body and the identity, and the same
+    /// operations reproduce the identity in an independent server.
+    #[test]
+    fn qualified_call_authors_against_declared_pin() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, interface, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read", "author",
+        );
+        let changed = caller_apply(&mut consumer, &scope, "author",
+            "{ return org::pkg::io::read(a); }", &public).unwrap();
+        let caller = changed["identities"]["caller"].as_str().unwrap().to_owned();
+        assert_eq!(changed["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
+        let row = &consumer.state.workspaces[&workspace_id].program.tables["functions"][&caller];
+        assert_eq!(row["canonical_body"], json!("{ return org::pkg::io::read(a); }"));
+        assert_eq!(row["provided_contract_hash"], json!(public));
+
+        let other_dir = state_directory();
+        let mut other = Server::open(other_dir.path()).unwrap();
+        let (other_scope, _, other_interface, other_public) = stage_requirement_consumer(
+            &mut other, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read", "replay",
+        );
+        let replayed = caller_apply(&mut other, &other_scope, "replay",
+            "{ return org::pkg::io::read(a); }", &other_public).unwrap();
+        assert_eq!(replayed["identities"]["caller"].as_str().unwrap(), caller.as_str());
+        assert_eq!(other_interface, interface);
+    }
+
+    /// Qualified spellings that no retained requirement covers, and overlapping
+    /// declared slots that make one retained requirement ambiguous, both fail
+    /// the change set atomically.
+    #[test]
+    fn unknown_alias_and_ambiguous_slots_fail() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        let (scope, workspace_id, _, public) = stage_requirement_consumer(
+            &mut consumer, &[("org.pkg", "01".repeat(32).as_str())], "org.pkg.io.read", "alias",
+        );
+        let refused = caller_apply(&mut consumer, &scope, "alias",
+            "{ return alias::io::read(a); }", &public).unwrap_err();
+        assert!(refused.message.contains("missing qualified package interface"), "{refused}");
+        assert_eq!(consumer.state.workspaces[&workspace_id].revision,
+            scope["expected_revision"].as_u64().unwrap());
+
+        let ambiguous_dir = state_directory();
+        let mut ambiguous = Server::open(ambiguous_dir.path()).unwrap();
+        let (scope, workspace_id, _, public) = stage_requirement_consumer(
+            &mut ambiguous,
+            &[("org", "01".repeat(32).as_str()), ("org.pkg", "01".repeat(32).as_str())],
+            "org.pkg.io.read", "overlap",
+        );
+        let refused = caller_apply(&mut ambiguous, &scope, "ambiguous",
+            "{ return org::pkg::io::read(a); }", &public).unwrap_err();
+        assert!(refused.message.contains("ambiguous qualified package interface"), "{refused}");
+        assert_eq!(ambiguous.state.workspaces[&workspace_id].revision,
+            scope["expected_revision"].as_u64().unwrap());
+    }
+
+    /// Changing only the selected provider version pin preserves the retained
+    /// requirement identities and the caller identity (ADR-073).
+    #[test]
+    fn provider_pin_change_preserves_requirement_and_identity() {
+        let project = |version: String, keys: String| {
+            let dir = state_directory();
+            let mut consumer = Server::open(dir.path()).unwrap();
+            let (scope, _, interface, public) = stage_requirement_consumer(
+                &mut consumer, &[("org.pkg", &version)], "org.pkg.io.read", &keys,
+            );
+            let changed = caller_apply(&mut consumer, &scope, &keys,
+                "{ return org::pkg::io::read(a); }", &public).unwrap();
+            (
+                changed["identities"]["caller"].as_str().unwrap().to_owned(),
+                interface,
+                public,
+            )
+        };
+        let (first, interface, public) = project("01".repeat(32), "pin-v1".into());
+        let (second, interface2, public2) = project("02".repeat(32), "pin-v2".into());
+        assert_eq!(first, second);
+        assert_eq!(interface, interface2);
+        assert_eq!(public, public2);
+    }
+
+    /// Graph admission of package call references: a reference inside a
+    /// JSON-IR body needs its exact interface, contract and signature rows
+    /// inside the graph and a declared native package slot; dangling rows and
+    /// undeclared slots fail closed. The in-memory graph admission is the
+    /// library-level complement to the server membership gate; the historical
+    /// wire codec still only carries source or foreign bodies, so this
+    /// admission guards the adopting profile's stored references.
+    #[test]
+    fn graph_rejects_dangling_package_call_reference() {
+        let manifest = |dependencies: BTreeMap<String, String>| llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies,
+        };
+        let mut package = llmlang_spg::Package::empty(manifest(BTreeMap::from([
+            ("org.pkg".into(), "1".into()),
+        ])));
+        let signature = package.stage_function_signature(&json!({
+            "parameters": [{"name": "a", "type": "I64"}], "result": "I64",
+        })).unwrap();
+        let reference = json!({
+            "package_slot": "org.pkg", "qualified_interface": "org.pkg.io.read",
+            "required_interface_hash": "ab".repeat(32),
+            "required_contract_hash": "cd".repeat(32),
+            "function_signature_hash": signature,
+        });
+        package.tables.get_mut("contracts").unwrap().insert("cd".repeat(32), json!({
+            "contract_hash": "cd".repeat(32), "contract_kind": "function",
+            "state_signature": null, "user_request_texts": [], "review_records": [],
+        }));
+        package.tables.get_mut("interfaces").unwrap().insert("ab".repeat(32), json!({
+            "interface_hash": "ab".repeat(32), "name": "org.pkg.io.read",
+            "public_contract_hash": "cd".repeat(32),
+        }));
+        package.tables.get_mut("functions").unwrap().insert("12".repeat(32), json!({
+            "impl_hash": "12".repeat(32), "function_signature_hash": signature,
+            "canonical_body": {"package_call": reference, "arguments": [["var", "a"]]},
+            "provided_contract_hash": "cd".repeat(32), "arch": "", "os": "",
+        }));
+
+        // Every required row and the declared slot resolve in the caller graph.
+        llmlang_spg::Graph::from_package(&package).unwrap();
+
+        // A dangling required interface row fails closed.
+        let mut dangling = package.clone();
+        dangling.tables.get_mut("interfaces").unwrap().clear();
+        let error = llmlang_spg::Graph::from_package(&dangling).unwrap_err();
+        assert!(error.to_string().contains("missing Interface target"), "{error}");
+
+        // An undeclared package slot fails closed.
+        let mut undeclared = package.clone();
+        undeclared.manifest.dependencies.clear();
+        let error = llmlang_spg::Graph::from_package(&undeclared).unwrap_err();
+        assert!(error.to_string().contains("undeclared package slot"), "{error}");
     }
 }
