@@ -42,6 +42,139 @@ pub fn implementation_hash(signature: &str, body: &str, contract: &str, arch: &s
     identity("llmlang-implementation/v2", &input)
 }
 
+/// Identity-bearing logical FUNCTIONS row for the new profile. Its input
+/// AST must have been produced by the semantic frontend; hash validation is
+/// not a substitute for checking AST semantics or resolved references.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SemanticFunction {
+    pub impl_hash: String,
+    pub function_signature_hash: String,
+    pub canonical_body: Value,
+    pub body_hash: String,
+    pub provided_contract_hash: String,
+    pub arch: String,
+    pub os: String,
+}
+
+impl SemanticFunction {
+    pub fn new(signature: &str, ast: Value, contract: &str, arch: &str, os: &str) -> Result<Self> {
+        if ast.get("foreign").is_some() {
+            crate::unified_imports::ForeignDeclaration::from_body(&ast)?;
+        }
+        let body = body_hash(&ast)?;
+        let implementation = implementation_hash(signature, &body, contract, arch, os)?;
+        Ok(Self {
+            impl_hash: implementation, function_signature_hash: signature.into(),
+            canonical_body: ast, body_hash: body, provided_contract_hash: contract.into(),
+            arch: arch.into(), os: os.into(),
+        })
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        let expected = Self::new(&self.function_signature_hash, self.canonical_body.clone(),
+            &self.provided_contract_hash, &self.arch, &self.os)?;
+        if expected != *self {
+            return Err(invalid("semantic function identity mismatch"));
+        }
+        Ok(())
+    }
+
+    pub fn from_row(key: &str, row: &Value) -> Result<Self> {
+        let function: Self = serde_json::from_value(row.clone())?;
+        if function.impl_hash != key {
+            return Err(invalid("semantic function key mismatch"));
+        }
+        function.validate()?;
+        Ok(function)
+    }
+
+    pub fn to_row(&self) -> Result<Value> {
+        self.validate()?;
+        Ok(serde_json::to_value(self)?)
+    }
+}
+
+/// Structured duplicate information. Body equality never proves compatibility.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct DuplicateCandidate {
+    pub impl_hash: String,
+    pub function_signature_hash: String,
+    pub provided_contract_hash: String,
+    pub arch: String,
+    pub os: String,
+    pub exact_identity: bool,
+    pub compatibility: &'static str,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct DuplicateWarning {
+    pub code: &'static str,
+    pub severity: &'static str,
+    pub body_hash: String,
+    pub candidates: Vec<DuplicateCandidate>,
+    pub recommendation: &'static str,
+}
+
+/// Rebuildable index over caller-authorized, semantically admitted rows.
+/// The caller must enforce visibility and semantic validation before feeding
+/// rows to this index. Clone it for staged transactions and discard on rollback.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FunctionIndex {
+    functions: BTreeMap<String, SemanticFunction>,
+    bodies: BodyIndex,
+}
+
+impl FunctionIndex {
+    pub fn rebuild(rows: &crate::Rows) -> Result<Self> {
+        let mut index = Self::default();
+        for (key, row) in rows {
+            index.insert(SemanticFunction::from_row(key, row)?)?;
+        }
+        Ok(index)
+    }
+
+    pub fn insert(&mut self, function: SemanticFunction) -> Result<Option<DuplicateWarning>> {
+        function.validate()?;
+        if let Some(old) = self.functions.get(&function.impl_hash) {
+            if old != &function {
+                return Err(invalid("conflicting immutable implementation"));
+            }
+        }
+        let warning = self.warning(&function)?;
+        self.bodies.insert(&function.body_hash, &function.impl_hash)?;
+        self.functions.entry(function.impl_hash.clone()).or_insert(function);
+        Ok(warning)
+    }
+
+    pub fn remove(&mut self, implementation: &str) {
+        if let Some(row) = self.functions.remove(implementation) {
+            self.bodies.remove(&row.body_hash, implementation);
+        }
+    }
+
+    pub fn warning(&self, function: &SemanticFunction) -> Result<Option<DuplicateWarning>> {
+        function.validate()?;
+        let mut candidates = Vec::new();
+        for hash in self.bodies.candidates(&function.body_hash) {
+            let row = self.functions.get(hash).ok_or_else(|| invalid("inconsistent body index"))?;
+            if row.canonical_body != function.canonical_body {
+                return Err(invalid("canonical body hash collision"));
+            }
+            candidates.push(DuplicateCandidate {
+                impl_hash: hash.into(), function_signature_hash: row.function_signature_hash.clone(),
+                provided_contract_hash: row.provided_contract_hash.clone(),
+                arch: row.arch.clone(), os: row.os.clone(),
+                exact_identity: hash == function.impl_hash.as_str(), compatibility: "not_checked",
+            });
+        }
+        Ok((!candidates.is_empty()).then(|| DuplicateWarning {
+            code: "DuplicateFunctionBody", severity: "warning", body_hash: function.body_hash.clone(),
+            candidates, recommendation: "Reuse an existing compatible function instead of creating a duplicate.",
+        }))
+    }
+}
+
 /// Rebuildable derived index. Feed only admitted, visible objects; this
 /// container does not itself enforce catalog authorization.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -72,6 +205,35 @@ impl BodyIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn semantic_rows_and_transactional_duplicate_index() {
+        let sig = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let ast = json!({"op":"return","value":42});
+        let portable = SemanticFunction::new(&sig, ast.clone(), &contract, "", "").unwrap();
+        let linux = SemanticFunction::new(&sig, ast.clone(), &contract, "x86_64", "linux").unwrap();
+        let mac = SemanticFunction::new(&sig, ast, &contract, "aarch64", "macos").unwrap();
+        let mut rows = crate::Rows::new();
+        rows.insert(portable.impl_hash.clone(), portable.to_row().unwrap());
+        let index = FunctionIndex::rebuild(&rows).unwrap();
+        let mut staged = index.clone();
+        let warning = staged.insert(linux.clone()).unwrap().unwrap();
+        assert_eq!(warning.candidates.len(), 1);
+        assert!(!warning.candidates[0].exact_identity);
+        assert_eq!(warning.candidates[0].compatibility, "not_checked");
+        assert_eq!(staged.insert(mac.clone()).unwrap().unwrap().candidates.len(), 2);
+        let exact = staged.insert(linux.clone()).unwrap().unwrap();
+        assert_eq!(exact.candidates.len(), 3);
+        assert_eq!(exact.candidates.iter().filter(|row| row.exact_identity).count(), 1);
+        staged.remove(&linux.impl_hash);
+        assert_eq!(staged.warning(&mac).unwrap().unwrap().candidates.len(), 2);
+        assert_eq!(index.warning(&mac).unwrap().unwrap().candidates.len(), 1);
+        let mut forged = portable.to_row().unwrap();
+        forged["canonical_body"]["value"] = json!(43);
+        assert!(SemanticFunction::from_row(&portable.impl_hash, &forged).is_err());
+        assert!(SemanticFunction::from_row(&linux.impl_hash, &portable.to_row().unwrap()).is_err());
+    }
+
     #[test]
     fn canonical_object_order_and_target_scope() {
         let body = body_hash(&json!({"op":"return","value":42})).unwrap();
