@@ -558,6 +558,27 @@ pub type ScalarCallCatalog = BTreeMap<(String, String), ScalarCallSignature>;
 /// All keys and signatures must originate in the authorized semantic resolver.
 pub type ScalarPackageCallCatalog = BTreeMap<PackageCall, ScalarCallSignature>;
 
+/// Resolve the authored spelling against declared native imports and authorized
+/// interface requirements. Never select a provider or guess a requirement revision.
+pub fn resolve_scalar_package_call<'a>(
+    authored: &str,
+    imports: &[crate::unified_imports::Import],
+    packages: &'a ScalarPackageCallCatalog,
+) -> Result<&'a PackageCall> {
+    let candidates: Vec<_> = packages.keys().map(|reference| {
+        reference.validate()?;
+        Ok((reference.package_slot.clone(), reference.qualified_interface.clone()))
+    }).collect::<Result<Vec<_>>>()?;
+    let (slot, interface) = crate::unified_imports::resolve_qualified_interface(authored, imports, &candidates)?;
+    let mut matches = packages.keys().filter(|reference|
+        reference.package_slot == slot && reference.qualified_interface == interface);
+    let reference = matches.next().ok_or_else(|| invalid("missing exact interface requirement"))?;
+    if matches.next().is_some() {
+        return Err(invalid("ambiguous exact interface requirement"));
+    }
+    Ok(reference)
+}
+
 /// Project direct calls before proof lowering introduces temporary aliases.
 /// Graph admission must independently verify each catalog entry against its
 /// implementation, signature, required contract, target and visibility.
@@ -743,6 +764,39 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn package_requirement_resolution_rejects_ambiguous_revisions_and_slots() {
+        use crate::unified_imports::{Import, ImportType};
+        let reference = PackageCall {
+            package_slot: "org.pkg".into(), qualified_interface: "org.pkg.io.read".into(),
+            required_interface_hash: "ab".repeat(32), required_contract_hash: "cd".repeat(32),
+            function_signature_hash: "ef".repeat(32),
+        };
+        let sig = ScalarCallSignature { parameters: vec![], result: ScalarType::I64 };
+        let imports = |version: &str| vec![Import {
+            library: "org.pkg".into(), kind: ImportType::NativePackage, version: Some(version.into()),
+        }];
+        let mut catalog = BTreeMap::from([(reference.clone(), sig.clone())]);
+        for version in ["01".repeat(32), "02".repeat(32)] {
+            for path in ["org.pkg::io::read", "org::pkg::io::read"] {
+                assert_eq!(resolve_scalar_package_call(path, &imports(&version), &catalog).unwrap(), &reference);
+            }
+        }
+        assert!(resolve_scalar_package_call("read", &imports(&"01".repeat(32)), &catalog).is_err());
+        assert!(resolve_scalar_package_call("org.pkg.io.read", &[], &catalog).is_err());
+        let mut revision = reference.clone();
+        revision.required_interface_hash = "12".repeat(32);
+        catalog.insert(revision.clone(), sig.clone());
+        assert!(resolve_scalar_package_call("org.pkg.io.read", &imports(&"01".repeat(32)), &catalog).is_err());
+        catalog.remove(&revision);
+        let mut other = reference.clone();
+        other.package_slot = "org".into();
+        catalog.insert(other, sig);
+        let mut both = imports(&"01".repeat(32));
+        both.push(Import { library: "org".into(), kind: ImportType::NativePackage, version: None });
+        assert!(resolve_scalar_package_call("org.pkg.io.read", &both, &catalog).is_err());
     }
 
     #[test]
