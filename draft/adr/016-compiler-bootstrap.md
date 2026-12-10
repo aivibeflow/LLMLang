@@ -43,7 +43,7 @@ Rust is the first prototype because one toolchain can build the bootstrap execut
 - The Rust toolchain, linker, bootstrap source, dependencies, and runtime are part of the bootstrap trust boundary. Rebuilding to a fixed point checks consistency within that chain.
 - Changes to the bootstrap profile, runtime, or host toolchain require repeating the clean-machine build and conformance checks.
 
-The accepted [ADR-076](076-target-profile-capability-bitset.md) defines `target_profile = bootstrap` as the all-of combination of the pinned `c-lang` and `rust-lang` source-emission profiles. Its common allowlist and per-route ABI/host gates are specified in the [bootstrap implementation plan](../../plan-bootstrap.md). This does not replace the Rust seed or the same-revision conformance gates below.
+The accepted [ADR-076](076-target-profile-capability-bitset.md) defines `target_profile = bootstrap` as the all-of combination of the pinned `c-lang` and `rust-lang` source-emission profiles. Its common allowlist and per-route ABI/host gates are specified in the [bootstrap implementation plan](../../plan-bootstrap.md). In that plan, the generated C11 and Rust artifacts reproduce `llmlang-compiler-bootstrap`. That compiler builds `llmlang-compiler-full`, whose source is not restricted to the bootstrap subset. This distinction does not replace the Rust seed or the same-revision conformance gates below.
 
 ## Implementation validation
 
