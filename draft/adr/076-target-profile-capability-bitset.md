@@ -1,143 +1,152 @@
-# ADR-076 — Target profile capability bitset
+# ADR-076 — Textual target capabilities and feature-restricted contracts
 
 - **Status** — Proposed
 - **Date** — 2026-12-10
-- **Scope** — Function compatibility discovery, target profile admission, and freestanding target identifiers
-- **Related decisions** — [ADR-036](036-canonical-platform-identifiers.md), [ADR-038](038-composite-language-version.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-060](060-stdlib-io-sync-files.md), [ADR-072](072-stdlib-aio-async-files.md) (proposed), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
-- **Research** — [RT-37 freestanding firmware](../../research/runtime-and-systems/RT-37/README.md), [RT-13 target capability analysis](../../research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md#33-analyze-target-capabilities)
+- **Scope** — Named target capabilities, automatically derived function metadata, compile-time feature allowlists and freestanding target profiles
+- **Related decisions** — [ADR-029](029-caller-scoped-verification-obligations.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-037](037-scalar-contract-language.md), [ADR-038](038-composite-language-version.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-060](060-stdlib-io-sync-files.md), [ADR-072](072-stdlib-aio-async-files.md) (proposed), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
+- **Research** — [RT-13 target capability analysis](../../research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md#33-analyze-target-capabilities), [RT-37 freestanding firmware](../../research/runtime-and-systems/RT-37/README.md), [RT-38 kernels](../../research/runtime-and-systems/RT-38/README.md)
 
 ## Context
 
-An agent targeting a specific board or WebAssembly host needs two answers: which source constructs it can use and which interfaces from the selected package versions can run there. Architecture and OS names do not describe the selected compiler, SDK, runtime, device configuration or host grants. A linear feature level cannot represent independent capabilities. A portable implementation should not be excluded because it has an optional hardware fast path.
+An agent targeting a kernel, board or WebAssembly host needs to know which source constructs are available and which interfaces from the selected package versions can run there. Architecture and OS names do not describe the runtime, hardware or host grants. A linear feature level cannot represent independent capabilities. Function authors should not need to maintain capability annotations, and the kernel project must be able to enforce its subset across dependencies, not just in its entry point's source.
 
 ## Proposed decision
 
-Use `capabilities.v1` as a fixed registry of **22 meaningful bits**, indexed 0 through 21. Names use `hw.` for hardware, `lang.` for language/runtime, or `os.` for OS and host services. The registry table groups entries by prefix; explicit indices define mask positions. `os.mem` retains index 4. Bus addresses, instruction sets, peripheral identifiers, exact ABIs and host-import signatures remain typed facts. A bit is an obligation on, or a guarantee of, the exact build profile. It is not a permission grant, a proof status, a statement about hardware acceleration or an edition selector.
+### Textual feature registry
 
-Represent a mask logically as an unsigned integer in `0..0x3fffff`. Canonical interchange is `0x` followed by six lowercase hexadecimal digits, with bit 0 least significant. The high two positions of the text encoding are padding and must be zero; there are no reserved capability slots. Require the registry identifier alongside each mask. Reject malformed, out-of-range or unknown-registry masks; do not silently truncate or translate them. An admitted zero mask means no requirements in this registry, not unknown metadata. Changing the registry requires an explicit new registry version.
+A feature flag is a stable, case-sensitive ASCII name such as `hw.mmio`. The grammar is `(hw|lang|os)\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*`. The registry identifies each feature by its full name. **No flag has a bit position, ordinal, or numeric encoding.** Every persisted or exchanged feature set is a unique array of complete strings sorted by ASCII bytes; this includes SPG-derived metadata, profiles, contract payloads, indexes and receipts. Text names remain strings inside binary containers. New names do not renumber or silently change existing names. An empty set means a completed result with no features; unknown analysis is represented separately. Reject unregistered names, duplicates in contract source, aliases, and noncanonical stored lists. The exact registry revision is pinned by digest in analysis, profiles and evidence; a change to the meaning of an existing name requires explicit migration or a new name. The list below is the initial vocabulary, not a closed numeric address space.
 
-| Bit | Group | Stable name | What the profile must supply if required |
-| --- | --- | --- | --- |
-| 0 | Hardware | `hw.mmio` | Access to admitted memory-mapped device registers |
-| 1 | Hardware | `hw.interrupts` | Delivery and handling of admitted hardware interrupts |
-| 2 | Language/runtime | `lang.indirect_call` | Reachable indirect calls left after lowering or specialization |
-| 3 | Language/runtime | `lang.recursion` | Reachable recursion left after lowering |
-| 5 | Language/runtime | `lang.task_stackless` | A stackless-task executor |
-| 6 | Language/runtime | `lang.fiber_stackful` | A stackful-fiber executor |
-| 7 | Language/runtime | `lang.fls` | Fiber-local storage under the selected execution contract |
-| 4 | OS/host | `os.mem` | A heap allocator supplied by the selected OS, host, or runtime outside the resolved code; does not imply virtual memory or prohibit internal allocation |
-| 8 | OS/host | `os.threads` | Host or OS thread creation and execution |
-| 9 | OS/host | `os.tls` | Thread-local storage under the selected thread/ABI contract |
-| 10 | OS/host | `os.time.monotonic` | An admitted monotonic clock |
-| 11 | OS/host | `os.time.wall_clock` | An admitted civil-time clock source |
-| 12 | OS/host | `os.fs.sync.read` | Synchronous regular-file reads through an admitted provider |
-| 13 | OS/host | `os.fs.sync.write` | Synchronous regular-file writes through an admitted provider |
-| 14 | OS/host | `os.fs.async.read` | Asynchronous regular-file reads under the selected completion contract |
-| 15 | OS/host | `os.net.tcp` | TCP through the selected provider |
-| 16 | OS/host | `os.net.udp` | UDP through the selected provider |
-| 17 | OS/host | `os.process.spawn` | Creation of a separate process |
-| 18 | OS/host | `os.ffi.native` | Calls through an admitted native ABI |
-| 19 | OS/host | `os.host_imports` | Explicit imports from the execution host |
-| 20 | OS/host | `os.dynamic_load` | Dynamic loading of libraries at runtime |
-| 21 | OS/host | `os.fs.async.write` | Asynchronous regular-file writes under the selected completion contract |
-
-The four file bits are independent. Set a bit only when the exact provider and its grants admit that operation in that mode. An async-read-only provider exposes bit 14, not synchronous reads or either write. An async-write-only provider exposes bit 21, not asynchronous reads. An adapter may advertise an additional mode only after it satisfies that mode's completion, scheduling, and applicable cancellation and ownership contracts. In particular, a blocking operation behind an asynchronous-looking wrapper is not sufficient. The mask is a coarse capability guarantee and does not authorize access to any particular path or handle.
-
-There are no bits for numeric formats, SIMD instruction sets or ordinary atomics. Report source-type and lowering support under the selected language edition and toolchain. A contract-preserving software implementation does not require the capability it replaces. Include any other dependencies of that implementation. A direct ISA requirement, a lock-free guarantee or a required atomic memory order remains an exact predicate, even if the mask is zero. Hardware availability, resource budgets and authorization are checked separately.
-
-### Target names and candidate masks
-
-Propose the explicit `os = "bare-metal"` for freestanding targets. It is not the empty OS wildcard, not a Linux process, and not an implicit RTOS profile. Keep the existing binding keys. Propose the native architecture spellings in the matrix below; the board/SoC, ISA details, ABI, startup, memory map and runtime are resolved separately. `thumbv7m` covers the STM32F103 pilot, `thumbv7em` covers the STM32F407 pilot, and `xtensa-lx6` covers original ESP32 pilot work, not all ESP32 products. The `riscv32` row requires an exact SoC, ISA extensions and ABI; it does not imply support for all ESP32-C3/C6 devices.
-
-Propose `wasm32` with `bare-metal` for an import-free freestanding module, and distinct `browser` and `wasi` OS-column values for named execution environments. The freestanding module still needs a WebAssembly engine, but assumes no host services and must have no imports. Browser and WASI rows must never substitute for each other. [WebAssembly core modules](https://webassembly.github.io/spec/core/syntax/modules.html) define the import boundary; [WASI](https://github.com/WebAssembly/WASI) defines a separate system interface.
-
-The following are proposed baseline **profile targets**, not current Toolchain or device support. They are reusable test vectors. A build must still resolve an exact admitted profile, with evidence for every advertised bit, before it can use the mask. A missing admitted profile yields unknown availability. A pair alone must not grant the baseline.
-
-| Profile | Set bits | Mask |
+| Group | Stable name | What the profile must supply when required |
 | --- | --- | --- |
-| `desktop` | 2, 3, 4, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20 | `0x17bf1c` |
-| `mobile` | 2, 3, 4, 8, 9, 10, 11, 12, 13, 15, 16, 18 | `0x05bf1c` |
-| `mcu` | 0, 1 | `0x000003` |
-| `freestanding` | 2, 3 | `0x00000c` |
-| `browser` | 2, 3, 19 | `0x08000c` |
-| `wasi` | 2, 3, 10, 11, 12, 13, 19 | `0x083c0c` |
-| `desktopTasks` | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20 | `0x17bffc` |
+| Hardware | `hw.mmio` | Access to admitted memory-mapped device registers |
+| Hardware | `hw.interrupts` | Delivery and handling of admitted hardware interrupts |
+| Language/runtime | `lang.indirect_call` | Reachable indirect calls left after lowering or specialization |
+| Language/runtime | `lang.recursion` | Reachable recursion left after lowering |
+| Language/runtime | `lang.task_stackless` | A stackless-task executor |
+| Language/runtime | `lang.fiber_stackful` | A stackful-fiber executor |
+| Language/runtime | `lang.fls` | Fiber-local storage under the selected execution contract |
+| OS/host | `os.mem` | A heap allocator supplied by the selected OS, host, or runtime outside the resolved code; does not imply virtual memory or prohibit internal allocation |
+| OS/host | `os.threads` | Host or OS thread creation and execution |
+| OS/host | `os.tls` | Thread-local storage under the selected thread/ABI contract |
+| OS/host | `os.time.monotonic` | An admitted monotonic clock |
+| OS/host | `os.time.wall_clock` | An admitted civil-time clock source |
+| OS/host | `os.fs.sync.read` | Synchronous regular-file reads through an admitted provider |
+| OS/host | `os.fs.sync.write` | Synchronous regular-file writes through an admitted provider |
+| OS/host | `os.fs.async.read` | Asynchronous regular-file reads under the selected completion contract |
+| OS/host | `os.net.tcp` | TCP through the selected provider |
+| OS/host | `os.net.udp` | UDP through the selected provider |
+| OS/host | `os.process.spawn` | Creation of a separate process |
+| OS/host | `os.ffi.native` | Calls through an admitted native ABI |
+| OS/host | `os.dynamic_load` | Dynamic loading of libraries at runtime |
+| OS/host | `os.fs.async.write` | Asynchronous regular-file writes under the selected completion contract |
 
-| `arch` | `os` | Baseline profile | Mask | Status or condition |
-| --- | --- | --- | --- | --- |
-| `x86_64` | `linux` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `aarch64` | `linux` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `i686` | `linux` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `x86_64` | `windows` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `aarch64` | `windows` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `aarch64` | `macos` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `x86_64` | `macos` | `desktop` | `0x17bf1c` | Existing pair; proposed profile |
-| `aarch64` | `android` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `armv7` | `android` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `x86_64` | `android` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `i686` | `android` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `aarch64` | `ios` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `aarch64` | `ios-simulator` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `x86_64` | `ios-simulator` | `mobile` | `0x05bf1c` | Existing pair; proposed profile |
-| `thumbv7m` | `bare-metal` | `mcu` | `0x000003` | Proposed pair; board required |
-| `thumbv7em` | `bare-metal` | `mcu` | `0x000003` | Proposed pair; board required |
-| `xtensa-lx6` | `bare-metal` | `mcu` | `0x000003` | Proposed pair; board required |
-| `riscv32` | `bare-metal` | `mcu` | `0x000003` | Proposed pair; board required |
-| `wasm32` | `bare-metal` | `freestanding` | `0x00000c` | Proposed pair; import-free module |
-| `wasm32` | `browser` | `browser` | `0x08000c` | Proposed pair; explicit browser host |
-| `wasm32` | `wasi` | `wasi` | `0x083c0c` | Proposed pair; WASI Preview 1 with specified grants |
+Numeric formats, optional SIMD and ordinary atomics do not have platform flags simply because a backend uses them. A contract-preserving software substitute does not require the capability it has replaced, but its own calls and requirements still count. Exact instructions, memory orders, lock-free guarantees, interrupt context, device identities, memory maps, ABIs, and resource limits remain typed checks. Synchronous and asynchronous reads and writes are four independent features: an async-read-only provider never authorizes a sync read or any write. Native ABI calls use `os.ffi.native`; exact foreign symbols and calling conventions are still validated. Host imports are a separate exact list of module, name, signature and required behavior/grants, not a general flag. The freestanding profiles below forbid unresolved or external execution-host imports; this does not forbid ordinary exact calls to linked LLMLang packages.
 
-- `desktop` requires a hosted runtime with the listed services, including a loader and process creation. `mobile` limits file and socket services to its admitted sandbox providers; it does not advertise process creation or dynamic loading. Neither baseline assumes async file I/O or a LLMLang task executor. `desktopTasks` is an optional runtime variant with both executor models and FLS, only after admitting those providers. None of these rows claims unrestricted OS access.
-- `mcu` requires a validated board runtime with MMIO and interrupts. With no board/runtime admission, those bits are not available. No heap, executor, clock, networking or filesystem service is presumed. A BSP may supply additional capabilities in a distinct profile; for example, the same board with an admitted monotonic clock has mask `0x000403`. An RTOS configuration requires its own admission policy and is not inferred from the MCU name.
-- `browser` assumes an explicit host-import contract, not generic file, socket or clock access. `wasi` is a Preview 1 profile with admitted realtime and monotonic clocks and a configured directory with synchronous regular-file read and write grants. Read-only variants remove the synchronous write bit (`0x081c0c`); profiles without those file grants remove both synchronous file bits (`0x080c0c`). Neither variant gains asynchronous file bits. Both profiles still check exact imports and grants.
+### Automatic inference at SPG insertion
 
-### Profile identity and requirement summaries
+On every function insertion or replacement, the Toolchain type-checks the canonical body under the package edition and derives its **direct** features immediately, in the same authoring transaction. Walk typed operations and classify intrinsics and foreign calls against exact reviewed provider metadata. For a conditional body, the direct summary includes features from any arm not ruled out in that analysis context. Summaries do not depend on author-supplied feature lists. Recompute affected direct summaries if the canonical implementation, applicable edition, rules, or declarations change; recompute resolved summaries when binding, specialization, target, toolchain, startup or reachable dependencies change. An authorized authoring draft may retain an incomplete analysis with diagnostics; an incomplete summary is never a compatibility claim and cannot satisfy an applicable `only_features` check.
 
-No semantic SPG table, binding key, ImplHash or VersionHash field is added. These are logical Toolchain records and derived evidence, not authored function metadata.
+The proposed persistent SPG projection `FUNCTION_FEATURES` is Toolchain-written, reconstructible, and separate from authoritative function semantics. Its full logical row is:
 
-| Profile field | Logical type | Constraint |
+| Column | Type | Constraints |
 | --- | --- | --- |
-| `profile_id` | nonempty ASCII identifier | Unique name for a selected content pin within a Toolchain catalog snapshot |
-| `profile_digest` | SHA-256 digest | Primary identity; computed over the canonical, domain-separated content excluding this digest |
-| `arch`, `os` | nonempty ASCII identifiers | Required registered pair; no wildcards |
-| `environment_digest` | SHA-256 digest | References the exact environment definition: backend target and ABI, SDK/runtime/BSP or host adaptors, grants, board/startup facts where applicable |
-| `toolchain_digest` | SHA-256 digest | Pins the producer and its lowering implementation and capability rules |
-| `language_version` | exact language version | Required; resolve with the component registry digest using ordinary edition rules |
-| `language_component_registry_digest` | SHA-256 digest | Required exact component registry |
-| `capability_registry` | identifier | Exactly `capabilities.v1` |
-| `available_mask` | v1 mask | Required; set only for admitted guarantees of this profile |
-| `admission_receipt_digest` | SHA-256 digest | Required reference to checked evidence for the environment, toolchain, edition and advertised mask |
+| `impl_hash` | SHA-256 digest | Required; foreign key to the exact implementation in `FUNCTIONS`; part of the primary key |
+| `analysis_context_digest` | SHA-256 digest | Required; part of the primary key; commits to the source edition, component and feature registries, inference rules/toolchain and exact declaration/primitive metadata used by direct analysis |
+| `status` | `complete` or `incomplete` | Required; `incomplete` never admits a build claim |
+| `direct_features` | array of ASCII strings or null | Required field; canonical textual set when complete, including an explicit empty array; null when incomplete |
+| `diagnostics` | array of UTF-8 strings | Required; nonempty when incomplete; deterministic ordering by source location and diagnostic code before rendering |
 
-The profile digest uses the canonical typed encoding of the adopting Toolchain profile with domain `llmlang-target-profile-v1`; compare the complete canonical payload on reuse. A receipt is verified against the asserted fields other than the digest of the receipt itself and the enclosing profile digest, avoiding self-reference. Changes to toolchain inputs, runtime grants or relevant providers require a new pin.
+The primary key is `(impl_hash, analysis_context_digest)`. Store feature names as text in every codec; reject stale rows or rederive them from authoritative inputs. The canonical direct summary is derived and is not an input to ImplHash, VersionHash or ContractHash. The author-written `only_features` clause itself is contract semantics and does participate in ContractHash. No physical SPG encoding is registered by this proposal.
 
-For catalog discovery, a requirement result is scoped to an exact interface revision and selected `ImplHash` in the exact `profile_digest`, with the resolved dependency and lifecycle closure digest. It contains a status (`compatible`, `incompatible`, or `unknown`), a nullable `required_mask` in the profile's registry (null when it could not be derived), and the list of missing bits or unresolved exact requirements. No incomplete derivation is reported as compatible. The closure digest commits to the selected reachable implementations, dependency versions/snapshots, foreign bindings and startup/initializer/cleanup paths required by the build. Results for one exact dependency closure must not stand in for another.
+The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, board or execution environment, runtime, exact grants and the feature registry. Its `available_features` is a canonical textual set supported by checked admission evidence for that profile. A resolved closure receipt binds the root, selected interfaces and implementations, dependency versions/snapshots, exact imports, profile and toolchain digests, rule/registry revisions, and the final reachable features. Cache only that exact context. The catalog query returns eligible public interfaces after resolving the same profile and selected package versions, not just after inspecting a function's direct summary.
 
-### Build and discovery rules
+### The `only_features` contract
 
-1. Resolve the requested profile and select bindings under the existing exact/partial/wildcard priority. Preserve ambiguity diagnostics and exact direct-call restrictions. An incompatible binding at the selected priority does not silently select a lower-priority provider.
-2. Derive and union mandatory bits from the typed, target-resolved reachable closure of the selected implementation, including statics, implicit cleanup, runtime routines and foreign calls. Drop code only when the specialization or an admitted guard justifies it. For an optional accelerated path, the backend must check that the guard dominates the operation and preserves the same contract with its fallback. A routine that probes CPU features must itself be valid on the target; an unconditionally emitted `CPUID` cannot be admitted on a non-x86 target just because the probed fast path has a fallback.
-3. Check `required_mask & available_mask == required_mask`. Validate exact typed predicates as well, including target instructions, ABI, host grants, scope of device access, resources and all applicable behavioral contracts. Fail closed if a mandatory dependency or unknown condition cannot be established. A static bit never substitutes for runtime permission or a verified contract.
-4. Expose a source-support query for the selected edition/profile and an interface-discovery query against exact selected package versions. The latter reports the eligible implementation and why it is compatible or not, or why the answer is unknown. Use the same resolver for discovery and build. A cached index can over-return candidates, but only exact validation may report a match.
+Add a compile-time function contract rule. The source rendering uses backtick-delimited feature names:
+
+```text
+only_features(`hw.mmio`, `hw.interrupts`, `lang.indirect_call`, `lang.recursion`)
+```
+
+This is a static allowlist, not a runtime predicate or permission grant. Accept at most one clause of this kind per function contract. `only_features()` is valid and permits no registered feature. Omission imposes no extra allowlist; ordinary target and contract checks still apply. The clause's canonical rule payload is `{ "kind": "only_features", "allowed_features": [...] }`, with the required canonical textual set. Argument order is immaterial. An unknown feature or duplicate name is rejected. Adding, removing or changing an allowed name changes contract identity, but authoring the clause does not change inferred metadata. An applicable public-interface allowlist constrains the exact provider closure; a broader or absent provider declaration is not accepted as evidence of refinement. Check the actual resolved closure; a narrower declaration can be enforced in addition to the public rule.
+
+For each required root under a selected profile:
+
+1. Resolve exact implementations and reachable imports using existing binding priority. Include direct and indirect calls, all possible selected indirect callees (or refuse if their set cannot be bounded), instantiated generic bodies, required startup and static initializers, implicit cleanup, runtime helpers and backend-introduced operations. For recursion or cycles, compute reachability and a monotone set union to a fixed point. Do not treat unknown or opaque edges as empty. A foreign or runtime summary is admissible only when exact implementation and evidence or recorded trust apply to this profile; any trust remains visible in the receipt. Report assumption-dependent results separately from checked closure. A trust-only summary can support a conditional preview, but cannot discharge a strict `only_features` build or publication gate.
+2. Compute the resolved textual feature set from the actual retained code and its dependencies. A fast path eliminated at specialization can be omitted. For a runtime guard, any still-reachable accelerated arm counts if it uses a registered feature. A CPU-feature probe must itself be valid on the target. For every applicable `only_features` clause, check `reachable_features ⊆ allowed_features` on that function's complete reachable closure. Separately check `reachable_features ⊆ available_features` and all exact target and import requirements. Neither containment check replaces ABI, contract, compiler or deployment validation.
+3. Enforce the obligation in verification, build and publication for each advertised target. Fail closed on missing analysis, unresolved reachable calls, incompatible imports or a feature outside the allowlist. Name the offending feature and show a shortest known chain from the restricted function to its source, including generated operations. Check the final lowering/runtime closure against the analysis so a backend cannot silently introduce a forbidden capability.
 
 ```mermaid
 flowchart LR
-    T["Exact admitted target profile"] --> R["Resolve scoped bindings"]
-    P["Selected package versions"] --> R
-    R --> D["Derive requirements over the reachable closure"]
-    D --> M["Check mask and exact predicates"]
-    T --> M
-    M --> A["Report compatible, incompatible, or unknown"]
+    W["Insert typed SPG function"] --> D["Infer and store direct textual features"]
+    T["Exact target and dependency selections"] --> C["Resolve reachable program"]
+    D --> C
+    C --> U["Collect features, including startup and cleanup"]
+    A["Entry-point only_features"] --> G["Enforce allowlist and profile checks"]
+    P["Admitted profile feature set"] --> G
+    U --> G
+    G --> R["Checked result or exact diagnostic"]
 ```
 
-The mask is a cheap test inside the resolver. It does not choose providers or replace exact deployment validation.
+For example, the kernel entry-point clause above rejects a dependency on an external heap allocator when its feature `os.mem` is reached only through a static initializer. It also rejects a file write hidden in cleanup. It does not reject a package merely because another unreachable export needs files. A checked build with full evidence establishes that this exact reachable image stays within the allowlist. The allowlist alone cannot make a kernel buildable: a chosen machine still needs compatible startup, ABI, linker, interrupt/MMIO support and other necessary target guarantees.
+
+### Candidate `arch/os` profiles
+
+Keep the existing selector keys and explicit priority. `os = "bare-metal"` is a proposed nonempty value for freestanding targets, not a wildcard or implicit RTOS. A pair identifies a family, not a guarantee of any feature. An exact native machine must pin hardware or emulator, ISA/ABI, startup, memory map, interrupt provider and runtime. `thumbv7m` and `thumbv7em` refer to the STM32F103 and STM32F407 pilot families; `xtensa-lx6` refers to original ESP32 pilot work, and `riscv32` still needs an exact SoC and ISA. For `i686` and `x86_64`, port I/O is an exact requirement distinct from MMIO; for `aarch64`, exception level, interrupt controller and machine memory map are exact predicates. Propose separate `wasm32` environments `bare-metal`, `browser` and `wasi`: an import-free WebAssembly core module still needs an engine, but no host services. See [WebAssembly core modules](https://webassembly.github.io/spec/core/syntax/modules.html) and [WASI](https://github.com/WebAssembly/WASI).
+
+These are proposed **example available sets**, not currently supported declarations. Real profiles may be smaller and require proof of each advertised capability.
+
+| Profile | Textual `available_features` |
+| --- | --- |
+| `bare_compute` | `lang.indirect_call`, `lang.recursion` |
+| `bare_board` | `hw.interrupts`, `hw.mmio`, `lang.indirect_call`, `lang.recursion` |
+| `mcu` | `hw.interrupts`, `hw.mmio` |
+| `desktop` | `lang.indirect_call`, `lang.recursion`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.net.tcp`, `os.net.udp`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+| `mobile` | `lang.indirect_call`, `lang.recursion`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.net.tcp`, `os.net.udp`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+| `wasi` | `lang.indirect_call`, `lang.recursion`, `os.fs.sync.read`, `os.fs.sync.write`, `os.time.monotonic`, `os.time.wall_clock` |
+| `browser` | `lang.indirect_call`, `lang.recursion` |
+| `wasm_freestanding` | `lang.indirect_call`, `lang.recursion` |
+| `desktop_tasks` | `lang.fiber_stackful`, `lang.fls`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless`, `os.dynamic_load`, `os.ffi.native`, `os.fs.sync.read`, `os.fs.sync.write`, `os.mem`, `os.net.tcp`, `os.net.udp`, `os.process.spawn`, `os.threads`, `os.time.monotonic`, `os.time.wall_clock`, `os.tls` |
+
+| `arch` | `os` | Example profile | Status or condition |
+| --- | --- | --- | --- |
+| `x86_64` | `linux` | `desktop` | Existing pair; proposed profile |
+| `aarch64` | `linux` | `desktop` | Existing pair; proposed profile |
+| `i686` | `linux` | `desktop` | Existing pair; proposed profile |
+| `x86_64` | `windows` | `desktop` | Existing pair; proposed profile |
+| `aarch64` | `windows` | `desktop` | Existing pair; proposed profile |
+| `aarch64` | `macos` | `desktop` | Existing pair; proposed profile |
+| `x86_64` | `macos` | `desktop` | Existing pair; proposed profile |
+| `aarch64` | `android` | `mobile` | Existing pair; proposed profile |
+| `armv7` | `android` | `mobile` | Existing pair; proposed profile |
+| `x86_64` | `android` | `mobile` | Existing pair; proposed profile |
+| `i686` | `android` | `mobile` | Existing pair; proposed profile |
+| `aarch64` | `ios` | `mobile` | Existing pair; proposed profile |
+| `aarch64` | `ios-simulator` | `mobile` | Existing pair; proposed profile |
+| `x86_64` | `ios-simulator` | `mobile` | Existing pair; proposed profile |
+| `thumbv7m` | `bare-metal` | `mcu` | Proposed pair; board required |
+| `thumbv7em` | `bare-metal` | `mcu` | Proposed pair; board required |
+| `xtensa-lx6` | `bare-metal` | `mcu` | Proposed pair; board required |
+| `riscv32` | `bare-metal` | `mcu` | Proposed pair; board required |
+| `wasm32` | `bare-metal` | `wasm_freestanding` | Proposed pair; import-free module |
+| `wasm32` | `browser` | `browser` | Proposed pair; explicit browser host |
+| `wasm32` | `wasi` | `wasi` | Proposed pair; WASI Preview 1 with specified grants |
+| `i686` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
+| `x86_64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
+| `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
+
+- `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` also admits MMIO and interrupts on the selected machine. Neither assumes filesystem, heap, networking or executors. A profile supplying an allocator explicitly may add `os.mem`. A linked allocator that needs no provider is not itself a requirement for `os.mem`.
+- `desktop` and `mobile` include synchronous file read/write only after admitting the corresponding providers; `mobile` does not assume process spawn or dynamic loading. Neither assumes async file I/O or executors; `desktop_tasks` is an explicit executor variant.
+- The example `wasi` uses Preview 1 with admitted clocks and synchronous regular-file read/write grants; read-only removes `os.fs.sync.write`, and no-file removes both. The `browser` profile relies on the exact browser import list and does not promise generic file or socket services. Equal feature sets do not make those import environments interchangeable.
 
 ## Alternatives and consequences
 
-A ladder such as `L0..Ln` hides incomparable profiles, such as a board with MMIO and a browser host with imports. Tagging whole platforms on each function duplicates provider metadata and does not model software fallbacks. An unrestricted predicate language would be more expressive but is not necessary for the first catalog filter. This proposal keeps the stable, small mask while retaining typed exact facts for decisions the mask cannot encode.
+A numeric bitmap makes ordering and encoding part of the format without helping authors read contracts or introducing capabilities safely. A ladder hides incomparable targets. Checking only the entry point's syntax misses dependencies and generated effects. Inferring direct textual features once, then validating the exact closure, supports quick discovery without weakening build checks. The cost is a versioned classifier and auditable lowering and provider summaries.
 
 ## Validation before acceptance
 
-- Verify that all 22 names and positions are unique and contiguous; recompute all matrix masks from their bit lists; reject wrong registries, excess width and wildcard build targets.
-- Exercise all registered hosted pairs and proposed freestanding/hosted-Wasm pairs as profile-resolution fixtures. Reject an MCU request without an admitted board profile and a browser/WASI mix-up. Test read-only WASI, async-read-only and async-write-only providers, and a missing exact import. Reject a sync read on an async-only provider, and an async write when the profile only provides async reads or sync writes. Verify all numeric baseline masks remain unchanged when async bits are unset.
-- Check a software fallback, a guarded native fast path, an unsupported unconditional CPU probe, and equivalent decision results for catalog discovery and build. Check a missing transitive capability, a change to the selected provider version, and a dependency needed only by initialization or cleanup.
-- Preserve exact binding priority and no silent fallback. Check that evidence for one profile, toolchain, runtime grant set or dependency closure cannot be applied to another. Treat these acceptance tests as pending; adding this proposal does not admit a target or change the compiler.
+- Verify deterministic textual round-trips, index queries, empty/unknown distinction, rejection of duplicate or unknown names, and no numeric feature serialization.
+- Insert or edit a function with no user annotation and verify immediate direct inference. Invalidate the summary and closure when their exact inputs change.
+- Accept the sample allowlist for a fully resolved freestanding closure. Reject disallowed transitive calls, an implicit cleanup edge, startup that reaches `os.mem`, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
+- Exercise a guarded accelerator, a software substitute and a deliberately unsupported CPU probe; check separate sync/async read/write, import-free WebAssembly and wrong host imports. Preserve exact binding priority and no silent substitution.
+- Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.

@@ -61,7 +61,7 @@
 - [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](adr/073-unified-imports-and-foreign-calling-conventions.md) — Accepted on 2026-12-10.
 - [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md) — Accepted on 2026-12-10.
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md) — Accepted on 2026-12-10.
-- [ADR-076 — Target profile capability bitset](adr/076-target-profile-capability-bitset.md) — Proposed.
+- [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 
