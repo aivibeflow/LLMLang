@@ -3,7 +3,7 @@
 - **Status** — Proposed
 - **Date** — 2026-12-10
 - **Scope** — Function compatibility discovery, target profile admission, and freestanding target identifiers
-- **Related decisions** — [ADR-036](036-canonical-platform-identifiers.md), [ADR-038](038-composite-language-version.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
+- **Related decisions** — [ADR-036](036-canonical-platform-identifiers.md), [ADR-038](038-composite-language-version.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-060](060-stdlib-io-sync-files.md), [ADR-072](072-stdlib-aio-async-files.md) (proposed), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
 - **Research** — [RT-37 freestanding firmware](../../research/runtime-and-systems/RT-37/README.md), [RT-13 target capability analysis](../../research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md#33-analyze-target-capabilities)
 
 ## Context
@@ -12,9 +12,9 @@ An agent targeting a specific board or WebAssembly host needs two answers: which
 
 ## Proposed decision
 
-Use `capabilities.v1` as a fixed registry of **21 meaningful bits**, indexed 0 through 20. Names use `hw.` for hardware, `lang.` for language/runtime, or `os.` for OS and host services. The registry table groups entries by prefix; explicit indices define mask positions. `os.mem` retains index 4. Bus addresses, instruction sets, peripheral identifiers, exact ABIs and host-import signatures remain typed facts. A bit is an obligation on, or a guarantee of, the exact build profile. It is not a permission grant, a proof status, a statement about hardware acceleration or an edition selector.
+Use `capabilities.v1` as a fixed registry of **22 meaningful bits**, indexed 0 through 21. Names use `hw.` for hardware, `lang.` for language/runtime, or `os.` for OS and host services. The registry table groups entries by prefix; explicit indices define mask positions. `os.mem` retains index 4. Bus addresses, instruction sets, peripheral identifiers, exact ABIs and host-import signatures remain typed facts. A bit is an obligation on, or a guarantee of, the exact build profile. It is not a permission grant, a proof status, a statement about hardware acceleration or an edition selector.
 
-Represent a mask logically as an unsigned integer in `0..0x1fffff`. Canonical interchange is `0x` followed by six lowercase hexadecimal digits, with bit 0 least significant. The high three positions of the text encoding are padding and must be zero; there are no reserved capability slots. Require the registry identifier alongside each mask. Reject malformed, out-of-range or unknown-registry masks; do not silently truncate or translate them. An admitted zero mask means no requirements in this registry, not unknown metadata. Changing the registry requires an explicit new registry version.
+Represent a mask logically as an unsigned integer in `0..0x3fffff`. Canonical interchange is `0x` followed by six lowercase hexadecimal digits, with bit 0 least significant. The high two positions of the text encoding are padding and must be zero; there are no reserved capability slots. Require the registry identifier alongside each mask. Reject malformed, out-of-range or unknown-registry masks; do not silently truncate or translate them. An admitted zero mask means no requirements in this registry, not unknown metadata. Changing the registry requires an explicit new registry version.
 
 | Bit | Group | Stable name | What the profile must supply if required |
 | --- | --- | --- | --- |
@@ -30,15 +30,18 @@ Represent a mask logically as an unsigned integer in `0..0x1fffff`. Canonical in
 | 9 | OS/host | `os.tls` | Thread-local storage under the selected thread/ABI contract |
 | 10 | OS/host | `os.time.monotonic` | An admitted monotonic clock |
 | 11 | OS/host | `os.time.wall_clock` | An admitted civil-time clock source |
-| 12 | OS/host | `os.fs.read` | Regular-file reading through the selected provider |
-| 13 | OS/host | `os.fs.write` | Regular-file writing through the selected provider |
-| 14 | OS/host | `os.fs.async_io` | Asynchronous regular-file transfers under the selected completion contract |
+| 12 | OS/host | `os.fs.sync.read` | Synchronous regular-file reads through an admitted provider |
+| 13 | OS/host | `os.fs.sync.write` | Synchronous regular-file writes through an admitted provider |
+| 14 | OS/host | `os.fs.async.read` | Asynchronous regular-file reads under the selected completion contract |
 | 15 | OS/host | `os.net.tcp` | TCP through the selected provider |
 | 16 | OS/host | `os.net.udp` | UDP through the selected provider |
 | 17 | OS/host | `os.process.spawn` | Creation of a separate process |
 | 18 | OS/host | `os.ffi.native` | Calls through an admitted native ABI |
 | 19 | OS/host | `os.host_imports` | Explicit imports from the execution host |
 | 20 | OS/host | `os.dynamic_load` | Dynamic loading of libraries at runtime |
+| 21 | OS/host | `os.fs.async.write` | Asynchronous regular-file writes under the selected completion contract |
+
+The four file bits are independent. Set a bit only when the exact provider and its grants admit that operation in that mode. An async-read-only provider exposes bit 14, not synchronous reads or either write. An async-write-only provider exposes bit 21, not asynchronous reads. An adapter may advertise an additional mode only after it satisfies that mode's completion, scheduling, and applicable cancellation and ownership contracts. In particular, a blocking operation behind an asynchronous-looking wrapper is not sufficient. The mask is a coarse capability guarantee and does not authorize access to any particular path or handle.
 
 There are no bits for numeric formats, SIMD instruction sets or ordinary atomics. Report source-type and lowering support under the selected language edition and toolchain. A contract-preserving software implementation does not require the capability it replaces. Include any other dependencies of that implementation. A direct ISA requirement, a lock-free guarantee or a required atomic memory order remains an exact predicate, even if the mask is zero. Hardware availability, resource budgets and authorization are checked separately.
 
@@ -86,7 +89,7 @@ The following are proposed baseline **profile targets**, not current Toolchain o
 
 - `desktop` requires a hosted runtime with the listed services, including a loader and process creation. `mobile` limits file and socket services to its admitted sandbox providers; it does not advertise process creation or dynamic loading. Neither baseline assumes async file I/O or a LLMLang task executor. `desktopTasks` is an optional runtime variant with both executor models and FLS, only after admitting those providers. None of these rows claims unrestricted OS access.
 - `mcu` requires a validated board runtime with MMIO and interrupts. With no board/runtime admission, those bits are not available. No heap, executor, clock, networking or filesystem service is presumed. A BSP may supply additional capabilities in a distinct profile; for example, the same board with an admitted monotonic clock has mask `0x000403`. An RTOS configuration requires its own admission policy and is not inferred from the MCU name.
-- `browser` assumes an explicit host-import contract, not generic file, socket or clock access. `wasi` is a Preview 1 profile with admitted realtime and monotonic clocks and a configured directory with regular-file read/write grants. Read-only or no-preopen variants must remove the corresponding bits. Both profiles still check exact imports and grants.
+- `browser` assumes an explicit host-import contract, not generic file, socket or clock access. `wasi` is a Preview 1 profile with admitted realtime and monotonic clocks and a configured directory with synchronous regular-file read and write grants. Read-only variants remove the synchronous write bit (`0x081c0c`); profiles without those file grants remove both synchronous file bits (`0x080c0c`). Neither variant gains asynchronous file bits. Both profiles still check exact imports and grants.
 
 ### Profile identity and requirement summaries
 
@@ -134,7 +137,7 @@ A ladder such as `L0..Ln` hides incomparable profiles, such as a board with MMIO
 
 ## Validation before acceptance
 
-- Verify that all 21 names and positions are unique and contiguous; recompute all matrix masks from their bit lists; reject wrong registries, excess width and wildcard build targets.
-- Exercise all registered hosted pairs and proposed freestanding/hosted-Wasm pairs as profile-resolution fixtures. Reject an MCU request without an admitted board profile and a browser/WASI mix-up. Test read-only WASI and a missing exact import.
+- Verify that all 22 names and positions are unique and contiguous; recompute all matrix masks from their bit lists; reject wrong registries, excess width and wildcard build targets.
+- Exercise all registered hosted pairs and proposed freestanding/hosted-Wasm pairs as profile-resolution fixtures. Reject an MCU request without an admitted board profile and a browser/WASI mix-up. Test read-only WASI, async-read-only and async-write-only providers, and a missing exact import. Reject a sync read on an async-only provider, and an async write when the profile only provides async reads or sync writes. Verify all numeric baseline masks remain unchanged when async bits are unset.
 - Check a software fallback, a guarded native fast path, an unsupported unconditional CPU probe, and equivalent decision results for catalog discovery and build. Check a missing transitive capability, a change to the selected provider version, and a dependency needed only by initialization or cleanup.
 - Preserve exact binding priority and no silent fallback. Check that evidence for one profile, toolchain, runtime grant set or dependency closure cannot be applied to another. Treat these acceptance tests as pending; adding this proposal does not admit a target or change the compiler.
