@@ -867,3 +867,42 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
     let statements = statements(body)?;
     syn::parse2(quote!({ #(#statements)* })).map_err(validation)
 }
+
+#[cfg(test)]
+mod canonical_ast_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{project_scalar_ir, ScalarType};
+
+    #[test]
+    fn body_identity_ignores_scalar_source_spelling() {
+        let hash = |source, parameter: &str| {
+            let ir = lower(source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let parameters = [(parameter.to_owned(), ScalarType::I64)];
+            project_scalar_ir(&parameters, ScalarType::I64, &ir)
+                .unwrap()
+                .body_hash()
+                .unwrap()
+        };
+        let original = hash(
+            "{ let value = input; let input = 1000; return value; }",
+            "input",
+        );
+        let formatted = hash(
+            "{
+                // Copy the argument before shadowing it.
+                let saved = (number);
+                let number = 1_000i64;
+                return (saved); /* trailing comment */
+            }",
+            "number",
+        );
+        assert_eq!(original, formatted);
+        assert_ne!(
+            original,
+            hash(
+                "{ let value = input; let input = 1000; return input; }",
+                "input",
+            ),
+        );
+    }
+}
