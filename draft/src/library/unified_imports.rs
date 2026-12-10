@@ -202,6 +202,13 @@ pub struct ForeignDeclaration {
     pub calling_convention: String,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ForeignEnvelope {
+    encoding_version: u32,
+    foreign: ForeignDeclaration,
+}
+
 impl ForeignDeclaration {
     pub fn validate(&self) -> Result<()> {
         if self.library.is_empty() || self.kind == ImportType::NativePackage {
@@ -221,19 +228,18 @@ impl ForeignDeclaration {
     }
 
     pub fn from_body(body: &serde_json::Value) -> Result<Self> {
-        let fields = body.as_object().ok_or_else(|| invalid("invalid foreign body"))?;
-        if fields.len() != 1 {
-            return Err(invalid("foreign body must contain exactly one declaration"));
-        }
-        let foreign = fields.get("foreign").ok_or_else(|| invalid("missing foreign declaration"))?;
-        let declaration: Self = serde_json::from_value(foreign.clone())?;
-        declaration.validate()?;
-        Ok(declaration)
+        let envelope: ForeignEnvelope = serde_json::from_value(body.clone())?;
+        crate::canonical_ast::check_encoding_version(envelope.encoding_version)?;
+        envelope.foreign.validate()?;
+        Ok(envelope.foreign)
     }
 
     pub fn canonical_body(&self) -> Result<serde_json::Value> {
         self.validate()?;
-        Ok(serde_json::json!({"foreign": self}))
+        Ok(serde_json::json!({
+            "encoding_version": crate::canonical_ast::AST_ENCODING_VERSION,
+            "foreign": self,
+        }))
     }
 
     pub fn resolve<'a>(&self, imports: &'a [Import]) -> Result<&'a Import> {

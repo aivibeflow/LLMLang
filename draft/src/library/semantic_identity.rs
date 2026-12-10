@@ -6,30 +6,25 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) fn identity(domain: &str, value: &Value) -> Result<String> {
-    let mut bytes = domain.as_bytes().to_vec();
-    bytes.push(0);
+    let mut bytes = Vec::new();
     crate::record::canonical_json(value, &mut bytes)?;
-    Ok(hex::encode(Sha256::digest(bytes)))
+    Ok(identity_bytes(domain, &bytes))
+}
+
+fn identity_bytes(domain: &str, bytes: &[u8]) -> String {
+    let mut hash = Sha256::new();
+    hash.update(domain);
+    hash.update([0]);
+    hash.update(bytes);
+    hex::encode(hash.finalize())
 }
 
 /// Hash only the supported, validated body representations. The new
 /// production profile is not enabled until full AST coverage is available.
 /// Reference membership and signature compatibility remain graph obligations.
 pub fn body_hash(ast: &Value) -> Result<String> {
-    if ast.get("foreign").is_some() {
-        let declaration = crate::unified_imports::ForeignDeclaration::from_body(ast)?;
-        if declaration.canonical_body()? != *ast {
-            return Err(invalid("noncanonical foreign body"));
-        }
-    } else {
-        let envelope: crate::canonical_ast::AstEnvelope = serde_json::from_value(ast.clone())?;
-        envelope.validate()?;
-        if serde_json::to_value(envelope)? != *ast {
-            return Err(invalid("noncanonical semantic AST"));
-        }
-    }
-    crate::content_hash("canonical_ast", &json!({"ast": ast}))?;
-    identity("llmlang-semantic-ast/v1", ast)
+    let bytes = crate::canonical_ast::encode_body(ast)?;
+    Ok(identity_bytes("llmlang-semantic-ast/v1", &bytes))
 }
 
 pub fn implementation_hash(signature: &str, body: &str, contract: &str, arch: &str, os: &str) -> Result<String> {
@@ -68,9 +63,6 @@ pub struct SemanticFunction {
 
 impl SemanticFunction {
     pub fn new(signature: &str, ast: Value, contract: &str, arch: &str, os: &str) -> Result<Self> {
-        if ast.get("foreign").is_some() {
-            crate::unified_imports::ForeignDeclaration::from_body(&ast)?;
-        }
         let body = body_hash(&ast)?;
         let implementation = implementation_hash(signature, &body, contract, arch, os)?;
         Ok(Self {
@@ -214,6 +206,8 @@ impl BodyIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::unified_imports::{ForeignDeclaration, Import, ImportType};
+
     fn scalar_body(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
@@ -272,5 +266,45 @@ mod tests {
         assert_eq!(index.candidates(&body).count(), 3);
         index.remove(&body, &linux);
         assert_eq!(index.candidates(&body).count(), 2);
+    }
+
+    #[test]
+    fn foreign_body_identity_uses_the_declaration_without_provider_pin() {
+        let declaration = ForeignDeclaration {
+            library: "support".into(),
+            kind: ImportType::SharedLibraryOnly,
+            symbol: "work".into(),
+            calling_convention: "C".into(),
+        };
+        let ast = declaration.canonical_body().unwrap();
+        let original = body_hash(&ast).unwrap();
+        let mut imports = [Import {
+            library: declaration.library.clone(),
+            kind: declaration.kind,
+            version: Some("first".into()),
+        }];
+        assert_eq!(declaration.resolve(&imports).unwrap().version.as_deref(), Some("first"));
+        imports[0].version = Some("second".into());
+        assert_eq!(declaration.resolve(&imports).unwrap().version.as_deref(), Some("second"));
+        assert_eq!(body_hash(&declaration.canonical_body().unwrap()).unwrap(), original);
+
+        for (field, value) in [
+            ("library", "other"),
+            ("type", "static_library_only"),
+            ("symbol", "other"),
+        ] {
+            let mut changed = ast.clone();
+            changed["foreign"][field] = json!(value);
+            assert_ne!(body_hash(&changed).unwrap(), original);
+        }
+        for (field, value) in [("callingConvention", "unsupported"), ("version", "second")] {
+            let mut invalid = ast.clone();
+            invalid["foreign"][field] = json!(value);
+            assert!(body_hash(&invalid).is_err());
+        }
+        assert!(body_hash(&json!({"foreign": ast["foreign"]})).is_err());
+        let mut unsupported = ast;
+        unsupported["encoding_version"] = json!(2);
+        assert!(body_hash(&unsupported).is_err());
     }
 }

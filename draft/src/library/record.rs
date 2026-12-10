@@ -125,7 +125,7 @@ pub fn content_hash(key: &str, row: &Value) -> Result<String> {
 }
 
 // Preserve the logical Content Hash domain independently of the Protobuf encoding.
-fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
+pub(crate) fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
     if depth > 24 {
         return Err(invalid("record exceeds nesting limit"));
     }
