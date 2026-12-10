@@ -22,7 +22,7 @@ Represent a mask logically as an unsigned integer in `0..0x1fffff`. Canonical in
 | 1 | Hardware | `device.interrupts` | Delivery and handling of admitted hardware interrupts |
 | 2 | Language/runtime | `call.indirect` | Reachable indirect calls left after lowering or specialization |
 | 3 | Language/runtime | `exec.recursion` | Reachable recursion left after lowering |
-| 4 | Language/runtime | `mem.heap` | Allocation through a heap provider outside the resolved code |
+| 4 | Language/runtime | `os.mem` | A heap allocator supplied by the selected OS, host, or runtime outside the resolved code; does not imply virtual memory or prohibit internal allocation |
 | 5 | Language/runtime | `exec.task_stackless` | A stackless-task executor |
 | 6 | Language/runtime | `exec.fiber_stackful` | A stackful-fiber executor |
 | 7 | Language/runtime | `storage.fls` | Fiber-local storage under the selected execution contract |
