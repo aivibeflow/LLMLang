@@ -1,8 +1,10 @@
 //! ADR-075 identity of an explicitly selected publication, not of its catalog.
+use crate::c_abi::CExport;
+use crate::structure_layout::TargetAbiProfile;
 use crate::{invalid, Result};
 use crate::unified_imports::{Import, validate_imports};
 use crate::semantic_identity::identity;
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
@@ -30,6 +32,21 @@ struct FunctionBinding {
     arch: String,
     os: String,
     impl_hash: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StructureBinding {
+    structure_name: String,
+    target_abi_profile: TargetAbiProfile,
+    type_hash: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Export {
+    interface_hash: String,
+    declaration: CExport,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -75,19 +92,20 @@ fn rows(input: &[Value], keys: &[&str], strip_version: bool) -> Result<Vec<Value
     Ok(result.into_values().collect())
 }
 
-fn function_bindings(input: &[Value]) -> Result<Vec<Value>> {
-    rows(input, &["interface_hash", "arch", "os"], true)?
-        .into_iter()
-        .map(|row| {
-            let binding: FunctionBinding = serde_json::from_value(row)?;
-            crate::check_hash(&binding.interface_hash)?;
-            crate::check_hash(&binding.impl_hash)?;
-            if !crate::valid_binding_target(&binding.arch, &binding.os) {
-                return Err(invalid("invalid selected function binding target"));
-            }
-            Ok(serde_json::to_value(binding)?)
-        })
-        .collect()
+fn versioned_rows<T: DeserializeOwned + Serialize>(
+    input: &[Value],
+    keys: &[&str],
+    validate: impl Fn(&T) -> Result<()>,
+) -> Result<Vec<Value>> {
+    let rows = rows(input, keys, true)?;
+    for row in &rows {
+        let typed: T = serde_json::from_value(row.clone())?;
+        validate(&typed)?;
+        if serde_json::to_value(typed)? != *row {
+            return Err(invalid("noncanonical selected row"));
+        }
+    }
+    Ok(rows)
 }
 
 fn contract_requests(input: &[Value]) -> Result<Vec<Value>> {
@@ -109,14 +127,35 @@ impl SelectedManifest {
         }
         validate_imports(&self.imports, true)?;
         let imports = self.imports.iter().map(|row| json!({"library":row.library,"type":row.kind})).collect::<Vec<_>>();
+        let bindings = versioned_rows(&self.bindings, &["interface_hash", "arch", "os"], |row: &FunctionBinding| {
+            crate::check_hash(&row.interface_hash)?;
+            crate::check_hash(&row.impl_hash)?;
+            if !crate::valid_binding_target(&row.arch, &row.os) {
+                return Err(invalid("invalid selected function binding target"));
+            }
+            Ok(())
+        })?;
+        let structure_bindings = versioned_rows(
+            &self.structure_bindings, &["structure_name", "target_abi_profile"], |row: &StructureBinding| {
+                if row.structure_name.is_empty() || row.structure_name.contains(':') {
+                    return Err(invalid("invalid selected structure name"));
+                }
+                row.target_abi_profile.validate()?;
+                crate::check_hash(&row.type_hash)
+            },
+        )?;
+        let exports = versioned_rows(&self.exports, &["interface_hash"], |row: &Export| {
+            crate::check_hash(&row.interface_hash)?;
+            row.declaration.validate_declaration()
+        })?;
         Ok(json!({
             "profile": self.profile,
             "implementations": hashes(&self.implementations)?,
             "interfaces": hashes(&self.interfaces)?,
-            "bindings": function_bindings(&self.bindings)?,
-            "structure_bindings": rows(&self.structure_bindings, &["structure_name","target_abi_profile"], true)?,
+            "bindings": bindings,
+            "structure_bindings": structure_bindings,
             "imports": rows(&imports, &["library","type"], false)?,
-            "exports": rows(&self.exports, &["interface_hash"], true)?,
+            "exports": exports,
             "constants": hashes(&self.constants)?,
             "structures": hashes(&self.structures)?,
             "static_variables": hashes(&self.static_variables)?,
@@ -163,13 +202,21 @@ mod tests {
         m.imports[0].version = Some("34".repeat(32));
         assert_eq!(initial, m.version_hash().unwrap());
         assert_ne!(pinned, m.pinned_selection_hash().unwrap());
-        m.exports.push(json!({"interface_hash":"cd".repeat(32),"version_hash":"old","declaration":{"symbol":"f"}}));
+        m.exports.push(json!({
+            "interface_hash": "cd".repeat(32),
+            "version_hash": "old",
+            "declaration": {"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+        }));
         let exported = m.version_hash().unwrap();
         assert_ne!(initial, exported);
         m.exports[0]["version_hash"] = json!("new");
         assert_eq!(exported, m.version_hash().unwrap());
-        m.exports[0]["declaration"]["symbol"] = json!("g");
+        m.exports[0]["declaration"]["symbol"] = json!("llmlang_c_g");
         assert_ne!(exported, m.version_hash().unwrap());
+        m.exports[0]["declaration"]["signature"] = Value::Null;
+        assert!(m.version_hash().is_err());
+        m.exports[0]["declaration"] = json!({"abi":"unknown","symbol":"llmlang_c_g"});
+        assert!(m.version_hash().is_err());
     }
     #[test]
     fn order_and_conflicting_keys() {
@@ -223,5 +270,25 @@ mod tests {
             m.bindings[0][field] = json!(invalid);
             assert!(m.version_hash().is_err());
         }
+    }
+
+    #[test]
+    fn structure_bindings_key_includes_the_abi_profile() {
+        let mut m = manifest();
+        let row = json!({
+            "structure_name": "Pair",
+            "target_abi_profile": {"abi": crate::LINUX_X86_64_C_ABI, "version": 1},
+            "type_hash": "ab".repeat(32),
+        });
+        m.structure_bindings = vec![row.clone()];
+        let selected = m.version_hash().unwrap();
+        m.structure_bindings.push(row);
+        assert_eq!(selected, m.version_hash().unwrap());
+        m.structure_bindings[1]["type_hash"] = json!("ef".repeat(32));
+        assert!(m.version_hash().is_err());
+        m.structure_bindings[1]["target_abi_profile"]["version"] = json!(2);
+        assert_ne!(selected, m.version_hash().unwrap());
+        m.structure_bindings[1]["target_abi_profile"]["version"] = json!(0);
+        assert!(m.version_hash().is_err());
     }
 }
