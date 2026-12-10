@@ -1,15 +1,19 @@
 //! Production admission gate for resolved-call graph membership.
 //!
 //! Every call pin projected from a candidate's function bodies is admitted
-//! only when an exact immutable authorized snapshot owns both the callee
-//! implementation row and the complete required function contract, the callee
-//! row re-derives its implementation identity, and the callee's declared
-//! target scope covers the caller scope. Pins come from two projections: the
-//! direct scalar pins (`callee_impl_hash`, `required_contract_hash`) lowered
-//! from candidate bodies, and the native resolved interface pins a native
-//! body's binding catalog selects. Rows merged into the combined package lose
-//! their owning snapshot, so attribution always consults the authorized
-//! snapshots, never the merged table.
+//! only when an exact immutable authorized snapshot owns the callee
+//! implementation row and the required function contract passes complete
+//! membership either in that owning snapshot or — when the owning snapshot
+//! does not stage the contract at all — in the caller candidate itself (the
+//! caller-owned required contract authorizes the pin against a provider
+//! implementation). The callee row always re-derives its implementation
+//! identity, and the callee's declared target scope covers the caller scope.
+//! Pins come from two projections: the direct scalar pins
+//! (`callee_impl_hash`, `required_contract_hash`) lowered from candidate
+//! bodies, and the native resolved interface pins a native body's binding
+//! catalog selects. Rows merged into the combined package lose their owning
+//! snapshot, so attribution always consults the authorized snapshots, never
+//! the merged table.
 
 use super::{changes, native, obligations, scalar_source, validation, Package, Program, Result, ServerError};
 use serde_json::Value;
@@ -53,7 +57,15 @@ struct Snapshot<'a> {
 /// snapshot ID order) and, for that same snapshot:
 ///
 /// 1. owns the required contract with complete, identity-consistent rule
-///    membership ([`changes::check_exact_function_contract`]);
+///    membership ([`changes::check_exact_function_contract`]), or — when the
+///    snapshot does not stage that contract at all — the caller candidate
+///    itself stages it with complete membership, so a caller-owned required
+///    contract authorizes the pin against a provider implementation (rule
+///    refined by owner decision, 2026-12-10). A contract staged by the
+///    owning snapshot always passes complete membership there: the caller's
+///    equivalent copy never masks a defective authorized row, and a contract
+///    staged by neither the owner nor the caller is rejected with a
+///    diagnostic naming both failed authorization sources;
 /// 2. re-derives the callee row's implementation identity through the same
 ///    formulas the authoring path uses, including the foreign declaration
 ///    identity and the linked native identity;
@@ -63,11 +75,13 @@ struct Snapshot<'a> {
 ///
 /// Equivalent rows replicated in several snapshots are admitted by any
 /// qualifying owner; a unique owner is not required. A pin with no owner, an
-/// owner without the required contract, an owner whose callee identity no
-/// longer re-derives, or a callee scope narrower than the caller scope is
-/// rejected fail-closed with one deterministic `ValidationFailed` diagnostic
-/// naming the pin and the first rejection reason. Any rejection leaves the
-/// ChangeSet atomically rejected without mutating the candidate workspace.
+/// owner whose staged required contract fails complete membership, an owner
+/// and a caller that both fail to stage the required contract, an owner whose
+/// callee identity no longer re-derives, or a callee scope narrower than the
+/// caller scope is rejected fail-closed with one deterministic
+/// `ValidationFailed` diagnostic naming the pin and the first rejection
+/// reason. Any rejection leaves the ChangeSet atomically rejected without
+/// mutating the candidate workspace.
 ///
 /// This is the server-side equivalent admission for historical production
 /// FUNCTIONS rows (identity `llmlang-server-implementation-v1`). Canonical
@@ -90,6 +104,9 @@ pub(super) fn validate_call_membership(
     let owners: Vec<&Program> = std::iter::once(authorized.local)
         .chain(authorized.dependencies.values().copied())
         .collect();
+    // The caller candidate's own package view, built once: it authorizes a
+    // required contract no authorized snapshot stages.
+    let local_package = authorized.local.package();
     let mut snapshots: Vec<Option<Snapshot>> = (0..owners.len()).map(|_| None).collect();
     for (caller, pins) in &calls {
         let caller_row = authorized.local.tables["functions"]
@@ -97,7 +114,7 @@ pub(super) fn validate_call_membership(
             .ok_or_else(|| validation("caller row disappeared from the candidate"))?;
         let caller_scope = llmlang_spg::target_scope(caller_row).map_err(validation)?;
         for call in pins {
-            admit_pin(authorized, combined, &owners, &mut snapshots, caller_scope, call)?;
+            admit_pin(authorized, combined, &local_package, &owners, &mut snapshots, caller_scope, call)?;
         }
     }
     // ADR-073 package call references: the caller must declare the exact
@@ -147,18 +164,22 @@ pub(super) fn validate_call_membership(
     }
     // Native resolved interface pins: the same owner attribution for the
     // implementation rows the candidate's binding catalog selects.
-    validate_native_resolved_pins(authorized, combined, &owners, &mut snapshots, &package_calls)
+    validate_native_resolved_pins(authorized, combined, &local_package, &owners, &mut snapshots, &package_calls)
 }
 
 /// Admit one resolved call pin: the merged graph the obligations and backend
 /// resolve against must contain the pinned implementation before attribution,
 /// and one authorized snapshot must own that implementation row with the
-/// complete required contract, a re-derivable callee identity and caller
-/// target coverage. `Err` rejects the pin fail-closed with one deterministic
-/// diagnostic naming it and the first rejection reason.
+/// required contract admitted under the refined rule (complete membership in
+/// the owning snapshot, or — when the owning snapshot does not stage the
+/// contract at all — complete membership in the caller's own `local_package`),
+/// a re-derivable callee identity and caller target coverage. `Err` rejects
+/// the pin fail-closed with one deterministic diagnostic naming it and the
+/// first rejection reason.
 fn admit_pin<'a>(
     authorized: &AuthorizedGraph<'_>,
     combined: &Package,
+    local_package: &Package,
     owners: &[&'a Program],
     snapshots: &mut [Option<Snapshot<'a>>],
     caller_scope: (&str, &str),
@@ -176,7 +197,7 @@ fn admit_pin<'a>(
             continue;
         };
         let snapshot = snapshots[index].get_or_insert_with(|| Snapshot::new(owner));
-        match snapshot.admit(authorized, row, caller_scope, call)? {
+        match snapshot.admit(authorized, local_package, row, caller_scope, call)? {
             None => return Ok(()),
             Some(reason) if first_rejection.is_none() => first_rejection = Some(reason),
             Some(_) => {}
@@ -205,6 +226,7 @@ fn admit_pin<'a>(
 fn validate_native_resolved_pins<'a>(
     authorized: &AuthorizedGraph<'_>,
     combined: &Package,
+    local_package: &Package,
     owners: &[&'a Program],
     snapshots: &mut [Option<Snapshot<'a>>],
     package_calls: &obligations::PackageCallsByCaller,
@@ -255,7 +277,7 @@ fn validate_native_resolved_pins<'a>(
     }
     for (caller_scope, pins) in &resolved {
         for call in pins {
-            admit_pin(authorized, combined, owners, snapshots, *caller_scope, call)?;
+            admit_pin(authorized, combined, local_package, owners, snapshots, *caller_scope, call)?;
         }
     }
     Ok(())
@@ -283,21 +305,41 @@ impl<'a> Snapshot<'a> {
         Self { program, package: program.package(), catalog: None }
     }
 
-    /// Admit one pinned callee row owned by this snapshot. `Ok(None)`
-    /// authorizes the pin; `Ok(Some(reason))` rejects it with a
+    /// Admit one pinned callee row owned by this snapshot. `local_package` is
+    /// the caller candidate's own package view: it authorizes the required
+    /// contract when this snapshot does not stage the contract at all.
+    /// `Ok(None)` authorizes the pin; `Ok(Some(reason))` rejects it with a
     /// deterministic reason; `Err` is a hard admission failure.
     fn admit(
         &mut self,
         authorized: &AuthorizedGraph<'_>,
+        local_package: &Package,
         row: &Value,
         caller_scope: (&str, &str),
         call: &obligations::ResolvedCall,
     ) -> Result<Option<String>> {
         if let Err(error) = changes::check_exact_function_contract(&self.package, &call.required_contract_hash) {
-            return Ok(Some(format!(
-                "owning snapshot {} does not admit the required contract: {error}",
-                self.label(),
-            )));
+            if self.package.tables["contracts"].contains_key(&call.required_contract_hash) {
+                // The owning snapshot stages the contract row, so its
+                // defective membership is an authorized-snapshot corruption
+                // signal that stays fail-closed: the caller's equivalent copy
+                // never masks it.
+                return Ok(Some(format!(
+                    "owning snapshot {} does not admit the required contract: {error}",
+                    self.label(),
+                )));
+            }
+            // The owning snapshot does not stage the required contract: the
+            // caller candidate's own complete contract authorizes the
+            // requirement (refined by owner decision, 2026-12-10).
+            if let Err(caller_error) =
+                changes::check_exact_function_contract(local_package, &call.required_contract_hash)
+            {
+                return Ok(Some(format!(
+                    "the required contract belongs neither to the owning snapshot {} ({error}) nor to the caller ({caller_error})",
+                    self.label(),
+                )));
+            }
         }
         if let Err(error) = self.callee_identity(authorized, &call.callee_impl_hash, row) {
             return Ok(Some(format!(
@@ -567,29 +609,139 @@ mod tests {
         assert!(changed["identities"]["probe"].is_string());
     }
 
-    /// The owning provider snapshot must contain the required contract; a
-    /// contract staged only in the caller does not authorize the pin.
+    /// The caller-owned required contract authorizes a direct pin against a
+    /// provider implementation (refined by owner decision, 2026-12-10): the
+    /// contract is staged only in the caller candidate and passes complete
+    /// membership there, so the owning provider snapshot — which never staged
+    /// that contract — does not block the change set, and apply and verify
+    /// both proceed. The ruled caller-only contract keeps a distinct identity
+    /// from every provider contract and makes the scalar callee a proof
+    /// obligation, so a toolchain-equipped environment verifies the revision
+    /// outright, while a toolchain-less environment reports only the pinned
+    /// Boogie availability probe — never a membership or authoring rejection.
     #[test]
-    fn required_contract_missing_from_owning_snapshot_fails() {
+    fn own_contract_authorizes_pin_against_provider_implementation() {
+        let provider_dir = state_directory();
+        let (_path, (callee, required)) = publish_provider(provider_dir.path(), "1", false);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result <= 100"});
+        let (scope, workspace_id, goal) = stage_consumer(&mut consumer, &_path, goal);
+        // The goal contract shares no identity with any provider contract, so
+        // only the caller candidate stages it.
+        assert_ne!(goal, required);
+        let body = format!(r#"{{ return call("{callee}", "{goal}"); }}"#);
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-own-contract",
+            "operations": caller_operations(body, &goal),
+        })).unwrap();
+        assert_eq!(changed["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
+        assert!(changed["identities"]["probe"].is_string());
+        let verified = consumer.call("verify_workspace", json!({
+            "workspace_id": workspace_id, "expected_revision": changed["revision"],
+        })).unwrap();
+        let report = &verified["report"];
+        assert!(report["failures"].as_array().is_none_or(|failures| failures.is_empty()), "{verified}");
+        assert!(
+            report["ok"] == json!(true)
+                || report["report"]["diagnostic"].as_str().is_some_and(|diagnostic| {
+                    diagnostic.contains("scalar verification requires Boogie")
+                }),
+            "{verified}",
+        );
+    }
+
+    /// A required contract staged nowhere in the authorized graph — neither
+    /// in the owning provider snapshot nor in the caller candidate — fails
+    /// the pin with a diagnostic naming both failed authorization sources.
+    #[test]
+    fn contract_from_neither_owner_nor_caller_fails() {
         let provider_dir = state_directory();
         let (_path, (callee, _required)) = publish_provider(provider_dir.path(), "1", false);
         let consumer_dir = state_directory();
         let mut consumer = Server::open(consumer_dir.path()).unwrap();
-        let goal = json!({"kind": "ensures", "predicate": "result >= 100"});
+        // Stage the stray contract in a throwaway workspace so the pin names
+        // a real contract identity that no authorized snapshot and not the
+        // caller candidate stage.
+        let stray_workspace = consumer.call("create_package", json!({
+            "name": "membership_stray",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let staged = consumer.call("apply_change_set", json!({
+            "workspace_id": stray_workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "membership-stray-contract",
+            "operations": [
+                {"op": "put_contract", "id": "stray",
+                 "rules": [{"kind": "ensures", "predicate": "result == 1"}]},
+            ],
+        })).unwrap();
+        let stray = staged["identities"]["stray"].as_str().unwrap().to_owned();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
         let (scope, workspace_id, goal) = stage_consumer(&mut consumer, &_path, goal);
-        let body = format!(r#"{{ return call("{callee}", "{goal}"); }}"#);
+        let body = format!(r#"{{ return call("{callee}", "{stray}"); }}"#);
         let refused = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
-            "idempotency_key": "membership-consumer-stranger-contract",
+            "idempotency_key": "membership-consumer-stray-nowhere",
             "operations": caller_operations(body, &goal),
-        })).err().expect("a required contract outside the owning snapshot must fail");
+        })).err().expect("a contract staged neither by the owner nor by the caller must fail");
         assert!(refused.message.contains("call membership rejected"), "{refused}");
-        assert!(refused.message.contains("does not admit the required contract"), "{refused}");
+        assert!(refused.message.contains("belongs neither to the owning snapshot"), "{refused}");
+        assert!(refused.message.contains("nor to the caller"), "{refused}");
         assert_eq!(
             consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
                 .unwrap()["revision"],
             scope["expected_revision"],
         );
+    }
+
+    /// A caller-owned contract with a defective rule row fails the pin even
+    /// though the owning provider snapshot never staged the contract, and
+    /// authoring cannot repair the corrupted staged contract: the put_contract
+    /// pre-merge admission rejects the operation before merging metadata.
+    #[test]
+    fn incomplete_local_contract_membership_fails() {
+        let provider_dir = state_directory();
+        let (_path, (callee, required)) = publish_provider(provider_dir.path(), "1", false);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result <= 100"});
+        let (scope, workspace_id, goal) = stage_consumer(&mut consumer, &_path, goal);
+        assert_ne!(goal, required);
+        // Remove one rule row from the caller's own staged contract.
+        let rule_key = consumer.state.workspaces[&workspace_id].program.tables["contract_rules"]
+            .keys()
+            .find(|key| key.starts_with(&format!("{goal}:")))
+            .expect("caller rule row").clone();
+        consumer.state.workspaces.get_mut(&workspace_id).unwrap()
+            .program.tables.get_mut("contract_rules").unwrap().remove(&rule_key);
+        let body = format!(r#"{{ return call("{callee}", "{goal}"); }}"#);
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-incomplete-local",
+            "operations": caller_operations(body, &goal),
+        })).err().expect("an incomplete caller-owned contract must fail the pin");
+        assert!(refused.message.contains("call membership rejected"), "{refused}");
+        assert!(refused.message.contains("belongs neither to the owning snapshot"), "{refused}");
+        assert!(refused.message.contains("nor to the caller"), "{refused}");
+        assert!(refused.message.contains("invalid contract identity"), "{refused}");
+        assert_eq!(
+            consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
+                .unwrap()["revision"],
+            scope["expected_revision"],
+        );
+
+        // Authoring never repairs a corrupted staged contract: re-staging the
+        // same identity fails the pre-merge membership check.
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-local-repair",
+            "operations": [
+                {"op": "put_contract", "id": "goal",
+                 "rules": [{"kind": "ensures", "predicate": "result <= 100"}]},
+            ],
+        })).err().expect("authoring must not repair a corrupted staged contract");
+        assert!(refused.message.contains("invalid contract identity"), "{refused}");
     }
 
     /// Removing one rule row from the owning provider snapshot breaks the
