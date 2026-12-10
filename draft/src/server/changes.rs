@@ -1541,7 +1541,9 @@ fn references_to(
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
-            let body = scalar_source::body(package, function)?;
+            // The obligation body view keeps direct pins inside package-call
+            // bodies visible, exactly like the obligation derivation.
+            let body = scalar_source::obligation_body(package, function)?;
             references_in_ir(&body, pin, &mut |value| {
                 found_in_ir |= value.as_str() == Some(hash);
             });
@@ -1590,7 +1592,9 @@ fn affected_functions(
     let mut dependents = BTreeMap::<String, BTreeSet<String>>::new();
     for graph in [baseline, candidate] {
         for (caller, function) in &graph.tables["functions"] {
-            let body = scalar_source::body(graph, function)?;
+            // The obligation body view keeps direct pins inside package-call
+            // bodies visible, exactly like the obligation derivation.
+            let body = scalar_source::obligation_body(graph, function)?;
             references_in_ir(&body, "callee_impl_hash", &mut |pin| {
                 if let Some(callee) = pin.as_str() {
                     dependents

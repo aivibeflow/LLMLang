@@ -277,28 +277,49 @@ fn return_scalar_tail(block: &mut Block) {
     }
 }
 
+/// The historical body lowering: proof lowering without the platform
+/// premises. Qualified package calls are never resolved here — the
+/// requirement catalog is not consulted and a package-call body fails with
+/// the scalar-fragment diagnostic. Use [`obligation_body`] when lowered
+/// package call references must stay visible to obligation and reference
+/// derivation.
 pub(super) fn body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
     proof_body(package, row).map(|(body, _)| body)
 }
 
-pub(super) fn proof_body<'a>(package: &Package, row: &'a Value) -> Result<(Cow<'a, Value>, Vec<Value>)> {
-    let mut platform_premises = Vec::new();
-    let source = &row["canonical_body"];
-    if let Some(text) = source.as_str() {
-        // Package-call bodies lower with the exact requirement resolver so the
-        // resolved package call references stay visible to graph admission and
-        // obligation derivation. Their proof lowering still rejects the nodes.
+/// The body view for obligation and reference derivation: identical to
+/// [`body`] except that a scalar source body containing qualified package
+/// calls lowers through the exact requirement resolver, so the resolved
+/// `package_call` references stay visible to graph admission, obligation
+/// derivation and reference computation. `package` must be one candidate's
+/// own package view: the retained requirement catalog is rebuilt from exactly
+/// these rows, so classifying from a merged graph would attribute provider
+/// rows to the caller and fail closed on their non-scalar anchor signatures.
+/// Unknown spellings, ambiguous slots and ambiguous requirement revisions
+/// fail closed; the proof lowering in [`proof_body`] still rejects the nodes.
+pub(super) fn obligation_body<'a>(package: &Package, row: &'a Value) -> Result<Cow<'a, Value>> {
+    if let Some(text) = row["canonical_body"].as_str() {
         if let Some(scalar) = package.function_signature(row).ok()
             .and_then(|signature| signature.into_scalar().ok())
         {
             if let Ok(parameters) = scalar_parameter_tags(&scalar) {
                 if let Some(context) = package_call_context(package, text)? {
-                    let body = lower_with_requirements(text, &package.manifest.language_version, &parameters, &context)?;
-                    return Ok((Cow::Owned(body), platform_premises));
+                    return Ok(Cow::Owned(lower_with_requirements(
+                        text, &package.manifest.language_version, &parameters, &context)?));
                 }
             }
         }
     }
+    body(package, row)
+}
+
+/// Proof lowering of a function body together with its platform premises.
+/// Package-call bodies are not lowered here: the historical lowering rejects
+/// their qualified spellings, which keeps verification and compilation
+/// fail-closed until package-call proof lowering is defined.
+pub(super) fn proof_body<'a>(package: &Package, row: &'a Value) -> Result<(Cow<'a, Value>, Vec<Value>)> {
+    let mut platform_premises = Vec::new();
+    let source = &row["canonical_body"];
     if supported_signature(package, row) {
         if let Some(projected) = super::native_region::exact_guarded_result(package, row) {
             return lower(&projected, &package.manifest.language_version).map(|body| (Cow::Owned(body), platform_premises));
