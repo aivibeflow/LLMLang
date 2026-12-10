@@ -1,6 +1,7 @@
 # ADR-075 — Content-addressed binding versions
 
-- **Status** — Proposed (draft PR #1067)
+- **Status** — Accepted
+- **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
 - **Related decisions** — [ADR-027](027-scalar-spg-relational-projection.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-061](061-exact-package-dependency-versions.md), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-074](074-bodyhash-and-duplicate-discovery.md)
 
@@ -8,7 +9,7 @@
 
 Independently publishing different binding sets under the same manually selected version label creates conflicts. The current VERSIONS row contains version, versionHash (hash of the label), and bindingHash. Current binding hash projections may include versionHash in binding rows (including the bootstrap v4 binding identity fixture), so they cannot simply become the new version hash unchanged.
 
-## Proposed decision
+## Decision
 
 New publications use a content-addressed VersionHash instead of developer-selected version labels. The same canonical selected content produces the same VersionHash; different content produces different hashes subject to collision resistance and canonical-content verification. Package name remains the catalog namespace. New VERSIONS rows need only versionHash as the identity; eliminate redundant version and bindingHash columns in the new profile. Retain the selected manifest or its reconstructible membership information. Human-readable release tags, if provided by external tooling, are not dependency selectors or hash inputs.
 
@@ -53,4 +54,4 @@ ADR-073 imports retain library, type and version. For native_package, library is
 - Verify unrelated historical objects and new proof attempts do not change the digest; verify selected semantic roots are covered.
 - Verify no self-reference, exact resolved dependency replay, atomic concurrent publication, collision rejection, legacy replay and cross-target build compatibility.
 
-Documentation-only proposal. Exact membership representation, full semantic-root inventory, migration codec and implementation tests remain pending.
+Accepted architecture; implementation pending. Exact membership representation, full semantic-root inventory, migration codec and implementation tests remain pending.
