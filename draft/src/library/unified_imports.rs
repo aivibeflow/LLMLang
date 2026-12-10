@@ -65,9 +65,57 @@ pub fn validate_imports(imports: &[Import], published: bool) -> Result<()> {
     Ok(())
 }
 
+/// Exact lookup in the caller's own import declarations. No alias, prefix,
+/// version fallback or cross-policy substitution is permitted.
+pub fn resolve_import<'a>(imports: &'a [Import], library: &str, kind: ImportType) -> Result<&'a Import> {
+    let mut matches = imports.iter().filter(|row| row.library == library && row.kind == kind);
+    let row = matches.next().ok_or_else(|| invalid("missing reachable import"))?;
+    if matches.next().is_some() {
+        return Err(invalid("ambiguous reachable import"));
+    }
+    Ok(row)
+}
+
+/// Resolve a reachable package slot to its exact selected version.
+/// Unreachable declarations need not have an available provider.
+pub fn selected_package_version<'a>(imports: &'a [Import], library: &str) -> Result<&'a str> {
+    let row = resolve_import(imports, library, ImportType::NativePackage)?;
+    let version = row.version.as_deref().ok_or_else(|| invalid("reachable package import has no selected version"))?;
+    crate::check_hash(version)?;
+    Ok(version)
+}
+
+/// Foreign declarations reference a native-library policy, never a package slot.
+pub fn resolve_foreign_import<'a>(imports: &'a [Import], library: &str, kind: ImportType) -> Result<&'a Import> {
+    if kind == ImportType::NativePackage {
+        return Err(invalid("foreign declaration cannot reference native_package"));
+    }
+    resolve_import(imports, library, kind)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn exact_reachable_slots_and_foreign_policies() {
+        let version = "ab".repeat(32);
+        let rows = vec![
+            Import { library: "syscalls".into(), kind: ImportType::NativePackage, version: Some(version.clone()) },
+            Import { library: "darwin_io".into(), kind: ImportType::NativePackage, version: None },
+            Import { library: "System".into(), kind: ImportType::SharedLibraryOnly, version: None },
+            Import { library: "System".into(), kind: ImportType::StaticLibraryOnly, version: None },
+        ];
+        assert_eq!(selected_package_version(&rows, "syscalls").unwrap(), version.as_str());
+        assert!(selected_package_version(&rows, "darwin_io").is_err());
+        assert!(selected_package_version(&rows, "sys").is_err());
+        assert!(selected_package_version(&rows, "System").is_err());
+        assert_eq!(resolve_foreign_import(&rows, "System", ImportType::StaticLibraryOnly).unwrap().kind, ImportType::StaticLibraryOnly);
+        assert!(resolve_foreign_import(&rows, "System", ImportType::SharedLibraryFirst).is_err());
+        assert!(resolve_foreign_import(&rows, "syscalls", ImportType::NativePackage).is_err());
+        let duplicate = vec![rows[0].clone(), rows[0].clone()];
+        assert!(selected_package_version(&duplicate, "syscalls").is_err());
+    }
+
     #[test]
     fn linkage_matrix() {
         use ImportType::*;
