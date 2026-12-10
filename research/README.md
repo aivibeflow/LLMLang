@@ -10,6 +10,8 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 [Feasibility summary by research direction](research-management/LLMLANG-FEASIBILITY-SUMMARY.md) ([русская версия](research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md)) — achievable scope, excluded guarantees, and evidence links for RT-01–RT-38.
 
+[ADR-076](../draft/adr/076-target-profile-capability-bitset.md) fixes the target feature and `only_features` model used by the translation, embedded and kernel research. Implementation and target-conformance evidence remain separate.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

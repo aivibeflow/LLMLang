@@ -27,6 +27,8 @@ meaning of a contract is shared by the editor, verifier, and report.
 
 ## Decision
 
+[ADR-076](076-target-profile-capability-bitset.md) defines the edition-gated static rule `only_features` for any contract kind. Its canonical textual feature set participates in contract identity and is checked over the executable subject's exact reachable closure. It is not a scalar Boolean predicate or new rule in the historical `scalar-v1` codec below. Register the adopting rule and encoding before interpreting it in an edition.
+
 Use a typed function signature and a set of rules. The signature has an
 ordered list of distinct parameter names and their types, followed by a
 success result type. The interface types are `I64` and `Bool`.

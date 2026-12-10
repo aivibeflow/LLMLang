@@ -9,6 +9,8 @@ The exact tracked-archive replay checks six RT-38 ledgers, 25 single-hart guest 
 **Tracking:** [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441)  
 **Baseline:** `bd774c1af4496652169e8d939b6e3dd0b2e6eede`
 
+[ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) defines a kernel entry-point feature allowlist over the linked implementation, including initialization and cleanup. Bare-metal identifiers are distinct from profile admission. The bounded RV64 evidence below does not establish a working kernel or admit the newly named targets.
+
 ## 1. Objective and hypotheses
 
 Investigate whether LLMLang can express and compile an OS kernel, and whether a small capability-oriented microkernel can be verified compositionally down to an explicit hardware/translation trust boundary. Reuse [RT-37](../RT-37/README.md) for freestanding startup, layouts, pointers, MMIO, interrupts and runtime closure. Unlike [hosted POSIX](../RT-10/POSIX-RUNTIME-ARCHITECTURE.md), the kernel supplies OS services rather than consuming them.

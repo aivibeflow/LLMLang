@@ -7,7 +7,7 @@
 - **Related decisions** — [ADR-020](020-immutable-objects-and-implhash-calls.md) · [ADR-021](021-structures-and-data-layout.md) · [ADR-027](027-scalar-spg-relational-projection.md) · [ADR-029](029-caller-scoped-verification-obligations.md)
 
 [ADR-036](036-canonical-platform-identifiers.md) amends the platform column
-and binding selection rules below.
+and binding selection rules below. [ADR-076](076-target-profile-capability-bitset.md) extends that model with source-emission selectors whose request `arch` is empty and with separately pinned execution profiles; it does not restore the legacy `platform` column.
 
 ## Context
 
