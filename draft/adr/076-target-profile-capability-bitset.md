@@ -12,33 +12,33 @@ An agent targeting a specific board or WebAssembly host needs two answers: which
 
 ## Proposed decision
 
-Use `capabilities.v1` as a fixed registry of **21 meaningful bits**, indexed 0 through 20, in hardware, language/runtime, and OS/host order. Bus addresses, instruction sets, peripheral identifiers, exact ABIs and host-import signatures remain typed facts. A bit is an obligation on, or a guarantee of, the exact build profile. It is not a permission grant, a proof status, a statement about hardware acceleration or an edition selector.
+Use `capabilities.v1` as a fixed registry of **21 meaningful bits**, indexed 0 through 20. Names use `hw.` for hardware, `lang.` for language/runtime, or `os.` for OS and host services. The registry table groups entries by prefix; explicit indices define mask positions. `os.mem` retains index 4. Bus addresses, instruction sets, peripheral identifiers, exact ABIs and host-import signatures remain typed facts. A bit is an obligation on, or a guarantee of, the exact build profile. It is not a permission grant, a proof status, a statement about hardware acceleration or an edition selector.
 
 Represent a mask logically as an unsigned integer in `0..0x1fffff`. Canonical interchange is `0x` followed by six lowercase hexadecimal digits, with bit 0 least significant. The high three positions of the text encoding are padding and must be zero; there are no reserved capability slots. Require the registry identifier alongside each mask. Reject malformed, out-of-range or unknown-registry masks; do not silently truncate or translate them. An admitted zero mask means no requirements in this registry, not unknown metadata. Changing the registry requires an explicit new registry version.
 
 | Bit | Group | Stable name | What the profile must supply if required |
 | --- | --- | --- | --- |
-| 0 | Hardware | `device.mmio` | Access to admitted memory-mapped device registers |
-| 1 | Hardware | `device.interrupts` | Delivery and handling of admitted hardware interrupts |
-| 2 | Language/runtime | `call.indirect` | Reachable indirect calls left after lowering or specialization |
-| 3 | Language/runtime | `exec.recursion` | Reachable recursion left after lowering |
-| 4 | Language/runtime | `os.mem` | A heap allocator supplied by the selected OS, host, or runtime outside the resolved code; does not imply virtual memory or prohibit internal allocation |
-| 5 | Language/runtime | `exec.task_stackless` | A stackless-task executor |
-| 6 | Language/runtime | `exec.fiber_stackful` | A stackful-fiber executor |
-| 7 | Language/runtime | `storage.fls` | Fiber-local storage under the selected execution contract |
-| 8 | OS/host | `exec.os_threads` | Host or OS thread creation and execution |
-| 9 | OS/host | `storage.tls` | Thread-local storage under the selected thread/ABI contract |
-| 10 | OS/host | `time.monotonic` | An admitted monotonic clock |
-| 11 | OS/host | `time.wall_clock` | An admitted civil-time clock source |
-| 12 | OS/host | `fs.read` | Regular-file reading through the selected provider |
-| 13 | OS/host | `fs.write` | Regular-file writing through the selected provider |
-| 14 | OS/host | `fs.async_io` | Asynchronous regular-file transfers under the selected completion contract |
-| 15 | OS/host | `net.tcp` | TCP through the selected provider |
-| 16 | OS/host | `net.udp` | UDP through the selected provider |
-| 17 | OS/host | `process.spawn` | Creation of a separate process |
-| 18 | OS/host | `ffi.native` | Calls through an admitted native ABI |
-| 19 | OS/host | `host.imports` | Explicit imports from the execution host |
-| 20 | OS/host | `link.dynamic_load` | Dynamic loading of libraries at runtime |
+| 0 | Hardware | `hw.mmio` | Access to admitted memory-mapped device registers |
+| 1 | Hardware | `hw.interrupts` | Delivery and handling of admitted hardware interrupts |
+| 2 | Language/runtime | `lang.indirect_call` | Reachable indirect calls left after lowering or specialization |
+| 3 | Language/runtime | `lang.recursion` | Reachable recursion left after lowering |
+| 5 | Language/runtime | `lang.task_stackless` | A stackless-task executor |
+| 6 | Language/runtime | `lang.fiber_stackful` | A stackful-fiber executor |
+| 7 | Language/runtime | `lang.fls` | Fiber-local storage under the selected execution contract |
+| 4 | OS/host | `os.mem` | A heap allocator supplied by the selected OS, host, or runtime outside the resolved code; does not imply virtual memory or prohibit internal allocation |
+| 8 | OS/host | `os.threads` | Host or OS thread creation and execution |
+| 9 | OS/host | `os.tls` | Thread-local storage under the selected thread/ABI contract |
+| 10 | OS/host | `os.time.monotonic` | An admitted monotonic clock |
+| 11 | OS/host | `os.time.wall_clock` | An admitted civil-time clock source |
+| 12 | OS/host | `os.fs.read` | Regular-file reading through the selected provider |
+| 13 | OS/host | `os.fs.write` | Regular-file writing through the selected provider |
+| 14 | OS/host | `os.fs.async_io` | Asynchronous regular-file transfers under the selected completion contract |
+| 15 | OS/host | `os.net.tcp` | TCP through the selected provider |
+| 16 | OS/host | `os.net.udp` | UDP through the selected provider |
+| 17 | OS/host | `os.process.spawn` | Creation of a separate process |
+| 18 | OS/host | `os.ffi.native` | Calls through an admitted native ABI |
+| 19 | OS/host | `os.host_imports` | Explicit imports from the execution host |
+| 20 | OS/host | `os.dynamic_load` | Dynamic loading of libraries at runtime |
 
 There are no bits for numeric formats, SIMD instruction sets or ordinary atomics. Report source-type and lowering support under the selected language edition and toolchain. A contract-preserving software implementation does not require the capability it replaces. Include any other dependencies of that implementation. A direct ISA requirement, a lock-free guarantee or a required atomic memory order remains an exact predicate, even if the mask is zero. Hardware availability, resource budgets and authorization are checked separately.
 
