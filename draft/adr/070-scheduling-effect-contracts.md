@@ -173,6 +173,8 @@ changed consumed native fact or effect semantics invalidates dependent
 evidence. Record the platform facts only where relied on, not on all
 callers of a portable public bound.
 
+A checked callback's required contract can carry scheduling bounds. Binding must establish those bounds for the provider, and calling code uses the checked interface rather than assuming tighter bounds from an erased implementation. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
+
 ### Native syscall annotations
 
 Extend the existing native syscall boundary catalog; do not create a

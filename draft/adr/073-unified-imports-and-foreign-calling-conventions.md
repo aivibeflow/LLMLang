@@ -100,6 +100,8 @@ C means the target's default C calling convention. Other explicitly supported co
 
 Compute the concrete Function ABI Contract during build from the full target profile, calling convention, exact signature and target-selected layouts. Account for argument/result passing, alignment, data model, variadic rules where supported, and ABI attributes; do not treat OS and architecture alone as a sufficient ABI specification. The logical library name resolves to a target-compatible provider through deterministic toolchain configuration; no silent host substitution. Identical library names do not prove ABI or behavioral compatibility. Record the resolved provider identity, ABI, symbol and relevant assumptions in build receipts and verification evidence. Foreign implementation claims remain external assumptions unless established by applicable evidence.
 
+A checked LLMLang callable contract does not supply or change a native callback's ABI, calling convention, or capture lifetime. Resolve the signature and contract references through the pinned closure, and validate any foreign adaptation at its own boundary. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
+
 ## Migration and implementation plan
 
 1. Introduce a new SPG profile and canonical flat import encoding, including protobuf/table dumps, JSON projections, indexes and snapshot hashing. Preserve historical readers.

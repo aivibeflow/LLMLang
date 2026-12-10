@@ -793,6 +793,25 @@ Binding a concrete function or captured receiver to this type requires compatibi
 
 Derive individual caller proofs from the canonical body and call context, including the exact caller, callable signature and required contract, applicable rule, actual call site and operands, language semantics, and premises used. A result for one call site is not evidence for a different use of the same contract. For a call through an interface, use the public contract and check the selected provider separately. Include a target or provider in caller evidence only when the caller proof itself consumes a premise tied to it. Exact direct calls retain their implementation pins. Reuse caller-body and call-compatibility evidence without duplicating declarations per call. This does not change the verification-run wire format.
 
+##### Checked callback source syntax
+
+In an adopting edition, write `Callable<Signature, "required_contract_hash">` at a parameter, result, or storage type position. `Signature` is an explicit parenthesized function parameter list followed by `->` and the result type, subject to the edition's signature grammar and applicable qualifiers. The initial profile requires a closed, exact callable shape. The quoted digest is exactly 64 lowercase hexadecimal digits, with no prefix, escapes, or interpolation. It resolves at compile time. The arrow-signature form leaves the two-type-argument builtin families `Callable<T,U>` and `CallableMut<T,U>` unchanged.
+
+For example, the following fragments show a declaration and a call. The displayed digest stands for an existing function contract in the pinned package closure:
+
+```text
+apply_byte(x: I32, cb: Callable<(value: I32) -> I32,
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef">) -> I32
+
+cb(x)
+```
+
+Elaborate the inline shape to its canonical signature and resolve the literal to the exact function contract. Validate the applicable rules against that signature, including parameter positions and the result type. Emit the two references in the existing canonical checked-callable type operand above. Do not infer the required contract from the selected provider, substitute another contract for a missing digest, or add a new wire field or ABI representation. The enclosing function's own contract is separately attached.
+
+The digest has the same required-contract role as the second operand of `call("implementation_hash", "required_contract_hash", args...)`. Direct calls keep their existing exact pins. An indirect invocation `cb(x)` takes the required contract from the value type without a separate hash operand or override. At binding, prove that the provided contract refines the required contract: the provider may impose no stronger premises and must meet the required guarantees under those premises. This check is separate from verifying the provider body, and does not require equal contract digests. Check the required premises at every invocation and use only the required guarantees. A different callable contract needs a separately checked conversion or binding.
+
+The callback type does not promise that the enclosing function will invoke, retain, or forward the callback at a particular time or frequency. Any such guarantees belong to the enclosing function's contract. Existing ownership, capture, lifetime, and foreign ABI rules still apply. Classify indirect invocation as `lang.indirect_call` even if optimized to a direct call. Check a callback contract's `only_features(...)` against each exact governed provider closure. Independently include reachable indirect providers in the invoking function's feature analysis; a contract pin alone does not bound the target set.
+
 #### Example
 
 Consider a scalar read through a raw pointer. In an adopting edition, the shape can be `(p: CConstPtr<U8>, index: U64) -> U8`. An unconditional read range with offset argument 1 and length 1 expresses its byte access. Its contract requires that the selected byte be in the same live allocation, initialized, and readable under the caller's permissions. The body marks the raw offset and load in a local `unsafe` block. A wrapper accepting an ordinary shared byte slice can establish the premises from that borrow and a bounds check. It can expose a defined out-of-bounds error without making raw-pointer validity a condition on its own caller.
@@ -3398,6 +3417,8 @@ The accepted target-feature design still needs physical `FUNCTION_FEATURES` stor
 
 JSON through MCP, indexed Protobuf in Git packages, and `llmlang_contract` in native binaries belong to different boundaries. They serve agent-facing exchange, repository reconstruction, and native library inspection, respectively. Open work includes the complete language grammar, hash inputs for additional object types, several runtime semantics including nested transactions and reentrancy, full target coverage, and validation of the database implementation and migration. The [draft server](build/server/README.md) supports contract proofs for the checked scalar fragment. The [standalone scalar MVP release] records earlier evidence for the CLI and its Stage 0 compiler. Broader conformance depends on the relevant semantics, implementation and evidence.
 
+The accepted checked-callback source form still needs edition registration, source parsing and canonical SPG elaboration, binding and call-site verification, and indirect feature-closure conformance. The legacy callable families and C callback support do not implement this form.
+
 The repository profile must specify the exact signature text grammar, digest encoding, and physical record format.
 
 The Linux x86-64 implementation exercises a bounded shared-memory model and selected hosted atomic, synchronization, and handoff paths. General optimization preservation, lifetime transitions, live-state and destructor-obligation analysis across suspension, synchronization proof coverage, and the typed lifecycle of independent native workers remain open. `WaitFor(<future>)` describes completion observation; the source API and execution mechanism are separate from the memory model.
@@ -3627,5 +3648,6 @@ heavy stacks remain separate capabilities.
 - [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md)
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md)
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted.
+- [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted.
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

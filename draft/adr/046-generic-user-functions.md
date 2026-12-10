@@ -96,6 +96,8 @@ For example, with signature `<T>() -> Option<T>` and body `{ None }`,
 `let value: Option<I64> = options::empty();` is rejected even though
 the annotation identifies a compatible result type.
 
+The initial checked-callable source form requires an exact closed signature and an exact function contract. It does not introduce polymorphic callable values or inference of a required contract from a provider. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
+
 ### Specialization and evidence
 
 The first backend route statically specializes reachable concrete
