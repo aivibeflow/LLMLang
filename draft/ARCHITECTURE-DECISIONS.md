@@ -58,6 +58,9 @@
 - [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
 - [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Accepted on 2026-12-08.
 - [ADR-072 — Define asynchronous file I/O in stdlib.aio](adr/072-stdlib-aio-async-files.md) — Proposed.
+- [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](adr/073-unified-imports-and-foreign-calling-conventions.md) — Accepted on 2026-12-10.
+- [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md) — Accepted on 2026-12-10.
+- [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md) — Accepted on 2026-12-10.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

@@ -1,0 +1,57 @@
+# ADR-075 — Content-addressed binding versions
+
+- **Status** — Accepted
+- **Accepted** — 2026-12-10
+- **Date** — 2026-12-10
+- **Related decisions** — [ADR-027](027-scalar-spg-relational-projection.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-061](061-exact-package-dependency-versions.md), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-074](074-bodyhash-and-duplicate-discovery.md)
+
+## Context
+
+Independently publishing different binding sets under the same manually selected version label creates conflicts. The current VERSIONS row contains version, versionHash (hash of the label), and bindingHash. Current binding hash projections may include versionHash in binding rows (including the bootstrap v4 binding identity fixture), so they cannot simply become the new version hash unchanged.
+
+## Decision
+
+New publications use a content-addressed VersionHash instead of developer-selected version labels. The same canonical selected content produces the same VersionHash; different content produces different hashes subject to collision resistance and canonical-content verification. Package name remains the catalog namespace. New VERSIONS rows need only versionHash as the identity; eliminate redundant version and bindingHash columns in the new profile. Retain the selected manifest or its reconstructible membership information. Human-readable release tags, if provided by external tooling, are not dependency selectors or hash inputs.
+
+Logical formula (domain-separated, versioned canonical serialization, not concatenation of unframed strings):
+
+    VersionHash = Hash(
+        sorted selected ImplHashes,
+        sorted selected InterfaceHashes,
+        sorted function binding tuples excluding versionHash,
+        sorted structure binding tuples excluding versionHash,
+        sorted import tuples (library, type), excluding IMPORTS.version,
+        sorted export tuples excluding versionHash,
+        sorted selected ConstantHashes,
+        sorted selected StructImplHashes,
+        sorted selected StaticVariableHashes,
+        sorted contract request tuples (contractHash, canonical userRequestTexts),
+        other selected semantic roots not transitively committed by these inputs
+    )
+
+Include CONSTANTS via constantHash and STRUCTURES via structImplHash directly. Include STATIC_VARIABLES via staticVariableHash, which under ADR-062 commits to the name, structImplHash, canonicalInitializer, owning package and applicable language profile. Runtime mutable values are excluded. Include userRequestTexts for every selected contract, associated with its contractHash. This is a separate direct version input, not a change to the behavioral ContractHash; changing request text changes VersionHash even when the behavioral contract and ImplHash remain unchanged. Preserve exact request text; use the existing canonical collection semantics, and do not silently discard or rewrite requests. Review records, verification obligations and runs are excluded. The precise root membership/codec must be enumerated in the implementation specification; do not hash the entire historical catalog or mutable verification history. Include entry/root selection and any semantic profile identity not already committed by these inputs. Hash the complete published selection across targets, not the closure of a particular build.
+
+The current EXPORTS schema has versionHash, interfaceHash and declaration, with primary key (versionHash, interfaceHash). Include each selected export as the canonical tuple (interfaceHash, declaration), preserving every semantically significant declaration field, including native symbol and ABI attributes where present. Exclude only the enclosing versionHash and other derived identity fields. Adding, removing or changing an export changes VersionHash even if all functions and bindings remain unchanged; an export-only change does not change ImplHash. Sort by canonical encoded keys and reject conflicting duplicate export keys.
+
+For function bindings use canonical tuples (interfaceHash, arch, os, implHash); for structure bindings use all semantic selection fields except versionHash, including structure name, target selector and typeHash. Sort by canonical encoded keys, reject conflicting duplicate keys, validate all referenced immutable objects, and use distinct domains or framed fields for each collection. Do not separately hash interface/function rows if their exact validated identities already commit to their content. Select all published implementations and interfaces, including selected internal dependencies, not all historical rows retained in storage. Extra unreachable objects outside the selection do not affect its identity.
+
+## Avoid self-reference
+
+Compute the selected manifest before adding versionHash to any binding rows. Exclude the current versionHash, old version label, bindingHash, snapshot ID and all version-derived fields from hash inputs. After computing the digest, stamp it into BINDINGS, STRUCTURE_BINDINGS and EXPORTS foreign keys and publish atomically. Reconstruct the same unversioned projection on import and reject mismatches. Local calls must not pin their own enclosing version digest; exact internal references or local binding context provide the necessary identity. IMPORTS retains library, type and version, but only (library, type) enters VersionHash. The selected dependency version is excluded, so dependency resolution does not introduce a recursive version hash dependency. Validate graph cycles under ordinary dependency and initialization rules. Never attempt iterative self-hashing.
+
+## Resolution and independent publication
+
+ADR-073 imports retain library, type and version. For native_package, library is the exact package name and version records the exact selected provider VersionHash. IMPORTS.version is excluded from the importing package VersionHash for every import type, but included in the immutable Snapshot ID and recorded in the exact build/verification receipts. Distinct snapshots of the same (package, VersionHash) may differ in selected dependency versions; the catalog must preserve these snapshots and resolve the intended one deterministically rather than overwrite an earlier snapshot or report a VersionHash collision solely due to different excluded fields. The precise snapshot selection policy remains an implementation design item. A compatible change of IMPORTS.version alone does not change the importing VersionHash, but creates a new snapshot. Automatically verify affected interface/signature/contract compatibility and proof applicability on every selected version change; reject incompatible or unproved changes. The exact resolution policy remains a separate toolchain design item; no silent latest fallback. Historical labels and pins are preserved for historical replay or explicitly migrated resolution metadata. Build target selection and verification receipts remain separate. Snapshot identity may change with verification history or other nonsemantic state without changing the binding version. Identical re-publication is idempotent after checking canonical selected content. Same digest with distinct canonical content is a hard collision/integrity error. Independent different selections coexist without version-label conflict; content hashes do not impose chronological ordering or automatically merge divergent code.
+
+## Migration and validation
+
+- Define a new profile and exact canonical test vectors; update VERSIONS, binding foreign keys, import validation, MCP publish APIs, catalog, bootstrap, RFC and ADR index.
+- Compute versions from selected content, regenerate version foreign keys and import declarations, migrate selected dependency pins into IMPORTS.version, preserve historical snapshots and emit mappings from (package, old version, old snapshot) to new identities. Do not silently reinterpret old dependency labels.
+- Verify identical independent publications and reordered input rows produce the same hash; different function bodies, public contracts, target bindings, structure selections, import declarations or exports produce different hashes.
+- Verify changes to selected constants, structures, static initializers and userRequestTexts alter VersionHash; changes only to review records or runtime static values do not.
+- Verify compatible changes only to IMPORTS.version preserve importing VersionHash but change Snapshot ID and resolved build receipts; incompatible changes fail automatic validation. Verify distinct snapshots sharing a VersionHash are retained and exact replay remains possible.
+- Verify export-only additions, removals and declaration changes alter VersionHash without changing ImplHash; reordering exports does not alter VersionHash. Verify export projection excludes its own enclosing versionHash.
+- Verify unrelated historical objects and new proof attempts do not change the digest; verify selected semantic roots are covered.
+- Verify no self-reference, exact resolved dependency replay, atomic concurrent publication, collision rejection, legacy replay and cross-target build compatibility.
+
+Accepted architecture; implementation pending. Exact membership representation, full semantic-root inventory, migration codec and implementation tests remain pending.
