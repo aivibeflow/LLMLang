@@ -56,6 +56,14 @@ struct ContractRequests {
     user_request_texts: BTreeSet<String>,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+enum SemanticRoot {
+    EntryPoint { impl_hash: String },
+    StructureType { type_hash: String },
+    StructureLayout { layout_hash: String },
+}
+
 fn hashes(input: &[String]) -> Result<BTreeSet<&str>> {
     let mut result = BTreeSet::new();
     for hash in input {
@@ -118,6 +126,25 @@ fn contract_requests(input: &[Value]) -> Result<Vec<Value>> {
     rows(&canonical, &["contract_hash"], false)
 }
 
+fn semantic_roots(input: &[Value], implementations: &BTreeSet<&str>) -> Result<Vec<Value>> {
+    let rows = rows(input, &[], false)?;
+    let mut has_entry = false;
+    for row in &rows {
+        let root: SemanticRoot = serde_json::from_value(row.clone())?;
+        match root {
+            SemanticRoot::EntryPoint { impl_hash } => {
+                if has_entry || !implementations.contains(impl_hash.as_str()) {
+                    return Err(invalid("expected a single entry point selecting a local implementation"));
+                }
+                has_entry = true;
+            }
+            SemanticRoot::StructureType { type_hash } => crate::check_hash(&type_hash)?,
+            SemanticRoot::StructureLayout { layout_hash } => crate::check_hash(&layout_hash)?,
+        }
+    }
+    Ok(rows)
+}
+
 impl SelectedManifest {
     /// Membership and reference admission must be established by the graph
     /// resolver before publication. This projection does not perform that step.
@@ -126,6 +153,7 @@ impl SelectedManifest {
             return Err(invalid("missing semantic profile"));
         }
         validate_imports(&self.imports, true)?;
+        let implementations = hashes(&self.implementations)?;
         let imports = self.imports.iter().map(|row| json!({"library":row.library,"type":row.kind})).collect::<Vec<_>>();
         let bindings = versioned_rows(&self.bindings, &["interface_hash", "arch", "os"], |row: &FunctionBinding| {
             crate::check_hash(&row.interface_hash)?;
@@ -150,7 +178,7 @@ impl SelectedManifest {
         })?;
         Ok(json!({
             "profile": self.profile,
-            "implementations": hashes(&self.implementations)?,
+            "implementations": implementations,
             "interfaces": hashes(&self.interfaces)?,
             "bindings": bindings,
             "structure_bindings": structure_bindings,
@@ -160,7 +188,7 @@ impl SelectedManifest {
             "structures": hashes(&self.structures)?,
             "static_variables": hashes(&self.static_variables)?,
             "contract_requests": contract_requests(&self.contract_requests)?,
-            "roots": rows(&self.roots, &[], false)?,
+            "roots": semantic_roots(&self.roots, &implementations)?,
         }))
     }
 
@@ -289,6 +317,29 @@ mod tests {
         m.structure_bindings[1]["target_abi_profile"]["version"] = json!(2);
         assert_ne!(selected, m.version_hash().unwrap());
         m.structure_bindings[1]["target_abi_profile"]["version"] = json!(0);
+        assert!(m.version_hash().is_err());
+    }
+
+    #[test]
+    fn roots_require_explicit_roles_and_a_selected_entry() {
+        let mut m = manifest();
+        let initial = m.version_hash().unwrap();
+        let entry = json!({"kind": "entry_point", "impl_hash": "ab".repeat(32)});
+        let layout = json!({"kind": "structure_layout", "layout_hash": "ef".repeat(32)});
+        m.roots = vec![entry.clone(), layout.clone()];
+        let selected = m.version_hash().unwrap();
+        assert_ne!(selected, initial);
+        m.roots = vec![layout, entry.clone(), entry];
+        assert_eq!(selected, m.version_hash().unwrap());
+
+        m.roots[0]["kind"] = json!("unknown_role");
+        assert!(m.version_hash().is_err());
+        m.roots.remove(0);
+        m.implementations.push("ef".repeat(32));
+        m.roots[1]["impl_hash"] = json!("ef".repeat(32));
+        assert!(m.version_hash().is_err());
+        m.roots.remove(0);
+        m.roots[0]["impl_hash"] = json!("12".repeat(32));
         assert!(m.version_hash().is_err());
     }
 }
