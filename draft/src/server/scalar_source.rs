@@ -70,11 +70,12 @@ pub(super) fn project_canonical_source(
     language_version: &str,
 ) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
     project_canonical_source_with_references(signature, source, language_version, &[],
-        &BTreeMap::new(), &BTreeMap::new())
+        &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new())
 }
 
-/// Experimental source adapter. The caller must supply authorized requirements,
-/// not the selected provider's current interface or implementation identity.
+/// Experimental source adapter. The caller must supply authorized requirements
+/// and authorized exact record revisions, not the selected provider's current
+/// interface, implementation identity or layout spelling.
 #[allow(dead_code)]
 pub(super) fn project_canonical_source_with_references(
     signature: llmlang_spg::FunctionSignature,
@@ -83,6 +84,7 @@ pub(super) fn project_canonical_source_with_references(
     imports: &[llmlang_spg::unified_imports::Import],
     calls: &llmlang_spg::canonical_ast::ScalarCallCatalog,
     packages: &llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+    layouts: &llmlang_spg::canonical_ast::ScalarLayoutQueryCatalog,
 ) -> Result<llmlang_spg::canonical_ast::ScalarBody> {
     use llmlang_spg::canonical_ast::{project_scalar_ir_with_references, ScalarCallableForm, ScalarType};
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
@@ -110,8 +112,40 @@ pub(super) fn project_canonical_source_with_references(
             Ok((name.to_owned(), scalar_type(&param[1])?))
         }).collect::<Result<Vec<_>>>()?;
     let result = scalar_type(&signature.typed["result"])?;
-    project_scalar_ir_with_references(&params, result, &ir, calls, packages)
+    project_scalar_ir_with_references(&params, result, &ir, calls, packages, layouts)
         .and_then(|body| body.with_callable_form(form)).map_err(validation)
+}
+
+/// The authorized exact layout-query resolver for a candidate package: every
+/// `size_of` query in the lowered scalar IR must resolve against the
+/// candidate's own structure rows exactly like the historical
+/// `size_type_hash` resolution, with record-revision admission confirmed
+/// through the callback. Missing rows, non-C records and unadmitted
+/// revisions fail closed at authoring.
+pub(super) fn exact_layout_query_catalog(
+    package: &Package,
+    ir: &Value,
+    admitted_record: impl FnMut(&llmlang_spg::canonical_ast::ExactLayoutQuery) -> llmlang_spg::Result<()>,
+) -> Result<llmlang_spg::canonical_ast::ScalarLayoutQueryCatalog> {
+    fn records(value: &Value, pins: &mut BTreeSet<String>) {
+        match value {
+            Value::Array(items) => items.iter().for_each(|item| records(item, pins)),
+            Value::Object(fields) => {
+                if let Some(record) = fields.get("exact_layout_size").and_then(Value::as_str) {
+                    pins.insert(record.to_owned());
+                }
+                fields.values().for_each(|value| records(value, pins));
+            }
+            _ => {}
+        }
+    }
+    let mut pins = BTreeSet::new();
+    records(ir, &mut pins);
+    llmlang_spg::canonical_ast::build_exact_layout_query_catalog(
+        &package.tables["structures"],
+        &pins.into_iter().collect::<Vec<_>>(),
+        admitted_record,
+    ).map_err(validation)
 }
 
 // A checked-arithmetic Option is projected to the existing success and
@@ -1350,7 +1384,7 @@ mod canonical_ast_tests {
         }];
         let project = |source: &str, version: &str| project_canonical_source_with_references(
             llmlang_spg::FunctionSignature { typed: json!({"parameters":[{"name":"a","type":"I64"}],"result":"I64"}) },
-            source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, &imports(version), &BTreeMap::new(), &packages);
+            source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, &imports(version), &BTreeMap::new(), &packages, &BTreeMap::new());
         let source = "{ let b = org::pkg::io::read(a); return org::pkg::io::read(b); }";
         let a = project(source, &"01".repeat(32)).unwrap();
         let b = project(source, &"02".repeat(32)).unwrap();
@@ -1363,6 +1397,66 @@ mod canonical_ast_tests {
         assert!(project("{ return alias::io::read(a); }", &"01".repeat(32)).is_err());
         assert!(project("{ return org::pkg::io::read(true); }", &"01".repeat(32)).is_err());
         assert!(lower(source, llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).is_err());
+    }
+
+    #[test]
+    fn canonical_source_size_of_keeps_exact_revision_and_defers_numeric_size() {
+        use llmlang_spg::canonical_ast::{ExactLayoutQuery, Expression, LayoutQueryKind};
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let wide = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Wide", "parents": [], "copy_policy": "forbidden",
+            "fields": [{"name": "value", "type": "I64"}],
+        })).unwrap()).unwrap();
+        let split = package.stage_structure(&serde_json::from_value(json!({
+            "name": "records.Split", "parents": [], "copy_policy": "forbidden",
+            "fields": [{"name": "low", "type": "I32"}, {"name": "high", "type": "I32"}],
+        })).unwrap()).unwrap();
+        let wide_hash = package.tables["structures"][&wide]["type_hash"].as_str().unwrap().to_owned();
+        let split_hash = package.tables["structures"][&split]["type_hash"].as_str().unwrap().to_owned();
+        // Both revisions carry the same numeric size under distinct identities.
+        let graph = llmlang_spg::Graph::from_package(&package).unwrap();
+        assert_eq!(graph.c_structure_layout(&wide_hash).unwrap().size, 8);
+        assert_eq!(graph.c_structure_layout(&split_hash).unwrap().size, 8);
+        let signature = || llmlang_spg::FunctionSignature { typed: json!({"parameters": [], "result": "U64"}) };
+        let source = |pin: &str| format!("{{ return size_of::<Record_{pin}>(); }}");
+        let catalog = |pin: &str, admit: bool| {
+            let ir = lower(&source(pin), llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION).unwrap();
+            exact_layout_query_catalog(&package, &ir, |_query| if admit { Ok(()) }
+                else { Err(llmlang_spg::Error::Invalid("unadmitted record revision".into())) })
+                .map(|catalog| (ir, catalog.get(pin).cloned().unwrap()))
+                .map(|(ir, query)| (ir, BTreeMap::from([(pin.to_owned(), query)])))
+        };
+        let (wide_ir, wide_layouts) = catalog(&wide, true).unwrap();
+        let project = |pin: &str, layouts: &BTreeMap<String, ExactLayoutQuery>| {
+            project_canonical_source_with_references(signature(), &source(pin),
+                llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                &[], &BTreeMap::new(), &BTreeMap::new(), layouts)
+        };
+        let body = project(&wide, &wide_layouts).unwrap();
+        let llmlang_spg::canonical_ast::Statement::Return {
+            value: Expression::LayoutQuery { reference },
+        } = &body.statements[0] else {
+            panic!("expected an exact layout query");
+        };
+        assert_eq!(reference, &ExactLayoutQuery {
+            kind: LayoutQueryKind::Size, type_hash: wide_hash.clone(),
+        });
+        // Equal numeric size, distinct record revisions: distinct BodyHash.
+        let (_, split_layouts) = catalog(&split, true).unwrap();
+        let split_body = project(&split, &split_layouts).unwrap();
+        assert_ne!(body.body_hash().unwrap(), split_body.body_hash().unwrap());
+        // Unresolvable record revisions fail closed at authoring.
+        assert!(catalog("ab".repeat(32).as_str(), true).is_err());
+        assert!(catalog(&wide, false).is_err());
+        assert!(project_canonical_source_with_references(signature(), &source(&wide),
+            llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            &[], &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new()).is_err());
+        // The lowered IR carries only the authored pin, never the type hash.
+        assert_eq!(wide_ir, json!([["return", {"exact_layout_size": wide}]]));
     }
 
     #[test]
@@ -1562,7 +1656,7 @@ mod canonical_ast_tests {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
-                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } => panic!("expression outside branch fixture"),
+                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. } => panic!("expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
                 Expression::CheckedArithmetic { operator, left, right } => {
                     let left = expression(left, bindings).as_i64().unwrap();
