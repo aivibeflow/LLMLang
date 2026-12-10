@@ -51,9 +51,9 @@ the explicit error statement for the `builtin` package. The server retains
 source text in `canonical_body` and uses its typed lowering for validation,
 verification, and dependency analysis. [MCP example](server.md#verify-a-scalar-workspace)
 
-### Checked callback types (proposed)
+### Checked callback types (accepted, not implemented)
 
-The proposed type spelling `Callable<(value: I32) -> I32, "required_contract_hash">` uses the same quoted contract reference as an exact direct call; the placeholder stands for the 64 lowercase hexadecimal digits of an existing function contract. Binding checks the supplied callback against the shape and required contract. Calling `cb(x)` then uses that contract from the type, with no second digest argument. This source form is not supported by the current parser and does not change the existing builtin `Callable<T,U>` spelling. See [the callback syntax proposal](../adr/077-checked-callback-contract-syntax.md).
+The type spelling `Callable<(value: I32) -> I32, "required_contract_hash">` uses the same quoted contract reference as an exact direct call; the placeholder stands for the 64 lowercase hexadecimal digits of an existing function contract. Binding checks the supplied callback against the shape and required contract. Calling `cb(x)` then uses that contract from the type, with no second digest argument. This source form is not supported by the current parser and does not change the existing builtin `Callable<T,U>` spelling. See [the checked callback syntax decision](../adr/077-checked-callback-contract-syntax.md).
 
 ### Total scalar functions
 

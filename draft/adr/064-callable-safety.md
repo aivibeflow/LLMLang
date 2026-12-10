@@ -100,7 +100,7 @@ Binding a concrete function or captured receiver to this type requires compatibi
 
 Derive individual caller proofs from the canonical body and call context, including the exact caller, callable signature and required contract, applicable rule, actual call site and operands, language semantics, and premises used. A result for one call site is not evidence for a different use of the same contract. For a call through an interface, use the public contract and check the selected provider separately. Include a target or provider in caller evidence only when the caller proof itself consumes a premise tied to it. Exact direct calls retain their implementation pins. Reuse caller-body and call-compatibility evidence without duplicating declarations per call. This does not change the verification-run wire format.
 
-The canonical operand and proof obligations above do not prescribe a human-authored type spelling. The separate proposal would attach the required-contract digest at the type position and elaborate to this unchanged operand. See [the proposed callback source syntax](077-checked-callback-contract-syntax.md).
+In an adopting edition, the source form `Callable<Signature, "required_contract_hash">` puts an explicit arrow signature and a quoted exact function contract digest at the type position. It elaborates to the unchanged operand above. At an indirect call `cb(args...)`, use the type's required contract without a separate digest operand. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
 
 ### Example
 

@@ -69,7 +69,7 @@ The caller supplies an iterator value or mutable place and the call
 borrows that receiver exclusively. Traversing the iterator advances that
 same receiver.
 
-The proposed checked-callable spelling with an explicit arrow signature and a quoted contract digest is distinct from the existing two-type-argument `Callable<T,U>` and `CallableMut<T,U>` families. The proposal does not add contract evidence to an ordinary legacy builtin callable. See [the proposed callback source syntax](077-checked-callback-contract-syntax.md).
+The checked-callable spelling with an explicit arrow signature and a quoted contract digest is distinct from the existing two-type-argument `Callable<T,U>` and `CallableMut<T,U>` families. This spelling does not add contract evidence to an ordinary legacy builtin callable. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
 
 ### Resolution and compilation
 

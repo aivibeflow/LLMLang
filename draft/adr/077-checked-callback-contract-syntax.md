@@ -1,6 +1,6 @@
 # ADR-077 — Pin the required contract in a callback type
 
-- **Status** — Proposed
+- **Status** — Accepted on 2026-12-10
 - **Date** — 2026-12-10
 - **Scope** — Source spelling and elaboration of checked LLMLang callable types
 - **Related** — [Exact direct calls](020-immutable-objects-and-implhash-calls.md), [caller evidence](029-caller-scoped-verification-obligations.md), [builtin callable families](045-generic-builtin-interfaces.md), [checked callables](064-callable-safety.md), [foreign calling conventions](073-unified-imports-and-foreign-calling-conventions.md), [target features](076-target-profile-capability-bitset.md)
@@ -14,7 +14,7 @@ parameter declaration, before the implementation is chosen. The accepted
 checked-callable model stores the signature and required contract as exact
 references, but does not choose a readable source spelling.
 
-## Proposed decision
+## Decision
 
 Use `Callable<Signature, "required_contract_hash">` at a type position.
 `Signature` is an explicit parenthesized function parameter list followed
@@ -87,7 +87,7 @@ own contract remains separately attached.
 Any commitments about when or how often the enclosing function invokes,
 stores or forwards the callback belong to the enclosing function's
 contract. The type does not grant permission to retain a borrow, escape
-a scope, or migrate a capture to another thread. This proposal does not
+a scope, or migrate a capture to another thread. This decision does not
 define a new capture model, foreign callback conversion, or ABI. C
 function-pointer shape and calling convention remain separately checked.
 
@@ -121,5 +121,6 @@ Before claiming support, gate this grammar on edition adoption and verify:
   Check indirect feature closure, including a forbidden transitive feature
   and an unresolved indirect target set.
 
-The source form is proposed. Legacy callable and native callback
+The decision specifies the source form for an adopting edition. The current
+compiler does not implement this form. Legacy callable and native callback
 implementations are not conformance evidence for it.

@@ -20,7 +20,7 @@ A public interface gives callers a stable qualified name. A resolved binding mus
 5. **Make rebinding explicit.** A call pinned to one implementation keeps that binding when another version is published. Selecting a different implementation requires a new binding and verification against the caller's requirements. If the pin is part of the caller's canonical body, changing it creates a new caller identity and propagates through hash-relevant references. If the pin is in a separate binding, publish a new binding revision and revalidate dependent evidence. Preserve the previous snapshot and its bindings.
 6. **Validate exact references.** The Toolchain must reject an unresolved or mismatched pin and verify callable compatibility and applicable behavioral obligations. Evidence may be reused when its subject and assumptions still apply to the exact binding. A missing object must not trigger substitution by name or by similarity.
 
-The exact direct call still carries the implementation and required-contract hashes at the call site. A checked indirect call instead gets its required contract from the callable type; it does not weaken the direct-call pin or allow a per-call override. See [the proposed callback source syntax](077-checked-callback-contract-syntax.md).
+The exact direct call still carries the implementation and required-contract hashes at the call site. A checked indirect call instead gets its required contract from the callable type; it does not weaken the direct-call pin or allow a per-call override. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
 
 ## Boundaries and consequences
 
