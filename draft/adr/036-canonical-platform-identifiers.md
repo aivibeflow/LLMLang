@@ -4,7 +4,7 @@
 - **Accepted** — 2026-11-27
 - **Date** — 2026-11-27
 - **Scope** — Binding keys, canonical build targets, and selection priority
-- **Related decisions** — [ADR-035](035-platform-specific-bindings.md)
+- **Related decisions** — [ADR-035](035-platform-specific-bindings.md) · [ADR-076](076-target-profile-capability-bitset.md) (source emission and additional target identifiers)
 
 ## Context
 
@@ -38,9 +38,7 @@ profile defines the physical encoding.
 
 ### Allowed build targets
 
-Every build target specifies a nonempty pair from this list. A binding with
-both columns set must use a listed pair. A binding with one column set must
-use a value from the corresponding column of the list.
+For native and WebAssembly execution targets the build request supplies a registered pair with nonempty `arch` and `os`. For `js-lang`, `c-lang` and `rust-lang` source emission the only registered request has `arch = ""` and the selected nonempty `os`; empty architecture means not applicable in this request, not a wildcard. An empty request `os` is never valid. Source-emission rows must use empty `arch`. Other rows with both selectors specified must use a registered pair; a partial native row uses a registered value for its specified column. Wildcards remain a row property.
 
 | `arch` | `os` |
 | --- | --- |
@@ -58,12 +56,29 @@ use a value from the corresponding column of the list.
 | `aarch64` | `ios` |
 | `aarch64` | `ios-simulator` |
 | `x86_64` | `ios-simulator` |
+| `thumbv7m` | `bare-metal` |
+| `thumbv7em` | `bare-metal` |
+| `xtensa-lx6` | `bare-metal` |
+| `riscv32` | `bare-metal` |
+| `wasm32` | `bare-metal` |
+| `wasm32` | `browser` |
+| `wasm32` | `wasi` |
+| `""` | `js-lang` |
+| `""` | `c-lang` |
+| `""` | `rust-lang` |
+| `i686` | `bare-metal` |
+| `x86_64` | `bare-metal` |
+| `aarch64` | `bare-metal` |
 
 The `os` value `ios` identifies an iPhone device target. The
 `ios-simulator` value identifies the simulator's execution environment, which
 has its own compiler target and SDK.
 
 ### Binding selection
+
+For source emission, nonempty architecture scopes and different nonempty OS scopes are ineligible. A row `("", source_os)` wins over `("", "")`. An invalid selected row fails at its own priority. The final execution target and ABI are pinned separately; any native providers are checked against that exact target, not selected by treating empty source architecture as a wildcard. `bootstrap` is a composite profile, not a binding pair.
+
+The following native selection rules are unchanged.
 
 For the pinned version and interface revision, a binding is eligible when
 each of its target columns is empty or equals the corresponding build target
@@ -98,7 +113,7 @@ author choose the implementation by supplying an exact row.
 
 ## Implementation validation
 
-- Accept all listed target pairs and reject pairs absent from the list.
+- Accept listed pairs with the required architecture presence and reject all others. Exercise source-only priority, rejection of nonempty source architecture, rejection of an empty native/WebAssembly architecture, and independent execution-target pinning.
 - Verify that an exact row wins over both partial rows and the universal row.
 - Verify that either partial row wins over the universal row when it is the
   only matching partial row. Report ambiguity when both partial rows match

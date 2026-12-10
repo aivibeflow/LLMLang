@@ -1,6 +1,7 @@
 # ADR-076 — Textual target capabilities and feature-restricted contracts
 
-- **Status** — Proposed
+- **Status** — Accepted
+- **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
 - **Scope** — Named target capabilities, automatically derived function metadata, compile-time feature allowlists and freestanding target profiles
 - **Related decisions** — [ADR-026](026-structure-contracts-and-invariant-verification.md), [ADR-029](029-caller-scoped-verification-obligations.md), [ADR-036](036-canonical-platform-identifiers.md), [ADR-037](037-scalar-contract-language.md), [ADR-038](038-composite-language-version.md), [ADR-043](043-versioned-binary-floating-point-formats.md), [ADR-046](046-generic-user-functions.md), [ADR-047](047-x87-extended-floating-point.md), [ADR-049](049-simd-through-builtin.md), [ADR-050](050-function-target-scopes.md), [ADR-052](052-ownership-and-memory-model.md), [ADR-053](053-threads-coroutines-and-local-storage.md), [ADR-054](054-structure-operations-and-object-behavior.md), [ADR-060](060-stdlib-io-sync-files.md), [ADR-063](063-structure-cleanup.md), [ADR-066](066-closed-enums.md), [ADR-067](067-utf8-constant-values.md), [ADR-068](068-network-byte-order-in-structure-layouts.md), [ADR-072](072-stdlib-aio-async-files.md) (proposed), [ADR-073](073-unified-imports-and-foreign-calling-conventions.md), [ADR-075](075-content-addressed-binding-versions.md)
@@ -10,7 +11,7 @@
 
 An agent targeting a kernel, board or WebAssembly host needs to know which source constructs are available and which interfaces from the selected package versions can run there. Architecture and OS names do not describe the runtime, hardware or host grants. A linear feature level cannot represent independent capabilities. Function authors should not need to maintain capability annotations, and the kernel project must be able to enforce its subset across dependencies, not just in its entry point's source.
 
-## Proposed decision
+## Decision
 
 ### Textual feature registry
 
@@ -26,7 +27,7 @@ A conforming software implementation may advertise the same flag as a native imp
 
 ### Capability classification
 
-**Proposed unflagged core.** Require the same typed meaning on every admitted runtime: Boolean and unit values; edition-defined scalar integers through 32 bits and their declared arithmetic/error rules; local values and bindings; ordinary control flow and direct typed calls; target-independent aggregates (ordinary records and fixed-size arrays without native layout commitments); static name/type checking, ownership and borrow rules; and standard contract attachment and verification policy. Statically specialized generics do not by themselves require a runtime feature: count the actual types and operations of the specialization. A core guarantee concerns the selected source semantics, not whether a particular optimization or proof backend is available. These are proposed core requirements, not evidence that every target already implements them. Closed nominal enums, payload checks and exhaustive matching are part of the unflagged core. `ReadBlock<T,N>` and `WriteBlock<T,N>` are unflagged fixed-extent borrows of initialized elements. Preserve read-only or exclusive access, element order and bounds. A scalar implementation is valid and does not require SIMD; a backend that cannot enforce the borrow semantics cannot claim core conformance. Explicit field byte order is an unflagged typed-layout rule: a backend may implement it with byte operations. Validate any exact C ABI or MMIO access separately. The source memory model, including its race and publication rules, is not a switch. Check whether a target supplies any required shared storage through the selected execution/provider binding; flag only the specific atomic language operations the program uses.
+**Unflagged core.** Require the same typed meaning on every admitted runtime: Boolean and unit values; edition-defined scalar integers through 32 bits and their declared arithmetic/error rules; local values and bindings; ordinary control flow and direct typed calls; target-independent aggregates (ordinary records and fixed-size arrays without native layout commitments); static name/type checking, ownership and borrow rules; and standard contract attachment and verification policy. Statically specialized generics do not by themselves require a runtime feature: count the actual types and operations of the specialization. A core guarantee concerns the selected source semantics, not whether a particular optimization or proof backend is available. These are core admission requirements, not evidence that every target already implements them. Closed nominal enums, payload checks and exhaustive matching are part of the unflagged core. `ReadBlock<T,N>` and `WriteBlock<T,N>` are unflagged fixed-extent borrows of initialized elements. Preserve read-only or exclusive access, element order and bounds. A scalar implementation is valid and does not require SIMD; a backend that cannot enforce the borrow semantics cannot claim core conformance. Explicit field byte order is an unflagged typed-layout rule: a backend may implement it with byte operations. Validate any exact C ABI or MMIO access separately. The source memory model, including its race and publication rules, is not a switch. Check whether a target supplies any required shared storage through the selected execution/provider binding; flag only the specific atomic language operations the program uses.
 
 **Optional language semantics.** These names describe what the compiler must preserve even if the implementation is entirely in software. A family that varies independently by type, operation or width uses exact registered names rather than a blanket family flag.
 
@@ -101,7 +102,7 @@ Exact instruction forms, atomic memory orders, lock-free guarantees, interrupt c
 
 On every function insertion or replacement, the Toolchain type-checks the canonical body under the package edition and derives its **direct** features immediately, in the same authoring transaction. Walk typed signatures, types and operations and classify intrinsics and foreign calls against the edition's complete capability mapping and exact reviewed provider metadata. For a conditional body, the direct summary includes features from any arm not ruled out in that analysis context. Summaries do not depend on author-supplied feature lists. Recompute affected direct summaries if the canonical implementation, applicable edition, rules, or declarations change; recompute resolved summaries when binding, specialization, target, toolchain, startup or reachable dependencies change. An authorized authoring draft may retain an incomplete analysis with diagnostics; an incomplete summary is never a compatibility claim and cannot satisfy an applicable `only_features` check.
 
-The proposed persistent SPG projection `FUNCTION_FEATURES` is Toolchain-written, reconstructible, and separate from authoritative function semantics. Its full logical row is below. Do not add a duplicate authoritative feature field to `FUNCTIONS`: direct use depends on the analysis context, and transitive use depends on target, bindings and dependencies. A query may join the projection and return read-only feature metadata beside the function.
+The persistent logical SPG projection `FUNCTION_FEATURES` is Toolchain-written, reconstructible, and separate from authoritative function semantics. Its full logical row is below. Do not add a duplicate authoritative feature field to `FUNCTIONS`: direct use depends on the analysis context, and transitive use depends on target, bindings and dependencies. A query may join the projection and return read-only feature metadata beside the function.
 
 | Column | Type | Constraints |
 | --- | --- | --- |
@@ -111,7 +112,7 @@ The proposed persistent SPG projection `FUNCTION_FEATURES` is Toolchain-written,
 | `direct_features` | array of ASCII strings or null | Required field; canonical textual set when complete, including an explicit empty array; null when incomplete |
 | `diagnostics` | array of UTF-8 strings | Required; nonempty when incomplete; deterministic ordering by source location and diagnostic code before rendering |
 
-The primary key is `(impl_hash, analysis_context_digest)`. Store feature names as text in every codec; reject stale rows or rederive them from authoritative inputs. The canonical direct summary is derived and is not an input to ImplHash, VersionHash or ContractHash. The author-written `only_features` clause itself is contract semantics and does participate in ContractHash. No physical SPG encoding is registered by this proposal.
+The primary key is `(impl_hash, analysis_context_digest)`. Store feature names as text in every codec; reject stale rows or rederive them from authoritative inputs. The canonical direct summary is derived and is not an input to ImplHash, VersionHash or ContractHash. The author-written `only_features` clause itself is contract semantics and does participate in ContractHash. Physical SPG encoding and edition/profile registration remain implementation work.
 
 The exact build profile pins `arch`, `os`, edition, toolchain, backend/ABI, board or execution environment, runtime, exact grants and the feature registry. Its `available_features` is a canonical textual set supported by checked admission evidence for that profile. A resolved closure receipt binds the root, selected interfaces and implementations, dependency versions/snapshots, exact imports, profile and toolchain digests, rule/registry revisions, and the final reachable features. Cache only that exact context. The catalog query returns eligible public interfaces after resolving the same profile and selected package versions, not just after inspecting a function's direct summary.
 
@@ -151,15 +152,15 @@ flowchart LR
 
 This example permits MMIO and interrupts through the selected bare-metal interfaces. It does not permit direct port I/O; a kernel that needs it must add `hw.port_io` and separately pass machine and access checks. The example kernel entry-point clause rejects a reachable stackful suspension even when it is hidden in a helper or generated cleanup. A freestanding profile separately rejects an unresolved file, clock, networking or allocator provider reached through a static initializer; a feature allowlist does not prove absence of those effects. A project that forbids heap allocation or filesystem access even when a provider exists must set an exact dependency or effect policy in addition to the allowlist. Neither check rejects a package merely because an unreachable export requires different capabilities. Checked success applies only to the exact reachable image and target. The machine still needs compatible startup, ABI, linker, interrupt/MMIO support and every other exact build requirement.
 
-### Candidate `arch/os` profiles
+### Registered `arch/os` targets and example profiles
 
-The current OS-column values are `linux`, `windows`, `macos`, `android`, `ios` and `ios-simulator`. This proposal adds `bare-metal`, `js-lang`, `c-lang` and `rust-lang`, and retains the proposed `browser` and `wasi` execution environments for WebAssembly. Values classify the binding environment; they need not name a physical operating system. Only pairs in the target matrix are candidates for registration.
+The OS-column values are `linux`, `windows`, `macos`, `android`, `ios`, `ios-simulator`, `bare-metal`, `browser`, `wasi`, `js-lang`, `c-lang` and `rust-lang`. `browser` and `wasi` identify WebAssembly environments. Values classify the binding environment; they need not name a physical operating system. Only pairs in the target matrix are registered by this design. Registration does not admit a specific implementation or execution profile.
 
-Keep the existing selector keys and explicit priority. `os = "bare-metal"` is a proposed nonempty value for freestanding targets, not a wildcard or implicit RTOS. A pair identifies a family, not a guarantee of any feature. An exact native machine must pin hardware or emulator, ISA/ABI, startup, memory map, interrupt provider and runtime. `thumbv7m` and `thumbv7em` refer to the STM32F103 and STM32F407 pilot families; `xtensa-lx6` refers to original ESP32 pilot work, and `riscv32` still needs an exact SoC and ISA. For `i686` and `x86_64`, port I/O is an exact requirement distinct from MMIO; for `aarch64`, exception level, interrupt controller and machine memory map are exact predicates. Propose separate `wasm32` environments `bare-metal`, `browser` and `wasi`: an import-free WebAssembly core module still needs an engine, but no host services. See [WebAssembly core modules](https://webassembly.github.io/spec/core/syntax/modules.html) and [WASI](https://github.com/WebAssembly/WASI).
+Keep the existing selector keys and explicit priority. `os = "bare-metal"` is a nonempty value for freestanding targets, not a wildcard or implicit RTOS. A pair identifies a family, not a guarantee of any feature. An exact native machine must pin hardware or emulator, ISA/ABI, startup, memory map, interrupt provider and runtime. `thumbv7m` and `thumbv7em` refer to the STM32F103 and STM32F407 pilot families; `xtensa-lx6` refers to original ESP32 pilot work, and `riscv32` still needs an exact SoC and ISA. For `i686` and `x86_64`, port I/O is an exact requirement distinct from MMIO; for `aarch64`, exception level, interrupt controller and machine memory map are exact predicates. Use separate `wasm32` environments `bare-metal`, `browser` and `wasi`: an import-free WebAssembly core module still needs an engine, but no host services. See [WebAssembly core modules](https://webassembly.github.io/spec/core/syntax/modules.html) and [WASI](https://github.com/WebAssembly/WASI).
 
 For source emission, use `arch = ""` and one of `os = "js-lang"`, `os = "c-lang"` or `os = "rust-lang"`. Here the empty `arch` in the **build request** means architecture is not applicable; it is not a request-side wildcard. Require it for every registered source-emission OS value and reject a nonempty `arch` on those targets, including invented architecture aliases. Native and WebAssembly execution targets still require a nonempty registered `arch/os` pair. An empty `os` is never valid in a build request.
 
-For source-emission selection, a function scope or binding with a nonempty `arch` is ineligible. A row with `arch = ""` and the selected source-emission `os` takes precedence over a fully portable row with both fields empty. A row with a different nonempty `os` is ineligible. Empty columns in native binding rows retain their existing wildcard semantics. This is a proposed targeted extension of the build-target validation in ADR-036; it does not change binding keys.
+For source-emission selection, a function scope or binding with a nonempty `arch` is ineligible. A row with `arch = ""` and the selected source-emission `os` takes precedence over a fully portable row with both fields empty. A row with a different nonempty `os` is ineligible. Empty columns in native binding rows retain their existing wildcard semantics. This is a targeted extension of the build-target validation in ADR-036; it does not change binding keys.
 
 For `("", "c-lang")`, the source output is not pinned to one processor architecture. It may be compiled for any architecture whose C implementation satisfies the selected emission profile. If that profile is C11, C11 conformance is necessary but may not be sufficient: for example, exact-width typedefs such as `uint32_t` are conditional in [C11 draft N1570 §7.20.1.1](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf), and the emitted source may additionally require a particular ABI or an explicitly admitted runtime provider. Treat these as explicit profile requirements, not assumptions implicit in `arch = ""`. A portability claim covers only the declared assumptions and evidence. This does not turn the empty input selector into a wildcard for native binding rows.
 
@@ -175,9 +176,9 @@ The [bootstrap plan](../../plan-bootstrap.md) uses the accepted Rust seed/refere
 
 Let `C` and `R` be the optional feature sets admitted by those exact emission profiles. The bootstrap project selects the smallest needed allowlist `B` such that `B ⊆ C ∩ R`. Apply its `only_features(...)` rule to the compiler entry points on **both** routes. Check each route's resolved closure against `B`, including initialization, cleanup and backend-introduced operations. Resolve and validate the separate layouts, integer/error rules, exact imports, host interface, runtime and linker inputs for each route. Reject a feature admitted on only one route when the shared compiler package needs it, and reject output that would change LLMLang semantics (for example signed overflow accidentally emitted as C undefined behavior).
 
-The set intersection is a necessary gate, not evidence that the whole compiler package fits it. Use the same typed SPG inputs and conformance cases to compare observable behavior across C11 and Rust. Compare deterministic emitted sources within the same route, not C text against Rust text. This proposal does not change the Rust seed decision, the C11 self-rebuild gate, or the later independent LLVM path. JavaScript is not part of this bootstrap intersection.
+The set intersection is a necessary gate, not evidence that the whole compiler package fits it. Use the same typed SPG inputs and conformance cases to compare observable behavior across C11 and Rust. Compare deterministic emitted sources within the same route, not C text against Rust text. This decision does not change the Rust seed decision, the C11 self-rebuild gate, or the later independent LLVM path. JavaScript is not part of this bootstrap intersection.
 
-These are proposed **example feature sets** for the listed profile slices, not complete support declarations. They omit optional numeric, atomic and other features until the corresponding exact profiles pass admission for them. Real profiles may be smaller; guarantee every name they advertise.
+These are **example feature sets** for the listed profile slices, not complete support declarations. They omit optional numeric, atomic and other features until the corresponding exact profiles pass admission for them. Real profiles may be smaller; guarantee every name they advertise.
 
 | Profile | Textual `available_features` |
 | --- | --- |
@@ -194,33 +195,33 @@ These are proposed **example feature sets** for the listed profile slices, not c
 
 | `arch` | `os` | Example profile | Status or condition |
 | --- | --- | --- | --- |
-| `x86_64` | `linux` | `core` | Existing pair; proposed profile |
-| `aarch64` | `linux` | `core` | Existing pair; proposed profile |
-| `i686` | `linux` | `core` | Existing pair; proposed profile |
-| `x86_64` | `windows` | `core` | Existing pair; proposed profile |
-| `aarch64` | `windows` | `core` | Existing pair; proposed profile |
-| `aarch64` | `macos` | `core` | Existing pair; proposed profile |
-| `x86_64` | `macos` | `core` | Existing pair; proposed profile |
-| `aarch64` | `android` | `core` | Existing pair; proposed profile |
-| `armv7` | `android` | `core` | Existing pair; proposed profile |
-| `x86_64` | `android` | `core` | Existing pair; proposed profile |
-| `i686` | `android` | `core` | Existing pair; proposed profile |
-| `aarch64` | `ios` | `core` | Existing pair; proposed profile |
-| `aarch64` | `ios-simulator` | `core` | Existing pair; proposed profile |
-| `x86_64` | `ios-simulator` | `core` | Existing pair; proposed profile |
-| `thumbv7m` | `bare-metal` | `mcu` | Proposed pair; board required |
-| `thumbv7em` | `bare-metal` | `mcu` | Proposed pair; board required |
-| `xtensa-lx6` | `bare-metal` | `mcu` | Proposed pair; board required |
-| `riscv32` | `bare-metal` | `mcu` | Proposed pair; board required |
-| `wasm32` | `bare-metal` | `core` | Proposed pair; import-free module |
-| `wasm32` | `browser` | `core` | Proposed pair; explicit browser host |
-| `wasm32` | `wasi` | `core` | Proposed pair; WASI Preview 1 with specified grants |
-| `""` | `js-lang` | `js_core` | Proposed pair; direct JS output with separately admitted host profiles |
-| `""` | `c-lang` | `c_source_core` | Proposed pair; pin language standard, C toolchain and eventual execution target; C11 for the bootstrap candidate |
-| `""` | `rust-lang` | `rust_source_core` | Proposed pair; pin Rust edition, toolchain and eventual execution target |
-| `i686` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
-| `x86_64` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
-| `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
+| `x86_64` | `linux` | `core` | Registered pair; example profile only |
+| `aarch64` | `linux` | `core` | Registered pair; example profile only |
+| `i686` | `linux` | `core` | Registered pair; example profile only |
+| `x86_64` | `windows` | `core` | Registered pair; example profile only |
+| `aarch64` | `windows` | `core` | Registered pair; example profile only |
+| `aarch64` | `macos` | `core` | Registered pair; example profile only |
+| `x86_64` | `macos` | `core` | Registered pair; example profile only |
+| `aarch64` | `android` | `core` | Registered pair; example profile only |
+| `armv7` | `android` | `core` | Registered pair; example profile only |
+| `x86_64` | `android` | `core` | Registered pair; example profile only |
+| `i686` | `android` | `core` | Registered pair; example profile only |
+| `aarch64` | `ios` | `core` | Registered pair; example profile only |
+| `aarch64` | `ios-simulator` | `core` | Registered pair; example profile only |
+| `x86_64` | `ios-simulator` | `core` | Registered pair; example profile only |
+| `thumbv7m` | `bare-metal` | `mcu` | Registered pair; board required |
+| `thumbv7em` | `bare-metal` | `mcu` | Registered pair; board required |
+| `xtensa-lx6` | `bare-metal` | `mcu` | Registered pair; board required |
+| `riscv32` | `bare-metal` | `mcu` | Registered pair; board required |
+| `wasm32` | `bare-metal` | `core` | Registered pair; import-free module |
+| `wasm32` | `browser` | `core` | Registered pair; explicit browser host |
+| `wasm32` | `wasi` | `core` | Registered pair; WASI Preview 1 with specified grants |
+| `""` | `js-lang` | `js_core` | Registered pair; direct JS output with separately admitted host profiles |
+| `""` | `c-lang` | `c_source_core` | Registered pair; pin language standard, C toolchain and eventual execution target; C11 for the bootstrap candidate |
+| `""` | `rust-lang` | `rust_source_core` | Registered pair; pin Rust edition, toolchain and eventual execution target |
+| `i686` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Registered native pair; exact machine profile required |
+| `x86_64` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Registered native pair; exact machine profile required |
+| `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Registered native pair; exact machine profile required |
 
 - `bare_compute` admits indirect calls and recursion only after validating the exact ABI and required stack properties; `bare_board` has the same language feature set plus `hw.mmio` and `hw.interrupts` once it supplies the exact providers. For x86, `bare_board_port_io` adds `hw.port_io` only when explicitly admitted. They do not implicitly supply any hosted providers. A freestanding profile must link its actual startup/runtime and reject any reachable hosted dependency it does not explicitly supply.
 - `core` can have identical feature names on Linux, a mobile target and WebAssembly without making their libraries interchangeable. `core_tasks` is an optional expansion for runtimes that validate both forms of suspension; a stackless-only profile adds only `lang.task_stackless`. Local storage, clocks and other runtime contracts are checked separately.
@@ -230,7 +231,7 @@ These are proposed **example feature sets** for the listed profile slices, not c
 
 A numeric bitmap makes ordering and encoding part of the format without helping authors read contracts or introducing capabilities safely. A ladder hides incomparable targets. Checking only the entry point's syntax misses dependencies and generated effects. Inferring direct textual features once, then validating the exact closure, supports quick discovery without weakening build checks. The cost is a versioned classifier and auditable lowering and provider summaries.
 
-## Validation before acceptance
+## Implementation and validation gates
 
 - Enumerate the edition's complete typed capability surface and classify every entry as universal core or registered optional. Reject a missing mapping, a profile missing an advertised guarantee, and attempts to admit an incompatible profile as universal. Compare conforming native and software implementations of an optional format: they must require and advertise the same semantic flag. Test that optimization does not remove a source-semantic flag from `only_features` verification.
 - Verify deterministic textual round-trips, index queries, empty/unknown distinction, rejection of duplicate or unknown names, and no numeric feature serialization.
@@ -241,4 +242,4 @@ A numeric bitmap makes ordering and encoding part of the format without helping 
 - Verify that an architecture-independent C11 output can be checked against separate native compilation profiles. Reject a nominally conforming C11 implementation that lacks a required typedef or provider unless the emitter supplies an admitted equivalent. Reject use of a feature available only to one emitter in the shared C/Rust bootstrap. Accept a common feature only with passing evidence on both routes. Exercise overflow, evaluation order, ownership, cleanup and equivalent observable outcomes on the same typed closure.
 - Reject `target_profile = bootstrap` if either member is absent, unadmitted or fails the same input. Confirm that the composite receipt preserves both selected member identities and results.
 - Compare two profiles with the same language feature set but different hardware bindings, file grants or allocators; their provider checks must differ. Reject raw port I/O in ordinary Linux userspace and a profile with no port authorization. Verify that a mediated device call does not inherit raw port I/O and that adding `hw.port_io` to an allowlist alone cannot grant access. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
-- Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.
+- Validate a pinned machine before adopting its profile. Do not treat identifier registration or this accepted design as evidence that any new target boots.

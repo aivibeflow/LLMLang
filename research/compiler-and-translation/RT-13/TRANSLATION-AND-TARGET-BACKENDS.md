@@ -10,6 +10,8 @@
 
 [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts one compilation/verification pipeline with shared resolved typed SPG semantics. Target selection does not change contract interpretation. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) adopts Rust for Stage 0 and generated Rust for the first self-hosting chain; it does not select a production backend. Direct SPG consumption versus a separate normalized lowering IR, non-bootstrap target support, and a production Debug/Release/JIT split remain open. The alternative rankings below describe the research baseline, not a new selection.
 
+[ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) fixes textual target capabilities, source-emission selectors, exact closure checks and the shared C11/Rust bootstrap profile. Backend experiments still need per-profile evidence for the language features they advertise; this does not select a production IR or backend.
+
 See the [research decision crosswalk](../../research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md) for the source revision and remaining validation gates.
 
 ## 1. Goal

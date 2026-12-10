@@ -535,7 +535,7 @@ Vendor references: [STM32F1](https://www.st.com/en/microcontrollers-microprocess
 
 - [ ] [WIP human] Decide whether backends consume typed SPG directly or a normalized target-independent semantic IR. [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts shared resolved typed SPG semantics but leaves the internal layout of the lowering boundary open.
 
-Select the canonical IR and establish general preservation across lowering.
+Select the canonical IR and establish general preservation across lowering. [ADR-076](draft/adr/076-target-profile-capability-bitset.md) accepts textual feature sets, `only_features` over the exact reachable closure, and the composite C11/Rust bootstrap profile. Still implement the adopting rule and metadata encodings, target-aware analysis, profile admission, and backend conformance. Accepted selectors do not imply target support.
 
 <a name="required-bidirectional-translation-study-rt-30"></a>
 

@@ -13,6 +13,8 @@ The GPIO edge test distinguishes a retained raw latch, masked delivery and pendi
 **Tracking:** [Issue #440](https://github.com/aivibeflow/LLMLang/issues/440)  
 **Baseline:** `bd774c1af4496652169e8d939b6e3dd0b2e6eede`
 
+[ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md) registers bare-metal selectors and defines `only_features` checks for the exact executable closure. Its MMIO, interrupt and port I/O names classify direct exposure. Board, provider grants, startup and hardware assumptions require separate evidence; the pilot does not become a supported target by registration.
+
 ## 1. Objective and scope
 
 Investigate whether LLMLang can produce firmware that executes without a host OS, and whether functional, temporal, memory and hardware protocol guarantees can be checked compositionally. A freestanding executable may have explicit startup and support routines but must not silently depend on POSIX, libc, a scheduler, garbage collection or a heap. This is a shared foundation for [RT-38 kernels](../RT-38/README.md). A real-time profile is an orthogonal constraint, not a synonym for bare metal.

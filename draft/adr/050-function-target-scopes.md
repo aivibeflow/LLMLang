@@ -8,6 +8,8 @@
 
 ## Decision
 
+[ADR-076](076-target-profile-capability-bitset.md) extends target registration. A source-emission scope has `arch = ""` and `os` equal to `js-lang`, `c-lang` or `rust-lang`; reject a nonempty architecture on those OS scopes. No nonempty `arch` scope matches the source-emission request itself. Keep exact native ABI facts in the independently pinned execution profile. Applicable `only_features` restrictions are checked against the selected reachable implementation closure in addition to scope matching; neither check changes direct-call identity or priority.
+
 Add `arch` and `os` to `FUNCTIONS`. Each uses the same registered
 values and independent empty-string wildcard as `BINDINGS`. A scope
 must match at least one registered architecture and operating system

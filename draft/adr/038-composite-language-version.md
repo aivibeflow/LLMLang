@@ -18,6 +18,8 @@ coordinates stay stable as the language grows.
 
 ## Decision
 
+[ADR-076](076-target-profile-capability-bitset.md) separates target feature availability from the meaning of the edition. The language version and its component registry choose source semantics; an admitted target profile pins an additional feature registry and the optional capabilities it implements. `only_features` is edition-gated. Neither a profile name nor a feature set substitutes for the language version or component registry digest.
+
 ### Component registry
 
 The repository root contains [`language-components.toml`](../../language-components.toml).

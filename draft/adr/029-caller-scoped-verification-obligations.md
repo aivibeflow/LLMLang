@@ -43,6 +43,8 @@ target. Use concrete target facts in binding compatibility and provider
 checks when applicable. Those facts do not become caller assumptions
 through the binding. Read attempt outcomes by obligation hash. An obligation with no applicable result is unchecked for admission. A change to a consumed premise requires evidence applicable to the new obligation.
 
+[ADR-076](076-target-profile-capability-bitset.md) adds contextual compile-time feature admission for every applicable `only_features` rule. Bind this check to the exact governing contract/rule, executable subject, dependency/initialization/cleanup closure, target profile, Toolchain and feature registry. The check is separate from behavioral conformance and cannot be discharged by a solver outcome from another context or a trust-only summary. A strict build or publication must reject incomplete or incompatible feature evidence. The logical `FUNCTION_FEATURES` projection is derived metadata, not a new verification outcome or a change to the historical obligation rows below; physical storage and receipt registration remain implementation work.
+
 ## Complete logical schema
 
 The logical schema below covers all twelve tables. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
