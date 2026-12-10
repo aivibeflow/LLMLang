@@ -1160,6 +1160,13 @@ fn put(
                 &Value::Null,
                 canonical.keys(),
             )?;
+            // Fail-closed admission: a previously staged exact function
+            // contract must already carry its complete, identity-consistent
+            // rule membership. Authoring merges request and review metadata
+            // only; it never repairs or extends a corrupted staged contract.
+            if package.tables["contracts"].contains_key(&identity) {
+                check_exact_function_contract(package, &identity)?;
+            }
             let mut texts: BTreeSet<_> = user_request_texts.iter().cloned().collect();
             let mut reviews = Vec::new();
             if let Some(existing) = package.tables["contracts"].get(&identity) {
@@ -1189,6 +1196,10 @@ fn put(
                     content,
                 )?;
             }
+            // Admission re-checks the staged membership as a whole, so a stale
+            // row under this contract's key prefix fails the operation even
+            // when the operation itself wrote only consistent rows.
+            check_exact_function_contract(package, &identity)?;
             Ok(identity)
         }
         Operation::PutStateContract { kind, state_signature, rules, .. } => {
@@ -1985,7 +1996,11 @@ fn select_exact_structures(
 /// Check the exact function contract and its complete rule membership without
 /// depending on the publication profile. The package must be the authorized
 /// owning snapshot, not an arbitrary union of rule rows from providers.
-#[allow(dead_code)]
+///
+/// This is the production admission gate for exact function contracts: the
+/// `PutContract` authoring path runs it before merging staged metadata and
+/// after staging rows, so missing or altered rules and rows owned by another
+/// contract fail the change set atomically.
 pub(super) fn check_exact_function_contract(package: &Package, identity: &str) -> Result<()> {
     require_hash(identity, "contract identity")?;
     let contract = package.tables["contracts"].get(identity)
@@ -2138,6 +2153,72 @@ mod tests {
         metadata.tables.get_mut("contracts").unwrap().get_mut(identity).unwrap()["user_request_texts"] = json!(["updated request"]);
         check_exact_function_contract(&metadata, identity).unwrap();
         assert!(check_exact_function_contract(&package, &"ab".repeat(32)).is_err());
+    }
+
+    #[test]
+    fn put_contract_admission_rejects_inexact_staged_membership() {
+        let manifest = || Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let operations = json!([{
+            "op":"put_contract","id":"c","rules":[
+                {"kind":"requires","predicate":"a >= 0"},
+                {"kind":"ensures","predicate":"result >= 0"}
+            ]
+        }]);
+        let mut package = Package::empty(manifest());
+        let mut selection = Selection::default();
+        // The production admission path accepts a clean contract and an
+        // idempotent re-put over the same staged rows unchanged.
+        let result = apply(&mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
+        let identity = result.identities["c"].clone();
+        let staged = package.clone();
+        apply(&mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
+        assert_eq!(package, staged);
+
+        let re_put = |package: &mut Package| {
+            let mut selection = Selection::default();
+            apply(package, &mut selection, operations.clone(), |_| Ok(Vec::new()))
+        };
+
+        // A missing staged rule fails the re-put instead of being repaired.
+        let mut missing = staged.clone();
+        let key = missing.tables["contract_rules"].keys().next().unwrap().clone();
+        missing.tables.get_mut("contract_rules").unwrap().remove(&key);
+        let corrupted = missing.clone();
+        assert!(re_put(&mut missing).is_err());
+        assert_eq!(missing, corrupted);
+
+        // An altered staged rule fails the re-put before any merge.
+        let mut changed = staged.clone();
+        let key = changed.tables["contract_rules"].keys().next().unwrap().clone();
+        changed.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["predicate"] = json!(false);
+        let corrupted = changed.clone();
+        assert!(re_put(&mut changed).is_err());
+        assert_eq!(changed, corrupted);
+
+        // A stale row under the contract's key prefix but owned by another
+        // contract fails the admission before merging metadata.
+        let forged = json!({"contract_hash": "ab".repeat(32), "rule_hash": "cd".repeat(32)});
+        let mut wrong_owner = staged.clone();
+        wrong_owner.tables.get_mut("contract_rules").unwrap()
+            .insert(format!("{identity}:forged"), forged.clone());
+        let corrupted = wrong_owner.clone();
+        assert!(re_put(&mut wrong_owner).is_err());
+        assert_eq!(wrong_owner, corrupted);
+
+        // The post-staging admission also fails a first-time contract when a
+        // stale orphan row already occupies the contract's key prefix, and the
+        // failed change set leaves the staged package untouched.
+        let mut orphan = Package::empty(manifest());
+        orphan.tables.get_mut("contract_rules").unwrap()
+            .insert(format!("{identity}:forged"), forged);
+        let mut orphan_selection = Selection::default();
+        assert!(apply(&mut orphan, &mut orphan_selection, operations, |_| Ok(Vec::new())).is_err());
+        assert!(orphan.tables["contracts"].is_empty());
+        assert_eq!(orphan.tables["contract_rules"].len(), 1);
     }
 
     #[test]
