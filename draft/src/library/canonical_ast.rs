@@ -22,6 +22,11 @@ pub enum Expression {
 pub enum Statement {
     Let { id: u32, ty: ScalarType, initializer: Expression },
     Block { statements: Vec<Statement> },
+    If {
+        condition: Expression,
+        then_branch: Vec<Statement>,
+        else_branch: Vec<Statement>,
+    },
     Return { value: Expression },
 }
 
@@ -40,6 +45,11 @@ pub enum AuthoredExpression { Bool(bool), I64(i64), Name(String) }
 pub enum AuthoredStatement {
     Let { name: String, ty: ScalarType, initializer: AuthoredExpression },
     Block(Vec<AuthoredStatement>),
+    If {
+        condition: AuthoredExpression,
+        then_branch: Vec<AuthoredStatement>,
+        else_branch: Vec<AuthoredStatement>,
+    },
     Return(AuthoredExpression),
 }
 
@@ -75,6 +85,11 @@ fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String
                 Statement::Let { id, ty: *ty, initializer }
             }
             AuthoredStatement::Block(items) => Statement::Block { statements: normalize_block(items, scopes, next)? },
+            AuthoredStatement::If { condition, then_branch, else_branch } => Statement::If {
+                condition: normalize_expr(condition, scopes)?,
+                then_branch: normalize_block(then_branch, scopes, next)?,
+                else_branch: normalize_block(else_branch, scopes, next)?,
+            },
             AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes)? },
         });
     }
@@ -104,6 +119,14 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, ScalarType>, n
                 local.push(*id);
             }
             Statement::Block { statements } => returned = validate_block(statements, active, next, result)?,
+            Statement::If { condition, then_branch, else_branch } => {
+                if expr_type(condition, active)? != ScalarType::Bool {
+                    return Err(invalid("if condition must be boolean"));
+                }
+                let then_returns = validate_block(then_branch, active, next, result)?;
+                let else_returns = validate_block(else_branch, active, next, result)?;
+                returned = then_returns && else_returns;
+            }
             Statement::Return { value } => {
                 if expr_type(value, active)? != result { return Err(invalid("return type mismatch")); }
                 returned = true;
@@ -243,19 +266,36 @@ pub fn project_scalar_ir(
             _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
         }
     }
-    let mut authored = Vec::new();
-    for item in ir.as_array().ok_or_else(|| invalid("expected scalar IR statements"))? {
-        authored.push(match item.as_array().map(Vec::as_slice) {
-            Some([tag, name, value]) if tag == "let" => {
-                let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
-                let (initializer, ty) = expr(value, &types)?;
-                types.insert(name.into(), ty);
-                AuthoredStatement::Let { name: name.into(), ty, initializer }
-            }
-            Some([tag, value]) if tag == "return" => AuthoredStatement::Return(expr(value, &types)?.0),
-            _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
-        });
+    fn block(
+        ir: &Value,
+        mut types: BTreeMap<String, ScalarType>,
+    ) -> Result<Vec<AuthoredStatement>> {
+        let items = ir.as_array().ok_or_else(|| invalid("expected scalar IR statements"))?;
+        let mut authored = Vec::with_capacity(items.len());
+        for item in items {
+            authored.push(match item.as_array().map(Vec::as_slice) {
+                Some([tag, name, value]) if tag == "let" => {
+                    let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
+                    let (initializer, ty) = expr(value, &types)?;
+                    types.insert(name.into(), ty);
+                    AuthoredStatement::Let { name: name.into(), ty, initializer }
+                }
+                Some([tag, value]) if tag == "return" => {
+                    AuthoredStatement::Return(expr(value, &types)?.0)
+                }
+                Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
+                    AuthoredStatement::If {
+                        condition: expr(condition, &types)?.0,
+                        then_branch: block(then_branch, types.clone())?,
+                        else_branch: block(else_branch, types.clone())?,
+                    }
+                }
+                _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
+            });
+        }
+        Ok(authored)
     }
+    let authored = block(ir, types)?;
     ScalarBody::normalize(parameters, result, &authored)
 }
 
@@ -272,6 +312,44 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","+",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn scalar_branches_preserve_order_scope_and_return_paths() {
+        let parameters = [("flag".into(), ScalarType::Bool), ("value".into(), ScalarType::I64)];
+        let project = |ir: &serde_json::Value| project_scalar_ir(&parameters, ScalarType::I64, ir);
+        let mut ir = json!([
+            ["if", ["var", "flag"],
+                [["let", "value", ["bool", false]], ["let", "only_then", ["i64", 1]],
+                    ["return", ["var", "only_then"]]],
+                [["return", ["var", "value"]]]]
+        ]);
+        let body = project(&ir).unwrap();
+        let Statement::If { then_branch, else_branch, .. } = &body.statements[0] else {
+            panic!("expected an if statement");
+        };
+        assert_eq!(
+            then_branch[2],
+            Statement::Return { value: Expression::Binding { id: 3 } },
+        );
+        assert_eq!(
+            else_branch[0],
+            Statement::Return { value: Expression::Binding { id: 1 } },
+        );
+
+        ir[0].as_array_mut().unwrap().swap(2, 3);
+        assert_ne!(body.body_hash().unwrap(), project(&ir).unwrap().body_hash().unwrap());
+
+        ir[0][2] = json!([["return", ["var", "only_then"]]]);
+        assert!(project(&ir).is_err());
+
+        ir[0][2] = json!([]);
+        assert!(project(&ir).is_err());
+        ir.as_array_mut().unwrap().push(json!(["return", ["var", "value"]]));
+        assert!(project(&ir).is_ok());
+
+        ir[0][1] = json!(["var", "value"]);
+        assert!(project(&ir).is_err());
     }
 }
 
