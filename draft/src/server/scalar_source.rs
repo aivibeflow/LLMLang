@@ -1544,7 +1544,7 @@ mod canonical_ast_tests {
             let params = [("a".to_owned(), ScalarType::I64)];
             let body = project_scalar_ir(&params, ScalarType::U8, &ir).unwrap();
             assert_eq!(body.statements[0], Statement::Let {
-                id: 1, ty: ScalarType::U8,
+                id: 1, ty: llmlang_spg::canonical_ast::BodyType::Scalar(ScalarType::U8),
                 initializer: Expression::IntegerConversion {
                     source: ScalarType::I64, target: ScalarType::U8, mode,
                     operand: Box::new(Expression::Binding { id: 0 }),
@@ -1656,7 +1656,11 @@ mod canonical_ast_tests {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
-                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. } => panic!("expression outside branch fixture"),
+                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
+                | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
+                | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
+                | Expression::LogicalAnd { .. } | Expression::LogicalOr { .. }
+                | Expression::LogicalNot { .. } => panic!("expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
                 Expression::CheckedArithmetic { operator, left, right } => {
                     let left = expression(left, bindings).as_i64().unwrap();

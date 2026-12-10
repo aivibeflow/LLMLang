@@ -492,6 +492,7 @@ dependencies = [
  "base64",
  "hex",
  "lz4",
+ "num-bigint",
  "proc-macro2",
  "prost",
  "prost-build",
