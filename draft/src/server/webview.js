@@ -16,6 +16,8 @@ const callExpand = byId("call-expand");
 const callDepth = byId("call-depth");
 const callLimit = byId("call-limit");
 const callRouting = byId("call-routing");
+const viewStorageKey = "llmlang.spg.view.v1";
+const resultTabs = ["record-graph", "records", "graph"];
 
 let catalogLoaded = false;
 let busy = false;
@@ -27,6 +29,7 @@ let recordGraph;
 let activeTab = "record-graph";
 let callZoom = 1;
 let fitCallGraph = false;
+let savedView = readSavedView();
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -46,6 +49,37 @@ function option(text, value) {
   const node = element("option", text);
   node.value = value;
   return node;
+}
+
+function readSavedView() {
+  try {
+    const view = JSON.parse(sessionStorage.getItem(viewStorageKey));
+    if ((view?.source === "workspace_id" || view?.source === "snapshot_id") &&
+        typeof view.id === "string" && view.id.trim()) return view;
+  } catch {
+    // The inspector remains usable if tab storage is unavailable.
+  }
+}
+
+function saveView() {
+  if (!shownSelection || results.hidden) return;
+  const scope = shownSelection.workspace_id ? "workspace_id" : "snapshot_id";
+  try {
+    sessionStorage.setItem(viewStorageKey, JSON.stringify({
+      source: scope,
+      id: shownSelection[scope],
+      tab: activeTab,
+      prettify: prettify.checked,
+      table: tableSelect.value,
+      key: selectedKey,
+      graphTable: byId("record-graph-table").value,
+      graphRecord: recordGraph?.selected,
+      callFocus: nodeSelect.value,
+      callRouting: callRouting.value,
+    }));
+  } catch {
+    // The current view still works when storage is full or disabled.
+  }
 }
 
 function status(message, isError = false) {
@@ -174,8 +208,7 @@ async function loadInspection() {
   }
   busy = true;
   showSource();
-  const id = (source.value === "snapshot_id" ? snapshot.value : workspace.value).trim();
-  const input = {[source.value]: id};
+  let id = (source.value === "snapshot_id" ? snapshot.value : workspace.value).trim();
   const loadingCatalog = source.value === "snapshot_id" && !catalogLoaded;
   for (const control of [token, source, workspace]) control.disabled = true;
   status(loadingCatalog ? "Loading package snapshots…" : "Loading SPG…");
@@ -192,14 +225,23 @@ async function loadInspection() {
       }
       snapshot.replaceChildren(option("Select a package snapshot", ""), ...choices);
       catalogLoaded = true;
-      status("Select a package snapshot to inspect.");
-    } else {
-      inspection = await requestInspection({...input, include_record_graph: true}, bearer);
-      shownSelection = input;
-      renderInspection();
-      showTab(activeTab);
-      status("");
+      if (savedView?.source !== "snapshot_id" ||
+          !packages.some((entry) => entry.snapshot_id === savedView.id)) {
+        status("Select a package snapshot to inspect.");
+        return;
+      }
+      snapshot.value = id = savedView.id;
+      status("Loading SPG…");
     }
+    const input = {[source.value]: id};
+    const restored = savedView?.source === source.value && savedView.id === id ? savedView : undefined;
+    inspection = await requestInspection({...input, include_record_graph: true}, bearer);
+    shownSelection = input;
+    renderInspection(restored);
+    showTab(resultTabs.includes(restored?.tab) ? restored.tab : activeTab);
+    savedView = undefined;
+    saveView();
+    status("");
   } catch (error) {
     status(error.message, true);
   } finally {
@@ -209,9 +251,17 @@ async function loadInspection() {
   }
 }
 
-function renderInspection() {
-  const previousTable = tableSelect.value;
-  const previousNode = nodeSelect.value;
+function renderInspection(restored) {
+  const previousTable = restored?.table ?? tableSelect.value;
+  const previousNode = restored?.callFocus ?? nodeSelect.value;
+  if (restored) {
+    prettify.checked = restored.prettify === true;
+    selectedKey = restored.key;
+    recordFilter.value = "";
+    if (restored.callRouting === "straight" || restored.callRouting === "orthogonal") {
+      callRouting.value = restored.callRouting;
+    }
+  }
   nodes = new Map(inspection.call_graph.nodes.map((node) => [node.id, node]));
   byId("package-heading").textContent = inspection.name;
   const version = byId("binding-version");
@@ -224,7 +274,7 @@ function renderInspection() {
   for (const [table, rows] of Object.entries(inspection.tables)) {
     tableSelect.append(option(`${table} (${Object.keys(rows).length})`, table));
   }
-  renderRecordGraph();
+  renderRecordGraph(restored);
   tableSelect.value = Object.hasOwn(inspection.tables, previousTable) ? previousTable : "";
   renderRows();
 
@@ -355,7 +405,7 @@ function tableRow(body, cells) {
 
 function showTab(tab) {
   activeTab = tab;
-  for (const name of ["record-graph", "records", "graph"]) {
+  for (const name of resultTabs) {
     byId(name).hidden = name !== activeTab;
     byId(name + "-tab").setAttribute("aria-pressed", String(name === activeTab));
   }
@@ -1027,7 +1077,7 @@ function graphRecord({table, key}) {
   return {row: dependency?.row ?? inspection.tables[table][key], dependency};
 }
 
-function renderRecordGraph() {
+function renderRecordGraph(restored) {
   const local = Object.entries(inspection.tables);
   const tables = new Map(local.map(([table, rows]) => [
     table, Object.keys(rows).map((key) => ({table, key})),
@@ -1061,7 +1111,8 @@ function renderRecordGraph() {
     option("All tables", ""),
     ...Array.from(tables, ([table, rows]) => option(`${table} (${rows.length})`, table)),
   );
-  focusGraphTable("");
+  const table = tables.has(restored?.graphTable) ? restored.graphTable : "";
+  focusGraphTable(table, restored?.graphRecord);
 }
 
 function svgElement(tag, attributes, label) {
@@ -1383,4 +1434,10 @@ byId("graph-tab").addEventListener("click", () => showTab("graph"));
 byId("record-graph-tab").addEventListener("click", () => showTab("record-graph"));
 byId("record-graph-table").addEventListener("change", (event) => focusGraphTable(event.target.value));
 byId("graph-record-filter").addEventListener("input", renderGraphRows);
+window.addEventListener("pagehide", saveView);
+if (savedView) {
+  source.value = savedView.source;
+  if (savedView.source === "workspace_id") workspace.value = savedView.id;
+}
 showSource();
+if (savedView) loadInspection();
