@@ -153,7 +153,11 @@ This example permits MMIO and interrupts through the selected bare-metal interfa
 
 ### Candidate `arch/os` profiles
 
+The current OS-column values are `linux`, `windows`, `macos`, `android`, `ios` and `ios-simulator`. This proposal adds `bare-metal` and `js`, and retains the proposed `browser` and `wasi` execution environments for WebAssembly. Values classify the binding environment; they need not name a physical operating system. Only pairs in the target matrix are candidates for registration.
+
 Keep the existing selector keys and explicit priority. `os = "bare-metal"` is a proposed nonempty value for freestanding targets, not a wildcard or implicit RTOS. A pair identifies a family, not a guarantee of any feature. An exact native machine must pin hardware or emulator, ISA/ABI, startup, memory map, interrupt provider and runtime. `thumbv7m` and `thumbv7em` refer to the STM32F103 and STM32F407 pilot families; `xtensa-lx6` refers to original ESP32 pilot work, and `riscv32` still needs an exact SoC and ISA. For `i686` and `x86_64`, port I/O is an exact requirement distinct from MMIO; for `aarch64`, exception level, interrupt controller and machine memory map are exact predicates. Propose separate `wasm32` environments `bare-metal`, `browser` and `wasi`: an import-free WebAssembly core module still needs an engine, but no host services. See [WebAssembly core modules](https://webassembly.github.io/spec/core/syntax/modules.html) and [WASI](https://github.com/WebAssembly/WASI).
+
+Use `arch = "ecmascript", os = "js"` for direct JavaScript output (ECMAScript modules), not for WebAssembly instantiated from JavaScript. `ecmascript` is a logical instruction/semantics family for binding, not a physical CPU. The exact JS profile pins the ECMAScript edition, engine/runtime and host imports or grants where applicable. Browser and Node.js are separate host profile configurations under the same pair; they must not silently substitute for each other. The first proposed `js_core` slice is host-independent and adds no optional language or hardware features until admitted individually.
 
 These are proposed **example feature sets** for the listed profile slices, not complete support declarations. They omit optional numeric, atomic and other features until the corresponding exact profiles pass admission for them. Real profiles may be smaller; guarantee every name they advertise.
 
@@ -165,6 +169,7 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `mcu` | `hw.interrupts`, `hw.mmio` after provider admission; the core-only profile without those providers is `[]` |
 | `core` | `lang.indirect_call`, `lang.recursion` |
 | `core_tasks` | `lang.task_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
+| `js_core` | `[]`; candidate host-independent language core for direct ECMAScript output |
 
 | `arch` | `os` | Example profile | Status or condition |
 | --- | --- | --- | --- |
@@ -187,8 +192,9 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `xtensa-lx6` | `bare-metal` | `mcu` | Proposed pair; board required |
 | `riscv32` | `bare-metal` | `mcu` | Proposed pair; board required |
 | `wasm32` | `bare-metal` | `core` | Proposed pair; import-free module |
-| `wasm32` | `core` | `browser` | Proposed pair; explicit browser host |
-| `wasm32` | `core` | `wasi` | Proposed pair; WASI Preview 1 with specified grants |
+| `wasm32` | `browser` | `core` | Proposed pair; explicit browser host |
+| `wasm32` | `wasi` | `core` | Proposed pair; WASI Preview 1 with specified grants |
+| `ecmascript` | `js` | `js_core` | Proposed pair; direct JS output, with exact browser/Node.js provider profiles only where needed |
 | `i686` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
 | `x86_64` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
 | `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
@@ -208,5 +214,6 @@ A numeric bitmap makes ordering and encoding part of the format without helping 
 - Insert or edit a function with no user annotation and verify immediate direct inference. Invalidate the summary and closure when their exact inputs change.
 - Accept the sample allowlist for a fully resolved freestanding closure. Check a public-interface restriction against its provider and a structure/domain restriction against governed operations, including cases with intersecting allowlists and unavailable executable bindings. Reject disallowed transitive calls, an implicit cleanup edge, a startup-injected feature outside the allowlist, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
 - Exercise a guarded accelerator, a software substitute and a deliberately unsupported CPU probe; check separate sync/async read/write, import-free WebAssembly and wrong host imports. Preserve exact binding priority and no silent substitution.
+- Reject unregistered JS target pairs and browser/Node.js provider substitutions. Compare the same import-free generated ES module across the selected JS engines against the reference core semantics before admitting the `js_core` profile; do not infer support for optional features.
 - Compare two profiles with the same language feature set but different hardware bindings, file grants or allocators; their provider checks must differ. Reject raw port I/O in ordinary Linux userspace and a profile with no port authorization. Verify that a mediated device call does not inherit raw port I/O and that adding `hw.port_io` to an allowlist alone cannot grant access. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
 - Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.
