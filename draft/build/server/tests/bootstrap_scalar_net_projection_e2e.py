@@ -959,7 +959,7 @@ def main():
             with server(args.server.resolve(), work / "state") as client:
                 packages = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib", "bootstrap_scalar")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib", "bootstrap_scalar")
                 }
                 prior = client.call("import_package", {"path": str(parent)})
                 provider = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar_stdio")})

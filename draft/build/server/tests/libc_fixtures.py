@@ -74,6 +74,7 @@ def load_libc(call, *, key=None, pinned_fiber=False, blocking_offload=False, sta
     for name, directory in (
         ("catalog_builtin", "builtin"),
         ("syscalls", "syscalls"),
+        ("darwin_io", "darwin_io"),
         ("stdlib", "stdlib"),
         ("libc", "libc"),
     ):

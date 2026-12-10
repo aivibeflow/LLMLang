@@ -40,40 +40,32 @@ The default profile admits one public binding for ordinary `main` and
 safe synchronous local source. The hosted profile also accepts multiple
 public bindings when the caller supplies the exact selection described
 below.
-It uses the checked-in `builtin`, `syscalls`, and `stdlib` snapshots and
-the normal native graph validation and verification gates. Provide Z3 4.13.3
-through the `Z3` environment variable or on `PATH` for the native build's
-byte-sequence checks.
+It uses the normal native graph validation and verification gates.
+Provide Z3 4.13.3 through the `Z3` environment variable or on `PATH` for
+the native build's byte-sequence checks.
 
-For the current [v24 compiler](../../packages/bootstrap_rust_compiller),
-prepare a directory with copies of that package and the three system
-packages. Add a file named `stage0-bundle.json`.
-All paths in the index are relative to the bundle and must resolve within it.
-Use the root package's snapshot ID from its `package.json`. Keep system
-snapshots in dependency order.
+For the [current compiler](../../packages/bootstrap_rust_compiller), copy
+that package and its dependency closure into a bundle directory. Write
+`stage0-bundle.json` using the copied packages' metadata. The Stage 0
+reader recomputes each snapshot ID and checks the exact versions declared
+in the manifests.
 
-```json
-{
-  "profile": "llmlang.stage0.linux-x86_64.v1",
-  "package": {
-    "path": "bootstrap_rust_compiller",
-    "snapshot_id": "44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81"
-  },
-  "dependencies": [
-    {
-      "path": "builtin",
-      "snapshot_id": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f"
-    },
-    {
-      "path": "syscalls",
-      "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
-    },
-    {
-      "path": "stdlib",
-      "snapshot_id": "8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c"
-    }
-  ]
+```python
+import json
+from pathlib import Path
+
+bundle = Path("/absolute/path/to/bundle")
+
+def entry(name):
+    metadata = json.loads((bundle / name / "package.json").read_text())
+    return {"path": name, "snapshot_id": metadata["snapshot_id"]}
+
+index = {
+    "profile": "llmlang.stage0.linux-x86_64.v1",
+    "package": entry("bootstrap_rust_compiller"),
+    "dependencies": [entry(name) for name in ("builtin", "syscalls", "darwin_io", "stdlib")],
 }
+(bundle / "stage0-bundle.json").write_text(json.dumps(index, indent=2) + "\n")
 ```
 
 Save the binding selection shown below as `bindings.json`. The generated Rust
@@ -103,7 +95,7 @@ This option accepts one exact Linux x86-64 binding per interface. The root
 and dependency snapshots are still loaded and authenticated before
 emission.
 
-The current v24 snapshot selects these two Linux x86-64 bindings.
+The current compiler selects these two Linux x86-64 bindings.
 
 ```json
 {
@@ -164,13 +156,14 @@ admission, binding and dependency resolution, and lowering for its own
 function calls, branches, loops, slices, byte buffers, and I/O. Its current
 LS1 instruction set covers straight-line checked scalar arithmetic.
 
-## Translate the freestanding SPG reader
+## Translate the archived freestanding SPG reader
 
 Use bundle profile `llmlang.stage0.linux-x86_64.freestanding.v1` for
-the LLMLang-authored `bootstrap_spg_framing` reader. Prepare its canonical
-SPG snapshot as the bundle's root package. Use the same three system
-snapshot IDs and dependency order as the hosted bundle. Supply the
-reader's own snapshot ID from its `package.json`, and resolve the Z3
+the freestanding `bootstrap_spg_framing` reader from the archived seed
+revision identified in the [bootstrap replay guide](../../../tools/bootstrap/README.md).
+Use the reader, `builtin`, `syscalls`, and `stdlib` from that replay's
+inputs. Read each snapshot ID from the corresponding `package.json` and
+resolve the Z3
 4.13.3 executable through `Z3` for native verification. Stage 0 applies
 the same package validation and safe synchronous source checks to both
 executable profiles. It checks that the backend produces the runtime

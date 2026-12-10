@@ -291,13 +291,14 @@ absolute package paths on the server filesystem.
 1. Read the example's `manifest.json`. Match each package name and binding
    version against the [package inventory](../packages/README.md).
 2. Call `import_package` with each dependency's absolute directory path
-   in dependency order. Stdlib in `draft/packages/stdlib` depends on
-   `builtin` and `syscalls`. Hello World, Echo, Calculator, and
-   Balance Transfer use `stdlib::io` in edition 2.5.8.1.1.
-   TCP echo also imports `linux_net` from `draft/packages/linux_net`.
+   in dependency order. For the current `stdlib`, import `builtin`,
+   `syscalls`, `darwin_io`, and `stdlib` under `draft/packages`.
+   Syscall Echo and Copy require `libc` after those packages.
+   TCP echo imports `linux_net` from `draft/packages/linux_net`.
 3. Import the example directory and use its returned `snapshot_id` as the
    `snapshot_id` argument to `build_package`. Set `target` to
-   `linux-x86_64`.
+   `linux-x86_64`. For the Hello World package that uses `stdlib::io`,
+   the same snapshot also builds with `macos-aarch64` on Apple Silicon.
 4. Run the file at the returned `artifact` path. Both Hello World examples
    write `Hello, world!` followed by a newline and exit with status 0.
    For executables, the returned `debug_artifact` is the companion debug file.

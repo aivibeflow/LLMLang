@@ -101,13 +101,22 @@ def exercise(old, new, fixtures, directory, old_format):
     with connect_state_dir(state, str(old)) as client:
         builtin = call(client, "import_package", {"path": str(builtin_path)})["snapshot_id"]
         snapshots["builtin"] = builtin
-        # A daemon-era hello world depends on stdlib and syscalls; import the
-        # dependency closure whenever the draft provides those packages.
-        for name in ("syscalls", "stdlib"):
-            path = fixtures / "packages" / name
+        hello_path = fixtures / "examples/0001-hello-world"
+        pins = json.loads((hello_path / "manifest.json").read_text())["dependencies"]
+        packages = fixtures / "packages"
+        dependencies = [("syscalls", packages / "syscalls")]
+        if "stdlib" in pins:
+            stdlib = packages / "stdlib"
+            versioned = stdlib / pins["stdlib"]
+            if versioned.is_dir():
+                stdlib = versioned
+            stdlib_pins = json.loads((stdlib / "manifest.json").read_text())["dependencies"]
+            if "darwin_io" in stdlib_pins:
+                dependencies.append(("darwin_io", packages / "darwin_io"))
+            dependencies.append(("stdlib", stdlib))
+        for name, path in dependencies:
             if path.is_dir():
                 snapshots[name] = call(client, "import_package", {"path": str(path)})["snapshot_id"]
-        hello_path = fixtures / "examples/0001-hello-world"
         hello = call(client, "import_package", {"path": str(hello_path)})["snapshot_id"]
         seeded = call(client, "build_package", {"snapshot_id": hello, "target": "linux-x86_64"})
         hello_behavior = subprocess.run([seeded["artifact"]], capture_output=True, timeout=10)

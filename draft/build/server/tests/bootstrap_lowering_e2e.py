@@ -1,6 +1,7 @@
 """Compare C11 and Rust for live v24 record-offset and opcode-read projections."""
 
 from collections import Counter, defaultdict
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -17,7 +18,7 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 
 LOWERING = Path(__file__).resolve().with_name("fixtures") / "bootstrap_lowering"
-LOWERING_SNAPSHOT = "9c30b6c263049707c8502f2e9fb815abd4e8f9368779b58068ae3eb36b9b7a7a"
+LOWERING_SNAPSHOT = json.loads((LOWERING / "package.json").read_text())["snapshot_id"]
 LOWERING_EXPORT = "llmlang_source_eed52b92a4f0cb33ea8a62eb0d456530c4305b193320b1da8d624eaa89b3f485"
 PROGRAM_EMIT_EXPORT = "llmlang_source_f2a9c950c17a008fdb8876c8a411b1ef3e0d3b83901ad5f29cc46bcfee2868d8"
 C11_EXPORT = "llmlang_source_a37cfa00e909bc2a9d744776ace7ed25f4f9065126d61c3b1d2492189f5b70a4"
@@ -235,7 +236,7 @@ def main():
         work = Path(tmp)
         try:
             with server(host, work / "state") as client:
-                for name in ("builtin", "syscalls", "stdlib", COMPILER, "bootstrap_spg_framing"):
+                for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing"):
                     published = client.call("import_package", {"path": str(PACKAGES / name)})
                     if name == COMPILER:
                         assert published["snapshot_id"] == COMPILER_SNAPSHOT

@@ -262,7 +262,7 @@ def main():
             with server(args.server.resolve(), work / "state") as client:
                 packages = {
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
-                    for name in ("builtin", "syscalls", "stdlib", "bootstrap_scalar")
+                    for name in ("builtin", "syscalls", "darwin_io", "stdlib", "bootstrap_scalar")
                 }
                 prior = client.call("import_package", {"path": str(parent)})
                 assert prior["snapshot_id"] == json.loads((parent / "package.json").read_text())["snapshot_id"]

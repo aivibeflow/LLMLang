@@ -14,23 +14,6 @@ use crate::{
 const BUNDLE_INDEX: &str = "stage0-bundle.json";
 const HOSTED_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
 const FREESTANDING_PROFILE: &str = "llmlang.stage0.linux-x86_64.freestanding.v1";
-// These are the system snapshots whose native runtime this profile admits,
-// ordered so each import can resolve all of its own dependencies.
-const SYSTEM_SNAPSHOTS: [(&str, &str); 3] = [
-    (
-        "builtin",
-        "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
-    ),
-    (
-        "syscalls",
-        "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
-    ),
-    (
-        "stdlib",
-        "8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c",
-    ),
-];
-
 fn unsupported(message: impl Into<String>) -> ServerError {
     ServerError::new("UnsupportedProfile", message)
 }
@@ -208,11 +191,11 @@ fn check_executable(program: &Program, selection: Option<&BindingSelection>) -> 
     check_local_tables(program)?;
     let dependencies = &program.manifest.dependencies;
     if dependencies.len() != 2
-        || dependencies.get("builtin").map(String::as_str) != Some("0.4.32")
-        || dependencies.get("stdlib").map(String::as_str) != Some("0.9.41")
+        || !dependencies.contains_key("builtin")
+        || !dependencies.contains_key("stdlib")
     {
         return Err(unsupported(
-            "Stage 0 executable requires builtin 0.4.32 and stdlib 0.9.41",
+            "Stage 0 executable requires builtin and stdlib",
         ));
     }
     check_binding_selection(program, selection)?;
@@ -253,18 +236,18 @@ fn emit_bundle(
     }
     let (program, _) = bundle.package.load(root)?;
     check_executable(&program, selection)?;
-    if bundle.dependencies.len() != SYSTEM_SNAPSHOTS.len() {
-        return Err(unsupported(
-            "Stage 0 bundle requires builtin, syscalls, and stdlib snapshots",
-        ));
-    }
-    for (input, (name, expected_id)) in bundle.dependencies.iter().zip(SYSTEM_SNAPSHOTS) {
-        if input.snapshot_id != expected_id {
+    let dependency_names: &[&str] = match bundle.dependencies.len() {
+        3 => &["builtin", "syscalls", "stdlib"],
+        4 => &["builtin", "syscalls", "darwin_io", "stdlib"],
+        _ => return Err(unsupported("Stage 0 bundle requires the standard library dependency closure")),
+    };
+    for (input, name) in bundle.dependencies.iter().zip(dependency_names) {
+        let (dependency, id) = input.load(root)?;
+        if dependency.name != *name {
             return Err(unsupported(format!(
-                "expected the Stage 0 {name} snapshot at this position"
+                "expected the Stage 0 {name} package at this position"
             )));
         }
-        let (dependency, id) = input.load(root)?;
         server.import_snapshot(dependency, id)?;
     }
     server.package_path(&program)?;

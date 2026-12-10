@@ -1,4 +1,4 @@
-"""Publish hosted stdlib.io for Linux x86-64 or Apple Silicon.
+"""Publish one stdlib.io version for Linux x86-64 and Apple Silicon.
 
 Run against a daemon through the bundled client's daemon manager:
 `stdlib_io_packages.py --state-dir PATH --server BIN` ensures a daemon for
@@ -33,9 +33,8 @@ DEPENDENCIES = {
 
 TARGET = {"arch": "x86_64", "os": "linux"}
 DARWIN_TARGET = {"arch": "aarch64", "os": "macos"}
-DARWIN_VERSION = "0.9.42-macos-aarch64"
+UNIFIED_VERSION = "0.9.42"
 DARWIN_BOUNDARY_VERSION = "0.3.0"
-DARWIN_BUILTIN_VERSION = "0.4.32"
 FILE = "Structure<stdlib.File>"
 FILE_BORROW = json.dumps({"borrow": "exclusive", "type": FILE}, separators=(",", ":"))
 UNSIGNED_ABS_BODY = """{
@@ -969,7 +968,7 @@ def darwin_boundary_declarations(version):
                "expected_implementation": None, **DARWIN_TARGET}
 
 
-def operations(*, target=TARGET, version=VERSION, dependencies=DEPENDENCIES):
+def io_declarations(target):
     darwin = target == DARWIN_TARGET
     signature = {
         "stdin": f"() -> Result<{FILE},Enum<stdlib.IoError>>",
@@ -985,6 +984,35 @@ def operations(*, target=TARGET, version=VERSION, dependencies=DEPENDENCIES):
         "write_all": f'(file: {FILE_BORROW}, src: "&[U8]") -> Result<Unit,Structure<stdlib.TransferError>>',
     }
     plain = {"local": "plain"}
+    file = f"file_{target['os']}"
+    declarations = [
+        {"op": "put_structure", "id": file, "name": "stdlib.File", "parents": [],
+         "fields": [{"name": "fd", "type": "I32"},
+                    {"name": "access", "type": {"constant_hash": {"local": "FileAccess"}}}],
+         "copy_policy": "forbidden", "cleanup": "dispose",
+         "resource": {"field": "fd", "profile": "darwin_file_descriptor" if darwin else "linux_file_descriptor"}},
+        {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": file},
+         "expected_structure": None, **target},
+    ]
+    for name, body in bodies(darwin=darwin).items():
+        implementation = f"io_{target['os']}_{name}"
+        interface = f"{implementation}_interface"
+        contract = {"local": "read_prefix"} if name == "read" else plain
+        declarations.extend([
+            {"op": "put_function", "id": implementation, "signature": f"safe {signature[name]}",
+             "canonical_body": body,
+             "provided_contract": contract, **target},
+            {"op": "put_interface", "id": interface,
+             "name": f"stdlib.File.{name}" if name == "dispose" else f"stdlib.io.{name}",
+             "public_contract": contract},
+            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": implementation},
+             "expected_implementation": None, **target},
+        ])
+    return declarations
+
+
+def operations(*, version=VERSION, dependencies=DEPENDENCIES):
+    plain = {"local": "plain"}
     declarations = [
         {"op": "set_version", "version": version, "expected_version": None},
         {"op": "put_contract", "id": "plain", "rules": []},
@@ -993,13 +1021,6 @@ def operations(*, target=TARGET, version=VERSION, dependencies=DEPENDENCIES):
         ]},
         *({"op": "pin_dependency", "name": name, "version": version, "expected_version": None}
           for name, version in dependencies.items()),
-        {"op": "put_structure", "id": "file", "name": "stdlib.File", "parents": [],
-         "fields": [{"name": "fd", "type": "I32"},
-                    {"name": "access", "type": {"constant_hash": {"local": "FileAccess"}}}],
-         "copy_policy": "forbidden", "cleanup": "dispose",
-         "resource": {"field": "fd", "profile": "darwin_file_descriptor" if darwin else "linux_file_descriptor"}},
-        {"op": "bind_structure", "name": "stdlib.File", "structure": {"local": "file"},
-         "expected_structure": None, **target},
         *value_declarations(),
         *position_declarations(),
         *first_byte_declarations("stdlib"),
@@ -1021,20 +1042,9 @@ def operations(*, target=TARGET, version=VERSION, dependencies=DEPENDENCIES):
         *unsigned_abs_declarations(),
         *checked_arithmetic_declarations(),
     ]
-    for name, body in bodies(darwin=darwin).items():
-        implementation = f"io_{name}"
-        interface = f"{implementation}_interface"
-        contract = {"local": "read_prefix"} if name == "read" else plain
-        declarations.extend([
-            {"op": "put_function", "id": implementation, "signature": f"safe {signature[name]}",
-             "canonical_body": body,
-             "provided_contract": contract, **target},
-            {"op": "put_interface", "id": interface,
-             "name": f"stdlib.File.{name}" if name == "dispose" else f"stdlib.io.{name}",
-             "public_contract": contract},
-            {"op": "bind", "interface": {"local": interface}, "implementation": {"local": implementation},
-             "expected_implementation": None, **target},
-        ])
+    declarations.extend(io_declarations(TARGET))
+    if "darwin_io" in dependencies:
+        declarations.extend(io_declarations(DARWIN_TARGET))
     # Preserve the portable helpers from stdlib 0.6.3.
     for name, signature, body in (
         ("is_ascii_digit", "(value: U8) -> Bool", "{ value >= 48u8 && value <= 57u8 }"),
@@ -1072,23 +1082,18 @@ def publish_declarations(call, name, version, declarations):
     })
 
 
-def publish(call, target="linux-x86_64"):
-    if target == "macos-aarch64":
-        builtin = call("import_package", {"path": str(DRAFT / "packages" / "builtin")})
-        if builtin["version"] != DARWIN_BUILTIN_VERSION:
-            raise RuntimeError(f"expected builtin version {DARWIN_BUILTIN_VERSION}, got {builtin['version']}")
-        boundary = publish_declarations(call, "darwin_io", DARWIN_BOUNDARY_VERSION,
-                                        list(darwin_boundary_declarations(DARWIN_BOUNDARY_VERSION)))
-        dependency = {"builtin": DARWIN_BUILTIN_VERSION, "darwin_io": boundary["version"]}
-        result = publish_declarations(call, "stdlib", DARWIN_VERSION, operations(
-            target=DARWIN_TARGET, version=DARWIN_VERSION, dependencies=dependency,
-        ))
-        return {**result, "boundary_path": boundary["package_path"]}
-    for name, version in DEPENDENCIES.items():
-        dependency = call("import_package", {"path": str(DRAFT / "packages" / name)})
-        if dependency["version"] != version:
-            raise RuntimeError(f"expected {name} version {version}, got {dependency['version']}")
-    return publish_declarations(call, "stdlib", VERSION, operations())
+def publish(call):
+    packages = DRAFT / "packages"
+    dependencies = {
+        name: call("import_package", {"path": str(packages / name)})["version"]
+        for name in ("builtin", "syscalls")
+    }
+    boundary = publish_declarations(call, "darwin_io", DARWIN_BOUNDARY_VERSION,
+                                    list(darwin_boundary_declarations(DARWIN_BOUNDARY_VERSION)))
+    dependencies["darwin_io"] = boundary["version"]
+    result = publish_declarations(call, "stdlib", UNIFIED_VERSION,
+                                  operations(version=UNIFIED_VERSION, dependencies=dependencies))
+    return {**result, "boundary_path": boundary["package_path"]}
 
 
 def main():
@@ -1098,7 +1103,6 @@ def main():
                         help="server state directory whose daemon to ensure and use")
     parser.add_argument("--server", metavar="PATH",
                         help="llmlang-server binary used by --state-dir to start a daemon")
-    parser.add_argument("--target", choices=("linux-x86_64", "macos-aarch64"), default="linux-x86_64")
     args = parser.parse_args()
     with connect_state_dir(args.state_dir, args.server, timeout=300) as client:
         def call(name, arguments):
@@ -1108,7 +1112,7 @@ def main():
                 raise RuntimeError(f"{name}: {result}")
             return result
 
-        print(json.dumps(publish(call, args.target), indent=2))
+        print(json.dumps(publish(call), indent=2))
 
 
 if __name__ == "__main__":

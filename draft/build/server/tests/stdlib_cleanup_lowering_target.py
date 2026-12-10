@@ -75,10 +75,18 @@ def check_release_lowering(source, mir, record, dispose, close):
     assert release in compact, "generated resource release must empty the descriptor before calling close"
 
 
+def linux_file_binding(stdlib):
+    bindings = json.loads((stdlib / "structure_bindings.json").read_text())
+    record, = (row["structImplHash"] for row in bindings
+               if row["name"] == "stdlib.File" and (row["arch"], row["os"]) == ("x86_64", "linux"))
+    return record
+
+
 def check_stdio_cleanup_lowering(client, stdlib_version, syscalls_version):
     stdlib = DRAFT / "packages" / "stdlib"
     structures = json.loads((stdlib / "structures.json").read_text())
-    record, = (row for row in structures if row["canonicalDeclaration"]["name"] == "stdlib.File")
+    selected = linux_file_binding(stdlib)
+    record, = (row for row in structures if row["structImplHash"] == selected)
     declaration = record["canonicalDeclaration"]
     assert declaration["resource"] == {"field": "fd", "profile": "linux_file_descriptor"}, declaration
     dispose = linux_provider(stdlib, stdlib_version, f"stdlib.File.{declaration['cleanup']}")
@@ -114,9 +122,7 @@ def check_direct_cleanup_lowering(client, stdlib_version, syscalls_version):
     stdlib = DRAFT / "packages" / "stdlib"
     metadata = json.loads((stdlib / "package.json").read_text())
     assert metadata["selection"]["version"] == stdlib_version
-    structures = json.loads((stdlib / "structures.json").read_text())
-    record, = (row["structImplHash"] for row in structures
-               if row["canonicalDeclaration"]["name"] == "stdlib.File")
+    record = linux_file_binding(stdlib)
     syscalls = DRAFT / "packages" / "syscalls"
     acquire = linux_provider(syscalls, syscalls_version, "syscalls.fcntl")
     close = linux_provider(syscalls, syscalls_version, "syscalls.close")

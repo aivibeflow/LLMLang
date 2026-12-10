@@ -1,5 +1,6 @@
 """Import the current compiler and verify its native framed emitter."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -11,7 +12,8 @@ from mcp_e2e import server, shutdown_suite_daemons
 
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 COMPILER = "bootstrap_rust_compiller"
-COMPILER_SNAPSHOT = "44ad59677d62690155e6b20e7fcd61eaabb58a4d75bc6b5222f30662cb7e5d81"
+COMPILER_METADATA = json.loads((PACKAGES / COMPILER / "package.json").read_text())
+COMPILER_SNAPSHOT = COMPILER_METADATA["snapshot_id"]
 COMPILER_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 COMPILER_BINDINGS = {
     f"{COMPILER}.main": "217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac",
@@ -105,7 +107,7 @@ def check_compiler_import(client):
     assert snapshot["snapshot_id"] == COMPILER_SNAPSHOT, snapshot
     assert snapshot["verification_status"] == "unchecked", snapshot
     observed = client.call("inspect_spg", {"snapshot_id": COMPILER_SNAPSHOT})
-    assert (observed["name"], observed["version"]) == (COMPILER, "24")
+    assert (observed["name"], observed["version"]) == (COMPILER, COMPILER_METADATA["selection"]["version"])
     tables = observed["tables"]
     interfaces = tables["interfaces"]
     assert {row["name"] for row in interfaces.values()} == COMPILER_BINDINGS.keys()
@@ -128,7 +130,7 @@ def main():
         work = Path(work)
         try:
             with server(executable, work / "state") as client:
-                for dependency in ("builtin", "syscalls", "stdlib"):
+                for dependency in ("builtin", "syscalls", "darwin_io", "stdlib"):
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
                 check_compiler_import(client)
                 for optimize in (False, True):

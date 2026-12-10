@@ -69,7 +69,7 @@ def main():
         work = Path(work)
         try:
             with server(executable, work / "state") as client:
-                for dependency in ("builtin", "syscalls", "stdlib"):
+                for dependency in ("builtin", "syscalls", "darwin_io", "stdlib"):
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
                 snapshot = client.call("import_package", {"path": str(PACKAGES / COMPILER)})
                 kernel = client.call("build_package", {

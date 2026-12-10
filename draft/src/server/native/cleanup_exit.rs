@@ -215,6 +215,7 @@ fn test_package_with_returns(
     let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
     server.import(&packages.join("builtin")).unwrap();
     server.import(&packages.join("syscalls")).unwrap();
+    server.import(&packages.join("darwin_io")).unwrap();
     let stdlib = server.import(&packages.join("stdlib")).unwrap();
     let workspace = server.call("open_workspace", json!({
         "snapshot_id": stdlib["snapshot_id"],
@@ -222,11 +223,12 @@ fn test_package_with_returns(
     let id = workspace["workspace_id"].as_str().unwrap();
     let program = &server.workspace(id).unwrap().program;
     let version = program.selection.binding_version.as_deref().unwrap().to_owned();
-    let (record, _) = program.tables["structures"].iter()
-        .find(|(_, row)| row["canonical_declaration"]["name"] == "stdlib.File").unwrap();
+    let record = program.tables["structure_bindings"].values()
+        .find(|row| row["name"] == "stdlib.File"
+            && row["arch"] == "x86_64" && row["os"] == "linux")
+        .and_then(|row| row["struct_impl_hash"].as_str()).unwrap().to_owned();
     let (access, _) = program.tables["constants"].iter()
         .find(|(_, row)| row["name"] == "stdlib.FileAccess").unwrap();
-    let record = record.clone();
     let source = format!(r#"{{
         match resource::acquire(
             Record_{record} {{ access: Constant_{access}::ReadOnly }},
@@ -255,11 +257,12 @@ fn test_package_with_returns(
         operations.extend([
             json!({"op": "put_function", "id": "entry", "signature": "() -> I32",
              "canonical_body": "{ stdlib::cleanup_edge_probe() }",
-             "provided_contract": {"local": contract}}),
+             "provided_contract": {"local": contract}, "arch": "x86_64", "os": "linux"}),
             json!({"op": "put_interface", "id": "entry_api", "name": "stdlib.cleanup_edge_caller",
              "public_contract": {"local": "public"}}),
             json!({"op": "bind", "interface": {"local": "entry_api"},
-             "implementation": {"local": "entry"}, "expected_implementation": null}),
+             "implementation": {"local": "entry"}, "expected_implementation": null,
+             "arch": "x86_64", "os": "linux"}),
             json!({"op": "put_export", "interface": {"local": "entry_api"},
              "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_cleanup_edge_caller"}}),
         ]);
@@ -684,7 +687,7 @@ fn workspace_pinned_call_plans_cleanup_for_the_platform_implementation_only() {
     let fixture = test_package();
     let fact = fixture.bind(None).unwrap().unwrap();
     let entry = &fixture.package.tables["functions"][fixture.entry()];
-    assert_eq!(llmlang_spg::target_scope(entry).unwrap(), ("", ""));
+    assert_eq!(llmlang_spg::target_scope(entry).unwrap(), LINUX_X86_64);
     let calls = native::resolved_calls(&fixture.program.name, &fixture.package, entry,
         &fixture.bindings).unwrap();
     assert_eq!(calls.len(), 1);

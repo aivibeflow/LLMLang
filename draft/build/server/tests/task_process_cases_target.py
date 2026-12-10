@@ -95,7 +95,7 @@ def check_task_process_cases(executable, root):
                process_case("T15-process-cleanup", [b"cancel"], b"cleanup\n", 7)]
     with server(executable, root / "task-process-author") as client:
         catalog = []
-        for name in ("builtin", "syscalls", "stdlib"):
+        for name in ("builtin", "syscalls", "darwin_io", "stdlib"):
             path = str(PACKAGES / name)
             catalog.append({**client.call("import_package", {"path": path}), "package_path": path})
         builtin = publish(client.call, host_threads=True)

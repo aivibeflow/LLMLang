@@ -26,15 +26,17 @@ def selected_providers(package, names):
 
 def check_errno_message(client):
     packages = {}
-    for name in ("builtin", "syscalls", "stdlib", "libc"):
+    for name in ("builtin", "syscalls", "darwin_io"):
         packages[name] = client.call("import_package", {"path": str(DRAFT / "packages" / name)})
-    libc = packages["libc"]
+    stdlib = DRAFT / "packages/stdlib"
+    packages["stdlib"] = client.call("import_package", {"path": str(stdlib)})
+    libc = client.call("import_package", {"path": str(DRAFT / "packages/libc")})
     formatter = selected_providers(DRAFT / "packages/libc", ("libc.errno_message",))["libc.errno_message"]
     interfaces = {
         "magnitude": "stdlib.unsigned_abs", "digits": "stdlib.decimal_digits",
         "trim": "stdlib.write_decimal_digits", "append": "stdlib.append_bytes",
     }
-    providers = selected_providers(DRAFT / "packages/stdlib", interfaces.values())
+    providers = selected_providers(stdlib, interfaces.values())
     workspace = client.call("open_workspace", {"snapshot_id": libc["snapshot_id"]})
     report = client.call("verify_workspace", scope(workspace))["report"]
     assert report["ok"], report
