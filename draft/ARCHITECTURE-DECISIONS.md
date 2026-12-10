@@ -62,6 +62,7 @@
 - [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md) — Accepted on 2026-12-10.
 - [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md) — Accepted on 2026-12-10.
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
+- [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Proposed.
 
 ## Acceptance order for memory, concurrency, and object semantics
 
