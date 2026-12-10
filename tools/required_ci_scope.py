@@ -16,6 +16,12 @@ PLANS_AND_ARCHITECTURE = frozenset({
     b"plan-stdlib-io.md",
     b"plan-threads.md",
 })
+AUTHORING_GUIDES = frozenset({
+    b"AGENTS.md",
+    b"CONTRIBUTING.md",
+    b"draft/docs/bootstrap.md",
+    b"draft/docs/server.md",
+})
 ADR_NAME = re.compile(rb"draft/adr/[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*\.md")
 RESEARCH_MARKDOWN = re.compile(rb"draft/research/(?:[A-Za-z0-9][A-Za-z0-9_.-]*/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.md")
 OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
@@ -58,7 +64,7 @@ def classify(repo: Path, event: str, base: str, head: str) -> str:
         is_adr = ADR_NAME.fullmatch(path) is not None
         is_research = RESEARCH_MARKDOWN.fullmatch(path) is not None
         if REGULAR_TEXT_EDIT.fullmatch(metadata) and (
-            path in PLANS_AND_ARCHITECTURE or is_adr or is_research
+            path in PLANS_AND_ARCHITECTURE or path in AUTHORING_GUIDES or is_adr or is_research
         ):
             continue
         if REGULAR_TEXT_ADDITION.fullmatch(metadata) and (is_adr or is_research):

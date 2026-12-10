@@ -31,8 +31,9 @@ The pre-commit hook checks the staged contents of every Markdown file for valid 
 The required `ci-required` check always reports a result. A pull request
 uses the documentation fast path when its checked-out merge candidate
 only edits existing regular files in the architecture RFC and decision
-index, the four root implementation plans, numbered ADRs in
-`draft/adr/`, or Markdown under `draft/research/`. It also permits
+index, the allowlisted root implementation plans, `AGENTS.md`,
+`CONTRIBUTING.md`, `draft/docs/bootstrap.md`, `draft/docs/server.md`,
+numbered ADRs in `draft/adr/`, or Markdown under `draft/research/`. It also permits
 adding regular, non-executable files matching the numbered ADR naming
 rule or the research Markdown rule. The fast path checks all tracked
 Markdown for valid UTF-8 text. Other additions, removals, renames, mode

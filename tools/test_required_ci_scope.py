@@ -10,6 +10,9 @@ from pathlib import Path
 from required_ci_scope import classify
 
 ADR = "draft/adr/053-threads-coroutines-and-local-storage.md"
+AUTHORING_GUIDES = (
+    "AGENTS.md", "CONTRIBUTING.md", "draft/docs/bootstrap.md", "draft/docs/server.md"
+)
 
 
 class RequiredCIScopeTests(unittest.TestCase):
@@ -20,7 +23,7 @@ class RequiredCIScopeTests(unittest.TestCase):
         self.git("init", "--quiet", "-b", "main")
         self.git("config", "user.name", "CI tester")
         self.git("config", "user.email", "ci@example.invalid")
-        for path in (ADR, "draft/RFC.md", "draft/ARCHITECTURE-DECISIONS.md",
+        for path in (*AUTHORING_GUIDES, ADR, "draft/RFC.md", "draft/ARCHITECTURE-DECISIONS.md",
                      "plan-bootstrap.md", "plan-threads.md", "plan-unlisted.md",
                      "package/functions.json",
                      "research/fixture.md", "draft/research/existing.md", ".github/workflows/ci-required.yml",
@@ -60,6 +63,41 @@ class RequiredCIScopeTests(unittest.TestCase):
             self.write(path, "new text\n")
         head = self.merge()
         self.assertEqual(classify(self.repo, "pull_request", self.base, head), "docs")
+
+    def test_authoring_docs_and_new_adr_use_docs_ci(self):
+        for path in (*AUTHORING_GUIDES, "draft/RFC.md",
+                     "draft/ARCHITECTURE-DECISIONS.md",
+                     "draft/adr/078-function-descriptions-and-caller-derivations.md"):
+            self.write(path, "updated documentation\n")
+        self.assertEqual(classify(self.repo, "pull_request", self.base, self.merge()), "docs")
+
+    def test_unlisted_mcp_markdown_requires_full_ci(self):
+        self.write("draft/docs/unlisted.md", "not an allowlisted guide\n")
+        self.assert_full()
+
+    def test_allowlisted_mcp_guide_addition_requires_full_ci(self):
+        # The path is known, but it does not exist in this comparison's base.
+        (self.repo / "draft/docs/server.md").unlink()
+        self.commit("guide removed in precursor")
+        self.base = self.git("rev-parse", "HEAD")
+        self.git("branch", "-f", "main", self.base)
+        self.write("draft/docs/server.md", "new guide\n")
+        self.assert_full()
+
+    def test_authoring_guide_symlink_requires_full_ci(self):
+        path = self.repo / "draft/docs/bootstrap.md"
+        path.unlink()
+        path.symlink_to("server.md")
+        self.assert_full()
+
+    def test_authoring_guide_mode_change_requires_full_ci(self):
+        (self.repo / "AGENTS.md").chmod(0o755)
+        self.assert_full()
+
+    def test_authoring_docs_with_code_require_full_ci(self):
+        self.write("draft/docs/server.md", "updated MCP guide\n")
+        self.write("draft/src/server/documentation.rs", "fn main() {}\n")
+        self.assert_full()
 
     def test_existing_bootstrap_plan_edit_uses_docs_ci(self):
         self.write("plan-bootstrap.md", "updated bootstrap plan\n")
