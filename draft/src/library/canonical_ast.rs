@@ -46,12 +46,45 @@ pub fn decode_body(bytes: &[u8]) -> Result<Value> {
 #[serde(rename_all = "snake_case")]
 pub enum ScalarType { Bool, I64 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Comparison {
+    Equal,
+    NotEqual,
+    Less,
+    LessOrEqual,
+    Greater,
+    GreaterOrEqual,
+}
+
+impl Comparison {
+    fn from_ir(operator: &Value) -> Result<Self> {
+        match operator.as_str() {
+            Some("==") => Ok(Self::Equal),
+            Some("!=") => Ok(Self::NotEqual),
+            Some("<") => Ok(Self::Less),
+            Some("<=") => Ok(Self::LessOrEqual),
+            Some(">") => Ok(Self::Greater),
+            Some(">=") => Ok(Self::GreaterOrEqual),
+            _ => Err(invalid("unsupported scalar comparison operator")),
+        }
+    }
+
+    fn result_type(self, left: ScalarType, right: ScalarType) -> Result<ScalarType> {
+        if left != right || (left == ScalarType::Bool && !matches!(self, Self::Equal | Self::NotEqual)) {
+            return Err(invalid("invalid scalar comparison operand types"));
+        }
+        Ok(ScalarType::Bool)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Expression {
     Bool { value: bool },
     I64 { value: i64 },
     Binding { id: u32 },
+    Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,7 +110,16 @@ pub struct ScalarBody {
 
 /// The authored scalar subset is a projection input, not a second source parser.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum AuthoredExpression { Bool(bool), I64(i64), Name(String) }
+pub enum AuthoredExpression {
+    Bool(bool),
+    I64(i64),
+    Name(String),
+    Compare {
+        operator: Comparison,
+        left: Box<AuthoredExpression>,
+        right: Box<AuthoredExpression>,
+    },
+}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AuthoredStatement {
     Let { name: String, ty: ScalarType, initializer: AuthoredExpression },
@@ -103,6 +145,11 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         AuthoredExpression::Name(name) => Expression::Binding {
             id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
                 .ok_or_else(|| invalid("unresolved lexical binding"))?,
+        },
+        AuthoredExpression::Compare { operator, left, right } => Expression::Compare {
+            operator: *operator,
+            left: Box::new(normalize_expr(left, scopes)?),
+            right: Box::new(normalize_expr(right, scopes)?),
         },
     })
 }
@@ -139,6 +186,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<Sc
         Expression::Bool { .. } => Ok(ScalarType::Bool),
         Expression::I64 { .. } => Ok(ScalarType::I64),
         Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
+        Expression::Compare { operator, left, right } => {
+            operator.result_type(expr_type(left, active)?, expr_type(right, active)?)
+        }
     }
 }
 
@@ -299,6 +349,17 @@ pub fn project_scalar_ir(
                 Ok((AuthoredExpression::Name(name.into()), *types.get(name)
                     .ok_or_else(|| invalid("unresolved local reference"))?))
             }
+            Some([tag, operator, left, right]) if tag == "bin" => {
+                let operator = Comparison::from_ir(operator)?;
+                let (left, left_type) = expr(left, types)?;
+                let (right, right_type) = expr(right, types)?;
+                let result = operator.result_type(left_type, right_type)?;
+                Ok((AuthoredExpression::Compare {
+                    operator,
+                    left: Box::new(left),
+                    right: Box::new(right),
+                }, result))
+            }
             _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
         }
     }
@@ -386,6 +447,23 @@ mod scalar_projection_tests {
 
         ir[0][1] = json!(["var", "value"]);
         assert!(project(&ir).is_err());
+    }
+
+    #[test]
+    fn comparisons_check_operand_types_and_preserve_order() {
+        let project = |operator, left: Value, right: Value| {
+            project_scalar_ir(&[], ScalarType::Bool, &json!([
+                ["return", ["bin", operator, left, right]],
+            ]))
+        };
+        let smaller = json!(["i64", -1]);
+        let larger = json!(["i64", 0]);
+        let forward = project("<", smaller.clone(), larger.clone()).unwrap();
+        let reversed = project("<", larger, smaller.clone()).unwrap();
+        assert_ne!(forward.body_hash().unwrap(), reversed.body_hash().unwrap());
+        assert!(project("<", json!(["bool", false]), json!(["bool", true])).is_err());
+        assert!(project("==", smaller, json!(["bool", false])).is_err());
+        assert!(project("==", json!(["bool", false]), json!(["bool", true])).is_ok());
     }
 }
 
