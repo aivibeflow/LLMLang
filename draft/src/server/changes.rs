@@ -1982,6 +1982,46 @@ fn select_exact_structures(
     write_selection(package, selection, &function_bindings, &BTreeMap::new())
 }
 
+/// Check the exact function contract and its complete rule membership without
+/// depending on the publication profile. The package must be the authorized
+/// owning snapshot, not an arbitrary union of rule rows from providers.
+#[allow(dead_code)]
+pub(super) fn check_exact_function_contract(package: &Package, identity: &str) -> Result<()> {
+    require_hash(identity, "contract identity")?;
+    let contract = package.tables["contracts"].get(identity)
+        .ok_or_else(|| missing(format!("missing function contract {identity}")))?;
+    if string(contract, "contract_hash")? != identity
+        || contract["contract_kind"] != "function" || !contract["state_signature"].is_null()
+    {
+        return Err(invalid("expected exact function contract"));
+    }
+    let mut rules = BTreeSet::new();
+    let prefix = format!("{identity}:");
+    for (key, row) in &package.tables["contract_rules"] {
+        if !key.starts_with(&prefix) && row["contract_hash"].as_str() != Some(identity) {
+            continue;
+        }
+        let rule_hash = string(row, "rule_hash")?;
+        if string(row, "contract_hash")? != identity || key != &format!("{identity}:{rule_hash}") {
+            return Err(invalid(format!("invalid rule membership {key}")));
+        }
+        let mut body = row.clone();
+        let fields = body.as_object_mut().ok_or_else(|| invalid("expected contract rule object"))?;
+        fields.remove("contract_hash");
+        fields.remove("rule_hash");
+        let rule: Rule = serde_json::from_value(body)
+            .map_err(|error| invalid(format!("invalid contract rule: {error}")))?;
+        if rule_identity(&canonical_rule(&rule)?)? != rule_hash {
+            return Err(invalid(format!("invalid rule identity {key}")));
+        }
+        rules.insert(rule_hash.to_owned());
+    }
+    if contract_identity(&package.manifest, "function", &Value::Null, rules.iter())? != identity {
+        return Err(invalid(format!("invalid contract identity {identity}")));
+    }
+    Ok(())
+}
+
 pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Result<()> {
     let state_declarations = llmlang_spg::state_contract::supports_declarations(&package.manifest.language_version);
     let mut rules = BTreeMap::<String, BTreeSet<String>>::new();
@@ -2067,6 +2107,38 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
 mod tests {
     use super::*;
     use llmlang_spg::Manifest;
+
+    #[test]
+    fn exact_function_contract_checks_complete_rule_membership() {
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let mut selection = Selection::default();
+        let result = apply(&mut package, &mut selection, json!([{
+            "op":"put_contract","id":"c","rules":[
+                {"kind":"requires","predicate":"a >= 0"},
+                {"kind":"ensures","predicate":"result >= 0"}
+            ]
+        }]), |_| Ok(Vec::new())).unwrap();
+        let identity = &result.identities["c"];
+        check_exact_function_contract(&package, identity).unwrap();
+        let key = package.tables["contract_rules"].keys().next().unwrap().clone();
+        let mut missing_rule = package.clone();
+        missing_rule.tables.get_mut("contract_rules").unwrap().remove(&key);
+        assert!(check_exact_function_contract(&missing_rule, identity).is_err());
+        let mut changed = package.clone();
+        changed.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["predicate"] = json!(false);
+        assert!(check_exact_function_contract(&changed, identity).is_err());
+        let mut wrong_owner = package.clone();
+        wrong_owner.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["contract_hash"] = json!("ab".repeat(32));
+        assert!(check_exact_function_contract(&wrong_owner, identity).is_err());
+        let mut metadata = package.clone();
+        metadata.tables.get_mut("contracts").unwrap().get_mut(identity).unwrap()["user_request_texts"] = json!(["updated request"]);
+        check_exact_function_contract(&metadata, identity).unwrap();
+        assert!(check_exact_function_contract(&package, &"ab".repeat(32)).is_err());
+    }
 
     #[test]
     fn resolve_forward_local_references_and_reject_cycles_atomically() {
