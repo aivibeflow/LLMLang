@@ -809,7 +809,7 @@ mod tests {
         let directory = private_state_directory();
         let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
         let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
-        for dependency in ["builtin", "syscalls"] {
+        for dependency in ["builtin", "syscalls", "darwin_io"] {
             server.import(&packages.join(dependency)).unwrap();
         }
         let imported = server.import(&packages.join("stdlib")).unwrap();

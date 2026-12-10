@@ -9,7 +9,7 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | --- | --- | --- |
 | [builtin](builtin/README.md) | `0.4.32` | |
 | [darwin_io](darwin_io/imports.json) | `0.3.0` | `builtin` `0.4.32` |
-| [libc](libc/README.md) | `58` | `builtin` `0.4.32`, `syscalls` `39`, `stdlib` `0.9.42` |
+| [libc](libc/README.md) | `57` | `builtin` `0.4.32`, `syscalls` `39`, `stdlib` `0.9.42` |
 | [libm](libm/README.md) | `0.6.32` | `builtin` `0.4.32` |
 | [linux_net](linux_net/README.md) | `0.1.2` | |
 | [syscalls](syscalls/README.md) | `39` | `builtin` `0.4.32` |

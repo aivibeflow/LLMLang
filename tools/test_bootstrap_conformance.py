@@ -149,7 +149,8 @@ class BootstrapControls(unittest.TestCase):
         }), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "unexpected SPG package identity"):
             driver.seed_suite.write_bundle(self.root / "bundle", sources,
-                                           "bootstrap_scalar", driver.seed_suite.HOSTED)
+                                           "bootstrap_scalar", driver.seed_suite.HOSTED,
+                                           snapshots=driver.seed_suite.SNAPSHOTS)
 
     def test_same_stage_file_cannot_pass_by_linking_it(self):
         seed = self.root / "seed"

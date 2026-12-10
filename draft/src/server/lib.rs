@@ -3380,6 +3380,7 @@ mod tests {
         };
         import_catalog(&mut author, "builtin");
         import_catalog(&mut author, "syscalls");
+        import_catalog(&mut author, "darwin_io");
         let stdlib = import_catalog(&mut author, "stdlib");
         let (builtin, builtin_pins) = publish(&mut author, "builtin", &[], &[
             ("task_fiber_switch_worker", "() -> Bool effects(suspends, movable)",
@@ -3421,7 +3422,7 @@ mod tests {
         ]);
         let destination = private_state_directory();
         let mut fresh = Server::open(destination.path()).unwrap();
-        for name in ["builtin", "syscalls", "stdlib"] {
+        for name in ["builtin", "syscalls", "darwin_io", "stdlib"] {
             import_catalog(&mut fresh, name);
         }
         for published in [&builtin, &package] {

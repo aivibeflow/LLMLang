@@ -1,6 +1,6 @@
 # LLMLang libc for Linux x86-64
 
-`libc` binding version `58` provides the file, descriptor, errno,
+`libc` binding version `57` provides the file, descriptor, errno,
 and pthread interfaces backed by the Linux x86-64 runtime and System V C ABI.
 The file adapters call the standard `syscalls` package. They convert
 Linux error words to `-1` and store the positive error in the active LLMLang
@@ -12,7 +12,7 @@ Import these directories through MCP using `import_package` in order.
 2. [`draft/packages/syscalls`](../syscalls/README.md), binding version `39`.
 3. `draft/packages/darwin_io`, binding version `0.3.0`.
 4. [`draft/packages/stdlib`](../stdlib/README.md), binding version `0.9.42`.
-5. `draft/packages/libc`, binding version `58`.
+5. `draft/packages/libc`, binding version `57`.
 
 Pin `libc` at this version in LLMLang consumers. Use the imported snapshot ID
 with `build_package`, target `linux-x86_64`, and artifact kind `c_shared` to
