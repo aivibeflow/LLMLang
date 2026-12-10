@@ -871,7 +871,7 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 #[cfg(test)]
 mod canonical_ast_tests {
     use super::*;
-    use llmlang_spg::canonical_ast::{project_scalar_ir, ScalarType};
+    use llmlang_spg::canonical_ast::{project_scalar_ir, Expression, ScalarType, Statement};
 
     #[test]
     fn body_identity_ignores_scalar_source_spelling() {
@@ -904,5 +904,83 @@ mod canonical_ast_tests {
                 "input",
             ),
         );
+    }
+
+    #[test]
+    fn canonical_scalar_branch_agrees_with_existing_replay() {
+        fn expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
+            match expr {
+                Expression::Bool { value } => json!(value),
+                Expression::I64 { value } => json!(value),
+                Expression::Binding { id } => bindings[id].clone(),
+            }
+        }
+
+        fn evaluate(statements: &[Statement], mut bindings: BTreeMap<u32, Value>) -> Option<Value> {
+            for statement in statements {
+                let result = match statement {
+                    Statement::Let { id, initializer, .. } => {
+                        bindings.insert(*id, expression(initializer, &bindings));
+                        None
+                    }
+                    Statement::Return { value } => return Some(expression(value, &bindings)),
+                    Statement::Block { statements } => evaluate(statements, bindings.clone()),
+                    Statement::If { condition, then_branch, else_branch } => {
+                        let guard = expression(condition, &bindings).as_bool().unwrap();
+                        let branch = if guard { then_branch } else { else_branch };
+                        evaluate(branch, bindings.clone())
+                    }
+                };
+                if result.is_some() {
+                    return result;
+                }
+            }
+            None
+        }
+
+        let source = "{
+            let fallback = seed;
+            if outer {
+                let choice = 9;
+                if inner { return choice; }
+            } else {
+                if inner { return -9; }
+            }
+            return fallback;
+        }";
+        let ir = lower(source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+        let parameters = [
+            ("seed".to_owned(), ScalarType::I64),
+            ("outer".to_owned(), ScalarType::Bool),
+            ("inner".to_owned(), ScalarType::Bool),
+        ];
+        let body = project_scalar_ir(&parameters, ScalarType::I64, &ir).unwrap();
+        let program = json!({
+            "schema": "llmlang-spg/v1",
+            "functions": {"f": {
+                "params": [["seed", "i64"], ["outer", "bool"], ["inner", "bool"]],
+                "result": "i64",
+                "body": ir,
+            }},
+        });
+        for seed in [i64::MIN, 0, i64::MAX] {
+            for (outer, inner) in [(false, false), (false, true), (true, false), (true, true)] {
+                let arguments = json!({"seed": seed, "outer": outer, "inner": inner});
+                let previous = super::super::scalar_replay::evaluate(
+                    &program,
+                    "f",
+                    arguments.as_object().unwrap(),
+                    |_, _, _| Ok(()),
+                )
+                .unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+                let canonical = evaluate(
+                    &body.statements,
+                    BTreeMap::from([(0, json!(seed)), (1, json!(outer)), (2, json!(inner))]),
+                );
+                let expected = if inner { if outer { 9 } else { -9 } } else { seed };
+                assert_eq!(canonical, Some(json!(expected)));
+                assert_eq!(previous, json!({"value": expected, "error": null}));
+            }
+        }
     }
 }
