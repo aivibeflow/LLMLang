@@ -14,14 +14,15 @@ The manifest currently pins package dependencies independently of the existing I
 
 ### Unified IMPORTS
 
-Use a flat relational schema without importHash or version:
+Use a flat relational schema without importHash:
 
 | Column | Logical type | Constraint |
 | --- | --- | --- |
 | library | String | Nonempty logical library or exact LLMLang package name |
 | type | Enum | native_package, shared_library_only, shared_library_first, static_library_only, static_library_first |
+| version | Optional<String> | Exact selected binding VersionHash for native_package; optional native-library version otherwise |
 
-Proposed key: (library, type). A native_package slot is exactly its library name, with no aliases. Native declarations reference the exact (library, type) tuple; this avoids ambiguity if the same name is used with different policies. No platform selector or version pin is stored in IMPORTS.
+Proposed key: (library, type). A native_package slot is exactly its library name, with no aliases. Native declarations reference the exact (library, type) tuple; this avoids ambiguity if the same name is used with different policies. No platform selector is stored in IMPORTS. The version column records the selected dependency version, but is not part of the import key, caller implementation identity, or importing package VersionHash (ADR-075). For native_package a selected version is required in a published snapshot; an unresolved workspace may omit it only until selection. For native libraries version remains optional and constrains provider resolution when present.
 
 | type | Both forms available | Shared only available | Static only available | Neither available |
 | --- | --- | --- | --- | --- |
@@ -36,9 +37,9 @@ Example stdlib imports:
 
 ```json
 [
-  {"library":"builtin","type":"native_package"},
-  {"library":"syscalls","type":"native_package"},
-  {"library":"darwin_io","type":"native_package"}
+  {"library":"builtin","type":"native_package","version":"<builtin VersionHash>"},
+  {"library":"syscalls","type":"native_package","version":"<syscalls VersionHash>"},
+  {"library":"darwin_io","type":"native_package","version":"<darwin_io VersionHash>"}
 ]
 ```
 
@@ -48,13 +49,13 @@ Example darwin_io import:
 {"library":"System","type":"shared_library_only"}
 ```
 
-Remove manifest dependencies in the new profile. A snapshot commits to the complete import declaration set, not to provider versions. Preserve historical profiles and their exact pins for replay. Canonical serialization is deterministic.
+Remove manifest dependencies in the new profile. A snapshot commits to the complete import rows, including selected versions. Distinguish snapshot identity from VersionHash: updating only IMPORTS.version creates a new immutable snapshot but preserves the importing package VersionHash. Preserve historical profiles and their exact pins for replay. Canonical serialization is deterministic.
 
 ### Package call references and resolution
 
 Preserve qualified source paths, e.g. syscalls::write and darwin_io::write. The package component is the exact package name, not an alias. Resolve the import in the caller's own snapshot. External calls retain the required interface/contract identity and signature; a stable qualified interface name identifies the candidate in a newly selected provider version. Do not require the provider's interface revision hash to remain identical when its public contract changes compatibly. The exact required interface revision remains immutable, and the resolved candidate revision and ImplHash are recorded separately. Direct ImplHash pins remain exact under ADR-020; do not silently substitute by name.
 
-No version is declared in IMPORTS. The build/workspace resolution context selects exact provider versions deterministically; the selection policy is a separate toolchain design item, not an implicit latest fallback. On every selected provider version change, automatically check affected reachable calls, signature/type/layout compatibility, contract refinement (no stronger preconditions, no weaker guarantees, compatible effects), provider conformance and proof applicability. Reject incompatible or unproved changes; do not silently weaken caller requirements. Reuse evidence only when applicable to the exact resolved context. Record the selected package VersionHash, snapshot, interface revision, contract and concrete implementation in the build/verification receipt for replay. A compatible change of selected dependency version alone does not change the importing package's VersionHash or caller ImplHash. Rebuild and revalidate affected resolved graphs.
+IMPORTS.version records the selected provider version. Resolve that exact selection for the build; the policy for proposing a replacement version is a separate toolchain design item, not an implicit latest fallback. An update to IMPORTS.version is an atomic workspace change and must pass automatic compatibility validation before acceptance. On every selected provider version change, automatically check affected reachable calls, signature/type/layout compatibility, contract refinement (no stronger preconditions, no weaker guarantees, compatible effects), provider conformance and proof applicability. Reject incompatible or unproved changes; do not silently weaken caller requirements. Reuse evidence only when applicable to the exact resolved context. Record the selected package VersionHash, snapshot, interface revision, contract and concrete implementation in the build/verification receipt for replay. A compatible change of selected dependency version alone does not change the importing package's VersionHash or caller ImplHash. Rebuild and revalidate affected resolved graphs.
 
 Resolve dotted package names and nested namespace paths unambiguously; reject ambiguous source paths rather than guessing. The precise parser representation and canonical projection must be specified during implementation. Internal calls and language intrinsics do not imply an external package import.
 
@@ -62,7 +63,7 @@ Resolve dotted package names and nested namespace paths unambiguously; reject am
 
 Select BINDINGS and structure bindings using the existing target rules before following their implementation dependencies. Starting at the requested roots (entry points or exported build roots, required initialization, cleanup and verification roots), traverse selected functions, types, constants, contracts, layouts, foreign declarations, callbacks and all required semantic/proof dependencies to a fixed point. Include indirect call targets conservatively according to the existing callable model. Do not equate reachability with optimizer dead-code elimination.
 
-Resolve a native_package row only when required by this closure; resolve the four native-library policy types only for reachable foreign declarations. Foreign declarations reference a native-library import by (library, type), never a native_package row. Reject missing reachable imports, missing compatible selected providers, incompatible editions, ambiguous slots, unavailable target bindings and incompatible contracts. Preserve ADR-061 edition compatibility and authorization rules; supersede its mandatory declaration-level version pinning for the new profile. A declared but unused package need not be present for a target build. Publication validates the full declared import set and all supported target roots; it must not claim support for an unverified target. Static initializers and destructors must be included according to their lifecycle semantics; a dependency needed only for initialization cannot be silently omitted. Define cycle diagnostics and initialization order consistently with existing graph rules.
+Resolve a native_package row only when required by this closure; resolve the four native-library policy types only for reachable foreign declarations. Foreign declarations reference a native-library import by (library, type), never a native_package row. Reject missing reachable imports, missing compatible selected providers, incompatible editions, ambiguous slots, unavailable target bindings and incompatible contracts. Preserve ADR-061 edition compatibility and authorization rules; retain exact selected versions in IMPORTS but exclude them from the importing VersionHash in the new profile. A declared but unused package need not be present for a target build. Publication validates the full declared import set and all supported target roots; it must not claim support for an unverified target. Static initializers and destructors must be included according to their lifecycle semantics; a dependency needed only for initialization cannot be silently omitted. Define cycle diagnostics and initialization order consistently with existing graph rules.
 
 PR #1066 example (actual names, shortened implementation hashes):
 
@@ -72,7 +73,7 @@ PR #1066 example (actual names, shortened implementation hashes):
 | stdlib.io.read | b128be45… → syscalls::read | c17397ab… → darwin_io::read |
 | stdlib.io.write | 76aa5e88… → syscalls::write | 5ae4ba06… → darwin_io::write |
 
-These are principal calls, not exhaustive dependency lists. In the motivating historical fixture Linux selects syscalls@39; macOS selects darwin_io@0.3.0 and its native System provider. Both can require builtin@0.4.32. These versions are resolution results, not new import declaration fields. The opposite backend is not required merely because it exists in the same stdlib snapshot.
+These are principal calls, not exhaustive dependency lists. In the motivating historical fixture Linux selects syscalls@39; macOS selects darwin_io@0.3.0 and its native System provider. Both can require builtin@0.4.32. These historical labels illustrate the selections now represented by IMPORTS.version; new native_package selections use the provider VersionHash. The opposite backend is not required merely because it exists in the same stdlib snapshot.
 
 ### Calling convention belongs to the foreign declaration
 
@@ -89,19 +90,19 @@ Compute the concrete Function ABI Contract during build from the full target pro
 ## Migration and implementation plan
 
 1. Introduce a new SPG profile and canonical flat import encoding, including protobuf/table dumps, JSON projections, indexes and snapshot hashing. Preserve historical readers.
-2. Convert manifest dependency pairs into native_package imports; preserve exact historical pins in replay/resolution metadata, not in new import declarations. Convert legacy native imports to static_library_only or shared_library_only according to proven linkage; resolve legacy system_library records using the target SDK and provider metadata, rejecting ambiguous mappings. Do not introduce fallback during migration unless explicitly requested as a new import policy. Update foreign declarations to explicit callingConvention only when the legacy ABI mapping is proven lossless for its target; reject ambiguous mappings. Recompute affected hashes, references, snapshots, obligations and receipts. Keep archived inputs immutable and emit identity mapping. Do not reuse stale proofs.
+2. Convert manifest dependency pairs into native_package imports; migrate exact historical pins to IMPORTS.version using the old-to-new version mapping and retain historical replay metadata. Convert legacy native imports to static_library_only or shared_library_only according to proven linkage; resolve legacy system_library records using the target SDK and provider metadata, rejecting ambiguous mappings. Do not introduce fallback during migration unless explicitly requested as a new import policy. Update foreign declarations to explicit callingConvention only when the legacy ABI mapping is proven lossless for its target; reject ambiguous mappings. Recompute affected hashes, references, snapshots, obligations and receipts. Keep archived inputs immutable and emit identity mapping. Do not reuse stale proofs.
 3. Update Toolchain, MCP authoring, package publication, catalog validation and bootstrap readers/builders; preserve expected-revision and atomic ChangeSet validation. Replace manifest dependency mutation with snapshot-scoped import operations or compatibility adapters.
 4. Regenerate shipped packages and fixtures after PR #1066 or adapt to its final merged version. Update RFC, schema, glossary, ADR index and affected ADRs; document profile migration and rollback.
 5. Implement and test target-reachable dependency closure and deterministic ABI resolution across supported targets.
 
 ## Acceptance tests
 
-- Round-trip all five import types, without version or importHash fields; reject duplicate import keys, unknown types, invalid foreign import types, missing conventions and unresolved/ambiguous paths. Verify that system-provided static and shared libraries need no separate import type.
+- Round-trip all five import types, with the version column and without importHash; reject duplicate import keys, missing selected package versions in published snapshots, unknown types, invalid foreign import types, missing conventions and unresolved/ambiguous paths. Verify that system-provided static and shared libraries need no separate import type.
 - Exercise every cell of the native linkage selection matrix, target/provider eligibility, deterministic selection among candidates, and rejection of fallback after post-selection verification failure. Confirm that receipts record actual linkage and artifact identity, import declaration tuples distinguish policies, and choosing a permitted alternative alone preserves foreign declaration identity.
 - Build the same stdlib consumer for Linux x86_64 and macOS aarch64; each build succeeds with the opposite backend absent and fails with its own required backend absent. Verify native System linkage only on the macOS path in this fixture.
 - Exercise open, read, write, close, cleanup and error handling; include type/contract-only imports and initialization roots.
 - Verify transitive closure, cycles, callbacks, automatic compatibility validation on selected version changes, immutable snapshot replay and deterministic dumps.
-- Change a resolved dependency version without changing semantic references; confirm resolution receipt changes while importing VersionHash and caller identity remain unchanged. Automatically revalidate affected compatibility and evidence; reject incompatible rebinding. Test compatible changed interface revisions, not just identical hashes.
+- Change a resolved dependency version without changing semantic references; confirm snapshot and resolution receipt change while importing VersionHash and caller identity remain unchanged. Automatically revalidate affected compatibility and evidence; reject incompatible rebinding. Test compatible changed interface revisions, not just identical hashes.
 - Use two foreign symbols with different supported conventions in one library import; check target ABI lowering and reject unsupported conventions. Cross-build rather than use host ABI.
 - Migrate old profiles and verify historical replay, hash mapping, rollback, MCP transport and bootstrap regression suites.
 
