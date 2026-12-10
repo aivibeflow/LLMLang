@@ -44,7 +44,44 @@ pub fn decode_body(bytes: &[u8]) -> Result<Value> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ScalarType { Bool, I64 }
+pub enum ScalarType { Bool, I8, I16, I32, I64, U8, U16, U32, U64 }
+
+impl ScalarType {
+    fn integer_bounds(self) -> Option<(i128, i128)> {
+        let (signed, width) = match self {
+            Self::Bool => return None,
+            Self::I8 => (true, 8), Self::I16 => (true, 16),
+            Self::I32 => (true, 32), Self::I64 => (true, 64),
+            Self::U8 => (false, 8), Self::U16 => (false, 16),
+            Self::U32 => (false, 32), Self::U64 => (false, 64),
+        };
+        let limit = 1_i128 << (if signed { width - 1 } else { width });
+        Some((if signed { -limit } else { 0 }, limit - 1))
+    }
+
+    fn from_integer_tag(tag: &Value) -> Option<Self> {
+        match tag.as_str()? {
+            "i8" => Some(Self::I8), "i16" => Some(Self::I16),
+            "i32" => Some(Self::I32), "i64" => Some(Self::I64),
+            "u8" => Some(Self::U8), "u16" => Some(Self::U16),
+            "u32" => Some(Self::U32), "u64" => Some(Self::U64),
+            _ => None,
+        }
+    }
+
+    fn validate_integer(self, value: &str) -> Result<()> {
+        // I64 retains its existing unique literal node and encoding.
+        if self == Self::I64 {
+            return Err(invalid("i64 requires the dedicated literal node"));
+        }
+        let (low, high) = self.integer_bounds().ok_or_else(|| invalid("expected integer type"))?;
+        let number = value.parse::<i128>().map_err(|_| invalid("invalid integer literal"))?;
+        if number.to_string() != value || !(low..=high).contains(&number) {
+            return Err(invalid("noncanonical or out-of-range integer literal"));
+        }
+        Ok(())
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -78,7 +115,7 @@ impl Comparison {
     }
 }
 
-/// Ordinary checked I64 arithmetic. Other callable forms require separate admission.
+/// Ordinary checked fixed-width integer arithmetic. Other callable forms require separate admission.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CheckedArithmetic { Add, Subtract, Multiply, Divide }
@@ -95,10 +132,10 @@ impl CheckedArithmetic {
     }
 
     fn result_type(self, left: ScalarType, right: ScalarType) -> Result<ScalarType> {
-        if left != ScalarType::I64 || right != ScalarType::I64 {
-            return Err(invalid("checked arithmetic requires i64 operands"));
+        if left != right || left.integer_bounds().is_none() {
+            return Err(invalid("checked arithmetic requires matching integer operands"));
         }
-        Ok(ScalarType::I64)
+        Ok(left)
     }
 }
 
@@ -107,6 +144,7 @@ impl CheckedArithmetic {
 pub enum Expression {
     Bool { value: bool },
     I64 { value: i64 },
+    Integer { ty: ScalarType, value: String },
     Binding { id: u32 },
     Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
@@ -138,6 +176,7 @@ pub struct ScalarBody {
 pub enum AuthoredExpression {
     Bool(bool),
     I64(i64),
+    Integer { ty: ScalarType, value: String },
     Name(String),
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     Compare {
@@ -168,6 +207,7 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
     Ok(match expr {
         AuthoredExpression::Bool(value) => Expression::Bool { value: *value },
         AuthoredExpression::I64(value) => Expression::I64 { value: *value },
+        AuthoredExpression::Integer { ty, value } => Expression::Integer { ty: *ty, value: value.clone() },
         AuthoredExpression::Name(name) => Expression::Binding {
             id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
                 .ok_or_else(|| invalid("unresolved lexical binding"))?,
@@ -216,6 +256,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<Sc
     match expr {
         Expression::Bool { .. } => Ok(ScalarType::Bool),
         Expression::I64 { .. } => Ok(ScalarType::I64),
+        Expression::Integer { ty, value } => { ty.validate_integer(value)?; Ok(*ty) }
         Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
         Expression::CheckedArithmetic { operator, left, right } => {
             operator.result_type(expr_type(left, active)?, expr_type(right, active)?)
@@ -378,6 +419,18 @@ pub fn project_scalar_ir(
                 AuthoredExpression::I64(value.as_i64().ok_or_else(|| invalid("invalid i64"))?),
                 ScalarType::I64,
             )),
+            Some([tag, value]) if ScalarType::from_integer_tag(tag).is_some() => {
+                let ty = ScalarType::from_integer_tag(tag).unwrap();
+                let value = if let Some(number) = value.as_i64() {
+                    number.to_string()
+                } else if let Some(number) = value.as_u64() {
+                    number.to_string()
+                } else {
+                    return Err(invalid("expected exact integer IR literal"));
+                };
+                ty.validate_integer(&value)?;
+                Ok((AuthoredExpression::Integer { ty, value }, ty))
+            }
             Some([tag, value]) if tag == "var" => {
                 let name = value.as_str().ok_or_else(|| invalid("invalid local reference"))?;
                 Ok((AuthoredExpression::Name(name.into()), *types.get(name)
@@ -449,6 +502,46 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn fixed_width_integer_literals_are_exact_and_unique() {
+        let cases = [
+            ("i8", ScalarType::I8, json!(-128), json!(127), json!(128)),
+            ("i16", ScalarType::I16, json!(-32768), json!(32767), json!(32768)),
+            ("i32", ScalarType::I32, json!(i32::MIN), json!(i32::MAX), json!(2147483648_u64)),
+            ("u8", ScalarType::U8, json!(0), json!(255), json!(256)),
+            ("u16", ScalarType::U16, json!(0), json!(65535), json!(65536)),
+            ("u32", ScalarType::U32, json!(0), json!(u32::MAX), json!(4294967296_u64)),
+            ("u64", ScalarType::U64, json!(0), json!(u64::MAX), json!(-1)),
+        ];
+        for (tag, ty, low, high, invalid_value) in cases {
+            let project = |value: Value| project_scalar_ir(&[], ty, &json!([["return", [tag, value]]]));
+            let low_body = project(low.clone()).unwrap();
+            let high_body = project(high.clone()).unwrap();
+            assert_ne!(low_body.body_hash().unwrap(), high_body.body_hash().unwrap());
+            assert!(project(invalid_value).is_err());
+            assert!(project(json!(1.5)).is_err());
+            assert!(project(json!("1")).is_err());
+            let mut ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: high_body }).unwrap();
+            let bytes = encode_body(&ast).unwrap();
+            assert_eq!(decode_body(&bytes).unwrap(), ast);
+            assert_eq!(ast["body"]["statements"][0]["value"]["value"], json!(high.to_string()));
+            ast["body"]["statements"][0]["value"]["value"] = json!("01");
+            assert!(encode_body(&ast).is_err());
+        }
+        for ty in [ScalarType::Bool, ScalarType::I64] {
+            assert!(ty.validate_integer("1").is_err());
+        }
+        let max = project_scalar_ir(&[], ScalarType::U64,
+            &json!([["return", ["u64", u64::MAX]]])).unwrap();
+        let adjacent = project_scalar_ir(&[], ScalarType::U64,
+            &json!([["return", ["u64", u64::MAX - 1]]])).unwrap();
+        assert_ne!(max.body_hash().unwrap(), adjacent.body_hash().unwrap());
+        assert!(project_scalar_ir(&[], ScalarType::U8,
+            &json!([["return", ["bin", "+", ["u8", 1], ["u16", 1]]]])).is_err());
+        assert!(project_scalar_ir(&[], ScalarType::U8,
+            &json!([["return", ["bin", "+", ["u8", 1], ["u8", 2]]]])).is_ok());
     }
 
     #[test]
