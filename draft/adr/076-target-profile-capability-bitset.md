@@ -153,11 +153,19 @@ This example permits MMIO and interrupts through the selected bare-metal interfa
 
 ### Candidate `arch/os` profiles
 
-The current OS-column values are `linux`, `windows`, `macos`, `android`, `ios` and `ios-simulator`. This proposal adds `bare-metal` and `js`, and retains the proposed `browser` and `wasi` execution environments for WebAssembly. Values classify the binding environment; they need not name a physical operating system. Only pairs in the target matrix are candidates for registration.
+The current OS-column values are `linux`, `windows`, `macos`, `android`, `ios` and `ios-simulator`. This proposal adds `bare-metal`, `js-lang`, `c-lang` and `rust-lang`, and retains the proposed `browser` and `wasi` execution environments for WebAssembly. Values classify the binding environment; they need not name a physical operating system. Only pairs in the target matrix are candidates for registration.
 
 Keep the existing selector keys and explicit priority. `os = "bare-metal"` is a proposed nonempty value for freestanding targets, not a wildcard or implicit RTOS. A pair identifies a family, not a guarantee of any feature. An exact native machine must pin hardware or emulator, ISA/ABI, startup, memory map, interrupt provider and runtime. `thumbv7m` and `thumbv7em` refer to the STM32F103 and STM32F407 pilot families; `xtensa-lx6` refers to original ESP32 pilot work, and `riscv32` still needs an exact SoC and ISA. For `i686` and `x86_64`, port I/O is an exact requirement distinct from MMIO; for `aarch64`, exception level, interrupt controller and machine memory map are exact predicates. Propose separate `wasm32` environments `bare-metal`, `browser` and `wasi`: an import-free WebAssembly core module still needs an engine, but no host services. See [WebAssembly core modules](https://webassembly.github.io/spec/core/syntax/modules.html) and [WASI](https://github.com/WebAssembly/WASI).
 
-Use `arch = "ecmascript", os = "js"` for direct JavaScript output (ECMAScript modules), not for WebAssembly instantiated from JavaScript. `ecmascript` is a logical instruction/semantics family for binding, not a physical CPU. The exact JS profile pins the ECMAScript edition, engine/runtime and host imports or grants where applicable. Browser and Node.js are separate host profile configurations under the same pair; they must not silently substitute for each other. The first proposed `js_core` slice is host-independent and adds no optional language or hardware features until admitted individually.
+Use `arch = "ecmascript", os = "js-lang"` for direct JavaScript (ECMAScript module) output, `arch = "c", os = "c-lang"` for generated C source, and `arch = "rust", os = "rust-lang"` for generated Rust source. These logical `arch` identifiers name source-emission families, not physical CPUs. The source-emission selector does not replace the exact artifact execution target: a C11 or Rust profile records its language edition, toolchain, runtime and eventual native target/ABI separately. JavaScript pins the ECMAScript edition, engine/runtime and exact host imports or grants where applicable. Browser and Node.js are distinct host profiles under the same `ecmascript/js-lang` pair, not interchangeable providers. WebAssembly remains a separate output family.
+
+### Shared C/Rust bootstrap profile
+
+The [bootstrap plan](../../plan-bootstrap.md) uses the accepted Rust seed/reference route and requires the compiler package to build through generated C11. Pin one LLMLang edition, one compiler package and its exact reachable dependency scope, and the admitted C11 and Rust output profiles. For the planned initial executable, pin the eventual Linux x86-64 System V target independently on both routes.
+
+Let `C` and `R` be the optional feature sets admitted by those exact emission profiles. The bootstrap project selects the smallest needed allowlist `B` such that `B ⊆ C ∩ R`. Apply its `only_features(...)` rule to the compiler entry points on **both** routes. Check each route's resolved closure against `B`, including initialization, cleanup and backend-introduced operations. Resolve and validate the separate layouts, integer/error rules, exact imports, host interface, runtime and linker inputs for each route. Reject a feature admitted on only one route when the shared compiler package needs it, and reject output that would change LLMLang semantics (for example signed overflow accidentally emitted as C undefined behavior).
+
+The set intersection is a necessary gate, not evidence that the whole compiler package fits it. Use the same typed SPG inputs and conformance cases to compare observable behavior across C11 and Rust. Compare deterministic emitted sources within the same route, not C text against Rust text. This proposal does not change the Rust seed decision, the C11 self-rebuild gate, or the later independent LLVM path. JavaScript is not part of this bootstrap intersection.
 
 These are proposed **example feature sets** for the listed profile slices, not complete support declarations. They omit optional numeric, atomic and other features until the corresponding exact profiles pass admission for them. Real profiles may be smaller; guarantee every name they advertise.
 
@@ -170,6 +178,8 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `core` | `lang.indirect_call`, `lang.recursion` |
 | `core_tasks` | `lang.task_stackful`, `lang.indirect_call`, `lang.recursion`, `lang.task_stackless` |
 | `js_core` | `[]`; candidate host-independent language core for direct ECMAScript output |
+| `c_source_core` | `[]`; candidate core source-emission slice, not the full bootstrap allowlist |
+| `rust_source_core` | `[]`; candidate core source-emission slice, not the full bootstrap allowlist |
 
 | `arch` | `os` | Example profile | Status or condition |
 | --- | --- | --- | --- |
@@ -194,7 +204,9 @@ These are proposed **example feature sets** for the listed profile slices, not c
 | `wasm32` | `bare-metal` | `core` | Proposed pair; import-free module |
 | `wasm32` | `browser` | `core` | Proposed pair; explicit browser host |
 | `wasm32` | `wasi` | `core` | Proposed pair; WASI Preview 1 with specified grants |
-| `ecmascript` | `js` | `js_core` | Proposed pair; direct JS output, with exact browser/Node.js provider profiles only where needed |
+| `ecmascript` | `js-lang` | `js_core` | Proposed pair; direct JS output with separately admitted host profiles |
+| `c` | `c-lang` | `c_source_core` | Proposed pair; pin language standard, C toolchain and eventual execution target; C11 for the bootstrap candidate |
+| `rust` | `rust-lang` | `rust_source_core` | Proposed pair; pin Rust edition, toolchain and eventual execution target |
 | `i686` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
 | `x86_64` | `bare-metal` | `bare_compute`, `bare_board` or `bare_board_port_io` | Proposed native target; exact machine profile required |
 | `aarch64` | `bare-metal` | `bare_compute` or `bare_board` | Proposed native target; exact machine profile required |
@@ -215,5 +227,6 @@ A numeric bitmap makes ordering and encoding part of the format without helping 
 - Accept the sample allowlist for a fully resolved freestanding closure. Check a public-interface restriction against its provider and a structure/domain restriction against governed operations, including cases with intersecting allowlists and unavailable executable bindings. Reject disallowed transitive calls, an implicit cleanup edge, a startup-injected feature outside the allowlist, unbounded indirect calls, and a backend that adds a disallowed feature. Report assumption-dependent cases separately.
 - Exercise a guarded accelerator, a software substitute and a deliberately unsupported CPU probe; check separate sync/async read/write, import-free WebAssembly and wrong host imports. Preserve exact binding priority and no silent substitution.
 - Reject unregistered JS target pairs and browser/Node.js provider substitutions. Compare the same import-free generated ES module across the selected JS engines against the reference core semantics before admitting the `js_core` profile; do not infer support for optional features.
+- Reject use of a feature available only to one emitter in the shared C/Rust bootstrap. Accept a common feature only with passing evidence on both routes. Exercise overflow, evaluation order, ownership, cleanup and equivalent observable outcomes on the same typed closure.
 - Compare two profiles with the same language feature set but different hardware bindings, file grants or allocators; their provider checks must differ. Reject raw port I/O in ordinary Linux userspace and a profile with no port authorization. Verify that a mediated device call does not inherit raw port I/O and that adding `hw.port_io` to an allowlist alone cannot grant access. A freestanding build with a reachable unavailable hosted provider fails even if the feature allowlist passes.
 - Validate a pinned machine before adopting its profile. Do not treat this proposal as evidence that any new target boots.
