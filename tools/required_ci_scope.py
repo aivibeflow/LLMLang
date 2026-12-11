@@ -7,17 +7,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-PLANS_AND_ARCHITECTURE = frozenset({
-    b"draft/ARCHITECTURE-DECISIONS.md",
-    b"draft/RFC.md",
-    b"plan-bootstrap.md",
-    b"plan-classes.md",
-    b"plan-libc.md",
-    b"plan-stdlib-io.md",
-    b"plan-threads.md",
-})
-ADR_NAME = re.compile(rb"draft/adr/[0-9]{3}-[a-z0-9]+(?:-[a-z0-9]+)*\.md")
-RESEARCH_MARKDOWN = re.compile(rb"draft/research/(?:[A-Za-z0-9][A-Za-z0-9_.-]*/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.md")
 OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 REGULAR_TEXT_EDIT = re.compile(
     rb":100644 100644 [0-9a-f]{40,64} [0-9a-f]{40,64} M"
@@ -34,7 +23,7 @@ def git(repo: Path, *args: str) -> bytes:
 
 
 def classify(repo: Path, event: str, base: str, head: str) -> str:
-    """Return 'docs' only for ordinary Markdown changes in the allowlist."""
+    """Return 'docs' only for additions or edits to regular *.md files."""
     if event != "pull_request" or not all(OID.fullmatch(oid) for oid in (base, head)):
         return "full"
 
@@ -55,15 +44,10 @@ def classify(repo: Path, event: str, base: str, head: str) -> str:
     if len(records) < 3 or records[-1] or len(records) % 2 != 1:
         return "full"
     for metadata, path in zip(records[:-1:2], records[1:-1:2]):
-        is_adr = ADR_NAME.fullmatch(path) is not None
-        is_research = RESEARCH_MARKDOWN.fullmatch(path) is not None
-        if REGULAR_TEXT_EDIT.fullmatch(metadata) and (
-            path in PLANS_AND_ARCHITECTURE or is_adr or is_research
-        ):
-            continue
-        if REGULAR_TEXT_ADDITION.fullmatch(metadata) and (is_adr or is_research):
-            continue
-        return "full"
+        if not path.endswith(b".md"):
+            return "full"
+        if not (REGULAR_TEXT_EDIT.fullmatch(metadata) or REGULAR_TEXT_ADDITION.fullmatch(metadata)):
+            return "full"
     return "docs"
 
 
