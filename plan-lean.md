@@ -1,0 +1,205 @@
+# Implementation plan for Lean-checked source-to-binary guarantees
+
+**Status:** Planned. This document does not claim a verified compiler,
+binary, or kernel.  
+**First target:** One range-copy routine, one admitted Linux x86-64
+System V configuration, and one exact artifact.  
+**Related plans:** [Dafny parity, P01](plan-dafny.md#3-shared-acceptance-corpus)
+owns the shared source-level acceptance case. [Bootstrap](plan-bootstrap.md)
+owns compiler self-hosting. Neither plan's tests substitute for
+source-to-binary preservation.
+
+## 1. Goal and baseline
+
+Establish a machine-checked chain from a typed LLMLang contract to the
+observable behavior of exact linked machine code. Match the shape of the
+guarantee illustrated by [seL4's proof chain](https://sel4.systems/Verification/proofs.html)
+for **one routine and property set**, not the scope of its kernel and
+security proofs. Prefer per-artifact translation validation for the first
+slice; do not make verification of the full optimizing compiler a
+prerequisite.
+
+[ADR-018](draft/adr/018-formal-verification-backends.md) assigns Lean a
+role in checking semantic claims. [ADR-039](draft/adr/039-unified-compilation-and-contract-verification.md)
+requires compilation and verification to refer to the same typed program.
+[RT-32](research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md)
+provides the candidate pipeline and bounded evidence, including
+[exact observation binding](research/formal-verification/RT-32/RT-32-SPG-LEAN-OBSERVATION-BINDING-2026-11-24.md).
+[RT-13](research/compiler-and-translation/RT-13/RT-13-COMPILER-PASS-COMPOSITION-2026-11-25.md)
+supplies exact-artifact composition experiments. Those results are not
+evidence for the copy routine or for a linked Linux x86-64 binary.
+[RT-36](research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
+is the input for distinguishing trusted assumptions from discharged
+obligations.
+
+### Target theorem
+
+For every admitted initial machine state and legal count `n`, calling
+the exact entry point returns through the specified ABI, terminates under
+the declared execution model, and copies precisely the requested bytes
+from the initial source into the destination range. It preserves the
+source and all caller-visible memory outside that destination range
+except explicitly permitted ABI scratch, and it preserves all
+callee-saved state required by the ABI. A zero-length call leaves both
+buffer regions unchanged and does not dereference them.
+
+Start with disjoint borrowed ranges, valid access for the entire invoked
+lifetime, enough stack, representable offsets, exclusive destination
+access, no conflicting concurrent mutation, and a fixed instruction
+semantics. The first property set covers writes, bounds, observable
+return and frame preservation, and termination. Do not claim constant
+time, absence of side channels, real-time scheduling, concurrent
+correctness, arbitrary external provider behavior or kernel correctness.
+Proof about abstract machine steps is not a promise that an operating
+system will schedule an execution to completion.
+
+```mermaid
+flowchart LR
+    C["Exact SPG contract and typed body"] --> S["Lean source theorem"]
+    C --> B["Ordinary compiler and linker"]
+    B --> E["Exact linked ELF entry and bytes"]
+    C --> P["Checked source-to-machine bridge"]
+    E --> P
+    A["ABI, loader, ISA and environment assumptions"] --> P
+    S --> F["Composed theorem with explicit scope"]
+    P --> F
+```
+
+A proof of the contract is insufficient without the bridge. A proof about
+an assembly listing or an unlinked object does not identify the linked
+bytes. A digest identifies an artifact but does not prove any semantic
+relationship.
+
+## 2. Stages and exit criteria
+
+### LEAN-00. Freeze the first claim and fixtures
+
+**Depends on:** none.  
+Use P01 from the Dafny plan. Record exact package, function, contract,
+edition, target, toolchain, expected ABI, and admitted instruction
+subset. Specify observation boundaries and the preconditions on the
+source and destination regions, lengths, stack, and address arithmetic.
+Define which state is observable and which ABI scratch is exempt. Reject
+inputs outside the chosen profile rather than make the theorem vacuous.
+Record a runnable baseline through ordinary publication and native
+execution; if source support is missing, record the corresponding
+Dafny-plan dependency rather than replacing the real body with a fixture.
+
+**Exit:** A shared contract, exact scope and test matrix cover zero length,
+a normal copy, the largest chosen boundary cases, and faulty source and
+binary variants. State whether `n` is proved symbolically over all
+admitted machine counts or restricted to a specified cap.
+
+### LEAN-01. Bind the typed SPG subject to Lean semantics
+
+**Depends on:** LEAN-00 and the required P01 source constructs.  
+Give the admitted typed fragment an executable reference semantics in
+Lean, including typed memory regions, bounds, normal return and ordered
+memory effects where observable. Import canonical records and pin their
+identities, referenced types, and contracts. Produce a witness that the
+program and proposition in Lean were decoded from those records. If
+using shallow definitions for proof convenience, prove the lowering
+equivalent to the typed semantics. Reject unsupported nodes and
+unresolved references.
+
+**Exit:** Independent replay checks the canonical subject and the bound
+claim. Altering the body, contract, an observation order, or a required
+reference cannot silently keep using the old proof. The first slice
+states which decoding code and assumptions remain trusted.
+
+### LEAN-02. Prove copy correctness at the source level
+
+**Depends on:** LEAN-01.  
+Prove the loop invariant for arbitrary admitted lengths, bounds and
+representability of all accesses, exactly the intended memory effect,
+and the termination measure. Keep source and destination entry-state
+values distinct. Use tactics or solvers to find proofs if helpful, but
+admit only a proof term or certificate whose relation to the exact claim
+is checked under the selected proof policy. A green Boogie/Z3 verdict
+alone cannot satisfy this Lean gate.
+
+**Exit:** The Lean kernel checks the source theorem. The off-by-one
+variant cannot use the receipt; a negative check exhibits a violated
+obligation. Audit axioms and transitive dependencies: no `sorryAx`,
+undeclared axioms or unchecked solver results in an unconditional claim.
+
+### LEAN-03. Establish the exact linked machine subject
+
+**Depends on:** LEAN-00. Can run alongside LEAN-01 and LEAN-02.  
+Build through the selected existing native route, initially with one
+pinned optimization level and with supported instructions only. Capture
+the final ELF, entry symbol, executable extent, relocation and load
+assumptions, ABI, and the actual reachable call or stub set. Prefer a
+self-contained routine; if the compiler introduces a helper such as
+`memcpy`, either check the exact provider or refuse the result. Do not
+substitute a prepared assembly implementation for normal code emission.
+Bind machine semantics to decoded bytes; a separately rendered listing
+can help diagnosis but is not the checked artifact.
+
+**Exit:** The receipt identifies the exact runnable artifact and admitted
+entry bytes. Unsupported instructions, unaccounted relocations, hidden
+calls and mismatched code or ABI pins fail closed.
+
+### LEAN-04. Check source-to-machine preservation
+
+**Depends on:** LEAN-01 and LEAN-03.  
+Use per-artifact validation with a checked decoder/semantics path, or
+an explicit, reviewed assumption for a component not yet checked.
+Relate LLMLang arguments, owned or borrowed regions, initial values and
+effects to registers, stack and memory. Prove that the machine loop
+simulates the relevant source steps, including bounds, writes,
+termination and return. Rule out infinite machine stuttering that
+would falsely transfer source termination. If introducing an LLVM or
+other intermediate theorem, compose receipts only when the exact
+artifacts and semantics connect, and show that the stronger observation
+claim holds through every stage. Keep input domains aligned.
+
+**Exit:** The preservation theorem covers the exact linked routine for
+all admitted inputs, or reports a smaller scope explicitly. A changed
+store offset, reordered observable effect where applicable, bad
+callee-saved register handling, modified reachable instruction or
+unresolved helper cannot satisfy the original claim. An equality of
+return values alone is insufficient.
+
+### LEAN-05. Compose the claim and admit scoped evidence
+
+**Depends on:** LEAN-02 and LEAN-04.  
+Check composition in Lean. Record exact SPG and artifact identities,
+theorem and observation profile, Lean and model versions, dependency
+identities, target/ABI, all axioms and environment assumptions, and
+whether they are discharged. Separate `source proved`, `artifact
+preservation proved`, `conditional`, `unsupported`, and `inconclusive`.
+Keep safety, progress and proof coverage separate. The trusted kernel
+and admitted foundational axioms do not replace the declaration of
+hardware, loader, external code or environment assumptions.
+
+**Exit:** The complete claim can be checked from a fresh checkout and
+its exact artifacts or reproducible inputs. A receipt with a changed
+input identity or missing dependency cannot be reused without a
+checked applicability argument. Native positive and negative replays
+support the run but never substitute for the composed theorem.
+
+### LEAN-06. Extend deliberately
+
+**Depends on:** LEAN-05.  
+Validate the optimized artifact separately, then add a second routine
+with a genuine external call and exercise conditional versus discharged
+provider evidence. Compare per-artifact validation cost with
+reusable proofs for selected compiler transformations. Add a new
+target, instruction family, observation class or concurrency model only
+after its semantics and composition requirements are explicit. Do not
+promote the whole Linux target or kernel to verified on the strength
+of the first routine.
+
+**Exit:** At least one optimization variant and one compositional
+provider case demonstrate exact binding and failure on invalid evidence.
+Any broader coverage is reported as a separately checked increment.
+
+## 3. First implementation pull request
+
+Start with LEAN-00 and LEAN-01 for the smallest source fragment that
+matches P01. Record the existing build route and fail closed at the
+first unsupported node or unknown machine dependency. In parallel,
+prepare the artifact and ABI inventory from LEAN-03; do not wait for
+compiler self-hosting. The first checkpoint is a replayable Lean source
+claim bound to an exact SPG package, not an end-to-end binary claim.
