@@ -58,6 +58,7 @@ mod pointer_origin;
 mod syscall_contracts;
 mod read_prefix;
 mod record_result;
+mod record_source;
 mod upgrade;
 mod verification_report;
 mod state_solver;

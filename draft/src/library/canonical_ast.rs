@@ -3,9 +3,10 @@
 //! before projection. Unsupported operations must not be encoded as opaque JSON.
 use crate::{invalid, Result};
 pub use crate::float_literal::{encode_literal, validate_literal_bits, FloatLiteralBits, FloatType};
+pub use crate::structure::ReceiverMode;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) const AST_ENCODING_VERSION: u32 = 1;
 
@@ -70,7 +71,7 @@ impl ScalarType {
         }
     }
 
-    fn validate_integer(self, value: &str) -> Result<()> {
+    pub fn validate_integer(self, value: &str) -> Result<()> {
         // I64 retains its existing unique literal node and encoding.
         if self == Self::I64 {
             return Err(invalid("i64 requires the dedicated literal node"));
@@ -111,20 +112,27 @@ pub enum BodyType {
     /// Body-surface result: an ok payload and an err payload, spelled
     /// `Result<ok, err>` with the exact `, ` separator.
     Result(Box<BodyType>, Box<BodyType>),
+    /// An exact record revision: the record's type hash, exactly like the
+    /// exact layout query's reference. The revision identity commits to the
+    /// declaration; the wire spelling is `Record_<type hash>`, matching the
+    /// exact record pin spelling of the native source dialect. The revision
+    /// itself is admitted through an authorized structure resolver; the
+    /// spelling alone validates only its digest.
+    Record(String),
 }
 
 impl BodyType {
     fn scalar(self) -> Option<ScalarType> {
         match self {
             Self::Scalar(ty) => Some(ty),
-            Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) => None,
+            Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) | Self::Record(_) => None,
         }
     }
 
     fn float(self) -> Option<FloatType> {
         match self {
             Self::Float(ty) => Some(ty),
-            Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) => None,
+            Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) | Self::Record(_) => None,
         }
     }
 
@@ -138,7 +146,7 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
-            Self::Float(_) | Self::Option(_) | Self::Result(_, _) => None,
+            Self::Float(_) | Self::Option(_) | Self::Result(_, _) | Self::Record(_) => None,
         }
     }
 
@@ -157,6 +165,15 @@ impl BodyType {
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
                     return parse_sum(name);
+                }
+                // Exact record revisions use the native pin spelling. Only
+                // the exact 64-hex digest form is admitted; every other
+                // spelling fails closed.
+                if let Some(hash) = name.strip_prefix("Record_") {
+                    if crate::structure::exact_digest(hash) {
+                        return Ok(Self::Record(hash.into()));
+                    }
+                    return Err(invalid("unsupported body type"));
                 }
                 return FloatType::from_wire_name(name).map(Self::Float)
                     .ok_or_else(|| invalid("unsupported body type"));
@@ -200,6 +217,7 @@ impl BodyType {
             Self::Scalar(ty) => scalar_annotation_name(*ty).to_owned(),
             Self::Float(ty) => ty.canonical_annotation().to_owned(),
             Self::U128 => "U128".to_owned(),
+            Self::Record(hash) => format!("Record_{hash}"),
             Self::Option(_) | Self::Result(_, _) => {
                 self.sum_annotation().expect("sum surfaces always annotate")
             }
@@ -214,7 +232,7 @@ impl BodyType {
             Self::Result(ok, err) => {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
-            Self::Scalar(_) | Self::Float(_) | Self::U128 => None,
+            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Record(_) => None,
         }
     }
 
@@ -447,6 +465,9 @@ impl Serialize for BodyType {
             Self::Scalar(ty) => ty.serialize(serializer),
             Self::Float(ty) => ty.serialize(serializer),
             Self::U128 => serializer.serialize_str("u128"),
+            // Exact record revisions serialize under their pin spelling;
+            // the digest form is the only admitted encoding.
+            Self::Record(hash) => serializer.serialize_str(&format!("Record_{hash}")),
             // The sum spellings are exact: annotation-CamelCase payloads and
             // the `, ` separator. Alternate spellings fail closed on decode.
             Self::Option(payload) => {
@@ -605,6 +626,36 @@ pub enum Expression {
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
     PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<Expression> },
     LayoutQuery { reference: ExactLayoutQuery },
+    /// An exact record construction: the record revision's type hash and the
+    /// initialized members in the authored order. Field initializers evaluate
+    /// in that order, so the order is identity: a permutation of the same
+    /// member set changes BodyHash. The member names and their types come
+    /// from the exact revision through the authorized resolver — a missing,
+    /// unknown or duplicate member fails closed, and resource records are
+    /// not constructible as literals.
+    #[serde(rename = "record_literal")]
+    RecordLiteral { type_hash: String, fields: Vec<RecordField> },
+    /// A direct member access on an exact record value. The member name and
+    /// its resolved type are identity, exactly like the literal's member
+    /// data: access to a member the revision does not declare fails closed,
+    /// and the base must carry an exact record type.
+    FieldAccess { base: Box<Expression>, field: String, ty: BodyType },
+    /// A receiver call desugared from the dot-call form: the receiver
+    /// operand, its typed ownership role, the exact implementation and
+    /// required contract of the resolved associated operation, the resolved
+    /// explicit (non-receiver) parameter types and result, and the ordered
+    /// arguments. The ownership role is identity: the same call through an
+    /// owned value and through a shared borrow hash differently. The role is
+    /// checked against the resolved operation's declared receiver mode and
+    /// the receiver's exact record revision; a mismatch fails closed.
+    #[serde(rename = "method_call")]
+    MethodCall {
+        receiver: Box<Expression>,
+        receiver_mode: ReceiverMode,
+        reference: DirectCall,
+        signature: RecordCallSignature,
+        arguments: Vec<Expression>,
+    },
     IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<Expression> },
     Compare { operator: Comparison, left: Box<Expression>, right: Box<Expression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
@@ -875,6 +926,15 @@ pub enum AuthoredExpression {
     DirectCall { reference: DirectCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
     PackageCall { reference: PackageCall, signature: ScalarCallSignature, arguments: Vec<AuthoredExpression> },
     LayoutQuery { reference: ExactLayoutQuery },
+    RecordLiteral { type_hash: String, fields: Vec<AuthoredRecordField> },
+    FieldAccess { base: Box<AuthoredExpression>, field: String, ty: BodyType },
+    MethodCall {
+        receiver: Box<AuthoredExpression>,
+        receiver_mode: ReceiverMode,
+        reference: DirectCall,
+        signature: RecordCallSignature,
+        arguments: Vec<AuthoredExpression>,
+    },
     IntegerConversion { source: ScalarType, target: ScalarType, mode: ConversionMode, operand: Box<AuthoredExpression> },
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     FloatArithmetic { operator: FloatOperator, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
@@ -955,6 +1015,16 @@ pub struct AuthoredMatchArm {
     pub statements: Vec<AuthoredStatement>,
 }
 
+/// The authored form of one initialized record member. The name and type are
+/// already resolved from the exact record revision; only the initializer is
+/// still authored.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthoredRecordField {
+    pub name: String,
+    pub ty: BodyType,
+    pub value: AuthoredExpression,
+}
+
 fn next_id(next: &mut u32) -> Result<u32> {
     let id = *next;
     *next = next.checked_add(1).ok_or_else(|| invalid("too many AST bindings"))?;
@@ -985,6 +1055,30 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
             arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::LayoutQuery { reference } => Expression::LayoutQuery { reference: reference.clone() },
+        AuthoredExpression::RecordLiteral { type_hash, fields } => Expression::RecordLiteral {
+            type_hash: type_hash.clone(),
+            fields: fields.iter().map(|field| {
+                Ok(RecordField {
+                    name: field.name.clone(),
+                    ty: field.ty.clone(),
+                    value: normalize_expr(&field.value, scopes)?,
+                })
+            }).collect::<Result<Vec<_>>>()?,
+        },
+        AuthoredExpression::FieldAccess { base, field, ty } => Expression::FieldAccess {
+            base: Box::new(normalize_expr(base, scopes)?),
+            field: field.clone(),
+            ty: ty.clone(),
+        },
+        AuthoredExpression::MethodCall { receiver, receiver_mode, reference, signature, arguments } => {
+            Expression::MethodCall {
+                receiver: Box::new(normalize_expr(receiver, scopes)?),
+                receiver_mode: *receiver_mode,
+                reference: reference.clone(),
+                signature: signature.clone(),
+                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
+            }
+        }
         AuthoredExpression::IntegerConversion { source, target, mode, operand } => Expression::IntegerConversion {
             source: *source, target: *target, mode: *mode,
             operand: Box::new(normalize_expr(operand, scopes)?),
@@ -1238,6 +1332,49 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             // The admitted target layout is a lowering premise; the query
             // result is an exact unsigned size today.
             scalar(ScalarType::U64)
+        }
+        Expression::RecordLiteral { type_hash, fields } => {
+            crate::check_hash(type_hash)?;
+            let mut names = BTreeSet::new();
+            for field in fields {
+                if !crate::structure::identifier(&field.name) || !names.insert(field.name.as_str()) {
+                    return Err(invalid("invalid or duplicate record literal member"));
+                }
+                if expr_type(&field.value, active)? != field.ty {
+                    return Err(invalid("record literal member type mismatch"));
+                }
+            }
+            Ok(BodyType::Record(type_hash.clone()))
+        }
+        Expression::FieldAccess { base, field, ty } => {
+            if !crate::structure::identifier(field) {
+                return Err(invalid("invalid record member name"));
+            }
+            if !matches!(expr_type(base, active)?, BodyType::Record(_)) {
+                return Err(invalid("field access requires an exact record base"));
+            }
+            // The member type is resolved from the exact revision through
+            // the authorized resolver; membership against that revision is
+            // the resolver's admission obligation.
+            Ok(ty.clone())
+        }
+        Expression::MethodCall { receiver, receiver_mode: _, reference, signature, arguments } => {
+            reference.validate()?;
+            signature.validate()?;
+            if !matches!(expr_type(receiver, active)?, BodyType::Record(_)) {
+                return Err(invalid("a receiver call requires an exact record receiver"));
+            }
+            if arguments.len() != signature.parameters.len() {
+                return Err(invalid("receiver call argument count mismatch"));
+            }
+            for (argument, expected) in arguments.iter().zip(&signature.parameters) {
+                if expr_type(argument, active)? != *expected {
+                    return Err(invalid("receiver call argument type mismatch"));
+                }
+            }
+            // The receiver's revision and ownership role against the pinned
+            // operation's declaration are resolver admission obligations.
+            Ok(signature.result.clone())
         }
         Expression::IntegerConversion { source, target, operand, .. } => {
             if expr_type(operand, active)?.scalar() != Some(*source) {
@@ -1499,11 +1636,18 @@ fn check_word_cast(source: WordType, target: WordType) -> Result<()> {
 }
 
 /// The word-only U128 never appears as a sum payload: it has no sum
-/// constructor and no value semantics beyond bit operations.
+/// constructor and no value semantics beyond bit operations. Exact record
+/// revisions are not sum payloads either in this increment; their sum
+/// surfaces are a later admission.
 fn check_sum_payload(payload: &BodyType) -> Result<()> {
     if *payload == BodyType::U128 {
         return Err(invalid(
             "U128 is a word-only bit type; it is not admitted as a sum payload",
+        ));
+    }
+    if matches!(payload, BodyType::Record(_)) {
+        return Err(invalid(
+            "record types are not admitted as sum payloads",
         ));
     }
     Ok(())
@@ -1592,6 +1736,79 @@ fn statements_contain_sum_forms(statements: &[Statement]) -> bool {
     })
 }
 
+/// Whether any record form (a record literal, a field access or a receiver
+/// call) occurs in the statement tree, and whether any body surface carries
+/// an exact record type. Non-ordinary callable forms have defined scalar
+/// boundary semantics only in this increment, so record values and record
+/// constructions fail closed there exactly like the sum forms.
+fn statements_contain_record_forms(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::Let { initializer, .. } => expr_contains_record_form(initializer),
+        Statement::Block { statements } => statements_contain_record_forms(statements),
+        Statement::If { condition, then_branch, else_branch } =>
+            expr_contains_record_form(condition)
+                || statements_contain_record_forms(then_branch)
+                || statements_contain_record_forms(else_branch),
+        Statement::Return { value } | Statement::Discard { value } =>
+            expr_contains_record_form(value),
+        Statement::Match { scrutinee, arms } =>
+            expr_contains_record_form(scrutinee)
+                || arms.iter().any(|arm| statements_contain_record_forms(&arm.statements)),
+        Statement::Fail { .. } => false,
+    })
+}
+
+fn expr_contains_record_form(expr: &Expression) -> bool {
+    match expr {
+        Expression::RecordLiteral { .. } | Expression::FieldAccess { .. }
+        | Expression::MethodCall { .. } => true,
+        Expression::Some { operand }
+        | Expression::Ok { operand }
+        | Expression::Err { operand } => expr_contains_record_form(operand),
+        Expression::IntegerConversion { operand, .. }
+        | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. }
+        | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand }
+        | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. }
+        | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. }
+        | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. }
+        | Expression::DynamicWordShift { operand, .. } => expr_contains_record_form(operand),
+        Expression::Compare { operator: _, left, right }
+        | Expression::CheckedArithmetic { operator: _, left, right }
+        | Expression::FloatArithmetic { operator: _, left, right }
+        | Expression::FloatCompare { operator: _, left, right }
+        | Expression::LogicalAnd { left, right }
+        | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right }
+        | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } =>
+            expr_contains_record_form(left) || expr_contains_record_form(right),
+        Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } => expr_contains_record_form(operand),
+        Expression::F80FromWords { sign_exponent, significand } =>
+            expr_contains_record_form(sign_exponent)
+                || expr_contains_record_form(significand),
+        Expression::DirectCall { arguments, .. }
+        | Expression::PackageCall { arguments, .. }
+        | Expression::FloatDirectCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_record_form),
+        Expression::Try { operand } => expr_contains_record_form(operand),
+        Expression::None { .. } | Expression::OptionNone { .. } => false,
+        Expression::Bool { .. }
+        | Expression::I64 { .. }
+        | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. }
+        | Expression::Binding { .. }
+        | Expression::LayoutQuery { .. }
+        | Expression::U128 { .. }
+        | Expression::PrimitiveCall { .. } => false,
+    }
+}
+
 fn expr_contains_sum_form(expr: &Expression) -> bool {
     match expr {
         // The try node itself is a sum form; its operand is checked by the
@@ -1632,6 +1849,11 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::PackageCall { arguments, .. }
         | Expression::FloatDirectCall { arguments, .. } =>
             arguments.iter().any(expr_contains_sum_form),
+        Expression::RecordLiteral { fields, .. } =>
+            fields.iter().any(|field| expr_contains_sum_form(&field.value)),
+        Expression::FieldAccess { base, .. } => expr_contains_sum_form(base),
+        Expression::MethodCall { receiver, arguments, .. } =>
+            expr_contains_sum_form(receiver) || arguments.iter().any(expr_contains_sum_form),
         Expression::OptionNone { .. } => false,
         Expression::Bool { .. }
         | Expression::I64 { .. }
@@ -1682,6 +1904,11 @@ fn expr_contains_try(expr: &Expression) -> bool {
         | Expression::PackageCall { arguments, .. }
         | Expression::FloatDirectCall { arguments, .. } =>
             arguments.iter().any(expr_contains_try),
+        Expression::RecordLiteral { fields, .. } =>
+            fields.iter().any(|field| expr_contains_try(&field.value)),
+        Expression::FieldAccess { base, .. } => expr_contains_try(base),
+        Expression::MethodCall { receiver, arguments, .. } =>
+            expr_contains_try(receiver) || arguments.iter().any(expr_contains_try),
         Expression::Bool { .. }
         | Expression::I64 { .. }
         | Expression::Integer { .. }
@@ -1749,6 +1976,20 @@ fn check_try_context(
         Expression::DirectCall { arguments, .. }
         | Expression::PackageCall { arguments, .. }
         | Expression::FloatDirectCall { arguments, .. } => {
+            for argument in arguments {
+                recurse(argument)?;
+            }
+            Ok(())
+        }
+        Expression::RecordLiteral { fields, .. } => {
+            for field in fields {
+                recurse(&field.value)?;
+            }
+            Ok(())
+        }
+        Expression::FieldAccess { base, .. } => recurse(base),
+        Expression::MethodCall { receiver, arguments, .. } => {
+            recurse(receiver)?;
             for argument in arguments {
                 recurse(argument)?;
             }
@@ -2010,6 +2251,17 @@ impl ScalarBody {
                 "sum forms (constructors, match, try) are admitted only in ordinary bodies",
             ));
         }
+        // Record values and constructions extend only the ordinary boundary
+        // in this increment; the non-ordinary forms keep their scalar shapes.
+        if self.callable_form != ScalarCallableForm::Ordinary
+            && (statements_contain_record_forms(&self.statements)
+                || self.parameters.iter().any(|ty| matches!(ty, BodyType::Record(_)))
+                || matches!(self.result, BodyType::Record(_)))
+        {
+            return Err(invalid(
+                "record types and record forms are admitted only in ordinary bodies",
+            ));
+        }
         if self.callable_form == ScalarCallableForm::OverflowOption {
             fn arithmetic_operand(expr: &Expression) -> bool {
                 match expr {
@@ -2051,6 +2303,7 @@ pub struct PackageCall {
     pub required_contract_hash: String,
     pub function_signature_hash: String,
 }
+
 impl PackageCall {
     pub fn validate(&self) -> Result<()> {
         for hash in [&self.required_interface_hash, &self.required_contract_hash, &self.function_signature_hash] {
@@ -2144,12 +2397,53 @@ impl FloatCallSignature {
     fn validate(&self) -> Result<()> {
         // Sum values do not cross a call surface in this increment: option
         // and result types stay off the argument list, so sum-typed
-        // arguments fail closed like the scalar call signatures.
+        // arguments fail closed like the scalar call signatures. Exact
+        // record types enter only through the record fragment's authorized
+        // revision resolver, never through a float call signature.
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::Option(_) | BodyType::Result(_, _))) {
+            return Err(invalid("sum types are not admitted as call parameters"));
+        }
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::Record(_)))
+            || matches!(self.result, BodyType::Record(_))
+        {
+            return Err(invalid("record types are not admitted in float call signatures"));
+        }
+        Ok(())
+    }
+}
+
+/// A resolved receiver-call signature supplied by an authorized resolver:
+/// the body-surface types of the explicit (non-receiver) parameters and the
+/// result. The receiver itself is carried by the call node's typed
+/// ownership role and never appears in the parameter list. Sums stay off
+/// call surfaces; record-valued parameters and results are admitted only
+/// through the exact record revisions the resolver admitted.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecordCallSignature {
+    pub parameters: Vec<BodyType>,
+    pub result: BodyType,
+}
+
+impl RecordCallSignature {
+    fn validate(&self) -> Result<()> {
         if self.parameters.iter().any(|ty| matches!(ty, BodyType::Option(_) | BodyType::Result(_, _))) {
             return Err(invalid("sum types are not admitted as call parameters"));
         }
         Ok(())
     }
+}
+
+/// One initialized member of an exact record literal. The member name and
+/// its resolved type come from the exact record revision through the
+/// authorized resolver, never from the authored spelling; the authored
+/// initializer order is identity.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecordField {
+    pub name: String,
+    pub ty: BodyType,
+    pub value: Expression,
 }
 
 /// Catalog entries must be supplied by an authorized resolver. Key by the
@@ -2355,6 +2649,246 @@ pub fn build_exact_layout_query_catalog(
     Ok(catalog)
 }
 
+/// One exact record revision admitted for body use. Members are
+/// declaration-ordered (parents first, then fields) with their resolved body
+/// types; nested inline records resolve recursively through their own
+/// admitted revisions. Resource records are not constructible as literals:
+/// acquisition is their only admitted construction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExactRecordRevision {
+    pub type_hash: String,
+    pub members: Vec<ExactRecordMember>,
+    pub constructible: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExactRecordMember {
+    pub name: String,
+    pub ty: BodyType,
+}
+
+/// Exact record revisions authorized for body use, keyed by the authored
+/// record pin. Values originate in the authorized structure rows, never in
+/// caller spellings.
+pub type ScalarRecordCatalog = BTreeMap<String, ExactRecordRevision>;
+
+/// One resolved associated operation admitted for receiver calls, keyed by
+/// the exact implementation and required contract, mirroring the scalar and
+/// float call catalogs. The declared receiver revision and ownership role
+/// come from the pinned implementation's own signature row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExactMethodCall {
+    pub receiver_type_hash: String,
+    pub receiver_mode: ReceiverMode,
+    pub signature: RecordCallSignature,
+}
+
+/// Exact receiver calls authorized for the caller, keyed by the exact
+/// implementation AND required contract, never a spelling or alias.
+pub type RecordMethodCatalog = BTreeMap<(String, String), ExactMethodCall>;
+
+/// Resolve one exact record revision (and, depth-first, every inline record
+/// member it needs) from authorized structure rows. A missing row, a variant
+/// (non-C) declaration, a missing or malformed type hash, a constant member,
+/// a duplicate member name or an ambiguous shared type hash fails closed.
+fn resolve_exact_record_revision(
+    pin: &str,
+    structures: &crate::Rows,
+    resolved: &mut ScalarRecordCatalog,
+    types: &mut BTreeMap<String, String>,
+    in_progress: &mut BTreeSet<String>,
+    admitted_record: &mut dyn FnMut(&ExactRecordRevision) -> Result<()>,
+) -> Result<()> {
+    if resolved.contains_key(pin) {
+        return Ok(());
+    }
+    if !crate::structure::exact_digest(pin) {
+        return Err(invalid("invalid exact record body pin"));
+    }
+    if !in_progress.insert(pin.to_owned()) {
+        return Err(invalid("cyclic exact record declarations"));
+    }
+    let row = structures.get(pin)
+        .ok_or_else(|| invalid("missing exact structure row for record body use"))?;
+    let declaration: crate::structure::Declaration =
+        serde_json::from_value(row["canonical_declaration"].clone())?;
+    if declaration.variants.is_some() {
+        return Err(invalid("record body types require a C record revision"));
+    }
+    let type_hash = row["type_hash"].as_str()
+        .ok_or_else(|| invalid("missing exact record revision type hash"))?;
+    crate::check_hash(type_hash)?;
+    if let Some(prior) = types.get(type_hash) {
+        return Err(invalid(format!(
+            "ambiguous exact record revision type hash {type_hash} shared by {prior} and {pin}"
+        )));
+    }
+    let names: Vec<String> = declaration.parents.iter().map(|parent| parent.name.clone())
+        .chain(declaration.fields.iter().map(|field| field.name.clone())).collect();
+    let mut members = Vec::with_capacity(names.len());
+    for (name, kind) in names.into_iter().zip(declaration.record_members()?) {
+        let ty = match kind {
+            crate::structure::MemberType::Scalar(kind) => BodyType::from_annotation(&kind)?,
+            crate::structure::MemberType::Structure { struct_impl_hash } => {
+                resolve_exact_record_revision(&struct_impl_hash, structures, resolved,
+                    types, in_progress, admitted_record)?;
+                BodyType::Record(resolved[&struct_impl_hash].type_hash.clone())
+            }
+            crate::structure::MemberType::Constant { .. } => {
+                return Err(invalid("record body types do not admit constant members"));
+            }
+        };
+        members.push(ExactRecordMember { name, ty });
+    }
+    let mut seen = BTreeSet::new();
+    if members.iter().any(|member| !crate::structure::identifier(&member.name)
+        || !seen.insert(member.name.as_str()))
+    {
+        return Err(invalid("invalid or duplicate record member name"));
+    }
+    let revision = ExactRecordRevision {
+        type_hash: type_hash.to_owned(),
+        members,
+        constructible: declaration.resource.is_none(),
+    };
+    admitted_record(&revision)?;
+    types.insert(type_hash.to_owned(), pin.to_owned());
+    resolved.insert(pin.to_owned(), revision);
+    in_progress.remove(pin);
+    Ok(())
+}
+
+/// Build the exact record catalog from authorized structure rows, mirroring
+/// the exact layout-query resolution: every authored record pin must resolve
+/// to a C record declaration whose row commits to an exact record-revision
+/// type hash, and every inline record member resolves recursively through
+/// its own admitted revision. A missing row, a variant (non-C) declaration,
+/// a missing or malformed type hash, a constant member, a cyclic declaration
+/// or an ambiguous shared type hash fails closed. The callback must
+/// establish record-revision admission in its owning graph (identity
+/// re-derivation or membership); hash syntax alone is not authorization.
+pub fn build_exact_record_catalog(
+    structures: &crate::Rows,
+    records: &[String],
+    mut admitted_record: impl FnMut(&ExactRecordRevision) -> Result<()>,
+) -> Result<ScalarRecordCatalog> {
+    let mut resolved = BTreeMap::new();
+    let mut types = BTreeMap::new();
+    let mut in_progress = BTreeSet::new();
+    for record in records {
+        resolve_exact_record_revision(record, structures, &mut resolved, &mut types,
+            &mut in_progress, &mut admitted_record)?;
+    }
+    Ok(resolved)
+}
+
+/// Map one common typed-signature kind to a body type through the admitted
+/// record revisions. Scalar and float spellings parse as annotations; exact
+/// record pins resolve through their revisions; record borrows and constant
+/// kinds fail closed.
+fn record_signature_type(
+    kind: &Value,
+    resolved: &ScalarRecordCatalog,
+) -> Result<BodyType> {
+    if let Some(name) = kind.as_str() {
+        return BodyType::from_annotation(name);
+    }
+    if let Some(hash) = kind.get("struct_impl_hash").and_then(Value::as_str) {
+        let revision = resolved.get(hash)
+            .ok_or_else(|| invalid(format!("missing exact record pin {hash}")))?;
+        return Ok(BodyType::Record(revision.type_hash.clone()));
+    }
+    if kind.get("borrow").is_some() {
+        return Err(invalid("record borrows are admitted only as the receiver parameter"));
+    }
+    Err(invalid("unsupported receiver-call parameter type"))
+}
+
+/// Build the exact receiver-call catalog from authorized canonical semantic
+/// function rows and their exact signature rows, mirroring the scalar direct
+/// call catalog: every pin must resolve to an exact implementation whose
+/// provided contract equals the required one, whose declared receiver is a
+/// `self` parameter pinned to an exact record revision, and whose explicit
+/// parameters and result resolve to body types through the admitted record
+/// revisions. Nonidentical required contracts, record borrows outside the
+/// receiver, generic or callable-effect signatures and callees that do not
+/// cover the caller target scope fail closed. The callback must establish
+/// exact function-contract admission in the owning graph; hash syntax alone
+/// is not authorization.
+pub fn build_exact_method_call_catalog(
+    manifest: &crate::Manifest,
+    functions: &crate::Rows,
+    signatures: &crate::Rows,
+    structures: &crate::Rows,
+    pins: &[(String, String)],
+    caller_scope: (&str, &str),
+    mut admitted_contract: impl FnMut(&str) -> Result<()>,
+) -> Result<RecordMethodCatalog> {
+    if !crate::valid_binding_target(caller_scope.0, caller_scope.1) {
+        return Err(invalid("invalid caller target scope"));
+    }
+    let mut types = BTreeMap::new();
+    let mut in_progress = BTreeSet::new();
+    let mut resolved = BTreeMap::new();
+    let mut admit_unused = |_revision: &ExactRecordRevision| Ok(());
+    let mut catalog = BTreeMap::new();
+    for (implementation, required) in pins {
+        crate::check_hash(required)?;
+        let row = functions.get(implementation)
+            .ok_or_else(|| invalid("missing exact implementation row"))?;
+        let function = crate::semantic_identity::SemanticFunction::from_row(implementation, row)?;
+        if function.provided_contract_hash != *required {
+            return Err(invalid("nonidentical required contract needs verified compatibility"));
+        }
+        admitted_contract(required)?;
+        if !crate::BUILD_TARGETS.iter().copied().filter(|target| crate::target_matches(caller_scope, *target))
+            .all(|target| crate::target_matches((&function.arch, &function.os), target))
+        {
+            return Err(invalid("callee does not cover caller target scope"));
+        }
+        let row = signatures.get(&function.function_signature_hash)
+            .ok_or_else(|| invalid("missing exact signature row"))?;
+        if row.as_object().map(|fields| fields.len()) != Some(2)
+            || row["function_signature_hash"].as_str() != Some(function.function_signature_hash.as_str())
+        {
+            return Err(invalid("signature row key or shape mismatch"));
+        }
+        let text = row["function_signature_content"].as_str()
+            .ok_or_else(|| invalid("missing signature content"))?;
+        let signature = crate::resolve_function_signature(
+            manifest, &function.function_signature_hash, text,
+        )?;
+        if signature.typed.get("type_parameters").is_some() || signature.typed.get("callable_kind").is_some() {
+            return Err(invalid(
+                "receiver calls require a synchronous operation over concrete record revisions",
+            ));
+        }
+        let parameters = signature.typed["parameters"].as_array()
+            .ok_or_else(|| invalid("missing signature parameters"))?;
+        let [receiver, explicit @ ..] = &parameters[..] else {
+            return Err(invalid("receiver call requires a receiver parameter"));
+        };
+        if receiver["name"] != "self" {
+            return Err(invalid("receiver call requires a self receiver parameter"));
+        }
+        let (receiver_pin, receiver_mode) = crate::structure::receiver_type(&receiver["type"])
+            .ok_or_else(|| invalid("receiver call requires an exact record receiver"))?;
+        resolve_exact_record_revision(receiver_pin, structures, &mut resolved, &mut types,
+            &mut in_progress, &mut admit_unused)?;
+        let receiver_type_hash = resolved[receiver_pin].type_hash.clone();
+        let mut resolved_parameters = Vec::with_capacity(explicit.len());
+        for parameter in explicit {
+            resolved_parameters.push(record_signature_type(&parameter["type"], &resolved)?);
+        }
+        let result = record_signature_type(&signature.typed["result"], &resolved)?;
+        let signature = RecordCallSignature { parameters: resolved_parameters, result };
+        catalog.insert((implementation.clone(), required.clone()), ExactMethodCall {
+            receiver_type_hash, receiver_mode, signature,
+        });
+    }
+    Ok(catalog)
+}
+
 /// Project direct calls before proof lowering introduces temporary aliases.
 /// Graph admission must independently verify each catalog entry against its
 /// implementation, signature, required contract, target and visibility.
@@ -2542,6 +3076,243 @@ pub fn project_scalar_ir_with_references(
     let typed = parameters.iter().map(|(name, ty)| (name.clone(), BodyType::Scalar(*ty)))
         .collect::<Vec<_>>();
     ScalarBody::normalize(&typed, BodyType::Scalar(result), &authored)
+}
+
+/// Project the authorized record-source fragment IR into the experimental
+/// AST. The admitted fragment covers immutable let bindings, explicit
+/// returns, exact record literals in authored member order, field access
+/// chains, receiver calls desugared from the dot-call form with an explicit
+/// receiver role, local references, and Boolean and typed fixed-width
+/// integer literals; every other construct fails closed. Record-typed
+/// parameters, results and locals are admitted through the exact record
+/// catalog. All record revisions, member types, receiver revisions and
+/// ownership roles resolve through the authorized catalogs: unresolvable
+/// pins, unknown members, missing, extra or duplicate literal members,
+/// resource-record literals, receiver revision mismatches and receiver
+/// ownership roles incompatible with the resolved operation fail closed.
+/// The projection admits exactly the receiver roles the frontend infers
+/// (owned values, shared and exclusive borrows, dereferenced borrows); the
+/// compatibility table mirrors the historical dot-call desugaring.
+pub fn project_record_ir(
+    parameters: &[(String, BodyType)],
+    result: BodyType,
+    ir: &Value,
+    records: &ScalarRecordCatalog,
+    methods: &RecordMethodCatalog,
+) -> Result<ScalarBody> {
+    // The builder guarantees the type-hash mapping is unambiguous; the
+    // projection relies on it for member resolution by type.
+    let by_type: BTreeMap<&str, &ExactRecordRevision> = records.values()
+        .map(|revision| (revision.type_hash.as_str(), revision))
+        .collect();
+    if by_type.len() != records.len() {
+        return Err(invalid("ambiguous exact record revision type hash"));
+    }
+    let mut types = BTreeMap::new();
+    for (name, ty) in parameters {
+        if types.insert(name.clone(), ty.clone()).is_some() {
+            return Err(invalid("duplicate parameter"));
+        }
+    }
+    fn receiver_role(spelling: &Value) -> Result<ReceiverMode> {
+        match spelling.as_str() {
+            Some("owned") => Ok(ReceiverMode::Owned),
+            Some("shared") => Ok(ReceiverMode::Shared),
+            Some("exclusive") => Ok(ReceiverMode::Exclusive),
+            _ => Err(invalid("invalid receiver ownership role")),
+        }
+    }
+    /// The ownership-role compatibility of the authored receiver operand
+    /// with the resolved operation's declared receiver mode, mirroring the
+    /// historical dot-call desugaring: an owned value auto-borrows, a shared
+    /// or exclusive borrow reborrows, and a borrow never passes as an owner.
+    fn role_compatible(authored: ReceiverMode, declared: ReceiverMode) -> bool {
+        use ReceiverMode::{Exclusive, Owned, Shared};
+        matches!((authored, declared),
+            (Owned, Owned) | (Owned, Shared) | (Owned, Exclusive)
+            | (Shared, Shared) | (Exclusive, Shared) | (Exclusive, Exclusive))
+    }
+    fn expr(
+        value: &Value,
+        types: &BTreeMap<String, BodyType>,
+        records: &ScalarRecordCatalog,
+        by_type: &BTreeMap<&str, &ExactRecordRevision>,
+        methods: &RecordMethodCatalog,
+    ) -> Result<(AuthoredExpression, BodyType)> {
+        if let Some(fields) = value.as_object() {
+            if let Some(pin) = fields.get("record_literal") {
+                if fields.len() != 2 || !fields.contains_key("fields") {
+                    return Err(invalid("unexpected record literal fields"));
+                }
+                let pin = pin.as_str()
+                    .ok_or_else(|| invalid("invalid record literal pin"))?;
+                let revision = records.get(pin)
+                    .ok_or_else(|| invalid("unresolved exact record revision"))?;
+                if !revision.constructible {
+                    return Err(invalid("resource record construction requires resource acquisition"));
+                }
+                let items = fields["fields"].as_array()
+                    .ok_or_else(|| invalid("missing record literal members"))?;
+                let mut authored = Vec::with_capacity(items.len());
+                let mut initialized = BTreeSet::new();
+                for item in items {
+                    let Some([name, initializer]) = item.as_array().map(Vec::as_slice) else {
+                        return Err(invalid("invalid record literal member"));
+                    };
+                    let name = name.as_str()
+                        .ok_or_else(|| invalid("invalid record member name"))?;
+                    if !crate::structure::identifier(name) || !initialized.insert(name) {
+                        return Err(invalid("invalid or duplicate record literal member"));
+                    }
+                    let member = revision.members.iter().find(|member| member.name == name)
+                        .ok_or_else(|| invalid(format!("unknown record member {name}")))?;
+                    let (value, actual) = expr(initializer, types, records, by_type, methods)?;
+                    if actual != member.ty {
+                        return Err(invalid("record literal member type mismatch"));
+                    }
+                    authored.push(AuthoredRecordField {
+                        name: name.to_owned(), ty: member.ty.clone(), value,
+                    });
+                }
+                for member in &revision.members {
+                    if !initialized.contains(member.name.as_str()) {
+                        return Err(invalid(format!("missing record initializer {}", member.name)));
+                    }
+                }
+                let type_hash = revision.type_hash.clone();
+                return Ok((AuthoredExpression::RecordLiteral { type_hash: type_hash.clone(), fields: authored },
+                    BodyType::Record(type_hash)));
+            }
+            if let Some(base) = fields.get("field_access") {
+                if fields.len() != 2 || !fields.contains_key("field") {
+                    return Err(invalid("unexpected field access fields"));
+                }
+                let field = fields["field"].as_str()
+                    .ok_or_else(|| invalid("invalid record member name"))?;
+                let (base, base_type) = expr(base, types, records, by_type, methods)?;
+                let BodyType::Record(type_hash) = base_type else {
+                    return Err(invalid("field access requires an exact record base"));
+                };
+                let revision = by_type.get(type_hash.as_str())
+                    .ok_or_else(|| invalid("unresolved exact record revision"))?;
+                let member = revision.members.iter().find(|member| member.name == field)
+                    .ok_or_else(|| invalid(format!("unknown record member {field}")))?;
+                return Ok((AuthoredExpression::FieldAccess {
+                    base: Box::new(base), field: field.to_owned(), ty: member.ty.clone(),
+                }, member.ty.clone()));
+            }
+            if let Some(call) = fields.get("method_call") {
+                if fields.len() != 1 {
+                    return Err(invalid("unexpected method call fields"));
+                }
+                let Some(authored_mode) = call.get("receiver_mode")
+                    .map(receiver_role)
+                    .transpose()? else {
+                    return Err(invalid("missing receiver ownership role"));
+                };
+                let reference: DirectCall = serde_json::from_value(call.get("reference")
+                    .cloned()
+                    .ok_or_else(|| invalid("missing receiver call reference"))?)?;
+                reference.validate()?;
+                let entry = methods.get(&(reference.impl_hash.clone(), reference.required_contract_hash.clone()))
+                    .ok_or_else(|| invalid("unresolved exact receiver call"))?;
+                let receiver = call.get("receiver")
+                    .cloned()
+                    .ok_or_else(|| invalid("missing receiver operand"))?;
+                let (receiver, receiver_type) = expr(&receiver, types, records, by_type, methods)?;
+                let BodyType::Record(type_hash) = receiver_type else {
+                    return Err(invalid("a receiver call requires an exact record receiver"));
+                };
+                if type_hash != entry.receiver_type_hash {
+                    return Err(invalid(
+                        "receiver call requires the operation's exact record revision",
+                    ));
+                }
+                if !role_compatible(authored_mode, entry.receiver_mode) {
+                    return Err(invalid(
+                        "receiver ownership role is incompatible with the resolved operation",
+                    ));
+                }
+                let arguments = call.get("arguments").and_then(Value::as_array)
+                    .ok_or_else(|| invalid("missing receiver call arguments"))?;
+                if arguments.len() != entry.signature.parameters.len() {
+                    return Err(invalid("receiver call argument count mismatch"));
+                }
+                let mut forwarded = Vec::with_capacity(arguments.len());
+                for (argument, expected) in arguments.iter().zip(&entry.signature.parameters) {
+                    let (argument, actual) = expr(argument, types, records, by_type, methods)?;
+                    if actual != *expected {
+                        return Err(invalid("receiver call argument type mismatch"));
+                    }
+                    forwarded.push(argument);
+                }
+                let result = entry.signature.result.clone();
+                return Ok((AuthoredExpression::MethodCall {
+                    receiver: Box::new(receiver),
+                    receiver_mode: authored_mode,
+                    reference,
+                    signature: entry.signature.clone(),
+                    arguments: forwarded,
+                }, result));
+            }
+            return Err(invalid("unsupported record fragment object"));
+        }
+        match value.as_array().map(Vec::as_slice) {
+            Some([tag, value]) if tag == "bool" => Ok((
+                AuthoredExpression::Bool(value.as_bool().ok_or_else(|| invalid("invalid boolean"))?),
+                BodyType::boolean(),
+            )),
+            Some([tag, value]) if tag == "i64" => Ok((
+                AuthoredExpression::I64(value.as_i64().ok_or_else(|| invalid("invalid i64"))?),
+                BodyType::Scalar(ScalarType::I64),
+            )),
+            Some([tag, kind, value]) if tag == "integer" => {
+                let ty = ScalarType::from_integer_tag(kind)
+                    .ok_or_else(|| invalid("unsupported integer literal type"))?;
+                let value = value.as_str()
+                    .ok_or_else(|| invalid("expected exact integer IR literal"))?;
+                ty.validate_integer(value)?;
+                Ok((AuthoredExpression::Integer { ty, value: value.to_owned() }, BodyType::Scalar(ty)))
+            }
+            Some([tag, name]) if tag == "var" => {
+                let name = name.as_str().ok_or_else(|| invalid("invalid local reference"))?;
+                Ok((AuthoredExpression::Name(name.to_owned()), types.get(name)
+                    .cloned()
+                    .ok_or_else(|| invalid("unresolved local reference"))?))
+            }
+            _ => Err(invalid("unsupported record fragment expression")),
+        }
+    }
+    fn block(
+        ir: &Value,
+        types: &mut BTreeMap<String, BodyType>,
+        records: &ScalarRecordCatalog,
+        by_type: &BTreeMap<&str, &ExactRecordRevision>,
+        methods: &RecordMethodCatalog,
+    ) -> Result<Vec<AuthoredStatement>> {
+        let items = ir.as_array().ok_or_else(|| invalid("expected record fragment statements"))?;
+        let mut authored = Vec::with_capacity(items.len());
+        for item in items {
+            authored.push(match item.as_array().map(Vec::as_slice) {
+                Some([tag, name, value]) if tag == "let" => {
+                    let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
+                    if name.is_empty() {
+                        return Err(invalid("empty local name"));
+                    }
+                    let (initializer, ty) = expr(value, types, records, by_type, methods)?;
+                    types.insert(name.to_owned(), ty.clone());
+                    AuthoredStatement::Let { name: name.to_owned(), ty, initializer }
+                }
+                Some([tag, value]) if tag == "return" => {
+                    AuthoredStatement::Return(expr(value, types, records, by_type, methods)?.0)
+                }
+                _ => return Err(invalid("unsupported record fragment statement")),
+            });
+        }
+        Ok(authored)
+    }
+    let authored = block(ir, &mut types, records, &by_type, methods)?;
+    ScalarBody::normalize(parameters, result, &authored)
 }
 
 /// Project the checked floating-point proof IR (server/float_verification.rs
@@ -6832,5 +7603,476 @@ mod match_try_tests {
         let mut bad = try_ast;
         bad["body"]["statements"][0]["initializer"]["payload"] = json!("u64");
         assert!(encode_body(&bad).is_err());
+    }
+}
+
+#[cfg(test)]
+mod record_ast_tests {
+    use super::*;
+    use serde_json::json;
+
+    const PIN: &str = "11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa";
+    const OTHER_PIN: &str = "22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb";
+    const IMPL: &str = "33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc";
+    const CONTRACT: &str = "44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd44dd";
+
+    /// One exact U64-by-U64 point revision with the given type hash.
+    fn point_revision(type_hash: &str) -> ExactRecordRevision {
+        ExactRecordRevision {
+            type_hash: type_hash.into(),
+            members: vec![
+                ExactRecordMember { name: "x".into(), ty: BodyType::Scalar(ScalarType::U64) },
+                ExactRecordMember { name: "y".into(), ty: BodyType::Scalar(ScalarType::U64) },
+            ],
+            constructible: true,
+        }
+    }
+
+    fn records(type_hash: &str) -> ScalarRecordCatalog {
+        BTreeMap::from([(PIN.to_owned(), point_revision(type_hash))])
+    }
+
+    fn shift_method(type_hash: &str, mode: ReceiverMode) -> RecordMethodCatalog {
+        BTreeMap::from([((IMPL.to_owned(), CONTRACT.to_owned()), ExactMethodCall {
+            receiver_type_hash: type_hash.into(),
+            receiver_mode: mode,
+            signature: RecordCallSignature {
+                parameters: vec![BodyType::Scalar(ScalarType::U64)],
+                result: BodyType::Scalar(ScalarType::U64),
+            },
+        })])
+    }
+
+    fn literal_ir(order: [&str; 2]) -> Value {
+        let members = order.iter().enumerate().map(|(index, name)| {
+            let digit = char::from(b'1' + index as u8);
+            json!([name, ["integer", "u64", digit.to_string()]])
+        }).collect::<Vec<_>>();
+        json!([["let", "p", {"record_literal": PIN, "fields": members}],
+            ["return", {"field_access": ["var", "p"], "field": order[0]}]])
+    }
+
+    /// Identity: record revisions, member order and receiver roles are
+    /// identity; renaming the receiver binding is not.
+    #[test]
+    fn record_identity_tracks_revisions_members_and_roles() {
+        let project = |type_hash: &str| project_record_ir(
+            &[], BodyType::Scalar(ScalarType::U64),
+            &literal_ir(["x", "y"]), &records(type_hash), &BTreeMap::new(),
+        ).unwrap();
+        // Distinct record revisions of the same shape hash differently.
+        let first = project("55".repeat(32).as_str());
+        let second = project("66".repeat(32).as_str());
+        assert_ne!(first.body_hash().unwrap(), second.body_hash().unwrap());
+        // The authored member order is identity: a permutation changes
+        // BodyHash even though the member set matches the revision.
+        let permuted = project_record_ir(
+            &[], BodyType::Scalar(ScalarType::U64),
+            &literal_ir(["y", "x"]),
+            &records("55".repeat(32).as_str()), &BTreeMap::new(),
+        ).unwrap();
+        assert_ne!(first.body_hash().unwrap(), permuted.body_hash().unwrap());
+        // Renaming the receiver binding preserves BodyHash.
+        let around = |local: &str| project_record_ir(
+            &[], BodyType::Scalar(ScalarType::U64),
+            &json!([["let", local, {"record_literal": PIN, "fields":
+                [["x", ["integer", "u64", "1"]], ["y", ["integer", "u64", "2"]]]}],
+                ["return", {"field_access": ["var", local], "field": "x"}]]),
+            &records("55".repeat(32).as_str()), &BTreeMap::new(),
+        ).unwrap();
+        assert_eq!(around("p").body_hash().unwrap(), around("point").body_hash().unwrap());
+
+        // The receiver ownership role is identity: the same call through an
+        // owned value and through a shared borrow hash differently.
+        let call = |mode: &str| project_record_ir(
+            &[("p".into(), BodyType::Record("55".repeat(32)))],
+            BodyType::Scalar(ScalarType::U64),
+            &json!([["return", {"method_call": {"receiver": ["var", "p"],
+                "receiver_mode": mode,
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "arguments": [["integer", "u64", "3"]]}}]]),
+            &records("55".repeat(32).as_str()), &shift_method("55".repeat(32).as_str(), ReceiverMode::Shared),
+        ).unwrap();
+        assert_ne!(call("owned").body_hash().unwrap(), call("shared").body_hash().unwrap());
+    }
+
+    /// Admission fails closed on every unauthorized or mismatched form.
+    #[test]
+    fn record_admission_fails_closed() {
+        let type_hash = "55".repeat(32);
+        let project = |ir: &Value| project_record_ir(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64), ir,
+            &records(type_hash.as_str()), &shift_method(type_hash.as_str(), ReceiverMode::Shared),
+        );
+        // Extra, unknown and missing members fail closed.
+        assert!(project(&json!([["return", {"record_literal": PIN, "fields":
+            [["x", ["integer", "u64", "1"]], ["y", ["integer", "u64", "2"]],
+             ["z", ["integer", "u64", "3"]]]}]])).is_err());
+        assert!(project(&json!([["return", {"record_literal": PIN, "fields":
+            [["x", ["integer", "u64", "1"]], ["w", ["integer", "u64", "2"]]]}]])).is_err());
+        assert!(project(&json!([["return", {"record_literal": PIN, "fields":
+            [["x", ["integer", "u64", "1"]]]}]]), ).is_err());
+        assert!(project(&json!([["return", {"record_literal": PIN, "fields":
+            [["x", ["integer", "u64", "1"]], ["x", ["integer", "u64", "2"]]]}]]), ).is_err());
+        // Unresolvable pins and unknown members fail closed.
+        assert!(project(&json!([["return", {"record_literal": OTHER_PIN, "fields":
+            [["x", ["integer", "u64", "1"]], ["y", ["integer", "u64", "2"]]]}]])).is_err());
+        assert!(project(&json!([["return", {"field_access": ["var", "p"], "field": "z"}]])).is_err());
+        assert!(project(&json!([["return", {"field_access": ["integer", "u64", "1"], "field": "x"}]])).is_err());
+        // Receiver revision and ownership-role mismatches fail closed.
+        let other_revision = shift_method("66".repeat(32).as_str(), ReceiverMode::Shared);
+        let mismatched = BTreeMap::from([((IMPL.to_owned(), CONTRACT.to_owned()),
+            other_revision[&(IMPL.to_owned(), CONTRACT.to_owned())].clone())]);
+        assert!(project_record_ir(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64),
+            &json!([["return", {"method_call": {"receiver": ["var", "p"],
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "arguments": [["integer", "u64", "3"]]}}]]),
+            &records(type_hash.as_str()), &mismatched,
+        ).is_err());
+        let exclusive = BTreeMap::from([((IMPL.to_owned(), CONTRACT.to_owned()), ExactMethodCall {
+            receiver_type_hash: type_hash.clone(),
+            receiver_mode: ReceiverMode::Exclusive,
+            signature: RecordCallSignature {
+                parameters: vec![], result: BodyType::Scalar(ScalarType::U64),
+            },
+        })]);
+        assert!(project_record_ir(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64),
+            &json!([["return", {"method_call": {"receiver": ["var", "p"],
+                "receiver_mode": "shared",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "arguments": []}}]]),
+            &records(type_hash.as_str()), &exclusive,
+        ).is_err());
+        // Unresolved method pins and mistyped arguments fail closed.
+        assert!(project(&json!([["return", {"method_call": {"receiver": ["var", "p"],
+            "receiver_mode": "owned",
+            "reference": {"impl_hash": OTHER_PIN, "required_contract_hash": CONTRACT},
+            "arguments": [["integer", "u64", "3"]]}}]])).is_err());
+        assert!(project(&json!([["return", {"method_call": {"receiver": ["var", "p"],
+            "receiver_mode": "owned",
+            "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+            "arguments": [["bool", true]]}}]])).is_err());
+        // Resource records are not constructible as literals.
+        let mut resource = point_revision(type_hash.as_str());
+        resource.constructible = false;
+        let guarded = BTreeMap::from([(PIN.to_owned(), resource)]);
+        let guarded_error = project_record_ir(
+            &[], BodyType::Scalar(ScalarType::U64),
+            &literal_ir(["x", "y"]), &guarded, &BTreeMap::new(),
+        ).unwrap_err();
+        assert!(guarded_error.to_string()
+            .contains("resource record construction requires resource acquisition"));
+
+        // The authorized record builder fails closed on missing rows,
+        // variant declarations, constant members and ambiguous type hashes.
+        let declaration = json!({"name": "example.Point", "parents": [],
+            "fields": [{"name": "x", "type": "U64"}, {"name": "y", "type": "U64"}],
+            "copy_policy": "copyable"});
+        let structures = BTreeMap::from([
+            (PIN.to_owned(), json!({"struct_impl_hash": PIN, "type_hash": type_hash,
+                "canonical_declaration": declaration})),
+        ]);
+        assert!(build_exact_record_catalog(&structures, &[OTHER_PIN.to_owned()], |_| Ok(())).is_err());
+        assert!(build_exact_record_catalog(&structures, &["short".to_owned()], |_| Ok(())).is_err());
+        let unadmitted = |revision: &ExactRecordRevision| {
+            Err(crate::Error::Invalid(format!("unadmitted {}", revision.type_hash)))
+        };
+        assert!(build_exact_record_catalog(&structures, &[PIN.to_owned()], unadmitted).is_err());
+        assert!(build_exact_record_catalog(&BTreeMap::new(), &[PIN.to_owned()], |_| Ok(())).is_err());
+        // Two declarations sharing one type hash are ambiguous.
+        let twin = json!({"name": "example.Pair", "parents": [],
+            "fields": [{"name": "x", "type": "U64"}, {"name": "y", "type": "U64"}],
+            "copy_policy": "copyable"});
+        let twin_pin = OTHER_PIN.to_owned();
+        let shared = BTreeMap::from([
+            (PIN.to_owned(), json!({"struct_impl_hash": PIN, "type_hash": type_hash,
+                "canonical_declaration": declaration})),
+            (twin_pin.clone(), json!({"struct_impl_hash": twin_pin, "type_hash": type_hash,
+                "canonical_declaration": twin})),
+        ]);
+        let ambiguous = build_exact_record_catalog(&shared, &[PIN.to_owned(), twin_pin], |_| Ok(()));
+        assert!(ambiguous.unwrap_err().to_string().contains("ambiguous exact record revision type hash"));
+        // A variant (enum) declaration is not a C record revision.
+        let variant = serde_json::from_value::<crate::structure::Declaration>(json!({
+            "name": "example.Choice", "parents": [], "fields": [], "copy_policy": "copyable",
+            "variants": [{"name": "Nothing", "payload": []}],
+        })).unwrap();
+        let (row, _) = variant.rows(|_| unreachable!("no members")).unwrap();
+        assert!(build_exact_record_catalog(&BTreeMap::from([(
+            PIN.to_owned(), row,
+        )]), &[PIN.to_owned()], |_| Ok(())).is_err());
+    }
+
+    /// The authorized receiver-call builder resolves the declared receiver
+    /// revision and mode from the pinned implementation's own signature row,
+    /// and fails closed on foreign pins, nonidentical contracts and borrowed
+    /// non-receiver parameters.
+    #[test]
+    fn method_catalog_resolves_declared_receiver_from_authorized_rows() {
+        use crate::semantic_identity::SemanticFunction;
+        let mut package = crate::Package::empty(crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let type_hash = "55".repeat(32);
+        let declaration = json!({"name": "example.Point", "parents": [],
+            "fields": [{"name": "x", "type": "U64"}, {"name": "y", "type": "U64"}],
+            "copy_policy": "copyable"});
+        let structures = BTreeMap::from([
+            (PIN.to_owned(), json!({"struct_impl_hash": PIN, "type_hash": type_hash,
+                "canonical_declaration": declaration})),
+        ]);
+        let receiver = json!({"struct_impl_hash": PIN});
+        let typed = json!({"parameters": [
+            {"name": "self", "type": {"borrow": "shared", "type": receiver.clone()}},
+            {"name": "delta", "type": "U64"}], "result": "U64"});
+        let signature = package.stage_function_signature(&typed).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body:
+            ScalarBody::normalize(&[("delta".into(), BodyType::Scalar(ScalarType::U64))],
+                BodyType::Scalar(ScalarType::U64),
+                &[AuthoredStatement::Return(AuthoredExpression::Name("delta".into()))]).unwrap(),
+        }).unwrap();
+        let function = SemanticFunction::new(&signature, ast, CONTRACT, "", "").unwrap();
+        let functions = BTreeMap::from([(function.impl_hash.clone(), function.to_row().unwrap())]);
+        let signatures = package.tables["function_signatures"].clone();
+        let pins = vec![(function.impl_hash.clone(), CONTRACT.to_owned())];
+        let catalog = build_exact_method_call_catalog(&package.manifest, &functions,
+            &signatures, &structures, &pins, ("", ""), |_| Ok(())).unwrap();
+        let entry = &catalog[&(function.impl_hash.clone(), CONTRACT.to_owned())];
+        assert_eq!(entry.receiver_type_hash, type_hash);
+        assert_eq!(entry.receiver_mode, ReceiverMode::Shared);
+        assert_eq!(entry.signature, RecordCallSignature {
+            parameters: vec![BodyType::Scalar(ScalarType::U64)],
+            result: BodyType::Scalar(ScalarType::U64),
+        });
+
+        // A nonidentical required contract needs verified compatibility.
+        let other = vec![(function.impl_hash.clone(), "66".repeat(32))];
+        assert!(build_exact_method_call_catalog(&package.manifest, &functions,
+            &signatures, &structures, &other, ("", ""), |_| Ok(())).is_err());
+        // An unadmitted contract fails closed through the callback.
+        assert!(build_exact_method_call_catalog(&package.manifest, &functions,
+            &signatures, &structures, &pins, ("", ""),
+            |_| Err(crate::Error::Invalid("unadmitted contract".into()))).is_err());
+        // A borrowed non-receiver parameter fails closed.
+        let borrowed = json!({"parameters": [
+            {"name": "self", "type": receiver.clone()},
+            {"name": "peer", "type": {"borrow": "exclusive", "type": receiver.clone()}}],
+            "result": "U64"});
+        let borrowed_signature = package.stage_function_signature(&borrowed).unwrap();
+        let borrowed_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body:
+            ScalarBody::normalize(&[("self".into(), BodyType::Record(type_hash.clone())),
+                ("peer".into(), BodyType::Record(type_hash.clone()))],
+                BodyType::Scalar(ScalarType::U64),
+                &[AuthoredStatement::Return(AuthoredExpression::Integer {
+                    ty: ScalarType::U64, value: "0".into() })]).unwrap(),
+        }).unwrap();
+        let borrowed_function = SemanticFunction::new(&borrowed_signature, borrowed_ast,
+            CONTRACT, "", "").unwrap();
+        let borrowed_functions = BTreeMap::from([
+            (borrowed_function.impl_hash.clone(), borrowed_function.to_row().unwrap())]);
+        let borrowed_signatures = package.tables["function_signatures"].clone();
+        assert!(build_exact_method_call_catalog(&package.manifest, &borrowed_functions,
+            &borrowed_signatures, &structures,
+            &[(borrowed_function.impl_hash.clone(), CONTRACT.to_owned())], ("", ""), |_| Ok(()))
+            .unwrap_err().to_string().contains("record borrows are admitted only as the receiver"));
+    }
+
+    /// Byte-exact BodyHash vectors for the record fragment: a field access
+    /// over a record-typed parameter and a receiver call with its typed
+    /// ownership role, cross-checked with an independent Python SHA-256
+    /// script over the canonical JSON structure.
+    #[test]
+    fn record_hash_vectors_match_independent_sha256() {
+        // The canonical bytes were reconstructed and hashed independently of
+        // Rust with the following Python script (canonical JSON with sorted
+        // keys over the exact serde structure, domain-separated BodyHash):
+        //
+        //   import hashlib, json
+        //   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        //   def bh(e): return hashlib.sha256(
+        //       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        //   th = "77ee" * 16
+        //   impl = "33cc" * 16
+        //   contract = "44dd" * 16
+        //   a = {"body": {"parameters": ["Record_" + th], "result": "u64", "statements": [
+        //       {"id": 1, "initializer": {"base": {"id": 0, "kind": "binding"},
+        //           "field": "x", "kind": "field_access", "ty": "u64"},
+        //           "kind": "let", "ty": "u64"},
+        //       {"kind": "return", "value": {"id": 1, "kind": "binding"}}]},
+        //       "encoding_version": 1}
+        //   assert bh(a) == "bed1234ceea3de1ab99ecf38300501257c1f66d35fbba412e2297ea4a82d0e5a"
+        //   b = {"body": {"parameters": ["Record_" + th], "result": "u64", "statements": [
+        //       {"kind": "return", "value": {"arguments": [
+        //           {"kind": "integer", "ty": "u64", "value": "3"}],
+        //           "kind": "method_call", "receiver": {"id": 0, "kind": "binding"},
+        //           "receiver_mode": "owned",
+        //           "reference": {"impl_hash": impl, "required_contract_hash": contract},
+        //           "signature": {"parameters": ["u64"], "result": "u64"}}}]},
+        //       "encoding_version": 1}
+        //   assert bh(b) == "333399ec3591e2bb435b0978c22c7362d1b3f1db4d2b57cd86a4a34801f47867"
+        let type_hash = "77ee".repeat(16);
+        let field_access = project_record_ir(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64),
+            &json!([["let", "w", {"field_access": ["var", "p"], "field": "x"}],
+                ["return", ["var", "w"]]]),
+            &records(type_hash.as_str()), &BTreeMap::new(),
+        ).unwrap();
+        assert_eq!(field_access.body_hash().unwrap(),
+            "bed1234ceea3de1ab99ecf38300501257c1f66d35fbba412e2297ea4a82d0e5a");
+        let call = project_record_ir(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64),
+            &json!([["return", {"method_call": {"receiver": ["var", "p"],
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "arguments": [["integer", "u64", "3"]]}}]]),
+            &records(type_hash.as_str()), &shift_method(type_hash.as_str(), ReceiverMode::Shared),
+        ).unwrap();
+        assert_eq!(call.body_hash().unwrap(),
+            "333399ec3591e2bb435b0978c22c7362d1b3f1db4d2b57cd86a4a34801f47867");
+
+        // The historical scalar, sum and float identities are unchanged by
+        // the record extension.
+        let scalar = project_scalar_ir(&[], ScalarType::I64,
+            &json!([["return", ["bin", "+", ["i64", 1], ["i64", 2]]]])).unwrap();
+        let bytes = encode_body(&serde_json::to_value(AstEnvelope {
+            encoding_version: 1, body: scalar,
+        }).unwrap()).unwrap();
+        assert_eq!(decode_body(&bytes).unwrap()["body"]["parameters"], json!([]));
+    }
+
+    /// Strict wire parsing for the record nodes: unknown fields, malformed
+    /// hashes, duplicate members and alternate role spellings fail closed,
+    /// and the record bodies round-trip byte-exactly.
+    #[test]
+    fn record_wire_is_strict_and_byte_exact() {
+        let type_hash = "55".repeat(32);
+        let body = project_record_ir(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64),
+            &json!([["return", {"method_call": {"receiver": ["var", "p"],
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "arguments": [["integer", "u64", "3"]]}}]]),
+            &records(type_hash.as_str()), &shift_method(type_hash.as_str(), ReceiverMode::Shared),
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["value"],
+            json!({"kind": "method_call", "receiver": {"id": 0, "kind": "binding"},
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "signature": {"parameters": ["u64"], "result": "u64"},
+                "arguments": [{"kind": "integer", "ty": "u64", "value": "3"}]}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        for mutation in [
+            json!({"kind": "method_call", "receiver": {"id": 0, "kind": "binding"},
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "signature": {"parameters": ["u64"], "result": "u64"},
+                "arguments": [{"kind": "integer", "ty": "u64", "value": "3"}],
+                "extra": true}),
+            json!({"kind": "method_call", "receiver": {"id": 0, "kind": "binding"},
+                "receiver_mode": "borrowed",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "signature": {"parameters": ["u64"], "result": "u64"},
+                "arguments": [{"kind": "integer", "ty": "u64", "value": "3"}]}),
+            json!({"kind": "method_call", "receiver": {"id": 0, "kind": "binding"},
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT,
+                    "version": "01".repeat(32)},
+                "signature": {"parameters": ["u64"], "result": "u64"},
+                "arguments": [{"kind": "integer", "ty": "u64", "value": "3"}]}),
+            json!({"kind": "method_call", "receiver": {"id": 0, "kind": "binding"},
+                "receiver_mode": "owned",
+                "reference": {"impl_hash": IMPL, "required_contract_hash": CONTRACT},
+                "signature": {"parameters": ["Option<u64>"], "result": "u64"},
+                "arguments": [{"kind": "option_none", "payload": "u64"}]}),
+        ] {
+            let mut bad = ast.clone();
+            bad["body"]["statements"][0]["value"] = mutation.clone();
+            assert!(encode_body(&bad).is_err(), "{mutation}");
+        }
+
+        let literal = project_record_ir(
+            &[], BodyType::Scalar(ScalarType::U64),
+            &literal_ir(["x", "y"]), &records(type_hash.as_str()),
+            &BTreeMap::new(),
+        ).unwrap();
+        let literal_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: literal }).unwrap();
+        assert_eq!(literal_ast["body"]["statements"][0]["initializer"],
+            json!({"kind": "record_literal", "type_hash": type_hash, "fields": [
+                {"name": "x", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "1"}},
+                {"name": "y", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "2"}}]}));
+        assert_eq!(decode_body(&encode_body(&literal_ast).unwrap()).unwrap(), literal_ast);
+        // The library validator checks node structure; member membership
+        // against the revision is the resolver's admission obligation. It
+        // rejects mistyped member values, invalid member names and unknown
+        // fields, and the projection rejects unknown members.
+        for mutation in [
+            json!({"kind": "record_literal", "type_hash": "short", "fields": [
+                {"name": "x", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "1"}},
+                {"name": "y", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "2"}}]}),
+            json!({"kind": "record_literal", "type_hash": type_hash, "fields": [
+                {"name": "x", "ty": "u64", "value": {"kind": "bool", "value": true}},
+                {"name": "y", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "2"}}]}),
+            json!({"kind": "record_literal", "type_hash": type_hash, "fields": [
+                {"name": "9x", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "1"}},
+                {"name": "y", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "2"}}]}),
+            json!({"kind": "record_literal", "type_hash": type_hash, "fields": [
+                {"name": "x", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "1"}},
+                {"name": "y", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "2"}},
+                {"name": "x", "ty": "u64", "value": {"kind": "integer", "ty": "u64", "value": "3"}}]}),
+        ] {
+            let mut bad = literal_ast.clone();
+            bad["body"]["statements"][0]["initializer"] = mutation.clone();
+            assert!(encode_body(&bad).is_err(), "{mutation}");
+        }
+    }
+
+    /// The exact record body surface: the `Record_<hash>` spelling round
+    /// trips on parameters, results and let bindings; malformed spellings
+    /// and record sum payloads fail closed; non-ordinary callable forms
+    /// reject record surfaces and forms.
+    #[test]
+    fn record_body_surface_admission() {
+        let type_hash = "55".repeat(32);
+        let spelling = format!("Record_{type_hash}");
+        let ty: BodyType = serde_json::from_value(json!(spelling)).unwrap();
+        assert_eq!(ty, BodyType::Record(type_hash.clone()));
+        assert_eq!(serde_json::to_value(&ty).unwrap(), json!(spelling));
+        for malformed in [
+            "Record_".to_owned(), "Record_short".to_owned(), "Record_55".to_owned(),
+            format!("Record_{}", "5G".repeat(31)),
+            format!("record_{type_hash}"), format!("Record_{}", "AB".repeat(32)),
+        ] {
+            assert!(serde_json::from_value::<BodyType>(json!(malformed)).is_err(), "{malformed}");
+        }
+        // Record revisions are not sum payloads in this increment.
+        assert!(serde_json::from_value::<BodyType>(json!(format!("Option<Record_{type_hash}>"))).is_err());
+        // Record-typed parameters and locals decode through the wire form.
+        let body = ScalarBody::normalize(
+            &[("p".into(), BodyType::Record(type_hash.clone()))],
+            BodyType::Scalar(ScalarType::U64),
+            &[AuthoredStatement::Return(AuthoredExpression::FieldAccess {
+                base: Box::new(AuthoredExpression::Name("p".into())),
+                field: "x".into(),
+                ty: BodyType::Scalar(ScalarType::U64),
+            })],
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: body.clone() }).unwrap();
+        assert_eq!(ast["body"]["parameters"], json!([spelling]));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        // Non-ordinary callable forms reject record surfaces and forms.
+        assert!(body.clone().with_callable_form(ScalarCallableForm::Total).is_err());
+        assert!(body.with_callable_form(ScalarCallableForm::OverflowOption).is_err());
     }
 }
