@@ -891,7 +891,10 @@ pub enum Expression {
     /// payload flows onward, so the operand's sum type must equal the body
     /// result; that equality is checked against the body result in
     /// validate_block, not in the bottom-up typing. The discard form
-    /// `expr?;` fails closed.
+    /// `expr?;` is the discard of a `try`: the failure propagates exactly
+    /// like the value form and the success payload is dropped, so the node
+    /// needs no mode of its own — the propagation is this node, and the
+    /// discard keeps only the operand tree whose evaluation is observable.
     #[serde(rename = "try")]
     Try { operand: Box<Expression> },
     /// Awaiting a cold async computation (`await operand`). The operand is
@@ -1012,10 +1015,29 @@ pub enum Statement {
     /// constructor arms cover the scrutinee variants completely, or a single
     /// top-level catch-all (wildcard or binding) arm is present. A match in
     /// a value position ends every arm with the same temporary binding (see
-    /// [`Statement::TempLet`]). Match guards fail closed in this increment;
-    /// arm scopes work like blocks.
+    /// [`Statement::TempLet`]), or exits without binding it. Arm scopes work
+    /// like blocks.
+    ///
+    /// Match guards are lowered into this node: the match declares its
+    /// scrutinee `temporary`, a guarded arm becomes the guard `if` over the
+    /// arm's pattern scope whose else branch falls through to a match on the
+    /// temporary repeating the remaining arms verbatim, and a guarded arm
+    /// covers no variant by itself (the plain arms alone must be exhaustive,
+    /// exactly like rustc). The field is absent for a match without guards,
+    /// so historical encodings stay byte-identical.
     #[serde(rename = "match")]
-    Match { scrutinee: Expression, arms: Vec<MatchArm> },
+    Match {
+        scrutinee: Expression,
+        arms: Vec<MatchArm>,
+        /// The scrutinee temporary of a guarded match: the scrutinee is
+        /// evaluated exactly once and bound to this identifier, taken from
+        /// the reserved upper half of the identifier space, for the whole
+        /// match. Every arm dispatches on the value and every fallthrough
+        /// match of a guard reads the temporary instead of re-evaluating the
+        /// scrutinee.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        temporary: Option<u32>,
+    },
     /// A join-point temporary binding: the last statement of an `if` branch
     /// or a `match` arm where every branch of the owning statement ends with
     /// the same temporary. Exactly one branch runs, so the temporary is
@@ -1026,7 +1048,11 @@ pub enum Statement {
     /// expressed without assignment nodes or expression-level control flow:
     /// the branches bind the temporary and the consumers read it. The type
     /// is explicit and every branch initializer must have exactly that type;
-    /// a branch that exits instead of binding the temporary fails closed.
+    /// a branch of an `if` that exits instead of binding the temporary fails
+    /// closed. A match arm may exit instead of binding the temporary — the
+    /// exiting arm never reaches the join, so the temporary is still bound
+    /// on every path that does — which is how a let-else keeps its pattern
+    /// binding alive after the statement while its else branch exits.
     #[serde(rename = "temp_let")]
     TempLet { id: u32, ty: BodyType, initializer: Expression },
 }
@@ -1211,10 +1237,23 @@ pub enum AuthoredStatement {
     Discard(AuthoredExpression),
     /// An authored statement match: the arm patterns still carry source
     /// names; normalization assigns their identifiers in deterministic
-    /// traversal order.
+    /// traversal order. An arm's optional guard is authored in the arm's
+    /// pattern scope and lowers into the nested guard `if` with a
+    /// fallthrough to the remaining arms.
     Match {
         scrutinee: AuthoredExpression,
         arms: Vec<AuthoredMatchArm>,
+    },
+    /// An authored let-else: `let <pattern> = <scrutinee> else { ... };`.
+    /// Normalization lowers it into a statement match whose first arm binds
+    /// the pattern's binding into the join temporary and whose catch-all
+    /// arm runs the else statements and must exit. `binding` is the type of
+    /// that binding when the pattern declares one.
+    LetElse {
+        scrutinee: AuthoredExpression,
+        pattern: AuthoredPattern,
+        binding: Option<BodyType>,
+        else_statements: Vec<AuthoredStatement>,
     },
 }
 
@@ -1230,18 +1269,22 @@ pub enum AuthoredPattern {
     Err(Box<AuthoredPattern>),
 }
 
-/// The authored form of one match arm.
+/// The authored form of one match arm: the pattern, its optional guard and
+/// the statement list it runs when the pattern matches. A false guard falls
+/// through to the next arm, exactly like rustc.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthoredMatchArm {
     pub pattern: AuthoredPattern,
+    pub guard: Option<AuthoredExpression>,
     pub statements: Vec<AuthoredStatement>,
 }
 
-/// The authored form of one arm of a value-position match: the pattern, the
-/// arm statements and the value the arm produces.
+/// The authored form of one arm of a value-position match: the pattern, its
+/// optional guard, the arm statements and the value the arm produces.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthoredValueArm {
     pub pattern: AuthoredPattern,
+    pub guard: Option<AuthoredExpression>,
     pub statements: Vec<AuthoredStatement>,
     pub value: AuthoredExpression,
 }
@@ -1555,9 +1598,11 @@ fn normalize_expr(
             // The scrutinee normalizes first; pattern bindings then take
             // their user identifiers in arm order exactly like a statement
             // match, the temporary is numbered at the match, and every arm
-            // ends by binding it.
+            // ends by binding it. A guarded match numbers its scrutinee
+            // temporary right after the join temporary.
             let scrutinee = normalize_expr(scrutinee, scopes, next, hoisted)?;
             let id = next_temporary_id(next)?;
+            let temporary = match_temporary(arms.iter().any(|arm| arm.guard.is_some()), next)?;
             let mut normalized = Vec::with_capacity(arms.len());
             for arm in arms {
                 let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
@@ -1568,6 +1613,7 @@ fn normalize_expr(
                         return Err(invalid("duplicate pattern binding name"));
                     }
                 }
+                let guard = normalize_guard(&arm.guard, scopes, next)?;
                 let mut statements = Vec::new();
                 for item in &arm.statements {
                     normalize_statement(item, scopes, next, &mut statements)?;
@@ -1575,12 +1621,85 @@ fn normalize_expr(
                 let initializer = normalize_expr(&arm.value, scopes, next, &mut statements)?;
                 scopes.pop();
                 statements.push(Statement::TempLet { id, ty: ty.clone(), initializer });
-                normalized.push(MatchArm { pattern, statements });
+                normalized.push((pattern, guard, statements));
             }
-            hoisted.push(Statement::Match { scrutinee, arms: normalized });
+            hoisted.push(Statement::Match {
+                scrutinee,
+                arms: lower_match_arms(normalized, temporary),
+                temporary,
+            });
             Expression::Binding { id }
         }
     })
+}
+
+/// The scrutinee temporary of one authored match: numbered at the match,
+/// before the arms, when at least one arm carries a guard, and absent for
+/// a match without guards so its encoding stays historical.
+fn match_temporary(guarded: bool, next: &mut BindingIds) -> Result<Option<u32>> {
+    if guarded {
+        Ok(Some(next_temporary_id(next)?))
+    } else {
+        Ok(None)
+    }
+}
+
+/// Normalize one arm guard inside the arm's pattern scope. The guard
+/// evaluates before the arm statements, so it normalizes before them; a
+/// value form inside it would hoist a statement in front of the guard `if`
+/// and is rejected up front by [`check_value_forms`].
+fn normalize_guard(
+    guard: &Option<AuthoredExpression>,
+    scopes: &mut Vec<BTreeMap<String, u32>>,
+    next: &mut BindingIds,
+) -> Result<Option<Expression>> {
+    let Some(guard) = guard else { return Ok(None) };
+    let mut hoisted = Vec::new();
+    let guard = normalize_expr(guard, scopes, next, &mut hoisted)?;
+    if !hoisted.is_empty() {
+        return Err(invalid("a match guard cannot contain a value-position if or match"));
+    }
+    Ok(Some(guard))
+}
+
+/// Assemble the lowered arms of one authored match from its normalized arms
+/// — pattern, guard and statements in authored order. Without guards every
+/// arm stays plain. With guards each guarded arm becomes the guard `if` in
+/// its pattern scope: the then branch is the arm body and the else branch
+/// is the fallthrough match on the scrutinee temporary repeating the
+/// lowered remaining arms verbatim, so a false guard dispatches the next
+/// arms exactly like rustc. The arms are assembled back to front because
+/// each guarded arm copies the lowering of all arms after it; the list is
+/// kept in authored order so that a copy is the verbatim remaining suffix.
+fn lower_match_arms(
+    normalized: Vec<(Pattern, Option<Expression>, Vec<Statement>)>,
+    temporary: Option<u32>,
+) -> Vec<MatchArm> {
+    let Some(temporary) = temporary else {
+        return normalized.into_iter()
+            .map(|(pattern, _, statements)| MatchArm { pattern, statements })
+            .collect();
+    };
+    let mut lowered: Vec<MatchArm> = Vec::with_capacity(normalized.len());
+    for (pattern, guard, statements) in normalized.into_iter().rev() {
+        let arm = match guard {
+            None => MatchArm { pattern, statements },
+            Some(condition) => MatchArm {
+                pattern,
+                statements: vec![Statement::If {
+                    condition,
+                    then_branch: statements,
+                    else_branch: vec![Statement::Match {
+                        scrutinee: Expression::Binding { id: temporary },
+                        arms: lowered.clone(),
+                        temporary: None,
+                    }],
+                }],
+            },
+        };
+        lowered.insert(0, arm);
+    }
+    lowered
 }
 
 /// Normalize the statements of one block into a fresh scope, like a block.
@@ -1634,7 +1753,11 @@ fn normalize_statement(
             // their identifiers in arm order, nesting outside-in, and
             // each arm's statements normalize in their own scope, like a
             // block. Renaming a pattern binding never changes identity.
+            // A guard normalizes in the arm's pattern scope before the arm
+            // statements; a match with guards numbers its scrutinee
+            // temporary at the match, before the arms.
             let scrutinee = normalize_expr(scrutinee, scopes, next, &mut hoisted)?;
+            let temporary = match_temporary(arms.iter().any(|arm| arm.guard.is_some()), next)?;
             let mut normalized = Vec::with_capacity(arms.len());
             for arm in arms {
                 let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
@@ -1645,16 +1768,99 @@ fn normalize_statement(
                         return Err(invalid("duplicate pattern binding name"));
                     }
                 }
+                let guard = normalize_guard(&arm.guard, scopes, next)?;
                 let statements = normalize_block(&arm.statements, scopes, next)?;
                 scopes.pop();
-                normalized.push(MatchArm { pattern, statements });
+                normalized.push((pattern, guard, statements));
             }
-            Statement::Match { scrutinee, arms: normalized }
+            Statement::Match { scrutinee, arms: lower_match_arms(normalized, temporary), temporary }
+        }
+        AuthoredStatement::LetElse { scrutinee, pattern, binding, else_statements } => {
+            // A let-else is the match of its pattern against the
+            // scrutinee: the matching arm binds the pattern's binding into
+            // the join temporary — the cross-branch scope that keeps it
+            // alive after the statement — and the catch-all arm runs the
+            // else statements, which must exit on every path. The pattern
+            // is refutable: a catch-all pattern would leave the else branch
+            // unreachable.
+            if matches!(pattern, AuthoredPattern::Wildcard | AuthoredPattern::Binding(_)) {
+                return Err(invalid("let-else requires a refutable constructor pattern"));
+            }
+            let scrutinee = normalize_expr(scrutinee, scopes, next, &mut hoisted)?;
+            let (pattern, bindings) = normalize_pattern(pattern, next)?;
+            if binding.is_some() != (bindings.len() == 1) {
+                return Err(invalid("let-else binding type does not match its pattern"));
+            }
+            let temporary = match binding {
+                Some(_) => Some(next_temporary_id(next)?),
+                None => None,
+            };
+            // The else statements normalize before the binding exists: like
+            // in rustc, the pattern binding is not in scope in the else
+            // branch.
+            scopes.push(BTreeMap::new());
+            let mut otherwise = Vec::new();
+            for item in else_statements {
+                normalize_statement(item, scopes, next, &mut otherwise)?;
+            }
+            scopes.pop();
+            if !exits_unconditionally(&otherwise) {
+                return Err(invalid("let-else requires an else branch that exits on every path"));
+            }
+            let matched = match (temporary, bindings.first()) {
+                (Some(id), Some((name, value))) => {
+                    // The binding stays visible after the statement through
+                    // the join temporary that holds its value.
+                    scopes.last_mut().unwrap().insert(name.clone(), id);
+                    vec![Statement::TempLet {
+                        id,
+                        ty: binding.clone().unwrap(),
+                        initializer: Expression::Binding { id: *value },
+                    }]
+                }
+                _ => Vec::new(),
+            };
+            Statement::Match {
+                scrutinee,
+                arms: vec![
+                    MatchArm { pattern, statements: matched },
+                    MatchArm { pattern: Pattern::Wildcard, statements: otherwise },
+                ],
+                temporary: None,
+            }
         }
     };
     statements.extend(hoisted);
     statements.push(statement);
     Ok(())
+}
+
+/// Whether a statement list exits unconditionally on every path without
+/// binding a join temporary: its last statement returns, fails, or is a
+/// block, `if` or match whose every branch exits. The exit rules are those
+/// of validate_block; the authored lowering of a let-else uses them to
+/// require a diverging else branch.
+fn exits_unconditionally(items: &[Statement]) -> bool {
+    match items.last() {
+        Some(Statement::Return { .. } | Statement::Fail { .. }) => true,
+        Some(Statement::Block { statements }) => exits_unconditionally(statements),
+        Some(Statement::If { then_branch, else_branch, .. }) => {
+            exits_unconditionally(then_branch) && exits_unconditionally(else_branch)
+        }
+        Some(Statement::Match { arms, temporary, .. }) => {
+            let mut exits = vec![false; arms.len()];
+            for index in (0..arms.len()).rev() {
+                exits[index] = match guarded_arm(&arms[index], *temporary) {
+                    Some((_, then_branch, _)) => {
+                        exits_unconditionally(then_branch) && exits[index + 1..].iter().all(|exits| *exits)
+                    }
+                    None => exits_unconditionally(&arms[index].statements),
+                };
+            }
+            exits.into_iter().all(|exits| exits)
+        }
+        _ => false,
+    }
 }
 
 /// Normalize one value branch of a value-position if: the branch statements
@@ -1779,10 +1985,27 @@ fn check_value_forms(statements: &[AuthoredStatement]) -> Result<()> {
             AuthoredStatement::Match { scrutinee, arms } => {
                 check_value_forms_expr(scrutinee)?;
                 for arm in arms {
+                    check_guard_value_form(&arm.guard)?;
                     check_value_forms(&arm.statements)?;
                 }
             }
+            AuthoredStatement::LetElse { scrutinee, else_statements, .. } => {
+                check_value_forms_expr(scrutinee)?;
+                check_value_forms(else_statements)?;
+            }
             AuthoredStatement::Fail(_) => {}
+        }
+    }
+    Ok(())
+}
+
+/// A guard evaluates inside the arm, right before the guard `if`; a value
+/// form in it would hoist a statement ahead of that `if` and break the
+/// guarded-arm shape, so it fails closed.
+fn check_guard_value_form(guard: &Option<AuthoredExpression>) -> Result<()> {
+    if let Some(guard) = guard {
+        if check_value_forms_expr(guard)? {
+            return Err(invalid("a match guard cannot contain a value-position if or match"));
         }
     }
     Ok(())
@@ -1804,6 +2027,7 @@ fn check_value_forms_expr(expr: &AuthoredExpression) -> Result<bool> {
         AuthoredExpression::ValueMatch { scrutinee, arms, .. } => {
             check_value_forms_expr(scrutinee)?;
             for arm in arms {
+                check_guard_value_form(&arm.guard)?;
                 check_value_forms(&arm.statements)?;
                 check_value_forms_expr(&arm.value)?;
             }
@@ -2366,7 +2590,7 @@ fn statements_contain_record_forms(statements: &[Statement]) -> bool {
                 || statements_contain_record_forms(else_branch),
         Statement::Return { value } | Statement::Discard { value } =>
             expr_contains_record_form(value),
-        Statement::Match { scrutinee, arms } =>
+        Statement::Match { scrutinee, arms, .. } =>
             expr_contains_record_form(scrutinee)
                 || arms.iter().any(|arm| statements_contain_record_forms(&arm.statements)),
         Statement::TempLet { initializer, .. } => expr_contains_record_form(initializer),
@@ -2490,83 +2714,6 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
     }
 }
 
-/// Whether a `try` node occurs in the expression tree.
-fn expr_contains_try(expr: &Expression) -> bool {
-    match expr {
-        Expression::Try { .. } => true,
-        Expression::Some { operand }
-        | Expression::Ok { operand }
-        | Expression::Err { operand } => expr_contains_try(operand),
-        Expression::None { .. } | Expression::OptionNone { .. } => false,
-        Expression::Await { operand } => expr_contains_try(operand),
-        Expression::CallbackCall { arguments, .. } =>
-            arguments.iter().any(expr_contains_try),
-        Expression::Closure { statements, .. } => statements_contain_try(statements),
-        Expression::IntegerConversion { operand, .. }
-        | Expression::FloatNegate { operand }
-        | Expression::FloatToBits { operand, .. }
-        | Expression::FloatFromBits { operand, .. }
-        | Expression::F80SignExponent { operand }
-        | Expression::F80Significand { operand }
-        | Expression::F80FromInteger { operand, .. }
-        | Expression::F80ToInteger { operand, .. }
-        | Expression::SomeInteger { operand, .. }
-        | Expression::LogicalNot { operand }
-        | Expression::WordShift { operand, .. }
-        | Expression::DynamicWordShift { operand, .. } => expr_contains_try(operand),
-        Expression::Compare { operator: _, left, right }
-        | Expression::CheckedArithmetic { operator: _, left, right }
-        | Expression::FloatArithmetic { operator: _, left, right }
-        | Expression::FloatCompare { operator: _, left, right }
-        | Expression::LogicalAnd { left, right }
-        | Expression::LogicalOr { left, right }
-        | Expression::BitwiseAnd { left, right }
-        | Expression::BitwiseOr { left, right }
-        | Expression::BitwiseXor { left, right } =>
-            expr_contains_try(left) || expr_contains_try(right),
-        Expression::FloatCast { operand, .. }
-        | Expression::WordCast { operand, .. } => expr_contains_try(operand),
-        Expression::F80FromWords { sign_exponent, significand } =>
-            expr_contains_try(sign_exponent) || expr_contains_try(significand),
-        Expression::DirectCall { arguments, .. }
-        | Expression::PackageCall { arguments, .. }
-        | Expression::FloatDirectCall { arguments, .. } =>
-            arguments.iter().any(expr_contains_try),
-        Expression::RecordLiteral { fields, .. } =>
-            fields.iter().any(|field| expr_contains_try(&field.value)),
-        Expression::FieldAccess { base, .. } => expr_contains_try(base),
-        Expression::MethodCall { receiver, arguments, .. } =>
-            expr_contains_try(receiver) || arguments.iter().any(expr_contains_try),
-        Expression::Bool { .. }
-        | Expression::I64 { .. }
-        | Expression::Integer { .. }
-        | Expression::FloatLiteral { .. }
-        | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. }
-        | Expression::U128 { .. }
-        | Expression::PrimitiveCall { .. } => false,
-    }
-}
-
-/// Whether a `try` node occurs in the statement tree, including inside
-/// closure bodies.
-fn statements_contain_try(statements: &[Statement]) -> bool {
-    statements.iter().any(|statement| match statement {
-        Statement::Let { initializer, .. } => expr_contains_try(initializer),
-        Statement::Block { statements } => statements_contain_try(statements),
-        Statement::If { condition, then_branch, else_branch } =>
-            expr_contains_try(condition)
-                || statements_contain_try(then_branch)
-                || statements_contain_try(else_branch),
-        Statement::Return { value } | Statement::Discard { value } => expr_contains_try(value),
-        Statement::Match { scrutinee, arms } =>
-            expr_contains_try(scrutinee)
-                || arms.iter().any(|arm| statements_contain_try(&arm.statements)),
-        Statement::TempLet { initializer, .. } => expr_contains_try(initializer),
-        Statement::Fail { .. } => false,
-    })
-}
-
 /// One traversal of a statement tree collecting its callable-boundary
 /// facts: whether any `await` occurs (including inside closures), the
 /// callback-parameter references with their call counts, and whether any
@@ -2597,7 +2744,7 @@ impl BoundaryFacts {
                     self.statements(else_branch);
                 }
                 Statement::Return { value } | Statement::Discard { value } => self.expr(value),
-                Statement::Match { scrutinee, arms } => {
+                Statement::Match { scrutinee, arms, .. } => {
                     self.expr(scrutinee);
                     for arm in arms {
                         self.statements(&arm.statements);
@@ -2887,7 +3034,7 @@ impl ClosureBindingScan {
                     self.statements(else_branch);
                 }
                 Statement::Return { value } | Statement::Discard { value } => self.expr(value),
-                Statement::Match { scrutinee, arms } => {
+                Statement::Match { scrutinee, arms, .. } => {
                     self.expr(scrutinee);
                     for arm in arms {
                         self.pattern(&arm.pattern);
@@ -3016,7 +3163,7 @@ fn check_closure_positions(statements: &[Statement]) -> Result<()> {
                 check_closure_positions(then_branch)?;
                 check_closure_positions(else_branch)?;
             }
-            Statement::Match { scrutinee, arms } => {
+            Statement::Match { scrutinee, arms, .. } => {
                 closure_position(scrutinee, false)?;
                 for arm in arms {
                     check_closure_positions(&arm.statements)?;
@@ -3274,16 +3421,41 @@ fn branch_join(then_branch: &[Statement], else_branch: &[Statement]) -> Result<O
     }
 }
 
-/// The temporary joined by a match statement: every arm ends with the same
-/// temporary binding, or no arm ends with one.
-fn arms_join(arms: &[MatchArm]) -> Result<Option<(u32, BodyType)>> {
-    let mut join: Option<Option<(u32, BodyType)>> = None;
-    for arm in arms {
-        let temporary = branch_temporary(&arm.statements);
-        match (&join, &temporary) {
-            (None, _) => join = Some(temporary),
-            (Some(Some(expected)), Some(actual)) if expected == actual => {}
-            (Some(None), None) => {}
+/// The guard of one arm of a match that declares the scrutinee temporary
+/// `temporary`, or `None` for a plain arm. A guarded arm is exactly the
+/// guard `if` in its pattern scope — the guard condition and the arm body
+/// in the then branch — whose else branch is exactly the fallthrough match
+/// reading that same temporary. Only a guarded match owns the temporary, so
+/// a plain match never classifies an arm this way and keeps its rules.
+fn guarded_arm<'a>(
+    arm: &'a MatchArm,
+    temporary: Option<u32>,
+) -> Option<(&'a Expression, &'a [Statement], &'a [MatchArm])> {
+    let temporary = temporary?;
+    let [Statement::If { condition, then_branch, else_branch }] = arm.statements.as_slice() else {
+        return None;
+    };
+    let [Statement::Match { scrutinee: Expression::Binding { id }, arms, temporary: None }] =
+        else_branch.as_slice()
+    else {
+        return None;
+    };
+    (*id == temporary).then_some((condition, then_branch, arms.as_slice()))
+}
+
+/// The temporary joined by a match statement from the temporary each arm
+/// ends with (a guarded arm through its guard's then branch): every arm
+/// that binds one ends with the same temporary binding, and the match joins
+/// one exactly when some arm binds it. An arm without a temporary is
+/// neutral here — it may exit instead of binding the joined temporary —
+/// and must exit when the match joins; validate_block checks that.
+fn arms_join(temporaries: &[Option<(u32, BodyType)>]) -> Result<Option<(u32, BodyType)>> {
+    let mut join: Option<(u32, BodyType)> = None;
+    for temporary in temporaries {
+        match (&join, temporary) {
+            (_, None) => {}
+            (None, Some(actual)) => join = Some(actual.clone()),
+            (Some(expected), Some(actual)) if expected == actual => {}
             _ => {
                 return Err(invalid(
                     "every arm of a match that binds a temporary must end with the same temporary binding",
@@ -3291,7 +3463,7 @@ fn arms_join(arms: &[MatchArm]) -> Result<Option<(u32, BodyType)>> {
             }
         }
     }
-    Ok(join.flatten())
+    Ok(join)
 }
 
 /// The temporary a statement list ends with, if its last statement is a
@@ -3381,11 +3553,14 @@ fn validate_block(
             }
             Statement::Fail { .. } => returned = true,
             Statement::Discard { value } => {
-                // The discard form of error propagation (`expr?;`) drops the
-                // propagated exit and fails closed.
-                if expr_contains_try(value) {
-                    return Err(invalid("the discard form of try is not admitted"));
-                }
+                // The discard form of error propagation (`expr?;`) is the
+                // discard of a try: the failure propagates the body's own
+                // result exactly like the value form — the propagated sum
+                // type must equal the body result — and only the success
+                // payload, which no binding observes, is dropped. The try
+                // contexts of a discarded expression are checked like those
+                // of any other value.
+                check_try_context(value, active, next, result)?;
                 expr_type(value, active, next)?;
             }
             Statement::Return { value } => {
@@ -3395,7 +3570,7 @@ fn validate_block(
                 check_try_context(value, active, next, result)?;
                 returned = true;
             }
-            Statement::Match { scrutinee, arms } => {
+            Statement::Match { scrutinee, arms, temporary } => {
                 let scrutinee_type = expr_type(scrutinee, active, next)?;
                 check_try_context(scrutinee, active, next, result)?;
                 if !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
@@ -3403,29 +3578,106 @@ fn validate_block(
                         "match requires an option or result scrutinee; matches over other types fail closed",
                     ));
                 }
-                check_match_exhaustiveness(arms, &scrutinee_type)?;
-                let join = arms_join(arms)?;
+                let guards: Vec<_> = arms.iter().map(|arm| guarded_arm(arm, *temporary)).collect();
+                let temporaries: Vec<_> = arms.iter().zip(&guards)
+                    .map(|(arm, guard)| match guard {
+                        Some((_, then_branch, _)) => branch_temporary(then_branch),
+                        None => branch_temporary(&arm.statements),
+                    })
+                    .collect();
+                let join = arms_join(&temporaries)?;
+                // The join temporary is numbered at the match, before the
+                // arm interiors, exactly like normalization; the scrutinee
+                // temporary of a guarded match follows it.
                 if let Some((id, _)) = &join {
                     if *id != next_temporary_id(next)? {
                         return Err(invalid("noncanonical temporary identifier"));
                     }
                 }
-                let mut arm_exits = Vec::with_capacity(arms.len());
-                for arm in arms {
+                if let Some(id) = temporary {
+                    if *id != next_temporary_id(next)? {
+                        return Err(invalid("noncanonical temporary identifier"));
+                    }
+                }
+                // A guarded arm is recognized only in a match that declares
+                // the scrutinee temporary; a temporary without a guarded
+                // arm is not a lowered form, and the fallthrough match of a
+                // guarded arm must repeat the remaining arms verbatim.
+                if temporary.is_some() && !guards.iter().any(Option::is_some) {
+                    return Err(invalid("a match with a scrutinee temporary requires a guarded arm"));
+                }
+                for (index, guard) in guards.iter().enumerate() {
+                    if let Some((_, _, fallthrough)) = guard {
+                        if **fallthrough != arms[index + 1..] {
+                            return Err(invalid(
+                                "a guarded arm must fall through to the remaining arms verbatim",
+                            ));
+                        }
+                    }
+                }
+                // Exhaustiveness: a guarded arm covers no variant by
+                // itself — its guard may be false — so the coverage rule
+                // is that of the plain statement match applied to the
+                // plain arms alone. A match without guards is exactly the
+                // historical rule over all its arms.
+                if guards.iter().any(Option::is_some) {
+                    let plain: Vec<MatchArm> = arms.iter().zip(&guards)
+                        .filter(|(_, guard)| guard.is_none())
+                        .map(|(arm, _)| arm.clone())
+                        .collect();
+                    check_match_exhaustiveness(&plain, &scrutinee_type)?;
+                } else {
+                    check_match_exhaustiveness(arms, &scrutinee_type)?;
+                }
+                // The scrutinee temporary stays visible to every arm,
+                // including the fallthrough matches, and only there.
+                if let Some(id) = temporary {
+                    active.insert(*id, scrutinee_type.clone());
+                }
+                let mut branch_exits = Vec::with_capacity(arms.len());
+                for ((arm, guard), temporary_end) in arms.iter().zip(&guards).zip(&temporaries) {
                     let bindings = check_pattern(&arm.pattern, &scrutinee_type, active, next)?;
-                    let arm_returns = validate_block(&arm.statements, active, next, result, join.clone())?;
+                    let exits = match guard {
+                        None => validate_block(&arm.statements, active, next, result, join.clone())?,
+                        Some((condition, then_branch, _)) => {
+                            if expr_type(condition, active, next)? != BodyType::boolean() {
+                                return Err(invalid("if condition must be boolean"));
+                            }
+                            check_try_context(condition, active, next, result)?;
+                            // The fallthrough match is the verbatim copy of
+                            // the remaining arms and is validated there.
+                            validate_block(then_branch, active, next, result, join.clone())?
+                        }
+                    };
+                    // An arm that binds no join temporary must exit: a path
+                    // that falls through would reach the join unbound.
+                    if join.is_some() && temporary_end.is_none() && !exits {
+                        return Err(invalid(
+                            "every arm of a match that binds a temporary must end with the same temporary binding or exit unconditionally",
+                        ));
+                    }
                     for id in bindings { active.remove(&id); }
-                    arm_exits.push(arm_returns);
+                    branch_exits.push(exits);
+                }
+                if let Some(id) = temporary {
+                    active.remove(&id);
+                }
+                // The match exits unconditionally only when every arm
+                // exits; an arm that falls through lets the following
+                // statements run. A guarded arm exits when its guard branch
+                // exits and every remaining arm exits.
+                let mut arm_exits = vec![false; arms.len()];
+                for index in (0..arms.len()).rev() {
+                    let guarded = guards[index].is_some();
+                    arm_exits[index] = branch_exits[index]
+                        && (!guarded || arm_exits[index + 1..].iter().all(|exits| *exits));
                 }
                 match &join {
                     Some((id, ty)) => {
                         active.insert(*id, ty.clone());
                         local.push(*id);
                     }
-                    // The match exits unconditionally only when every arm
-                    // exits; an arm that falls through lets the following
-                    // statements run.
-                    None => returned = arm_exits.iter().all(|exits| *exits),
+                    None => returned = arm_exits.into_iter().all(|exits| exits),
                 }
             }
         }
@@ -5544,9 +5796,7 @@ fn float_value_match(
     let mut authored = Vec::with_capacity(arm_items.len());
     let mut ty = expected;
     for arm in arm_items {
-        let Some([pattern, arm_body]) = arm.as_array().map(Vec::as_slice) else {
-            return Err(invalid("invalid match arm"));
-        };
+        let (pattern, arm_body, guard) = match_arm(arm)?;
         let (pattern, bindings) = float_pattern(pattern, &scrutinee_type)?;
         let Some([arm_statements, arm_tail]) = arm_body.as_array().map(Vec::as_slice) else {
             return Err(invalid("a value match arm must produce a value"));
@@ -5557,6 +5807,14 @@ fn float_value_match(
                 return Err(invalid("duplicate match pattern binding name"));
             }
         }
+        // The guard is a Boolean expression in the arm's pattern scope,
+        // evaluated before the arm statements and the arm value.
+        let guard = match guard {
+            Some(guard) => Some(float_typed_operand(
+                guard, &arm_types, result, BodyType::boolean(), "match guard", calls,
+            )?),
+            None => None,
+        };
         let statements = float_statements(
             arm_statements.as_array().ok_or_else(|| invalid("invalid match arm statements"))?,
             &mut arm_types,
@@ -5575,13 +5833,23 @@ fn float_value_match(
             }
             Some(_) => {}
         }
-        authored.push(AuthoredValueArm { pattern, statements, value });
+        authored.push(AuthoredValueArm { pattern, guard, statements, value });
     }
     let ty = ty.ok_or_else(|| invalid("a value-position match requires at least one arm"))?;
     Ok(FloatDraft::Typed(
         AuthoredExpression::ValueMatch { ty: ty.clone(), scrutinee: Box::new(scrutinee), arms: authored },
         ty,
     ))
+}
+
+/// Split one lowered match arm: `[pattern, body]` or, for a guarded arm,
+/// `[pattern, body, guard]`. Any other shape fails closed.
+fn match_arm(arm: &Value) -> Result<(&Value, &Value, Option<&Value>)> {
+    match arm.as_array().map(Vec::as_slice) {
+        Some([pattern, body]) => Ok((pattern, body, None)),
+        Some([pattern, body, guard]) => Ok((pattern, body, Some(guard))),
+        _ => Err(invalid("invalid match arm")),
+    }
 }
 
 /// Resolve an already-typed operand and require its exact body type. Bit
@@ -5693,9 +5961,51 @@ fn float_statements(
             }
             Some([tag, value]) if tag == "discard" => {
                 // An observable discard: the value is evaluated for its
-                // effects and observations and the result is dropped.
+                // effects and observations and the result is dropped. The
+                // discard of a `try` (`expr?;`) propagates the failure and
+                // drops the success payload; the admission checks the
+                // propagated sum type against the body result.
                 let (value, _) = resolve_float(float_expr(value, types, &result, None, calls)?, None, "discard")?;
                 authored.push(AuthoredStatement::Discard(value));
+            }
+            Some([tag, pattern, scrutinee, otherwise]) if tag == "let_else" => {
+                // A let-else lowers into the match of its pattern against
+                // the scrutinee: the matching arm binds the pattern's
+                // binding into the join temporary and the catch-all arm
+                // runs the else statements, which end with the exit the
+                // source lowering requires. The pattern is a constructor:
+                // a catch-all would leave the else branch unreachable.
+                let (scrutinee, scrutinee_type) =
+                    resolve_float(float_expr(scrutinee, types, &result, None, calls)?, None, "let-else scrutinee")?;
+                let (pattern, bindings) = float_pattern(pattern, &scrutinee_type)?;
+                if !matches!(pattern, AuthoredPattern::Some(_) | AuthoredPattern::None
+                    | AuthoredPattern::Ok(_) | AuthoredPattern::Err(_))
+                {
+                    return Err(invalid("let-else requires a refutable constructor pattern"));
+                }
+                let Some([else_statements, else_tail]) = otherwise.as_array().map(Vec::as_slice) else {
+                    return Err(invalid("invalid let-else else branch"));
+                };
+                let mut else_types = types.clone();
+                let mut statements = float_statements(
+                    else_statements.as_array().ok_or_else(|| invalid("invalid let-else else branch"))?,
+                    &mut else_types,
+                    result.clone(),
+                    calls,
+                )?;
+                let tail = float_tail(else_tail, &else_types, result.clone(), calls)?;
+                let [AuthoredStatement::Return { .. }] = tail.as_slice() else {
+                    return Err(invalid("a let-else else branch must exit"));
+                };
+                statements.extend(tail);
+                let binding = bindings.first().map(|(_, ty)| ty.clone());
+                // The pattern binding stays visible after the statement
+                // with its payload type, exactly like the join temporary it
+                // lowers into.
+                for (name, ty) in &bindings {
+                    types.insert(name.clone(), ty.clone());
+                }
+                authored.push(AuthoredStatement::LetElse { scrutinee, pattern, binding, else_statements: statements });
             }
             _ => return Err(invalid("unsupported float proof IR statement")),
         }
@@ -5764,9 +6074,8 @@ fn float_tail(
             let arm_items = arms.as_array().ok_or_else(|| invalid("invalid match arms"))?;
             let mut desugared = Vec::with_capacity(arm_items.len());
             for arm in arm_items {
-                let Some([pattern, arm_body]) = arm.as_array().map(Vec::as_slice) else {
-                    return Err(invalid("invalid match arm"));
-                };
+                // An arm is `[pattern, body]` or `[pattern, body, guard]`.
+                let (pattern, arm_body, guard) = match_arm(arm)?;
                 let (authored_pattern, bindings) = float_pattern(pattern, &scrutinee_type)?;
                 let Some([arm_statements, arm_tail]) = arm_body.as_array().map(Vec::as_slice) else {
                     return Err(invalid("a tail match arm must produce a value"));
@@ -5777,6 +6086,14 @@ fn float_tail(
                         return Err(invalid("duplicate match pattern binding name"));
                     }
                 }
+                // The guard is a Boolean expression in the arm's pattern
+                // scope, evaluated before the arm statements.
+                let guard = match guard {
+                    Some(guard) => Some(float_typed_operand(
+                        guard, &arm_types, &result, BodyType::boolean(), "match guard", calls,
+                    )?),
+                    None => None,
+                };
                 let mut statements = float_statements(
                     arm_statements.as_array()
                         .ok_or_else(|| invalid("invalid match arm statements"))?,
@@ -5785,7 +6102,7 @@ fn float_tail(
                     calls,
                 )?;
                 statements.extend(float_tail(arm_tail, &arm_types, result.clone(), calls)?);
-                desugared.push(AuthoredMatchArm { pattern: authored_pattern, statements });
+                desugared.push(AuthoredMatchArm { pattern: authored_pattern, guard, statements });
             }
             Ok(vec![AuthoredStatement::Match { scrutinee: scrutinee_expr, arms: desugared }])
         }
@@ -8524,7 +8841,7 @@ mod match_try_tests {
     }
 
     fn arm(pattern: AuthoredPattern, statements: Vec<AuthoredStatement>) -> AuthoredMatchArm {
-        AuthoredMatchArm { pattern, statements }
+        AuthoredMatchArm { pattern, guard: None, statements }
     }
 
     fn ret(expr: AuthoredExpression) -> AuthoredStatement {
@@ -8771,8 +9088,9 @@ mod match_try_tests {
 
     /// Try propagation admits option and result operands, checks the
     /// propagated sum type against the body result, and fails closed on
-    /// payload mismatches, non-sum operands, the discard form and the total
-    /// or overflow-option boundaries.
+    /// payload mismatches, non-sum operands, a discard-try whose propagated
+    /// sum type is not the body result and the total or overflow-option
+    /// boundaries.
     #[test]
     fn try_propagates_sum_payloads_and_fails_closed() {
         // Option propagation: let v = x?; return Some(v) over U64 keeps the
@@ -8858,8 +9176,11 @@ mod match_try_tests {
             BodyType::Scalar(ScalarType::U64),
             &[ret(AuthoredExpression::Try { operand: Box::new(name("n")) })],
         ).is_err());
-        // The discard form of try fails closed, including nested inside a
-        // discarded expression.
+        // The discard form of try follows the same payload rule: the body
+        // result here is the payload, not the propagated sum type, so both
+        // a direct and a nested discarded try fail closed on the mismatch.
+        // The admitted discard-try forms are covered with the guard and
+        // let-else fixtures.
         assert!(ScalarBody::normalize(
             &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
             BodyType::Scalar(ScalarType::U64),
@@ -10255,7 +10576,7 @@ mod temporary_binding_tests {
     fn initializer_match_lowers_to_a_temporary_join() {
         let body = entry_match_fixture("entry", "entry_present").unwrap();
         match body.statements.as_slice() {
-            [Statement::Match { scrutinee, arms },
+            [Statement::Match { scrutinee, arms, .. },
              Statement::Let { id, ty, initializer },
              Statement::Return { value }] => {
                 assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
@@ -10538,5 +10859,1095 @@ mod temporary_binding_tests {
             [Statement::If { then_branch, else_branch, .. }]
             if matches!(then_branch.as_slice(), [Statement::Return { .. }])
                 && matches!(else_branch.as_slice(), [Statement::Return { .. }])));
+    }
+}
+
+#[cfg(test)]
+mod guard_let_else_tests {
+    use super::*;
+    use serde_json::json;
+
+    /// The reserved base of the temporary identifier half-space.
+    const TEMPORARY: u32 = 1 << 31;
+
+    fn boolean() -> BodyType {
+        BodyType::boolean()
+    }
+
+    fn word() -> BodyType {
+        BodyType::Scalar(ScalarType::U64)
+    }
+
+    fn option(ty: BodyType) -> BodyType {
+        BodyType::Option(Box::new(ty))
+    }
+
+    fn result(ok: BodyType, err: BodyType) -> BodyType {
+        BodyType::Result(Box::new(ok), Box::new(err))
+    }
+
+    fn bool_result() -> BodyType {
+        result(boolean(), boolean())
+    }
+
+    fn envelope(body: &ScalarBody) -> Value {
+        serde_json::to_value(AstEnvelope { encoding_version: 1, body: body.clone() }).unwrap()
+    }
+
+    // Float proof IR constructors: the spellings the source lowering emits.
+    fn ir(statements: Value, tail: Value) -> Value {
+        json!([statements, tail])
+    }
+
+    fn name_ir(binding: &str) -> Value {
+        json!(["name", binding])
+    }
+
+    fn boolean_ir(value: bool) -> Value {
+        json!(["bool", value])
+    }
+
+    fn not_ir(operand: Value) -> Value {
+        json!(["not", operand])
+    }
+
+    fn ok_ir(value: bool) -> Value {
+        json!(["ok", boolean_ir(value)])
+    }
+
+    fn err_ir(value: bool) -> Value {
+        json!(["err", boolean_ir(value)])
+    }
+
+    fn bind_ir(binding: &str) -> Value {
+        json!(["bind", binding])
+    }
+
+    fn some_ir(payload: Value) -> Value {
+        json!(["some", payload])
+    }
+
+    fn none_pattern_ir() -> Value {
+        json!(["none"])
+    }
+
+    fn wildcard_ir() -> Value {
+        json!(["wildcard"])
+    }
+
+    /// One plain arm of the lowered match form: `[pattern, [[], value]]`.
+    fn arm(pattern: Value, value: Value) -> Value {
+        json!([pattern, json!([json!([]), value])])
+    }
+
+    /// One guarded arm of the lowered match form:
+    /// `[pattern, [[], value], guard]`.
+    fn guarded(pattern: Value, value: Value, guard: Value) -> Value {
+        json!([pattern, json!([json!([]), value]), guard])
+    }
+
+    fn match_ir(scrutinee: Value, arms: Value) -> Value {
+        json!(["match", scrutinee, arms])
+    }
+
+    fn let_ir(binding: &str, initializer: Value) -> Value {
+        json!(["let", binding, Value::Null, initializer])
+    }
+
+    /// The let-else statement of the lowered IR:
+    /// `["let_else", pattern, scrutinee, [[], exit]]`.
+    fn let_else_ir(pattern: Value, scrutinee: Value, exit: Value) -> Value {
+        json!(["let_else", pattern, scrutinee, json!([json!([]), exit])])
+    }
+
+    fn name(binding: &str) -> AuthoredExpression {
+        AuthoredExpression::Name(binding.to_owned())
+    }
+
+    fn some_binding(binding: &str) -> AuthoredPattern {
+        AuthoredPattern::Some(Box::new(AuthoredPattern::Binding(binding.to_owned())))
+    }
+
+    fn returns_ok(value: bool) -> AuthoredStatement {
+        AuthoredStatement::Return(AuthoredExpression::Ok {
+            operand: Box::new(AuthoredExpression::Bool(value)),
+        })
+    }
+
+    /// The tail match `match input { ... }` over `Option<Bool>` with the
+    /// body result `Result<Bool, Bool>`.
+    fn tail_match(arms: Value) -> Result<ScalarBody> {
+        project_float_ir(
+            &[("input".into(), option(boolean()))],
+            bool_result(),
+            &ir(json!([]), match_ir(name_ir("input"), arms)),
+        )
+    }
+
+    /// The arms of the fallthrough fixture:
+    /// `Some(v) if <guard> => Ok(true), Some(v) => Ok(false), None => Err(false)`.
+    fn fallthrough_arms(value: &str, guard: Value) -> Value {
+        json!([
+            guarded(some_ir(bind_ir(value)), ok_ir(true), guard),
+            arm(some_ir(bind_ir(value)), ok_ir(false)),
+            arm(none_pattern_ir(), err_ir(false)),
+        ])
+    }
+
+    /// The fallthrough fixture in the function tail:
+    /// `match input { Some(v) if v => Ok(true), Some(v) => Ok(false), None => Err(false) }`.
+    fn fallthrough_fixture(input: &str, value: &str) -> Result<ScalarBody> {
+        project_float_ir(
+            &[(input.into(), option(boolean()))],
+            bool_result(),
+            &ir(json!([]), match_ir(name_ir(input), fallthrough_arms(value, name_ir(value)))),
+        )
+    }
+
+    /// The let-else fixture: `let Some(v) = input else { return false; }; v`.
+    fn let_else_fixture(input: &str, value: &str) -> Result<ScalarBody> {
+        project_float_ir(
+            &[(input.into(), option(boolean()))],
+            boolean(),
+            &ir(
+                json!([let_else_ir(some_ir(bind_ir(value)), name_ir(input), boolean_ir(false))]),
+                name_ir(value),
+            ),
+        )
+    }
+
+    /// The discard-try fixture: `r?; Ok(true)`.
+    fn discard_try_fixture() -> Result<ScalarBody> {
+        project_float_ir(
+            &[("r".into(), bool_result())],
+            bool_result(),
+            &ir(
+                json!([json!(["discard", json!(["try", name_ir("r")])])]),
+                ok_ir(true),
+            ),
+        )
+    }
+
+    /// The guard `if` of one lowered arm: its condition, its then branch
+    /// and the fallthrough match on the scrutinee temporary.
+    fn guard_parts(arm: &MatchArm) -> (&Expression, &[Statement], &Expression, &[MatchArm]) {
+        let [Statement::If { condition, then_branch, else_branch }] = arm.statements.as_slice() else {
+            panic!("expected the guarded arm to be the guard if: {:?}", arm.statements)
+        };
+        let [Statement::Match { scrutinee, arms, temporary: None }] = else_branch.as_slice() else {
+            panic!("expected the fallthrough match: {else_branch:?}")
+        };
+        (condition, then_branch, scrutinee, arms)
+    }
+
+    /// A discarded-value closure over no captures.
+    fn closure() -> AuthoredExpression {
+        AuthoredExpression::Closure {
+            captures: Vec::new(),
+            parameters: Vec::new(),
+            result: boolean(),
+            statements: vec![AuthoredStatement::Return(AuthoredExpression::Bool(true))],
+        }
+    }
+
+    /// A guarded arm becomes the guard `if` in its pattern scope whose else
+    /// branch falls through to the remaining arms on the match's scrutinee
+    /// temporary: the fallthrough repeats the remaining arms verbatim, the
+    /// identity survives renames, and the arm order, the guard and the
+    /// presence of the guard are identity. A match without guards keeps the
+    /// historical encoding.
+    #[test]
+    fn guards_fall_through_to_the_next_arm_in_order() {
+        let body = fallthrough_fixture("input", "v").unwrap();
+        let [Statement::Match { scrutinee, arms, temporary: Some(scrutinee_temporary) }] =
+            body.statements.as_slice()
+        else {
+            panic!("expected one guarded match: {:?}", body.statements)
+        };
+        assert_eq!(*scrutinee_temporary, TEMPORARY);
+        assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
+        assert_eq!(arms.len(), 3);
+        let (condition, then_branch, fallthrough_scrutinee, repeated) = guard_parts(&arms[0]);
+        assert_eq!(*condition, Expression::Binding { id: 1 }, "the guard reads its pattern binding");
+        assert!(matches!(then_branch, [Statement::Return { value: Expression::Ok { .. } }]));
+        assert_eq!(
+            *fallthrough_scrutinee,
+            Expression::Binding { id: TEMPORARY },
+            "the fallthrough reads the scrutinee temporary instead of re-evaluating the scrutinee"
+        );
+        assert_eq!(repeated, &arms[1..], "the fallthrough repeats the remaining arms verbatim");
+        assert!(matches!(&arms[1].pattern, Pattern::Some { payload }
+            if matches!(**payload, Pattern::Binding { id: 2 })));
+        assert!(matches!(&arms[2].pattern, Pattern::None));
+        let ast = envelope(&body);
+        assert_eq!(ast["body"]["statements"][0]["temporary"], json!(TEMPORARY));
+        assert_eq!(
+            decode_body(&encode_body(&ast).unwrap()).unwrap(),
+            ast,
+            "the guarded match round-trips byte-exactly through the strict codec"
+        );
+        // Renaming the scrutinee and the pattern bindings preserves the
+        // identity.
+        let hash = body.body_hash().unwrap();
+        assert_eq!(fallthrough_fixture("item", "flag").unwrap().body_hash().unwrap(), hash);
+        // Reordering the arms and changing or dropping the guard are
+        // identity.
+        let reordered = tail_match(json!([
+            arm(none_pattern_ir(), err_ir(false)),
+            guarded(some_ir(bind_ir("v")), ok_ir(true), name_ir("v")),
+            arm(some_ir(bind_ir("v")), ok_ir(false)),
+        ]))
+        .unwrap();
+        assert_ne!(reordered.body_hash().unwrap(), hash);
+        let negated = tail_match(fallthrough_arms("v", not_ir(name_ir("v")))).unwrap();
+        assert_ne!(negated.body_hash().unwrap(), hash);
+        let unguarded = tail_match(json!([
+            arm(some_ir(bind_ir("v")), ok_ir(true)),
+            arm(none_pattern_ir(), err_ir(false)),
+        ]))
+        .unwrap();
+        assert_ne!(unguarded.body_hash().unwrap(), hash);
+        assert!(
+            envelope(&unguarded)["body"]["statements"][0].get("temporary").is_none(),
+            "a match without guards keeps the historical encoding"
+        );
+        // A guard only on the last arm leaves the earlier arms plain and
+        // falls through to no arm.
+        let last = tail_match(json!([
+            arm(some_ir(bind_ir("v")), ok_ir(false)),
+            arm(wildcard_ir(), ok_ir(false)),
+            guarded(none_pattern_ir(), err_ir(false), boolean_ir(true)),
+        ]))
+        .unwrap();
+        let [Statement::Match { arms, temporary: Some(TEMPORARY), .. }] = last.statements.as_slice() else {
+            panic!("expected a guarded match: {:?}", last.statements)
+        };
+        assert!(
+            matches!(arms[0].statements.as_slice(), [Statement::Return { .. }]),
+            "an unguarded arm stays plain"
+        );
+        let (_, _, _, repeated) = guard_parts(&arms[2]);
+        assert!(repeated.is_empty(), "the last guarded arm falls through to no arm");
+    }
+
+    /// Several guards chain: each fallthrough repeats the remaining lowered
+    /// arms, so a false guard moves on to the next arm of any kind.
+    #[test]
+    fn several_guards_chain_their_fallthroughs() {
+        // `match input { Some(v) if v => Ok(true), Some(v) if !v => Ok(false),`
+        // `None => Err(false), _ => Err(true) }`.
+        let body = tail_match(json!([
+            guarded(some_ir(bind_ir("v")), ok_ir(true), name_ir("v")),
+            guarded(some_ir(bind_ir("v")), ok_ir(false), not_ir(name_ir("v"))),
+            arm(none_pattern_ir(), err_ir(false)),
+            arm(wildcard_ir(), err_ir(true)),
+        ]))
+        .unwrap();
+        let [Statement::Match { arms, temporary: Some(TEMPORARY), .. }] = body.statements.as_slice() else {
+            panic!("expected a guarded match: {:?}", body.statements)
+        };
+        assert_eq!(arms.len(), 4);
+        let (_, _, first_scrutinee, first_repeated) = guard_parts(&arms[0]);
+        assert_eq!(*first_scrutinee, Expression::Binding { id: TEMPORARY });
+        assert_eq!(first_repeated, &arms[1..]);
+        let (second, _, second_scrutinee, second_repeated) = guard_parts(&arms[1]);
+        assert_eq!(*second_scrutinee, Expression::Binding { id: TEMPORARY });
+        assert_eq!(second_repeated, &arms[2..]);
+        // The copy repeats the same lowered arm, guard and fallthrough
+        // included.
+        let (copied, _, _, copied_repeated) = guard_parts(&first_repeated[0]);
+        assert_eq!(copied, second);
+        assert_eq!(copied_repeated, second_repeated);
+        // The plain arms stay plain.
+        assert!(matches!(arms[2].statements.as_slice(), [Statement::Return { .. }]));
+        assert!(matches!(arms[3].statements.as_slice(), [Statement::Return { .. }]));
+        assert_eq!(
+            decode_body(&encode_body(&envelope(&body)).unwrap()).unwrap(),
+            envelope(&body)
+        );
+    }
+
+    /// A guard on a value-position match joins the temporary like any value
+    /// match: the join temporary is numbered first and the scrutinee
+    /// temporary follows; the guarded arm ends with the join through its
+    /// guard branch and its fallthrough copy ends with it in every arm. A
+    /// nested guarded match numbers its temporaries after the outer ones in
+    /// traversal order, and the scrutinee temporary lives inside its match
+    /// only.
+    #[test]
+    fn value_position_guards_join_the_temporary() {
+        // `let flag = match input { Some(v) if v => true, _ => false }; flag`
+        let value_match = |guarded_match: bool| {
+            let first = if guarded_match {
+                guarded(some_ir(bind_ir("v")), boolean_ir(true), name_ir("v"))
+            } else {
+                arm(some_ir(bind_ir("v")), boolean_ir(true))
+            };
+            let arms = json!([first, arm(wildcard_ir(), boolean_ir(false))]);
+            project_float_ir(
+                &[("input".into(), option(boolean()))],
+                boolean(),
+                &ir(json!([let_ir("flag", match_ir(name_ir("input"), arms))]), name_ir("flag")),
+            )
+        };
+        let body = value_match(true).unwrap();
+        let [Statement::Match { arms, temporary: Some(scrutinee_temporary), .. },
+            Statement::Let { id, initializer, .. },
+            Statement::Return { value }] = body.statements.as_slice() else {
+            panic!("expected a guarded value match join: {:?}", body.statements)
+        };
+        let join = TEMPORARY;
+        assert_eq!(
+            *scrutinee_temporary,
+            TEMPORARY + 1,
+            "the join temporary precedes the scrutinee temporary"
+        );
+        let (_, then_branch, fallthrough_scrutinee, repeated) = guard_parts(&arms[0]);
+        assert!(matches!(then_branch,
+            [Statement::TempLet { id, initializer: Expression::Bool { value: true }, .. }] if *id == join));
+        assert_eq!(*fallthrough_scrutinee, Expression::Binding { id: TEMPORARY + 1 });
+        assert_eq!(repeated, &arms[1..]);
+        assert!(matches!(arms[1].statements.as_slice(),
+            [Statement::TempLet { id, initializer: Expression::Bool { value: false }, .. }] if *id == join));
+        assert_eq!((*id, initializer.clone()), (2, Expression::Binding { id: join }));
+        assert!(matches!(value, Expression::Binding { id } if *id == 2));
+        let ast = envelope(&body);
+        assert_eq!(ast["body"]["statements"][0]["temporary"], json!(TEMPORARY + 1));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        // The scrutinee temporary is visible inside the match only.
+        let mut bad = ast.clone();
+        bad["body"]["statements"][1]["initializer"] = json!({"id": TEMPORARY + 1, "kind": "binding"});
+        let error = encode_body(&bad).expect_err("the scrutinee temporary must not outlive its match");
+        assert!(error.to_string().contains("binding outside lexical scope"), "{error}");
+        // Dropping the guard is identity.
+        assert_ne!(value_match(false).unwrap().body_hash().unwrap(), body.body_hash().unwrap());
+        // A guarded value match inside the arm of a guarded tail match
+        // numbers its join and its scrutinee temporary after the outer
+        // scrutinee temporary.
+        let nested_arms = json!([
+            guarded(some_ir(bind_ir("w")), boolean_ir(true), name_ir("w")),
+            arm(wildcard_ir(), boolean_ir(false)),
+        ]);
+        let nested = tail_match(json!([
+            json!([
+                some_ir(bind_ir("v")),
+                json!([
+                    json!([let_ir("y", match_ir(name_ir("input"), nested_arms))]),
+                    json!(["ok", name_ir("y")]),
+                ]),
+                name_ir("v"),
+            ]),
+            arm(wildcard_ir(), ok_ir(false)),
+        ]))
+        .unwrap();
+        let [Statement::Match { arms, temporary: Some(TEMPORARY), .. }] = nested.statements.as_slice() else {
+            panic!("expected a guarded match: {:?}", nested.statements)
+        };
+        let (_, then_branch, _, repeated) = guard_parts(&arms[0]);
+        let [Statement::Match { arms: inner_arms, temporary: Some(inner_scrutinee), .. },
+            Statement::Let { id, initializer, .. },
+            Statement::Return { .. }] = then_branch else {
+            panic!("expected the nested value match, the let and the return: {then_branch:?}")
+        };
+        assert_eq!(*inner_scrutinee, TEMPORARY + 2);
+        let (_, inner_then, inner_fallthrough, inner_repeated) = guard_parts(&inner_arms[0]);
+        assert!(matches!(inner_then, [Statement::TempLet { id, .. }] if *id == TEMPORARY + 1));
+        assert_eq!(*inner_fallthrough, Expression::Binding { id: TEMPORARY + 2 });
+        assert_eq!(inner_repeated, &inner_arms[1..]);
+        assert_eq!((*id, initializer.clone()), (3, Expression::Binding { id: TEMPORARY + 1 }));
+        assert_eq!(repeated, &arms[1..]);
+    }
+
+    /// A guarded arm covers no variant by itself — its guard may be false —
+    /// so exactly like rustc the plain arms alone must be exhaustive: a
+    /// guarded constructor arm never completes a constructor set and a
+    /// guarded catch-all never makes the match total, while a plain
+    /// catch-all or a complete plain constructor set admits any number of
+    /// guarded arms.
+    #[test]
+    fn guarded_arms_never_cover_a_variant_by_themselves() {
+        let error = |arms: Value| {
+            tail_match(arms)
+                .expect_err("the guarded match must fail closed")
+                .to_string()
+        };
+        let some_guarded = |guard: Value| guarded(some_ir(bind_ir("v")), ok_ir(true), guard);
+        // Only guarded arms cover nothing: a constructor, two constructors
+        // of the two variants and catch-alls alike.
+        for arms in [
+            json!([some_guarded(name_ir("v"))]),
+            json!([
+                some_guarded(name_ir("v")),
+                guarded(none_pattern_ir(), ok_ir(false), boolean_ir(true)),
+            ]),
+            json!([guarded(wildcard_ir(), ok_ir(true), boolean_ir(false))]),
+            json!([
+                guarded(wildcard_ir(), ok_ir(true), boolean_ir(false)),
+                guarded(wildcard_ir(), ok_ir(true), boolean_ir(true)),
+            ]),
+        ] {
+            assert!(error(arms.clone()).contains("non-exhaustive"), "{arms}");
+        }
+        // A guarded constructor arm completes no constructor set, before or
+        // after the plain arm.
+        assert!(error(json!([
+            some_guarded(name_ir("v")),
+            arm(none_pattern_ir(), ok_ir(false)),
+        ]))
+        .contains("non-exhaustive"));
+        assert!(error(json!([
+            arm(none_pattern_ir(), ok_ir(false)),
+            some_guarded(name_ir("v")),
+        ]))
+        .contains("non-exhaustive"));
+        // The plain arms cover: one plain catch-all under any number of
+        // guarded catch-alls, or a complete plain constructor set.
+        tail_match(json!([
+            some_guarded(name_ir("v")),
+            arm(wildcard_ir(), ok_ir(false)),
+        ]))
+        .unwrap();
+        tail_match(json!([
+            guarded(wildcard_ir(), ok_ir(true), boolean_ir(false)),
+            guarded(wildcard_ir(), ok_ir(true), boolean_ir(true)),
+            arm(wildcard_ir(), ok_ir(false)),
+        ]))
+        .unwrap();
+        tail_match(json!([
+            arm(some_ir(bind_ir("v")), ok_ir(false)),
+            guarded(none_pattern_ir(), err_ir(false), boolean_ir(true)),
+            arm(none_pattern_ir(), err_ir(false)),
+        ]))
+        .unwrap();
+        // The plain arms keep the plain rules: two plain catch-alls fail,
+        // and a constructor of another sum form fails at the projection.
+        assert!(error(json!([
+            some_guarded(name_ir("v")),
+            arm(wildcard_ir(), ok_ir(false)),
+            arm(wildcard_ir(), ok_ir(false)),
+        ]))
+        .contains("at most one top-level catch-all"));
+        assert!(error(json!([
+            guarded(json!(["ok", bind_ir("v")]), ok_ir(true), name_ir("v")),
+            arm(wildcard_ir(), ok_ir(false)),
+        ]))
+        .contains("requires a result scrutinee"));
+        // A guarded value match follows the same coverage rule.
+        let value_error = |arms: Value| {
+            let first = guarded(some_ir(bind_ir("v")), boolean_ir(true), name_ir("v"));
+            let arms = if arms.is_null() { json!([first]) } else { json!([first, arms]) };
+            project_float_ir(
+                &[("input".into(), option(boolean()))],
+                boolean(),
+                &ir(
+                    json!([let_ir("flag", match_ir(name_ir("input"), arms))]),
+                    name_ir("flag"),
+                ),
+            )
+            .expect_err("the guarded value match must fail closed")
+            .to_string()
+        };
+        assert!(value_error(Value::Null).contains("non-exhaustive"));
+        assert!(value_error(arm(none_pattern_ir(), boolean_ir(false))).contains("non-exhaustive"));
+    }
+
+    /// Admission fails closed on every malformed lowered guard: a
+    /// noncanonical, unowned or missing scrutinee temporary, a fallthrough
+    /// that is not the verbatim remaining arms, a fallthrough on another
+    /// binding or with its own temporary, an arm that only looks guarded, a
+    /// non-Boolean guard and non-strict wire spellings.
+    #[test]
+    fn guarded_matches_fail_closed_on_malformed_lowering() {
+        let ast = envelope(&fallthrough_fixture("input", "v").unwrap());
+        let rejected = |bad: Value, expected: &str| {
+            let error = encode_body(&bad).expect_err("the malformed guard must fail closed");
+            assert!(error.to_string().contains(expected), "{error}");
+        };
+        fn fallthrough(bad: &mut Value) -> &mut Value {
+            &mut bad["body"]["statements"][0]["arms"][0]["statements"][0]["else_branch"][0]
+        }
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["temporary"] = json!(TEMPORARY + 1);
+        rejected(bad, "noncanonical temporary identifier");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["temporary"] = json!(TEMPORARY + 1);
+        fallthrough(&mut bad)["scrutinee"] = json!({"id": TEMPORARY + 1, "kind": "binding"});
+        rejected(bad, "noncanonical temporary identifier");
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0].as_object_mut().unwrap().remove("temporary");
+        rejected(bad, "binding outside lexical scope");
+        // The fallthrough must repeat the remaining arms verbatim: another
+        // body, another pattern and a missing arm all fail.
+        let mut bad = ast.clone();
+        fallthrough(&mut bad)["arms"][0]["statements"][0]["value"]["operand"]["value"] = json!(true);
+        rejected(bad, "must fall through to the remaining arms verbatim");
+        let mut bad = ast.clone();
+        fallthrough(&mut bad)["arms"][1]["pattern"] = json!({"kind": "wildcard"});
+        rejected(bad, "must fall through to the remaining arms verbatim");
+        let mut bad = ast.clone();
+        fallthrough(&mut bad)["arms"][0]["pattern"]["payload"]["id"] = json!(3);
+        rejected(bad, "must fall through to the remaining arms verbatim");
+        let mut bad = ast.clone();
+        fallthrough(&mut bad)["arms"].as_array_mut().unwrap().pop();
+        rejected(bad, "must fall through to the remaining arms verbatim");
+        // A fallthrough on another binding, or one declaring its own
+        // scrutinee temporary, leaves no guarded arm for the temporary.
+        let mut bad = ast.clone();
+        fallthrough(&mut bad)["scrutinee"] = json!({"id": 0, "kind": "binding"});
+        rejected(bad, "requires a guarded arm");
+        let mut bad = ast.clone();
+        fallthrough(&mut bad)["temporary"] = json!(TEMPORARY);
+        rejected(bad, "requires a guarded arm");
+        // An arm with a statement before its guard is not a guarded arm.
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["arms"][0]["statements"]
+            .as_array_mut()
+            .unwrap()
+            .insert(0, json!({"kind": "block", "statements": []}));
+        rejected(bad, "requires a guarded arm");
+        // The coverage rule reads the plain arms: a verbatim fallthrough
+        // whose plain arms do not cover the scrutinee stays non-exhaustive.
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["arms"].as_array_mut().unwrap().pop();
+        fallthrough(&mut bad)["arms"].as_array_mut().unwrap().pop();
+        rejected(bad, "non-exhaustive");
+        // Strict wire spellings: a guard is never a wire field, and the
+        // scrutinee temporary is an identifier only.
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["arms"][0]["guard"] = json!({"kind": "bool", "value": true});
+        assert!(encode_body(&bad).is_err());
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["temporary"] = json!("temporary");
+        assert!(encode_body(&bad).is_err());
+        let mut bad = ast;
+        bad["body"]["statements"][0]["arms"][0]["statements"][0]["extra"] = json!(true);
+        assert!(encode_body(&bad).is_err());
+        // A guard must be Boolean.
+        let error = tail_match(fallthrough_arms("v", json!(["integer", "U64", "1"])))
+            .expect_err("a non-Boolean guard must fail closed");
+        assert!(error.to_string().contains("match guard operand type mismatch"), "{error}");
+        // A value form inside a guard would hoist a statement in front of
+        // the guard `if`: it fails closed on the authored tree.
+        let error = ScalarBody::normalize(
+            &[("input".into(), option(boolean()))],
+            bool_result(),
+            &[AuthoredStatement::Match {
+                scrutinee: name("input"),
+                arms: vec![
+                    AuthoredMatchArm {
+                        pattern: some_binding("v"),
+                        guard: Some(AuthoredExpression::ValueIf {
+                            ty: boolean(),
+                            condition: Box::new(name("v")),
+                            then_statements: Vec::new(),
+                            then_value: Box::new(AuthoredExpression::Bool(true)),
+                            else_statements: Vec::new(),
+                            else_value: Box::new(AuthoredExpression::Bool(false)),
+                        }),
+                        statements: vec![returns_ok(true)],
+                    },
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::Wildcard,
+                        guard: None,
+                        statements: vec![returns_ok(false)],
+                    },
+                ],
+            }],
+        )
+        .expect_err("a value form inside a guard must fail closed");
+        assert!(
+            error.to_string().contains("a match guard cannot contain a value-position if or match"),
+            "{error}"
+        );
+    }
+
+    /// A let-else is the match of its pattern against the scrutinee: the
+    /// matching arm binds the pattern binding into the join temporary that
+    /// stays visible after the statement, and the catch-all arm is the else
+    /// branch with its exit. Nested patterns bind their innermost payload,
+    /// a pattern without a binding lowers to a plain match, and a catch-all
+    /// pattern, a binding type that disagrees with the pattern and an else
+    /// branch that does not exit all fail closed. The join rule admits an
+    /// arm that exits instead of binding the temporary and nothing else.
+    #[test]
+    fn let_else_binds_after_the_statement_and_requires_an_exit() {
+        let body = let_else_fixture("input", "v").unwrap();
+        let [Statement::Match { scrutinee, arms, temporary: None }, Statement::Return { value }] =
+            body.statements.as_slice()
+        else {
+            panic!("expected the let-else match: {:?}", body.statements)
+        };
+        assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
+        assert_eq!(arms.len(), 2);
+        assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
+            if matches!(**payload, Pattern::Binding { id: 1 })));
+        assert!(matches!(arms[0].statements.as_slice(),
+            [Statement::TempLet { id, ty, initializer: Expression::Binding { id: bound } }]
+            if *id == TEMPORARY && *bound == 1 && *ty == boolean()));
+        assert!(matches!(&arms[1].pattern, Pattern::Wildcard));
+        assert!(matches!(arms[1].statements.as_slice(),
+            [Statement::Return { value: Expression::Bool { value: false } }]));
+        assert_eq!(
+            *value,
+            Expression::Binding { id: TEMPORARY },
+            "the statement after the let-else reads the join temporary"
+        );
+        let ast = envelope(&body);
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let hash = body.body_hash().unwrap();
+        // The authored lowering is exactly this canonical match, and the
+        // join rule admits the exiting else arm because it never reaches
+        // the join.
+        let hand = ScalarBody {
+            callable_form: ScalarCallableForm::Ordinary,
+            callable_kind: ScalarCallableKind::Synchronous,
+            parameters: vec![option(boolean())],
+            result: boolean(),
+            statements: vec![
+                Statement::Match {
+                    scrutinee: Expression::Binding { id: 0 },
+                    temporary: None,
+                    arms: vec![
+                        MatchArm {
+                            pattern: Pattern::Some { payload: Box::new(Pattern::Binding { id: 1 }) },
+                            statements: vec![Statement::TempLet {
+                                id: TEMPORARY,
+                                ty: boolean(),
+                                initializer: Expression::Binding { id: 1 },
+                            }],
+                        },
+                        MatchArm {
+                            pattern: Pattern::Wildcard,
+                            statements: vec![Statement::Return {
+                                value: Expression::Bool { value: false },
+                            }],
+                        },
+                    ],
+                },
+                Statement::Return { value: Expression::Binding { id: TEMPORARY } },
+            ],
+        };
+        hand.validate().unwrap();
+        assert_eq!(hand.body_hash().unwrap(), hash);
+        let mut falling = hand.clone();
+        let Statement::Match { arms, .. } = &mut falling.statements[0] else {
+            unreachable!()
+        };
+        arms[1].statements.clear();
+        let error = falling
+            .validate()
+            .expect_err("an arm that neither binds nor exits must fail closed");
+        assert!(error.to_string().contains("or exit unconditionally"), "{error}");
+        // Renames preserve the identity; another exit is identity.
+        assert_eq!(let_else_fixture("item", "flag").unwrap().body_hash().unwrap(), hash);
+        let other_exit = project_float_ir(
+            &[("input".into(), option(boolean()))],
+            boolean(),
+            &ir(
+                json!([let_else_ir(some_ir(bind_ir("v")), name_ir("input"), boolean_ir(true))]),
+                name_ir("v"),
+            ),
+        )
+        .unwrap();
+        assert_ne!(other_exit.body_hash().unwrap(), hash);
+        // A nested pattern binds its innermost payload.
+        let nested = project_float_ir(
+            &[("r".into(), result(boolean(), option(boolean())))],
+            boolean(),
+            &ir(
+                json!([let_else_ir(
+                    json!(["err", some_ir(bind_ir("code"))]),
+                    name_ir("r"),
+                    boolean_ir(false),
+                )]),
+                name_ir("code"),
+            ),
+        )
+        .unwrap();
+        let [Statement::Match { arms, .. }, Statement::Return { .. }] = nested.statements.as_slice() else {
+            panic!("expected a nested let-else match: {:?}", nested.statements)
+        };
+        let Pattern::Err { payload } = &arms[0].pattern else {
+            panic!("expected the nested err pattern: {:?}", arms[0].pattern)
+        };
+        assert!(matches!(payload.as_ref(), Pattern::Some { payload }
+            if matches!(payload.as_ref(), Pattern::Binding { id: 1 })));
+        assert!(matches!(arms[0].statements.as_slice(),
+            [Statement::TempLet { ty, initializer: Expression::Binding { id: 1 }, .. }]
+            if *ty == boolean()));
+        // A pattern without a binding lowers to a plain match: the matching
+        // arm is empty and no temporary is joined.
+        let unbound = project_float_ir(
+            &[("input".into(), option(boolean()))],
+            boolean(),
+            &ir(
+                json!([let_else_ir(some_ir(wildcard_ir()), name_ir("input"), boolean_ir(false))]),
+                boolean_ir(true),
+            ),
+        )
+        .unwrap();
+        let [Statement::Match { arms, temporary: None, .. }, Statement::Return { .. }] =
+            unbound.statements.as_slice()
+        else {
+            panic!("expected a plain let-else match: {:?}", unbound.statements)
+        };
+        assert!(arms[0].statements.is_empty());
+        assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
+            if matches!(**payload, Pattern::Wildcard)));
+        // A catch-all pattern never reaches its else branch.
+        for pattern in [wildcard_ir(), bind_ir("whole")] {
+            let error = project_float_ir(
+                &[("input".into(), option(boolean()))],
+                boolean(),
+                &ir(
+                    json!([let_else_ir(pattern, name_ir("input"), boolean_ir(false))]),
+                    boolean_ir(true),
+                ),
+            )
+            .expect_err("a catch-all let-else pattern must fail closed");
+            assert!(
+                error.to_string().contains("let-else requires a refutable constructor pattern"),
+                "{error}"
+            );
+        }
+        // The authored lowering: the else branch must exit on every path.
+        let authored = |else_statements: Vec<AuthoredStatement>, binding: Option<BodyType>| {
+            ScalarBody::normalize(
+                &[("input".into(), option(boolean()))],
+                boolean(),
+                &[
+                    AuthoredStatement::LetElse {
+                        scrutinee: name("input"),
+                        pattern: some_binding("v"),
+                        binding,
+                        else_statements,
+                    },
+                    AuthoredStatement::Return(name("v")),
+                ],
+            )
+        };
+        let without_exit = "let-else requires an else branch that exits on every path";
+        for else_statements in [
+            Vec::new(),
+            vec![AuthoredStatement::Discard(name("input"))],
+            vec![AuthoredStatement::If {
+                condition: AuthoredExpression::Bool(true),
+                then_branch: vec![AuthoredStatement::Return(AuthoredExpression::Bool(false))],
+                else_branch: Vec::new(),
+            }],
+        ] {
+            let error = authored(else_statements, Some(boolean()))
+                .expect_err("a let-else without an exit must fail closed");
+            assert!(error.to_string().contains(without_exit), "{error}");
+        }
+        // Like in rustc, the pattern binding is not in scope in its own
+        // else branch: a reference there fails closed at the projection
+        // and on the authored tree.
+        let error = project_float_ir(
+            &[("input".into(), option(boolean()))],
+            boolean(),
+            &ir(
+                json!([let_else_ir(some_ir(bind_ir("v")), name_ir("input"), name_ir("v"))]),
+                name_ir("v"),
+            ),
+        )
+        .expect_err("the let-else binding must not be in scope in its else branch");
+        assert!(error.to_string().contains("unresolved local reference"), "{error}");
+        let error = authored(
+            vec![AuthoredStatement::Return(AuthoredExpression::LogicalNot {
+                operand: Box::new(name("v")),
+            })],
+            Some(boolean()),
+        )
+        .expect_err("the let-else binding must not be in scope in its else branch");
+        assert!(error.to_string().contains("unresolved lexical binding"), "{error}");
+        // A block, a fail and an if whose branches both exit are exits.
+        for else_statements in [
+            vec![AuthoredStatement::Block(vec![AuthoredStatement::Return(
+                AuthoredExpression::Bool(false),
+            )])],
+            vec![AuthoredStatement::Fail(ScalarError::InvalidInput)],
+            vec![AuthoredStatement::If {
+                condition: AuthoredExpression::Bool(true),
+                then_branch: vec![AuthoredStatement::Return(AuthoredExpression::Bool(false))],
+                else_branch: vec![AuthoredStatement::Fail(ScalarError::InvalidInput)],
+            }],
+        ] {
+            authored(else_statements, Some(boolean())).unwrap();
+        }
+        // The binding type must agree with the pattern.
+        let error = authored(
+            vec![AuthoredStatement::Return(AuthoredExpression::Bool(false))],
+            None,
+        )
+        .expect_err("a binding pattern needs its binding type");
+        assert!(
+            error.to_string().contains("let-else binding type does not match its pattern"),
+            "{error}"
+        );
+    }
+
+    /// The discard form of `?` is the discard of a try: the failure
+    /// propagates the body result exactly like the value form and only the
+    /// success payload is dropped, over results and over options and nested
+    /// inside a discarded expression. The propagated sum type must equal
+    /// the body result, a non-sum operand fails closed, the total and
+    /// overflow-option forms reject it like every sum form, and the identity
+    /// differs from a plain discard and from a binding of the propagated
+    /// payload.
+    #[test]
+    fn discard_try_propagates_and_drops_the_success_payload() {
+        let discard_try = |binding: &str| json!(["discard", json!(["try", name_ir(binding)])]);
+        let body = discard_try_fixture().unwrap();
+        let [Statement::Discard { value: Expression::Try { operand } }, Statement::Return { .. }] =
+            body.statements.as_slice()
+        else {
+            panic!("expected the discard of a try: {:?}", body.statements)
+        };
+        assert!(matches!(**operand, Expression::Binding { id: 0 }));
+        let ast = envelope(&body);
+        assert_eq!(
+            ast["body"]["statements"][0],
+            json!({
+                "kind": "discard",
+                "value": {"kind": "try", "operand": {"id": 0, "kind": "binding"}},
+            })
+        );
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let hash = body.body_hash().unwrap();
+        let renamed = project_float_ir(
+            &[("res".into(), bool_result())],
+            bool_result(),
+            &ir(json!([discard_try("res")]), ok_ir(true)),
+        )
+        .unwrap();
+        assert_eq!(
+            renamed.body_hash().unwrap(),
+            hash,
+            "renaming the operand preserves the identity"
+        );
+        // Options propagate the same way.
+        let option_body = project_float_ir(
+            &[("x".into(), option(word())), ("n".into(), word())],
+            option(word()),
+            &ir(json!([discard_try("x")]), json!(["some_integer", name_ir("n")])),
+        )
+        .unwrap();
+        assert!(matches!(option_body.statements.as_slice(),
+            [Statement::Discard { value: Expression::Try { .. } },
+             Statement::Return { value: Expression::SomeInteger { .. } }]));
+        // A try nested inside a discarded expression propagates too.
+        let nested = project_float_ir(
+            &[("x".into(), option(boolean()))],
+            option(boolean()),
+            &ir(
+                json!([json!(["discard", not_ir(json!(["try", name_ir("x")]))])]),
+                name_ir("None"),
+            ),
+        )
+        .unwrap();
+        assert!(matches!(nested.statements.as_slice(),
+            [Statement::Discard { value: Expression::LogicalNot { operand } },
+             Statement::Return { value: Expression::None { .. } }]
+            if matches!(operand.as_ref(), Expression::Try { .. })));
+        // Identity: the discard-try differs from the plain discard of the
+        // same operand and from a binding of the propagated payload.
+        let plain_discard = ScalarBody::normalize(
+            &[("r".into(), bool_result())],
+            bool_result(),
+            &[AuthoredStatement::Discard(name("r")), returns_ok(true)],
+        )
+        .unwrap();
+        assert_ne!(plain_discard.body_hash().unwrap(), hash);
+        let bound = ScalarBody::normalize(
+            &[("r".into(), bool_result())],
+            bool_result(),
+            &[
+                AuthoredStatement::Let {
+                    name: "v".into(),
+                    ty: boolean(),
+                    initializer: AuthoredExpression::Try { operand: Box::new(name("r")) },
+                },
+                AuthoredStatement::Return(AuthoredExpression::Ok { operand: Box::new(name("v")) }),
+            ],
+        )
+        .unwrap();
+        assert_ne!(bound.body_hash().unwrap(), hash);
+        // The propagated sum type must equal the body result, and the
+        // operand must be a closed sum.
+        let error = |parameter: (&str, BodyType), result: BodyType, tail: Value| {
+            project_float_ir(
+                &[(parameter.0.to_owned(), parameter.1)],
+                result,
+                &ir(json!([discard_try(parameter.0)]), tail),
+            )
+            .expect_err("the discard-try must fail closed")
+            .to_string()
+        };
+        assert!(error(("x", option(word())), option(boolean()), name_ir("None"))
+            .contains("payload mismatch"));
+        assert!(error(("n", word()), boolean(), boolean_ir(true))
+            .contains("try requires an option or result operand"));
+        // Total and overflow-option forms reject the discard-try like every
+        // sum form.
+        assert!(body.clone().with_callable_form(ScalarCallableForm::Total).is_err());
+        assert!(body.with_callable_form(ScalarCallableForm::OverflowOption).is_err());
+    }
+
+    /// Closures stay fail-closed in the new forms: a guard is an `if`
+    /// condition, a let-else scrutinee is a value operand, and the operand
+    /// of a discarded `try` is not the discarded value itself. The discarded
+    /// statement stays the one admitted closure position, inside a guarded
+    /// arm like anywhere else.
+    #[test]
+    fn closures_fail_closed_in_guards_let_else_and_discard_try() {
+        let parameters = [("input".to_owned(), option(boolean()))];
+        let reject = |statements: &[AuthoredStatement]| {
+            let error = ScalarBody::normalize(&parameters, bool_result(), statements)
+                .expect_err("the closure must fail closed");
+            assert!(
+                error.to_string().contains("closures are admitted only as discarded statements"),
+                "{error}"
+            );
+        };
+        let catch_all = || AuthoredMatchArm {
+            pattern: AuthoredPattern::Wildcard,
+            guard: None,
+            statements: vec![returns_ok(false)],
+        };
+        reject(&[AuthoredStatement::Match {
+            scrutinee: name("input"),
+            arms: vec![
+                AuthoredMatchArm {
+                    pattern: some_binding("v"),
+                    guard: Some(closure()),
+                    statements: vec![returns_ok(true)],
+                },
+                catch_all(),
+            ],
+        }]);
+        reject(&[AuthoredStatement::Match {
+            scrutinee: name("input"),
+            arms: vec![
+                AuthoredMatchArm {
+                    pattern: some_binding("v"),
+                    guard: Some(name("v")),
+                    statements: vec![
+                        AuthoredStatement::Let {
+                            name: "c".into(),
+                            ty: boolean(),
+                            initializer: closure(),
+                        },
+                        returns_ok(true),
+                    ],
+                },
+                catch_all(),
+            ],
+        }]);
+        reject(&[AuthoredStatement::LetElse {
+            scrutinee: closure(),
+            pattern: some_binding("v"),
+            binding: Some(boolean()),
+            else_statements: vec![returns_ok(false)],
+        }]);
+        reject(&[
+            AuthoredStatement::Discard(AuthoredExpression::Try { operand: Box::new(closure()) }),
+            AuthoredStatement::Return(AuthoredExpression::None { payload: boolean() }),
+        ]);
+        // A discarded closure inside a guarded arm is admitted.
+        ScalarBody::normalize(
+            &parameters,
+            bool_result(),
+            &[AuthoredStatement::Match {
+                scrutinee: name("input"),
+                arms: vec![
+                    AuthoredMatchArm {
+                        pattern: some_binding("v"),
+                        guard: Some(name("v")),
+                        statements: vec![AuthoredStatement::Discard(closure()), returns_ok(true)],
+                    },
+                    catch_all(),
+                ],
+            }],
+        )
+        .unwrap();
+    }
+
+    /// Byte-exact BodyHash vectors for the three forms — the guarded match,
+    /// the let-else and the discard of a try — cross-checked with an
+    /// independent Python SHA-256 script over the canonical JSON structure.
+    /// The historical vectors of the unguarded match, the plain binding and
+    /// the value-position try stay pinned by their own tests.
+    #[test]
+    fn guard_let_else_try_discard_hash_vectors_match_independent_sha256() {
+        // The canonical bytes were reconstructed and hashed independently of
+        // Rust with the following Python script (canonical JSON with sorted
+        // keys over the exact serde structure, domain-separated BodyHash):
+        //   import hashlib, json
+        //
+        //
+        //   def canon(v):
+        //       return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        //
+        //
+        //   def bh(e):
+        //       return hashlib.sha256(b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        //
+        //
+        //   T = 2147483648
+        //   bind = lambda i: {"id": i, "kind": "binding"}
+        //   ret = lambda v: {"kind": "return", "value": v}
+        //   b = lambda v: {"kind": "bool", "value": v}
+        //   ok = lambda v: {"kind": "ok", "operand": v}
+        //   err = lambda v: {"kind": "err", "operand": v}
+        //   some = lambda p: {"kind": "some", "payload": p}
+        //   arm = lambda pattern, *statements: {"pattern": pattern, "statements": list(statements)}
+        //   match = lambda scrutinee, arms, **extra: {
+        //       "kind": "match", "scrutinee": scrutinee, "arms": arms, **extra}
+        //   tlet = lambda i, ty, v: {"id": i, "initializer": v, "kind": "temp_let", "ty": ty}
+        //
+        //   # The guarded match: the fallthrough repeats the two plain arms on the
+        //   # scrutinee temporary.
+        //   plain = [
+        //       arm(some(bind(2)), ret(ok(b(False)))),
+        //       arm({"kind": "none"}, ret(err(b(False)))),
+        //   ]
+        //   guarded = arm(some(bind(1)), {
+        //       "kind": "if", "condition": bind(1), "then_branch": [ret(ok(b(True)))],
+        //       "else_branch": [match(bind(T), plain)]})
+        //   e = {"body": {"parameters": ["Option<Bool>"], "result": "Result<Bool, Bool>",
+        //                 "statements": [match(bind(0), [guarded] + plain, temporary=T)]},
+        //        "encoding_version": 1}
+        //   assert bh(e) == "c995b0682a1d98db79aa6507f18b981a0e185a06c876f6cd058e57d2b4d3c296"
+        //
+        //   # The let-else: the matching arm binds the pattern binding into the join
+        //   # temporary and the catch-all arm exits.
+        //   e = {"body": {"parameters": ["Option<Bool>"], "result": "bool", "statements": [
+        //       match(bind(0), [
+        //           arm(some(bind(1)), tlet(T, "bool", bind(1))),
+        //           arm({"kind": "wildcard"}, ret(b(False)))]),
+        //       ret(bind(T))]},
+        //        "encoding_version": 1}
+        //   assert bh(e) == "ca62228304dd82fb52d077f4d420269201384de1aad67efd602bca9106a6f991"
+        //
+        //   # The discard of a try.
+        //   e = {"body": {"parameters": ["Result<Bool, Bool>"], "result": "Result<Bool, Bool>",
+        //                 "statements": [
+        //                     {"kind": "discard", "value": {"kind": "try", "operand": bind(0)}},
+        //                     ret(ok(b(True)))]},
+        //        "encoding_version": 1}
+        //   assert bh(e) == "7fac6228e155ac41d665c25a4e464171fb35ff606593f0f4561d148d08212a1d"
+        assert_eq!(
+            fallthrough_fixture("input", "v").unwrap().body_hash().unwrap(),
+            "c995b0682a1d98db79aa6507f18b981a0e185a06c876f6cd058e57d2b4d3c296"
+        );
+        assert_eq!(
+            let_else_fixture("input", "v").unwrap().body_hash().unwrap(),
+            "ca62228304dd82fb52d077f4d420269201384de1aad67efd602bca9106a6f991"
+        );
+        assert_eq!(
+            discard_try_fixture().unwrap().body_hash().unwrap(),
+            "7fac6228e155ac41d665c25a4e464171fb35ff606593f0f4561d148d08212a1d"
+        );
     }
 }

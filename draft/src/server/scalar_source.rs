@@ -1289,7 +1289,7 @@ mod canonical_ast_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
         project_scalar_ir, AuthoredExpression, AuthoredStatement, BodyType, CheckedArithmetic,
-        Comparison, ConversionMode, Expression, ScalarType, Statement,
+        Comparison, ConversionMode, Expression, Pattern, ScalarType, Statement,
     };
 
     /// Fail-closed downstream: replay, checked compilation and the Boogie
@@ -1863,6 +1863,299 @@ mod canonical_ast_tests {
                 let expected = if inner { if outer { 9 } else { -9 } } else { seed };
                 assert_eq!(evaluate_join(seed, outer, inner), Some(json!(expected)),
                     "{seed} {outer} {inner}");
+            }
+        }
+    }
+
+    /// The flow of one sum expression: a plain value, or the body result a
+    /// `try` propagates.
+    enum SumFlow {
+        Value(Value),
+        Exit(Value),
+    }
+
+    /// The success payload of an option or result value, or `None` for its
+    /// failure variant.
+    fn success(value: &Value) -> Option<&Value> {
+        value.get("some").or_else(|| value.get("ok"))
+    }
+
+    /// The plain payload of a sum constructor of the fixture.
+    fn payload(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
+        match sum_expression(expr, bindings) {
+            SumFlow::Value(value) => value,
+            SumFlow::Exit(_) => panic!("constructor payloads are plain values"),
+        }
+    }
+
+    /// The U64 word of one arithmetic or comparison operand of the fixture.
+    fn word(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> u64 {
+        payload(expr, bindings).as_u64().expect("fixture operands are U64 words")
+    }
+
+    /// Evaluate one expression of the integer-sum fixture. Sums are JSON
+    /// objects (`{"some": v}`, `{"none": null}`, `{"ok": v}`, `{"err": v}`);
+    /// a `try` yields the success payload or propagates the failure.
+    fn sum_expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> SumFlow {
+        match expr {
+            Expression::Integer { value, .. } => {
+                SumFlow::Value(json!(value.parse::<u64>().unwrap()))
+            }
+            Expression::SomeInteger { operand, .. } | Expression::Some { operand } => {
+                SumFlow::Value(json!({"some": payload(operand, bindings)}))
+            }
+            Expression::Ok { operand } => {
+                SumFlow::Value(json!({"ok": payload(operand, bindings)}))
+            }
+            Expression::Err { operand } => {
+                SumFlow::Value(json!({"err": payload(operand, bindings)}))
+            }
+            Expression::Try { operand } => match sum_expression(operand, bindings) {
+                SumFlow::Value(value) => match success(&value) {
+                    Some(payload) => SumFlow::Value(payload.clone()),
+                    None => SumFlow::Exit(value),
+                },
+                exit => exit,
+            },
+            Expression::CheckedArithmetic { operator, left, right } => {
+                let (left, right) = (word(left, bindings), word(right, bindings));
+                let value = match operator {
+                    CheckedArithmetic::Add => left.checked_add(right),
+                    CheckedArithmetic::Subtract => left.checked_sub(right),
+                    CheckedArithmetic::Multiply => left.checked_mul(right),
+                    CheckedArithmetic::Divide => left.checked_div(right),
+                }
+                .expect("fixture arithmetic must not fail");
+                SumFlow::Value(json!(value))
+            }
+            Expression::Compare { operator, left, right } => {
+                let (left, right) = (word(left, bindings), word(right, bindings));
+                let compared = match operator {
+                    Comparison::Equal => left == right,
+                    Comparison::NotEqual => left != right,
+                    Comparison::Less => left < right,
+                    Comparison::LessOrEqual => left <= right,
+                    Comparison::Greater => left > right,
+                    Comparison::GreaterOrEqual => left >= right,
+                };
+                SumFlow::Value(json!(compared))
+            }
+            other => SumFlow::Value(expression(other, bindings)),
+        }
+    }
+
+    /// Whether one pattern matches a sum value of the integer-sum fixture,
+    /// binding the payload of a binding pattern.
+    fn sum_match(pattern: &Pattern, value: &Value, bindings: &mut BTreeMap<u32, Value>) -> bool {
+        match pattern {
+            Pattern::Wildcard => true,
+            Pattern::Binding { id } => {
+                bindings.insert(*id, value.clone());
+                true
+            }
+            Pattern::None => value.get("none").is_some(),
+            Pattern::Some { payload } => match value.get("some") {
+                Some(inner) => sum_match(payload, inner, bindings),
+                None => false,
+            },
+            Pattern::Ok { payload } => match value.get("ok") {
+                Some(inner) => sum_match(payload, inner, bindings),
+                None => false,
+            },
+            Pattern::Err { payload } => match value.get("err") {
+                Some(inner) => sum_match(payload, inner, bindings),
+                None => false,
+            },
+        }
+    }
+
+    /// Match guards, let-else and the discard form of `?` agree with an
+    /// independent evaluation of the same authored program: the let-else
+    /// keeps its pattern binding alive after the statement, the discarded
+    /// `try` propagates its failure and drops its success payload, and a
+    /// false guard moves on to the next arm in the authored order. The
+    /// reference is the same program written in Rust.
+    #[test]
+    fn canonical_guards_let_else_and_discard_try_agree_with_independent_evaluation() {
+        use llmlang_spg::canonical_ast::{AuthoredMatchArm, AuthoredPattern};
+        type Sum = std::result::Result<u64, u64>;
+        let u64_type = BodyType::Scalar(ScalarType::U64);
+        let result_type = BodyType::Result(Box::new(u64_type.clone()), Box::new(u64_type.clone()));
+        let name = |binding: &str| AuthoredExpression::Name(binding.to_owned());
+        let integer = |value: u64| AuthoredExpression::Integer {
+            ty: ScalarType::U64,
+            value: value.to_string(),
+        };
+        let add = |left: &str, right: u64| AuthoredExpression::CheckedArithmetic {
+            operator: CheckedArithmetic::Add,
+            left: Box::new(name(left)),
+            right: Box::new(integer(right)),
+        };
+        let ok = |payload: AuthoredExpression| AuthoredExpression::Ok { operand: Box::new(payload) };
+        let err = |payload: AuthoredExpression| AuthoredExpression::Err { operand: Box::new(payload) };
+        let payload_binding =
+            |binding: &str| AuthoredPattern::Ok(Box::new(AuthoredPattern::Binding(binding.to_owned())));
+        let arm = |pattern: AuthoredPattern, guard: Option<AuthoredExpression>, value: AuthoredExpression| {
+            AuthoredMatchArm { pattern, guard, statements: vec![AuthoredStatement::Return(value)] }
+        };
+        let body = llmlang_spg::canonical_ast::ScalarBody::normalize(
+            &[
+                ("r".to_owned(), result_type.clone()),
+                ("flag".to_owned(), BodyType::Scalar(ScalarType::Bool)),
+                ("step".to_owned(), result_type.clone()),
+            ],
+            result_type,
+            &[
+                // let Ok(v) = r else { return Err(7); };
+                AuthoredStatement::LetElse {
+                    scrutinee: name("r"),
+                    pattern: payload_binding("v"),
+                    binding: Some(u64_type.clone()),
+                    else_statements: vec![AuthoredStatement::Return(err(integer(7)))],
+                },
+                // step?;
+                AuthoredStatement::Discard(AuthoredExpression::Try { operand: Box::new(name("step")) }),
+                // match r {
+                //     Ok(x) if x > 1 => Ok(v + 1),
+                //     Ok(x) if flag => Ok(v + 2),
+                //     Ok(x) => Ok(x),
+                //     Err(e) => Err(e),
+                // }
+                AuthoredStatement::Match {
+                    scrutinee: name("r"),
+                    arms: vec![
+                        arm(
+                            payload_binding("x"),
+                            Some(AuthoredExpression::Compare {
+                                operator: Comparison::Greater,
+                                left: Box::new(name("x")),
+                                right: Box::new(integer(1)),
+                            }),
+                            ok(add("v", 1)),
+                        ),
+                        arm(payload_binding("x"), Some(name("flag")), ok(add("v", 2))),
+                        arm(payload_binding("x"), None, ok(name("x"))),
+                        arm(
+                            AuthoredPattern::Err(Box::new(AuthoredPattern::Binding("e".to_owned()))),
+                            None,
+                            err(name("e")),
+                        ),
+                    ],
+                },
+            ],
+        )
+        .unwrap();
+        // The lowered shape: the let-else joins the pattern binding, the
+        // guarded match owns the next scrutinee temporary, and the discard
+        // carries the try.
+        let [Statement::Match { temporary: None, .. },
+            Statement::Discard { value: Expression::Try { .. } },
+            Statement::Match { temporary: Some(_), .. }] = body.statements.as_slice() else {
+            panic!("expected the let-else, the discard-try and the guarded match: {:?}", body.statements)
+        };
+
+        /// Run one statement list of the fixture and return its exit value
+        /// together with the bindings it leaves behind. A match arm runs in
+        /// a copy of the bindings; when it falls through, only the join
+        /// temporary it binds outlives the arm — the scrutinee temporary and
+        /// the pattern bindings keep their scope.
+        fn run(
+            statements: &[Statement],
+            mut bindings: BTreeMap<u32, Value>,
+        ) -> (Option<Value>, BTreeMap<u32, Value>) {
+            for statement in statements {
+                match statement {
+                    Statement::Let { id, initializer, .. }
+                    | Statement::TempLet { id, initializer, .. } => match sum_expression(initializer, &bindings) {
+                        SumFlow::Value(value) => {
+                            bindings.insert(*id, value);
+                        }
+                        SumFlow::Exit(value) => return (Some(value), bindings),
+                    },
+                    Statement::Return { value } => {
+                        let value = match sum_expression(value, &bindings) {
+                            SumFlow::Value(value) | SumFlow::Exit(value) => value,
+                        };
+                        return (Some(value), bindings);
+                    }
+                    Statement::Discard { value } => {
+                        if let SumFlow::Exit(value) = sum_expression(value, &bindings) {
+                            return (Some(value), bindings);
+                        }
+                    }
+                    Statement::Match { scrutinee, arms, temporary } => {
+                        let SumFlow::Value(scrutinee) = sum_expression(scrutinee, &bindings) else {
+                            panic!("the fixture scrutinees are plain names")
+                        };
+                        let mut matched = false;
+                        for arm in arms {
+                            let mut arm_bindings = bindings.clone();
+                            if let Some(id) = temporary {
+                                arm_bindings.insert(*id, scrutinee.clone());
+                            }
+                            if !sum_match(&arm.pattern, &scrutinee, &mut arm_bindings) {
+                                continue;
+                            }
+                            matched = true;
+                            let (exit, mut inner) = run(&arm.statements, arm_bindings);
+                            if exit.is_some() {
+                                return (exit, inner);
+                            }
+                            inner.retain(|id, _| *id >= 1 << 31 && Some(*id) != *temporary);
+                            bindings.extend(inner);
+                            break;
+                        }
+                        assert!(matched, "the fixture matches are exhaustive");
+                    }
+                    // A guarded arm is the guard `if` over the arm body with
+                    // its fallthrough match in the else branch.
+                    Statement::If { condition, then_branch, else_branch } => {
+                        let SumFlow::Value(guard) = sum_expression(condition, &bindings) else {
+                            panic!("fixture conditions are plain values")
+                        };
+                        let branch = if guard.as_bool().unwrap() { then_branch } else { else_branch };
+                        let (exit, _) = run(branch, bindings.clone());
+                        if exit.is_some() {
+                            return (exit, bindings);
+                        }
+                    }
+                    other => panic!("statement outside the sum guard fixture: {other:?}"),
+                }
+            }
+            (None, bindings)
+        }
+
+        let reference = |r: Sum, flag: bool, step: Sum| -> Sum {
+            let Ok(v) = r else { return Err(7) };
+            step?;
+            match r {
+                Ok(x) if x > 1 => Ok(v + 1),
+                Ok(_) if flag => Ok(v + 2),
+                Ok(x) => Ok(x),
+                Err(error) => Err(error),
+            }
+        };
+        let datum = |value: &Sum| match value {
+            Ok(payload) => json!({"ok": payload}),
+            Err(error) => json!({"err": error}),
+        };
+        let exit = |value: Value| match value {
+            Value::Object(sum) if sum.contains_key("ok") => Ok(sum["ok"].as_u64().unwrap()),
+            Value::Object(sum) => Err(sum["err"].as_u64().unwrap()),
+            other => panic!("expected a result value: {other:?}"),
+        };
+        for r in [Ok(0), Ok(1), Ok(2), Err(3)] {
+            for flag in [false, true] {
+                for step in [Ok(9), Err(4)] {
+                    let bindings = BTreeMap::from([
+                        (0u32, datum(&r)),
+                        (1, json!(flag)),
+                        (2, datum(&step)),
+                    ]);
+                    let (actual, _) = run(&body.statements, bindings);
+                    let actual = actual.expect("every path of the fixture exits");
+                    assert_eq!(exit(actual), reference(r, flag, step), "{r:?} {flag} {step:?}");
+                }
             }
         }
     }
