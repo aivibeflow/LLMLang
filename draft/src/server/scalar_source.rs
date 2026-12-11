@@ -1665,6 +1665,8 @@ mod canonical_ast_tests {
                 | Expression::WordCast { .. } | Expression::U128 { .. }
                 | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
                 | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
+                | Expression::Some { .. } | Expression::None { .. }
+                | Expression::Ok { .. } | Expression::Err { .. }
                 | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
                 | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
                 | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }

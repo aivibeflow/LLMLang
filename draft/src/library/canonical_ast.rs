@@ -88,29 +88,43 @@ impl ScalarType {
 /// byte for byte; the six floating-point formats extend the surface
 /// additively without touching the existing encoding. U128 is word-only:
 /// it is admitted solely as the bit word of the float fragment's bit
-/// operations, and every arithmetic or comparison use fails closed. The
-/// integer-option form is the minimal checked-conversion result: a tag plus
-/// one fixed-width integer payload; it is not a general sum type.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// operations, and every arithmetic or comparison use fails closed.
+///
+/// The sum surfaces close the experimental sum family (owner decision,
+/// 2026-12-11): `Option` generalizes the minimal integer-option form to any
+/// admitted payload and `Result` adds an ok/err pair, with strictly
+/// recursive annotation-CamelCase wire spellings and bounded nesting.
+/// Fixed-width integer payloads keep their dedicated `some_integer` /
+/// `option_none` constructor nodes; `Option<Bool>` becomes decodable,
+/// closing the historically unreachable encoding asymmetry without changing
+/// any admitted BodyHash. Scalar error labels are not body-surface sums:
+/// failures stay `Fail`/outcome semantics.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BodyType {
     Scalar(ScalarType),
     Float(FloatType),
     U128,
-    IntegerOption(ScalarType),
+    /// Body-surface option: a tag plus one payload of any admitted body
+    /// type. The wire spelling is `Option<payload>` with annotation-CamelCase
+    /// payloads, byte-identical to the historical integer-option names.
+    Option(Box<BodyType>),
+    /// Body-surface result: an ok payload and an err payload, spelled
+    /// `Result<ok, err>` with the exact `, ` separator.
+    Result(Box<BodyType>, Box<BodyType>),
 }
 
 impl BodyType {
     fn scalar(self) -> Option<ScalarType> {
         match self {
             Self::Scalar(ty) => Some(ty),
-            Self::Float(_) | Self::U128 | Self::IntegerOption(_) => None,
+            Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) => None,
         }
     }
 
     fn float(self) -> Option<FloatType> {
         match self {
             Self::Float(ty) => Some(ty),
-            Self::Scalar(_) | Self::U128 | Self::IntegerOption(_) => None,
+            Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) => None,
         }
     }
 
@@ -124,11 +138,11 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
-            Self::Float(_) | Self::IntegerOption(_) => None,
+            Self::Float(_) | Self::Option(_) | Self::Result(_, _) => None,
         }
     }
 
-    fn from_wire_name(name: &str) -> Option<Self> {
+    fn from_wire_name(name: &str) -> Result<Self> {
         let scalar = match name {
             "bool" => ScalarType::Bool,
             "i8" => ScalarType::I8,
@@ -139,19 +153,22 @@ impl BodyType {
             "u16" => ScalarType::U16,
             "u32" => ScalarType::U32,
             "u64" => ScalarType::U64,
-            "u128" => return Some(Self::U128),
+            "u128" => return Ok(Self::U128),
             _ => {
-                return option_payload(name).map(Self::IntegerOption)
-                    .or_else(|| FloatType::from_wire_name(name).map(Self::Float))
+                if name.starts_with("Option<") || name.starts_with("Result<") {
+                    return parse_sum(name);
+                }
+                return FloatType::from_wire_name(name).map(Self::Float)
+                    .ok_or_else(|| invalid("unsupported body type"));
             }
         };
-        Some(Self::Scalar(scalar))
+        Ok(Self::Scalar(scalar))
     }
 
     /// Parse a source or proof type annotation. Signatures spell scalars in
-    /// CamelCase and floats per the versioned format names; the integer
-    /// option reuses the server proof-signature spelling.
-    fn from_annotation(name: &str) -> Option<Self> {
+    /// CamelCase and floats per the versioned format names; sum surfaces use
+    /// the strict recursive annotation parser.
+    fn from_annotation(name: &str) -> Result<Self> {
         let scalar = match name {
             "Bool" => ScalarType::Bool,
             "I8" => ScalarType::I8,
@@ -162,13 +179,43 @@ impl BodyType {
             "U16" => ScalarType::U16,
             "U32" => ScalarType::U32,
             "U64" => ScalarType::U64,
-            "U128" => return Some(Self::U128),
+            "U128" => return Ok(Self::U128),
             _ => {
-                return option_payload(name).map(Self::IntegerOption)
-                    .or_else(|| FloatType::parse(name).map(Self::Float))
+                if name.starts_with("Option<") || name.starts_with("Result<") {
+                    return parse_sum(name);
+                }
+                return FloatType::parse(name).map(Self::Float)
+                    .ok_or_else(|| invalid("unsupported body type annotation"));
             }
         };
-        Some(Self::Scalar(scalar))
+        Ok(Self::Scalar(scalar))
+    }
+
+    /// The canonical annotation-CamelCase name of this body type: scalars
+    /// and floats in their annotation spellings, sums recursively. This is
+    /// the exact payload spelling inside `Option<...>`/`Result<...>`; the
+    /// lowercase wire names never appear inside a sum spelling.
+    fn annotation_name(&self) -> String {
+        match self {
+            Self::Scalar(ty) => scalar_annotation_name(*ty).to_owned(),
+            Self::Float(ty) => ty.canonical_annotation().to_owned(),
+            Self::U128 => "U128".to_owned(),
+            Self::Option(_) | Self::Result(_, _) => {
+                self.sum_annotation().expect("sum surfaces always annotate")
+            }
+        }
+    }
+
+    /// The exact annotation spelling of a sum surface, or `None` for the
+    /// non-sum surfaces.
+    fn sum_annotation(&self) -> Option<String> {
+        match self {
+            Self::Option(payload) => Some(format!("Option<{}>", payload.annotation_name())),
+            Self::Result(ok, err) => {
+                Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
+            }
+            Self::Scalar(_) | Self::Float(_) | Self::U128 => None,
+        }
     }
 
     fn boolean() -> Self {
@@ -176,35 +223,119 @@ impl BodyType {
     }
 }
 
-/// The exact wire spelling of the minimal integer-option form. It matches the
-/// server proof-signature kind, and alternate spellings fail closed.
-fn option_wire_name(payload: ScalarType) -> &'static str {
-    match payload {
-        ScalarType::I8 => "Option<I8>",
-        ScalarType::I16 => "Option<I16>",
-        ScalarType::I32 => "Option<I32>",
-        ScalarType::I64 => "Option<I64>",
-        ScalarType::U8 => "Option<U8>",
-        ScalarType::U16 => "Option<U16>",
-        ScalarType::U32 => "Option<U32>",
-        ScalarType::U64 => "Option<U64>",
-        ScalarType::Bool => "Option<Bool>",
+/// The CamelCase annotation names of the scalar types, used inside sum
+/// payload spellings.
+fn scalar_annotation_name(ty: ScalarType) -> &'static str {
+    match ty {
+        ScalarType::Bool => "Bool",
+        ScalarType::I8 => "I8",
+        ScalarType::I16 => "I16",
+        ScalarType::I32 => "I32",
+        ScalarType::I64 => "I64",
+        ScalarType::U8 => "U8",
+        ScalarType::U16 => "U16",
+        ScalarType::U32 => "U32",
+        ScalarType::U64 => "U64",
     }
 }
 
-fn option_payload(name: &str) -> Option<ScalarType> {
-    let payload = match name {
-        "Option<I8>" => ScalarType::I8,
-        "Option<I16>" => ScalarType::I16,
-        "Option<I32>" => ScalarType::I32,
-        "Option<I64>" => ScalarType::I64,
-        "Option<U8>" => ScalarType::U8,
-        "Option<U16>" => ScalarType::U16,
-        "Option<U32>" => ScalarType::U32,
-        "Option<U64>" => ScalarType::U64,
-        _ => return None,
+/// The admitted sum-nesting bound: strictly deeper nesting fails closed.
+/// It bounds the recursive parser's recursion for adversarial input while
+/// leaving ample room for the admitted constructor forms.
+const MAX_SUM_NESTING: usize = 8;
+
+/// Parse the annotation-CamelCase spelling of a sum body type:
+/// `Option<payload>` or `Result<ok, err>` with strictly recursive payloads,
+/// canonical leaf names only, and the exact `, ` separator. Alternate
+/// spellings, generic payloads and missing payloads fail closed.
+fn parse_sum(name: &str) -> Result<BodyType> {
+    if !(name.starts_with("Option<") || name.starts_with("Result<")) {
+        return Err(invalid("not a sum body type spelling"));
+    }
+    parse_sum_payload(name, MAX_SUM_NESTING)
+}
+
+/// Parse one sum payload spelling with the remaining nesting budget. Each
+/// wrapper level spends one unit; leaves are not depth-bounded.
+fn parse_sum_payload(text: &str, budget: usize) -> Result<BodyType> {
+    if let Some(rest) = text.strip_prefix("Option<") {
+        if budget == 0 {
+            return Err(invalid("sum type nesting exceeds the admitted depth"));
+        }
+        let inner = sum_wrapper_inner(rest)?;
+        return Ok(BodyType::Option(Box::new(parse_sum_payload(inner, budget - 1)?)));
+    }
+    if let Some(rest) = text.strip_prefix("Result<") {
+        if budget == 0 {
+            return Err(invalid("sum type nesting exceeds the admitted depth"));
+        }
+        let inner = sum_wrapper_inner(rest)?;
+        let (ok, err) = split_result_payloads(inner)?;
+        return Ok(BodyType::Result(
+            Box::new(parse_sum_payload(ok, budget - 1)?),
+            Box::new(parse_sum_payload(err, budget - 1)?),
+        ));
+    }
+    parse_sum_leaf(text)
+}
+
+/// Close one `Option<`/`Result<` wrapper: the remainder must end with the
+/// matching `>` and carry a nonempty payload.
+fn sum_wrapper_inner(rest: &str) -> Result<&str> {
+    let inner = rest.strip_suffix('>').ok_or_else(|| invalid("unterminated sum type payload"))?;
+    if inner.is_empty() {
+        return Err(invalid("sum type payload is missing"));
+    }
+    Ok(inner)
+}
+
+/// Split a Result payload pair at its single top-level `, ` separator.
+/// Bracket-aware: separators inside nested payloads do not split, a second
+/// top-level separator leaves a malformed error payload that fails closed.
+fn split_result_payloads(inner: &str) -> Result<(&str, &str)> {
+    let mut depth = 0_usize;
+    for (index, byte) in inner.bytes().enumerate() {
+        match byte {
+            b'<' => depth += 1,
+            b'>' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                if !inner[index..].starts_with(", ") {
+                    return Err(invalid("result payload pair requires the exact ', ' separator"));
+                }
+                let err = &inner[index + 2..];
+                if err.is_empty() {
+                    return Err(invalid("result payload pair is missing its error payload"));
+                }
+                return Ok((&inner[..index], err));
+            }
+            _ => {}
+        }
+    }
+    Err(invalid("result payload pair is missing its error payload"))
+}
+
+/// One canonical CamelCase leaf payload: an annotation scalar, the strict
+/// canonical float names, or U128. Legacy float shorthands, lowercase wire
+/// spellings and type variables fail closed.
+fn parse_sum_leaf(text: &str) -> Result<BodyType> {
+    let scalar = match text {
+        "Bool" => ScalarType::Bool,
+        "I8" => ScalarType::I8,
+        "I16" => ScalarType::I16,
+        "I32" => ScalarType::I32,
+        "I64" => ScalarType::I64,
+        "U8" => ScalarType::U8,
+        "U16" => ScalarType::U16,
+        "U32" => ScalarType::U32,
+        "U64" => ScalarType::U64,
+        "U128" => return Ok(BodyType::U128),
+        _ => {
+            return FloatType::parse_canonical(text).map(BodyType::Float).ok_or_else(|| {
+                invalid(format!("unsupported sum payload spelling '{text}'"))
+            })
+        }
     };
-    Some(payload)
+    Ok(BodyType::Scalar(scalar))
 }
 
 /// A bit-word type: the eight fixed-width integer words plus the word-only
@@ -245,7 +376,7 @@ impl WordType {
 
     /// Parse a source or proof annotation (CamelCase spellings).
     fn from_annotation(name: &str) -> Option<Self> {
-        Self::from_body(BodyType::from_annotation(name)?)
+        Self::from_body(BodyType::from_annotation(name).ok()?)
     }
 
     fn from_body(ty: BodyType) -> Option<Self> {
@@ -316,7 +447,13 @@ impl Serialize for BodyType {
             Self::Scalar(ty) => ty.serialize(serializer),
             Self::Float(ty) => ty.serialize(serializer),
             Self::U128 => serializer.serialize_str("u128"),
-            Self::IntegerOption(payload) => serializer.serialize_str(option_wire_name(*payload)),
+            // The sum spellings are exact: annotation-CamelCase payloads and
+            // the `, ` separator. Alternate spellings fail closed on decode.
+            Self::Option(payload) => {
+                serializer.serialize_str(&format!("Option<{}>", payload.annotation_name()))
+            }
+            Self::Result(ok, err) => serializer
+                .serialize_str(&format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name())),
         }
     }
 }
@@ -324,8 +461,7 @@ impl Serialize for BodyType {
 impl<'de> Deserialize<'de> for BodyType {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
         let name = String::deserialize(deserializer)?;
-        Self::from_wire_name(&name)
-            .ok_or_else(|| serde::de::Error::custom("unsupported body type"))
+        Self::from_wire_name(&name).map_err(serde::de::Error::custom)
     }
 }
 
@@ -556,6 +692,30 @@ pub enum Expression {
     /// The `None` form of the minimal integer-option result: the absent tag.
     #[serde(rename = "option_none")]
     OptionNone { payload: ScalarType },
+    /// The general `some` constructor of a body-surface option over a
+    /// non-integer payload. The payload is the operand's own body type and
+    /// is never stored separately from it; integer payloads keep the
+    /// dedicated `some_integer` node.
+    #[serde(rename = "some")]
+    Some { operand: Box<Expression> },
+    /// The general `none` constructor of a body-surface option over a
+    /// non-integer payload. The payload is a required field — there is no
+    /// operand to derive it from — exactly like the integer `option_none`
+    /// precedent.
+    #[serde(rename = "none")]
+    None { payload: BodyType },
+    /// The `ok` constructor of a body-surface result. The full result type
+    /// is underdetermined by the operand alone, so the node is typed by its
+    /// return/binding context: the payload is inferred and checked there and
+    /// never enters the node identity separately from that type. Nested
+    /// payloads and integer payloads are admitted; `Result` has no dedicated
+    /// integer form.
+    #[serde(rename = "ok")]
+    Ok { operand: Box<Expression> },
+    /// The `err` constructor of a body-surface result, typed by its
+    /// return/binding context exactly like `ok`.
+    #[serde(rename = "err")]
+    Err { operand: Box<Expression> },
     /// An exact direct call with a floating-point call signature, projected
     /// through an authorized catalog keyed by the exact implementation and
     /// required contract (the float counterpart of the scalar direct-call
@@ -688,6 +848,10 @@ pub enum AuthoredExpression {
     F80ToInteger { ty: ScalarType, mode: F80ConversionMode, operand: Box<AuthoredExpression> },
     SomeInteger { payload: ScalarType, operand: Box<AuthoredExpression> },
     OptionNone { payload: ScalarType },
+    Some { operand: Box<AuthoredExpression> },
+    None { payload: BodyType },
+    Ok { operand: Box<AuthoredExpression> },
+    Err { operand: Box<AuthoredExpression> },
     FloatDirectCall { reference: DirectCall, signature: FloatCallSignature, arguments: Vec<AuthoredExpression> },
     PrimitiveCall { reference: String, result: BodyType },
     WordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: u32 },
@@ -813,6 +977,16 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
             operand: Box::new(normalize_expr(operand, scopes)?),
         },
         AuthoredExpression::OptionNone { payload } => Expression::OptionNone { payload: *payload },
+        AuthoredExpression::Some { operand } => Expression::Some {
+            operand: Box::new(normalize_expr(operand, scopes)?),
+        },
+        AuthoredExpression::None { payload } => Expression::None { payload: payload.clone() },
+        AuthoredExpression::Ok { operand } => Expression::Ok {
+            operand: Box::new(normalize_expr(operand, scopes)?),
+        },
+        AuthoredExpression::Err { operand } => Expression::Err {
+            operand: Box::new(normalize_expr(operand, scopes)?),
+        },
         AuthoredExpression::FloatDirectCall { reference, signature, arguments } => Expression::FloatDirectCall {
             reference: reference.clone(),
             signature: signature.clone(),
@@ -820,7 +994,7 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         },
         AuthoredExpression::PrimitiveCall { reference, result } => {
             check_primitive_reference(reference)?;
-            Expression::PrimitiveCall { reference: reference.clone(), result: *result }
+            Expression::PrimitiveCall { reference: reference.clone(), result: result.clone() }
         }
         AuthoredExpression::WordShift { left_shift, operand, count } => Expression::WordShift {
             left_shift: *left_shift,
@@ -875,7 +1049,7 @@ fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String
                 let initializer = normalize_expr(initializer, scopes)?;
                 let id = next_id(next)?;
                 scopes.last_mut().unwrap().insert(name.clone(), id);
-                Statement::Let { id, ty: *ty, initializer }
+                Statement::Let { id, ty: ty.clone(), initializer }
             }
             AuthoredStatement::Block(items) => Statement::Block { statements: normalize_block(items, scopes, next)? },
             AuthoredStatement::If { condition, then_branch, else_branch } => Statement::If {
@@ -906,7 +1080,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             validate_literal_bits(*ty, bits)?;
             Ok(BodyType::Float(*ty))
         }
-        Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
+        Expression::Binding { id } => active.get(id).cloned().ok_or_else(|| invalid("binding outside lexical scope")),
         Expression::PackageCall { reference, signature, arguments } => {
             reference.validate()?;
             if arguments.len() != signature.parameters.len() {
@@ -1088,7 +1262,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             }
             match mode {
                 F80ConversionMode::Proof => scalar(*ty),
-                F80ConversionMode::Checked => Ok(BodyType::IntegerOption(*ty)),
+                F80ConversionMode::Checked => Ok(BodyType::Option(Box::new(BodyType::Scalar(*ty)))),
             }
         }
         Expression::SomeInteger { payload, operand } => {
@@ -1098,14 +1272,28 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             if payload.integer_bounds().is_none() {
                 return Err(invalid("Some requires a fixed-width integer payload"));
             }
-            Ok(BodyType::IntegerOption(*payload))
+            Ok(BodyType::Option(Box::new(BodyType::Scalar(*payload))))
         }
         Expression::OptionNone { payload } => {
             if payload.integer_bounds().is_none() {
                 return Err(invalid("None requires a fixed-width integer payload"));
             }
-            Ok(BodyType::IntegerOption(*payload))
+            Ok(BodyType::Option(Box::new(BodyType::Scalar(*payload))))
         }
+        Expression::Some { operand } => {
+            // The general some constructor: the payload is the operand's own
+            // body type and is never stored separately from it.
+            let payload = expr_type(operand, active)?;
+            check_option_payload(&payload)?;
+            Ok(BodyType::Option(Box::new(payload)))
+        }
+        Expression::None { payload } => {
+            check_option_payload(payload)?;
+            Ok(BodyType::Option(Box::new(payload.clone())))
+        }
+        Expression::Ok { .. } | Expression::Err { .. } => Err(invalid(
+            "ok/err constructors are typed by their result context and cannot nest",
+        )),
         Expression::FloatDirectCall { reference, signature, arguments } => {
             reference.validate()?;
             signature.validate()?;
@@ -1117,7 +1305,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
                     return Err(invalid("float direct call argument type mismatch"));
                 }
             }
-            Ok(signature.result)
+            Ok(signature.result.clone())
         }
         Expression::PrimitiveCall { reference, result } => {
             check_primitive_reference(reference)?;
@@ -1126,7 +1314,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             if !matches!(result, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool)) {
                 return Err(invalid("primitive calls return float or Boolean results"));
             }
-            Ok(*result)
+            Ok(result.clone())
         }
         Expression::WordShift { left_shift: _, operand, count } => {
             let word = expr_type(operand, active)?
@@ -1175,6 +1363,67 @@ fn check_word_cast(source: WordType, target: WordType) -> Result<()> {
     Ok(())
 }
 
+/// The word-only U128 never appears as a sum payload: it has no sum
+/// constructor and no value semantics beyond bit operations.
+fn check_sum_payload(payload: &BodyType) -> Result<()> {
+    if *payload == BodyType::U128 {
+        return Err(invalid(
+            "U128 is a word-only bit type; it is not admitted as a sum payload",
+        ));
+    }
+    Ok(())
+}
+
+/// The payload kinds of the general `some`/`none` constructors: booleans,
+/// floats and nested sums. Fixed-width integer payloads keep their dedicated
+/// `some_integer`/`option_none` nodes — the two constructor families stay
+/// mutually exclusive — and U128 is never a sum payload.
+fn check_option_payload(payload: &BodyType) -> Result<()> {
+    if let BodyType::Scalar(ty) = payload {
+        if ty.integer_bounds().is_some() {
+            return Err(invalid(
+                "some/none over an integer payload are not admitted; use some_integer/option_none",
+            ));
+        }
+    }
+    check_sum_payload(payload)
+}
+
+/// Type one expression in its expected let-binding or return context. The
+/// `ok`/`err` constructors have underdetermined result types outside a
+/// result context and resolve only here — the payload is inferred and
+/// checked against the annotation or result, never carried as a separate
+/// node field. Every other node types bottom-up.
+fn expr_type_checked(
+    expr: &Expression,
+    active: &BTreeMap<u32, BodyType>,
+    expected: &BodyType,
+) -> Result<BodyType> {
+    match expr {
+        Expression::Ok { operand } => {
+            let BodyType::Result(ok_payload, _) = expected else {
+                return Err(invalid("ok requires a result-typed binding or return"));
+            };
+            check_sum_payload(ok_payload)?;
+            if expr_type(operand, active)? != **ok_payload {
+                return Err(invalid("ok operand type mismatch"));
+            }
+            Ok(expected.clone())
+        }
+        Expression::Err { operand } => {
+            let BodyType::Result(_, err_payload) = expected else {
+                return Err(invalid("err requires a result-typed binding or return"));
+            };
+            check_sum_payload(err_payload)?;
+            if expr_type(operand, active)? != **err_payload {
+                return Err(invalid("err operand type mismatch"));
+            }
+            Ok(expected.clone())
+        }
+        _ => expr_type(expr, active),
+    }
+}
+
 /// Canonical decimal form of a U128 literal: the exact u128 value with no
 /// leading zeros or sign.
 fn validate_u128_literal(value: &str) -> Result<()> {
@@ -1187,17 +1436,82 @@ fn validate_u128_literal(value: &str) -> Result<()> {
     Ok(())
 }
 
-fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, next: &mut u32, result: BodyType) -> Result<bool> {
+/// Whether any sum constructor node (`some`, `none`, `ok`, `err`) occurs in
+/// the statement tree. Total and overflow-option forms admit none of them.
+fn statements_contain_sum_constructors(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::Let { initializer, .. } => expr_contains_sum_constructor(initializer),
+        Statement::Block { statements } => statements_contain_sum_constructors(statements),
+        Statement::If { condition, then_branch, else_branch } =>
+            expr_contains_sum_constructor(condition)
+                || statements_contain_sum_constructors(then_branch)
+                || statements_contain_sum_constructors(else_branch),
+        Statement::Return { value } | Statement::Discard { value } =>
+            expr_contains_sum_constructor(value),
+        Statement::Fail { .. } => false,
+    })
+}
+
+fn expr_contains_sum_constructor(expr: &Expression) -> bool {
+    match expr {
+        Expression::Some { operand }
+        | Expression::Ok { operand }
+        | Expression::Err { operand } => expr_contains_sum_constructor(operand),
+        Expression::None { .. } => true,
+        Expression::IntegerConversion { operand, .. }
+        | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. }
+        | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand }
+        | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. }
+        | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. }
+        | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. }
+        | Expression::DynamicWordShift { operand, .. } => expr_contains_sum_constructor(operand),
+        Expression::Compare { operator: _, left, right }
+        | Expression::CheckedArithmetic { operator: _, left, right }
+        | Expression::FloatArithmetic { operator: _, left, right }
+        | Expression::FloatCompare { operator: _, left, right }
+        | Expression::LogicalAnd { left, right }
+        | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right }
+        | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } =>
+            expr_contains_sum_constructor(left) || expr_contains_sum_constructor(right),
+        Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } => expr_contains_sum_constructor(operand),
+        Expression::F80FromWords { sign_exponent, significand } =>
+            expr_contains_sum_constructor(sign_exponent)
+                || expr_contains_sum_constructor(significand),
+        Expression::DirectCall { arguments, .. }
+        | Expression::PackageCall { arguments, .. }
+        | Expression::FloatDirectCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_sum_constructor),
+        Expression::OptionNone { .. } => false,
+        Expression::Bool { .. }
+        | Expression::I64 { .. }
+        | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. }
+        | Expression::Binding { .. }
+        | Expression::LayoutQuery { .. }
+        | Expression::U128 { .. }
+        | Expression::PrimitiveCall { .. } => false,
+    }
+}
+
+fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, next: &mut u32, result: &BodyType) -> Result<bool> {
     let mut local = Vec::new();
     let mut returned = false;
     for item in items {
         if returned { return Err(invalid("statement after unconditional exit in scalar subset")); }
         match item {
             Statement::Let { id, ty, initializer } => {
-                if expr_type(initializer, active)? != *ty || *id != next_id(next)? {
+                if expr_type_checked(initializer, active, ty)? != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
-                active.insert(*id, *ty);
+                active.insert(*id, ty.clone());
                 local.push(*id);
             }
             Statement::Block { statements } => returned = validate_block(statements, active, next, result)?,
@@ -1214,7 +1528,9 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                 expr_type(value, active)?;
             }
             Statement::Return { value } => {
-                if expr_type(value, active)? != result { return Err(invalid("return type mismatch")); }
+                if expr_type_checked(value, active, result)? != *result {
+                    return Err(invalid("return type mismatch"));
+                }
                 returned = true;
             }
         }
@@ -1233,7 +1549,7 @@ impl ScalarBody {
             }
         }
         let statements = normalize_block(statements, &mut vec![names], &mut next)?;
-        let body = Self { callable_form: ScalarCallableForm::Ordinary, parameters: parameters.iter().map(|(_, ty)| *ty).collect(), result, statements };
+        let body = Self { callable_form: ScalarCallableForm::Ordinary, parameters: parameters.iter().map(|(_, ty)| ty.clone()).collect(), result, statements };
         body.validate()?;
         Ok(body)
     }
@@ -1246,10 +1562,15 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
-        // The minimal integer-option form exists only as the result of the
-        // checked F80-to-integer conversion; it is not a parameter type.
-        if self.parameters.iter().any(|ty| matches!(ty, BodyType::IntegerOption(_))) {
-            return Err(invalid("integer-option types are not admitted as parameters"));
+        // Sum values carry no callable-boundary semantics: total and
+        // overflow-option forms keep their existing proof/result shapes and
+        // fail closed on every sum constructor node.
+        if self.callable_form != ScalarCallableForm::Ordinary
+            && statements_contain_sum_constructors(&self.statements)
+        {
+            return Err(invalid(
+                "sum constructors are admitted only in ordinary bodies",
+            ));
         }
         if self.callable_form == ScalarCallableForm::OverflowOption {
             fn arithmetic_operand(expr: &Expression) -> bool {
@@ -1260,7 +1581,7 @@ impl ScalarBody {
                     _ => false,
                 }
             }
-            if self.result.integer_bounds().is_none()
+            if self.result.clone().integer_bounds().is_none()
                 || !matches!(self.statements.as_slice(), [Statement::Return { value }] if arithmetic_operand(value))
             {
                 return Err(invalid("overflow-option requires one fixed-width integer arithmetic return"));
@@ -1268,8 +1589,8 @@ impl ScalarBody {
         }
         let mut next = 0;
         let mut active = BTreeMap::new();
-        for ty in &self.parameters { active.insert(next_id(&mut next)?, *ty); }
-        if !validate_block(&self.statements, &mut active, &mut next, self.result)? {
+        for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
+        if !validate_block(&self.statements, &mut active, &mut next, &self.result)? {
             return Err(invalid("scalar body must exit on every path"));
         }
         Ok(())
@@ -1383,10 +1704,11 @@ pub struct FloatCallSignature {
 
 impl FloatCallSignature {
     fn validate(&self) -> Result<()> {
-        // The minimal integer-option form exists only as a conversion result;
-        // it is not an argument surface, mirroring the body rule.
-        if self.parameters.iter().any(|ty| matches!(ty, BodyType::IntegerOption(_))) {
-            return Err(invalid("integer-option types are not admitted as call parameters"));
+        // Sum values do not cross a call surface in this increment: option
+        // and result types stay off the argument list, so sum-typed
+        // arguments fail closed like the scalar call signatures.
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::Option(_) | BodyType::Result(_, _))) {
+            return Err(invalid("sum types are not admitted as call parameters"));
         }
         Ok(())
     }
@@ -1468,7 +1790,7 @@ pub fn build_exact_scalar_call_catalog(
         let envelope: AstEnvelope = serde_json::from_value(function.canonical_body.clone())?;
         envelope.validate()?;
         let body_parameters: Option<Vec<ScalarType>> =
-            envelope.body.parameters.iter().map(|ty| ty.scalar()).collect();
+            envelope.body.parameters.iter().map(|ty| ty.clone().scalar()).collect();
         if envelope.body.callable_form != ScalarCallableForm::Ordinary
             || body_parameters.as_deref() != Some(signature.parameters.as_slice())
             || envelope.body.result.scalar() != Some(signature.result)
@@ -1793,11 +2115,14 @@ pub fn project_scalar_ir_with_references(
 /// (`float_cast`), bit reinterpretation (`bitcast`, `f80_words`), word casts
 /// including the word-only U128 (`word_cast`, `u128` literals), the minimal
 /// integer-option forms (`some_integer`, `None`) of checked F80-to-integer
-/// conversions, typed non-U128 integer literals with word `+` and `==`,
-/// literal and dynamic word shifts, bitwise and/or/xor over matching words,
-/// the observable `discard` statement, exact direct calls resolved through a
-/// float call catalog, the registered primitive call node, and the four
-/// `libm::` F80 conversion spellings that project onto the conversion nodes.
+/// conversions, the general sum constructors (`some`, `None` over
+/// non-integer option payloads, `ok`/`err` against a result-typed
+/// annotation or result), typed non-U128 integer literals with word `+` and
+/// `==`, literal and dynamic word shifts, bitwise and/or/xor over matching
+/// words, the observable `discard` statement, exact direct calls resolved
+/// through a float call catalog, the registered primitive call node, and
+/// the four `libm::` F80 conversion spellings that project onto the
+/// conversion nodes.
 /// Guards and tail if-expressions desugar into statement form with a return
 /// on every exit; no expression-if node exists.
 /// Observe sites are diagnostic coordinates excluded from identity, exactly
@@ -1827,25 +2152,27 @@ pub fn project_float_ir_with_calls(
     };
     let mut types = BTreeMap::new();
     for (name, ty) in parameters {
-        if types.insert(name.clone(), *ty).is_some() {
+        if types.insert(name.clone(), ty.clone()).is_some() {
             return Err(invalid("duplicate parameter"));
         }
     }
     let mut authored = float_statements(
         statements.as_array().ok_or_else(|| invalid("expected float proof IR statements"))?,
         &mut types,
-        result,
+        result.clone(),
         calls,
     )?;
-    authored.extend(float_tail(tail, &types, result, calls)?);
+    authored.extend(float_tail(tail, &types, result.clone(), calls)?);
     ScalarBody::normalize(parameters, result, &authored)
 }
 
 /// An expression whose type may still be open. Unprefixed decimal literals
 /// infer their float format from the other operand, a negation context, an
 /// annotation or the body result, mirroring the proof fragment's requirement
-/// that every literal become typed before use. The `None` form of the
-/// minimal integer-option result infers its payload from the same contexts.
+/// that every literal become typed before use. The `None` form of a
+/// body-surface option infers its payload from the same contexts; `ok` and
+/// `err` resolve their result payloads only against a result-typed
+/// annotation or body result.
 enum FloatDraft {
     Typed(AuthoredExpression, BodyType),
     Inferred(String),
@@ -1857,7 +2184,9 @@ fn float_literal(ty: FloatType, digits: &str) -> AuthoredExpression {
 }
 
 /// Settle one draft against its context type. Unsuffixed float literals need
-/// a float context; `None` needs an integer-option context.
+/// a float context; `None` needs an option context — the historical
+/// integer-option payloads keep their dedicated node, other payloads
+/// construct the general `none` node.
 fn resolve_float(
     draft: FloatDraft,
     expected: Option<BodyType>,
@@ -1872,10 +2201,22 @@ fn resolve_float(
             )),
         },
         FloatDraft::NoneValue => match expected {
-            Some(BodyType::IntegerOption(payload)) => {
-                Ok((AuthoredExpression::OptionNone { payload }, BodyType::IntegerOption(payload)))
+            Some(BodyType::Option(payload)) => {
+                if let BodyType::Scalar(scalar) = &*payload {
+                    if scalar.integer_bounds().is_some() {
+                        // The historical integer-option form: unchanged wire
+                        // and identity.
+                        let ty = BodyType::Option(Box::new(BodyType::Scalar(*scalar)));
+                        return Ok((AuthoredExpression::OptionNone { payload: *scalar }, ty));
+                    }
+                }
+                check_option_payload(&payload)?;
+                Ok((
+                    AuthoredExpression::None { payload: (*payload).clone() },
+                    BodyType::Option(payload),
+                ))
             }
-            _ => Err(invalid(format!("{what}: None requires an integer-option context"))),
+            _ => Err(invalid(format!("{what}: None requires an option context"))),
         },
     }
 }
@@ -1945,8 +2286,8 @@ fn float_return(
     result: BodyType,
     calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    let draft = float_expr(value, types, Some(result), calls)?;
-    let (expr, actual) = resolve_float(draft, Some(result), "return")?;
+    let draft = float_expr(value, types, Some(result.clone()), calls)?;
+    let (expr, actual) = resolve_float(draft, Some(result.clone()), "return")?;
     if actual != result {
         return Err(invalid("return type mismatch"));
     }
@@ -2031,8 +2372,8 @@ fn float_expr(
     let unsupported = || {
         invalid(
             "expression outside the admitted float fragment (literals, same-format \
-             arithmetic, comparisons, negation, short-circuit logic, conversions \
-             and bit reinterpretation)",
+             arithmetic, comparisons, negation, short-circuit logic, conversions, \
+             bit reinterpretation and the sum constructors)",
         )
     };
     match value.as_array().map(Vec::as_slice) {
@@ -2064,7 +2405,7 @@ fn float_expr(
             let name = name.as_str().ok_or_else(|| invalid("invalid local reference"))?;
             Ok(FloatDraft::Typed(
                 AuthoredExpression::Name(name.to_owned()),
-                *types.get(name).ok_or_else(|| invalid("unresolved local reference"))?,
+                types.get(name).cloned().ok_or_else(|| invalid("unresolved local reference"))?,
             ))
         }
         Some([tag, kind, digits]) if tag == "integer" => {
@@ -2253,7 +2594,57 @@ fn float_expr(
                     payload,
                     operand: Box::new(operand),
                 },
-                BodyType::IntegerOption(payload),
+                BodyType::Option(Box::new(BodyType::Scalar(payload))),
+            ))
+        }
+        Some([tag, operand]) if tag == "some" => {
+            // The general some constructor: the payload is the operand's own
+            // body type; integer payloads keep the dedicated some_integer
+            // form and fail closed here.
+            let (operand, payload) = resolve_float(float_expr(operand, types, None, calls)?, None, "some")?;
+            check_option_payload(&payload)?;
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::Some { operand: Box::new(operand) },
+                BodyType::Option(Box::new(payload)),
+            ))
+        }
+        Some([tag, operand]) if tag == "ok" => {
+            // The ok constructor resolves its result payloads only against a
+            // result-typed annotation or body result, exactly like the
+            // float-inference contexts.
+            let expected = expected
+                .ok_or_else(|| invalid("ok needs a result-typed annotation or result"))?;
+            let BodyType::Result(ok_payload, _) = &expected else {
+                return Err(invalid("ok needs a result-typed annotation or result"));
+            };
+            let payload = (**ok_payload).clone();
+            let (operand, operand_type) =
+                resolve_float(float_expr(operand, types, Some(payload.clone()), calls)?, Some(payload), "ok")?;
+            if operand_type != **ok_payload {
+                return Err(invalid("ok operand type mismatch"));
+            }
+            check_sum_payload(ok_payload)?;
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::Ok { operand: Box::new(operand) },
+                expected,
+            ))
+        }
+        Some([tag, operand]) if tag == "err" => {
+            let expected = expected
+                .ok_or_else(|| invalid("err needs a result-typed annotation or result"))?;
+            let BodyType::Result(_, err_payload) = &expected else {
+                return Err(invalid("err needs a result-typed annotation or result"));
+            };
+            let payload = (**err_payload).clone();
+            let (operand, operand_type) =
+                resolve_float(float_expr(operand, types, Some(payload.clone()), calls)?, Some(payload), "err")?;
+            if operand_type != **err_payload {
+                return Err(invalid("err operand type mismatch"));
+            }
+            check_sum_payload(err_payload)?;
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::Err { operand: Box::new(operand) },
+                expected,
             ))
         }
         Some([tag, operator, left, right]) if tag == "binary" => {
@@ -2282,9 +2673,9 @@ fn float_expr(
                          FloatDraft::Typed(right_expr, right_type)) = (left, right) else {
                         return Err(invalid("bitwise operations require typed word operands"));
                     };
-                    let left_word = left_type.word()
+                    let left_word = left_type.clone().word()
                         .ok_or_else(|| invalid("bitwise operations require word operands"))?;
-                    let right_word = right_type.word()
+                    let right_word = right_type.clone().word()
                         .ok_or_else(|| invalid("bitwise operations require word operands"))?;
                     if left_word != right_word {
                         return Err(invalid("bitwise operations require matching word operands"));
@@ -2311,7 +2702,7 @@ fn float_expr(
                     // node typing).
                     if let (FloatDraft::Typed(left_expr, left_type),
                             FloatDraft::Typed(right_expr, right_type)) = (&left, &right) {
-                        if left_type.word().is_some() && right_type.word().is_some() {
+                        if left_type.clone().word().is_some() && right_type.clone().word().is_some() {
                             return if operator == "+" {
                                 Ok(FloatDraft::Typed(AuthoredExpression::CheckedArithmetic {
                                     operator: CheckedArithmetic::Add,
@@ -2359,7 +2750,7 @@ fn float_expr(
             }
         }
         Some([tag, operand]) if tag == "negate" => {
-            let draft = float_expr(operand, types, expected, calls)?;
+            let draft = float_expr(operand, types, expected.clone(), calls)?;
             let (operand, ty) = resolve_float(draft, expected, "negation")?;
             let ty = ty
                 .float()
@@ -2387,7 +2778,7 @@ fn float_expr(
             let count = count.as_u64().and_then(|count| u32::try_from(count).ok())
                 .ok_or_else(|| invalid("expected a nonnegative literal shift count"))?;
             let (operand, ty) = resolve_float(float_expr(operand, types, None, calls)?, None, "word shift")?;
-            if ty.word().is_none() {
+            if ty.clone().word().is_none() {
                 return Err(invalid("word shift requires an integer word operand"));
             }
             Ok(FloatDraft::Typed(
@@ -2398,7 +2789,7 @@ fn float_expr(
         Some([tag, left_shift, operand, count]) if tag == "dynamic_word_shift" => {
             let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
             let (operand, ty) = resolve_float(float_expr(operand, types, None, calls)?, None, "word shift")?;
-            if ty.word().is_none() {
+            if ty.clone().word().is_none() {
                 return Err(invalid("word shift requires an integer word operand"));
             }
             let (count, count_type) = resolve_float(float_expr(count, types, None, calls)?, None, "word shift count")?;
@@ -2444,7 +2835,7 @@ fn float_expr(
                 AuthoredExpression::FloatDirectCall {
                     reference, signature: signature.clone(), arguments: projected,
                 },
-                signature.result,
+                signature.result.clone(),
             ))
         }
         Some([tag, name, arguments, _site]) if tag == "call" => {
@@ -2465,7 +2856,9 @@ fn float_expr(
                 }
                 let result = match mode {
                     F80ConversionMode::Proof => BodyType::Scalar(ty),
-                    F80ConversionMode::Checked => BodyType::IntegerOption(ty),
+                    F80ConversionMode::Checked => {
+                        BodyType::Option(Box::new(BodyType::Scalar(ty)))
+                    }
                 };
                 Ok(FloatDraft::Typed(
                     AuthoredExpression::F80ToInteger { ty, mode, operand: Box::new(operand) },
@@ -2506,7 +2899,9 @@ fn float_expr(
                 .ok_or_else(|| invalid("primitive call model carries no contract reference"))?;
             check_primitive_reference(reference)?;
             Ok(FloatDraft::Typed(
-                AuthoredExpression::PrimitiveCall { reference: reference.to_owned(), result: expected },
+                AuthoredExpression::PrimitiveCall {
+                    reference: reference.to_owned(), result: expected.clone(),
+                },
                 expected,
             ))
         }
@@ -2553,12 +2948,11 @@ fn float_statements(
             Some([tag, name, annotation, initializer]) if tag == "let" => {
                 let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
                 let annotation = match annotation.as_str() {
-                    Some(name) => Some(BodyType::from_annotation(name)
-                        .ok_or_else(|| invalid("unsupported float body type annotation"))?),
+                    Some(name) => Some(BodyType::from_annotation(name)?),
                     None if annotation.is_null() => None,
                     None => return Err(invalid("invalid float body type annotation")),
                 };
-                let draft = float_expr(initializer, types, annotation, calls)?;
+                let draft = float_expr(initializer, types, annotation.clone(), calls)?;
                 let (initializer, actual) = match draft {
                     FloatDraft::Typed(initializer, ty) => (initializer, ty),
                     FloatDraft::Inferred(_) => {
@@ -2566,20 +2960,39 @@ fn float_statements(
                             "binding {name} needs a floating-point type annotation"
                         )));
                     }
-                    FloatDraft::NoneValue => match annotation {
-                        Some(BodyType::IntegerOption(payload)) => (
-                            AuthoredExpression::OptionNone { payload },
-                            BodyType::IntegerOption(payload),
-                        ),
+                    FloatDraft::NoneValue => match &annotation {
+                        Some(BodyType::Option(payload)) => {
+                            // The historical integer-option form keeps its
+                            // dedicated node; other payloads construct the
+                            // general none node.
+                            let integer_scalar = match &**payload {
+                                BodyType::Scalar(scalar) if scalar.integer_bounds().is_some() => {
+                                    Some(*scalar)
+                                }
+                                _ => None,
+                            };
+                            if let Some(scalar) = integer_scalar {
+                                (
+                                    AuthoredExpression::OptionNone { payload: scalar },
+                                    BodyType::Option(Box::new(BodyType::Scalar(scalar))),
+                                )
+                            } else {
+                                check_option_payload(payload)?;
+                                (
+                                    AuthoredExpression::None { payload: (**payload).clone() },
+                                    BodyType::Option(payload.clone()),
+                                )
+                            }
+                        }
                         _ => {
                             return Err(invalid(format!(
-                                "binding {name}: None requires an integer-option annotation"
+                                "binding {name}: None requires an option annotation"
                             )));
                         }
                     },
                 };
                 let ty = annotation.unwrap_or(actual);
-                types.insert(name.to_owned(), ty);
+                types.insert(name.to_owned(), ty.clone());
                 authored.push(AuthoredStatement::Let { name: name.to_owned(), ty, initializer });
             }
             Some([tag, condition, body]) if tag == "guard" => {
@@ -2597,9 +3010,9 @@ fn float_statements(
                     branch_statements.as_array()
                         .ok_or_else(|| invalid("invalid float guard body"))?,
                     &mut branch_types,
-                    result,
+                    result.clone(),
                     calls,
-                )?;                then_branch.push(AuthoredStatement::Return(float_return(branch_value, &branch_types, result, calls)?));
+                )?;                then_branch.push(AuthoredStatement::Return(float_return(branch_value, &branch_types, result.clone(), calls)?));
                 authored.push(AuthoredStatement::If { condition, then_branch, else_branch: Vec::new() });
             }
             Some([tag, value]) if tag == "discard" => {
@@ -2644,8 +3057,8 @@ fn float_tail(
                 return Err(unsupported());
             };
             let mut branch_types = types.clone();
-            let mut then_branch = float_statements(branch_statements, &mut branch_types, result, calls)?;
-            then_branch.extend(float_tail(branch_tail, &branch_types, result, calls)?);
+            let mut then_branch = float_statements(branch_statements, &mut branch_types, result.clone(), calls)?;
+            then_branch.extend(float_tail(branch_tail, &branch_types, result.clone(), calls)?);
             let else_branch = float_tail(else_expr, types, result, calls)?;
             Ok(vec![AuthoredStatement::If { condition, then_branch, else_branch }])
         }
@@ -2658,7 +3071,7 @@ fn float_tail(
                 return Err(unsupported());
             };
             let mut block_types = types.clone();
-            let mut block = float_statements(block_statements, &mut block_types, result, calls)?;
+            let mut block = float_statements(block_statements, &mut block_types, result.clone(), calls)?;
             block.extend(float_tail(block_tail, &block_types, result, calls)?);
             Ok(vec![AuthoredStatement::Block(block)])
         }
@@ -3856,7 +4269,7 @@ mod float_call_primitive_word_tests {
         assert!(encode_body(&bad).is_err());
         // An integer-option parameter is not an argument surface.
         let option_signature = FloatCallSignature {
-            parameters: vec![BodyType::IntegerOption(ScalarType::U64)],
+            parameters: vec![BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64)))],
             result: BodyType::Float(FloatType::F64),
         };
         let option_calls = BTreeMap::from([(
@@ -3889,7 +4302,7 @@ mod float_call_primitive_word_tests {
             }
             other => panic!("expected a proof conversion return: {other:?}"),
         }
-        let checked = conversion("libm::try_to_u64_f80", BodyType::IntegerOption(ScalarType::U64)).unwrap();
+        let checked = conversion("libm::try_to_u64_f80", BodyType::from_annotation("Option<U64>").unwrap()).unwrap();
         match checked.statements.as_slice() {
             [Statement::Return { value: Expression::F80ToInteger { ty, mode, .. } }] => {
                 assert_eq!(*ty, ScalarType::U64);
@@ -4313,7 +4726,7 @@ mod float_conversion_tests {
     {
         let mut types = BTreeMap::new();
         for (name, ty) in parameters {
-            types.insert(name.clone(), *ty);
+            types.insert(name.clone(), ty.clone());
         }
         let Some([statements, tail]) = ir.as_array().map(Vec::as_slice) else {
             return Err(invalid("expected float proof IR body shape"));
@@ -4321,10 +4734,10 @@ mod float_conversion_tests {
         let mut authored = float_statements(
             statements.as_array().ok_or_else(|| invalid("expected statements"))?,
             &mut types,
-            result,
+            result.clone(),
             &BTreeMap::new(),
         )?;
-        authored.extend(float_tail(tail, &types, result, &BTreeMap::new())?);
+        authored.extend(float_tail(tail, &types, result.clone(), &BTreeMap::new())?);
         ScalarBody::normalize(parameters, result, &authored)
     }
 
@@ -4682,7 +5095,9 @@ mod float_conversion_tests {
         let authored = |payload: ScalarType, mode: F80ConversionMode| {
             let result = match mode {
                 F80ConversionMode::Proof => BodyType::Scalar(payload),
-                F80ConversionMode::Checked => BodyType::IntegerOption(payload),
+                F80ConversionMode::Checked => {
+                    BodyType::Option(Box::new(BodyType::Scalar(payload)))
+                }
             };
             ScalarBody::normalize(
                 &[("x".into(), BodyType::Float(FloatType::F80))],
@@ -4717,14 +5132,19 @@ mod float_conversion_tests {
             json!({"kind": "f80_to_integer", "mode": "checked",
                 "operand": {"id": 0, "kind": "binding"}, "ty": "u64"}));
         assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
-        // The option type is rejected as a parameter and in wire alternate
-        // spellings.
+        // Option surfaces are admitted as parameters and results (owner
+        // decision, 2026-12-11): the dedicated integer forms keep their
+        // nodes and identity, and the wire alternate spellings stay
+        // rejected.
         let parameters = [("o".into(), BodyType::from_annotation("Option<U64>").unwrap())];
-        assert!(ScalarBody::normalize(
+        let bound = ScalarBody::normalize(
             &parameters,
             BodyType::from_annotation("Option<U64>").unwrap(),
             &[AuthoredStatement::Return(AuthoredExpression::OptionNone { payload: ScalarType::U64 })],
-        ).is_err());
+        ).unwrap();
+        let bound_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: bound }).unwrap();
+        assert_eq!(bound_ast["body"]["parameters"], json!(["Option<U64>"]));
+        assert_eq!(decode_body(&encode_body(&bound_ast).unwrap()).unwrap(), bound_ast);
         let mut bad = ast;
         bad["body"]["result"] = json!("option<u64>");
         assert!(encode_body(&bad).is_err());
@@ -4754,7 +5174,7 @@ mod float_conversion_tests {
         // A return type that disagrees with the mode fails closed.
         assert!(ScalarBody::normalize(
             &[("x".into(), BodyType::Float(FloatType::F80))],
-            BodyType::IntegerOption(ScalarType::U64),
+            BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64))),
             &[AuthoredStatement::Return(AuthoredExpression::F80ToInteger {
                 ty: ScalarType::U64,
                 mode: F80ConversionMode::Proof,
@@ -4771,7 +5191,7 @@ mod float_conversion_tests {
         // result gives it no context and fails closed.
         let none = project_body(
             &f80,
-            option,
+            option.clone(),
             ir(json!([]), json!(["name", "None"])),
         ).unwrap();
         match none.statements.as_slice() {
@@ -4811,7 +5231,7 @@ mod float_conversion_tests {
         // arithmetic or comparison consumes the tag outside the contract.
         let bound = project_body(
             &f80,
-            option,
+            option.clone(),
             ir(json!([["let", "r", "Option<U64>", ["name", "None"]]]), json!(["name", "r"])),
         ).unwrap();
         let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: bound }).unwrap();
@@ -4933,5 +5353,386 @@ mod float_conversion_tests {
             encoding_version: 1, body: scalar,
         }).unwrap()).unwrap();
         assert_eq!(decode_body(&bytes).unwrap()["body"]["parameters"], json!([]));
+    }
+}
+
+#[cfg(test)]
+mod sum_type_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn ir(statements: Value, tail: Value) -> Value {
+        json!([statements, tail])
+    }
+
+    /// Monomorphic Some/None bodies over one concrete payload type, without
+    /// calls: the general constructors project, bind, return and round-trip
+    /// through the strict codec byte-exactly.
+    #[test]
+    fn sum_constructors_project_and_round_trip() {
+        let option = |spelling: &str| BodyType::from_annotation(spelling).unwrap();
+        // some over a Float payload: Option<F64>.
+        let some = project_float_ir(
+            &[],
+            option("Option<F64>"),
+            &ir(json!([]), json!(["some", ["float", "F64", "1.5"]])),
+        ).unwrap();
+        match some.statements.as_slice() {
+            [Statement::Return { value: Expression::Some { operand } }] => {
+                assert_eq!(**operand, Expression::FloatLiteral {
+                    ty: FloatType::F64, bits: FloatLiteralBits::U64(4609434218613702656u64),
+                });
+            }
+            other => panic!("expected a some return: {other:?}"),
+        }
+        // The some node carries no payload field: the payload is the
+        // operand's own type and lives in the result surface.
+        let some_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: some }).unwrap();
+        assert_eq!(some_ast["body"]["result"], json!("Option<F64>"));
+        assert_eq!(some_ast["body"]["statements"][0]["value"],
+            json!({"kind": "some", "operand": {"bits": {"u64": 4609434218613702656u64},
+                "kind": "float_literal", "ty": "f64"}}));
+        assert_eq!(decode_body(&encode_body(&some_ast).unwrap()).unwrap(), some_ast);
+        // none over a Bool payload: a required payload field, like the
+        // option_none precedent, closing the historical Option<Bool> decode
+        // asymmetry.
+        let none = project_float_ir(
+            &[], option("Option<Bool>"), &ir(json!([]), json!(["name", "None"])),
+        ).unwrap();
+        match none.statements.as_slice() {
+            [Statement::Return { value: Expression::None { payload } }] => {
+                assert_eq!(*payload, BodyType::boolean());
+            }
+            other => panic!("expected a none return: {other:?}"),
+        }
+        let none_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: none }).unwrap();
+        assert_eq!(none_ast["body"]["result"], json!("Option<Bool>"));
+        assert_eq!(none_ast["body"]["statements"][0]["value"],
+            json!({"kind": "none", "payload": "bool"}));
+        assert_eq!(decode_body(&encode_body(&none_ast).unwrap()).unwrap(), none_ast);
+    }
+
+    /// Result surfaces: ok/err resolve their payloads only in a result-typed
+    /// return or binding context; nested sums and integer result payloads
+    /// are admitted, wrong payloads and U128 fail closed.
+    #[test]
+    fn result_constructors_type_through_contexts() {
+        let result_type = BodyType::from_annotation("Result<U64, Option<I32>>").unwrap();
+        let parameters = [("n".into(), BodyType::Scalar(ScalarType::U64))];
+        // ok with a let binding of the exact result type...
+        let ok = project_float_ir(
+            &parameters.clone(),
+            result_type.clone(),
+            &ir(
+                json!([["let", "r", "Result<U64, Option<I32>>", ["ok", ["name", "n"]]]]),
+                json!(["name", "r"]),
+            ),
+        ).unwrap();
+        // ...and err whose operand is the historical none form of the
+        // Option<I32> error payload.
+        let err = project_float_ir(
+            &parameters.clone(),
+            result_type.clone(),
+            &ir(json!([]), json!(["err", ["name", "None"]])),
+        ).unwrap();
+        match err.statements.as_slice() {
+            [Statement::Return { value: Expression::Err { operand } }] => {
+                assert_eq!(**operand, Expression::OptionNone { payload: ScalarType::I32 });
+            }
+            other => panic!("expected an err return: {other:?}"),
+        }
+        // ok and err over the same body shape are distinct identities.
+        assert_ne!(ok.body_hash().unwrap(), err.body_hash().unwrap());
+        // A nested sum payload binds through the recursive annotation.
+        let nested = project_float_ir(
+            &parameters.clone(),
+            BodyType::from_annotation("Option<Result<U64, Option<I32>>>").unwrap(),
+            &ir(
+                json!([
+                    ["let", "r", "Result<U64, Option<I32>>", ["ok", ["name", "n"]]],
+                    ["let", "w", "Option<Result<U64, Option<I32>>>", ["some", ["name", "r"]]],
+                ]),
+                json!(["name", "w"]),
+            ),
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: nested }).unwrap();
+        assert_eq!(ast["body"]["result"], json!("Option<Result<U64, Option<I32>>>"));
+        assert_eq!(ast["body"]["statements"][1]["ty"], json!("Option<Result<U64, Option<I32>>>"));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        // ok/err outside a result-typed context fail closed.
+        assert!(project_float_ir(
+            &parameters.clone(),
+            BodyType::Scalar(ScalarType::U64),
+            &ir(json!([]), json!(["ok", ["name", "n"]])),
+        ).is_err());
+        assert!(project_float_ir(
+            &parameters.clone(),
+            BodyType::Scalar(ScalarType::U64),
+            &ir(json!([]), json!(["err", ["name", "n"]])),
+        ).is_err());
+        // A wrong operand payload fails closed.
+        let signed = [("n".into(), BodyType::Scalar(ScalarType::I64))];
+        assert!(project_float_ir(
+            &signed,
+            result_type.clone(),
+            &ir(json!([]), json!(["ok", ["name", "n"]])),
+        ).is_err());
+        // A U128 payload has no sum constructor.
+        let wide = [("w".into(), BodyType::U128)];
+        assert!(project_float_ir(
+            &wide,
+            BodyType::from_annotation("Result<U128, Bool>").unwrap(),
+            &ir(json!([]), json!(["ok", ["name", "w"]])),
+        ).is_err());
+        assert!(project_float_ir(
+            &wide,
+            BodyType::from_annotation("Option<U128>").unwrap(),
+            &ir(json!([]), json!(["name", "None"])),
+        ).is_err());
+    }
+
+    /// Mutual exclusivity of the constructor families: integer payloads keep
+    /// their dedicated some_integer/option_none nodes, and the payload stays
+    /// identity through the annotation and result types.
+    #[test]
+    fn sum_constructor_families_stay_exclusive_and_identity_bearing() {
+        let hash = |result: &str, tail: Value| project_float_ir(
+            &[("n".into(), BodyType::Scalar(ScalarType::U64))],
+            BodyType::from_annotation(result).unwrap(),
+            &ir(json!([]), tail),
+        ).unwrap().body_hash().unwrap();
+        // The general constructors reject integer payloads.
+        assert!(ScalarBody::normalize(
+            &[("n".into(), BodyType::Scalar(ScalarType::U64))],
+            BodyType::from_annotation("Option<U64>").unwrap(),
+            &[AuthoredStatement::Return(AuthoredExpression::Some {
+                operand: Box::new(AuthoredExpression::Name("n".into())),
+            })],
+        ).is_err());
+        assert!(ScalarBody::normalize(
+            &[],
+            BodyType::from_annotation("Option<U64>").unwrap(),
+            &[AuthoredStatement::Return(AuthoredExpression::None {
+                payload: BodyType::Scalar(ScalarType::U64),
+            })],
+        ).is_err());
+        // The dedicated forms reject the non-integer payloads (unchanged).
+        assert!(project_float_ir(
+            &[("x".into(), BodyType::Float(FloatType::F64))],
+            BodyType::from_annotation("Option<F64>").unwrap(),
+            &ir(json!([]), json!(["some_integer", ["name", "x"]])),
+        ).is_err());
+        assert!(ScalarBody::normalize(
+            &[],
+            BodyType::from_annotation("Option<Bool>").unwrap(),
+            &[AuthoredStatement::Return(AuthoredExpression::OptionNone {
+                payload: ScalarType::Bool,
+            })],
+        ).is_err());
+        // Different payloads hash differently at the same node shape.
+        let f64_some = hash("Option<F64>", json!(["some", ["float", "F64", "1"]]));
+        let f32_some = hash("Option<F32>", json!(["some", ["float", "F32", "1"]]));
+        let bool_none = project_float_ir(
+            &[], BodyType::from_annotation("Option<Bool>").unwrap(),
+            &ir(json!([]), json!(["name", "None"])),
+        ).unwrap().body_hash().unwrap();
+        let f64_none = project_float_ir(
+            &[], BodyType::from_annotation("Option<F64>").unwrap(),
+            &ir(json!([]), json!(["name", "None"])),
+        ).unwrap().body_hash().unwrap();
+        assert_ne!(f64_some, f32_some);
+        assert_ne!(bool_none, f64_none);
+        // Changing an ok payload through the let annotation changes identity:
+        // the payload enters identity only through the type.
+        let parameters = [("n".into(), BodyType::Scalar(ScalarType::U64))];
+        let i32_err = project_float_ir(
+            &parameters.clone(),
+            BodyType::from_annotation("Result<U64, Option<I32>>").unwrap(),
+            &ir(json!([["let", "r", "Result<U64, Option<I32>>", ["ok", ["name", "n"]]]]),
+               json!(["name", "r"])),
+        ).unwrap();
+        let i64_err = project_float_ir(
+            &parameters,
+            BodyType::from_annotation("Result<U64, Option<I64>>").unwrap(),
+            &ir(json!([["let", "r", "Result<U64, Option<I64>>", ["ok", ["name", "n"]]]]),
+               json!(["name", "r"])),
+        ).unwrap();
+        assert_ne!(i32_err.body_hash().unwrap(), i64_err.body_hash().unwrap());
+    }
+
+    /// The recursive wire parser: historical Option spellings stay
+    /// byte-identical, alternate spellings and generic or missing payloads
+    /// fail closed, and nesting is bounded.
+    #[test]
+    fn sum_wire_spellings_are_strict_and_history_preserving() {
+        // The historical integer-option spellings round-trip byte for byte,
+        // including the previously undecodable Option<Bool>.
+        for (payload, name) in [
+            (ScalarType::I8, "Option<I8>"), (ScalarType::I16, "Option<I16>"),
+            (ScalarType::I32, "Option<I32>"), (ScalarType::I64, "Option<I64>"),
+            (ScalarType::U8, "Option<U8>"), (ScalarType::U16, "Option<U16>"),
+            (ScalarType::U32, "Option<U32>"), (ScalarType::U64, "Option<U64>"),
+            (ScalarType::Bool, "Option<Bool>"),
+        ] {
+            let ty = BodyType::Option(Box::new(BodyType::Scalar(payload)));
+            assert_eq!(serde_json::to_value(ty.clone()).unwrap(), json!(name));
+            assert_eq!(BodyType::from_wire_name(name).unwrap(), ty);
+        }
+        // The recursive annotation spellings round-trip exactly.
+        for spelling in ["Option<F64>", "Option<Option<U64>>",
+            "Result<U64, Option<I32>>", "Result<Option<I32>, U64>",
+            "Result<Result<U8, I8>, Bool>"]
+        {
+            let ty = BodyType::from_annotation(spelling).unwrap();
+            assert_eq!(ty.sum_annotation().unwrap(), spelling, "{spelling}");
+            assert_eq!(BodyType::from_wire_name(spelling).unwrap(), ty);
+        }
+        // Alternate spellings, generic and missing payloads fail closed.
+        for spelling in ["Option<u64>", "option<u64>", "Option<E4M3FN>",
+            "Result<U64,Option<I32>>", "Result<U64, Option<I32>, Bool>",
+            "Option<>", "Result<U64>", "Result<U64,>", "Option<T>",
+            "Option< U64>", "Option<U64> ", "Option<U64>>", "Result<a, b, c>",
+            "Option<Option<Option<Option<Option<Option<Option<Option<Option<U64>>>>>>>>>"]
+        {
+            assert!(BodyType::from_annotation(spelling).is_err(), "{spelling}");
+            assert!(BodyType::from_wire_name(spelling).is_err(), "{spelling}");
+        }
+        // The admitted depth stays available.
+        assert!(BodyType::from_annotation(
+            "Option<Option<Option<Option<Option<Option<Option<Option<U64>>>>>>>>"
+        ).is_ok());
+    }
+
+    /// Sum values carry no callable-boundary semantics: total and
+    /// overflow-option forms fail closed on sum constructors, on the wire
+    /// and through the authored interface, and sum values stay off every
+    /// call argument surface.
+    #[test]
+    fn sum_constructors_fail_closed_outside_ordinary_bodies_and_call_surfaces() {
+        let authored = || ScalarBody::normalize(
+            &[],
+            BodyType::from_annotation("Option<Bool>").unwrap(),
+            &[AuthoredStatement::Return(AuthoredExpression::None {
+                payload: BodyType::boolean(),
+            })],
+        ).unwrap();
+        assert!(authored().with_callable_form(ScalarCallableForm::Total).is_err());
+        assert!(authored().with_callable_form(ScalarCallableForm::OverflowOption).is_err());
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: authored() }).unwrap();
+        let mut total = ast.clone();
+        total["body"]["callable_form"] = json!("total");
+        assert!(encode_body(&total).is_err());
+        // Sum-typed arguments fail closed at both call surfaces: the scalar
+        // signatures stay scalar and the float signatures reject sums.
+        let scalar_signature = ScalarCallSignature {
+            parameters: vec![ScalarType::I64], result: ScalarType::I64,
+        };
+        assert!(ScalarBody::normalize(
+            &[],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Return(AuthoredExpression::DirectCall {
+                reference: DirectCall {
+                    impl_hash: "ab".repeat(32), required_contract_hash: "cd".repeat(32),
+                },
+                signature: scalar_signature,
+                arguments: vec![AuthoredExpression::None { payload: BodyType::boolean() }],
+            })],
+        ).is_err());
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let calls = BTreeMap::from([(
+            (implementation.clone(), contract.clone()),
+            FloatCallSignature {
+                parameters: vec![BodyType::Option(Box::new(BodyType::boolean()))],
+                result: BodyType::Float(FloatType::F64),
+            },
+        )]);
+        let parameters = [("x".into(), BodyType::Option(Box::new(BodyType::boolean())))];
+        assert!(project_float_ir_with_calls(
+            &parameters,
+            BodyType::Float(FloatType::F64),
+            &ir(json!([]), json!(["direct_call", implementation.as_str(), contract.as_str(),
+                [["name", "x"]], {"line": 1, "column": 1}])),
+            &calls,
+        ).is_err());
+    }
+
+    /// Byte-exact BodyHash vectors for the sum constructors, cross-checked
+    /// with an independent Python canonical-JSON SHA-256 script, plus the
+    /// historical integer-option regression vector.
+    #[test]
+    fn sum_hash_vectors_match_independent_sha256() {
+        // The canonical bytes were reconstructed and hashed independently of
+        // Rust with the following Python script (canonical JSON with sorted
+        // keys over the exact serde structure, domain-separated BodyHash):
+        //
+        //   import hashlib, json
+        //   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        //   def bh(e): return hashlib.sha256(
+        //       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        //   lit = lambda w: {"bits": {"u64": w}, "kind": "float_literal", "ty": "f64"}
+        //   e = {"body": {"parameters": [], "result": "Option<F64>", "statements": [
+        //       {"kind": "return", "value": {"kind": "some", "operand": lit(4609434218613702656)}}]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "4cbe464fd218dfe5bf83d54aa68c5c0d9c2a167534745298f3fa8b828396bd6a"
+        let vector_a = project_float_ir(
+            &[],
+            BodyType::from_annotation("Option<F64>").unwrap(),
+            &ir(json!([]), json!(["some", ["float", "F64", "1.5"]])),
+        ).unwrap();
+        assert_eq!(vector_a.body_hash().unwrap(),
+            "4cbe464fd218dfe5bf83d54aa68c5c0d9c2a167534745298f3fa8b828396bd6a");
+
+        //   bind = lambda i: {"id": i, "kind": "binding"}
+        //   e = {"body": {"parameters": ["u64"], "result": "Result<U64, Option<I32>>",
+        //       "statements": [
+        //       {"id": 1, "initializer": {"kind": "ok", "operand": bind(0)}, "kind": "let",
+        //           "ty": "Result<U64, Option<I32>>"},
+        //       {"kind": "return", "value": {"kind": "err",
+        //           "operand": {"kind": "option_none", "payload": "i32"}}}]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "b9705db27b41fd53518ba8f7df61bf943ace04db5ed435522b11742dad5a57e5"
+        // The err operand is the historical option_none form: its payload
+        // I32 is an integer scalar, so the dedicated node applies.
+        let vector_b = project_float_ir(
+            &[("n".into(), BodyType::Scalar(ScalarType::U64))],
+            BodyType::from_annotation("Result<U64, Option<I32>>").unwrap(),
+            &ir(
+                json!([["let", "r", "Result<U64, Option<I32>>", ["ok", ["name", "n"]]]]),
+                json!(["err", ["name", "None"]]),
+            ),
+        ).unwrap();
+        assert_eq!(vector_b.body_hash().unwrap(),
+            "b9705db27b41fd53518ba8f7df61bf943ace04db5ed435522b11742dad5a57e5");
+
+        // The historical integer-option identity is unchanged by the sum
+        // extension: the dedicated node and the byte-identical Option<U64>
+        // spelling keep the pinned conversion vector.
+        let historical = ScalarBody::normalize(
+            &[("x".into(), BodyType::Float(FloatType::F80))],
+            BodyType::from_annotation("Option<U64>").unwrap(),
+            &[
+                AuthoredStatement::If {
+                    condition: AuthoredExpression::FloatCompare {
+                        operator: Comparison::Less,
+                        left: Box::new(AuthoredExpression::Name("x".into())),
+                        right: Box::new(AuthoredExpression::FloatLiteral {
+                            ty: FloatType::F80, value: "0".into(),
+                        }),
+                    },
+                    then_branch: vec![AuthoredStatement::Return(AuthoredExpression::OptionNone {
+                        payload: ScalarType::U64,
+                    })],
+                    else_branch: Vec::new(),
+                },
+                AuthoredStatement::Return(AuthoredExpression::F80ToInteger {
+                    ty: ScalarType::U64,
+                    mode: F80ConversionMode::Checked,
+                    operand: Box::new(AuthoredExpression::Name("x".into())),
+                }),
+            ],
+        ).unwrap();
+        assert_eq!(historical.body_hash().unwrap(),
+            "9fce53d9c0215dd17b39b0acd2e6c60623030e9c51ac7d0b3476b6da1d9d4a1e");
     }
 }

@@ -58,6 +58,34 @@ impl FloatType {
             _ => None,
         }
     }
+
+    /// The exact canonical CamelCase annotation spelling. The legacy 0.4.3
+    /// shorthand names stay admitted by `parse` for historical annotations
+    /// but never appear on the canonical surface of a sum type.
+    pub fn canonical_annotation(self) -> &'static str {
+        match self {
+            Self::F16 => "F16",
+            Self::F32 => "F32",
+            Self::F64 => "F64",
+            Self::F80 => "F80",
+            Self::F8E4M3FN => "F8E4M3FN",
+            Self::F8E5M2 => "F8E5M2",
+        }
+    }
+
+    /// Strict canonical parse used inside sum payload spellings: the legacy
+    /// shorthand names fail closed there.
+    pub fn parse_canonical(name: &str) -> Option<Self> {
+        match name {
+            "F16" => Some(Self::F16),
+            "F32" => Some(Self::F32),
+            "F64" => Some(Self::F64),
+            "F80" => Some(Self::F80),
+            "F8E4M3FN" => Some(Self::F8E4M3FN),
+            "F8E5M2" => Some(Self::F8E5M2),
+            _ => None,
+        }
+    }
 }
 
 /// Canonical bit representation of one float literal. The encoding is fixed
