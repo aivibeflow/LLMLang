@@ -556,6 +556,42 @@ pub enum Expression {
     /// The `None` form of the minimal integer-option result: the absent tag.
     #[serde(rename = "option_none")]
     OptionNone { payload: ScalarType },
+    /// An exact direct call with a floating-point call signature, projected
+    /// through an authorized catalog keyed by the exact implementation and
+    /// required contract (the float counterpart of the scalar direct-call
+    /// catalog). The reference pins the callee; the signature comes from the
+    /// catalog, never from a spelling, and ordered arguments must match it.
+    #[serde(rename = "float_direct_call")]
+    FloatDirectCall { reference: DirectCall, signature: FloatCallSignature, arguments: Vec<Expression> },
+    /// A call of one exact registered compiler primitive. The identity is the
+    /// exact registered primitive contract reference; that reference commits
+    /// the outcome and the effects of the call, so the node never duplicates
+    /// them as fields. Platform premises stay in the verification context and
+    /// never enter the node.
+    #[serde(rename = "primitive_call")]
+    PrimitiveCall { reference: String, result: BodyType },
+    /// Word shift by a literal count (`<<`/`>>` over a word operand): left
+    /// shifts fill with zeros, right shifts fill with zeros for unsigned and
+    /// with the sign bit for signed words. The literal count must be smaller
+    /// than the operand width.
+    #[serde(rename = "word_shift")]
+    WordShift { left_shift: bool, operand: Box<Expression>, count: u32 },
+    /// Word shift by a word-typed unsigned count (`<<`/`>>` over a word
+    /// operand). The shift is defined only while the count is smaller than
+    /// the operand width; that definedness is a verification premise, not an
+    /// identity field.
+    #[serde(rename = "dynamic_word_shift")]
+    DynamicWordShift { left_shift: bool, operand: Box<Expression>, count: Box<Expression> },
+    /// Bitwise conjunction over matching word operands. The word-only U128
+    /// participates: bit operations are its admitted word-only context.
+    #[serde(rename = "bitwise_and")]
+    BitwiseAnd { left: Box<Expression>, right: Box<Expression> },
+    /// Bitwise disjunction over matching word operands.
+    #[serde(rename = "bitwise_or")]
+    BitwiseOr { left: Box<Expression>, right: Box<Expression> },
+    /// Bitwise exclusive disjunction over matching word operands.
+    #[serde(rename = "bitwise_xor")]
+    BitwiseXor { left: Box<Expression>, right: Box<Expression> },
 }
 
 /// Closed set of explicit errors admitted by the existing scalar frontend.
@@ -590,6 +626,12 @@ pub enum Statement {
     },
     Return { value: Expression },
     Fail { error: ScalarError },
+    /// An observable discard: the expression is evaluated for its effects and
+    /// observations and its result is dropped. The discarded value keeps its
+    /// type check but no result type; diagnostic coordinates around a
+    /// discard stay outside identity.
+    #[serde(rename = "discard")]
+    Discard { value: Expression },
 }
 
 /// The callable boundary must survive projection to scalar proof IR.
@@ -646,6 +688,13 @@ pub enum AuthoredExpression {
     F80ToInteger { ty: ScalarType, mode: F80ConversionMode, operand: Box<AuthoredExpression> },
     SomeInteger { payload: ScalarType, operand: Box<AuthoredExpression> },
     OptionNone { payload: ScalarType },
+    FloatDirectCall { reference: DirectCall, signature: FloatCallSignature, arguments: Vec<AuthoredExpression> },
+    PrimitiveCall { reference: String, result: BodyType },
+    WordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: u32 },
+    DynamicWordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: Box<AuthoredExpression> },
+    BitwiseAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
+    BitwiseOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
+    BitwiseXor { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalNot { operand: Box<AuthoredExpression> },
@@ -666,6 +715,7 @@ pub enum AuthoredStatement {
     },
     Return(AuthoredExpression),
     Fail(ScalarError),
+    Discard(AuthoredExpression),
 }
 
 fn next_id(next: &mut u32) -> Result<u32> {
@@ -763,6 +813,37 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
             operand: Box::new(normalize_expr(operand, scopes)?),
         },
         AuthoredExpression::OptionNone { payload } => Expression::OptionNone { payload: *payload },
+        AuthoredExpression::FloatDirectCall { reference, signature, arguments } => Expression::FloatDirectCall {
+            reference: reference.clone(),
+            signature: signature.clone(),
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
+        },
+        AuthoredExpression::PrimitiveCall { reference, result } => {
+            check_primitive_reference(reference)?;
+            Expression::PrimitiveCall { reference: reference.clone(), result: *result }
+        }
+        AuthoredExpression::WordShift { left_shift, operand, count } => Expression::WordShift {
+            left_shift: *left_shift,
+            operand: Box::new(normalize_expr(operand, scopes)?),
+            count: *count,
+        },
+        AuthoredExpression::DynamicWordShift { left_shift, operand, count } => Expression::DynamicWordShift {
+            left_shift: *left_shift,
+            operand: Box::new(normalize_expr(operand, scopes)?),
+            count: Box::new(normalize_expr(count, scopes)?),
+        },
+        AuthoredExpression::BitwiseAnd { left, right } => Expression::BitwiseAnd {
+            left: Box::new(normalize_expr(left, scopes)?),
+            right: Box::new(normalize_expr(right, scopes)?),
+        },
+        AuthoredExpression::BitwiseOr { left, right } => Expression::BitwiseOr {
+            left: Box::new(normalize_expr(left, scopes)?),
+            right: Box::new(normalize_expr(right, scopes)?),
+        },
+        AuthoredExpression::BitwiseXor { left, right } => Expression::BitwiseXor {
+            left: Box::new(normalize_expr(left, scopes)?),
+            right: Box::new(normalize_expr(right, scopes)?),
+        },
         AuthoredExpression::LogicalAnd { left, right } => Expression::LogicalAnd {
             left: Box::new(normalize_expr(left, scopes)?),
             right: Box::new(normalize_expr(right, scopes)?),
@@ -804,6 +885,7 @@ fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String
             },
             AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes)? },
             AuthoredStatement::Fail(error) => Statement::Fail { error: *error },
+            AuthoredStatement::Discard(value) => Statement::Discard { value: normalize_expr(value, scopes)? },
         });
     }
     scopes.pop();
@@ -1024,6 +1106,63 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             }
             Ok(BodyType::IntegerOption(*payload))
         }
+        Expression::FloatDirectCall { reference, signature, arguments } => {
+            reference.validate()?;
+            signature.validate()?;
+            if arguments.len() != signature.parameters.len() {
+                return Err(invalid("float direct call argument count mismatch"));
+            }
+            for (argument, expected) in arguments.iter().zip(&signature.parameters) {
+                if expr_type(argument, active)? != *expected {
+                    return Err(invalid("float direct call argument type mismatch"));
+                }
+            }
+            Ok(signature.result)
+        }
+        Expression::PrimitiveCall { reference, result } => {
+            check_primitive_reference(reference)?;
+            // The registered primitive models cover floating-point results
+            // and their Boolean predicates; anything else is unmodeled.
+            if !matches!(result, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool)) {
+                return Err(invalid("primitive calls return float or Boolean results"));
+            }
+            Ok(*result)
+        }
+        Expression::WordShift { left_shift: _, operand, count } => {
+            let word = expr_type(operand, active)?
+                .word()
+                .ok_or_else(|| invalid("word shift requires an integer word operand"))?;
+            if *count >= word.width() {
+                return Err(invalid("literal shift count must be smaller than the word width"));
+            }
+            Ok(word.body_type())
+        }
+        Expression::DynamicWordShift { left_shift: _, operand, count } => {
+            let word = expr_type(operand, active)?
+                .word()
+                .ok_or_else(|| invalid("word shift requires an integer word operand"))?;
+            let count_word = expr_type(count, active)?
+                .word()
+                .ok_or_else(|| invalid("a variable word shift requires an unsigned word count"))?;
+            if count_word.signed() {
+                return Err(invalid("a variable word shift requires an unsigned count"));
+            }
+            Ok(word.body_type())
+        }
+        Expression::BitwiseAnd { left, right }
+        | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } => {
+            let left_word = expr_type(left, active)?
+                .word()
+                .ok_or_else(|| invalid("bitwise operations require word operands"))?;
+            let right_word = expr_type(right, active)?
+                .word()
+                .ok_or_else(|| invalid("bitwise operations require word operands"))?;
+            if left_word != right_word {
+                return Err(invalid("bitwise operations require matching word operands"));
+            }
+            Ok(left_word.body_type())
+        }
     }
 }
 
@@ -1071,6 +1210,9 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                 returned = then_returns && else_returns;
             }
             Statement::Fail { .. } => returned = true,
+            Statement::Discard { value } => {
+                expr_type(value, active)?;
+            }
             Statement::Return { value } => {
                 if expr_type(value, active)? != result { return Err(invalid("return type mismatch")); }
                 returned = true;
@@ -1226,6 +1368,41 @@ pub fn project_scalar_ir(
 pub struct ScalarCallSignature {
     pub parameters: Vec<ScalarType>,
     pub result: ScalarType,
+}
+
+/// A resolved floating-point call signature supplied by an authorized
+/// resolver: the body-surface parameter and result types of the pinned
+/// implementation. This is a typed projection, not a substitute for
+/// validating the actual immutable callee signature.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FloatCallSignature {
+    pub parameters: Vec<BodyType>,
+    pub result: BodyType,
+}
+
+impl FloatCallSignature {
+    fn validate(&self) -> Result<()> {
+        // The minimal integer-option form exists only as a conversion result;
+        // it is not an argument surface, mirroring the body rule.
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::IntegerOption(_))) {
+            return Err(invalid("integer-option types are not admitted as call parameters"));
+        }
+        Ok(())
+    }
+}
+
+/// Catalog entries must be supplied by an authorized resolver. Key by the
+/// exact implementation AND required contract, never a spelling or alias.
+pub type FloatCallCatalog = BTreeMap<(String, String), FloatCallSignature>;
+
+/// Validate the exact registered primitive contract reference: the sha256
+/// content-hash spelling the primitive registry emits.
+fn check_primitive_reference(reference: &str) -> Result<()> {
+    let Some(hex) = reference.strip_prefix("sha256:") else {
+        return Err(invalid("primitive call reference must be a sha256 content hash"));
+    };
+    crate::check_hash(hex)
 }
 
 /// Catalog entries must be supplied by an authorized resolver. Key by the
@@ -1614,19 +1791,36 @@ pub fn project_scalar_ir_with_references(
 /// formats, same-format IEEE `+ - * /`, unary negation, IEEE comparisons,
 /// short-circuit `&&`, `||`, `not` over booleans, float-to-float casts
 /// (`float_cast`), bit reinterpretation (`bitcast`, `f80_words`), word casts
-/// including the word-only U128 (`word_cast`, `u128` literals), and the
-/// minimal integer-option forms (`some_integer`, `None`) of checked
-/// F80-to-integer conversions. Guards and tail if-expressions desugar into
-/// statement form with a return on every exit; no expression-if node exists.
+/// including the word-only U128 (`word_cast`, `u128` literals), the minimal
+/// integer-option forms (`some_integer`, `None`) of checked F80-to-integer
+/// conversions, typed non-U128 integer literals with word `+` and `==`,
+/// literal and dynamic word shifts, bitwise and/or/xor over matching words,
+/// the observable `discard` statement, exact direct calls resolved through a
+/// float call catalog, the registered primitive call node, and the four
+/// `libm::` F80 conversion spellings that project onto the conversion nodes.
+/// Guards and tail if-expressions desugar into statement form with a return
+/// on every exit; no expression-if node exists.
 /// Observe sites are diagnostic coordinates excluded from identity, exactly
-/// like conversion coordinates. Calls (including the `libm::to_*_f80`
-/// conversion forms), word shifts, primitives, discarded expressions,
-/// nested expression-ifs and non-U128 integer literals are later increments
-/// and fail closed here.
+/// like conversion coordinates. Other named calls, word `-`/`*`/`/` and
+/// ordered word comparisons, nested expression-ifs and unsuffixed integer
+/// literals are later increments and fail closed here.
 pub fn project_float_ir(
     parameters: &[(String, BodyType)],
     result: BodyType,
     ir: &Value,
+) -> Result<ScalarBody> {
+    project_float_ir_with_calls(parameters, result, ir, &BTreeMap::new())
+}
+
+/// [`project_float_ir`] with the authorized float call catalog for exact
+/// direct calls. The catalog is keyed by the exact implementation and
+/// required contract; without an entry the pin fails closed. The `libm::`
+/// F80 conversion projections are structural and need no catalog.
+pub fn project_float_ir_with_calls(
+    parameters: &[(String, BodyType)],
+    result: BodyType,
+    ir: &Value,
+    calls: &FloatCallCatalog,
 ) -> Result<ScalarBody> {
     let Some([statements, tail]) = ir.as_array().map(Vec::as_slice) else {
         return Err(invalid("expected float proof IR body shape"));
@@ -1641,8 +1835,9 @@ pub fn project_float_ir(
         statements.as_array().ok_or_else(|| invalid("expected float proof IR statements"))?,
         &mut types,
         result,
+        calls,
     )?;
-    authored.extend(float_tail(tail, &types, result)?);
+    authored.extend(float_tail(tail, &types, result, calls)?);
     ScalarBody::normalize(parameters, result, &authored)
 }
 
@@ -1722,15 +1917,23 @@ fn settle_float_pair(
     }
 }
 
-fn float_bool_operand(value: &Value, types: &BTreeMap<String, BodyType>) -> Result<AuthoredExpression> {
-    match float_expr(value, types, None)? {
+fn float_bool_operand(
+    value: &Value,
+    types: &BTreeMap<String, BodyType>,
+    calls: &FloatCallCatalog,
+) -> Result<AuthoredExpression> {
+    match float_expr(value, types, None, calls)? {
         FloatDraft::Typed(expr, BodyType::Scalar(ScalarType::Bool)) => Ok(expr),
         _ => Err(invalid("logical operators require boolean operands")),
     }
 }
 
-fn float_condition(value: &Value, types: &BTreeMap<String, BodyType>) -> Result<AuthoredExpression> {
-    match float_expr(value, types, None)? {
+fn float_condition(
+    value: &Value,
+    types: &BTreeMap<String, BodyType>,
+    calls: &FloatCallCatalog,
+) -> Result<AuthoredExpression> {
+    match float_expr(value, types, None, calls)? {
         FloatDraft::Typed(expr, BodyType::Scalar(ScalarType::Bool)) => Ok(expr),
         _ => Err(invalid("a float body condition must be boolean")),
     }
@@ -1740,8 +1943,9 @@ fn float_return(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
     result: BodyType,
+    calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    let draft = float_expr(value, types, Some(result))?;
+    let draft = float_expr(value, types, Some(result), calls)?;
     let (expr, actual) = resolve_float(draft, Some(result), "return")?;
     if actual != result {
         return Err(invalid("return type mismatch"));
@@ -1761,15 +1965,68 @@ fn validate_observe_site(site: &Value) -> Result<()> {
     Ok(())
 }
 
+/// The ADR-047 explicit truncation, mirrored from the server admission: an
+/// admitted F80-to-integer conversion call takes the direct
+/// `libm::trunc_f80(value)` or `libm::truncl(value)` argument. The projection
+/// consumes the required wrapper, so the conversion operand is the
+/// truncation input; a local holding the truncation result fails authoring
+/// before projection, so no other admitted source shape exists.
+const EXPLICIT_F80_TRUNCATION: &str =
+    "F80 to integer conversion requires an explicit libm::trunc_f80(value) or libm::truncl(value) argument";
+
+fn f80_trunc_operand(argument: &Value) -> Result<&Value> {
+    let Some([tag, name, args, ..]) = argument.as_array().map(Vec::as_slice) else {
+        return Err(invalid(EXPLICIT_F80_TRUNCATION));
+    };
+    if tag != "call" || !matches!(name.as_str(), Some("libm::trunc_f80") | Some("libm::truncl")) {
+        return Err(invalid(EXPLICIT_F80_TRUNCATION));
+    }
+    let Some([value]) = args.as_array().map(Vec::as_slice) else {
+        return Err(invalid(EXPLICIT_F80_TRUNCATION));
+    };
+    Ok(value)
+}
+
+/// The exact CamelCase tag of a fixed-width integer literal or conversion.
+fn integer_kind(tag: &str) -> Option<ScalarType> {
+    match tag {
+        "I8" => Some(ScalarType::I8), "I16" => Some(ScalarType::I16),
+        "I32" => Some(ScalarType::I32), "I64" => Some(ScalarType::I64),
+        "U8" => Some(ScalarType::U8), "U16" => Some(ScalarType::U16),
+        "U32" => Some(ScalarType::U32), "U64" => Some(ScalarType::U64),
+        _ => None,
+    }
+}
+
+/// The `libm::to_<int>_f80` (proof) and `libm::try_to_<int>_f80` (checked)
+/// conversion spellings over the eight fixed-width integer targets. The
+/// float-kind `to_*_f80` projections are casts and stay outside this mapping.
+fn f80_conversion_spelling(name: &str) -> Option<(ScalarType, F80ConversionMode)> {
+    let rest = name.strip_prefix("libm::")?.strip_suffix("_f80")?;
+    let (direction, kind) = rest.rsplit_once('_')?;
+    let ty = integer_kind(&kind.to_ascii_uppercase())?;
+    let mode = match direction {
+        "to" => F80ConversionMode::Proof,
+        "try_to" => F80ConversionMode::Checked,
+        _ => return None,
+    };
+    Some((ty, mode))
+}
+
+/// The `libm::from_<int>_f80` exact-widening spelling.
+fn f80_widening_spelling(name: &str) -> Option<ScalarType> {
+    let kind = name.strip_prefix("libm::from_")?.strip_suffix("_f80")?;
+    integer_kind(&kind.to_ascii_uppercase())
+}
+
 fn float_expr(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
     expected: Option<BodyType>,
+    calls: &FloatCallCatalog,
 ) -> Result<FloatDraft> {
     if value.is_object() {
-        return Err(invalid(
-            "calls and primitives are outside the admitted float fragment",
-        ));
+        return Err(invalid("unexpected object node in the float proof IR"));
     }
     let unsupported = || {
         invalid(
@@ -1811,26 +2068,33 @@ fn float_expr(
             ))
         }
         Some([tag, kind, digits]) if tag == "integer" => {
-            // Only the word-only U128 literal is admitted in float bodies;
-            // other integer literals are a later increment and fail closed.
+            // Typed fixed-width integer literals are admitted with their exact
+            // type; the word-only U128 literal keeps its bit-context rule and
+            // unsuffixed spellings stay outside the fragment (a canonical
+            // integer literal carries its type).
             let kind = kind.as_str().ok_or_else(unsupported)?;
-            if kind != "U128" {
-                return Err(invalid(
-                    "integer literals in float bodies are outside the admitted fragment \
-                     (the word-only U128 literal is admitted)",
-                ));
+            let digits = digits.as_str().ok_or_else(|| invalid("invalid integer literal spelling"))?;
+            if kind == "U128" {
+                validate_u128_literal(digits)?;
+                Ok(FloatDraft::Typed(
+                    AuthoredExpression::U128 { value: digits.to_owned() },
+                    BodyType::U128,
+                ))
+            } else {
+                let ty = integer_kind(kind).ok_or_else(|| invalid(
+                    "unsupported integer literal type (unsuffixed spellings are not admitted)",
+                ))?;
+                ty.validate_integer(digits)?;
+                Ok(FloatDraft::Typed(
+                    AuthoredExpression::Integer { ty, value: digits.to_owned() },
+                    BodyType::Scalar(ty),
+                ))
             }
-            let digits = digits.as_str().ok_or_else(|| invalid("invalid u128 literal spelling"))?;
-            validate_u128_literal(digits)?;
-            Ok(FloatDraft::Typed(
-                AuthoredExpression::U128 { value: digits.to_owned() },
-                BodyType::U128,
-            ))
         }
         Some([tag, target, operand]) if tag == "float_cast" => {
             let target = FloatType::parse(target.as_str().ok_or_else(|| invalid("invalid float cast target"))?)
                 .ok_or_else(|| invalid("unsupported float cast target"))?;
-            let (operand, source) = resolve_float(float_expr(operand, types, None)?, None, "float cast")?;
+            let (operand, source) = resolve_float(float_expr(operand, types, None, calls)?, None, "float cast")?;
             let source = source
                 .float()
                 .ok_or_else(|| invalid("float cast requires a float operand"))?;
@@ -1851,7 +2115,7 @@ fn float_expr(
                 target.as_str().ok_or_else(|| invalid("invalid word cast target"))?,
             )
             .ok_or_else(|| invalid("unsupported word cast target"))?;
-            let (operand, source) = resolve_float(float_expr(operand, types, None)?, None, "word cast")?;
+            let (operand, source) = resolve_float(float_expr(operand, types, None, calls)?, None, "word cast")?;
             let source = source
                 .word()
                 .ok_or_else(|| invalid("word cast requires an integer word operand"))?;
@@ -1878,7 +2142,7 @@ fn float_expr(
                     }
                     AuthoredExpression::FloatToBits {
                         ty,
-                        operand: Box::new(float_typed_operand(operand, types, BodyType::Float(ty), "bitcast")?),
+                        operand: Box::new(float_typed_operand(operand, types, BodyType::Float(ty), "bitcast", calls)?),
                     }
                 }
                 (None, Some(ty)) => {
@@ -1895,6 +2159,7 @@ fn float_expr(
                             types,
                             BodyType::Scalar(word),
                             "bitcast",
+                            calls,
                         )?),
                     }
                 }
@@ -1924,12 +2189,14 @@ fn float_expr(
                         types,
                         BodyType::Scalar(ScalarType::U16),
                         "f80::from_words",
+                        calls,
                     )?;
                     let significand = float_typed_operand(
                         &operands[1],
                         types,
                         BodyType::Scalar(ScalarType::U64),
                         "f80::from_words",
+                        calls,
                     )?;
                     AuthoredExpression::F80FromWords {
                         sign_exponent: Box::new(sign_exponent),
@@ -1945,6 +2212,7 @@ fn float_expr(
                         types,
                         BodyType::Float(FloatType::F80),
                         "f80::sign_exponent",
+                        calls,
                     )?;
                     AuthoredExpression::F80SignExponent {
                         operand: Box::new(operand),
@@ -1959,6 +2227,7 @@ fn float_expr(
                         types,
                         BodyType::Float(FloatType::F80),
                         "f80::significand",
+                        calls,
                     )?;
                     AuthoredExpression::F80Significand {
                         operand: Box::new(operand),
@@ -1975,7 +2244,7 @@ fn float_expr(
             Ok(FloatDraft::Typed(node, ty))
         }
         Some([tag, operand]) if tag == "some_integer" => {
-            let (operand, payload) = resolve_float(float_expr(operand, types, None)?, None, "Some")?;
+            let (operand, payload) = resolve_float(float_expr(operand, types, None, calls)?, None, "Some")?;
             let payload = payload
                 .scalar()
                 .ok_or_else(|| invalid("Some requires a fixed-width integer operand"))?;
@@ -1991,8 +2260,8 @@ fn float_expr(
             let operator = operator.as_str().ok_or_else(unsupported)?;
             match operator {
                 "and" | "or" => {
-                    let left = float_bool_operand(left, types)?;
-                    let right = float_bool_operand(right, types)?;
+                    let left = float_bool_operand(left, types, calls)?;
+                    let right = float_bool_operand(right, types, calls)?;
                     let expr = if operator == "and" {
                         AuthoredExpression::LogicalAnd {
                             left: Box::new(left), right: Box::new(right),
@@ -2004,9 +2273,75 @@ fn float_expr(
                     };
                     Ok(FloatDraft::Typed(expr, BodyType::boolean()))
                 }
-                "+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=" => {
-                    let left = float_expr(left, types, None)?;
-                    let right = float_expr(right, types, None)?;
+                "&" | "|" | "^" => {
+                    // Bitwise word operations: both operands must already be
+                    // typed words; the word-only U128 participates here.
+                    let left = float_expr(left, types, None, calls)?;
+                    let right = float_expr(right, types, None, calls)?;
+                    let (FloatDraft::Typed(left_expr, left_type),
+                         FloatDraft::Typed(right_expr, right_type)) = (left, right) else {
+                        return Err(invalid("bitwise operations require typed word operands"));
+                    };
+                    let left_word = left_type.word()
+                        .ok_or_else(|| invalid("bitwise operations require word operands"))?;
+                    let right_word = right_type.word()
+                        .ok_or_else(|| invalid("bitwise operations require word operands"))?;
+                    if left_word != right_word {
+                        return Err(invalid("bitwise operations require matching word operands"));
+                    }
+                    let expr = match operator {
+                        "&" => AuthoredExpression::BitwiseAnd {
+                            left: Box::new(left_expr), right: Box::new(right_expr),
+                        },
+                        "|" => AuthoredExpression::BitwiseOr {
+                            left: Box::new(left_expr), right: Box::new(right_expr),
+                        },
+                        _ => AuthoredExpression::BitwiseXor {
+                            left: Box::new(left_expr), right: Box::new(right_expr),
+                        },
+                    };
+                    Ok(FloatDraft::Typed(expr, left_type))
+                }
+                "+" | "==" => {
+                    let left = float_expr(left, types, None, calls)?;
+                    let right = float_expr(right, types, None, calls)?;
+                    // Word addition and equality reuse the canonical checked
+                    // arithmetic and comparison nodes; both operands must be
+                    // typed words (the word-only U128 stays rejected by the
+                    // node typing).
+                    if let (FloatDraft::Typed(left_expr, left_type),
+                            FloatDraft::Typed(right_expr, right_type)) = (&left, &right) {
+                        if left_type.word().is_some() && right_type.word().is_some() {
+                            return if operator == "+" {
+                                Ok(FloatDraft::Typed(AuthoredExpression::CheckedArithmetic {
+                                    operator: CheckedArithmetic::Add,
+                                    left: Box::new(left_expr.clone()),
+                                    right: Box::new(right_expr.clone()),
+                                }, left_type.clone()))
+                            } else {
+                                Ok(FloatDraft::Typed(AuthoredExpression::Compare {
+                                    operator: Comparison::Equal,
+                                    left: Box::new(left_expr.clone()),
+                                    right: Box::new(right_expr.clone()),
+                                }, BodyType::boolean()))
+                            };
+                        }
+                    }
+                    let (left, left_type, right, _) = settle_float_pair(left, right, expected.and_then(BodyType::float))?;
+                    if operator == "+" {
+                        return Ok(FloatDraft::Typed(AuthoredExpression::FloatArithmetic {
+                            operator: FloatOperator::Add,
+                            left: Box::new(left), right: Box::new(right),
+                        }, BodyType::Float(left_type)));
+                    }
+                    Ok(FloatDraft::Typed(AuthoredExpression::FloatCompare {
+                        operator: Comparison::Equal,
+                        left: Box::new(left), right: Box::new(right),
+                    }, BodyType::boolean()))
+                }
+                "-" | "*" | "/" | "!=" | "<" | "<=" | ">" | ">=" => {
+                    let left = float_expr(left, types, None, calls)?;
+                    let right = float_expr(right, types, None, calls)?;
                     let (left, left_type, right, _) = settle_float_pair(left, right, expected.and_then(BodyType::float))?;
                     if let Some(operator) = FloatOperator::from_symbol(operator) {
                         return Ok(FloatDraft::Typed(AuthoredExpression::FloatArithmetic {
@@ -2024,7 +2359,7 @@ fn float_expr(
             }
         }
         Some([tag, operand]) if tag == "negate" => {
-            let draft = float_expr(operand, types, expected)?;
+            let draft = float_expr(operand, types, expected, calls)?;
             let (operand, ty) = resolve_float(draft, expected, "negation")?;
             let ty = ty
                 .float()
@@ -2035,7 +2370,7 @@ fn float_expr(
             ))
         }
         Some([tag, operand]) if tag == "not" => {
-            let operand = float_bool_operand(operand, types)?;
+            let operand = float_bool_operand(operand, types, calls)?;
             Ok(FloatDraft::Typed(
                 AuthoredExpression::LogicalNot { operand: Box::new(operand) },
                 BodyType::boolean(),
@@ -2045,7 +2380,135 @@ fn float_expr(
             // Observe sites carry diagnostic operator and source coordinates
             // only; they never enter identity, like conversion coordinates.
             validate_observe_site(site)?;
-            float_expr(inner, types, expected)
+            float_expr(inner, types, expected, calls)
+        }
+        Some([tag, left_shift, operand, count]) if tag == "word_shift" => {
+            let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
+            let count = count.as_u64().and_then(|count| u32::try_from(count).ok())
+                .ok_or_else(|| invalid("expected a nonnegative literal shift count"))?;
+            let (operand, ty) = resolve_float(float_expr(operand, types, None, calls)?, None, "word shift")?;
+            if ty.word().is_none() {
+                return Err(invalid("word shift requires an integer word operand"));
+            }
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::WordShift { left_shift, operand: Box::new(operand), count },
+                ty,
+            ))
+        }
+        Some([tag, left_shift, operand, count]) if tag == "dynamic_word_shift" => {
+            let left_shift = left_shift.as_bool().ok_or_else(|| invalid("expected shift direction"))?;
+            let (operand, ty) = resolve_float(float_expr(operand, types, None, calls)?, None, "word shift")?;
+            if ty.word().is_none() {
+                return Err(invalid("word shift requires an integer word operand"));
+            }
+            let (count, count_type) = resolve_float(float_expr(count, types, None, calls)?, None, "word shift count")?;
+            match count_type.word() {
+                Some(word) if !word.signed() => {}
+                _ => return Err(invalid("a variable word shift requires an unsigned word count")),
+            }
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::DynamicWordShift {
+                    left_shift,
+                    operand: Box::new(operand),
+                    count: Box::new(count),
+                },
+                ty,
+            ))
+        }
+        Some([tag, implementation, contract, arguments, _site]) if tag == "direct_call" => {
+            // The exact direct call: the reference pins the callee and the
+            // required contract; the float signature comes from the
+            // authorized catalog, never from a spelling. The diagnostic site
+            // coordinates stay outside identity.
+            let reference = DirectCall {
+                impl_hash: implementation.as_str()
+                    .ok_or_else(|| invalid("missing exact implementation"))?.into(),
+                required_contract_hash: contract.as_str()
+                    .ok_or_else(|| invalid("missing required contract"))?.into(),
+            };
+            reference.validate()?;
+            let signature = calls.get(&(reference.impl_hash.clone(), reference.required_contract_hash.clone()))
+                .ok_or_else(|| invalid("unresolved exact float call"))?;
+            signature.validate()?;
+            let arguments = arguments.as_array().ok_or_else(|| invalid("missing float call arguments"))?;
+            if arguments.len() != signature.parameters.len() {
+                return Err(invalid("float direct call argument count mismatch"));
+            }
+            let mut projected = Vec::with_capacity(arguments.len());
+            for (argument, parameter) in arguments.iter().zip(&signature.parameters) {
+                let draft = float_expr(argument, types, Some(parameter.clone()), calls)?;
+                let (argument, _) = resolve_float(draft, Some(parameter.clone()), "float call argument")?;
+                projected.push(argument);
+            }
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::FloatDirectCall {
+                    reference, signature: signature.clone(), arguments: projected,
+                },
+                signature.result,
+            ))
+        }
+        Some([tag, name, arguments, _site]) if tag == "call" => {
+            let name = name.as_str().ok_or_else(unsupported)?;
+            let arguments = arguments.as_array().ok_or_else(|| invalid("invalid float call arguments"))?;
+            if let Some((ty, mode)) = f80_conversion_spelling(name) {
+                // The named F80-to-integer conversion projection: the
+                // ADR-047 explicit truncation argument is required and
+                // consumed, so the node operand is the truncation input.
+                let [argument] = arguments.as_slice() else {
+                    return Err(invalid("F80 integer conversion takes exactly one argument"));
+                };
+                let value = f80_trunc_operand(argument)?;
+                let (operand, actual) =
+                    resolve_float(float_expr(value, types, None, calls)?, None, "F80 integer conversion")?;
+                if actual != BodyType::Float(FloatType::F80) {
+                    return Err(invalid("F80 integer conversion requires an F80 operand"));
+                }
+                let result = match mode {
+                    F80ConversionMode::Proof => BodyType::Scalar(ty),
+                    F80ConversionMode::Checked => BodyType::IntegerOption(ty),
+                };
+                Ok(FloatDraft::Typed(
+                    AuthoredExpression::F80ToInteger { ty, mode, operand: Box::new(operand) },
+                    result,
+                ))
+            } else if let Some(ty) = f80_widening_spelling(name) {
+                // The named exact-widening projection: the integer operand
+                // carries the declared type and the result is F80.
+                let [argument] = arguments.as_slice() else {
+                    return Err(invalid("F80 integer widening takes exactly one argument"));
+                };
+                let (operand, actual) =
+                    resolve_float(float_expr(argument, types, None, calls)?, None, "F80 integer widening")?;
+                if actual != BodyType::Scalar(ty) {
+                    return Err(invalid("F80 integer widening requires the declared integer operand type"));
+                }
+                Ok(FloatDraft::Typed(
+                    AuthoredExpression::F80FromInteger { ty, operand: Box::new(operand) },
+                    BodyType::Float(FloatType::F80),
+                ))
+            } else {
+                Err(invalid(
+                    "named float calls outside the libm F80 conversion projections are a later increment",
+                ))
+            }
+        }
+        Some([tag, model, _site]) if tag == "primitive" => {
+            // The registered primitive call: the exact contract reference is
+            // identity; the outcome and effects stay committed by that
+            // reference and the platform premise stays in verification. The
+            // diagnostic site coordinates stay outside identity.
+            let expected = expected
+                .ok_or_else(|| invalid("a primitive call needs an expected result type"))?;
+            if !matches!(expected, BodyType::Float(_) | BodyType::Scalar(ScalarType::Bool)) {
+                return Err(invalid("primitive calls return float or Boolean results"));
+            }
+            let reference = model.get("contract_hash").and_then(Value::as_str)
+                .ok_or_else(|| invalid("primitive call model carries no contract reference"))?;
+            check_primitive_reference(reference)?;
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::PrimitiveCall { reference: reference.to_owned(), result: expected },
+                expected,
+            ))
         }
         _ => Err(unsupported()),
     }
@@ -2058,8 +2521,9 @@ fn float_typed_operand(
     types: &BTreeMap<String, BodyType>,
     expected: BodyType,
     what: &str,
+    calls: &FloatCallCatalog,
 ) -> Result<AuthoredExpression> {
-    let (operand, actual) = resolve_float(float_expr(value, types, None)?, None, what)?;
+    let (operand, actual) = resolve_float(float_expr(value, types, None, calls)?, None, what)?;
     if actual != expected {
         return Err(invalid(format!("{what} operand type mismatch")));
     }
@@ -2081,6 +2545,7 @@ fn float_statements(
     items: &[Value],
     types: &mut BTreeMap<String, BodyType>,
     result: BodyType,
+    calls: &FloatCallCatalog,
 ) -> Result<Vec<AuthoredStatement>> {
     let mut authored = Vec::with_capacity(items.len());
     for item in items {
@@ -2093,7 +2558,7 @@ fn float_statements(
                     None if annotation.is_null() => None,
                     None => return Err(invalid("invalid float body type annotation")),
                 };
-                let draft = float_expr(initializer, types, annotation)?;
+                let draft = float_expr(initializer, types, annotation, calls)?;
                 let (initializer, actual) = match draft {
                     FloatDraft::Typed(initializer, ty) => (initializer, ty),
                     FloatDraft::Inferred(_) => {
@@ -2122,7 +2587,7 @@ fn float_statements(
                 // branch: the taken branch exits, the remaining path falls
                 // through to the following statements, and the all-path exit
                 // check still covers the whole body.
-                let condition = float_condition(condition, types)?;
+                let condition = float_condition(condition, types, calls)?;
                 let Some([branch_statements, branch_value]) = body.as_array().map(Vec::as_slice)
                 else {
                     return Err(invalid("invalid float guard body"));
@@ -2133,8 +2598,15 @@ fn float_statements(
                         .ok_or_else(|| invalid("invalid float guard body"))?,
                     &mut branch_types,
                     result,
-                )?;                then_branch.push(AuthoredStatement::Return(float_return(branch_value, &branch_types, result)?));
+                    calls,
+                )?;                then_branch.push(AuthoredStatement::Return(float_return(branch_value, &branch_types, result, calls)?));
                 authored.push(AuthoredStatement::If { condition, then_branch, else_branch: Vec::new() });
+            }
+            Some([tag, value]) if tag == "discard" => {
+                // An observable discard: the value is evaluated for its
+                // effects and observations and the result is dropped.
+                let (value, _) = resolve_float(float_expr(value, types, None, calls)?, None, "discard")?;
+                authored.push(AuthoredStatement::Discard(value));
             }
             _ => return Err(invalid("unsupported float proof IR statement")),
         }
@@ -2146,6 +2618,7 @@ fn float_tail(
     value: &Value,
     types: &BTreeMap<String, BodyType>,
     result: BodyType,
+    calls: &FloatCallCatalog,
 ) -> Result<Vec<AuthoredStatement>> {
     let unsupported = || invalid("unsupported float proof IR tail");
     if value.is_object() {
@@ -2156,7 +2629,7 @@ fn float_tail(
         // every exit; nested else-if chains keep their order without any
         // expression-if node.
         Some([tag, condition, then_block, else_expr]) if tag == "if" => {
-            let condition = float_condition(condition, types)?;
+            let condition = float_condition(condition, types, calls)?;
             let Some([tag, block_body]) = then_block.as_array().map(Vec::as_slice) else {
                 return Err(unsupported());
             };
@@ -2171,9 +2644,9 @@ fn float_tail(
                 return Err(unsupported());
             };
             let mut branch_types = types.clone();
-            let mut then_branch = float_statements(branch_statements, &mut branch_types, result)?;
-            then_branch.extend(float_tail(branch_tail, &branch_types, result)?);
-            let else_branch = float_tail(else_expr, types, result)?;
+            let mut then_branch = float_statements(branch_statements, &mut branch_types, result, calls)?;
+            then_branch.extend(float_tail(branch_tail, &branch_types, result, calls)?);
+            let else_branch = float_tail(else_expr, types, result, calls)?;
             Ok(vec![AuthoredStatement::If { condition, then_branch, else_branch }])
         }
         Some([tag, block_body]) if tag == "block" => {
@@ -2185,11 +2658,11 @@ fn float_tail(
                 return Err(unsupported());
             };
             let mut block_types = types.clone();
-            let mut block = float_statements(block_statements, &mut block_types, result)?;
-            block.extend(float_tail(block_tail, &block_types, result)?);
+            let mut block = float_statements(block_statements, &mut block_types, result, calls)?;
+            block.extend(float_tail(block_tail, &block_types, result, calls)?);
             Ok(vec![AuthoredStatement::Block(block)])
         }
-        _ => Ok(vec![AuthoredStatement::Return(float_return(value, types, result)?)]),
+        _ => Ok(vec![AuthoredStatement::Return(float_return(value, types, result, calls)?)]),
     }
 }
 
@@ -3137,19 +3610,18 @@ mod float_ast_tests {
         let project = |ir: Value| project_float_ir(
             &[("x".into(), BodyType::Float(FloatType::F64))],
             BodyType::Float(FloatType::F64), &json!([[], ir]));
-        // Calls, word shifts and primitives are later increments and fail
-        // closed here; casts and bit reinterpretation are admitted above.
+        // Named calls outside the libm F80 conversion projections, direct
+        // calls without a catalog entry, and unsuffixed integer literals
+        // fail closed; the conversion projections, word shifts, primitives,
+        // discards and typed integer literals are admitted above and in the
+        // dedicated tests.
         assert!(project(json!(["call", "f", [], {"line": 1, "column": 1}])).is_err());
+        assert!(project(json!(["call", "libm::abs_f64", [["name", "x"]], {"line": 1, "column": 1}])).is_err());
+        assert!(project(json!(["call", "libm::to_f64_f80", [["name", "x"]], {"line": 1, "column": 1}])).is_err());
         assert!(project(json!(["direct_call", "ab".repeat(32), "cd".repeat(32), [],
             {"line": 1, "column": 1}])).is_err());
-        assert!(project(json!(["word_shift", true, ["name", "x"], 1])).is_err());
-        assert!(project(json!(["dynamic_word_shift", true, ["name", "x"], ["name", "x"]])).is_err());
-        assert!(project(json!(["primitive", {"outcome": {"kind": "floating_square_root"}}, {"line": 1, "column": 1}])).is_err());
-        // Only the word-only U128 literal is admitted; other integer
-        // literals in float bodies are a later increment.
-        assert!(project(json!(["integer", "I64", "1"])).is_err());
-        assert!(project(json!(["integer", "U64", "1"])).is_err());
         assert!(project(json!(["integer", "", "1"])).is_err());
+        assert!(project(json!(["integer", "I128", "1"])).is_err());
         // A nested expression-if has no node and no temporary scheme yet.
         assert!(project(json!(["binary", "+", ["name", "x"],
             ["if", ["bool", true], ["block", [[], ["float", "", "1"]]], ["float", "", "2"]]])).is_err());
@@ -3159,12 +3631,15 @@ mod float_ast_tests {
             &json!([["let", "y", ["if", ["bool", true], ["block", [[], ["float", "", "1"]]],
                 ["float", "", "2"]]], ["name", "y"]]),
         ).is_err());
-        // Discarded expressions have no observable float form.
+        // A discarded unsuffixed literal has no context to infer its format.
         assert!(project_float_ir(
             &[],
             BodyType::Float(FloatType::F64),
             &json!([[["discard", ["float", "", "1"]]], ["float", "", "1"]]),
         ).is_err());
+        // Scalar integer arithmetic with an untyped mix stays rejected.
+        assert!(project(json!(["binary", "-", ["integer", "I64", "1"], ["integer", "I64", "2"]]))
+            .is_err());
         // Two unsuffixed literals infer through the body result type...
         let inferred = project_float_ir(
             &[],
@@ -3285,6 +3760,548 @@ mod float_ast_tests {
 
 
 #[cfg(test)]
+mod float_call_primitive_word_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn ir(statements: Value, tail: Value) -> Value {
+        json!([statements, tail])
+    }
+
+    fn project_with(
+        parameters: &[(String, BodyType)],
+        result: BodyType,
+        statements: Value,
+        tail: Value,
+        calls: &FloatCallCatalog,
+    ) -> Result<ScalarBody> {
+        project_float_ir_with_calls(parameters, result, &ir(statements, tail), calls)
+    }
+
+    /// The exact direct float call: the catalog pins the signature, argument
+    /// order and count are identity, unresolved pins and option-parameter
+    /// signatures fail closed, and the diagnostic site stays outside identity.
+    #[test]
+    fn float_direct_calls_resolve_through_the_exact_catalog() {
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let other_contract = "ef".repeat(32);
+        let signature = FloatCallSignature {
+            parameters: vec![BodyType::Float(FloatType::F64)],
+            result: BodyType::Float(FloatType::F64),
+        };
+        let calls = BTreeMap::from([
+            ((implementation.clone(), contract.clone()), signature.clone()),
+            ((implementation.clone(), other_contract.clone()), signature),
+        ]);
+        let parameters = [("x".into(), BodyType::Float(FloatType::F64))];
+        let call = |required: &str, site: Value| json!(["direct_call",
+            implementation.as_str(), required, [["name", "x"]], site]);
+        let body = project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), call(&contract, json!({"line": 3, "column": 7})), &calls).unwrap();
+        match body.statements.as_slice() {
+            [Statement::Return { value: Expression::FloatDirectCall { reference, signature, arguments } }] => {
+                assert_eq!(reference.impl_hash, implementation);
+                assert_eq!(reference.required_contract_hash, contract);
+                assert_eq!(signature.parameters, vec![BodyType::Float(FloatType::F64)]);
+                assert_eq!(arguments[0], Expression::Binding { id: 0 });
+            }
+            other => panic!("expected a float direct call return: {other:?}"),
+        }
+        // A different required contract is a different identity; the site
+        // coordinates are diagnostic only.
+        let other = project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), call(&other_contract, json!({"line": 3, "column": 7})), &calls).unwrap();
+        assert_ne!(body.body_hash().unwrap(), other.body_hash().unwrap());
+        let moved = project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), call(&contract, json!({"line": 99, "column": 1})), &calls).unwrap();
+        assert_eq!(body.body_hash().unwrap(), moved.body_hash().unwrap());
+        // Unresolved pins and catalog-less projection fail closed.
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), call(&"12".repeat(32), json!({"line": 1, "column": 1})), &calls).is_err());
+        assert!(project_float_ir(&parameters, BodyType::Float(FloatType::F64),
+            &ir(json!([]), call(&contract, json!({"line": 1, "column": 1})))).is_err());
+        // Argument count and type mismatches fail closed.
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), json!(["direct_call", implementation.as_str(), &contract,
+                [], {"line": 1, "column": 1}]), &calls).is_err());
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), json!(["direct_call", implementation.as_str(), &contract,
+                [["bool", true]], {"line": 1, "column": 1}]), &calls).is_err());
+        // An unsuffixed literal argument infers its format from the
+        // parameter type; a float argument keeps the typed identity.
+        let literal = project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), json!(["direct_call", implementation.as_str(), &contract,
+                [["float", "", "1.5"]], {"line": 1, "column": 1}]), &calls).unwrap();
+        match literal.statements.as_slice() {
+            [Statement::Return { value: Expression::FloatDirectCall { arguments, .. } }] => {
+                assert!(matches!(&arguments[0],
+                    Expression::FloatLiteral { ty: FloatType::F64, .. }));
+            }
+            other => panic!("expected an inferred literal argument: {other:?}"),
+        }
+        assert_ne!(body.body_hash().unwrap(), literal.body_hash().unwrap());
+        // The node round-trips through the strict codec and rejects extra
+        // fields.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["value"], json!({
+            "kind": "float_direct_call",
+            "reference": {"impl_hash": implementation, "required_contract_hash": contract},
+            "signature": {"parameters": ["f64"], "result": "f64"},
+            "arguments": [{"id": 0, "kind": "binding"}],
+        }));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["value"]["signature"]["result"] = json!("f32");
+        assert!(encode_body(&bad).is_err());
+        // An integer-option parameter is not an argument surface.
+        let option_signature = FloatCallSignature {
+            parameters: vec![BodyType::IntegerOption(ScalarType::U64)],
+            result: BodyType::Float(FloatType::F64),
+        };
+        let option_calls = BTreeMap::from([(
+            (implementation.clone(), contract.clone()), option_signature,
+        )]);
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([]), call(&contract, json!({"line": 1, "column": 1})), &option_calls).is_err());
+    }
+
+    /// The libm F80 conversion projections: the four spellings project onto
+    /// the typed conversion nodes with the ADR-047 explicit truncation
+    /// argument required and consumed; modes, types and operand order are
+    /// identity, and wrong shapes fail closed.
+    #[test]
+    fn libm_f80_conversion_spellings_project_onto_the_conversion_nodes() {
+        let float = [("x".into(), BodyType::Float(FloatType::F80))];
+        let conversion = |spelling: &str, result: BodyType| project_with(
+            &float, result, json!([]),
+            json!(["call", spelling,
+                [["call", "libm::trunc_f80", [["name", "x"]], {"line": 2, "column": 5}]],
+                {"line": 1, "column": 1}]),
+            &BTreeMap::new(),
+        );
+        let proof = conversion("libm::to_i64_f80", BodyType::Scalar(ScalarType::I64)).unwrap();
+        match proof.statements.as_slice() {
+            [Statement::Return { value: Expression::F80ToInteger { ty, mode, operand } }] => {
+                assert_eq!(*ty, ScalarType::I64);
+                assert_eq!(*mode, F80ConversionMode::Proof);
+                assert_eq!(**operand, Expression::Binding { id: 0 });
+            }
+            other => panic!("expected a proof conversion return: {other:?}"),
+        }
+        let checked = conversion("libm::try_to_u64_f80", BodyType::IntegerOption(ScalarType::U64)).unwrap();
+        match checked.statements.as_slice() {
+            [Statement::Return { value: Expression::F80ToInteger { ty, mode, .. } }] => {
+                assert_eq!(*ty, ScalarType::U64);
+                assert_eq!(*mode, F80ConversionMode::Checked);
+            }
+            other => panic!("expected a checked conversion return: {other:?}"),
+        }
+        // Proof and checked modes are distinct identities with distinct
+        // result surfaces.
+        assert_ne!(proof.body_hash().unwrap(), checked.body_hash().unwrap());
+        // Every fixed-width target kind projects; different targets are
+        // distinct identities.
+        let hashes: std::collections::BTreeSet<_> = [
+            ("libm::to_i8_f80", ScalarType::I8), ("libm::to_i16_f80", ScalarType::I16),
+            ("libm::to_i32_f80", ScalarType::I32), ("libm::to_i64_f80", ScalarType::I64),
+            ("libm::to_u8_f80", ScalarType::U8), ("libm::to_u16_f80", ScalarType::U16),
+            ("libm::to_u32_f80", ScalarType::U32), ("libm::to_u64_f80", ScalarType::U64),
+        ].iter().map(|(spelling, ty)| conversion(spelling, BodyType::Scalar(*ty))
+            .unwrap().body_hash().unwrap()).collect();
+        assert_eq!(hashes.len(), 8);
+        // The widening projection maps onto F80FromInteger with the declared
+        // operand type.
+        let integer = [("n".into(), BodyType::Scalar(ScalarType::I64))];
+        let widened = project_with(
+            &integer, BodyType::Float(FloatType::F80), json!([]),
+            json!(["call", "libm::from_i64_f80", [["name", "n"]], {"line": 1, "column": 1}]),
+            &BTreeMap::new(),
+        ).unwrap();
+        match widened.statements.as_slice() {
+            [Statement::Return { value: Expression::F80FromInteger { ty, operand } }] => {
+                assert_eq!(*ty, ScalarType::I64);
+                assert_eq!(**operand, Expression::Binding { id: 0 });
+            }
+            other => panic!("expected a widening return: {other:?}"),
+        }
+        // The ADR-047 explicit truncation is required: a raw operand, a
+        // parenthesized local and a wrong arity fail closed.
+        for tail in [
+            json!(["call", "libm::to_i64_f80", [["name", "x"]], {"line": 1, "column": 1}]),
+            json!(["call", "libm::to_i64_f80", [], {"line": 1, "column": 1}]),
+            json!(["call", "libm::to_i64_f80", [["call", "libm::trunc_f80",
+                [["name", "x"], ["name", "x"]], {"line": 1, "column": 1}]], {"line": 1, "column": 1}]),
+        ] {
+            assert!(project_with(&float, BodyType::Scalar(ScalarType::I64), json!([]), tail.clone(), &BTreeMap::new())
+                .is_err(), "{tail}");
+        }
+        // A non-F80 conversion operand and a wrongly typed widening operand
+        // fail closed; float-kind and unknown spellings are not conversions.
+        let f64_parameter = [("x".into(), BodyType::Float(FloatType::F64))];
+        assert!(project_with(&f64_parameter, BodyType::Scalar(ScalarType::I64), json!([]),
+            json!(["call", "libm::to_i64_f80",
+                [["call", "libm::trunc_f80", [["name", "x"]], {"line": 1, "column": 1}]],
+                {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+        let wide = [("n".into(), BodyType::Scalar(ScalarType::I32))];
+        assert!(project_with(&wide, BodyType::Float(FloatType::F80), json!([]),
+            json!(["call", "libm::from_i64_f80", [["name", "n"]], {"line": 1, "column": 1}]),
+            &BTreeMap::new()).is_err());
+        // The conversion projections round-trip through the strict codec.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: checked }).unwrap();
+        assert_eq!(ast["body"]["result"], json!("Option<U64>"));
+        assert_eq!(ast["body"]["statements"][0]["value"], json!({
+            "kind": "f80_to_integer", "mode": "checked",
+            "operand": {"id": 0, "kind": "binding"}, "ty": "u64"}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let mut bad = ast;
+        bad["body"]["statements"][0]["value"]["mode"] = json!("proof");
+        assert!(encode_body(&bad).is_err(), "the checked result disagrees with the proof mode");
+    }
+
+    /// The registered primitive call node: the exact sha256 reference is the
+    /// identity, the platform premise stays in verification and outside the
+    /// node, effects are never duplicated as fields, and unmodeled result
+    /// types fail closed.
+    #[test]
+    fn primitive_calls_carry_the_exact_registered_reference() {
+        let reference = format!("sha256:{}", "11".repeat(32));
+        let model = |premise: bool| {
+            let mut value = json!({
+                "outcome": {"kind": "floating_square_root", "parameter": "x"},
+                "contract_hash": reference,
+            });
+            if premise {
+                value["platform_premise"] = json!("linux_x86_64_guarded_floating");
+            }
+            value
+        };
+        let parameters = [("x".into(), BodyType::Float(FloatType::F64))];
+        let body = |premise: bool| project_with(
+            &parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", model(premise), {"line": 4, "column": 9}]), &BTreeMap::new(),
+        ).unwrap();
+        let call = body(false);
+        match call.statements.as_slice() {
+            [Statement::Return { value: Expression::PrimitiveCall { reference, result } }] => {
+                assert_eq!(reference, &format!("sha256:{}", "11".repeat(32)));
+                assert_eq!(*result, BodyType::Float(FloatType::F64));
+            }
+            other => panic!("expected a primitive call return: {other:?}"),
+        }
+        // The platform premise is verification context, not node identity.
+        assert_eq!(call.body_hash().unwrap(), body(true).body_hash().unwrap());
+        // A different reference is a different identity; the moved site
+        // coordinates are not.
+        let other_reference = format!("sha256:{}", "22".repeat(32));
+        let other = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", {"outcome": {"kind": "floating_square_root"},
+                "contract_hash": other_reference}, {"line": 4, "column": 9}]), &BTreeMap::new()).unwrap();
+        assert_ne!(call.body_hash().unwrap(), other.body_hash().unwrap());
+        let moved = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", model(false), {"line": 90, "column": 2}]), &BTreeMap::new()).unwrap();
+        assert_eq!(call.body_hash().unwrap(), moved.body_hash().unwrap());
+        // A malformed reference, a missing reference and an unmodeled result
+        // type fail closed.
+        for bad_reference in ["11".repeat(32), format!("sha256:{}", "zz".repeat(32)),
+            format!("md5:{}", "11".repeat(32))] {
+            assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+                json!(["primitive", {"contract_hash": bad_reference}, {"line": 1, "column": 1}]),
+                &BTreeMap::new()).is_err(), "{bad_reference}");
+        }
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["primitive", {"outcome": {}}, {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+        assert!(project_with(&parameters, BodyType::Scalar(ScalarType::I64), json!([]),
+            json!(["primitive", model(false), {"line": 1, "column": 1}]), &BTreeMap::new()).is_err());
+        // The node round-trips through the strict codec; an effects field is
+        // rejected like every unknown field.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: call }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["value"], json!({
+            "kind": "primitive_call", "reference": format!("sha256:{}", "11".repeat(32)),
+            "result": "f64"}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let mut bad = ast;
+        bad["body"]["statements"][0]["value"]["effects"] = json!([]);
+        assert!(encode_body(&bad).is_err());
+    }
+
+    /// The observable discard statement: the discarded value stays typed and
+    /// ordered, the discard itself is identity, and the codec round-trips.
+    #[test]
+    fn discard_statements_preserve_the_dropped_value() {
+        let parameters = [("x".into(), BodyType::Float(FloatType::F64))];
+        let discarded = project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([["discard", ["binary", "+", ["name", "x"], ["float", "F64", "1"]]]]),
+            json!(["name", "x"]), &BTreeMap::new()).unwrap();
+        match discarded.statements.as_slice() {
+            [Statement::Discard { value }, Statement::Return { .. }] => {
+                assert!(matches!(value,
+                    Expression::FloatArithmetic { operator: FloatOperator::Add, .. }));
+            }
+            other => panic!("expected a discard statement: {other:?}"),
+        }
+        // The discard is observable structure: removing it changes identity,
+        // and an untyped discarded literal has no format to infer.
+        let plain = project_with(&parameters, BodyType::Float(FloatType::F64), json!([]),
+            json!(["name", "x"]), &BTreeMap::new()).unwrap();
+        assert_ne!(discarded.body_hash().unwrap(), plain.body_hash().unwrap());
+        assert!(project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([["discard", ["float", "", "1"]]]), json!(["name", "x"]), &BTreeMap::new()).is_err());
+        // A discarded exact direct call keeps the call node under the
+        // authorized catalog.
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let calls = BTreeMap::from([(
+            (implementation.clone(), contract.clone()),
+            FloatCallSignature {
+                parameters: vec![BodyType::Float(FloatType::F64)],
+                result: BodyType::Float(FloatType::F64),
+            },
+        )]);
+        let call_discarded = project_with(&parameters, BodyType::Float(FloatType::F64),
+            json!([["discard", ["direct_call", implementation.as_str(), &contract,
+                [["name", "x"]], {"line": 2, "column": 3}]]]),
+            json!(["float", "", "0"]), &calls).unwrap();
+        match call_discarded.statements.as_slice() {
+            [Statement::Discard { value }, Statement::Return { .. }] =>
+                assert!(matches!(value,
+                Expression::FloatDirectCall { .. })),
+            other => panic!("expected a discarded call: {other:?}"),
+        }
+        // The statement round-trips through the strict codec.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: discarded }).unwrap();
+        assert_eq!(ast["body"]["statements"][0],
+            json!({"kind": "discard", "value": {"kind": "float_arithmetic",
+                "left": {"id": 0, "kind": "binding"}, "operator": "add",
+                "right": {"bits": {"u64": 4607182418800017408u64}, "kind": "float_literal", "ty": "f64"}}}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let mut bad = ast;
+        bad["body"]["statements"][0]["site"] = json!({"line": 1, "column": 1});
+        assert!(encode_body(&bad).is_err());
+    }
+
+    /// Typed integer literals and word addition and equality in float bodies
+    /// reuse the canonical scalar nodes; mixed and untyped forms fail closed.
+    #[test]
+    fn integer_literals_and_word_arithmetic_reuse_the_scalar_nodes() {
+        let words = [("s".into(), BodyType::Scalar(ScalarType::U64))];
+        let addition = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "+", ["name", "s"], ["integer", "U64", "1"]]), &BTreeMap::new()).unwrap();
+        match addition.statements.as_slice() {
+            [Statement::Return { value: Expression::CheckedArithmetic { operator, left, right } }] => {
+                assert_eq!(*operator, CheckedArithmetic::Add);
+                assert_eq!(**left, Expression::Binding { id: 0 });
+                assert_eq!(**right, Expression::Integer { ty: ScalarType::U64, value: "1".into() });
+            }
+            other => panic!("expected a word addition return: {other:?}"),
+        }
+        let equality = project_with(&words, BodyType::boolean(), json!([]),
+            json!(["binary", "==", ["name", "s"], ["integer", "U64", "2"]]), &BTreeMap::new()).unwrap();
+        match equality.statements.as_slice() {
+            [Statement::Return { value: Expression::Compare { operator, .. } }] => {
+                assert_eq!(*operator, Comparison::Equal);
+            }
+            other => panic!("expected a word equality return: {other:?}"),
+        }
+        assert_ne!(addition.body_hash().unwrap(), equality.body_hash().unwrap());
+        // Every fixed-width kind projects with exact boundary values.
+        for (kind, ty, value) in [
+            ("I8", ScalarType::I8, "-128"), ("U64", ScalarType::U64, "18446744073709551615"),
+        ] {
+            let literal = project_with(&[], BodyType::Scalar(ty), json!([]),
+                json!(["integer", kind, value.clone()]), &BTreeMap::new()).unwrap();
+            match literal.statements.as_slice() {
+                [Statement::Return { value: Expression::Integer { ty: node_ty, value } }] => {
+                    assert_eq!(*node_ty, ty);
+                    assert_eq!(value, value);
+                }
+                other => panic!("expected an integer literal return: {other:?}"),
+            }
+        }
+        // Out-of-range and unsuffixed literals fail closed.
+        assert!(project_with(&[], BodyType::Scalar(ScalarType::U8), json!([]),
+            json!(["integer", "U8", "256"]), &BTreeMap::new()).is_err());
+        assert!(project_with(&[], BodyType::Scalar(ScalarType::U8), json!([]),
+            json!(["integer", "U8", "01"]), &BTreeMap::new()).is_err());
+        assert!(project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "+", ["name", "s"], ["integer", "", "1"]]), &BTreeMap::new()).is_err());
+        // Word subtraction and U128 arithmetic stay rejected; mixed float and
+        // integer operands fail closed.
+        assert!(project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "-", ["name", "s"], ["integer", "U64", "1"]]), &BTreeMap::new()).is_err());
+        let wide = [("w".into(), BodyType::U128)];
+        assert!(project_with(&wide, BodyType::U128, json!([]),
+            json!(["binary", "+", ["integer", "U128", "1"], ["integer", "U128", "1"]]), &BTreeMap::new()).is_err());
+        let float = [("x".into(), BodyType::Float(FloatType::F64))];
+        assert!(project_with(&float, BodyType::Float(FloatType::F64), json!([]),
+            json!(["binary", "+", ["name", "x"], ["integer", "I64", "1"]]), &BTreeMap::new()).is_err());
+        // The word addition round-trips through the strict codec.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: addition }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["value"], json!({
+            "kind": "checked_arithmetic", "left": {"id": 0, "kind": "binding"},
+            "operator": "add", "right": {"kind": "integer", "ty": "u64", "value": "1"}}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+    }
+
+    /// Literal and dynamic word shifts and the bitwise word operations: the
+    /// operator, operand order and counts are identity; the server-fragment
+    /// width and signedness rules hold and U128 joins as the word-only type.
+    #[test]
+    fn word_bit_operations_follow_the_server_fragment_rules() {
+        let words = [("s".into(), BodyType::Scalar(ScalarType::U64))];
+        let left = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["word_shift", true, ["name", "s"], 3]), &BTreeMap::new()).unwrap();
+        let right = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["word_shift", false, ["name", "s"], 3]), &BTreeMap::new()).unwrap();
+        match left.statements.as_slice() {
+            [Statement::Return { value: Expression::WordShift { left_shift, operand, count } }] => {
+                assert!(*left_shift);
+                assert_eq!(**operand, Expression::Binding { id: 0 });
+                assert_eq!(*count, 3);
+            }
+            other => panic!("expected a word shift return: {other:?}"),
+        }
+        // Direction, operand order and count are identity.
+        assert_ne!(left.body_hash().unwrap(), right.body_hash().unwrap());
+        let swapped = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["word_shift", true, ["integer", "U64", "7"], 3]), &BTreeMap::new()).unwrap();
+        assert_ne!(left.body_hash().unwrap(), swapped.body_hash().unwrap());
+        let wider_count = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["word_shift", true, ["name", "s"], 4]), &BTreeMap::new()).unwrap();
+        assert_ne!(left.body_hash().unwrap(), wider_count.body_hash().unwrap());
+        // The literal count must stay below the operand width.
+        assert!(project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["word_shift", true, ["name", "s"], 64]), &BTreeMap::new()).is_err());
+        // A dynamic shift takes an unsigned word count; signed counts fail.
+        let mut parameters = words.to_vec();
+        parameters.push(("n".into(), BodyType::Scalar(ScalarType::U32)));
+        let dynamic = project_with(&parameters, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["dynamic_word_shift", true, ["name", "s"], ["name", "n"]]), &BTreeMap::new()).unwrap();
+        match dynamic.statements.as_slice() {
+            [Statement::Return { value: Expression::DynamicWordShift { left_shift, operand, count } }] => {
+                assert!(*left_shift);
+                assert_eq!(**operand, Expression::Binding { id: 0 });
+                assert_eq!(**count, Expression::Binding { id: 1 });
+            }
+            other => panic!("expected a dynamic shift return: {other:?}"),
+        }
+        let mut signed_parameters = words.to_vec();
+        signed_parameters.push(("i".into(), BodyType::Scalar(ScalarType::I32)));
+        assert!(project_with(&signed_parameters, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["dynamic_word_shift", true, ["name", "s"], ["name", "i"]]), &BTreeMap::new()).is_err());
+        // Bitwise operations over matching words, including the word-only
+        // U128; mixed words and floats fail closed.
+        let bitwise = project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "&", ["name", "s"], ["integer", "U64", "255"]]), &BTreeMap::new()).unwrap();
+        match bitwise.statements.as_slice() {
+            [Statement::Return { value: Expression::BitwiseAnd { left, right } }] => {
+                assert_eq!(**left, Expression::Binding { id: 0 });
+                assert_eq!(**right, Expression::Integer { ty: ScalarType::U64, value: "255".into() });
+            }
+            other => panic!("expected a bitwise return: {other:?}"),
+        }
+        let hashes: std::collections::BTreeSet<_> = ["&", "|", "^"].iter()
+            .map(|operator| project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+                json!(["binary", operator, ["name", "s"], ["integer", "U64", "255"]]), &BTreeMap::new())
+                .unwrap().body_hash().unwrap()).collect();
+        assert_eq!(hashes.len(), 3);
+        let wide = [("w".into(), BodyType::U128)];
+        assert!(project_with(&wide, BodyType::U128, json!([]),
+            json!(["binary", "^", ["integer", "U128", "1"], ["integer", "U128", "3"]]), &BTreeMap::new()).is_ok());
+        let mut mixed = words.to_vec();
+        mixed.push(("t".into(), BodyType::Scalar(ScalarType::U32)));
+        assert!(project_with(&mixed, BodyType::Scalar(ScalarType::U64), json!([]),
+            json!(["binary", "&", ["name", "s"], ["name", "t"]]), &BTreeMap::new()).is_err());
+        let float = [("x".into(), BodyType::Float(FloatType::F64))];
+        assert!(project_with(&float, BodyType::Float(FloatType::F64), json!([]),
+            json!(["binary", "&", ["name", "x"], ["float", "F64", "1"]]), &BTreeMap::new()).is_err());
+        // The shift and bitwise nodes round-trip through the strict codec.
+        for body in [left, dynamic, bitwise] {
+            let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+            assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        }
+        let ast = serde_json::to_value(AstEnvelope {
+            encoding_version: 1,
+            body: project_with(&words, BodyType::Scalar(ScalarType::U64), json!([]),
+                json!(["word_shift", false, ["name", "s"], 3]), &BTreeMap::new()).unwrap(),
+        }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["value"], json!({
+            "kind": "word_shift", "count": 3, "left_shift": false,
+            "operand": {"id": 0, "kind": "binding"}}));
+        let mut bad = ast;
+        bad["body"]["statements"][0]["value"]["count"] = json!(64);
+        assert!(encode_body(&bad).is_err());
+    }
+
+    /// Byte-exact BodyHash vectors for the new nodes, cross-checked with an
+    /// independent Python canonical-JSON SHA-256 script.
+    #[test]
+    fn call_word_hash_vectors_match_independent_sha256() {
+        let project_ir = |parameters: &[(String, BodyType)], result: BodyType, ir_value: Value| {
+            project_float_ir_with_calls(parameters, result, &ir_value, &BTreeMap::new())
+        };
+        // The canonical bytes were reconstructed and hashed independently of
+        // Rust with the following Python script (canonical JSON with sorted
+        // keys over the exact serde structure, domain-separated BodyHash):
+        //
+        //   import hashlib, json
+        //   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        //   def bh(e): return hashlib.sha256(
+        //       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        //   bind = lambda i: {"id": i, "kind": "binding"}
+        //   lit = lambda w: {"kind": "integer", "ty": "u64", "value": str(w)}
+        //   e = {"body": {"parameters": ["f64"], "result": "u64", "statements": [
+        //       {"id": 1, "initializer": {"kind": "float_to_bits", "operand": bind(0),
+        //           "ty": "f64"}, "kind": "let", "ty": "u64"},
+        //       {"id": 2, "initializer": {"kind": "bitwise_and", "left": bind(1),
+        //           "right": lit(9218868437227405312)}, "kind": "let", "ty": "u64"},
+        //       {"id": 3, "initializer": {"kind": "word_shift", "count": 3,
+        //           "left_shift": False, "operand": bind(2)}, "kind": "let", "ty": "u64"},
+        //       {"kind": "discard", "value": bind(0)},
+        //       {"kind": "return", "value": {"kind": "checked_arithmetic",
+        //           "left": bind(3), "operator": "add", "right": lit(1)}}]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "42a230ad05d3691bb5c646fbafcabe7eace5cc6ca754aa6e9b25bbe24720cb95"
+        let vector_a = project_ir(
+            &[("x".into(), BodyType::Float(FloatType::F64))],
+            BodyType::Scalar(ScalarType::U64),
+            json!([
+                [["let", "s", "U64", ["bitcast", "F64", "U64", ["name", "x"]]],
+                 ["let", "h", "U64", ["binary", "&", ["name", "s"],
+                     ["integer", "U64", "9218868437227405312"]]],
+                 ["let", "shifted", "U64", ["word_shift", false, ["name", "h"], 3]],
+                 ["discard", ["name", "x"]]],
+                ["binary", "+", ["name", "shifted"], ["integer", "U64", "1"]],
+            ]),
+        ).unwrap();
+        assert_eq!(vector_a.body_hash().unwrap(), "42a230ad05d3691bb5c646fbafcabe7eace5cc6ca754aa6e9b25bbe24720cb95");
+
+        //   e = {"body": {"parameters": ["f64", "i64"], "result": "f80", "statements": [
+        //       {"id": 2, "initializer": {"kind": "primitive_call",
+        //           "reference": "sha256:" + "33" * 32, "result": "f64"},
+        //           "kind": "let", "ty": "f64"},
+        //       {"id": 3, "initializer": {"kind": "f80_from_integer", "operand": bind(1),
+        //           "ty": "i64"}, "kind": "let", "ty": "f80"},
+        //       {"kind": "return", "value": bind(3)}]}, "encoding_version": 1}
+        //   assert bh(e) == "12e3bc14b28899507c61ff764f1cd96d8f97a709a7bf09db660652a293c82625"
+        let vector_b = project_ir(
+            &[("x".into(), BodyType::Float(FloatType::F64)),
+              ("n".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Float(FloatType::F80),
+            json!([
+                [["let", "root", "F64", ["primitive",
+                    {"outcome": {"kind": "floating_square_root", "parameter": "x"},
+                     "contract_hash": format!("sha256:{}", "33".repeat(32))},
+                    {"line": 2, "column": 3}]],
+                 ["let", "widened", "F80",
+                     ["call", "libm::from_i64_f80", [["name", "n"]], {"line": 3, "column": 5}]]],
+                ["name", "widened"],
+            ]),
+        ).unwrap();
+        assert_eq!(vector_b.body_hash().unwrap(), "12e3bc14b28899507c61ff764f1cd96d8f97a709a7bf09db660652a293c82625");}
+}
+
+#[cfg(test)]
 mod float_conversion_tests {
     use super::*;
     use serde_json::json;
@@ -3305,8 +4322,9 @@ mod float_conversion_tests {
             statements.as_array().ok_or_else(|| invalid("expected statements"))?,
             &mut types,
             result,
+            &BTreeMap::new(),
         )?;
-        authored.extend(float_tail(tail, &types, result)?);
+        authored.extend(float_tail(tail, &types, result, &BTreeMap::new())?);
         ScalarBody::normalize(parameters, result, &authored)
     }
 

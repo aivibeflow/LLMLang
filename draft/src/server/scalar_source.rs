@@ -1665,6 +1665,10 @@ mod canonical_ast_tests {
                 | Expression::WordCast { .. } | Expression::U128 { .. }
                 | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
                 | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
+                | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
+                | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
+                | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
+                | Expression::BitwiseXor { .. }
                 | Expression::LogicalAnd { .. } | Expression::LogicalOr { .. }
                 | Expression::LogicalNot { .. } => panic!("expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
@@ -1702,6 +1706,7 @@ mod canonical_ast_tests {
                     }
                     Statement::Return { value } => return Some(expression(value, &bindings)),
                     Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
+                    Statement::Discard { .. } => panic!("discard outside branch fixture"),
                     Statement::Block { statements } => evaluate(statements, bindings.clone()),
                     Statement::If { condition, then_branch, else_branch } => {
                         let guard = expression(condition, &bindings).as_bool().unwrap();
