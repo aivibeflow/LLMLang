@@ -1287,7 +1287,10 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 #[cfg(test)]
 mod canonical_ast_tests {
     use super::*;
-    use llmlang_spg::canonical_ast::{project_scalar_ir, CheckedArithmetic, Comparison, ConversionMode, Expression, ScalarType, Statement};
+    use llmlang_spg::canonical_ast::{
+        project_scalar_ir, AuthoredExpression, AuthoredStatement, BodyType, CheckedArithmetic,
+        Comparison, ConversionMode, Expression, ScalarType, Statement,
+    };
 
     /// Fail-closed downstream: replay, checked compilation and the Boogie
     /// emitter keep rejecting package call nodes until provider resolution
@@ -1650,85 +1653,111 @@ mod canonical_ast_tests {
         }
     }
 
+    /// Evaluate the canonical scalar nodes of the branch fixture
+    /// independently of the projection and of the replay engine.
+    fn expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
+        match expr {
+            Expression::Bool { value } => json!(value),
+            Expression::I64 { value } => json!(value),
+            Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
+            | Expression::RecordLiteral { .. } | Expression::FieldAccess { .. }
+            | Expression::MethodCall { .. }
+            | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
+            | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
+            | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
+            | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
+            | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
+            | Expression::WordCast { .. } | Expression::U128 { .. }
+            | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
+            | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
+            | Expression::Some { .. } | Expression::None { .. }
+            | Expression::Ok { .. } | Expression::Err { .. }
+            | Expression::Try { .. }
+            | Expression::Await { .. } | Expression::CallbackCall { .. }
+            | Expression::Closure { .. }
+            | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
+            | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
+            | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
+            | Expression::BitwiseXor { .. }
+            | Expression::LogicalAnd { .. } | Expression::LogicalOr { .. }
+            | Expression::LogicalNot { .. } => panic!("expression outside branch fixture"),
+            Expression::Binding { id } => bindings[id].clone(),
+            Expression::CheckedArithmetic { operator, left, right } => {
+                let left = expression(left, bindings).as_i64().unwrap();
+                let right = expression(right, bindings).as_i64().unwrap();
+                json!(match operator {
+                    CheckedArithmetic::Add => left.checked_add(right),
+                    CheckedArithmetic::Subtract => left.checked_sub(right),
+                    CheckedArithmetic::Multiply => left.checked_mul(right),
+                    CheckedArithmetic::Divide => left.checked_div(right),
+                }.expect("branch fixture must not fail arithmetic"))
+            }
+            Expression::Compare { operator, left, right } => {
+                let left = expression(left, bindings);
+                let right = expression(right, bindings);
+                json!(match operator {
+                    Comparison::Equal => left == right,
+                    Comparison::NotEqual => left != right,
+                    Comparison::Less => left.as_i64().unwrap() < right.as_i64().unwrap(),
+                    Comparison::LessOrEqual => left.as_i64().unwrap() <= right.as_i64().unwrap(),
+                    Comparison::Greater => left.as_i64().unwrap() > right.as_i64().unwrap(),
+                    Comparison::GreaterOrEqual => left.as_i64().unwrap() >= right.as_i64().unwrap(),
+                })
+            }
+        }
+    }
+
+    fn evaluate(statements: &[Statement], bindings: BTreeMap<u32, Value>) -> Option<Value> {
+        run(statements, bindings).0
+    }
+
+    /// Run one statement list and return its exit value together with the
+    /// bindings it leaves behind.
+    fn run(
+        statements: &[Statement],
+        mut bindings: BTreeMap<u32, Value>,
+    ) -> (Option<Value>, BTreeMap<u32, Value>) {
+        for statement in statements {
+            let result = match statement {
+                Statement::Let { id, initializer, .. } => {
+                    bindings.insert(*id, expression(initializer, &bindings));
+                    None
+                }
+                Statement::Return { value } => {
+                    return (Some(expression(value, &bindings)), bindings);
+                }
+                Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
+                Statement::Discard { .. } => panic!("discard outside branch fixture"),
+                Statement::Match { .. } => panic!("match outside branch fixture"),
+                // A join temporary binds its branch value like a local.
+                Statement::TempLet { id, initializer, .. } => {
+                    bindings.insert(*id, expression(initializer, &bindings));
+                    None
+                }
+                // Block locals keep their scope.
+                Statement::Block { statements } => run(statements, bindings.clone()).0,
+                Statement::If { condition, then_branch, else_branch } => {
+                    let guard = expression(condition, &bindings).as_bool().unwrap();
+                    let branch = if guard { then_branch } else { else_branch };
+                    let (result, inner) = run(branch, bindings.clone());
+                    if result.is_none() {
+                        // Only the temporary a value-position if or match
+                        // joins outlives its branch; the branch locals keep
+                        // their scope.
+                        bindings.extend(inner.into_iter().filter(|(id, _)| *id >= 1 << 31));
+                    }
+                    result
+                }
+            };
+            if result.is_some() {
+                return (result, bindings);
+            }
+        }
+        (None, bindings)
+    }
+
     #[test]
     fn canonical_scalar_branch_agrees_with_existing_replay() {
-        fn expression(expr: &Expression, bindings: &BTreeMap<u32, Value>) -> Value {
-            match expr {
-                Expression::Bool { value } => json!(value),
-                Expression::I64 { value } => json!(value),
-                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
-                | Expression::RecordLiteral { .. } | Expression::FieldAccess { .. }
-                | Expression::MethodCall { .. }
-                | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
-                | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
-                | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
-                | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
-                | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
-                | Expression::WordCast { .. } | Expression::U128 { .. }
-                | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
-                | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
-                | Expression::Some { .. } | Expression::None { .. }
-                | Expression::Ok { .. } | Expression::Err { .. }
-                | Expression::Try { .. }
-                | Expression::Await { .. } | Expression::CallbackCall { .. }
-                | Expression::Closure { .. }
-                | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
-                | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
-                | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
-                | Expression::BitwiseXor { .. }
-                | Expression::LogicalAnd { .. } | Expression::LogicalOr { .. }
-                | Expression::LogicalNot { .. } => panic!("expression outside branch fixture"),
-                Expression::Binding { id } => bindings[id].clone(),
-                Expression::CheckedArithmetic { operator, left, right } => {
-                    let left = expression(left, bindings).as_i64().unwrap();
-                    let right = expression(right, bindings).as_i64().unwrap();
-                    json!(match operator {
-                        CheckedArithmetic::Add => left.checked_add(right),
-                        CheckedArithmetic::Subtract => left.checked_sub(right),
-                        CheckedArithmetic::Multiply => left.checked_mul(right),
-                        CheckedArithmetic::Divide => left.checked_div(right),
-                    }.expect("branch fixture must not fail arithmetic"))
-                }
-                Expression::Compare { operator, left, right } => {
-                    let left = expression(left, bindings);
-                    let right = expression(right, bindings);
-                    json!(match operator {
-                        Comparison::Equal => left == right,
-                        Comparison::NotEqual => left != right,
-                        Comparison::Less => left.as_i64().unwrap() < right.as_i64().unwrap(),
-                        Comparison::LessOrEqual => left.as_i64().unwrap() <= right.as_i64().unwrap(),
-                        Comparison::Greater => left.as_i64().unwrap() > right.as_i64().unwrap(),
-                        Comparison::GreaterOrEqual => left.as_i64().unwrap() >= right.as_i64().unwrap(),
-                    })
-                }
-            }
-        }
-
-        fn evaluate(statements: &[Statement], mut bindings: BTreeMap<u32, Value>) -> Option<Value> {
-            for statement in statements {
-                let result = match statement {
-                    Statement::Let { id, initializer, .. } => {
-                        bindings.insert(*id, expression(initializer, &bindings));
-                        None
-                    }
-                    Statement::Return { value } => return Some(expression(value, &bindings)),
-                    Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
-                    Statement::Discard { .. } => panic!("discard outside branch fixture"),
-                    Statement::Match { .. } => panic!("match outside branch fixture"),
-                    Statement::Block { statements } => evaluate(statements, bindings.clone()),
-                    Statement::If { condition, then_branch, else_branch } => {
-                        let guard = expression(condition, &bindings).as_bool().unwrap();
-                        let branch = if guard { then_branch } else { else_branch };
-                        evaluate(branch, bindings.clone())
-                    }
-                };
-                if result.is_some() {
-                    return result;
-                }
-            }
-            None
-        }
-
         let source = "{
             let fallback = seed;
             if outer {
@@ -1775,6 +1804,65 @@ mod canonical_ast_tests {
                 };
                 assert_eq!(canonical, Some(json!(expected)));
                 assert_eq!(previous, json!({"value": expected, "error": null}));
+            }
+        }
+    }
+
+    /// A value-position if joins a temporary that stays visible after the
+    /// statement: the independent evaluator runs the authored form directly
+    /// and agrees with the reference for every combination of the guards.
+    #[test]
+    fn canonical_temporary_join_agrees_with_independent_evaluation() {
+        let body = llmlang_spg::canonical_ast::ScalarBody::normalize(
+            &[
+                ("seed".to_owned(), BodyType::Scalar(ScalarType::I64)),
+                ("outer".to_owned(), BodyType::Scalar(ScalarType::Bool)),
+                ("inner".to_owned(), BodyType::Scalar(ScalarType::Bool)),
+            ],
+            BodyType::Scalar(ScalarType::I64),
+            &[
+                AuthoredStatement::Let {
+                    name: "choice".to_owned(),
+                    ty: BodyType::Scalar(ScalarType::I64),
+                    initializer: AuthoredExpression::ValueIf {
+                        ty: BodyType::Scalar(ScalarType::I64),
+                        condition: Box::new(AuthoredExpression::Name("outer".to_owned())),
+                        then_statements: Vec::new(),
+                        then_value: Box::new(AuthoredExpression::I64(9)),
+                        else_statements: Vec::new(),
+                        else_value: Box::new(AuthoredExpression::I64(-9)),
+                    },
+                },
+                AuthoredStatement::If {
+                    condition: AuthoredExpression::Name("inner".to_owned()),
+                    then_branch: vec![AuthoredStatement::Return(AuthoredExpression::Name("choice".to_owned()))],
+                    else_branch: Vec::new(),
+                },
+                AuthoredStatement::Return(AuthoredExpression::Name("seed".to_owned())),
+            ],
+        )
+        .unwrap();
+        let [Statement::If { then_branch, else_branch, .. }, Statement::Let { initializer, .. }, ..] =
+            body.statements.as_slice()
+        else {
+            panic!("expected a hoisted value-if join: {:?}", body.statements)
+        };
+        let (Statement::TempLet { id: then_temporary, .. }, Statement::TempLet { id: else_temporary, .. }) =
+            (then_branch.last().unwrap(), else_branch.last().unwrap())
+        else {
+            panic!("both branches end with the temporary binding")
+        };
+        assert_eq!(then_temporary, else_temporary);
+        assert!(matches!(initializer, Expression::Binding { id } if id == then_temporary));
+        let evaluate_join = |seed: i64, outer: bool, inner: bool| {
+            let bindings = BTreeMap::from([(0, json!(seed)), (1, json!(outer)), (2, json!(inner))]);
+            evaluate(&body.statements, bindings)
+        };
+        for seed in [i64::MIN, -1, 0, i64::MAX] {
+            for (outer, inner) in [(false, false), (false, true), (true, false), (true, true)] {
+                let expected = if inner { if outer { 9 } else { -9 } } else { seed };
+                assert_eq!(evaluate_join(seed, outer, inner), Some(json!(expected)),
+                    "{seed} {outer} {inner}");
             }
         }
     }
