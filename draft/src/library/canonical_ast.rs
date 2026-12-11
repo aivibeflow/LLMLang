@@ -716,6 +716,14 @@ pub enum Expression {
     /// return/binding context exactly like `ok`.
     #[serde(rename = "err")]
     Err { operand: Box<Expression> },
+    /// Error propagation over a closed sum operand (`?`). A `None` or `Err`
+    /// operand propagates the body's own result value and the success
+    /// payload flows onward, so the operand's sum type must equal the body
+    /// result; that equality is checked against the body result in
+    /// validate_block, not in the bottom-up typing. The discard form
+    /// `expr?;` fails closed.
+    #[serde(rename = "try")]
+    Try { operand: Box<Expression> },
     /// An exact direct call with a floating-point call signature, projected
     /// through an authorized catalog keyed by the exact implementation and
     /// required contract (the float counterpart of the scalar direct-call
@@ -792,6 +800,42 @@ pub enum Statement {
     /// discard stay outside identity.
     #[serde(rename = "discard")]
     Discard { value: Expression },
+    /// A statement match over a closed sum scrutinee (`Option` or `Result`;
+    /// the scrutinee type is checked and matches over integers or booleans
+    /// fail closed). Every arm's pattern constructor must match the
+    /// scrutinee's sum form, and admission requires exhaustive coverage: the
+    /// constructor arms cover the scrutinee variants completely, or a single
+    /// top-level catch-all (wildcard or binding) arm is present. Match
+    /// guards and expression-position matches fail closed until a temporary
+    /// binding scheme exists; arm scopes work like blocks.
+    #[serde(rename = "match")]
+    Match { scrutinee: Expression, arms: Vec<MatchArm> },
+}
+
+/// One arm pattern of a statement match. Constructor payloads are nested
+/// patterns; the payload spelling is mandatory for `some`, `ok` and `err`.
+/// Pattern bindings carry their normalized identifiers; wildcards and the
+/// constructor tags bind nothing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Pattern {
+    /// A plain binding of the matched value: the whole scrutinee at the top
+    /// level or the payload of the enclosing constructor pattern.
+    Binding { id: u32 },
+    Wildcard,
+    Some { payload: Box<Pattern> },
+    None,
+    Ok { payload: Box<Pattern> },
+    Err { payload: Box<Pattern> },
+}
+
+/// One match arm: its pattern and the statement list it runs when the
+/// pattern matches. Arm statements live in their own scope, like blocks.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MatchArm {
+    pub pattern: Pattern,
+    pub statements: Vec<Statement>,
 }
 
 /// The callable boundary must survive projection to scalar proof IR.
@@ -852,6 +896,9 @@ pub enum AuthoredExpression {
     None { payload: BodyType },
     Ok { operand: Box<AuthoredExpression> },
     Err { operand: Box<AuthoredExpression> },
+    /// Error propagation over a closed sum operand (`?`), mirrored from the
+    /// canonical node.
+    Try { operand: Box<AuthoredExpression> },
     FloatDirectCall { reference: DirectCall, signature: FloatCallSignature, arguments: Vec<AuthoredExpression> },
     PrimitiveCall { reference: String, result: BodyType },
     WordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: u32 },
@@ -880,6 +927,32 @@ pub enum AuthoredStatement {
     Return(AuthoredExpression),
     Fail(ScalarError),
     Discard(AuthoredExpression),
+    /// An authored statement match: the arm patterns still carry source
+    /// names; normalization assigns their identifiers in deterministic
+    /// traversal order.
+    Match {
+        scrutinee: AuthoredExpression,
+        arms: Vec<AuthoredMatchArm>,
+    },
+}
+
+/// The authored form of one match arm pattern: constructor nesting with
+/// source-level binding names, mirroring [`Pattern`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AuthoredPattern {
+    Binding(String),
+    Wildcard,
+    Some(Box<AuthoredPattern>),
+    None,
+    Ok(Box<AuthoredPattern>),
+    Err(Box<AuthoredPattern>),
+}
+
+/// The authored form of one match arm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthoredMatchArm {
+    pub pattern: AuthoredPattern,
+    pub statements: Vec<AuthoredStatement>,
 }
 
 fn next_id(next: &mut u32) -> Result<u32> {
@@ -987,6 +1060,9 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         AuthoredExpression::Err { operand } => Expression::Err {
             operand: Box::new(normalize_expr(operand, scopes)?),
         },
+        AuthoredExpression::Try { operand } => Expression::Try {
+            operand: Box::new(normalize_expr(operand, scopes)?),
+        },
         AuthoredExpression::FloatDirectCall { reference, signature, arguments } => Expression::FloatDirectCall {
             reference: reference.clone(),
             signature: signature.clone(),
@@ -1060,10 +1136,62 @@ fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String
             AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes)? },
             AuthoredStatement::Fail(error) => Statement::Fail { error: *error },
             AuthoredStatement::Discard(value) => Statement::Discard { value: normalize_expr(value, scopes)? },
+            AuthoredStatement::Match { scrutinee, arms } => {
+                // The scrutinee normalizes first; pattern bindings then take
+                // their identifiers in arm order, nesting outside-in, and
+                // each arm's statements normalize in their own scope, like a
+                // block. Renaming a pattern binding never changes identity.
+                let scrutinee = normalize_expr(scrutinee, scopes)?;
+                let mut normalized = Vec::with_capacity(arms.len());
+                for arm in arms {
+                    let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
+                    scopes.push(BTreeMap::new());
+                    let scope = scopes.last_mut().unwrap();
+                    for (name, id) in &bindings {
+                        if scope.insert(name.clone(), *id).is_some() {
+                            return Err(invalid("duplicate pattern binding name"));
+                        }
+                    }
+                    let statements = normalize_block(&arm.statements, scopes, next)?;
+                    scopes.pop();
+                    normalized.push(MatchArm { pattern, statements });
+                }
+                Statement::Match { scrutinee, arms: normalized }
+            }
         });
     }
     scopes.pop();
     Ok(statements)
+}
+
+/// Assign identifiers to one arm pattern's bindings in deterministic
+/// traversal order: the constructor tag comes first, then its payload
+/// outside-in. Unnamed constructor tags and wildcards consume no identifier.
+fn normalize_pattern(pattern: &AuthoredPattern, next: &mut u32) -> Result<(Pattern, Vec<(String, u32)>)> {
+    let recurse = |payload: &AuthoredPattern, next: &mut u32| normalize_pattern(payload, next);
+    Ok(match pattern {
+        AuthoredPattern::Wildcard => (Pattern::Wildcard, Vec::new()),
+        AuthoredPattern::None => (Pattern::None, Vec::new()),
+        AuthoredPattern::Some(payload) => {
+            let (payload, bindings) = recurse(payload, next)?;
+            (Pattern::Some { payload: Box::new(payload) }, bindings)
+        }
+        AuthoredPattern::Ok(payload) => {
+            let (payload, bindings) = recurse(payload, next)?;
+            (Pattern::Ok { payload: Box::new(payload) }, bindings)
+        }
+        AuthoredPattern::Err(payload) => {
+            let (payload, bindings) = recurse(payload, next)?;
+            (Pattern::Err { payload: Box::new(payload) }, bindings)
+        }
+        AuthoredPattern::Binding(name) => {
+            if name.is_empty() {
+                return Err(invalid("empty pattern binding name"));
+            }
+            let id = next_id(next)?;
+            (Pattern::Binding { id }, vec![(name.clone(), id)])
+        }
+    })
 }
 
 fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<BodyType> {
@@ -1294,6 +1422,13 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         Expression::Ok { .. } | Expression::Err { .. } => Err(invalid(
             "ok/err constructors are typed by their result context and cannot nest",
         )),
+        Expression::Try { operand } => match expr_type(operand, active)? {
+            // The success payload flows onward; the propagated sum type is
+            // checked against the body result in validate_block.
+            BodyType::Option(payload) => Ok(*payload),
+            BodyType::Result(ok, _) => Ok(*ok),
+            _ => Err(invalid("try requires an option or result operand")),
+        },
         Expression::FloatDirectCall { reference, signature, arguments } => {
             reference.validate()?;
             signature.validate()?;
@@ -1436,27 +1571,35 @@ fn validate_u128_literal(value: &str) -> Result<()> {
     Ok(())
 }
 
-/// Whether any sum constructor node (`some`, `none`, `ok`, `err`) occurs in
-/// the statement tree. Total and overflow-option forms admit none of them.
-fn statements_contain_sum_constructors(statements: &[Statement]) -> bool {
+/// Whether any sum-form node (a `some`/`none`/`ok`/`err` constructor, a
+/// `try` propagation or a `match` statement) occurs in the statement tree.
+/// Total and overflow-option forms admit none of them: sum values carry no
+/// callable-boundary semantics there.
+fn statements_contain_sum_forms(statements: &[Statement]) -> bool {
     statements.iter().any(|statement| match statement {
-        Statement::Let { initializer, .. } => expr_contains_sum_constructor(initializer),
-        Statement::Block { statements } => statements_contain_sum_constructors(statements),
+        Statement::Let { initializer, .. } => expr_contains_sum_form(initializer),
+        Statement::Block { statements } => statements_contain_sum_forms(statements),
         Statement::If { condition, then_branch, else_branch } =>
-            expr_contains_sum_constructor(condition)
-                || statements_contain_sum_constructors(then_branch)
-                || statements_contain_sum_constructors(else_branch),
+            expr_contains_sum_form(condition)
+                || statements_contain_sum_forms(then_branch)
+                || statements_contain_sum_forms(else_branch),
         Statement::Return { value } | Statement::Discard { value } =>
-            expr_contains_sum_constructor(value),
+            expr_contains_sum_form(value),
+        // A match statement is itself a sum form regardless of its arms'
+        // contents.
+        Statement::Match { .. } => true,
         Statement::Fail { .. } => false,
     })
 }
 
-fn expr_contains_sum_constructor(expr: &Expression) -> bool {
+fn expr_contains_sum_form(expr: &Expression) -> bool {
     match expr {
+        // The try node itself is a sum form; its operand is checked by the
+        // body-result context rule, so no deeper walk is needed here.
+        Expression::Try { .. } => true,
         Expression::Some { operand }
         | Expression::Ok { operand }
-        | Expression::Err { operand } => expr_contains_sum_constructor(operand),
+        | Expression::Err { operand } => expr_contains_sum_form(operand),
         Expression::None { .. } => true,
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
@@ -1469,7 +1612,7 @@ fn expr_contains_sum_constructor(expr: &Expression) -> bool {
         | Expression::SomeInteger { operand, .. }
         | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
-        | Expression::DynamicWordShift { operand, .. } => expr_contains_sum_constructor(operand),
+        | Expression::DynamicWordShift { operand, .. } => expr_contains_sum_form(operand),
         Expression::Compare { operator: _, left, right }
         | Expression::CheckedArithmetic { operator: _, left, right }
         | Expression::FloatArithmetic { operator: _, left, right }
@@ -1479,16 +1622,16 @@ fn expr_contains_sum_constructor(expr: &Expression) -> bool {
         | Expression::BitwiseAnd { left, right }
         | Expression::BitwiseOr { left, right }
         | Expression::BitwiseXor { left, right } =>
-            expr_contains_sum_constructor(left) || expr_contains_sum_constructor(right),
+            expr_contains_sum_form(left) || expr_contains_sum_form(right),
         Expression::FloatCast { operand, .. }
-        | Expression::WordCast { operand, .. } => expr_contains_sum_constructor(operand),
+        | Expression::WordCast { operand, .. } => expr_contains_sum_form(operand),
         Expression::F80FromWords { sign_exponent, significand } =>
-            expr_contains_sum_constructor(sign_exponent)
-                || expr_contains_sum_constructor(significand),
+            expr_contains_sum_form(sign_exponent)
+                || expr_contains_sum_form(significand),
         Expression::DirectCall { arguments, .. }
         | Expression::PackageCall { arguments, .. }
         | Expression::FloatDirectCall { arguments, .. } =>
-            arguments.iter().any(expr_contains_sum_constructor),
+            arguments.iter().any(expr_contains_sum_form),
         Expression::OptionNone { .. } => false,
         Expression::Bool { .. }
         | Expression::I64 { .. }
@@ -1501,6 +1644,273 @@ fn expr_contains_sum_constructor(expr: &Expression) -> bool {
     }
 }
 
+/// Whether a `try` node occurs in the expression tree.
+fn expr_contains_try(expr: &Expression) -> bool {
+    match expr {
+        Expression::Try { .. } => true,
+        Expression::Some { operand }
+        | Expression::Ok { operand }
+        | Expression::Err { operand } => expr_contains_try(operand),
+        Expression::None { .. } | Expression::OptionNone { .. } => false,
+        Expression::IntegerConversion { operand, .. }
+        | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. }
+        | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand }
+        | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. }
+        | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. }
+        | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. }
+        | Expression::DynamicWordShift { operand, .. } => expr_contains_try(operand),
+        Expression::Compare { operator: _, left, right }
+        | Expression::CheckedArithmetic { operator: _, left, right }
+        | Expression::FloatArithmetic { operator: _, left, right }
+        | Expression::FloatCompare { operator: _, left, right }
+        | Expression::LogicalAnd { left, right }
+        | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right }
+        | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } =>
+            expr_contains_try(left) || expr_contains_try(right),
+        Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } => expr_contains_try(operand),
+        Expression::F80FromWords { sign_exponent, significand } =>
+            expr_contains_try(sign_exponent) || expr_contains_try(significand),
+        Expression::DirectCall { arguments, .. }
+        | Expression::PackageCall { arguments, .. }
+        | Expression::FloatDirectCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_try),
+        Expression::Bool { .. }
+        | Expression::I64 { .. }
+        | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. }
+        | Expression::Binding { .. }
+        | Expression::LayoutQuery { .. }
+        | Expression::U128 { .. }
+        | Expression::PrimitiveCall { .. } => false,
+    }
+}
+
+/// Check every `try` node in the expression against the body result: the
+/// propagated `None`/`Err` value becomes the body's return value, so the
+/// operand's sum type must equal it exactly. A payload mismatch fails
+/// closed. Nested operands recurse.
+fn check_try_context(
+    expr: &Expression,
+    active: &BTreeMap<u32, BodyType>,
+    result: &BodyType,
+) -> Result<()> {
+    let recurse = |expr: &Expression| check_try_context(expr, active, result);
+    match expr {
+        Expression::Try { operand } => {
+            let operand_type = expr_type(operand, active)?;
+            if &operand_type != result {
+                return Err(invalid(
+                    "try must propagate the body result sum type (payload mismatch)",
+                ));
+            }
+            recurse(operand)
+        }
+        Expression::Some { operand }
+        | Expression::Ok { operand }
+        | Expression::Err { operand }
+        | Expression::IntegerConversion { operand, .. }
+        | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. }
+        | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand }
+        | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. }
+        | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. }
+        | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. }
+        | Expression::DynamicWordShift { operand, .. } => recurse(operand),
+        Expression::Compare { operator: _, left, right }
+        | Expression::CheckedArithmetic { operator: _, left, right }
+        | Expression::FloatArithmetic { operator: _, left, right }
+        | Expression::FloatCompare { operator: _, left, right }
+        | Expression::LogicalAnd { left, right }
+        | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right }
+        | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } => {
+            recurse(left)?;
+            recurse(right)
+        }
+        Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } => recurse(operand),
+        Expression::F80FromWords { sign_exponent, significand } => {
+            recurse(sign_exponent)?;
+            recurse(significand)
+        }
+        Expression::DirectCall { arguments, .. }
+        | Expression::PackageCall { arguments, .. }
+        | Expression::FloatDirectCall { arguments, .. } => {
+            for argument in arguments {
+                recurse(argument)?;
+            }
+            Ok(())
+        }
+        Expression::Bool { .. }
+        | Expression::I64 { .. }
+        | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. }
+        | Expression::Binding { .. }
+        | Expression::LayoutQuery { .. }
+        | Expression::U128 { .. }
+        | Expression::PrimitiveCall { .. }
+        | Expression::None { .. }
+        | Expression::OptionNone { .. } => Ok(()),
+    }
+}
+
+/// Check one arm pattern against its expected value type. Constructor
+/// patterns must match the sum form of the expected type; nested payloads
+/// recurse. Pattern binding identifiers must match the deterministic
+/// normalization order and bind their expected type; the inserted binding
+/// identifiers are returned for scoped removal.
+fn check_pattern(
+    pattern: &Pattern,
+    expected: &BodyType,
+    active: &mut BTreeMap<u32, BodyType>,
+    next: &mut u32,
+) -> Result<Vec<u32>> {
+    match pattern {
+        Pattern::Wildcard => Ok(Vec::new()),
+        Pattern::Binding { id } => {
+            if *id != next_id(next)? {
+                return Err(invalid("noncanonical pattern binding identifier"));
+            }
+            active.insert(*id, expected.clone());
+            Ok(vec![*id])
+        }
+        Pattern::None => {
+            if !matches!(expected, BodyType::Option(_)) {
+                return Err(invalid("a none pattern requires an option scrutinee"));
+            }
+            Ok(Vec::new())
+        }
+        Pattern::Some { payload } => {
+            let BodyType::Option(payload_type) = expected else {
+                return Err(invalid("a some pattern requires an option scrutinee"));
+            };
+            check_sum_payload(payload_type)?;
+            check_pattern(payload, payload_type, active, next)
+        }
+        Pattern::Ok { payload } => {
+            let BodyType::Result(ok_payload, _) = expected else {
+                return Err(invalid("an ok pattern requires a result scrutinee"));
+            };
+            check_sum_payload(ok_payload)?;
+            check_pattern(payload, ok_payload, active, next)
+        }
+        Pattern::Err { payload } => {
+            let BodyType::Result(_, err_payload) = expected else {
+                return Err(invalid("an err pattern requires a result scrutinee"));
+            };
+            check_sum_payload(err_payload)?;
+            check_pattern(payload, err_payload, active, next)
+        }
+    }
+}
+
+/// The top-level arm kind: a constructor tag or a catch-all pattern.
+fn pattern_arm_kind(pattern: &Pattern) -> Option<&'static str> {
+    match pattern {
+        Pattern::Some { .. } => Some("some"),
+        Pattern::None => Some("none"),
+        Pattern::Ok { .. } => Some("ok"),
+        Pattern::Err { .. } => Some("err"),
+        Pattern::Wildcard | Pattern::Binding { .. } => None,
+    }
+}
+
+/// Whether the candidate patterns cover the expected closed-sum type
+/// completely. A wildcard or binding pattern covers any type; constructor
+/// patterns refine one variant and recurse into their payloads. Coverage is
+/// the admission-level exhaustiveness obligation for matches without a
+/// catch-all arm.
+fn patterns_cover(candidates: &[&Pattern], expected: &BodyType) -> bool {
+    if candidates.iter().any(|pattern| {
+        matches!(pattern, Pattern::Wildcard | Pattern::Binding { .. })
+    }) {
+        return true;
+    }
+    match expected {
+        BodyType::Option(payload) => {
+            let some: Vec<&Pattern> = candidates.iter().filter_map(|pattern| {
+                match pattern {
+                    Pattern::Some { payload } => Some(payload.as_ref()),
+                    _ => None,
+                }
+            }).collect();
+            candidates.iter().any(|pattern| matches!(pattern, Pattern::None))
+                && patterns_cover(&some, payload)
+        }
+        BodyType::Result(ok, err) => {
+            let oks: Vec<&Pattern> = candidates.iter().filter_map(|pattern| {
+                match pattern {
+                    Pattern::Ok { payload } => Some(payload.as_ref()),
+                    _ => None,
+                }
+            }).collect();
+            let errs: Vec<&Pattern> = candidates.iter().filter_map(|pattern| {
+                match pattern {
+                    Pattern::Err { payload } => Some(payload.as_ref()),
+                    _ => None,
+                }
+            }).collect();
+            patterns_cover(&oks, ok) && patterns_cover(&errs, err)
+        }
+        // A non-sum value is covered only by a catch-all pattern.
+        _ => false,
+    }
+}
+
+/// The admission-level exhaustiveness rule: at most one top-level catch-all
+/// (wildcard or binding) arm, and without one the constructor arms must
+/// cover the scrutinee variants completely. A single catch-all arm alone is
+/// exhaustive; constructor arms plus one catch-all stay admitted because the
+/// catch-all guarantees totality.
+fn check_match_exhaustiveness(arms: &[MatchArm], scrutinee: &BodyType) -> Result<()> {
+    let catch_alls = arms.iter().filter(|arm| {
+        matches!(arm.pattern, Pattern::Wildcard | Pattern::Binding { .. })
+    }).count();
+    if catch_alls > 1 {
+        return Err(invalid("match admits at most one top-level catch-all pattern"));
+    }
+    if catch_alls == 1 {
+        return Ok(());
+    }
+    let constructors: Vec<&Pattern> = arms.iter().map(|arm| &arm.pattern).collect();
+    for arm in arms {
+        let Some(kind) = pattern_arm_kind(&arm.pattern) else {
+            return Err(invalid(
+                "non-exhaustive match arms: a catch-all or complete constructor coverage is required",
+            ));
+        };
+        let expected_form = match (kind, scrutinee) {
+            ("some", BodyType::Option(_)) | ("none", BodyType::Option(_)) => true,
+            ("ok", BodyType::Result(_, _)) | ("err", BodyType::Result(_, _)) => true,
+            _ => false,
+        };
+        if !expected_form {
+            return Err(invalid(
+                "match pattern constructor does not match the scrutinee sum form",
+            ));
+        }
+    }
+    if !patterns_cover(&constructors, scrutinee) {
+        return Err(invalid(
+            "non-exhaustive match arms: the constructor patterns do not cover the scrutinee variants",
+        ));
+    }
+    Ok(())
+}
+
 fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, next: &mut u32, result: &BodyType) -> Result<bool> {
     let mut local = Vec::new();
     let mut returned = false;
@@ -1511,6 +1921,7 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                 if expr_type_checked(initializer, active, ty)? != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
+                check_try_context(initializer, active, result)?;
                 active.insert(*id, ty.clone());
                 local.push(*id);
             }
@@ -1519,19 +1930,46 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                 if expr_type(condition, active)? != BodyType::boolean() {
                     return Err(invalid("if condition must be boolean"));
                 }
+                check_try_context(condition, active, result)?;
                 let then_returns = validate_block(then_branch, active, next, result)?;
                 let else_returns = validate_block(else_branch, active, next, result)?;
                 returned = then_returns && else_returns;
             }
             Statement::Fail { .. } => returned = true,
             Statement::Discard { value } => {
+                // The discard form of error propagation (`expr?;`) drops the
+                // propagated exit and fails closed.
+                if expr_contains_try(value) {
+                    return Err(invalid("the discard form of try is not admitted"));
+                }
                 expr_type(value, active)?;
             }
             Statement::Return { value } => {
                 if expr_type_checked(value, active, result)? != *result {
                     return Err(invalid("return type mismatch"));
                 }
+                check_try_context(value, active, result)?;
                 returned = true;
+            }
+            Statement::Match { scrutinee, arms } => {
+                let scrutinee_type = expr_type(scrutinee, active)?;
+                check_try_context(scrutinee, active, result)?;
+                if !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
+                    return Err(invalid(
+                        "match requires an option or result scrutinee; matches over other types fail closed",
+                    ));
+                }
+                check_match_exhaustiveness(arms, &scrutinee_type)?;
+                let mut arm_exits = Vec::with_capacity(arms.len());
+                for arm in arms {
+                    let bindings = check_pattern(&arm.pattern, &scrutinee_type, active, next)?;
+                    let arm_returns = validate_block(&arm.statements, active, next, result)?;
+                    for id in bindings { active.remove(&id); }
+                    arm_exits.push(arm_returns);
+                }
+                // The match exits unconditionally only when every arm exits;
+                // an arm that falls through lets the following statements run.
+                returned = arm_exits.iter().all(|exits| *exits);
             }
         }
     }
@@ -1564,12 +2002,12 @@ impl ScalarBody {
     pub fn validate(&self) -> Result<()> {
         // Sum values carry no callable-boundary semantics: total and
         // overflow-option forms keep their existing proof/result shapes and
-        // fail closed on every sum constructor node.
+        // fail closed on every sum-form node (constructors, match, try).
         if self.callable_form != ScalarCallableForm::Ordinary
-            && statements_contain_sum_constructors(&self.statements)
+            && statements_contain_sum_forms(&self.statements)
         {
             return Err(invalid(
-                "sum constructors are admitted only in ordinary bodies",
+                "sum forms (constructors, match, try) are admitted only in ordinary bodies",
             ));
         }
         if self.callable_form == ScalarCallableForm::OverflowOption {
@@ -2120,11 +2558,13 @@ pub fn project_scalar_ir_with_references(
 /// annotation or result), typed non-U128 integer literals with word `+` and
 /// `==`, literal and dynamic word shifts, bitwise and/or/xor over matching
 /// words, the observable `discard` statement, exact direct calls resolved
-/// through a float call catalog, the registered primitive call node, and
-/// the four `libm::` F80 conversion spellings that project onto the
-/// conversion nodes.
+/// through a float call catalog, the registered primitive call node, error
+/// propagation (`try`) over a closed sum operand, and the four `libm::` F80
+/// conversion spellings that project onto the conversion nodes.
 /// Guards and tail if-expressions desugar into statement form with a return
-/// on every exit; no expression-if node exists.
+/// on every exit; no expression-if node exists. A tail match desugars into a
+/// statement match with a return on every arm over a closed sum scrutinee;
+/// matches in initializer or operand positions fail closed.
 /// Observe sites are diagnostic coordinates excluded from identity, exactly
 /// like conversion coordinates. Other named calls, word `-`/`*`/`/` and
 /// ordered word comparisons, nested expression-ifs and unsuffixed integer
@@ -2598,10 +3038,20 @@ fn float_expr(
             ))
         }
         Some([tag, operand]) if tag == "some" => {
-            // The general some constructor: the payload is the operand's own
-            // body type; integer payloads keep the dedicated some_integer
-            // form and fail closed here.
+            // The general some constructor spelling. Like the `None`
+            // precedent, the constructor family disambiguates by the
+            // operand's own type: a fixed-width integer payload keeps the
+            // dedicated some_integer node, other payloads construct the
+            // general some node.
             let (operand, payload) = resolve_float(float_expr(operand, types, None, calls)?, None, "some")?;
+            if let BodyType::Scalar(scalar) = &payload {
+                if scalar.integer_bounds().is_some() {
+                    return Ok(FloatDraft::Typed(
+                        AuthoredExpression::SomeInteger { payload: *scalar, operand: Box::new(operand) },
+                        BodyType::Option(Box::new(BodyType::Scalar(*scalar))),
+                    ));
+                }
+            }
             check_option_payload(&payload)?;
             Ok(FloatDraft::Typed(
                 AuthoredExpression::Some { operand: Box::new(operand) },
@@ -2645,6 +3095,23 @@ fn float_expr(
             Ok(FloatDraft::Typed(
                 AuthoredExpression::Err { operand: Box::new(operand) },
                 expected,
+            ))
+        }
+        Some([tag, operand]) if tag == "try" => {
+            // Error propagation (`?`): the operand is a closed sum and the
+            // success payload flows onward. The equality between the
+            // operand's sum type and the body result is checked against the
+            // body result in validate_block, not here.
+            let (operand, operand_type) =
+                resolve_float(float_expr(operand, types, None, calls)?, None, "try")?;
+            let payload = match operand_type {
+                BodyType::Option(payload) => *payload,
+                BodyType::Result(ok, _) => *ok,
+                _ => return Err(invalid("try requires an option or result operand")),
+            };
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::Try { operand: Box::new(operand) },
+                payload,
             ))
         }
         Some([tag, operator, left, right]) if tag == "binary" => {
@@ -3075,7 +3542,96 @@ fn float_tail(
             block.extend(float_tail(block_tail, &block_types, result, calls)?);
             Ok(vec![AuthoredStatement::Block(block)])
         }
+        // A tail match desugars into a statement match with a return on
+        // every arm, mirroring the tail-if precedent. The scrutinee must be
+        // a closed sum; constructor tags must match its form and the payload
+        // types of pattern bindings come from the scrutinee's own sum type.
+        // Matches in initializer or operand positions have no temporary
+        // binding scheme and never reach the tail, so they fail closed.
+        Some([tag, scrutinee, arms]) if tag == "match" => {
+            let (scrutinee_expr, scrutinee_type) =
+                resolve_float(float_expr(scrutinee, types, None, calls)?, None, "match")?;
+            let arm_items = arms.as_array().ok_or_else(|| invalid("invalid match arms"))?;
+            let mut desugared = Vec::with_capacity(arm_items.len());
+            for arm in arm_items {
+                let Some([pattern, arm_body]) = arm.as_array().map(Vec::as_slice) else {
+                    return Err(invalid("invalid match arm"));
+                };
+                let (authored_pattern, bindings) = float_pattern(pattern, &scrutinee_type)?;
+                let Some([arm_statements, arm_tail]) = arm_body.as_array().map(Vec::as_slice) else {
+                    return Err(invalid("a tail match arm must produce a value"));
+                };
+                let mut arm_types = types.clone();
+                for (name, ty) in bindings {
+                    if arm_types.insert(name, ty).is_some() {
+                        return Err(invalid("duplicate match pattern binding name"));
+                    }
+                }
+                let mut statements = float_statements(
+                    arm_statements.as_array()
+                        .ok_or_else(|| invalid("invalid match arm statements"))?,
+                    &mut arm_types,
+                    result.clone(),
+                    calls,
+                )?;
+                statements.extend(float_tail(arm_tail, &arm_types, result.clone(), calls)?);
+                desugared.push(AuthoredMatchArm { pattern: authored_pattern, statements });
+            }
+            Ok(vec![AuthoredStatement::Match { scrutinee: scrutinee_expr, arms: desugared }])
+        }
         _ => Ok(vec![AuthoredStatement::Return(float_return(value, types, result, calls)?)]),
+    }
+}
+
+/// Lower one match arm pattern against its expected value type. Constructor
+/// tags must match the expected sum form; binding names carry their payload
+/// types so the arm statements resolve them lexically. Wildcards and the
+/// constructor tags bind nothing.
+fn float_pattern(
+    pattern: &Value,
+    expected: &BodyType,
+) -> Result<(AuthoredPattern, Vec<(String, BodyType)>)> {
+    let items = pattern.as_array().map(Vec::as_slice)
+        .ok_or_else(|| invalid("invalid match pattern"))?;
+    match items {
+        [tag] if tag == "wildcard" => Ok((AuthoredPattern::Wildcard, Vec::new())),
+        [tag, name] if tag == "bind" => {
+            let name = name.as_str()
+                .ok_or_else(|| invalid("invalid pattern binding name"))?
+                .to_owned();
+            Ok((AuthoredPattern::Binding(name.clone()), vec![(name, expected.clone())]))
+        }
+        [tag] if tag == "none" => {
+            if !matches!(expected, BodyType::Option(_)) {
+                return Err(invalid("a none pattern requires an option scrutinee"));
+            }
+            Ok((AuthoredPattern::None, Vec::new()))
+        }
+        [tag, payload] if tag == "some" => {
+            let BodyType::Option(payload_type) = expected else {
+                return Err(invalid("a some pattern requires an option scrutinee"));
+            };
+            check_sum_payload(payload_type)?;
+            let (payload, bindings) = float_pattern(payload, payload_type)?;
+            Ok((AuthoredPattern::Some(Box::new(payload)), bindings))
+        }
+        [tag, payload] if tag == "ok" => {
+            let BodyType::Result(ok_payload, _) = expected else {
+                return Err(invalid("an ok pattern requires a result scrutinee"));
+            };
+            check_sum_payload(ok_payload)?;
+            let (payload, bindings) = float_pattern(payload, ok_payload)?;
+            Ok((AuthoredPattern::Ok(Box::new(payload)), bindings))
+        }
+        [tag, payload] if tag == "err" => {
+            let BodyType::Result(_, err_payload) = expected else {
+                return Err(invalid("an err pattern requires a result scrutinee"));
+            };
+            check_sum_payload(err_payload)?;
+            let (payload, bindings) = float_pattern(payload, err_payload)?;
+            Ok((AuthoredPattern::Err(Box::new(payload)), bindings))
+        }
+        _ => Err(invalid("unsupported match pattern")),
     }
 }
 
@@ -5734,5 +6290,547 @@ mod sum_type_tests {
         ).unwrap();
         assert_eq!(historical.body_hash().unwrap(),
             "9fce53d9c0215dd17b39b0acd2e6c60623030e9c51ac7d0b3476b6da1d9d4a1e");
+    }
+}
+
+#[cfg(test)]
+mod match_try_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn ir(statements: Value, tail: Value) -> Value {
+        json!([statements, tail])
+    }
+
+    fn option(payload: BodyType) -> BodyType {
+        BodyType::Option(Box::new(payload))
+    }
+
+    fn result(ok: BodyType, err: BodyType) -> BodyType {
+        BodyType::Result(Box::new(ok), Box::new(err))
+    }
+
+    fn arm(pattern: AuthoredPattern, statements: Vec<AuthoredStatement>) -> AuthoredMatchArm {
+        AuthoredMatchArm { pattern, statements }
+    }
+
+    fn ret(expr: AuthoredExpression) -> AuthoredStatement {
+        AuthoredStatement::Return(expr)
+    }
+
+    fn name(binding: &str) -> AuthoredExpression {
+        AuthoredExpression::Name(binding.into())
+    }
+
+    /// Normalize one authored match body in one call.
+    fn match_body(
+        scrutinee: (&str, BodyType),
+        result: BodyType,
+        arms: Vec<AuthoredMatchArm>,
+    ) -> Result<ScalarBody> {
+        ScalarBody::normalize(&[(scrutinee.0.into(), scrutinee.1)], result, &[
+            AuthoredStatement::Match { scrutinee: name(scrutinee.0), arms },
+        ])
+    }
+
+    fn some_pattern(payload: AuthoredPattern) -> AuthoredPattern {
+        AuthoredPattern::Some(Box::new(payload))
+    }
+
+    fn ok_pattern(payload: AuthoredPattern) -> AuthoredPattern {
+        AuthoredPattern::Ok(Box::new(payload))
+    }
+
+    fn err_pattern(payload: AuthoredPattern) -> AuthoredPattern {
+        AuthoredPattern::Err(Box::new(payload))
+    }
+
+    fn binding(name: &str) -> AuthoredPattern {
+        AuthoredPattern::Binding(name.into())
+    }
+
+    fn int_literal(value: i64) -> AuthoredExpression {
+        AuthoredExpression::I64(value)
+    }
+
+    /// Exhaustive constructor coverage, one catch-all arm, and unit arms are
+    /// admitted; incomplete constructor sets, uncovered payload refinements
+    /// and duplicate catch-alls fail closed.
+    #[test]
+    fn match_admission_requires_closed_sums_and_exhaustive_coverage() {
+        let boolean = BodyType::boolean();
+        let option_bool = option(boolean.clone());
+        let return_true = ret(AuthoredExpression::Bool(true));
+        // {Some(x), None} and its reversed order are exhaustive.
+        let covered = match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(some_pattern(binding("x")), vec![return_true.clone()]),
+            arm(AuthoredPattern::None, vec![return_true.clone()]),
+        ]).unwrap();
+        let reversed = match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(AuthoredPattern::None, vec![return_true.clone()]),
+            arm(some_pattern(binding("x")), vec![return_true.clone()]),
+        ]).unwrap();
+        assert_ne!(covered.body_hash().unwrap(), reversed.body_hash().unwrap());
+        // One catch-all arm alone is exhaustive; a whole-value binding too.
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(AuthoredPattern::Wildcard, vec![return_true.clone()]),
+        ]).is_ok());
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(binding("whole"), vec![return_true.clone()]),
+        ]).is_ok());
+        // Constructor arms plus one catch-all stay admitted: the catch-all
+        // guarantees totality.
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(some_pattern(binding("x")), vec![return_true.clone()]),
+            arm(AuthoredPattern::Wildcard, vec![return_true.clone()]),
+        ]).is_ok());
+        // A unit arm falls through and the following statements run.
+        let fall_through = ScalarBody::normalize(&[], boolean.clone(), &[
+            AuthoredStatement::Match {
+                scrutinee: AuthoredExpression::None { payload: boolean.clone() },
+                arms: vec![
+                    arm(some_pattern(binding("x")), Vec::new()),
+                    arm(AuthoredPattern::None, vec![ret(AuthoredExpression::Bool(true))]),
+                ],
+            },
+            ret(AuthoredExpression::Bool(false)),
+        ]).unwrap();
+        assert!(matches!(fall_through.statements.as_slice(),
+            [Statement::Match { .. }, Statement::Return { .. }]));
+        // An incomplete constructor set fails closed.
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(some_pattern(binding("x")), vec![return_true.clone()]),
+        ]).is_err());
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(AuthoredPattern::None, vec![return_true.clone()]),
+        ]).is_err());
+        // An uncovered payload refinement: Err(Some(x)) plus Ok(w) leaves
+        // Err(None) unreachable through the constructor arms.
+        let nested_type = result(boolean.clone(), option(BodyType::Scalar(ScalarType::U64)));
+        assert!(match_body(("r", nested_type.clone()), BodyType::Scalar(ScalarType::I64), vec![
+            arm(err_pattern(some_pattern(binding("x"))), vec![ret(int_literal(1))]),
+            arm(ok_pattern(binding("w")), vec![ret(int_literal(2))]),
+        ]).is_err());
+        // The refinement plus Err(_) covers the err variant completely.
+        assert!(match_body(("r", nested_type.clone()), BodyType::Scalar(ScalarType::I64), vec![
+            arm(err_pattern(some_pattern(binding("x"))), vec![ret(int_literal(1))]),
+            arm(err_pattern(AuthoredPattern::Wildcard), vec![ret(int_literal(0))]),
+            arm(ok_pattern(binding("w")), vec![ret(int_literal(2))]),
+        ]).is_ok());
+        // Two catch-alls fail closed.
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(AuthoredPattern::Wildcard, vec![return_true.clone()]),
+            arm(binding("w"), vec![return_true.clone()]),
+        ]).is_err());
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(some_pattern(binding("x")), vec![return_true.clone()]),
+            arm(AuthoredPattern::Wildcard, vec![return_true.clone()]),
+            arm(AuthoredPattern::Wildcard, vec![return_true.clone()]),
+        ]).is_err());
+        // Empty arms admit no coverage.
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), Vec::new()).is_err());
+        // A match over a non-sum scrutinee fails closed.
+        for scrutinee in [
+            BodyType::Scalar(ScalarType::I64),
+            BodyType::boolean(),
+            BodyType::Float(FloatType::F64),
+            BodyType::U128,
+        ] {
+            assert!(match_body(("n", scrutinee), BodyType::Scalar(ScalarType::I64), vec![
+                arm(AuthoredPattern::Wildcard, vec![ret(int_literal(1))]),
+            ]).is_err(), "match over a non-sum scrutinee must fail closed");
+        }
+        // A pattern constructor must match the scrutinee sum form.
+        assert!(match_body(("o", option_bool.clone()), boolean.clone(), vec![
+            arm(ok_pattern(binding("w")), vec![return_true.clone()]),
+            arm(AuthoredPattern::None, vec![return_true.clone()]),
+        ]).is_err());
+        assert!(match_body(("r", result(boolean.clone(), boolean.clone())), boolean.clone(), vec![
+            arm(some_pattern(binding("x")), vec![return_true.clone()]),
+            arm(AuthoredPattern::Wildcard, vec![return_true.clone()]),
+        ]).is_err());
+        // The word-only U128 is never a sum payload, on the wire or in a
+        // pattern binding.
+        assert!(match_body(("o", option(BodyType::U128)), boolean.clone(), vec![
+            arm(some_pattern(binding("w")), vec![return_true.clone()]),
+            arm(AuthoredPattern::None, vec![return_true.clone()]),
+        ]).is_err());
+        // A statement after an all-arms-exit match fails closed.
+        assert!(ScalarBody::normalize(&[], boolean.clone(), &[
+            AuthoredStatement::Match {
+                scrutinee: AuthoredExpression::None { payload: boolean.clone() },
+                arms: vec![
+                    arm(some_pattern(binding("x")), vec![ret(AuthoredExpression::Bool(true))]),
+                    arm(AuthoredPattern::None, vec![ret(AuthoredExpression::None {
+                        payload: boolean.clone(),
+                    })]),
+                ],
+            },
+            ret(AuthoredExpression::Bool(false)),
+        ]).is_err());
+    }
+
+    /// Pattern binding identifiers are assigned in deterministic traversal
+    /// order (scrutinee, then arms in order, nesting outside-in); unnamed
+    /// constructor tags and wildcards consume none. Renaming a pattern
+    /// binding or an outer local preserves the BodyHash; shadowing keeps the
+    /// bindings distinct.
+    #[test]
+    fn match_pattern_bindings_normalize_deterministically() {
+        // Nested Err(Some(os_status)): os_status takes the next identifier
+        // after the parameters; the Err and Some tags consume none. The same
+        // binding name in two arms normalizes to distinct identifiers.
+        let nested_type = result(BodyType::boolean(), option(BodyType::Scalar(ScalarType::U64)));
+        let body = match_body(("r", nested_type.clone()), BodyType::Scalar(ScalarType::I64), vec![
+            arm(err_pattern(some_pattern(binding("v"))), vec![ret(int_literal(1))]),
+            arm(err_pattern(AuthoredPattern::Wildcard), vec![ret(int_literal(0))]),
+            arm(ok_pattern(binding("v")), vec![ret(int_literal(2))]),
+        ]).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: body.clone() }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["arms"][0]["pattern"],
+            json!({"kind": "err", "payload": {"kind": "some",
+                "payload": {"id": 1, "kind": "binding"}}}));
+        assert_eq!(ast["body"]["statements"][0]["arms"][1]["pattern"],
+            json!({"kind": "err", "payload": {"kind": "wildcard"}}));
+        assert_eq!(ast["body"]["statements"][0]["arms"][2]["pattern"],
+            json!({"kind": "ok", "payload": {"id": 2, "kind": "binding"}}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        // Renaming every pattern binding preserves the hash.
+        let renamed = match_body(("r", nested_type.clone()), BodyType::Scalar(ScalarType::I64), vec![
+            arm(err_pattern(some_pattern(binding("status"))), vec![ret(int_literal(1))]),
+            arm(err_pattern(AuthoredPattern::Wildcard), vec![ret(int_literal(0))]),
+            arm(ok_pattern(binding("value")), vec![ret(int_literal(2))]),
+        ]).unwrap();
+        assert_eq!(body.body_hash().unwrap(), renamed.body_hash().unwrap());
+        // Renaming the parameter too: parameter names never enter identity.
+        let renamed_parameter = match_body(("res", nested_type.clone()), BodyType::Scalar(ScalarType::I64), vec![
+            arm(err_pattern(some_pattern(binding("v"))), vec![ret(int_literal(1))]),
+            arm(err_pattern(AuthoredPattern::Wildcard), vec![ret(int_literal(0))]),
+            arm(ok_pattern(binding("v")), vec![ret(int_literal(2))]),
+        ]).unwrap();
+        assert_eq!(body.body_hash().unwrap(), renamed_parameter.body_hash().unwrap());
+        // A pattern binding shadows an outer local; the two bindings stay
+        // distinct and every consistent rename keeps the hash.
+        let shadowed = |outer: &str, payload: &str, arm_returns_payload: bool| ScalarBody::normalize(
+            &[("o".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            BodyType::Scalar(ScalarType::U64),
+            &[
+                AuthoredStatement::Let {
+                    name: outer.into(),
+                    ty: BodyType::Scalar(ScalarType::U64),
+                    initializer: AuthoredExpression::Integer {
+                        ty: ScalarType::U64,
+                        value: "7".into(),
+                    },
+                },
+                AuthoredStatement::Match {
+                    scrutinee: name("o"),
+                    arms: vec![
+                        arm(some_pattern(binding(payload)), vec![ret(name(if arm_returns_payload {
+                            payload
+                        } else {
+                            outer
+                        }))]),
+                        arm(AuthoredPattern::None, vec![ret(name(outer))]),
+                    ],
+                },
+            ],
+        ).unwrap();
+        let original = shadowed("outer", "v", true);
+        // Renames of the outer local, the pattern binding, or both preserve
+        // the identity.
+        assert_eq!(original.body_hash().unwrap(), shadowed("a", "v", true).body_hash().unwrap());
+        assert_eq!(original.body_hash().unwrap(), shadowed("outer", "w", true).body_hash().unwrap());
+        assert_eq!(original.body_hash().unwrap(), shadowed("a", "b", true).body_hash().unwrap());
+        // Returning the shadowed outer binding through its own name in the
+        // first arm resolves to the other identifier and changes identity:
+        // the bindings are never collapsed.
+        assert_ne!(original.body_hash().unwrap(),
+            shadowed("outer", "v", false).body_hash().unwrap());
+        // A malformed pattern binding name fails closed.
+        assert!(ScalarBody::normalize(&[], BodyType::boolean(), &[
+            AuthoredStatement::Match {
+                scrutinee: AuthoredExpression::None { payload: BodyType::boolean() },
+                arms: vec![arm(binding(""), vec![ret(AuthoredExpression::Bool(true))])],
+            },
+        ]).is_err());
+    }
+
+    /// Try propagation admits option and result operands, checks the
+    /// propagated sum type against the body result, and fails closed on
+    /// payload mismatches, non-sum operands, the discard form and the total
+    /// or overflow-option boundaries.
+    #[test]
+    fn try_propagates_sum_payloads_and_fails_closed() {
+        // Option propagation: let v = x?; return Some(v) over U64 keeps the
+        // dedicated some_integer node.
+        let option_body = ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            option(BodyType::Scalar(ScalarType::U64)),
+            &[
+                AuthoredStatement::Let {
+                    name: "v".into(),
+                    ty: BodyType::Scalar(ScalarType::U64),
+                    initializer: AuthoredExpression::Try { operand: Box::new(name("x")) },
+                },
+                ret(AuthoredExpression::SomeInteger {
+                    payload: ScalarType::U64,
+                    operand: Box::new(name("v")),
+                }),
+            ],
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: option_body }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["initializer"],
+            json!({"kind": "try", "operand": {"id": 0, "kind": "binding"}}));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        // Result propagation through the general constructors.
+        let result_body = ScalarBody::normalize(
+            &[("r".into(), result(BodyType::boolean(), BodyType::boolean()))],
+            result(BodyType::boolean(), BodyType::boolean()),
+            &[
+                AuthoredStatement::Let {
+                    name: "v".into(),
+                    ty: BodyType::boolean(),
+                    initializer: AuthoredExpression::Try { operand: Box::new(name("r")) },
+                },
+                ret(AuthoredExpression::Err {
+                    operand: Box::new(AuthoredExpression::LogicalNot {
+                        operand: Box::new(name("v")),
+                    }),
+                }),
+            ],
+        ).unwrap();
+        let result_hash = result_body.body_hash().unwrap();
+        // A try inside an operand position is admitted when the propagated
+        // sum type still matches the body result.
+        let operand_body = ScalarBody::normalize(
+            &[
+                ("x".into(), option(BodyType::boolean())),
+                ("y".into(), BodyType::boolean()),
+            ],
+            option(BodyType::boolean()),
+            &[
+                AuthoredStatement::Let {
+                    name: "w".into(),
+                    ty: BodyType::boolean(),
+                    initializer: AuthoredExpression::Compare {
+                        operator: Comparison::Equal,
+                        left: Box::new(AuthoredExpression::Try { operand: Box::new(name("x")) }),
+                        right: Box::new(name("y")),
+                    },
+                },
+                ret(AuthoredExpression::Some { operand: Box::new(name("w")) }),
+            ],
+        ).unwrap();
+        assert_ne!(operand_body.body_hash().unwrap(), result_hash);
+        // A payload mismatch between the operand and the body result fails.
+        assert!(ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::I64)))],
+            option(BodyType::Scalar(ScalarType::U64)),
+            &[
+                AuthoredStatement::Let {
+                    name: "v".into(),
+                    ty: BodyType::Scalar(ScalarType::I64),
+                    initializer: AuthoredExpression::Try { operand: Box::new(name("x")) },
+                },
+                ret(AuthoredExpression::SomeInteger {
+                    payload: ScalarType::I64,
+                    operand: Box::new(name("v")),
+                }),
+            ],
+        ).is_err());
+        // A non-sum operand fails closed.
+        assert!(ScalarBody::normalize(
+            &[("n".into(), BodyType::Scalar(ScalarType::U64))],
+            BodyType::Scalar(ScalarType::U64),
+            &[ret(AuthoredExpression::Try { operand: Box::new(name("n")) })],
+        ).is_err());
+        // The discard form of try fails closed, including nested inside a
+        // discarded expression.
+        assert!(ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            BodyType::Scalar(ScalarType::U64),
+            &[
+                AuthoredStatement::Discard(AuthoredExpression::Try {
+                    operand: Box::new(name("x")),
+                }),
+                ret(int_literal(1)),
+            ],
+        ).is_err());
+        assert!(ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            BodyType::Scalar(ScalarType::U64),
+            &[
+                AuthoredStatement::Discard(AuthoredExpression::LogicalNot {
+                    operand: Box::new(AuthoredExpression::Try { operand: Box::new(name("x")) }),
+                }),
+                ret(int_literal(1)),
+            ],
+        ).is_err());
+        // A body without an explicit exit after propagation still fails the
+        // all-path exit rule: `?` only exits on the failure path.
+        assert!(ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            option(BodyType::Scalar(ScalarType::U64)),
+            &[AuthoredStatement::Let {
+                name: "v".into(),
+                ty: BodyType::Scalar(ScalarType::U64),
+                initializer: AuthoredExpression::Try { operand: Box::new(name("x")) },
+            }],
+        ).is_err());
+        // Total and overflow-option forms fail closed on try and match.
+        let propagating = ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            option(BodyType::Scalar(ScalarType::U64)),
+            &[
+                AuthoredStatement::Let {
+                    name: "v".into(),
+                    ty: BodyType::Scalar(ScalarType::U64),
+                    initializer: AuthoredExpression::Try { operand: Box::new(name("x")) },
+                },
+                ret(AuthoredExpression::SomeInteger {
+                    payload: ScalarType::U64,
+                    operand: Box::new(name("v")),
+                }),
+            ],
+        ).unwrap();
+        assert!(propagating.clone().with_callable_form(ScalarCallableForm::Total).is_err());
+        assert!(propagating.with_callable_form(ScalarCallableForm::OverflowOption).is_err());
+        let matched = match_body(
+            ("o", option(BodyType::boolean())),
+            BodyType::Scalar(ScalarType::I64),
+            vec![
+                arm(some_pattern(binding("x")), vec![ret(int_literal(1))]),
+                arm(AuthoredPattern::None, vec![ret(int_literal(0))]),
+            ],
+        ).unwrap();
+        assert!(matched.clone().with_callable_form(ScalarCallableForm::Total).is_err());
+        assert!(matched.with_callable_form(ScalarCallableForm::OverflowOption).is_err());
+    }
+
+    /// Byte-exact BodyHash vectors for the match statement and try
+    /// propagation, cross-checked with an independent Python SHA-256 script
+    /// over the canonical JSON structure.
+    #[test]
+    fn match_try_hash_vectors_match_independent_sha256() {
+        // The canonical bytes were reconstructed and hashed independently of
+        // Rust with the following Python script (canonical JSON with sorted
+        // keys over the exact serde structure, domain-separated BodyHash):
+        //
+        //   import hashlib, json
+        //   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+        //   def bh(e): return hashlib.sha256(
+        //       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+        //   bind = lambda i: {"id": i, "kind": "binding"}
+        //   ret = lambda v: {"kind": "return", "value": v}
+        //   lit = lambda d: {"kind": "integer", "ty": "u64", "value": d}
+        //   e = {"body": {"parameters": ["Result<Bool, Option<U64>>"],
+        //       "result": "u64", "statements": [
+        //       {"arms": [
+        //           {"pattern": {"kind": "err", "payload": {"kind": "some",
+        //               "payload": bind(1)}}, "statements": [ret(lit("1"))]},
+        //           {"pattern": {"kind": "err", "payload": {"kind": "wildcard"}},
+        //               "statements": [ret(lit("0"))]},
+        //           {"pattern": {"kind": "ok", "payload": bind(2)},
+        //               "statements": [ret(lit("2"))]}],
+        //        "kind": "match", "scrutinee": bind(0)}]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "b1f506ed27a0f1a4a5b576500f60d95f5caa1204eedde28dc0c285e2a69fe672"
+        let vector_a = project_float_ir(
+            &[("r".into(), result(BodyType::boolean(), option(BodyType::Scalar(ScalarType::U64))))],
+            BodyType::Scalar(ScalarType::U64),
+            &ir(json!([]), json!(["match", ["name", "r"], [
+                [["err", ["some", ["bind", "x"]]], [[], ["integer", "U64", "1"]]],
+                [["err", ["wildcard"]], [[], ["integer", "U64", "0"]]],
+                [["ok", ["bind", "w"]], [[], ["integer", "U64", "2"]]],
+            ]])),
+        ).unwrap();
+        assert_eq!(vector_a.body_hash().unwrap(),
+            "b1f506ed27a0f1a4a5b576500f60d95f5caa1204eedde28dc0c285e2a69fe672");
+
+        //   e = {"body": {"parameters": ["Result<Bool, Bool>"],
+        //       "result": "Result<Bool, Bool>", "statements": [
+        //       {"id": 1, "initializer": {"kind": "try", "operand": bind(0)},
+        //           "kind": "let", "ty": "bool"},
+        //       ret({"kind": "err", "operand": {"kind": "logical_not",
+        //           "operand": bind(1)}})]},
+        //       "encoding_version": 1}
+        //   assert bh(e) == "06eade616a777be2fe2072a0cae148b11948ed19f709fb7a850fb8a2a10975b0"
+        let vector_b = project_float_ir(
+            &[("r".into(), result(BodyType::boolean(), BodyType::boolean()))],
+            result(BodyType::boolean(), BodyType::boolean()),
+            &ir(
+                json!([["let", "v", null, ["try", ["name", "r"]]]]),
+                json!(["err", ["not", ["name", "v"]]]),
+            ),
+        ).unwrap();
+        assert_eq!(vector_b.body_hash().unwrap(),
+            "06eade616a777be2fe2072a0cae148b11948ed19f709fb7a850fb8a2a10975b0");
+
+        // The historical scalar and sum identities are unchanged by the
+        // match/try extension.
+        let scalar = project_scalar_ir(&[], ScalarType::I64,
+            &json!([["return", ["bin", "+", ["i64", 1], ["i64", 2]]]])).unwrap();
+        let bytes = encode_body(&serde_json::to_value(AstEnvelope {
+            encoding_version: 1, body: scalar,
+        }).unwrap()).unwrap();
+        assert_eq!(decode_body(&bytes).unwrap()["body"]["parameters"], json!([]));
+    }
+
+    /// Strict wire parsing for the new nodes: unknown fields, missing
+    /// payloads and alternate spellings fail closed, and the match and try
+    /// nodes round-trip byte-exactly.
+    #[test]
+    fn match_try_wire_is_strict_and_byte_exact() {
+        let body = match_body(("o", option(BodyType::boolean())), BodyType::boolean(), vec![
+            arm(some_pattern(binding("x")), vec![ret(AuthoredExpression::Bool(true))]),
+            arm(AuthoredPattern::None, vec![ret(AuthoredExpression::Bool(false))]),
+        ]).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["kind"], json!("match"));
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        for mutation in [
+            json!({"kind": "some"}),
+            json!({"kind": "some", "payload": {"kind": "wildcard"}, "extra": true}),
+            json!({"kind": "binding"}),
+            json!({"kind": "binding", "id": 1, "name": "x"}),
+            json!({"kind": "ok"}),
+            json!({"kind": "err", "payload": {}}),
+            json!({"kind": "SOME", "payload": {"kind": "wildcard"}}),
+        ] {
+            let mut bad = ast.clone();
+            bad["body"]["statements"][0]["arms"][0]["pattern"] = mutation.clone();
+            assert!(encode_body(&bad).is_err(), "{mutation}");
+        }
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["arms"][0]["extra"] = json!(true);
+        assert!(encode_body(&bad).is_err());
+        let mut bad = ast.clone();
+        bad["body"]["statements"][0]["unknown"] = json!(true);
+        assert!(encode_body(&bad).is_err());
+        // The try node: byte-exact round trip and strict fields.
+        let try_body = ScalarBody::normalize(
+            &[("x".into(), option(BodyType::Scalar(ScalarType::U64)))],
+            option(BodyType::Scalar(ScalarType::U64)),
+            &[
+                AuthoredStatement::Let {
+                    name: "v".into(),
+                    ty: BodyType::Scalar(ScalarType::U64),
+                    initializer: AuthoredExpression::Try { operand: Box::new(name("x")) },
+                },
+                ret(AuthoredExpression::SomeInteger {
+                    payload: ScalarType::U64,
+                    operand: Box::new(name("v")),
+                }),
+            ],
+        ).unwrap();
+        let try_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: try_body }).unwrap();
+        assert_eq!(decode_body(&encode_body(&try_ast).unwrap()).unwrap(), try_ast);
+        let mut bad = try_ast.clone();
+        bad["body"]["statements"][0]["initializer"]["operand_extra"] = json!(true);
+        assert!(encode_body(&bad).is_err());
+        let mut bad = try_ast;
+        bad["body"]["statements"][0]["initializer"]["payload"] = json!("u64");
+        assert!(encode_body(&bad).is_err());
     }
 }

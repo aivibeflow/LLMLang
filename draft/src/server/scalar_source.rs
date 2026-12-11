@@ -1667,6 +1667,7 @@ mod canonical_ast_tests {
                 | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
                 | Expression::Some { .. } | Expression::None { .. }
                 | Expression::Ok { .. } | Expression::Err { .. }
+                | Expression::Try { .. }
                 | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
                 | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
                 | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
@@ -1709,6 +1710,7 @@ mod canonical_ast_tests {
                     Statement::Return { value } => return Some(expression(value, &bindings)),
                     Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
                     Statement::Discard { .. } => panic!("discard outside branch fixture"),
+                    Statement::Match { .. } => panic!("match outside branch fixture"),
                     Statement::Block { statements } => evaluate(statements, bindings.clone()),
                     Statement::If { condition, then_branch, else_branch } => {
                         let guard = expression(condition, &bindings).as_bool().unwrap();

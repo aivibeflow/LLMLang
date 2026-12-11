@@ -3,7 +3,7 @@
 use super::{json, native, scalar_source, validation, Package, Result, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::spanned::Spanned;
-use syn::{BinOp, Expr, ExprLit, Lit, Pat, Path, PathArguments, Stmt, UnOp};
+use syn::{BinOp, Expr, ExprLit, ExprMatch, Lit, Pat, Path, PathArguments, Stmt, UnOp};
 
 type NativeContext<'a> = (
     &'a str,
@@ -363,10 +363,278 @@ fn block(block: &syn::Block, tail: Tail) -> Option<Value> {
         {
             expression(stmt.expr.as_ref()?)?
         }
+        Stmt::Expr(Expr::Match(value), None)
+            if !matches!(tail, Tail::Return) && value.attrs.is_empty() =>
+        {
+            // A tail match lowers to the match tail form; the projection
+            // desugars it into a statement match with a return on every arm.
+            match_tail(value)?
+        }
         Stmt::Expr(expr, None) if !matches!(tail, Tail::Return) => expression(expr)?,
         _ => return None,
     };
     Some(json!([locals, value]))
+}
+
+/// Lower a tail `match` expression into the match tail form:
+/// `["match", scrutinee, [[pattern, [statements, tail]], ...]]`. Arm bodies
+/// lower like function blocks so guards and explicit returns keep their
+/// statement form; a bare expression arm body becomes the arm's tail value.
+fn match_tail(value: &ExprMatch) -> Option<Value> {
+    let scrutinee = expression(&value.expr)?;
+    let mut arms = Vec::new();
+    for arm in &value.arms {
+        if arm.guard.is_some() {
+            return None;
+        }
+        let pattern = pattern_ir(&arm.pat)?;
+        let body = match arm.body.as_ref() {
+            Expr::Block(arm_block)
+                if arm_block.attrs.is_empty() && arm_block.label.is_none() =>
+            {
+                self::block(&arm_block.block, Tail::Function)?
+            }
+            expr => json!([[], expression(expr)?]),
+        };
+        arms.push(json!([pattern, body]));
+    }
+    Some(json!(["match", scrutinee, arms]))
+}
+
+/// Lower one match arm pattern. Admitted: `Some`/`Ok`/`Err` with one
+/// non-generic payload pattern, the `None` unit path, one wildcard, and one
+/// plain immutable binding. Guarded, or-, literal-, range- and
+/// tuple-structured patterns, generic constructor payloads and qualified
+/// constructor paths fail closed.
+fn pattern_ir(pattern: &Pat) -> Option<Value> {
+    match pattern {
+        Pat::Paren(paren) if paren.attrs.is_empty() => pattern_ir(&paren.pat),
+        Pat::Wild(wild) if wild.attrs.is_empty() => Some(json!(["wildcard"])),
+        Pat::Ident(name)
+            if name.attrs.is_empty()
+                && name.by_ref.is_none()
+                && name.mutability.is_none()
+                && name.subpat.is_none()
+                && name.ident.to_string() == "None" =>
+        {
+            // The unit variant spelling parses as a plain identifier.
+            Some(json!(["none"]))
+        }
+        Pat::Path(path)
+            if path.attrs.is_empty()
+                && path.qself.is_none()
+                && path.path.leading_colon.is_none()
+                && path.path.segments.len() == 1
+                && path.path.segments[0].ident == "None"
+                && matches!(path.path.segments[0].arguments, PathArguments::None) =>
+        {
+            Some(json!(["none"]))
+        }
+        Pat::Ident(name)
+            if name.attrs.is_empty()
+                && name.by_ref.is_none()
+                && name.mutability.is_none()
+                && name.subpat.is_none()
+                && name.ident.to_string() != "None"
+                && !name.ident.to_string().starts_with("r#") =>
+        {
+            Some(json!(["bind", name.ident.to_string()]))
+        }
+        Pat::TupleStruct(tuple)
+            if tuple.attrs.is_empty()
+                && tuple.elems.len() == 1
+                && tuple.path.leading_colon.is_none()
+                && tuple.path.segments.len() == 1
+                && matches!(tuple.path.segments[0].arguments, PathArguments::None) =>
+        {
+            let kind = match tuple.path.segments[0].ident.to_string().as_str() {
+                "Some" => "some",
+                "Ok" => "ok",
+                "Err" => "err",
+                _ => return None,
+            };
+            Some(json!([kind, pattern_ir(tuple.elems.first()?)?]))
+        }
+        _ => None,
+    }
+}
+
+/// Precise fail-closed diagnostics for the sum forms outside this
+/// increment's admitted fragment: match guards, let-else, initializer and
+/// operand matches, range and literal patterns, or-patterns, closures,
+/// generic constructor payloads and the discard form of `?`. The
+/// Option-based lowering fails closed either way; this pre-check only
+/// sharpens the authoring diagnostic with the exact source position.
+/// Experimental like the canonical source adapters.
+#[allow(dead_code)]
+pub(super) fn unsupported_sum_form(block: &syn::Block) -> Option<String> {
+    unsupported_in_statements(&block.stmts, true)
+}
+
+#[allow(dead_code)]
+fn position(span: proc_macro2::Span, message: &str) -> String {
+    let start = span.start();
+    format!("scalar body line {}, column {}: {message}", start.line, start.column + 1)
+}
+
+fn unsupported_in_statements(statements: &[Stmt], is_tail: bool) -> Option<String> {
+    let (last, rest) = statements.split_last()?;
+    for statement in rest {
+        if let Some(message) = unsupported_in_statement(statement, false) {
+            return Some(message);
+        }
+    }
+    unsupported_in_statement(last, is_tail)
+}
+
+fn unsupported_in_statement(statement: &Stmt, is_tail: bool) -> Option<String> {
+    match statement {
+        Stmt::Local(local) => {
+            let init = local.init.as_ref()?;
+            if init.diverge.is_some() {
+                return Some(position(local.span(), "let-else is not admitted in the sum fragment"));
+            }
+            unsupported_in_expression(&init.expr)
+        }
+        Stmt::Expr(expr, semicolon) => match expr {
+            Expr::Match(value) if semicolon.is_none() && is_tail && value.attrs.is_empty() => {
+                unsupported_match(value)
+            }
+            Expr::Match(_) => Some(position(expr.span(),
+                "a match expression is admitted only as the body tail; initializer and operand matches have no temporary binding scheme")),
+            Expr::Try(_) if semicolon.is_some() => {
+                Some(position(expr.span(), "the discard form of ? is not admitted"))
+            }
+            expr => unsupported_in_expression(expr),
+        },
+        _ => None,
+    }
+}
+
+fn unsupported_match(value: &ExprMatch) -> Option<String> {
+    for arm in &value.arms {
+        if let Some((_, guard_condition)) = arm.guard.as_ref() {
+            return Some(position(guard_condition.span(),
+                "match guards require a temporary binding scheme and fail closed in this increment"));
+        }
+        if let Some(message) = unsupported_pattern(&arm.pat) {
+            return Some(message);
+        }
+        match arm.body.as_ref() {
+            Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => {
+                if let Some(message) = unsupported_in_statements(&block.block.stmts, true) {
+                    return Some(message);
+                }
+            }
+            Expr::Match(nested) if nested.attrs.is_empty() => {
+                // A bare-expression arm body is the arm's tail, so a nested
+                // tail match keeps its admitted position.
+                if let Some(message) = unsupported_match(nested) {
+                    return Some(message);
+                }
+            }
+            expr => {
+                if let Some(message) = unsupported_in_expression(expr) {
+                    return Some(message);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn unsupported_pattern(pattern: &Pat) -> Option<String> {
+    let unsupported = || position(pattern.span(),
+        "unsupported match pattern; only Some/None/Ok/Err, one wildcard and one plain binding are admitted");
+    match pattern {
+        Pat::Paren(paren) if paren.attrs.is_empty() => unsupported_pattern(&paren.pat),
+        Pat::Wild(wild) if wild.attrs.is_empty() => None,
+        Pat::Ident(name)
+            if name.attrs.is_empty()
+                && name.by_ref.is_none()
+                && name.mutability.is_none()
+                && name.subpat.is_none()
+                && !name.ident.to_string().starts_with("r#") =>
+        {
+            // The unit None spelling parses as a plain identifier and the
+            // binding form admits any other immutable name.
+            None
+        }
+        Pat::Path(path)
+            if path.attrs.is_empty()
+                && path.qself.is_none()
+                && path.path.leading_colon.is_none()
+                && path.path.segments.len() == 1
+                && path.path.segments[0].ident == "None"
+                && matches!(path.path.segments[0].arguments, PathArguments::None) =>
+        {
+            None
+        }
+        Pat::TupleStruct(tuple)
+            if tuple.attrs.is_empty()
+                && tuple.path.leading_colon.is_none()
+                && tuple.path.segments.len() == 1 =>
+        {
+            if matches!(tuple.path.segments[0].arguments, PathArguments::AngleBracketed(_)) {
+                return Some(position(tuple.span(),
+                    "generic constructor payload arguments are not admitted"));
+            }
+            if matches!(tuple.path.segments[0].ident.to_string().as_str(), "Some" | "Ok" | "Err")
+                && tuple.elems.len() == 1
+            {
+                unsupported_pattern(tuple.elems.first()?)
+            } else {
+                Some(unsupported())
+            }
+        }
+        Pat::Or(_) => Some(position(pattern.span(), "or-patterns are not admitted in the sum fragment")),
+        Pat::Range(_) => Some(position(pattern.span(), "range patterns are not admitted in the sum fragment")),
+        Pat::Lit(_) => Some(position(pattern.span(), "literal patterns are not admitted in the sum fragment")),
+        _ => Some(unsupported()),
+    }
+}
+
+/// The expression-interior checks for non-tail positions: matches, closures
+/// and generic constructor payload arguments never belong inside an
+/// initializer or operand. The walk covers the admitted expression forms;
+/// anything else fails closed in the lowering either way.
+fn unsupported_in_expression(expr: &Expr) -> Option<String> {
+    match expr {
+        Expr::Match(value) if value.attrs.is_empty() => Some(position(value.span(),
+            "a match expression is admitted only as the body tail; initializer and operand matches have no temporary binding scheme")),
+        Expr::Closure(closure) => Some(position(closure.span(),
+            "closures are not admitted in the sum fragment")),
+        Expr::Call(call) => {
+            if let Expr::Path(path) = call.func.as_ref() {
+                if path.qself.is_none()
+                    && path.path.segments.len() == 1
+                    && matches!(path.path.segments[0].arguments, PathArguments::AngleBracketed(_))
+                    && matches!(path.path.segments[0].ident.to_string().as_str(), "Some" | "Ok" | "Err")
+                {
+                    return Some(position(call.span(),
+                        "generic constructor payload arguments are not admitted"));
+                }
+            }
+            call.args.iter().find_map(unsupported_in_expression)
+        }
+        Expr::Paren(paren) if paren.attrs.is_empty() => unsupported_in_expression(&paren.expr),
+        Expr::Binary(binary) if binary.attrs.is_empty() => unsupported_in_expression(&binary.left)
+            .or_else(|| unsupported_in_expression(&binary.right)),
+        Expr::Unary(unary) if unary.attrs.is_empty() => unsupported_in_expression(&unary.expr),
+        Expr::Try(operand) if operand.attrs.is_empty() => unsupported_in_expression(&operand.expr),
+        Expr::Cast(cast) if cast.attrs.is_empty() => unsupported_in_expression(&cast.expr),
+        // A block or branch tail keeps its value position, where a tail match
+        // stays admitted exactly like in the lowering.
+        Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => {
+            unsupported_in_statements(&block.block.stmts, true)
+        }
+        Expr::If(branch) if branch.attrs.is_empty() => unsupported_in_expression(&branch.cond)
+            .or_else(|| unsupported_in_statements(&branch.then_branch.stmts, true))
+            .or_else(|| {
+                branch.else_branch.as_ref().and_then(|(_, else_expr)| unsupported_in_expression(else_expr))
+            }),
+        _ => None,
+    }
 }
 
 fn observed(expr: Value, label: &str, span: proc_macro2::Span) -> Value {
@@ -436,7 +704,19 @@ fn expression(expr: &Expr) -> Option<Value> {
             }
             if name == "Some" {
                 let value = call.args.first().filter(|_| call.args.len() == 1)?;
-                return Some(json!(["some_integer", expression(value)?]));
+                // The general some spelling: the constructor family
+                // disambiguates by the operand's own type at projection
+                // time, exactly like the None name precedent, so integer
+                // payloads keep their dedicated some_integer node.
+                return Some(json!(["some", expression(value)?]));
+            }
+            if name == "Ok" {
+                let value = call.args.first().filter(|_| call.args.len() == 1)?;
+                return Some(json!(["ok", expression(value)?]));
+            }
+            if name == "Err" {
+                let value = call.args.first().filter(|_| call.args.len() == 1)?;
+                return Some(json!(["err", expression(value)?]));
             }
             if name == "call" {
                 let mut args = call.args.iter();
@@ -507,6 +787,12 @@ fn expression(expr: &Expr) -> Option<Value> {
         }
         Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Not(_)) => {
             Some(json!(["not", expression(&unary.expr)?]))
+        }
+        Expr::Try(operand) if operand.attrs.is_empty() => {
+            // Error propagation over a closed sum operand: the success
+            // payload flows onward and the propagated sum type is checked
+            // against the body result at admission.
+            Some(json!(["try", expression(&operand.expr)?]))
         }
         _ => None,
     }
@@ -878,5 +1164,432 @@ mod canonical_projection_tests {
                  operator: llmlang_spg::canonical_ast::CheckedArithmetic::Add, ..
              } }]
         ));
+    }
+}
+
+#[cfg(test)]
+mod sum_source_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_float_ir, AstEnvelope, BodyType, Expression, Pattern, ScalarType, Statement,
+    };
+
+    fn boolean() -> BodyType {
+        BodyType::Scalar(ScalarType::Bool)
+    }
+
+    fn option_bool() -> BodyType {
+        BodyType::Option(Box::new(boolean()))
+    }
+
+    fn result_bool_bool() -> BodyType {
+        BodyType::Result(Box::new(boolean()), Box::new(boolean()))
+    }
+
+    fn project(
+        source: &str,
+        parameters: &[(String, BodyType)],
+        result: BodyType,
+    ) -> llmlang_spg::Result<llmlang_spg::canonical_ast::ScalarBody> {
+        let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+        let ir = block(&syntax, Tail::Function).expect("fixture lowers to float proof IR");
+        project_float_ir(parameters, result, &ir)
+    }
+
+    /// The tail match and try sources lower through the proof job's own
+    /// lowering and project into the statement match and try nodes: the
+    /// monomorphic and_then analog with a return on every arm, the renamed
+    /// and parenthesized spelling preserving identity, and the constructor
+    /// family disambiguated by the operand's own type.
+    #[test]
+    fn sum_sources_project_with_tail_match_and_try() {
+        let parameters = [("input".to_owned(), option_bool())];
+        // The monomorphic and_then analog: a tail match with a return on
+        // every arm.
+        let body = project(
+            "{ match input { Some(v) => Some(!v), None => None } }",
+            &parameters.clone(),
+            option_bool(),
+        ).unwrap();
+        match body.statements.as_slice() {
+            [Statement::Match { scrutinee, arms }] => {
+                assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
+                assert_eq!(arms.len(), 2);
+                assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
+                    if matches!(**payload, Pattern::Binding { id: 1 })));
+                assert!(matches!(&arms[1].pattern, Pattern::None));
+                assert!(matches!(arms[0].statements.as_slice(),
+                    [Statement::Return { value: Expression::Some { operand } }]
+                    if matches!(**operand, Expression::LogicalNot { .. })));
+                assert!(matches!(arms[1].statements.as_slice(),
+                    [Statement::Return { value: Expression::None { .. } }]));
+            }
+            other => panic!("expected a tail match body: {other:?}"),
+        }
+        // Renames and parentheses keep the identity; arm order stays part of
+        // it.
+        let renamed = project(
+            "{ match renamed { Some((w)) => Some((!(w))), None => (None) } }",
+            &[("renamed".to_owned(), option_bool())],
+            option_bool(),
+        ).unwrap();
+        assert_eq!(body.body_hash().unwrap(), renamed.body_hash().unwrap());
+        let reversed = project(
+            "{ match input { None => None, Some(v) => Some(!v) } }",
+            &parameters.clone(),
+            option_bool(),
+        ).unwrap();
+        assert_ne!(body.body_hash().unwrap(), reversed.body_hash().unwrap());
+        // Try propagation: the projected node carries the operand only and
+        // the body keeps the propagated sum result.
+        let try_body = project(
+            "{ let v = r?; Err(!v) }",
+            &[("r".to_owned(), result_bool_bool())],
+            result_bool_bool(),
+        ).unwrap();
+        assert!(matches!(try_body.statements.as_slice(),
+            [Statement::Let { initializer: Expression::Try { .. }, .. },
+             Statement::Return { value: Expression::Err { .. } }]));
+        assert_eq!(try_body.body_hash().unwrap(),
+            "06eade616a777be2fe2072a0cae148b11948ed19f709fb7a850fb8a2a10975b0",
+            "the source path agrees with the pinned canonical vector");
+        // The match source agrees with the pinned canonical vector too.
+        let matched = project(
+            "{ match r { Err(Some(x)) => 1u64, Err(_) => 0u64, Ok(w) => 2u64 } }",
+            &[("r".to_owned(), BodyType::Result(
+                Box::new(boolean()),
+                Box::new(BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64))))))],
+            BodyType::Scalar(ScalarType::U64),
+        ).unwrap();
+        assert_eq!(matched.body_hash().unwrap(),
+            "b1f506ed27a0f1a4a5b576500f60d95f5caa1204eedde28dc0c285e2a69fe672");
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: matched }).unwrap();
+        assert_eq!(
+            llmlang_spg::canonical_ast::decode_body(
+                &llmlang_spg::canonical_ast::encode_body(&ast).unwrap(),
+            ).unwrap(),
+            ast,
+            "the desugared match body round-trips through the strict codec",
+        );
+        // The constructor family disambiguates by the operand's own type,
+        // exactly like the None name precedent: integer payloads keep the
+        // dedicated some_integer node and other payloads construct the
+        // general some node.
+        let integer_some = project(
+            "{ Some(n) }",
+            &[("n".to_owned(), BodyType::Scalar(ScalarType::U64))],
+            BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64))),
+        ).unwrap();
+        assert!(matches!(integer_some.statements.as_slice(),
+            [Statement::Return { value: Expression::SomeInteger { .. } }]));
+        let bool_some = project(
+            "{ Some(flag) }",
+            &[("flag".to_owned(), boolean())],
+            option_bool(),
+        ).unwrap();
+        assert!(matches!(bool_some.statements.as_slice(),
+            [Statement::Return { value: Expression::Some { .. } }]));
+        // The ok and err constructors project against a result context.
+        let constructed = project(
+            "{ let w = flag; Ok(w) }",
+            &[("flag".to_owned(), boolean())],
+            result_bool_bool(),
+        ).unwrap();
+        assert!(matches!(constructed.statements.as_slice(),
+            [Statement::Let { .. }, Statement::Return { value: Expression::Ok { .. } }]));
+    }
+
+    /// The listed fail-closed source forms report their exact diagnostics
+    /// and never lower: match guards, let-else, initializer and non-tail
+    /// matches, range, literal and or-patterns, closures, generic payload
+    /// arguments and the discard form of `?`. A match over a non-sum
+    /// scrutinee lowers structurally and fails closed at admission.
+    #[test]
+    fn sum_source_fail_closed_forms_report_precise_diagnostics() {
+        let rejected = |source: &str, expected: &str| {
+            let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+            let message = unsupported_sum_form(&syntax).expect("expected a precise diagnostic");
+            assert!(message.contains(expected), "{message}");
+            assert!(message.contains("scalar body line"), "{message}");
+            assert!(block(&syntax, Tail::Function).is_none(), "the lowering must fail closed");
+        };
+        let bool_input = [("input".to_owned(), option_bool())];
+        let result_input = [("r".to_owned(), result_bool_bool())];
+        // Match guards fail closed in this increment.
+        rejected(
+            "{ match input { Some(v) if v => Some(v), None => None } }",
+            "match guards require a temporary binding scheme",
+        );
+        // let-else is not admitted.
+        rejected(
+            "{ let Err(e) = r else { return Err(e); }; Ok(true) }",
+            "let-else is not admitted",
+        );
+        // An initializer match has no temporary binding scheme.
+        rejected(
+            "{ let x = match input { Some(v) => Some(v), None => None }; x }",
+            "a match expression is admitted only as the body tail",
+        );
+        // A non-tail match statement likewise.
+        rejected(
+            "{ match input { Some(v) => Some(v), None => None }; Ok(true) }",
+            "a match expression is admitted only as the body tail",
+        );
+        // Range, literal and or-patterns fail closed.
+        rejected(
+            "{ match r { Err(0..=9) => Ok(true), Err(_) => Ok(false), Ok(_) => Ok(true) } }",
+            "range patterns are not admitted",
+        );
+        rejected(
+            "{ match r { Err(true) => Ok(true), Err(_) => Ok(false), Ok(_) => Ok(true) } }",
+            "literal patterns are not admitted",
+        );
+        rejected(
+            "{ match input { Some(v) | None => Some(v) } }",
+            "or-patterns are not admitted",
+        );
+        // Closures are not admitted.
+        rejected(
+            "{ let f = |v| Some(v); f }",
+            "closures are not admitted",
+        );
+        // Generic constructor payload arguments fail closed on patterns and
+        // on expressions.
+        rejected(
+            "{ match input { Some::<Bool>(v) => Some(v), None => None } }",
+            "generic constructor payload arguments are not admitted",
+        );
+        rejected(
+            "{ Some::<Bool>(input) }",
+            "generic constructor payload arguments are not admitted",
+        );
+        // The discard form of `?` fails closed.
+        rejected(
+            "{ r?; Ok(true) }",
+            "the discard form of ? is not admitted",
+        );
+        // A match over a non-sum scrutinee lowers structurally and the
+        // admission rejects the scrutinee type.
+        let error = project(
+            "{ match n { _ => 1u64 } }",
+            &[("n".to_owned(), BodyType::Scalar(ScalarType::U64))],
+            BodyType::Scalar(ScalarType::U64),
+        ).expect_err("a match over a non-sum scrutinee must fail closed");
+        assert!(error.to_string().contains("match requires an option or result scrutinee"), "{error}");
+        // An initializer `?` still projects; only the discard form fails.
+        let propagated = project(
+            "{ let v = input?; Some(v) }",
+            &bool_input.clone(),
+            option_bool(),
+        ).unwrap();
+        assert!(matches!(propagated.statements.as_slice(),
+            [Statement::Let { initializer: Expression::Try { .. }, .. },
+             Statement::Return { value: Expression::Some { .. } }]));
+        let _ = result_input;
+    }
+
+    /// The canonical match and try semantics agree with an independent
+    /// evaluation of the same sum programs. The scalar replay engine has no
+    /// sum surface, so the existing-replay leg of the branch fixture is
+    /// replaced by the Rust-native reference implementation of the same
+    /// authored program.
+    #[test]
+    fn canonical_sum_match_and_try_agree_with_reference_semantics() {
+        #[derive(Debug, Clone, PartialEq)]
+        enum Datum {
+            Bool(bool),
+            OptionValue(Option<bool>),
+            // The body-result shape Result<Bool, Bool>...
+            ResultValue(std::result::Result<bool, bool>),
+            // ...and the nested fixture's Result<Bool, Option<Bool>>
+            // scrutinee, whose err payload stays an option datum.
+            NestedResultValue(std::result::Result<bool, Option<bool>>),
+        }
+
+        type Bindings = BTreeMap<u32, Datum>;
+
+        fn match_pattern(
+            pattern: &Pattern,
+            datum: &Datum,
+            bindings: &mut Bindings,
+        ) -> bool {
+            match (pattern, datum) {
+                (Pattern::Wildcard, _) => true,
+                (Pattern::Binding { id }, value) => {
+                    bindings.insert(*id, value.clone());
+                    true
+                }
+                (Pattern::None, Datum::OptionValue(None)) => true,
+                (Pattern::Some { payload }, Datum::OptionValue(Some(value))) => {
+                    match_pattern(payload, &Datum::Bool(*value), bindings)
+                }
+                (Pattern::Ok { payload }, Datum::ResultValue(Ok(value)))
+                | (Pattern::Ok { payload }, Datum::NestedResultValue(Ok(value))) => {
+                    match_pattern(payload, &Datum::Bool(*value), bindings)
+                }
+                (Pattern::Err { payload }, Datum::ResultValue(Err(value))) => {
+                    match_pattern(payload, &Datum::Bool(*value), bindings)
+                }
+                (Pattern::Err { payload }, Datum::NestedResultValue(Err(value))) => {
+                    match_pattern(payload, &Datum::OptionValue(*value), bindings)
+                }
+                _ => false,
+            }
+        }
+
+        enum Flow {
+            Continue(Datum),
+            // The body result value produced by a propagation or return.
+            Exit(Datum),
+        }
+
+        fn expression(expr: &Expression, bindings: &Bindings) -> Flow {
+            match expr {
+                Expression::Bool { value } => Flow::Continue(Datum::Bool(*value)),
+                Expression::Binding { id } => {
+                    Flow::Continue(bindings[id].clone())
+                }
+                Expression::LogicalNot { operand } => match expression(operand, bindings) {
+                    Flow::Continue(Datum::Bool(value)) => Flow::Continue(Datum::Bool(!value)),
+                    _ => panic!("fixture expressions are total"),
+                },
+                Expression::Some { operand } => match expression(operand, bindings) {
+                    Flow::Continue(Datum::Bool(value)) => {
+                        Flow::Continue(Datum::OptionValue(Some(value)))
+                    }
+                    _ => panic!("fixture expressions are total"),
+                },
+                Expression::None { .. } => Flow::Continue(Datum::OptionValue(None)),
+                Expression::Ok { operand } => match expression(operand, bindings) {
+                    Flow::Continue(Datum::Bool(value)) => {
+                        Flow::Continue(Datum::ResultValue(Ok(value)))
+                    }
+                    _ => panic!("fixture expressions are total"),
+                },
+                Expression::Err { operand } => match expression(operand, bindings) {
+                    Flow::Continue(Datum::Bool(value)) => {
+                        Flow::Continue(Datum::ResultValue(Err(value)))
+                    }
+                    _ => panic!("fixture expressions are total"),
+                },
+                Expression::Try { operand } => match expression(operand, bindings) {
+                    Flow::Continue(Datum::OptionValue(Some(value))) => {
+                        Flow::Continue(Datum::Bool(value))
+                    }
+                    Flow::Continue(Datum::OptionValue(None)) => {
+                        Flow::Exit(Datum::OptionValue(None))
+                    }
+                    Flow::Continue(Datum::ResultValue(Ok(value))) => {
+                        Flow::Continue(Datum::Bool(value))
+                    }
+                    Flow::Continue(Datum::ResultValue(Err(value))) => {
+                        Flow::Exit(Datum::ResultValue(Err(value)))
+                    }
+                    Flow::Continue(Datum::NestedResultValue(Ok(value))) => {
+                        Flow::Continue(Datum::Bool(value))
+                    }
+                    Flow::Continue(Datum::NestedResultValue(Err(value))) => {
+                        Flow::Exit(Datum::NestedResultValue(Err(value)))
+                    }
+                    _ => panic!("fixture expressions are total"),
+                },
+                other => panic!("expression outside the sum fixture: {other:?}"),
+            }
+        }
+
+        fn evaluate(statements: &[Statement], bindings: &Bindings) -> Option<Datum> {
+            let mut bindings = bindings.clone();
+            for statement in statements {
+                let flow = match statement {
+                    Statement::Let { id, initializer, .. } => match expression(initializer, &bindings) {
+                        Flow::Continue(value) => {
+                            bindings.insert(*id, value);
+                            None
+                        }
+                        Flow::Exit(value) => Some(value),
+                    },
+                    Statement::Return { value } => match expression(value, &bindings) {
+                        Flow::Continue(value) => Some(value),
+                        Flow::Exit(value) => Some(value),
+                    },
+                    Statement::Block { statements } => evaluate(statements, &bindings),
+                    Statement::Match { scrutinee, arms } => {
+                        let scrutinee = match expression(scrutinee, &bindings) {
+                            Flow::Continue(value) => value,
+                            Flow::Exit(value) => return Some(value),
+                        };
+                        let mut result = None;
+                        for arm in arms {
+                            let mut arm_bindings = bindings.clone();
+                            if match_pattern(&arm.pattern, &scrutinee, &mut arm_bindings) {
+                                result = evaluate(&arm.statements, &arm_bindings);
+                                break;
+                            }
+                        }
+                        result
+                    }
+                    other => panic!("statement outside the sum fixture: {other:?}"),
+                };
+                if flow.is_some() {
+                    return flow;
+                }
+            }
+            None
+        }
+
+        // The monomorphic and_then analog: a tail match over Option<Bool>.
+        let and_then = project(
+            "{ match input { Some(v) => Some(!v), None => None } }",
+            &[("input".to_owned(), option_bool())],
+            option_bool(),
+        ).unwrap();
+        let reference_and_then = |input: Option<bool>| match input {
+            Some(value) => Some(!value),
+            None => None,
+        };
+        for input in [None, Some(true), Some(false)] {
+            let bindings = BTreeMap::from([(0u32, Datum::OptionValue(input))]);
+            let expected = Some(Datum::OptionValue(reference_and_then(input)));
+            assert_eq!(evaluate(&and_then.statements, &bindings), expected, "{input:?}");
+        }
+        // The try body: `let v = r?; err(!v)` propagates Err and maps Ok.
+        let try_body = project(
+            "{ let v = r?; Err(!v) }",
+            &[("r".to_owned(), result_bool_bool())],
+            result_bool_bool(),
+        ).unwrap();
+        let reference_try = |input: std::result::Result<bool, bool>| match input {
+            Err(value) => Err(value),
+            Ok(value) => Err(!value),
+        };
+        for input in [Ok(true), Ok(false), Err(true), Err(false)] {
+            let bindings = BTreeMap::from([(0u32, Datum::ResultValue(input))]);
+            let expected = Some(Datum::ResultValue(reference_try(input)));
+            assert_eq!(evaluate(&try_body.statements, &bindings), expected, "{input:?}");
+        }
+        // The nested match body: Err(Some(x)), Err(_) and Ok(w) arms.
+        let nested = project(
+            "{ match r { Err(Some(x)) => Ok(!x), Err(_) => Err(false), Ok(w) => Ok(w) } }",
+            &[("r".to_owned(), BodyType::Result(
+                Box::new(boolean()),
+                Box::new(option_bool()))),
+            ],
+            result_bool_bool(),
+        ).unwrap();
+        let reference_nested = |input: std::result::Result<bool, Option<bool>>| match input {
+            Ok(value) => Ok(value),
+            Err(None) => Err(false),
+            Err(Some(value)) => Ok(!value),
+        };
+        for err_payload in [None, Some(true), Some(false)] {
+            for ok_payload in [true, false] {
+                let input = if err_payload.is_some() { Err(err_payload) } else { Ok(ok_payload) };
+                let bindings = BTreeMap::from([
+                    (0u32, Datum::NestedResultValue(input)),
+                ]);
+                let expected = Some(Datum::ResultValue(reference_nested(input)));
+                assert_eq!(evaluate(&nested.statements, &bindings), expected, "{input:?}");
+            }
+        }
     }
 }
