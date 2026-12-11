@@ -525,6 +525,11 @@ inference remain pending.
 
 ## T15. Integrate concurrency evidence and define the release gate
 
+The [TLA+ scheduler verification plan](plan-tla.md) defines a candidate
+follow-up for [task 0012](examples/0012-scheduler-cancellation.md): relate
+T08 operations to a finite protocol model and report progress separately
+under explicit assumptions. It does not replace the required T15 checks.
+
 **Implement.** Feed typed accesses, affected regions, synchronization events and callable effects into the concurrency verification path. Attach model edition, target and runtime primitive identity to evidence. Use the T04 reference for the supported finite proof fragment and validate lowered observations against its source outcome sets. Make supported proof limits explicit, including host callbacks, unbounded schedules, liveness, and target-specific assumptions. Missing required proofs produce the existing unsupported-proof diagnostic and block commit. Reused evidence depends on the relevant implementations, model, target and primitive contracts. [Formal verification boundaries](draft/adr/018-formal-verification-backends.md) · [Primitive contracts](draft/adr/040-native-primitive-contracts.md)
 
 **Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The [release-evidence report](draft/docs/threads-release-evidence.md) separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. The full plan closes after the movable stackful Linux x86-64 gate passes along with the earlier tasks.

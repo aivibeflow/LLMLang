@@ -8,6 +8,7 @@ This directory contains progressively harder, implementation-independent program
 - [0003 — Integer calculator](0003-calculator.md)
 - [0010 — Balance transfer](0010-balance-transfer.md)
 - [0011 — Atomic publication](0011-atomic-publication.md)
+- [0012 — Task queue with cancellation](0012-scheduler-cancellation.md)
 
 ## Directory contract
 
