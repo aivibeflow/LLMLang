@@ -169,6 +169,13 @@ message ImportRecord {
   CImportProvider provider = 2;
 }
 
+// ADR-073: flat import record. Historical ImportRecord remains unchanged.
+message UnifiedImportRecord {
+  optional string library = 1;
+  optional string import_type = 2 [json_name = "type"];
+  optional string version = 3;
+}
+
 message CImportProvider {
   optional string abi = 1;
   optional string linkage = 2;

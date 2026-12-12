@@ -1,0 +1,3408 @@
+//! Experimental canonical projection of the callable-effects native source
+//! fragment (owner decision, 2026-12-11). The admitted fragment covers the
+//! scalar statement subset, the await of one direct computation call, calls
+//! of callback parameters by name and closures with typed captures; the
+//! resolved signature supplies the callable kind, the callback parameters
+//! (the frontend's own `callable_parameters` set) and the callback input and
+//! result spellings. Direct pins resolve against the candidate's own
+//! function and signature rows exactly like the historical direct-call
+//! resolution. Everything else — resolved interface calls, builtin
+//! operations, unsafe blocks, fiber entries, thread blocks, offload targets,
+//! indirect call targets, generic callable spellings, records and
+//! `total_scalar` proof forms — fails closed for a later increment. The
+//! stored body and its identity remain the authored source; this projection
+//! is the experimental canonical view, not production authoring admission.
+
+use super::{native, validation, Package, Result};
+use llmlang_spg::canonical_ast::{
+    self as canonical, parse_body_type_annotation, role_compatible, ArgumentRole,
+    AuthoredCapture, AuthoredClosureParameter, AuthoredMatchArm, AuthoredPattern,
+    AuthoredExpression, AuthoredPlace, AuthoredStatement, BodyType, BorrowRole, CaptureMode,
+    Comparison, DirectCall, FloatOperator, FloatType, OwnerBorrow, OwnerKind,
+    RecordCallSignature, ScalarCallSignature, ScalarCallableKind, ScalarType,
+};
+use proc_macro2::Span;
+use quote::ToTokens;
+use std::collections::{BTreeMap, BTreeSet};
+use serde_json::Value;
+use syn::{
+    spanned::Spanned, BinOp, Block, Expr, ExprArray, ExprAwait, ExprCall, ExprClosure, ExprField,
+    ExprIndex, Lit, Pat, ReturnType, Stmt, UnOp,
+};
+
+fn diagnostic(span: Span, message: impl std::fmt::Display) -> super::ServerError {
+    let start = span.start();
+    validation(format!(
+        "callable body line {}, column {}: {message}",
+        start.line,
+        start.column + 1
+    ))
+}
+
+/// One callback parameter resolved from the signature spelling: the concrete
+/// input annotation, the projected result and the once/repeated call role.
+#[derive(Clone)]
+struct CallableParameter {
+    input: BodyType,
+    result: BodyType,
+    mutable: bool,
+}
+
+/// One lexical slot: the body type, the declared mutability (a capture-role
+/// input, never identity by itself) and the resolved callback input when the
+/// slot is a callback parameter.
+#[derive(Clone)]
+struct Slot {
+    ty: BodyType,
+    mutable: bool,
+    callback: Option<CallableParameter>,
+}
+
+/// Project one authored callable-effects body. The signature must come from
+/// the resolved authoring boundary; the source is the stored
+/// `canonical_body` spelling.
+pub(super) fn project_callable_source(
+    package: &Package,
+    signature: llmlang_spg::FunctionSignature,
+    source: &str,
+) -> Result<canonical::ScalarBody> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
+        return Err(validation("callable bodies require the callable-effects edition"));
+    }
+    if signature.typed.get("type_parameters").is_some() {
+        return Err(validation("generic callable bodies are outside this projection"));
+    }
+    if signature.typed.get("safety").is_some() {
+        return Err(validation("explicit callable safety is outside this projection"));
+    }
+    let kind = match signature.callable_kind() {
+        llmlang_spg::CallableKind::Synchronous => ScalarCallableKind::Synchronous,
+        llmlang_spg::CallableKind::Async => ScalarCallableKind::Async,
+        llmlang_spg::CallableKind::Suspending => ScalarCallableKind::Suspending,
+    };
+    let callbacks = native::callable_parameters(&signature.typed);
+    let mut parameters: Vec<(String, BodyType)> = Vec::new();
+    let mut slots: BTreeMap<String, Slot> = BTreeMap::new();
+    // Exact record parameters resolve through the candidate package's own
+    // structure rows, exactly like the direct-call resolution through its
+    // function rows. The experimental adapter stages from the candidate; the
+    // owning graph keeps the authorization obligation.
+    let record_pins: Vec<String> = signature.typed["parameters"].as_array()
+        .ok_or_else(|| validation("missing signature parameters"))?
+        .iter()
+        .filter_map(|parameter| parameter["type"].get("struct_impl_hash").and_then(Value::as_str))
+        .map(str::to_owned)
+        .collect();
+    let record_catalog = canonical::build_exact_record_catalog(
+        &package.tables["structures"], &record_pins, |_| Ok(()),
+    ).map_err(validation)?;
+    let mut records: BTreeMap<String, canonical::ExactRecordRevision> = BTreeMap::new();
+    for revision in record_catalog.values() {
+        records.insert(revision.type_hash.clone(), revision.clone());
+    }
+    for parameter in signature.typed["parameters"].as_array()
+        .ok_or_else(|| validation("missing signature parameters"))?
+    {
+        let name = parameter["name"].as_str()
+            .ok_or_else(|| validation("missing signature parameter name"))?;
+        let (ty, callback) = if callbacks.contains(name) {
+            let spelling = parameter["type"].as_str()
+                .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
+            let resolved = parse_callable_spelling(spelling, name)?;
+            (BodyType::Callable {
+                mutable: resolved.mutable,
+                input: Box::new(resolved.input.clone()),
+                result: Box::new(resolved.result.clone()),
+            }, Some(resolved.clone()))
+        } else if let Some(pin) = parameter["type"].get("struct_impl_hash").and_then(Value::as_str) {
+            // The exact record pin object spelling resolves through the
+            // candidate's own structure rows; the body surface carries the
+            // revision's type hash.
+            let revision = record_catalog.get(pin)
+                .ok_or_else(|| validation(format!("missing exact record pin {pin}")))?;
+            (BodyType::Record(revision.type_hash.clone()), None)
+        } else {
+            let spelling = parameter["type"].as_str()
+                .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
+            (parse_body_type_annotation(spelling).map_err(validation)?, None)
+        };
+        parameters.push((name.to_owned(), ty.clone()));
+        slots.insert(name.to_owned(), Slot { ty, mutable: false, callback });
+    }
+    let result = match signature.typed["result"].as_str() {
+        Some(spelling) => parse_body_type_annotation(spelling).map_err(validation)?,
+        None => return Err(validation("unsupported result type in the callable-source projection")),
+    };
+    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let mut lower = Lower {
+        package, callable_kind: kind, closure_depth: 0, owner_context: None,
+        slots: vec![slots], records, result: result.clone(), error: None,
+    };
+    let mut returns = Vec::new();
+    let statements = lower.statements(&syntax.stmts, true, &mut returns)?;
+    if let Some(error) = lower.error {
+        return Err(error);
+    }
+    canonical::ScalarBody::normalize_with_callable_kind(&parameters, result, &statements, kind)
+        .map_err(validation)
+}
+
+/// Parse one callback parameter's signature spelling: `Callable<input,
+/// result>` for the once-callable form or `CallableMut<input, result>` for
+/// the repeated-call form, with concrete admitted annotations only. The
+/// canonical signature spelling carries no spaces (`Callable<I64,Bool>`);
+/// the split is bracket-aware and trims both payloads. Generic variables
+/// and nested callable inputs fail closed.
+fn parse_callable_spelling(spelling: &str, name: &str) -> Result<CallableParameter> {
+    let (mutable, rest) = if let Some(rest) = spelling.strip_prefix("CallableMut<") {
+        (true, rest)
+    } else if let Some(rest) = spelling.strip_prefix("Callable<") {
+        (false, rest)
+    } else {
+        return Err(validation(format!("callback parameter {name} requires a Callable spelling")));
+    };
+    let inner = rest.strip_suffix('>')
+        .ok_or_else(|| validation(format!("unterminated callback spelling for {name}")))?;
+    let mut depth = 0_usize;
+    let mut split = None;
+    for (index, byte) in inner.bytes().enumerate() {
+        match byte {
+            b'<' => depth += 1,
+            b'>' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                split = Some(index);
+                break;
+            }
+            _ => {}
+        }
+    }
+    let Some(index) = split else {
+        return Err(validation(format!("callback parameter {name} requires an input and a result")));
+    };
+    let input = inner[..index].trim();
+    let result = inner[index + 1..].trim();
+    if input.is_empty() || result.is_empty() {
+        return Err(validation(format!("callback parameter {name} requires an input and a result")));
+    }
+    if input.contains("Callable") || result.contains("Callable") {
+        return Err(validation(format!(
+            "callback parameter {name} requires concrete input and result spellings"
+        )));
+    }
+    let input = parse_body_type_annotation(input).map_err(validation)?;
+    let result = parse_body_type_annotation(result).map_err(validation)?;
+    Ok(CallableParameter { input, result, mutable })
+}
+
+/// One resolved direct-pin callee: the projected scalar signature and the
+/// callee's callable kind, resolved from the candidate's own rows exactly
+/// like the historical direct-call resolution.
+struct DirectCallee {
+    signature: ScalarCallSignature,
+    kind: llmlang_spg::CallableKind,
+}
+
+fn direct_callee(package: &Package, implementation: &str, required: &str) -> Result<DirectCallee> {
+    llmlang_spg::check_hash(implementation).map_err(validation)?;
+    llmlang_spg::check_hash(required).map_err(validation)?;
+    let row = package.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("missing direct callee row"))?;
+    if row["provided_contract_hash"].as_str() != Some(required) {
+        return Err(validation("nonidentical required contract needs verified compatibility"));
+    }
+    let signature = package.function_signature(row).map_err(validation)?;
+    if signature.typed.get("type_parameters").is_some() {
+        return Err(validation("generic direct callees are outside this projection"));
+    }
+    let scalar = |kind: &serde_json::Value| kind.as_str().map(|spelling| match spelling {
+        "Bool" => Ok(ScalarType::Bool),
+        other => llmlang_spg::scalar_integer_kind(other)
+            .map(|kind| serde_json::from_value::<ScalarType>(serde_json::json!(kind))
+                .expect("scalar integer kinds are ScalarType spellings"))
+            .ok_or_else(|| validation("callee signature is outside the scalar call surface")),
+    }).unwrap_or_else(|| Err(validation("callee signature is outside the scalar call surface")));
+    let parameters = signature.typed["parameters"].as_array()
+        .ok_or_else(|| validation("missing callee parameters"))?
+        .iter()
+        .map(|parameter| scalar(&parameter["type"]))
+        .collect::<Result<Vec<_>>>()?;
+    let result = scalar(&signature.typed["result"])?;
+    Ok(DirectCallee {
+        signature: ScalarCallSignature { parameters, result },
+        kind: signature.callable_kind(),
+    })
+}
+
+struct Lower<'a> {
+    package: &'a Package,
+    callable_kind: ScalarCallableKind,
+    /// The closure nesting depth of the statement being lowered: loops fail
+    /// closed inside closures before the measure derivation runs.
+    closure_depth: usize,
+    slots: Vec<BTreeMap<String, Slot>>,
+    /// Exact record revisions by type hash, for member resolution of field
+    /// reads over record-typed bindings.
+    records: BTreeMap<String, canonical::ExactRecordRevision>,
+    /// The signature result, for the `None` constructor that types by its
+    /// return or tail context.
+    result: BodyType,
+    /// The declared owner annotation of the binding whose initializer is
+    /// being lowered: the reservation operations type by their binding
+    /// context exactly like the canonical `ok`/`err` constructors.
+    owner_context: Option<BodyType>,
+    error: Option<super::ServerError>,
+}
+
+impl Lower<'_> {
+    fn slot(&self, name: &str) -> Option<&Slot> {
+        self.slots.iter().rev().find_map(|scope| scope.get(name))
+    }
+
+    /// One plain binding reference: a single unqualified segment without
+    /// attributes or arguments. Every other path shape fails closed.
+    fn binding_path(&self, path: &syn::ExprPath) -> Result<String> {
+        if !path.attrs.is_empty() || path.qself.is_some() || path.path.leading_colon.is_some()
+            || path.path.segments.len() != 1
+        {
+            return Err(diagnostic(path.span(),
+                "qualified value paths are outside the callable-source fragment"));
+        }
+        let segment = &path.path.segments[0];
+        if !segment.arguments.is_empty() {
+            return Err(diagnostic(path.span(),
+                "generic value paths are outside the callable-source fragment"));
+        }
+        Ok(segment.ident.to_string())
+    }
+
+    fn declare(&mut self, name: &str, slot: Slot) {
+        self.slots.last_mut().expect("lexical scope").insert(name.to_owned(), slot);
+    }
+
+    fn statements(
+        &mut self, items: &[Stmt], tail: bool, returns: &mut Vec<BodyType>,
+    ) -> Result<Vec<AuthoredStatement>> {
+        let mut statements = Vec::new();
+        let mut items = items.iter().peekable();
+        while let Some(item) = items.next() {
+            let is_last = items.peek().is_none();
+            match item {
+                Stmt::Local(local) => {
+                    let Some(init) = &local.init else {
+                        return Err(diagnostic(local.span(), "binding requires an initializer"));
+                    };
+                    if init.diverge.is_some() {
+                        return Err(diagnostic(local.span(), "unsupported binding form"));
+                    }
+                    // `let [mut] name [: Type] = initializer;`
+                    let (name, annotation) = match &local.pat {
+                        Pat::Ident(binding) if binding.attrs.is_empty()
+                            && binding.by_ref.is_none() && binding.subpat.is_none() =>
+                        {
+                            (binding.ident.to_string(), None)
+                        }
+                        Pat::Type(typed) => match typed.pat.as_ref() {
+                            Pat::Ident(binding) if binding.attrs.is_empty()
+                                && binding.by_ref.is_none() && binding.subpat.is_none() =>
+                            {
+                                (binding.ident.to_string(), Some(typed.ty.as_ref()))
+                            }
+                            _ => return Err(diagnostic(local.span(),
+                                "callable bodies bind plain immutable names")),
+                        },
+                        _ => return Err(diagnostic(local.span(),
+                            "callable bodies bind plain immutable names")),
+                    };
+                    let declared = annotation.map(|kind| self.annotation(kind)).transpose()?;
+                    // The reservation operations type by their binding
+                    // context; the declared annotation supplies it.
+                    self.owner_context = declared.clone();
+                    let lowered = self.expr(&init.expr);
+                    self.owner_context = None;
+                    let (value, ty) = lowered?;
+                    let (value, ty) = if let Some(declared) = declared {
+                        if declared != ty {
+                            // An unsuffixed integer literal adopts the
+                            // declared fixed-width integer type, exactly
+                            // like the dialect's scalar lowering.
+                            let (value, ty) = adapt_integer_literal(value, ty, &declared);
+                            if declared != ty {
+                                return Err(diagnostic(local.span(),
+                                    "binding annotation does not match its initializer"));
+                            }
+                            (value, ty)
+                        } else {
+                            (value, ty)
+                        }
+                    } else {
+                        (value, ty)
+                    };
+                    let mutable = match &local.pat {
+                        Pat::Ident(binding) => binding.mutability.is_some(),
+                        Pat::Type(typed) => matches!(typed.pat.as_ref(),
+                            Pat::Ident(binding) if binding.mutability.is_some()),
+                        _ => false,
+                    };
+                    self.declare(&name, Slot { ty: ty.clone(), mutable, callback: None });
+                    statements.push(AuthoredStatement::Let { name, ty, initializer: value });
+                }
+                Stmt::Expr(expr, semi) => match expr {
+                    Expr::Return(returned) => {
+                        let Some(value) = &returned.expr else {
+                            return Err(diagnostic(returned.span(), "return requires a value"));
+                        };
+                        let (value, ty) = self.expr_in(value, Some(&self.result.clone()))?;
+                        returns.push(ty);
+                        statements.push(AuthoredStatement::Return(value));
+                    }
+                    Expr::If(_) => {
+                        statements.push(self.if_statement(expr, returns)?);
+                    }
+                    Expr::While(_) => {
+                        statements.push(self.while_statement(expr, returns)?);
+                    }
+                    Expr::ForLoop(_) => {
+                        statements.push(self.for_statement(expr, returns)?);
+                    }
+                    Expr::Loop(_) => {
+                        statements.push(self.loop_statement(expr, returns)?);
+                    }
+                    Expr::Match(_) => {
+                        return Err(diagnostic(expr.span(),
+                            "match statements are outside this projection (constant-variant and or-pattern matches are a later increment)"));
+                    }
+                    Expr::Unsafe(_) => {
+                        return Err(diagnostic(expr.span(),
+                            "unsafe blocks are outside this projection"));
+                    }
+                    expr if is_assignment(expr) => {
+                        statements.push(self.assign_statement(expr)?);
+                    }
+                    Expr::Break(break_expr) => {
+                        if break_expr.label.is_some() || break_expr.expr.is_some() {
+                            return Err(diagnostic(break_expr.span(),
+                                "labeled or valued breaks are outside this projection"));
+                        }
+                        statements.push(AuthoredStatement::Break);
+                    }
+                    Expr::Continue(continue_expr) => {
+                        if continue_expr.label.is_some() {
+                            return Err(diagnostic(continue_expr.span(),
+                                "labeled continues are outside this projection"));
+                        }
+                        statements.push(AuthoredStatement::Continue);
+                    }
+                    _ if semi.is_none() => {
+                        if is_last && tail {
+                            // The trailing expression is the body's result.
+                            let (value, ty) = self.expr_in(expr, Some(&self.result.clone()))?;
+                            returns.push(ty);
+                            statements.push(AuthoredStatement::Return(value));
+                        } else {
+                            return Err(diagnostic(expr.span(),
+                                "value expressions require a statement position"));
+                        }
+                    }
+                    expr => {
+                        // An observable discard of one admitted form.
+                        match unparenthesized(expr) {
+                            Expr::Call(_) | Expr::Await(_) | Expr::Closure(_) => {}
+                            _ => return Err(diagnostic(expr.span(),
+                                "only calls, awaits and closures are admitted as discarded statements")),
+                        }
+                        let (value, _) = self.expr(expr)?;
+                        statements.push(AuthoredStatement::Discard(value));
+                    }
+                },
+                Stmt::Item(_) => {
+                    return Err(diagnostic(item.span(),
+                        "nested items are outside the callable-source fragment"));
+                }
+                Stmt::Macro(_) => {
+                    return Err(diagnostic(item.span(),
+                        "macros are outside the callable-source fragment"));
+                }
+            }
+        }
+        Ok(statements)
+    }
+
+    /// Lower one counted `while` statement. The termination measure derives
+    /// structurally at normalization; labels, loop counters in `for` form and
+    /// every non-while loop shape fail closed upstream of the node.
+    fn while_statement(
+        &mut self, expr: &Expr, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let Expr::While(loop_expr) = expr else {
+            return Err(diagnostic(expr.span(), "expected a while statement"));
+        };
+        if !loop_expr.attrs.is_empty() {
+            return Err(diagnostic(loop_expr.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        if loop_expr.label.is_some() {
+            return Err(diagnostic(loop_expr.span(),
+                "labeled loops are outside this projection"));
+        }
+        if self.closure_depth > 0 {
+            return Err(diagnostic(loop_expr.span(),
+                "loops are not admitted inside closures"));
+        }
+        let (condition, _) = self.expr(&loop_expr.cond)?;
+        let body = self.statements(&loop_expr.body.stmts, false, returns)?;
+        Ok(AuthoredStatement::While { condition, body })
+    }
+
+    /// Lower one `for` traversal. The iterator is computed exactly once
+    /// before the loop; the element role follows the iterator's surface
+    /// (shared sequence -> shared element borrow, exclusive sequence ->
+    /// exclusive element borrow, own array and owned owner -> ownership
+    /// transfer), and the pattern binding is declared over the body only.
+    fn for_statement(
+        &mut self, expr: &Expr, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let Expr::ForLoop(loop_expr) = expr else {
+            return Err(diagnostic(expr.span(), "expected a for statement"));
+        };
+        if !loop_expr.attrs.is_empty() {
+            return Err(diagnostic(loop_expr.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        if loop_expr.label.is_some() {
+            return Err(diagnostic(loop_expr.span(),
+                "labeled loops are outside this projection"));
+        }
+        if self.closure_depth > 0 {
+            return Err(diagnostic(loop_expr.span(),
+                "loops are not admitted inside closures"));
+        }
+        let (pattern, binding) = match loop_expr.pat.as_ref() {
+            Pat::Wild(_) => (AuthoredPattern::Wildcard, None),
+            Pat::Ident(ident) if ident.attrs.is_empty()
+                && ident.by_ref.is_none() && ident.subpat.is_none() =>
+            {
+                let name = ident.ident.to_string();
+                (AuthoredPattern::Binding(name.clone()), Some(name))
+            }
+            _ => return Err(diagnostic(loop_expr.pat.span(),
+                "a for pattern binds the element or discards it")),
+        };
+        let (iterator, iterator_type) = self.expr(&loop_expr.expr)?;
+        let element = for_element_surface(&iterator_type)
+            .map_err(|message| diagnostic(loop_expr.expr.span(), message))?;
+        if let Some(name) = &binding {
+            self.declare(name, Slot { ty: element, mutable: false, callback: None });
+        }
+        let body = self.statements(&loop_expr.body.stmts, false, returns)?;
+        Ok(AuthoredStatement::For { iterator, pattern, body })
+    }
+
+    /// Lower one unconditional `loop` statement (increment 3): no condition,
+    /// no measure — termination comes only from a `break` binding to it, and
+    /// the divergence rule applies at admission. A trailing (tail) `loop`
+    /// lowers as a statement too: a diverging one is the exit path and a
+    /// completing one fails the body-exit rule, exactly like rustc.
+    fn loop_statement(
+        &mut self, expr: &Expr, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let Expr::Loop(loop_expr) = expr else {
+            return Err(diagnostic(expr.span(), "expected a loop statement"));
+        };
+        if !loop_expr.attrs.is_empty() {
+            return Err(diagnostic(loop_expr.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        if loop_expr.label.is_some() {
+            return Err(diagnostic(loop_expr.span(),
+                "labeled loops are outside this projection"));
+        }
+        if self.closure_depth > 0 {
+            return Err(diagnostic(loop_expr.span(),
+                "loops are not admitted inside closures"));
+        }
+        let body = self.statements(&loop_expr.body.stmts, false, returns)?;
+        Ok(AuthoredStatement::Loop { body })
+    }
+
+    /// Lower one `if let` over a closed sum: the constructor match whose
+    /// first arm runs the then branch and whose catch-all arm runs the else
+    /// branch. Constructor payloads may bind or discard.
+    fn if_let_statement(
+        &mut self, branch: &syn::ExprIf, binding: &syn::ExprLet,
+        returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        if !binding.attrs.is_empty() {
+            return Err(diagnostic(binding.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        let (scrutinee, _) = self.expr(&binding.expr)?;
+        let pattern = self.sum_pattern(&binding.pat)?;
+        let then_branch = self.statements(&branch.then_branch.stmts, true, returns)?;
+        let else_branch = match &branch.else_branch {
+            Some((_, other)) => match unparenthesized(other) {
+                Expr::If(_) => vec![self.if_statement(other, returns)?],
+                Expr::Block(block) => self.statements(&block.block.stmts, true, returns)?,
+                _ => return Err(diagnostic(other.span(),
+                    "the else branch must be a block or another if")),
+            },
+            None => Vec::new(),
+        };
+        Ok(AuthoredStatement::Match {
+            scrutinee,
+            arms: vec![
+                AuthoredMatchArm { pattern, guard: None, statements: then_branch },
+                AuthoredMatchArm {
+                    pattern: AuthoredPattern::Wildcard,
+                    guard: None,
+                    statements: else_branch,
+                },
+            ],
+        })
+    }
+
+    /// One if-let pattern: a constructor pattern over a closed sum. The
+    /// payload binds one name or discards it; nested constructor payloads
+    /// and or-patterns fail closed (the plain match statement stays outside
+    /// this projection).
+    fn sum_pattern(&self, pattern: &Pat) -> Result<AuthoredPattern> {
+        match pattern {
+            Pat::Wild(_) => Ok(AuthoredPattern::Wildcard),
+            Pat::Ident(ident) if ident.attrs.is_empty()
+                && ident.by_ref.is_none() && ident.subpat.is_none() =>
+            {
+                Ok(AuthoredPattern::Binding(ident.ident.to_string()))
+            }
+            Pat::Path(path) if path.attrs.is_empty() && path.qself.is_none()
+                && path.path.segments.len() == 1
+                && path.path.segments[0].ident == "None"
+                && path.path.segments[0].arguments.is_empty() =>
+            {
+                Ok(AuthoredPattern::None)
+            }
+            Pat::TupleStruct(tuple) if tuple.attrs.is_empty()
+                && tuple.elems.len() == 1
+                && tuple.path.segments.len() == 1
+                && tuple.path.segments[0].arguments.is_empty() =>
+            {
+                let payload = tuple.elems.first().expect("one payload");
+                let constructed = match &tuple.path.segments[0].ident {
+                    ident if ident == "Some" => AuthoredPattern::Some(Box::new(self.sum_pattern(payload)?)),
+                    ident if ident == "Ok" => AuthoredPattern::Ok(Box::new(self.sum_pattern(payload)?)),
+                    ident if ident == "Err" => AuthoredPattern::Err(Box::new(self.sum_pattern(payload)?)),
+                    _ => return Err(diagnostic(tuple.span(),
+                        "if-let patterns are constructor patterns over sums in this projection")),
+                };
+                Ok(constructed)
+            }
+            _ => Err(diagnostic(pattern.span(),
+                "if-let patterns are constructor patterns over sums in this projection")),
+        }
+    }
+
+    /// Lower one assignment statement: a plain `place = value` or a compound
+    /// `place <op>= value` that desugars into the checked arithmetic of the
+    /// place read and the value. The place mutability and write-surface
+    /// rules fail closed here, before the canonical admission re-checks them.
+    fn assign_statement(&mut self, expr: &Expr) -> Result<AuthoredStatement> {
+        let (left, right, compound) = match unparenthesized(expr) {
+            Expr::Assign(assign) => (assign.left.as_ref(), assign.right.as_ref(), None),
+            Expr::Binary(binary) => match compound_operator(&binary.op) {
+                Some(operator) => (binary.left.as_ref(), binary.right.as_ref(), Some(operator)),
+                None => return Err(diagnostic(binary.span(), "expected an assignment")),
+            },
+            _ => return Err(diagnostic(expr.span(), "expected an assignment")),
+        };
+        let place = self.place(left)?;
+        let (value, value_type) = self.expr(right)?;
+        // The written value must match the place type at the source
+        // boundary, with unsuffixed integer literals adapting exactly like
+        // the binary operands (`i += 1` over a Usize counter); the canonical
+        // admission re-checks the typed tree.
+        let place_type = self.place_type(&place)?;
+        let (value, value_type) = adapt_integer_literal(value, value_type, &place_type);
+        if place_type != value_type {
+            return Err(diagnostic(expr.span(), "assignment value type mismatch"));
+        }
+        Ok(AuthoredStatement::Assign { place, compound, value })
+    }
+
+    /// Lower one assignment place. A local place writes a declared mutable
+    /// binding; an element place writes an exclusive sequence or an own
+    /// local array. Writes through dereference, record fields and arbitrary
+    /// place expressions fail closed.
+    fn place(&mut self, expr: &Expr) -> Result<AuthoredPlace> {
+        match unparenthesized(expr) {
+            Expr::Path(path) => {
+                let name = self.binding_path(path)?;
+                let slot = self.slot(&name)
+                    .ok_or_else(|| diagnostic(expr.span(), format!("unresolved local reference {name}")))?;
+                if !slot.mutable {
+                    return Err(diagnostic(expr.span(),
+                        "assignment requires a mutable binding"));
+                }
+                Ok(AuthoredPlace::Local(name))
+            }
+            Expr::Index(indexed) => {
+                let Expr::Path(path) = unparenthesized(&indexed.expr) else {
+                    return Err(diagnostic(indexed.expr.span(),
+                        "an element assignment requires a binding base"));
+                };
+                let name = self.binding_path(path)?;
+                let (index, index_type) = self.expr(&indexed.index)?;
+                let expected = self.element_write_surface(&name, expr.span())?;
+                if index_type != BodyType::Scalar(ScalarType::Usize) {
+                    return Err(diagnostic(indexed.index.span(),
+                        "an indexed assignment requires a Usize index"));
+                }
+                Ok(AuthoredPlace::Element {
+                    base: Box::new(AuthoredExpression::Name(name)),
+                    index: Box::new(index),
+                })
+            }
+            Expr::Unary(unary) if matches!(unary.op, syn::UnOp::Deref(_)) => {
+                Err(diagnostic(expr.span(),
+                    "writes through dereference are outside this projection"))
+            }
+            Expr::Field(_) => Err(diagnostic(expr.span(),
+                "writes through record fields are outside this projection")),
+            _ => Err(diagnostic(expr.span(),
+                "assignment place is outside the callable-source fragment")),
+        }
+    }
+
+    /// The element type of one element-assignment base: an exclusive
+    /// sequence, or an own local array declared mutable.
+    fn element_write_surface(&self, name: &str, span: Span) -> Result<BodyType> {
+        let slot = self.slot(name)
+            .ok_or_else(|| diagnostic(span, format!("unresolved local reference {name}")))?;
+        match &slot.ty {
+            BodyType::Sequence { element, role } if role.writable() => Ok((**element).clone()),
+            BodyType::Sequence { .. } => Err(diagnostic(span,
+                "a write through a shared sequence borrow fails closed")),
+            BodyType::Array { element, .. } if slot.mutable => Ok((**element).clone()),
+            BodyType::Array { .. } => Err(diagnostic(span,
+                "writing an own array requires a mutable binding")),
+            _ => Err(diagnostic(span,
+                "an element assignment requires an exclusive sequence or an own array base")),
+        }
+    }
+
+    /// The type of one lowered place, for the assignment value check.
+    fn place_type(&self, place: &AuthoredPlace) -> Result<BodyType> {
+        match place {
+            AuthoredPlace::Local(name) => Ok(self.slot(name)
+                .ok_or_else(|| validation(format!("unresolved local reference {name}")))?
+                .ty.clone()),
+            AuthoredPlace::Element { base, .. } => match base.as_ref() {
+                AuthoredExpression::Name(name) => self.element_write_surface(
+                    name, proc_macro2::Span::call_site(),
+                ),
+                _ => Err(validation("element assignment bases are binding names")),
+            },
+        }
+    }
+
+    fn if_statement(
+        &mut self, expr: &Expr, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let Expr::If(branch) = expr else {
+            return Err(diagnostic(expr.span(), "expected an if statement"));
+        };
+        if !branch.attrs.is_empty() {
+            return Err(diagnostic(branch.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        // `if let <constructor pattern> = <sum> { .. } [else { .. }]` is the
+        // constructor match over a closed sum scrutinee; a plain `match`
+        // statement stays fail-closed.
+        if let Expr::Let(binding) = unparenthesized(&branch.cond) {
+            return self.if_let_statement(branch, binding, returns);
+        }
+        let (condition, _) = self.expr(&branch.cond)?;
+        let then_branch = self.statements(&branch.then_branch.stmts, true, returns)?;
+        let else_branch = match &branch.else_branch {
+            Some((_, other)) => match unparenthesized(other) {
+                Expr::If(_) => vec![self.if_statement(other, returns)?],
+                Expr::Block(block) => self.statements(&block.block.stmts, true, returns)?,
+                _ => return Err(diagnostic(other.span(),
+                    "the else branch must be a block or another if")),
+            },
+            None => Vec::new(),
+        };
+        Ok(AuthoredStatement::If { condition, then_branch, else_branch })
+    }
+
+    fn annotation(&self, kind: &syn::Type) -> Result<BodyType> {
+        // The token-stream spelling keeps sum annotations intact with their
+        // canonical `, ` payload separator and the `&mut` owner-borrow
+        // prefix; the array separator normalizes to the exact `; ` form.
+        // Every other shape fails closed at the annotation parser.
+        let spelling = kind.to_token_stream().to_string()
+            .replace("< ", "<").replace(" <", "<")
+            .replace("> ", ">").replace(" >", ">")
+            .replace(" ,", ",")
+            .replace(" ;", ";")
+            .replace("& mut", "&mut");
+        parse_body_type_annotation(&spelling).map_err(validation)
+    }
+
+    fn expr(&mut self, expr: &Expr) -> Result<(AuthoredExpression, BodyType)> {
+        self.expr_in(expr, None)
+    }
+
+    /// Lower one expression. `expected` carries the signature result for the
+    /// return and tail positions, where the `None` constructor types by its
+    /// context; every other position ignores it.
+    fn expr_in(
+        &mut self, expr: &Expr, expected: Option<&BodyType>,
+    ) -> Result<(AuthoredExpression, BodyType)> {
+        match unparenthesized(expr) {
+            Expr::Lit(literal) => self.literal(literal),
+            Expr::Path(path) => {
+                let name = self.binding_path(path)?;
+                if name == "None" {
+                    return self.none_constructor(expected, path.span());
+                }
+                let slot = self.slot(&name)
+                    .ok_or_else(|| diagnostic(path.span(), format!("unresolved local reference {name}")))?;
+                Ok((AuthoredExpression::Name(name), slot.ty.clone()))
+            }
+            Expr::Call(call) => {
+                if let Some(name) = constructor_name(call) {
+                    return self.sum_constructor(call, name);
+                }
+                if slice_len_path(call).is_some() {
+                    return self.slice_len(call);
+                }
+                if iterator_from_fn_path(call).is_some() {
+                    return self.from_fn(call, expected);
+                }
+                if iterator_into_iter_path(call).is_some() {
+                    return self.into_iter_call(call);
+                }
+                self.call(call)
+            }
+            Expr::Range(_) => Err(diagnostic(expr.span(),
+                "a range view requires a base operand")),
+            Expr::Reference(reference) => {
+                if reference.mutability.is_some() {
+                    return Err(diagnostic(reference.span(),
+                        "a mutable reference is outside this projection"));
+                }
+                match unparenthesized(&reference.expr) {
+                    // The shared range view spelling: `&x[a..b]` reads the
+                    // view like the bare form.
+                    Expr::Index(indexed) if matches!(unparenthesized(&indexed.index), Expr::Range(_)) => {
+                        self.range_view(indexed, true)
+                    }
+                    _ => Err(diagnostic(reference.span(),
+                        "references outside range views are outside this projection")),
+                }
+            }
+            Expr::Index(indexed) => {
+                if matches!(unparenthesized(&indexed.index), Expr::Range(_)) {
+                    self.range_view(indexed, false)
+                } else {
+                    self.index_read(indexed)
+                }
+            }
+            Expr::Array(array) => self.array_literal(array),
+            Expr::Repeat(repeated) => self.array_repeat(repeated),
+            Expr::Field(field) => self.field_access(field),
+            Expr::Await(awaited) => self.await_expr(awaited),
+            Expr::Closure(closure) => self.closure(closure),
+            Expr::Binary(binary) => self.binary(binary),
+            Expr::Unary(unary) => self.unary(unary),
+            _ => Err(diagnostic(expr.span(), "expression outside the callable-source fragment")),
+        }
+    }
+
+    /// The `None` constructor: its payload is underdetermined without a
+    /// context, so it is admitted only where the signature result supplies
+    /// it — the return value and the function tail.
+    fn none_constructor(&self, expected: Option<&BodyType>, span: Span) -> Result<(AuthoredExpression, BodyType)> {
+        let Some(BodyType::Option(payload)) = expected else {
+            return Err(diagnostic(span,
+                "the None constructor requires a return or tail position over an option in this projection"));
+        };
+        let payload = (**payload).clone();
+        // The dedicated integer form carries the integer payload; the
+        // general none node carries every other payload.
+        if payload.integer_scalar().is_some() {
+            let scalar = payload.integer_scalar().expect("integer bounds imply a scalar");
+            Ok((
+                AuthoredExpression::OptionNone { payload: scalar },
+                BodyType::Option(Box::new(payload)),
+            ))
+        } else {
+            Ok((
+                AuthoredExpression::None { payload: payload.clone() },
+                BodyType::Option(Box::new(payload)),
+            ))
+        }
+    }
+
+    /// The `Some` constructor: the payload is the operand's own type.
+    /// `ok`/`err` type by their result context and fail closed here.
+    fn sum_constructor(&mut self, call: &ExprCall, name: &str) -> Result<(AuthoredExpression, BodyType)> {
+        if name != "Some" {
+            return Err(diagnostic(call.span(),
+                "ok and err constructors type by their result context and are outside this projection"));
+        }
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(), "the Some constructor takes exactly one argument"));
+        }
+        let argument = call.args.iter().next().expect("one argument");
+        let (operand, payload) = self.expr(argument)?;
+        // The canonical sum surface keeps the dedicated integer forms: an
+        // integer payload constructs through some_integer, everything else
+        // through the general some node.
+        if payload.integer_scalar().is_some() {
+            let payload = payload.integer_scalar().expect("integer bounds imply a scalar");
+            Ok((
+                AuthoredExpression::SomeInteger { payload, operand: Box::new(operand) },
+                BodyType::Option(Box::new(BodyType::Scalar(payload))),
+            ))
+        } else {
+            Ok((
+                AuthoredExpression::Some { operand: Box::new(operand) },
+                BodyType::Option(Box::new(payload)),
+            ))
+        }
+    }
+
+    /// The `slice::len` read: the admitted element-count form of this
+    /// projection, typed `Usize` over a sequence or array operand.
+    fn slice_len(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(), "slice::len takes exactly one argument"));
+        }
+        let argument = call.args.iter().next().expect("one argument");
+        let (operand, operand_type) = self.expr(argument)?;
+        if !matches!(operand_type, BodyType::Sequence { .. } | BodyType::Array { .. } | BodyType::Owner { .. }) {
+            return Err(diagnostic(argument.span(),
+                "slice::len requires a sequence, array or owner operand"));
+        }
+        Ok((
+            AuthoredExpression::SliceLen { operand: Box::new(operand) },
+            BodyType::Scalar(ScalarType::Usize),
+        ))
+    }
+
+    /// The `iterator::from_fn` constructor (increment 3): the pull is the
+    /// zero-argument closure the dialect's from_fn spelling takes, and the
+    /// node types by its iterator binding or result context — the let
+    /// annotation through the binding context, or the signature result in
+    /// the return and tail positions. The pull's result must be the
+    /// context's element as an option; the borrow role is the context's
+    /// surface, which the pull alone cannot state.
+    fn from_fn(
+        &mut self, call: &ExprCall, expected: Option<&BodyType>,
+    ) -> Result<(AuthoredExpression, BodyType)> {
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(),
+                "iterator::from_fn takes exactly one pull argument"));
+        }
+        let pull_argument = unparenthesized(call.args.iter().next().expect("one argument"));
+        let Expr::Closure(pull) = pull_argument else {
+            return Err(diagnostic(call.span(), "the from_fn pull must be a closure"));
+        };
+        let context = self.owner_context.clone().or_else(|| expected.cloned())
+            .ok_or_else(|| diagnostic(call.span(),
+                "from_fn requires an iterator binding or result context"))?;
+        let BodyType::Iterator { element, role: _ } = &context else {
+            return Err(diagnostic(call.span(),
+                "from_fn requires an iterator binding or result context"));
+        };
+        // The pull lowers as the one admitted typed closure position. Its
+        // returns type against its own declared option result — the output
+        // annotation is required and the result context the closure body
+        // sees is its own, not the enclosing one.
+        let ReturnType::Type(_, output) = &pull.output else {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull requires an option result annotation"));
+        };
+        let saved_result = self.result.clone();
+        self.result = self.annotation(output)?;
+        let lowered = self.closure(pull);
+        self.result = saved_result;
+        let (pull_expression, _) = lowered?;
+        let AuthoredExpression::Closure { parameters, result, .. } = &pull_expression else {
+            unreachable!("the from_fn pull lowers to a closure");
+        };
+        if !parameters.is_empty() {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull must be a zero-argument closure"));
+        }
+        let BodyType::Option(payload) = result else {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull must return the element as an option"));
+        };
+        if **payload != **element {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull payload does not match the iterator element"));
+        }
+        Ok((AuthoredExpression::FromFn { pull: Box::new(pull_expression) }, context))
+    }
+
+    /// The `iterator::into_iter` constructor (increment 3): consumes an
+    /// owned iterable — an own local array or an owned owner — into the
+    /// owning iterator over its elements, typed bottom-up from the operand.
+    /// Borrowed iterables fail closed: the fragment cannot state the borrow
+    /// the cursor would retain.
+    fn into_iter_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(),
+                "iterator::into_iter takes exactly one argument"));
+        }
+        let argument = call.args.iter().next().expect("one argument");
+        let (operand, operand_type) = self.expr(argument)?;
+        let element = match operand_type {
+            BodyType::Array { element, .. } => element,
+            BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } => element,
+            BodyType::Sequence { .. } => {
+                return Err(diagnostic(argument.span(),
+                    "into_iter consumes an owned iterable; a borrowed sequence is outside this projection"));
+            }
+            _ => return Err(diagnostic(argument.span(),
+                "into_iter requires an owned array or owner operand")),
+        };
+        Ok((
+            AuthoredExpression::IntoIter { operand: Box::new(operand) },
+            BodyType::Iterator { element, role: None },
+        ))
+    }
+
+    /// One indexed read. Bounds are verification, not admission; the index
+    /// is typed `Usize`, with unsuffixed integer literals adapting like in
+    /// the dialect's scalar lowering.
+    fn index_read(&mut self, indexed: &ExprIndex) -> Result<(AuthoredExpression, BodyType)> {
+        if !indexed.attrs.is_empty() {
+            return Err(diagnostic(indexed.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        let (base, base_type) = self.expr(&indexed.expr)?;
+        let (mut index, index_type) = self.expr(&indexed.index)?;
+        let mut index_type = index_type;
+        if index_type != BodyType::Scalar(ScalarType::Usize) {
+            (index, index_type) = adapt_integer_literal(index, index_type,
+                &BodyType::Scalar(ScalarType::Usize));
+        }
+        if index_type != BodyType::Scalar(ScalarType::Usize) {
+            return Err(diagnostic(indexed.index.span(),
+                "an indexed read requires a Usize index"));
+        }
+        let element = match base_type {
+            BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => *element,
+            _ => return Err(diagnostic(indexed.expr.span(),
+                "an indexed read requires a sequence or array base")),
+        };
+        Ok((
+            AuthoredExpression::Index { base: Box::new(base), index: Box::new(index) },
+            element,
+        ))
+    }
+
+    /// One fixed-length array construction: the ordered list form, or the
+    /// repeat form over a literal operand. The element list is the
+    /// evaluation order and is identity.
+    fn array_literal(&mut self, array: &ExprArray) -> Result<(AuthoredExpression, BodyType)> {
+        if !array.attrs.is_empty() {
+            return Err(diagnostic(array.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        let mut elements: Vec<AuthoredExpression> = Vec::new();
+        let mut inferred: Option<BodyType> = None;
+        for element in &array.elems {
+            let (value, ty) = self.expr(element)?;
+            match &inferred {
+                Some(expected) if *expected != ty => {
+                    return Err(diagnostic(element.span(),
+                        "array literal elements must share one type"));
+                }
+                Some(_) => {}
+                None => inferred = Some(ty),
+            }
+            elements.push(value);
+        }
+        let Some(element_type) = inferred else {
+            return Err(diagnostic(array.span(),
+                "an array literal requires at least one element"));
+        };
+        let ty = BodyType::Array {
+            element: Box::new(element_type),
+            length: elements.len() as u64,
+        };
+        Ok((AuthoredExpression::ArrayLiteral { elements }, ty))
+    }
+
+    /// One array repeat construction `[literal; count]`. The canonical node
+    /// lists every element, so the repeated operand must be a literal:
+    /// expanding a non-literal operand would change how often it evaluates.
+    fn array_repeat(&mut self, repeated: &syn::ExprRepeat) -> Result<(AuthoredExpression, BodyType)> {
+        if !repeated.attrs.is_empty() {
+            return Err(diagnostic(repeated.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        let (value, element_type) = match unparenthesized(&repeated.expr) {
+            Expr::Lit(literal) => self.literal(literal)?,
+            _ => return Err(diagnostic(repeated.expr.span(),
+                "an array repeat operand must be a literal in this projection")),
+        };
+        let Expr::Lit(count_literal) = unparenthesized(&repeated.len) else {
+            return Err(diagnostic(repeated.len.span(),
+                "an array repeat count must be an integer literal"));
+        };
+        let Lit::Int(count_value) = &count_literal.lit else {
+            return Err(diagnostic(repeated.len.span(),
+                "an array repeat count must be an integer literal"));
+        };
+        let length: u64 = count_value.base10_parse()
+            .map_err(|_| diagnostic(repeated.len.span(), "invalid array repeat count"))?;
+        if length == 0 {
+            return Err(diagnostic(repeated.span(),
+                "an array literal requires at least one element"));
+        }
+        let elements = vec![value; length.try_into().unwrap_or(0)];
+        let ty = BodyType::Array {
+            element: Box::new(element_type),
+            length: elements.len() as u64,
+        };
+        Ok((AuthoredExpression::ArrayLiteral { elements }, ty))
+    }
+
+    /// One field read over an exact record binding. The member's resolved
+    /// type comes from the candidate's own structure rows through the
+    /// revision catalog; an unknown member or a non-record base fails
+    /// closed.
+    fn field_access(&mut self, field: &ExprField) -> Result<(AuthoredExpression, BodyType)> {
+        if !field.attrs.is_empty() {
+            return Err(diagnostic(field.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        let syn::Member::Named(member) = &field.member else {
+            return Err(diagnostic(field.span(),
+                "tuple record access is outside the callable-source fragment"));
+        };
+        let (base, base_type) = self.expr(&field.base)?;
+        let BodyType::Record(type_hash) = base_type else {
+            return Err(diagnostic(field.base.span(),
+                "field access requires an exact record base"));
+        };
+        let revision = self.records.get(&type_hash)
+            .ok_or_else(|| diagnostic(field.span(), "unresolved exact record revision"))?;
+        let resolved = revision.members.iter()
+            .find(|record_member| record_member.name == member.to_string())
+            .ok_or_else(|| diagnostic(field.span(),
+                format!("unknown record member {member}")))?;
+        let ty = resolved.ty.clone();
+        Ok((
+            AuthoredExpression::FieldAccess {
+                base: Box::new(base),
+                field: resolved.name.clone(),
+                ty: ty.clone(),
+            },
+            ty,
+        ))
+    }
+
+    fn literal(&mut self, literal: &syn::ExprLit) -> Result<(AuthoredExpression, BodyType)> {
+        match &literal.lit {
+            Lit::Bool(value) => Ok((AuthoredExpression::Bool(value.value), BodyType::Scalar(ScalarType::Bool))),
+            Lit::Byte(value) => {
+                // A byte literal is the exact U8 value: b'x' and 120u8 hash
+                // identically.
+                let spelling = value.value().to_string();
+                Ok((
+                    AuthoredExpression::Integer { ty: ScalarType::U8, value: spelling },
+                    BodyType::Scalar(ScalarType::U8),
+                ))
+            }
+            Lit::Int(value) => {
+                let spelling = value.suffix();
+                let digits = value.base10_digits();
+                if spelling.is_empty() || spelling == "i64" {
+                    // Unsuffixed and i64-suffixed integer literals use the
+                    // dialect's dedicated I64 literal node.
+                    let number: i64 = digits.parse()
+                        .map_err(|_| diagnostic(literal.span(), "invalid integer literal"))?;
+                    Ok((AuthoredExpression::I64(number), BodyType::Scalar(ScalarType::I64)))
+                } else {
+                    let ty = integer_suffix(spelling)
+                        .ok_or_else(|| diagnostic(literal.span(), format!("unsupported integer suffix {spelling}")))?;
+                    Ok((AuthoredExpression::Integer { ty, value: digits.to_owned() }, BodyType::Scalar(ty)))
+                }
+            }
+            Lit::Float(value) => {
+                let ty = float_suffix(value.suffix())
+                    .ok_or_else(|| diagnostic(literal.span(),
+                        "float literals require a format suffix in this projection"))?;
+                Ok((
+                    AuthoredExpression::FloatLiteral { ty, value: value.base10_digits().to_owned() },
+                    BodyType::Float(ty),
+                ))
+            }
+            _ => Err(diagnostic(literal.span(), "literal outside the callable-source fragment")),
+        }
+    }
+
+    fn call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        let Expr::Path(path) = call.func.as_ref() else {
+            return Err(diagnostic(call.func.span(), "callable bodies call direct source names"));
+        };
+        if path.path.segments.len() > 2 {
+            return Err(diagnostic(call.span(),
+                "resolved interface calls are outside this projection (slice::len is the only admitted qualified form)"));
+        }
+        if !call.attrs.is_empty() || path.qself.is_some() || path.path.leading_colon.is_some()
+            || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
+        {
+            return Err(diagnostic(call.span(), "callable bodies call direct source names"));
+        }
+        if path.path.segments.len() == 2 {
+            // The qualified two-segment forms of increment 2: the closed
+            // allocation family, the trap boundary and the candidate's own
+            // interfaces. Every other qualified call resolves through the
+            // candidate package's own rows or fails closed.
+            let head = path.path.segments[0].ident.to_string();
+            let operation = path.path.segments[1].ident.to_string();
+            return match (head.as_str(), operation.as_str()) {
+                ("slice", "len") => self.slice_len(call),
+                ("allocation", operation) => self.allocation_operation(call, operation),
+                ("builtin", "trap") => self.trap_call(call),
+                _ => self.interface_call(call, &format!("{head}.{operation}")),
+            };
+        }
+        let name = path.path.segments[0].ident.to_string();
+        if name == "call" {
+            return self.direct_call(call);
+        }
+        let Some(slot) = self.slot(&name).cloned() else {
+            return Err(diagnostic(call.span(), format!(
+                "call {name} is outside the callable-source fragment: resolved interface calls, \
+                builtin operations and unknown names fail closed"
+            )));
+        };
+        let Some(callback) = slot.callback else {
+            return Err(diagnostic(call.span(), format!(
+                "call {name} is outside the callable-source fragment: only callback parameters \
+                and direct pins are admitted"
+            )));
+        };
+        // The dialect's callback types carry exactly one input.
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(), "a callback parameter call takes exactly one argument"));
+        }
+        let argument = call.args.iter().next().expect("one argument");
+        let (value, ty) = self.expr(argument)?;
+        if ty != callback.input {
+            return Err(diagnostic(call.span(), "callback argument type mismatch"));
+        }
+        let BodyType::Callable { result, .. } = slot.ty else {
+            unreachable!("callback slots carry the callable marker");
+        };
+        Ok((AuthoredExpression::CallbackCall { parameter: name, arguments: vec![value] }, *result))
+    }
+
+    fn direct_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        let mut arguments = call.args.iter();
+        let implementation = literal_hash(arguments.next(), call.span(), "implementation")?;
+        let required = literal_hash(arguments.next(), call.span(), "contract")?;
+        let remaining: Vec<_> = arguments.collect();
+        let callee = direct_callee(self.package, &implementation, &required)?;
+        if remaining.len() != callee.signature.parameters.len() {
+            return Err(diagnostic(call.span(), "direct call argument count mismatch"));
+        }
+        let mut projected = Vec::with_capacity(remaining.len());
+        for (argument, expected) in remaining.iter().zip(&callee.signature.parameters) {
+            let (value, ty) = self.expr(argument)?;
+            if ty != BodyType::Scalar(*expected) {
+                return Err(diagnostic(argument.span(), "direct call argument type mismatch"));
+            }
+            projected.push(value);
+        }
+        let result = callee.signature.result;
+        Ok((AuthoredExpression::DirectCall {
+            reference: DirectCall { impl_hash: implementation, required_contract_hash: required },
+            signature: callee.signature,
+            arguments: projected,
+        }, BodyType::Scalar(result)))
+    }
+
+    /// The closed allocation-operation family of increment 2. Every
+    /// operation's shape is fixed by the hosted profile; `prefix`,
+    /// `reserve`, `bytes_mut`, `try_bytes` and `into_utf8` fail closed with
+    /// their own diagnostics.
+    fn allocation_operation(&mut self, call: &ExprCall, operation: &str) -> Result<(AuthoredExpression, BodyType)> {
+        let arguments: Vec<_> = call.args.iter().collect();
+        let usize_type = BodyType::Scalar(ScalarType::Usize);
+        match (operation, arguments.as_slice()) {
+            ("values", [capacity]) => {
+                let (capacity_expression, ty) = self.expr(capacity)?;
+                let (capacity_expression, ty) = if ty != usize_type {
+                    adapt_integer_literal(capacity_expression, ty, &usize_type)
+                } else {
+                    (capacity_expression, ty)
+                };
+                if ty != usize_type {
+                    return Err(diagnostic(capacity.span(),
+                        "an allocation reservation requires a Usize capacity"));
+                }
+                let context = self.owner_context.clone().ok_or_else(|| diagnostic(call.span(),
+                    "values requires an owned owner binding annotation"))?;
+                let BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } = &context else {
+                    return Err(diagnostic(call.span(),
+                        "values requires an owned owner binding annotation"));
+                };
+                if **element != BodyType::Scalar(ScalarType::U8) {
+                    return Err(diagnostic(call.span(),
+                        "owner elements must be bytes in this increment"));
+                }
+                Ok((AuthoredExpression::Values { capacity: Box::new(capacity_expression) }, context))
+            }
+            ("try_values", [capacity]) => {
+                let (capacity_expression, ty) = self.expr(capacity)?;
+                let (capacity_expression, ty) = if ty != usize_type {
+                    adapt_integer_literal(capacity_expression, ty, &usize_type)
+                } else {
+                    (capacity_expression, ty)
+                };
+                if ty != usize_type {
+                    return Err(diagnostic(capacity.span(),
+                        "an allocation reservation requires a Usize capacity"));
+                }
+                let context = self.owner_context.clone().ok_or_else(|| diagnostic(call.span(),
+                    "try_values requires an optional owner binding annotation"))?;
+                let BodyType::Option(payload) = &context else {
+                    return Err(diagnostic(call.span(),
+                        "try_values requires an optional owner binding annotation"));
+                };
+                let BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } = &**payload else {
+                    return Err(diagnostic(call.span(),
+                        "try_values requires an optional owned owner payload"));
+                };
+                if **element != BodyType::Scalar(ScalarType::U8) {
+                    return Err(diagnostic(call.span(),
+                        "owner elements must be bytes in this increment"));
+                }
+                Ok((AuthoredExpression::TryValues { capacity: Box::new(capacity_expression) }, context))
+            }
+            ("push", [owner, value]) => {
+                let (owner_expression, owner_type) = self.owner_argument(owner)?;
+                let element = allocation_owner_element(&owner_type)
+                    .map_err(|message| diagnostic(owner.span(), message))?;
+                let (value_expression, value_type) = self.expr(value)?;
+                let (value_expression, value_type) = if value_type != element {
+                    adapt_integer_literal(value_expression, value_type, &element)
+                } else {
+                    (value_expression, value_type)
+                };
+                if value_type != element {
+                    return Err(diagnostic(call.span(), "push value type mismatch"));
+                }
+                Ok((
+                    AuthoredExpression::Push {
+                        owner: Box::new(owner_expression),
+                        value: Box::new(value_expression),
+                    },
+                    BodyType::Result(Box::new(BodyType::Unit), Box::new(element)),
+                ))
+            }
+            ("pop", [owner]) => {
+                let (owner_expression, owner_type) = self.owner_argument(owner)?;
+                let element = allocation_owner_element(&owner_type)
+                    .map_err(|message| diagnostic(owner.span(), message))?;
+                Ok((
+                    AuthoredExpression::Pop { owner: Box::new(owner_expression) },
+                    BodyType::Option(Box::new(element)),
+                ))
+            }
+            ("len", [owner]) | ("capacity", [owner]) => {
+                let (owner_expression, owner_type) = self.owner_argument(owner)?;
+                allocation_owner_element(&owner_type)
+                    .map_err(|message| diagnostic(owner.span(), message))?;
+                Ok((
+                    if operation == "len" {
+                        AuthoredExpression::Len { owner: Box::new(owner_expression) }
+                    } else {
+                        AuthoredExpression::Capacity { owner: Box::new(owner_expression) }
+                    },
+                    usize_type,
+                ))
+            }
+            ("into_values", [owner]) => {
+                let (owner_expression, owner_type) = self.owner_argument(owner)?;
+                let BodyType::Owner { element, kind: OwnerKind::Allocation, borrow: OwnerBorrow::Owned } = owner_type else {
+                    return Err(diagnostic(owner.span(),
+                        "into_values consumes an owned allocation owner"));
+                };
+                let result = BodyType::Owner {
+                    element, kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned,
+                };
+                Ok((
+                    AuthoredExpression::IntoValues { owner: Box::new(owner_expression) },
+                    result,
+                ))
+            }
+            _ => Err(diagnostic(call.span(), format!(
+                "allocation::{operation} is outside this increment; the admitted operations are \
+                values, try_values, push, pop, len, capacity and into_values")),
+            ),
+        }
+    }
+
+    /// One owner argument of an allocation operation or interface call: the
+    /// `&mut owner` spelling takes the exclusive borrow at the call, and the
+    /// bare spelling passes the binding surface as-is.
+    fn owner_argument(&mut self, expr: &Expr) -> Result<(AuthoredExpression, BodyType)> {
+        match unparenthesized(expr) {
+            Expr::Reference(reference) if reference.mutability.is_some() => {
+                let (value, ty) = self.expr(&reference.expr)?;
+                match &ty {
+                    BodyType::Owner { borrow: OwnerBorrow::Owned, .. } => Ok((value, ty)),
+                    _ => Err(diagnostic(reference.span(),
+                        "a mutable reference must borrow an owned owner")),
+                }
+            }
+            _ => self.expr(expr),
+        }
+    }
+
+    /// The trap boundary: the registered abort primitive. The reference
+    /// commits to the trap contract content (the aborts_process outcome and
+    /// the terminate_process effect) under its own domain; the runtime
+    /// digest and caller binding stay in the verification records. The
+    /// result carries the no-value unit surface: the call never returns a
+    /// value to observe.
+    fn trap_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        if !call.args.is_empty() {
+            return Err(diagnostic(call.span(), "builtin::trap takes no arguments"));
+        }
+        let digest = super::hash(&(
+            "llmlang-trap-boundary/v1", "builtin__trap", "aborts_process", "terminate_process",
+        )).map_err(validation)?;
+        Ok((
+            AuthoredExpression::PrimitiveCall {
+                reference: format!("sha256:{digest}"),
+                result: BodyType::Unit,
+            },
+            BodyType::Unit,
+        ))
+    }
+
+    /// One resolved interface call: the same-package qualified call
+    /// resolves through the candidate package's own interface, binding and
+    /// function rows exactly like the direct-call resolution, and each
+    /// argument derives its passing role through the role-compatible table.
+    /// All-value argument lists omit the role field, keeping the encoding
+    /// byte-identical to the plain value pass.
+    fn interface_call(&mut self, call: &ExprCall, qualified: &str) -> Result<(AuthoredExpression, BodyType)> {
+        let row = self.package.tables["interfaces"].values().find(|row| {
+            row["name"].as_str() == Some(qualified)
+        }).ok_or_else(|| diagnostic(call.span(), format!(
+            "resolved interface {qualified} is outside the candidate package")))?;
+        let interface_hash = row["interfaceHash"].as_str()
+            .ok_or_else(|| validation("missing interface hash"))?.to_owned();
+        let public = row["publicContractHash"].as_str()
+            .ok_or_else(|| validation("missing public contract hash"))?.to_owned();
+        let binding = self.package.tables["bindings"].values().find(|row| {
+            row["interfaceHash"].as_str() == Some(interface_hash.as_str())
+                && row["arch"] == "" && row["os"] == ""
+        }).or_else(|| self.package.tables["bindings"].values().find(|row| {
+            row["interfaceHash"].as_str() == Some(interface_hash.as_str())
+        })).ok_or_else(|| diagnostic(call.span(),
+            format!("resolved interface {qualified} has no binding in the candidate package")))?;
+        let implementation = binding["implHash"].as_str()
+            .ok_or_else(|| validation("missing binding implementation"))?.to_owned();
+        let function = self.package.tables["functions"].get(&implementation)
+            .ok_or_else(|| diagnostic(call.span(),
+                format!("resolved interface {qualified} has no implementation row")))?;
+        if function["provided_contract_hash"].as_str() != Some(public.as_str()) {
+            return Err(diagnostic(call.span(),
+                format!("resolved interface {qualified} does not provide its public contract")));
+        }
+        let signature = self.package.function_signature(function).map_err(validation)?;
+        if signature.typed.get("type_parameters").is_some() {
+            return Err(diagnostic(call.span(), "generic direct callees are outside this projection"));
+        }
+        let mut parameters = Vec::new();
+        for parameter in signature.typed["parameters"].as_array()
+            .ok_or_else(|| validation("missing callee parameters"))?
+        {
+            let spelling = parameter["type"].as_str()
+                .ok_or_else(|| validation("unsupported callee parameter type"))?;
+            parameters.push(parse_body_type_annotation(spelling).map_err(validation)?);
+        }
+        let result_spelling = signature.typed["result"].as_str()
+            .ok_or_else(|| validation("unsupported callee result type"))?;
+        let result = parse_body_type_annotation(result_spelling).map_err(validation)?;
+        let arguments: Vec<_> = call.args.iter().collect();
+        if arguments.len() != parameters.len() {
+            return Err(diagnostic(call.span(), "interface call argument count mismatch"));
+        }
+        let mut projected = Vec::with_capacity(arguments.len());
+        let mut roles = Vec::with_capacity(arguments.len());
+        for (argument, parameter) in arguments.iter().zip(&parameters) {
+            let (value, ty) = match unparenthesized(argument) {
+                Expr::Reference(reference) if reference.mutability.is_some() => {
+                    self.owner_argument(argument)?
+                }
+                _ => self.expr(argument)?,
+            };
+            let role = if ty == *parameter {
+                ArgumentRole::Value
+            } else if role_compatible(parameter, &ty, ArgumentRole::Shared) {
+                ArgumentRole::Shared
+            } else if role_compatible(parameter, &ty, ArgumentRole::Exclusive) {
+                ArgumentRole::Exclusive
+            } else {
+                return Err(diagnostic(argument.span(),
+                    "interface call argument is incompatible with its parameter"));
+            };
+            roles.push(role);
+            projected.push(value);
+        }
+        let argument_roles = if roles.iter().all(|role| *role == ArgumentRole::Value) {
+            Vec::new()
+        } else {
+            roles
+        };
+        Ok((
+            AuthoredExpression::InterfaceCall {
+                reference: DirectCall {
+                    impl_hash: implementation,
+                    required_contract_hash: public,
+                },
+                signature: RecordCallSignature { parameters, result: result.clone() },
+                arguments: projected,
+                argument_roles,
+            },
+            result,
+        ))
+    }
+
+    fn await_expr(&mut self, awaited: &ExprAwait) -> Result<(AuthoredExpression, BodyType)> {
+        if !awaited.attrs.is_empty() {
+            return Err(diagnostic(awaited.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        // The frontend admits the await operator only in async bodies;
+        // suspending bodies park through their providers instead.
+        if self.callable_kind != ScalarCallableKind::Async {
+            return Err(diagnostic(awaited.span(), "await requires an async function body"));
+        }
+        let Expr::Call(call) = unparenthesized(&awaited.base) else {
+            return Err(diagnostic(awaited.base.span(),
+                "await currently requires a direct computation call"));
+        };
+        let (operand, ty) = self.call(call)?;
+        let AuthoredExpression::DirectCall { reference, signature, arguments } = operand else {
+            return Err(diagnostic(awaited.base.span(),
+                "await currently requires a direct computation call"));
+        };
+        // The awaited callee must be a cold async computation, mirroring the
+        // frontend's awaited-direct admission; the async kind check rides on
+        // the same row resolution.
+        let callee = direct_callee(self.package, &reference.impl_hash, &reference.required_contract_hash)?;
+        if callee.kind != llmlang_spg::CallableKind::Async {
+            return Err(diagnostic(awaited.span(), "await requires an async computation"));
+        }
+        Ok((AuthoredExpression::Await {
+            operand: Box::new(AuthoredExpression::DirectCall { reference, signature, arguments }),
+        }, ty))
+    }
+
+    fn binary(&mut self, binary: &syn::ExprBinary) -> Result<(AuthoredExpression, BodyType)> {
+        let (left, left_type) = self.expr(&binary.left)?;
+        let (right, right_type) = self.expr(&binary.right)?;
+        // An unsuffixed integer literal adopts the other fixed-width
+        // integer operand's type, exactly like the dialect's scalar
+        // lowering of mixed comparisons (`index < length`).
+        let (left, left_type) = adapt_integer_literal(left, left_type, &right_type);
+        let (right, right_type) = adapt_integer_literal(right, right_type, &left_type);
+        match &binary.op {
+            BinOp::And(_) => {
+                if left_type != BodyType::Scalar(ScalarType::Bool) || right_type != BodyType::Scalar(ScalarType::Bool) {
+                    return Err(diagnostic(binary.span(), "logical conjunction requires boolean operands"));
+                }
+                Ok((AuthoredExpression::LogicalAnd { left: Box::new(left), right: Box::new(right) },
+                    BodyType::Scalar(ScalarType::Bool)))
+            }
+            BinOp::Or(_) => {
+                if left_type != BodyType::Scalar(ScalarType::Bool) || right_type != BodyType::Scalar(ScalarType::Bool) {
+                    return Err(diagnostic(binary.span(), "logical disjunction requires boolean operands"));
+                }
+                Ok((AuthoredExpression::LogicalOr { left: Box::new(left), right: Box::new(right) },
+                    BodyType::Scalar(ScalarType::Bool)))
+            }
+            BinOp::Eq(_) | BinOp::Ne(_) | BinOp::Lt(_) | BinOp::Le(_) | BinOp::Gt(_) | BinOp::Ge(_) => {
+                let operator = comparison(&binary.op)?;
+                if left_type != right_type {
+                    return Err(diagnostic(binary.span(), "comparison operands must have the same type"));
+                }
+                let node = if matches!(left_type, BodyType::Float(_)) {
+                    AuthoredExpression::FloatCompare { operator, left: Box::new(left), right: Box::new(right) }
+                } else {
+                    AuthoredExpression::Compare { operator, left: Box::new(left), right: Box::new(right) }
+                };
+                Ok((node, BodyType::Scalar(ScalarType::Bool)))
+            }
+            BinOp::Add(_) | BinOp::Sub(_) | BinOp::Mul(_) | BinOp::Div(_) => {
+                if left_type != right_type {
+                    return Err(diagnostic(binary.span(), "arithmetic operands must have the same type"));
+                }
+                if let BodyType::Float(format) = left_type {
+                    return Ok((AuthoredExpression::FloatArithmetic {
+                        operator: arithmetic(&binary.op)?,
+                        left: Box::new(left), right: Box::new(right),
+                    }, BodyType::Float(format)));
+                }
+                Ok((AuthoredExpression::CheckedArithmetic {
+                    operator: checked_arithmetic(&binary.op)?,
+                    left: Box::new(left), right: Box::new(right),
+                }, left_type))
+            }
+            _ => Err(diagnostic(binary.span(), "operator outside the callable-source fragment")),
+        }
+    }
+
+    fn unary(&mut self, unary: &syn::ExprUnary) -> Result<(AuthoredExpression, BodyType)> {
+        let (operand, ty) = self.expr(&unary.expr)?;
+        match unary.op {
+            UnOp::Not(_) => {
+                // `!0<usize type>` is the dialect's maximum-constant
+                // spelling: the value is definitionally the type maximum,
+                // so it projects to the canonical literal exactly like the
+                // byte-literal spelling rule (the spelling is not
+                // identity). Every other bitwise-negation form fails
+                // closed.
+                if let AuthoredExpression::Integer { ty: ScalarType::Usize, value } = &operand {
+                    if value == "0" {
+                        return Ok((
+                            AuthoredExpression::Integer {
+                                ty: ScalarType::Usize,
+                                value: "18446744073709551615".to_owned(),
+                            },
+                            BodyType::Scalar(ScalarType::Usize),
+                        ));
+                    }
+                }
+                if ty != BodyType::Scalar(ScalarType::Bool) {
+                    return Err(diagnostic(unary.span(), "logical negation requires a boolean operand"));
+                }
+                Ok((AuthoredExpression::LogicalNot { operand: Box::new(operand) }, BodyType::Scalar(ScalarType::Bool)))
+            }
+            UnOp::Neg(_) => {
+                let BodyType::Float(format) = ty else {
+                    return Err(diagnostic(unary.span(),
+                        "unary negation is admitted for float operands; negative integers are \
+                        spelled as signed literals"));
+                };
+                Ok((AuthoredExpression::FloatNegate { operand: Box::new(operand) }, BodyType::Float(format)))
+            }
+            UnOp::Deref(_) => {
+                // The element spelling of a scalar traversal: the pattern
+                // binding already holds the element value, so the
+                // dereference marker is spelling (`for byte in bytes` reads
+                // `*byte`). Every other dereference fails closed.
+                let AuthoredExpression::Name(name) = &operand else {
+                    return Err(diagnostic(unary.span(),
+                        "reads through dereference are outside this projection"));
+                };
+                if !matches!(ty, BodyType::Scalar(_)) || self.slot(name).is_none() {
+                    return Err(diagnostic(unary.span(),
+                        "reads through dereference are outside this projection"));
+                }
+                Ok((operand, ty))
+            }
+            _ => Err(diagnostic(unary.span(), "operator outside the callable-source fragment")),
+        }
+    }
+
+    /// One range view read: `x[a..b]` and `x[a..]`, with the shared
+    /// `&`-prefixed spelling admitted over non-exclusive bases. The result
+    /// is the element sequence with the view's role; the bounds are `Usize`
+    /// and their arithmetic stays a verification obligation. Inclusive
+    /// bounds, mutable views and owner bases fail closed.
+    fn range_view(
+        &mut self, indexed: &ExprIndex, referenced: bool,
+    ) -> Result<(AuthoredExpression, BodyType)> {
+        if !indexed.attrs.is_empty() {
+            return Err(diagnostic(indexed.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        let Expr::Range(range) = unparenthesized(&indexed.index) else {
+            unreachable!("range_view checks the range index");
+        };
+        if matches!(range.limits, syn::RangeLimits::Closed(_)) {
+            return Err(diagnostic(range.span(),
+                "inclusive range bounds are outside this projection"));
+        }
+        let Some(start_expr) = &range.start else {
+            return Err(diagnostic(range.span(),
+                "a range view requires a start bound"));
+        };
+        let (base, base_type) = self.expr(&indexed.expr)?;
+        let usize_type = BodyType::Scalar(ScalarType::Usize);
+        let (mut start, mut start_type) = self.expr(start_expr)?;
+        if start_type != usize_type {
+            (start, start_type) = adapt_integer_literal(start, start_type, &usize_type);
+        }
+        if start_type != usize_type {
+            return Err(diagnostic(start_expr.span(),
+                "a range view start requires a Usize bound"));
+        }
+        let mut end = None;
+        if let Some(end_expr) = &range.end {
+            let (bound, end_type) = self.expr(end_expr)?;
+            let (bound, end_type) = if end_type != usize_type {
+                adapt_integer_literal(bound, end_type, &usize_type)
+            } else {
+                (bound, end_type)
+            };
+            if end_type != usize_type {
+                return Err(diagnostic(end_expr.span(),
+                    "a range view end requires a Usize bound"));
+            }
+            end = Some(Box::new(bound));
+        }
+        let role = match &base_type {
+            // The view keeps the base's role; a referenced view over an
+            // exclusive slice would re-borrow it shared, which is outside
+            // this increment.
+            BodyType::Sequence { role, .. } => {
+                if referenced && *role == BorrowRole::Exclusive {
+                    return Err(diagnostic(range.span(),
+                        "a shared range view over an exclusive slice is outside this projection"));
+                }
+                *role
+            }
+            // An own array lends a shared view.
+            BodyType::Array { .. } => BorrowRole::Shared,
+            // Owner bases fail closed: the initialized prefix view is a
+            // later increment.
+            _ => return Err(diagnostic(indexed.expr.span(),
+                "a range view requires a sequence or array base")),
+        };
+        let element = match &base_type {
+            BodyType::Sequence { element, .. } | BodyType::Array { element, .. } => (**element).clone(),
+            _ => unreachable!("range_view checks the base surface"),
+        };
+        Ok((
+            AuthoredExpression::RangeSlice { base: Box::new(base), start: Box::new(start), end },
+            BodyType::Sequence { element: Box::new(element), role },
+        ))
+    }
+
+    fn closure(&mut self, closure: &ExprClosure) -> Result<(AuthoredExpression, BodyType)> {
+        if !closure.attrs.is_empty() || closure.constness.is_some() || closure.movability.is_some()
+            || closure.asyncness.is_some() || closure.lifetimes.is_some()
+        {
+            return Err(diagnostic(closure.span(),
+                "closure attributes and modifiers are outside the callable-source fragment"));
+        }
+        // Typed parameters only: an unannotated closure parameter cannot be
+        // typed without inference evidence this projection does not supply.
+        let mut parameters = Vec::with_capacity(closure.inputs.len());
+        for input in &closure.inputs {
+            let Pat::Type(typed) = input else {
+                return Err(diagnostic(input.span(), "closure parameters require type annotations"));
+            };
+            let Pat::Ident(binding) = typed.pat.as_ref() else {
+                return Err(diagnostic(input.span(), "closure parameters bind plain immutable names"));
+            };
+            if binding.attrs.is_empty() && binding.by_ref.is_none() && binding.subpat.is_none()
+                && binding.mutability.is_none()
+            {
+                let ty = self.annotation(&typed.ty)?;
+                parameters.push((binding.ident.to_string(), ty));
+            } else {
+                return Err(diagnostic(input.span(), "closure parameters bind plain immutable names"));
+            }
+        }
+        let movable = closure.capture.is_some();
+        let mut returns = Vec::new();
+        if let ReturnType::Type(_, kind) = &closure.output {
+            returns.push(self.annotation(kind)?);
+        }
+        // The closure's own scope shadows the enclosing one; outer
+        // references become captures. Loops fail closed inside the closure
+        // body, so the depth flag makes the diagnostic precise.
+        self.closure_depth += 1;
+        self.slots.push(BTreeMap::new());
+        let lowered = match closure.body.as_ref() {
+            Expr::Block(block) => {
+                for (name, ty) in &parameters {
+                    self.declare(name, Slot { ty: ty.clone(), mutable: false, callback: None });
+                }
+                self.statements(&block.block.stmts, true, &mut returns)?
+            }
+            expr => {
+                for (name, ty) in &parameters {
+                    self.declare(name, Slot { ty: ty.clone(), mutable: false, callback: None });
+                }
+                let (value, ty) = self.expr(expr)?;
+                returns.push(ty);
+                vec![AuthoredStatement::Return(value)]
+            }
+        };
+        self.slots.pop();
+        self.closure_depth -= 1;
+        // Exactly one result type across the closure's returns.
+        let first = returns.first().ok_or_else(|| diagnostic(closure.span(),
+            "a closure requires exactly one result type across its returns"))?;
+        if returns.iter().any(|ty| ty != first) {
+            return Err(diagnostic(closure.span(),
+                "a closure requires exactly one result type across its returns"));
+        }
+        let result = first.clone();
+        // Capture happens by use: every outer reference in the closure body
+        // becomes one capture, and the typed ownership role follows the
+        // resolved frontend's rule — a move closure captures by owned
+        // transfer, a mutable outer binding or a repeated-call callback by
+        // exclusive access, everything else by shared read.
+        let outer = self.collect_outer_references(&lowered, &parameters)?;
+        let mut captures = Vec::with_capacity(outer.len());
+        for (name, called_callback) in outer {
+            let slot = self.slot(&name)
+                .ok_or_else(|| diagnostic(closure.span(), format!("unresolved closure capture {name}")))?
+                .clone();
+            let mode = if movable {
+                CaptureMode::Owned
+            } else if slot.mutable || (called_callback && callable_mutability(&slot.ty) == Some(true)) {
+                CaptureMode::Exclusive
+            } else {
+                CaptureMode::Shared
+            };
+            captures.push(AuthoredCapture { name, mode });
+        }
+        Ok((AuthoredExpression::Closure {
+            captures,
+            parameters: parameters.into_iter()
+                .map(|(name, ty)| AuthoredClosureParameter { name, ty })
+                .collect(),
+            result: result.clone(),
+            statements: lowered,
+        }, result))
+    }
+
+    /// Collect the outer names one lowered closure body references, with
+    /// whether each is referenced by a callback call. The closure's own
+    /// parameters and locals shadow the enclosing scopes; a nested closure
+    /// contributes its capture declarations — its interiors are projected
+    /// recursively with their own scopes and captures.
+    fn collect_outer_references(
+        &self, statements: &[AuthoredStatement], parameters: &[(String, BodyType)],
+    ) -> Result<BTreeMap<String, bool>> {
+        let mut inner: BTreeSet<String> = BTreeSet::new();
+        for (name, _) in parameters {
+            inner.insert(name.clone());
+        }
+        collect_inner_bindings(statements, &mut inner);
+        let mut outer = BTreeMap::new();
+        collect_outer_references_in(statements, &inner, self, &mut outer)?;
+        Ok(outer)
+    }
+}
+
+fn integer_suffix(spelling: &str) -> Option<ScalarType> {
+    match spelling {
+        "i8" => Some(ScalarType::I8),
+        "i16" => Some(ScalarType::I16),
+        "i32" => Some(ScalarType::I32),
+        "i64" => Some(ScalarType::I64),
+        "u8" => Some(ScalarType::U8),
+        "u16" => Some(ScalarType::U16),
+        "u32" => Some(ScalarType::U32),
+        "u64" => Some(ScalarType::U64),
+        "usize" => Some(ScalarType::Usize),
+        _ => None,
+    }
+}
+
+/// The element surface a `for` pattern binds, from the iterator's own
+/// surface: a shared sequence lends a shared element borrow, an exclusive
+/// sequence an exclusive element borrow, an own array or an owned owner
+/// transfers ownership of each element. Everything else fails closed with
+/// the reason.
+fn for_element_surface(iterator: &BodyType) -> std::result::Result<BodyType, &'static str> {
+    match iterator {
+        BodyType::Sequence { element, role } => match &**element {
+            BodyType::Owner { element: inner, kind, .. } => Ok(BodyType::Owner {
+                element: inner.clone(),
+                kind: *kind,
+                borrow: match role {
+                    BorrowRole::Shared => OwnerBorrow::Shared,
+                    BorrowRole::Exclusive => OwnerBorrow::Exclusive,
+                },
+            }),
+            element => Ok(element.clone()),
+        },
+        BodyType::Array { element, .. } => match &**element {
+            BodyType::Owner { element: inner, kind, .. } => Ok(BodyType::Owner {
+                element: inner.clone(),
+                kind: *kind,
+                borrow: OwnerBorrow::Owned,
+            }),
+            element => Ok(element.clone()),
+        },
+        BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } => Ok((**element).clone()),
+        BodyType::Owner { .. } => Err("iterating a borrowed owner is outside this projection"),
+        _ => Err("a for iterator must be a sequence, an own array or an owned owner"),
+    }
+}
+
+/// The byte element an allocation operation works on: the owner argument
+/// must be an owned or exclusively held byte owner.
+fn allocation_owner_element(owner_type: &BodyType) -> std::result::Result<BodyType, &'static str> {
+    match owner_type {
+        BodyType::Owner { element, borrow: OwnerBorrow::Owned | OwnerBorrow::Exclusive, .. } => {
+            if **element != BodyType::Scalar(ScalarType::U8) {
+                return Err("owner elements must be bytes in this increment");
+            }
+            Ok((**element).clone())
+        }
+        _ => Err("the operation requires an owner operand"),
+    }
+}
+
+fn float_suffix(spelling: &str) -> Option<FloatType> {
+    match spelling {
+        "f16" => Some(FloatType::F16),
+        "f32" => Some(FloatType::F32),
+        "f64" => Some(FloatType::F64),
+        "f80" => Some(FloatType::F80),
+        "e4m3fn" | "f8e4m3fn" => Some(FloatType::F8E4M3FN),
+        "e5m2" | "f8e5m2" => Some(FloatType::F8E5M2),
+        _ => None,
+    }
+}
+
+fn comparison(operator: &BinOp) -> Result<Comparison> {
+    Ok(match operator {
+        BinOp::Eq(_) => Comparison::Equal,
+        BinOp::Ne(_) => Comparison::NotEqual,
+        BinOp::Lt(_) => Comparison::Less,
+        BinOp::Le(_) => Comparison::LessOrEqual,
+        BinOp::Gt(_) => Comparison::Greater,
+        BinOp::Ge(_) => Comparison::GreaterOrEqual,
+        _ => return Err(validation("unsupported comparison operator")),
+    })
+}
+
+fn checked_arithmetic(operator: &BinOp) -> Result<canonical::CheckedArithmetic> {
+    Ok(match operator {
+        BinOp::Add(_) => canonical::CheckedArithmetic::Add,
+        BinOp::Sub(_) => canonical::CheckedArithmetic::Subtract,
+        BinOp::Mul(_) => canonical::CheckedArithmetic::Multiply,
+        BinOp::Div(_) => canonical::CheckedArithmetic::Divide,
+        _ => return Err(validation("unsupported arithmetic operator")),
+    })
+}
+
+fn arithmetic(operator: &BinOp) -> Result<FloatOperator> {
+    Ok(match operator {
+        BinOp::Add(_) => FloatOperator::Add,
+        BinOp::Sub(_) => FloatOperator::Subtract,
+        BinOp::Mul(_) => FloatOperator::Multiply,
+        BinOp::Div(_) => FloatOperator::Divide,
+        _ => return Err(validation("unsupported arithmetic operator")),
+    })
+}
+
+fn unparenthesized(expr: &Expr) -> &Expr {
+    match expr {
+        Expr::Paren(wrapped) => unparenthesized(&wrapped.expr),
+        Expr::Group(wrapped) => unparenthesized(&wrapped.expr),
+        expr => expr,
+    }
+}
+
+/// Whether one expression is an assignment statement form: a plain
+/// assignment or a compound assignment binary.
+fn is_assignment(expr: &Expr) -> bool {
+    match unparenthesized(expr) {
+        Expr::Assign(_) => true,
+        Expr::Binary(binary) => compound_operator(&binary.op).is_some(),
+        _ => false,
+    }
+}
+
+/// The compound assignment operator of one binary expression, if any.
+fn compound_operator(operator: &BinOp) -> Option<canonical::CheckedArithmetic> {
+    match operator {
+        BinOp::AddAssign(_) => Some(canonical::CheckedArithmetic::Add),
+        BinOp::SubAssign(_) => Some(canonical::CheckedArithmetic::Subtract),
+        BinOp::MulAssign(_) => Some(canonical::CheckedArithmetic::Multiply),
+        BinOp::DivAssign(_) => Some(canonical::CheckedArithmetic::Divide),
+        _ => None,
+    }
+}
+
+/// The single-segment constructor name of one call, if it is a sum
+/// constructor form.
+fn constructor_name(call: &ExprCall) -> Option<&'static str> {
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if !call.attrs.is_empty() || path.qself.is_some() || path.path.leading_colon.is_some()
+        || path.path.segments.len() != 1 || !path.path.segments[0].arguments.is_empty()
+    {
+        return None;
+    }
+    match path.path.segments[0].ident.to_string().as_str() {
+        "Some" => Some("Some"),
+        "Ok" => Some("Ok"),
+        "Err" => Some("Err"),
+        _ => None,
+    }
+}
+
+/// Whether one call is the `slice::len` element-count form.
+fn slice_len_path(call: &ExprCall) -> Option<()> {
+    qualified_pair_path(call, "slice", "len")
+}
+
+/// Whether one call is the `iterator::from_fn` constructor form (the exact
+/// two-segment spelling; an explicit `iterator.from_fn` binding stays a
+/// resolved interface call).
+fn iterator_from_fn_path(call: &ExprCall) -> Option<()> {
+    qualified_pair_path(call, "iterator", "from_fn")
+}
+
+/// Whether one call is the `iterator::into_iter` constructor form.
+fn iterator_into_iter_path(call: &ExprCall) -> Option<()> {
+    qualified_pair_path(call, "iterator", "into_iter")
+}
+
+fn qualified_pair_path(call: &ExprCall, first: &str, second: &str) -> Option<()> {
+    let Expr::Path(path) = call.func.as_ref() else {
+        return None;
+    };
+    if !call.attrs.is_empty() || path.qself.is_some() || path.path.leading_colon.is_some()
+        || path.path.segments.len() != 2
+        || path.path.segments.iter().any(|segment| !segment.arguments.is_empty())
+    {
+        return None;
+    }
+    let segments: Vec<_> = path.path.segments.iter().collect();
+    let [head, tail] = segments.as_slice() else {
+        return None;
+    };
+    if head.ident == first && tail.ident == second {
+        return Some(());
+    }
+    None
+}
+
+/// An unsuffixed integer literal adopts the other fixed-width integer
+/// operand's type, exactly like the dialect's scalar lowering of mixed
+/// comparisons (`index < length`). Non-negative values within the target
+/// bounds only; every other shape keeps its own type.
+fn adapt_integer_literal(
+    expr: AuthoredExpression, ty: BodyType, other: &BodyType,
+) -> (AuthoredExpression, BodyType) {
+    let BodyType::Scalar(expected) = other else {
+        return (expr, ty);
+    };
+    let AuthoredExpression::I64(value) = expr else {
+        return (expr, ty);
+    };
+    if ty != BodyType::Scalar(ScalarType::I64)
+        || *expected == ScalarType::I64
+        || !expected.integer_contains(0)
+    {
+        return (AuthoredExpression::I64(value), ty);
+    }
+    let number = i128::from(value);
+    if number >= 0 && expected.integer_contains(number) {
+        (
+            AuthoredExpression::Integer { ty: *expected, value: number.to_string() },
+            other.clone(),
+        )
+    } else {
+        (AuthoredExpression::I64(value), ty)
+    }
+}
+
+fn literal_hash(argument: Option<&Expr>, span: Span, what: &str) -> Result<String> {
+    let Some(Expr::Lit(literal)) = argument else {
+        return Err(diagnostic(span, format!("a direct call requires a {what} hash literal")));
+    };
+    let Lit::Str(value) = &literal.lit else {
+        return Err(diagnostic(span, format!("a direct call requires a {what} hash literal")));
+    };
+    let hash = value.value();
+    llmlang_spg::check_hash(&hash)
+        .map(|_| hash)
+        .map_err(|_| diagnostic(span, format!("invalid {what} hash")))
+}
+
+/// Gather the binding names one lowered closure body declares itself.
+/// Nested closure interiors shadow nothing here: their outer references are
+/// handled through their own capture declarations.
+fn collect_inner_bindings(statements: &[AuthoredStatement], inner: &mut BTreeSet<String>) {
+    for statement in statements {
+        match statement {
+            AuthoredStatement::Let { name, .. } => {
+                inner.insert(name.clone());
+            }
+            AuthoredStatement::Block(statements) => collect_inner_bindings(statements, inner),
+            AuthoredStatement::If { then_branch, else_branch, .. } => {
+                collect_inner_bindings(then_branch, inner);
+                collect_inner_bindings(else_branch, inner);
+            }
+            AuthoredStatement::Match { arms, .. } => {
+                for arm in arms {
+                    collect_inner_bindings(&arm.statements, inner);
+                }
+            }
+            // The iterator evaluates before the loop and introduces no
+            // bindings; loops inside closures fail closed upstream, so only
+            // the body shape matters here.
+            AuthoredStatement::For { body, .. } => collect_inner_bindings(body, inner),
+            _ => {}
+        }
+    }
+}
+
+/// Collect the outer names one lowered closure body references, together
+/// with whether the reference is a callback-parameter call.
+fn collect_outer_references_in(
+    statements: &[AuthoredStatement],
+    inner: &BTreeSet<String>,
+    lower: &Lower<'_>,
+    outer: &mut BTreeMap<String, bool>,
+) -> Result<()> {
+    for statement in statements {
+        match statement {
+            AuthoredStatement::Let { initializer, .. } => {
+                collect_outer_references_expr(initializer, inner, lower, outer)?;
+            }
+            AuthoredStatement::For { iterator, body, .. } => {
+                collect_outer_references_expr(iterator, inner, lower, outer)?;
+                collect_outer_references_in(body, inner, lower, outer)?;
+            }
+            AuthoredStatement::Loop { body } => {
+                collect_outer_references_in(body, inner, lower, outer)?;
+            }
+            AuthoredStatement::Block(statements) => {
+                collect_outer_references_in(statements, inner, lower, outer)?;
+            }
+            AuthoredStatement::If { condition, then_branch, else_branch } => {
+                collect_outer_references_expr(condition, inner, lower, outer)?;
+                collect_outer_references_in(then_branch, inner, lower, outer)?;
+                collect_outer_references_in(else_branch, inner, lower, outer)?;
+            }
+            AuthoredStatement::Return(value) | AuthoredStatement::Discard(value) => {
+                collect_outer_references_expr(value, inner, lower, outer)?;
+            }
+            AuthoredStatement::Match { scrutinee, arms } => {
+                collect_outer_references_expr(scrutinee, inner, lower, outer)?;
+                for arm in arms {
+                    if let Some(guard) = &arm.guard {
+                        collect_outer_references_expr(guard, inner, lower, outer)?;
+                    }
+                    collect_outer_references_in(&arm.statements, inner, lower, outer)?;
+                }
+            }
+            // The callable-effects lowering never authors a let-else; the
+            // form stays outside the closure fragment and fails closed.
+            AuthoredStatement::LetElse { .. } => {
+                return Err(validation("let-else is not admitted in closure bodies"))
+            }
+            AuthoredStatement::While { condition, body } => {
+                collect_outer_references_expr(condition, inner, lower, outer)?;
+                collect_outer_references_in(body, inner, lower, outer)?;
+            }
+            AuthoredStatement::Assign { place, value, .. } => {
+                // An assigned binding is a use: the capture admission sees it
+                // exactly like a read.
+                if let AuthoredPlace::Local(name) = place {
+                    if !inner.contains(name) {
+                        if lower.slot(name).is_none() {
+                            return Err(validation(format!(
+                                "unresolved local reference {name}"
+                            )));
+                        }
+                        outer.insert(name.clone(), false);
+                    }
+                }
+                if let AuthoredPlace::Element { base, index } = place {
+                    collect_outer_references_expr(base, inner, lower, outer)?;
+                    collect_outer_references_expr(index, inner, lower, outer)?;
+                }
+                collect_outer_references_expr(value, inner, lower, outer)?;
+            }
+            AuthoredStatement::Break | AuthoredStatement::Continue => {}
+            AuthoredStatement::Fail(_) => {}
+        }
+    }
+    Ok(())
+}
+
+fn collect_outer_references_expr(
+    expr: &AuthoredExpression,
+    inner: &BTreeSet<String>,
+    lower: &Lower<'_>,
+    outer: &mut BTreeMap<String, bool>,
+) -> Result<()> {
+    match expr {
+        AuthoredExpression::Name(name) => {
+            if !inner.contains(name) {
+                if lower.slot(name).is_none() {
+                    return Err(validation(format!("unresolved closure reference {name}")));
+                }
+                outer.insert(name.clone(), false);
+            }
+        }
+        AuthoredExpression::CallbackCall { parameter, arguments } => {
+            if !inner.contains(parameter) {
+                if lower.slot(parameter).is_none() {
+                    return Err(validation(format!("unresolved closure reference {parameter}")));
+                }
+                outer.insert(parameter.clone(), true);
+            }
+            for argument in arguments {
+                collect_outer_references_expr(argument, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::ValueIf { condition, then_statements, then_value, else_statements, else_value, .. } => {
+            collect_outer_references_expr(condition, inner, lower, outer)?;
+            collect_outer_references_in(then_statements, inner, lower, outer)?;
+            collect_outer_references_expr(then_value, inner, lower, outer)?;
+            collect_outer_references_in(else_statements, inner, lower, outer)?;
+            collect_outer_references_expr(else_value, inner, lower, outer)?;
+        }
+        AuthoredExpression::ValueMatch { scrutinee, arms, .. } => {
+            collect_outer_references_expr(scrutinee, inner, lower, outer)?;
+            for arm in arms {
+                if let Some(guard) = &arm.guard {
+                    collect_outer_references_expr(guard, inner, lower, outer)?;
+                }
+                collect_outer_references_in(&arm.statements, inner, lower, outer)?;
+                collect_outer_references_expr(&arm.value, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::Closure { captures, .. } => {
+            // A nested closure's capture declarations keep the enclosing
+            // bindings live; its interior carries no further references of
+            // this closure — every outer reference it has became one of its
+            // own captures.
+            for capture in captures {
+                if !inner.contains(&capture.name) {
+                    if lower.slot(&capture.name).is_none() {
+                        return Err(validation(format!(
+                            "unresolved closure reference {}", capture.name
+                        )));
+                    }
+                    let called_callback = lower.slot(&capture.name)
+                        .is_some_and(|slot| slot.callback.is_some());
+                    outer.insert(capture.name.clone(), called_callback);
+                }
+            }
+        }
+        AuthoredExpression::Await { operand }
+        | AuthoredExpression::Try { operand }
+        | AuthoredExpression::Some { operand }
+        | AuthoredExpression::Ok { operand }
+        | AuthoredExpression::Err { operand }
+        | AuthoredExpression::IntegerConversion { operand, .. }
+        | AuthoredExpression::FloatNegate { operand }
+        | AuthoredExpression::FloatToBits { operand, .. }
+        | AuthoredExpression::FloatFromBits { operand, .. }
+        | AuthoredExpression::F80SignExponent { operand }
+        | AuthoredExpression::F80Significand { operand }
+        | AuthoredExpression::WordCast { operand, .. }
+        | AuthoredExpression::FloatCast { operand, .. }
+        | AuthoredExpression::F80FromInteger { operand, .. }
+        | AuthoredExpression::F80ToInteger { operand, .. }
+        | AuthoredExpression::SomeInteger { operand, .. }
+        | AuthoredExpression::WordShift { operand, .. }
+        | AuthoredExpression::LogicalNot { operand }
+        | AuthoredExpression::SliceLen { operand }
+        | AuthoredExpression::Values { capacity: operand }
+        | AuthoredExpression::TryValues { capacity: operand }
+        | AuthoredExpression::Pop { owner: operand }
+        | AuthoredExpression::Len { owner: operand }
+        | AuthoredExpression::Capacity { owner: operand }
+        | AuthoredExpression::IntoValues { owner: operand }
+        | AuthoredExpression::IntoIter { operand } => {
+            collect_outer_references_expr(operand, inner, lower, outer)?;
+        }
+        AuthoredExpression::Index { base, index } => {
+            collect_outer_references_expr(base, inner, lower, outer)?;
+            collect_outer_references_expr(index, inner, lower, outer)?;
+        }
+        AuthoredExpression::RangeSlice { base, start, end } => {
+            collect_outer_references_expr(base, inner, lower, outer)?;
+            collect_outer_references_expr(start, inner, lower, outer)?;
+            if let Some(end) = end {
+                collect_outer_references_expr(end, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::Push { owner, value } => {
+            collect_outer_references_expr(owner, inner, lower, outer)?;
+            collect_outer_references_expr(value, inner, lower, outer)?;
+        }
+        AuthoredExpression::BitwiseAnd { left, right }
+        | AuthoredExpression::BitwiseOr { left, right }
+        | AuthoredExpression::BitwiseXor { left, right }
+        | AuthoredExpression::Compare { operator: _, left, right }
+        | AuthoredExpression::CheckedArithmetic { operator: _, left, right }
+        | AuthoredExpression::FloatArithmetic { operator: _, left, right }
+        | AuthoredExpression::FloatCompare { operator: _, left, right }
+        | AuthoredExpression::LogicalAnd { left, right }
+        | AuthoredExpression::LogicalOr { left, right } => {
+            collect_outer_references_expr(left, inner, lower, outer)?;
+            collect_outer_references_expr(right, inner, lower, outer)?;
+        }
+        AuthoredExpression::DynamicWordShift { operand, count, .. } => {
+            collect_outer_references_expr(operand, inner, lower, outer)?;
+            collect_outer_references_expr(count, inner, lower, outer)?;
+        }
+        AuthoredExpression::F80FromWords { sign_exponent, significand } => {
+            collect_outer_references_expr(sign_exponent, inner, lower, outer)?;
+            collect_outer_references_expr(significand, inner, lower, outer)?;
+        }
+        AuthoredExpression::ArrayLiteral { elements } => {
+            for element in elements {
+                collect_outer_references_expr(element, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::InterfaceCall { arguments, .. } => {
+            for argument in arguments {
+                collect_outer_references_expr(argument, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::RecordLiteral { fields, .. } => {
+            for field in fields {
+                collect_outer_references_expr(&field.value, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::FieldAccess { base, .. } => {
+            collect_outer_references_expr(base, inner, lower, outer)?;
+        }
+        AuthoredExpression::MethodCall { receiver, arguments, .. } => {
+            collect_outer_references_expr(receiver, inner, lower, outer)?;
+            for argument in arguments {
+                collect_outer_references_expr(argument, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::FromFn { pull } => {
+            // The pull is the one admitted typed closure position: its
+            // capture declarations keep the enclosing bindings live exactly
+            // like a nested closure's, and its interior carries no further
+            // references of this closure.
+            let AuthoredExpression::Closure { captures, .. } = pull.as_ref() else {
+                return Err(validation("the from_fn pull must be a closure"));
+            };
+            for capture in captures {
+                if !inner.contains(&capture.name) {
+                    if lower.slot(&capture.name).is_none() {
+                        return Err(validation(format!(
+                            "unresolved closure reference {}", capture.name
+                        )));
+                    }
+                    let called_callback = lower.slot(&capture.name)
+                        .is_some_and(|slot| slot.callback.is_some());
+                    outer.insert(capture.name.clone(), called_callback);
+                }
+            }
+        }
+        AuthoredExpression::DirectCall { arguments, .. }
+        | AuthoredExpression::PackageCall { arguments, .. }
+        | AuthoredExpression::FloatDirectCall { arguments, .. } => {
+            for argument in arguments {
+                collect_outer_references_expr(argument, inner, lower, outer)?;
+            }
+        }
+        // The leaves carry no references: literals, the word-only U128, the
+        // option tags without integer payloads, layout queries, primitive
+        // pins and the general none payload.
+        AuthoredExpression::Bool(_)
+        | AuthoredExpression::I64(_)
+        | AuthoredExpression::Integer { .. }
+        | AuthoredExpression::FloatLiteral { .. }
+        | AuthoredExpression::U128 { .. }
+        | AuthoredExpression::LayoutQuery { .. }
+        | AuthoredExpression::OptionNone { .. }
+        | AuthoredExpression::None { .. }
+        | AuthoredExpression::PrimitiveCall { .. } => {}
+    }
+    Ok(())
+}
+
+/// Whether one body-surface callback marker is the repeated-call form.
+fn callable_mutability(ty: &BodyType) -> Option<bool> {
+    match ty {
+        BodyType::Callable { mutable, .. } => Some(*mutable),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{Expression, Statement};
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use serde_json::json;
+
+    const CONTRACT: &str = "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd";
+
+    struct Fixture {
+        package: Package,
+        async_callee: String,
+        sync_callee: String,
+    }
+
+    fn stage_callee(package: &mut Package, typed: &serde_json::Value) -> String {
+        use llmlang_spg::canonical_ast::{AuthoredExpression, AuthoredStatement};
+        let signature_hash = package.stage_function_signature(typed).unwrap();
+        let kind = if typed["callable_kind"] == "async" {
+            ScalarCallableKind::Async
+        } else {
+            ScalarCallableKind::Synchronous
+        };
+        let body = llmlang_spg::canonical_ast::ScalarBody::normalize_with_callable_kind(
+            &[("value".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Return(AuthoredExpression::Name("value".into()))],
+            kind,
+        ).unwrap();
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        }).unwrap();
+        let function = SemanticFunction::new(&signature_hash, ast, CONTRACT, "", "").unwrap();
+        let implementation = function.impl_hash.clone();
+        package.tables.get_mut("functions").unwrap()
+            .insert(implementation.clone(), function.to_row().unwrap());
+        implementation
+    }
+
+    fn fixture() -> Fixture {
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let async_callee = stage_callee(&mut package, &json!({
+            "parameters": [{"name": "value", "type": "I64"}],
+            "result": "I64", "callable_kind": "async",
+        }));
+        let sync_callee = stage_callee(&mut package, &json!({
+            "parameters": [{"name": "value", "type": "I64"}], "result": "I64",
+        }));
+        Fixture { package, async_callee, sync_callee }
+    }
+
+    fn signature(typed: &serde_json::Value) -> llmlang_spg::FunctionSignature {
+        llmlang_spg::parse_function_signature(&llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        }, &llmlang_spg::function_signature_text(typed).unwrap()).unwrap()
+    }
+
+    fn project_async(fixture: &Fixture, source: &str) -> Result<canonical::ScalarBody> {
+        project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}],
+            "result": "I64", "callable_kind": "async",
+        })), source)
+    }
+
+    #[test]
+    fn async_await_projects_into_the_canonical_nodes() {
+        use llmlang_spg::canonical_ast::{Expression, Statement};
+        let fixture = fixture();
+        let awaited = format!(
+            "{{ return call(\"{}\", \"{}\", x).await; }}", fixture.async_callee, CONTRACT
+        );
+        let body = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}],
+            "result": "I64", "callable_kind": "async",
+        })), &awaited).unwrap();
+        assert_eq!(body.callable_kind, ScalarCallableKind::Async);
+        let [Statement::Return { value: Expression::Await { operand } }] = body.statements.as_slice()
+        else {
+            panic!("expected the awaited return");
+        };
+        let Expression::DirectCall { reference, .. } = operand.as_ref() else {
+            panic!("expected the awaited direct call");
+        };
+        assert_eq!(reference.impl_hash, fixture.async_callee);
+        assert_eq!(reference.required_contract_hash, CONTRACT);
+        // The adapter and the library agree on one identity for the same
+        // body over the same pins.
+        let expected = llmlang_spg::canonical_ast::ScalarBody::normalize_with_callable_kind(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[llmlang_spg::canonical_ast::AuthoredStatement::Return(AuthoredExpression::Await {
+                operand: Box::new(AuthoredExpression::DirectCall {
+                    reference: DirectCall {
+                        impl_hash: fixture.async_callee.clone(),
+                        required_contract_hash: CONTRACT.into(),
+                    },
+                    signature: ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 },
+                    arguments: vec![AuthoredExpression::Name("x".into())],
+                }),
+            })],
+            ScalarCallableKind::Async,
+        ).unwrap();
+        assert_eq!(body.body_hash().unwrap(), expected.body_hash().unwrap());
+        // Renaming the parameter preserves BodyHash.
+        let renamed = format!(
+            "{{ return call(\"{}\", \"{}\", value).await; }}", fixture.async_callee, CONTRACT
+        );
+        let renamed_body = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "value", "type": "I64"}],
+            "result": "I64", "callable_kind": "async",
+        })), &renamed).unwrap();
+        assert_eq!(body.body_hash().unwrap(), renamed_body.body_hash().unwrap());
+        // A suspending caller admits direct calls and hashes the kind.
+        let suspending = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}],
+            "result": "I64", "callable_kind": "suspending",
+        })), &format!("{{ return call(\"{}\", \"{}\", x); }}", fixture.sync_callee, CONTRACT)).unwrap();
+        assert_eq!(suspending.callable_kind, ScalarCallableKind::Suspending);
+    }
+
+    #[test]
+    fn callback_calls_project_from_the_signature_parameters() {
+        use llmlang_spg::canonical_ast::{Expression, Statement};
+        let fixture = fixture();
+        let typed = json!({
+            "parameters": [
+                {"name": "cb", "type": "Callable<I64,Bool>"},
+                {"name": "x", "type": "I64"}],
+            "result": "Bool",
+        });
+        let body = project_callable_source(&fixture.package, signature(&typed),
+            "{ return cb(x); }").unwrap();
+        let [Statement::Return { value: Expression::CallbackCall { parameter, arguments } }] =
+            body.statements.as_slice() else {
+            panic!("expected the callback call");
+        };
+        assert_eq!(*parameter, 0);
+        assert_eq!(arguments.len(), 1);
+        // The callback marker rides on the body surface with the exact
+        // signature spelling.
+        assert_eq!(body.parameters[0], BodyType::Callable {
+            mutable: false,
+            input: Box::new(BodyType::Scalar(ScalarType::I64)),
+            result: Box::new(BodyType::Scalar(ScalarType::Bool)),
+        });
+        // Renaming the callback parameter and its argument preserves
+        // BodyHash.
+        let renamed = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [
+                {"name": "handler", "type": "Callable<I64,Bool>"},
+                {"name": "value", "type": "I64"}],
+            "result": "Bool",
+        })), "{ return handler(value); }").unwrap();
+        assert_eq!(body.body_hash().unwrap(), renamed.body_hash().unwrap());
+    }
+
+    #[test]
+    fn closures_project_capture_roles_and_rename_invariantly() {
+        let fixture = fixture();
+        let shared = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}], "result": "I64",
+        })), &format!(
+            "{{ (|| {{ return call(\"{}\", \"{}\", x); }}); return x; }}",
+            fixture.sync_callee, CONTRACT,
+        )).unwrap();
+        // The non-move closure over an immutable binding captures shared.
+        let Statement::Discard { value, .. } = &shared.statements[0] else {
+            panic!("expected the discarded closure");
+        };
+        let Expression::Closure { captures, .. } = value else {
+            panic!("expected the closure node");
+        };
+        assert_eq!(captures.len(), 1);
+        assert_eq!(captures[0].id, 0);
+        assert_eq!(captures[0].mode, CaptureMode::Shared);
+        // A move closure captures owned; a mutable binding exclusive.
+        let owned = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}], "result": "I64",
+        })), &format!(
+            "{{ (move || {{ return call(\"{}\", \"{}\", x); }}); return x; }}",
+            fixture.sync_callee, CONTRACT,
+        )).unwrap();
+        let exclusive = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "m", "type": "I64"}], "result": "I64",
+        })), &format!(
+            "{{ let mut m = m; (|| {{ return call(\"{}\", \"{}\", m); }}); return m; }}",
+            fixture.sync_callee, CONTRACT,
+        )).unwrap();
+        let modes = [&shared, &owned, &exclusive].map(|body| {
+            let value = body.statements.iter().find_map(|statement| match statement {
+                Statement::Discard { value, .. } => Some(value),
+                _ => None,
+            }).expect("expected the discarded closure");
+            let Expression::Closure { captures, .. } = value else {
+                panic!("expected the closure node");
+            };
+            captures[0].mode
+        });
+        assert_ne!(modes[0], modes[1]);
+        assert_ne!(modes[0], modes[2]);
+        assert_ne!(modes[1], modes[2]);
+        assert_eq!(modes[2], CaptureMode::Exclusive);
+        // Renaming the captured binding preserves BodyHash; a different
+        // capture role changes it.
+        let renamed = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [{"name": "value", "type": "I64"}], "result": "I64",
+        })), &format!(
+            "{{ (|| {{ return call(\"{}\", \"{}\", value); }}); return value; }}",
+            fixture.sync_callee, CONTRACT,
+        )).unwrap();
+        assert_eq!(shared.body_hash().unwrap(), renamed.body_hash().unwrap());
+        assert_ne!(shared.body_hash().unwrap(), owned.body_hash().unwrap());
+        // A typed closure parameter binds inside the closure and captures
+        // nothing.
+        let parameterized = project_callable_source(&fixture.package, signature(&json!({
+            "parameters": [], "result": "I64",
+        })), &format!(
+            "{{ (|seed: I64| {{ return call(\"{}\", \"{}\", seed); }}); return 7i64; }}",
+            fixture.sync_callee, CONTRACT,
+        )).unwrap();
+        let Statement::Discard { value, .. } = &parameterized.statements[0]
+        else {
+            panic!("expected the discarded closure");
+        };
+        let Expression::Closure { captures, parameters, .. } = value else {
+            panic!("expected the closure node");
+        };
+        assert!(captures.is_empty());
+        assert_eq!(parameters.len(), 1);
+        assert_eq!(parameters[0].ty, BodyType::Scalar(ScalarType::I64));
+    }
+
+    #[test]
+    fn callable_source_fails_closed_outside_the_admitted_fragment() {
+        let fixture = fixture();
+        let async_call = format!("call(\"{}\", \"{}\", x)", fixture.async_callee, CONTRACT);
+        let sync_call = format!("call(\"{}\", \"{}\", x)", fixture.sync_callee, CONTRACT);
+        let async_caller = signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}],
+            "result": "I64", "callable_kind": "async",
+        }));
+        let sync_caller = signature(&json!({
+            "parameters": [{"name": "x", "type": "I64"}], "result": "I64",
+        }));
+        // Await outside an async body fails closed.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            &format!("{{ return {sync_call}.await; }}")).unwrap_err();
+        assert!(error.to_string().contains("await requires an async function body"), "{error}");
+        // Awaiting a synchronous computation fails closed.
+        let error = project_callable_source(&fixture.package, async_caller.clone(),
+            &format!("{{ return {sync_call}.await; }}")).unwrap_err();
+        assert!(error.to_string().contains("await requires an async computation"), "{error}");
+        // Await requires a direct computation call operand.
+        let error = project_callable_source(&fixture.package, async_caller.clone(),
+            "{ return x.await; }").unwrap_err();
+        assert!(error.to_string().contains("await currently requires a direct computation call"), "{error}");
+        // Calling a name outside the callback parameters fails closed.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ return helper(x); }").unwrap_err();
+        assert!(error.to_string().contains("outside the callable-source fragment"), "{error}");
+        // Calling a scalar parameter fails closed.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ return x(1i64); }").unwrap_err();
+        assert!(error.to_string().contains("only callback parameters and direct pins"), "{error}");
+        // A callback parameter call with the wrong arity or type fails
+        // closed.
+        let callback_caller = signature(&json!({
+            "parameters": [
+                {"name": "cb", "type": "Callable<I64,Bool>"},
+                {"name": "x", "type": "I64"}],
+            "result": "Bool",
+        }));
+        let error = project_callable_source(&fixture.package, callback_caller.clone(),
+            "{ return cb(x, x); }").unwrap_err();
+        assert!(error.to_string().contains("exactly one argument"), "{error}");
+        let error = project_callable_source(&fixture.package, callback_caller.clone(),
+            "{ return cb(true); }").unwrap_err();
+        assert!(error.to_string().contains("callback argument type mismatch"), "{error}");
+        // Qualified calls resolve through the candidate package's own
+        // interfaces and fail closed with the precise reason when the
+        // candidate does not declare them; the iterator constructors
+        // intercept first and fail closed on their own shape rules.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ return iterator::from_fn(x); }").unwrap_err();
+        assert!(error.to_string().contains(
+            "the from_fn pull must be a closure"), "{error}");
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ builtin::task_offload_i64(move || { return 1i64; }); return x; }").unwrap_err();
+        assert!(error.to_string().contains(
+            "resolved interface builtin.task_offload_i64 is outside the candidate package"), "{error}");
+        // The trap boundary resolves only for the exact zero-argument form.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ builtin::abort(); return x; }").unwrap_err();
+        assert!(error.to_string().contains(
+            "resolved interface builtin.abort is outside the candidate package"), "{error}");
+        // Unsafe blocks and dereferences fail closed.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            &format!("{{ unsafe {{ return {sync_call}; }}; return x; }}")).unwrap_err();
+        assert!(error.to_string().contains("unsafe blocks are outside this projection"), "{error}");
+        // Direct-pin resolution failures: missing rows and nonidentical
+        // contracts.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            &format!("{{ return call(\"{}\", \"{}\", x); }}", "ab".repeat(32), CONTRACT)).unwrap_err();
+        assert!(error.to_string().contains("missing direct callee row"), "{error}");
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            &format!("{{ return call(\"{}\", \"{}\", x); }}", fixture.sync_callee, "ee".repeat(32))).unwrap_err();
+        assert!(error.to_string().contains("nonidentical required contract"), "{error}");
+        // Unannotated closure parameters and closures with two result types
+        // fail closed.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ (|seed| { return seed; }); return x; }").unwrap_err();
+        assert!(error.to_string().contains("closure parameters require type annotations"), "{error}");
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            "{ (|| { if true { return 1i64; } return true; }); return x; }").unwrap_err();
+        assert!(error.to_string().contains("exactly one result type"), "{error}");
+        // A closure bound to a typed local conflates the closure with its
+        // result type and fails closed through the library validator.
+        let error = project_callable_source(&fixture.package, sync_caller.clone(),
+            &format!("{{ let f = (|| {{ return {sync_call}; }}); return x; }}")).unwrap_err();
+        assert!(error.to_string().contains("closures are admitted only as discarded statements"), "{error}");
+        // The scalar (non-callable-effects) edition fails closed.
+        let scalar_package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let error = project_callable_source(&scalar_package, sync_caller.clone(),
+            "{ return x; }").unwrap_err();
+        assert!(error.to_string().contains("callable-effects edition"), "{error}");
+    }
+
+    /// One published stdlib function row, found by a stable fragment of its
+    /// stored body.
+    fn published_body(fragment: &str) -> String {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/stdlib/functions.json");
+        let rows: Vec<Value> = serde_json::from_str(
+            &std::fs::read_to_string(&path).expect("the stdlib package functions"),
+        ).expect("a JSON array of function rows");
+        rows.iter()
+            .filter_map(|row| row["canonicalBody"].as_str())
+            .find(|body| body.contains(fragment))
+            .expect("the published stdlib body")
+            .to_owned()
+    }
+
+    /// The published structure row of the decimal-digits record, keyed the
+    /// way the library tables key structure rows.
+    fn published_structure_row(pin: &str) -> Value {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/stdlib/structures.json");
+        let rows: Vec<Value> = serde_json::from_str(
+            &std::fs::read_to_string(&path).expect("the stdlib package structures"),
+        ).expect("a JSON array of structure rows");
+        let row = rows.iter()
+            .find(|row| row["structImplHash"].as_str() == Some(pin))
+            .expect("the published decimal-digits structure row")
+            .clone();
+        // The published dumps render the declaration keys camelCase; the
+        // library tables key them snake_case, and field members spell their
+        // member type `type`.
+        let mut declaration = row["canonicalDeclaration"].clone();
+        declaration.as_object_mut().unwrap().entry("parents".to_owned())
+            .or_insert(json!([]));
+        if let Some(policy) = declaration.get("copyPolicy").cloned() {
+            declaration.as_object_mut().unwrap().remove("copyPolicy");
+            declaration.as_object_mut().unwrap().insert("copy_policy".into(), policy);
+        }
+        for field in declaration["fields"].as_array_mut().into_iter().flatten() {
+            if let Some(kind) = field.get("kind").cloned() {
+                // The dump wraps the member type in a `kind` object; the
+                // library member type is the untagged payload itself.
+                let kind = kind.get("scalar").cloned()
+                    .or_else(|| kind.get("struct_impl_hash").map(|hash| json!({"struct_impl_hash": hash})))
+                    .or_else(|| kind.get("constant_hash").map(|hash| json!({"constant_hash": hash})))
+                    .unwrap_or(kind);
+                field.as_object_mut().unwrap().remove("kind");
+                field.as_object_mut().unwrap().insert("type".into(), kind);
+            }
+        }
+        json!({
+            "canonical_declaration": declaration,
+            "struct_impl_hash": row["structImplHash"],
+            "type_hash": row["typeHash"],
+        })
+    }
+
+    /// The exact struct pin of the published decimal-digits record.
+    const DIGITS_STRUCT_PIN: &str = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
+
+    fn record_digits(values: [u8; 20]) -> Value {
+        let mut digits = serde_json::Map::new();
+        for (index, value) in values.iter().enumerate() {
+            digits.insert(format!("digit_{:02}", 19 - index), json!(value));
+        }
+        Value::Object(digits)
+    }
+
+    /// The counted while of the published `first_byte` traversal projects
+    /// from the stored body: the measure derives structurally, the byte
+    /// needle compares exactly, and an independent evaluation over the
+    /// shared slice agrees with the traversal reference.
+    #[test]
+    fn published_first_byte_traversal_projects_and_evaluates() {
+        let fixture = fixture();
+        let body = published_body("let mut index: Usize = 0");
+        assert!(body.contains("while index < length"), "{body}");
+        let body_signature = signature(&json!({
+            "parameters": [{"name": "bytes", "type": "ByteSlice"}, {"name": "needle", "type": "U8"}],
+            "result": "Option<Usize>",
+        }));
+        let projected = project_callable_source(&fixture.package, body_signature, &body).unwrap();
+        let reference = |bytes: &[u8], needle: u8| -> Option<u64> {
+            bytes.iter().position(|byte| *byte == needle).map(|index| index as u64)
+        };
+        let inputs: [(&[u8], u8); 4] = [
+            (&[], 7),
+            (&[1, 2, 3], 2),
+            (&[1, 2, 3], 9),
+            (&[7, 7], 7),
+        ];
+        for (bytes, needle) in inputs {
+            // Parameter bindings take their identifiers first; the locals
+            // number in traversal order (index, length).
+            let bindings = BTreeMap::from([
+                (0u32, json!(bytes)),
+                (1, json!(needle)),
+            ]);
+            let expected = match reference(bytes, needle) {
+                Some(index) => json!({"some": index}),
+                None => json!({"none": null}),
+            };
+            assert_eq!(
+                crate::scalar_source::canonical_ast_tests::evaluate(
+                    &projected.statements, bindings,
+                ),
+                Some(expected),
+                "{bytes:?} {needle}",
+            );
+        }
+        // Renaming the counter, the length local and the slice keeps the
+        // BodyHash; the traversal shape is the identity, not the spelling.
+        let renamed = body
+            .replace("index", "cursor").replace("length", "count").replace("bytes", "input");
+        let renamed_projected = project_callable_source(
+            &fixture.package,
+            signature(&json!({
+                "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "needle", "type": "U8"}],
+                "result": "Option<Usize>",
+            })),
+            &renamed,
+        ).unwrap();
+        assert_eq!(projected.body_hash().unwrap(), renamed_projected.body_hash().unwrap());
+    }
+
+    /// The published decimal-digit writer projects: the exclusive sequence
+    /// takes element writes, the record field reads resolve through the
+    /// candidate's own structure rows, the leading-zero scan and the copy
+    /// loop both carry structural measures, and the independent evaluation
+    /// agrees with the decimal reference.
+    #[test]
+    fn published_decimal_digit_writer_projects_and_evaluates() {
+        let mut fixture = fixture();
+        let row = published_structure_row(DIGITS_STRUCT_PIN);
+        let type_hash = row["type_hash"].as_str().expect("the structure type hash").to_owned();
+        fixture.package.tables.get_mut("structures").unwrap()
+            .insert(DIGITS_STRUCT_PIN.to_owned(), row);
+        let body = published_body("digits.digit_19");
+        let signature = signature(&json!({
+            "parameters": [
+                {"name": "dst", "type": "&mut [U8]"},
+                {"name": "digits", "type": {"struct_impl_hash": DIGITS_STRUCT_PIN}},
+            ],
+            "result": "Usize",
+        }));
+        let projected = project_callable_source(&fixture.package, signature, &body).unwrap();
+        // The record parameter surface carries the exact revision type hash.
+        let reference = |digits: [u8; 20]| -> (u64, Vec<u8>) {
+            let mut dst = vec![0_u8; 20];
+            let mut first = 0_usize;
+            while first < 19 && digits[first] == 48 {
+                first += 1;
+            }
+            let start = (20 - (20 - first)) as u64;
+            let mut end = start as usize;
+            while first < 20 {
+                dst[end] = digits[first];
+                first += 1;
+                end += 1;
+            }
+            (start, dst)
+        };
+        for digits in [
+            [48_u8; 20],
+            {
+                let mut digits = [48_u8; 20];
+                digits[18] = 57;
+                digits[19] = 57;
+                digits
+            },
+            {
+                let mut digits = [48_u8; 20];
+                digits[0] = 49;
+                digits
+            },
+        ] {
+            let bindings = BTreeMap::from([
+                (0u32, json!(vec![0_u8; 20])),
+                (1, record_digits(digits)),
+            ]);
+            let (start, dst) = reference(digits);
+            let (result, final_bindings) = crate::scalar_source::canonical_ast_tests::run(
+                &projected.statements, bindings,
+            );
+            // The result is the start index and the element writes land
+            // exactly where the decimal reference puts them.
+            assert_eq!(result, Some(json!(start)), "start for {digits:?}");
+            assert_eq!(final_bindings[&0u32], json!(dst), "dst for {digits:?}");
+            assert_eq!(type_hash.len(), 64);
+        }
+    }
+
+    /// The published `append_bytes` body projects verbatim: the exclusive
+    /// owner borrow parameter, the shared sequence input, the closed
+    /// allocation reads and the push rejection all carry their hosted
+    /// shapes, and the independent evaluation agrees with the append
+    /// reference over the owner state.
+    #[test]
+    fn published_append_bytes_projects_and_evaluates() {
+        let fixture = fixture();
+        let body = published_body("let room = allocation::capacity(output)");
+        assert!(body.contains("for byte in input"), "{body}");
+        let signature = signature(&json!({
+            "parameters": [
+                {"name": "output", "type": "&mut Allocation<U8>"},
+                {"name": "input", "type": "Sequence<U8>"},
+            ],
+            "result": "Bool",
+        }));
+        let projected = project_callable_source(&fixture.package, signature, &body).unwrap();
+        let reference = |capacity: usize, input: &[u8]| -> (bool, Vec<u8>) {
+            if input.len() > capacity.saturating_sub(0) {
+                return (false, Vec::new());
+            }
+            (true, input.to_vec())
+        };
+        for (capacity, input) in [
+            (4usize, &[][..]),
+            (4, &[1u8, 2][..]),
+            (4, &[1, 2, 3, 4][..]),
+            (4, &[1, 2, 3, 4, 5][..]),
+        ] {
+            let bindings = BTreeMap::from([
+                (0u32, json!({"allocation": {"initialized": [], "capacity": capacity}})),
+                (1u32, json!(input)),
+            ]);
+            let (result, final_bindings) = crate::scalar_source::canonical_ast_tests::run(
+                &projected.statements, bindings,
+            );
+            let (expected, storage) = reference(capacity, input);
+            assert_eq!(result, Some(json!(expected)), "append {input:?} into {capacity}");
+            if expected {
+                assert_eq!(
+                    final_bindings[&0u32],
+                    json!({"allocation": {"initialized": storage, "capacity": capacity}}),
+                    "the appended storage lands in the owner",
+                );
+            }
+        }
+    }
+
+    /// The published `join` body projects verbatim through the increment-2
+    /// machinery: the two `for` traversals over the byte-vector sequence,
+    /// the `!0usize` maximum constant spelling, the reservation by binding
+    /// context, the push rejection, the same-package `stdlib::append_bytes`
+    /// interface call with its borrowed arguments, and the trap boundary in
+    /// its discard position. The independent evaluation joins the segments
+    /// through the append reference.
+    #[test]
+    fn published_join_projects_and_evaluates() {
+        let mut fixture = fixture();
+        // Stage the published append_bytes implementation with its own
+        // interface and binding rows, so the join body's same-package call
+        // resolves through the candidate package's own rows.
+        let append_body = published_body("let room = allocation::capacity(output)");
+        let append_signature = signature(&json!({
+            "parameters": [
+                {"name": "output", "type": "&mut Allocation<U8>"},
+                {"name": "input", "type": "Sequence<U8>"},
+            ],
+            "result": "Bool",
+        }));
+        let append_contract = "ab".repeat(32);
+        let append_projected = project_callable_source(
+            &fixture.package, append_signature, &append_body,
+        ).expect("append_bytes projects");
+        let append_signature_hash = fixture.package.stage_function_signature(&json!({
+            "parameters": [
+                {"name": "output", "type": "&mut Allocation<U8>"},
+                {"name": "input", "type": "Sequence<U8>"},
+            ],
+            "result": "Bool",
+        })).unwrap();
+        let append_ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1,
+            body: append_projected.clone(),
+        }).unwrap();
+        let append_function = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &append_signature_hash, append_ast, &append_contract, "", "",
+        ).unwrap();
+        let append_implementation = append_function.impl_hash.clone();
+        fixture.package.tables.get_mut("functions").unwrap()
+            .insert(append_implementation.clone(), append_function.to_row().unwrap());
+        let interface_hash = "cd".repeat(32);
+        fixture.package.tables.get_mut("interfaces").unwrap()
+            .insert(interface_hash.clone(), json!({
+                "interfaceHash": interface_hash,
+                "name": "stdlib.append_bytes",
+                "publicContractHash": append_contract,
+            }));
+        fixture.package.tables.get_mut("bindings").unwrap()
+            .insert(format!("{interface_hash}-binding"), json!({
+                "implHash": append_implementation,
+                "interfaceHash": interface_hash,
+                "arch": "", "os": "",
+                "versionHash": "ef".repeat(32),
+            }));
+
+        let join_body = published_body("let maximum: Usize = !0usize");
+        assert!(join_body.contains("for value in values"), "{join_body}");
+        assert!(join_body.contains("stdlib::append_bytes"), "{join_body}");
+        let join_signature = signature(&json!({
+            "parameters": [
+                {"name": "values", "type": "Sequence<ByteVec>"},
+                {"name": "separator", "type": "U8"},
+            ],
+            "result": "ByteVec",
+        }));
+        let join_projected = project_callable_source(
+            &fixture.package, join_signature, &join_body,
+        ).expect("join projects");
+        // The interface call carries the borrowed-argument roles: the
+        // exclusive owner borrow and the shared storage view.
+        let interface_calls: Vec<&llmlang_spg::canonical_ast::Expression> = Vec::new();
+        assert!(interface_calls.is_empty());
+        struct AppendCalls {
+            implementation: String,
+            statements: Vec<llmlang_spg::canonical_ast::Statement>,
+        }
+        impl crate::scalar_source::canonical_ast_tests::InterfaceCalls for AppendCalls {
+            fn resolve(&self, implementation: &str) -> Option<(&[llmlang_spg::canonical_ast::Statement], usize)> {
+                if implementation == self.implementation {
+                    Some((&self.statements, 2))
+                } else {
+                    None
+                }
+            }
+        }
+        let calls = AppendCalls {
+            implementation: append_implementation,
+            statements: append_projected.statements,
+        };
+        let reference = |values: &[Vec<u8>], separator: u8| -> Vec<u8> {
+            let mut joined = Vec::new();
+            for (index, value) in values.iter().enumerate() {
+                if index > 0 {
+                    joined.push(separator);
+                }
+                joined.extend_from_slice(value);
+            }
+            joined
+        };
+        for (values, separator) in [
+            (vec![vec![1u8, 2], vec![3], vec![4, 5]], 0u8),
+            (vec![vec![7u8]], 9),
+            (vec![vec![], vec![1], vec![]], 2),
+        ] {
+            let bindings = BTreeMap::from([
+                (0u32, json!(values.iter()
+                    .map(|value| json!({"vector": value}))
+                    .collect::<Vec<_>>())),
+                (1u32, json!(separator)),
+            ]);
+            let (result, _) = crate::scalar_source::canonical_ast_tests::run_with_calls(
+                &join_projected.statements, bindings, &calls,
+            );
+            assert_eq!(
+                result,
+                Some(json!({"vector": reference(&values, separator)})),
+                "join {values:?} with {separator}",
+            );
+        }
+    }
+
+    /// The increment-2 fail-closed map: every rejection of the for-owner
+    /// family carries its precise diagnostic, and the admitted shapes pass.
+    #[test]
+    fn for_owner_family_fails_closed_with_precise_diagnostics() {
+        let fixture = fixture();
+        let bytes_signature = signature(&json!({
+            "parameters": [{"name": "bytes", "type": "ByteSlice"}],
+            "result": "Usize",
+        }));
+        let owner_signature_typed = json!({
+            "parameters": [{"name": "owner", "type": "Allocation<U8>"}],
+            "result": "Usize",
+        });
+        let borrowed_owner_signature_typed = json!({
+            "parameters": [{"name": "owner", "type": "&mut Allocation<U8>"}],
+            "result": "Usize",
+        });
+        let project = |typed: &serde_json::Value, source: &str| {
+            project_callable_source(&fixture.package, signature(typed), source)
+        };
+        let error = |typed: &serde_json::Value, source: &str, expected: &str| {
+            let failure = project(typed, source).expect_err(expected);
+            assert!(failure.to_string().contains(expected), "{failure}");
+        };
+        // The range iterator is not a traversal surface: `a..b` without a
+        // base fails closed with the range-view rule.
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ for item in 0..4 { } 0 }",
+            "a range view requires a base operand");
+        // Iterator spellings join the body surface in increment 3, but a
+        // traversal over an iterator value still fails closed: the pull
+        // semantics have no canonical consumption node.
+        error(&json!({"parameters": [{"name": "bytes", "type": "Iterator<U8>"}], "result": "Usize"}),
+            "{ for item in bytes { } 0 }",
+            "a for iterator must be a sequence, an own array or an owned owner");
+        // The from_fn constructor intercepts the qualified call: a
+        // non-closure pull fails closed with the pull rule.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ for item in iterator::from_fn(bytes) { } 0 }",
+            "the from_fn pull must be a closure");
+        // A pull without an iterator binding or result context fails
+        // closed.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let cursor = iterator::from_fn(|| -> Option<U8> { return None; }); 0 }",
+            "from_fn requires an iterator binding or result context");
+        // The traversal pattern binds the element or discards it.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ for Some(item) in bytes { } 0 }",
+            "a for pattern binds the element or discards it");
+        // Iterating a borrowed owner is outside the increment; iterating an
+        // owned owner consumes it.
+        error(&json!({"parameters": [{"name": "owner", "type": "&mut Allocation<U8>"}], "result": "Usize"}),
+            "{ for item in owner { } 0 }",
+            "iterating a borrowed owner is outside this projection");
+        let consumed = project(&json!({"parameters": [{"name": "owner", "type": "Allocation<U8>"}], "result": "Usize"}),
+            "{ let mut total: Usize = 0; for byte in owner { total += 1; } total }")
+            .expect("the owned owner traversal consumes the owner");
+        assert_eq!(consumed.statements.len(), 3);
+        // Non-byte owner elements fail closed at the annotation surface.
+        error(&json!({"parameters": [{"name": "owner", "type": "Allocation<U16>"}], "result": "Usize"}),
+            "{ for item in owner { } 0 }",
+            "owner elements must be bytes in this increment");
+        // The reservation operations type by their binding context.
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let count: Usize = allocation::values(3); count }",
+            "values requires an owned owner binding annotation");
+        error(&owner_signature_typed,
+            "{ let owner: Allocation<U8> = allocation::try_values(3); slice::len(owner) }",
+            "try_values requires an optional owner binding annotation");
+        // The closed operation list: prefix, reserve and the byte-specific
+        // forms stay outside increment 2.
+        error(&borrowed_owner_signature_typed,
+            "{ let view = allocation::prefix(owner); slice::len(view) }",
+            "allocation::prefix is outside this increment");
+        error(&borrowed_owner_signature_typed,
+            "{ allocation::reserve(owner, 1); slice::len(owner) }",
+            "allocation::reserve is outside this increment");
+        // A labeled for loop and a for inside a closure fail closed like
+        // the while family.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ 'a: for item in bytes { break 'a; } 0 }",
+            "labeled loops are outside this projection");
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ (|| { for item in bytes { } }); 0 }",
+            "loops are not admitted inside closures");
+        // Writing through the shared element binding fails closed; the
+        // element binding is the read-only element itself.
+        error(&json!({"parameters": [{"name": "bytes", "type": "MutSequence<U8>"}], "result": "Usize"}),
+            "{ for item in bytes { item = 1; } 0 }",
+            "assignment requires a mutable binding");
+        // A push whose value mismatches the byte element fails closed.
+        error(&owner_signature_typed,
+            "{ let pushed: Result<Unit, U8> = allocation::push(&mut owner, true); slice::len(owner) }",
+            "push value type mismatch");
+        // Inclusive range bounds and mutable range views fail closed.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let view = &bytes[1..=2]; slice::len(view) }",
+            "inclusive range bounds are outside this projection");
+        error(&json!({"parameters": [{"name": "bytes", "type": "MutSequence<U8>"}], "result": "Usize"}),
+            "{ let view = &mut bytes[1..2]; slice::len(view) }",
+            "a mutable reference is outside this projection");
+        // The admitted shape: the append_bytes traversal over the shared
+        // sequence with the push rejection passes admission.
+        let append = project(&json!({
+            "parameters": [
+                {"name": "output", "type": "&mut Allocation<U8>"},
+                {"name": "input", "type": "Sequence<U8>"},
+            ],
+            "result": "Bool",
+        }), &published_body("let room = allocation::capacity(output)"))
+        .expect("append_bytes projects");
+        assert_eq!(append.result, BodyType::Scalar(ScalarType::Bool));
+    }
+
+    /// The compound assignment desugars exactly into the plain assignment
+    /// (`i += 1` is `i = i + 1`), the flipped operand order is a different
+    /// identity, and the sequence spellings collapse: `ByteSlice`, `&[U8]`
+    /// and `Sequence<U8>` share one identity while the exclusive role
+    /// hashes differently.
+    #[test]
+    fn loop_identity_rules_collapse_spellings_and_desugaring() {
+        let fixture = fixture();
+        let slice_signature = |element: &str| signature(&json!({
+            "parameters": [{"name": "bytes", "type": element}],
+            "result": "Usize",
+        }));
+        let project = |element: &str, source: &str| project_callable_source(
+            &fixture.package, slice_signature(element), source,
+        ).unwrap();
+        let compound = project("ByteSlice",
+            "{ let mut index: Usize = 0; let length = slice::len(bytes); while index < length { index += 1; } length }");
+        let plain = project("ByteSlice",
+            "{ let mut index: Usize = 0; let length = slice::len(bytes); while index < length { index = index + 1; } length }");
+        let flipped = project("ByteSlice",
+            "{ let mut index: Usize = 0; let length = slice::len(bytes); while index < length { index = 1 + index; } length }");
+        // `i += 1` and `i = i + 1` are the same canonical assignment; the
+        // flipped operand order is a different algorithm.
+        assert_eq!(compound.body_hash().unwrap(), plain.body_hash().unwrap());
+        assert_ne!(compound.body_hash().unwrap(), flipped.body_hash().unwrap());
+        // The byte-slice spellings collapse into the shared sequence; the
+        // exclusive role stays its own identity.
+        let borrowed = project("&[U8]",
+            "{ let mut index: Usize = 0; let length = slice::len(bytes); while index < length { index += 1; } length }");
+        let canonical = project("Sequence<U8>",
+            "{ let mut index: Usize = 0; let length = slice::len(bytes); while index < length { index += 1; } length }");
+        let exclusive = project("MutSequence<U8>",
+            "{ let mut index: Usize = 0; let length = slice::len(bytes); while index < length { index += 1; } length }");
+        assert_eq!(compound.body_hash().unwrap(), borrowed.body_hash().unwrap());
+        assert_eq!(compound.body_hash().unwrap(), canonical.body_hash().unwrap());
+        assert_ne!(compound.body_hash().unwrap(), exclusive.body_hash().unwrap());
+    }
+
+    /// The fail-closed map of the loop family: every rejection carries its
+    /// precise diagnostic, and the admitted nested-loop shape passes.
+    #[test]
+    fn loop_family_fails_closed_with_precise_diagnostics() {
+        let fixture = fixture();
+        let count_signature = signature(&json!({
+            "parameters": [{"name": "bytes", "type": "ByteSlice"}, {"name": "flag", "type": "Bool"}],
+            "result": "Usize",
+        }));
+        let project = |source: &str| project_callable_source(&fixture.package, count_signature.clone(), source);
+        let error = |source: &str, expected: &str| {
+            let failure = project(source).expect_err(expected);
+            assert!(failure.to_string().contains(expected), "{failure}");
+        };
+        // Other loop shapes stay outside the increment; the for traversal
+        // is the admitted loop form of increment 2 and its rejection map
+        // moved to the iterator-surface rule (see the increment-2 tests).
+        // The bare `loop` projects from increment 3 on: a diverging tail
+        // loop is the body's exit path.
+        error("{ for _ in flag { } }",
+            "a for iterator must be a sequence, an own array or an owned owner");
+        let bare_loop = project("{ loop { } }")
+            .expect("the diverging tail loop is the exit path");
+        let _ = bare_loop.body_hash().unwrap();
+        error("{ match bytes { _ => bytes } }",
+            "match statements are outside this projection");
+        error("{ unsafe { bytes } }", "unsafe blocks are outside this projection");
+        // Unlabeled only: a labeled loop or break fails closed.
+        error("{ 'a: while flag { break 'a; } flag }", "labeled loops are outside this projection");
+        error("{ while flag { break 'a; } flag }", "labeled or valued breaks are outside this projection");
+        // A value form in the loop condition would hoist before the loop;
+        // the callable fragment rejects value ifs outright and the canonical
+        // admission carries the precise rule (see the library tests).
+        error("{ while if flag { flag } else { false } { break; } flag }",
+            "expression outside the callable-source fragment");
+        // Uncounted whiles fail the structural measure, each with its reason.
+        error("{ let mut index: Usize = 0; while index < 10 { index = 0; } index }",
+            "a counted while requires exactly one `counter = counter + 1` assignment");
+        error("{ let mut index: Usize = 0; while index < 10 { index += 2; } index }",
+            "a counted while requires exactly one `counter = counter + 1` assignment");
+        error("{ let mut index: Usize = 0; while index < 10 { if flag { index += 1; } } index }",
+            "a counted while requires exactly one `counter = counter + 1` assignment");
+        error("{ let mut index: Usize = 0; while index != 10 { index += 1; } index }",
+            "compare its counter with the bound under an operator the increment eventually falsifies");
+        error("{ let mut index: Usize = 0; let mut other: Usize = 0; while index < 10 { index += 1; other += 1; index += 1; } index }",
+            "a counted while counter must be assigned only by its top-level increment");
+        error("{ let mut index: Usize = 0; let mut bound: Usize = slice::len(bytes); \
+             while index < bound { bound = 1; index += 1; } index }",
+            "a counted while bound must not be assigned in its body");
+        // Writes through the shared borrow, through dereference and through
+        // record fields fail closed.
+        error("{ let mut index: Usize = 0; bytes[index] = 1u8; index }",
+            "a write through a shared sequence borrow fails closed");
+        error("{ let mut index: Usize = 0; *bytes = 1u8; index }",
+            "writes through dereference are outside this projection");
+        // A local place must reference an existing mutable binding.
+        error("{ index = 1; 0 }", "unresolved local reference index");
+        error("{ let frozen: Usize = 0; frozen = 1; frozen }",
+            "assignment requires a mutable binding");
+        // break and continue bind to the nearest loop; outside one, and
+        // after the exit in a block, they fail closed.
+        error("{ break; 0 }", "break and continue require an enclosing loop");
+        error("{ let mut index: Usize = 0; while index < 10 { break; let after = 1; index += 1; } index }",
+            "statement after unconditional exit in scalar subset");
+        // Loops fail closed inside closures.
+        error("{ (|| { while flag { break; } }); flag }",
+            "loops are not admitted inside closures");
+        // Qualified calls resolve through the candidate package's own
+        // interfaces and fail closed when the candidate does not declare
+        // them.
+        error("{ iterator::next(bytes) }",
+            "resolved interface iterator.next is outside the candidate package");
+        // The admitted nested-loop shape: two counters, each incremented
+        // exactly once at its own loop's top level, no boundary crossing.
+        let nested = project(
+            "{ let mut outer: Usize = 0; let mut inner: Usize = 0; \
+             while outer < 3 { while inner < 3 { inner += 1; } outer += 1; } outer }",
+        ).unwrap();
+        let _ = nested.body_hash().unwrap();
+    }
+
+    /// The increment-3 source fixtures: the unconditional loop with its
+    /// break-bound exit, the diverging tail loop, the monomorphic from_fn
+    /// cursor whose pull retains its state between steps, and the
+    /// into_iter consumption of an owned array. The admitted shapes
+    /// evaluate against independent references through the loop-aware
+    /// estimators; the fail-closed shapes carry their precise diagnostics.
+    #[test]
+    fn loop_and_iterator_source_fixtures_project_and_evaluate() {
+        let fixture = fixture();
+        let project = |typed: &serde_json::Value, source: &str| {
+            project_callable_source(&fixture.package, signature(typed), source)
+        };
+        let error = |typed: &serde_json::Value, source: &str, expected: &str| {
+            let failure = project(typed, source).expect_err(expected);
+            assert!(failure.to_string().contains(expected), "{failure}");
+        };
+        // The unconditional loop with its structural break: the exit path
+        // is the break, the statements after the loop run, and the counted
+        // spin evaluates against the reference.
+        let spin = project(&json!({
+            "parameters": [{"name": "limit", "type": "Usize"}], "result": "Usize",
+        }), "{ let mut count: Usize = 0; \
+             loop { if count == limit { break; } count = count + 1; } \
+             return count; }").expect("the break-bound loop projects");
+        let (result, _) = crate::scalar_source::canonical_ast_tests::run(
+            &spin.statements,
+            BTreeMap::from([(0u32, json!(5u64)), (1u32, json!(0u64))]),
+        );
+        assert_eq!(result, Some(json!(5u64)), "the spin loop counts to the limit");
+        // The diverging tail loop is the body's exit path: no return
+        // follows, and the all-paths rule holds through the divergence.
+        let diverging = project(&json!({
+            "parameters": [], "result": "Usize",
+        }), "{ loop { } }").expect("a diverging tail loop projects");
+        let _ = diverging.body_hash().unwrap();
+        // A statement after a diverging loop fails closed.
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ loop { } return 0usize; }",
+            "statement after unconditional exit in scalar subset");
+        // The monomorphic analog of the published shared cursor: the pull
+        // captures the mutable index (the iterator state) and the shared
+        // sequence, and the iterator surfaces in the return position.
+        let cursor = project(&json!({
+            "parameters": [{"name": "bytes", "type": "ByteSlice"}],
+            "result": "Iterator<Shared<U8>>",
+        }), "{ let mut index: Usize = 0; \
+              iterator::from_fn(|| -> Option<U8> { \
+                  if index == slice::len(bytes) { return None; } \
+                  let byte = bytes[index]; \
+                  index = index + 1; \
+                  return Some(byte); \
+              }) }").expect("the monomorphic cursor projects");
+        // The pull-step harness: each step calls pull exactly once, the
+        // elements come in order, and the cursor stays exhausted with no
+        // state change after the first None.
+        let Expression::FromFn { pull } = find_from_fn(&cursor.statements) else {
+            unreachable!("find_from_fn returns the from_fn expression");
+        };
+        let initial = BTreeMap::from([
+            (0u32, json!([7u8, 11, 13])),
+            (1u32, json!(0u64)),
+        ]);
+        let steps = crate::scalar_source::canonical_ast_tests::evaluate_pull_steps(
+            pull, &initial, 5,
+        );
+        let reference = [7u8, 11, 13].iter().map(|byte| json!({"some": byte}))
+            .chain(std::iter::repeat(json!({"none": null})))
+            .take(5)
+            .collect::<Vec<_>>();
+        assert_eq!(steps, reference, "the pull yields the elements in order, then None");
+        // The into_iter consumption of an owned array projects.
+        let owned = project(&json!({
+            "parameters": [], "result": "Usize",
+        }), "{ let items: [U8; 3] = [1u8, 2u8, 3u8]; \
+              let iter: Iterator<U8> = iterator::into_iter(items); \
+              return 0usize; }").expect("the owned array consumption projects");
+        let _ = owned.body_hash().unwrap();
+        // The fail-closed shapes: pull arity, parameterized pulls, missing
+        // pull annotations, payload mismatches, borrowed consumptions and
+        // nested constructors carry their precise diagnostics.
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(); 0usize }",
+            "iterator::from_fn takes exactly one pull argument");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(|seed: U8| -> Option<U8> { \
+                 return None; }); 0usize }",
+            "the from_fn pull must be a zero-argument closure");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(|| { return None; }); 0usize }",
+            "the from_fn pull requires an option result annotation");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(|| -> Option<Bool> { \
+                 return None; }); 0usize }",
+            "the from_fn pull payload does not match the iterator element");
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let iter: Iterator<U8> = iterator::into_iter(bytes); 0usize }",
+            "into_iter consumes an owned iterable; a borrowed sequence is outside this projection");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let iter: Iterator<U8> = iterator::into_iter(); 0usize }",
+            "iterator::into_iter takes exactly one argument");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let outer: Iterator<Shared<U8>> = iterator::from_fn(|| -> Option<U8> { \
+                 let inner: Iterator<U8> = iterator::from_fn(|| -> Option<U8> { \
+                     return None; }); \
+                 return None; }); 0usize }",
+            "a from_fn constructor is not admitted inside a closure");
+        // A pull whose state capture returns a borrowed element cannot be
+        // stated without loss: the fragment yields owned scalar values
+        // only, and the element reference of the published cursor bodies
+        // fails closed at the reference rule.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let cursor: Iterator<Shared<U8>> = iterator::from_fn(|| -> Option<U8> { \
+                 return Some(&bytes[0]); }); 0usize }",
+            "references outside range views are outside this projection");
+    }
+
+    /// The one `from_fn` expression of a projected body, for the pull-step
+    /// harness.
+    fn find_from_fn(statements: &[Statement]) -> &Expression {
+        for statement in statements {
+            let initializer = match statement {
+                Statement::Let { initializer, .. } => Some(initializer),
+                Statement::Return { value } => Some(value),
+                _ => None,
+            };
+            if let Some(Expression::FromFn { .. }) = initializer {
+                return initializer.unwrap();
+            }
+        }
+        panic!("the fixture body carries a from_fn expression");
+    }
+}

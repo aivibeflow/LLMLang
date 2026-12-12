@@ -1160,6 +1160,13 @@ fn put(
                 &Value::Null,
                 canonical.keys(),
             )?;
+            // Fail-closed admission: a previously staged exact function
+            // contract must already carry its complete, identity-consistent
+            // rule membership. Authoring merges request and review metadata
+            // only; it never repairs or extends a corrupted staged contract.
+            if package.tables["contracts"].contains_key(&identity) {
+                check_exact_function_contract(package, &identity)?;
+            }
             let mut texts: BTreeSet<_> = user_request_texts.iter().cloned().collect();
             let mut reviews = Vec::new();
             if let Some(existing) = package.tables["contracts"].get(&identity) {
@@ -1189,6 +1196,10 @@ fn put(
                     content,
                 )?;
             }
+            // Admission re-checks the staged membership as a whole, so a stale
+            // row under this contract's key prefix fails the operation even
+            // when the operation itself wrote only consistent rows.
+            check_exact_function_contract(package, &identity)?;
             Ok(identity)
         }
         Operation::PutStateContract { kind, state_signature, rules, .. } => {
@@ -1293,10 +1304,27 @@ fn put(
             if let Some(source) = body.as_str() {
                 if !exact && parsed.clone().into_scalar().is_ok()
                     && !super::builtin::uses_source_primitive(source)
-                    && !native::uses_native_operation(source, &package.manifest.language_version)
                     && !native_record::uses_source(&package.manifest.language_version, source)
                 {
-                    scalar_source::lower(source, &package.manifest.language_version)?;
+                    // ADR-073 production authoring: qualified call paths resolve
+                    // against the candidate's declared package slots and its
+                    // exact retained requirement catalog. Unknown spellings,
+                    // ambiguous slots or revisions fail closed here; every other
+                    // body keeps the historical lowering unchanged.
+                    match scalar_source::package_call_context(package, source)? {
+                        Some(context) => {
+                            let scalar = parsed.clone().into_scalar()
+                                .map_err(|error| invalid(error.to_string()))?;
+                            let parameters = scalar_source::scalar_parameter_tags(&scalar)?;
+                            scalar_source::lower_with_requirements(
+                                source, &package.manifest.language_version, &parameters, &context,
+                            )?;
+                        }
+                        None if !native::uses_native_operation(source, &package.manifest.language_version) => {
+                            scalar_source::lower(source, &package.manifest.language_version)?;
+                        }
+                        None => {}
+                    }
                 }
             } else {
                 parsed
@@ -1513,7 +1541,9 @@ fn references_to(
         };
         let mut found_in_ir = false;
         if let Some(pin) = pin {
-            let body = scalar_source::body(package, function)?;
+            // The obligation body view keeps direct pins inside package-call
+            // bodies visible, exactly like the obligation derivation.
+            let body = scalar_source::obligation_body(package, function)?;
             references_in_ir(&body, pin, &mut |value| {
                 found_in_ir |= value.as_str() == Some(hash);
             });
@@ -1562,7 +1592,9 @@ fn affected_functions(
     let mut dependents = BTreeMap::<String, BTreeSet<String>>::new();
     for graph in [baseline, candidate] {
         for (caller, function) in &graph.tables["functions"] {
-            let body = scalar_source::body(graph, function)?;
+            // The obligation body view keeps direct pins inside package-call
+            // bodies visible, exactly like the obligation derivation.
+            let body = scalar_source::obligation_body(graph, function)?;
             references_in_ir(&body, "callee_impl_hash", &mut |pin| {
                 if let Some(callee) = pin.as_str() {
                     dependents
@@ -1982,6 +2014,150 @@ fn select_exact_structures(
     write_selection(package, selection, &function_bindings, &BTreeMap::new())
 }
 
+/// Check the exact function contract and its complete rule membership without
+/// depending on the publication profile. The package must be the authorized
+/// owning snapshot, not an arbitrary union of rule rows from providers.
+///
+/// This is the production admission gate for exact function contracts: the
+/// `PutContract` authoring path runs it before merging staged metadata and
+/// after staging rows, so missing or altered rules and rows owned by another
+/// contract fail the change set atomically.
+pub(super) fn check_exact_function_contract(package: &Package, identity: &str) -> Result<()> {
+    require_hash(identity, "contract identity")?;
+    let contract = package.tables["contracts"].get(identity)
+        .ok_or_else(|| missing(format!("missing function contract {identity}")))?;
+    if string(contract, "contract_hash")? != identity
+        || contract["contract_kind"] != "function" || !contract["state_signature"].is_null()
+    {
+        return Err(invalid("expected exact function contract"));
+    }
+    let mut rules = BTreeSet::new();
+    let prefix = format!("{identity}:");
+    for (key, row) in &package.tables["contract_rules"] {
+        if !key.starts_with(&prefix) && row["contract_hash"].as_str() != Some(identity) {
+            continue;
+        }
+        let rule_hash = string(row, "rule_hash")?;
+        if string(row, "contract_hash")? != identity || key != &format!("{identity}:{rule_hash}") {
+            return Err(invalid(format!("invalid rule membership {key}")));
+        }
+        let mut body = row.clone();
+        let fields = body.as_object_mut().ok_or_else(|| invalid("expected contract rule object"))?;
+        fields.remove("contract_hash");
+        fields.remove("rule_hash");
+        let rule: Rule = serde_json::from_value(body)
+            .map_err(|error| invalid(format!("invalid contract rule: {error}")))?;
+        if rule_identity(&canonical_rule(&rule)?)? != rule_hash {
+            return Err(invalid(format!("invalid rule identity {key}")));
+        }
+        rules.insert(rule_hash.to_owned());
+    }
+    if contract_identity(&package.manifest, "function", &Value::Null, rules.iter())? != identity {
+        return Err(invalid(format!("invalid contract identity {identity}")));
+    }
+    Ok(())
+}
+
+/// Map a server admission failure into the library error domain without
+/// losing its diagnostic message.
+fn admission_error(error: ServerError) -> llmlang_spg::Error {
+    llmlang_spg::Error::Invalid(error.to_string())
+}
+
+/// Production admission callback for the exact direct-call catalog
+/// ([`llmlang_spg::canonical_ast::build_exact_scalar_call_catalog`]).
+///
+/// Contract: `authorized` is the explicit authorized snapshot input
+/// obligation; the returned callback receives the required contract hash and
+/// returns `Ok` only when that exact snapshot owns the contract and its
+/// complete rule membership re-derives the contract identity
+/// ([`check_exact_function_contract`]). Errors: a contract missing from the
+/// authorized snapshot, altered rules, incomplete membership and stale rule
+/// rows owned by another contract all fail closed. Authorization of the
+/// builder's implementation and signature row inputs remains a separate
+/// builder-input obligation.
+pub(super) fn exact_direct_contract_admission<'a>(
+    authorized: &'a Package,
+) -> impl FnMut(&str) -> llmlang_spg::Result<()> + 'a {
+    move |required| check_exact_function_contract(authorized, required).map_err(admission_error)
+}
+
+/// Production admission callback for the exact retained package requirement
+/// catalog ([`llmlang_spg::canonical_ast::build_exact_scalar_package_catalog`]).
+///
+/// Contract: `authorized` is the explicit authorized snapshot input
+/// obligation; the returned callback receives one retained requirement and
+/// returns `Ok` only when that exact snapshot owns the required interface row
+/// and the exact signature row and commits their association. The historical
+/// interface identity commits only to the qualified name and public contract,
+/// so the callback additionally requires an admitted implementation row in
+/// the snapshot whose recomputed server identity commits to exactly this
+/// signature identity with the interface's public contract as its provided
+/// contract. Errors: interface or signature rows absent from the authorized
+/// snapshot, signature content that no longer matches its identity, an
+/// uncommitted signature/contract association and implementation rows whose
+/// identity no longer validates all fail closed. Foreign implementations
+/// cannot establish a retained scalar requirement association. Provider
+/// refinement and resolved receipts remain separate obligations.
+pub(super) fn exact_package_requirement_admission<'a>(
+    authorized: &'a Package,
+) -> impl FnMut(&llmlang_spg::canonical_ast::PackageCall) -> llmlang_spg::Result<()> + 'a {
+    move |reference| {
+        let expected = json!({
+            "interface_hash": reference.required_interface_hash,
+            "name": reference.qualified_interface,
+            "public_contract_hash": reference.required_contract_hash,
+        });
+        if authorized.tables["interfaces"].get(&reference.required_interface_hash) != Some(&expected) {
+            return Err(llmlang_spg::Error::Invalid(format!(
+                "required interface {} is not owned by the authorized snapshot",
+                reference.required_interface_hash)));
+        }
+        let signature_row = authorized.tables["function_signatures"]
+            .get(&reference.function_signature_hash)
+            .ok_or_else(|| llmlang_spg::Error::Invalid(format!(
+                "required signature row {} is not owned by the authorized snapshot",
+                reference.function_signature_hash)))?;
+        if signature_row["function_signature_hash"] != json!(reference.function_signature_hash) {
+            return Err(llmlang_spg::Error::Invalid("signature row key mismatch".into()));
+        }
+        let text = signature_row["function_signature_content"].as_str().ok_or_else(|| {
+            llmlang_spg::Error::Invalid("missing signature content".into())
+        })?;
+        llmlang_spg::resolve_function_signature(
+            &authorized.manifest, &reference.function_signature_hash, text,
+        ).map_err(|error| llmlang_spg::Error::Invalid(error.to_string()))?;
+        // The interface identity does not commit to a signature, so require an
+        // admitted implementation row whose recomputed identity commits to
+        // exactly this signature with the interface's public contract.
+        let mut admitted = false;
+        for (key, row) in &authorized.tables["functions"] {
+            if row["function_signature_hash"].as_str() != Some(reference.function_signature_hash.as_str())
+                || row["provided_contract_hash"].as_str() != Some(reference.required_contract_hash.as_str())
+            {
+                continue;
+            }
+            let signature = authorized.function_signature(row)?;
+            let arch = string(row, "arch").map_err(admission_error)?;
+            let os = string(row, "os").map_err(admission_error)?;
+            let identity = function_identity(
+                &signature.typed, &row["canonical_body"], &reference.required_contract_hash,
+                (arch, os),
+            ).map_err(admission_error)?;
+            if identity != *key {
+                return Err(llmlang_spg::Error::Invalid(format!("invalid implementation identity {key}")));
+            }
+            admitted = true;
+        }
+        if !admitted {
+            return Err(llmlang_spg::Error::Invalid(format!(
+                "exact signature/contract association for interface {} is not admitted by the authorized snapshot",
+                reference.qualified_interface)));
+        }
+        Ok(())
+    }
+}
+
 pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Result<()> {
     let state_declarations = llmlang_spg::state_contract::supports_declarations(&package.manifest.language_version);
     let mut rules = BTreeMap::<String, BTreeSet<String>>::new();
@@ -2067,6 +2243,247 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
 mod tests {
     use super::*;
     use llmlang_spg::Manifest;
+
+    #[test]
+    fn exact_function_contract_checks_complete_rule_membership() {
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let mut selection = Selection::default();
+        let result = apply(&mut package, &mut selection, json!([{
+            "op":"put_contract","id":"c","rules":[
+                {"kind":"requires","predicate":"a >= 0"},
+                {"kind":"ensures","predicate":"result >= 0"}
+            ]
+        }]), |_| Ok(Vec::new())).unwrap();
+        let identity = &result.identities["c"];
+        check_exact_function_contract(&package, identity).unwrap();
+        let key = package.tables["contract_rules"].keys().next().unwrap().clone();
+        let mut missing_rule = package.clone();
+        missing_rule.tables.get_mut("contract_rules").unwrap().remove(&key);
+        assert!(check_exact_function_contract(&missing_rule, identity).is_err());
+        let mut changed = package.clone();
+        changed.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["predicate"] = json!(false);
+        assert!(check_exact_function_contract(&changed, identity).is_err());
+        let mut wrong_owner = package.clone();
+        wrong_owner.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["contract_hash"] = json!("ab".repeat(32));
+        assert!(check_exact_function_contract(&wrong_owner, identity).is_err());
+        let mut metadata = package.clone();
+        metadata.tables.get_mut("contracts").unwrap().get_mut(identity).unwrap()["user_request_texts"] = json!(["updated request"]);
+        check_exact_function_contract(&metadata, identity).unwrap();
+        assert!(check_exact_function_contract(&package, &"ab".repeat(32)).is_err());
+    }
+
+    #[test]
+    fn put_contract_admission_rejects_inexact_staged_membership() {
+        let manifest = || Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let operations = json!([{
+            "op":"put_contract","id":"c","rules":[
+                {"kind":"requires","predicate":"a >= 0"},
+                {"kind":"ensures","predicate":"result >= 0"}
+            ]
+        }]);
+        let mut package = Package::empty(manifest());
+        let mut selection = Selection::default();
+        // The production admission path accepts a clean contract and an
+        // idempotent re-put over the same staged rows unchanged.
+        let result = apply(&mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
+        let identity = result.identities["c"].clone();
+        let staged = package.clone();
+        apply(&mut package, &mut selection, operations.clone(), |_| Ok(Vec::new())).unwrap();
+        assert_eq!(package, staged);
+
+        let re_put = |package: &mut Package| {
+            let mut selection = Selection::default();
+            apply(package, &mut selection, operations.clone(), |_| Ok(Vec::new()))
+        };
+
+        // A missing staged rule fails the re-put instead of being repaired.
+        let mut missing = staged.clone();
+        let key = missing.tables["contract_rules"].keys().next().unwrap().clone();
+        missing.tables.get_mut("contract_rules").unwrap().remove(&key);
+        let corrupted = missing.clone();
+        assert!(re_put(&mut missing).is_err());
+        assert_eq!(missing, corrupted);
+
+        // An altered staged rule fails the re-put before any merge.
+        let mut changed = staged.clone();
+        let key = changed.tables["contract_rules"].keys().next().unwrap().clone();
+        changed.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["predicate"] = json!(false);
+        let corrupted = changed.clone();
+        assert!(re_put(&mut changed).is_err());
+        assert_eq!(changed, corrupted);
+
+        // A stale row under the contract's key prefix but owned by another
+        // contract fails the admission before merging metadata.
+        let forged = json!({"contract_hash": "ab".repeat(32), "rule_hash": "cd".repeat(32)});
+        let mut wrong_owner = staged.clone();
+        wrong_owner.tables.get_mut("contract_rules").unwrap()
+            .insert(format!("{identity}:forged"), forged.clone());
+        let corrupted = wrong_owner.clone();
+        assert!(re_put(&mut wrong_owner).is_err());
+        assert_eq!(wrong_owner, corrupted);
+
+        // The post-staging admission also fails a first-time contract when a
+        // stale orphan row already occupies the contract's key prefix, and the
+        // failed change set leaves the staged package untouched.
+        let mut orphan = Package::empty(manifest());
+        orphan.tables.get_mut("contract_rules").unwrap()
+            .insert(format!("{identity}:forged"), forged);
+        let mut orphan_selection = Selection::default();
+        assert!(apply(&mut orphan, &mut orphan_selection, operations, |_| Ok(Vec::new())).is_err());
+        assert!(orphan.tables["contracts"].is_empty());
+        assert_eq!(orphan.tables["contract_rules"].len(), 1);
+    }
+
+    #[test]
+    fn exact_direct_catalog_admission_requires_authorized_contract() {
+        let manifest = || Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let mut package = Package::empty(manifest());
+        let mut selection = Selection::default();
+        let result = apply(&mut package, &mut selection, json!([{
+            "op":"put_contract","id":"c","rules":[
+                {"kind":"requires","predicate":"a >= 0"},
+                {"kind":"ensures","predicate":"result >= 0"}
+            ]
+        }]), |_| Ok(Vec::new())).unwrap();
+        let contract = result.identities["c"].clone();
+        let signature = package.stage_function_signature(&json!({
+            "parameters":[{"name":"a","type":"I64"}],"result":"I64"
+        })).unwrap();
+        let body = llmlang_spg::canonical_ast::project_scalar_ir(
+            &[("a".into(), llmlang_spg::canonical_ast::ScalarType::I64)],
+            llmlang_spg::canonical_ast::ScalarType::I64,
+            &json!([["return", ["var", "a"]]]),
+        ).unwrap();
+        let ast = serde_json::to_value(
+            llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body },
+        ).unwrap();
+        let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature, ast, &contract, "x86_64", "linux",
+        ).unwrap();
+        let pins = vec![(function.impl_hash.clone(), contract.clone())];
+        let rows = BTreeMap::from([(function.impl_hash.clone(), function.to_row().unwrap())]);
+        let signatures = package.tables["function_signatures"].clone();
+
+        let build = |authorized: &Package| llmlang_spg::canonical_ast::build_exact_scalar_call_catalog(
+            &authorized.manifest, &rows, &signatures, &pins, ("x86_64", "linux"),
+            exact_direct_contract_admission(authorized),
+        );
+        let catalog = build(&package).unwrap();
+        assert_eq!(catalog[&pins[0]], llmlang_spg::canonical_ast::ScalarCallSignature {
+            parameters: vec![llmlang_spg::canonical_ast::ScalarType::I64],
+            result: llmlang_spg::canonical_ast::ScalarType::I64,
+        });
+
+        // A required contract outside the authorized snapshot fails closed.
+        let stranger = Package::empty(manifest());
+        assert!(build(&stranger).is_err());
+
+        // Incomplete staged rule membership in the authorized snapshot fails.
+        let mut incomplete = package.clone();
+        let key = incomplete.tables["contract_rules"].keys().next().unwrap().clone();
+        incomplete.tables.get_mut("contract_rules").unwrap().remove(&key);
+        assert!(build(&incomplete).is_err());
+
+        // A stale rule owned by another contract under this prefix fails.
+        let mut foreign_owner = package.clone();
+        foreign_owner.tables.get_mut("contract_rules").unwrap().insert(
+            format!("{contract}:forged"),
+            json!({"contract_hash": "ab".repeat(32), "rule_hash": "cd".repeat(32)}),
+        );
+        assert!(build(&foreign_owner).is_err());
+
+        // A nonidentical required contract needs verified compatibility.
+        let other_pins = vec![(function.impl_hash.clone(), "ab".repeat(32))];
+        assert!(llmlang_spg::canonical_ast::build_exact_scalar_call_catalog(
+            &package.manifest, &rows, &signatures, &other_pins, ("x86_64", "linux"),
+            exact_direct_contract_admission(&package),
+        ).is_err());
+    }
+
+    #[test]
+    fn exact_package_catalog_admission_requires_authorized_signature_association() {
+        let manifest = || Manifest {
+            language_version: llmlang_spg::LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let mut package = Package::empty(manifest());
+        let mut selection = Selection::default();
+        let result = apply(&mut package, &mut selection, json!([
+            {"op":"put_contract","id":"public","rules":[
+                {"kind":"ensures","predicate":"result >= 0"}
+            ]},
+            {"op":"put_interface","id":"api","name":"org.pkg.io.read",
+             "public_contract":{"local":"public"}},
+            {"op":"put_function","id":"read","signature":"(a: I64) -> I64",
+             "canonical_body":[["return",["var","a"]]],
+             "provided_contract":{"local":"public"}}
+        ]), |_| Ok(Vec::new())).unwrap();
+        let reference = llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "org.pkg".into(),
+            qualified_interface: "org.pkg.io.read".into(),
+            required_interface_hash: result.identities["api"].clone(),
+            required_contract_hash: result.identities["public"].clone(),
+            function_signature_hash: package.tables["functions"][&result.identities["read"]]
+                ["function_signature_hash"].as_str().unwrap().to_owned(),
+        };
+        let imports = vec![llmlang_spg::unified_imports::Import {
+            library: "org.pkg".into(),
+            kind: llmlang_spg::unified_imports::ImportType::NativePackage,
+            version: Some("01".repeat(32)),
+        }];
+        let requirements = [reference.clone()];
+        let interfaces = package.tables["interfaces"].clone();
+        let signatures = package.tables["function_signatures"].clone();
+
+        let build = |authorized: &Package| llmlang_spg::canonical_ast::build_exact_scalar_package_catalog(
+            &authorized.manifest, &imports, &interfaces, &signatures, &requirements,
+            exact_package_requirement_admission(authorized),
+        ).map(|catalog| catalog[&reference].clone());
+        assert_eq!(build(&package).unwrap(), llmlang_spg::canonical_ast::ScalarCallSignature {
+            parameters: vec![llmlang_spg::canonical_ast::ScalarType::I64],
+            result: llmlang_spg::canonical_ast::ScalarType::I64,
+        });
+
+        // The required interface row must be owned by the authorized snapshot.
+        let stranger = Package::empty(manifest());
+        assert!(build(&stranger).is_err());
+
+        // The exact signature row must also be owned by that snapshot.
+        let mut no_signature = package.clone();
+        let signature_key = reference.function_signature_hash.clone();
+        no_signature.tables.get_mut("function_signatures").unwrap().remove(&signature_key);
+        assert!(build(&no_signature).is_err());
+
+        // Signature content that no longer matches its identity fails.
+        let mut forged_signature = package.clone();
+        forged_signature.tables.get_mut("function_signatures").unwrap()
+            .get_mut(&signature_key).unwrap()["function_signature_content"] = json!("() -> Bool");
+        assert!(build(&forged_signature).is_err());
+
+        // Without an admitted implementation row the association is not committed.
+        let mut no_association = package.clone();
+        no_association.tables.get_mut("functions").unwrap().clear();
+        assert!(build(&no_association).is_err());
+
+        // A matching row whose identity no longer validates fails closed.
+        let mut forged_association = package.clone();
+        forged_association.tables.get_mut("functions").unwrap()
+            .get_mut(&result.identities["read"]).unwrap()["canonical_body"] = json!("let forged = 1;");
+        assert!(build(&forged_association).is_err());
+    }
 
     #[test]
     fn resolve_forward_local_references_and_reject_cycles_atomically() {

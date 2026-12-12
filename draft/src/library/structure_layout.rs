@@ -20,10 +20,15 @@ pub struct TargetAbiProfile {
 }
 
 impl TargetAbiProfile {
-    pub fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+    pub(crate) fn validate(&self) -> Result<()> {
         if self.abi.is_empty() || self.abi.contains(':') || self.version == 0 {
             return Err(invalid("invalid structure binding target ABI profile"));
         }
+        Ok(())
+    }
+
+    pub fn binding_key(&self, version_hash: &str, name: &str) -> Result<String> {
+        self.validate()?;
         Ok(format!(
             "{version_hash}:{name}:{}:{}",
             self.abi, self.version

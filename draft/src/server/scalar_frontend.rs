@@ -176,6 +176,11 @@ impl<'a> Lowerer<'a, '_> {
         bindings: &Bindings,
     ) -> Result<(Value, String)> {
         if expression.is_object() {
+            if expression.get("package_call").is_some() {
+                return Err(invalid(
+                    "package calls require resolved provider compatibility",
+                ));
+            }
             let pin = (
                 string(&expression["callee_impl_hash"])?,
                 string(&expression["required_contract_hash"])?,

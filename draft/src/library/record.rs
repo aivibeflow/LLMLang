@@ -46,6 +46,72 @@ pub(crate) fn validate_staged_scheduling_rule(row: &Value) -> Result<()> {
     Ok(())
 }
 
+// This codec is separate from V17's ImportRecord. Adoption by the package
+// wire profile requires a profile migration, including functions and receipts.
+pub fn encode_unified_import(row: &crate::unified_imports::Import) -> Result<Vec<u8>> {
+    crate::unified_imports::validate_imports(std::slice::from_ref(row), false)?;
+    Ok(wire::UnifiedImportRecord {
+        library: Some(row.library.clone()),
+        import_type: Some(row.kind.as_str().into()),
+        version: row.version.clone(),
+    }.encode_to_vec())
+}
+
+pub fn decode_unified_import(raw: &[u8]) -> Result<crate::unified_imports::Import> {
+    let record = wire::UnifiedImportRecord::decode(raw).map_err(Error::Protobuf)?;
+    let row = crate::unified_imports::Import {
+        library: record.library.ok_or_else(|| invalid("missing import library"))?,
+        kind: crate::unified_imports::ImportType::parse(
+            &record.import_type.ok_or_else(|| invalid("missing import type"))?
+        )?,
+        version: record.version,
+    };
+    if encode_unified_import(&row)? != raw {
+        return Err(invalid("noncanonical unified import Protobuf record"));
+    }
+    Ok(row)
+}
+
+#[cfg(test)]
+mod unified_import_wire_tests {
+    use super::*;
+    use crate::unified_imports::{Import, ImportType};
+
+    #[test]
+    fn canonical_flat_records() {
+        for kind in [
+            ImportType::NativePackage, ImportType::SharedLibraryOnly,
+            ImportType::SharedLibraryFirst, ImportType::StaticLibraryOnly,
+            ImportType::StaticLibraryFirst,
+        ] {
+            let row = Import {
+                library: "exact.package".into(), kind,
+                version: Some(if kind == ImportType::NativePackage { "ab".repeat(32) } else { "1.2".into() }),
+            };
+            let raw = encode_unified_import(&row).unwrap();
+            assert_eq!(decode_unified_import(&raw).unwrap(), row);
+            let mut unknown = raw.clone();
+            unknown.extend([0x20, 0x01]); // unknown field 4
+            assert!(decode_unified_import(&unknown).is_err());
+            let mut duplicate = raw.clone();
+            duplicate.extend([0x0a, 0x01, b'x']); // duplicate field 1
+            assert!(decode_unified_import(&duplicate).is_err());
+            let unresolved = Import { version: None, ..row };
+            let bytes = encode_unified_import(&unresolved).unwrap();
+            assert_eq!(decode_unified_import(&bytes).unwrap(), unresolved);
+        }
+        assert!(decode_unified_import(&[]).is_err());
+        let unknown_kind = wire::UnifiedImportRecord {
+            library: Some("example".into()), import_type: Some("unknown".into()), version: None,
+        }.encode_to_vec();
+        assert!(decode_unified_import(&unknown_kind).is_err());
+        let missing = wire::UnifiedImportRecord {
+            library: Some("example".into()), import_type: None, version: None,
+        }.encode_to_vec();
+        assert!(decode_unified_import(&missing).is_err());
+    }
+}
+
 /// Compute the logical Content Hash independently of the table encoding.
 pub fn content_hash(key: &str, row: &Value) -> Result<String> {
     if key.is_empty() {
@@ -59,13 +125,16 @@ pub fn content_hash(key: &str, row: &Value) -> Result<String> {
 }
 
 // Preserve the logical Content Hash domain independently of the Protobuf encoding.
-fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
+pub(crate) fn validate_logical_value(value: &Value, depth: usize) -> Result<()> {
     if depth > 24 {
         return Err(invalid("record exceeds nesting limit"));
     }
     match value {
-        Value::Number(number) if number.as_i64().is_none() => {
-            return Err(invalid("record number must be a signed 64-bit integer"));
+        Value::Number(number) if number.as_i64().is_none() && number.as_u64().is_none() => {
+            // Floating-point literal bits legitimately use the full U64
+            // range (ADR-047); widening this check admits more values and
+            // never rejects a previously accepted record.
+            return Err(invalid("record number must be a 64-bit integer"));
         }
         Value::Array(values) => {
             for child in values {

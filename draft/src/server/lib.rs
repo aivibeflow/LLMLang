@@ -13,6 +13,7 @@ mod c_string_proof;
 mod contract_frontend;
 mod bitcast;
 mod builtin;
+mod callable_source;
 mod changes;
 mod concurrency_checks;
 mod concurrency_execution;
@@ -25,6 +26,7 @@ mod floating_native;
 mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
+mod graph_validation;
 mod inspection;
 pub mod bootstrap;
 mod parameter_discovery;
@@ -57,6 +59,7 @@ mod pointer_origin;
 mod syscall_contracts;
 mod read_prefix;
 mod record_result;
+mod record_source;
 mod upgrade;
 mod verification_report;
 mod state_solver;
@@ -568,8 +571,21 @@ impl Server {
         Ok(result)
     }
 
+    fn authorize_call_membership(&self, program: &Program, combined: &Package) -> Result<()> {
+        let dependencies = self.dependency_packages(program)?;
+        let authorized = graph_validation::AuthorizedGraph {
+            local: program,
+            dependencies: &dependencies,
+            combine: &|owner| self.combined_package(owner),
+        };
+        graph_validation::validate_call_membership(&authorized, combined)
+    }
+
     fn validate_edit(&self, program: &mut Program) -> Result<()> {
         let combined = self.combined_package(program)?;
+        // Membership precedes obligation derivation: an unauthorized pin is
+        // rejected before the resolved-call obligations are generated.
+        self.authorize_call_membership(program, &combined)?;
         let rows = self.call_rows(program, &combined)?;
         let mut candidate = program.package();
         obligations::replace(&mut candidate, rows);
@@ -699,6 +715,7 @@ impl Server {
             return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
+        self.authorize_call_membership(program, &package)?;
         changes::check_identities(&program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
         self.validate_sources(program, &package)?;
@@ -1289,7 +1306,7 @@ impl Server {
             return self.exact_call_rows(program, package);
         }
         let catalogs = self.native_catalogs(program)?;
-        let mut calls = obligations::from_ir(&program.package())?;
+        let (mut calls, package_calls) = obligations::from_ir(&program.package())?;
         for call in calls.values().flatten() {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 native::check_direct_target(callee)?;
@@ -1320,6 +1337,22 @@ impl Server {
                 continue;
             }
             let source = &row["canonical_body"];
+            // ADR-073 package-call bodies: identity is the authored source
+            // identity and the calls stay provider-unresolved, so no native
+            // resolution and no call compatibility obligations apply yet.
+            // The caller set is the classification `obligations::from_ir`
+            // derived once from the lowered local view (program.package()),
+            // never from the merged graph.
+            if package_calls.contains_key(implementation) {
+                let authored = changes::function_identity(
+                    &signature.typed, source, contract,
+                    llmlang_spg::target_scope(row).map_err(validation)?,
+                )?;
+                if authored != *implementation {
+                    return Err(validation("function source identity mismatch"));
+                }
+                continue;
+            }
             let authored = changes::function_identity(
                 &signature.typed, source, contract, llmlang_spg::target_scope(row).map_err(validation)?,
             )?;
@@ -3838,6 +3871,24 @@ mod tests {
         assert!(error
             .message
             .contains("has no binding for (aarch64, linux)"));
+    }
+
+    /// Importing the production syscalls and libm catalogs into a fresh server
+    /// runs the full admission gate over bodies with qualified calls
+    /// (`builtin::syscall`, `libm::...`) and provider rows with non-scalar
+    /// anchor signatures. The gate must classify package-call callers from
+    /// each candidate's own package view, so the merged requirement catalog
+    /// never rejects the import.
+    #[test]
+    fn imports_syscalls_and_libm_catalogs_into_a_fresh_server() {
+        let directory = private_state_directory();
+        let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut server = Server::open(directory.path()).unwrap();
+        server.import(&draft.join("packages/builtin")).unwrap();
+        for name in ["syscalls", "libm"] {
+            let imported = server.import(&draft.join("packages").join(name)).unwrap();
+            assert_eq!(imported["verification_status"], json!("unchecked"));
+        }
     }
 
     #[test]

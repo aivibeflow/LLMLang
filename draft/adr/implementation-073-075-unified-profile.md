@@ -1,0 +1,1002 @@
+# ADR-073/074/075 implementation design — the unified SPG profile
+
+Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the identifier, the three new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. Nothing in this document changes a schema, a formula, a package or a tool at the baseline.
+
+## 1. Problem, objective and scope
+
+ADR-073 (flat `IMPORTS`, calling convention on the foreign declaration), ADR-074 (`BodyHash` over a canonical semantic AST) and ADR-075 (content-addressed `VersionHash`) each require a new SPG profile. Item 023 requires one profile that implements the three together.
+
+One profile is required, not merely preferred:
+
+- The three changes interlock. A foreign declaration names its import by `(library, type)`. `VersionHash` enumerates selected `ImplHash` values and import keys while excluding `IMPORTS.version`. `VersionHash` is computed before any binding row carries it. Three profiles would cut these chains at arbitrary points.
+- Every production profile is a migration of each package, reader, bootstrap builder and fixture. Three interim profiles would repeat that migration three times, and two of them would have no purpose once the third existed.
+- A partial subset must not be enabled as a production wire profile.
+
+The objective is a complete, self-contained specification of the tables, fields, keys, constraints, relationships, codec, profile identification and language-version combinations of that profile, sufficient for plan items 024–039 to implement it without new design decisions except those recorded as open in section 9.
+
+The result matters beyond items 024–039 because the wire profile is the on-disk contract between Toolchain versions, catalogs, bootstrap builders and MCP clients. A defect in it becomes a migration that cannot be undone once snapshots are published, so the profile is specified before any part of it is implemented.
+
+Assumptions:
+
+- Historical profiles stay readable and replayable indefinitely.
+- The edition and the registry digest are the complete language-profile inputs; no third language input exists at the baseline.
+- The canonical AST encoding version 1 remains the only body encoding.
+- Nothing in the three decisions requires a change to the per-table container.
+
+| Source | Role in this document |
+|---|---|
+| ADR-073, ADR-074, ADR-075 | Normative. Nothing here contradicts or relaxes them. |
+| ADR-062, ADR-061, ADR-050, ADR-020, ADR-036, ADR-076 | Normative for the tables and rules they govern. |
+| Plan sections 019–022 | Publication inventory, SelectedManifest schema, identity dependencies and exact snapshot resolution: the design inputs of the tables. |
+| [Canonical AST design](implementation-073-075-ast.md), [loop family design](implementation-073-075-sequences-loop-family.md) | The body codec that `FUNCTIONS` carries. |
+| Code at the baseline | Existing behavior that the profile reuses unchanged. |
+
+Every rule below carries its basis in brackets: `A073`–`A075` and `A0xx` for accepted decisions, `P019`–`P022` for plan sections, `baseline` for existing behavior reused unchanged, `proposed` for a rule that is new in this document and needs adoption.
+
+Terminology:
+
+- **Profile**: the registered set of tables, Protobuf messages, validators and identity framings used to store one package.
+- **Edition**: the `language_version` string of a package, the composite language version of ADR-038.
+- **Registry digest**: the `language_component_registry_digest` of a package.
+- **Logical row**: the JSON object with one member per column; the unit of the storage Content Hash.
+- **Storage key**: the primary-key columns joined by `:`; it orders a table dump.
+- **Hash**: 64 lowercase hexadecimal SHA-256 digits, the spelling accepted by `check_hash`.
+- **Preimage**: the exact bytes that an identity hashes.
+
+## 2. Profile identification
+
+### 2.1 How a package is assigned a profile at the baseline
+
+A package directory carries its profile in the `profile` member of `manifest.json`. The three registered names and their selection rules are unchanged by this document.
+
+| Name | Selected when reading | Selected when writing |
+|---|---|---|
+| `llmlang.spg.tables.v15` | `profile` equals the edition-derived base name and the edition is not `2.5.9.1.1` | The package has no `imports` table and the edition is not `2.5.9.1.1` |
+| `llmlang.spg.tables.v16` | `profile` equals the edition-derived base name and the edition is `2.5.9.1.1` | The package has no `imports` table and the edition is `2.5.9.1.1` |
+| `llmlang.spg.tables.v17` | `profile` is exactly this name and the edition is `2.5.8.1.1` | The package contains an `imports` table and the edition is `2.5.8.1.1` |
+
+An in-memory package carries no profile at all: `Graph::from_package` derives it from the edition and includes the `imports` table when one is present, and `record_proto_json` selects V17 for the `imports` table or for a row with a `foreign` body. These historical rules stay exactly as they are. Item 024 forbids reusing them for the new profile: the presence of a table or of a particular body shape is not an identity.
+
+### 2.2 Proposed identifier
+
+The unified profile is one profile family with an explicit revision. A profile instance is the family applied to one edition under one language component registry. Its identifier is derived, not chosen:
+
+```text
+ProfileId = "llmlang.spg.tables.unified-v1:" ‖ hex64(SHA-256(
+    "llmlang-unified-spg-profile/v1" ‖ 0x00 ‖ CanonicalJSON({
+        "language_component_registry_digest": R,
+        "language_version": L })))
+```
+
+`L` is the `language_version` of the package and `R` its registry digest. The preimage object has exactly the two manifest members, under their `manifest.json` names. The digest is computed with the existing identity primitive (`domain`, one `0x00` byte, canonical JSON bytes), the same shape as `BodyHash`, `ImplHash` and `VersionHash`.
+
+| Rule | Statement | Basis |
+|---|---|---|
+| I-1 | The profile family is `unified`, revision 1: the tables of section 4, the codecs of section 5 and the framings of section 3. | proposed |
+| I-2 | The identifier is defined only when `L` is in `SUPPORTED_LANGUAGE_VERSIONS` and `R` equals the reader's `language_component_registry_digest()`. Any other manifest is rejected before the identifier is derived, so no identifier exists for an unknown edition or registry. | proposed, reuses `check_manifest` |
+| I-3 | The text prefix names the family and revision; the 64-digit suffix commits to the edition and the registry digest. Both parts are mandatory. | proposed |
+| I-4 | The identifier is the only dispatch input for the profile. A reader never selects the unified codec from the table set, a table's presence, a record's shape or the edition alone. | plan item 024, proposed form |
+| I-5 | The Toolchain registers the pair (family, revision) once and derives identifiers on demand. A registered identifier is one whose prefix names a registered revision and whose digest re-derives from a supported edition and the current registry digest. | proposed |
+| I-6 | A change to the tables, codecs or framings that is not an additive extension under section 5.10 is a new profile revision: it gets a new domain tag and a new text prefix, and the earlier revision stays registered for reading. | proposed |
+
+### 2.3 Worked identifier values
+
+No Rust implementation of the identifier exists. The values below were computed with the following script from the formula above and from `language_component_registry_digest`; the registry digest it prints equals the value in the ten shipped package manifests.
+
+```python
+import hashlib, json
+
+def canonical(value):
+    if isinstance(value, dict):
+        return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + canonical(v)
+                              for k, v in sorted(value.items())) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(canonical(v) for v in value) + "]"
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+def identity(domain, value):
+    return hashlib.sha256(domain.encode() + b"\0" + canonical(value).encode()).hexdigest()
+
+registry = hashlib.sha256(b"LLMLANG\0language-component-registry\0")
+for component in ["syntax", "core_semantics", "type_system", "effects_execution", "modules_packages"]:
+    registry.update(len(component).to_bytes(4, "big") + component.encode())
+digest = registry.hexdigest()
+profile_id = identity("llmlang-unified-spg-profile/v1", {
+    "language_component_registry_digest": digest,
+    "language_version": "2.5.9.1.1",
+})
+```
+
+With `digest = 455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6`:
+
+| Edition constant | `language_version` | ProfileId digest |
+|---|---|---|
+| `LANGUAGE_VERSION` | `0.1.0.0.0` | `291b0fb7fd8170e1e6b59c5ceb42ecec1b44723c4ddf4fe54ba82eb74ccc950e` |
+| `F64_LANGUAGE_VERSION` | `0.2.1.0.0` | `35b3442e0a6cf1c7a6cca293b081fdbac73889c45d483a7626fbc81e027a5f81` |
+| `F32_LANGUAGE_VERSION` | `0.3.2.0.0` | `ad355d3359a7e3de1f240043c75ba5f11d11a175c2b97f2be3bae022ccce24fd` |
+| `INITIAL_SMALL_FLOAT_LANGUAGE_VERSION` | `0.4.3.0.0` | `21fe25c280ddff65f79b935b116aeb7c82dcea812a2f2c4c332cac690a1293b9` |
+| `SMALL_FLOAT_LANGUAGE_VERSION` | `0.4.4.0.0` | `bba0a00611185ce6be8a66eacdbf78e3b2a585032f300f9223d3ff76c2412fdd` |
+| `F80_LANGUAGE_VERSION` | `0.5.5.0.0` | `1974cb78108e79b684ad2dc8beb3f0383eec43a387ee53465022697c2ed7d7a9` |
+| `UNSIGNED_LANGUAGE_VERSION` | `1.5.6.0.0` | `dd90ef2e020560c8ffec6cfe4607538ab8f2b15c4004b89152b5904a5e899495` |
+| `SIMD_LANGUAGE_VERSION` | `1.5.7.0.0` | `bf53c392b24aacbae284344451d58c1123f1035586dba7966ca9e99ce179860a` |
+| `CALLABLE_EFFECTS_LANGUAGE_VERSION` | `2.5.8.1.1` | `d8b1d12acd93d4c25bbd4cc7380265b0b58b651a556fd16a37741f9de425ea25` |
+| `EXACT_LAYOUTS_LANGUAGE_VERSION` | `2.5.9.1.1` | `2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef` |
+
+The ProfileId of a package in edition `2.5.9.1.1` under the current registry is therefore `llmlang.spg.tables.unified-v1:2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef`. These are derived values of a proposed formula, not reference vectors; item 017 owns reference vectors.
+
+### 2.4 Where the identifier is recorded
+
+| Location | Role | Basis |
+|---|---|---|
+| `manifest.json`, member `profile` | The on-disk dispatch identity. The existing member is reused; no new member is introduced. | proposed |
+| The in-memory package | An explicit attribute of a unified-profile package, so that save, load and graph construction agree without inference. | proposed |
+| `SelectedManifest.profile` | Enters the `VersionHash` preimage, which makes the version commit to the edition, the registry digest and the profile revision. | P020, A075 |
+| Snapshot ID preimage | Section 3. | proposed |
+| Record frames | Never. A frame is decoded by the schema that the manifest selected. | proposed |
+
+### 2.5 Admissible language-version combinations
+
+The profile is independent of the edition: every edition in `SUPPORTED_LANGUAGE_VERSIONS` is an admissible language version of the unified profile, and each yields its own ProfileId (section 2.3). No other combination is defined.
+
+| Rule | Statement | Basis |
+|---|---|---|
+| C-1 | The edition governs which programs are legal; the profile governs how legal programs are stored and identified. Neither widens nor narrows the other. | proposed |
+| C-2 | Every rule that is keyed on `language_version` at the baseline keeps applying with the same edition strings: signature resolution, `float_kind`, `supports_simd`, `constant::supports`, state-contract validation and structure resolution. | baseline |
+| C-3 | A body, signature or declaration that its edition does not admit is rejected, whether or not the codec could represent it. Representability is not legality. | proposed |
+| C-4 | Dependencies keep the ADR-061 rules: equal registry digests, equal editions except the registered system packages. | A061, baseline `supports_legacy_system_dependency` |
+| C-5 | A provider selected through `IMPORTS.version` is selected by `VersionHash`, which only the unified profile defines. A historical provider is reachable only after migration (section 8.4). | A073, A075 |
+| C-6 | Enabling the profile for an edition requires that every construct the edition admits is representable and admitted (gate AG-3) and that the edition admission of AST families is written down (open boundary O-2). Until then the combination is defined but not enabled. | proposed |
+
+### 2.6 Alternatives considered
+
+| Option | Description | Assessment |
+|---|---|---|
+| A, recommended | Edition-bound digest identifier of section 2.2 | One explicit value commits to family, revision, edition and registry. `VersionHash` commits to the same through the existing `profile` member, without a schema change. A copied or edited identifier is detected by recomputation. Cost: the value is opaque and there is one per edition. |
+| B | One static schema name, for example `llmlang.spg.tables.v18`, with the edition validated separately | Readable and stable across editions. But `profile` then commits to neither the edition nor the registry, so equal content under different editions shares a `VersionHash` unless `SelectedManifest` v1 gains members. It also continues the numbered sequence that invites the inference 024 forbids. |
+| C | A structured string holding the edition and the registry digest in clear | Commits to the same inputs without a digest, but is about 130 characters long in every manifest and every `VersionHash` preimage, and has nothing to verify against a typo. |
+
+The recommended option needs an owner decision because it makes the identifier part of `VersionHash` (gate AG-1). The document fixes option A.
+
+## 3. Identity chain
+
+The diagram is the plan's identity dependency order with the framings of this profile. It is a proposed model, not evidence.
+
+```mermaid
+flowchart TD
+    subgraph obj["Object identities, ADR-074"]
+        AST["Canonical semantic AST<br/>envelope v1 bytes"]
+        BH["BodyHash<br/>llmlang-semantic-ast/v1"]
+        SIG["FunctionSignatureHash<br/>existing formula, unchanged"]
+        PC["ProvidedContractHash<br/>existing formula, unchanged"]
+        IMPL["ImplHash<br/>llmlang-implementation/v2"]
+    end
+    subgraph pub["Publication identity, ADR-075"]
+        PID["ProfileId<br/>llmlang-unified-spg-profile/v1, proposed"]
+        SEL["SelectedManifest v1<br/>unversioned tuples,<br/>imports as library and type only"]
+        VH["VersionHash<br/>llmlang-selected-publication/v1"]
+        STAMP["Stamp version_hash into BINDINGS,<br/>STRUCTURE_BINDINGS and EXPORTS,<br/>store the manifest in VERSIONS"]
+    end
+    subgraph snap["Snapshot"]
+        PINS["IMPORTS rows<br/>with selected versions"]
+        EVID["VERIFICATION_OBLIGATIONS<br/>and VERIFICATION_RUNS"]
+        SID["Snapshot ID<br/>llmlang-spg-snapshot/v1, proposed"]
+    end
+    AST --> BH --> IMPL
+    SIG --> IMPL
+    PC --> IMPL
+    IMPL --> SEL
+    PID --> SEL
+    SEL --> VH
+    VH --> STAMP
+    STAMP --> SID
+    PINS --> SID
+    EVID --> SID
+```
+
+*Figure 1. Identity flow of the unified profile. Each node names an identity and, on its second line, its domain tag. An arrow means "is an input of". IMPORTS versions and verification history reach only the Snapshot ID; nothing flows from a version-stamped table back into `VersionHash`.*
+
+Every identity that the profile defines or adopts is `SHA-256(domain ‖ 0x00 ‖ preimage)`. Domains never share a tag, and no identity concatenates unframed strings. The verification identities keep their existing server framing.
+
+| Identity | Domain tag | Preimage | Status |
+|---|---|---|---|
+| BodyHash | `llmlang-semantic-ast/v1` | Canonical AST envelope v1 bytes (`encode_body`) | Existing primitive, adopted unchanged (A074) |
+| ImplHash | `llmlang-implementation/v2` | Canonical JSON object with `function_signature_hash`, `body_hash`, `provided_contract_hash`, plus `arch` and `os` when either is nonempty | Existing primitive, adopted unchanged (A074, A050) |
+| Storage Content Hash | `llmlang-spg-content/v1` | Canonical JSON object with `key` and `content` (the logical row) | Existing, unchanged (P021) |
+| VersionHash | `llmlang-selected-publication/v1` | Canonical SelectedManifest v1 projection | Existing primitive, adopted (A075, P020) |
+| ProfileId | `llmlang-unified-spg-profile/v1` | Section 2.2 | proposed |
+| static_variable_hash | `llmlang-static-variable-v1` | Section 4.6 | Domain and inputs fixed by A062, member names proposed |
+| Snapshot ID | `llmlang-spg-snapshot/v1` | Section 3.1 | proposed |
+| Verification context identity, obligation and run identities | `llmlang-verification-context/v2` and the existing obligation, input, toolchain and run tags | Existing server framings | Unchanged; see section 3.3 |
+| `pinned_selection_hash` | `llmlang-pinned-selection/v1` | Selection plus imports with versions | Existing experimental projection identity; it is not a Snapshot ID (P021) |
+
+The historical identities (`llmlang-server-implementation-v1`, `llmlang-server-version-v1`, `llmlang-server-bindings-v*`, `llmlang-server-snapshot/v1` and the rest) stay in force for historical profiles and are not used by the unified profile.
+
+### 3.1 Snapshot ID
+
+Plan item 021 fixes what a Snapshot ID covers and leaves the framing to the profile. Proposed framing:
+
+```text
+SnapshotId = SHA-256(
+    "llmlang-spg-snapshot/v1" ‖ 0x00 ‖ CanonicalJSON({
+        "package": P,
+        "profile": ProfileId,
+        "language_version": L,
+        "language_component_registry_digest": R,
+        "tables": { "<table>": [ { "key": storage key, "content_hash": hex }, ... ] } }))
+```
+
+- `P` is the owning package name, the catalog namespace.
+- `tables` has one member for each of the 17 tables of section 4, an empty array when the table is empty. Each array lists the records of the table in strictly ascending storage-key order with their storage Content Hashes.
+
+The preimage therefore commits to the namespace, the manifest, the complete selection, every version-stamped table, every selected import version and all included verification history, which is exactly the coverage required by item 021. It is re-derivable from the package directory and the package name alone. Any evidence that a snapshot includes must be stored in one of its tables, so that the identifier stays re-derivable; evidence that depends on the final Snapshot ID cannot be stored in the snapshot it identifies, which keeps the flow acyclic. The historical server formula `llmlang-server-snapshot/v1` is unchanged.
+
+### 3.2 Which edits move which identity
+
+The table restates plan item 021 and the validation lists of ADR-074 and ADR-075 for this profile. The last row follows from the proposed `profile` member.
+
+| Edit | BodyHash | ImplHash | VersionHash | Snapshot ID |
+|---|---|---|---|---|
+| Rename a bound local, change trivia or spelling | unchanged | unchanged | unchanged | unchanged (same rows) |
+| Change a statement, a type or a reference in a body | changes | changes | changes | changes |
+| Change only the declared `arch` or `os` of a function | unchanged | changes | changes | changes |
+| Re-pin a direct call to another `ImplHash` | changes | changes | changes | changes |
+| Change `IMPORTS.version` to a compatible selection | unchanged | unchanged | unchanged | changes |
+| Add, remove or change an export | unchanged | unchanged | changes | changes |
+| Change the request text of a selected contract | unchanged | unchanged | changes | changes |
+| Change a static initializer | unchanged | unchanged | changes | changes |
+| Add a review record or a verification run | unchanged | unchanged | unchanged | changes |
+| Change the edition or the registry digest | unchanged | unchanged | changes | changes |
+
+### 3.3 Verification context identity
+
+The unified profile keeps the existing verification framings and domains. Item 021 requires the context to commit to the exact subject, the resolved dependency snapshots, the required and selected interface, contract and implementation identities, the target and ABI inputs, and the verifier configuration and assumptions. Under the unified profile the resolved dependency snapshots are Snapshot IDs of unified-profile providers, recorded per reached slot in build and verification receipts (P022). Whether the existing context preimage already carries each of these inputs was not audited for this document; that audit belongs to the verification-integration items.
+
+## 4. Tables of the profile
+
+### 4.1 Table set
+
+The profile has a closed set of 17 tables: the 15 tables every profile has today, `imports` and `static_variables`. Each has a `<table>.dump` and a `<table>.index.json`, even when empty.
+
+| Table | Protobuf message | Status | Storage key |
+|---|---|---|---|
+| `bindings` | `BindingRecord` | Reused unchanged | `version_hash:interface_hash:arch:os` |
+| `constants` | `ConstantRecord` | Reused unchanged | `constant_hash` |
+| `contract_rules` | `ContractRuleRecord` | Reused unchanged | `contract_hash:rule_hash` |
+| `contracts` | `ContractRecord` | Reused unchanged | `contract_hash` |
+| `exports` | `ExportRecord` | Reused unchanged | `version_hash:interface_hash` |
+| `function_signatures` | `FunctionSignatureRecord` | Reused unchanged | `function_signature_hash` |
+| `functions` | `SemanticFunctionRecord` | New, proposed | `impl_hash` |
+| `imports` | `UnifiedImportRecord` | Existing message, first profile use | `library:type` |
+| `interfaces` | `InterfaceRecord` | Reused unchanged | `interface_hash` |
+| `static_variables` | `StaticVariableRecord` | New, proposed | `static_variable_hash` |
+| `structure_bindings` | `ExactStructureBindingRecord` | Reused unchanged (exact family) | `version_hash:structure_name:abi:version` |
+| `structure_layouts` | `ExactStructureLayoutRecord` | Reused unchanged (exact family) | `layout_hash` |
+| `structure_types` | `ExactStructureTypeRecord` | Reused unchanged (exact family) | `type_hash` |
+| `structures` | `ExactStructureRecord` | Reused unchanged (exact family) | `struct_impl_hash` |
+| `verification_obligations` | `VerificationObligationRecord` | Reused unchanged | `obligation_hash` |
+| `verification_runs` | `VerificationRunRecord` | Reused unchanged | `run_id` |
+| `versions` | `SelectedVersionRecord` | New, proposed | `version_hash` |
+
+The unified `imports` table shares its name and file names with the V17 table but uses a different message. The profile selected from `manifest.json` decides which message decodes the dump.
+
+Rules that apply to every table:
+
+| Rule | Statement | Basis |
+|---|---|---|
+| T-1 | The table set is closed. A missing table, an extra table or a missing dump or index is rejected. | baseline, A062 |
+| T-2 | The storage key equals the primary-key columns joined by `:`. Records are stored in strictly ascending storage-key order, one record per key. | baseline |
+| T-3 | The logical row has exactly the columns of the table; an unknown column is rejected, and every column is present unless marked optional below. | baseline |
+| T-4 | Every column whose name ends in `_hash` or `_digest` is a Hash. | baseline |
+| T-5 | The storage Content Hash of a record is `SHA-256("llmlang-spg-content/v1" ‖ 0x00 ‖ CanonicalJSON({"key": storage key, "content": logical row}))`. It is stored in the frame header and in the index, and it is distinct from every semantic identity. | baseline, P021 |
+| T-6 | A record is the Protobuf encoding of the table's message. Decoding it and encoding the result again must reproduce the exact bytes, which rejects unknown fields, duplicated fields, noncanonical varints and unknown enum spellings. | baseline |
+| T-7 | New messages use singular fields only. A map field must be registered as a sorted map in the build configuration, as the existing map fields are, or the encoding is not canonical. | proposed, baseline build configuration |
+| T-8 | A record with an embedded encoding version that the reader does not support is rejected. A reader never skips such a record or reads it partially. | A074 |
+
+### 4.2 IMPORTS
+
+| Column | Logical type | Protobuf field | Constraint |
+|---|---|---|---|
+| `library` | String | `optional string library = 1` | Nonempty logical library name or exact LLMLang package name |
+| `type` | Enum | `optional string import_type = 2` (`json_name = "type"`) | One of `native_package`, `shared_library_only`, `shared_library_first`, `static_library_only`, `static_library_first` |
+| `version` | Optional String | `optional string version = 3` | `native_package`: the selected provider `VersionHash`. Native-library types: an optional native-library version |
+
+Primary key: `(library, type)`.
+
+| Rule | Statement | Basis |
+|---|---|---|
+| U-IMP-1 | At most one row per `(library, type)`. For `native_package`, `library` is exactly the package name, without aliases. | A073 |
+| U-IMP-2 | `type` is stored in its canonical spelling; any other value is rejected. | A073, baseline `ImportType::parse` |
+| U-IMP-3 | For `native_package`, `version`, when present, is a Hash. A published snapshot requires it; only an unresolved workspace package may omit it, and only until selection. | A073, baseline `validate_imports` |
+| U-IMP-4 | For the four native-library types, `version` is optional and, when present, a nonempty string that constrains provider resolution. The profile stores it and does not interpret it. | A073 |
+| U-IMP-5 | The row stores no platform selector, ABI, calling convention, linkage, import hash or provider object. | A073 |
+| U-IMP-6 | `version` is excluded from `VersionHash` and from every caller identity, and is included in the Snapshot ID. | A073, A075 |
+| U-IMP-7 | The row stores no Snapshot ID. An exact provider Snapshot ID is a resolution input or a receipt field. | P022 |
+| U-IMP-8 | The table is scoped to the snapshot. No row carries a version stamp. | A075 |
+
+Relationships: a foreign declaration references a native-library row by `(library, type)` and never a `native_package` row (U-FN-10). A package call names the `library` of a `native_package` row as its package slot. The table has no outgoing reference inside the package.
+
+Excluded: `importHash`, the historical `provider` object, and `manifest.dependencies`, which is prohibited in a unified-profile manifest (section 5.2). At the baseline the experimental projection in `selected_manifest.rs` already applies U-IMP-6: import keys are projected and versions are stripped.
+
+### 4.3 FUNCTIONS
+
+| Column | Logical type | Protobuf field | Constraint |
+|---|---|---|---|
+| `impl_hash` | Hash | `optional string impl_hash = 1` | Primary key. Equals the `ImplHash` of the other identity inputs of the row |
+| `function_signature_hash` | Hash | `optional string function_signature_hash = 2` | Foreign key to `FUNCTION_SIGNATURES` |
+| `canonical_body` | Bytes | `optional bytes canonical_body = 3` | The canonical AST envelope v1 bytes, exactly as `encode_body` emits them |
+| `body_hash` | Hash | `optional string body_hash = 4` | Equals the `BodyHash` of `canonical_body` |
+| `provided_contract_hash` | Hash | `optional string provided_contract_hash = 5` | Foreign key to `CONTRACTS` |
+| `arch` | String | `optional string arch = 6` | Registered architecture, or the empty wildcard |
+| `os` | String | `optional string os = 7` | Registered operating system, or the empty wildcard |
+
+Primary key: `impl_hash`. The member set equals the existing `SemanticFunction` row, so its validator applies to unified rows unchanged.
+
+| Rule | Statement | Basis |
+|---|---|---|
+| U-FN-1 | `canonical_body` is either the local envelope `{"encoding_version": 1, "body": {...}}` or the foreign envelope `{"encoding_version": 1, "foreign": {...}}`. Both are shown with spaces here; the stored bytes are canonical JSON (section 5.1). | A074, AST design |
+| U-FN-2 | `body_hash` equals `SHA-256("llmlang-semantic-ast/v1" ‖ 0x00 ‖ canonical_body)`. A reader recomputes it. | A074, baseline `body_hash` |
+| U-FN-3 | `impl_hash` is computed under `llmlang-implementation/v2`. The portable form hashes the three hashes only; the restricted form adds `arch` and `os` together. Neither `arch` nor `os` enters `body_hash`. | A074, A050, baseline `implementation_hash` |
+| U-FN-4 | `(arch, os)` matches at least one registered build target. Both columns are present even when empty. | A050, A036, baseline `target_scope` |
+| U-FN-5 | The same signature, body, provided contract and declared scope yield one row. Different declared scopes yield different `impl_hash` values with the same `body_hash`. A different payload under an existing `impl_hash` is rejected. | A074 |
+| U-FN-6 | The row stores no `c_import`, no source text, no import hash and no provider, version or snapshot field. | A073, A074 |
+| U-FN-7 | Duplicate bodies are permitted. `BodyHash → Set<ImplHash>` is a derived index, rebuilt from this table; it is not stored and is not part of any identity. | A074 |
+| U-FN-8 | The signature hash and the provided contract hash must resolve to rows of the package or of an authorized merged dependency. | A020 |
+| U-FN-9 | A wire body whose carried measure, type or reference does not re-derive is rejected. The codec alone does not establish semantics. | A074, loop family design |
+| U-FN-10 | A foreign declaration carries `library`, `type`, `symbol` and `callingConvention`. `library` is nonempty, `type` is one of the four native-library types, `symbol` is an identifier, and `callingConvention` is `C`, the only supported value. A missing or unsupported convention is rejected, with no fallback. | A073, baseline `ForeignDeclaration::validate` |
+
+Relationships: section 4.8.
+
+Excluded: the V15 `c_import` body and the V17 `CanonicalFunctionBody`, which remain available to their own profiles only.
+
+### 4.4 VERSIONS
+
+| Column | Logical type | Protobuf field | Constraint |
+|---|---|---|---|
+| `version_hash` | Hash | `optional string version_hash = 1` | Primary key. Equals the `VersionHash` of `selected_manifest` |
+| `selected_manifest` | Bytes | `optional bytes selected_manifest = 2` | The canonical SelectedManifest v1 projection bytes, exactly as hashed |
+
+Primary key: `version_hash`.
+
+| Rule | Statement | Basis |
+|---|---|---|
+| U-VER-1 | The row has exactly the two columns. There is no version label and no `binding_hash`. | A075 |
+| U-VER-2 | `version_hash` equals `SHA-256("llmlang-selected-publication/v1" ‖ 0x00 ‖ selected_manifest)`. A reader recomputes it. | A075, baseline `SelectedManifest::version_hash` |
+| U-VER-3 | `selected_manifest` is the canonical JSON projection of section 5.6 under its strict schema. | A075, P020 |
+| U-VER-4 | The `profile` member of the manifest equals the ProfileId in `manifest.json`. | P020, proposed |
+| U-VER-5 | Stamped-table equality. The `BINDINGS`, `STRUCTURE_BINDINGS` and `EXPORTS` rows that carry this `version_hash`, projected without `version_hash`, equal the corresponding manifest collections. The `IMPORTS` rows, projected without `version`, equal the manifest `imports`. A reader reconstructs the unversioned projection and rejects any mismatch. | A075 |
+| U-VER-6 | Local membership. Every hash and key that the manifest lists resolves to a row of this package under that exact identity. | A075, P019 |
+| U-VER-7 | The request texts of a `contract_requests` record equal the set of `user_request_texts` of the `CONTRACTS` row with that hash. | proposed, A075 |
+| U-VER-8 | The preimage excludes the version hash, version labels, `binding_hash`, Snapshot IDs, `IMPORTS.version`, review records, verification obligations and runs, and runtime values. | A075 |
+| U-VER-9 | The manifest describes the complete selection across all targets, not the closure of one build. | A075 |
+| U-VER-10 | A package may hold several `VERSIONS` rows. Each is validated on its own. Rows outside every selection stay in the package and affect only the Snapshot ID. | A075, baseline |
+
+ADR-075 permits storing either the selected manifest or fully reconstructible membership. The profile stores the manifest because membership cannot be reconstructed from the stamped tables: internal implementations, interfaces, constants, structures, static variables, request texts and roots have no version-stamped rows. Storing the exact preimage also makes the row self-verifying (U-VER-2).
+
+### 4.5 BINDINGS, STRUCTURE_BINDINGS and EXPORTS
+
+The three tables keep their columns, messages and keys. What changes is the meaning of `version_hash`: it references a content-addressed `VersionHash`, and it is stamped only after that hash has been computed.
+
+| Table | Columns | Primary key |
+|---|---|---|
+| `bindings` | `version_hash`, `interface_hash`, `impl_hash`, `arch`, `os` | `(version_hash, interface_hash, arch, os)` |
+| `structure_bindings` | `version_hash`, `structure_name`, `target_abi_profile {abi, version}`, `type_hash` | `(version_hash, structure_name, target_abi_profile)` |
+| `exports` | `version_hash`, `interface_hash`, `declaration` | `(version_hash, interface_hash)` |
+
+| Rule | Statement | Basis |
+|---|---|---|
+| U-BND-1 | `version_hash` references `VERSIONS`, `interface_hash` references `INTERFACES` and `impl_hash` references `FUNCTIONS`. | baseline, A075 |
+| U-BND-2 | `(arch, os)` matches at least one registered build target. | A036, baseline |
+| U-BND-3 | A binding preserves every nonempty target field of its implementation and may add a restriction where the implementation leaves a field empty. | A050 |
+| U-BND-4 | The table has no `platform` column and no version label. | baseline, A075 |
+| U-SB-1 | The storage key is `version_hash:structure_name:abi:version`. | baseline `TargetAbiProfile::binding_key` |
+| U-SB-2 | `structure_name` is nonempty and contains no colon. `abi` is nonempty and contains no colon. `version` is positive. | baseline, P020 |
+| U-SB-3 | `version_hash` references `VERSIONS` and `type_hash` references an exact `STRUCTURE_TYPES` row. Graph admission checks the selected exact layout and its declared ABI profile. | P019, P020 |
+| U-EXP-1 | `version_hash` references `VERSIONS` and `interface_hash` references `INTERFACES`. | baseline |
+| U-EXP-2 | `declaration` is `CExportDeclaration` (ABI, symbol, optional typed C signature) under the existing native export validation. | baseline, P020 |
+| U-EXP-3 | The manifest tuple is `(interface_hash, declaration)` and preserves every semantically significant declaration field. Only the enclosing `version_hash` is excluded. | A075 |
+
+At the baseline the existing export validation admits the ABI `linux-x86_64-sysv` and symbols with the prefix `llmlang_c_`.
+
+### 4.6 STATIC_VARIABLES
+
+The table is specified by ADR-062 and has no production table at the baseline. The profile assigns it a message, a key and a place in the selection.
+
+| Column | Logical type | Protobuf field | Constraint |
+|---|---|---|---|
+| `static_variable_hash` | Hash | `optional string static_variable_hash = 1` | Primary key |
+| `name` | String | `optional string name = 2` | ASCII identifier, unique in the owning package |
+| `struct_impl_hash` | Hash | `optional string struct_impl_hash = 3` | Foreign key to an exact `STRUCTURES` row |
+| `canonical_initializer` | String | `optional string canonical_initializer = 4` | One canonical structure literal in ASCII, typed as `struct_impl_hash` |
+
+| Rule | Statement | Basis |
+|---|---|---|
+| U-SV-1 | All four columns are required. Non-ASCII names and initializers are rejected. | A062 |
+| U-SV-2 | `static_variable_hash` is computed with domain `llmlang-static-variable-v1` over the name, the structure, the initializer, the owning package name, and the manifest's `language_version` and registry digest, framed as follows. ADR-062 fixes the domain and the inputs; the member names are proposed. | A062, proposed names |
+
+```text
+static_variable_hash = SHA-256(
+    "llmlang-static-variable-v1" ‖ 0x00 ‖ CanonicalJSON({
+        "name": n, "struct_impl_hash": s, "canonical_initializer": i,
+        "package": p, "language_version": L,
+        "language_component_registry_digest": R }))
+```
+
+| Rule | Statement | Basis |
+|---|---|---|
+| U-SV-3 | The table carries no version stamp. A static variable enters `VersionHash` through the `static_variables` list of the selected manifest. | A062, A075 |
+| U-SV-4 | A change of the initializer changes `static_variable_hash`, `VersionHash` and the Snapshot ID, and leaves every `ImplHash` unchanged. | A062 |
+| U-SV-5 | The owning package name is an explicit input of admission. It is not a `manifest.json` member and it is never inferred from a directory name. | proposed, A062 |
+
+Excluded: a version stamp, any initializer outside the closed literal profile of ADR-062, and any access from another package.
+
+### 4.7 Tables reused unchanged
+
+Column sets are listed for self-containment; they are the historical definitions in `spg.proto` and are not modified.
+
+| Table | Columns (primary key first) |
+|---|---|
+| `interfaces` | `interface_hash`, `name`, `public_contract_hash` |
+| `function_signatures` | `function_signature_hash`, `function_signature_content` |
+| `constants` | `constant_hash`, `name`, `canonical_declaration` |
+| `contracts` | `contract_hash`, `contract_kind`, optional `state_signature`, `user_request_texts`, `review_records` |
+| `contract_rules` | `contract_hash`, `rule_hash`, `kind`, optional `error_label`, `predicate`, `check_boundary` |
+| `structures` | `struct_impl_hash`, `identity_hash`, optional `contract_hash`, `canonical_declaration` |
+| `structure_types` | `type_hash`, `layout_hash` |
+| `structure_layouts` | `layout_hash`, `struct_impl_hash`, `target_abi_profile`, `layout_descriptor` |
+| `verification_obligations` | `obligation_hash`, `kind`, `caller_impl_hash`, optional `callee_impl_hash`, `struct_impl_hash`, `public_contract_hash`, `caller_required_contract_hash`, `verification_context_hash` |
+| `verification_runs` | `run_id`, `obligation_hash`, `status`, `toolchain_digest`, `checked_at`, optional `certificate` |
+
+Three consequences for the unified profile:
+
+- The structure tables use the exact family for every edition, as the selected manifest schema requires (P019, P020). Which editions may own exact structure rows is open boundary O-3.
+- Review records and verification rows are opaque to `VersionHash` (U-VER-8). The profile does not reinterpret a review record's version reference.
+- The identities of these tables (interface, signature, contract, rule, constant, structure, type, layout, obligation and run) keep their existing formulas.
+
+### 4.8 Relationships and cross-table invariants
+
+The diagram is the proposed logical model of the profile. Entity names are table names, `PK` and `FK` mark key columns.
+
+```mermaid
+erDiagram
+    VERSIONS {
+        string version_hash PK
+        bytes selected_manifest
+    }
+    FUNCTIONS {
+        string impl_hash PK
+        string function_signature_hash FK
+        bytes canonical_body
+        string body_hash
+        string provided_contract_hash FK
+        string arch
+        string os
+    }
+    IMPORTS {
+        string library PK
+        string type PK
+        string version
+    }
+    BINDINGS {
+        string version_hash PK, FK
+        string interface_hash PK, FK
+        string arch PK
+        string os PK
+        string impl_hash FK
+    }
+    STRUCTURE_BINDINGS {
+        string version_hash PK, FK
+        string structure_name PK
+        string target_abi_profile PK
+        string type_hash FK
+    }
+    EXPORTS {
+        string version_hash PK, FK
+        string interface_hash PK, FK
+        bytes declaration
+    }
+    STATIC_VARIABLES {
+        string static_variable_hash PK
+        string name
+        string struct_impl_hash FK
+        string canonical_initializer
+    }
+    VERSIONS ||--o{ BINDINGS : version_hash
+    VERSIONS ||--o{ STRUCTURE_BINDINGS : version_hash
+    VERSIONS ||--o{ EXPORTS : version_hash
+    INTERFACES ||--o{ BINDINGS : interface_hash
+    INTERFACES ||--o{ EXPORTS : interface_hash
+    FUNCTIONS ||--o{ BINDINGS : impl_hash
+    FUNCTION_SIGNATURES ||--o{ FUNCTIONS : function_signature_hash
+    CONTRACTS ||--o{ FUNCTIONS : provided_contract_hash
+    CONTRACTS ||--o{ INTERFACES : public_contract_hash
+    IMPORTS ||--o{ FUNCTIONS : "foreign declaration"
+    IMPORTS ||--o{ FUNCTIONS : "package call slot"
+    STRUCTURE_TYPES ||--o{ STRUCTURE_BINDINGS : type_hash
+    STRUCTURES ||--o{ STATIC_VARIABLES : struct_impl_hash
+    FUNCTIONS ||--o{ VERIFICATION_OBLIGATIONS : caller_impl_hash
+    VERIFICATION_OBLIGATIONS ||--o{ VERIFICATION_RUNS : obligation_hash
+```
+
+*Figure 2. Tables and foreign keys of the unified profile. Each line is a reference that admission resolves, labeled with the referencing column or its source in the body. `VERSIONS` is the parent of the three version-stamped tables; `IMPORTS` is referenced by function bodies and references nothing inside the package; `STATIC_VARIABLES` depends on structures and on no version.*
+
+The references that admission resolves, including those that have no column because they come from a body:
+
+| Source | Reference | Target | Basis |
+|---|---|---|---|
+| `FUNCTIONS` | `function_signature_hash` | `FUNCTION_SIGNATURES` | baseline |
+| `FUNCTIONS` | `provided_contract_hash` | `CONTRACTS` | A020 |
+| `FUNCTIONS`, foreign body | `(library, type)` | An `IMPORTS` row of a native-library type | A073 |
+| `FUNCTIONS`, body | Direct call | `FUNCTIONS` by `impl_hash`, and `CONTRACTS` by the required contract | A020, A074 |
+| `FUNCTIONS`, body | Package call | An `IMPORTS` `native_package` row for the package slot; the retained requirement rows `INTERFACES`, `CONTRACTS` and `FUNCTION_SIGNATURES` | A073 |
+| `FUNCTIONS`, body | Record types, record literals, field access, receiver calls, layout queries, constant references | `STRUCTURE_TYPES`, `STRUCTURE_LAYOUTS`, `STRUCTURES`, `CONSTANTS` | AST design, plan item 035 |
+| `BINDINGS` | `version_hash`, `interface_hash`, `impl_hash` | `VERSIONS`, `INTERFACES`, `FUNCTIONS` | baseline |
+| `STRUCTURE_BINDINGS` | `version_hash`, `type_hash` | `VERSIONS`, `STRUCTURE_TYPES` | baseline |
+| `EXPORTS` | `version_hash`, `interface_hash` | `VERSIONS`, `INTERFACES` | baseline |
+| `STATIC_VARIABLES` | `struct_impl_hash` | `STRUCTURES` | A062 |
+| `VERSIONS` | Every selected hash and key | The corresponding table of the same package | A075, P019 |
+| `INTERFACES` | `public_contract_hash` | `CONTRACTS` | baseline |
+
+Under the unified profile references are extracted from the typed AST, never from source text. The exact traversal is the deliverable of plan item 035; the table fixes which table each reference kind must resolve to.
+
+### 4.9 What the profile excludes
+
+| Excluded | Reason | Basis |
+|---|---|---|
+| `manifest.dependencies` | `IMPORTS` is the only source of dependencies; two sources of truth are not allowed | A073 |
+| Version labels and `binding_hash` | Superseded by the content-addressed `VersionHash` | A075 |
+| `importHash`, import ABI, calling convention, platform selector | Not properties of an import | A073 |
+| Source-text bodies, `c_import`, `CanonicalFunctionBody` | The body is the canonical AST | A074 |
+| A stored `BodyHash` index | Derived and rebuildable | A074 |
+| A Snapshot ID in `IMPORTS` | Resolution input or receipt field | P022 |
+| An opaque or unknown-node fallback | A node the codec does not represent is unsupported, not erased | A074 |
+
+## 5. Codec
+
+### 5.1 Principles
+
+- Deterministic: equal logical content produces equal bytes, in every table, dump, index and identity.
+- Strict: unknown fields, unknown spellings, missing required fields and noncanonical bytes are rejected on both write and read.
+- Preimage carried: where a record verifies an identity, the wire carries the exact preimage bytes of that identity. `canonical_body` is the `BodyHash` preimage and `selected_manifest` is the `VersionHash` preimage, so recomputation is a hash of stored bytes.
+- Single body encoding: the canonical AST has one encoding, the one the AST design specifies and tests byte-exactly. The profile does not define a second Protobuf tree for it.
+
+Canonical JSON is produced by `canonical_json` and has these properties:
+
+- Object members are sorted by the byte order of their names; there is no whitespace.
+- Arrays keep their element order.
+- Strings use the JSON escapes of `serde_json`; non-ASCII characters are not escaped.
+- Integers are decimal without exponent or leading zeros, and 64-bit values are exact. No preimage contains a floating-point number: float literals are bit patterns.
+
+### 5.2 Container, unchanged
+
+The profile reuses the per-table container of [spg.rs](../src/library/spg.rs).
+
+| Artifact | Content |
+|---|---|
+| `manifest.json` | JSON object with `profile`, `language_version` and `language_component_registry_digest`, in that order, followed by a newline. The `dependencies` member is prohibited, empty or not. |
+| `<table>.dump` | The 8-byte magic `LLSPG\x0b\r\n`, then one frame per record in storage-key order |
+| Frame header, 40 bytes | `u32` little-endian compressed length, `u32` little-endian raw length, 32-byte storage Content Hash |
+| Frame body | One LZ4 block of the Protobuf record |
+| `<table>.index.json` | Canonical JSON object from the hexadecimal storage Content Hash to the frame offset, followed by a newline |
+| `<table>.json` | Optional debug dump: an array with the JSON projection of each record |
+
+Limits are unchanged: a record is at most 1 MiB before compression; metadata is at most 16 MiB. The index is a deterministic function of the dump, and `rebuild_index` reproduces it.
+
+The manifest of a unified-profile package in edition `2.5.9.1.1` under the current registry:
+
+```json
+{"profile":"llmlang.spg.tables.unified-v1:2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef","language_version":"2.5.9.1.1","language_component_registry_digest":"455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"}
+```
+
+A record of at most 1 MiB bounds a body and a selected manifest. A selection whose canonical manifest exceeds the limit is rejected, not split (open boundary O-9).
+
+### 5.3 Encoding versions and domain separation
+
+| Version | Carried by | Value | Status |
+|---|---|---|---|
+| Container | Dump magic | `LLSPG\x0b\r\n` | Unchanged |
+| Protobuf package | `spg.proto` | `llmlang.spg.storage.v7` | Unchanged; new messages are added to it |
+| Canonical AST encoding | `encoding_version` in the body envelope | `1` | Specified by the AST design |
+| SelectedManifest projection | Domain tag | `/v1` | Plan item 020 |
+| Profile revision | ProfileId prefix and domain tag | `1` | proposed |
+| Identity framings | Domain tags of section 3 | See section 3 | Existing or proposed |
+
+The identities that the profile defines or adopts hash `domain ‖ 0x00 ‖ preimage` (section 3). An unsupported value of any embedded version rejects the record (T-8).
+
+### 5.4 IMPORTS wire
+
+The message exists and is reused unchanged:
+
+```proto
+message UnifiedImportRecord {
+  optional string library = 1;
+  optional string import_type = 2 [json_name = "type"];
+  optional string version = 3;
+}
+```
+
+The logical row is `{"library": ..., "type": ...}` with `version` added when present. The storage key is `library:type`. Worked bytes are in section 12.
+
+### 5.5 FUNCTIONS wire
+
+Proposed message:
+
+```proto
+// Unified profile FUNCTIONS row (ADR-074). canonical_body holds the exact
+// canonical AST envelope bytes that body_hash commits to.
+message SemanticFunctionRecord {
+  optional string impl_hash = 1;
+  optional string function_signature_hash = 2;
+  optional bytes canonical_body = 3;
+  optional string body_hash = 4;
+  optional string provided_contract_hash = 5;
+  optional string arch = 6;
+  optional string os = 7;
+}
+```
+
+The logical row has the seven members as JSON, with `canonical_body` as the parsed JSON document of the bytes. The record codec must produce that member by parsing the stored bytes and must emit it again through `encode_body`. The canonical check of T-6 then rejects any noncanonical body: the bytes in the record have to equal `canonical_json` of the parsed document, and `body_hash` is recomputed from the stored bytes.
+
+A foreign function is the same record with the foreign envelope in `canonical_body`:
+
+```json
+{"encoding_version":1,"foreign":{"callingConvention":"C","library":"System","symbol":"write","type":"shared_library_only"}}
+```
+
+There is no separate Protobuf message for a foreign declaration. One encoding keeps the wire body equal to the hashed body, and the rules of U-FN-10 are what plan item 027 asks for. The alternative is a typed message inside a `oneof` of the record, with `library`, `import_type`, `symbol` and `calling_convention` fields. It would give the four fields a Protobuf schema at the cost of a second encoding of the same declaration, which the codec must then keep byte-consistent with the canonical envelope. This document recommends the single encoding and leaves the choice to gate AG-1.
+
+### 5.6 VERSIONS wire and the SelectedManifest v1 projection
+
+Proposed message:
+
+```proto
+// Unified profile VERSIONS row (ADR-075). selected_manifest holds the exact
+// canonical SelectedManifest projection bytes that version_hash commits to.
+message SelectedVersionRecord {
+  optional string version_hash = 1;
+  optional bytes selected_manifest = 2;
+}
+```
+
+The projection is the schema of plan item 020, restated for self-containment. It is canonical JSON with sorted object keys, hashed under `llmlang-selected-publication/v1`. All collections are required and may be empty.
+
+| Member | Content and key |
+|---|---|
+| `profile` | The ProfileId of the package (U-VER-4) |
+| `implementations`, `interfaces`, `constants`, `structures`, `static_variables` | Sorted arrays of hashes; identical entries collapse |
+| `bindings` | Records `interface_hash`, `arch`, `os`, `impl_hash`, keyed by interface hash, architecture and OS |
+| `structure_bindings` | Records `structure_name`, `target_abi_profile {abi, version}`, `type_hash`, keyed by structure name and target ABI profile |
+| `imports` | Records `library`, `type`, keyed by the exact pair; no version |
+| `exports` | Records `interface_hash`, `declaration`, keyed by interface hash |
+| `contract_requests` | Records `contract_hash`, `user_request_texts`, keyed by contract hash; the texts are the sorted set of their occurrences, preserved exactly |
+| `roots` | Tagged records `entry_point` with `impl_hash`, `structure_type` with `type_hash`, `structure_layout` with `layout_hash`, keyed by the full record; at most one entry point, and it selects a hash of `implementations` |
+
+Each keyed collection is ordered by its canonical encoded key, identical records collapse, and two records with one key and different content are rejected. Bindings, structure bindings, exports and imports are projected without their version fields.
+
+### 5.7 Stamped tables wire
+
+`BindingRecord`, `ExactStructureBindingRecord` and `ExportRecord` are reused byte for byte. The profile changes only when `version_hash` is written and what it must reference:
+
+1. Build the unversioned tuples and compute `VersionHash` (section 6).
+2. Write the `VERSIONS` row.
+3. Write each binding, structure binding and export row with `version_hash` set to the computed hash.
+4. On read, strip `version_hash`, rebuild the tuples and compare them with the manifest (U-VER-5).
+
+No row ever contributes its own enclosing version to the hash that it later carries.
+
+### 5.8 STATIC_VARIABLES wire
+
+Proposed message:
+
+```proto
+// Unified profile STATIC_VARIABLES row (ADR-062).
+message StaticVariableRecord {
+  optional string static_variable_hash = 1;
+  optional string name = 2;
+  optional string struct_impl_hash = 3;
+  optional string canonical_initializer = 4;
+}
+```
+
+The storage key is `static_variable_hash`, so the dump is ordered by hash. ADR-062 asks for records ordered by name; see open boundary O-5.
+
+### 5.9 JSON projections
+
+The debug dump and the Protobuf JSON projections use lower camelCase member names (`implHash`, `canonicalBody`, `bodyHash`, `selectedManifest`). Two members are rendered differently from the Protobuf JSON mapping of `bytes`: `canonicalBody` and `selectedManifest` are embedded as the JSON document they hold, not as a base64 string. They are canonical JSON by construction, so `functions.json` remains the readable view of stored bodies that the contribution rules rely on.
+
+### 5.10 Extension slots
+
+AST families that are not implemented yet are not reserved by inventing fields. The profile fixes where they plug in: `canonical_body` is opaque to the Protobuf schema, so adding a family changes the AST codec and the hash vectors but not the record schema or the profile revision.
+
+| Family of the AST coverage contract | Slot | Precedent at the baseline |
+|---|---|---|
+| Loops and iterators, sequence increments 2 and 3 | New statement kinds (`for`, `loop`) and expression kinds (iterator shapes) | `while`, `break`, `continue`, `slice_len`, `index`, `array_literal` |
+| SIMD | New scalar and body type variants for vector types, and typed operation nodes | `ScalarType` and `BodyType` variants |
+| Inline assembly and intrinsics | New statement or expression kinds carrying the exact intrinsic identity | `primitive_call` with its exact contract reference |
+| Ownership | New statement kinds for move, copy, borrow, reborrow, drop and transfer; roles are identity | `BorrowRole`, the receiver ownership role, capture roles |
+| Effects and concurrency | Additive envelope fields, omitted when they hold the default | `callable_form`, `callable_kind` |
+| Foreign calling conventions | The value set of `foreign.callingConvention` | `C` |
+
+Rules for every extension:
+
+- It is a new variant or a new spelling that no historical encoding used, under the same AST encoding version, so every historical vector stays byte-identical.
+- An additive envelope field is omitted when it holds its default value.
+- The strict codec rejects an unknown spelling. Nothing is encoded as an opaque fallback.
+- A reader that predates a variant rejects the record that carries it.
+- A change that alters the bytes of any previously admitted body is a new AST encoding version, hence new `BodyHash` values and a migration, and requires a new profile revision.
+
+### 5.11 Record validation rules
+
+The list is the input to plan item 030. Every rule applies on write and on read.
+
+| Rule | Check |
+|---|---|
+| V-1 | The manifest parses with exactly the three permitted members (R-1 of section 8). |
+| V-2 | The table set is the closed set of 17 tables (T-1). |
+| V-3 | Each frame has a valid magic, lengths within limits and a decompressed size equal to the raw length. |
+| V-4 | The record decodes as the table's message. |
+| V-5 | Re-encoding the decoded record reproduces the exact bytes (T-6). |
+| V-6 | No unknown column; every required column present; permitted types only. |
+| V-7 | Every hash column is a Hash (T-4). |
+| V-8 | The storage key equals the primary-key columns (T-2). |
+| V-9 | The recomputed storage Content Hash equals the header and index value (T-5). |
+| V-10 | Keys are strictly ascending and unique; content hashes are unique within a table. |
+| V-11 | The embedded encoding versions are supported (T-8). |
+| V-12 | The table rules U-IMP, U-FN, U-VER, U-BND, U-SB, U-EXP and U-SV hold. |
+| V-13 | Graph admission accepts the result: primary keys, reference closure, target scopes and contract membership (section 7). |
+
+## 6. Publication, the write path
+
+The diagram is the proposed publication protocol. It shows the order that keeps `VersionHash` free of self-reference.
+
+```mermaid
+sequenceDiagram
+    participant A as Authoring, ChangeSet
+    participant I as Identity primitives
+    participant S as SelectedManifest
+    participant T as SPG tables
+    participant V as Verification
+    participant C as Catalog
+    A->>I: canonical body bytes
+    I-->>A: BodyHash, ImplHash
+    A->>T: FUNCTIONS rows with validated identity
+    A->>S: unversioned selection
+    S-->>A: canonical projection, VersionHash
+    A->>T: VERSIONS row and stamped BINDINGS, STRUCTURE_BINDINGS, EXPORTS
+    A->>T: IMPORTS rows with selected versions
+    A->>V: frozen candidate and resolved provider snapshots
+    V-->>T: obligations and runs
+    A->>T: Snapshot ID over the final tables
+    A->>C: atomic publication
+```
+
+*Figure 3. Publication order. `VersionHash` is computed from the unversioned selection before any row carries it, and the Snapshot ID is computed after evidence is recorded, so neither identity is an input of its own preimage.*
+
+| Step | Action | Basis |
+|---|---|---|
+| W-1 | Project each function body to the canonical AST, compute `BodyHash` and `ImplHash`, and store the `FUNCTIONS` row with a validated identity. | A074 |
+| W-2 | Stage the other immutable objects under their existing identities. | A020 |
+| W-3 | Determine the selected membership: explicitly published objects, bound implementations, the internal dependencies they reach, and lifecycle edges, across all targets. | P019, A075 |
+| W-4 | Build the SelectedManifest v1 with unversioned tuples, imports as `(library, type)` and `profile` equal to the ProfileId. | P020 |
+| W-5 | Compute `VersionHash` from the canonical projection. | A075 |
+| W-6 | Write the `VERSIONS` row with the projection bytes, then stamp `version_hash` into `BINDINGS`, `STRUCTURE_BINDINGS` and `EXPORTS`. | A075 |
+| W-7 | Write the `IMPORTS` rows with their selected versions. There is no `manifest.dependencies`. | A073 |
+| W-8 | Freeze the staged semantic inputs and the exact provider selections, verify, and record obligations and runs. | P021 |
+| W-9 | Compute the Snapshot ID over the final tables, save the directory atomically and register the snapshot under package name, `VersionHash` and Snapshot ID. | P021, P022, proposed |
+
+Identical re-publication is idempotent after checking the canonical selected content. The same digest with different canonical content is a hard integrity error. A compatible change of `IMPORTS.version` alone produces a new Snapshot ID under the same `VersionHash`, and the catalog retains both snapshots (P022).
+
+Step W-3 is the publication membership projection and closure validation whose production implementation is deferred until this profile is accepted. This document specifies where its result is stored and how it is checked, not the projection itself.
+
+## 7. Admission on import, the read path
+
+The diagram is the proposed admission path of a package directory.
+
+```mermaid
+flowchart TD
+    D["Package directory"] --> M["Read manifest.json strictly"]
+    M --> P{"profile member"}
+    P -- "unified prefix of a registered revision" --> U1
+    P -- "historical name" --> H["Historical V15, V16 or V17 reader,<br/>unchanged rules"]
+    P -- "anything else" --> X0["Reject: unsupported repository profile"]
+    U1["Recompute ProfileId from language_version<br/>and language_component_registry_digest"] --> U2{"identifier equal, edition supported,<br/>registry digest current,<br/>no dependencies member"}
+    U2 -- "no" --> X1["Reject: manifest"]
+    U2 -- "yes" --> U3["Require the closed set of 17 tables,<br/>each with dump and index"]
+    U3 --> U4["Per record: frame, Protobuf decode,<br/>canonical re-encode, key, storage Content Hash"]
+    U4 --> U5["Per table: semantic validation,<br/>BodyHash and ImplHash, VersionHash,<br/>stamped rows, static variable hashes"]
+    U5 --> U6["Graph: primary keys, reference closure,<br/>target scopes, contract membership"]
+    U6 --> L["Linking and reachability,<br/>plan items 040 and later"]
+    L --> G["Admitted unified-profile graph"]
+    U3 -- "table missing or extra" --> X2["Reject: table set"]
+    U4 -- "any failure" --> X3["Reject: record"]
+    U5 -- "any failure" --> X4["Reject: semantic rule"]
+    U6 -- "any failure" --> X5["Reject: graph"]
+```
+
+*Figure 4. Admission of a unified-profile package. The branch at the top is decided by the `profile` member alone. Every later stage fails the whole package; nothing is skipped or read partially.*
+
+| Step | Action | Rule |
+|---|---|---|
+| A-1 | Parse `manifest.json` with only the three permitted members. | R-1 |
+| A-2 | Recompute the ProfileId and compare it; require a supported edition and the current registry digest. | I-2 |
+| A-3 | Require exactly the 17 tables, each with a dump and an index. | T-1 |
+| A-4 | For every record: frame check, decode, canonical re-encode, key equality, storage Content Hash, ascending unique keys. | V-3 to V-11 |
+| A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, `profile` equality and stamped-table equality; local membership; static variable hashes and name uniqueness. | V-12 |
+| A-6 | Build the graph: primary-key uniqueness, rejection of conflicting payloads under one identity, reference resolution of section 4.8, binding scopes against implementation scopes, and contract membership. | V-13 |
+| A-7 | Link providers. Each `native_package` row selects a provider by `VersionHash`, or by an explicit Snapshot ID under exact replay. The caller supplies the authorized provider snapshots, the linked graph merges their rows as it does today, and ADR-061 edition and registry rules apply. | P022, A061 |
+| A-8 | Reject the candidate atomically on any failure, leaving the previously committed state unchanged. | A073 |
+
+Two properties hold along the whole path:
+
+- No stage infers the profile from data. The `Graph::from_package` of the baseline derives the profile from the edition and includes `imports` by presence; that behavior remains for historical packages and is not used for unified ones.
+- A cache hit cannot bypass validation. The identifier is read from the manifest before any lookup, and a cached row is validated again under the selected profile, as `load_record` does today.
+
+Target reachability, the dependency-upgrade gate and the resolver are plan items 040 and later. The profile records what they need: exact slots, selected `VersionHash` values, and receipts that name Snapshot IDs.
+
+## 8. Coexistence with the historical profiles
+
+### 8.1 What stays unchanged
+
+- The names `llmlang.spg.tables.v15`, `llmlang.spg.tables.v16` and `llmlang.spg.tables.v17` and their selection rules of section 2.1.
+- Every historical Protobuf message, field number and reserved range in `spg.proto`. The three new messages are additive.
+- Every historical identity formula and domain tag, including the server Snapshot ID.
+- The container, the storage Content Hash, the index format and the dump ordering.
+- Every historical package, fixture and receipt, which stay readable and replayable with identical bytes.
+
+### 8.2 How a reader tells the profiles apart
+
+| `manifest.json:profile` | Reader action |
+|---|---|
+| A registered unified prefix with a digest that re-derives | Unified profile: sections 4 to 7 |
+| `llmlang.spg.tables.v15` or `llmlang.spg.tables.v16`, equal to the edition-derived base name | Historical base profile, unchanged rules |
+| `llmlang.spg.tables.v17`, with edition `2.5.8.1.1` | Historical V17, unchanged rules |
+| Anything else | Rejected as an unsupported repository profile |
+
+| Rule | Statement | Basis |
+|---|---|---|
+| R-1 | A reader decides by the `profile` member alone. A unified-profile manifest has exactly `profile`, `language_version` and `language_component_registry_digest`; a `dependencies` member, even empty, is rejected. | proposed, A073 |
+| R-2 | A reader built before the unified profile rejects a unified package by name. It never reaches the unified messages. | baseline behavior |
+| R-3 | A unified reader never decodes a historical package with unified messages, including a V17 package whose `imports` table has the same name. | proposed |
+| R-4 | The historical presence-based inference stays confined to historical in-memory packages. | plan item 024 |
+| R-5 | A historical `imports` table holds `ImportRecord` rows (`import_hash`, `provider`); a unified one holds `UnifiedImportRecord` rows. No reader converts between them implicitly. | A073 |
+
+### 8.3 What the profile changes for new publications only
+
+New publications under the unified profile get new identities: a function published with a canonical AST body has an `ImplHash` under `llmlang-implementation/v2`, and a version has a `VersionHash` instead of a label and a `binding_hash`. These identities never replace a historical one in place.
+
+### 8.4 Migration contract
+
+Migration is the subject of ADR-073 and ADR-075 and of later plan items. The profile requires the following from it and specifies nothing else:
+
+- A historical package is re-published, not reinterpreted: new `FUNCTIONS` rows through the canonical projection, a `VERSIONS` row with its `VersionHash`, stamped tables, `IMPORTS` built from the manifest dependencies and the legacy imports, and a manifest with the ProfileId.
+- Migration emits the mapping from (package, old version, old snapshot) to the new `VersionHash` and Snapshot ID. Archived inputs stay immutable, and stale proofs are not reused.
+- Until a provider is migrated, no unified-profile importer can select it, because `IMPORTS.version` of a `native_package` row is a `VersionHash` (C-5).
+
+## 9. Open boundaries
+
+These are limits of the specification, stated plainly. None is resolved by this document.
+
+| No. | Boundary | Consequence |
+|---|---|---|
+| O-1 | **AST families not implemented.** Sequence and loop increments 2 and 3 (`for`, `loop`, iterators, allocation-backed collections, `match` over sequence shapes) and the SIMD, inline-assembly and ownership families are not in the canonical AST. | Section 5.10 fixes their slots and nothing more. A body that uses them fails closed until they exist. |
+| O-2 | **Edition admission of AST families is not written down as a matrix.** The AST design requires types to be validated with the existing edition registry, and the plan records edition tests for some forms, for example the callable forms. No complete mapping from AST families to the editions that admit them was found for this specification: neither AST design names an edition for `usize`, sequences or the loop family, and `ScalarBody::validate` takes no edition input. | Rule C-3 cannot be enforced from the edition string alone until the matrix exists. It is part of gate AG-3. |
+| O-3 | **Structure family per edition.** The profile stores the exact family for every edition, but at the baseline only edition `2.5.9.1.1` runs the exact structure admission. How a package of another edition owns structure rows, and how legacy structures are projected into exact rows, is undecided. | The profile cannot be enabled for an edition with structures until this is resolved. |
+| O-4 | **Foreign declarations per edition.** At the baseline historical C imports require edition `2.5.8.1.1`, and edition `2.5.9.1.1` rejects every foreign function row. The unified foreign envelope has no edition rule of its own. | Same gate as O-2. |
+| O-5 | **Static variable physical rules.** ADR-062 calls `static_variable_hash` the primary key and the record Content Hash, and asks for records ordered by name. The container orders records by their storage key, so a hash-keyed dump cannot be in name order. Nor can one value be both identities: their domains and preimages differ. The profile keys by hash and keeps the generic storage Content Hash. | Needs an owner decision: accept hash order, or key the table by name and validate the hash as a column. |
+| O-6 | **Static variable identity details.** ADR-062 fixes the domain and the inputs of `static_variable_hash` but not the member names or the envelope shape. The owning package name is an input and is not stored in the package directory. | The names of section 4.6 are proposed. The package name is an explicit admission input (U-SV-5). |
+| O-7 | **Snapshot ID framing.** Section 3.1 is a proposal. It assumes that everything a snapshot includes is stored in its tables. | Adoption is part of gate AG-1. |
+| O-8 | **Publication closure.** The production membership projection, closure validation and `VersionHash` computation (the deferred steps of plan items 019 and 020) do not exist. | The profile specifies where their result is stored and how it is checked. Their implementation is gate AG-4. |
+| O-9 | **Record size.** A selected manifest or a body larger than 1 MiB is rejected by the unchanged record limit. | A large package may need a limit decision before publication. |
+| O-10 | **Cross-edition system packages after migration.** The ADR-061 exception for registered system packages is keyed by package name and historical version label. Content-addressed versions have no label. | The migration rule for that whitelist is not specified. |
+| O-11 | **Verification context preimage.** Section 3.3: not audited for the inputs that item 021 requires. | Belongs to the verification-integration items. |
+
+The semantic-equivalence check of plan item 018 and the publication closure of O-8 are deliberately not parts of this specification. They are gates (section 10).
+
+## 10. Acceptance gates
+
+The profile is enabled in the production wire only when every gate holds. A partial subset is not enabled.
+
+| Gate | Must hold | Evidence |
+|---|---|---|
+| AG-1 | The owner adopts the identifier: family label, revision, domain tag, member names, text form, the ten values of section 2.3 or regenerated ones, the edition combinations of section 2.5, and the framings marked proposed. | Owner decision recorded in the plan |
+| AG-2 | Semantic equivalence (item 018): every supported program passes from the old frontend representation to the canonical AST with no detected change of semantics, package-wide and for each edition to be enabled. | Item 018 criteria met |
+| AG-3 | AST family completeness: every row of the AST coverage contract is implemented and admitted for each enabled edition, including the families of O-1, and the edition admission matrix of O-2 exists. | Items 005 to 017 criteria met |
+| AG-4 | Publication closure: the production membership projection, closure validation and `VersionHash` computation omit no semantically significant object. | Items 019 and 020 criteria met |
+| AG-5 | Historical regression: V15, V16 and V17 round-trip and replay with identical bytes, and a reader without the unified profile rejects a unified package by name. | Items 024, 025 and 031 criteria met |
+| AG-6 | Record and graph integration: strict validation, save and load, removal of `manifest.dependencies`, indexes and cache, graph, reference extraction, identity validation and the vertical test. | Items 026 to 039 criteria met |
+| AG-7 | Reference vectors exist for the identifier, the function record, the version record and the stamped rows, cross-checked between toolchains. | Item 017 criteria met |
+| AG-8 | Every open boundary of section 9 is resolved, or its residual limit is accepted by the owner in writing. | Plan update |
+| AG-9 | The RFC, schema, ADR index, glossary and MCP documentation describe the adopted profile in the same change that enables it. | ADR-073 step 4, ADR-074 |
+
+## 11. Inputs to plan items 024–039
+
+| Item | Supplied here | Left to the item |
+|---|---|---|
+| 024 | ProfileId (2.2), registration rule I-5, dispatch rules R-1 to R-5 | Registration in the Toolchain and its tests |
+| 025 | `IMPORTS` table and U-IMP-1 to U-IMP-8; the message exists | Wiring the codec into the profile |
+| 026 | `FUNCTIONS` table, U-FN-1 to U-FN-9, `SemanticFunctionRecord` | The Protobuf message and validators |
+| 027 | The foreign envelope and U-FN-10 | Validation wiring; a convention registry when a second convention is admitted |
+| 028 | `VERSIONS` table, U-VER-1 to U-VER-10, `SelectedVersionRecord` | The Protobuf message and the stamped-table check |
+| 029 | The three stamped tables, `STATIC_VARIABLES` and its message | Foreign-key validators; the Protobuf message for static variables |
+| 030 | Rules T-1 to T-8 and V-1 to V-13 | Implementation |
+| 031 | Table set, container reuse, manifest shape | Save and load integration |
+| 032 | Prohibition of `manifest.dependencies` (R-1) | Authoring paths |
+| 033 | Storage Content Hash reuse, index behavior, JSON projection of 5.9 | Integration |
+| 034 | Object types, primary keys and the relations of 4.8 | Graph implementation |
+| 035 | The reference categories of 4.8 | The typed-AST traversal |
+| 036 | U-FN-2, U-FN-3 and U-FN-5 | Admission wiring |
+| 037, 038 | The envelope as the single source of bodies | Compilers and verification |
+| 039 | The shape of the worked example of section 12 | Execution |
+
+## 12. Worked example
+
+The values below come from the Rust primitives of the baseline, called through `encode_body`, `body_hash`, `implementation_hash`, `SemanticFunction::new`, `content_hash`, `Import::encode_record` and `SelectedManifest::version_hash` by a scratch program outside the repository that is not committed. They were reproduced by an independent Python script built on the `canonical` and `identity` functions of section 2.3. The inputs are illustrative dummy hashes. These are not the reference vectors of item 017.
+
+**A portable function.** Signature hash `abababababababababababababababababababababababababababababababab`, provided contract `cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd`, body returning the `i64` literal 42.
+
+| Quantity | Value |
+|---|---|
+| `canonical_body` bytes | `{"body":{"parameters":[],"result":"i64","statements":[{"kind":"return","value":{"kind":"i64","value":42}}]},"encoding_version":1}` |
+| `body_hash` | `2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb` |
+| `impl_hash`, portable | `c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1` |
+| `impl_hash`, scope `x86_64` and `linux`, same `body_hash` | `881cd6a48fe4cf73f7943d0f1880803bf3b8c1c962413dd84cf6a1bbef701459` |
+| Storage Content Hash of the portable row | `b56608139dea01be156500b98ceb1bfd11a8b1fee6127d038d6c3c0d7970a5a7` |
+
+**A foreign function.** The body of section 5.5 has `body_hash` `d66a25a3d30b7567c4eb5b31b1d5766da2eefa4aa2105406d2720c280f38b0ae`.
+
+**An import.** `{"library":"builtin","type":"native_package","version":"1212…"}` with `version` the 64-digit repetition of `12`.
+
+| Quantity | Value |
+|---|---|
+| Storage key | `builtin:native_package` |
+| Storage Content Hash | `a4a5faea1b3254df10de946d1a23cd4f470ae4ffc599a52d59ee39a8ae4a4aca` |
+| Protobuf bytes | `0a07 6275696c74696e`, `120e 6e61746976655f7061636b616765`, `1a40` followed by the 64 ASCII digits of `version` |
+
+**A version.** One implementation (the portable function above), one interface `cdcd…`, one binding of that interface on the empty-architecture Linux scope, one structure binding, the import above, one export, two constants, one structure, one static variable, one contract request, and two roots.
+
+| Quantity | Value |
+|---|---|
+| `version_hash` | `61ec56270e6ba5c7c33697bf84bae10fd08daf85f9b84b8869ce9dcb3b4e8cc9` |
+
+<details>
+<summary>Canonical SelectedManifest v1 projection, 1571 bytes, the exact <code>selected_manifest</code> bytes</summary>
+
+```json
+{"bindings":[{"arch":"","impl_hash":"c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1","interface_hash":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","os":"linux"}],"constants":["1111111111111111111111111111111111111111111111111111111111111111","2222222222222222222222222222222222222222222222222222222222222222"],"contract_requests":[{"contract_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","user_request_texts":[" two ","one"]}],"exports":[{"declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_f"},"interface_hash":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}],"implementations":["c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1"],"imports":[{"library":"builtin","type":"native_package"}],"interfaces":["cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"],"profile":"llmlang.spg.tables.unified-v1:2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef","roots":[{"impl_hash":"c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1","kind":"entry_point"},{"kind":"structure_layout","layout_hash":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"}],"static_variables":["4444444444444444444444444444444444444444444444444444444444444444"],"structure_bindings":[{"structure_name":"Pair","target_abi_profile":{"abi":"linux-x86_64-sysv","version":1},"type_hash":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"}],"structures":["3333333333333333333333333333333333333333333333333333333333333333"]}
+```
+
+</details>
+
+The example shows the properties the profile relies on: the binding carries no `version_hash` in the projection, the import carries no `version`, the constants are sorted although they were supplied in the other order, the roots are sorted by their full record, and the `profile` member is the ProfileId.
+
+## 13. Validation performed and not performed
+
+Performed:
+
+- The accepted decisions, the plan sections, both AST design documents and the cited code windows were read at 85fc2742.
+- The registry digest computed in section 2.3 equals the value in the ten shipped package manifests.
+- The worked values of section 12 were produced by the Rust primitives at 85fc2742 with Rust 1.95.0 and reproduced by the Python script.
+- The four Mermaid diagrams parse with Mermaid 11.17.2.
+
+Not performed:
+
+- No rendering on GitHub was checked.
+- No reference vector exists for the ProfileId, the Snapshot ID or `static_variable_hash`; no Rust code computes them.
+- The three new Protobuf messages, the strict validators and the graph integration are not implemented; their feasibility was assessed by reading, not by building.
+- The server-side framings were inspected only at the cited places.
+- The owner has not reviewed this document.
+
+## Sources
+
+- [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](073-unified-imports-and-foreign-calling-conventions.md)
+- [ADR-074 — Canonical AST body identity and advisory duplicate discovery](074-bodyhash-and-duplicate-discovery.md)
+- [ADR-075 — Content-addressed binding versions](075-content-addressed-binding-versions.md)
+- [ADR-062 — Package-private static variables](062-package-private-static-variables.md)
+- [ADR-061 — Select package dependencies by exact binding version](061-exact-package-dependency-versions.md)
+- [ADR-050 — Scope function implementations to build targets](050-function-target-scopes.md)
+- [ADR-020 — Immutable semantic objects and calls pinned by ImplHash](020-immutable-objects-and-implhash-calls.md)
+- [ADR-036 — Canonical platform identifiers](036-canonical-platform-identifiers.md)
+- [ADR-076 — Target profile capability bitset](076-target-profile-capability-bitset.md)
+- [ADR-073/074/075 implementation design — canonical semantic AST](implementation-073-075-ast.md)
+- [ADR-073/074/075 implementation design — sequences, the counted loop family and indexed byte access](implementation-073-075-sequences-loop-family.md)
+- [Implementation plan](../../plan-adr.md), items 018 to 040 and sections 019 to 022
+- Code at the baseline: [record.rs](../src/library/record.rs), [spg.rs](../src/library/spg.rs), [graph.rs](../src/library/graph.rs), [language_version.rs](../src/library/language_version.rs), [selected_manifest.rs](../src/library/selected_manifest.rs), [semantic_identity.rs](../src/library/semantic_identity.rs), [canonical_ast.rs](../src/library/canonical_ast.rs), [unified_imports.rs](../src/library/unified_imports.rs), [spg.proto](../build/library/proto/spg.proto), [server lib.rs](../src/server/lib.rs)
