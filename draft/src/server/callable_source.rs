@@ -365,8 +365,7 @@ impl Lower<'_> {
                         statements.push(self.for_statement(expr, returns)?);
                     }
                     Expr::Loop(_) => {
-                        return Err(diagnostic(expr.span(),
-                            "loop statements are outside this increment; counted while loops are the admitted loop form"));
+                        statements.push(self.loop_statement(expr, returns)?);
                     }
                     Expr::Match(_) => {
                         return Err(diagnostic(expr.span(),
@@ -496,6 +495,33 @@ impl Lower<'_> {
         }
         let body = self.statements(&loop_expr.body.stmts, false, returns)?;
         Ok(AuthoredStatement::For { iterator, pattern, body })
+    }
+
+    /// Lower one unconditional `loop` statement (increment 3): no condition,
+    /// no measure — termination comes only from a `break` binding to it, and
+    /// the divergence rule applies at admission. A trailing (tail) `loop`
+    /// lowers as a statement too: a diverging one is the exit path and a
+    /// completing one fails the body-exit rule, exactly like rustc.
+    fn loop_statement(
+        &mut self, expr: &Expr, returns: &mut Vec<BodyType>,
+    ) -> Result<AuthoredStatement> {
+        let Expr::Loop(loop_expr) = expr else {
+            return Err(diagnostic(expr.span(), "expected a loop statement"));
+        };
+        if !loop_expr.attrs.is_empty() {
+            return Err(diagnostic(loop_expr.span(),
+                "attributes are outside the callable-source fragment"));
+        }
+        if loop_expr.label.is_some() {
+            return Err(diagnostic(loop_expr.span(),
+                "labeled loops are outside this projection"));
+        }
+        if self.closure_depth > 0 {
+            return Err(diagnostic(loop_expr.span(),
+                "loops are not admitted inside closures"));
+        }
+        let body = self.statements(&loop_expr.body.stmts, false, returns)?;
+        Ok(AuthoredStatement::Loop { body })
     }
 
     /// Lower one `if let` over a closed sum: the constructor match whose
@@ -709,11 +735,13 @@ impl Lower<'_> {
     fn annotation(&self, kind: &syn::Type) -> Result<BodyType> {
         // The token-stream spelling keeps sum annotations intact with their
         // canonical `, ` payload separator and the `&mut` owner-borrow
-        // prefix; every other shape fails closed at the annotation parser.
+        // prefix; the array separator normalizes to the exact `; ` form.
+        // Every other shape fails closed at the annotation parser.
         let spelling = kind.to_token_stream().to_string()
             .replace("< ", "<").replace(" <", "<")
             .replace("> ", ">").replace(" >", ">")
             .replace(" ,", ",")
+            .replace(" ;", ";")
             .replace("& mut", "&mut");
         parse_body_type_annotation(&spelling).map_err(validation)
     }
@@ -745,6 +773,12 @@ impl Lower<'_> {
                 }
                 if slice_len_path(call).is_some() {
                     return self.slice_len(call);
+                }
+                if iterator_from_fn_path(call).is_some() {
+                    return self.from_fn(call, expected);
+                }
+                if iterator_into_iter_path(call).is_some() {
+                    return self.into_iter_call(call);
                 }
                 self.call(call)
             }
@@ -852,6 +886,90 @@ impl Lower<'_> {
         Ok((
             AuthoredExpression::SliceLen { operand: Box::new(operand) },
             BodyType::Scalar(ScalarType::Usize),
+        ))
+    }
+
+    /// The `iterator::from_fn` constructor (increment 3): the pull is the
+    /// zero-argument closure the dialect's from_fn spelling takes, and the
+    /// node types by its iterator binding or result context — the let
+    /// annotation through the binding context, or the signature result in
+    /// the return and tail positions. The pull's result must be the
+    /// context's element as an option; the borrow role is the context's
+    /// surface, which the pull alone cannot state.
+    fn from_fn(
+        &mut self, call: &ExprCall, expected: Option<&BodyType>,
+    ) -> Result<(AuthoredExpression, BodyType)> {
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(),
+                "iterator::from_fn takes exactly one pull argument"));
+        }
+        let pull_argument = unparenthesized(call.args.iter().next().expect("one argument"));
+        let Expr::Closure(pull) = pull_argument else {
+            return Err(diagnostic(call.span(), "the from_fn pull must be a closure"));
+        };
+        let context = self.owner_context.clone().or_else(|| expected.cloned())
+            .ok_or_else(|| diagnostic(call.span(),
+                "from_fn requires an iterator binding or result context"))?;
+        let BodyType::Iterator { element, role: _ } = &context else {
+            return Err(diagnostic(call.span(),
+                "from_fn requires an iterator binding or result context"));
+        };
+        // The pull lowers as the one admitted typed closure position. Its
+        // returns type against its own declared option result — the output
+        // annotation is required and the result context the closure body
+        // sees is its own, not the enclosing one.
+        let ReturnType::Type(_, output) = &pull.output else {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull requires an option result annotation"));
+        };
+        let saved_result = self.result.clone();
+        self.result = self.annotation(output)?;
+        let lowered = self.closure(pull);
+        self.result = saved_result;
+        let (pull_expression, _) = lowered?;
+        let AuthoredExpression::Closure { parameters, result, .. } = &pull_expression else {
+            unreachable!("the from_fn pull lowers to a closure");
+        };
+        if !parameters.is_empty() {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull must be a zero-argument closure"));
+        }
+        let BodyType::Option(payload) = result else {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull must return the element as an option"));
+        };
+        if **payload != **element {
+            return Err(diagnostic(pull.span(),
+                "the from_fn pull payload does not match the iterator element"));
+        }
+        Ok((AuthoredExpression::FromFn { pull: Box::new(pull_expression) }, context))
+    }
+
+    /// The `iterator::into_iter` constructor (increment 3): consumes an
+    /// owned iterable — an own local array or an owned owner — into the
+    /// owning iterator over its elements, typed bottom-up from the operand.
+    /// Borrowed iterables fail closed: the fragment cannot state the borrow
+    /// the cursor would retain.
+    fn into_iter_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        if call.args.len() != 1 {
+            return Err(diagnostic(call.span(),
+                "iterator::into_iter takes exactly one argument"));
+        }
+        let argument = call.args.iter().next().expect("one argument");
+        let (operand, operand_type) = self.expr(argument)?;
+        let element = match operand_type {
+            BodyType::Array { element, .. } => element,
+            BodyType::Owner { element, borrow: OwnerBorrow::Owned, .. } => element,
+            BodyType::Sequence { .. } => {
+                return Err(diagnostic(argument.span(),
+                    "into_iter consumes an owned iterable; a borrowed sequence is outside this projection"));
+            }
+            _ => return Err(diagnostic(argument.span(),
+                "into_iter requires an owned array or owner operand")),
+        };
+        Ok((
+            AuthoredExpression::IntoIter { operand: Box::new(operand) },
+            BodyType::Iterator { element, role: None },
         ))
     }
 
@@ -1842,6 +1960,22 @@ fn constructor_name(call: &ExprCall) -> Option<&'static str> {
 
 /// Whether one call is the `slice::len` element-count form.
 fn slice_len_path(call: &ExprCall) -> Option<()> {
+    qualified_pair_path(call, "slice", "len")
+}
+
+/// Whether one call is the `iterator::from_fn` constructor form (the exact
+/// two-segment spelling; an explicit `iterator.from_fn` binding stays a
+/// resolved interface call).
+fn iterator_from_fn_path(call: &ExprCall) -> Option<()> {
+    qualified_pair_path(call, "iterator", "from_fn")
+}
+
+/// Whether one call is the `iterator::into_iter` constructor form.
+fn iterator_into_iter_path(call: &ExprCall) -> Option<()> {
+    qualified_pair_path(call, "iterator", "into_iter")
+}
+
+fn qualified_pair_path(call: &ExprCall, first: &str, second: &str) -> Option<()> {
     let Expr::Path(path) = call.func.as_ref() else {
         return None;
     };
@@ -1852,10 +1986,10 @@ fn slice_len_path(call: &ExprCall) -> Option<()> {
         return None;
     }
     let segments: Vec<_> = path.path.segments.iter().collect();
-    let [first, second] = segments.as_slice() else {
+    let [head, tail] = segments.as_slice() else {
         return None;
     };
-    if first.ident == "slice" && second.ident == "len" {
+    if head.ident == first && tail.ident == second {
         return Some(());
     }
     None
@@ -1947,6 +2081,9 @@ fn collect_outer_references_in(
             }
             AuthoredStatement::For { iterator, body, .. } => {
                 collect_outer_references_expr(iterator, inner, lower, outer)?;
+                collect_outer_references_in(body, inner, lower, outer)?;
+            }
+            AuthoredStatement::Loop { body } => {
                 collect_outer_references_in(body, inner, lower, outer)?;
             }
             AuthoredStatement::Block(statements) => {
@@ -2070,11 +2207,48 @@ fn collect_outer_references_expr(
         | AuthoredExpression::Some { operand }
         | AuthoredExpression::Ok { operand }
         | AuthoredExpression::Err { operand }
+        | AuthoredExpression::IntegerConversion { operand, .. }
         | AuthoredExpression::FloatNegate { operand }
-        | AuthoredExpression::LogicalNot { operand } => {
+        | AuthoredExpression::FloatToBits { operand, .. }
+        | AuthoredExpression::FloatFromBits { operand, .. }
+        | AuthoredExpression::F80SignExponent { operand }
+        | AuthoredExpression::F80Significand { operand }
+        | AuthoredExpression::WordCast { operand, .. }
+        | AuthoredExpression::FloatCast { operand, .. }
+        | AuthoredExpression::F80FromInteger { operand, .. }
+        | AuthoredExpression::F80ToInteger { operand, .. }
+        | AuthoredExpression::SomeInteger { operand, .. }
+        | AuthoredExpression::WordShift { operand, .. }
+        | AuthoredExpression::LogicalNot { operand }
+        | AuthoredExpression::SliceLen { operand }
+        | AuthoredExpression::Values { capacity: operand }
+        | AuthoredExpression::TryValues { capacity: operand }
+        | AuthoredExpression::Pop { owner: operand }
+        | AuthoredExpression::Len { owner: operand }
+        | AuthoredExpression::Capacity { owner: operand }
+        | AuthoredExpression::IntoValues { owner: operand }
+        | AuthoredExpression::IntoIter { operand } => {
             collect_outer_references_expr(operand, inner, lower, outer)?;
         }
-        AuthoredExpression::Compare { operator: _, left, right }
+        AuthoredExpression::Index { base, index } => {
+            collect_outer_references_expr(base, inner, lower, outer)?;
+            collect_outer_references_expr(index, inner, lower, outer)?;
+        }
+        AuthoredExpression::RangeSlice { base, start, end } => {
+            collect_outer_references_expr(base, inner, lower, outer)?;
+            collect_outer_references_expr(start, inner, lower, outer)?;
+            if let Some(end) = end {
+                collect_outer_references_expr(end, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::Push { owner, value } => {
+            collect_outer_references_expr(owner, inner, lower, outer)?;
+            collect_outer_references_expr(value, inner, lower, outer)?;
+        }
+        AuthoredExpression::BitwiseAnd { left, right }
+        | AuthoredExpression::BitwiseOr { left, right }
+        | AuthoredExpression::BitwiseXor { left, right }
+        | AuthoredExpression::Compare { operator: _, left, right }
         | AuthoredExpression::CheckedArithmetic { operator: _, left, right }
         | AuthoredExpression::FloatArithmetic { operator: _, left, right }
         | AuthoredExpression::FloatCompare { operator: _, left, right }
@@ -2083,6 +2257,59 @@ fn collect_outer_references_expr(
             collect_outer_references_expr(left, inner, lower, outer)?;
             collect_outer_references_expr(right, inner, lower, outer)?;
         }
+        AuthoredExpression::DynamicWordShift { operand, count, .. } => {
+            collect_outer_references_expr(operand, inner, lower, outer)?;
+            collect_outer_references_expr(count, inner, lower, outer)?;
+        }
+        AuthoredExpression::F80FromWords { sign_exponent, significand } => {
+            collect_outer_references_expr(sign_exponent, inner, lower, outer)?;
+            collect_outer_references_expr(significand, inner, lower, outer)?;
+        }
+        AuthoredExpression::ArrayLiteral { elements } => {
+            for element in elements {
+                collect_outer_references_expr(element, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::InterfaceCall { arguments, .. } => {
+            for argument in arguments {
+                collect_outer_references_expr(argument, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::RecordLiteral { fields, .. } => {
+            for field in fields {
+                collect_outer_references_expr(&field.value, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::FieldAccess { base, .. } => {
+            collect_outer_references_expr(base, inner, lower, outer)?;
+        }
+        AuthoredExpression::MethodCall { receiver, arguments, .. } => {
+            collect_outer_references_expr(receiver, inner, lower, outer)?;
+            for argument in arguments {
+                collect_outer_references_expr(argument, inner, lower, outer)?;
+            }
+        }
+        AuthoredExpression::FromFn { pull } => {
+            // The pull is the one admitted typed closure position: its
+            // capture declarations keep the enclosing bindings live exactly
+            // like a nested closure's, and its interior carries no further
+            // references of this closure.
+            let AuthoredExpression::Closure { captures, .. } = pull.as_ref() else {
+                return Err(validation("the from_fn pull must be a closure"));
+            };
+            for capture in captures {
+                if !inner.contains(&capture.name) {
+                    if lower.slot(&capture.name).is_none() {
+                        return Err(validation(format!(
+                            "unresolved closure reference {}", capture.name
+                        )));
+                    }
+                    let called_callback = lower.slot(&capture.name)
+                        .is_some_and(|slot| slot.callback.is_some());
+                    outer.insert(capture.name.clone(), called_callback);
+                }
+            }
+        }
         AuthoredExpression::DirectCall { arguments, .. }
         | AuthoredExpression::PackageCall { arguments, .. }
         | AuthoredExpression::FloatDirectCall { arguments, .. } => {
@@ -2090,7 +2317,18 @@ fn collect_outer_references_expr(
                 collect_outer_references_expr(argument, inner, lower, outer)?;
             }
         }
-        _ => {}
+        // The leaves carry no references: literals, the word-only U128, the
+        // option tags without integer payloads, layout queries, primitive
+        // pins and the general none payload.
+        AuthoredExpression::Bool(_)
+        | AuthoredExpression::I64(_)
+        | AuthoredExpression::Integer { .. }
+        | AuthoredExpression::FloatLiteral { .. }
+        | AuthoredExpression::U128 { .. }
+        | AuthoredExpression::LayoutQuery { .. }
+        | AuthoredExpression::OptionNone { .. }
+        | AuthoredExpression::None { .. }
+        | AuthoredExpression::PrimitiveCall { .. } => {}
     }
     Ok(())
 }
@@ -2389,11 +2627,12 @@ mod tests {
         assert!(error.to_string().contains("callback argument type mismatch"), "{error}");
         // Qualified calls resolve through the candidate package's own
         // interfaces and fail closed with the precise reason when the
-        // candidate does not declare them.
+        // candidate does not declare them; the iterator constructors
+        // intercept first and fail closed on their own shape rules.
         let error = project_callable_source(&fixture.package, sync_caller.clone(),
             "{ return iterator::from_fn(x); }").unwrap_err();
         assert!(error.to_string().contains(
-            "resolved interface iterator.from_fn is outside the candidate package"), "{error}");
+            "the from_fn pull must be a closure"), "{error}");
         let error = project_callable_source(&fixture.package, sync_caller.clone(),
             "{ builtin::task_offload_i64(move || { return 1i64; }); return x; }").unwrap_err();
         assert!(error.to_string().contains(
@@ -2831,13 +3070,22 @@ mod tests {
         error(&json!({"parameters": [], "result": "Usize"}),
             "{ for item in 0..4 { } 0 }",
             "a range view requires a base operand");
-        // Iterator types and iterator constructors stay outside increment 2.
+        // Iterator spellings join the body surface in increment 3, but a
+        // traversal over an iterator value still fails closed: the pull
+        // semantics have no canonical consumption node.
         error(&json!({"parameters": [{"name": "bytes", "type": "Iterator<U8>"}], "result": "Usize"}),
             "{ for item in bytes { } 0 }",
-            "unsupported body type annotation");
-        error(&json!({"parameters": [], "result": "Usize"}),
+            "a for iterator must be a sequence, an own array or an owned owner");
+        // The from_fn constructor intercepts the qualified call: a
+        // non-closure pull fails closed with the pull rule.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
             "{ for item in iterator::from_fn(bytes) { } 0 }",
-            "resolved interface iterator.from_fn is outside the candidate package");
+            "the from_fn pull must be a closure");
+        // A pull without an iterator binding or result context fails
+        // closed.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let cursor = iterator::from_fn(|| -> Option<U8> { return None; }); 0 }",
+            "from_fn requires an iterator binding or result context");
         // The traversal pattern binds the element or discards it.
         error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
             "{ for Some(item) in bytes { } 0 }",
@@ -2962,9 +3210,13 @@ mod tests {
         // Other loop shapes stay outside the increment; the for traversal
         // is the admitted loop form of increment 2 and its rejection map
         // moved to the iterator-surface rule (see the increment-2 tests).
+        // The bare `loop` projects from increment 3 on: a diverging tail
+        // loop is the body's exit path.
         error("{ for _ in flag { } }",
             "a for iterator must be a sequence, an own array or an owned owner");
-        error("{ loop { } }", "loop statements are outside this increment");
+        let bare_loop = project("{ loop { } }")
+            .expect("the diverging tail loop is the exit path");
+        let _ = bare_loop.body_hash().unwrap();
         error("{ match bytes { _ => bytes } }",
             "match statements are outside this projection");
         error("{ unsafe { bytes } }", "unsafe blocks are outside this projection");
@@ -3020,5 +3272,137 @@ mod tests {
              while outer < 3 { while inner < 3 { inner += 1; } outer += 1; } outer }",
         ).unwrap();
         let _ = nested.body_hash().unwrap();
+    }
+
+    /// The increment-3 source fixtures: the unconditional loop with its
+    /// break-bound exit, the diverging tail loop, the monomorphic from_fn
+    /// cursor whose pull retains its state between steps, and the
+    /// into_iter consumption of an owned array. The admitted shapes
+    /// evaluate against independent references through the loop-aware
+    /// estimators; the fail-closed shapes carry their precise diagnostics.
+    #[test]
+    fn loop_and_iterator_source_fixtures_project_and_evaluate() {
+        let fixture = fixture();
+        let project = |typed: &serde_json::Value, source: &str| {
+            project_callable_source(&fixture.package, signature(typed), source)
+        };
+        let error = |typed: &serde_json::Value, source: &str, expected: &str| {
+            let failure = project(typed, source).expect_err(expected);
+            assert!(failure.to_string().contains(expected), "{failure}");
+        };
+        // The unconditional loop with its structural break: the exit path
+        // is the break, the statements after the loop run, and the counted
+        // spin evaluates against the reference.
+        let spin = project(&json!({
+            "parameters": [{"name": "limit", "type": "Usize"}], "result": "Usize",
+        }), "{ let mut count: Usize = 0; \
+             loop { if count == limit { break; } count = count + 1; } \
+             return count; }").expect("the break-bound loop projects");
+        let (result, _) = crate::scalar_source::canonical_ast_tests::run(
+            &spin.statements,
+            BTreeMap::from([(0u32, json!(5u64)), (1u32, json!(0u64))]),
+        );
+        assert_eq!(result, Some(json!(5u64)), "the spin loop counts to the limit");
+        // The diverging tail loop is the body's exit path: no return
+        // follows, and the all-paths rule holds through the divergence.
+        let diverging = project(&json!({
+            "parameters": [], "result": "Usize",
+        }), "{ loop { } }").expect("a diverging tail loop projects");
+        let _ = diverging.body_hash().unwrap();
+        // A statement after a diverging loop fails closed.
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ loop { } return 0usize; }",
+            "statement after unconditional exit in scalar subset");
+        // The monomorphic analog of the published shared cursor: the pull
+        // captures the mutable index (the iterator state) and the shared
+        // sequence, and the iterator surfaces in the return position.
+        let cursor = project(&json!({
+            "parameters": [{"name": "bytes", "type": "ByteSlice"}],
+            "result": "Iterator<Shared<U8>>",
+        }), "{ let mut index: Usize = 0; \
+              iterator::from_fn(|| -> Option<U8> { \
+                  if index == slice::len(bytes) { return None; } \
+                  let byte = bytes[index]; \
+                  index = index + 1; \
+                  return Some(byte); \
+              }) }").expect("the monomorphic cursor projects");
+        // The pull-step harness: each step calls pull exactly once, the
+        // elements come in order, and the cursor stays exhausted with no
+        // state change after the first None.
+        let Expression::FromFn { pull } = find_from_fn(&cursor.statements) else {
+            unreachable!("find_from_fn returns the from_fn expression");
+        };
+        let initial = BTreeMap::from([
+            (0u32, json!([7u8, 11, 13])),
+            (1u32, json!(0u64)),
+        ]);
+        let steps = crate::scalar_source::canonical_ast_tests::evaluate_pull_steps(
+            pull, &initial, 5,
+        );
+        let reference = [7u8, 11, 13].iter().map(|byte| json!({"some": byte}))
+            .chain(std::iter::repeat(json!({"none": null})))
+            .take(5)
+            .collect::<Vec<_>>();
+        assert_eq!(steps, reference, "the pull yields the elements in order, then None");
+        // The into_iter consumption of an owned array projects.
+        let owned = project(&json!({
+            "parameters": [], "result": "Usize",
+        }), "{ let items: [U8; 3] = [1u8, 2u8, 3u8]; \
+              let iter: Iterator<U8> = iterator::into_iter(items); \
+              return 0usize; }").expect("the owned array consumption projects");
+        let _ = owned.body_hash().unwrap();
+        // The fail-closed shapes: pull arity, parameterized pulls, missing
+        // pull annotations, payload mismatches, borrowed consumptions and
+        // nested constructors carry their precise diagnostics.
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(); 0usize }",
+            "iterator::from_fn takes exactly one pull argument");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(|seed: U8| -> Option<U8> { \
+                 return None; }); 0usize }",
+            "the from_fn pull must be a zero-argument closure");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(|| { return None; }); 0usize }",
+            "the from_fn pull requires an option result annotation");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let cursor: Iterator<U8> = iterator::from_fn(|| -> Option<Bool> { \
+                 return None; }); 0usize }",
+            "the from_fn pull payload does not match the iterator element");
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let iter: Iterator<U8> = iterator::into_iter(bytes); 0usize }",
+            "into_iter consumes an owned iterable; a borrowed sequence is outside this projection");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let iter: Iterator<U8> = iterator::into_iter(); 0usize }",
+            "iterator::into_iter takes exactly one argument");
+        error(&json!({"parameters": [], "result": "Usize"}),
+            "{ let outer: Iterator<Shared<U8>> = iterator::from_fn(|| -> Option<U8> { \
+                 let inner: Iterator<U8> = iterator::from_fn(|| -> Option<U8> { \
+                     return None; }); \
+                 return None; }); 0usize }",
+            "a from_fn constructor is not admitted inside a closure");
+        // A pull whose state capture returns a borrowed element cannot be
+        // stated without loss: the fragment yields owned scalar values
+        // only, and the element reference of the published cursor bodies
+        // fails closed at the reference rule.
+        error(&json!({"parameters": [{"name": "bytes", "type": "ByteSlice"}], "result": "Usize"}),
+            "{ let cursor: Iterator<Shared<U8>> = iterator::from_fn(|| -> Option<U8> { \
+                 return Some(&bytes[0]); }); 0usize }",
+            "references outside range views are outside this projection");
+    }
+
+    /// The one `from_fn` expression of a projected body, for the pull-step
+    /// harness.
+    fn find_from_fn(statements: &[Statement]) -> &Expression {
+        for statement in statements {
+            let initializer = match statement {
+                Statement::Let { initializer, .. } => Some(initializer),
+                Statement::Return { value } => Some(value),
+                _ => None,
+            };
+            if let Some(Expression::FromFn { .. }) = initializer {
+                return initializer.unwrap();
+            }
+        }
+        panic!("the fixture body carries a from_fn expression");
     }
 }
