@@ -858,14 +858,23 @@ fn write_selection(
 /// Compute the unified-profile publication stamp (the write path W-4 to
 /// W-7 of the profile specification): the content-addressed VersionHash over
 /// the candidate's own publication closure, the self-verifying unified
-/// VERSIONS row, and the stamped BINDINGS and EXPORTS rows. The selection is
-/// the candidate's authoring state: its declared function bindings, its
-/// staged C export declarations and the entry point. The projection view
-/// drops the selection tables, whose rows the stamp itself rewrites; every
-/// semantic row stays exactly as authored, so re-stamping an unchanged
-/// candidate is idempotent and re-stamping after any semantic edit recomputes
-/// the hash. Structure bindings are outside this increment's authoring
-/// surface and fail closed.
+/// VERSIONS row, and the stamped BINDINGS, STRUCTURE_BINDINGS and EXPORTS
+/// rows. The selection is the candidate's authoring state: its declared
+/// function bindings, its staged C export declarations, its staged exact
+/// structure bindings and the entry point. The projection view drops the
+/// selection tables, whose rows the stamp itself rewrites; every semantic
+/// row stays exactly as authored, so re-stamping an unchanged candidate is
+/// idempotent and re-stamping after any semantic edit recomputes the hash.
+/// A constants-only publication selects its whole constant set (plan item
+/// 057); with selected definitions in place constants enter through the
+/// closure.
+///
+/// The VersionHash is computed from the unversioned projection before any
+/// foreign key is written (plan items 061/021): the hashed manifest carries
+/// no version fields at all, and only afterwards does the stamp add the
+/// computed hash to the BINDINGS, STRUCTURE_BINDINGS and EXPORTS rows and
+/// the self-verifying VERSIONS row — there is no self-reference and no
+/// iterative hashing.
 pub(crate) fn stamp_unified_selection(
     package: &mut Package,
     entry_point: Option<&str>,
@@ -873,12 +882,8 @@ pub(crate) fn stamp_unified_selection(
 ) -> Result<()> {
     use llmlang_spg::graph_membership::{
         selected_manifest_from_graph, ExportRoot, FunctionBindingRoot, PublicationSelection,
+        StructureBindingRoot,
     };
-    if !package.tables["structure_bindings"].is_empty() {
-        return Err(invalid(
-            "unified-profile structure bindings are outside this increment",
-        ));
-    }
     let mut selection = PublicationSelection::default();
     selection.entry_point = entry_point.map(str::to_owned);
     for (interface_hash, arch, os, impl_hash) in bindings {
@@ -890,10 +895,31 @@ pub(crate) fn stamp_unified_selection(
             declaration: row["declaration"].clone(),
         });
     }
+    // The staged exact structure bindings are selection roots (plan items
+    // 057/061): the stamp reads the staged tuples, computes the VersionHash
+    // over the closure and stamps every selected tuple with it. The staged
+    // rows carry no version field of their own; the enclosing version is
+    // added below, after the hash exists.
+    for row in package.tables["structure_bindings"].values() {
+        let profile: llmlang_spg::structure_layout::TargetAbiProfile =
+            serde_json::from_value(row["target_abi_profile"].clone())?;
+        selection.structure_bindings.push(StructureBindingRoot {
+            structure_name: string(row, "structure_name")?.to_owned(),
+            target_abi_profile: profile,
+            type_hash: string(row, "type_hash")?.to_owned(),
+        });
+    }
+    if package.tables["functions"].is_empty() {
+        selection.constants = package.tables["constants"].keys().cloned().collect();
+    }
     let mut view = package.clone();
     view.tables.get_mut("versions").expect("version table").clear();
     view.tables.get_mut("bindings").expect("binding table").clear();
     view.tables.get_mut("exports").expect("export table").clear();
+    view.tables
+        .get_mut("structure_bindings")
+        .expect("structure binding table")
+        .clear();
     let graph = llmlang_spg::Graph::from_package(&view).map_err(crate::validation)?;
     let manifest = selected_manifest_from_graph(&graph, &selection).map_err(crate::validation)?;
     let version_hash = manifest.version_hash().map_err(crate::validation)?;
@@ -907,6 +933,21 @@ pub(crate) fn stamp_unified_selection(
         stamped["version_hash"] = json!(version_hash);
         if exports.insert(format!("{version_hash}:{interface}"), stamped).is_some() {
             return Err(invalid("duplicate native export for one interface"));
+        }
+    }
+    let structure_bindings = package
+        .tables
+        .get_mut("structure_bindings")
+        .expect("structure binding table");
+    for (_, row) in std::mem::take(structure_bindings) {
+        let name = string(&row, "structure_name")?.to_owned();
+        let profile: llmlang_spg::structure_layout::TargetAbiProfile =
+            serde_json::from_value(row["target_abi_profile"].clone())?;
+        let key = profile.binding_key(&version_hash, &name).map_err(crate::validation)?;
+        let mut stamped = row;
+        stamped["version_hash"] = json!(version_hash);
+        if structure_bindings.insert(key, stamped).is_some() {
+            return Err(invalid("duplicate structure binding for one target ABI profile"));
         }
     }
     insert_row(
@@ -2449,9 +2490,9 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
         // closure of the candidate's own rows (U-VER-5, U-VER-6). The
         // stamp is the same implementation the authoring path runs, so
         // re-deriving it over the current candidate must reproduce the
-        // stored VERSIONS, BINDINGS and EXPORTS rows byte for byte, and a
-        // candidate whose VersionHash no longer matches its stamped rows
-        // fails closed.
+        // stored VERSIONS, BINDINGS, STRUCTURE_BINDINGS and EXPORTS rows
+        // byte for byte, and a candidate whose VersionHash no longer
+        // matches its stamped rows fails closed.
         let bindings = package.tables["bindings"].values()
             .map(|row| Ok((
                 string(row, "interface_hash")?.to_owned(),
@@ -2462,7 +2503,7 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
             .collect::<Result<Vec<_>>>()?;
         let mut stamped = package.clone();
         stamp_unified_selection(&mut stamped, selection.entry_point.as_deref(), bindings)?;
-        for table in ["versions", "bindings", "exports"] {
+        for table in ["versions", "bindings", "structure_bindings", "exports"] {
             if stamped.tables[table] != package.tables[table] {
                 return Err(invalid(format!("invalid identities in {table}")));
             }
@@ -2786,5 +2827,282 @@ mod tests {
             result.identities["callee"],
         );
         check_identities(&package, &selection).unwrap();
+    }
+
+    /// Author a minimal unified-profile package through the production
+    /// apply path: one contract with exact request texts, one function
+    /// providing it, one interface bound to the function and one declared
+    /// import slot whose selected version stays outside the VersionHash.
+    /// The apply stamp publishes the first selection; returns the package,
+    /// the implementation, interface and contract identities.
+    fn unified_stamp_fixture() -> (Package, String, String, String) {
+        let mut package = Package::empty(Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+        .as_unified_profile()
+        .unwrap();
+        package
+            .tables
+            .get_mut("imports")
+            .unwrap()
+            .insert("libm:shared_library_only".into(), json!({
+                "library": "libm", "type": "shared_library_only", "version": "1.2",
+            }));
+        let mut selection = Selection::default();
+        let result = apply(
+            &mut package,
+            &mut selection,
+            json!([
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": [],
+                 "user_request_texts": ["keep the callee total"]},
+                {"op": "put_function", "id": "answer", "signature": "() -> I64",
+                 "canonical_body": "{ return 42i64; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "stamp.I",
+                 "public_contract": {"local": "plain"}},
+                {"op": "put_export", "interface": {"local": "entry"},
+                 "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI,
+                     "symbol": "llmlang_c_answer"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "answer"}, "expected_implementation": null},
+            ]),
+            |_| Ok(Vec::new()),
+        )
+        .unwrap();
+        (
+            package,
+            result.identities["answer"].clone(),
+            result.identities["entry"].clone(),
+            result.identities["plain"].clone(),
+        )
+    }
+
+    /// Re-run the unified stamp over the current stamped selection rows.
+    fn restamp(package: &mut Package) {
+        let bindings: Vec<_> = package.tables["bindings"]
+            .values()
+            .map(|row| {
+                (
+                    row["interface_hash"].as_str().unwrap().to_owned(),
+                    row["arch"].as_str().unwrap().to_owned(),
+                    row["os"].as_str().unwrap().to_owned(),
+                    row["impl_hash"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect();
+        stamp_unified_selection(package, None, bindings).unwrap();
+    }
+
+    /// Every publication-version field is absent from the hashed manifest
+    /// (plan items 059/061): the hashed projection carries no `version`,
+    /// `version_hash` or `versionHash` member anywhere. The only `version`
+    /// keys are the schema-mandated ABI profile revisions inside
+    /// `target_abi_profile` (section 020), which are not publication
+    /// versions, so the VersionHash cannot depend on the foreign keys it
+    /// later stamps: there is no self-reference.
+    fn assert_no_version_members(value: &Value, what: &str) {
+        match value {
+            Value::Object(fields) => {
+                for (key, child) in fields {
+                    if key == "target_abi_profile" {
+                        // The schema-mandated ABI profile revision is not a
+                        // publication version; its shape is validated by the
+                        // strict manifest schema itself.
+                        continue;
+                    }
+                    assert!(
+                        key != "version" && key != "version_hash" && key != "versionHash",
+                        "{what} carries the publication-version member {key}",
+                    );
+                    assert_no_version_members(child, what);
+                }
+            }
+            Value::Array(rows) => {
+                for row in rows {
+                    assert_no_version_members(row, what);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The unified stamp computes the VersionHash from the unversioned
+    /// projection before any foreign key exists, then stamps every selected
+    /// tuple: the BINDINGS, STRUCTURE_BINDINGS and EXPORTS rows carry the
+    /// computed hash, the hashed manifest carries no version fields, the
+    /// hash recomputes from the stored projection bytes (no iterative
+    /// hashing), and re-stamping the unchanged candidate is idempotent
+    /// (plan items 059/061, U-VER-2, U-VER-5).
+    #[test]
+    fn unified_stamp_populates_foreign_keys_without_self_reference() {
+        use llmlang_spg::selected_manifest::SelectedManifest;
+        use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+
+        let (mut package, answer, entry, plain) = unified_stamp_fixture();
+        let first = package.tables["versions"].keys().next().unwrap().clone();
+
+        // Stage an exact structure binding outside the versioned surface:
+        // the staged tuple carries no version field, and the next stamp
+        // selects it and stamps it with the computed hash.
+        let declaration: llmlang_spg::structure::Declaration =
+            serde_json::from_value(json!({
+                "name": "stamp.Address", "parents": [], "copy_policy": "copyable",
+                "fields": [{"name": "port", "type": "U16"}],
+            }))
+            .unwrap();
+        let row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
+        let structure = row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let target = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+        let layout = ExactLayout::derive_record(
+            &structure,
+            &declaration,
+            target.clone(),
+            serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(),
+            |_| None,
+        )
+        .unwrap();
+        let layout_hash = layout.layout_hash().to_owned();
+        let type_hash = layout.type_hash().unwrap().to_owned();
+        for (table, key, value) in [
+            ("structures", structure.clone(), row),
+            ("structure_layouts", layout_hash.clone(), json!(layout)),
+            ("structure_types", type_hash.clone(),
+                json!({"type_hash": type_hash, "layout_hash": layout_hash})),
+            ("structure_bindings", declaration.name.clone(), json!({
+                "structure_name": declaration.name, "target_abi_profile": target,
+                "type_hash": type_hash,
+            })),
+        ] {
+            package.tables.get_mut(table).unwrap().insert(key, value);
+        }
+
+        restamp(&mut package);
+        let version_hash = package.tables["versions"].keys().next().unwrap().clone();
+        assert_eq!(
+            package.tables["versions"].len(), 1,
+            "U-VER-1: exactly one self-verifying version row",
+        );
+        assert_ne!(version_hash, first, "the structure binding moved the selection");
+        let version_row = &package.tables["versions"][&version_hash];
+        assert_eq!(version_row["version_hash"], json!(version_hash));
+        let manifest: SelectedManifest =
+            serde_json::from_value(version_row["selected_manifest"].clone()).unwrap();
+
+        // The stamped foreign keys carry the computed VersionHash (plan
+        // item 061); the rows were written after the hash existed.
+        let binding = package.tables["bindings"].values().next().unwrap();
+        assert_eq!(binding["version_hash"], json!(version_hash), "BINDINGS row is stamped");
+        assert_eq!(binding["impl_hash"], json!(answer));
+        let export = package.tables["exports"].values().next().unwrap();
+        assert_eq!(export["version_hash"], json!(version_hash), "EXPORTS row is stamped");
+        let structure_binding = package.tables["structure_bindings"].values().next().unwrap();
+        assert_eq!(
+            structure_binding["version_hash"], json!(version_hash),
+            "STRUCTURE_BINDINGS row is stamped",
+        );
+        assert_eq!(
+            package.tables["structure_bindings"].keys().next().unwrap(),
+            &target.binding_key(&version_hash, &declaration.name).unwrap(),
+            "the stamped structure binding keys by the target ABI profile",
+        );
+
+        // No self-reference: the hashed manifest carries no version member
+        // anywhere, and the hash recomputes from the stored projection
+        // alone (no iterative hashing, plan item 021).
+        assert_no_version_members(&version_row["selected_manifest"], "selected manifest");
+        assert_eq!(
+            manifest.version_hash().unwrap(),
+            version_hash,
+            "the recomputed VersionHash equals the row key",
+        );
+        assert_eq!(
+            manifest.projection().unwrap(),
+            version_row["selected_manifest"],
+            "the stored document is the canonical projection",
+        );
+        assert_eq!(manifest.implementations, vec![answer.clone()]);
+        assert_eq!(manifest.interfaces, vec![entry.clone()]);
+        assert_eq!(
+            manifest.structure_bindings.len(), 1,
+            "the stamped structure binding is a manifest member",
+        );
+        assert!(manifest.constants.is_empty(), "a bound function publication selects no constants");
+        assert_eq!(
+            manifest.contract_requests.len(), 1,
+            "the reached contract carries its request texts",
+        );
+
+        // Re-stamping the unchanged candidate is idempotent; re-stamping a
+        // candidate whose semantic row changed recomputes the hash.
+        let stamped = package.clone();
+        restamp(&mut package);
+        assert_eq!(package, stamped, "the stamp is idempotent over unchanged rows");
+    }
+
+    /// Changing a contract's exact requirement texts moves the VersionHash
+    /// but leaves the behavioral ContractHash untouched, and review
+    /// records and verification runs never enter the hash (plan item 060,
+    /// ADR-075 exclusion of the nonsemantic history).
+    #[test]
+    fn unified_stamp_moves_the_version_hash_only_for_request_texts() {
+        let (mut package, answer, _entry, plain) = unified_stamp_fixture();
+        let initial = package.tables["versions"].keys().next().unwrap().clone();
+
+        // A new requirement text is a semantic publication change.
+        let contract = package
+            .tables
+            .get_mut("contracts")
+            .unwrap()
+            .get_mut(&plain)
+            .unwrap();
+        contract["user_request_texts"] = json!(["keep the callee total", "inputs are finite"]);
+        restamp(&mut package);
+        let requested = package.tables["versions"].keys().next().unwrap().clone();
+        assert_ne!(requested, initial, "the request text set moves the VersionHash");
+        assert_eq!(
+            contract_identity(
+                &package.manifest,
+                package.tables["contracts"][&plain]["contract_kind"].as_str().unwrap(),
+                &package.tables["contracts"][&plain]["state_signature"],
+                std::iter::empty(),
+            )
+            .unwrap(),
+            plain,
+            "the behavioral ContractHash is unchanged by the request texts",
+        );
+
+        // Review records and verification runs are nonsemantic history.
+        let contract = package
+            .tables
+            .get_mut("contracts")
+            .unwrap()
+            .get_mut(&plain)
+            .unwrap();
+        contract["review_records"] = json!([{"reviewer": "reviewer-1", "verdict": "accept"}]);
+        package
+            .tables
+            .get_mut("verification_obligations")
+            .unwrap()
+            .insert("obligation-1".into(), json!({
+                "obligation_hash": "obligation-1", "kind": "body_conformance",
+                "caller_impl_hash": answer, "verification_context_hash": "ee".repeat(32),
+            }));
+        package
+            .tables
+            .get_mut("verification_runs")
+            .unwrap()
+            .insert("run-1".into(), json!({
+                "run_id": "run-1", "obligation_hash": "obligation-1", "status": "passed",
+                "toolchain_digest": "aa".repeat(32), "checked_at": "2026-12-14T00:00:00Z",
+            }));
+        restamp(&mut package);
+        assert_eq!(
+            package.tables["versions"].keys().next().unwrap(),
+            &requested,
+            "review records and verification runs do not enter the VersionHash",
+        );
     }
 }
