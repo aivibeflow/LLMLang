@@ -942,6 +942,23 @@ mod canonical_ast_tests {
     }
 
     #[test]
+    fn canonical_direct_source_call_retains_exact_pins() {
+        use llmlang_spg::canonical_ast::{project_scalar_ir_with_calls, DirectCall, ScalarCallSignature};
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let source = format!("{{ return call({:?}, {:?}, a, 2); }}", implementation, contract);
+        let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+        let signature = ScalarCallSignature { parameters: vec![ScalarType::I64, ScalarType::I64], result: ScalarType::I64 };
+        let catalog = BTreeMap::from([((implementation.clone(), contract.clone()), signature.clone())]);
+        let body = project_scalar_ir_with_calls(&[("a".into(), ScalarType::I64)], ScalarType::I64, &ir, &catalog).unwrap();
+        assert_eq!(body.statements, vec![Statement::Return { value: Expression::DirectCall {
+            reference: DirectCall { impl_hash: implementation, required_contract_hash: contract },
+            signature,
+            arguments: vec![Expression::Binding { id: 0 }, Expression::I64 { value: 2 }],
+        }}]);
+    }
+
+    #[test]
     fn canonical_explicit_failure_preserves_label_and_branch_position() {
         use llmlang_spg::canonical_ast::ScalarError;
         let params = [("flag".to_owned(), ScalarType::Bool)];
@@ -1121,7 +1138,7 @@ mod canonical_ast_tests {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
-                Expression::Integer { .. } | Expression::IntegerConversion { .. } => panic!("non-i64 expression outside branch fixture"),
+                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } => panic!("expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
                 Expression::CheckedArithmetic { operator, left, right } => {
                     let left = expression(left, bindings).as_i64().unwrap();
