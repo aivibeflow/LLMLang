@@ -8,8 +8,11 @@ use std::path::{Component, Path, PathBuf};
 use serde::Deserialize;
 
 use crate::{
-    native, read_json, scalar_source, validation, Program, Result, Server, ServerError, StateStore,
+    native, read_json, scalar_source, unified_source, validation, Package, Program, Result, Server,
+    ServerError, StateStore,
 };
+
+use serde_json::Value;
 
 const BUNDLE_INDEX: &str = "stage0-bundle.json";
 const HOSTED_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
@@ -47,6 +50,23 @@ fn check_library(program: &Program) -> Result<()> {
         return Err(unsupported("Stage 0 requires a bundle for package dependencies"));
     }
     check_local_tables(program)?;
+    if program.unified {
+        // A unified-profile library declares its dependencies through the
+        // IMPORTS native_package slots (U-IMP-3) instead of the manifest
+        // member the historical profile uses. Like that member, Stage 0
+        // admits the slots only through the executable bundle, where the
+        // bundle supplies the provider snapshots and the production
+        // resolver selects the exact pinned versions.
+        let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
+            .map_err(validation)?;
+        if imports.iter().any(|row| {
+            row.kind == llmlang_spg::unified_imports::ImportType::NativePackage
+        }) {
+            return Err(unsupported(
+                "Stage 0 requires a bundle for unified package dependencies",
+            ));
+        }
+    }
     let package = program.package();
     if program.selection.entry_point.is_some()
         || package.tables["interfaces"].values().any(|row| {
@@ -66,6 +86,24 @@ fn check_library(program: &Program) -> Result<()> {
         }
     }
     for (implementation, row) in &package.tables["functions"] {
+        if program.unified {
+            // A unified-profile package stores only the canonical AST
+            // envelopes (U-FN-1): a local body lowers through the unified
+            // admission below, and a foreign declaration stays outside the
+            // Stage 0 library profile like every C import row.
+            if unified_source::is_foreign_row(&package, row) {
+                return Err(unsupported(format!(
+                    "Stage 0 does not support foreign declarations: {implementation}"
+                )));
+            }
+            if !unified_source::is_unified_row(&package, row) {
+                return Err(unsupported(format!(
+                    "Stage 0 requires a checked scalar function: {implementation}"
+                )));
+            }
+            check_unified_scalar(&package, implementation, row)?;
+            continue;
+        }
         if !scalar_source::supported_signature(&package, row)
             || scalar_source::is_total_source(&package, row)
         {
@@ -79,6 +117,37 @@ fn check_library(program: &Program) -> Result<()> {
                 "Stage 0 does not support proof-dependent lowering: {implementation}"
             )));
         }
+    }
+    Ok(())
+}
+
+/// The Stage 0 admission of one unified-profile body. The historical profile
+/// admits only portable checked scalar source bodies, and the unified profile
+/// keeps the same restriction: the canonical AST must project through the one
+/// AST → scalar-IR converter the native build lowers with (plan item 037) to
+/// an ordinary checked scalar body. A total callable form, an unsupported
+/// node, a resolved package call or a proof-dependent narrowing each fails
+/// closed with the Stage 0 profile diagnostic, so the emitter never lowers a
+/// unified body twice: the exact converter output is the compiled body.
+fn check_unified_scalar(package: &Package, implementation: &str, row: &Value) -> Result<()> {
+    if scalar_source::proof_signature(package, row).is_err()
+        || unified_source::is_total_row(package, row)?
+    {
+        return Err(unsupported(format!(
+            "Stage 0 requires a checked scalar function: {implementation}"
+        )));
+    }
+    let body =
+        unified_source::scalar_ir(package, row).map_err(|error| unsupported(error.message))?;
+    if unified_source::contains_package_call(&body) {
+        return Err(unsupported(format!(
+            "Stage 0 requires locally resolved calls: {implementation}"
+        )));
+    }
+    if scalar_source::requires_narrowing_proof(&body) {
+        return Err(unsupported(format!(
+            "Stage 0 does not support proof-dependent lowering: {implementation}"
+        )));
     }
     Ok(())
 }
@@ -189,29 +258,60 @@ fn check_binding_selection(program: &Program, selection: Option<&BindingSelectio
 fn check_executable(program: &Program, selection: Option<&BindingSelection>) -> Result<()> {
     check_edition(program)?;
     check_local_tables(program)?;
-    let dependencies = &program.manifest.dependencies;
-    if dependencies.len() != 2
-        || !dependencies.contains_key("builtin")
-        || !dependencies.contains_key("stdlib")
-    {
-        return Err(unsupported(
-            "Stage 0 executable requires builtin and stdlib",
-        ));
+    if program.unified {
+        // The unified executable declares builtin and stdlib through its
+        // IMPORTS native_package slots instead of the manifest member, and
+        // the same Stage 0 requirement applies to the slots.
+        let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
+            .map_err(validation)?;
+        let slots: BTreeSet<_> = imports
+            .iter()
+            .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
+            .map(|row| row.library.as_str())
+            .collect();
+        if slots.len() != 2 || !slots.contains("builtin") || !slots.contains("stdlib") {
+            return Err(unsupported(
+                "Stage 0 executable requires builtin and stdlib",
+            ));
+        }
+    } else {
+        let dependencies = &program.manifest.dependencies;
+        if dependencies.len() != 2
+            || !dependencies.contains_key("builtin")
+            || !dependencies.contains_key("stdlib")
+        {
+            return Err(unsupported(
+                "Stage 0 executable requires builtin and stdlib",
+            ));
+        }
     }
     check_binding_selection(program, selection)?;
     let package = program.package();
     for row in program.tables["functions"].values() {
         let signature = package.function_signature(row).map_err(validation)?;
+        let target = llmlang_spg::target_scope(row).map_err(validation)?;
+        // A unified foreign declaration is the canonical foreign envelope
+        // (U-FN-1): like every C import row it stays outside the Stage 0
+        // executable profile.
+        if unified_source::is_foreign_row(&package, row)
+            || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+            || native::requires_unsafe_call(&program.manifest.language_version, &signature.typed, row)
+            || !matches!(target, ("", "") | native::LINUX_X86_64)
+        {
+            return Err(unsupported(
+                "Stage 0 executable requires safe synchronous Linux x86-64 source",
+            ));
+        }
+        if unified_source::is_unified_row(&package, row) {
+            // The body is the canonical AST, not source text (U-FN-6): the
+            // admission below is signature-level, and the supported AST
+            // subset of this increment cannot express an unsafe source.
+            continue;
+        }
         let source = row["canonical_body"]
             .as_str()
             .ok_or_else(|| unsupported("Stage 0 executable requires local source bodies"))?;
-        let target = llmlang_spg::target_scope(row).map_err(validation)?;
-        if llmlang_spg::is_c_import(row)
-            || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
-            || native::requires_unsafe_call(&program.manifest.language_version, &signature.typed, row)
-            || native::uses_unsafe_source(source)
-            || !matches!(target, ("", "") | native::LINUX_X86_64)
-        {
+        if llmlang_spg::is_c_import(row) || native::uses_unsafe_source(source) {
             return Err(unsupported(
                 "Stage 0 executable requires safe synchronous Linux x86-64 source",
             ));
@@ -236,19 +336,33 @@ fn emit_bundle(
     }
     let (program, _) = bundle.package.load(root)?;
     check_executable(&program, selection)?;
-    let dependency_names: &[&str] = match bundle.dependencies.len() {
-        3 => &["builtin", "syscalls", "stdlib"],
-        4 => &["builtin", "syscalls", "darwin_io", "stdlib"],
-        _ => return Err(unsupported("Stage 0 bundle requires the standard library dependency closure")),
-    };
-    for (input, name) in bundle.dependencies.iter().zip(dependency_names) {
-        let (dependency, id) = input.load(root)?;
-        if dependency.name != *name {
-            return Err(unsupported(format!(
-                "expected the Stage 0 {name} package at this position"
-            )));
+    if program.unified {
+        // The bundle lists the provider snapshots of the executable's
+        // IMPORTS native_package slots instead of the positional dependency
+        // names of the historical profiles: every listed snapshot is
+        // imported and authenticated, and the production resolver selects
+        // each slot's exact pinned VersionHash during validation, so a
+        // missing, ambiguous or mismatched provider fails closed with the
+        // resolver's diagnostic.
+        for input in &bundle.dependencies {
+            let (dependency, id) = input.load(root)?;
+            server.import_snapshot(dependency, id)?;
         }
-        server.import_snapshot(dependency, id)?;
+    } else {
+        let dependency_names: &[&str] = match bundle.dependencies.len() {
+            3 => &["builtin", "syscalls", "stdlib"],
+            4 => &["builtin", "syscalls", "darwin_io", "stdlib"],
+            _ => return Err(unsupported("Stage 0 bundle requires the standard library dependency closure")),
+        };
+        for (input, name) in bundle.dependencies.iter().zip(dependency_names) {
+            let (dependency, id) = input.load(root)?;
+            if dependency.name != *name {
+                return Err(unsupported(format!(
+                    "expected the Stage 0 {name} package at this position"
+                )));
+            }
+            server.import_snapshot(dependency, id)?;
+        }
     }
     server.package_path(&program)?;
     let mut package = server.validate(&program)?;
@@ -411,5 +525,438 @@ fn main() {{
         let error = emit_rust(&package).unwrap_err();
         assert_eq!(error.code, "ValidationFailed");
         assert_eq!(error.message, "package snapshot identity mismatch");
+    }
+
+    /// Author and publish one unified-profile workspace through the
+    /// production MCP calls and return the staged and committed responses.
+    fn unified_commit(server: &mut Server, name: &str, operations: Value) -> (Value, Value) {
+        let workspace = server
+            .call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            }))
+            .unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server
+            .call("apply_change_set", json!({
+                "workspace_id": id,
+                "expected_revision": workspace["revision"],
+                "idempotency_key": format!("{name}-stage0-fixture"),
+                "operations": operations,
+            }))
+            .unwrap();
+        let committed = server
+            .call("commit_workspace", json!({
+                "workspace_id": id,
+                "expected_revision": staged["revision"],
+            }))
+            .unwrap();
+        // The unified publication is content-addressed: no version label.
+        assert_eq!(committed["version"], json!(null), "{committed}");
+        (staged, committed)
+    }
+
+    fn compile_and_run(temp: &Path, source: &str, expected_exit: i32) {
+        let rust = temp.join("unified.rs");
+        fs::write(&rust, source).unwrap();
+        let binary = temp.join("unified");
+        let compilation = Command::new(std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()))
+            .args(["--edition=2021", "-C", "opt-level=0", "-C", "overflow-checks=yes"])
+            .arg(&rust)
+            .arg("-o")
+            .arg(&binary)
+            .output()
+            .unwrap();
+        assert!(
+            compilation.status.success(),
+            "{}",
+            String::from_utf8_lossy(&compilation.stderr)
+        );
+        let status = Command::new(binary).status().unwrap();
+        assert_eq!(status.code(), Some(expected_exit), "unexpected exit status");
+    }
+
+    #[test]
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    fn emits_deterministic_rust_from_a_unified_profile_library() {
+        let temp = tempfile::tempdir().unwrap();
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open_with_store(state.path(), StateStore::Memory).unwrap();
+        let (staged, committed) = unified_commit(
+            &mut server,
+            "unified_stage0",
+            json!([
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "calculate",
+                 "signature": "(add: Bool, left: I32, right: I32) -> I32",
+                 "canonical_body": "{ if add { return left + right; } return left / right; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "api", "name": "unified_stage0.calculate",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "calculate"}, "expected_implementation": null},
+            ]),
+        );
+        let package = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let implementation = staged["identities"]["calculate"].as_str().unwrap().to_owned();
+        let mut source = emit_rust(&package).unwrap();
+        assert_eq!(source, emit_rust(&package).unwrap());
+        let symbol = native::source_symbol(&implementation);
+        source.push_str(&format!(
+            r#"
+fn main() {{
+    assert_eq!({symbol}(true, 20, 22), Ok(42));
+    assert_eq!({symbol}(true, i32::MAX, 1), Err(LlmlangError::ArithmeticOverflow));
+    assert_eq!({symbol}(false, -20, 3), Ok(-6));
+    assert_eq!({symbol}(false, 20, 0), Err(LlmlangError::DivisionByZero));
+}}
+"#
+        ));
+        compile_and_run(temp.path(), &source, 0);
+    }
+
+    #[test]
+    fn rejects_unified_bodies_outside_the_checked_scalar_profile() {
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open_with_store(state.path(), StateStore::Memory).unwrap();
+        // The tampered fixtures stage the workspace without committing: the
+        // rejections below fire in the Stage 0 admission gate, before any
+        // validation or verification, so the suite stays solver-free.
+        let workspace = server
+            .call("create_package", json!({
+                "name": "unified_refusals",
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            }))
+            .unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server
+            .call("apply_change_set", json!({
+                "workspace_id": id,
+                "expected_revision": workspace["revision"],
+                "idempotency_key": "unified-refusal-fixture",
+                "operations": [
+                    {"op": "put_contract", "id": "plain", "rules": [
+                        // The explicit narrowing conversion authors only
+                        // against a matching conversion_check rule: the
+                        // unified converter names the let binding v1
+                        // (parameters keep their authored spellings). The
+                        // disable level needs no proof; the tamper below
+                        // flips the wire mode to proof, which the Stage 0
+                        // profile refuses without ever reaching a solver.
+                        {"kind": "conversion_check", "predicate": {"binding": "v1", "level": "disable"}},
+                    ]},
+                    {"op": "put_function", "id": "narrowing",
+                     "signature": "(value: I64) -> I32",
+                     "canonical_body": "{ let narrow: I32 = narrow_i32(value, disable); return narrow; }",
+                     "provided_contract": {"local": "plain"}},
+                    {"op": "put_interface", "id": "api", "name": "unified_refusals.narrowing",
+                     "public_contract": {"local": "plain"}},
+                    {"op": "bind", "interface": {"local": "api"},
+                     "implementation": {"local": "narrowing"}, "expected_implementation": null},
+                ],
+            }))
+            .unwrap();
+        let program = &server.state.workspaces[id].program;
+        let implementation = program.tables["functions"].keys().next().unwrap().clone();
+
+        // Each mutation re-derives the ADR-074 identity of the mutated body,
+        // so Stage 0 sees a well-formed unified publication whose body is
+        // outside the checked scalar profile.
+        let mutate = |temp: &Path, name: &str, mutate_row: &dyn Fn(&mut Value)| {
+            let mut tampered = program.clone();
+            let row = tampered
+                .tables
+                .get_mut("functions")
+                .unwrap()
+                .get_mut(&implementation)
+                .unwrap();
+            let signature_hash = row["function_signature_hash"].as_str().unwrap().to_owned();
+            let contract = row["provided_contract_hash"].as_str().unwrap().to_owned();
+            let (arch, os) = (
+                row["arch"].as_str().unwrap().to_owned(),
+                row["os"].as_str().unwrap().to_owned(),
+            );
+            mutate_row(row);
+            let rebuilt = llmlang_spg::semantic_identity::SemanticFunction::new(
+                &signature_hash,
+                row["canonical_body"].clone(),
+                &contract,
+                &arch,
+                &os,
+            )
+            .unwrap();
+            let rebuilt_row = rebuilt.to_row().unwrap();
+            let functions = tampered.tables.get_mut("functions").unwrap();
+            functions.remove(&implementation);
+            functions.insert(rebuilt.impl_hash.clone(), rebuilt_row);
+            // The single binding selects the mutated implementation.
+            let binding = tampered
+                .tables
+                .get_mut("bindings")
+                .unwrap()
+                .values_mut()
+                .next()
+                .unwrap();
+            binding["impl_hash"] = json!(rebuilt.impl_hash);
+            let package = temp.join(name);
+            llmlang_spg::save(&package, &tampered.package(), SaveOptions::default()).unwrap();
+            write_atomic(
+                &package.join("package.json"),
+                &PackageMetadata {
+                    name: tampered.name.clone(),
+                    selection: tampered.selection.clone(),
+                    snapshot_id: snapshot_id(&tampered).unwrap(),
+                },
+            )
+            .unwrap();
+            package
+        };
+        let temp = tempfile::tempdir().unwrap();
+
+        // A total callable form is proof-dependent lowering, like the
+        // historical total_scalar source.
+        let package = mutate(temp.path(), "total", &|row| {
+            row["canonical_body"]["body"]["callable_form"] = json!("total");
+        });
+        let error = emit_rust(&package).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile");
+        assert!(error.message.contains("requires a checked scalar function"), "{error}");
+
+        // A proof-mode narrowing conversion depends on a proof the Stage 0
+        // profile never admits.
+        let package = mutate(temp.path(), "proof-mode", &|row| {
+            fn switch_to_proof(value: &mut Value) {
+                match value {
+                    Value::Object(fields) => {
+                        if fields.get("kind").and_then(Value::as_str) == Some("integer_conversion")
+                        {
+                            fields.insert("mode".into(), json!("proof"));
+                        }
+                        fields.values_mut().for_each(switch_to_proof);
+                    }
+                    Value::Array(items) => items.iter_mut().for_each(switch_to_proof),
+                    _ => {}
+                }
+            }
+            switch_to_proof(&mut row["canonical_body"]);
+        });
+        let error = emit_rust(&package).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile");
+        assert!(
+            error.message.contains("does not support proof-dependent lowering"),
+            "{error}"
+        );
+
+        // A foreign declaration is the canonical foreign envelope (U-FN-1):
+        // like every C import row it stays outside the Stage 0 library.
+        let package = mutate(temp.path(), "foreign", &|row| {
+            row["canonical_body"] = json!({
+                "encoding_version": 1,
+                "foreign": {
+                    "library": "libc", "type": "shared_library_only",
+                    "symbol": "llmlang_c_stage0_absent", "callingConvention": "C",
+                },
+            });
+        });
+        let error = emit_rust(&package).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile");
+        assert!(error.message.contains("foreign declarations"), "{error}");
+
+        // A resolved package call is carried for the obligation and
+        // admission views (plan item 102) and rejected before the native
+        // lowering, so Stage 0 reports its own profile diagnostic. The
+        // spliced reference replaces one conversion node with a resolved
+        // package call of the canonical AST shape.
+        let package = mutate(temp.path(), "package-call", &|row| {
+            fn splice_package_call(value: &mut Value) {
+                if value.get("kind").and_then(Value::as_str) == Some("integer_conversion") {
+                    *value = json!({
+                        "kind": "package_call",
+                        "reference": {
+                            "package_slot": "provider",
+                            "qualified_interface": "provider.i",
+                            "required_interface_hash": "ab".repeat(32),
+                            "required_contract_hash": "cd".repeat(32),
+                            "function_signature_hash": "ef".repeat(32),
+                        },
+                        "signature": {"parameters": [], "result": "i32"},
+                        "arguments": [],
+                    });
+                    return;
+                }
+                match value {
+                    Value::Object(fields) => fields.values_mut().for_each(splice_package_call),
+                    Value::Array(items) => items.iter_mut().for_each(splice_package_call),
+                    _ => {}
+                }
+            }
+            splice_package_call(&mut row["canonical_body"]);
+        });
+        let error = emit_rust(&package).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile");
+        assert!(error.message.contains("locally resolved calls"), "{error}");
+    }
+
+    #[test]
+    fn rejects_a_unified_library_with_package_import_slots() {
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open_with_store(state.path(), StateStore::Memory).unwrap();
+        let (provider_staged, provider) = unified_commit(
+            &mut server,
+            "stage0_slot_provider",
+            json!([
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "api", "name": "stage0_slot_provider.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "value"}, "expected_implementation": null},
+            ]),
+        );
+        let _ = provider_staged;
+        let hash = provider["version_hash"].as_str().unwrap();
+        let (_staged, committed) = unified_commit(
+            &mut server,
+            "stage0_slot_library",
+            json!([
+                {"op": "put_import", "library": "stage0_slot_provider",
+                 "type": "native_package", "version": hash},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "local", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "api", "name": "stage0_slot_library.local",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "local"}, "expected_implementation": null},
+            ]),
+        );
+        let package = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let error = emit_rust(&package).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile");
+        assert!(
+            error.message.contains("requires a bundle for unified package dependencies"),
+            "{error}"
+        );
+    }
+
+    /// Publish one minimal unified provider package for the bundle fixtures.
+    fn unified_provider(server: &mut Server, name: &str, body: &str) -> (String, String) {
+        let (_staged, committed) = unified_commit(
+            server,
+            name,
+            json!([
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "(value: I32) -> I32",
+                 "canonical_body": body, "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "api", "name": format!("{name}.value"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "api"},
+                 "implementation": {"local": "value"}, "expected_implementation": null},
+            ]),
+        );
+        (
+            committed["snapshot_id"].as_str().unwrap().to_owned(),
+            committed["version_hash"].as_str().unwrap().to_owned(),
+        )
+    }
+
+    fn bundle_fixture(bundle: &Path, package: &Path, name: &str, snapshot: &str) {
+        let destination = bundle.join(name);
+        fs::create_dir_all(&destination).unwrap();
+        for entry in fs::read_dir(package).unwrap() {
+            let entry = entry.unwrap();
+            fs::copy(entry.path(), destination.join(entry.file_name())).unwrap();
+        }
+        let metadata = crate::read_json::<PackageMetadata>(&package.join("package.json")).unwrap();
+        assert_eq!(metadata.snapshot_id, snapshot);
+        eprintln!("bundle_fixture: {name} <- {} ({})", package.display(), metadata.snapshot_id);
+    }
+
+    #[test]
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    fn emits_and_runs_a_unified_profile_executable_bundle() {
+        let temp = tempfile::tempdir().unwrap();
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open_with_store(state.path(), StateStore::Memory).unwrap();
+        let (builtin_snapshot, builtin_hash) =
+            unified_provider(&mut server, "builtin", "{ return value; }");
+        let (stdlib_snapshot, stdlib_hash) =
+            unified_provider(&mut server, "stdlib", "{ return value + 1i32; }");
+        let (_staged, committed) = unified_commit(
+            &mut server,
+            "unified_stage0_exe",
+            json!([
+                {"op": "put_import", "library": "builtin", "type": "native_package",
+                 "version": builtin_hash},
+                {"op": "put_import", "library": "stdlib", "type": "native_package",
+                 "version": stdlib_hash},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_stage0_exe.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+            ]),
+        );
+        let executable = PathBuf::from(committed["package_path"].as_str().unwrap());
+
+        // A bundle missing one slot provider fails closed with the
+        // resolver's exact-pin diagnostic.
+        let bundle = temp.path().join("bundle");
+        fs::create_dir_all(&bundle).unwrap();
+        bundle_fixture(&bundle, &executable, "unified_stage0_exe",
+            committed["snapshot_id"].as_str().unwrap());
+        bundle_fixture(&bundle,
+            &server.package_path(&server.state.snapshots[&builtin_snapshot]).unwrap(),
+            "builtin", &builtin_snapshot);
+        let write_index = |snapshot: &str| {
+            let index = json!({
+                "profile": HOSTED_PROFILE,
+                "package": {"path": "unified_stage0_exe",
+                            "snapshot_id": committed["snapshot_id"]},
+                "dependencies": [
+                    {"path": "builtin", "snapshot_id": builtin_snapshot},
+                    {"path": "stdlib", "snapshot_id": snapshot},
+                ],
+            });
+            fs::write(bundle.join(BUNDLE_INDEX), json!(index).to_string()).unwrap();
+        };
+        fs::remove_file(bundle.join(BUNDLE_INDEX)).ok();
+        let index = json!({
+            "profile": HOSTED_PROFILE,
+            "package": {"path": "unified_stage0_exe",
+                        "snapshot_id": committed["snapshot_id"]},
+            "dependencies": [{"path": "builtin", "snapshot_id": builtin_snapshot}],
+        });
+        fs::write(bundle.join(BUNDLE_INDEX), json!(index).to_string()).unwrap();
+        let error = emit_rust(&bundle).unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+
+        // A second stdlib publication carries a different VersionHash, so a
+        // bundle that supplies it instead of the pinned provider refuses.
+        let (second_snapshot, second_hash) =
+            unified_provider(&mut server, "stdlib", "{ return value + 2i32; }");
+        assert_ne!(second_hash, stdlib_hash);
+        bundle_fixture(&bundle,
+            &server.package_path(&server.state.snapshots[&second_snapshot]).unwrap(),
+            "stdlib", &second_snapshot);
+        write_index(&second_snapshot);
+        let error = emit_rust(&bundle).unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+
+        // The exact pinned providers complete the bundle: Stage 0 resolves
+        // the IMPORTS slots through the production resolver and emits the
+        // hosted executable, which exits with the body's status.
+        bundle_fixture(&bundle,
+            &server.package_path(&server.state.snapshots[&stdlib_snapshot]).unwrap(),
+            "stdlib", &stdlib_snapshot);
+        write_index(&stdlib_snapshot);
+        let source = emit_rust(&bundle).unwrap();
+        assert_eq!(source, emit_rust(&bundle).unwrap());
+        compile_and_run(temp.path(), &source, 7);
     }
 }

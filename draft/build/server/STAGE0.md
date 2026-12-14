@@ -20,6 +20,13 @@ selected bindings, then writes a Rust translation unit to stdout. It
 reports input errors on stderr, exits nonzero, and emits no source for
 rejected input. Invoke `rustc` separately on successful output.
 
+Stage 0 accepts both registered profiles of edition 2.5.8.1.1. A manifest
+whose `profile` member equals its `language_version` selects the unified
+profile: the manifest carries no `dependencies` member, the dependency
+slots live in the canonical IMPORTS table, and every body is the canonical
+semantic AST instead of source text. A historical profile name selects the
+historical reader; the historical admission below is unchanged.
+
 This profile accepts dependency-free edition 2.5.8.1.1 libraries with
 portable bindings and synchronous checked scalar functions over `Bool`
 and fixed-width integer types. It supports the existing scalar control
@@ -32,6 +39,55 @@ by prefixing its selected implementation hash with `llmlang_source_`.
 
 The library profile rejects foreign imports and exports, local constants and
 records, and proof-dependent lowering such as `total_scalar`.
+
+## Admit unified-profile packages
+
+A unified-profile library passes the same portable checked-scalar
+admission as a historical one, projected through the one canonical AST →
+scalar-IR converter the native build lowers with: the emitter never
+lowers a unified body twice, and the compiled body is the verified AST.
+The converter's supported subset is the body surface of the current
+increment — scalar parameters and results, `let`/`return`/`fail`/`if`
+statements, integer conversions, comparisons, checked arithmetic and
+exact direct calls. A total callable form, a proof-dependent narrowing
+conversion, a resolved package call, or any node outside that subset
+fails closed with the Stage 0 profile diagnostic, like the historical
+`total_scalar` refusal. A unified foreign declaration is the canonical
+foreign envelope and stays outside the library profile like every C
+import row.
+
+A unified-profile library must declare no `native_package` IMPORTS slots:
+like the historical manifest dependencies, the package dependencies of an
+executable reach Stage 0 only through the bundle. Native-library rows are
+admitted but authorize nothing without a foreign declaration, which the
+profile rejects.
+
+The unified executable bundle keeps the `stage0-bundle.json` shape and
+the hosted and freestanding profile names; the profile names are Stage 0
+transport identities, not SPG profiles. The executable declares `builtin`
+and `stdlib` through its IMPORTS `native_package` slots instead of the
+historical manifest member, and the bundle lists the provider snapshots
+instead of positionally named dependencies. Every listed snapshot is
+imported and authenticated, and the production resolver selects each
+slot's exact pinned VersionHash during validation, so a missing,
+ambiguous, or mismatched provider fails closed with the resolver's
+diagnostic. The historical bundle admission, including the positional
+`builtin`, `syscalls`, and `stdlib` closure check, is unchanged.
+
+The [unified-profile gate](../../../tools/bootstrap/README.md#qualify-the-unified-profile-publication-and-stage-0-path)
+publishes one unified package through the shipped-package publisher's
+unified branch and runs this admission end to end:
+
+```sh
+python3 -B tools/bootstrap/unified_profile_gate.py \
+  --checkout "$PWD" --output /absolute/path/to/new-output \
+  --server draft/build/server/target/debug/llmlang-server \
+  --stage0 draft/build/server/target/debug/llmlang-stage0
+```
+
+The gate starts its own daemons for private state directories, so its
+receipt records the publication identifiers, the byte-identical
+emissions, the compiled oracle run, and both fail-closed controls.
 
 ## Translate the compiler kernel
 

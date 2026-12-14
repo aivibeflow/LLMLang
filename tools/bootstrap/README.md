@@ -152,6 +152,44 @@ same-run captures, raw process parity, and complete Rust bytes. No
 historical comparison directory is needed. Native parity is recorded as
 unmeasured for this cold command.
 
+## Qualify the unified-profile publication and Stage 0 path
+
+The suite above pins the historical revisions v14 through v24, and those
+pins stay untouched. The [unified-profile gate](unified_profile_gate.py)
+is the separate gate for the unified SPG profile (ADR-073/074/075): it
+qualifies the new-profile toolchain path beside the pinned chain without
+revising it. The gate publishes one `syscalls.unified-probe` candidate
+through the shipped-package publisher's unified branch
+(`syscalls_package.py --unified-probe` and the shared
+[`unified_publishing.py`](../../draft/build/server/unified_publishing.py)
+helper), imports the committed publication into a fresh server with its
+content-addressed identity and no version label, and runs Stage 0 on the
+committed unified package twice. The two emissions must be byte-identical,
+and the compiled emission must pass an oracle over the admitted
+checked-scalar body. Two fail-closed controls complete the receipt:
+unified authoring refuses a total-form body before publication, and
+Stage 0 refuses a unified library whose `native_package` IMPORTS slot is
+only reachable through an executable bundle.
+
+Use the built `llmlang-server` and `llmlang-stage0` executables, Rust
+1.85.1 for the oracle compile, and a new output path outside the
+checkout. The gate starts one daemon per private state directory through
+the bundled client's daemon manager and stops them when it ends. Its
+receipt is `unified-profile-gate.json`.
+
+```sh
+python3 -B tools/bootstrap/unified_profile_gate.py \
+  --checkout "$PWD" --output /absolute/path/to/new-output \
+  --server draft/build/server/target/debug/llmlang-server \
+  --stage0 draft/build/server/target/debug/llmlang-stage0
+```
+
+The publication snapshot ID is content-addressed: repeated runs on
+independent daemons publish the identical probe snapshot, so the receipt
+is reproducible for the same source revision. The real unified
+migrations of the shipped packages and the compiler kernel remain the
+separate plan items that consume this toolchain path.
+
 ## Check the historical seed-built LS1 kernel
 
 Use the [archived hosted LS1 kernel checkout](https://github.com/aivibeflow/LLMLang/tree/d8f9469c1db0ce75eeadaacbd3d6de25c9e7df41)

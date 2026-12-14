@@ -316,6 +316,28 @@ pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
     Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
 }
 
+/// Whether the converted scalar IR still carries a resolved package call.
+/// The converter keeps the exact required-reference object for the
+/// obligation and admission views (plan item 102), while proof lowering and
+/// native emission reject the node fail-closed (`scalar_source::compile`);
+/// a consumer that admits bodies before the native lowering, such as the
+/// Stage 0 profile gate, reports the refusal with its own profile
+/// diagnostic instead of reaching the compiler error.
+pub(super) fn contains_package_call(body: &Value) -> bool {
+    fn scan(value: &Value) -> bool {
+        if value.get("package_call").is_some() {
+            return true;
+        }
+        match value {
+            Value::Array(items) => items.iter().any(scan),
+            Value::Object(fields) => fields.values().any(scan),
+            _ => false,
+        }
+    }
+    scan(body)
+}
+
+
 
 #[cfg(test)]
 mod tests {

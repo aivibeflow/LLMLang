@@ -26,6 +26,13 @@ Modes:
 - ``--check``: verify the installed ``draft/packages/syscalls`` on a fresh
   server (import, snapshot verification, and a pinned consumer workspace).
 - ``--clone-x86-64``: publish the fixed native clone ABI in a new selection.
+- ``--unified-probe``: qualify the unified-profile publication path (plan
+  item 122) on this publisher's MCP flow without touching the historical
+  package: author one ``syscalls.unified-probe`` candidate through the
+  shared unified helper, commit it content-addressed (no version label),
+  and print the identifiers. The probe declares the raw ABI surface the
+  unified profile authors as native-library IMPORTS rows and one scalar
+  stand-in wrapper; the real unified syscalls migration is plan item 124.
 
 Every mode connects through the bundled client's daemon manager:
 ``syscalls_package.py --state-dir PATH --server BIN`` ensures a daemon for
@@ -45,6 +52,7 @@ import re
 import shutil
 
 from mcp_client import connect_state_dir
+from unified_publishing import publish_unified_declarations
 
 
 DRAFT = Path(__file__).resolve().parents[2]
@@ -55,6 +63,13 @@ CLONE_X86_64_VERSION = "40"
 LEGACY_WRAPPERS = DRAFT / "packages" / "linux.syscalls"
 LEGACY_CONSTANTS = DRAFT / "packages" / "linux.syscalls.constants"
 TARGET = {"arch": "x86_64", "os": "linux"}
+
+UNIFIED_PROBE_NAME = "syscalls.unified-probe"
+# The unified profile authors the raw ABI surface as native-library IMPORTS
+# rows (ADR-073); the probe carries one scalar stand-in wrapper because the
+# 358 syscall wrappers call the raw builtin primitive and are outside the
+# unified checked-scalar increment (plan item 124 owns that migration).
+UNIFIED_PROBE_SLOT = ("libc", "shared_library_only")
 
 CLONE_SIGNATURE = (
     "(clone_flags: U64, newsp: U64, parent_tidptr: MutPtr<I32>, "
@@ -521,6 +536,45 @@ def smoke(client, packages_root):
                                           "ok": report.get("ok")}}, indent=2))
 
 
+def unified_probe(client):
+    """Qualify the unified publication path on this publisher's MCP flow.
+
+    Authors one ``syscalls.unified-probe`` candidate through the shared
+    unified helper: the native-library IMPORTS slot and one scalar stand-in
+    wrapper, then verifies and commits it content-addressed — no version
+    label, with the response carrying ``snapshot_id`` and ``version_hash``
+    (plan item 068). The historical publication modes stay unchanged.
+    """
+    def call(name, arguments):
+        reply = client.call_tool(name, arguments)
+        result = json.loads(reply["content"][0]["text"])
+        if reply.get("isError"):
+            raise ToolError(name, result)
+        return result
+
+    committed = publish_unified_declarations(
+        call, UNIFIED_PROBE_NAME,
+        [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "identity",
+             "signature": "(value: I32) -> I32",
+             "canonical_body": "{ return value; }",
+             "provided_contract": {"local": "plain"}},
+            {"op": "put_interface", "id": "identity_api",
+             "name": f"{UNIFIED_PROBE_NAME}.identity",
+             "public_contract": {"local": "plain"}},
+            {"op": "bind", "interface": {"local": "identity_api"},
+             "implementation": {"local": "identity"}, "expected_implementation": None},
+        ],
+        imports=[UNIFIED_PROBE_SLOT],
+    )
+    summary = {"snapshot_id": committed["snapshot_id"],
+               "version_hash": committed["version_hash"],
+               "package_path": committed.get("package_path")}
+    print(json.dumps({"unified_probe": summary}, indent=2))
+    return committed
+
+
 def dump_mapping(client, destination: Path):
     """Author the workspace and write the registry re-key mapping.
 
@@ -581,6 +635,8 @@ def main():
                        help="author only, then write the registry re-key mapping to FILE")
     modes.add_argument("--clone-x86-64", action="store_true",
                        help="publish the corrected raw clone order beside the historical selection")
+    modes.add_argument("--unified-probe", action="store_true",
+                       help="qualify the unified-profile publication path with the probe candidate")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
     with connect_state_dir(args.state_dir, args.server, timeout=args.timeout) as client:
@@ -594,6 +650,8 @@ def main():
             previous = call(client, "import_package", {"path": str(packages / NAME)})
             print(json.dumps(publish_clone_x86_64(lambda method, arguments: call(client, method, arguments), previous),
                              indent=2))
+        elif args.unified_probe:
+            unified_probe(client)
         else:
             publish(client)
 
