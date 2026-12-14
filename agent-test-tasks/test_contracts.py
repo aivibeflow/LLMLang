@@ -27,7 +27,7 @@ def metrics(row, run=None):
 
 class CatalogueTest(unittest.TestCase):
     def test_map_and_variant_coverage(self):
-        names = {f"T{i:02}" for i in range(1, 56)}
+        names = {f"T{i:02}" for i in range(1, 70)}
         self.assertEqual(API["TASKS"], names | {"001"})
         catalogue = (EXAMPLES / "README.md").read_text(encoding="utf-8")
         cases = (HERE / "VARIANTS.md").read_text(encoding="utf-8")
@@ -53,7 +53,7 @@ class CatalogueTest(unittest.TestCase):
         event = json.loads((EXAMPLES / "synthetic.jsonl").read_text(encoding="utf-8").splitlines()[0])
         for task_id in API["TASKS"]:
             API["validate_start"]({**event, "task_id": task_id})
-        for bad in ("T00", "T015", "T56", "t01", "30", "T1"):
+        for bad in ("T00", "T015", "T70", "t01", "30", "T1"):
             with self.subTest(task=bad), self.assertRaises(ValueError):
                 API["validate_start"]({**event, "task_id": bad})
 

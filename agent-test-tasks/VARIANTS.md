@@ -1,6 +1,6 @@
 # Preparing sealed task variants
 
-This is a public design for the [contract study](CONTRACT-STUDY.md#calibrating-difficulty). Use it to commission 10–20 private variants of each [assignment](examples/README.md#workload-map). The matrix specifies 550 combinations to explore. It contains no scored case, solution or secret test. The [organizer key](secret.md) contains separate regression checks for the base tasks. A table makes the two dimensions for each task directly comparable.
+This is a public design for the [contract study](CONTRACT-STUDY.md#calibrating-difficulty). Use it to commission 10–20 private variants of each [assignment](examples/README.md#workload-map). The matrix specifies 690 combinations to explore. It contains no scored case, solution or secret test. The [organizer key](secret.md) contains separate regression checks for the base tasks. A table makes the two dimensions for each task directly comparable.
 
 ## Building the roster
 
@@ -75,5 +75,21 @@ Each semantically distinct alternative needs its own concrete numbers and review
 | T53 | Group caps, reservation range, usage granularity, move destination rule, close settlement | Jobs starting in one group or in distinct groups |
 | T54 | Payment size bound, receiver cap, cancellation cutoff, minimum sender reserve, durable reply fields | Duplicate instruction after bank settlement or service restart before recording the reply |
 | T55 | Worker count, execution epoch range, wait registration phases, wake precedence, cleanup checkpoints | Wake during registration or stale wake after redispatch |
+| T56 | Divisor, store cutoff, loyalty cap, zero label, positive tie policy | Direct-only boundary or boundary reachable by checkout |
+| T57 | Equivalent cap expression, strict threshold, helper domain, tie label set, cross-call guarantee | Equivalent candidate contract or one with a distinguishing witness |
+| T58 | Account limit, journal size, replay payload, error priority, failure frame | Write failure on the last free slot or with several slots free |
+| T59 | Endpoint precondition, conflict classification, overlapping failures, account frame, journal prefix | Body conforms to policy or a weak clause hides a body defect |
+| T60 | Register width, instruction limit, observable tags, output length bound, mandatory no-op removal | Opposite deltas before a trace event or after one |
+| T61 | Initial range, error prefix, termination guarantee, legal encoding set, event multiplicity | Fault in the source pass or only in the review clauses |
+| T62 | History capacity, role set, premise scope, evidence route, eligible row priority | Provider replacement with fixed caller or caller change with fixed provider |
+| T63 | Replay scope, path fingerprint, fresh verdict distinctions, decision order, admission predicate | Same final bit with wrong provenance or different admission decisions |
+| T64 | Verification subject, stale base priority, unknown verdict, edit lifetime, repeat publication rule | Provider replacement before verification or between verification and commit |
+| T65 | Missing receipt domain, revision equality, snapshot identity, rejection frame, success frame | Candidate changes the allowed outcomes or only their side effects |
+| T66 | Request identity, receipt lifetime, interruption cut, repeated payload rule, publication order | Competing publishers or overlapping retries of the same request |
+| T67 | Replay revision, key conflict priority, restart visibility, history order, read consistency | A reply is lost before restart or all replies are observed |
+| T68 | Operand width, leading zeros, record delimiter, overflow policy, output channel | Direct helper calls or records split across reads |
+| T69 | Digit cap, rounding convention, invalid input priority, failure output, termination | Equivalent restatement or distinguishing clause change |
+
+For T56–T69 make any change to the fixture and requirements **before** freezing them. Keep the two roles on the same project in one statistical cluster and data split. Include clean as well as faulty contracts. Never reveal the paired assessment or a participant's answer to the other role.
 
 These dimensions are study design options. They do not change the public task rules. Changes such as signed returns or tighter bounds can require different proof support. Recheck that support before scheduling, and analyze changes of capability separately from ordinary difficulty.

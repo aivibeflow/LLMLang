@@ -36,6 +36,9 @@ A capability is ready only when a reviewed reference runs through the assigned p
 | Temporal · T31–T40 | Typed SPG projection, controllable transitions and TLC | Compare enabled steps, check safety and progress separately, replay a counterexample and reject a model that drops an allowed action. |
 | Lean · T41–T50 | Decoded SPG, kernel replay and dependency checks | Reject weaker theorems, stale subjects and unsupported assumptions. Validate IR or the exact executable where requested. |
 | Joint · T51–T55 | Both paths plus a concrete-to-abstract relation | Challenge a broken correspondence while the local proof and abstract model each pass. |
+| Contract authoring and audit · T56–T69 | Existing read-only project, approved rule inventory, independent judge, supplied clauses for audit only | Reject source edits, distinguish missing clauses from implementation errors and accept accurate clean audits. |
+
+Use the [contract-only procedure](CONTRACT-ONLY.md) for these two roles. The common output is a judged document. Replace implementation and candidate-execution requirements with the frozen project, role checks and independent rule comparisons. Keep authoring and auditing separate from each other and from implementation tasks.
 
 Use the [formal pilots and evidence checklist](FORMAL.md) to qualify these three tracks individually. Supply the [formal assessment](TRACE.md#formal-assessments) for every recorded T31–T55 trial, including incomplete trials.
 

@@ -7,8 +7,9 @@ We want to learn which changes to LLMLang, its authoring tools and its instructi
 | Document | What to use it for |
 |---|---|
 | [001 · Safe average and checked division](001-safe-average.md) | Calibrate setup, timing, verification, native build and execution. Keep this unbounded exploratory exercise separate from scored runs. |
-| [T01–T55 · Individual assignments](examples/README.md#workload-map) | Assign progressively harder tasks, from a line total to distributed reservations, 36 package consumers and five successive releases. |
+| [T01–T69 · Individual assignments](examples/README.md#workload-map) | Assign progressively harder tasks, from a line total to distributed reservations, 36 package consumers and five successive releases. |
 | [Formal study T31–T55](FORMAL.md) | Pilot the scheduler in TLA+, range copy in Lean and an optimistic ledger with both. Replay the [T51 control](FORMAL.md#t51-calibration). |
+| [Contract-only study T56–T69](CONTRACT-ONLY.md) | Assign an existing project. Collect one contract or one audit, with no implementation changes. |
 | [Contract study A–F](CONTRACT-STUDY.md) | Compare implementations and contract quality, freeze first attempts and measure detection, escape and repair. |
 | [Variant design](VARIANTS.md) | Plan private cases and separate exploratory work from confirmation. |
 | [T04 bounded experiment](T04-MUTATIONS.md) | Reproduce an error that escapes all 80,040 public-function inputs. |
@@ -27,6 +28,8 @@ python3 -B agent-test-tasks/trace.py --formal agent-test-tasks/examples/syntheti
 The second command checks the log format, cost arithmetic and contract metrics on invented labels. The third checks the separate evidence requirements on a synthetic T51 rejection. Neither invokes an agent. The trace emitter, language-specific starter packages, held-out tests and independent evaluator must be provisioned by the experiment runner before a scored study. Keep hidden inputs outside the editable checkout.
 
 ## Preparing a participant workspace
+
+For T56–T69 use the [two-file project procedure](CONTRACT-ONLY.md) instead of assembling an implementation task. For example, `python3 -B agent-test-tasks/assignment.py T64 --prepare trial` creates a fresh directory with the instructions and a frozen workspace service. After submission, run `python3 -B agent-test-tasks/assignment.py T64 --check trial` from the independent organizer checkout. This checks scope only.
 
 The [organizer key](secret.md) holds ten private checks per assignment plus separate calibration probes. The filename marks its audience. Repository readers can see every answer. Use the organizer checkout only to prepare the trial and evaluate its output.
 

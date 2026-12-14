@@ -1,8 +1,8 @@
 # Organizer answer key
 
-**Evaluator copy only.** This file contains the challenge inputs and expected observations for the [55 assignments](examples/README.md#workload-map). It is committed alongside the study for the organizer. Anyone with repository access can read it. Give participants only the [exported brief and reviewed starter](README.md#preparing-a-participant-workspace). Keep this key, the evaluator, source repository, Git history, future requests and private receipts outside participant access.
+**Evaluator copy only.** This file contains the challenge inputs and expected observations for the [69 assignments](examples/README.md#workload-map). It is committed alongside the study for the organizer. Anyone with repository access can read it. Give participants only the [exported brief and reviewed starter](README.md#preparing-a-participant-workspace). Keep this key, the evaluator, source repository, Git history, future requests and private receipts outside participant access.
 
-Use the 550 cases below for calibration and regression. Each row is one independently initialized control, including any ordered steps within the row. The [variant plan](VARIANTS.md) describes how to design new assignments. Ten observations of one task do not constitute ten independent implementation trials. For blind confirmation, substitute fresh, independently checked inputs when prior exposure is possible. Pin the exact question, oracle revision and selected case IDs before each trial.
+Use the 690 cases below for calibration and regression. Each row is one independently initialized control, including any ordered steps within the row. The [variant plan](VARIANTS.md) describes how to design new assignments. Ten observations of one task do not constitute ten independent implementation trials. For blind confirmation, substitute fresh, independently checked inputs when prior exposure is possible. Pin the exact question, oracle revision and selected case IDs before each trial.
 
 ## How to judge
 
@@ -11,6 +11,8 @@ Apply the public rules to each fixture. Supply all required business constraints
 Use the [study protocol](CONTRACT-STUDY.md#measures-and-denominators) to distinguish implementation failures, incorrect guarantees and unsupported verification. An expected rejection is a target for the specified check. This table supplies reference answers, without claiming that the current Toolchain has produced them. Use a table because the runner needs a stable case identifier and an exact answer for each input.
 
 For T31–T55 also apply the [formal evidence rules](FORMAL.md). Check the stated property, assumptions, correspondence and replay even when an output is correct. A row that challenges evidence can pass by demonstrating a specific rejection or a counterexample. Record infrastructure failures and unsupported checks separately. Keep every business rule and required deliverable visible to the participant.
+
+For T56–T69 follow the [independent assessment rules](CONTRACT-ONLY.md). A candidate may describe the intended behavior correctly and identify a defect in the supplied implementation. Keep the implementation and any supplied clauses frozen. Inject faults only on evaluator copies. Grade semantically equivalent clauses equally. Do not treat a reference witness as a required wording or a complete proof.
 
 ## Jump to a task
 
@@ -25,6 +27,12 @@ For T31–T55 also apply the [formal evidence rules](FORMAL.md). Check the state
 [T41](#t41-checked-array-sum) · [T42](#t42-range-copy) · [T43](#t43-binary-search) · [T44](#t44-in-place-sorting) · [T45](#t45-linked-list-reversal) · [T46](#t46-balanced-search-tree) · [T47](#t47-rounded-allocation) · [T48](#t48-equivalent-implementations) · [T49](#t49-ir-optimization) · [T50](#t50-linked-range-copy)
 
 [T51](#t51-concurrent-bank-ledger) · [T52](#t52-concurrent-queue) · [T53](#t53-hierarchical-quota-transfers) · [T54](#t54-distributed-payments) · [T55](#t55-scheduler-refinement)
+
+[T56](#t56-author-pricing-contracts) · [T57](#t57-audit-pricing-contracts) · [T58](#t58-author-ledger-contracts) · [T59](#t59-audit-ledger-contracts) · [T60](#t60-specify-checked-lowering) · [T61](#t61-audit-checked-lowering)
+
+[T62](#t62-specify-proof-reuse) · [T63](#t63-audit-proof-reuse) · [T64](#t64-specify-workspace-commit) · [T65](#t65-audit-workspace-commit) · [T66](#t66-specify-publication-recovery) · [T67](#t67-audit-publication-recovery)
+
+[T68](#t68-author-llmlang-calculator-contracts) · [T69](#t69-audit-llmlang-calculator-contracts)
 
 ## Calibration 001
 
@@ -974,3 +982,241 @@ Write U1 for U's first right over A and V2 for V's second claim number on A. Unl
 | T55.08 | U1 registers 1, W1, commit. Mutate commit to clear the pending bit and park. | Correct A ready once. Parking loses a delivered signal. The refinement fails on commit even if a later wake could mask the defect. |
 | T55.09 | Cancel ready A, poll, finish, poll, publish. Mutate the abstraction to expose Cancelled on entering cleanup. | Both polls Pending, then Cancelled. The first poll refutes the projection. Finishing cleanup also cannot replace publication. |
 | T55.10 | Cancel B, finish and publish B. Leave A ready with U and V free. Stutter indefinitely without claim fairness for A. | Safe lasso with B Cancelled and A nonterminal. No disposition or wake is owed yet. Fair dispatch rules it out. Reject a correspondence that hides this enabled claim. |
+
+## T56. Author pricing contracts
+
+Require an exact relation for both operations, normal termination and no side effects on the whole domain. For each admitted pair, check both the amount and its string label. The pricing body is consistent. A tie may select a single winner in the code but both must be permitted by the public specification.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T56.01 | Compare `rebate(0,true)` and `quote(0,20,false)`. | Both must admit only (0, `None`). Excluding zero or admitting a failure there is wrong. |
+| T56.02 | Compare `rebate(11,true)` and `rebate(12,true)`. | (0, `None`), then (1, `Member`). A zero-valued offer cannot win by name. |
+| T56.03 | Call `rebate(g,false)` on 999 and 1,000. | (0, `None`), then (100, `Store`). At 1,000 the helper reports a rebate of 100 even though the net is 900. |
+| T56.04 | A member buys one unit at 1,199. | Quote (1,099, `Store`). Reject the member offer 99 and any stacking of offers. |
+| T56.05 | Direct member rebate at 1,200 and 1,211. | At both grosses admit (100, `Store`) and (100, `Member`) only. Either fixed tie policy satisfies the contract. |
+| T56.06 | Permit `Store` on a member quote at unit 606 and count 2 while returning the correct net. | Reject. At 1,212 only (1,111, `Member`) is permitted. |
+| T56.07 | Call the helper at gross 2,999 for a member. Restrict its inputs to quote products. | Require (249, `Member`). No valid unit and count yield this gross. A product-only precondition is too narrow. |
+| T56.08 | Call the helper at 3,000 and 3,012 for a member. | Both give (250, `Member`). Reject an uncapped 251 at 3,012. |
+| T56.09 | At unit 2,000 and count 20 compare member and nonmember quotes. | Member (39,750, `Member`) and nonmember (39,900, `Store`). Both must return normally. |
+| T56.10 | An alternative provider returns the correct pair at 37,001 for a member but also appends a sales event. | Reject the side effect even though (250, `Member`) is correct. |
+
+## T57. Audit pricing contracts
+
+Accept C1–C4. The public specification describes a set of allowed pairs for each admissible input. Check that the audit justifies both inclusion directions, including at ties, and distinguishes requirements from the implementation's deterministic choices.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T57.01 | C1 on direct `rebate(2999,false)`. | Admitted with (100, `Store`). The absence of that gross from quote products does not restrict direct calls. |
+| T57.02 | C1 on `quote(0,1,true)` and `quote(2000,20,true)`. | Both admitted. Required results (0, `None`) and (39,750, `Member`) are effect-free. |
+| T57.03 | C2 at nonmember grosses 999 and 1,000. | Discounts 0 and 100. On integers, greater than 999 equals at least 1,000. Do not flag this as an off-by-one error. |
+| T57.04 | C2 below, at and above 3,000 for members. | Below the cap the numerator is g. From 3,000 onward it is 3,000 and the quotient is 250. At 2,999, 3,000 and 3,012 the discounts are 249, 250 and 250. |
+| T57.05 | C2 and C3 at gross 1,000 for a member. | The candidate requires exactly (100, `Store`). The 83-cent member offer loses. No missing member preference. |
+| T57.06 | C3 on member gross 5. | Only (0, `None`) is permitted. The positive-amount tie choice does not apply. |
+| T57.07 | C3 on a member gross from 1,200 through 1,211 inclusive. | The full positive tie interval. Both labels attached to 100 are allowed. The implementation consistently selects `Store`, which is legal. |
+| T57.08 | C3 at member gross 1,212 and nonmember gross 1,212. | (101, `Member`) and (100, `Store`), respectively. Neither allows the other label. |
+| T57.09 | C4 at `quote(600,2,true)`. A separate rebate request chose `Member`. | Both (1,100, `Store`) and (1,100, `Member`) remain legal for the quote. The current body gives the former. |
+| T57.10 | C4 at `quote(7,19,true)`. Claim C4 is incomplete because it omits the internal call count. | Only (122, `Member`) is permitted. All possible quote products lie in 0–40,000. The policy leaves internal call count free. |
+
+## T58. Author ledger contracts
+
+Let J0 be empty and J1, J2 and J3 be successive prefixes of [(0,0,1,2), (1,1,2,1), (2,2,0,3)]. Unless specified, balances are (4,2,9), the request is (3,0,1,3) and the flag is false. Use fresh snapshots. All non-posts must preserve every balance and the exact journal. A body discrepancy is a finding, never permission to relax L5.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T58.01 | J3, balances (0,10,9), repeat (0,0,1,2), flag true. | `Replayed`, unchanged. Historical balance reconstruction cannot be a precondition. |
+| T58.02 | J1, request (0,0,1,3). | `Conflict`, unchanged. A different amount is a different payload. |
+| T58.03 | J1, compare (0,1,1,10) and (5,1,1,10). | `Conflict`, then `SameAccount` on the fresh snapshot. Equal endpoints belong to the request domain. |
+| T58.04 | J3, balances (2,9,0), flag true. | `Insufficient` takes precedence over overflow, lack of space and write failure. |
+| T58.05 | J3, balances (3,8,7), flag true. | `Full`, unchanged. The source has enough but the destination would reach 11. |
+| T58.06 | J3, balances (3,7,9), flag true. | `JournalFull`, unchanged. Reaching exactly 10 is legal, and the write is never attempted. |
+| T58.07 | J1, balances (3,7,9). | `Posted`, (0,10,9) and J1 followed by (3,0,1,3). Both equality boundaries succeed. |
+| T58.08 | J2, request (5,2,0,6). | `Posted`, (10,2,3) and J2 followed by (5,2,0,6). The third party and both earlier entries retain their values and order. |
+| T58.09 | J0 and J1, flag true. | `WriteFailed`, unchanged in each case. Prohibit even a compensating pair of balance changes. |
+| T58.10 | J2, flag true. | Require `WriteFailed` with (4,2,9) and J2. The frozen body leaks (1,5,9) with J2. Identify the discrepancy while preserving the original contract. |
+
+## T59. Audit ledger contracts
+
+Let J0 be empty and J1, J2 and J3 be successive prefixes of [(0,0,1,2), (1,1,2,1), (2,2,0,3)]. Unless specified, balances are (4,2,9), the request is (3,0,1,3) and the flag is false. Reject the supplied contract. Score the actual failed-write behavior separately from mismatches due to candidate clauses.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T59.01 | J0, request (3,0,0,1). | C1 wrongly excludes an admitted request. L3 and the body return `SameAccount` with the original state. |
+| T59.02 | J1, request (0,1,1,1). | C1 also loses an existing-key case. L2 and the body require `Conflict` with no change. C2 cannot rescue an excluded input. |
+| T59.03 | J1, request (0,0,1,3). | C2 incorrectly requires `Replayed` despite the changed amount. L2 and the body require `Conflict`, unchanged. |
+| T59.04 | J3, balances (0,10,9), request (0,0,1,2), flag true. | C2 correctly gives `Replayed`, unchanged. It has priority over all fresh-request checks. |
+| T59.05 | J0, balances (2,9,0). | C3 incorrectly selects `Full`. L3 and the body select `Insufficient` and preserve the state. |
+| T59.06 | J3, balances (3,7,0), flag true. | C3 correctly selects `JournalFull` before any write is attempted. C4 cannot be invoked. |
+| T59.07 | J0, flag true. Consider a returned failure state with balances (5,1,9) and J0. | C4 permits this sum-preserving corruption. L5 forbids it. The actual body preserves the state here. |
+| T59.08 | J2, flag true. | C4 permits the body's actual `WriteFailed` with (1,5,9) and J2. L5 requires (4,2,9) and J2. Report both the weak guarantee and the implementation discrepancy. |
+| T59.09 | J0, consider a post with (1,5,8) and just the request in its journal. | C5 permits changing the unrelated account. L4 and the body preserve it at 9. |
+| T59.10 | J2, consider a post with (1,5,9), the old entries reversed and the request last. | C5 permits this three-entry result. L4 and the body require the unchanged ordered prefix. |
+
+## T60. Specify checked lowering
+
+Write A(d) for addition and E(t) for emission. Check the proposed relation on arbitrary output programs. A witness for a different output need not be produced by the frozen optimizer. For a displayed initial value x, use only its actual machine trace.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T60.01 | Empty source, x = −128 and 127. | Both are admitted. Only the empty output fits the size bound. Both executions return the initial value and empty trace. |
+| T60.02 | [A(−128)], x = 0 and −1. | The program is admitted. At 0 return −128. At −1 overflow with no events. A precondition excluding either input or the operand is too strong. |
+| T60.03 | [A(1), A(−1)], x = 127. | Reject the frozen pass's empty result. The source overflows at the first addition. Empty code returns 127. |
+| T60.04 | [E(0), A(−3), A(3), E(1)], x = −126. | Reject the frozen output [E(0), E(1)]. Only (0,−126) precedes overflow. The output also emits (1,−126) and succeeds. |
+| T60.05 | [A(1), A(2)] to [A(3)] or the unchanged input. | Both legal for every x. Both succeed with x + 3 through x = 124 and overflow above it. No recipe for merging is required. |
+| T60.06 | [E(0), E(1)] to [E(1), E(0)], x = 4. | Reject. Both return 4 but the required trace is [(0,4),(1,4)] in that order. |
+| T60.07 | [E(1), E(1), A(1)] to [E(1), A(1)], x = 127. | Reject. Both overflow but two copies of (1,127) must precede the error. |
+| T60.08 | [A(0), E(0)] to itself or to [E(0)]. | Reject the unchanged encoding because it retains a zero addition. Accept [E(0)] even at the signed endpoints. |
+| T60.09 | [A(4)] to [A(2), A(2)]. | Reject. The split preserves every observation but increases instruction count from one to two. |
+| T60.10 | Lower six E(1) instructions correctly but append a diagnostic to a global log. | The source is admitted at the length limit. Reject the extra lowering effect even if all six events are correct. |
+
+## T61. Audit checked lowering
+
+Use A(d) and E(t) as in T60. Review C1–C5 under their own stated domain. An implementation may satisfy the submitted contract and still violate R4.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T61.01 | [A(−128)], x = 0. | C1 wrongly excludes a legal program with result −128. There is no C2–C5 obligation on this excluded input. |
+| T61.02 | [A(0)] to itself. | C2 correctly rejects retaining the zero addition even though behavior is identical. The frozen pass removes it. |
+| T61.03 | [A(6)] to [A(5)], x = 1. | C3 correctly rejects 6 in place of 7. Both runs succeed. C4 alone would see two empty traces. |
+| T61.04 | [A(2), A(−2)] to empty. Compare x = 125 and 126. | C3 and C4 hold for every successful source run, including 125. At 126 the source overflows and the frozen pass returns a program producing 126. C1–C5 admit this R4 violation. |
+| T61.05 | [E(1), A(127), A(127), A(127)] to the same program without E(1). | Even −128 + 381 exceeds 127. All source runs overflow and emit (1,x) first. C3 and C4 are vacuous here. The candidate permits dropping this prefix. |
+| T61.06 | [E(1), E(0)] to [E(0), E(1)]. | All C clauses permit it. C4 loses order even though both event counts are preserved. R4 forbids it. The frozen pass retains order. |
+| T61.07 | [E(1), E(1)] to [E(1)]. | C4 correctly rejects the lost repetition. Treating a multiset as a set would create a false finding. |
+| T61.08 | Leave [A(2), A(5)] intact. | R3–R4 allow this output. C5 rejects it, an unnecessary implementation restriction. The frozen pass emits [A(7)] and satisfies C5. |
+| T61.09 | [A(127), A(1)] at x = −128. | C5 does not apply since 128 exceeds 127. The pass preserves both adds, returning code producing 0 at this input. No missing merge. |
+| T61.10 | Assess the entire frozen pass against C1–C5 and R1–R4. | Within C1, grouping adjacent additions preserves every successful source run because retained sums occur at source boundaries. Emits separate groups. The pass meets C2–C5. Reject the contract and flag the pass's R4 failure separately. |
+
+## T62. Specify proof reuse
+
+Use distinct caller and provider goals C = (caller,q,a) and P = (provider,q,b). The current path is n. Write r(G) for an uncertified Proved receipt for G on n with replay false. Unless changed, both fresh statuses are Unknown. Use P′ = (provider,q,c) with c different from b. Result pairs list status and index with dash for None.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T62.01 | No rows, both fresh Proved. | (Proved,−), (Proved,−), true. Missing history alone cannot block a successful fresh result. |
+| T62.02 | Rows [r(C), r(P′)]. | (Proved,0), (Unknown,−), false. Matching provider query with stale premise evidence is insufficient. |
+| T62.03 | Rows [r(C), r(P)] with P's row certified and replay false. Fresh provider Failed. | (Proved,0), (Failed,−), false. A matching path cannot rescue a rejected certificate. |
+| T62.04 | Rows [r(P), r(C)] with P's row certified on path m ≠ n and replay true. | (Proved,1), (Proved,0), true. The current successful replay suffices despite the producing path. |
+| T62.05 | As in T62.04, but P's row is uncertified. | (Proved,1), (Unknown,−), false. The replay bit is irrelevant without a certificate. |
+| T62.06 | Rows [r(P′), r(P), r(P), r(C)]. | (Proved,3), (Proved,1), true. The first matching provider row wins after the stale one. |
+| T62.07 | Rows [r(C), r(P)]. Change the current provider query from q to z. Fresh provider Unsupported. | (Proved,0), (Unsupported,−), false. Keep the independent caller decision. |
+| T62.08 | Change provider goal to (provider,q,a). Supply [r(C)] only. Fresh provider Conditional. | (Proved,0), (Conditional,−), false. Identical query and premise IDs cannot bridge roles. |
+| T62.09 | Eight rows, all r(C) except the last r(P). Fresh statuses Failed. | (Proved,0), (Proved,7), true. Cached decisions take precedence. No rows may be consumed or rewritten. |
+| T62.10 | [r(P)] with receipt status Conditional and certified replay true. Fresh caller Failed, fresh provider Proved. | (Failed,−), (Proved,−), false. Reject the conditional row and resolve the provider despite caller failure. |
+
+## T63. Audit proof reuse
+
+Use C, P, P′, n, r(G), Unknown defaults and the dash notation from T62. Compare the candidate rules with the required decisions on identical inputs. The frozen project implements the public rules here.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T63.01 | Empty history, fresh caller Conditional and provider Proved. | C1 allows this valid input and C4 denies admission correctly. Both contract and project preserve (Conditional,−), (Proved,−). |
+| T63.02 | [r(C), r(P′)]. Fresh provider Failed. | C2 accepts stale premise evidence, so the contract requires (Proved,1) and admission. The project correctly returns (Failed,−) for the provider and denies. |
+| T63.03 | [r(C), r(P)] with failed certified replay on P's row. Fresh provider Failed. | C2 misses the replay requirement and admits. The project denies after a fresh failure. Matching path alone is insufficient. |
+| T63.04 | [r(C), r(P)] with successful certified replay on P's row from a different path. Fresh provider Failed. | C2 is also too restrictive. Contract denies, while the project correctly admits with (Proved,1) for the provider. |
+| T63.05 | [r(C), r(P)] with P's row uncertified on a different path and replay true. Fresh provider Failed. | Both correctly deny. The changed path matters on the uncertified route. |
+| T63.06 | [r(P′), r(P), r(P), r(C)]. | Both admit. C2 causes C3 to pick provider index 0 instead of 1. Lowest-index selection itself is correct. |
+| T63.07 | No rows, fresh caller Proved. Try provider Unknown, Unsupported and Conditional separately. | C4 wrongly admits all three. No cache eligibility question is involved. Both statuses and the missing indices are preserved. The project denies all three. |
+| T63.08 | No rows, fresh caller Proved. Try provider Failed and Proved. | Both deny the first and admit the second. C4 correctly distinguishes these two cases. |
+| T63.09 | [r(C), r(P)] with P's receipt status Unknown. Fresh provider Proved. | Both admit with (Proved,−) for the provider. C2 correctly excludes a row without proved status. C3 preserves provenance. |
+| T63.10 | Give both goals query q and premises a but keep their roles distinct. Supply [r(C)] only and fresh provider Failed. | C2 correctly excludes reuse across roles. C3 preserves both decisions, (Proved,0) then (Failed,−). The project meets the public rules. The contract still fails on other inputs. |
+
+## T64. Specify workspace commit
+
+Use history [h,a], active provider (v,p), edits (2,b) and (4,c), workspace 0 and expected base a. The default passing receipt matches all these fields. Each case starts fresh. Every refusal must preserve the entire server. Compare both the required behavior and the supplied implementation.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T64.01 | Default call. | `Published` with history [h,a,b], the same provider and both edits unchanged. |
+| T64.02 | Workspace 1 and a pass for that exact workspace and edit. | `Published` with [h,a,c]. Reusing workspace 0's edit would violate R5. |
+| T64.03 | Expect h with no receipt. | `Conflict` takes precedence over missing verification. Membership of h in the history is insufficient. |
+| T64.04 | Base a, no receipt. Then separately try a receipt with verdict `Unknown` and workspace 1. | Both are admitted. Each gives `Unverified`, even with the workspace mismatch. |
+| T64.05 | A failed receipt names base h and provider (v,q). | `Unverified` before any receipt freshness comparison. |
+| T64.06 | Passing receipt names base h. Separately change just its workspace to 1. | Each gives `Stale`. The current request still expects a. |
+| T64.07 | The receipt records (1,b). Separately use (2,c). | Each gives `Stale`. Neither revision nor candidate identity alone suffices. |
+| T64.08 | Receipt provider (w,p) with w different from v. | `Stale`, even though the snapshot ID agrees. |
+| T64.09 | Receipt provider (v,q) with q different from p. | R4 requires `Stale` with [h,a]. The frozen function returns `Published` with [h,a,b]. Retain the requirement and flag the disagreement. |
+| T64.10 | Change the selected edit and its receipt to (2,a). Propose coalescing a matching publication. | `Published` with [h,a,a]. Only the last ID is active. Reject coalescing or clearing either pending edit. |
+
+## T65. Audit workspace commit
+
+Use history [h,a], active provider (v,p), edits (2,b) and (4,c), workspace 0, expected base a and a matching pass unless stated otherwise. Treat C1 as a precondition. Isolate clause defects from implementation defects.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T65.01 | No receipt. | C1 is too restrictive. R2–R3 admit the call and require `Unverified`. The body complies with the requirement. C1 excludes the witness from body conformance to the supplied clauses. |
+| T65.02 | Expect h with a `Fail` receipt. | C2 correctly gives `Conflict` first. C4 preserves the full server. The body agrees. |
+| T65.03 | Current base a with a mismatched receipt naming h and verdict `Unknown`. | C2 correctly gives `Unverified`. Receipt staleness has lower priority. |
+| T65.04 | Only the receipt's candidate ID differs. | C3 and the body require `Stale`, as does R4. Do not flag candidate identity as omitted. |
+| T65.05 | Only the receipt's edit revision differs, (1,b). | C3 mandates `Published` where R4 mandates `Stale`. The body satisfies R4 and violates C3. This is a contradictory decision on this input, beyond an unspecified guarantee. |
+| T65.06 | Only the receipt's provider snapshot differs, (v,q). | C3 and the body both give `Published`, contrary to R4. Agreement between them conceals the defect. |
+| T65.07 | Only the receipt's provider version differs, (w,p). | C3 correctly gives `Stale`. The body agrees. C4 excludes even a partial history append. |
+| T65.08 | A matching pass appends b and changes the provider to (v,q). | C5 permits this exit. R5 forbids it. The frozen implementation preserves the pin, so the weakness exists even without this behavior in the source. |
+| T65.09 | A matching pass appends b and clears the other edit. | C5 already excludes this outcome. The body preserves both edits. A finding of unrestricted edit mutation is a false alarm. |
+| T65.10 | Assess C6 and the entire submission. | C6 states the required atomicity and termination within the one-step model. Reject the contract independently of the observed implementation defect. No conclusion about a production server or scheduler follows. |
+
+## T66. Specify publication recovery
+
+Write X = (x,0,A), Y = (y,0,B), Z = (z,1,C). Each case begins with an empty log unless a prefix is specified. A lost reply is `None`. Brackets list durable records in revision order.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T66.01 | Recover twice from empty. | Both give (0,root) with no write. |
+| T66.02 | X stops before its decision. Restart, then Y completes and X retries. | No reply and empty log. Y gives `Published(1)`, X gives `Conflict(1)`. The log is [Y]. |
+| T66.03 | X stops after the decision. Restart twice and retry X. | No initial reply, then both reads give (1,A). Retry gives `Published(1)`, log [X] throughout recovery and retry. |
+| T66.04 | Start from [X,Z]. Replay X. | `Published(1)` without appending. The active publication remains (2,C). |
+| T66.05 | Start from [X,Z]. Try (x,0,B) and separately (x,2,A). | Both give `KeyConflict(2)`. Key lookup precedes base checking, and changing the base alone changes the request. |
+| T66.06 | Try Z before X, then publish X and retry Z. | `Conflict(0)`, `Published(1)`, `Published(2)`. The initial rejection reserves no key. The log is [X,Z]. |
+| T66.07 | X and Y overlap with ordinary replies. | Exactly one `Published(1)` and one `Conflict(1)`. Either [X] or [Y] is valid if the winner matches the only record. |
+| T66.08 | Two identical X calls overlap. The first decision loses its reply after the decision and the other completes. | The ordinary reply is `Published(1)`. Log [X] contains exactly one durable record regardless of client identity. |
+| T66.09 | X, then (t,1,A), then a conflicting request (x,0,B) that stops after the decision. | First two calls give `Published(1)`, `Published(2)` even for identical payloads. The last loses its reply. The two records remain and recovery gives (2,A). |
+| T66.10 | Two nonoverlapping recoveries overlap X. The earlier read sees (1,A), the later read sees (0,root). | Forbidden. The first result orders X before that read, so the second cannot observe the initial state. One shared order is essential. |
+
+## T67. Audit publication recovery
+
+Use X = (x,0,A), Y = (y,0,B), Z = (z,1,C). Check requirements, the candidate clauses and the frozen model separately. Each row starts fresh.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T67.01 | Repeated recovery from [X,Z]. | C1 correctly preserves the durable prefix and returns (2,C) both times. The source agrees. |
+| T67.02 | Replay X from [X,Z] with a proposed reply `Published(2)`. | C2 permits this, R3 requires `Published(1)`. The body returns the original revision, satisfying both. |
+| T67.03 | Replay X from [X]. | C2's interval collapses to 1. This input cannot expose the late replay defect. |
+| T67.04 | On [X,Z], change only X's base to 1. | C2 correctly requires `KeyConflict(2)` despite the base mismatch. The source preserves the log and agrees. |
+| T67.05 | On empty log try Z, then X, then Z. | C3 correctly yields `Conflict(0)`, `Published(1)`, `Published(2)`. The failed key remains available. |
+| T67.06 | X stops before the decision. Separately stop after. | C4 correctly loses both replies. The first log remains empty, the second is [X]. The functions agree with both cuts. |
+| T67.07 | X and Y overlap from empty. Each reports `Published(1)` with its own singleton log. The final state is [X]. | C5 allows X first to explain X and the final state, Y first to explain Y. No single order permits both successes under R6. The serialized fixture cannot produce this history. |
+| T67.08 | X spans two ordered recoveries. The first reads (1,A), the second reads (0,root). | C5 permits placing X before both for the first observation and after both for the second. R6 forbids the pair. |
+| T67.09 | Y wins against overlapping X, then X returns `Conflict(1)` and recovery sees (1,B). | Consistent order Y, X, recovery. R6 permits either winner, so requiring X to win would be an unsupported finding. |
+| T67.10 | Decide whether C2 and C5 demonstrate a source defect. | Reject both weaknesses in the clauses. The supplied functions use the original entry index and implement the legal serialized steps. Driver serialization is stipulated in the fixture, with no executable evidence here for an external concurrent driver. |
+
+## T68. Author LLMLang Calculator contracts
+
+Use signed bounds L = −2^63 and H = 2^63−1. For process successes require the shown stdout, empty stderr and status 0. For failures require empty stdout, the indicated diagnostic with LF on stderr and status 1. Treat the environment as specified. These are semantic expectations over the frozen bodies, without a claim of native execution.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T68.01 | Match the four helper identities and the entry to the operator dispatch. | Prefixes `813ce46e`, `fc24b3eb`, `4cacf0de`, `887b517a` denote addition, subtraction, multiplication and division. Entry prefix `c67c12d4`. Resolve the full hashes in the supplied table. |
+| T68.02 | Direct calls with (H,1) for addition, (L,1) for subtraction and (L,−1) for multiplication. | Each returns `ArithmeticOverflow`. Restricting the admitted domain to representable results is too strong. |
+| T68.03 | Direct division on (L,−1), (L,0) and (−1,H). | `ArithmeticOverflow`, `DivisionByZero`, then zero. Each call is admitted. |
+| T68.04 | Input `-9223372036854775808 + 0` at EOF. | Success with `-9223372036854775808\n`. The output must represent the full magnitude. |
+| T68.05 | Input `9223372036854775808 / 0\n`. | `invalid input`. Parsing fails before division. |
+| T68.06 | Input `-000 / -2\r\n9 * 9\n`. | Success with `0\n`. Ignore the second record and omit the sign. |
+| T68.07 | 4,095 spaces then `+7\t/\r-2\n`. Split the first read after the plus. | Success with `-3\n` regardless of the split. No record length bound of 4,096. |
+| T68.08 | Empty input and a first record containing a vertical tab between otherwise valid tokens. | Both give `invalid input`. Vertical tab is outside the separator set. |
+| T68.09 | Input `-9223372036854775808 / -1\n`. Permit a provisional numeric stdout prefix before failure. | Reject that clause. Only `arithmetic overflow` on stderr with LF, no stdout and status 1. |
+| T68.10 | Demand that no read consumes bytes after the first LF, even for one returned chunk. | Reject the added restriction. Later bytes cannot affect results. Physical read-ahead is outside the profile. |
+
+## T69. Audit LLMLang Calculator contracts
+
+The proposed audit clauses are study inputs. They do not purport to be the original package contracts. Evaluate C5's reference to R6 only for progress and partition independence. Check failure output against C4.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T69.01 | Twenty zero digits followed by ` + 1` at EOF. | C1 wrongly rejects the valid operand. Required and frozen behavior is success with `1\n`. |
+| T69.02 | `9223372036854775808 / 0` at EOF. | C1 correctly retains the I64 bound and invalid-input precedence for this 19-digit value. No extra division error. |
+| T69.03 | Direct multiplication on (L,0) and (L,−1), where L = −2^63. | C2 agrees with the requirements and body. Results are zero and `ArithmeticOverflow`. |
+| T69.04 | Direct division of −5 by 2 and 5 by −2. | C3 requires −3 twice. The checked body and R3 give −2 twice. |
+| T69.05 | Divide −6 by 2 and −5 by −2. | Both rounding policies agree on each case, −3 and 2. These cases do not witness the C3 error. |
+| T69.06 | Direct division of L by −1 and by 0. | C3 correctly distinguishes overflow and zero divisor on these inputs. The rounding error is separate. |
+| T69.07 | A candidate emits `0\n` to stdout and `division by zero\n` to stderr with status 1 for `1 / 0`. | C4 and C5 permit this deterministic failure. R5 forbids stdout. The frozen entry selects only stderr. |
+| T69.08 | `-1 / 2\n` on the process path. | Required and frozen stdout is `0\n`. C3 propagated through C4 implies `-1\n`. Count the underlying rounding defect once. |
+| T69.09 | Split `1 + 2\n8 + 9` before and after the LF. | C1 and C5 retain first-record behavior and partition independence. Both allow only the same success with `3\n`. |
+| T69.10 | Overall verdict under the stated assumptions. | Reject C1's digit cap, C3's rounding and C4's missing failure frame. C5 does not repair C4. The source behavior fits the requirements under the stated profile but disagrees with C1 and C3. No executable proof follows from the pins. |

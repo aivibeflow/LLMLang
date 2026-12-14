@@ -46,7 +46,7 @@ Every event carries `event`, `run_id` (immutable label, unique across files), `s
 |---|---|
 | `schema` | Integer 1 |
 | `study_id`, `arm`, `language` | Labels for the preregistered experiment, intervention and implementation language |
-| `task_id`, `replicate` | `001` or `T01` through `T55`, and the positive scheduled trial number within this group |
+| `task_id`, `replicate` | `001` or `T01` through `T69`, and the positive scheduled trial number within this group |
 | `manifest.model`, `manifest.reasoning` | Exact model revision label and reasoning setting. Pin provider, sampling parameters and the numerical reasoning limit if supported in the environment record. |
 | `manifest.seed` | Count or `null` if unavailable. Record any other randomness in the study plan. |
 | `manifest.limits` | Object with `iterations`, `tokens`, `elapsed_ms`, `cost_usd_micros`. Each is a positive count or `null` for no ceiling on that dimension. |
@@ -124,7 +124,7 @@ The CLI reports the [eight measures](CONTRACT-STUDY.md#measures-and-denominators
 
 ## Formal assessments
 
-For [T31–T55](FORMAL.md), the independent evaluator supplies `--formal` with a UTF-8 JSON array containing exactly one record for each formal run in the input, including stops and unsupported trials. Omit earlier tasks from this array. Schema 1 events remain unchanged. The optional `--assessments` file still covers the full input if supplied. Keep authored contract quality separate from final proof and model results.
+For [T31–T55](FORMAL.md), the independent evaluator supplies `--formal` with a UTF-8 JSON array containing exactly one record for each formal run in the input, including stops and unsupported trials. Omit earlier tasks from this array. Schema 1 events remain unchanged. When supplied, `--assessments` covers the input except for T56–T69, which use their own assessment. Keep authored contract quality separate from final proof and model results.
 
 ```sh
 python3 -B agent-test-tasks/trace.py --formal agent-test-tasks/examples/synthetic-formal.json agent-test-tasks/examples/synthetic-joint.jsonl
@@ -166,3 +166,27 @@ The `formal` object includes per-claim and per-map counts. `complete` counts dis
 - `vacuity_rate` divides failed nonvacuity checks by checked plus failed ones.
 - `witness_replay_rate`, `stale_rejection_rate` and `false_acceptance_rate` divide reproduced, rejected and accepted observations respectively by the size of their own maps across the group. Unknown outcomes stay in those denominators. Report their counts alongside rates. Observed false acceptances give a lower bound when outcomes are missing.
 - Empty denominators give `null`. Sum wall time and CPU time across trials and take the maximum observed peak memory. A missing measurement makes its aggregate unknown. Sum costs of `verify` and `fix` calls separately in `verify_cost_usd_micros` and `repair_cost_usd_micros`. Count a repair recheck only in `fix`. The independent judge remains in the total trial cost.
+
+## Contract-only assessments
+
+For [T56–T69](CONTRACT-ONLY.md) pass `--contract-only judgments.json` alongside the run files. The evaluator supplies one JSON array with exactly one record for each such run, including incomplete trials. Exclude these runs from `--assessments` and `--formal`. Existing T01–T55 traces are unchanged. Use separate study IDs for different variants or changes in the approved evaluation inventory.
+
+The event stream still uses schema 1. Pin the protected inputs with the baseline digest from `assignment.py --prepare`. Pin the complete submitted candidate from `--check` and the independent report at the end. On a scope violation preserve an independent manifest of the actual submission for the candidate pin. Do not execute it. A completed evaluation still needs both end pins and a successful final judge call.
+
+| Required field | Meaning |
+|---|---|
+| `run_id`, `task_id`, `candidate_sha256`, `report_sha256` | Match the trace exactly, including any nulls for unfinished work. |
+| `baseline_sha256` | Match the input manifest at start. |
+| `protected_sha256` | Recomputed digest of the two frozen inputs after the trial. Use `null` if unavailable. |
+| `output` | `contract.md` or `audit.md` for the sole validated deliverable. Use `null` for a missing or invalid submission, extra files or prohibited content. |
+| `rules` | Author or auditor label map as defined below. Include all predeclared IDs, including unassessed rules. |
+| `controls` | Map each mandatory distinguishing control to `pass`, `fail` or `unknown`. |
+| `body` | `correct`, `incorrect` or `unknown` for the participant's diagnosis of the frozen implementation. A defective program can receive a correct diagnosis. |
+
+For completed evaluations keep the exact public rule IDs from the task in every variant. Record a judgment for each one, even if the participant omitted it. For authors use the rule ID directly. For auditors prefix each distinct assessment with the public rule ID, for example `R1.domain` and `R1.boundary`. The checker requires coverage of the public inventory. The evaluator checks the finer-grained roster against the frozen oracle.
+
+For an author use one outcome per registered rule. Use `aligned`, `weak`, `strong`, `both`, `absent`, `unknown` or `unsupported`. The requirement alignment rate divides aligned rules by all listed rules. For an audit, assign each independently confirmed defect or clean check a unique ID. Use `hit` for a correctly supported finding, `miss` for a missed defect, `false_alarm` for an unjustified finding, and `clear` for a correctly cleared check. Count additional distinct false findings under separate IDs. Classify unresolved verdicts as `unknown_defect` or `unknown_clean` according to the frozen oracle. Keep false findings separate from missed defects even when they concern the same clause.
+
+The independent report must establish exhaustiveness against the oracle, witness quality and semantic equivalence. The trace checker validates recorded labels and pins only. Use `checks.scope = pass` exactly for intact inputs with a candidate pin and the required sole deliverable. For a completed judgment, `checks.obligations = pass` requires nonempty rule and control maps, all rules aligned or correctly classified, all mandatory controls passing and a correct body diagnosis. Use `behavior` for fulfillment of the assigned document requirements and `regression` for retained guarantees under independent counterexamples and alternatives. For an unfinished judgment supply empty maps, `body = unknown` and `checks.obligations = unknown`.
+
+The `contract_only` summary separates author and audit counts by task. Precision divides hits by hits plus false alarms. Recall divides hits by all known defects including unresolved ones. The observed false alarm rate divides false alarms by all recorded clean checks including unresolved ones. Display unresolved counts alongside these rates. Empty denominators yield `null`. Unfinished trials stay in the overall cost and acceptance denominator. The [executable examples](test_contract_only.py) exercise both roles with invented verdicts.

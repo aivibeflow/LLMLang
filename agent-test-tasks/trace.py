@@ -5,7 +5,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-TASKS = {"001", *(f"T{i:02}" for i in range(1, 56))}
+TASKS = {"001", *(f"T{i:02}" for i in range(1, 70))}
 GROUP = ("study_id", "arm", "language", "task_id")
 DIGESTS = ("plan", "task", "baseline", "prompt", "instructions", "tools",
            "environment", "oracle", "pricing")
@@ -180,7 +180,7 @@ def rate(numerator, denominator):
     return numerator / denominator if denominator else None
 
 
-def read_assessments(path, formal=False):
+def read_assessments(path, formal=False, *, contract_only=False):
     try:
         records = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
@@ -188,7 +188,7 @@ def read_assessments(path, formal=False):
     require(isinstance(records, list), "expected an array of assessments")
     by_run = {}
     for record in records:
-        fields(record, FORMAL_FIELDS if formal else (
+        fields(record, ONLY_FIELDS if contract_only else FORMAL_FIELDS if formal else (
             "run_id", "candidate_sha256", "report_sha256", "first_sha256",
             "initial", "defects", "rules", "mutants", "repairs", "regression"))
         key = record["run_id"]
@@ -377,7 +377,73 @@ def formal_metrics(group, records):
     }
 
 
-def summarize(runs, assessments=None, formal=None):
+# The organizer supplies the independent verdict on a single frozen submission.
+CONTRACT_ONLY = {f"T{i:02}": ("contract.md" if i % 2 == 0 else "audit.md")
+                 for i in range(56, 70)}
+# Keep one judgment for every public rule, including omissions in the answer.
+RULE_SETS = (("P", 4), ("L", 5), ("R", 4), ("R", 5), ("R", 5), ("R", 6), ("R", 6))
+ONLY_FIELDS = ("run_id", "task_id", "candidate_sha256", "report_sha256", "baseline_sha256",
+               "protected_sha256", "output", "rules", "controls", "body")
+AUTHOR_RULES = {"aligned", "weak", "strong", "both", "absent", "unknown", "unsupported"}
+AUDIT_RULES = {"hit", "miss", "false_alarm", "clear", "unknown_defect", "unknown_clean"}
+
+
+def contract_only_metrics(group, records):
+    output = CONTRACT_ONLY[group[0]["task_id"]]
+    author = output == "contract.md"
+    prefix, size = RULE_SETS[(int(group[0]["task_id"][1:]) - 56) // 2]
+    required = {f"{prefix}{i}" for i in range(1, size + 1)}
+    rules, controls, bodies = Counter(), Counter(), Counter()
+    for trial in group:
+        row = records[trial["run_id"]]
+        fields(row, ONLY_FIELDS)
+        for key in ("run_id", "task_id", "candidate_sha256", "report_sha256"):
+            require(row[key] == trial[key], "contract-only assessment and trace differ")
+        require(row["baseline_sha256"] == trial["manifest"]["sha256"]["baseline"],
+                "different frozen project")
+        if row["protected_sha256"] is not None:
+            digest(row["protected_sha256"])
+        require(row["output"] in (None, "contract.md", "audit.md"), "invalid submission name")
+        intact = (row["output"] == output and row["protected_sha256"] == row["baseline_sha256"]
+                  and row["candidate_sha256"] is not None)
+        require((trial["checks"]["scope"] == "pass") == intact, "project or output scope mismatch")
+        for key, counts, allowed in (
+                ("rules", rules, AUTHOR_RULES if author else AUDIT_RULES),
+                ("controls", controls, {"pass", "fail", "unknown"})):
+            items = row[key]
+            require(isinstance(items, dict), "expected independent assessment map")
+            for name, result in items.items():
+                label(name)
+                require(isinstance(result, str) and result in allowed, "invalid " + key + " label")
+                counts[result] += 1
+        require(row["body"] in ("correct", "incorrect", "unknown"), "invalid body judgment")
+        bodies[row["body"]] += 1
+        if trial["status"] not in ("accepted", "rejected"):
+            require(not row["rules"] and not row["controls"] and row["body"] == "unknown"
+                    and trial["checks"]["obligations"] == "unknown",
+                    "unfinished evaluation cannot receive contract credit")
+            continue
+        ids = set(row["rules"]) if author else {name.partition(".")[0] for name in row["rules"]}
+        require(ids == required, "incomplete or unexpected contract rule inventory")
+        valid = {"aligned"} if author else {"hit", "clear"}
+        adequate = (bool(row["rules"]) and set(row["rules"].values()) <= valid
+                    and set(row["controls"].values()) == {"pass"} and row["body"] == "correct")
+        require((trial["checks"]["obligations"] == "pass") == adequate,
+                "contract-only assessment disagrees with obligations")
+
+    result = {"role": "author" if author else "audit", "rules": rules,
+              "controls": controls, "body": bodies}
+    if author:
+        result["requirement_alignment"] = rate(rules["aligned"], rules.total())
+    else:
+        hit, fp = rules["hit"], rules["false_alarm"]
+        result["precision"] = rate(hit, hit + fp)
+        result["recall"] = rate(hit, hit + rules["miss"] + rules["unknown_defect"])
+        result["false_alarm_rate"] = rate(fp, fp + rules["clear"] + rules["unknown_clean"])
+    return result
+
+
+def summarize(runs, assessments=None, formal=None, contract_only=None):
     groups, seen, plans = {}, set(), {}
     for run in runs:
         require(run["run_id"] not in seen, "duplicate run ID")
@@ -387,8 +453,11 @@ def summarize(runs, assessments=None, formal=None):
         key = tuple(run[name] for name in GROUP)
         groups.setdefault(key, []).append(run)
 
+    frozen = {r["run_id"] for group in groups.values() for r in group
+              if r["task_id"] in CONTRACT_ONLY}
+    require(frozen == (contract_only or {}).keys(), "supply --contract-only for exactly T56-T69")
     if assessments is not None:
-        require(seen == assessments.keys(), "assessment roster mismatch")
+        require((seen - frozen) == assessments.keys(), "assessment roster mismatch")
     required = {r["run_id"] for group in groups.values() for r in group if r["task_id"] in FORMAL}
     require(required == (formal or {}).keys(), "formal roster mismatch: supply --formal for T31-T55")
     check_formal_pins(groups.values(), formal)
@@ -413,7 +482,9 @@ def summarize(runs, assessments=None, formal=None):
             "tools": sum((r["tools"] for r in group), Counter()),
             "diagnostics": sum((r["diagnostics"] for r in group), Counter()),
         }
-        if assessments is not None:
+        if group[0]["task_id"] in CONTRACT_ONLY:
+            summary["contract_only"] = contract_only_metrics(group, contract_only)
+        elif assessments is not None:
             summary["contracts"] = contract_metrics(group, assessments)
         if group[0]["task_id"] in FORMAL:
             summary["formal"] = formal_metrics(group, formal)
@@ -442,11 +513,14 @@ if __name__ == "__main__":
     cli.add_argument("files", nargs="+", type=Path)
     cli.add_argument("--assessments", type=Path, help="independent contract assessments (JSON)")
     cli.add_argument("--formal", type=Path, help="independent formal assessments for T31-T55 (JSON)")
+    cli.add_argument("--contract-only", type=Path, help="author and audit judgments for T56-T69 (JSON)")
     args = cli.parse_args()
     try:
         data = (read_run(file, i) for i, file in enumerate(args.files, 1))
         assessments = read_assessments(args.assessments) if args.assessments else None
         formal = read_assessments(args.formal, formal=True) if args.formal else None
-        print(json.dumps(list(summarize(data, assessments, formal)), sort_keys=True, indent=2))
+        frozen = (read_assessments(args.contract_only, contract_only=True)
+                  if args.contract_only else None)
+        print(json.dumps(list(summarize(data, assessments, formal, frozen)), sort_keys=True, indent=2))
     except ValueError as error:
         cli.error(str(error))
