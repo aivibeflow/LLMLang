@@ -18,10 +18,15 @@
 //! ABI-compatibility proof of plan item 111: the proof derives from recorded
 //! data through the 051-052 Function ABI Contract model, and the converted
 //! row is the unified canonical foreign envelope under the re-derived
-//! ADR-074 identity. Function bodies and the implementation references of
-//! the plan item 112 integration refuse fail-closed with their specification
-//! refusal codes until that lands: no partial conversion, no approximate
-//! version match and no fallback policy.
+//! ADR-074 identity. Local source bodies convert through the production
+//! unified authoring projection of plan item 112 (BD-1 to BD-8): the stored
+//! identity re-derives under the historical formula before anything is
+//! converted, the direct-call pins are replaced by the mapped ImplHash
+//! values of the converted callees, and the body projects into the canonical
+//! AST envelope under the re-derived ADR-074 identity. A construct the
+//! projection does not admit refuses fail-closed with its specification
+//! refusal code: no partial conversion, no approximate version match, no
+//! opaque fallback node and no lowering bridge.
 //!
 //! Refusal diagnostics are the exact strings of the algorithm specification's
 //! refusal table (RF-01 to RF-52); every refusal is deterministic and a
@@ -427,6 +432,28 @@ struct Conversion<'a> {
     dependencies: &'a [(String, String, String)],
 }
 
+/// The conversion catalog of the run (BD-4, OR-2, OR-4): the old-to-new
+/// ImplHash mapping of every converted declaration beside the converted
+/// unified rows of the packages converted earlier in the run. A local
+/// direct-call pin resolves through the OR-7 order inside its own package;
+/// a cross-package pin resolves through this catalog against the provider's
+/// converted rows and kept contract identities. Every accumulator is an
+/// ordered map, so the catalog content is independent of the accumulation
+/// order beyond the OR-2 order itself.
+#[derive(Default)]
+struct RunCatalog {
+    /// Old ImplHash to the mapped unified ImplHash (ID-3).
+    impl_map: BTreeMap<String, String>,
+    /// New ImplHash to the converted unified FUNCTIONS row.
+    functions: BTreeMap<String, Value>,
+    /// Signature hash to the kept signature row (ID-6).
+    signatures: BTreeMap<String, Value>,
+    /// Contract hash to the kept contract row (ID-6).
+    contracts: BTreeMap<String, Value>,
+    /// Contract rule key to the kept rule row (ID-6).
+    contract_rules: BTreeMap<String, Value>,
+}
+
 /// The outcome of one converted package (S4 to S13).
 struct PackageOutcome {
     package_name: String,
@@ -482,7 +509,11 @@ pub(super) fn run(
     // distinct outputs refuse the run.
     let mut outputs: BTreeMap<String, String> = BTreeMap::new();
     let mut records: Vec<Value> = Vec::new();
-    while !remaining.is_empty() {
+    // BD-4: the run catalog of the converted declarations and rows. A
+    // provider is completely converted before any importer is converted
+    // (OR-2, OR-4), so the catalog of the importer's conversion always
+    // carries every provider identity its bodies pin.
+    let mut run_catalog = RunCatalog::default();    while !remaining.is_empty() {
         let ready = remaining
             .iter()
             .copied()
@@ -510,6 +541,7 @@ pub(super) fn run(
             &provenance,
             &stored,
             &evidence,
+            &run_catalog,
         )?;
         if let Some(previous) =
             outputs.insert(outcome.package_name.clone(), outcome.new_snapshot_id.clone())
@@ -522,6 +554,22 @@ pub(super) fn run(
             }
         }
         snapshot_ids.insert(ready.clone(), outcome.new_snapshot_id.clone());
+        // BD-4: the converted declarations of this package join the run
+        // catalog before any importer is converted (OR-2, OR-4).
+        for record in outcome.mapping_record["functions"].as_array().into_iter().flatten() {
+            let old = record["old_impl_hash"].as_str().unwrap_or_default();
+            let new = record["new_impl_hash"].as_str().unwrap_or_default();
+            if llmlang_spg::check_hash(old).is_ok()
+                && llmlang_spg::check_hash(new).is_ok()
+            {
+                run_catalog.impl_map.insert(old.to_owned(), new.to_owned());
+            }
+        }
+        let converted = &server.state.snapshots[&outcome.new_snapshot_id];
+        run_catalog.functions.extend(converted.tables["functions"].clone());
+        run_catalog.signatures.extend(converted.tables["function_signatures"].clone());
+        run_catalog.contracts.extend(converted.tables["contracts"].clone());
+        run_catalog.contract_rules.extend(converted.tables["contract_rules"].clone());
         records.push(outcome.mapping_record);
         if let Some(label) = outcome.old_version_label {
             version_map.insert(
@@ -672,6 +720,7 @@ fn convert_package(
     provenance: &BTreeMap<(String, String), &'static str>,
     stored: &StoredMapping,
     evidence: &Evidence,
+    run_catalog: &RunCatalog,
 ) -> Result<PackageOutcome> {
     let Conversion { old_id, program, dependencies } = conversion;
     let name = program.name.clone();
@@ -801,14 +850,47 @@ fn convert_package(
 
     // S7 (FG-1..FG-6, BD-1..BD-8): FUNCTIONS. Callees convert before callers
     // in the direct-call pin order (OR-7). Foreign declarations convert at
-    // the FG-4 ABI-compatibility proof (plan item 111); the body projection
-    // belongs to the plan item 112 integration and refuses fail-closed
-    // (D-2), so any local row refuses its package and nothing is projected.
+    // the FG-4 ABI-compatibility proof (plan item 111); a local source body
+    // converts through the production unified authoring projection (plan
+    // item 112, BD-3) and a construct the projection does not admit refuses
+    // the whole package (RF-32, D-2).
+    let projection_view = converted.clone();
     let (impl_map, function_records) = if !converted.tables["functions"].is_empty() {
-        convert_functions(&original_manifest, &legacy_rows, &migrated, &mut converted.tables)?
+        convert_functions(
+            &original_manifest,
+            &legacy_rows,
+            &migrated,
+            run_catalog,
+            &projection_view,
+            &mut converted.tables,
+        )?
     } else {
         (BTreeMap::new(), Vec::new())
     };
+    // The unified publication view is the package's own rows (MS-2): the
+    // stamp, the closure validation and the import projection are computed
+    // over it, so a converted body whose direct-call pin resolves to a
+    // provider implementation has no unified publication. The pin itself was
+    // mapped through the run catalog (BD-4); the package refuses fail-closed
+    // at this profile boundary until the publication machinery admits
+    // cross-package direct-call pins.
+    let own_impls: BTreeSet<&String> = converted.tables["functions"].keys().collect();
+    for (key, row) in &converted.tables["functions"] {
+        if row["canonical_body"].get("foreign").is_some() {
+            continue;
+        }
+        let ir = unified_source::scalar_ir(&converted, row)?;
+        let mut pins = BTreeSet::new();
+        obligations::collect_pins(&ir, &mut pins);
+        for pin in &pins {
+            if !own_impls.contains(&pin.callee_impl_hash) {
+                return Err(validation(format!(
+                    "converted function {key} pins the provider implementation {}, which the own publication view does not resolve: the unified profile admits no cross-package direct-call publication",
+                    pin.callee_impl_hash
+                )));
+            }
+        }
+    }
 
     // S8 (SB-1..SB-5, ID-3, ID-4): the stamped tables and the selection.
     // Every reference to an old ImplHash is replaced through the mapping of
@@ -877,6 +959,29 @@ fn convert_package(
         unified: true,
     };
 
+    // S11 (VF-1): historical obligations and runs certify historical
+    // identities and are dropped before anything else reads the candidate —
+    // their caller and callee pins name the old ImplHash values the
+    // conversion replaced, so they must not reach the closure validation.
+    for table in ["verification_obligations", "verification_runs"] {
+        candidate.tables.get_mut(table).expect("unified table set").clear();
+    }
+
+    // ID-4 (RF-42): after the mapping no unified table carries an old
+    // ImplHash of the same package — no retained row, no retained
+    // implementation reference.
+    for (table, rows) in &candidate.tables {
+        for old in program.tables["functions"].keys() {
+            if rows.contains_key(old)
+                || rows.values().any(|row| retained_impl_reference(row, old))
+            {
+                return Err(validation(format!(
+                    "historical identity {old} is retained in {table}"
+                )));
+            }
+        }
+    }
+
     // MS-5 (RF-43): the publication closure validates over the candidate's
     // own publication view. The stamped tables stay in the view: the closure
     // matches the claimed binding, export and structure-binding tuples
@@ -896,18 +1001,15 @@ fn convert_package(
         )?;
     }
 
-    // S11 (VF-1..VF-3, AT-10, DT-6): historical obligations and runs are
-    // dropped, the obligations are derived anew by the production derivation,
-    // and S0 is computed with an empty run table.
-    for table in ["verification_obligations", "verification_runs"] {
-        candidate.tables.get_mut(table).expect("unified table set").clear();
-    }
+    // VF-2: the obligations are derived anew by the production derivation
+    // over the converted bodies; S0 is computed with an empty run table
+    // (VF-3, AT-10, DT-6).
     server.validate_edit(&mut candidate)?;
-    // S12 (VF-4, RF-48): the increment converts foreign declarations — which
-    // carry no body and derive no call obligation — and no source body, so
-    // the derived obligation set is empty and the formal re-verification has
-    // nothing mandatory to check. A derived obligation would need the row 112
-    // integration and the verification gate; refuse fail-closed.
+    // S12 (VF-4, RF-48): a converted body without a direct-call pin derives
+    // no obligation and publishes; a converted call pin derives a mandatory
+    // call-compatibility obligation whose formal re-verification is the item
+    // 118 integration (VF-4). The migration runs no verifier and carries no
+    // proof status forward, so a derived obligation refuses fail-closed.
     for (obligation, row) in &candidate.tables["verification_obligations"] {
         let caller = row["caller_impl_hash"].as_str().unwrap_or_default();
         return Err(validation(format!(
@@ -1057,17 +1159,17 @@ fn mapped_impl(map: &BTreeMap<String, String>, old: &str) -> Result<String> {
 /// S7 (OR-7): classify the legacy function rows, order them by their local
 /// direct-call pins and convert. A foreign declaration passes the baseline
 /// FG-2/FG-3 checks and converts at the FG-4 ABI-compatibility proof (D-4,
-/// plan item 111); a local source body refuses at the projection gate
-/// (RF-32, D-2), an unrecognized shape refuses (RF-31) and a pin cycle
-/// refuses with its chain (RF-33). Because the callee conversion of the plan
-/// item 112 is not integrated, the first local row in the callee-before-
-/// caller order is the first refusal. Returns the old-to-new ImplHash
-/// mapping of the converted declarations (ID-3) beside their MP-1 mapping
-/// records.
+/// plan item 111); a local source body converts through the production
+/// unified authoring projection (plan item 112, BD-3), an unrecognized shape
+/// refuses (RF-31) and a pin cycle refuses with its chain (RF-33). Returns
+/// the old-to-new ImplHash mapping of the converted declarations (ID-3)
+/// beside their MP-1 mapping records.
 fn convert_functions(
     manifest: &Manifest,
     legacy_rows: &Rows,
     migrated: &llmlang_spg::unified_imports::MigratedImports,
+    run_catalog: &RunCatalog,
+    projection_view: &Package,
     tables: &mut Tables,
 ) -> Result<(BTreeMap<String, String>, Vec<Value>)> {
     /// The stored shape of one legacy row after the IM-6 materialization.
@@ -1094,11 +1196,24 @@ fn convert_functions(
         };
         pending.insert(old.clone(), (shape, pins, row.clone()));
     }
+    // BD-4: the exact-contract admission view of the projection — the
+    // candidate's own contracts beside the converted providers' contracts,
+    // joined on the content-hash identities whose membership re-derives
+    // (RF-25). Contracts keep their identities, so a required contract of a
+    // cross-package pin resolves against its owning package's kept rows.
+    let mut admission_view = Package::empty(manifest.clone());
+    let mut contracts = tables["contracts"].clone();
+    contracts.extend(run_catalog.contracts.clone());
+    admission_view.tables.insert("contracts".into(), contracts);
+    let mut rules = tables["contract_rules"].clone();
+    rules.extend(run_catalog.contract_rules.clone());
+    admission_view.tables.insert("contract_rules".into(), rules);
+
     // OR-7: a function is ready when every local callee is converted; ties
     // go to the smallest historical key (the BTreeMap order). Foreign
     // declarations carry no pins and convert first.
     let local: BTreeSet<String> = pending.keys().cloned().collect();
-    let mut converted: BTreeSet<String> = BTreeSet::new();
+    let mut converted_set: BTreeSet<String> = BTreeSet::new();
     let mut impl_map: BTreeMap<String, String> = BTreeMap::new();
     let mut records: Vec<Value> = Vec::new();
     loop {
@@ -1109,7 +1224,7 @@ fn convert_functions(
             .iter()
             .find(|(_, (_, pins, _))| {
                 pins.iter()
-                    .all(|(_, callee)| !local.contains(callee) || converted.contains(callee))
+                    .all(|(_, callee)| !local.contains(callee) || converted_set.contains(callee))
             })
             .map(|(key, _)| key.clone());
         let Some(ready) = ready else {
@@ -1127,13 +1242,23 @@ fn convert_functions(
                 function_cycle_chain(&adjacency)
             )));
         };
-        let (shape, _, row) = pending.remove(&ready).expect("ready row is pending");
-        converted.insert(ready.clone());
+        let (shape, pins, row) = pending.remove(&ready).expect("ready row is pending");
+        converted_set.insert(ready.clone());
         match shape {
             Shape::Local => {
-                return Err(validation(format!(
-                    "function {ready} uses the stored source body, which the canonical AST does not admit"
-                )));
+                let (new_impl, record) = convert_local_source_body(
+                    manifest,
+                    projection_view,
+                    run_catalog,
+                    &impl_map,
+                    &admission_view,
+                    tables,
+                    &ready,
+                    &row,
+                    &pins,
+                )?;
+                impl_map.insert(ready, new_impl);
+                records.push(record);
             }
             Shape::Foreign => {
                 let (new_impl, record) = convert_foreign_declaration(
@@ -1144,6 +1269,347 @@ fn convert_functions(
             }
         }
     }
+}
+
+/// The RF-32 refusal of one non-admitted construct (BD-5): the projection
+/// admits no partial conversion, no opaque fallback node and no lowering
+/// bridge, so the construct refuses the whole package with its spelling.
+fn unadmitted(old_impl: &str, construct: impl std::fmt::Display) -> ServerError {
+    validation(format!(
+        "function {old_impl} uses {construct}, which the canonical AST does not admit"
+    ))
+}
+
+/// The spelling of the first construct of a lowered scalar IR body outside
+/// the canonical subset the production projection admits
+/// ([`llmlang_spg::canonical_ast::project_scalar_ir_with_references`] over
+/// the empty layout catalog the unified authoring passes, BD-5). The
+/// statements are `let`, `return`, `fail` and `if`; the expressions are the
+/// Boolean, fixed-width integer and binding forms, the integer conversions,
+/// the comparisons and checked arithmetic, and the exact direct-call and
+/// package-call objects.
+fn unadmitted_ir_construct(value: &Value) -> Option<String> {
+    match value {
+        Value::Object(fields) => {
+            if fields.contains_key("exact_layout_size") {
+                return Some("an exact layout query".to_owned());
+            }
+            // A package-call object is produced only by the lowering with a
+            // resolved requirement context, which is the admitted form.
+            if fields.contains_key("package_call") {
+                return None;
+            }
+            for child in fields.values() {
+                if let Some(construct) = unadmitted_ir_construct(child) {
+                    return Some(construct);
+                }
+            }
+            None
+        }
+        Value::Array(items) => {
+            if let Some(tag) = items.first().and_then(Value::as_str) {
+                let admitted = matches!(
+                    tag,
+                    "let" | "return"
+                        | "fail"
+                        | "if"
+                        | "bool"
+                        | "i64"
+                        | "var"
+                        | "integer_conversion"
+                        | "bin"
+                        | "i8"
+                        | "i16"
+                        | "i32"
+                        | "u8"
+                        | "u16"
+                        | "u32"
+                        | "u64"
+                );
+                if !admitted {
+                    return Some(format!("the {tag} IR construct"));
+                }
+            }
+            for child in items {
+                if let Some(construct) = unadmitted_ir_construct(child) {
+                    return Some(construct);
+                }
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+/// Whether a row still references one old implementation identity: an
+/// `impl_hash`-named field carrying the exact hash (ID-4, RF-42).
+fn retained_impl_reference(value: &Value, old: &str) -> bool {
+    match value {
+        Value::Object(fields) => fields.iter().any(|(key, child)| {
+            (key.contains("impl_hash") && child.as_str() == Some(old))
+                || retained_impl_reference(child, old)
+        }),
+        Value::Array(items) => items.iter().any(|item| retained_impl_reference(item, old)),
+        _ => false,
+    }
+}
+
+/// BD-1 to BD-8 for one historical source body (plan item 112). The stored
+/// identity re-derives under the historical formula before anything is
+/// converted (BD-1, RF-35); the signature and provided contract identities
+/// are kept and must resolve (BD-7, RF-36); every direct-call pin is
+/// replaced by the mapped ImplHash of a callee converted earlier in this
+/// package (OR-7) or of a converted provider (OR-2, OR-4), with the required
+/// contract unchanged and an unresolved pin refused (BD-4, RF-34); the body
+/// projects through the production unified authoring projection — the
+/// historical scalar lowering, the exact direct-call catalog over the
+/// converted rows and the scalar-IR projection — a pure function of the
+/// body, the signature, the edition, the exact call catalog and the declared
+/// scope (BD-3); and the row is built and validated as a `SemanticFunction`
+/// under the ADR-074 identity with the target scope copied verbatim (BD-6,
+/// BD-8, RF-37). Returns the new ImplHash and the MP-1 mapping record.
+fn convert_local_source_body(
+    manifest: &Manifest,
+    projection_view: &Package,
+    run_catalog: &RunCatalog,
+    local_impl_map: &BTreeMap<String, String>,
+    admission_view: &Package,
+    tables: &mut Tables,
+    old_impl: &str,
+    row: &Value,
+    pins: &[(std::ops::Range<usize>, String)],
+) -> Result<(String, Value)> {
+    let source = row["canonical_body"]
+        .as_str()
+        .ok_or_else(|| validation("missing legacy function body"))?
+        .to_owned();
+    // BD-7: the signature hash and the provided contract hash are kept and
+    // must resolve (U-FN-8).
+    let signature_hash = row["function_signature_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing function signature hash"))?
+        .to_owned();
+    let signature_text = tables["function_signatures"]
+        .get(&signature_hash)
+        .and_then(|row| row["function_signature_content"].as_str())
+        .ok_or_else(|| {
+            validation(format!("function_signature_hash {signature_hash} resolves to no row"))
+        })?;
+    let signature = llmlang_spg::resolve_function_signature(manifest, &signature_hash, signature_text)
+        .map_err(validation)?;
+    let provided = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing provided contract"))?
+        .to_owned();
+    if !tables["contracts"].contains_key(&provided) {
+        return Err(validation(format!(
+            "provided_contract_hash {provided} resolves to no row"
+        )));
+    }
+    // BD-1: the stored impl_hash is recomputed from the stored row under the
+    // historical formula before anything is converted.
+    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    if changes::function_identity(&signature.typed, &row["canonical_body"], &provided, scope)?
+        != old_impl
+    {
+        return Err(validation("legacy function implementation hash mismatch"));
+    }
+    // The callable-form boundary of the production authoring projection: the
+    // total and overflow-option forms are outside the unified increment, so
+    // the projection must not silently drop the callable form of the body.
+    if source.contains("total_scalar") || source.contains("try_arithmetic") {
+        return Err(unadmitted(old_impl, "the total or overflow-option callable form"));
+    }
+    // BD-4: every direct-call pin names a callee converted earlier in this
+    // package (OR-7) or a function of a provider converted earlier in the
+    // run (OR-2, OR-4). The callee identity in the body is replaced by the
+    // mapped ImplHash; the required contract hash is unchanged because
+    // contracts keep their identities. An unresolved pin is refused (RF-34).
+    let mut rewritten = source.clone();
+    let mut ordered: Vec<&(std::ops::Range<usize>, String)> = pins.iter().collect();
+    ordered.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
+    for (range, callee) in ordered {
+        let mapped = local_impl_map
+            .get(callee)
+            .or_else(|| run_catalog.impl_map.get(callee))
+            .ok_or_else(|| validation(format!("unresolved legacy exact call {callee}")))?;
+        if mapped.as_str() != callee.as_str() {
+            rewritten.replace_range(range.clone(), &format!("\"{mapped}\""));
+        }
+    }
+    // BD-3: the production projection that authors unified functions — the
+    // scalar surface of the row's own signature, the historical lowering
+    // with the exact requirement resolver for qualified package calls, the
+    // exact direct-call catalog over the converted rows and the scalar-IR
+    // projection. Every parameter and the result are scalar types; the
+    // hosted main keeps its ExitStatus signature, whose body result is the
+    // fixed-width integer exit status.
+    let scalar_type = |spelling: &str| -> Result<llmlang_spg::canonical_ast::ScalarType> {
+        serde_json::from_value(json!(spelling.to_lowercase()))
+            .map_err(|_| unadmitted(old_impl, format!("the {spelling} type surface")))
+    };
+    let body_result = if signature.typed["result"] == "ExitStatus" {
+        llmlang_spg::canonical_ast::ScalarType::I32
+    } else {
+        let spelling = signature.typed["result"]
+            .as_str()
+            .ok_or_else(|| unadmitted(old_impl, "a non-scalar result surface"))?;
+        scalar_type(spelling)?
+    };
+    let parameters = signature.typed["parameters"]
+        .as_array()
+        .ok_or_else(|| validation("missing function parameters"))?
+        .iter()
+        .map(|parameter| {
+            let name = parameter["name"]
+                .as_str()
+                .ok_or_else(|| validation("missing parameter name"))?;
+            let spelling = parameter["type"].as_str().ok_or_else(|| {
+                unadmitted(old_impl, "a non-scalar parameter surface")
+            })?;
+            Ok((name.to_owned(), scalar_type(spelling)?))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let requirement = if scalar_source::has_qualified_calls(&rewritten) {
+        Some(scalar_source::unified_requirement_context(projection_view)?.ok_or_else(|| {
+            unadmitted(old_impl, "a qualified package call")
+        })?)
+    } else {
+        None
+    };
+    let lowering = |error: ServerError| unadmitted(old_impl, format!("the stored source body ({})", error.message));
+    let ir = match &requirement {
+        Some(context) => {
+            let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
+                (
+                    name.clone(),
+                    serde_json::to_value(kind)
+                        .expect("serializable scalar type")
+                        .as_str()
+                        .expect("scalar tag")
+                        .to_owned(),
+                )
+            }).collect();
+            scalar_source::lower_with_requirements(
+                &rewritten,
+                &manifest.language_version,
+                &tags,
+                context,
+            )
+            .map_err(lowering)?
+        }
+        None => scalar_source::lower(&rewritten, &manifest.language_version).map_err(lowering)?,
+    };
+    // BD-5: the projection admits no fallback. A construct outside the
+    // canonical subset names itself in the refusal.
+    if let Some(construct) = unadmitted_ir_construct(&ir) {
+        return Err(unadmitted(old_impl, construct));
+    }
+    let mut resolved = BTreeSet::new();
+    super::obligations::collect_pins(&ir, &mut resolved);
+    let catalog_pins: Vec<_> = resolved
+        .into_iter()
+        .map(|call| (call.callee_impl_hash, call.required_contract_hash))
+        .collect();
+    // The exact call catalog of the converted rows (BD-3, BD-4): a mapped
+    // pin resolves against the package's own converted rows (OR-7) or the
+    // converted providers' rows (OR-2, OR-4). A call to a converted foreign
+    // declaration is no scalar callable and refuses (BD-5); a pin that
+    // resolves to no converted row refuses in the catalog builder.
+    let mut functions_view: BTreeMap<String, Value> = BTreeMap::new();
+    for (callee, _) in &catalog_pins {
+        let converted_row = tables["functions"]
+            .get(callee)
+            .or_else(|| run_catalog.functions.get(callee));
+        if let Some(row) = converted_row {
+            let body = &row["canonical_body"];
+            if body.get("encoding_version").is_some() && body.get("foreign").is_some() {
+                return Err(unadmitted(
+                    old_impl,
+                    format!("a direct call to the foreign declaration {callee}"),
+                ));
+            }
+            functions_view.insert(callee.clone(), row.clone());
+        }
+    }
+    let catalog = if catalog_pins.is_empty() {
+        BTreeMap::new()
+    } else {
+        let mut signatures_view = tables["function_signatures"].clone();
+        signatures_view.extend(run_catalog.signatures.clone());
+        let admitted = |required: &str| -> llmlang_spg::Result<()> {
+            changes::check_exact_function_contract(admission_view, required)
+                .map_err(|error| llmlang_spg::Error::Invalid(error.to_string()))
+        };
+        llmlang_spg::canonical_ast::build_exact_scalar_call_catalog(
+            manifest,
+            &functions_view,
+            &signatures_view,
+            &catalog_pins,
+            scope,
+            admitted,
+        )
+        .map_err(|error| validation(error.to_string()))?
+    };
+    let empty_requirements = llmlang_spg::canonical_ast::ScalarPackageCallCatalog::new();
+    let requirements = match &requirement {
+        Some(context) => context.packages(),
+        None => &empty_requirements,
+    };
+    let body = llmlang_spg::canonical_ast::project_scalar_ir_with_references(
+        &parameters,
+        body_result,
+        &ir,
+        &catalog,
+        requirements,
+        &BTreeMap::new(),
+    )
+    .map_err(|error| validation(error.to_string()))?;
+    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, body)
+}
+
+/// BD-8: the projected body becomes the canonical AST envelope, the row is
+/// built and validated as a `SemanticFunction` under the unified identity
+/// formulas, and the old row is replaced so no old ImplHash remains. Two
+/// historical rows that map to one new ImplHash carry identical payloads by
+/// construction; anything else is a crafted archive (ID-5, RF-38).
+fn finish_local_conversion(
+    tables: &mut Tables,
+    old_impl: &str,
+    signature_hash: &str,
+    provided: String,
+    scope: (&str, &str),
+    body: llmlang_spg::canonical_ast::ScalarBody,
+) -> Result<(String, Value)> {
+    let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+        encoding_version: 1,
+        body,
+    })?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+        signature_hash,
+        ast,
+        &provided,
+        scope.0,
+        scope.1,
+    )
+    .map_err(validation)?;
+    let new_impl = function.impl_hash.clone();
+    let new_row = function.to_row().map_err(validation)?;
+    let record = json!({
+        "old_impl_hash": old_impl,
+        "new_impl_hash": new_impl,
+        "new_body_hash": function.body_hash,
+    });
+    let functions = tables.get_mut("functions").expect("unified table set");
+    functions.remove(old_impl);
+    if let Some(prior) = functions.insert(new_impl.clone(), new_row.clone()) {
+        if prior != new_row {
+            // ID-5: rows mapping to one new identity carry identical
+            // payloads by construction; anything else is a crafted archive.
+            return Err(validation("legacy implementations map to conflicting rows"));
+        }
+    }
+    Ok((new_impl, record))
 }
 
 /// FG-1 to FG-6 for one historical foreign declaration (plan item 111). The

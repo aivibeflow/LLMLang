@@ -213,6 +213,47 @@ fn witness_digest(record: &Value) -> String {
     format!("{:x}", Sha256::digest(serde_json::to_vec(record).unwrap()))
 }
 
+/// Rewrite one historical function row's source body and re-derive its
+/// historical identity under the same formula (BD-1): the archive shape a
+/// crafted body carries. Returns the program and the new historical key.
+fn rebody_fixture(
+    mut program: Program,
+    old_impl: &str,
+    body: String,
+    scope: (&str, &str),
+) -> (Program, String) {
+    let (signature_typed, contract) = {
+        let view = program.package();
+        let row = &view.tables["functions"][old_impl];
+        let signature_hash = row["function_signature_hash"].as_str().unwrap().to_owned();
+        let text = view.tables["function_signatures"][&signature_hash]
+            ["function_signature_content"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let signature =
+            llmlang_spg::resolve_function_signature(&view.manifest, &signature_hash, &text)
+                .unwrap();
+        (
+            signature.typed,
+            row["provided_contract_hash"].as_str().unwrap().to_owned(),
+        )
+    };
+    let body_value = json!(body);
+    let new_impl =
+        changes::function_identity(&signature_typed, &body_value, &contract, scope).unwrap();
+    {
+        let functions = program.tables.get_mut("functions").unwrap();
+        let mut row = functions.remove(old_impl).unwrap();
+        row["canonical_body"] = body_value;
+        row["arch"] = json!(scope.0);
+        row["os"] = json!(scope.1);
+        row["impl_hash"] = json!(new_impl);
+        functions.insert(new_impl.clone(), row);
+    }
+    (program, new_impl)
+}
+
 #[test]
 fn migrates_the_dependency_chain_and_preserves_historical_identities() {
     let directory = private_state_directory();
@@ -824,45 +865,554 @@ fn a_refused_body_publishes_no_converted_imports() {
     let package = author_fixture(&mut server, "fixture_mixed", &[], &[
         json!({"op": "put_import", "id": "imp", "provider": {
             "abi": LINUX_ABI, "library": "support", "linkage": "static_archive"}}),
-        json!({"op": "put_function", "id": "double", "signature": "(a: I32) -> I32",
-               "canonical_body": "{ return a + a; }",
+        json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
                "provided_contract": {"local": "plain"}}),
     ]);
     let old_impl = package.tables["functions"].keys().next().unwrap().clone();
-    publish_fixture(&mut server, package);
+    let (program, rebodied_impl) =
+        rebody_fixture(package, &old_impl, "{ return 1.0; }".to_owned(), ("", ""));
+    publish_fixture(&mut server, program);
     seal_fixture(&server);
     let state = file_digest(&server.root.join("state.json"));
     drop(server);
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert_eq!(
         error.message,
-        format!("function {old_impl} uses the stored source body, which the canonical AST does not admit"),
+        format!(
+            "function {rebodied_impl} uses the stored source body (scalar body line 1, column 10: \
+             expected a scalar literal), which the canonical AST does not admit"
+        ),
         "{error}"
     );
     assert_nothing_written(directory.path(), &state);
 }
 
 #[test]
-fn a_plain_function_body_refuses_at_the_projection_gate() {
+fn a_body_outside_the_projection_refuses_with_its_construct() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let package = author_fixture(&mut server, "fixture_fn", &[], &[
-        json!({"op": "put_function", "id": "double", "signature": "(a: I32) -> I32",
-               "canonical_body": "{ return a + a; }",
+        json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
                "provided_contract": {"local": "plain"}}),
     ]);
     let old_impl = package.tables["functions"].keys().next().unwrap().clone();
-    publish_fixture(&mut server, package);
+    let (program, rebodied_impl) =
+        rebody_fixture(package, &old_impl, "{ return 1.0; }".to_owned(), ("", ""));
+    publish_fixture(&mut server, program);
     seal_fixture(&server);
     let state = file_digest(&server.root.join("state.json"));
     drop(server);
-    // RF-32 (D-2): the canonical AST projection is the plan item 112
-    // integration; the stored source body admits no construct yet.
+    // RF-32 (BD-5): the float literal is outside the projection's scalar
+    // surface. The construct refuses the whole package fail-closed — no
+    // partial conversion, no opaque fallback node and no lowering bridge.
     let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
     assert_eq!(
         error.message,
-        format!("function {old_impl} uses the stored source body, which the canonical AST does not admit")
+        format!(
+            "function {rebodied_impl} uses the stored source body (scalar body line 1, column 10: \
+             expected a scalar literal), which the canonical AST does not admit"
+        ),
+        "{error}"
     );
+    assert_nothing_written(directory.path(), &state);
+}
+
+/// The local source-body fixture (plan item 112): one contract, one
+/// interface binding, four local source bodies — an arithmetic wrapper, a
+/// fail-slot wrapper, an unsigned wrapper and a scoped wrapper — with the
+/// entry point on the scoped function. The fail spelling is authorable only
+/// in the builtin package, so the fixture carries its name.
+fn bodies_fixture(directory: &Path) -> (String, BTreeMap<String, String>, String) {
+    let mut server = Server::open_with_store(directory, StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "builtin", &[], &[
+        json!({"op": "put_interface", "id": "api", "name": "builtin.api",
+               "public_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "double", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a + a; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "guarded", "signature": "(value: I64) -> I64",
+               "canonical_body": "{ if value == 0 { return builtin__fail(\"DivisionByZero\"); } return value; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "octet", "signature": "(value: U8) -> U8",
+               "canonical_body": "{ return value; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "scoped", "signature": "() -> I32",
+               "arch": "x86_64", "os": "linux",
+               "canonical_body": "{ return 0i32; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "double"},
+               "expected_implementation": null, "arch": "", "os": ""}),
+    ]);
+    let row_of = |body: &str| {
+        package
+            .tables["functions"]
+            .iter()
+            .find(|(_, row)| row["canonical_body"].as_str() == Some(body))
+            .map(|(key, _)| key.clone())
+            .unwrap()
+    };
+    let old_impls: BTreeMap<String, String> = BTreeMap::from([
+        ("double".to_owned(), row_of("{ return a + a; }")),
+        ("guarded".to_owned(), row_of("{ if value == 0 { return builtin__fail(\"DivisionByZero\"); } return value; }")),
+        ("octet".to_owned(), row_of("{ return value; }")),
+        ("scoped".to_owned(), row_of("{ return 0i32; }")),
+    ]);
+    let scoped_old = old_impls["scoped"].clone();
+    let mut program = package;
+    program.selection.entry_point = Some(scoped_old.clone());
+    let old_id = publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    drop(server);
+    (old_id, old_impls, scoped_old)
+}
+
+#[test]
+fn migrates_local_source_bodies_into_the_canonical_ast() {
+    let directory = private_state_directory();
+    let (old_id, old_impls, scoped_old) = bodies_fixture(directory.path());
+    let double_old = old_impls["double"].clone();
+    let guarded_old = old_impls["guarded"].clone();
+
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let converted = report["converted"].as_array().unwrap();
+    assert_eq!(converted.len(), 1, "{report}");
+    let new_id = converted[0].as_str().unwrap().to_owned();
+
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // Additive coexistence: the historical snapshot keeps its identity beside
+    // the unified one.
+    assert!(reopened.state.snapshots.contains_key(&old_id));
+    let historical = &reopened.state.snapshots[&old_id];
+    let program = &reopened.state.snapshots[&new_id];
+    assert!(program.unified, "{new_id}");
+    assert_eq!(program.selection.binding_version, None);
+    assert!(program.selection.publication_projection);
+    assert!(llmlang_spg::unified_table_layout(&program.tables));
+
+    // U-FN-6 and BD-8: the unified rows carry the canonical AST envelope —
+    // never source text — and every row re-derives as a SemanticFunction
+    // under the unified identity formulas.
+    let functions = &program.tables["functions"];
+    assert_eq!(functions.len(), 4, "{functions:?}");
+    for (key, row) in functions {
+        assert!(row["canonical_body"].is_object(), "{key}");
+        assert_eq!(row["canonical_body"]["encoding_version"], json!(1));
+        assert!(row["canonical_body"].get("foreign").is_none());
+        let stored = llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row).unwrap();
+        assert_eq!(stored.body_hash, row["body_hash"]);
+    }
+    // The projected arithmetic body: the scalar surface of the row's own
+    // signature.
+    let double_new = &functions[&mapping_impl(directory.path(), &double_old)];
+    assert_eq!(double_new["canonical_body"]["body"]["parameters"], json!(["i32"]));
+    assert_eq!(double_new["canonical_body"]["body"]["result"], json!("i32"));
+    // The fail slot survives the projection: the converted guarded body
+    // carries the recorded error label.
+    let guarded_new = &functions[&mapping_impl(directory.path(), &guarded_old)];
+    let body = guarded_new["canonical_body"]["body"].to_string();
+    assert!(body.contains("\"fail\"") && body.contains("DivisionByZero"), "{body}");
+
+    // BD-7: the signature and provided contract identities are kept.
+    let old_signatures: Vec<&Value> = historical.tables["functions"]
+        .values()
+        .map(|row| &row["function_signature_hash"])
+        .collect();
+    let new_signatures: Vec<&Value> = functions
+        .values()
+        .map(|row| &row["function_signature_hash"])
+        .collect();
+    assert_eq!(old_signatures.len(), new_signatures.len());
+    for signature in &old_signatures {
+        assert!(new_signatures.contains(signature), "{signature}");
+    }
+    let old_contracts: Vec<&Value> = historical.tables["functions"]
+        .values()
+        .map(|row| &row["provided_contract_hash"])
+        .collect();
+    for contract in &old_contracts {
+        assert!(functions.values().any(|row| &row["provided_contract_hash"] == *contract));
+    }
+
+    // ID-4 (RF-42): no unified table carries an old ImplHash of the package.
+    for old in old_impls.values() {
+        for (table, rows) in &program.tables {
+            assert!(
+                !rows.contains_key(old)
+                    && !rows.values().any(|row| retained_impl_reference(row, old)),
+                "historical identity {old} retained in {table}"
+            );
+        }
+    }
+
+    // BD-6: the recorded target scope is copied verbatim; the scoped
+    // function stays scoped.
+    let scoped_new = &functions[&mapping_impl(directory.path(), &scoped_old)];
+    assert_eq!(
+        (scoped_new["arch"].as_str(), scoped_new["os"].as_str()),
+        (Some("x86_64"), Some("linux"))
+    );
+
+    // ID-3: every reference to an old ImplHash is replaced through the
+    // mapping — the binding implementation and the entry point.
+    assert_eq!(
+        program.tables["bindings"].values().next().unwrap()["impl_hash"],
+        json!(mapping_impl(directory.path(), &double_old))
+    );
+    assert_eq!(
+        program.selection.entry_point.as_deref(),
+        Some(mapping_impl(directory.path(), &scoped_old).as_str())
+    );
+
+    // MP-1: the mapping records every converted body with both identities
+    // and the new BodyHash.
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let records = mapping["packages"][0]["functions"].as_array().unwrap();
+    assert_eq!(records.len(), 4);
+    for record in records {
+        let new_impl = record["new_impl_hash"].as_str().unwrap();
+        let row = &functions[new_impl];
+        assert_eq!(record["new_body_hash"], row["body_hash"]);
+        assert!(old_impls.values().any(|old| record["old_impl_hash"] == json!(old)));
+    }
+}
+
+/// The new ImplHash of one converted body, read from the mapping document.
+fn mapping_impl(directory: &Path, old_impl: &str) -> String {
+    let mapping: Value = read_json(&directory.join(MAPPING_FILE)).unwrap();
+    mapping["packages"][0]["functions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|record| record["old_impl_hash"] == json!(old_impl))
+        .unwrap()["new_impl_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+#[test]
+fn equal_body_inputs_produce_byte_identical_conversions() {
+    // Criterion: the conversion of one and the same body is identical for
+    // equal inputs — two independent state directories convert the same
+    // bodies to byte-identical unified snapshots, so the BodyHash of every
+    // projected body is byte-identical across runs (INV-4, DT-4).
+    let first_dir = private_state_directory();
+    let second_dir = private_state_directory();
+    for directory in [first_dir.path(), second_dir.path()] {
+        bodies_fixture(directory);
+        Server::migrate_unified_copy(directory, None, None).unwrap();
+    }
+    assert_eq!(
+        fs::read(first_dir.path().join("state.json")).unwrap(),
+        fs::read(second_dir.path().join("state.json")).unwrap()
+    );
+    assert_eq!(
+        fs::read(first_dir.path().join(MAPPING_FILE)).unwrap(),
+        fs::read(second_dir.path().join(MAPPING_FILE)).unwrap()
+    );
+    assert_eq!(
+        digest_tree(&first_dir.path().join("packages")),
+        digest_tree(&second_dir.path().join("packages"))
+    );
+}
+
+#[test]
+fn an_unresolved_direct_call_refuses_the_conversion() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_unresolved", &[], &[
+        json!({"op": "put_function", "id": "caller", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let bogus = "e".repeat(64);
+    let (program, _) = rebody_fixture(
+        package,
+        &old_impl,
+        format!(r#"{{ return call("{bogus}", "{}", a); }}"#, "c".repeat(64)),
+        ("", ""),
+    );
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // RF-34 (BD-4): the pin names no converted callee.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, format!("unresolved legacy exact call {bogus}"), "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn a_stored_identity_that_does_not_re_derive_refuses() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_rehash", &[], &[
+        json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    // The archive shape a corrupted catalog carries: the row survives under
+    // a key its own body does not derive.
+    let bogus = "f".repeat(64);
+    let mut program = package;
+    {
+        let functions = program.tables.get_mut("functions").unwrap();
+        let mut row = functions.remove(&old_impl).unwrap();
+        row["impl_hash"] = json!(bogus);
+        functions.insert(bogus.clone(), row);
+    }
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // RF-35 (BD-1): the stored impl_hash is recomputed under the historical
+    // formula before anything is converted.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, "legacy function implementation hash mismatch", "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn an_unresolved_signature_or_contract_refuses() {
+    // RF-36 (BD-7): the signature hash and the provided contract hash are
+    // kept and must resolve.
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_orphan_sig", &[], &[
+        json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let signature_hash = package.tables["functions"][&old_impl]["function_signature_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut program = package;
+    program
+        .tables
+        .get_mut("function_signatures")
+        .unwrap()
+        .remove(&signature_hash);
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!("function_signature_hash {signature_hash} resolves to no row"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+
+    // The provided contract column.
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_orphan_contract", &[], &[
+        json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let contract = package.tables["functions"][&old_impl]["provided_contract_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut program = package;
+    program.tables.get_mut("contracts").unwrap().remove(&contract);
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!("provided_contract_hash {contract} resolves to no row"),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn an_unregistered_target_scope_refuses_the_state() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_scope", &[], &[
+        json!({"op": "put_function", "id": "half", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    // The archive shape a corrupted catalog carries: the row re-derives its
+    // historical identity over an unregistered scope, so BD-1 would hold and
+    // the unified row construction would refuse (BD-8, RF-37).
+    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
+    let (program, _) = rebody_fixture(
+        package,
+        &old_impl,
+        "{ return a; }".to_owned(),
+        ("mips", "bogus"),
+    );
+    let _ = &old_impl;
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // Defense in depth: the state layout check refuses any function row
+    // whose target scope does not re-derive as a registered target, so the
+    // migration never sees the row. RF-37 stays the defensive gate of the
+    // conversion itself (BD-8); its precondition is already refused here.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, "server state requires migration to SPG v11", "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn identical_converted_payloads_collapse_into_one_implementation() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    // Two source spellings of one body: the canonical AST normalizes binding
+    // spellings, so both historical rows project to one BodyHash and one
+    // ImplHash under the same signature, contract and scope.
+    let package = author_fixture(&mut server, "fixture_collapse", &[], &[
+        json!({"op": "put_function", "id": "first", "signature": "(a: I64) -> I64",
+               "canonical_body": "{ let x = a; return x; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "second", "signature": "(a: I64) -> I64",
+               "canonical_body": "{ let y = a; return y; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let old_impls: Vec<String> = package.tables["functions"].keys().cloned().collect();
+    assert_eq!(old_impls.len(), 2);
+    publish_fixture(&mut server, package);
+    seal_fixture(&server);
+    drop(server);
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let functions = &reopened.state.snapshots[&new_id].tables["functions"];
+    // ID-5: the two rows map to one new ImplHash with identical payloads.
+    assert_eq!(functions.len(), 1, "{functions:?}");
+    let (new_impl, row) = functions.iter().next().unwrap();
+    assert!(old_impls.iter().all(|old| *old != *new_impl));
+    let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
+    let records = mapping["packages"][0]["functions"].as_array().unwrap();
+    assert_eq!(records.len(), 2);
+    assert!(records.iter().all(|record| record["new_impl_hash"] == new_impl.as_str()));
+    assert!(records.iter().all(|record| record["new_body_hash"] == row["body_hash"]));
+    let mapped_old: Vec<&Value> = records.iter().map(|record| &record["old_impl_hash"]).collect();
+    for old in &old_impls {
+        assert!(mapped_old.contains(&&json!(old)), "{old}");
+    }
+}
+
+#[test]
+fn a_local_direct_call_pin_maps_to_the_converted_callee() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_pin", &[], &[
+        json!({"op": "put_function", "id": "callee", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "caller", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ let b = a; return b; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let callee_old = package
+        .tables["functions"]
+        .iter()
+        .find(|(_, row)| row["canonical_body"] == json!("{ return a; }"))
+        .map(|(key, _)| key.clone())
+        .unwrap();
+    let caller_old = package
+        .tables["functions"]
+        .iter()
+        .find(|(_, row)| row["canonical_body"] != json!("{ return a; }"))
+        .map(|(key, _)| key.clone())
+        .unwrap();
+    let contract = package.tables["functions"][&callee_old]["provided_contract_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (program, _) = rebody_fixture(
+        package,
+        &caller_old,
+        format!(r#"{{ return call("{callee_old}", "{contract}", a); }}"#),
+        ("", ""),
+    );
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // BD-4 (OR-7): the pin maps to the converted callee, the exact catalog
+    // resolves the mapped pin against the converted row and the projected
+    // body derives its call obligation. The item 118 verification gate
+    // (RF-48) is the only remaining refusal: an unmapped pin would refuse
+    // earlier with its own diagnostic.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(
+        error.message.starts_with("mandatory obligation ") && error.message.ends_with(" is UNVERIFIED"),
+        "{error}"
+    );
+    assert!(!error.message.contains("unresolved legacy exact call"), "{error}");
+    assert!(!error.message.contains("no migration mapping"), "{error}");
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn a_cross_package_pin_maps_to_the_converted_provider() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let provider = author_fixture(&mut server, "fixture_pin_provider", &[], &[
+        json!({"op": "put_function", "id": "work", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let callee_old = provider.tables["functions"].keys().next().unwrap().clone();
+    let contract = provider.tables["functions"][&callee_old]["provided_contract_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let provider_id = publish_fixture(&mut server, provider);
+    let consumer = author_fixture(&mut server, "fixture_pin_consumer", &[("fixture_pin_provider", "1")], &[
+        json!({"op": "put_function", "id": "caller", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+    ]);
+    let caller_old = consumer.tables["functions"].keys().next().unwrap().clone();
+    let (program, _) = rebody_fixture(
+        consumer,
+        &caller_old,
+        format!(r#"{{ return call("{callee_old}", "{contract}", a); }}"#),
+        ("", ""),
+    );
+    let consumer_id = publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    assert_ne!(provider_id, consumer_id);
+    // BD-4 (OR-2, OR-4): the provider converts before its importer and its
+    // mapped ImplHash feeds the importer's pin through the run catalog — an
+    // unmapped pin would refuse with the RF-34 diagnostic naming the old
+    // identity. The unified publication view is the caller's own rows (MS-2),
+    // so the mapped cross-package pin refuses fail-closed at that profile
+    // boundary: the projection machinery maps it, and no unified publication
+    // admits a cross-package direct-call pin.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(
+        error.message.starts_with("converted function ")
+            && error.message.contains(" pins the provider implementation ")
+            && error.message.ends_with(
+                ", which the own publication view does not resolve: the unified profile admits no cross-package direct-call publication",
+            ),
+        "{error}"
+    );
+    assert!(!error.message.contains("unresolved legacy exact call"), "{error}");
+    assert!(!error.message.contains(callee_old.as_str()), "{error}");
     assert_nothing_written(directory.path(), &state);
 }
 
@@ -1254,7 +1804,7 @@ fn a_signature_without_a_c_abi_representation_refuses_the_conversion() {
                "provided_contract": {"local": "plain"}}),
     ]);
     let old_impl = package.tables["functions"].iter()
-        .find(|(key, row)| row["canonical_body"].get("foreign").is_some())
+        .find(|(_, row)| row["canonical_body"].get("foreign").is_some())
         .map(|(key, _)| key.clone())
         .unwrap();
     let helper_impl = package.tables["functions"].iter()
