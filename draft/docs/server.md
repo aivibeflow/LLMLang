@@ -409,11 +409,16 @@ Create package `answer` using `language_version: "0.1.0.0.0"`. Call `apply_chang
 }
 ```
 
-A public interface supplies a name and a contract. Its binding supplies the
-selected function's signature. Two target bindings of the same interface
-can therefore select functions with different signatures. The server
-type-checks the public rules for supported signatures when applying the
-binding and verifies refinement before commit.
+This historical profile obtains the signature from each selected binding.
+The unified design requires an explicit public prototype on the
+interface. Its `function_signature_hash` is part of the interface revision,
+and every target binding uses that exact signature. At dependency load,
+the caller's fixed signature must equal the selected interface prototype.
+
+Under the unified design, `package_path` identifies the package's single
+live directory. Commit and import replace the active contents and discard
+the superseded snapshot. Opening a workspace with a superseded Snapshot ID
+fails.
 
 Pass the returned `revision` as `expected_revision` to `verify_workspace` with
 the workspace ID. A successful preview has `report.report.status` set to

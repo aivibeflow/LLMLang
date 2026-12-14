@@ -1811,6 +1811,8 @@ Use framed collections, canonical ordering and collision/content checks. Structu
 
 Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or resolved IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS and EXPORTS after calculation; reconstruct and verify the unversioned projection on import. Local calls must not pin their enclosing version digest. Reimporting the exact current snapshot is idempotent after validation. A different snapshot requires explicit replacement even when its VersionHash is unchanged. Distinct canonical version inputs under one digest are an integrity error. Distinct snapshots sharing a VersionHash are not collisions merely because selected import versions or verification history differ. A compatible dependency-version-only change preserves caller ImplHash and importing VersionHash but changes Snapshot ID. Exact historical replay uses the recorded resolution inputs; preserve old profiles and identity mappings. Human release tags are external metadata, not dependency selectors.
 
+A unified package has one current catalog snapshot and one live publication directory per package name. Successful explicit replacement atomically switches the live contents and discards the superseded snapshot from the server. Replay by its ID alone fails. Preserve the recorded inputs separately for explicit restoration. Receipts may carry its identifier for diagnostics. A dependency closure admits one snapshot per package name and rejects conflicting transitive selections.
+
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency
 supplies its own manifest. Missing required fields, unknown registry
@@ -1969,18 +1971,27 @@ Preserve ADR-050 portable versus restricted encoding distinctions in the new ver
 
 Maintain a derived, rebuildable `BodyHash -> Set<ImplHash>` index transactionally with Change Set application and rollback. Search authorized catalog and workspace objects, including staged candidates. MCP function authoring returns non-blocking structured duplicate warnings with candidate identities, signature/contract identities, arch/os and compatibility status; recommend compatible reuse without automatic substitution, scope widening, disclosure of inaccessible objects or special waiver requirements. Ordinary verification gates still apply. The canonical AST codec, index and diagnostic wire format require implementation specification.
 
-Each `INTERFACES` row stores a public name and a `public_contract_hash`
-foreign key to a function contract. Its `interface_hash` identifies those
-two values. The selected binding supplies the implementation and therefore
-the callable signature for that build target. Different bindings of a
-public interface may select different signatures. Validate the public
-rules in the context of each bound implementation before accepting the
-Change Set and prove refinement before publishing the package.
+Each `INTERFACES` row has a required `interface_hash` primary key, required
+qualified `name` text, and a required `public_contract_hash` foreign key to a
+function contract in `CONTRACTS`. The unified profile adds the required
+`function_signature_hash` foreign key to the canonical prototype in
+`FUNCTION_SIGNATURES`. Hash fields are 64 lowercase hexadecimal SHA-256
+digits. A unified interface revision hashes canonical JSON with `name`,
+`public_contract_hash`, and `function_signature_hash` under the
+`llmlang-server-interface-v2` domain followed by a zero-byte separator.
+Each implementation bound to the revision has that exact prototype.
+At dependency load, compare the resolved interface's prototype with the
+caller's fixed signature and reject missing or mismatched signatures.
+Historical profiles derive the signature from the selected implementation
+and hash the name and public contract with their existing formula.
+Validate public rules in the context of each bound implementation and
+prove refinement before publishing.
 
 Functions, structures, and domains share the contract and rule tables.
-Function contracts carry rules without a stored signature. The checked
-implementation supplies the signature for its provided contract, its
-bound public contract, and any contract required by a caller. State
+Function contracts carry rules without a stored signature. Check a provided
+contract with its implementation's signature, a unified public contract
+with its interface prototype, and a call requirement with the signature
+pinned for the call. State
 contracts declare typed variables for invariants and transitions and set
 check boundaries where applicable. Request texts and review records are package metadata in the legacy profile. In the new profile selected request texts additionally enter VersionHash independently of behavioral ContractHash; review records remain excluded.
 
@@ -2063,9 +2074,9 @@ A scalar rule hash covers its kind and applicable payload fields under
 `language_component_registry_digest`, and lexicographically sorted distinct
 rule hashes in `rules` under `llmlang-server-contract-v3`. For this
 contract hash input only, prepend the ASCII literal `sha256:` to the
-manifest registry digest to preserve the existing v3 calculation. The interface
-hash uses `llmlang-server-interface-v1` with `name` and
-`public_contract_hash`. These hashes are
+manifest registry digest to preserve the existing v3 calculation. The historical
+interface hash uses `llmlang-server-interface-v1` with `name` and
+`public_contract_hash`. These rule, contract and historical interface hashes are
 lowercase hexadecimal SHA-256 over `llmlang-spg-content/v1\0` followed by
 compact UTF-8 JSON of `{"key":DOMAIN,"content":OBJECT}`, with recursively
 sorted object keys and preserved array order. Predicate spelling
@@ -2077,7 +2088,7 @@ The Toolchain derives call dependencies from canonical function bodies. Verifica
 
 Every obligation requires `caller_impl_hash`. Call compatibility additionally requires `callee_impl_hash` and `caller_required_contract_hash`. Public refinement additionally requires `public_contract_hash`. Structure contract checks additionally require `struct_impl_hash`. Body conformance has no additional subject or contract reference. Kind-specific fields are absent for other obligation kinds. An obligation with no applicable result has unchecked status for admission.
 
-The diagram covers fourteen tables in the current repository profile. The fifteenth table, `exports`, is specified separately below. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
+The diagram covers fourteen tables in the historical scalar repository profile. The fifteenth table, `exports`, is specified separately below. The unified interface adds the prototype foreign key described above. PK and FK denote primary and foreign keys. Multiple PK labels form a composite key. `hash` identifies a digest, `ir` a typed intermediate representation, and collection fields hold the listed values. Fields are required unless marked optional or restricted to an obligation or rule kind.
 
 ```mermaid
 erDiagram

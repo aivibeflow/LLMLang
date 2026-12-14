@@ -2,6 +2,31 @@
 
 Status: implementation specification candidate for item 108 of the [implementation plan](../../plan-adr.md), not a new accepted ADR. Baseline: 15f78aea (branch `implement/adr-073-075-migration-algo`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [061](061-exact-package-dependency-versions.md), [069](069-package-verification-run-history.md). Target profile: the [unified profile specification](implementation-073-075-unified-profile.md), cited below as "the profile specification". Precedent: the offline state conversion in [upgrade.rs](../src/server/upgrade.rs). Item 108 depends on the inventory of item 107; `draft/adr/implementation-073-075-migration-inventory.md` is not part of the baseline, so the entity list of section 5 was derived here from the historical readers, the server state layout and the profile specification, and it must be reconciled with that inventory when it lands. Nothing in this document changes code, a schema, a package, a snapshot or a tool. Every rule carries its basis in brackets: `A073`–`A075`, `A061` and `A069` for accepted decisions, `P109`–`P121` for plan items, `U-…`, `C-…`, `I-…`, `R-…`, `O-…` and `AG-…` for rules, open boundaries and gates of the profile specification, `baseline` for existing code reused unchanged, and `proposed` for a rule that is new here and needs adoption. The open owner decisions of section 11 are gates that decide which packages can migrate; none leaves the algorithm incomplete.
 
+**Revision required before implementation.** This candidate records the
+15f78aea baseline. Its output layout (§1.5 and §6.5), coexistence and merge
+rules (§2 and MG-5), publication and reuse rules (§8), and interface
+preservation rules (§5) require the following changes to satisfy ADR-073
+and ADR-075.
+
+- Stage at most one unified output per package name across the migration
+  dependency closure. Coalesce only outputs with the same canonical
+  snapshot contents. Refuse distinct outputs for the same package and
+  report the source selections that led to them. A successful migration
+  replaces any previous unified publication in the package's live
+  directory and removes its catalog record and any retained copies.
+  Keep identity mappings as metadata. Reuse an existing output only when
+  its exact Snapshot ID is current and its canonical content agrees.
+- Historical interfaces can have target bindings with different
+  signatures. For each interface in a selected source publication,
+  collect the canonical signature hashes of every bound implementation.
+  Proceed only when the set contains exactly one hash. Otherwise report
+  the source interface and its binding signatures and refuse conversion.
+  Populate `INTERFACES.function_signature_hash`, recompute
+  `InterfaceHash` with the unified codec, and rewrite interface
+  references through the migration map before hashing dependent content.
+  Preserve contract identities and validate contracts against their
+  applicable prototypes.
+
 ## 1. Problem, objective and scope
 
 ### 1.1 Problem

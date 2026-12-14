@@ -80,6 +80,17 @@ and verification receipts.
 
 Resolve dotted package names and nested namespace paths unambiguously; reject ambiguous source paths rather than guessing. The precise parser representation and canonical projection must be specified during implementation. Internal calls and language intrinsics do not imply an external package import.
 
+The unified `INTERFACES` schema identifies the public prototype explicitly:
+
+| Column | Type | Constraints |
+|---|---|---|
+| `interface_hash` | Hash | Required primary key. Recompute from the qualified name, public contract hash and function signature hash. |
+| `name` | Text | Required qualified interface name. |
+| `public_contract_hash` | Hash | Required foreign key to a function contract in `CONTRACTS`. |
+| `function_signature_hash` | Hash | Required foreign key to the canonical function prototype in `FUNCTION_SIGNATURES`. |
+
+A hash is 64 lowercase hexadecimal SHA-256 digits. The interface preimage is canonical JSON with `name`, `public_contract_hash`, and `function_signature_hash`, framed as the domain `llmlang-server-interface-v2` followed by a zero byte and the JSON. Every binding of the revision must have the declared prototype. When loading a dependency, compare the selected interface's prototype with the exact signature pinned by the caller. A missing interface or prototype, or a mismatch, rejects the resolution. Contracts contain behavior rules. The historical interface codec and identity remain available for historical reads and replay.
+
 ### Mandatory verify and workspace.commit dependency-upgrade gate
 
 Whenever `IMPORTS.version` changes or a provider replacement changes

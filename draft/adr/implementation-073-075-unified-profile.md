@@ -250,7 +250,7 @@ The profile has a closed set of 17 tables: the 15 tables every profile has today
 | `function_signatures` | `FunctionSignatureRecord` | Reused unchanged | `function_signature_hash` |
 | `functions` | `SemanticFunctionRecord` | New, proposed | `impl_hash` |
 | `imports` | `UnifiedImportRecord` | Existing message, first profile use | `library:type` |
-| `interfaces` | `InterfaceRecord` | Reused unchanged | `interface_hash` |
+| `interfaces` | `UnifiedInterfaceRecord` | New | `interface_hash` |
 | `static_variables` | `StaticVariableRecord` | New, proposed | `static_variable_hash` |
 | `structure_bindings` | `ExactStructureBindingRecord` | Reused unchanged (exact family) | `version_hash:structure_name:abi:version` |
 | `structure_layouts` | `ExactStructureLayoutRecord` | Reused unchanged (exact family) | `layout_hash` |
@@ -351,7 +351,7 @@ Primary key: `version_hash`.
 | U-VER-7 | The request texts of a `contract_requests` record equal the set of `user_request_texts` of the `CONTRACTS` row with that hash. | proposed, A075 |
 | U-VER-8 | The preimage excludes the version hash, version labels, `binding_hash`, Snapshot IDs, `IMPORTS.version`, review records, verification obligations and runs, and runtime values. | A075 |
 | U-VER-9 | The manifest describes the complete selection across all targets, not the closure of one build. | A075 |
-| U-VER-10 | A package may hold several `VERSIONS` rows. Each is validated on its own. Rows outside every selection stay in the package and affect only the Snapshot ID. | A075, baseline |
+| U-VER-10 | A published unified package holds exactly one `VERSIONS` row for its current publication. Rows outside that selection affect only the current Snapshot ID. | A075, P022 |
 
 ADR-075 permits storing either the selected manifest or fully reconstructible membership. The profile stores the manifest because membership cannot be reconstructed from the stamped tables: internal implementations, interfaces, constants, structures, static variables, request texts and roots have no version-stamped rows. Storing the exact preimage also makes the row self-verifying (U-VER-2).
 
@@ -412,13 +412,32 @@ static_variable_hash = SHA-256(
 
 Excluded: a version stamp, any initializer outside the closed literal profile of ADR-062, and any access from another package.
 
-### 4.7 Tables reused unchanged
+### 4.7 Interfaces and tables reused unchanged
+
+The unified `interfaces` table uses `UnifiedInterfaceRecord`. All fields are
+required and hash values are lowercase SHA-256 digests.
+
+| Column | Logical type | Protobuf field | Constraint |
+|---|---|---|---|
+| `interface_hash` | Hash | `optional string interface_hash = 2` | Primary key. Recompute on read and write. |
+| `name` | Text | `optional string name = 3` | Nonempty qualified interface name. |
+| `public_contract_hash` | Hash | `optional string public_contract_hash = 4` | Foreign key to a function contract in `CONTRACTS`. |
+| `function_signature_hash` | Hash | `optional string function_signature_hash = 5` | Foreign key to the canonical prototype in `FUNCTION_SIGNATURES`. |
+
+The preimage is canonical JSON with the three fields `name`,
+`public_contract_hash`, and `function_signature_hash`. Hash the domain
+`llmlang-server-interface-v2`, a zero byte, and the preimage. A unified
+binding must select a function whose signature hash equals that prototype.
+Dependency admission reads the selected interface and matches its prototype
+to the importing function's immutable call pin. The historical interface
+message, fields, and identity formula stay specific to their profiles.
+
+#### Other tables
 
 Column sets are listed for self-containment; they are the historical definitions in `spg.proto` and are not modified.
 
 | Table | Columns (primary key first) |
 |---|---|
-| `interfaces` | `interface_hash`, `name`, `public_contract_hash` |
 | `function_signatures` | `function_signature_hash`, `function_signature_content` |
 | `constants` | `constant_hash`, `name`, `canonical_declaration` |
 | `contracts` | `contract_hash`, `contract_kind`, optional `state_signature`, `user_request_texts`, `review_records` |
@@ -492,6 +511,7 @@ erDiagram
     FUNCTION_SIGNATURES ||--o{ FUNCTIONS : function_signature_hash
     CONTRACTS ||--o{ FUNCTIONS : provided_contract_hash
     CONTRACTS ||--o{ INTERFACES : public_contract_hash
+    FUNCTION_SIGNATURES ||--o{ INTERFACES : function_signature_hash
     IMPORTS ||--o{ FUNCTIONS : "foreign declaration"
     IMPORTS ||--o{ FUNCTIONS : "package call slot"
     STRUCTURE_TYPES ||--o{ STRUCTURE_BINDINGS : type_hash
@@ -517,7 +537,7 @@ The references that admission resolves, including those that have no column beca
 | `EXPORTS` | `version_hash`, `interface_hash` | `VERSIONS`, `INTERFACES` | baseline |
 | `STATIC_VARIABLES` | `struct_impl_hash` | `STRUCTURES` | A062 |
 | `VERSIONS` | Every selected hash and key | The corresponding table of the same package | A075, P019 |
-| `INTERFACES` | `public_contract_hash` | `CONTRACTS` | baseline |
+| `INTERFACES` | `public_contract_hash`, `function_signature_hash` | `CONTRACTS`, `FUNCTION_SIGNATURES` | Section 4.7 |
 
 Under the unified profile references are extracted from the typed AST, never from source text. The exact traversal is the deliverable of plan item 035; the table fixes which table each reference kind must resolve to.
 
@@ -724,7 +744,7 @@ The list is the input to plan item 030. Every rule applies on write and on read.
 | V-9 | The recomputed storage Content Hash equals the header and index value (T-5). |
 | V-10 | Keys are strictly ascending and unique; content hashes are unique within a table. |
 | V-11 | The embedded encoding versions are supported (T-8). |
-| V-12 | The table rules U-IMP, U-FN, U-VER, U-BND, U-SB, U-EXP and U-SV hold. |
+| V-12 | The table rules U-IMP, U-FN, U-VER, U-BND, U-SB, U-EXP and U-SV hold, and the interface identity re-derives from its declared prototype, name and public contract. |
 | V-13 | Graph admission accepts the result: primary keys, reference closure, target scopes and contract membership (section 7). |
 
 ## 6. Publication, the write path
@@ -764,9 +784,9 @@ sequenceDiagram
 | W-6 | Write the `VERSIONS` row with the projection bytes, then stamp `version_hash` into `BINDINGS`, `STRUCTURE_BINDINGS` and `EXPORTS`. | A075 |
 | W-7 | Write the `IMPORTS` rows with their selected versions. There is no `manifest.dependencies`. | A073 |
 | W-8 | Freeze the staged semantic inputs and the exact provider selections, verify, and record obligations and runs. | P021 |
-| W-9 | Compute the Snapshot ID over the final tables, save the directory atomically and register the snapshot under package name, `VersionHash` and Snapshot ID. | P021, P022, proposed |
+| W-9 | Compute the Snapshot ID over the final tables, atomically install them at the package's single live publication directory, and register the snapshot under package name, `VersionHash` and Snapshot ID. | A075, P021, P022 |
 
-Identical re-publication is idempotent after checking the canonical selected content. The same digest with different canonical content is a hard integrity error. A compatible change of `IMPORTS.version` alone produces a new Snapshot ID under the same `VersionHash`, and the catalog retains both snapshots (P022).
+Identical re-publication is idempotent after checking the canonical selected content. The same digest with different canonical content is a hard integrity error. A compatible change of `IMPORTS.version` alone produces a new Snapshot ID under the same `VersionHash`. Publication and import replace the current snapshot for the package, and recovery removes the former contents from transaction staging. Exact replay fails for superseded Snapshot IDs.
 
 Step W-3 is the publication membership projection and closure validation whose production implementation is deferred until this profile is accepted. This document specifies where its result is stored and how it is checked, not the projection itself.
 
@@ -805,7 +825,7 @@ flowchart TD
 | A-4 | For every record: frame check, decode, canonical re-encode, key equality, storage Content Hash, ascending unique keys. | V-3 to V-11 |
 | A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, `profile` equality and stamped-table equality; local membership; static variable hashes and name uniqueness. | V-12 |
 | A-6 | Build the graph: primary-key uniqueness, rejection of conflicting payloads under one identity, reference resolution of section 4.8, binding scopes against implementation scopes, and contract membership. | V-13 |
-| A-7 | Link providers. Each `native_package` row selects a provider by `VersionHash`, or by an explicit Snapshot ID under exact replay. The caller supplies the authorized provider snapshots, the linked graph merges their rows as it does today, and ADR-061 edition and registry rules apply. | P022, A061 |
+| A-7 | Link providers. Each `native_package` row selects a provider by `VersionHash`, and exact replay also requires the recorded Snapshot ID to match the current one. The caller supplies the authorized provider snapshots, the linked graph merges their rows as it does today, and ADR-061 edition and registry rules apply. | P022, A061 |
 | A-8 | Reject the candidate atomically on any failure, leaving the previously committed state unchanged. | A073 |
 
 Two properties hold along the whole path:
@@ -820,7 +840,7 @@ Target reachability, the dependency-upgrade gate and the resolver are plan items
 ### 8.1 What stays unchanged
 
 - The names `llmlang.spg.tables.v15`, `llmlang.spg.tables.v16` and `llmlang.spg.tables.v17` and their selection rules of section 2.1.
-- Every historical Protobuf message, field number and reserved range in `spg.proto`. The three new messages are additive.
+- Every historical Protobuf message, field number and reserved range in `spg.proto`. The unified messages are additive.
 - Every historical identity formula and domain tag, including the server Snapshot ID.
 - The container, the storage Content Hash, the index format and the dump ordering.
 - Every historical package, fixture and receipt, which stay readable and replayable with identical bytes.

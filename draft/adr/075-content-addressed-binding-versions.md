@@ -78,18 +78,35 @@ automatic merge.
 For example, A pins B at V. B's first snapshot pins C at X and its
 replacement pins C at Y. A's pin stays V. After the switch only the
 second B snapshot resolves for A, and the changed transitive selection
-requires checking the affected graph. Preserve both snapshots, historical
-labels, exact pins and migration mappings for replay. To replay the first
+requires checking the affected graph. For replay, preserve both snapshots,
+historical labels, exact pins and migration mappings outside the live
+server, for example in Git. To replay the first
 build, explicitly restore the recorded inputs under the same uniqueness
 rule. Fail if they are unavailable.
+
+### Publication storage and selection
+
+The server keeps one current unified snapshot per package name in its
+catalog and materializes it in one live directory. This is the unified
+profile’s retention rule for the binding updates described in
+[ADR-020](020-immutable-objects-and-implhash-calls.md). Successful
+publication or import of a replacement atomically replaces the current
+snapshot and removes superseded contents from the catalog, closed
+workspaces, indexes, caches and transaction staging area. Open workspaces
+with authors' edits are drafts. Snapshot identifiers may remain in
+dependency receipts for diagnostics. A receipt alone cannot restore a
+superseded snapshot. Each build admits at most one snapshot of each
+package name across its dependency closure. Conflicting transitive
+selections fail resolution.
 
 ## Migration and validation
 
 - Define a new profile and exact canonical test vectors; update VERSIONS, binding foreign keys, import validation, MCP publish APIs, catalog, bootstrap, RFC and ADR index.
-- Compute versions from selected content, regenerate version foreign keys and import declarations, migrate selected dependency pins into IMPORTS.version, preserve historical snapshots and emit mappings from (package, old version, old snapshot) to new identities. Do not silently reinterpret old dependency labels.
+- Compute versions from selected content, regenerate version foreign keys and import declarations, migrate selected dependency pins into IMPORTS.version, emit exact mappings from (package, old version, old snapshot) to new identities. Do not silently reinterpret old dependency labels.
 - Verify identical independent publications and reordered input rows produce the same hash; different function bodies, public contracts, target bindings, structure selections, import declarations or exports produce different hashes.
 - Verify changes to selected constants, structures, static initializers and userRequestTexts alter VersionHash; changes only to review records or runtime static values do not.
-- Verify that compatible changes to `IMPORTS.version` alone preserve the importing `VersionHash` but change Snapshot ID and resolved build receipts. Incompatible changes must fail automatic validation. Retain distinct snapshots sharing a VersionHash, resolve only the current one and replay the other with its original inputs on a fresh server.
+- Verify that compatible changes to `IMPORTS.version` alone preserve the importing `VersionHash` but change Snapshot ID and resolved build receipts. Incompatible changes must fail automatic validation. Retain independent replay inputs for distinct snapshots sharing a VersionHash, resolve only the current one and replay the other with its original inputs on a fresh server.
+- Check that the live catalog discards the superseded snapshot even at unchanged VersionHash. Replay by its ID alone must fail.
 - Verify export-only additions, removals and declaration changes alter VersionHash without changing ImplHash; reordering exports does not alter VersionHash. Verify export projection excludes its own enclosing versionHash.
 - Verify unrelated historical objects and new proof attempts do not change the digest; verify selected semantic roots are covered.
 - Verify no self-reference, exact resolved dependency replay, atomic concurrent publication, collision rejection, legacy replay and cross-target build compatibility.
