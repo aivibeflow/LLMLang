@@ -285,11 +285,6 @@ pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
     Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
 }
 
-/// Compile one unified row's canonical AST into the checked scalar Rust body
-/// through the shared converter and the historical scalar compiler.
-pub(super) fn compile(package: &Package, row: &Value) -> Result<syn::Block> {
-    scalar_source::compile(&scalar_ir(package, row)?)
-}
 
 #[cfg(test)]
 mod tests {

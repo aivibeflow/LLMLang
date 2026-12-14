@@ -1235,7 +1235,7 @@ impl Server {
                 scalar_source::is_total_source(package, row)
             };
             if total {
-                total_requirements.insert(hash.clone());
+                total_requirements.insert(*hash);
             }
         }
         let generic_requirements = generic_arithmetic::providers(package, &emitted)?;
@@ -4012,6 +4012,117 @@ mod tests {
         let outcome = std::process::Command::new(&artifact).output().unwrap();
         assert_eq!(outcome.status.code(), Some(5), "{}", outcome.status);
         assert!(outcome.stdout.is_empty());
+    }
+
+    /// The verifier derives its scalar view of a unified body from the same
+    /// AST→scalar-IR converter the compiler consumes (plan item 038): a
+    /// contracted unified function proves its provided contract through the
+    /// Boogie obligations generated from that converter output, the caller
+    /// proves the callee precondition, and a tampered AST fails the identity
+    /// re-derivation before any verification runs, so the verified AST is
+    /// the compiled AST.
+    #[test]
+    #[ignore = "requires Z3"]
+    fn unified_verification_derives_obligations_from_the_canonical_ast() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_verified",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-verified-callee",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_contract", "id": "sum", "rules": [
+                    {"kind": "requires", "predicate": "a >= 0"},
+                    {"kind": "requires", "predicate": "b >= 0"},
+                    {"kind": "ensures", "predicate": "result == a + b"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "sum"}},
+                {"op": "put_contract", "id": "sequence", "rules": [
+                    {"kind": "ensures", "predicate": "result == 3"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let sum = staged["identities"]["sum"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let sequence = staged["identities"]["sequence"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-verified-caller",
+            "operations": [
+                {"op": "put_function", "id": "double_call", "signature": "() -> I32",
+                 "canonical_body": format!(
+                     r#"{{ let first = call("{add}", "{sum}", 2i32, 0i32); return call("{add}", "{sum}", first, 1i32); }}"#),
+                 "provided_contract": sequence},
+            ],
+        })).unwrap();
+        let helper = staged["identities"]["double_call"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-verified-entry",
+            "operations": [
+                // The entry point reaches the contracted callee only through
+                // the plain caller, whose own exact call pin carries the
+                // callee's precondition obligation.
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(r#"{{ return call("{helper}", "{sequence}"); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "id": "entry", "name": "unified_verified.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["report"]["report"]["status"], json!("VERIFIED"), "{verified}");
+        // The callee body conformance and the caller call-compatibility and
+        // body-conformance obligations verify through the AST-derived
+        // Boogie program; the verifier reports one check per function.
+        let checks = verified["report"]["report"]["checks"].as_array().unwrap();
+        assert_eq!(checks.len(), 2, "{checks:?}");
+        assert_eq!(
+            checks.iter().filter(|check| check["body"] == "verified").count(), 2,
+            "{checks:?}"
+        );
+        let verified_functions: BTreeSet<_> = checks.iter()
+            .filter(|check| check["body"] == "verified")
+            .filter_map(|check| check["function"].as_str())
+            .collect();
+        assert_eq!(verified_functions.len(), 2, "{checks:?}");
+
+        // Substituting the verified body between verification and
+        // compilation is impossible: the tampered AST no longer re-derives
+        // the stored ImplHash, so graph admission rejects the candidate
+        // before any verification or compilation runs.
+        let row = server.state.workspaces[id].program.tables["functions"][&helper].clone();
+        let tampered_ast = json!({"encoding_version": 1, "body": {
+            "parameters": ["i32"], "result": "i32",
+            "statements": [{"kind": "return", "value": {"kind": "integer", "ty": "i32", "value": "0"}}],
+        }});
+        assert_ne!(row["canonical_body"], tampered_ast);
+        server.state.workspaces.get_mut(id).unwrap()
+            .program.tables.get_mut("functions").unwrap()
+            .get_mut(&helper).unwrap()["canonical_body"] = tampered_ast;
+        let refused = server.call("verify_workspace", scope).unwrap_err();
+        assert!(
+            refused.message.contains("identity mismatch"),
+            "{refused}"
+        );
     }
 
     #[test]
