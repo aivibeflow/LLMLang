@@ -23,6 +23,22 @@ pub struct SelectedManifest {
     pub roots: Vec<Value>,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FunctionBinding {
+    interface_hash: String,
+    arch: String,
+    os: String,
+    impl_hash: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ContractRequests {
+    contract_hash: String,
+    user_request_texts: BTreeSet<String>,
+}
+
 fn hashes(input: &[String]) -> Result<BTreeSet<&str>> {
     let mut result = BTreeSet::new();
     for hash in input {
@@ -59,6 +75,31 @@ fn rows(input: &[Value], keys: &[&str], strip_version: bool) -> Result<Vec<Value
     Ok(result.into_values().collect())
 }
 
+fn function_bindings(input: &[Value]) -> Result<Vec<Value>> {
+    rows(input, &["interface_hash", "arch", "os"], true)?
+        .into_iter()
+        .map(|row| {
+            let binding: FunctionBinding = serde_json::from_value(row)?;
+            crate::check_hash(&binding.interface_hash)?;
+            crate::check_hash(&binding.impl_hash)?;
+            if !crate::valid_binding_target(&binding.arch, &binding.os) {
+                return Err(invalid("invalid selected function binding target"));
+            }
+            Ok(serde_json::to_value(binding)?)
+        })
+        .collect()
+}
+
+fn contract_requests(input: &[Value]) -> Result<Vec<Value>> {
+    let mut canonical = Vec::with_capacity(input.len());
+    for row in input {
+        let requests: ContractRequests = serde_json::from_value(row.clone())?;
+        crate::check_hash(&requests.contract_hash)?;
+        canonical.push(serde_json::to_value(requests)?);
+    }
+    rows(&canonical, &["contract_hash"], false)
+}
+
 impl SelectedManifest {
     /// Membership and reference admission must be established by the graph
     /// resolver before publication. This projection does not perform that step.
@@ -72,14 +113,14 @@ impl SelectedManifest {
             "profile": self.profile,
             "implementations": hashes(&self.implementations)?,
             "interfaces": hashes(&self.interfaces)?,
-            "bindings": rows(&self.bindings, &["interface_hash","arch","os"], true)?,
+            "bindings": function_bindings(&self.bindings)?,
             "structure_bindings": rows(&self.structure_bindings, &["structure_name","target_abi_profile"], true)?,
             "imports": rows(&imports, &["library","type"], false)?,
             "exports": rows(&self.exports, &["interface_hash"], true)?,
             "constants": hashes(&self.constants)?,
             "structures": hashes(&self.structures)?,
             "static_variables": hashes(&self.static_variables)?,
-            "contract_requests": rows(&self.contract_requests, &["contract_hash"], false)?,
+            "contract_requests": contract_requests(&self.contract_requests)?,
             "roots": rows(&self.roots, &[], false)?,
         }))
     }
@@ -137,9 +178,50 @@ mod tests {
         let initial = m.version_hash().unwrap();
         m.constants.reverse();
         assert_eq!(initial, m.version_hash().unwrap());
-        m.contract_requests = vec![json!({"contract_hash":"aa".repeat(32),"user_request_texts":["one"]})];
-        assert_ne!(initial, m.version_hash().unwrap());
+        m.contract_requests = vec![json!({
+            "contract_hash":"aa".repeat(32), "user_request_texts":["one", " two "],
+        })];
+        let requested = m.version_hash().unwrap();
+        assert_ne!(initial, requested);
+        m.contract_requests.push(json!({
+            "contract_hash":"aa".repeat(32), "user_request_texts":[" two ", "one", "one"],
+        }));
+        assert_eq!(requested, m.version_hash().unwrap());
         m.contract_requests.push(json!({"contract_hash":"aa".repeat(32),"user_request_texts":["two"]}));
         assert!(m.version_hash().is_err());
+        m.contract_requests.truncate(1);
+        m.contract_requests[0]["user_request_texts"] = json!(["one", "two"]);
+        assert_ne!(requested, m.version_hash().unwrap());
+        m.contract_requests[0]["review_records"] = json!([]);
+        assert!(m.version_hash().is_err());
+    }
+
+    #[test]
+    fn function_bindings_require_exact_keys_and_registered_scopes() {
+        let mut m = manifest();
+        let row = json!({
+            "version_hash": "11".repeat(32),
+            "interface_hash": "cd".repeat(32),
+            "impl_hash": "ab".repeat(32),
+            "arch": "",
+            "os": "linux",
+        });
+        m.bindings = vec![row.clone()];
+        let selected = m.version_hash().unwrap();
+        m.bindings[0]["version_hash"] = json!("22".repeat(32));
+        m.bindings.push(row.clone());
+        assert_eq!(selected, m.version_hash().unwrap());
+
+        m.bindings[1]["impl_hash"] = json!("12".repeat(32));
+        assert!(m.version_hash().is_err());
+        for (field, invalid) in [
+            ("arch", "made-up"),
+            ("impl_hash", "bad-hash"),
+            ("derived", "unknown"),
+        ] {
+            m.bindings = vec![row.clone()];
+            m.bindings[0][field] = json!(invalid);
+            assert!(m.version_hash().is_err());
+        }
     }
 }
