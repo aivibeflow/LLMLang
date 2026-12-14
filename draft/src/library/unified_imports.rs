@@ -93,6 +93,40 @@ pub fn resolve_foreign_import<'a>(imports: &'a [Import], library: &str, kind: Im
     resolve_import(imports, library, kind)
 }
 
+/// Collect exact package pins for an already target-selected set of reachable
+/// slots. The graph traversal owns discovery of these slots; this function
+/// deliberately never resolves unused declarations or substitutes versions.
+pub fn reachable_package_pins<'a>(
+    imports: &'a [Import],
+    reachable: impl IntoIterator<Item = &'a str>,
+) -> Result<std::collections::BTreeMap<&'a str, &'a str>> {
+    let mut pins = std::collections::BTreeMap::new();
+    for library in reachable {
+        pins.insert(library, selected_package_version(imports, library)?);
+    }
+    Ok(pins)
+}
+
+/// Compare exact selected native package pins between workspace states.
+/// A changed, added or removed pin requires compatibility validation; this
+/// function reports changes, it does not establish compatibility.
+pub fn changed_package_pins(
+    before: &[Import],
+    after: &[Import],
+) -> Result<BTreeSet<String>> {
+    validate_imports(before, false)?;
+    validate_imports(after, false)?;
+    let pins = |rows: &[Import]| -> std::collections::BTreeMap<String, Option<String>> {
+        rows.iter().filter(|row| row.kind == ImportType::NativePackage)
+            .map(|row| (row.library.clone(), row.version.clone())).collect()
+    };
+    let old = pins(before);
+    let new = pins(after);
+    Ok(old.keys().chain(new.keys())
+        .filter(|name| old.get(*name) != new.get(*name))
+        .cloned().collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -114,6 +148,25 @@ mod tests {
         assert!(resolve_foreign_import(&rows, "syscalls", ImportType::NativePackage).is_err());
         let duplicate = vec![rows[0].clone(), rows[0].clone()];
         assert!(selected_package_version(&duplicate, "syscalls").is_err());
+    }
+
+    #[test]
+    fn reachable_pins_and_upgrade_detection() {
+        let row = |library: &str, version: Option<String>| Import {
+            library: library.into(), kind: ImportType::NativePackage, version,
+        };
+        let old = vec![row("syscalls", Some("11".repeat(32))), row("darwin_io", None)];
+        let pins = reachable_package_pins(&old, ["syscalls", "syscalls"]).unwrap();
+        assert_eq!(pins.len(), 1);
+        assert_eq!(pins["syscalls"], "11".repeat(32).as_str());
+        assert!(reachable_package_pins(&old, ["darwin_io"]).is_err());
+        let mut next = old.clone();
+        next.reverse();
+        assert!(changed_package_pins(&old, &next).unwrap().is_empty());
+        next[0].version = Some("22".repeat(32));
+        assert_eq!(changed_package_pins(&old, &next).unwrap(), BTreeSet::from(["darwin_io".into()]));
+        next.pop();
+        assert_eq!(changed_package_pins(&old, &next).unwrap(), BTreeSet::from(["darwin_io".into(), "syscalls".into()]));
     }
 
     #[test]
