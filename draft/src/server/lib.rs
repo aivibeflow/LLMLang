@@ -25,6 +25,7 @@ mod floating_native;
 mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
+mod graph_validation;
 mod inspection;
 pub mod bootstrap;
 mod parameter_discovery;
@@ -568,8 +569,20 @@ impl Server {
         Ok(result)
     }
 
+    fn authorize_call_membership(&self, program: &Program, combined: &Package) -> Result<()> {
+        let dependencies = self.dependency_packages(program)?;
+        let authorized = graph_validation::AuthorizedGraph {
+            local: program,
+            dependencies: &dependencies,
+        };
+        graph_validation::validate_call_membership(&authorized, combined)
+    }
+
     fn validate_edit(&self, program: &mut Program) -> Result<()> {
         let combined = self.combined_package(program)?;
+        // Membership precedes obligation derivation: an unauthorized pin is
+        // rejected before the resolved-call obligations are generated.
+        self.authorize_call_membership(program, &combined)?;
         let rows = self.call_rows(program, &combined)?;
         let mut candidate = program.package();
         obligations::replace(&mut candidate, rows);
@@ -699,6 +712,7 @@ impl Server {
             return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
+        self.authorize_call_membership(program, &package)?;
         changes::check_identities(&program.package(), &program.selection)?;
         self.validate_native(program, &package)?;
         self.validate_sources(program, &package)?;
