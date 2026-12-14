@@ -34,3 +34,15 @@ Open items and known issues. Remove entries once resolved.
       (RF-24 refuses at TB-2). Either an owner-defined legacy-to-exact projection rule
       with restored layout data, or re-authoring these packages under the unified
       profile instead of migrating them. Blocks items 114/115 for stdlib/linux_net/libc.
+- [ ] Owner decision (carried, blocks items 123-124): the unified-profile surface for
+      syscall/primitive wrapper bodies. All four `builtin` bodies (`builtin__syscall`,
+      `builtin__trap`, the two errno slots) return non-scalar surfaces (`AbiResult`,
+      `Never`, `CMutPtr<I32>`) and end in raw primitive calls, which the canonical AST
+      does not admit (RF-32; only registered float/boolean outcomes are admitted). The
+      float-equivalence-oracle classifies them NATIVE_ROW (verified by compilation and
+      execution, not the canonical AST). The migrator fails closed exactly per spec
+      (`the_shipped_builtin_refuses_at_its_primitive_surface`), and `syscalls` imports
+      `builtin`, so items 123-124 stay blocked until the owner defines how primitive
+      wrappers exist under the unified profile (an admitted primitive-call family, a
+      foreign-declaration route, or these packages remain historical beside unified
+      consumers).
