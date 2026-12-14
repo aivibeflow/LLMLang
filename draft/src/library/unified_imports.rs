@@ -324,8 +324,12 @@ pub fn reachable_package_pins<'a>(
 }
 
 /// Compare exact selected native package pins between workspace states.
-/// A changed, added or removed pin requires compatibility validation; this
-/// function reports changes, it does not establish compatibility.
+/// A library is reported whenever its declared `native_package` row appears,
+/// disappears, or its selected version differs between the sides — including
+/// transitions through the unpinned state (a declared row with no selected
+/// version) in either direction. A changed, added or removed pin requires
+/// compatibility validation; this function reports changes, it does not
+/// establish compatibility.
 pub fn changed_package_pins(
     before: &[Import],
     after: &[Import],
@@ -383,6 +387,39 @@ mod tests {
         assert_eq!(changed_package_pins(&old, &next).unwrap(), BTreeSet::from(["darwin_io".into()]));
         next.pop();
         assert_eq!(changed_package_pins(&old, &next).unwrap(), BTreeSet::from(["darwin_io".into(), "syscalls".into()]));
+    }
+
+    /// The primitive reports every state difference of a declared
+    /// `native_package` slot: row appearance and disappearance in either
+    /// version state, and the unpinned <-> pinned transitions. Equal states
+    /// (including absent on both sides) and non-native rows report nothing.
+    #[test]
+    fn changed_pin_transition_matrix() {
+        let row = |library: &str, version: Option<&str>| Import {
+            library: library.into(), kind: ImportType::NativePackage,
+            version: version.map(str::to_owned),
+        };
+        let shared = |library: &str| Import {
+            library: library.into(), kind: ImportType::SharedLibraryOnly, version: None,
+        };
+        let v1 = "11".repeat(32);
+        let v2 = "22".repeat(32);
+        let cases: &[(&[Import], &[Import], &[&str])] = &[
+            (&[], &[row("a", None)], &["a"]),
+            (&[row("a", None)], &[], &["a"]),
+            (&[row("a", None)], &[row("a", Some(&v1))], &["a"]),
+            (&[row("a", Some(&v1))], &[row("a", None)], &["a"]),
+            (&[row("a", Some(&v1))], &[row("a", Some(&v2))], &["a"]),
+            (&[row("a", Some(&v1))], &[row("a", Some(&v1))], &[]),
+            (&[row("a", None)], &[row("a", None)], &[]),
+            (&[], &[], &[]),
+            (&[], &[shared("a")], &[]),
+            (&[shared("a")], &[row("a", Some(&v1))], &["a"]),
+        ];
+        for (before, after, expected) in cases {
+            let expected = expected.iter().map(|name| (*name).to_owned()).collect::<BTreeSet<_>>();
+            assert_eq!(changed_package_pins(before, after).unwrap(), expected, "{before:?} -> {after:?}");
+        }
     }
 
     #[test]

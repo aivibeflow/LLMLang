@@ -2811,11 +2811,20 @@ impl Server {
     /// and changed `native_package` IMPORTS pin. Detection runs through the
     /// existing `llmlang_spg::unified_imports::changed_package_pins`
     /// primitive over the parsed IMPORTS rows; the added/removed/changed
-    /// classification is the per-library presence check across the two
-    /// sides. The result is diagnostic-only report data beside the
-    /// publication projection: it never fails the revision, never enters a
-    /// publication path and never changes a wire identity. Historical
-    /// candidates keep their label paths and carry no pin diagnostic.
+    /// classification is the per-library declared-slot presence check across
+    /// the two sides. The primitive reports a library whenever its declared
+    /// row or its selected version differs, so every reported library falls
+    /// into exactly one bucket: a slot that appears is added (pinned or
+    /// still unpinned), a slot that disappears is removed, and a slot
+    /// declared on both sides changed its pin state (unpinned -> pinned,
+    /// pinned -> unpinned, or one pinned version -> another). A slot absent
+    /// from both sides is never reported — its map entries compare equal —
+    /// and if that invariant ever broke, the diagnostic reports itself
+    /// unavailable instead of guessing a bucket. The result is
+    /// diagnostic-only report data beside the publication projection: it
+    /// never fails the revision, never enters a publication path and never
+    /// changes a wire identity. Historical candidates keep their label paths
+    /// and carry no pin diagnostic.
     fn changed_package_pins_diagnostic(
         &self,
         workspace: &Workspace,
@@ -2864,7 +2873,9 @@ impl Server {
                 (None, Some(_)) => { added.insert(library); }
                 (Some(_), None) => { removed.insert(library); }
                 (Some(_), Some(_)) => { changed_pins.insert(library); }
-                (None, None) => unreachable!("a detected pin is absent from both sides"),
+                (None, None) => return unavailable(format!(
+                    "the pins primitive reported {library} without a declared slot on either side",
+                )),
             }
         }
         Some(json!({
@@ -5553,6 +5564,15 @@ mod tests {
         let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        // The unpinned slot over the empty base is a detected added slot:
+        // the classification keys on declared-slot presence, never on the
+        // selected version (regression: this comparison used to panic).
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["unified_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
 
         // The publication requires the selected version (U-IMP-3): the
         // commit fails closed and nothing is published.
@@ -5579,6 +5599,13 @@ mod tests {
         let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
         let verified = server.call("verify_workspace", scope.clone()).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        // The same base now sees the slot pinned: still an added slot.
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["unified_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
         let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
         assert_ne!(snapshot, provider_id);
