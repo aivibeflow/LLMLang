@@ -67,6 +67,17 @@ integers in Dafny versus fixed-width values in the LLMLang executable:
 either match the machine range on both sides or report machine-specific
 obligations separately. Inventory each requirement as implemented for
 the exact profile, partially implemented, proposed, or unsupported.
+Record whether that profile adopts the scalar quality checks in
+[ADR-037](draft/adr/037-scalar-contract-language.md#scalar-contract-quality-before-body-verification)
+and the import and version rules exercised by D01.
+
+Freeze the P01 specification first so [LEAN-00](plan-lean.md#lean-00-freeze-the-first-claim-and-fixtures)
+can use it while the other baselines are collected. Specify disjoint
+borrowed byte ranges, exclusive destination access, the exact domain of
+`n`, representable offsets and the permitted write range. Copy from the
+entry state. At `n = 0` neither buffer is dereferenced. Distinguish the
+set of permitted writes from equality of the final memory contents.
+Give the specification and its test vectors one shared revision.
 
 **Exit:** Each case below has a positive and a faulty variant, an explicit
 shared specification and baseline verdicts. If a case cannot yet be
@@ -90,6 +101,35 @@ the call site. A bad body or incompatible substitute fails publication
 even when the caller can be checked against the declaration alone.
 Negative fixtures include strengthened preconditions, weakened
 postconditions and reuse of stale evidence.
+
+In the adopting scalar profile, check each resolved provided, public and
+caller-required contract before body verification. Exercise both workspace
+verification and commit. Reject an empty domain and an input with no
+permitted outcome. For example, `result > x` on all `U8` inputs with a
+`U8` result and no errors has a gap at 255. Replay witnesses for overlapping
+success and error outcomes and for two allowed errors. Both are warnings.
+Missing required evidence, `UNKNOWN` and `UNSUPPORTED` block publication.
+Record the coverage boundary when new rules affect the outcome domain.
+Keep historical profiles under their original policy.
+
+#### Shared dependency replacement regression
+
+For profiles adopting [ADR-073](draft/adr/073-unified-imports-and-foreign-calling-conventions.md)
+and [ADR-075](draft/adr/075-content-addressed-binding-versions.md), run
+this control through each applicable verification route.
+
+1. Verify A against B at `VersionHash V` with B importing C at X. Save
+   the resolved snapshots, provider identities, assumptions and receipt.
+2. Change B's import to C at Y while keeping V. Activate a compatible
+   replacement, then test a competing commit based on the old snapshot.
+   Reject stale publication. Verify and commit must check the same
+   candidate across all supported bindings. Record the new resolution
+   and recheck affected obligations. Reuse an independent caller proof
+   only under [ADR-069](draft/adr/069-package-verification-run-history.md#proof-cache-admission).
+3. Repeat with a provider that breaks a consumed guarantee. Both checks
+   must reject it and leave the active state unchanged. Restore the
+   original inputs on a fresh server and replay X. Missing inputs must
+   prevent replay. Keep one active snapshot per package throughout.
 
 ### D02. Model state snapshots, aliases and footprints
 
@@ -156,6 +196,15 @@ Start with explicit invariants; inferred facts are optional and must be
 checked against the same obligations. Capture diagnostics with source
 locations for the faulty variants.
 
+Publish the P01 result independently as soon as its parts of D02–D04
+work. Supply the exact SPG package, D00 specification revision, build and
+replay commands, and evidence for the normal and faulty cases to
+[LEAN-01](plan-lean.md#lean-01-bind-the-typed-spg-subject-to-lean-semantics)
+and [LEAN-03](plan-lean.md#lean-03-establish-the-exact-linked-machine-subject).
+Include a forbidden write outside the destination slice followed by
+restoration. This must fail the write frame even when final bytes match.
+The Lean work can proceed before P02 passes.
+
 **Exit:** Copy and binary search meet their matched specifications,
 including bounds and termination. Both faults are rejected for the
 intended reason. No fixture-specific verifier rule or generated Boogie
@@ -189,6 +238,24 @@ function exit. Verify structural recursion over a tree, including
 the recursive measure and checked induction or lemma reuse.
 [Structure contracts](draft/adr/026-structure-contracts-and-invariant-verification.md) ·
 [Existing class implementation plan](plan-classes.md)
+
+Before attempting P05, demonstrate a recursive call through authoring,
+commit and fresh import with the same resolved call and contract.
+Use a checked local binding if the selected edition supports that path.
+If exact direct pins would require circular implementation hashes, block
+that path pending an admitted representation under
+[LL-005](PLAN.md#ll-005--define-hash-relevant-dependency-edges-and-cycles).
+[ADR-020](draft/adr/020-immutable-objects-and-implhash-calls.md) leaves
+recursive-group identity open, and [ADR-031](draft/adr/031-llmlang-server-mcp-package-authoring.md)
+rejects cyclic identity dependencies. The `lang.recursion` flag alone
+cannot establish this prerequisite.
+
+Specify the tree representation and finite tree predicate for both
+languages. Reject cyclic input graphs, check count representability and
+state the admitted stack and depth bounds separately from the termination
+proof. Reject a recursive call on the same node for lack of strict
+decrease. Keep the asymmetric tree test for an incorrect count even when
+every recursive call decreases. Report missing support explicitly.
 
 **Exit:** Each remaining program proves the required behaviors and the
 faulty counterpart is refused at the expected obligation. Missing body
@@ -228,3 +295,17 @@ deliver D02–D03 and just the D04 slice terms needed for P01: exact
 old-state relation, writable range, loop obligations and a realistic
 off-by-one negative control. Do not postpone the native replay and
 publication check until all proof-language features are complete.
+
+## Task register
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D00 | planned | - | 018, 037, 039 | sequential corpus | Match five specifications and fault variants | Flag unmatched arithmetic domains | - | Freeze P01 first |
+| D01 | planned | D00 | 018, 037, 039, 069, 073, 075 | scalar | Verify calls, outcomes and provider refinement | Reject stale publication at unchanged VersionHash | ADR-037 scalar baseline | Test quality checks and provider replacement |
+| D02 | planned | D01 | 018, 052 | borrowed slices | Prove entry state and write frames | Reject a restored forbidden write | - | Track aliases and callee effects |
+| D03 | planned | D02 | 018 | sequential loops | Prove bounds and required termination | Reject a nondecreasing measure | - | Check early exits and callees |
+| D04 | planned | D01 | 018 | collection predicates | Express sortedness, membership and permutation | Reject undefined quantified reads | - | Integrate D02 state snapshots |
+| D05 | planned | D02, D03, D04 | 018, 031, 039 | native P01 and P02 | Verify, publish, reimport and execute both | Reject shifted copy and nonshrinking search | - | Release P01 independently for Lean |
+| D06 | planned | D04, D05 | 018 | proof helpers | Reuse a checked lemma across callers | Reject runtime dependence on ghost values | - | Check induction and proof erasure |
+| D07 | planned | D02, D03, D04, D06 | 018, 020, 026, 031, 054, 076 | sequential P03–P05 | Prove sorting, link updates and traversal | Reject double counting an asymmetric subtree | - | Validate recursive identities and stack bounds |
+| D08 | planned | D05, D07 | 018, 039, 069 | corpus parity | Replay five matched proofs in CI | Reject faults in both toolchains | - | Compare assumptions, diagnostics and cost |

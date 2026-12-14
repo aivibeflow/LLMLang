@@ -48,7 +48,7 @@ and indexes.
 The native persistence library checks `manifest.json` before opening
 table files. The `profile` string selects a physical encoding. The
 `language_version` and `language_component_registry_digest` must also
-be supported by the reader. These are the implemented combinations.
+be supported by the reader. The table lists the named historical profiles.
 
 | Repository profile | Eligible language edition | Table layout |
 | --- | --- | --- |
@@ -56,15 +56,21 @@ be supported by the reader. These are the implemented combinations.
 | `llmlang.spg.tables.v16` | `2.5.9.1.1` | 15 tables with exact structure, layout, type and binding encodings. |
 | `llmlang.spg.tables.v17` | `2.5.8.1.1` | Adds `imports` to the baseline. Function bodies select `source` or `foreign`. |
 
-In `2.5.8.1.1` the writer selects v17 when the `imports` table is
-present, including an empty table, and v15 otherwise. In v17 an import
+In `2.5.8.1.1` the historical writer selects v17 when the `imports`
+table is present, including an empty table, and v15 otherwise. In v17 an import
 has a required `import_hash` string primary key and a required
 `provider` object with `abi`, `linkage` and `library` strings. A
 `foreign` body references that key and names a `symbol`. Package pins
-remain in manifest `dependencies`. The unified `(library, type, version)`
-import representation needs its own adopting profile.
+remain in manifest `dependencies`.
 
-All three profiles store one `<table>.dump` and one `<table>.index.json`
+The unified reader instead selects its encoding when the manifest's
+`profile` equals its `language_version`. It uses `(library, type, version)`
+imports, canonical AST envelopes and the `static_variables` table. Reject
+manifest `dependencies` even when empty. Never infer this selection from
+table presence or an invented fourth wire name. Check the edition and
+component registry before admitting the package.
+
+The three historical profiles store one `<table>.dump` and one `<table>.index.json`
 per table. The index is a compact JSON object mapping 64-digit lowercase
 hexadecimal Content Hash keys in ascending order to unsigned decimal
 frame offsets, with a final LF. The implementation currently limits each

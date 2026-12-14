@@ -7,36 +7,51 @@ ADR-052 and ADR-053 are Accepted as the source memory and execution models. This
 ## Working agreement
 
 - Keep compiler checks in LLMLang's frontend and typed lowering. Backend rejection provides defense in depth. Implement thread and task lifecycle, scheduling, storage, and synchronization in LLMLang packages using existing types, atomics, and `syscalls` wherever the required checked contracts can be preserved. Use the typed `builtin` boundary for a machine operation that requires new compiler support. Preserve exact implementation and contract evidence. [Primitive admission](draft/adr/034-built-in-function-prefix.md)
-- Version source changes through the existing language components. Preserve ordinary signatures and hashes for earlier editions. Keep source blocks in `functions.canonical_body` and canonical signatures in `function_signatures`. Use existing SPG records and binding target selection. Exercise authoring through MCP, storage through commit and import, and builds through the server.
+- Version source changes through the existing language components. Preserve ordinary signatures and hashes for earlier editions. Keep canonical signatures in `function_signatures`. Preserve historical source and foreign body encodings under their original profiles. In the [unified profile](draft/adr/implementation-073-075-unified-profile.md), store canonical AST envelope bytes in `functions.canonical_body` and check `body_hash` on import. Use existing SPG records and binding target selection. Exercise authoring through MCP, storage through commit and import, and builds through the server.
 - Each assignment includes its tests. Use compile-pass and diagnostic fixtures for type rules, independent witnesses for the memory model, controlled schedules for runtime races, and separately compiled C consumers for the ABI. Acceptance examples run through the production compiler or runtime boundary where the feature is claimed. A native stress run supplements controlled schedules and checks only that its observations are allowed.
 - For each completed assignment, record commands and outcomes, source edition, target, toolchain, and any unchecked cases. Report a mismatch between an accepted rule and implementation as a concrete blocker with a minimized example. Keep scope tied to the named assignment.
 
 ## Work order
 
-| ID | Assignment | Depends on |
-| --- | --- | --- |
-| T01 | Versioned frontend and SPG integration | Existing package and language-version pipeline |
-| T02 | Ownership, borrowing, and unsafe memory | T01 |
-| T03 | Transfer, sharing, affinity, and pinning | T02 |
-| T04 | Executable memory model and independent oracle | ADR-052 and the cited research |
-| T05 | Native atomics and synchronization contracts | T02, T04 |
-| T06 | Native TLS and OS thread lifecycle | T03, T05 |
-| T07 | Callable effects and suspension boundaries | T01, T03 |
-| T08 | Common scheduler, completion, and local executor | T05, T07 |
-| T09 | Stackless lowering and task execution | T07, T08 |
-| T10 | Task scopes, cancellation, and wait adapters | T08, T09 |
-| T11 | FLS and shared libc context | T06, T08, T09 |
-| T12 | Pinned stackful fibers | T06–T08, T10, T11 |
-| T13 | Worker pools, migration of stackless tasks, and library synchronization | T03, T06, T10, T11 |
-| T14 | Transfer of suspended stackful stacks | T12, T13 |
-| T15 | Concurrent verification, conformance, and release gate | T01–T14 |
-| T16a | Shared dispatch accounting and permit model (preparatory) | T07, T08 |
-| T16b | Opt-in pinned heavy fibers with uniform rotation | T12, T16a |
-| T16c | Multiple permits and workers; FIFO and weighted fair share | T13, T16b |
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T01 | partial | - | 033, 038, 053 | 2.5.8.1.1 | Round-trip callable identities and call pins | Reject new syntax in earlier editions | MCP exact and bound async calls | Check identity changes across editions |
+| T02 | partial | T01 | 052, 063 | frontend | Accept disjoint borrows and ordered destruction | Reject aliasing and use after move | Hosted tuple borrow tests | Check joins and early exits |
+| T03 | partial | T02 | 052, 053 | transferable tasks | Transfer eligible captures while preserving pinning | Reject live thread-affine state | Hosted movable task checks | Validate generic transfer and destructor obligations |
+| T04 | partial | - | 052 | bounded source model | Compare complete bounded outcomes with independent oracle | Reject self-justifying cycles | Fixed-path witness ledger | Check typed input correspondence |
+| T05 | partial | T02, T04 | 040, 052 | Linux x86-64 | Compare native atomics with T04 | Reject illegal ordering pairs | Native atomic wrapper fixture | Document lowering constraints across widths |
+| T06 | partial | T03, T05 | 052, 053 | hosted and independent | Publish thread completion after TLS cleanup | Reject self-join and escaping borrows | Hosted threads and independent worker probe | Complete independent creation and join |
+| T06-ABI | partial | T06, L04 | 019, 053 | POSIX C ABI | Confirm shared thread substrate and cleanup | Preserve errno on failed POSIX join | Hosted pthread adapter tests | Verify independent linked adapters |
+| T07 | partial | T01, T03 | 053 | callable effects | Preserve stackful effects through bindings | Reject suspension through synchronous C frames | C callback fixture | Check recursive and indirect effect propagation |
+| T07b | planned | T07 | 053, 070 | adopting scheduling profile | Check both coroutine kinds and offload | Reject unknown or blocking inline effects | - | Validate masks, callbacks, cleanup and syscalls |
+| T08 | partial | T05, T07 | 053 | common scheduler | Transfer one execution right per dispatch | Discard stale wakes | Hosted local executor and handoff tests | Replay all wake and cancellation races |
+| T09 | partial | T07, T08 | 053 | stackless | Preserve live values through nested await | Prevent cold body execution | Hosted stackless pair | Check destruction at each suspension |
+| T10 | partial | T08, T09 | 053 | shared protocol and stackless | Publish outcomes after cleanup and settlement | Reject duplicate result claims | Hosted cancellation and completion tests | Complete general scope and wait APIs |
+| T11 | partial | T06, T08, T09, T10 | 053 | in-process FLS | Preserve task slots across suspension | Reject reentry and escaping borrows | Named I64 and U32 keys | Support owned keys and source destructors |
+| T11-ABI | partial | T11, L06 | 019, 053 | stackless C ABI | Match errno addresses across library calls | Detect cached lookup across task switches | Hosted shared errno fixture | Verify independent provider and startup |
+| T12 | partial | T06, T07, T08, T10, T11 | 052, 053 | pinned Linux x86-64 | Resume deep stacks with ordered cleanup | Refuse incompatible placement | Pinned fiber and timer fixtures | Replay T10 with stackful callers |
+| T13 | partial | T03, T06, T10, T11 | 052, 053 | worker pools | Preserve identity through migration and offload | Reject racing admission after shutdown | Hosted stackless handoff and offload | Verify pool shutdown and settlement |
+| T14 | partial | T12, T13 | 052, 053 | movable Linux x86-64 | Transfer suspended stacks after dispatcher handoff | Reject live foreign frames | Hosted migration within one executor | Check transfer summaries and destination authority |
+| T15 | partial | T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T07b, T06-ABI, T11-ABI, L07 | 018, 040, 052, 053, 070 | Linux x86-64 release | Reproduce proofs and both migration paths | Block commit without required proof | T15 release evidence report | Close production and independent coverage gaps |
+| T16a | planned | T07, T08 | 053, 056, 071 | dispatcher model | Release each permit after acknowledged handoff | Ignore stale pause epochs | - | Exercise permit races with simulated CPU |
+| T16b | partial | T07b, T12, T16a | 070, 071 | pinned heavy | Rotate eligible fibers at safe checkpoints | Reject unbounded helpers and excess admissions | Hosted countdown experiment | Check recursion, cleanup and clock failures |
+| T16c | partial | T13, T16b | 071 | heavy worker pools | Verify weighted service across simultaneous grants | Prevent catch-up credit after affinity loss | Single-group hosted policy selection | Measure contention and foreground latency |
 
-T04 can start independently of frontend work. T06 and T07 can proceed independently after their shared prerequisites. T13 can proceed alongside pinned-fiber work once T10 and T11 are ready. For T11's cross-library gate, also complete the C exports, ELF shared object, generated header, and minimal I/O slice in [the libc plan](plan-libc.md#2-import-and-export-c-functions-and-build-a-shared-library). The in-process storage and scheduler tests can run earlier. Stage the T16a dispatcher boundary before extending
-worker pools or movable-fiber support; do not make those features depend
-on the heavy profile. T16b does not depend on T14.
+T04 can start independently of frontend work. T06 and T07 can proceed
+in parallel once their prerequisites pass. T06 and T11 deliver runtime
+interfaces with in-process tests. Their consumers in libc build the C
+artifacts before T06-ABI and T11-ABI verify those interfaces across the
+library boundary. Record the runtime profile and artifact identities
+for each result. A separately compiled C consumer may still use the
+hosted runtime. An independent native claim needs its own startup, TLS,
+linkage and execution evidence.
+
+T12 and T13 can proceed in parallel. T12 adds the stackful adapters to
+the protocol established in T10. Run the combined C checks as the
+corresponding artifacts become available. Close the migration matrix
+in libc step 7 before T15. T08 provides the dispatch boundary used by
+the optional T16 work. T16b can use pinned fibers without T14. T15
+can close independently of all T16 work.
 
 ## T01. Integrate the next language edition
 
@@ -87,9 +102,22 @@ documents the generated MCP wrapper package and the
 
 ## T06. Implement OS threads and native TLS
 
-**Implement.** Use a typed target boundary for native thread entry on the new stack with TLS. Implement start publication, termination coordination, and join in a shared LLMLang package for `Thread.spawn`, scoped threads, and the `pthread_create` and `pthread_join` adapters. Keep POSIX error returns separate from errno-setting APIs. Initialize the native stack and target TLS before entry. Integrate runtime-owned cleanup with normal thread exit and publish completion after cleanup. On a failed start, reclaim initialization resources in the caller. Keep runtime ownership until a detached OS thread exits if its owning handle was dropped. Initialize external threads through the supported host loader or native startup path. Implement `ThreadLocal<T>.with`, including recursive initialization and scoped borrow checks.
+**Implement.** Use a typed target boundary for native thread entry on the new stack with TLS. Implement start publication, termination coordination, and join in a shared LLMLang package for `Thread.spawn` and scoped threads. Expose that substrate to libc step 4. Initialize the native stack and target TLS before entry. Integrate runtime-owned cleanup with normal thread exit and publish completion after cleanup. On a failed start, reclaim initialization resources in the caller. Keep runtime ownership until a detached OS thread exits if its owning handle was dropped. Initialize external threads through the supported host loader or native startup path. Implement `ThreadLocal<T>.with`, including recursive initialization and scoped borrow checks.
 
-**Acceptance.** Start threads through both LLMLang and the C adapter. Verify observed worker identity, distinct live TLS addresses, initializer and cleanup order, release-to-entry and finish-to-join publication, and ownership for dropped handles. Fault-inject start failure and observe cleanup exactly once. Reject escaping scoped borrows and self-join. Exercise cleanup and startup in the targeted hosted and independent native configurations once their respective artifacts are available.
+**Core acceptance.** Start and join threads through LLMLang using the target TLS and lifecycle operations. Verify observed worker identity, distinct live TLS addresses, initializer and cleanup order, release-to-entry and finish-to-join publication, and ownership for dropped handles. Fault-inject start failure and observe cleanup exactly once. Reject escaping scoped borrows and self-join. Exercise cleanup and startup in the targeted hosted and independent native configurations once their respective artifacts are available.
+
+### T06-ABI. Check POSIX thread integration
+
+After T06 and [libc step 4](plan-libc.md#4-integrate-posix-thread-adapters),
+use an independently compiled C client and an LLMLang caller with the
+same runtime provider. Exercise `pthread_create` and `pthread_join`
+alongside LLMLang thread creation. Verify distinct live TLS slots,
+publication, one cleanup before join returns and the specified POSIX
+error numbers with unchanged errno on creation and join failures.
+Inspect the generated header, entry symbols and provider at O0 and O3.
+For the independent profile require the admitted worker and join paths
+in the linked artifact. Keep the restricted native worker probe and
+rejection of hosted imports as separate controls.
 
 The [hosted thread profile](draft/build/server/README.md#hosted-threads-and-thread-local-storage)
 documents the initial `I64` operations and links their executable target
@@ -100,7 +128,7 @@ covers C start and join through the same substrate.
 
 **Implement.** Infer local stackful `suspends` through direct calls and recursive components, and record explicit public and indirect callable effects. Check the effect on binding and exact call resolution. An `async` call constructs a computation. A stackless computation may submit or await a stackful task and cannot directly invoke a stackful-suspending callable. Compile foreign ABI entry and synchronous callback paths with a non-suspending boundary. Track the cancellation exit through frames that admit it. Apply known blocking-call contracts in cooperative contexts and route offload through the library. Effect metadata and call-site diagnostics use versioned source declarations.
 
-**Acceptance.** Accept a deep ordinary LLMLang chain with a declared stackful effect and a separately submitted stackful operation awaited by a stackless task. Reject effect erasure by function pointer or interface binding, a direct stackful wait in a stackless body, and a suspension or cancellation exit through a live C call chain. An attempted unauthorized reentrant scheduler entry from a synchronous C frame cannot park that frame. Reject `async` and `effects(suspends)` providers selected as the ordinary `main` binding. Preserve both synchronous entry signatures.
+**Acceptance.** Check a deep ordinary LLMLang chain with a declared stackful effect and a separately submitted stackful operation awaited by a stackless task at the frontend. T12 runs that pair with native continuations. Reject effect erasure by function pointer or interface binding, a direct stackful wait in a stackless body, and a suspension or cancellation exit through a live C call chain. An attempted unauthorized reentrant scheduler entry from a synchronous C frame cannot park that frame. Reject `async` and `effects(suspends)` providers selected as the ordinary `main` binding. Preserve both synchronous entry signatures.
 
 The [C callback fixture](draft/build/server/tests/c_callback_target.py)
 passes an exported LLMLang callback to C through the generated shared
@@ -108,6 +136,44 @@ library. Its synchronous call chain runs after a fresh package import at
 both optimization levels. Candidate edits that introduce a suspending
 provider in the chain fail during authoring through both a named binding
 and an exact call pin.
+
+## T07b. Check scheduling effects at coroutine boundaries
+
+**Implement.** Apply [ADR-070](draft/adr/070-scheduling-effect-contracts.md)
+after T07. Keep the type-level `effects(suspends)` and the contract rule
+`scheduling_effects` distinct. Round-trip canonical masks through the
+adopting edition and repository profile. Equivalent spellings must hash
+identically. Preserve the difference between an absent bound and an
+explicit empty set. Retain the original identities of earlier packages.
+
+Compute bounds across recursive calls, indirect calls, bindings, callbacks,
+native helpers, implicit drops and cleanup on every exit. Check each
+provider against the required bound. Both stackless and stackful execution
+forbid inline `thread_block` even if an explicit clause allows it. An
+unknown effect path cannot satisfy that restriction without applicable
+evidence. Check a delegated operation in its native worker context and
+check submission, waiting, result handling and any inline fallback in the
+coroutine. A synchronous callback can still block.
+
+**Acceptance.** Exercise the checker on typed inputs before runtime
+integration. At T15 repeat the cases through verification, commit and
+native build with both coroutine kinds.
+
+- Distinguish cold construction from polling, ready-fast return from a
+  forced yield, and a cooperative wait from an OS-thread join. Reject
+  a blocking callback or cleanup, including through a recursive caller.
+  Admit an explicitly delegated blocking call whose coroutine path meets
+  its bound. Reject an executor fallback that can run it inline.
+- Replace a provider with an unknown or wider bound and require a
+  diagnostic naming the affected path. Recheck a conforming replacement
+  against the unchanged public bound. Invalidate evidence when a consumed
+  native fact or effect rule changes. Check backend-inserted helpers too.
+- Import and export a minimal admitted Linux syscall catalog under
+  `llmlang-linux-syscall-contracts/v4`. Check a forbidden kernel entry,
+  OS yield, a selector that can choose futex wait or wake, and an
+  unresolved selector. Reject a claim of no blocking based solely on
+  `O_NONBLOCK`. Missing, revoked or legacy annotations confer no stricter
+  bound. Record exactly which wrappers and targets were validated.
 
 ## T08. Implement the common scheduler and local executor
 
@@ -135,14 +201,14 @@ dispatch boundary for T16a rather than adding a second scheduler.
 
 **Implement.** Compile a cold one-shot computation with states for entry, each reachable suspension, return, and destruction. Evaluate arguments and establish captures at construction. Generate poll, resume, and drop paths from the frontend's liveness and initialization results. Nested await retains the enclosing task identity. Use stable storage for self-references and the common wait registration API for a pending operand. Connect authored `async fn` and `await` to `scope.spawn_async` and the local executor. Keep any backend translation traceable to source operations.
 
-**Acceptance.** An unpolled computation has no body effects and drops captures once. A controlled two-task program verifies cold start, ready-fast await, pending await with no blocked OS worker, multiple suspension points, and preservation of live values. Test dropping each reachable frame state and preservation of exact call pins after lowering. Round-trip and execute the public path through MCP.
+**Acceptance.** Use a fixed test scope for this gate. T10 generalizes scope exit and cancellation. An unpolled computation has no body effects and drops captures once. A controlled two-task program verifies cold start, ready-fast await, pending await with no blocked OS worker, multiple suspension points, and preservation of live values. Test dropping each reachable frame state and preservation of exact call pins after lowering. Round-trip and execute the public path through MCP.
 
 The [hosted local executor profile](draft/build/server/README.md#local-executor-for-stackless-tasks)
 documents the initial two-task stackless path and its protocol checks.
 
 ## T10. Implement scopes, waits, and cancellation
 
-**Implement.** Add scope operations, `WaitUntilSet`, `WaitFor`, `WaitForFast`, explicit blocking variants, `take_result`, and the cancellation-request and cancellation-exit operations defined in ADR-053. Keep the unique result-taking right intact after timeout or cancellation of the waiter. Implement the stackful scope and wait adapters against the same protocol when T12 supplies the native context. Make scope exit wait for all children. On a failing or cancelled parent exit, request cancellation, settle all children, and then publish the parent outcome. Cleanup retains task identity and may wait for a child or foreign invocation. A request is monotonic and cooperative. First dispatch checks it before body entry, so a pre-cancelled task only cleans up captures. After body entry, a normal return may win before a cancellation exit is taken. Carry the originating task, scope, and invocation identity through foreign settlement. Keep the operation pending after a cancellation acknowledgment and distinguish the matching terminal disposition from stale or duplicate reports. Expose a shared promise/future view where explicitly needed without duplicating owned results. [Terminal settlement evidence](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md) · [Invocation-specific evidence](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-129-CANCELLATION-AND-INVOCATION-EVIDENCE.md)
+**Implement.** Add scope operations, `WaitUntilSet`, `WaitFor`, `WaitForFast`, explicit blocking variants, `take_result`, and the cancellation-request and cancellation-exit operations defined in ADR-053. Keep the unique result-taking right intact after timeout or cancellation of the waiter. T10 closes on the shared protocol, stackless execution and ordinary blocking paths. T12 owns the stackful adapters and their native acceptance tests. Make scope exit wait for all children. On a failing or cancelled parent exit, request cancellation, settle all children, and then publish the parent outcome. Cleanup retains task identity and may wait for a child or foreign invocation. A request is monotonic and cooperative. First dispatch checks it before body entry, so a pre-cancelled task only cleans up captures. After body entry, a normal return may win before a cancellation exit is taken. Carry the originating task, scope, and invocation identity through foreign settlement. Keep the operation pending after a cancellation acknowledgment and distinguish the matching terminal disposition from stale or duplicate reports. Expose a shared promise/future view where explicitly needed without duplicating owned results. [Terminal settlement evidence](research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md) · [Invocation-specific evidence](research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-129-CANCELLATION-AND-INVOCATION-EVIDENCE.md)
 
 **Acceptance.** Cover scope return, failure, cancellation before start and while parked, a normal return racing a request, and repeated cancellation during cleanup. Verify drops occur once, no borrowed child state survives scope exit, an acknowledgment leaves the operation pending and a stale foreign receipt cannot release a newer buffer, and terminal publication follows observable cleanup. Timeout tests observe the target completing later. Polling readiness and taking the result twice exercise distinct paths. Cancel one of two waiters, let the other observe terminal completion, and then take the result once. Verify simultaneous-condition priority, a fast ready path without rescheduling, an explicit forced yield, and refusal to block a coroutine or the only worker needed for progress.
 
@@ -199,9 +265,26 @@ terminal readiness.
 
 **Implement.** Add stable per-task storage and `FiberLocal<T>.with` with the same scoped access discipline as TLS. Install current task in OS TLS before each execution interval, including cleanup, and restore the previous context on departure. Scope nesting and nested await retain task identity. Explicit spawn gets independent FLS. Reject slot reentry and escape, and destroy initialized slots in reverse order without permitting reinitialization during teardown. Reserve an eagerly initialized C `int` errno slot in both task and thread contexts. Use one selector for LLMLang and `__errno_location()`. The accessor makes no scheduler transition and requires no lazy heap allocation.
 
-**Shared artifact work.** Own context storage in one runtime provider for each executable and its shared-library consumers. For the hosted integration, select one shared runtime implementation and have both artifacts import its accessor. For an independent executable, initialize that runtime's TLS before any libc use. Record provider identity and test loader symbol resolution. Make the runtime selector available to the libc C adapter. Step 6 of the libc plan owns the C export and generated header, including annotations compatible with a context-dependent result. Read raw negative kernel errors through the existing syscall boundary and convert them only in the libc implementation.
+**Core acceptance.** With T10 cancellation available, verify in-process isolation between two
+stackless tasks, stable addresses after resumption, an independent
+spawned slot, shared nested awaits, reverse destruction and restoration
+of the worker slot. Check the context selector during cancellation
+cleanup. T11 exports that selector to libc step 6. These tests run
+without the generated C library.
 
-**Acceptance.** On one worker, task A observes `EBADF` and task B observes `EAGAIN` from the same generated shared object. Both retain their values and stable, distinct addresses across yields. A synchronous C callback agrees with the LLMLang accessor for each task, and worker TLS retains its sentinel outside tasks. A normal foreign C thread uses its own TLS. Nested await shares the slot, spawn starts with its own slot, successful I/O preserves errno, and cleanup still selects the terminating task's slot. Verify actual dynamic symbol and runtime ownership, and run optimized fixtures to catch accidental lookup caching. Repeat across coroutine kinds in T12 and after migration in T13 and T14. [libc slice and TLS prerequisites](plan-libc.md#3-add-tls-and-build-the-first-libc-slice)
+### T11-ABI. Check the shared errno context
+
+After T11 and [libc step 6](plan-libc.md#6-verify-shared-errno-through-fls-and-the-c-abi),
+check that each executable and its shared-library consumers use a
+single runtime context owner. For hosted integration, verify which
+provider supplies the selector to each artifact by inspecting imports
+and loader symbol resolution. For independent native execution, check
+the linked provider and TLS initialization before any libc call.
+Step 6 owns the C export and generated header, including annotations
+compatible with a context-dependent result. Check that the syscall
+boundary returns raw negative errors and only libc converts them.
+
+**Acceptance.** On one worker, stackless task A observes `EBADF` and task B observes `EAGAIN` from the same generated shared object. Both retain their values and stable, distinct addresses across yields. A synchronous C callback agrees with the LLMLang accessor for each task, and worker TLS retains its sentinel outside tasks. A normal foreign C thread uses its own TLS. Nested await shares the slot, spawn starts with its own slot, successful I/O preserves errno, and cleanup still selects the terminating task's slot. Verify actual dynamic symbol and runtime ownership, and run optimized fixtures to catch accidental lookup caching. T11-ABI closes on the stackless pair. Repeat with a pinned fiber once T12 is available and after migration in libc step 7. Record both repeats for T15. [libc slice and TLS prerequisites](plan-libc.md#3-add-tls-and-build-the-first-libc-slice)
 
 The [local executor](draft/src/server/native_local_tasks.rs) installs
 the active task context across polling and frame cleanup. The
@@ -245,9 +328,9 @@ destructors in LLMLang source remain pending.
 
 ## T12. Implement pinned stackful fibers
 
-**Implement.** For Linux x86-64, allocate nonrelocating stacks with a guard and enforce stack probes or equivalent bounds checks. Implement ABI-correct bootstrap, parking, yielding, resuming, and task exit. Preserve target ABI state, stack alignment, relevant floating-point control, and supported unwind/cleanup paths. Detect unsupported target facility combinations at build time. If a supported target can activate an incompatible feature at runtime, reject before starting a fiber. Reclaim a stack on the scheduler side after execution has left it. Attach the pinned placement to the common scheduler and connect `WaitUntilSet`, the fiber scope operation, `Yield`, and same-thread `SwitchTo`. Preserve the ordinary call chain. Implement explicit cancellation exit through the supported LLMLang frames.
+**Implement.** For Linux x86-64, allocate nonrelocating stacks with a guard and enforce stack probes or equivalent bounds checks. Implement ABI-correct bootstrap, parking, yielding, resuming, and task exit. Preserve target ABI state, stack alignment, relevant floating-point control, and supported unwind/cleanup paths. Detect unsupported target facility combinations at build time. If a supported target can activate an incompatible feature at runtime, reject before starting a fiber. Reclaim a stack on the scheduler side after execution has left it. Attach the pinned placement to the common scheduler. Implement the stackful scope and wait adapters for the T10 protocol, including `WaitUntilSet`, `WaitFor`, `WaitForFast`, `Yield` and same-thread `SwitchTo`. Preserve the ordinary call chain. Implement explicit cancellation exit through the supported LLMLang frames.
 
-**Acceptance.** A recursive function parks at depth, resumes with per-frame values intact, and visits destructors in order on return and cancellation. Check stack alignment and context saving with a native probe. Exercise stack overflow protection in an isolated fixture and detect unsupported backend configurations. Stackless and stackful tasks await each other in separate acyclic tests on one executor. A pinned fiber can change queues on its owner, and requesting another thread produces a placement error. Run the real shared-libc and FLS fixture with both task kinds.
+**Acceptance.** A recursive function parks at depth, resumes with per-frame values intact, and visits destructors in order on return and cancellation. Check stack alignment and context saving with a native probe. Exercise stack overflow protection in an isolated fixture and detect unsupported backend configurations. Stackless and stackful tasks await each other in separate acyclic tests on one executor. A pinned fiber can change queues on its owner, and requesting another thread produces a placement error. Replay the T10 cancellation, cleanup, timeout and wait-priority cases with stackful callers. Check FLS in-process. Combine both task kinds with the real shared libc after T11-ABI for the T15 integration gate.
 
 The [pinned-fiber fixture](draft/build/server/tests/pinned_fiber_target.py)
 authors a suspending recursive provider and drives it alongside a
@@ -289,7 +372,7 @@ borrows and foreign frames refuse the timer.
 
 ## T13. Add worker pools and movable stackless tasks
 
-**Implement.** Build a pool over T06 and the T08 scheduler, with synchronized queue handoff, admission closure, graceful drain and cancel-and-join shutdown. Define placement and switch failure without moving the current context on failure. Allow only eligible live state to move. Build a separate blocking pool adapter that captures the C result and its applicable errno on the worker before publishing the result. Capture and carry the initiating task and scope plus the invocation identity with the submitted work and completion. Keep that attribution separate from the blocking worker's own TLS and active task. Apply the caller-facing error contract in the originating task. Implement the core LLMLang library primitives used by acceptance programs, including mutex and condition with predicate rechecking, bounded channels, semaphore, monotonic timers, and serialized executor. Define cancel and close behavior for pending operations and expose ownership of any undelivered message.
+**Implement.** Build a pool over T06 and the T08 scheduler, with synchronized queue handoff, admission closure, graceful drain and cancel-and-join shutdown. Define placement and switch failure without moving the current context on failure. Allow only eligible live state to move. For the T13:offload deliverable, build a separate blocking pool adapter that captures the C result and its applicable errno on the worker before publishing the result. Capture and carry the initiating task and scope plus the invocation identity with the submitted work and completion. Keep that attribution separate from the blocking worker's own TLS and active task. Apply the caller-facing error contract in the originating task. Implement the core LLMLang library primitives used by acceptance programs, including mutex and condition with predicate rechecking, bounded channels, semaphore, monotonic timers, and serialized executor. Define cancel and close behavior for pending operations and expose ownership of any undelivered message.
 
 **Acceptance.** Force a stackless task to suspend on worker A and continue on worker B. Observe both worker IDs, the unchanged task and scope identity, the same task FLS address and value, and unchanged worker TLS values. Verify that a delegated operation finishing on the blocking worker still reports the original task, scope, and invocation. Test refusal of a live thread-affine capture, one dispatch right under concurrent wakes, admission racing with shutdown, all admitted work settling, and own-worker shutdown rejection. An explicit blocking C failure carries the captured error while another task continues on the cooperative pool. A timed-out channel send preserves the documented ownership state, semaphore cancellation leaks no permit, and a spurious condition wake does not consume work. A serialized executor permits B to run while A sleeps and prevents overlapping execution intervals.
 
@@ -528,11 +611,14 @@ inference remain pending.
 The [TLA+ scheduler verification plan](plan-tla.md) defines a candidate
 follow-up for [task 0012](examples/0012-scheduler-cancellation.md): relate
 T08 operations to a finite protocol model and report progress separately
-under explicit assumptions. It does not replace the required T15 checks.
+under explicit assumptions. TLA-04 consumes the relevant T08 operations.
+TLA-05 integrates its evidence with T15. Neither a TLA+ run nor completion
+of that candidate plan is a prerequisite for T15. Finite model evidence
+cannot discharge a required source proof on its own.
 
 **Implement.** Feed typed accesses, affected regions, synchronization events and callable effects into the concurrency verification path. Attach model edition, target and runtime primitive identity to evidence. Use the T04 reference for the supported finite proof fragment and validate lowered observations against its source outcome sets. Make supported proof limits explicit, including host callbacks, unbounded schedules, liveness, and target-specific assumptions. Missing required proofs produce the existing unsupported-proof diagnostic and block commit. Reused evidence depends on the relevant implementations, model, target and primitive contracts. [Formal verification boundaries](draft/adr/018-formal-verification-backends.md) · [Primitive contracts](draft/adr/040-native-primitive-contracts.md)
 
-**Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The [release-evidence report](draft/docs/threads-release-evidence.md) separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. The full plan closes after the movable stackful Linux x86-64 gate passes along with the earlier tasks.
+**Acceptance.** Add the ADR acceptance programs as SPG examples and run authoring, verify, commit, fresh import, and native build in CI. Cover positive publication and ownership examples, rejected race-prone safe programs, a failing concurrent contract with a witness, and an unsupported required proof. Run C ABI fixtures independently in optimized and unoptimized builds, including two kinds of TLS threads, both coroutine kinds, both migration paths, libc errno address preservation, and the POSIX cancellation control. The [release-evidence report](draft/docs/threads-release-evidence.md) separates implemented and tested behavior, proof coverage, trusted assumptions, and unavailable capabilities. Close T15 for Linux x86-64 only after T01–T14, the T07b integration cases, T06-ABI, T11-ABI and libc step 7. Include the mixed stackless and pinned pair and both migration paths. Distinguish hosted and independent results and keep missing required evidence open. Track optional heavy scheduling separately in T16.
 
 The [POSIX cancellation control](draft/build/server/tests/fixtures/posix_cancel_io.c)
 joins a host thread with a queued deferred cancellation. It verifies
@@ -669,8 +755,28 @@ B runs before A completes. A later continues with its original
 stack-local values, FLS, and pinned worker. Check at O0 and O3 that
 an inserted handoff never crosses a forbidden effect, and that
 cancellation and terminal cleanup still settle exactly once. Use a
-separate two-worker controlled case with one permit to prove B cannot
-start while A's pause is only pending.
+separate controlled fixture with two T06 workers and one permit to
+check that B cannot start while A's pause is pending. Replay that case
+with the T13 production pool in T16c.
+
+**Admission controls.** Validate two different ceilings. With
+`max_running_heavy = 1` and `max_outstanding_heavy = 2`, park two
+admitted tasks. Reject a third even though both have released their
+execution permits. Admit a replacement only after one task settles.
+Exercise cancellation at admission, while running and while parked.
+Cleanup needs a permit. Reject zero or inconsistent limits and an
+unsupported CPU quantum. On a per-thread CPU clock failure, drain or
+fail explicitly at a safe boundary without granting an extra permit or
+fabricating a time charge.
+
+For the preemptible policy require a checked finite work bound from
+entry and each resume or checkpoint to a permitted handoff or exit.
+Exercise optimized loops and recursion. Reject an opaque unbounded helper,
+an uncovered recursive edge or a cleanup path lacking that bound.
+A check inside a region that forbids switching cannot establish coverage.
+Validate T07b transitively and inspect checkpoint survival at O0 and O3.
+Record the [hosted countdown experiment](draft/build/server/README.md#experimental-pinned-countdown)
+under its exact supported shapes, clock choices and single-group scope.
 
 ### T16c. Expand policies and worker coverage
 
@@ -689,3 +795,16 @@ capacity under load. Verify that true pause acknowledgments still
 gate the transfer of a live permit, including alongside native
 shutdown and cancellation. Record the measured limits rather than
 claiming a hard deadline.
+
+**Policy controls.** Reject a quantum for `fifo` and invalid group
+weights. In a two-permit `fair_share` trace, account for outstanding
+grants before the second choice and replace each estimate with measured
+CPU time on settlement. Charge overruns and cleanup. Exclude parked
+time and delegated worker CPU. Remove a group's eligible workers,
+advance other groups, then restore eligibility. Verify the service floor
+prevents catch-up credit while preserving prior debt. Check that work
+continues on eligible workers. If OS demotion is supported, a worker
+with failed priority restoration must stay out of ordinary dispatch. Record topology, clock
+resolution, pause latency, throughput, overshoot, live grants, group
+shares and foreground queue latency under oversubscription. State the
+finite work bounds used in these experiments.

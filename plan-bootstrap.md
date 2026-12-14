@@ -2,6 +2,12 @@
 
 Build `llmlang-compiler-bootstrap` through generated C11 on Linux x86-64 first. Then use that compiler to build `llmlang-compiler-full` through direct LLVM IR and prove the full compiler's independent self-rebuild. The accepted Rust bootstrap remains the initial seed and comparison route. The source subset used to write the bootstrap tools is distinct from the input language the bootstrap compiler must handle and from the full compiler's release profile. [ADR-016](draft/adr/016-compiler-bootstrap.md) · [v24 package-directory evidence](tools/bootstrap/v24-own-directory.md)
 
+Direct LLVM IR is mandatory for the first native full compiler and its
+self-rebuild in this plan. [LL-020](PLAN.md#ll-020--define-llvm-backend-role-and-semantic-boundary)
+governs the production backend configuration. Keep the lowering boundary
+replaceable and evaluate that configuration before release. The first
+LLVM executable can be built while the production decision is open.
+
 ## Final state
 
 The deliverables below are separate. Passing a bootstrap self-rebuild does not establish full-language support or server readiness.
@@ -9,7 +15,7 @@ The deliverables below are separate. Passing a bootstrap self-rebuild does not e
 | Deliverable | Final requirement |
 | --- | --- |
 | `llmlang-compiler-bootstrap` | Compiler implemented in LLMLang using only `target_profile = bootstrap`. It must emit direct LLVM IR and link the native `llmlang-compiler-full` from its complete, resolved source closure. It runs on one thread with synchronous I/O and a simple ownership-based memory model. It may omit optional optimization, caching, incremental-build services or language features not required by that closure. |
-| `llmlang-compiler-full` | Production compiler implemented in LLMLang. Its own code may use any features in the adopted release profile, not just the bootstrap subset. It compiles itself and any valid program within that full profile to native binaries through LLVM on the initial Linux x86-64 System V target. It is the tool optimized for production workloads. |
+| `llmlang-compiler-full` | Compiler implemented in LLMLang. Its own code may use any feature in the adopted release profile. It first rebuilds itself via direct LLVM IR on Linux x86-64 System V. The released configuration must compile itself and every valid program in the full profile on that target, with evidence for each supported mode. |
 | C11 translator and `bootstrap-c` | The translator is implemented in LLMLang. It translates its own package and the `llmlang-compiler-bootstrap` package to C11. The complete generated C11 sources for both packages, with a build recipe, are `bootstrap-c`. |
 | Rust translator and `bootstrap-rust` | The translator is implemented in LLMLang. It translates its own package and the same `llmlang-compiler-bootstrap` package to Rust. The complete generated Rust sources for both packages, with a build recipe, are `bootstrap-rust`. The generated artifact is distinct from the original hand-written Rust Stage 0 seed. |
 | `llmlang-server` | Full server implementation written in LLMLang and built by `llmlang-compiler-full`. It implements the adopted Toolchain and MCP contracts; a wrapper launching or linking the legacy Rust server does not satisfy this deliverable. |
@@ -44,26 +50,42 @@ No phase below is marked complete by a fixture. The roadmap applies to current s
 
 ```mermaid
 flowchart TD
-    S0["0: Inventory real sources and keep the Rust baseline green"]
-    S1["1: Complete source-derived lowering and C11 package emission"]
-    S2["2: Generate both bootstrap artifacts and prove self-rebuild"]
-    G["Required class, thread, libc and sync I/O closure gates"]
-    S3["3: Grow the LLVM handoff until bootstrap builds full"]
-    S4["4: Full self-rebuild, release coverage and performance"]
-    S5["5: Native LLMLang server migration and acceptance"]
-    S0 --> S1 --> S2 --> S3 --> S4 --> S5
-    G --> S3
+    B0["B0 · Current sources and Rust baseline"] --> B1["B1 · Shared typed lowering"]
+    B1 --> B2C["B2C · C11 self-rebuild"]
+    B1 --> B2R["B2R · Rust self-rebuild"]
+    B2C --> B3a["B3a · First LLVM executable"]
+    B3a --> B3b["B3b · Build full from source"]
+    G["Checks required by the full compiler sources"] --> B3b
+    B3b --> B4a["B4a · Native self-rebuild"]
+    B4a --> B4b["B4b · Full profile release"]
+    B2R --> B4b
+    D["LL-020 · Production decision"] --> B4b
+    B4b --> B5["B5 · Native server acceptance"]
 ```
 
-The C11 self-rebuild is the blocking bootstrap milestone for LLVM. Rust artifact verification can progress alongside it after the common input path exists; it remains a separate final deliverable. Server slices can be exercised earlier, but server acceptance requires the released full compiler.
+Arrows show required results. The C11 self-rebuild opens the LLVM work.
+The Rust self-rebuild can proceed independently after B1. Both routes
+must pass before release. Server development can begin earlier than B5.
 
 ## 0. Establish the source and feature inventory
 
-1. Re-run the existing Rust reference cases on the current checkout. Record behaviors and linker provenance for the run, without prescribing package/tool versions or hashes in this plan. Keep an existing reproducible Rust seed available during development.
+1. Re-run the applicable Rust reference cases against the current
+   [compiler package](draft/packages/bootstrap_rust_compiller/README.md#rebuild-evidence)
+   through the normal build path. Record the actual snapshot, Linux entry,
+   selected fields and definitions, lowering, linked inputs and observed
+   behavior. Keep the reproducible Rust seed available. Run historical
+   `bootstrap_scalar` checks with their archived inputs in a separate
+   checkout. A current self-rebuild claim requires fresh evidence for
+   the current package, even when the archived v24 cold build passed.
 2. Enumerate the bootstrap compiler and both translator packages from the authentic typed SPG and the ordinary resolved package graph. Include exact selected call targets, package-private definitions, startup, initializers, cleanup, foreign imports and every reachable implementation used in code generation. Check which source bodies are already lowered and mark prepared tables, fixtures and carried objects separately.
 3. Accept `lang.type.i64` and `lang.type.u64` as the required optional minimum for both source routes. Add a feature only for a demonstrated reachable requirement, after both source emitters preserve its semantics. Maintain a separate feature inventory for the full compiler's source closure; it may exceed the bootstrap subset.
 
-**Exit:** A dynamically generated list identifies what needs lowering, why each optional flag is needed, and which remaining dependencies are provided by the target. No list is selected by implementation ID or package name. Bootstrap source approval uses the [common profile](draft/adr/076-target-profile-capability-bitset.md#shared-crust-bootstrap-profile), not a frozen package list.
+**B0 exit.** Record the live baseline and a generated inventory of the
+remaining lowering work, optional features and target dependencies.
+Keep missing source packages and unsupported paths visible. A name or
+implementation ID cannot select the inventory. Apply the
+[common profile](draft/adr/076-target-profile-capability-bitset.md#shared-crust-bootstrap-profile)
+when assessing bootstrap sources.
 
 <a id="1-share-lowering-and-host-support"></a>
 
@@ -112,52 +134,203 @@ instead of narrowing the corpus silently.
 3. Connect the normal package-directory entry to that pipeline. Resolve all reachable definitions, lower them and emit linkable C11 with the required startup and host adapters. Exercise a second valid package or implementation variant without changing the translator; malformed inputs must fail through the same entry point.
 4. Keep the bootstrap tools single-threaded, with synchronous I/O and owned buffers/arenas with scoped borrows. Reuse an explicit host interface for file I/O, allocation and process operations. Verify failing I/O and allocation, bounded memory assumptions and cleanup across successive compilations. Do not introduce worker pools, async I/O or shared mutable memory into the bootstrap implementation.
 
-**Exit:** On an ordinary package input, emit C11 from each reachable definition under the bootstrap profile, link fresh output, and pass differential cases against Rust at O0/O3. An unsupported reachable definition yields a source diagnostic and no partial result. This proves general source emission for the implemented slice, not yet self-hosting.
+**B1 exit after B0.** On an ordinary package input, emit C11 from each reachable definition under the bootstrap profile, link fresh output, and pass differential cases against Rust at O0/O3. An unsupported reachable definition yields a source diagnostic and no partial result. This establishes source emission for the implemented slice. Self-rebuild has its own tests in phase 2.
 
 <a id="2-close-the-c11-bootstrap-first"></a>
 
 ## 2. Produce and reproduce both bootstrap artifacts
 
-1. Use the existing Rust seed to build the LLMLang C11 translator. From the ordinary source inputs, generate C11 for **itself and** `llmlang-compiler-bootstrap`. This is `bootstrap-c`.
-2. Build the generated C11 in a clean, offline environment once declared dependencies are available. Use the rebuilt tools to emit and link both packages again. Check each generation's actual link inputs: no carried compiler body, projector or Rust runtime may stand in for freshly emitted implementation. Existing receipts and examples can provide comparators, not measured inputs.
-3. In parallel where practical, bring up the LLMLang-authored Rust translator on the same typed boundary. Generate Rust for **itself and** the same supplied bootstrap compiler package. This is `bootstrap-rust`, not the original hand-written seed. Build it with a compatible Rust toolchain, regenerate both source sets and verify both source parity and behavior. Rust is permitted in this route.
-4. Compare the C11 and Rust artifacts against the shared suite, not against each other's text. Keep the C11 no-Rust link check separate. When either route can only translate a known package revision or fails on an otherwise valid second package, return to general lowering rather than approving the artifact.
+### B2C. C11 self-rebuild after B1
 
-**Exit (C11):** Both generated source sets reproduce through the C11-built tools; isolated links prove a bootstrap compiler rebuilt without `rustc` or Rust library/runtime after the seed. **Exit (Rust):** Both generated Rust source sets reproduce through the rebuilt tools and pass the same semantic checks. The C11 exit gates phase 3; both exits are required for the final state.
+Use the Rust seed to build the LLMLang-authored C11 translator. Generate
+C11 for that translator and `llmlang-compiler-bootstrap` from their normal
+package inputs. Package both source sets and the build recipe as
+`bootstrap-c`. With declared dependencies available, build offline in a
+clean environment. Use the rebuilt translator to emit both packages
+again, then link and exercise the fresh outputs.
+
+**Exit.** Both C11 source sets reproduce byte for byte under fixed inputs.
+Inspect each link to exclude carried compiler bodies, projectors,
+`rustc` and Rust library/runtime dependencies after the seed. Pass the
+shared cases with the rebuilt tools. This exit permits B3a.
+
+### B2R. Rust self-rebuild after B1
+
+Use the same typed boundary to generate Rust for the LLMLang-authored
+Rust translator and the same supplied bootstrap compiler package.
+Package the sources and recipe as `bootstrap-rust`. Use the pinned Rust
+toolchain to build offline, regenerate both source sets and link the
+fresh outputs. Retain the [Stage 0 and same-revision comparisons](draft/adr/016-compiler-bootstrap.md#implementation-validation).
+
+**Exit.** Both Rust source sets reproduce byte for byte under fixed inputs
+and the rebuilt tools pass the same semantic checks. The hand-written
+seed alone cannot satisfy B2R.
+
+For each route, require a second independently authored, valid package
+and a negative case outside the admitted subset. At B4b compare observed
+behavior on the same input revision across both routes. Record both
+member results, their separate execution ABI and host dependencies and the
+exact common inputs required by [ADR-076](draft/adr/076-target-profile-capability-bitset.md#shared-crust-bootstrap-profile).
+Neither individual exit grants composite admission.
 
 <a id="3-close-the-direct-llvm-ir-bootstrap"></a>
 <a id="3-build-the-full-compiler-via-llvm"></a>
 
 ## 3. Grow the bootstrap-to-full LLVM handoff
 
-1. After the C11 exit and the [class](plan-classes.md), [thread](plan-threads.md), [libc](plan-libc.md) and [synchronous I/O](plan-stdlib-io.md) acceptance gates, use the C11-built bootstrap executable as the producer of the first native full compiler. Keep the shared typed lowering boundary; add direct LLVM IR output instead of routing this stage through C or Rust.
-2. Start with a small LLMLang package through the normal build entry, validate the emitted IR and link and run a native executable. Check integer/error semantics, layout and host calls with both positive and negative cases. Then add lowering in dependency order for the actual full compiler's unresolved closure: representations and calls, ownership/lifecycle and contracts, then advanced effects or concurrency wherever the closure requires them.
-3. Extend the *input language understood by the bootstrap compiler* without introducing unsupported constructs into its own implementation. It stays serial and uses synchronous I/O, but may emit concurrent code for the full compiler. When a full source change introduces a requirement, add a focused lowering test before making it a handoff requirement. Keep both paths free of carried implementations.
-4. Compile the complete `llmlang-compiler-full` package and its resolved dependencies from source, then link a freshly built executable. Check exact ABI and host providers, ownership and cleanup, checked overflow, observable effects and failure paths. Reject unsupported constructs with source diagnostics rather than masking them with LLVM assumptions. [LLVM preservation research](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md)
+### B3a. First LLVM executable after B2C
 
-**Exit:** The bootstrap executable builds the complete native full compiler from supplied source in a clean environment. A test observes behavior from at least one feature used by the full compiler but not required by the bootstrap compiler's *own* source or runtime. No cached/prebuilt full-compiler modules stand in for emitted definitions.
+Start with a small LLMLang package through the normal build entry.
+Use the C11-built bootstrap executable to emit direct LLVM IR from the
+shared typed representation. Validate the IR, link it and run the binary.
+Check the package's integer and error semantics, layout and host calls.
+Exercise checked overflow at O0 and O3, including a control where the
+LLVM verifier accepts IR that loses the error outcome. The comparison
+with LLMLang behavior must detect that mismatch.
+[Integer preservation experiment](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96A-LLVM-INTEGER-PRESERVATION.md)
+
+**Exit.** The executable matches the expected observations and malformed
+or unsupported source fails before partial output. This gate covers
+only the sample's actual dependencies. It can pass before the complete
+full compiler source is available.
+
+### B3b. Build the full compiler from source after B3a
+
+Resolve the complete `llmlang-compiler-full` source closure. Include
+startup, callbacks, generated helpers, cleanup and native providers.
+For each reachable requirement record the source path, applicable task
+and test result on this backend. Follow the task's own prerequisites.
+Recompute this list after a source, binding, target or provider change.
+Apply the following checks when their subject is present.
+
+| Requirement in the resolved program | Checks owned by the related plan |
+| --- | --- |
+| Record declarations, construction, operations and state contracts | [Classes](plan-classes.md) C01–C03 for records, C04 for calls, C05–C06 for invariants and composition, C07 for managed publication, C08 for parent subobjects |
+| Ownership, atomics, native threads or suspension | [Threads](plan-threads.md) T01–T03 for applicable frontend and ownership checks, T04–T05 for atomics, T06 for native threads and TLS, T07 for suspension and foreign boundaries, T07b for scheduling effects including implicit cleanup |
+| Tasks, scheduling or migration | T08–T10 for scheduler, stackless execution and cancellation, T11 for task-local state, T12 for pinned fibers, T13 for worker pools and movable stackless tasks, T14 for movable stackful fibers. Apply T16 only to an opted-in heavy scheduling profile. |
+| C layout, linkage, synchronous libc or POSIX threads | [libc](plan-libc.md) §§1–2 for ABI and linkage, §3 for the TLS and I/O slice, §4 and T06-ABI for POSIX thread adapters |
+| Coroutine calls through libc | libc §5 for single-thread execution, §6 and T11-ABI for shared `errno`, §7 for migration |
+| Synchronous file operations | [Synchronous I/O](plan-stdlib-io.md) IO01–IO05 for the selected operations, IO06 for public parity, IO07 for direct provider cleanup, IO08 for borrowed files and IO09 for coroutine cleanup where applicable |
+
+Extend the input language the bootstrap compiler understands while
+keeping its own implementation serial with synchronous I/O. It can emit
+concurrent code if the full compiler needs it. Add a focused lowering
+test for each new requirement. Exercise exact ABI and provider selection,
+ownership and cleanup, observable effects, checked overflow and failures.
+Reject unsupported constructs with source diagnostics.
+[LLVM preservation research](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md)
+
+**Exit.** In a clean environment the C11-built bootstrap executable
+emits the complete full compiler through direct LLVM IR and links a
+fresh binary. Exclude cached or prebuilt full-compiler modules. Observe
+at least one feature used by the full compiler beyond the bootstrap
+producer's own source or runtime needs. An unchecked reachable dependency
+blocks this exit. Unrelated runtime milestones can proceed separately.
 
 ## 4. Close the full compiler's release gates
 
-1. Use the first `llmlang-compiler-full` to compile its own entire package again through direct LLVM IR. Link the fresh output, run the shared suite on both generations, and compare emitted IR and observations within equivalent build settings. From the first LLVM-native generation onward, this path requires neither Rust nor emitted C.
-2. Close full-release coverage separately: map each adopted Linux x86-64 System V feature and required feature interaction to positive programs, negative cases where applicable and the evidence expected for the resulting binary. Run the normal package entry point for the release executable. A passing self-rebuild only covers features used by the compiler's own package.
-3. Optimize after semantic agreement. Establish a serial baseline; measure parallel package compilation and other optimizations on representative workloads. If parallel mode ships, it must preserve the observable results, failure behavior and required deterministic output. The bootstrap producer remains single-threaded.
+### B4a. Native self-rebuild after B3b
 
-**Exit:** Two native full generations pass the self-rebuild gate, and the released executable passes the full feature matrix. Report measured performance and any unadmitted target or runtime behavior separately.
+Use the first native `llmlang-compiler-full` to compile its entire
+package again through direct LLVM IR. Link the fresh output. Have
+both native generations compile the same sources under identical
+settings. From the first native generation onward the rebuild must
+run without Rust or emitted C.
+
+**Exit.** Both generations pass the shared suite and produce identical
+deterministic IR and matching observations. Keep the actual link inputs
+and executable identities for each generation.
+
+### B4b. Production release after B4a, B2R and LL-020
+
+1. Complete both source-route checks on the same bootstrap inputs.
+   Record the composite result and retain B4a's LLVM results separately.
+2. Resolve [LL-020](PLAN.md#ll-020--define-llvm-backend-role-and-semantic-boundary)
+   using a target matrix, controlled comparisons on the same workloads,
+   semantic preservation checks and maintenance costs. Record the chosen
+   configuration, modes and exclusions. If a shipping path differs from
+   the one measured in B4a, repeat the applicable rebuild and conformance
+   checks on the shipping path. [Backend comparison protocol](research/compiler-and-translation/RT-13/LLVM-BACKEND-ARCHITECTURE.md#92-comparative-benchmark-protocol)
+3. Use the normal package entry point to test every adopted Linux
+   x86-64 System V feature and required interaction, including those
+   absent from the compiler source. Map each to positive programs,
+   applicable negative cases and evidence for the resulting binary.
+   Include C11 from the classes plan for the complete synchronous class
+   profile and T15 from the threads plan for the full concurrency profile
+   when those profiles are claimed. Check each advertised I/O and libc
+   capability against its own acceptance cases.
+4. Optimize after semantic agreement. Establish a serial baseline and
+   measure optimizations on representative workloads. If parallel builds
+   ship, compare results, failure behavior and deterministic output
+   against that baseline. Keep the bootstrap producer single-threaded.
+
+**Exit.** The released compiler passes the complete adopted matrix in
+the selected configuration. Report performance, assumptions and excluded
+target or runtime behavior. A missing required case leaves release open.
 
 <a id="4-build-and-accept-the-native-llmlang-server"></a>
 
 ## 5. Migrate and accept the native LLMLang server
 
+**B5 requires B4b for acceptance.** Use the server's own resolved
+source and runtime requirements to select the applicable checks from
+phase 3. Exercise early workflows on candidate builds, then rerun the
+complete suite on the released compiler's output.
+
 1. Build a minimal LLMLang server package with the full compiler. Wire its normal entry point and MCP transport to the typed Toolchain operations. Use the existing server as a behavioral reference; do not make it an implementation or launch dependency.
 2. Move complete vertical workflows in order: package import and read-only inspection; workspace/Change Set authoring and persistence; validation, proof and failure reporting; then package build, import/export and supported MCP interactions. For each slice run the matching acceptance cases against the newly emitted executable, including refusal and recovery paths. Select external tools and native providers through the declared interfaces.
 3. Build the full server source closure with the released compiler from a clean checkout and run all adopted server acceptance cases. Inspect linkage and process dependencies to rule out the legacy Rust server. Treat compatibility and failure behavior as release checks, not just protocol reachability. [Architecture RFC](draft/RFC.md) · [Existing server test surface](draft/build/server/README.md)
 
-**Exit:** The freshly built LLMLang server satisfies the supported Toolchain/MCP contract without the old Rust server. Bootstrap and compiler release checks remain independently required.
+**Exit.** The freshly built LLMLang server satisfies the supported
+Toolchain/MCP contract without the old Rust server. Include the
+dependency replacement and replay checks below for the adopted profiles.
 
 ## Shared acceptance checks
 
 - Use the normal package build path and the same executable for the tested operation and suite per generation/optimization level. Exercise O0 and O3. Reuse the applicable 41 Hello World, Echo and Calculator process cases, 24 malformed-directory refusals and the bound-entry omission control. Distinguish runtime status and output from compiler rejection, which must leave no partial translation. [Baseline cases and controls](tools/bootstrap/v24-own-directory.md#recorded-replay-result)
 - Check `I64/U64` through both source routes: signed bounds, unsigned values above the signed limit, narrowing, division failures and checked overflow. Do not emit C undefined behavior or depend on a Rust build mode for LLMLang semantics.
-- Test two compatible implementations or package versions and an independently authored in-profile package. Changing a valid body changes emission and behavior as appropriate; adding an unsupported feature rejects even a familiar package. Record fresh-output link provenance and observed results, without mandating stored versions or hashes.
+- Test two compatible implementations or package versions and an independently authored in-profile package. Changing a valid body changes emission and behavior as appropriate. Adding an unsupported feature rejects even a familiar package. Record the actual versions, snapshot IDs, toolchain, link inputs and observations for each run. Keep package identities out of the translator's eligibility rules.
 - Compare complete deterministic output within the same route when regenerating C11, Rust or LLVM IR. Compare observable behavior across different routes. Require a live clean self-rebuild for a closure claim; replay and fixtures cannot substitute for it.
+
+### Dependency replacement and replay
+
+Use the package reader and build path under test for each supported
+profile. Exercise mutation and stale-commit handling through the server.
+Under [ADR-061](draft/adr/061-exact-package-dependency-versions.md),
+run alternative graphs in fresh instances or explicitly replace the
+active state. A server resolves one current snapshot per package name
+across clients and targets. Reject conflicting pins in a dependency
+diamond in either traversal order and report both paths.
+
+For the [unified imports](draft/adr/073-unified-imports-and-foreign-calling-conventions.md)
+and [content-addressed version](draft/adr/075-content-addressed-binding-versions.md)
+profile, include this regression when the reader adopts that profile.
+
+1. Verify and build A importing B at version V. Record the full resolution,
+   including B's snapshot and its import of C at X. Prepare a workspace
+   commit against those inputs.
+2. Stage a compatible replacement in which B imports C at Y. Require a
+   new B snapshot with the same V. Verify affected callers and targets
+   before atomic activation. Reject an incompatible or stale replacement
+   without changing the active graph.
+3. After successful activation, reject the outstanding commit based on
+   the previous B snapshot. Reverify A and rebuild with fresh and warm
+   caches. Both runs must identify the new graph, with evidence reused
+   only when its premises still hold.
+4. Restore the original exact inputs on a fresh instance. Reproduce the
+   original selection and output. Remove a required input and require
+   explicit failure without substitution from history.
+
+## Task register
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B0 | partial | - | 016, 076 | bootstrap | Inventory live sources and Rust baseline | Reject archived evidence for current inputs | Archived v24 cold rebuild #1013 | Trace current package and translators |
+| B1 | partial | B0 | 039, 045, 046, 076 | bootstrap | Match C11 and Rust at O0/O3 | Reject stale generic specialization | C11 slices #1062 and #1064 | Complete typed lowering for ordinary packages |
+| B2C | planned | B1 | 016, 076 | c-lang | Reproduce both C11 source sets offline | Reject Rust dependencies after seeding | - | Rebuild translator and compiler from C11 |
+| B2R | planned | B1 | 016, 076 | rust-lang | Reproduce both Rust source sets offline | Reject seed-only rebuild claims | - | Compare fresh generations and behavior |
+| B3a | planned | B2C | 039, 076 | Linux x86-64 System V | Run first LLVM executable at O0/O3 | Detect lost checked overflow | - | Emit and link a sample package |
+| B3b | planned | B3a | 016, 039, 076 | Linux x86-64 System V | Build full compiler from complete sources | Reject prebuilt compiler modules | - | Verify reachable dependencies through LLVM |
+| B4a | planned | B3b | 016, 039 | Linux x86-64 System V | Match both generations' IR and behavior | Reject Rust or generated C dependencies | - | Rebuild full compiler through LLVM |
+| B4b | planned | B4a, B2R, LL-020 | 016, 039, 076 | full release | Pass composite and release matrices | Reject missing required feature cases | - | Validate all shipping modes |
+| B5 | planned | B4b | 015, 031, 061, 073, 075 | native server | Pass Toolchain and MCP workflows | Reject stale commits at unchanged VersionHash | - | Build independently and test replay |

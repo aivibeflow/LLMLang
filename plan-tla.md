@@ -2,7 +2,10 @@
 
 **Status:** Planned; implementation and evidence pending  
 **First task:** [0012 — Task queue with cancellation](examples/0012-scheduler-cancellation.md)  
-**Runtime dependencies:** [T08 scheduler](plan-threads.md#t08-implement-the-common-scheduler-and-local-executor) and [T15 evidence gate](plan-threads.md#t15-integrate-concurrency-evidence-and-define-the-release-gate)
+**Runtime dependencies:** [T08 scheduler](plan-threads.md#t08-implement-the-common-scheduler-and-local-executor)
+and [T10 cancellation and cleanup](plan-threads.md#t10-implement-scopes-waits-and-cancellation)
+for concrete claims. Report results alongside the
+[T15 evidence gate](plan-threads.md#t15-integrate-concurrency-evidence-and-define-the-release-gate).
 
 [ADR-018](draft/adr/018-formal-verification-backends.md) treats TLA+ as a
 candidate for concurrent protocols and progress. This plan evaluates that
@@ -45,7 +48,9 @@ domain contract over tasks, queue entries and execution rights, and
 operation contracts for admit, claim, cancel, arm wait, wake, commit park
 and settle. Define the observation boundary for each transition and the
 effect on unrelated tasks. Make cancellation request distinct from
-settlement; relate successful settlement to completed cleanup.
+the cancellation exit. Require completed cleanup before either normal
+or cancelled settlement becomes visible. A normal return may win after
+a request if execution has yet to take the cancellation exit.
 
 **Exit:** A requirement-to-rule table distinguishes local invariants,
 cross-object invariants, transition rules and temporal claims. No rule
@@ -57,7 +62,9 @@ syntax or claiming adoption.
 
 **Depends on:** TLA-01.  
 Model `Runnable`, `Running`, `Waiting` and terminal states with a
-separate cancellation request, wait generation and pending wake. Use a
+separate cancellation request, wait generation and pending wake. Track
+the body or cleanup phase independently. Cleanup can park and resume
+without running the body again. Recheck readiness after a wake. Use a
 small complete configuration with at least two task identities, two
 claimer actors, and enough wait identities to deliver one stale wake.
 Keep safety checks independent of fairness. For progress, record the
@@ -92,8 +99,10 @@ control. The generator is deterministic and refuses unsupported profiles.
 
 ## TLA-04. Verify concrete operations and their abstraction
 
-**Depends on:** TLA-01, the relevant T08 implementation, and TLA-03 for
-integrated evidence.  
+**Depends on:** TLA-01, TLA-03, the T08 handoff protocol and the T10
+cancellation and cleanup path on the T09 stackless executor. The finite
+model in TLA-02 can run before the runtime is ready.
+
 Verify that each operation's concrete body preserves its applicable
 contracts using an eligible LLMLang proof route. Define a mapping from
 the concrete queue, task control block and wait records to observable
@@ -110,10 +119,20 @@ as model stuttering when it would invalidate the claim.
 **Exit:** The checked correspondence covers the claimed target and
 profile, or the result explicitly stays model-only or conditional.
 Observed trace agreement alone is not a general refinement proof.
+Drive cancellation before first dispatch, a normal return racing a
+request, and a cancellation exit followed by cleanup that waits. During
+that wait, repeat the request and deliver a delayed wake from the body.
+Check that the stale generation cannot complete the new wait. Deliver
+the matching readiness event and require one cleanup completion, one
+terminal publication in that order, and no body re-entry. Reject a
+variant that publishes while cleanup is still parked. Bind the traces
+to the task, wait generation, phase and execution right.
 
 ## TLA-05. Integrate the example and evidence gate
 
-**Depends on:** TLA-02 through TLA-04; integrate with T15.  
+**Depends on:** TLA-02 through TLA-04. Use T15's evidence categories.
+T15 can close independently of this candidate route.
+
 Package the example as SPG with the runtime bindings and replay the
 task's positive and negative scenarios. Bind receipts to the exact SPG
 subject, model, translator and checker versions, model configuration,
@@ -126,6 +145,12 @@ checking applicability to the exact inputs.
 verification results. Changes to a transition, wait policy, target or
 fairness assumption cannot silently reuse stale evidence. An absent
 required source proof is not replaced by a green TLC run.
+Where the runtime uses the adopting import profile, apply the
+[shared dependency replacement regression](plan-dafny.md#shared-dependency-replacement-regression)
+to a scheduler provider. Hold the model and fairness fixed and change
+the transitive runtime implementation under an unchanged direct version.
+Revalidate the concrete correspondence and the affected body proofs.
+An applicable finite-model result can survive this change on its own.
 
 ## Scope of the first result
 
@@ -135,3 +160,13 @@ drift from code; the typed projection and correspondence check address
 that limitation. The first milestone does not claim unbounded safety or
 liveness. Decide whether to admit the candidate backend for broader use
 only after reviewing coverage, diagnostic value and evidence quality.
+
+## Task register
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TLA-01 | planned | - | 026, 052, 053, 054 | scheduler 0012 | Map requirements to transitions and observations | Reject settlement before cleanup | - | Identify inexpressible contract rules |
+| TLA-02 | planned | TLA-01 | 018, 053 | finite TLC model | Check safety and conditional settlement | Expose nonsettlement without dispatch progress | - | Replay fault traces and fairness controls |
+| TLA-03 | planned | TLA-01, TLA-02 | 018, 039, 054 | typed SPG projection | Match enabled transitions and successors | Detect a missing transition | - | Validate deterministic model generation |
+| TLA-04 | planned | TLA-01, TLA-03, T08, T10 | 018, 052, 053, 054 | stackless cancellation | Check concrete handoff and cleanup correspondence | Reject publication during parked cleanup | - | Replay repeated cancellation and stale wake |
+| TLA-05 | planned | TLA-02, TLA-03, TLA-04 | 018, 069, 073, 075 | scheduler evidence | Replay model, native and source results | Reject stale runtime correspondence | - | Report scope alongside T15 |

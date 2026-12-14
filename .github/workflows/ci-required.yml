@@ -43,6 +43,10 @@ jobs:
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/check_architecture.py --base "$PR_BASE"
+      - name: Check plan dependencies, evidence and ADR references
+        run: |
+          python3 -B tools/check_plans.py
+          python3 -B -m unittest discover -s tools -p 'test_check_*.py'
       - name: Test agent assignments, contract controls and trial accounting
         run: python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'
       - name: Check tracked Markdown in the documentation fast path

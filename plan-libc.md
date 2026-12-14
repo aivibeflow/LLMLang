@@ -13,6 +13,28 @@ This plan schedules implementation work under the accepted native interoperabili
 - The executable and its libc shared library must resolve the context accessor to a single runtime instance. Loading a library does not create a second scheduler context or a second fallback slot for the same runtime.
 - A live C call chain remains on its calling OS thread and in its originating context. A pointer returned by `__errno_location()` is valid only for the lifetime of its context and must be used within that context. C-facing asynchronous APIs can expose task handles with explicit poll or wait operations.
 
+## Work order
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| L01 | partial | - | 019, 021, 052 | Linux x86-64 System V | Match C layout and passing modes | Reject unsafe unguarded pointer operations | C17 nested record fixture | Check remaining pointer and layout cases |
+| L02 | partial | L01 | 019, 073 | ELF shared library | Link generated exports and imported symbols | Reject missing or incompatible symbols | Hosted C archives and export tests | Close import and linkage coverage |
+| L03 | partial | L01, L02 | 019, 053, 059 | hosted and independent TLS | Preserve errno on successful I/O | Convert EBADF exactly once | Independent initial-thread I/O fixture | Verify provider identity across startup modes |
+| L04 | partial | L03, T06 | 019, 052, 053 | POSIX adapters | Build pthread adapters and matching header | Reject hosted adapters in independent builds | Hosted pthread creation and join | Implement independent adapters for T06-ABI |
+| L05 | partial | L02, T07, T08, T09, T10 | 019, 053 | local executor | Drive stackless tasks from synchronous main | Refuse reentrant scheduler entry | Hosted local executor C bridge | Validate all settlement paths |
+| L06 | partial | L03, L05, T11 | 019, 053 | shared errno ABI | Bind C accessor to task selector | Detect reused errno across tasks | Hosted shared errno and header checks | Confirm independent linkage for T11-ABI |
+| L07 | partial | L04, L05, L06, T06-ABI, T11-ABI, T13, T14 | 019, 053 | stackless and stackful migration | Retain task errno across worker changes | Reject migration through live C frames | Hosted migration and delegated I/O | Replay both paths per claimed profile |
+
+L01–L07 correspond to steps 1–7 below. Task IDs beginning with T refer to the [threads plan](plan-threads.md#work-order).
+Steps 4 and 6 consume the T06 and T11 runtime cores. Their outputs
+feed T06-ABI and T11-ABI respectively. Record integration results by
+runtime profile, target, toolchain and linked provider. An independent
+C client can test a hosted artifact. An independent native claim requires
+startup and linkage evidence for that artifact, including the absence
+of host libc. Include worker lifecycle evidence where the claim covers
+worker threads. Record missing
+coverage explicitly for each profile.
+
 ## 1. Define data representation at the C boundary
 
 **Work.** Specify raw pointer operations, nullability, alignment, initialization, and the operations that require `unsafe`. Add C-compatible structure layout and the representation of function pointers. Resolve the widths and signedness of C types such as `int`, `size_t`, and `ssize_t` from the build target. LLMLang's fixed-width types keep their language semantics. Use a single target-specific layout calculation for type checking, code generation, and header generation.
@@ -45,7 +67,7 @@ export declarations.
 - ELF inspection verifies the intended dynamic symbols, relocations, and required libraries. Negative fixtures exercise unsupported signatures, a missing symbol, and a mismatch detected by the available ABI declarations.
 - The generated header builds as C, and building leaves the package dump unchanged. [ADR-019](draft/adr/019-bidirectional-native-library-abi.md)
 
-The [hosted import profile](draft/build/server/README.md#hosted-c-imports-from-static-archives)
+The [hosted import profile](draft/build/server/README.md#hosted-c-imports)
 documents the initial static-archive path and aggregate round trips.
 The [hosted export profile](draft/build/server/README.md#hosted-c-export)
 defines the separate SPG export table and its MCP operations.
@@ -213,7 +235,7 @@ It verifies the original archive bytes after re-import.
 
 ## 4. Integrate POSIX thread adapters
 
-**Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. The threads plan owns the memory model, thread and TLS lifecycle, and publication at entry and join. The libc work owns the POSIX return and error conventions and the matching C header.
+**Depends on step 3 and [T06](plan-threads.md#t06-implement-os-threads-and-native-tls).** Implement the initial C ABI adapters for `pthread_create` and `pthread_join` over the same native substrate used by LLMLang threads. T06 supplies the core thread and TLS lifecycle and publication at entry and join. Step 4 owns the POSIX return and error conventions and the matching C header. Publish the artifacts and adapter test results for [T06-ABI](plan-threads.md#t06-abi-check-posix-thread-integration), which checks the two entry paths across the library boundary.
 
 **Success criteria**
 
@@ -304,7 +326,7 @@ scoped worker and join with ordinary atomics and syscalls.
 
 ## 5. Integrate the single-thread coroutine runtime
 
-**Runtime prerequisite.** [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.
+**Runtime prerequisites.** Step 2 supplies the C entry points and callback ABI. [T07–T10](plan-threads.md#t07-check-suspension-and-foreign-call-boundaries) own the compiler's suspension checks, scheduler, stackless lowering, single-thread executor and cancellation semantics. Use those production entry points for this integration gate. The libc work adds a fixture that starts from synchronous `main`, drives the executor, and invokes the synchronous C exports and callbacks. A future async API exposed to C uses explicit task handles.
 
 **Success criteria**
 
@@ -323,7 +345,7 @@ generated shared library, C bridge and native driver run at `O0` and
 
 ## 6. Verify shared errno through FLS and the C ABI
 
-**Depends on steps 3 and 5 and [T11](plan-threads.md#t11-implement-fls-and-the-shared-errno-context).** Use T11's FLS storage and current-context selector. The libc work binds the C accessor and generated header to that selector, checks pointer lifetime and compiler annotations at the C boundary, and verifies the shared runtime owner in the linked artifacts. Repeat the fixture with both coroutine kinds after [T12](plan-threads.md#t12-implement-pinned-stackful-fibers).
+**Depends on steps 3 and 5 and [T11](plan-threads.md#t11-implement-fls-and-the-shared-errno-context).** Use T11's in-process FLS storage and current-context selector. Bind the C accessor and generated header to that selector, check pointer lifetime and compiler annotations at the C boundary, and verify the shared runtime owner in the linked artifacts. Use two stackless tasks for this step. Hand the exported artifact and header to [T11-ABI](plan-threads.md#t11-abi-check-the-shared-errno-context). Repeat with both coroutine kinds after T11-ABI and [T12](plan-threads.md#t12-implement-pinned-stackful-fibers) for the T15 integration gate.
 
 **Success criteria**
 
@@ -364,7 +386,7 @@ slot and value after the pair returns.
 
 ## 7. Verify libc behavior after coroutine migration
 
-**Depends on steps 4–6 and [T13](plan-threads.md#t13-add-worker-pools-and-movable-stackless-tasks).** Reuse the worker pools, placement checks and blocking call adapter from the threads plan. The libc work verifies that a blocking C failure carries its captured error and that applying it in the resumed task follows the operation contract. Run the same FLS and C ABI checks for stackful migration when [T14](plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) supplies it.
+**Depends on steps 4–6, T06-ABI, T11-ABI and both migration paths.** Begin stackless checks after [T13](plan-threads.md#t13-add-worker-pools-and-movable-stackless-tasks) using the worker pools, placement checks and blocking call adapter. Verify that a blocking C failure carries its captured error and that applying it in the resumed task follows the operation contract. Repeat the same FLS and C ABI checks for stackful migration after [T14](plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target). Step 7 closes after both paths pass for the claimed profile. Supply these results to [T15](plan-threads.md#t15-integrate-concurrency-evidence-and-define-the-release-gate).
 
 **Success criteria**
 
