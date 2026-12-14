@@ -1728,6 +1728,11 @@ pub(crate) mod canonical_ast_tests {
             | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
             | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }
             | Expression::BitwiseXor { .. }
+            | Expression::SimdLoad { .. } | Expression::SimdAddSat { .. }
+            | Expression::SimdStore { .. } | Expression::VectorFromArray { .. }
+            | Expression::VectorToArray { .. } | Expression::CpuSupports { .. }
+            | Expression::AsmXmmU64 { .. } | Expression::AsmXmmV128 { .. }
+            | Expression::AsmRegU32 { .. }
             => panic!("expression outside branch fixture"),
             // The iterator constructors evaluate to the inert fixture
             // marker: no admitted node consumes an iterator, so the value

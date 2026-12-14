@@ -1439,6 +1439,18 @@ fn evaluate(
         Expression::FromFn { .. } => return Err(OracleError::Unsupported { node: "from_fn" }),
         Expression::IntoIter { .. } => return Err(OracleError::Unsupported { node: "into_iter" }),
         Expression::TryValues { .. } => return Err(OracleError::Unsupported { node: "allocation_try_values" }),
+        // The SIMD family has no oracle models in this increment: the nodes
+        // fail closed under their wire spellings, exactly like the other
+        // unmodeled forms.
+        Expression::SimdLoad { .. } => return Err(OracleError::Unsupported { node: "simd_load" }),
+        Expression::SimdAddSat { .. } => return Err(OracleError::Unsupported { node: "simd_add_sat" }),
+        Expression::SimdStore { .. } => return Err(OracleError::Unsupported { node: "simd_store" }),
+        Expression::VectorFromArray { .. } => return Err(OracleError::Unsupported { node: "vector_from_array" }),
+        Expression::VectorToArray { .. } => return Err(OracleError::Unsupported { node: "vector_to_array" }),
+        Expression::CpuSupports { .. } => return Err(OracleError::Unsupported { node: "cpu_supports" }),
+        Expression::AsmXmmU64 { .. } => return Err(OracleError::Unsupported { node: "asm_xmm_u64" }),
+        Expression::AsmXmmV128 { .. } => return Err(OracleError::Unsupported { node: "asm_xmm_v128" }),
+        Expression::AsmRegU32 { .. } => return Err(OracleError::Unsupported { node: "asm_reg_u32" }),
     };
     Ok(Flow::Normal(value))
 }
@@ -4982,5 +4994,52 @@ mod primitive_call_tests {
         ]);
         assert_eq!(models.len(), 4, "only the floating outcomes model");
         assert_eq!(models[&reference], PrimitiveOutcome::SquareRoot);
+    }
+}
+
+#[cfg(test)]
+mod simd_node_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        BodyType, Expression, ScalarBody, ScalarCallableForm, ScalarCallableKind, ScalarType,
+        Statement,
+    };
+
+    /// The SIMD family has no oracle models in this increment: every node
+    /// fails closed under its own wire spelling, with the node name the
+    /// verification report shows.
+    #[test]
+    fn simd_nodes_fail_closed_with_their_node_names() {
+        let word = || BodyType::Scalar(ScalarType::U64);
+        let body = |statements| ScalarBody {
+            callable_form: ScalarCallableForm::Ordinary,
+            callable_kind: ScalarCallableKind::Synchronous,
+            parameters: vec![word(), word()],
+            result: word(),
+            statements,
+        };
+        let binds = || (Box::new(Expression::Binding { id: 0 }), Box::new(Expression::Binding { id: 1 }));
+        let (dst, src) = binds();
+        let cases: [(Statement, &str); 3] = [
+            (Statement::Return { value: Expression::CpuSupports { feature: "sse3".into() } }, "cpu_supports"),
+            (Statement::Return { value: Expression::AsmXmmU64 {
+                template: "pxor {dst}, {src}".into(), dst, src,
+            } }, "asm_xmm_u64"),
+            (Statement::Return { value: Expression::SimdLoad {
+                ty: BodyType::Vector {
+                    element: Box::new(BodyType::Scalar(ScalarType::U8)), length: 16,
+                },
+                operand: Box::new(Expression::Binding { id: 0 }),
+            } }, "simd_load"),
+        ];
+        for (statement, node) in cases {
+            let error = run(&body(vec![statement]), &[
+                Value::Integer(ScalarType::U64, 0), Value::Integer(ScalarType::U64, 0),
+            ], &PrimitiveModels::new()).unwrap_err();
+            let OracleError::Unsupported { node: named } = error else {
+                panic!("expected the unsupported node error for {node}");
+            };
+            assert_eq!(named, node);
+        }
     }
 }

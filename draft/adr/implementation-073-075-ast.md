@@ -42,6 +42,35 @@ Canonical package call record: exact package slot, stable qualified interface na
 
 For authored paths, split both dot and double-colon separators into nonempty segments (single colon invalid); compare segments with explicit candidate package names and exact qualified interface names supplied by the caller's authorized catalog. A candidate is valid only when the package name is a declared exact native_package slot and a proper segment prefix of the full qualified interface name. Require one unique (slot, interface name) pair, not longest-prefix guessing; zero and multiple matches are errors. No aliases, no implicit latest selection. The helper is a name-resolution primitive, not a replacement for catalog authorization, edition validation or exact snapshot resolution. Existing source dialect may need an adapter for dotted authored names; do not extend historical grammar implicitly.
 
+## SIMD and register assembly family (005)
+
+The fixed-width SIMD and register assembly surface of [ADR-049](049-simd-through-builtin.md) projects into the canonical AST as one closed family. The vector type surface admits exactly `Vector<U8,16>`, `Vector<I16,8>` and `Vector<I32,4>` (wire spelling without spaces between the type arguments; the single-payload `Vector<U8>` owner spelling stays a distinct surface), and the `ReadBlock<T,N>`/`WriteBlock<T,N>` parameter surfaces are the shared and exclusive borrow roles over the matching `[T; N]` array — the roles ride the operation nodes, not the type. The expression nodes are: the block operations `simd_load` (copies one shared array block into a vector), `simd_add_sat` (byte and word shapes only), `simd_store` (writes one whole block through its exclusive destination and returns no data), the conversions `vector_from_array`/`vector_to_array`, the `cpu_supports` query over the seven case-sensitive feature literals, and the register insertions `asm_xmm_u64` (`pxor`, `extrq`), `asm_xmm_v128` (`paddb`, `paddusb`, `pshufb`, `paddw`, `paddsw`, `paddd`, `pmulld`, `unpcklpd`, `unpckhpd`, `addpd`, `haddpd` — the template selects the vector shape) and `asm_reg_u32` (`crc32`). Every node keeps its literal template or feature in identity; operand order is identity; typed operands must match the template's or surface's shape and everything outside the closed lists — instructions, shapes, lengths, generic vectors, non-literal arguments — fails closed. Platform premises (the SSE2 baseline, the feature guards for `EXTRQ`, `PSHUFB`, `PMULLD`, `CRC32` and `HADDPD`) stay in the verification context exactly like the primitive-call precedent and never enter the node.
+
+```mermaid
+flowchart LR
+    subgraph source["Source dialect (SIMD edition)"]
+        B["libm::simd_load / simd_add_sat / simd_store<br/>(closed spelling list)"]
+        A["asm_xmm_u64 / asm_xmm_v128 / asm_reg_u32<br/>cpu_supports / vector_from_array / vector_to_array"]
+    end
+    subgraph ast["Canonical AST nodes (typed, closed lists)"]
+        V["BodyType::Vector<br/>U8,16 | I16,8 | I32,4"]
+        S["simd_load / simd_add_sat / simd_store<br/>borrow role rides the node kind"]
+        C["vector_from_array / vector_to_array<br/>cpu_supports (literal feature)"]
+        R["asm_xmm_u64 / asm_xmm_v128 / asm_reg_u32<br/>(literal template in identity)"]
+    end
+    P["Platform premises:<br/>feature guards, SSE2 baseline<br/>stays in the verification context"]
+    B --> S
+    A --> C
+    A --> R
+    V --> S
+    V --> R
+    S -.->|outside identity| P
+    R -.->|outside identity| P
+```
+
+The callable-source adapter (server/callable_source.rs) admits the SIMD edition beside the callable-effects one, projects the closed call forms above, and keeps the callable-boundary forms (awaits, callback calls, closures, direct pins, the trap boundary) callable-effects-only. The independent float oracle has no SIMD models in this increment: the nodes fail closed under their wire spellings, and SIMD verification stays outside the 018 fragment.
+
+
 ## Audit of existing primitives (003)
 
 - unified_imports.rs: exact composite keys, published pins, strict round-trip and linkage matrix implemented; reachability is caller-supplied; migration takes caller-supplied evidence. No production authorization or resolution.

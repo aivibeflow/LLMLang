@@ -153,6 +153,17 @@ pub enum BodyType {
     /// length. The wire spelling is `[{element}; {length}]`, matching the
     /// source spelling `[0u8; 20]`. Elements follow the sequence rule.
     Array { element: Box<BodyType>, length: u64 },
+    /// The body-surface fixed-width vector of the SIMD family: an element
+    /// type and its exact lane count over the closed shape set `(U8, 16)`,
+    /// `(I16, 8)` and `(I32, 4)` (ADR-049). The wire spelling is
+    /// `Vector<U8,16>` — no spaces between the type arguments — and the
+    /// single-payload `Vector<U8>` owner spelling stays a distinct surface.
+    /// Each value holds exactly `N` initialized lanes in memory order, and
+    /// every lane follows the value semantics of its scalar type. The
+    /// `ReadBlock<T,N>`/`WriteBlock<T,N>` parameter surfaces are the shared
+    /// and exclusive borrow roles over the matching `[T; N]` array; the
+    /// roles ride the SIMD operation nodes, not the type surface.
+    Vector { element: Box<BodyType>, length: u64 },
     /// The pull-iterator surfaces of increment 3 (owner decision, 2026-12-12):
     /// the cursor lang.md spells `Iterator<T>` for the owning surface and
     /// `Iterator<Shared<T>>` / `Iterator<Exclusive<T>>` for the borrowed
@@ -228,8 +239,9 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => Some(ty),
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
+            | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
+            | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -237,8 +249,9 @@ impl BodyType {
         match self {
             Self::Float(ty) => Some(ty),
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
+            | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
+            | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -258,8 +271,9 @@ impl BodyType {
         match self {
             Self::Sequence { element, role } => Some((*element, role)),
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
-            | Self::Result(_, _) | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
+            | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
+            | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
@@ -267,6 +281,21 @@ impl BodyType {
     fn array(self) -> Option<(BodyType, u64)> {
         match self {
             Self::Array { element, length } => Some((*element, length)),
+            _ => None,
+        }
+    }
+
+    /// The closed SIMD vector surface of this type: its lane scalar and
+    /// lane count. Only the exact `(U8, 16)`, `(I16, 8)` and `(I32, 4)`
+    /// shapes of ADR-049 return a shape; every other surface returns None.
+    pub fn simd_vector(&self) -> Option<(ScalarType, u64)> {
+        match self {
+            Self::Vector { element, length } => match (&**element, *length) {
+                (BodyType::Scalar(ScalarType::U8), 16) => Some((ScalarType::U8, 16)),
+                (BodyType::Scalar(ScalarType::I16), 8) => Some((ScalarType::I16, 8)),
+                (BodyType::Scalar(ScalarType::I32), 4) => Some((ScalarType::I32, 4)),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -283,12 +312,16 @@ impl BodyType {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::Array { .. } | Self::Owner { .. }
-            | Self::Record(_) | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
+            | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
+            | Self::Unit | Self::Iterator { .. } => None,
         }
     }
 
     fn from_wire_name(name: &str) -> Result<Self> {
+        if let Some(vector) = parse_vector_spelling(name)? {
+            return Ok(vector);
+        }
         if let Some(owner) = parse_owner_spelling(name)? {
             return Ok(owner);
         }
@@ -345,6 +378,9 @@ impl BodyType {
     /// the strict recursive parser; sequence and array surfaces collapse the
     /// historical byte-slice spellings into the canonical forms.
     fn from_annotation(name: &str) -> Result<Self> {
+        if let Some(vector) = parse_vector_annotation(name)? {
+            return Ok(vector);
+        }
         if let Some(owner) = parse_owner_spelling(name)? {
             return Ok(owner);
         }
@@ -406,6 +442,9 @@ impl BodyType {
                 element.annotation_name(),
             ),
             Self::Array { element, length } => format!("[{}; {}]", element.annotation_name(), length),
+            // The SIMD vector spelling carries no spaces between its type
+            // arguments, exactly like the stored signature spellings.
+            Self::Vector { element, length } => format!("Vector<{},{}>", element.annotation_name(), length),
             Self::Iterator { element, role } => match role {
                 None => format!("Iterator<{}>", element.annotation_name()),
                 Some(BorrowRole::Shared) => format!("Iterator<Shared<{}>>", element.annotation_name()),
@@ -432,7 +471,7 @@ impl BodyType {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
-        | Self::Array { .. } | Self::Owner { .. } | Self::Record(_)
+        | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
     }
     }
@@ -531,6 +570,46 @@ fn parse_array_spelling(name: &str) -> Result<Option<BodyType>> {
     Ok(Some(BodyType::Array {
         element: Box::new(element),
         length: length.parse::<u64>().map_err(|_| invalid("array length out of range"))?,
+    }))
+}
+
+/// The annotation-surface vector parser: the source dialect may spell the
+/// wire's `Vector<U8,16>` with the Rust `, ` separator, which normalizes to
+/// the exact wire form; the wire parser stays strict. Every other shape
+/// keeps the wire parser's closed-set rule.
+fn parse_vector_annotation(name: &str) -> Result<Option<BodyType>> {
+    if name.starts_with("Vector<") && name.contains(", ") {
+        return parse_vector_spelling(&name.replace(", ", ","));
+    }
+    parse_vector_spelling(name)
+}
+
+/// Parse one SIMD vector body-surface spelling (ADR-049): `Vector<U8,16>`,
+/// `Vector<I16,8>` and `Vector<I32,4>` — the closed shape set, spelled with
+/// no spaces between the type arguments. Names outside the prefix return
+/// `None`; a single-payload `Vector<{element}>` spelling belongs to the
+/// owner parser and returns `None` here. A comma payload outside the exact
+/// three shapes — wider lanes, other lengths, generic variables and spaced
+/// separators — fails closed.
+fn parse_vector_spelling(name: &str) -> Result<Option<BodyType>> {
+    let Some(rest) = name.strip_prefix("Vector<") else {
+        return Ok(None);
+    };
+    let Some(args) = rest.strip_suffix('>') else {
+        return Err(invalid("unterminated vector spelling"));
+    };
+    let Some((element, length)) = args.split_once(',') else {
+        return Ok(None);
+    };
+    let (lane, lanes) = match (element, length) {
+        ("U8", "16") => (ScalarType::U8, 16),
+        ("I16", "8") => (ScalarType::I16, 8),
+        ("I32", "4") => (ScalarType::I32, 4),
+        _ => return Err(invalid("unsupported vector shape")),
+    };
+    Ok(Some(BodyType::Vector {
+        element: Box::new(BodyType::Scalar(lane)),
+        length: lanes,
     }))
 }
 
@@ -907,6 +986,11 @@ impl Serialize for BodyType {
             Self::Unit => serializer.serialize_str("Unit"),
             Self::Array { element, length } => serializer
                 .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
+            // The SIMD vector surfaces serialize under their exact spelling
+            // with no spaces between the type arguments; every other shape
+            // fails closed on decode.
+            Self::Vector { element, length } => serializer
+                .serialize_str(&format!("Vector<{},{}>", element.annotation_name(), length)),
             // The iterator surfaces serialize under their canonical
             // spellings: the bare spelling for the owning surface and the
             // `Shared`/`Exclusive` wrapper for the borrowed surfaces.
@@ -1463,6 +1547,64 @@ pub enum Expression {
     /// retained borrow.
     #[serde(rename = "into_iter")]
     IntoIter { operand: Box<Expression> },
+    /// The closed SIMD block family (ADR-049). Each node carries the exact
+    /// vector surface in identity, and its operands carry the borrow roles
+    /// fixed by the node kind: `simd_load` reads one shared `[T; N]` block
+    /// (the source `&` marker is spelling) and copies it into a vector,
+    /// `simd_add_sat` adds two vectors with the lane saturation of the
+    /// shape, and `simd_store` writes one whole block through its exclusive
+    /// borrow and returns no data. Saturating addition is admitted only for
+    /// the byte and word shapes; a `simd_load`/`simd_store` operand must be
+    /// the matching array and an operand type mismatch fails closed.
+    #[serde(rename = "simd_load")]
+    SimdLoad { ty: BodyType, operand: Box<Expression> },
+    #[serde(rename = "simd_add_sat")]
+    SimdAddSat { ty: BodyType, left: Box<Expression>, right: Box<Expression> },
+    #[serde(rename = "simd_store")]
+    SimdStore { ty: BodyType, destination: Box<Expression>, value: Box<Expression> },
+    /// The concrete vector↔array conversions over the three admitted
+    /// shapes: the conversion preserves every lane value and its order.
+    /// Both type bottom-up from the operand — the array shape determines
+    /// the vector and vice versa, and a shape outside the closed set fails
+    /// closed.
+    #[serde(rename = "vector_from_array")]
+    VectorFromArray { operand: Box<Expression> },
+    #[serde(rename = "vector_to_array")]
+    VectorToArray { operand: Box<Expression> },
+    /// The CPU feature query over the case-sensitive literal names of the
+    /// SIMD editions (`"sse2"`, `"sse3"`, `"ssse3"`, `"sse4.1"`,
+    /// `"sse4.2"`, `"sse4a"`, `"f16c"`). The literal is identity; the
+    /// runtime answer reflects the process CPUID cache and never enters the
+    /// node.
+    #[serde(rename = "cpu_supports")]
+    CpuSupports { feature: String },
+    /// The register assembly insertions of the SIMD editions (ADR-049):
+    /// each node's identity is the literal Intel-syntax template from the
+    /// closed per-form lists, with the ordered destination-first operands.
+    /// The insert executes directly and the platform premises (the SSE2
+    /// baseline, the feature guards for `EXTRQ`, `PSHUFB`, `PMULLD`,
+    /// `CRC32` and `HADDPD`) stay in the verification context, never in the
+    /// node.
+    ///
+    /// `asm_xmm_u64(template, dst, src) -> U64` places both word operands
+    /// in the low XMM halves and returns the low destination half; the
+    /// admitted templates are `"pxor {dst}, {src}"` and
+    /// `"extrq {dst}, {src}"`.
+    #[serde(rename = "asm_xmm_u64")]
+    AsmXmmU64 { template: String, dst: Box<Expression>, src: Box<Expression> },
+    /// `asm_xmm_v128(template, dst, src) -> Vector` executes one whole
+    /// vector instruction; the template selects the vector type of both
+    /// operands and the result through the closed table (`paddb`,
+    /// `paddusb` and `pshufb` for `Vector<U8,16>`; `paddw` and `paddsw`
+    /// for `Vector<I16,8>`; `paddd`, `pmulld`, `unpcklpd`, `unpckhpd`,
+    /// `addpd` and `haddpd` for `Vector<I32,4>`).
+    #[serde(rename = "asm_xmm_v128")]
+    AsmXmmV128 { template: String, dst: Box<Expression>, src: Box<Expression> },
+    /// `asm_reg_u32(template, dst, src) -> U32` executes one 32-bit
+    /// general-purpose register insertion; the admitted template is
+    /// `"crc32 {dst:e}, {src:e}"` and both operands are `U32` words.
+    #[serde(rename = "asm_reg_u32")]
+    AsmRegU32 { template: String, dst: Box<Expression>, src: Box<Expression> },
 }
 
 /// The passing role of one interface-call argument. `value` passes the
@@ -1771,6 +1913,19 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
     match expr {
         Expression::FromFn { .. } => true,
         Expression::IntoIter { operand } => expr_contains_from_fn(operand),
+        Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+        | Expression::VectorToArray { operand } => expr_contains_from_fn(operand),
+        Expression::SimdAddSat { left, right, .. }
+        | Expression::AsmXmmU64 { dst: left, src: right, .. }
+        | Expression::AsmXmmV128 { dst: left, src: right, .. }
+        | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+            expr_contains_from_fn(left) || expr_contains_from_fn(right)
+        }
+        Expression::SimdStore { destination, value, .. } => {
+            expr_contains_from_fn(destination) || expr_contains_from_fn(value)
+        }
+        // The CPU feature query carries no operands.
+        Expression::CpuSupports { .. } => false,
         Expression::Closure { .. } => false,
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
@@ -2007,6 +2162,18 @@ pub enum AuthoredExpression {
     /// iterables fail closed: the fragment cannot state the retained
     /// borrow.
     IntoIter { operand: Box<AuthoredExpression> },
+    /// The authored SIMD family, mirrored from the canonical nodes: the
+    /// vector surface, the literal feature/template lists and the ordered
+    /// operands carry source names until normalization.
+    SimdLoad { ty: BodyType, operand: Box<AuthoredExpression> },
+    SimdAddSat { ty: BodyType, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
+    SimdStore { ty: BodyType, destination: Box<AuthoredExpression>, value: Box<AuthoredExpression> },
+    VectorFromArray { operand: Box<AuthoredExpression> },
+    VectorToArray { operand: Box<AuthoredExpression> },
+    CpuSupports { feature: String },
+    AsmXmmU64 { template: String, dst: Box<AuthoredExpression>, src: Box<AuthoredExpression> },
+    AsmXmmV128 { template: String, dst: Box<AuthoredExpression>, src: Box<AuthoredExpression> },
+    AsmRegU32 { template: String, dst: Box<AuthoredExpression>, src: Box<AuthoredExpression> },
     LogicalAnd { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalOr { left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     LogicalNot { operand: Box<AuthoredExpression> },
@@ -2533,6 +2700,44 @@ fn normalize_expr(
         }
         AuthoredExpression::IntoIter { operand } => Expression::IntoIter {
             operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::SimdLoad { ty, operand } => Expression::SimdLoad {
+            ty: ty.clone(),
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::SimdAddSat { ty, left, right } => Expression::SimdAddSat {
+            ty: ty.clone(),
+            left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
+            right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::SimdStore { ty, destination, value } => Expression::SimdStore {
+            ty: ty.clone(),
+            destination: Box::new(normalize_expr(destination, scopes, next, hoisted)?),
+            value: Box::new(normalize_expr(value, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::VectorFromArray { operand } => Expression::VectorFromArray {
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::VectorToArray { operand } => Expression::VectorToArray {
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::CpuSupports { feature } => Expression::CpuSupports {
+            feature: feature.clone(),
+        },
+        AuthoredExpression::AsmXmmU64 { template, dst, src } => Expression::AsmXmmU64 {
+            template: template.clone(),
+            dst: Box::new(normalize_expr(dst, scopes, next, hoisted)?),
+            src: Box::new(normalize_expr(src, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::AsmXmmV128 { template, dst, src } => Expression::AsmXmmV128 {
+            template: template.clone(),
+            dst: Box::new(normalize_expr(dst, scopes, next, hoisted)?),
+            src: Box::new(normalize_expr(src, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::AsmRegU32 { template, dst, src } => Expression::AsmRegU32 {
+            template: template.clone(),
+            dst: Box::new(normalize_expr(dst, scopes, next, hoisted)?),
+            src: Box::new(normalize_expr(src, scopes, next, hoisted)?),
         },
         AuthoredExpression::ValueIf { ty, condition, then_statements, then_value, else_statements, else_value } => {
             // The condition is evaluated first, so value forms inside it
@@ -3280,6 +3485,14 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::IntoValues { owner } => vec![owner],
         AuthoredExpression::InterfaceCall { arguments, .. } => arguments.iter().collect(),
         AuthoredExpression::IntoIter { operand } => vec![operand],
+        AuthoredExpression::SimdLoad { operand, .. } | AuthoredExpression::VectorFromArray { operand }
+        | AuthoredExpression::VectorToArray { operand } => vec![operand],
+        AuthoredExpression::SimdAddSat { left, right, .. }
+        | AuthoredExpression::AsmXmmU64 { dst: left, src: right, .. }
+        | AuthoredExpression::AsmXmmV128 { dst: left, src: right, .. }
+        | AuthoredExpression::AsmRegU32 { dst: left, src: right, .. } => vec![left, right],
+        AuthoredExpression::SimdStore { destination, value, .. } => vec![destination, value],
+        AuthoredExpression::CpuSupports { .. } => vec![],
         AuthoredExpression::ArrayLiteral { elements } => elements.iter().collect(),
         AuthoredExpression::RecordLiteral { fields, .. } => fields.iter().map(|field| &field.value).collect(),
         AuthoredExpression::FieldAccess { base, .. } => vec![base],
@@ -3975,6 +4188,119 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             check_sequence_element(&element)?;
             Ok(BodyType::Array { element: Box::new(element), length: *length })
         }
+        Expression::SimdLoad { ty, operand } => {
+            let (lane, lanes) = simd_vector_type(ty)?;
+            // The shared block borrow rides the node kind: the operand is
+            // the matching array and the load copies it in lane order.
+            let expected = BodyType::Array {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: lanes,
+            };
+            if expr_type(operand, active, next)? != expected {
+                return Err(invalid("simd_load requires the matching array block"));
+            }
+            Ok(ty.clone())
+        }
+        Expression::SimdAddSat { ty, left, right } => {
+            let (lane, lanes) = simd_vector_type(ty)?;
+            // Saturating addition is defined only for the unsigned byte and
+            // signed word shapes (ADR-049); the dword shape fails closed.
+            if !matches!(ty.simd_vector(), Some((ScalarType::U8, 16) | (ScalarType::I16, 8))) {
+                return Err(invalid(
+                    "saturating vector addition is admitted for the byte and word shapes",
+                ));
+            }
+            let expected = BodyType::Vector {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: lanes,
+            };
+            if expr_type(left, active, next)? != expected || expr_type(right, active, next)? != expected {
+                return Err(invalid("simd_add_sat requires matching vector operands"));
+            }
+            Ok(expected)
+        }
+        Expression::SimdStore { ty, destination, value } => {
+            let (lane, lanes) = simd_vector_type(ty)?;
+            // The exclusive block borrow rides the node kind: the
+            // destination is the matching array and the store writes one
+            // whole block, returning no data. Destination exclusivity
+            // against the binding's declared surface is the owning layer's
+            // admission obligation, like every element write.
+            let expected_array = BodyType::Array {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: lanes,
+            };
+            let expected_vector = BodyType::Vector {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: lanes,
+            };
+            if expr_type(destination, active, next)? != expected_array {
+                return Err(invalid("simd_store requires the matching array destination"));
+            }
+            if expr_type(value, active, next)? != expected_vector {
+                return Err(invalid("simd_store requires the matching vector value"));
+            }
+            Ok(BodyType::Unit)
+        }
+        Expression::VectorFromArray { operand } => {
+            // The conversion preserves every lane value and its order; the
+            // array shape must be one of the admitted concrete shapes.
+            let (lane, lanes) = match expr_type(operand, active, next)? {
+                BodyType::Array { element, length } => match (*element, length) {
+                    (BodyType::Scalar(lane), lanes) if matches!(
+                        (lane, lanes),
+                        (ScalarType::U8, 16) | (ScalarType::I16, 8) | (ScalarType::I32, 4)
+                    ) => (lane, lanes),
+                    _ => return Err(invalid("vector_from_array requires an admitted array shape")),
+                },
+                _ => return Err(invalid("vector_from_array requires a fixed-length array")),
+            };
+            Ok(BodyType::Vector {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: lanes,
+            })
+        }
+        Expression::VectorToArray { operand } => {
+            let (element, length) = simd_vector_type(&expr_type(operand, active, next)?)?;
+            Ok(BodyType::Array {
+                element: Box::new(BodyType::Scalar(element)),
+                length,
+            })
+        }
+        Expression::CpuSupports { feature } => {
+            cpu_feature_literal(feature)?;
+            Ok(BodyType::boolean())
+        }
+        Expression::AsmXmmU64 { template, dst, src } => {
+            asm_xmm_u64_template(template)?;
+            // Both operands are words in the low XMM halves; the upper
+            // halves are zero and the platform premises stay outside the
+            // node, in the verification context.
+            let word = BodyType::Scalar(ScalarType::U64);
+            if expr_type(dst, active, next)? != word || expr_type(src, active, next)? != word {
+                return Err(invalid("asm_xmm_u64 requires U64 operands"));
+            }
+            Ok(word)
+        }
+        Expression::AsmXmmV128 { template, dst, src } => {
+            let (lane, lanes) = asm_v128_shape(template)?;
+            let expected = BodyType::Vector {
+                element: Box::new(BodyType::Scalar(lane)),
+                length: lanes,
+            };
+            if expr_type(dst, active, next)? != expected || expr_type(src, active, next)? != expected {
+                return Err(invalid("asm_xmm_v128 requires the operands of the template's vector shape"));
+            }
+            Ok(expected)
+        }
+        Expression::AsmRegU32 { template, dst, src } => {
+            asm_reg_u32_template(template)?;
+            let word = BodyType::Scalar(ScalarType::U32);
+            if expr_type(dst, active, next)? != word || expr_type(src, active, next)? != word {
+                return Err(invalid("asm_reg_u32 requires U32 operands"));
+            }
+            Ok(word)
+        }
     }
 }
 
@@ -3985,6 +4311,65 @@ fn check_word_cast(source: WordType, target: WordType) -> Result<()> {
         return Err(invalid("width-changing word casts require matching signedness"));
     }
     Ok(())
+}
+
+/// The closed vector surface rule: the surface must be one of the three
+/// ADR-049 shapes. Generic vectors, other lane types and other lengths fail
+/// closed.
+fn simd_vector_type(ty: &BodyType) -> Result<(ScalarType, u64)> {
+    ty.simd_vector()
+        .ok_or_else(|| invalid("vector operations require a fixed-width vector shape of the closed set"))
+}
+
+/// The closed literal feature list of `cpu_supports` (ADR-049): the
+/// case-sensitive names the SIMD editions admit, `"sse2"` through
+/// `"f16c"`. Every other spelling fails closed.
+pub fn cpu_feature_literal(feature: &str) -> Result<()> {
+    match feature {
+        "sse2" | "sse3" | "ssse3" | "sse4.1" | "sse4.2" | "sse4a" | "f16c" => Ok(()),
+        _ => Err(invalid("unknown CPU feature literal")),
+    }
+}
+
+/// The closed template table of `asm_xmm_u64`: the literal Intel-syntax
+/// forms place both word operands in the low XMM halves and return the low
+/// destination half.
+pub fn asm_xmm_u64_template(template: &str) -> Result<()> {
+    match template {
+        "pxor {dst}, {src}" | "extrq {dst}, {src}" => Ok(()),
+        _ => Err(invalid("unsupported asm_xmm_u64 template")),
+    }
+}
+
+/// The closed template table of `asm_xmm_v128`: the template selects the
+/// vector shape of both operands and the result (ADR-049 SSE intrinsic
+/// coverage). `paddb`, `paddusb` and `pshufb` operate on
+/// `Vector<U8,16>`; `paddw` and `paddsw` on `Vector<I16,8>`; `paddd`,
+/// `pmulld`, `unpcklpd`, `unpckhpd`, `addpd` and `haddpd` on
+/// `Vector<I32,4>`.
+pub fn asm_v128_shape(template: &str) -> Result<(ScalarType, u64)> {
+    match template {
+        "paddb {dst}, {src}" | "paddusb {dst}, {src}" | "pshufb {dst}, {src}" => {
+            Ok((ScalarType::U8, 16))
+        }
+        "paddw {dst}, {src}" | "paddsw {dst}, {src}" => Ok((ScalarType::I16, 8)),
+        "paddd {dst}, {src}"
+        | "pmulld {dst}, {src}"
+        | "unpcklpd {dst}, {src}"
+        | "unpckhpd {dst}, {src}"
+        | "addpd {dst}, {src}"
+        | "haddpd {dst}, {src}" => Ok((ScalarType::I32, 4)),
+        _ => Err(invalid("unsupported asm_xmm_v128 template")),
+    }
+}
+
+/// The closed template of `asm_reg_u32`: the 32-bit CRC-32C update over two
+/// general-purpose registers.
+pub fn asm_reg_u32_template(template: &str) -> Result<()> {
+    match template {
+        "crc32 {dst:e}, {src:e}" => Ok(()),
+        _ => Err(invalid("unsupported asm_reg_u32 template")),
+    }
 }
 
 /// The word-only U128 never appears as a sum payload: it has no sum
@@ -4268,6 +4653,18 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
             statements_contain_record_forms(statements)
         }
         Expression::IntoIter { operand } => expr_contains_record_form(operand),
+        Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+        | Expression::VectorToArray { operand } => expr_contains_record_form(operand),
+        Expression::SimdAddSat { left, right, .. }
+        | Expression::AsmXmmU64 { dst: left, src: right, .. }
+        | Expression::AsmXmmV128 { dst: left, src: right, .. }
+        | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+            expr_contains_record_form(left) || expr_contains_record_form(right)
+        }
+        Expression::SimdStore { destination, value, .. } => {
+            expr_contains_record_form(destination) || expr_contains_record_form(value)
+        }
+        Expression::CpuSupports { .. } => false,
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -4356,6 +4753,18 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
             statements_contain_sum_forms(statements)
         }
         Expression::IntoIter { operand } => expr_contains_sum_form(operand),
+        Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+        | Expression::VectorToArray { operand } => expr_contains_sum_form(operand),
+        Expression::SimdAddSat { left, right, .. }
+        | Expression::AsmXmmU64 { dst: left, src: right, .. }
+        | Expression::AsmXmmV128 { dst: left, src: right, .. }
+        | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+            expr_contains_sum_form(left) || expr_contains_sum_form(right)
+        }
+        Expression::SimdStore { destination, value, .. } => {
+            expr_contains_sum_form(destination) || expr_contains_sum_form(value)
+        }
+        Expression::CpuSupports { .. } => false,
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -4552,6 +4961,22 @@ impl BoundaryFacts {
                 self.boundary_forms = true;
                 self.expr(operand);
             }
+            // The SIMD family is a value computation: its nodes are not
+            // callable-boundary forms, and only their operands recurse.
+            Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+            | Expression::VectorToArray { operand } => self.expr(operand),
+            Expression::SimdAddSat { left, right, .. }
+            | Expression::AsmXmmU64 { dst: left, src: right, .. }
+            | Expression::AsmXmmV128 { dst: left, src: right, .. }
+            | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+                self.expr(left);
+                self.expr(right);
+            }
+            Expression::SimdStore { destination, value, .. } => {
+                self.expr(destination);
+                self.expr(value);
+            }
+            Expression::CpuSupports { .. } => {}
             Expression::Try { operand }
             | Expression::Some { operand }
             | Expression::Ok { operand }
@@ -4716,6 +5141,20 @@ fn check_try_context(
         // same way.
         Expression::Closure { .. } | Expression::FromFn { .. } => Ok(()),
         Expression::IntoIter { operand } => recurse(operand, next),
+        Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+        | Expression::VectorToArray { operand } => recurse(operand, next),
+        Expression::SimdAddSat { left, right, .. }
+        | Expression::AsmXmmU64 { dst: left, src: right, .. }
+        | Expression::AsmXmmV128 { dst: left, src: right, .. }
+        | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+            recurse(left, next)?;
+            recurse(right, next)
+        }
+        Expression::SimdStore { destination, value, .. } => {
+            recurse(destination, next)?;
+            recurse(value, next)
+        }
+        Expression::CpuSupports { .. } => Ok(()),
         Expression::Compare { operator: _, left, right }
         | Expression::CheckedArithmetic { operator: _, left, right }
         | Expression::FloatArithmetic { operator: _, left, right }
@@ -4956,6 +5395,20 @@ impl ClosureBindingScan {
                 }
             }
             Expression::IntoIter { operand } => self.expr(operand),
+            Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+            | Expression::VectorToArray { operand } => self.expr(operand),
+            Expression::SimdAddSat { left, right, .. }
+            | Expression::AsmXmmU64 { dst: left, src: right, .. }
+            | Expression::AsmXmmV128 { dst: left, src: right, .. }
+            | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+                self.expr(left);
+                self.expr(right);
+            }
+            Expression::SimdStore { destination, value, .. } => {
+                self.expr(destination);
+                self.expr(value);
+            }
+            Expression::CpuSupports { .. } => {}
             Expression::Await { operand }
             | Expression::Try { operand }
             | Expression::Some { operand }
@@ -5130,6 +5583,20 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
             check_closure_positions(statements)
         }
         Expression::IntoIter { operand } => closure_position(operand, false),
+        Expression::SimdLoad { operand, .. } | Expression::VectorFromArray { operand }
+        | Expression::VectorToArray { operand } => closure_position(operand, false),
+        Expression::SimdAddSat { left, right, .. }
+        | Expression::AsmXmmU64 { dst: left, src: right, .. }
+        | Expression::AsmXmmV128 { dst: left, src: right, .. }
+        | Expression::AsmRegU32 { dst: left, src: right, .. } => {
+            closure_position(left, false)?;
+            closure_position(right, false)
+        }
+        Expression::SimdStore { destination, value, .. } => {
+            closure_position(destination, false)?;
+            closure_position(value, false)
+        }
+        Expression::CpuSupports { .. } => Ok(()),
         Expression::Await { operand } => closure_position(operand, false),
         Expression::CallbackCall { arguments, .. } => {
             for argument in arguments {
@@ -15987,5 +16454,343 @@ mod loop_iterator_tests {
             let bytes = encode_body(&ast).unwrap();
             assert_eq!(decode_body(&bytes).unwrap(), ast);
         }
+    }
+}
+
+#[cfg(test)]
+mod simd_family_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn vector(ty: ScalarType, lanes: u64) -> BodyType {
+        BodyType::Vector { element: Box::new(BodyType::Scalar(ty)), length: lanes }
+    }
+
+    fn array(ty: ScalarType, lanes: u64) -> BodyType {
+        BodyType::Array { element: Box::new(BodyType::Scalar(ty)), length: lanes }
+    }
+
+    fn name(binding: &str) -> AuthoredExpression {
+        AuthoredExpression::Name(binding.into())
+    }
+
+    /// The wire spelling admits exactly the closed shape set with no spaces
+    /// between the type arguments; the annotation surface additionally
+    /// normalizes the Rust `, ` separator, and every other shape — other
+    /// lane types, other lengths, generic variables and spaced wire forms —
+    /// fails closed. The single-payload owner spelling stays distinct.
+    #[test]
+    fn vector_spellings_admit_only_the_closed_set() {
+        for (spelling, lane, lanes) in [
+            ("Vector<U8,16>", ScalarType::U8, 16),
+            ("Vector<I16,8>", ScalarType::I16, 8),
+            ("Vector<I32,4>", ScalarType::I32, 4),
+        ] {
+            let surface = BodyType::from_annotation(spelling).unwrap();
+            assert_eq!(surface.simd_vector(), Some((lane, lanes)));
+            let wire: BodyType = serde_json::from_value(json!(spelling)).unwrap();
+            assert_eq!(wire, surface);
+            assert_eq!(serde_json::to_value(&wire).unwrap(), json!(spelling));
+        }
+        // The annotation surface normalizes the Rust `, ` separator; the
+        // wire parser stays strict.
+        assert!(BodyType::from_annotation("Vector<U8, 16>").is_ok());
+        assert!(serde_json::from_value::<BodyType>(json!("Vector<U8, 16>")).is_err());
+        for spelling in ["Vector<U64,16>", "Vector<T,16>", "Vector<U8,32>"] {
+            assert!(BodyType::from_annotation(spelling).is_err(), "{spelling}");
+            assert!(serde_json::from_value::<BodyType>(json!(spelling)).is_err(), "{spelling}");
+        }
+        // The single-payload spelling is the owner surface, not a vector.
+        let owner = BodyType::from_annotation("Vector<U8>").unwrap();
+        assert!(owner.simd_vector().is_none());
+        assert_ne!(owner, vector(ScalarType::U8, 16));
+        // The vector surface is not a word, a sequence or an iterator
+        // element: the compound-element rules fail closed.
+        assert!(vector(ScalarType::U8, 16).word().is_none());
+        assert!(vector(ScalarType::U8, 16).sequence().is_none());
+        assert!(parse_sequence_spelling("Sequence<Vector<U8,16>>").is_err());
+        assert!(parse_iterator_spelling("Iterator<Vector<U8,16>>").is_err());
+    }
+
+    /// The SIMD nodes round-trip the strict codec byte-exactly, and every
+    /// mistyped operand fails closed at admission.
+    #[test]
+    fn simd_nodes_round_trip_and_fail_closed() {
+        let block_body = ScalarBody::normalize(
+            &[
+                ("a".into(), vector(ScalarType::U8, 16)),
+                ("b".into(), vector(ScalarType::U8, 16)),
+                ("block".into(), array(ScalarType::U8, 16)),
+            ],
+            vector(ScalarType::U8, 16),
+            &[
+                AuthoredStatement::Let {
+                    name: "sat".into(), ty: vector(ScalarType::U8, 16),
+                    initializer: AuthoredExpression::SimdAddSat {
+                        ty: vector(ScalarType::U8, 16),
+                        left: Box::new(name("a")), right: Box::new(name("b")),
+                    },
+                },
+                AuthoredStatement::Discard(AuthoredExpression::SimdStore {
+                    ty: vector(ScalarType::U8, 16),
+                    destination: Box::new(name("block")),
+                    value: Box::new(name("a")),
+                }),
+                AuthoredStatement::Let {
+                    name: "back".into(), ty: array(ScalarType::U8, 16),
+                    initializer: AuthoredExpression::VectorToArray {
+                        operand: Box::new(name("sat")),
+                    },
+                },
+                AuthoredStatement::Let {
+                    name: "loaded".into(), ty: vector(ScalarType::U8, 16),
+                    initializer: AuthoredExpression::SimdLoad {
+                        ty: vector(ScalarType::U8, 16),
+                        operand: Box::new(name("back")),
+                    },
+                },
+                AuthoredStatement::Return(AuthoredExpression::Name("loaded".into())),
+            ],
+        ).unwrap();
+        let asm_body = ScalarBody::normalize(
+            &[
+                ("x".into(), BodyType::Scalar(ScalarType::U64)),
+                ("y".into(), BodyType::Scalar(ScalarType::U64)),
+                ("acc".into(), BodyType::Scalar(ScalarType::U32)),
+                ("w".into(), BodyType::Scalar(ScalarType::U32)),
+            ],
+            BodyType::Scalar(ScalarType::U64),
+            &[
+                AuthoredStatement::Let {
+                    name: "word".into(), ty: BodyType::Scalar(ScalarType::U64),
+                    initializer: AuthoredExpression::AsmXmmU64 {
+                        template: "pxor {dst}, {src}".into(),
+                        dst: Box::new(name("x")), src: Box::new(name("y")),
+                    },
+                },
+                AuthoredStatement::If {
+                    condition: AuthoredExpression::CpuSupports { feature: "sse4a".into() },
+                    then_branch: vec![AuthoredStatement::Return(AuthoredExpression::AsmXmmU64 {
+                        template: "extrq {dst}, {src}".into(),
+                        dst: Box::new(name("word")), src: Box::new(name("y")),
+                    })],
+                    else_branch: Vec::new(),
+                },
+                AuthoredStatement::Discard(AuthoredExpression::AsmRegU32 {
+                    template: "crc32 {dst:e}, {src:e}".into(),
+                    dst: Box::new(name("acc")), src: Box::new(name("w")),
+                }),
+                AuthoredStatement::Return(AuthoredExpression::Name("word".into())),
+            ],
+        ).unwrap();
+        for body in [block_body, asm_body] {
+            let ast = serde_json::to_value(AstEnvelope {
+                encoding_version: AST_ENCODING_VERSION, body,
+            }).unwrap();
+            let bytes = encode_body(&ast).unwrap();
+            assert_eq!(decode_body(&bytes).unwrap(), ast);
+        }
+        // Every shape outside the closed lists fails closed.
+        let dword_sat = ScalarBody::normalize(
+            &[("a".into(), vector(ScalarType::I32, 4)), ("b".into(), vector(ScalarType::I32, 4))],
+            vector(ScalarType::I32, 4),
+            &[AuthoredStatement::Return(AuthoredExpression::SimdAddSat {
+                ty: vector(ScalarType::I32, 4),
+                left: Box::new(name("a")), right: Box::new(name("b")),
+            })],
+        );
+        assert!(dword_sat.is_err());
+        assert!(dword_sat.unwrap_err().to_string().contains("saturating vector addition"));
+        let mistyped_load = ScalarBody::normalize(
+            &[("block".into(), array(ScalarType::U8, 20))],
+            vector(ScalarType::U8, 16),
+            &[AuthoredStatement::Return(AuthoredExpression::SimdLoad {
+                ty: vector(ScalarType::U8, 16),
+                operand: Box::new(name("block")),
+            })],
+        );
+        assert!(mistyped_load.is_err());
+        let unknown_template = ScalarBody::normalize(
+            &[("a".into(), vector(ScalarType::U8, 16)), ("b".into(), vector(ScalarType::U8, 16))],
+            vector(ScalarType::U8, 16),
+            &[AuthoredStatement::Return(AuthoredExpression::AsmXmmV128 {
+                template: "paddq {dst}, {src}".into(),
+                dst: Box::new(name("a")), src: Box::new(name("b")),
+            })],
+        );
+        assert!(unknown_template.is_err());
+        assert!(unknown_template.unwrap_err().to_string().contains("unsupported asm_xmm_v128 template"));
+        let unknown_feature = ScalarBody::normalize(
+            &[],
+            BodyType::Scalar(ScalarType::Bool),
+            &[AuthoredStatement::Return(AuthoredExpression::CpuSupports {
+                feature: "avx512f".into(),
+            })],
+        );
+        assert!(unknown_feature.is_err());
+        let wide_array = ScalarBody::normalize(
+            &[("block".into(), array(ScalarType::U8, 20))],
+            vector(ScalarType::U8, 20),
+            &[AuthoredStatement::Return(AuthoredExpression::VectorFromArray {
+                operand: Box::new(name("block")),
+            })],
+        );
+        assert!(wide_array.is_err());
+        assert!(wide_array.unwrap_err().to_string().contains("admitted array shape"));
+        let non_vector = ScalarBody::normalize(
+            &[("block".into(), array(ScalarType::U8, 16))],
+            array(ScalarType::U8, 16),
+            &[AuthoredStatement::Return(AuthoredExpression::VectorToArray {
+                operand: Box::new(name("block")),
+            })],
+        );
+        assert!(non_vector.is_err());
+    }
+
+    /// The identity fields of the SIMD family: the literal template, the
+    /// vector shape, the CPU feature literal and the ordered operands are
+    /// identity, while the authored parameter names stay rename-invariant.
+    #[test]
+    fn simd_identity_tracks_templates_shapes_features_and_operand_order() {
+        let asm = |template: &str, swapped: bool| ScalarBody::normalize(
+            &[
+                ("x".into(), BodyType::Scalar(ScalarType::U64)),
+                ("y".into(), BodyType::Scalar(ScalarType::U64)),
+            ],
+            BodyType::Scalar(ScalarType::U64),
+            &[AuthoredStatement::Return(AuthoredExpression::AsmXmmU64 {
+                template: template.into(),
+                dst: Box::new(name(if swapped { "y" } else { "x" })),
+                src: Box::new(name(if swapped { "x" } else { "y" })),
+            })],
+        ).unwrap();
+        let base = asm("pxor {dst}, {src}", false).body_hash().unwrap();
+        // The literal template is identity.
+        assert_eq!(asm("pxor {dst}, {src}", false).body_hash().unwrap(), base);
+        assert_ne!(asm("extrq {dst}, {src}", false).body_hash().unwrap(), base);
+        // The ordered operands are identity.
+        assert_ne!(asm("pxor {dst}, {src}", true).body_hash().unwrap(), base);
+        // The authored names stay rename-invariant.
+        let renamed = ScalarBody::normalize(
+            &[
+                ("first".into(), BodyType::Scalar(ScalarType::U64)),
+                ("second".into(), BodyType::Scalar(ScalarType::U64)),
+            ],
+            BodyType::Scalar(ScalarType::U64),
+            &[AuthoredStatement::Return(AuthoredExpression::AsmXmmU64 {
+                template: "pxor {dst}, {src}".into(),
+                dst: Box::new(name("first")), src: Box::new(name("second")),
+            })],
+        ).unwrap();
+        assert_eq!(renamed.body_hash().unwrap(), base);
+        // The vector shape and the feature literal are identity.
+        let shape = |lane: ScalarType, lanes: u64| ScalarBody::normalize(
+            &[("block".into(), array(lane, lanes))],
+            vector(lane, lanes),
+            &[AuthoredStatement::Return(AuthoredExpression::SimdLoad {
+                ty: vector(lane, lanes),
+                operand: Box::new(name("block")),
+            })],
+        ).unwrap().body_hash().unwrap();
+        assert_ne!(shape(ScalarType::U8, 16), shape(ScalarType::I16, 8));
+        let feature = |name: &str| ScalarBody::normalize(
+            &[],
+            BodyType::Scalar(ScalarType::Bool),
+            &[AuthoredStatement::Return(AuthoredExpression::CpuSupports {
+                feature: name.into(),
+            })],
+        ).unwrap().body_hash().unwrap();
+        assert_ne!(feature("sse3"), feature("sse4.1"));
+    }
+
+    /// Two byte-exact BodyHash vectors for the SIMD family, reconstructed
+    /// and hashed independently of Rust with the following Python script
+    /// (canonical JSON with sorted keys over the exact serde structure,
+    /// domain-separated BodyHash):
+    ///
+    ///   import hashlib, json
+    ///   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+    ///   def bh(e): return hashlib.sha256(
+    ///       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+    ///   bind = lambda i: {"id": i, "kind": "binding"}
+    ///   e = {"body": {"parameters": ["Vector<U8,16>", "Vector<U8,16>"],
+    ///       "result": "Vector<U8,16>", "statements": [{"kind": "return",
+    ///       "value": {"dst": bind(0), "kind": "asm_xmm_v128",
+    ///       "src": bind(1), "template": "paddusb {dst}, {src}"}}]},
+    ///       "encoding_version": 1}
+    ///   assert bh(e) == "fcc83271f447c8b57f70e88a8b4aea18d83441c5e37bbeb8c9a5b96980d1ffd5"
+    ///   e = {"body": {"parameters": ["u64", "u64", "u32", "u32"],
+    ///       "result": "u64", "statements": [
+    ///       {"id": 4, "initializer": {"dst": bind(0), "kind": "asm_xmm_u64",
+    ///           "src": bind(1), "template": "pxor {dst}, {src}"}, "kind": "let",
+    ///           "ty": "u64"},
+    ///       {"condition": {"feature": "sse4a", "kind": "cpu_supports"},
+    ///           "else_branch": [], "kind": "if", "then_branch": [
+    ///           {"kind": "return", "value": {"dst": bind(4),
+    ///               "kind": "asm_xmm_u64", "src": bind(1),
+    ///               "template": "extrq {dst}, {src}"}}]},
+    ///       {"kind": "discard", "value": {"dst": bind(2), "kind": "asm_reg_u32",
+    ///           "src": bind(3), "template": "crc32 {dst:e}, {src:e}"}},
+    ///       {"kind": "return", "value": bind(4)}]}, "encoding_version": 1}
+    ///   assert bh(e) == "abe65e21b38a0659604535ba0f42267d7d1f783277d6ce00f0a158dc41f0bfe8"
+    #[test]
+    fn simd_body_hash_vectors_match_independent_sha256() {
+        let vector_a = ScalarBody::normalize(
+            &[
+                ("a".into(), vector(ScalarType::U8, 16)),
+                ("b".into(), vector(ScalarType::U8, 16)),
+            ],
+            vector(ScalarType::U8, 16),
+            &[AuthoredStatement::Return(AuthoredExpression::AsmXmmV128 {
+                template: "paddusb {dst}, {src}".into(),
+                dst: Box::new(name("a")), src: Box::new(name("b")),
+            })],
+        ).unwrap();
+        let vector_b = ScalarBody::normalize(
+            &[
+                ("x".into(), BodyType::Scalar(ScalarType::U64)),
+                ("y".into(), BodyType::Scalar(ScalarType::U64)),
+                ("acc".into(), BodyType::Scalar(ScalarType::U32)),
+                ("w".into(), BodyType::Scalar(ScalarType::U32)),
+            ],
+            BodyType::Scalar(ScalarType::U64),
+            &[
+                AuthoredStatement::Let {
+                    name: "word".into(), ty: BodyType::Scalar(ScalarType::U64),
+                    initializer: AuthoredExpression::AsmXmmU64 {
+                        template: "pxor {dst}, {src}".into(),
+                        dst: Box::new(name("x")), src: Box::new(name("y")),
+                    },
+                },
+                AuthoredStatement::If {
+                    condition: AuthoredExpression::CpuSupports { feature: "sse4a".into() },
+                    then_branch: vec![AuthoredStatement::Return(AuthoredExpression::AsmXmmU64 {
+                        template: "extrq {dst}, {src}".into(),
+                        dst: Box::new(name("word")), src: Box::new(name("y")),
+                    })],
+                    else_branch: Vec::new(),
+                },
+                AuthoredStatement::Discard(AuthoredExpression::AsmRegU32 {
+                    template: "crc32 {dst:e}, {src:e}".into(),
+                    dst: Box::new(name("acc")), src: Box::new(name("w")),
+                }),
+                AuthoredStatement::Return(AuthoredExpression::Name("word".into())),
+            ],
+        ).unwrap();
+        assert_eq!(
+            vector_a.body_hash().unwrap(),
+            "fcc83271f447c8b57f70e88a8b4aea18d83441c5e37bbeb8c9a5b96980d1ffd5",
+        );
+        assert_eq!(
+            vector_b.body_hash().unwrap(),
+            "abe65e21b38a0659604535ba0f42267d7d1f783277d6ce00f0a158dc41f0bfe8",
+        );
+        // Historical scalar identities are unchanged by the surface extension.
+        let scalar = project_scalar_ir(&[], ScalarType::I64,
+            &json!([["return", ["bin", "+", ["i64", 1], ["i64", 2]]]])).unwrap();
+        assert_eq!(scalar.body_hash().unwrap(),
+            crate::semantic_identity::body_hash(&serde_json::to_value(AstEnvelope {
+                encoding_version: 1, body: scalar.clone(),
+            }).unwrap()).unwrap());
     }
 }

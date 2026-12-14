@@ -66,9 +66,19 @@ pub(super) fn project_callable_source(
     signature: llmlang_spg::FunctionSignature,
     source: &str,
 ) -> Result<canonical::ScalarBody> {
-    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
-        return Err(validation("callable bodies require the callable-effects edition"));
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && !llmlang_spg::supports_simd(&package.manifest.language_version)
+    {
+        return Err(validation(
+            "callable bodies require the callable-effects or SIMD edition",
+        ));
     }
+    // The callable-boundary forms (awaits, callback calls, closures, direct
+    // pins and the trap boundary) belong to the callable-effects fragment;
+    // a SIMD-edition body lowers the scalar statement subset and the closed
+    // SIMD surface only.
+    let callable_effects =
+        package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
     if signature.typed.get("type_parameters").is_some() {
         return Err(validation("generic callable bodies are outside this projection"));
     }
@@ -137,6 +147,7 @@ pub(super) fn project_callable_source(
     let mut lower = Lower {
         package, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
+        callable_effects,
     };
     let mut returns = Vec::new();
     let statements = lower.statements(&syntax.stmts, true, &mut returns)?;
@@ -251,6 +262,10 @@ struct Lower<'a> {
     /// context exactly like the canonical `ok`/`err` constructors.
     owner_context: Option<BodyType>,
     error: Option<super::ServerError>,
+    /// Whether the body belongs to the callable-effects fragment: awaits,
+    /// callback calls, closures, direct pins and the trap boundary admit
+    /// only there, while the SIMD fragment lowers the closed SIMD surface.
+    callable_effects: bool,
 }
 
 impl Lower<'_> {
@@ -1166,6 +1181,12 @@ impl Lower<'_> {
             // candidate package's own rows or fails closed.
             let head = path.path.segments[0].ident.to_string();
             let operation = path.path.segments[1].ident.to_string();
+            // The portable libm block operations: the closed spelling list
+            // projects to the typed SIMD nodes; every other spelling keeps
+            // the interface-call resolution below.
+            if head == "libm" && simd_block_spelling(&operation).is_some() {
+                return self.simd_block_operation(call, &operation);
+            }
             return match (head.as_str(), operation.as_str()) {
                 ("slice", "len") => self.slice_len(call),
                 ("allocation", operation) => self.allocation_operation(call, operation),
@@ -1176,6 +1197,13 @@ impl Lower<'_> {
         let name = path.path.segments[0].ident.to_string();
         if name == "call" {
             return self.direct_call(call);
+        }
+        // The unqualified builtin SIMD surface: the CPU feature query, the
+        // vector↔array conversions and the register assembly insertions.
+        if matches!(name.as_str(), "cpu_supports" | "vector_from_array" | "vector_to_array"
+            | "asm_xmm_u64" | "asm_xmm_v128" | "asm_reg_u32")
+        {
+            return self.simd_builtin_call(call, &name);
         }
         let Some(slot) = self.slot(&name).cloned() else {
             return Err(diagnostic(call.span(), format!(
@@ -1205,6 +1233,10 @@ impl Lower<'_> {
     }
 
     fn direct_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        if !self.callable_effects {
+            return Err(diagnostic(call.span(),
+                "direct pins are callable-effects forms and are outside the SIMD fragment"));
+        }
         let mut arguments = call.args.iter();
         let implementation = literal_hash(arguments.next(), call.span(), "implementation")?;
         let required = literal_hash(arguments.next(), call.span(), "contract")?;
@@ -1376,6 +1408,10 @@ impl Lower<'_> {
     /// value to observe. The trap contract declares no parameter, so the
     /// node keeps no operand.
     fn trap_call(&mut self, call: &ExprCall) -> Result<(AuthoredExpression, BodyType)> {
+        if !self.callable_effects {
+            return Err(diagnostic(call.span(),
+                "the trap boundary is a callable-effects form and is outside the SIMD fragment"));
+        }
         if !call.args.is_empty() {
             return Err(diagnostic(call.span(), "builtin::trap takes no arguments"));
         }
@@ -1483,7 +1519,214 @@ impl Lower<'_> {
         ))
     }
 
+    /// The unqualified builtin SIMD surface (ADR-049): the CPU feature
+    /// query, the vector↔array conversions and the register assembly
+    /// insertions. Every form is gated on a SIMD edition, keeps its literal
+    /// feature or template in identity, and fails closed outside the closed
+    /// lists.
+    fn simd_builtin_call(&mut self, call: &ExprCall, name: &str) -> Result<(AuthoredExpression, BodyType)> {
+        if !llmlang_spg::supports_simd(&self.package.manifest.language_version) {
+            return Err(diagnostic(call.span(), format!("call {name} requires a SIMD edition")));
+        }
+        let arguments: Vec<_> = call.args.iter().collect();
+        match name {
+            "cpu_supports" => {
+                let [feature] = arguments.as_slice() else {
+                    return Err(diagnostic(call.span(), "cpu_supports takes exactly one feature name"));
+                };
+                let feature = literal_string(feature, "the CPU feature name")?;
+                canonical::cpu_feature_literal(&feature).map_err(validation)?;
+                Ok((
+                    AuthoredExpression::CpuSupports { feature },
+                    BodyType::Scalar(ScalarType::Bool),
+                ))
+            }
+            "vector_from_array" | "vector_to_array" => {
+                let [operand] = arguments.as_slice() else {
+                    return Err(diagnostic(call.span(), format!("{name} takes exactly one operand")));
+                };
+                let (value, ty) = self.expr(operand)?;
+                if name == "vector_from_array" {
+                    let BodyType::Array { element, length } = ty else {
+                        return Err(diagnostic(operand.span(),
+                            "vector_from_array requires a fixed-length array"));
+                    };
+                    let vector = BodyType::Vector { element: element.clone(), length };
+                    if vector.simd_vector().is_none() {
+                        return Err(diagnostic(operand.span(),
+                            "vector_from_array requires an admitted array shape"));
+                    }
+                    Ok((AuthoredExpression::VectorFromArray { operand: Box::new(value) }, vector))
+                } else {
+                    let (lane, lanes) = ty.simd_vector().ok_or_else(|| {
+                        diagnostic(operand.span(), "vector_to_array requires a fixed-width vector")
+                    })?;
+                    Ok((
+                        AuthoredExpression::VectorToArray { operand: Box::new(value) },
+                        BodyType::Array {
+                            element: Box::new(BodyType::Scalar(lane)),
+                            length: lanes,
+                        },
+                    ))
+                }
+            }
+            _ => {
+                let [template, dst, src] = arguments.as_slice() else {
+                    return Err(diagnostic(call.span(),
+                        format!("{name} takes a template and two operands")));
+                };
+                let template = literal_string(template, "the assembly template")?;
+                let expected = match name {
+                    "asm_xmm_u64" => {
+                        canonical::asm_xmm_u64_template(&template).map_err(validation)?;
+                        BodyType::Scalar(ScalarType::U64)
+                    }
+                    "asm_xmm_v128" => {
+                        let (lane, lanes) = canonical::asm_v128_shape(&template).map_err(validation)?;
+                        BodyType::Vector {
+                            element: Box::new(BodyType::Scalar(lane)),
+                            length: lanes,
+                        }
+                    }
+                    _ => {
+                        canonical::asm_reg_u32_template(&template).map_err(validation)?;
+                        BodyType::Scalar(ScalarType::U32)
+                    }
+                };
+                let (destination, dst_type) = self.expr(dst)?;
+                let (source, src_type) = self.expr(src)?;
+                // Unsuffixed integer literals adapt to their word context
+                // exactly like the other scalar positions.
+                let (destination, dst_type) = adapt_integer_literal(destination, dst_type, &expected);
+                let (source, src_type) = adapt_integer_literal(source, src_type, &expected);
+                if dst_type != expected || src_type != expected {
+                    return Err(diagnostic(call.span(),
+                        format!("{name} requires the operands of its declared result type")));
+                }
+                let node = match name {
+                    "asm_xmm_u64" => AuthoredExpression::AsmXmmU64 {
+                        template,
+                        dst: Box::new(destination),
+                        src: Box::new(source),
+                    },
+                    "asm_xmm_v128" => AuthoredExpression::AsmXmmV128 {
+                        template,
+                        dst: Box::new(destination),
+                        src: Box::new(source),
+                    },
+                    _ => AuthoredExpression::AsmRegU32 {
+                        template,
+                        dst: Box::new(destination),
+                        src: Box::new(source),
+                    },
+                };
+                Ok((node, expected))
+            }
+        }
+    }
+
+    /// The portable libm block operations over the closed spelling list:
+    /// `simd_load_*` copies one shared array block into a vector,
+    /// `simd_add_sat_*` adds two vectors with the shape's saturation, and
+    /// `simd_store_*` writes one whole block through its exclusive `&mut`
+    /// destination spelling and returns no data. The borrow roles ride the
+    /// node kinds; every other spelling keeps the interface-call path.
+    fn simd_block_operation(&mut self, call: &ExprCall, operation: &str) -> Result<(AuthoredExpression, BodyType)> {
+        if !llmlang_spg::supports_simd(&self.package.manifest.language_version) {
+            return Err(diagnostic(call.span(), format!("call libm::{operation} requires a SIMD edition")));
+        }
+        let (kind, lane, lanes) = simd_block_spelling(operation)
+            .expect("the qualified match checked the spelling");
+        let arguments: Vec<_> = call.args.iter().collect();
+        let vector = BodyType::Vector {
+            element: Box::new(BodyType::Scalar(lane)),
+            length: lanes,
+        };
+        let block = BodyType::Array {
+            element: Box::new(BodyType::Scalar(lane)),
+            length: lanes,
+        };
+        match kind {
+            SimdBlockKind::Load => {
+                let [argument] = arguments.as_slice() else {
+                    return Err(diagnostic(call.span(), format!("libm::{operation} takes exactly one operand")));
+                };
+                // The shared block borrow marker `&block` is spelling: the
+                // load copies the array in lane order either way.
+                let shared = match unparenthesized(argument) {
+                    Expr::Reference(reference) if reference.mutability.is_none() => reference.expr.as_ref(),
+                    _ => argument,
+                };
+                let (value, ty) = self.expr(shared)?;
+                if ty != block {
+                    return Err(diagnostic(argument.span(),
+                        "a block load requires the matching array"));
+                }
+                Ok((AuthoredExpression::SimdLoad {
+                    ty: vector.clone(),
+                    operand: Box::new(value),
+                }, vector))
+            }
+            SimdBlockKind::AddSat => {
+                let [left, right] = arguments.as_slice() else {
+                    return Err(diagnostic(call.span(),
+                        format!("libm::{operation} takes exactly two operands")));
+                };
+                let (left, left_type) = self.expr(left)?;
+                let (right, right_type) = self.expr(right)?;
+                if left_type != vector || right_type != vector {
+                    return Err(diagnostic(call.span(),
+                        "saturating addition requires matching vector operands"));
+                }
+                Ok((AuthoredExpression::SimdAddSat {
+                    ty: vector.clone(),
+                    left: Box::new(left),
+                    right: Box::new(right),
+                }, vector))
+            }
+            SimdBlockKind::Store => {
+                let [destination, value] = arguments.as_slice() else {
+                    return Err(diagnostic(call.span(),
+                        format!("libm::{operation} takes a destination and a value")));
+                };
+                // The exclusive block borrow is the `&mut` spelling of a
+                // binding name; a shared destination fails closed.
+                let Expr::Reference(reference) = unparenthesized(destination) else {
+                    return Err(diagnostic(destination.span(),
+                        "a block store requires the exclusive `&mut` destination spelling"));
+                };
+                if reference.mutability.is_none() {
+                    return Err(diagnostic(destination.span(),
+                        "a block store writes through an exclusive borrow; a shared destination fails closed"));
+                }
+                let (target, target_type) = self.expr(&reference.expr)?;
+                if !matches!(target, AuthoredExpression::Name(_)) {
+                    return Err(diagnostic(destination.span(),
+                        "a block store destination is a binding name"));
+                }
+                if target_type != block {
+                    return Err(diagnostic(destination.span(),
+                        "a block store requires the matching array destination"));
+                }
+                let (written, written_type) = self.expr(value)?;
+                if written_type != vector {
+                    return Err(diagnostic(value.span(),
+                        "a block store requires the matching vector value"));
+                }
+                Ok((AuthoredExpression::SimdStore {
+                    ty: vector,
+                    destination: Box::new(target),
+                    value: Box::new(written),
+                }, BodyType::Unit))
+            }
+        }
+    }
+
     fn await_expr(&mut self, awaited: &ExprAwait) -> Result<(AuthoredExpression, BodyType)> {
+        if !self.callable_effects {
+            return Err(diagnostic(awaited.span(),
+                "awaits are callable-effects forms and are outside the SIMD fragment"));
+        }
         if !awaited.attrs.is_empty() {
             return Err(diagnostic(awaited.span(),
                 "attributes are outside the callable-source fragment"));
@@ -1697,6 +1940,10 @@ impl Lower<'_> {
     }
 
     fn closure(&mut self, closure: &ExprClosure) -> Result<(AuthoredExpression, BodyType)> {
+        if !self.callable_effects {
+            return Err(diagnostic(closure.span(),
+                "closures are callable-effects forms and are outside the SIMD fragment"));
+        }
         if !closure.attrs.is_empty() || closure.constness.is_some() || closure.movability.is_some()
             || closure.asyncness.is_some() || closure.lifetimes.is_some()
         {
@@ -2001,10 +2248,39 @@ fn qualified_pair_path(call: &ExprCall, first: &str, second: &str) -> Option<()>
 /// operand's type, exactly like the dialect's scalar lowering of mixed
 /// comparisons (`index < length`). Non-negative values within the target
 /// bounds only; every other shape keeps its own type.
+/// One string literal argument: a parenthesized string literal or a
+/// validation failure. Non-literal arguments fail closed.
+fn literal_string(argument: &Expr, what: &str) -> Result<String> {
+    let Expr::Lit(syn::ExprLit { lit: Lit::Str(value), .. }) = unparenthesized(argument) else {
+        return Err(validation(format!("{what} must be a string literal")));
+    };
+    Ok(value.value())
+}
+
+/// The closed spelling list of the portable libm block operations
+/// (ADR-049): the spelling commits to both the operation kind and the
+/// vector shape, so every other `libm.simd_*` spelling stays outside this
+/// projection.
+#[derive(Clone, Copy)]
+enum SimdBlockKind { Load, AddSat, Store }
+
+fn simd_block_spelling(operation: &str) -> Option<(SimdBlockKind, ScalarType, u64)> {
+    Some(match operation {
+        "simd_load_u8x16" => (SimdBlockKind::Load, ScalarType::U8, 16),
+        "simd_load_i16x8" => (SimdBlockKind::Load, ScalarType::I16, 8),
+        "simd_load_i32x4" => (SimdBlockKind::Load, ScalarType::I32, 4),
+        "simd_add_sat_u8x16" => (SimdBlockKind::AddSat, ScalarType::U8, 16),
+        "simd_add_sat_i16x8" => (SimdBlockKind::AddSat, ScalarType::I16, 8),
+        "simd_store_u8x16" => (SimdBlockKind::Store, ScalarType::U8, 16),
+        "simd_store_i16x8" => (SimdBlockKind::Store, ScalarType::I16, 8),
+        "simd_store_i32x4" => (SimdBlockKind::Store, ScalarType::I32, 4),
+        _ => return None,
+    })
+}
+
 fn adapt_integer_literal(
     expr: AuthoredExpression, ty: BodyType, other: &BodyType,
-) -> (AuthoredExpression, BodyType) {
-    let BodyType::Scalar(expected) = other else {
+) -> (AuthoredExpression, BodyType) {    let BodyType::Scalar(expected) = other else {
         return (expr, ty);
     };
     let AuthoredExpression::I64(value) = expr else {
@@ -2229,9 +2505,25 @@ fn collect_outer_references_expr(
         | AuthoredExpression::Len { owner: operand }
         | AuthoredExpression::Capacity { owner: operand }
         | AuthoredExpression::IntoValues { owner: operand }
-        | AuthoredExpression::IntoIter { operand } => {
+        |         AuthoredExpression::IntoIter { operand } => {
             collect_outer_references_expr(operand, inner, lower, outer)?;
         }
+        AuthoredExpression::SimdLoad { operand, .. } | AuthoredExpression::VectorFromArray { operand }
+        | AuthoredExpression::VectorToArray { operand } => {
+            collect_outer_references_expr(operand, inner, lower, outer)?;
+        }
+        AuthoredExpression::SimdAddSat { left, right, .. }
+        | AuthoredExpression::AsmXmmU64 { dst: left, src: right, .. }
+        | AuthoredExpression::AsmXmmV128 { dst: left, src: right, .. }
+        | AuthoredExpression::AsmRegU32 { dst: left, src: right, .. } => {
+            collect_outer_references_expr(left, inner, lower, outer)?;
+            collect_outer_references_expr(right, inner, lower, outer)?;
+        }
+        AuthoredExpression::SimdStore { destination, value, .. } => {
+            collect_outer_references_expr(destination, inner, lower, outer)?;
+            collect_outer_references_expr(value, inner, lower, outer)?;
+        }
+        AuthoredExpression::CpuSupports { .. } => {}
         AuthoredExpression::Index { base, index } => {
             collect_outer_references_expr(base, inner, lower, outer)?;
             collect_outer_references_expr(index, inner, lower, outer)?;
@@ -2669,15 +2961,16 @@ mod tests {
         let error = project_callable_source(&fixture.package, sync_caller.clone(),
             &format!("{{ let f = (|| {{ return {sync_call}; }}); return x; }}")).unwrap_err();
         assert!(error.to_string().contains("closures are admitted only as discarded statements"), "{error}");
-        // The scalar (non-callable-effects) edition fails closed.
+        // The editions below the SIMD surface fail closed; the SIMD edition
+        // itself lowers the scalar statement subset beside its own surface.
         let scalar_package = Package::empty(llmlang_spg::Manifest {
-            language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
+            language_version: llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION.into(),
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
             dependencies: BTreeMap::new(),
         });
         let error = project_callable_source(&scalar_package, sync_caller.clone(),
             "{ return x; }").unwrap_err();
-        assert!(error.to_string().contains("callable-effects edition"), "{error}");
+        assert!(error.to_string().contains("callable-effects or SIMD edition"), "{error}");
     }
 
     /// One published stdlib function row, found by a stable fragment of its
@@ -3406,5 +3699,200 @@ mod tests {
             }
         }
         panic!("the fixture body carries a from_fn expression");
+    }
+}
+
+#[cfg(test)]
+mod simd_fragment_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{BodyType, Expression, ScalarType, Statement};
+    use serde_json::json;
+
+    fn simd_package() -> Package {
+        Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+    }
+
+    fn simd_signature(typed: &serde_json::Value) -> llmlang_spg::FunctionSignature {
+        llmlang_spg::parse_function_signature(&llmlang_spg::Manifest {
+            language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        }, &llmlang_spg::function_signature_text(typed).unwrap()).unwrap()
+    }
+
+    fn project(typed: &serde_json::Value, source: &str) -> Result<canonical::ScalarBody> {
+        let package = simd_package();
+        project_callable_source(&package, simd_signature(typed), source)
+    }
+
+    /// The non-closed vector shapes fail closed in the signature layer
+    /// already; the adapter-level spellings project through a raw signature
+    /// so the adapter's own admission is exercised directly.
+    fn project_raw(typed: &serde_json::Value, source: &str) -> Result<canonical::ScalarBody> {
+        let package = simd_package();
+        project_callable_source(&package, llmlang_spg::FunctionSignature { typed: typed.clone() }, source)
+    }
+
+    fn byte_vector() -> serde_json::Value {
+        json!({
+            "parameters": [
+                {"name": "a", "type": "Vector<U8,16>"},
+                {"name": "b", "type": "Vector<U8,16>"},
+            ],
+            "result": "Vector<U8,16>",
+        })
+    }
+
+    /// The closed SIMD surface projects into the typed nodes: the register
+    /// assembly templates, the CPU feature query, the vector conversions
+    /// and the portable block operations, with the exclusive store
+    /// destination spelled by its `&mut` marker.
+    #[test]
+    fn simd_edition_projects_the_closed_surface() {
+        let body = project(&byte_vector(),
+            "{ return asm_xmm_v128(\"paddusb {dst}, {src}\", a, b); }").unwrap();
+        let [Statement::Return { value: Expression::AsmXmmV128 { template, dst, src } }] =
+            body.statements.as_slice() else {
+            panic!("expected the register assembly return");
+        };
+        assert_eq!(template, "paddusb {dst}, {src}");
+        assert!(matches!(dst.as_ref(), Expression::Binding { id: 0 }));
+        assert!(matches!(src.as_ref(), Expression::Binding { id: 1 }));
+
+        let body = project(&byte_vector(),
+            "{ let sat = asm_xmm_v128(\"paddb {dst}, {src}\", a, b); return sat; }").unwrap();
+        let [Statement::Let { ty, .. }, Statement::Return { .. }] = body.statements.as_slice() else {
+            panic!("expected the saturated binding");
+        };
+        assert_eq!(*ty, BodyType::Vector {
+            element: Box::new(BodyType::Scalar(ScalarType::U8)), length: 16,
+        });
+
+        let words = json!({
+            "parameters": [
+                {"name": "x", "type": "U64"}, {"name": "y", "type": "U64"},
+            ],
+            "result": "Bool",
+        });
+        let body = project(&words,
+            "{ return cpu_supports(\"sse4a\"); }").unwrap();
+        let [Statement::Return { value: Expression::CpuSupports { feature } }] =
+            body.statements.as_slice() else {
+            panic!("expected the feature query return");
+        };
+        assert_eq!(feature, "sse4a");
+
+        let conversions = json!({
+            "parameters": [{"name": "block", "type": "[U8; 16]"}],
+            "result": "[U8; 16]",
+        });
+        let body = project(&conversions,
+            "{ let vector = vector_from_array(block); return vector_to_array(vector); }").unwrap();
+        let [Statement::Let { .. }, Statement::Return { value: Expression::VectorToArray { .. } }] =
+            body.statements.as_slice() else {
+            panic!("expected the conversion chain");
+        };
+
+        let blocks = json!({
+            "parameters": [
+                {"name": "a", "type": "Vector<U8,16>"},
+                {"name": "block", "type": "[U8; 16]"},
+            ],
+            "result": "Vector<U8,16>",
+        });
+        let body = project(&blocks,
+            "{ libm::simd_store_u8x16(&mut block, a); return libm::simd_load_u8x16(&block); }").unwrap();
+        let [Statement::Discard { value }, Statement::Return { value: load }] = body.statements.as_slice()
+        else {
+            panic!("expected the store discard and the load return");
+        };
+        let Expression::SimdStore { destination, value: written, .. } = value else {
+            panic!("expected the block store");
+        };
+        assert!(matches!(destination.as_ref(), Expression::Binding { id: 1 }));
+        assert!(matches!(written.as_ref(), Expression::Binding { id: 0 }));
+        let Expression::SimdLoad { operand, .. } = load else {
+            panic!("expected the block load");
+        };
+        assert!(matches!(operand.as_ref(), Expression::Binding { id: 1 }));
+        // The shared load marker is spelling: the bare array reads the same.
+        let marked = project(&blocks,
+            "{ return libm::simd_load_u8x16(&block); }").unwrap();
+        let bare = project(&blocks,
+            "{ return libm::simd_load_u8x16(block); }").unwrap();
+        assert_eq!(marked.body_hash().unwrap(), bare.body_hash().unwrap());
+    }
+
+    /// Everything outside the closed lists fails closed: unknown templates,
+    /// unknown features, non-closed vector shapes, generic vectors, wrong
+    /// operand types, wrong arity, shared store destinations and the
+    /// callable-boundary forms of the other fragment.
+    #[test]
+    fn simd_fragment_fails_closed_outside_the_closed_lists() {
+        let error = project(&byte_vector(),
+            "{ return asm_xmm_v128(\"paddq {dst}, {src}\", a, b); }").unwrap_err();
+        assert!(error.to_string().contains("unsupported asm_xmm_v128 template"), "{error}");
+        let error = project(&byte_vector(),
+            "{ return asm_xmm_u64(\"pxor {dst}, {src}\", a, b); }").unwrap_err();
+        assert!(error.to_string().contains("requires the operands of its declared result type"), "{error}");
+        let words = json!({
+            "parameters": [{"name": "x", "type": "U64"}],
+            "result": "Bool",
+        });
+        let error = project(&words, "{ return cpu_supports(\"avx512f\"); }").unwrap_err();
+        assert!(error.to_string().contains("unknown CPU feature"), "{error}");
+        let error = project(&words, "{ return cpu_supports(x); }").unwrap_err();
+        assert!(error.to_string().contains("must be a string literal"), "{error}");
+        let wide = json!({
+            "parameters": [{"name": "a", "type": "Vector<U64,16>"}],
+            "result": "Vector<U64,16>",
+        });
+        let error = project_raw(&wide, "{ return a; }").unwrap_err();
+        assert!(error.to_string().contains("unsupported"), "{error}");
+        // The signature layer rejects the non-closed shape on its own too.
+        let error = llmlang_spg::parse_function_signature(&llmlang_spg::Manifest {
+            language_version: llmlang_spg::SIMD_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        }, &llmlang_spg::function_signature_text(&wide).unwrap()).unwrap_err();
+        assert!(error.to_string().contains("unsupported SIMD type Vector<U64,16>"), "{error}");
+        let generic = json!({
+            "parameters": [{"name": "a", "type": "Vector<T,16>"}],
+            "result": "Vector<T,16>",
+        });
+        let error = project_raw(&generic, "{ return a; }").unwrap_err();
+        assert!(error.to_string().contains("unsupported"), "{error}");
+        let error = project(&byte_vector(),
+            "{ return asm_xmm_v128(\"paddusb {dst}, {src}\", a); }").unwrap_err();
+        assert!(error.to_string().contains("takes a template and two operands"), "{error}");
+        let blocks = json!({
+            "parameters": [
+                {"name": "a", "type": "Vector<U8,16>"},
+                {"name": "block", "type": "[U8; 16]"},
+            ],
+            "result": "Vector<U8,16>",
+        });
+        let error = project(&blocks,
+            "{ libm::simd_store_u8x16(&block, a); return a; }").unwrap_err();
+        assert!(error.to_string().contains("exclusive borrow"), "{error}");
+        let error = project(&blocks,
+            "{ return libm::simd_load_u16x16(&block); }").unwrap_err();
+        assert!(error.to_string().contains("outside the candidate package"), "{error}");
+        // The callable-boundary forms stay outside the SIMD fragment.
+        let error = project(&words, "{ return call(\"ab\", \"cd\", x); }").unwrap_err();
+        assert!(error.to_string().contains("direct pins are callable-effects forms"), "{error}");
+        let scalar_package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::SMALL_FLOAT_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        });
+        let error = project_callable_source(&scalar_package, simd_signature(&json!({
+            "parameters": [{"name": "x", "type": "U64"}], "result": "Bool",
+        })), "{ return cpu_supports(\"sse2\"); }").unwrap_err();
+        assert!(error.to_string().contains("callable-effects or SIMD edition"), "{error}");
     }
 }
