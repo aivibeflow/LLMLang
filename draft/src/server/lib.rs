@@ -9450,4 +9450,210 @@ mod tests {
         assert!(!disclosure.contains(&first_impls[0]), "{disclosure}");
         assert!(!disclosure.contains(&first_impls[1]), "{disclosure}");
     }
+
+    /// Plan item 106 (ADR-073–075): the end-to-end cycle over the production
+    /// MCP surface. A provider package is authored, verified and committed;
+    /// the consumer workspace declares its native-package import slot and
+    /// authors two contracts and three functions — the entry caller reaches
+    /// the scalar callee through the exact call pin, and a target-scoped
+    /// twin of the callee repeats its BodyHash under the contracted sum
+    /// surface — the unpinned slot verifies through the single authorized
+    /// candidate but the publication refuses closed (U-IMP-3) before the
+    /// pin, the duplicate apply returns the non-blocking
+    /// DuplicateFunctionBody warning naming the workspace candidate under a
+    /// separate ImplHash, the pinned candidate verifies VERIFIED with the
+    /// publication projection of the declared slot beside the report, the
+    /// commit response carries both content-addressed identifiers (the
+    /// Snapshot ID and the VersionHash), and the re-imported publications
+    /// build and run in a fresh server.
+    #[test]
+    #[ignore = "requires Z3"]
+    fn unified_mcp_cycle_covers_the_full_vertical_path() {
+        // Publication phase: the provider itself goes through the production
+        // create/apply/verify/commit calls, so the consumer has a real
+        // publication to declare and pin.
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let provider_workspace = server.call("create_package", json!({
+            "name": "unified_provider",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let provider_workspace_id = provider_workspace["workspace_id"].as_str().unwrap();
+        let provider_staged = server.call("apply_change_set", json!({
+            "workspace_id": provider_workspace_id, "expected_revision": 0,
+            "idempotency_key": "mcp-cycle-provider",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_provider.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let provider_scope = json!({"workspace_id": provider_workspace_id,
+            "expected_revision": provider_staged["revision"]});
+        let provider_verified = server.call("verify_workspace", provider_scope.clone()).unwrap();
+        assert_eq!(provider_verified["report"]["ok"], json!(true), "{provider_verified}");
+        let provider_committed = server.call("commit_workspace", provider_scope).unwrap();
+        let provider_snapshot = provider_committed["snapshot_id"].as_str().unwrap().to_owned();
+        let provider_hash = provider_committed["version_hash"].as_str().unwrap().to_owned();
+
+        // Workspace creation, import declaration and function creation: the
+        // slot starts unpinned, and the callee authors first so the caller
+        // can pin it exactly in the next apply.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_mcp_cycle",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "mcp-cycle-import-and-callee",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider", "type": "native_package"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_contract", "id": "sum", "rules": [
+                    {"kind": "requires", "predicate": "a >= 0"},
+                    {"kind": "requires", "predicate": "b >= 0"},
+                    {"kind": "ensures", "predicate": "result == a + b"},
+                    {"kind": "error_declaration", "error_label": "ArithmeticOverflow"},
+                ]},
+                {"op": "put_function", "id": "add", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let add = staged["identities"]["add"].as_str().unwrap().to_owned();
+        let sum = staged["identities"]["sum"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "mcp-cycle-caller",
+            "operations": [
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": format!(
+                     r#"{{ return call("{add}", "{plain}", 2i32, 1i32); }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "id": "entry", "name": "unified_mcp_cycle.main",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+
+        // Fail-closed intermediate check (U-IMP-3): the unpinned slot
+        // verifies through the single authorized candidate but the
+        // publication refuses it until the selected version is pinned, and
+        // nothing is published.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["changed_package_pins"], json!({
+            "available": true,
+            "added": ["unified_provider"],
+            "removed": [],
+            "changed": [],
+        }), "{verified}");
+        let error = server.call("commit_workspace", scope).unwrap_err();
+        assert!(
+            error.message.contains("published native package import has no selected version"),
+            "{error}",
+        );
+        assert!(
+            !server.state.snapshots.values().any(|program| program.name == "unified_mcp_cycle"
+                && Server::unified_version_hash(program).is_ok()),
+            "the unpinned publication published nothing",
+        );
+
+        // The exact selected version is pinned through the same put_import
+        // operation.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "mcp-cycle-pin",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+            ],
+        })).unwrap();
+
+        // Duplicate discovery: the target-scoped twin repeats the callee's
+        // BodyHash under a different provided contract and a separate
+        // ImplHash; the apply response carries the non-blocking warning
+        // naming the earlier workspace candidate.
+        let duplicate = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "mcp-cycle-duplicate",
+            "operations": [
+                {"op": "put_function", "id": "twin", "signature": "(a: I32, b: I32) -> I32",
+                 "canonical_body": "{ let sum = a + b; return sum; }",
+                 "provided_contract": sum,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let twin = duplicate["identities"]["twin"].as_str().unwrap().to_owned();
+        assert_ne!(twin, add, "the duplicate must keep its own ImplHash");
+        let diagnostics = duplicate["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{duplicate}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(add));
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        // The candidate contracts disagree (plain provided, sum required):
+        // the advisory reports the same-body pair as incompatible.
+        assert_eq!(candidates[0]["compatibility"], "incompatible");
+
+        // The pinned candidate verifies VERIFIED with the publication
+        // projection of the declared slot beside the report.
+        let scope = json!({"workspace_id": id, "expected_revision": duplicate["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["report"]["report"]["status"], json!("VERIFIED"), "{verified}");
+        assert_eq!(
+            verified["publication_projection"]["projection"]["imports"],
+            json!([{"library": "unified_provider", "type": "native_package"}]),
+            "{verified}",
+        );
+
+        // Publication: the commit response carries both content-addressed
+        // identifiers, the Snapshot ID and the VersionHash.
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let consumer_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert!(committed["version_hash"].as_str().is_some(), "{committed}");
+        assert_ne!(consumer_snapshot, provider_snapshot);
+
+        // Re-import and build in a fresh server: both publications land
+        // through import_package and the consumer build resolves the
+        // re-imported provider through the pinned slot.
+        let fresh_directory = private_state_directory();
+        let mut fresh = Server::open(fresh_directory.path()).unwrap();
+        let provider_import = fresh.call("import_package",
+            json!({"path": provider_committed["package_path"]})).unwrap();
+        assert_eq!(provider_import["snapshot_id"], json!(provider_snapshot));
+        let consumer_import = fresh.call("import_package",
+            json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(consumer_import["snapshot_id"], json!(consumer_snapshot));
+        let built = fresh.call("build_package", json!({
+            "snapshot_id": consumer_snapshot, "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": consumer_snapshot, "library": "unified_provider",
+             "snapshot_id": provider_snapshot},
+        ]), "{built}");
+        let artifact = built["artifact"].as_str().unwrap().to_owned();
+        let outcome = std::process::Command::new(&artifact).output().unwrap();
+        assert_eq!(outcome.status.code(), Some(3), "{}", outcome.status);
+        assert!(outcome.stdout.is_empty());
+    }
 }
