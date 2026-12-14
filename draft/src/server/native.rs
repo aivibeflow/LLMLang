@@ -3459,7 +3459,7 @@ fn lower_body(
     Ok((body, resolved))
 }
 
-fn callable_parameters(signature: &Value) -> BTreeSet<String> {
+pub(super) fn callable_parameters(signature: &Value) -> BTreeSet<String> {
     signature["parameters"].as_array().into_iter().flatten()
         .filter(|parameter| parameter["type"].as_str().is_some_and(|kind| {
             kind.starts_with("Callable<") || mutable_callable_type(kind)

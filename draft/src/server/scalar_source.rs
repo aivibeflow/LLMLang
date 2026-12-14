@@ -1670,6 +1670,8 @@ mod canonical_ast_tests {
                 | Expression::Some { .. } | Expression::None { .. }
                 | Expression::Ok { .. } | Expression::Err { .. }
                 | Expression::Try { .. }
+                | Expression::Await { .. } | Expression::CallbackCall { .. }
+                | Expression::Closure { .. }
                 | Expression::FloatDirectCall { .. } | Expression::PrimitiveCall { .. }
                 | Expression::WordShift { .. } | Expression::DynamicWordShift { .. }
                 | Expression::BitwiseAnd { .. } | Expression::BitwiseOr { .. }

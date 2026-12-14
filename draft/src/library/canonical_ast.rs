@@ -119,20 +119,33 @@ pub enum BodyType {
     /// itself is admitted through an authorized structure resolver; the
     /// spelling alone validates only its digest.
     Record(String),
+    /// The body-surface marker of one callback parameter: the callable
+    /// type's exact non-generic spelling as resolved from the signature.
+    /// The wire spelling is `Callable<input, result>` for the once-callable
+    /// form and `CallableMut<input, result>` for the repeated-call form —
+    /// byte-identical to the signature spelling — so the call sites type
+    /// their single argument and result strictly. The parameter's position
+    /// in the ordered signature is the identity carrier of the binding, and
+    /// the actually bound callable is a runtime binding that never enters
+    /// body identity. Generic spellings and nested callable inputs fail
+    /// closed; callback markers are admitted only as body parameters.
+    Callable { mutable: bool, input: Box<BodyType>, result: Box<BodyType> },
 }
 
 impl BodyType {
     fn scalar(self) -> Option<ScalarType> {
         match self {
             Self::Scalar(ty) => Some(ty),
-            Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) | Self::Record(_) => None,
+            Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
+            | Self::Record(_) | Self::Callable { .. } => None,
         }
     }
 
     fn float(self) -> Option<FloatType> {
         match self {
             Self::Float(ty) => Some(ty),
-            Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _) | Self::Record(_) => None,
+            Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
+            | Self::Record(_) | Self::Callable { .. } => None,
         }
     }
 
@@ -146,7 +159,8 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
-            Self::Float(_) | Self::Option(_) | Self::Result(_, _) | Self::Record(_) => None,
+            Self::Float(_) | Self::Option(_) | Self::Result(_, _)
+            | Self::Record(_) | Self::Callable { .. } => None,
         }
     }
 
@@ -174,6 +188,9 @@ impl BodyType {
                         return Ok(Self::Record(hash.into()));
                     }
                     return Err(invalid("unsupported body type"));
+                }
+                if let Some(callback) = parse_callable(name)? {
+                    return Ok(callback);
                 }
                 return FloatType::from_wire_name(name).map(Self::Float)
                     .ok_or_else(|| invalid("unsupported body type"));
@@ -207,7 +224,6 @@ impl BodyType {
         };
         Ok(Self::Scalar(scalar))
     }
-
     /// The canonical annotation-CamelCase name of this body type: scalars
     /// and floats in their annotation spellings, sums recursively. This is
     /// the exact payload spelling inside `Option<...>`/`Result<...>`; the
@@ -218,6 +234,12 @@ impl BodyType {
             Self::Float(ty) => ty.canonical_annotation().to_owned(),
             Self::U128 => "U128".to_owned(),
             Self::Record(hash) => format!("Record_{hash}"),
+            Self::Callable { mutable, input, result } => format!(
+                "{}<{}, {}>",
+                if *mutable { "CallableMut" } else { "Callable" },
+                input.annotation_name(),
+                result.annotation_name(),
+            ),
             Self::Option(_) | Self::Result(_, _) => {
                 self.sum_annotation().expect("sum surfaces always annotate")
             }
@@ -232,13 +254,23 @@ impl BodyType {
             Self::Result(ok, err) => {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
-            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Record(_) => None,
+            Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Record(_)
+            | Self::Callable { .. } => None,
         }
     }
 
     fn boolean() -> Self {
         Self::Scalar(ScalarType::Bool)
     }
+}
+
+/// Parse one body-surface type annotation for the resolved adapters:
+/// CamelCase scalars, the strict float names, the word-only U128 and the
+/// recursive sum spellings. Generic variables, borrows, exact record pins
+/// and callable-type spellings fail closed; the callback marker is
+/// constructed by the adapter from the resolved signature spelling.
+pub fn parse_body_type_annotation(name: &str) -> Result<BodyType> {
+    BodyType::from_annotation(name)
 }
 
 /// The CamelCase annotation names of the scalar types, used inside sum
@@ -295,6 +327,56 @@ fn parse_sum_payload(text: &str, budget: usize) -> Result<BodyType> {
         ));
     }
     parse_sum_leaf(text)
+}
+
+/// Parse the body-surface callback marker spelling: `Callable<input,
+/// result>` for the once-callable form or `CallableMut<input, result>` for
+/// the repeated-call form, byte-identical to the signature spelling. Names
+/// outside the prefixes return `None`; malformed, generic or nested
+/// callable payloads under the prefixes fail closed.
+fn parse_callable(name: &str) -> Result<Option<BodyType>> {
+    let (mutable, rest) = if let Some(rest) = name.strip_prefix("CallableMut<") {
+        (true, rest)
+    } else if let Some(rest) = name.strip_prefix("Callable<") {
+        (false, rest)
+    } else {
+        return Ok(None);
+    };
+    let inner = rest.strip_suffix('>').ok_or_else(|| invalid("unterminated callback type payload"))?;
+    if inner.is_empty() {
+        return Err(invalid("callback type payload is missing"));
+    }
+    let (input, result) = split_callback_payloads(inner)?;
+    let input = parse_sum_payload(input, MAX_SUM_NESTING)?;
+    let result = parse_sum_payload(result, MAX_SUM_NESTING)?;
+    if matches!(input, BodyType::Callable { .. }) {
+        return Err(invalid("callback types are not admitted as callback inputs"));
+    }
+    Ok(Some(BodyType::Callable { mutable, input: Box::new(input), result: Box::new(result) }))
+}
+
+/// Split a callback payload pair at its single top-level `, ` separator,
+/// with bracket awareness exactly like the result payload split.
+fn split_callback_payloads(inner: &str) -> Result<(&str, &str)> {
+    let mut depth = 0_usize;
+    for (index, byte) in inner.bytes().enumerate() {
+        match byte {
+            b'<' => depth += 1,
+            b'>' => depth = depth.saturating_sub(1),
+            b',' if depth == 0 => {
+                if !inner[index..].starts_with(", ") {
+                    return Err(invalid("callback payload pair requires the exact ', ' separator"));
+                }
+                let result = &inner[index + 2..];
+                if result.is_empty() {
+                    return Err(invalid("callback payload pair is missing its result payload"));
+                }
+                return Ok((&inner[..index], result));
+            }
+            _ => {}
+        }
+    }
+    Err(invalid("callback payload pair is missing its result payload"))
 }
 
 /// Close one `Option<`/`Result<` wrapper: the remainder must end with the
@@ -468,6 +550,13 @@ impl Serialize for BodyType {
             // Exact record revisions serialize under their pin spelling;
             // the digest form is the only admitted encoding.
             Self::Record(hash) => serializer.serialize_str(&format!("Record_{hash}")),
+            // The callback marker serializes under its exact spelling; the
+            // once/repeated role and the projected result are the whole
+            // payload. Alternate spellings fail closed on decode.
+            Self::Callable { mutable, input, result } => serializer
+                .serialize_str(&format!("{}<{}, {}>",
+                    if *mutable { "CallableMut" } else { "Callable" },
+                    input.annotation_name(), result.annotation_name())),
             // The sum spellings are exact: annotation-CamelCase payloads and
             // the `, ` separator. Alternate spellings fail closed on decode.
             Self::Option(payload) => {
@@ -606,6 +695,36 @@ impl ExactLayoutQuery {
     pub fn validate(&self) -> Result<()> {
         crate::check_hash(&self.type_hash)
     }
+}
+
+/// The typed ownership role of one captured binding (owner decision,
+/// 2026-12-11): a shared read, an exclusive read-write, or an owned
+/// transfer. The role is a semantic fact of the resolved frontend on the
+/// captured binding and part of identity; borrow-lifetime checking stays a
+/// production admission obligation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptureMode {
+    Shared,
+    Exclusive,
+    Owned,
+}
+
+/// One captured binding of a closure: the normalized identifier of the
+/// outer binding and its typed ownership role.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Capture {
+    pub id: u32,
+    pub mode: CaptureMode,
+}
+
+/// One typed parameter slot of a closure.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClosureParameter {
+    pub id: u32,
+    pub ty: BodyType,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -775,6 +894,41 @@ pub enum Expression {
     /// `expr?;` fails closed.
     #[serde(rename = "try")]
     Try { operand: Box<Expression> },
+    /// Awaiting a cold async computation (`await operand`). The operand is
+    /// the awaited direct computation call; the awaited value's type is the
+    /// call's result type and the await's own type, and the operand's
+    /// position in the ordered statements is identity. Await is admitted
+    /// only in async and suspending bodies and never inside a closure; the
+    /// awaited callee's async kind is a resolver obligation outside the
+    /// body, and diagnostic coordinates stay outside identity.
+    #[serde(rename = "await")]
+    Await { operand: Box<Expression> },
+    /// A call of one callback parameter by name. The normalized binding
+    /// identifier references the body parameter whose position and callable
+    /// spelling the signature identity already commits to; the parameter
+    /// binding is rename-invariant and its projected result type types the
+    /// call site. The actually bound callable is a runtime binding and
+    /// never enters body identity. The arity is the ordered argument list,
+    /// and a once-callable parameter admits exactly one call.
+    #[serde(rename = "callback_call")]
+    CallbackCall { parameter: u32, arguments: Vec<Expression> },
+    /// A closure with its typed captures. Every capture carries the
+    /// normalized identifier of one outer binding plus its typed ownership
+    /// role (Shared/Exclusive/Owned, the resolved frontend's semantic role
+    /// on the captured binding): renaming the captured variable preserves
+    /// BodyHash while changing the role changes it. Capture happens by use
+    /// exactly as in Rust: every capture must be referenced by the closure
+    /// body and every outer reference must be declared, so a capture
+    /// without a use fails closed. Closure parameters are typed binding
+    /// slots; the closure's statements must exit on every path and its
+    /// try/sum contexts are checked against its own result.
+    #[serde(rename = "closure")]
+    Closure {
+        captures: Vec<Capture>,
+        parameters: Vec<ClosureParameter>,
+        result: BodyType,
+        statements: Vec<Statement>,
+    },
     /// An exact direct call with a floating-point call signature, projected
     /// through an authorized catalog keyed by the exact implementation and
     /// required contract (the float counterpart of the scalar direct-call
@@ -903,11 +1057,35 @@ impl ScalarCallableForm {
     fn is_ordinary(&self) -> bool { *self == Self::Ordinary }
 }
 
+/// The resolved callable kind carried in body identity, mirroring the
+/// canonical signature's `CallableKind`: synchronous bodies keep the
+/// omitted default exactly like the ordinary callable form, while async and
+/// stackful-suspending bodies hash distinctly even when their statement
+/// sets are equal. The additive field rides inside the body envelope next
+/// to the callable form, so the existing `BodyType` dispatch is preserved
+/// and no new top-level body kind is introduced. The signature's
+/// `movable_suspending` spelling collapses to `Suspending` here; the
+/// movable distinction stays committed by the signature identity alone.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScalarCallableKind {
+    #[default]
+    Synchronous,
+    Async,
+    Suspending,
+}
+
+impl ScalarCallableKind {
+    fn is_synchronous(&self) -> bool { *self == Self::Synchronous }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScalarBody {
     #[serde(default, skip_serializing_if = "ScalarCallableForm::is_ordinary")]
     pub callable_form: ScalarCallableForm,
+    #[serde(default, skip_serializing_if = "ScalarCallableKind::is_synchronous")]
+    pub callable_kind: ScalarCallableKind,
     pub parameters: Vec<BodyType>,
     pub result: BodyType,
     pub statements: Vec<Statement>,
@@ -959,6 +1137,20 @@ pub enum AuthoredExpression {
     /// Error propagation over a closed sum operand (`?`), mirrored from the
     /// canonical node.
     Try { operand: Box<AuthoredExpression> },
+    /// The authored await: the operand still carries source names.
+    Await { operand: Box<AuthoredExpression> },
+    /// The authored callback call: the parameter is still the source name;
+    /// normalization resolves it to the parameter binding identifier.
+    CallbackCall { parameter: String, arguments: Vec<AuthoredExpression> },
+    /// The authored closure: captures still carry source names, parameters
+    /// carry their declared types, and the result type is resolved by the
+    /// adapter from the closure's returns.
+    Closure {
+        captures: Vec<AuthoredCapture>,
+        parameters: Vec<AuthoredClosureParameter>,
+        result: BodyType,
+        statements: Vec<AuthoredStatement>,
+    },
     FloatDirectCall { reference: DirectCall, signature: FloatCallSignature, arguments: Vec<AuthoredExpression> },
     PrimitiveCall { reference: String, result: BodyType },
     WordShift { left_shift: bool, operand: Box<AuthoredExpression>, count: u32 },
@@ -1015,6 +1207,21 @@ pub struct AuthoredMatchArm {
     pub statements: Vec<AuthoredStatement>,
 }
 
+/// The authored form of one closure capture: the outer binding's source
+/// name and the resolved ownership role.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthoredCapture {
+    pub name: String,
+    pub mode: CaptureMode,
+}
+
+/// The authored form of one typed closure parameter slot.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthoredClosureParameter {
+    pub name: String,
+    pub ty: BodyType,
+}
+
 /// The authored form of one initialized record member. The name and type are
 /// already resolved from the exact record revision; only the initializer is
 /// still authored.
@@ -1031,7 +1238,7 @@ fn next_id(next: &mut u32) -> Result<u32> {
     Ok(id)
 }
 
-fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -> Result<Expression> {
+fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>], next: &mut u32) -> Result<Expression> {
     Ok(match expr {
         AuthoredExpression::Bool(value) => Expression::Bool { value: *value },
         AuthoredExpression::I64(value) => Expression::I64 { value: *value },
@@ -1047,12 +1254,12 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         AuthoredExpression::PackageCall { reference, signature, arguments } => Expression::PackageCall {
             reference: reference.clone(),
             signature: signature.clone(),
-            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::DirectCall { reference, signature, arguments } => Expression::DirectCall {
             reference: reference.clone(),
             signature: signature.clone(),
-            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::LayoutQuery { reference } => Expression::LayoutQuery { reference: reference.clone() },
         AuthoredExpression::RecordLiteral { type_hash, fields } => Expression::RecordLiteral {
@@ -1061,106 +1268,155 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
                 Ok(RecordField {
                     name: field.name.clone(),
                     ty: field.ty.clone(),
-                    value: normalize_expr(&field.value, scopes)?,
+                    value: normalize_expr(&field.value, scopes, next)?,
                 })
             }).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::FieldAccess { base, field, ty } => Expression::FieldAccess {
-            base: Box::new(normalize_expr(base, scopes)?),
+            base: Box::new(normalize_expr(base, scopes, next)?),
             field: field.clone(),
             ty: ty.clone(),
         },
         AuthoredExpression::MethodCall { receiver, receiver_mode, reference, signature, arguments } => {
             Expression::MethodCall {
-                receiver: Box::new(normalize_expr(receiver, scopes)?),
+                receiver: Box::new(normalize_expr(receiver, scopes, next)?),
                 receiver_mode: *receiver_mode,
                 reference: reference.clone(),
                 signature: signature.clone(),
-                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
+                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
             }
         }
         AuthoredExpression::IntegerConversion { source, target, mode, operand } => Expression::IntegerConversion {
             source: *source, target: *target, mode: *mode,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::CheckedArithmetic { operator, left, right } => Expression::CheckedArithmetic {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::FloatArithmetic { operator, left, right } => Expression::FloatArithmetic {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::FloatNegate { operand } => Expression::FloatNegate {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::FloatCompare { operator, left, right } => Expression::FloatCompare {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::FloatCast { source, target, operand } => Expression::FloatCast {
             source: *source,
             target: *target,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::FloatToBits { ty, operand } => Expression::FloatToBits {
             ty: *ty,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::FloatFromBits { ty, operand } => Expression::FloatFromBits {
             ty: *ty,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::F80FromWords { sign_exponent, significand } => Expression::F80FromWords {
-            sign_exponent: Box::new(normalize_expr(sign_exponent, scopes)?),
-            significand: Box::new(normalize_expr(significand, scopes)?),
+            sign_exponent: Box::new(normalize_expr(sign_exponent, scopes, next)?),
+            significand: Box::new(normalize_expr(significand, scopes, next)?),
         },
         AuthoredExpression::F80SignExponent { operand } => Expression::F80SignExponent {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::F80Significand { operand } => Expression::F80Significand {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::WordCast { source, target, operand } => Expression::WordCast {
             source: *source,
             target: *target,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::U128 { value } => Expression::U128 { value: value.clone() },
         AuthoredExpression::F80FromInteger { ty, operand } => Expression::F80FromInteger {
             ty: *ty,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::F80ToInteger { ty, mode, operand } => Expression::F80ToInteger {
             ty: *ty,
             mode: *mode,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::SomeInteger { payload, operand } => Expression::SomeInteger {
             payload: *payload,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::OptionNone { payload } => Expression::OptionNone { payload: *payload },
         AuthoredExpression::Some { operand } => Expression::Some {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::None { payload } => Expression::None { payload: payload.clone() },
         AuthoredExpression::Ok { operand } => Expression::Ok {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::Err { operand } => Expression::Err {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::Try { operand } => Expression::Try {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
+        AuthoredExpression::Await { operand } => Expression::Await {
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
+        },
+        AuthoredExpression::CallbackCall { parameter, arguments } => {
+            if parameter.is_empty() {
+                return Err(invalid("empty callback parameter name"));
+            }
+            Expression::CallbackCall {
+                parameter: scopes.iter().rev().find_map(|scope| scope.get(parameter)).copied()
+                    .ok_or_else(|| invalid("unresolved callback parameter"))?,
+                arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
+            }
+        }
+        AuthoredExpression::Closure { captures, parameters, result, statements } => {
+            // Captures resolve against the enclosing scopes before the
+            // closure's own bindings exist; parameter identifiers are
+            // assigned in order, and the closure's statements normalize in
+            // their own scope layered over the enclosing one, so captured
+            // references keep their outer identifiers.
+            let mut resolved_captures = Vec::with_capacity(captures.len());
+            let mut closure_scopes: Vec<BTreeMap<String, u32>> = scopes.to_vec();
+            let mut scope = BTreeMap::new();
+            for capture in captures {
+                if capture.name.is_empty() {
+                    return Err(invalid("empty closure capture name"));
+                }
+                let id = scopes.iter().rev().find_map(|scope| scope.get(&capture.name)).copied()
+                    .ok_or_else(|| invalid(format!("unresolved closure capture {}", capture.name)))?;
+                if scope.insert(capture.name.clone(), id).is_some() {
+                    return Err(invalid(format!("duplicate closure capture {}", capture.name)));
+                }
+                resolved_captures.push(Capture { id, mode: capture.mode });
+            }
+            let mut resolved_parameters = Vec::with_capacity(parameters.len());
+            for parameter in parameters {
+                if parameter.name.is_empty() || scope.insert(parameter.name.clone(), next_id(next)?).is_some() {
+                    return Err(invalid("empty or duplicate closure parameter name"));
+                }
+                resolved_parameters.push(ClosureParameter { id: *scope.get(&parameter.name).unwrap(), ty: parameter.ty.clone() });
+            }
+            closure_scopes.push(scope);
+            let statements = normalize_block(statements, &mut closure_scopes, next)?;
+            Expression::Closure {
+                captures: resolved_captures,
+                parameters: resolved_parameters,
+                result: result.clone(),
+                statements,
+            }
+        }
         AuthoredExpression::FloatDirectCall { reference, signature, arguments } => Expression::FloatDirectCall {
             reference: reference.clone(),
             signature: signature.clone(),
-            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes)).collect::<Result<Vec<_>>>()?,
+            arguments: arguments.iter().map(|arg| normalize_expr(arg, scopes, next)).collect::<Result<Vec<_>>>()?,
         },
         AuthoredExpression::PrimitiveCall { reference, result } => {
             check_primitive_reference(reference)?;
@@ -1168,41 +1424,41 @@ fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -
         }
         AuthoredExpression::WordShift { left_shift, operand, count } => Expression::WordShift {
             left_shift: *left_shift,
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
             count: *count,
         },
         AuthoredExpression::DynamicWordShift { left_shift, operand, count } => Expression::DynamicWordShift {
             left_shift: *left_shift,
-            operand: Box::new(normalize_expr(operand, scopes)?),
-            count: Box::new(normalize_expr(count, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
+            count: Box::new(normalize_expr(count, scopes, next)?),
         },
         AuthoredExpression::BitwiseAnd { left, right } => Expression::BitwiseAnd {
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::BitwiseOr { left, right } => Expression::BitwiseOr {
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::BitwiseXor { left, right } => Expression::BitwiseXor {
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::LogicalAnd { left, right } => Expression::LogicalAnd {
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::LogicalOr { left, right } => Expression::LogicalOr {
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
         AuthoredExpression::LogicalNot { operand } => Expression::LogicalNot {
-            operand: Box::new(normalize_expr(operand, scopes)?),
+            operand: Box::new(normalize_expr(operand, scopes, next)?),
         },
         AuthoredExpression::Compare { operator, left, right } => Expression::Compare {
             operator: *operator,
-            left: Box::new(normalize_expr(left, scopes)?),
-            right: Box::new(normalize_expr(right, scopes)?),
+            left: Box::new(normalize_expr(left, scopes, next)?),
+            right: Box::new(normalize_expr(right, scopes, next)?),
         },
     })
 }
@@ -1216,26 +1472,26 @@ fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String
         statements.push(match item {
             AuthoredStatement::Let { name, ty, initializer } => {
                 if name.is_empty() { return Err(invalid("empty local name")); }
-                let initializer = normalize_expr(initializer, scopes)?;
+                let initializer = normalize_expr(initializer, scopes, next)?;
                 let id = next_id(next)?;
                 scopes.last_mut().unwrap().insert(name.clone(), id);
                 Statement::Let { id, ty: ty.clone(), initializer }
             }
             AuthoredStatement::Block(items) => Statement::Block { statements: normalize_block(items, scopes, next)? },
             AuthoredStatement::If { condition, then_branch, else_branch } => Statement::If {
-                condition: normalize_expr(condition, scopes)?,
+                condition: normalize_expr(condition, scopes, next)?,
                 then_branch: normalize_block(then_branch, scopes, next)?,
                 else_branch: normalize_block(else_branch, scopes, next)?,
             },
-            AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes)? },
+            AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes, next)? },
             AuthoredStatement::Fail(error) => Statement::Fail { error: *error },
-            AuthoredStatement::Discard(value) => Statement::Discard { value: normalize_expr(value, scopes)? },
+            AuthoredStatement::Discard(value) => Statement::Discard { value: normalize_expr(value, scopes, next)? },
             AuthoredStatement::Match { scrutinee, arms } => {
                 // The scrutinee normalizes first; pattern bindings then take
                 // their identifiers in arm order, nesting outside-in, and
                 // each arm's statements normalize in their own scope, like a
                 // block. Renaming a pattern binding never changes identity.
-                let scrutinee = normalize_expr(scrutinee, scopes)?;
+                let scrutinee = normalize_expr(scrutinee, scopes, next)?;
                 let mut normalized = Vec::with_capacity(arms.len());
                 for arm in arms {
                     let (pattern, bindings) = normalize_pattern(&arm.pattern, next)?;
@@ -1288,7 +1544,7 @@ fn normalize_pattern(pattern: &AuthoredPattern, next: &mut u32) -> Result<(Patte
     })
 }
 
-fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<BodyType> {
+fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut u32) -> Result<BodyType> {
     let scalar = |ty| Ok(BodyType::Scalar(ty));
     let float_operand = |ty: BodyType, what: &str| match ty {
         BodyType::Float(ty) => Ok(ty),
@@ -1309,7 +1565,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
                 return Err(invalid("package call argument count mismatch"));
             }
             for (argument, expected) in arguments.iter().zip(&signature.parameters) {
-                if expr_type(argument, active)? != BodyType::Scalar(*expected) {
+                if expr_type(argument, active, next)? != BodyType::Scalar(*expected) {
                     return Err(invalid("package call argument type mismatch"));
                 }
             }
@@ -1321,7 +1577,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
                 return Err(invalid("direct call argument count mismatch"));
             }
             for (argument, expected) in arguments.iter().zip(&signature.parameters) {
-                if expr_type(argument, active)? != BodyType::Scalar(*expected) {
+                if expr_type(argument, active, next)? != BodyType::Scalar(*expected) {
                     return Err(invalid("direct call argument type mismatch"));
                 }
             }
@@ -1340,7 +1596,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
                 if !crate::structure::identifier(&field.name) || !names.insert(field.name.as_str()) {
                     return Err(invalid("invalid or duplicate record literal member"));
                 }
-                if expr_type(&field.value, active)? != field.ty {
+                if expr_type(&field.value, active, next)? != field.ty {
                     return Err(invalid("record literal member type mismatch"));
                 }
             }
@@ -1350,7 +1606,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             if !crate::structure::identifier(field) {
                 return Err(invalid("invalid record member name"));
             }
-            if !matches!(expr_type(base, active)?, BodyType::Record(_)) {
+            if !matches!(expr_type(base, active, next)?, BodyType::Record(_)) {
                 return Err(invalid("field access requires an exact record base"));
             }
             // The member type is resolved from the exact revision through
@@ -1361,14 +1617,14 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         Expression::MethodCall { receiver, receiver_mode: _, reference, signature, arguments } => {
             reference.validate()?;
             signature.validate()?;
-            if !matches!(expr_type(receiver, active)?, BodyType::Record(_)) {
+            if !matches!(expr_type(receiver, active, next)?, BodyType::Record(_)) {
                 return Err(invalid("a receiver call requires an exact record receiver"));
             }
             if arguments.len() != signature.parameters.len() {
                 return Err(invalid("receiver call argument count mismatch"));
             }
             for (argument, expected) in arguments.iter().zip(&signature.parameters) {
-                if expr_type(argument, active)? != *expected {
+                if expr_type(argument, active, next)? != *expected {
                     return Err(invalid("receiver call argument type mismatch"));
                 }
             }
@@ -1377,14 +1633,14 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(signature.result.clone())
         }
         Expression::IntegerConversion { source, target, operand, .. } => {
-            if expr_type(operand, active)?.scalar() != Some(*source) {
+            if expr_type(operand, active, next)?.scalar() != Some(*source) {
                 return Err(invalid("integer conversion source type mismatch"));
             }
             scalar(conversion_type(*source, *target)?)
         }
         Expression::CheckedArithmetic { operator, left, right } => {
-            let left = expr_type(left, active)?;
-            let right = expr_type(right, active)?;
+            let left = expr_type(left, active, next)?;
+            let right = expr_type(right, active, next)?;
             // U128 is a word-only type: arithmetic over it fails closed.
             if left == BodyType::U128 || right == BodyType::U128 {
                 return Err(invalid(
@@ -1397,8 +1653,8 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             )?)
         }
         Expression::Compare { operator, left, right } => {
-            let left = expr_type(left, active)?;
-            let right = expr_type(right, active)?;
+            let left = expr_type(left, active, next)?;
+            let right = expr_type(right, active, next)?;
             // U128 is a word-only type: comparisons over it fail closed.
             if left == BodyType::U128 || right == BodyType::U128 {
                 return Err(invalid(
@@ -1411,9 +1667,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             )?)
         }
         Expression::FloatArithmetic { operator: _, left, right } => {
-            let left = float_operand(expr_type(left, active)?,
+            let left = float_operand(expr_type(left, active, next)?,
                 "float arithmetic requires float operands")?;
-            let right = float_operand(expr_type(right, active)?,
+            let right = float_operand(expr_type(right, active, next)?,
                 "float arithmetic requires float operands")?;
             if left != right {
                 return Err(invalid("float arithmetic requires matching formats"));
@@ -1421,13 +1677,13 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(BodyType::Float(left))
         }
         Expression::FloatNegate { operand } => Ok(BodyType::Float(float_operand(
-            expr_type(operand, active)?,
+            expr_type(operand, active, next)?,
             "float negation requires a float operand",
         )?)),
         Expression::FloatCompare { operator: _, left, right } => {
-            let left = float_operand(expr_type(left, active)?,
+            let left = float_operand(expr_type(left, active, next)?,
                 "float comparison requires float operands")?;
-            let right = float_operand(expr_type(right, active)?,
+            let right = float_operand(expr_type(right, active, next)?,
                 "float comparison requires float operands")?;
             if left != right {
                 return Err(invalid("float comparison requires matching formats"));
@@ -1436,21 +1692,21 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         }
         Expression::LogicalAnd { left, right }
         | Expression::LogicalOr { left, right } => {
-            if expr_type(left, active)? != BodyType::boolean()
-                || expr_type(right, active)? != BodyType::boolean()
+            if expr_type(left, active, next)? != BodyType::boolean()
+                || expr_type(right, active, next)? != BodyType::boolean()
             {
                 return Err(invalid("logical operators require boolean operands"));
             }
             scalar(ScalarType::Bool)
         }
         Expression::LogicalNot { operand } => {
-            if expr_type(operand, active)? != BodyType::boolean() {
+            if expr_type(operand, active, next)? != BodyType::boolean() {
                 return Err(invalid("logical not requires a boolean operand"));
             }
             scalar(ScalarType::Bool)
         }
         Expression::FloatCast { source, target, operand } => {
-            if expr_type(operand, active)?.float() != Some(*source) {
+            if expr_type(operand, active, next)?.float() != Some(*source) {
                 return Err(invalid("float cast source type mismatch"));
             }
             if source == target {
@@ -1459,7 +1715,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(BodyType::Float(*target))
         }
         Expression::FloatToBits { ty, operand } => {
-            if expr_type(operand, active)?.float() != Some(*ty) {
+            if expr_type(operand, active, next)?.float() != Some(*ty) {
                 return Err(invalid("float to_bits operand type mismatch"));
             }
             let word = bit_word(*ty)
@@ -1469,34 +1725,34 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         Expression::FloatFromBits { ty, operand } => {
             let word = bit_word(*ty)
                 .ok_or_else(|| invalid("F80 has no single-word bit form; use the F80 word operations"))?;
-            if expr_type(operand, active)? != BodyType::Scalar(word) {
+            if expr_type(operand, active, next)? != BodyType::Scalar(word) {
                 return Err(invalid("float from_bits operand type mismatch"));
             }
             Ok(BodyType::Float(*ty))
         }
         Expression::F80FromWords { sign_exponent, significand } => {
-            if expr_type(sign_exponent, active)? != BodyType::Scalar(ScalarType::U16) {
+            if expr_type(sign_exponent, active, next)? != BodyType::Scalar(ScalarType::U16) {
                 return Err(invalid("f80::from_words requires a U16 sign-and-exponent word"));
             }
-            if expr_type(significand, active)? != BodyType::Scalar(ScalarType::U64) {
+            if expr_type(significand, active, next)? != BodyType::Scalar(ScalarType::U64) {
                 return Err(invalid("f80::from_words requires a U64 significand"));
             }
             Ok(BodyType::Float(FloatType::F80))
         }
         Expression::F80SignExponent { operand } => {
-            if expr_type(operand, active)?.float() != Some(FloatType::F80) {
+            if expr_type(operand, active, next)?.float() != Some(FloatType::F80) {
                 return Err(invalid("f80::sign_exponent requires an F80 operand"));
             }
             scalar(ScalarType::U16)
         }
         Expression::F80Significand { operand } => {
-            if expr_type(operand, active)?.float() != Some(FloatType::F80) {
+            if expr_type(operand, active, next)?.float() != Some(FloatType::F80) {
                 return Err(invalid("f80::significand requires an F80 operand"));
             }
             scalar(ScalarType::U64)
         }
         Expression::WordCast { source, target, operand } => {
-            let actual = expr_type(operand, active)?
+            let actual = expr_type(operand, active, next)?
                 .word()
                 .ok_or_else(|| invalid("word cast requires an integer word operand"))?;
             if actual != *source {
@@ -1510,7 +1766,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(BodyType::U128)
         }
         Expression::F80FromInteger { ty, operand } => {
-            if expr_type(operand, active)?.scalar() != Some(*ty) {
+            if expr_type(operand, active, next)?.scalar() != Some(*ty) {
                 return Err(invalid("F80 integer widening source type mismatch"));
             }
             if ty.integer_bounds().is_none() {
@@ -1519,7 +1775,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(BodyType::Float(FloatType::F80))
         }
         Expression::F80ToInteger { ty, mode, operand } => {
-            if expr_type(operand, active)?.float() != Some(FloatType::F80) {
+            if expr_type(operand, active, next)?.float() != Some(FloatType::F80) {
                 return Err(invalid("F80 integer conversion requires an F80 operand"));
             }
             if ty.integer_bounds().is_none() {
@@ -1531,7 +1787,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             }
         }
         Expression::SomeInteger { payload, operand } => {
-            if expr_type(operand, active)?.scalar() != Some(*payload) {
+            if expr_type(operand, active, next)?.scalar() != Some(*payload) {
                 return Err(invalid("Some requires a fixed-width integer operand"));
             }
             if payload.integer_bounds().is_none() {
@@ -1548,7 +1804,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         Expression::Some { operand } => {
             // The general some constructor: the payload is the operand's own
             // body type and is never stored separately from it.
-            let payload = expr_type(operand, active)?;
+            let payload = expr_type(operand, active, next)?;
             check_option_payload(&payload)?;
             Ok(BodyType::Option(Box::new(payload)))
         }
@@ -1559,13 +1815,50 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         Expression::Ok { .. } | Expression::Err { .. } => Err(invalid(
             "ok/err constructors are typed by their result context and cannot nest",
         )),
-        Expression::Try { operand } => match expr_type(operand, active)? {
+        Expression::Try { operand } => match expr_type(operand, active, next)? {
             // The success payload flows onward; the propagated sum type is
             // checked against the body result in validate_block.
             BodyType::Option(payload) => Ok(*payload),
             BodyType::Result(ok, _) => Ok(*ok),
             _ => Err(invalid("try requires an option or result operand")),
         },
+        Expression::Await { operand } => {
+            // The awaited operand is the direct computation call the source
+            // dialect admits; its result type is the awaited value's type.
+            // The awaited callee's async kind is a resolver obligation.
+            let Expression::DirectCall { reference, signature, arguments } = operand.as_ref() else {
+                return Err(invalid("await requires a direct computation call operand"));
+            };
+            reference.validate()?;
+            if arguments.len() != signature.parameters.len() {
+                return Err(invalid("direct call argument count mismatch"));
+            }
+            for (argument, expected) in arguments.iter().zip(&signature.parameters) {
+                if expr_type(argument, active, next)? != BodyType::Scalar(*expected) {
+                    return Err(invalid("direct call argument type mismatch"));
+                }
+            }
+            scalar(signature.result)
+        }
+        Expression::CallbackCall { parameter, arguments } => {
+            // The dialect's callback types carry exactly one input: the
+            // ordered argument list is the arity in identity, and each
+            // call's single argument must match the marker's input type.
+            let Some(BodyType::Callable { input, result, .. }) = active.get(parameter) else {
+                return Err(invalid("callback call requires a callable parameter binding"));
+            };
+            let [argument] = arguments.as_slice() else {
+                return Err(invalid("callback call requires exactly one argument"));
+            };
+            if expr_type(argument, active, next)? != **input {
+                return Err(invalid("callback call argument type mismatch"));
+            }
+            Ok((**result).clone())
+        }
+        Expression::Closure { captures, parameters, result, statements } => {
+            validate_closure(captures, parameters, result, statements, active, next)?;
+            Ok(result.clone())
+        }
         Expression::FloatDirectCall { reference, signature, arguments } => {
             reference.validate()?;
             signature.validate()?;
@@ -1573,7 +1866,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
                 return Err(invalid("float direct call argument count mismatch"));
             }
             for (argument, expected) in arguments.iter().zip(&signature.parameters) {
-                if expr_type(argument, active)? != *expected {
+                if expr_type(argument, active, next)? != *expected {
                     return Err(invalid("float direct call argument type mismatch"));
                 }
             }
@@ -1589,7 +1882,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(result.clone())
         }
         Expression::WordShift { left_shift: _, operand, count } => {
-            let word = expr_type(operand, active)?
+            let word = expr_type(operand, active, next)?
                 .word()
                 .ok_or_else(|| invalid("word shift requires an integer word operand"))?;
             if *count >= word.width() {
@@ -1598,10 +1891,10 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
             Ok(word.body_type())
         }
         Expression::DynamicWordShift { left_shift: _, operand, count } => {
-            let word = expr_type(operand, active)?
+            let word = expr_type(operand, active, next)?
                 .word()
                 .ok_or_else(|| invalid("word shift requires an integer word operand"))?;
-            let count_word = expr_type(count, active)?
+            let count_word = expr_type(count, active, next)?
                 .word()
                 .ok_or_else(|| invalid("a variable word shift requires an unsigned word count"))?;
             if count_word.signed() {
@@ -1612,10 +1905,10 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>) -> Result<Body
         Expression::BitwiseAnd { left, right }
         | Expression::BitwiseOr { left, right }
         | Expression::BitwiseXor { left, right } => {
-            let left_word = expr_type(left, active)?
+            let left_word = expr_type(left, active, next)?
                 .word()
                 .ok_or_else(|| invalid("bitwise operations require word operands"))?;
-            let right_word = expr_type(right, active)?
+            let right_word = expr_type(right, active, next)?
                 .word()
                 .ok_or_else(|| invalid("bitwise operations require word operands"))?;
             if left_word != right_word {
@@ -1638,16 +1931,17 @@ fn check_word_cast(source: WordType, target: WordType) -> Result<()> {
 /// The word-only U128 never appears as a sum payload: it has no sum
 /// constructor and no value semantics beyond bit operations. Exact record
 /// revisions are not sum payloads either in this increment; their sum
-/// surfaces are a later admission.
+/// surfaces are a later admission. Callback markers are parameter-surface
+/// only and never payload values.
 fn check_sum_payload(payload: &BodyType) -> Result<()> {
     if *payload == BodyType::U128 {
         return Err(invalid(
             "U128 is a word-only bit type; it is not admitted as a sum payload",
         ));
     }
-    if matches!(payload, BodyType::Record(_)) {
+    if matches!(payload, BodyType::Record(_) | BodyType::Callable { .. }) {
         return Err(invalid(
-            "record types are not admitted as sum payloads",
+            "record and callback types are not admitted as sum payloads",
         ));
     }
     Ok(())
@@ -1676,6 +1970,7 @@ fn check_option_payload(payload: &BodyType) -> Result<()> {
 fn expr_type_checked(
     expr: &Expression,
     active: &BTreeMap<u32, BodyType>,
+    next: &mut u32,
     expected: &BodyType,
 ) -> Result<BodyType> {
     match expr {
@@ -1684,7 +1979,7 @@ fn expr_type_checked(
                 return Err(invalid("ok requires a result-typed binding or return"));
             };
             check_sum_payload(ok_payload)?;
-            if expr_type(operand, active)? != **ok_payload {
+            if expr_type(operand, active, next)? != **ok_payload {
                 return Err(invalid("ok operand type mismatch"));
             }
             Ok(expected.clone())
@@ -1694,12 +1989,12 @@ fn expr_type_checked(
                 return Err(invalid("err requires a result-typed binding or return"));
             };
             check_sum_payload(err_payload)?;
-            if expr_type(operand, active)? != **err_payload {
+            if expr_type(operand, active, next)? != **err_payload {
                 return Err(invalid("err operand type mismatch"));
             }
             Ok(expected.clone())
         }
-        _ => expr_type(expr, active),
+        _ => expr_type(expr, active, next),
     }
 }
 
@@ -1765,6 +2060,10 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         Expression::Some { operand }
         | Expression::Ok { operand }
         | Expression::Err { operand } => expr_contains_record_form(operand),
+        Expression::Await { operand } => expr_contains_record_form(operand),
+        Expression::CallbackCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_record_form),
+        Expression::Closure { statements, .. } => statements_contain_record_forms(statements),
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -1818,6 +2117,10 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::Ok { operand }
         | Expression::Err { operand } => expr_contains_sum_form(operand),
         Expression::None { .. } => true,
+        Expression::Await { operand } => expr_contains_sum_form(operand),
+        Expression::CallbackCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_sum_form),
+        Expression::Closure { statements, .. } => statements_contain_sum_forms(statements),
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -1874,6 +2177,10 @@ fn expr_contains_try(expr: &Expression) -> bool {
         | Expression::Ok { operand }
         | Expression::Err { operand } => expr_contains_try(operand),
         Expression::None { .. } | Expression::OptionNone { .. } => false,
+        Expression::Await { operand } => expr_contains_try(operand),
+        Expression::CallbackCall { arguments, .. } =>
+            arguments.iter().any(expr_contains_try),
+        Expression::Closure { statements, .. } => statements_contain_try(statements),
         Expression::IntegerConversion { operand, .. }
         | Expression::FloatNegate { operand }
         | Expression::FloatToBits { operand, .. }
@@ -1920,25 +2227,168 @@ fn expr_contains_try(expr: &Expression) -> bool {
     }
 }
 
-/// Check every `try` node in the expression against the body result: the
+/// Whether a `try` node occurs in the statement tree, including inside
+/// closure bodies.
+fn statements_contain_try(statements: &[Statement]) -> bool {
+    statements.iter().any(|statement| match statement {
+        Statement::Let { initializer, .. } => expr_contains_try(initializer),
+        Statement::Block { statements } => statements_contain_try(statements),
+        Statement::If { condition, then_branch, else_branch } =>
+            expr_contains_try(condition)
+                || statements_contain_try(then_branch)
+                || statements_contain_try(else_branch),
+        Statement::Return { value } | Statement::Discard { value } => expr_contains_try(value),
+        Statement::Match { scrutinee, arms } =>
+            expr_contains_try(scrutinee)
+                || arms.iter().any(|arm| statements_contain_try(&arm.statements)),
+        Statement::Fail { .. } => false,
+    })
+}
+
+/// One traversal of a statement tree collecting its callable-boundary
+/// facts: whether any `await` occurs (including inside closures), the
+/// callback-parameter references with their call counts, and whether any
+/// await, callback call or closure occurs at all — the callable-boundary
+/// runtime forms that total and overflow-option bodies reject.
+#[derive(Default)]
+struct BoundaryFacts {
+    awaits: usize,
+    callback_calls: BTreeMap<u32, usize>,
+    boundary_forms: bool,
+}
+
+impl BoundaryFacts {
+    fn scan(statements: &[Statement]) -> Self {
+        let mut facts = Self::default();
+        facts.statements(statements);
+        facts
+    }
+
+    fn statements(&mut self, statements: &[Statement]) {
+        for statement in statements {
+            match statement {
+                Statement::Let { initializer, .. } => self.expr(initializer),
+                Statement::Block { statements } => self.statements(statements),
+                Statement::If { condition, then_branch, else_branch } => {
+                    self.expr(condition);
+                    self.statements(then_branch);
+                    self.statements(else_branch);
+                }
+                Statement::Return { value } | Statement::Discard { value } => self.expr(value),
+                Statement::Match { scrutinee, arms } => {
+                    self.expr(scrutinee);
+                    for arm in arms {
+                        self.statements(&arm.statements);
+                    }
+                }
+                Statement::Fail { .. } => {}
+            }
+        }
+    }
+
+    fn expr(&mut self, expr: &Expression) {
+        match expr {
+            Expression::Await { operand } => {
+                self.awaits += 1;
+                self.boundary_forms = true;
+                self.expr(operand);
+            }
+            Expression::CallbackCall { parameter, arguments } => {
+                *self.callback_calls.entry(*parameter).or_default() += 1;
+                self.boundary_forms = true;
+                for argument in arguments {
+                    self.expr(argument);
+                }
+            }
+            Expression::Closure { statements, .. } => {
+                self.boundary_forms = true;
+                self.statements(statements);
+            }
+            Expression::Try { operand }
+            | Expression::Some { operand }
+            | Expression::Ok { operand }
+            | Expression::Err { operand }
+            | Expression::IntegerConversion { operand, .. }
+            | Expression::FloatNegate { operand }
+            | Expression::FloatToBits { operand, .. }
+            | Expression::FloatFromBits { operand, .. }
+            | Expression::F80SignExponent { operand }
+            | Expression::F80Significand { operand }
+            | Expression::F80FromInteger { operand, .. }
+            | Expression::F80ToInteger { operand, .. }
+            | Expression::SomeInteger { operand, .. }
+            | Expression::LogicalNot { operand }
+            | Expression::WordShift { operand, .. }
+            | Expression::DynamicWordShift { operand, .. }
+            | Expression::FloatCast { operand, .. }
+            | Expression::WordCast { operand, .. } => self.expr(operand),
+            Expression::Compare { operator: _, left, right }
+            | Expression::CheckedArithmetic { operator: _, left, right }
+            | Expression::FloatArithmetic { operator: _, left, right }
+            | Expression::FloatCompare { operator: _, left, right }
+            | Expression::LogicalAnd { left, right }
+            | Expression::LogicalOr { left, right }
+            | Expression::BitwiseAnd { left, right }
+            | Expression::BitwiseOr { left, right }
+            | Expression::BitwiseXor { left, right } => {
+                self.expr(left);
+                self.expr(right);
+            }
+            Expression::F80FromWords { sign_exponent, significand } => {
+                self.expr(sign_exponent);
+                self.expr(significand);
+            }
+            Expression::DirectCall { arguments, .. }
+            | Expression::PackageCall { arguments, .. }
+            | Expression::FloatDirectCall { arguments, .. } => {
+                for argument in arguments {
+                    self.expr(argument);
+                }
+            }
+            Expression::RecordLiteral { fields, .. } => {
+                for field in fields {
+                    self.expr(&field.value);
+                }
+            }
+            Expression::FieldAccess { base, .. } => self.expr(base),
+            Expression::MethodCall { receiver, arguments, .. } => {
+                self.expr(receiver);
+                for argument in arguments {
+                    self.expr(argument);
+                }
+            }
+            Expression::Bool { .. }
+            | Expression::I64 { .. }
+            | Expression::Integer { .. }
+            | Expression::FloatLiteral { .. }
+            | Expression::Binding { .. }
+            | Expression::LayoutQuery { .. }
+            | Expression::U128 { .. }
+            | Expression::PrimitiveCall { .. }
+            | Expression::None { .. }
+            | Expression::OptionNone { .. } => {}
+        }
+    }
+}
 /// propagated `None`/`Err` value becomes the body's return value, so the
 /// operand's sum type must equal it exactly. A payload mismatch fails
 /// closed. Nested operands recurse.
 fn check_try_context(
     expr: &Expression,
     active: &BTreeMap<u32, BodyType>,
+    next: &mut u32,
     result: &BodyType,
 ) -> Result<()> {
-    let recurse = |expr: &Expression| check_try_context(expr, active, result);
+    let recurse = |expr: &Expression, next: &mut u32| check_try_context(expr, active, next, result);
     match expr {
         Expression::Try { operand } => {
-            let operand_type = expr_type(operand, active)?;
+            let operand_type = expr_type(operand, active, next)?;
             if &operand_type != result {
                 return Err(invalid(
                     "try must propagate the body result sum type (payload mismatch)",
                 ));
             }
-            recurse(operand)
+            recurse(operand, next)
         }
         Expression::Some { operand }
         | Expression::Ok { operand }
@@ -1954,7 +2404,17 @@ fn check_try_context(
         | Expression::SomeInteger { operand, .. }
         | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
-        | Expression::DynamicWordShift { operand, .. } => recurse(operand),
+        | Expression::DynamicWordShift { operand, .. }
+        | Expression::Await { operand } => recurse(operand, next),
+        Expression::CallbackCall { arguments, .. } => {
+            for argument in arguments {
+                recurse(argument, next)?;
+            }
+            Ok(())
+        }
+        // A closure body's try contexts were checked against the closure's
+        // own result during its validation; the outer result never applies.
+        Expression::Closure { .. } => Ok(()),
         Expression::Compare { operator: _, left, right }
         | Expression::CheckedArithmetic { operator: _, left, right }
         | Expression::FloatArithmetic { operator: _, left, right }
@@ -1964,34 +2424,354 @@ fn check_try_context(
         | Expression::BitwiseAnd { left, right }
         | Expression::BitwiseOr { left, right }
         | Expression::BitwiseXor { left, right } => {
-            recurse(left)?;
-            recurse(right)
+            recurse(left, next)?;
+            recurse(right, next)
         }
         Expression::FloatCast { operand, .. }
-        | Expression::WordCast { operand, .. } => recurse(operand),
+        | Expression::WordCast { operand, .. } => recurse(operand, next),
         Expression::F80FromWords { sign_exponent, significand } => {
-            recurse(sign_exponent)?;
-            recurse(significand)
+            recurse(sign_exponent, next)?;
+            recurse(significand, next)
         }
         Expression::DirectCall { arguments, .. }
         | Expression::PackageCall { arguments, .. }
         | Expression::FloatDirectCall { arguments, .. } => {
             for argument in arguments {
-                recurse(argument)?;
+                recurse(argument, next)?;
             }
             Ok(())
         }
         Expression::RecordLiteral { fields, .. } => {
             for field in fields {
-                recurse(&field.value)?;
+                recurse(&field.value, next)?;
             }
             Ok(())
         }
-        Expression::FieldAccess { base, .. } => recurse(base),
+        Expression::FieldAccess { base, .. } => recurse(base, next),
         Expression::MethodCall { receiver, arguments, .. } => {
-            recurse(receiver)?;
+            recurse(receiver, next)?;
             for argument in arguments {
-                recurse(argument)?;
+                recurse(argument, next)?;
+            }
+            Ok(())
+        }
+        Expression::Bool { .. }
+        | Expression::I64 { .. }
+        | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. }
+        | Expression::Binding { .. }
+        | Expression::LayoutQuery { .. }
+        | Expression::U128 { .. }
+        | Expression::PrimitiveCall { .. }
+        | Expression::None { .. }
+        | Expression::OptionNone { .. } => Ok(()),
+    }
+}
+
+/// Validate one closure against its enclosing scope. Captures reference
+/// active outer bindings, the parameter identifiers continue the body's
+/// canonical sequence, the statements must exit on every path with try and
+/// sum contexts checked against the closure's own result, and the capture
+/// set must match the used outer bindings exactly: capture happens by use
+/// exactly as in Rust, so an unused capture and an undeclared outer
+/// reference both fail closed. Awaits inside closures fail closed
+/// regardless of the enclosing body's callable kind.
+fn validate_closure(
+    captures: &[Capture],
+    parameters: &[ClosureParameter],
+    result: &BodyType,
+    statements: &[Statement],
+    active: &BTreeMap<u32, BodyType>,
+    next: &mut u32,
+) -> Result<()> {
+    let mut declared = BTreeSet::new();
+    for capture in captures {
+        if !declared.insert(capture.id) {
+            return Err(invalid("duplicate closure capture"));
+        }
+        if !active.contains_key(&capture.id) {
+            return Err(invalid("closure capture outside the lexical scope"));
+        }
+    }
+    if matches!(result, BodyType::Callable { .. }) {
+        return Err(invalid("callback types are not admitted as closure results"));
+    }
+    let mut inner = active.clone();
+    for parameter in parameters {
+        if matches!(parameter.ty, BodyType::Callable { .. }) {
+            return Err(invalid("callback types are not admitted as closure parameters"));
+        }
+        if parameter.id != next_id(next)? {
+            return Err(invalid("noncanonical closure parameter identifier"));
+        }
+        inner.insert(parameter.id, parameter.ty.clone());
+    }
+    if BoundaryFacts::scan(statements).awaits > 0 {
+        return Err(invalid("await requires an async function body outside closures"));
+    }
+    if !validate_block(statements, &mut inner, next, result)? {
+        return Err(invalid("closure must exit on every path"));
+    }
+    let (used, owned) = closure_binding_scan(statements);
+    let owned: BTreeSet<u32> = owned.into_iter()
+        .chain(parameters.iter().map(|parameter| parameter.id))
+        .collect();
+    for id in &used {
+        if !owned.contains(id) && !declared.contains(id) {
+            return Err(invalid(
+                "closure references an outer binding without a declared capture",
+            ));
+        }
+    }
+    for id in &declared {
+        if !used.contains(id) {
+            return Err(invalid("closure captures a binding it never uses"));
+        }
+    }
+    Ok(())
+}
+
+/// Collect the bindings one closure body uses and owns. `used` gathers the
+/// binding identifiers referenced outside nested closures plus the capture
+/// declarations of nested closures — a nested capture keeps the enclosing
+/// binding live — and `owned` gathers this closure's own parameter and
+/// local identifiers. Nested closure interiors contribute no uses or owners
+/// of their own; they are validated recursively against their own scope.
+fn closure_binding_scan(statements: &[Statement]) -> (BTreeSet<u32>, BTreeSet<u32>) {
+    let mut scan = ClosureBindingScan::default();
+    scan.statements(statements);
+    (scan.used, scan.owned)
+}
+
+#[derive(Default)]
+struct ClosureBindingScan {
+    used: BTreeSet<u32>,
+    owned: BTreeSet<u32>,
+}
+
+impl ClosureBindingScan {
+    fn statements(&mut self, statements: &[Statement]) {
+        for statement in statements {
+            match statement {
+                Statement::Let { id, initializer, .. } => {
+                    self.owned.insert(*id);
+                    self.expr(initializer);
+                }
+                Statement::Block { statements } => self.statements(statements),
+                Statement::If { condition, then_branch, else_branch } => {
+                    self.expr(condition);
+                    self.statements(then_branch);
+                    self.statements(else_branch);
+                }
+                Statement::Return { value } | Statement::Discard { value } => self.expr(value),
+                Statement::Match { scrutinee, arms } => {
+                    self.expr(scrutinee);
+                    for arm in arms {
+                        self.pattern(&arm.pattern);
+                        self.statements(&arm.statements);
+                    }
+                }
+                Statement::Fail { .. } => {}
+            }
+        }
+    }
+
+    fn pattern(&mut self, pattern: &Pattern) {
+        match pattern {
+            Pattern::Binding { id } => {
+                self.owned.insert(*id);
+            }
+            Pattern::Some { payload }
+            | Pattern::Ok { payload }
+            | Pattern::Err { payload } => self.pattern(payload),
+            Pattern::Wildcard | Pattern::None => {}
+        }
+    }
+
+    fn expr(&mut self, expr: &Expression) {
+        match expr {
+            Expression::Binding { id } => {
+                self.used.insert(*id);
+            }
+            Expression::CallbackCall { parameter, arguments } => {
+                self.used.insert(*parameter);
+                for argument in arguments {
+                    self.expr(argument);
+                }
+            }
+            Expression::Closure { captures, .. } => {
+                for capture in captures {
+                    self.used.insert(capture.id);
+                }
+            }
+            Expression::Await { operand }
+            | Expression::Try { operand }
+            | Expression::Some { operand }
+            | Expression::Ok { operand }
+            | Expression::Err { operand }
+            | Expression::IntegerConversion { operand, .. }
+            | Expression::FloatNegate { operand }
+            | Expression::FloatToBits { operand, .. }
+            | Expression::FloatFromBits { operand, .. }
+            | Expression::F80SignExponent { operand }
+            | Expression::F80Significand { operand }
+            | Expression::F80FromInteger { operand, .. }
+            | Expression::F80ToInteger { operand, .. }
+            | Expression::SomeInteger { operand, .. }
+            | Expression::LogicalNot { operand }
+            | Expression::WordShift { operand, .. }
+            | Expression::DynamicWordShift { operand, .. }
+            | Expression::FloatCast { operand, .. }
+            | Expression::WordCast { operand, .. } => self.expr(operand),
+            Expression::Compare { operator: _, left, right }
+            | Expression::CheckedArithmetic { operator: _, left, right }
+            | Expression::FloatArithmetic { operator: _, left, right }
+            | Expression::FloatCompare { operator: _, left, right }
+            | Expression::LogicalAnd { left, right }
+            | Expression::LogicalOr { left, right }
+            | Expression::BitwiseAnd { left, right }
+            | Expression::BitwiseOr { left, right }
+            | Expression::BitwiseXor { left, right } => {
+                self.expr(left);
+                self.expr(right);
+            }
+            Expression::F80FromWords { sign_exponent, significand } => {
+                self.expr(sign_exponent);
+                self.expr(significand);
+            }
+            Expression::DirectCall { arguments, .. }
+            | Expression::PackageCall { arguments, .. }
+            | Expression::FloatDirectCall { arguments, .. } => {
+                for argument in arguments {
+                    self.expr(argument);
+                }
+            }
+            Expression::RecordLiteral { fields, .. } => {
+                for field in fields {
+                    self.expr(&field.value);
+                }
+            }
+            Expression::FieldAccess { base, .. } => self.expr(base),
+            Expression::MethodCall { receiver, arguments, .. } => {
+                self.expr(receiver);
+                for argument in arguments {
+                    self.expr(argument);
+                }
+            }
+            Expression::Bool { .. }
+            | Expression::I64 { .. }
+            | Expression::Integer { .. }
+            | Expression::FloatLiteral { .. }
+            | Expression::LayoutQuery { .. }
+            | Expression::U128 { .. }
+            | Expression::PrimitiveCall { .. }
+            | Expression::None { .. }
+            | Expression::OptionNone { .. } => {}
+        }
+    }
+}
+
+/// A closure value carries no body-surface type of its own, so every
+/// position that would type it — bindings, returns, call and await
+/// operands, closure parameters — conflates the closure with its result
+/// type and fails closed. The admitted position is the discarded
+/// statement's own value, recursively including closure bodies.
+fn check_closure_positions(statements: &[Statement]) -> Result<()> {
+    for statement in statements {
+        match statement {
+            Statement::Let { initializer, .. } => {
+                closure_position(initializer, false)?;
+            }
+            Statement::Discard { value } => closure_position(value, true)?,
+            Statement::Return { value } => closure_position(value, false)?,
+            Statement::If { condition, then_branch, else_branch } => {
+                closure_position(condition, false)?;
+                check_closure_positions(then_branch)?;
+                check_closure_positions(else_branch)?;
+            }
+            Statement::Match { scrutinee, arms } => {
+                closure_position(scrutinee, false)?;
+                for arm in arms {
+                    check_closure_positions(&arm.statements)?;
+                }
+            }
+            Statement::Block { statements } => check_closure_positions(statements)?,
+            Statement::Fail { .. } => {}
+        }
+    }
+    Ok(())
+}
+
+fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
+    match expr {
+        Expression::Closure { statements, .. } => {
+            if !discarded {
+                return Err(invalid(
+                    "closures are admitted only as discarded statements in this increment",
+                ));
+            }
+            check_closure_positions(statements)
+        }
+        Expression::Await { operand } => closure_position(operand, false),
+        Expression::CallbackCall { arguments, .. } => {
+            for argument in arguments {
+                closure_position(argument, false)?;
+            }
+            Ok(())
+        }
+        Expression::Some { operand }
+        | Expression::Ok { operand }
+        | Expression::Err { operand }
+        | Expression::Try { operand }
+        | Expression::IntegerConversion { operand, .. }
+        | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. }
+        | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand }
+        | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. }
+        | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. }
+        | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. }
+        | Expression::DynamicWordShift { operand, .. }
+        | Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } => closure_position(operand, false),
+        Expression::Compare { operator: _, left, right }
+        | Expression::CheckedArithmetic { operator: _, left, right }
+        | Expression::FloatArithmetic { operator: _, left, right }
+        | Expression::FloatCompare { operator: _, left, right }
+        | Expression::LogicalAnd { left, right }
+        | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right }
+        | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } => {
+            closure_position(left, false)?;
+            closure_position(right, false)
+        }
+        Expression::F80FromWords { sign_exponent, significand } => {
+            closure_position(sign_exponent, false)?;
+            closure_position(significand, false)
+        }
+        Expression::DirectCall { arguments, .. }
+        | Expression::PackageCall { arguments, .. }
+        | Expression::FloatDirectCall { arguments, .. } => {
+            for argument in arguments {
+                closure_position(argument, false)?;
+            }
+            Ok(())
+        }
+        Expression::RecordLiteral { fields, .. } => {
+            for field in fields {
+                closure_position(&field.value, false)?;
+            }
+            Ok(())
+        }
+        Expression::FieldAccess { base, .. } => closure_position(base, false),
+        Expression::MethodCall { receiver, arguments, .. } => {
+            closure_position(receiver, false)?;
+            for argument in arguments {
+                closure_position(argument, false)?;
             }
             Ok(())
         }
@@ -2159,19 +2939,22 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
         if returned { return Err(invalid("statement after unconditional exit in scalar subset")); }
         match item {
             Statement::Let { id, ty, initializer } => {
-                if expr_type_checked(initializer, active, ty)? != *ty || *id != next_id(next)? {
+                if matches!(ty, BodyType::Callable { .. }) {
+                    return Err(invalid("callback types are not admitted as binding types"));
+                }
+                if expr_type_checked(initializer, active, next, ty)? != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
-                check_try_context(initializer, active, result)?;
+                check_try_context(initializer, active, next, result)?;
                 active.insert(*id, ty.clone());
                 local.push(*id);
             }
             Statement::Block { statements } => returned = validate_block(statements, active, next, result)?,
             Statement::If { condition, then_branch, else_branch } => {
-                if expr_type(condition, active)? != BodyType::boolean() {
+                if expr_type(condition, active, next)? != BodyType::boolean() {
                     return Err(invalid("if condition must be boolean"));
                 }
-                check_try_context(condition, active, result)?;
+                check_try_context(condition, active, next, result)?;
                 let then_returns = validate_block(then_branch, active, next, result)?;
                 let else_returns = validate_block(else_branch, active, next, result)?;
                 returned = then_returns && else_returns;
@@ -2183,18 +2966,18 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
                 if expr_contains_try(value) {
                     return Err(invalid("the discard form of try is not admitted"));
                 }
-                expr_type(value, active)?;
+                expr_type(value, active, next)?;
             }
             Statement::Return { value } => {
-                if expr_type_checked(value, active, result)? != *result {
+                if expr_type_checked(value, active, next, result)? != *result {
                     return Err(invalid("return type mismatch"));
                 }
-                check_try_context(value, active, result)?;
+                check_try_context(value, active, next, result)?;
                 returned = true;
             }
             Statement::Match { scrutinee, arms } => {
-                let scrutinee_type = expr_type(scrutinee, active)?;
-                check_try_context(scrutinee, active, result)?;
+                let scrutinee_type = expr_type(scrutinee, active, next)?;
+                check_try_context(scrutinee, active, next, result)?;
                 if !matches!(scrutinee_type, BodyType::Option(_) | BodyType::Result(_, _)) {
                     return Err(invalid(
                         "match requires an option or result scrutinee; matches over other types fail closed",
@@ -2220,6 +3003,18 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, BodyType>, nex
 
 impl ScalarBody {
     pub fn normalize(parameters: &[(String, BodyType)], result: BodyType, statements: &[AuthoredStatement]) -> Result<Self> {
+        Self::normalize_with_callable_kind(parameters, result, statements, ScalarCallableKind::Synchronous)
+    }
+
+    /// Normalize with the callable kind supplied by the resolved signature
+    /// boundary: async and suspending bodies validate under their own kind,
+    /// so await admission is checked against it in the same pass.
+    pub fn normalize_with_callable_kind(
+        parameters: &[(String, BodyType)],
+        result: BodyType,
+        statements: &[AuthoredStatement],
+        callable_kind: ScalarCallableKind,
+    ) -> Result<Self> {
         let mut next = 0;
         let mut names = BTreeMap::new();
         for (name, _) in parameters {
@@ -2228,7 +3023,7 @@ impl ScalarBody {
             }
         }
         let statements = normalize_block(statements, &mut vec![names], &mut next)?;
-        let body = Self { callable_form: ScalarCallableForm::Ordinary, parameters: parameters.iter().map(|(_, ty)| ty.clone()).collect(), result, statements };
+        let body = Self { callable_form: ScalarCallableForm::Ordinary, callable_kind, parameters: parameters.iter().map(|(_, ty)| ty.clone()).collect(), result, statements };
         body.validate()?;
         Ok(body)
     }
@@ -2236,6 +3031,13 @@ impl ScalarBody {
     /// Set the form supplied by the resolved source boundary, not by proof IR.
     pub fn with_callable_form(mut self, form: ScalarCallableForm) -> Result<Self> {
         self.callable_form = form;
+        self.validate()?;
+        Ok(self)
+    }
+
+    /// Set the callable kind supplied by the resolved signature boundary.
+    pub fn with_callable_kind(mut self, kind: ScalarCallableKind) -> Result<Self> {
+        self.callable_kind = kind;
         self.validate()?;
         Ok(self)
     }
@@ -2262,6 +3064,56 @@ impl ScalarBody {
                 "record types and record forms are admitted only in ordinary bodies",
             ));
         }
+        // Total and overflow-option bodies are synchronous proof forms:
+        // awaits, callback calls and closures are callable-boundary runtime
+        // forms rejected there exactly like the sum and record forms, and
+        // callback markers stay off their surfaces.
+        if self.callable_form != ScalarCallableForm::Ordinary {
+            if BoundaryFacts::scan(&self.statements).boundary_forms {
+                return Err(invalid(
+                    "awaits, callback calls and closures are admitted only in ordinary bodies",
+                ));
+            }
+            if self.parameters.iter().any(|ty| matches!(ty, BodyType::Callable { .. }))
+                || matches!(self.result, BodyType::Callable { .. })
+            {
+                return Err(invalid(
+                    "callback types are admitted only in ordinary bodies",
+                ));
+            }
+        }
+        // The callable kind rides in identity as an additive envelope field:
+        // non-ordinary forms stay synchronous, and awaits are admitted only
+        // in async and suspending bodies.
+        if self.callable_form != ScalarCallableForm::Ordinary
+            && self.callable_kind != ScalarCallableKind::Synchronous
+        {
+            return Err(invalid(
+                "total and overflow-option forms require a synchronous body",
+            ));
+        }
+        let facts = BoundaryFacts::scan(&self.statements);
+        if self.callable_kind == ScalarCallableKind::Synchronous && facts.awaits > 0 {
+            return Err(invalid("await requires an async or suspending body"));
+        }
+        // Callback calls must reference body parameters whose surface type
+        // is the callback marker — a call outside the signature parameters
+        // fails closed — and a once-callable parameter admits exactly one
+        // call in the whole body.
+        for (parameter, calls) in &facts.callback_calls {
+            let Some(BodyType::Callable { mutable, .. }) = self.parameters.get(*parameter as usize)
+            else {
+                return Err(invalid(
+                    "callback call outside the signature parameters",
+                ));
+            };
+            if !mutable && *calls > 1 {
+                return Err(invalid("a once-callable parameter admits exactly one call"));
+            }
+        }
+        if matches!(self.result, BodyType::Callable { .. }) {
+            return Err(invalid("callback types are not admitted as body results"));
+        }
         if self.callable_form == ScalarCallableForm::OverflowOption {
             fn arithmetic_operand(expr: &Expression) -> bool {
                 match expr {
@@ -2277,6 +3129,12 @@ impl ScalarBody {
                 return Err(invalid("overflow-option requires one fixed-width integer arithmetic return"));
             }
         }
+        // A closure value carries no body-surface type of its own, so any
+        // position that would type it (bindings, returns, call arguments)
+        // conflates it with its result type and fails closed. The admitted
+        // position is the discarded statement: the closure is evaluated for
+        // its capture identity and dropped.
+        check_closure_positions(&self.statements)?;
         let mut next = 0;
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
@@ -2399,7 +3257,8 @@ impl FloatCallSignature {
         // and result types stay off the argument list, so sum-typed
         // arguments fail closed like the scalar call signatures. Exact
         // record types enter only through the record fragment's authorized
-        // revision resolver, never through a float call signature.
+        // revision resolver, never through a float call signature, and
+        // callback markers are body-parameter surfaces only.
         if self.parameters.iter().any(|ty| matches!(ty, BodyType::Option(_) | BodyType::Result(_, _))) {
             return Err(invalid("sum types are not admitted as call parameters"));
         }
@@ -2407,6 +3266,11 @@ impl FloatCallSignature {
             || matches!(self.result, BodyType::Record(_))
         {
             return Err(invalid("record types are not admitted in float call signatures"));
+        }
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::Callable { .. }))
+            || matches!(self.result, BodyType::Callable { .. })
+        {
+            return Err(invalid("callback types are not admitted in float call signatures"));
         }
         Ok(())
     }
@@ -2429,6 +3293,11 @@ impl RecordCallSignature {
     fn validate(&self) -> Result<()> {
         if self.parameters.iter().any(|ty| matches!(ty, BodyType::Option(_) | BodyType::Result(_, _))) {
             return Err(invalid("sum types are not admitted as call parameters"));
+        }
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::Callable { .. }))
+            || matches!(self.result, BodyType::Callable { .. })
+        {
+            return Err(invalid("callback types are not admitted as call parameters"));
         }
         Ok(())
     }
@@ -8074,5 +8943,397 @@ mod record_ast_tests {
         // Non-ordinary callable forms reject record surfaces and forms.
         assert!(body.clone().with_callable_form(ScalarCallableForm::Total).is_err());
         assert!(body.with_callable_form(ScalarCallableForm::OverflowOption).is_err());
+    }
+}
+
+#[cfg(test)]
+mod callable_ast_tests {
+    use super::*;
+    use serde_json::json;
+
+    const IMPL: &str = "11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa11aa";
+    const CONTRACT: &str = "22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb22bb";
+
+    fn direct(value: AuthoredExpression) -> AuthoredExpression {
+        AuthoredExpression::DirectCall {
+            reference: DirectCall {
+                impl_hash: IMPL.into(),
+                required_contract_hash: CONTRACT.into(),
+            },
+            signature: ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 },
+            arguments: vec![value],
+        }
+    }
+
+    fn plain_call_body(parameter: &str) -> ScalarBody {
+        ScalarBody::normalize(
+            &[(parameter.into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Return(direct(AuthoredExpression::Name(parameter.into())))],
+        ).unwrap()
+    }
+
+    fn callback_parameters() -> Vec<(String, BodyType)> {
+        vec![
+            ("cb".into(), BodyType::Callable { mutable: false, input: Box::new(BodyType::Scalar(ScalarType::I64)), result: Box::new(BodyType::boolean()) }),
+            ("x".into(), BodyType::Scalar(ScalarType::I64)),
+        ]
+    }
+
+    #[test]
+    fn callable_kind_hashes_distinctly_with_equal_statements() {
+        // Equal statement sets over one parameter list hash differently per
+        // callable kind, exactly like the ordinary/total form discriminator.
+        let sync = plain_call_body("x");
+        let async_kind = sync.clone().with_callable_kind(ScalarCallableKind::Async).unwrap();
+        let suspending = sync.clone().with_callable_kind(ScalarCallableKind::Suspending).unwrap();
+        assert_ne!(sync.body_hash().unwrap(), async_kind.body_hash().unwrap());
+        assert_ne!(async_kind.body_hash().unwrap(), suspending.body_hash().unwrap());
+        assert_ne!(sync.body_hash().unwrap(), suspending.body_hash().unwrap());
+        // The synchronous kind keeps the omitted default field byte for
+        // byte; async and suspending spell it in the body envelope.
+        let value = serde_json::to_value(&sync).unwrap();
+        assert!(value.get("callable_kind").is_none());
+        let value = serde_json::to_value(&async_kind).unwrap();
+        assert_eq!(value["callable_kind"], json!("async"));
+        let value = serde_json::to_value(&suspending).unwrap();
+        assert_eq!(value["callable_kind"], json!("suspending"));
+        // Unknown kind spellings fail closed on the wire.
+        let mut unknown = serde_json::to_value(&async_kind).unwrap();
+        unknown["callable_kind"] = json!("movable");
+        assert!(serde_json::from_value::<ScalarBody>(unknown).is_err());
+        // Total and overflow-option forms stay synchronous.
+        let total = plain_call_body("x").with_callable_form(ScalarCallableForm::Total).unwrap();
+        assert!(total.clone().with_callable_kind(ScalarCallableKind::Async).is_err());
+        assert!(total.with_callable_kind(ScalarCallableKind::Suspending).is_err());
+    }
+
+    fn await_body(parameter: &str) -> ScalarBody {
+        ScalarBody::normalize_with_callable_kind(
+            &[(parameter.into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Return(AuthoredExpression::Await {
+                operand: Box::new(direct(AuthoredExpression::Name(parameter.into()))),
+            })],
+            ScalarCallableKind::Async,
+        ).unwrap()
+    }
+
+    #[test]
+    fn await_position_is_identity_and_admission_is_fail_closed() {
+        // The await node is identity: the same awaited call with and without
+        // the await hash differently, and the plain call stays valid.
+        let awaited = await_body("x");
+        let plain = plain_call_body("x").with_callable_kind(ScalarCallableKind::Async).unwrap();
+        assert_ne!(awaited.body_hash().unwrap(), plain.body_hash().unwrap());
+        // Suspending bodies admit the await node too.
+        assert!(awaited.clone().with_callable_kind(ScalarCallableKind::Suspending).is_ok());
+        // Await outside async and suspending bodies fails closed.
+        let sync = ScalarBody::normalize(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Return(AuthoredExpression::Await {
+                operand: Box::new(direct(AuthoredExpression::Name("x".into()))),
+            })],
+        ).unwrap_err();
+        assert_eq!(sync.to_string(), "await requires an async or suspending body");
+        // The awaited operand must be a direct computation call.
+        let unsupported = ScalarBody::normalize_with_callable_kind(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Return(AuthoredExpression::Await {
+                operand: Box::new(AuthoredExpression::Name("x".into())),
+            })],
+            ScalarCallableKind::Async,
+        ).unwrap_err();
+        assert_eq!(unsupported.to_string(), "await requires a direct computation call operand");
+        // Await inside a closure fails closed regardless of the body kind.
+        let in_closure = ScalarBody::normalize_with_callable_kind(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Discard(AuthoredExpression::Closure {
+                captures: vec![AuthoredCapture { name: "x".into(), mode: CaptureMode::Shared }],
+                parameters: vec![],
+                result: BodyType::Scalar(ScalarType::I64),
+                statements: vec![AuthoredStatement::Return(AuthoredExpression::Await {
+                    operand: Box::new(direct(AuthoredExpression::Name("x".into()))),
+                })],
+            }), AuthoredStatement::Return(AuthoredExpression::Name("x".into()))],
+            ScalarCallableKind::Async,
+        ).unwrap_err();
+        assert_eq!(in_closure.to_string(), "await requires an async function body outside closures");
+        // Codec round-trip stays byte-exact.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body: awaited.clone() }).unwrap();
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+    }
+
+    fn callback_body(callee: &str, value: &str) -> ScalarBody {
+        ScalarBody::normalize(
+            &callback_parameters(),
+            BodyType::boolean(),
+            &[AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: callee.into(),
+                arguments: vec![AuthoredExpression::Name(value.into())],
+            })],
+        ).unwrap()
+    }
+
+    #[test]
+    fn callback_calls_reference_signature_parameters_fail_closed() {
+        let body = callback_body("cb", "x");
+        // Renaming the callback parameter and its argument preserves
+        // BodyHash; the projected result types the call site.
+        let renamed = ScalarBody::normalize(
+            &[("handler".into(), BodyType::Callable { mutable: false, input: Box::new(BodyType::Scalar(ScalarType::I64)), result: Box::new(BodyType::boolean()) }),
+              ("value".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::boolean(),
+            &[AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: "handler".into(),
+                arguments: vec![AuthoredExpression::Name("value".into())],
+            })],
+        ).unwrap();
+        assert_eq!(body.body_hash().unwrap(), renamed.body_hash().unwrap());
+        // A once-callable parameter admits exactly one call.
+        let twice = ScalarBody::normalize(
+            &callback_parameters(),
+            BodyType::boolean(),
+            &[AuthoredStatement::Discard(AuthoredExpression::CallbackCall {
+                parameter: "cb".into(), arguments: vec![AuthoredExpression::Name("x".into())],
+            }), AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: "cb".into(), arguments: vec![AuthoredExpression::Name("x".into())],
+            })],
+        ).unwrap_err();
+        assert_eq!(twice.to_string(), "a once-callable parameter admits exactly one call");
+        // A repeated-call (CallableMut) parameter may be called twice and
+        // hashes differently from the once-callable surface.
+        let repeated = ScalarBody::normalize(
+            &[("cb".into(), BodyType::Callable { mutable: true, input: Box::new(BodyType::Scalar(ScalarType::I64)), result: Box::new(BodyType::boolean()) }),
+              ("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::boolean(),
+            &[AuthoredStatement::Discard(AuthoredExpression::CallbackCall {
+                parameter: "cb".into(), arguments: vec![AuthoredExpression::Name("x".into())],
+            }), AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: "cb".into(), arguments: vec![AuthoredExpression::Name("x".into())],
+            })],
+        ).unwrap();
+        assert_ne!(repeated.body_hash().unwrap(), body.body_hash().unwrap());
+        // Calling a name outside the signature parameters fails closed.
+        let outside = ScalarBody::normalize(
+            &callback_parameters(),
+            BodyType::boolean(),
+            &[AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: "helper".into(),
+                arguments: vec![AuthoredExpression::Name("x".into())],
+            })],
+        ).unwrap_err();
+        assert_eq!(outside.to_string(), "unresolved callback parameter");
+        // A call referencing a non-parameter binding id fails closed on the
+        // wire: only the signature's callable parameters are admitted.
+        let mut forged = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body }).unwrap();
+        forged["body"]["statements"][0]["value"]["parameter"] = json!(7);
+        assert!(AstEnvelope::decode(&serde_json::to_vec(&forged).unwrap()).is_err());
+        // A scalar parameter is not callable: the marker is required.
+        let scalar = ScalarBody::normalize(
+            &[("cb".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::boolean(),
+            &[AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: "cb".into(), arguments: vec![AuthoredExpression::Name("cb".into())],
+            })],
+        ).unwrap_err();
+        assert_eq!(scalar.to_string(), "callback call outside the signature parameters");
+    }
+
+    fn capture_body(parameter: &str, mode: CaptureMode) -> ScalarBody {
+        ScalarBody::normalize(
+            &[(parameter.into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Discard(AuthoredExpression::Closure {
+                captures: vec![AuthoredCapture { name: parameter.into(), mode }],
+                parameters: vec![],
+                result: BodyType::Scalar(ScalarType::I64),
+                statements: vec![AuthoredStatement::Return(direct(
+                    AuthoredExpression::Name(parameter.into()),
+                ))],
+            }), AuthoredStatement::Return(AuthoredExpression::Name(parameter.into()))],
+        ).unwrap()
+    }
+
+    #[test]
+    fn capture_roles_are_identity_and_capture_happens_by_use() {
+        // The typed ownership role is identity: the same closure over the
+        // same binding with a different role hashes differently.
+        let shared = capture_body("x", CaptureMode::Shared);
+        let owned = capture_body("x", CaptureMode::Owned);
+        let exclusive = capture_body("x", CaptureMode::Exclusive);
+        assert_ne!(shared.body_hash().unwrap(), owned.body_hash().unwrap());
+        assert_ne!(shared.body_hash().unwrap(), exclusive.body_hash().unwrap());
+        assert_ne!(owned.body_hash().unwrap(), exclusive.body_hash().unwrap());
+        // Renaming the captured variable preserves BodyHash.
+        let renamed = capture_body("y", CaptureMode::Shared);
+        assert_eq!(shared.body_hash().unwrap(), renamed.body_hash().unwrap());
+        // An unused capture does not exist: capture happens by use, so a
+        // declared capture the body never references fails closed.
+        let unused = ScalarBody::normalize(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Discard(AuthoredExpression::Closure {
+                captures: vec![AuthoredCapture { name: "x".into(), mode: CaptureMode::Owned }],
+                parameters: vec![],
+                result: BodyType::Scalar(ScalarType::I64),
+                statements: vec![AuthoredStatement::Return(direct(
+                    AuthoredExpression::I64(7),
+                ))],
+            }), AuthoredStatement::Return(AuthoredExpression::Name("x".into()))],
+        ).unwrap_err();
+        assert_eq!(unused.to_string(), "closure captures a binding it never uses");
+        // An outer reference without a declared capture fails closed.
+        let undeclared = ScalarBody::normalize(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Discard(AuthoredExpression::Closure {
+                captures: vec![],
+                parameters: vec![],
+                result: BodyType::Scalar(ScalarType::I64),
+                statements: vec![AuthoredStatement::Return(direct(
+                    AuthoredExpression::Name("x".into())),
+                )],
+            }), AuthoredStatement::Return(AuthoredExpression::Name("x".into()))],
+        ).unwrap_err();
+        assert_eq!(
+            undeclared.to_string(),
+            "closure references an outer binding without a declared capture",
+        );
+        // Wire-level capture admissions fail closed: duplicates, unknown
+        // scopes, unknown modes and unknown fields.
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body: shared }).unwrap();
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let duplicate = json!({"kind": "closure",
+            "captures": [{"id": 0, "mode": "owned"}, {"id": 0, "mode": "shared"}],
+            "parameters": [], "result": "i64",
+            "statements": [{"kind": "return", "value": {"kind": "i64", "value": 1}}]});
+        let mut wire = ast.clone();
+        wire["body"]["statements"][0]["initializer"] = duplicate;
+        assert!(AstEnvelope::decode(&serde_json::to_vec(&wire).unwrap()).is_err());
+        let mut outside = ast.clone();
+        outside["body"]["statements"][0]["initializer"]["captures"] =
+            json!([{"id": 99, "mode": "shared"}]);
+        assert!(AstEnvelope::decode(&serde_json::to_vec(&outside).unwrap()).is_err());
+        let mut mode = ast.clone();
+        mode["body"]["statements"][0]["initializer"]["captures"] =
+            json!([{"id": 0, "mode": "borrowed"}]);
+        assert!(serde_json::from_value::<ScalarBody>(mode).is_err());
+        let mut extra = ast.clone();
+        extra["body"]["statements"][0]["initializer"]["captures"] =
+            json!([{"id": 0, "mode": "shared", "extra": true}]);
+        assert!(serde_json::from_value::<ScalarBody>(extra).is_err());
+        // Noncanonical closure parameter identifiers fail closed.
+        let mut parameter = ast.clone();
+        parameter["body"]["statements"][0]["initializer"]["parameters"] =
+            json!([{"id": 5, "ty": "i64"}]);
+        assert!(AstEnvelope::decode(&serde_json::to_vec(&parameter).unwrap()).is_err());
+    }
+
+    #[test]
+    fn callable_fragment_codec_round_trips_and_rejects_mutations() {
+        // One body exercising the whole fragment: async kind, a discarded
+        // shared-role capture closure with a typed parameter that calls the
+        // repeated callback parameter, and an await of a direct computation
+        // call whose value feeds the callback argument.
+        let body = ScalarBody::normalize_with_callable_kind(
+            &[("cb".into(), BodyType::Callable { mutable: true, input: Box::new(BodyType::Scalar(ScalarType::I64)), result: Box::new(BodyType::boolean()) }),
+              ("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::boolean(),
+            &[AuthoredStatement::Discard(AuthoredExpression::Closure {
+                captures: vec![AuthoredCapture { name: "cb".into(), mode: CaptureMode::Shared }],
+                parameters: vec![AuthoredClosureParameter {
+                    name: "seed".into(), ty: BodyType::Scalar(ScalarType::I64),
+                }],
+                result: BodyType::boolean(),
+                statements: vec![AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                    parameter: "cb".into(),
+                    arguments: vec![AuthoredExpression::Name("seed".into())],
+                })],
+            }), AuthoredStatement::Return(AuthoredExpression::CallbackCall {
+                parameter: "cb".into(),
+                arguments: vec![AuthoredExpression::Await {
+                    operand: Box::new(direct(AuthoredExpression::Name("x".into()))),
+                }],
+            })],
+            ScalarCallableKind::Async,
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: AST_ENCODING_VERSION, body: body.clone() }).unwrap();
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        // Mutations fail closed on the wire: a callback call outside the
+        // signature parameters, a mistyped callback argument, an await of a
+        // non-call operand and a closure outside a discard position.
+        for (index, mutation) in [
+            json!({"kind": "callback_call", "parameter": 9, "arguments": [{"kind": "i64", "value": 1}]}),
+            json!({"kind": "callback_call", "parameter": 1, "arguments": [{"kind": "i64", "value": 1}]}),
+            json!({"kind": "callback_call", "parameter": 0, "arguments": [
+                {"kind": "i64", "value": 1}, {"kind": "i64", "value": 2}]}),
+            json!({"kind": "await", "operand": {"kind": "i64", "value": 1}}),
+        ].into_iter().enumerate() {
+            let mut bad = ast.clone();
+            bad["body"]["statements"][1]["value"] = mutation.clone();
+            assert!(AstEnvelope::decode(&serde_json::to_vec(&bad).unwrap()).is_err(), "{mutation}");
+            let _ = index;
+        }
+        let mut closure_field = ast.clone();
+        closure_field["body"]["statements"][0]["value"]["extra"] = json!(true);
+        assert!(serde_json::from_value::<ScalarBody>(closure_field).is_err());
+        let mut capture_extra = ast.clone();
+        capture_extra["body"]["statements"][0]["value"]["captures"] =
+            json!([{"id": 0, "mode": "owned", "role": "shared"}]);
+        assert!(serde_json::from_value::<ScalarBody>(capture_extra).is_err());
+        // A closure bound to a typed local conflates the closure with its
+        // result type and fails closed.
+        let bound = ScalarBody::normalize_with_callable_kind(
+            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+            BodyType::Scalar(ScalarType::I64),
+            &[AuthoredStatement::Let {
+                name: "f".into(),
+                ty: BodyType::Scalar(ScalarType::I64),
+                initializer: AuthoredExpression::Closure {
+                    captures: vec![],
+                    parameters: vec![],
+                    result: BodyType::Scalar(ScalarType::I64),
+                    statements: vec![AuthoredStatement::Return(direct(
+                        AuthoredExpression::Name("x".into()),
+                    ))],
+                },
+            }, AuthoredStatement::Return(AuthoredExpression::Name("x".into()))],
+            ScalarCallableKind::Async,
+        ).unwrap_err();
+        assert_eq!(
+            bound.to_string(),
+            "closures are admitted only as discarded statements in this increment",
+        );
+        // The wire spelling of the callback marker is the exact signature
+        // spelling, and generic payloads fail closed on decode.
+        assert_eq!(ast["body"]["parameters"][0], json!("CallableMut<I64, Bool>"));
+        let mut generic = ast.clone();
+        generic["body"]["parameters"][0] = json!("CallableMut<Shared<T>, Bool>");
+        assert!(serde_json::from_value::<ScalarBody>(generic).is_err());
+        let mut nested = ast.clone();
+        nested["body"]["parameters"][0] = json!("Callable<Callable<I64, Bool>, Bool>");
+        assert!(serde_json::from_value::<ScalarBody>(nested).is_err());
+    }
+
+    #[test]
+    fn await_and_capture_hash_vectors_match_independent_sha256() {
+        // Vector A: an async body awaiting one direct call. Vector B: a
+        // synchronous body whose closure captures one binding with the
+        // shared role and calls the direct call with it. Both byte-exact
+        // vectors were cross-checked with an independent Python
+        // canonical-JSON SHA-256 script.
+        let vector_a = await_body("x");
+        assert_eq!(vector_a.body_hash().unwrap(),
+            "2b55e50c99c7c4861c1a9c9b63e3fd793debd8237bde9efa8f004e5c83d95a80");
+        let vector_b = capture_body("x", CaptureMode::Shared);
+        assert_eq!(vector_b.body_hash().unwrap(),
+            "34894a972ec21c91aeebd7a243afab2db6b33ded87c6d443b7cd66fd5aabd19a");
+        // Renaming the captured binding leaves the vector's identity.
+        assert_eq!(capture_body("y", CaptureMode::Shared).body_hash().unwrap(),
+            "34894a972ec21c91aeebd7a243afab2db6b33ded87c6d443b7cd66fd5aabd19a");
     }
 }

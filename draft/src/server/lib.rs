@@ -13,6 +13,7 @@ mod c_string_proof;
 mod contract_frontend;
 mod bitcast;
 mod builtin;
+mod callable_source;
 mod changes;
 mod concurrency_checks;
 mod concurrency_execution;
