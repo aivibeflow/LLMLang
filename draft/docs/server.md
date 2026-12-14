@@ -445,8 +445,8 @@ Top-level members (alphabetical, as written):
 {"algorithm":"llmlang-unified-migration/v1","evidence_digest":"<Hash>","kind":"llmlang-unified-migration-mapping/v1","packages":[]}
 ```
 
-`packages` holds one record per converted historical snapshot, sorted by
-package name and then old Snapshot ID. Field reference:
+`packages` holds one record per converted historical snapshot in the
+conversion order (providers before importers, OR-2). Field reference:
 
 | Field | Content |
 | --- | --- |
