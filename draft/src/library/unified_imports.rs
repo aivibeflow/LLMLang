@@ -287,24 +287,30 @@ pub fn migrate_foreign_body(
 /// build re-derives the Function ABI Contract of the emitted call from
 /// exactly the surface this proof classifies: the target profile of the
 /// historical provider ABI, the C convention, the typed signature kinds, no
-/// selected layouts and the default foreign ABI attributes. The historical
-/// foreign_effect and foreign_abi contract rules have no unified envelope
-/// projection and refuse before the proof (the caller checks them). The
-/// proof holds when the classification succeeds and its target equals the
-/// declaration's exact target binding: the historical lowering and the
-/// unified lowering then classify the same signature under the same model on
-/// the same ABI, so `callingConvention: C` is lossless. Every ambiguous or
-/// potentially incompatible surface fails closed (RF-30): an ABI outside the
-/// registered platform system, a signature the model cannot classify — an
-/// aggregate without its selected layout, a type with no C ABI
-/// representation, a raw result outside its registered target — and a
-/// classified target that does not match the binding.
+/// selected layouts, and the foreign ABI attributes — the recorded
+/// `foreign_abi` contract rule when the provided contract carries one, the
+/// default attributes otherwise. The recorded foreign_effect and foreign_abi
+/// rules stay in the unchanged CONTRACT_RULES table: the unified admission
+/// validates them and the unified build consumes them from the provided
+/// contract exactly like the historical path (owner decision of
+/// 2026-12-15), so nothing is dropped here. The proof holds when the
+/// classification succeeds and its target equals the declaration's exact
+/// target binding: the historical lowering and the unified lowering then
+/// classify the same signature under the same model on the same ABI with
+/// the same attributes, so `callingConvention: C` is lossless. Every
+/// ambiguous or potentially incompatible surface fails closed (RF-30): an
+/// ABI outside the registered platform system, a signature the model cannot
+/// classify — an aggregate without its selected layout, a type with no C
+/// ABI representation, a raw result outside its registered target —
+/// attributes outside their registered target, and a classified target that
+/// does not match the binding.
 pub fn prove_foreign_abi_compatibility(
     historical_abi: &str,
     target: (&str, &str),
     language_version: &str,
     parameters: &[serde_json::Value],
     result: &serde_json::Value,
+    call_abi: Option<&crate::CImportCallAbi>,
 ) -> Result<crate::abi_contract::FunctionAbiContract> {
     let contract = crate::abi_contract::function_abi_contract(
         historical_abi,
@@ -313,7 +319,7 @@ pub fn prove_foreign_abi_compatibility(
         parameters,
         result,
         &BTreeMap::new(),
-        &crate::CImportCallAbi::default(),
+        call_abi.unwrap_or(&crate::CImportCallAbi::default()),
     )?;
     if (contract.arch, contract.os) != target {
         return Err(invalid(format!(
@@ -568,7 +574,9 @@ mod tests {
     /// surface refuses: an ABI outside the registered platform system, a
     /// signature the model cannot classify (the raw AbiResult outside its
     /// registered target, an aggregate without its selected layout), and a
-    /// classified target that does not match the binding.
+    /// classified target that does not match the binding. The recorded
+    /// `foreign_abi` contract rule classifies with its explicit attributes;
+    /// attributes outside their registered target refuse.
     #[test]
     fn foreign_abi_proof_gates_the_convention() {
         let version = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
@@ -578,6 +586,7 @@ mod tests {
             version,
             &[serde_json::json!("I32")],
             &serde_json::json!("I32"),
+            None,
         )
         .unwrap();
         assert_eq!((contract.arch, contract.os), ("x86_64", "linux"));
@@ -591,20 +600,42 @@ mod tests {
             version,
             &[serde_json::json!("&[U8]"), serde_json::json!("I32")],
             &serde_json::json!("I64"),
+            None,
         )
         .unwrap();
         assert_eq!((contract.arch, contract.os), ("aarch64", "macos"));
         assert_eq!(contract.parameters.len(), 2);
 
+        // The recorded foreign ABI attributes classify with the proof: the
+        // `open` surface of the shipped darwin_io rules passes one
+        // pointer-only slice argument and a variadic promoted tail.
+        let attributes = crate::CImportCallAbi {
+            variadic_after: Some(2),
+            pointer_only: vec![0],
+        };
+        let contract = prove_foreign_abi_compatibility(
+            crate::MACOS_AARCH64_C_ABI,
+            ("aarch64", "macos"),
+            version,
+            &[serde_json::json!("ByteSlice"), serde_json::json!("I32"), serde_json::json!("I32")],
+            &serde_json::json!("I32"),
+            Some(&attributes),
+        )
+        .unwrap();
+        assert_eq!(contract.attributes, attributes);
+        assert_eq!(contract.parameters.len(), 3);
+
         // The platform system does not cover the target: an ABI outside the
         // registered profiles refuses, as does a raw AbiResult outside its
-        // registered macOS aarch64 result.
+        // registered macOS aarch64 result, and recorded attributes outside
+        // their registered macOS aarch64 target.
         assert!(prove_foreign_abi_compatibility(
             "unknown-abi",
             ("x86_64", "linux"),
             version,
             &[serde_json::json!("I32")],
             &serde_json::json!("I32"),
+            None,
         )
         .is_err());
         assert!(prove_foreign_abi_compatibility(
@@ -613,6 +644,16 @@ mod tests {
             version,
             &[],
             &serde_json::json!("AbiResult"),
+            None,
+        )
+        .is_err());
+        assert!(prove_foreign_abi_compatibility(
+            crate::LINUX_X86_64_C_ABI,
+            ("x86_64", "linux"),
+            version,
+            &[serde_json::json!("ByteSlice")],
+            &serde_json::json!("I32"),
+            Some(&attributes),
         )
         .is_err());
         // An aggregate without its selected layout fails closed instead of
@@ -623,6 +664,7 @@ mod tests {
             version,
             &[serde_json::json!({"struct_impl_hash": "cd".repeat(32)})],
             &serde_json::json!("I32"),
+            None,
         )
         .is_err());
         // A classified target that does not match the exact binding refuses.
@@ -632,6 +674,18 @@ mod tests {
             version,
             &[serde_json::json!("I32")],
             &serde_json::json!("I32"),
+            None,
+        )
+        .is_err());
+        // A pointer-only slot that addresses no borrowed scalar slice
+        // parameter refuses with the recorded attributes.
+        assert!(prove_foreign_abi_compatibility(
+            crate::MACOS_AARCH64_C_ABI,
+            ("aarch64", "macos"),
+            version,
+            &[serde_json::json!("I32"), serde_json::json!("I32")],
+            &serde_json::json!("I32"),
+            Some(&attributes),
         )
         .is_err());
     }

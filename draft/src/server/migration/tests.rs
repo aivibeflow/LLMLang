@@ -1773,7 +1773,7 @@ fn an_inline_c_import_materializes_into_a_unified_foreign_declaration() {
 }
 
 #[test]
-fn v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal() {
+fn v15_inline_c_import_maps_the_witness_policy_and_converts_its_recorded_abi() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let package = author_fixture(&mut server, "fixture_c_sys", &[], &[
@@ -1813,7 +1813,6 @@ fn v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal() {
     let identity = c_import_identity(&program, &import).unwrap();
     publish_fixture(&mut server, program);
     seal_fixture(&server);
-    let state = file_digest(&server.root.join("state.json"));
     drop(server);
 
     let witness = json!({
@@ -1830,14 +1829,27 @@ fn v15_inline_c_import_maps_the_witness_policy_before_the_body_refusal() {
     // The evidence is consumed through the materialized identity: the run
     // passes the RF-07 scope match and the RF-20 linkage gate, materializes
     // the inline import (IM-6) and maps its policy (IM-5) — the S5 IMPORTS
-    // conversion completes before the S7 refusal, whose FG-4 gate rejects
-    // the explicit foreign ABI options the unified envelope cannot project.
-    let error = Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap_err();
-    assert!(
-        error.message.contains(&old_impl) && error.message.contains("carries explicit foreign ABI options"),
-        "{error}"
-    );
-    assert_nothing_written(directory.path(), &state);
+    // conversion completes before S7, whose FG-4 gate classifies the
+    // recorded signature with the explicit foreign ABI attributes (owner
+    // decision of 2026-12-15), so the declaration converts with its
+    // recorded rules carried in the immutable CONTRACT_RULES table.
+    let report = Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &reopened.state.snapshots[&new_id];
+    let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], true).unwrap();
+    assert_eq!(imports.len(), 1);
+    assert_eq!(imports[0].kind, llmlang_spg::unified_imports::ImportType::SharedLibraryOnly);
+    let row = program.tables["functions"].values().next().unwrap();
+    assert_eq!(row["canonical_body"], json!({
+        "encoding_version": 1,
+        "foreign": {"library": "System", "type": "shared_library_only",
+                    "symbol": "open", "callingConvention": "C"},
+    }));
+    let provided = row["provided_contract_hash"].as_str().unwrap();
+    let (_, call_abi) =
+        foreign_contract_rules(&program.tables["contract_rules"], provided).unwrap();
+    assert_eq!(call_abi.map(|abi| abi.variadic_after), Some(Some(2)));
 }
 
 #[test]
@@ -1931,7 +1943,7 @@ fn a_system_foreign_declaration_migrates_through_its_witness_policy() {
 }
 
 #[test]
-fn a_foreign_ownership_effect_refuses_the_conversion() {
+fn a_foreign_ownership_effect_migrates_with_its_recorded_rules() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let package = author_fixture(&mut server, "fixture_effect", &[], &[
@@ -1945,15 +1957,16 @@ fn a_foreign_ownership_effect_refuses_the_conversion() {
                "canonical_body": {"foreign": {"import": {"local": "imp"}, "symbol": "close"}},
                "provided_contract": {"local": "ownership"}}),
     ]);
-    let old_impl = package.tables["functions"].keys().next().unwrap().clone();
     publish_fixture(&mut server, package);
     seal_fixture(&server);
-    let state = file_digest(&server.root.join("state.json"));
     drop(server);
-    // The ownership effect is recorded semantics of the historical lowering
-    // that the unified foreign envelope does not project (the unified build
-    // emits no effect), so the conversion refuses instead of dropping it.
-    let error = Server::migrate_unified_copy(
+    // The ownership effect is recorded semantics of the historical lowering:
+    // the unified admission validates it and the unified build consumes it
+    // from the provided contract exactly like the historical path (owner
+    // decision of 2026-12-15), so the declaration converts with the rules
+    // carried in the immutable CONTRACT_RULES table (ID-6) and the mapping
+    // record marks the transferred surface.
+    let report = Server::migrate_unified_copy(
         directory.path(),
         Some(&json!({
             "kind": EVIDENCE_KIND,
@@ -1967,13 +1980,36 @@ fn a_foreign_ownership_effect_refuses_the_conversion() {
         })),
         None,
     )
-    .unwrap_err();
-    assert!(
-        error.message.contains(&old_impl) && error.message.contains("carries a foreign ownership effect"),
-        "{error}"
-    );
-    assert_nothing_written(directory.path(), &state);
+    .unwrap();
+    let new_id = report["converted"].as_array().unwrap()[0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let program = &reopened.state.snapshots[&new_id];
+    let row = program.tables["functions"].values().next().unwrap();
+    assert_eq!(row["canonical_body"], json!({
+        "encoding_version": 1,
+        "foreign": {"library": "System", "type": "shared_library_only",
+                    "symbol": "close", "callingConvention": "C"},
+    }));
+    let provided = row["provided_contract_hash"].as_str().unwrap();
+    let (effect, call_abi) =
+        foreign_contract_rules(&program.tables["contract_rules"], provided).unwrap();
+    assert_eq!(effect, Some(llmlang_spg::CImportEffect::CloseDescriptor));
+    assert_eq!(call_abi, None);
+    let mapping: Value = read_json(&reopened.root.join(MAPPING_FILE)).unwrap();
+    let record = &mapping["packages"][0]["functions"][0];
+    assert_eq!(record["foreign_effect"], json!("close_descriptor"), "{record}");
+    assert!(record["foreign_abi"].is_null(), "{record}");
 }
+
+/// An incorrect recorded rule never reaches the migration through the
+/// production paths: the historical authoring admission refuses an effect
+/// that does not match its symbol, and the unified admission refuses the
+/// same surface at authoring and publication
+/// (`unified_foreign_declaration_admits_its_recorded_contract_rules`,
+/// draft/src/server/lib.rs), while the build refuses the recorded surface
+/// off its registered target
+/// (`unified_foreign_declaration_consumes_its_recorded_rules`,
+/// draft/src/server/unified_native.rs).
 
 /// The provider import hash of one authored fixture package, read from the
 /// sealed catalog.
@@ -2748,33 +2784,30 @@ fn the_shipped_builtin_refuses_at_its_primitive_surface() {
 /// is a shared library, so the `system_linkages` witness maps the slot policy
 /// (IM-5) with the owner decision as its provenance; the witness cites the
 /// migration inventory that records the import row, and its digest is the
-/// recorded provenance source (EV-4). The conversion then refuses fail-closed
-/// at the historical foreign contract rules: seven of the ten foreign
-/// declarations carry recorded `foreign_effect` or `foreign_abi` surfaces the
-/// unified foreign envelope cannot project (U-FN-10) — `open` and the
-/// three-argument `fcntl` carry the `acquire_descriptor` ownership effect,
-/// `read` carries `read_prefix`, `close` carries `close_descriptor` (four
-/// `foreign_effect`), and the two-argument `fcntl`, `stat` and `fstat` carry
-/// explicit `pointerOnly`/`variadicAfter` call ABI options (three
-/// `foreign_abi`) — while the three declarations whose provided contracts
-/// record no foreign surface (`lseek`, `write`, `__error`) prove their C
-/// convention through the 051-052 model on `macos-aarch64-c`
+/// recorded provenance source (EV-4). By the second owner decision of
+/// 2026-12-15 the recorded foreign contract rules are consumed from the
+/// provided contract by the unified admission and build exactly like the
+/// historical path, so all ten foreign declarations convert: the seven
+/// declarations whose provided contracts record a foreign surface prove
+/// through the FG-4 gate over their recorded ABI attributes — `open` and the
+/// three-argument `fcntl` carry the `acquire_descriptor` ownership effect
+/// beside explicit `pointerOnly`/`variadicAfter` call ABI options, `read`
+/// carries `read_prefix`, `close` carries `close_descriptor` (four
+/// `foreign_effect` rules), and the two-argument `fcntl`, `stat` and `fstat`
+/// carry explicit call ABI options (three further `foreign_abi` rules) —
+/// while the three declarations whose provided contracts record no foreign
+/// surface (`lseek`, `write`, `__error`) prove on the default attributes
+/// through the 051-052 model on `macos-aarch64-c`
 /// (`prove_foreign_abi_compatibility`: the scalar and borrowed-slice
 /// parameters of `lseek` and `write` classify, and the `CMutPtr<I32>` result
-/// of `__error` classifies as one integer word) and would convert into the
-/// `shared_library_only` envelope beside the witness-mapped slot. The
-/// conversion is all-or-nothing (BD-5, INV-3): the run aborts with nothing
-/// written (INV-1) and the historical snapshot stays beside the empty
-/// mapping. No unified darwin_io snapshot publishes, so the item's build
-/// legs have no darwin_io artifact on this base; the resolver-level macOS
-/// legs are the two-target vertical
-/// (`unified_two_target_vertical_resolves_only_its_own_target_dependencies`,
-/// draft/src/server/lib.rs): the macOS build of a `System:shared_library_only`
-/// slot fails closed on this Linux host with the resolver's missing-candidate
-/// diagnostic, and an artifact installed for one target never satisfies the
-/// other target's slot.
+/// of `__error` classifies as one integer word). The rules stay in the
+/// immutable CONTRACT_RULES table (ID-6) of the converted package, the
+/// signature hashes and provided contracts are kept, and the converted
+/// package publishes: the S11 to S13 admission — the publication stamp, the
+/// publication closure and the unified validation — validates every
+/// converted declaration together with its recorded rules.
 #[test]
-fn the_shipped_darwin_io_refuses_at_its_foreign_contract_rules() {
+fn the_shipped_darwin_io_converts_with_its_foreign_contract_rules() {
     let directory = private_state_directory();
     let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -2797,7 +2830,6 @@ fn the_shipped_darwin_io_refuses_at_its_foreign_contract_rules() {
     fs::create_dir_all(destination.parent().unwrap()).unwrap();
     upgrade::copy_package_entry(&draft.join("packages/darwin_io"), &destination).unwrap();
     seal_fixture(&server);
-    let state = file_digest(&server.root.join("state.json"));
     drop(server);
 
     // The owner decision (2026-12-15): the historical System import of
@@ -2818,13 +2850,14 @@ fn the_shipped_darwin_io_refuses_at_its_foreign_contract_rules() {
         "abi_proofs": [],
     });
 
-    // The per-declaration convertibility account over the recorded rows: the
-    // declarations whose provided contracts record no foreign surface prove
-    // on macos-aarch64-c; every recorded foreign_effect or foreign_abi
-    // surface refuses before the proof (U-FN-10).
+    // The per-declaration FG-4 account over the recorded rows: every
+    // declaration proves — the seven ruled ones with their recorded ABI
+    // attributes, the three unruled ones with the defaults. The recorded
+    // surfaces stay readable from the immutable CONTRACT_RULES table.
     let mut proved = Vec::new();
-    let mut refusals: Vec<(String, &'static str)> = Vec::new();
-    for (old_impl, row) in &old_program.tables["functions"] {
+    let mut effects: Vec<String> = Vec::new();
+    let mut attributes: Vec<String> = Vec::new();
+    for (_, row) in &old_program.tables["functions"] {
         let symbol = row["canonical_body"]["foreign"]["symbol"]
             .as_str()
             .unwrap()
@@ -2832,14 +2865,6 @@ fn the_shipped_darwin_io_refuses_at_its_foreign_contract_rules() {
         let provided = row["provided_contract_hash"].as_str().unwrap();
         let (effect, call_abi) =
             foreign_contract_rules(&old_program.tables["contract_rules"], provided).unwrap();
-        if effect.is_some() {
-            refusals.push((old_impl.clone(), "carries a foreign ownership effect"));
-            continue;
-        }
-        if call_abi.is_some() {
-            refusals.push((old_impl.clone(), "carries explicit foreign ABI options"));
-            continue;
-        }
         let signature_hash = row["function_signature_hash"].as_str().unwrap();
         let text = old_program.tables["function_signatures"][signature_hash]
             ["function_signature_content"]
@@ -2864,30 +2889,90 @@ fn the_shipped_darwin_io_refuses_at_its_foreign_contract_rules() {
             &old_program.manifest.language_version,
             &parameters,
             &signature.typed["result"],
+            call_abi.as_ref(),
         )
         .unwrap();
-        proved.push(symbol);
+        proved.push(symbol.clone());
+        if effect.is_some() {
+            effects.push(symbol.clone());
+        }
+        if call_abi.is_some() {
+            attributes.push(symbol);
+        }
     }
-    proved.sort();
-    assert_eq!(proved, ["__error", "lseek", "write"], "the proved declarations");
-    assert_eq!(refusals.len(), 7, "the recorded foreign surfaces refuse");
-    // The OR-7 order is the ascending historical key, so the e2e run converts
-    // the proved declarations until the first refusing row and aborts there.
-    refusals.sort();
-    let (first_refused, phrase) = refusals.first().unwrap().clone();
-
-    // The S5 linkage gate passes with the owner-decision witness — the RF-20
-    // refusal of the unproven run is covered by
-    // `system_library_without_evidence_refuses_the_package` — and the run
-    // aborts at the first recorded foreign surface fail-closed.
-    let error =
-        Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap_err();
-    assert!(
-        error.message.contains(&first_refused) && error.message.contains(phrase),
-        "{error}"
+    assert_eq!(proved.len(), 10, "every declaration proves");
+    effects.sort();
+    attributes.sort();
+    assert_eq!(effects, ["close", "fcntl", "open", "read"], "the effect surfaces");
+    assert_eq!(
+        attributes,
+        ["fcntl", "fcntl", "fstat", "open", "stat"],
+        "the explicit call ABI surfaces"
     );
-    assert_nothing_written(directory.path(), &state);
+
+    // The S5 linkage gate passes with the owner-decision witness, all ten
+    // declarations convert, and the converted package publishes.
+    let migrated =
+        Server::migrate_unified_copy(directory.path(), Some(&evidence), None).unwrap();
+    let new_id = migrated["snapshot_ids"][&old_id].as_str().unwrap().to_owned();
+    assert_eq!(
+        migrated["converted"].as_array().unwrap(),
+        json!([new_id.clone()]).as_array().unwrap(),
+        "{migrated}"
+    );
+
     // INV-1: the historical snapshot is carried unchanged beside the state.
     let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
     assert!(reopened.state.snapshots.contains_key(&old_id));
+    let unified_program = &reopened.state.snapshots[&new_id];
+    assert!(unified_program.unified);
+    // ID-4: no old ImplHash survives; every declaration is the unified
+    // canonical foreign envelope beside its kept signature and contract.
+    let old_impls: Vec<&String> = old_program.tables["functions"].keys().collect();
+    assert_eq!(unified_program.tables["functions"].len(), 10);
+    for old in &old_impls {
+        assert!(
+            !unified_program.tables["functions"].contains_key(*old),
+            "old identity {old} is retained",
+        );
+    }
+    // ID-6: the CONTRACT_RULES table is carried unchanged, so every
+    // declaration's recorded effect and call ABI read identically from the
+    // converted package.
+    assert_eq!(
+        unified_program.tables["contract_rules"],
+        old_program.tables["contract_rules"],
+    );
+    for (_, row) in &old_program.tables["functions"] {
+        let symbol = row["canonical_body"]["foreign"]["symbol"].as_str().unwrap();
+        let signature_hash = row["function_signature_hash"].as_str().unwrap();
+        let provided = row["provided_contract_hash"].as_str().unwrap();
+        let (old_effect, old_call_abi) =
+            foreign_contract_rules(&old_program.tables["contract_rules"], provided).unwrap();
+        let new_row = unified_program.tables["functions"]
+            .values()
+            .find(|row| row["function_signature_hash"].as_str() == Some(signature_hash))
+            .unwrap_or_else(|| panic!("no converted row for {symbol}"));
+        assert_eq!(new_row["provided_contract_hash"].as_str().unwrap(), provided);
+        let body = &new_row["canonical_body"];
+        assert_eq!(body["encoding_version"], 1, "{body}");
+        assert_eq!(body["foreign"]["symbol"].as_str().unwrap(), symbol);
+        assert_eq!(body["foreign"]["library"].as_str().unwrap(), "System");
+        assert_eq!(body["foreign"]["type"].as_str().unwrap(), "shared_library_only");
+        assert_eq!(body["foreign"]["callingConvention"].as_str().unwrap(), "C");
+        assert!(body["foreign"].get("import_hash").is_none(), "{body}");
+        let (new_effect, new_call_abi) =
+            foreign_contract_rules(&unified_program.tables["contract_rules"], provided).unwrap();
+        assert_eq!((new_effect, new_call_abi), (old_effect, old_call_abi), "{symbol}");
+    }
+    // The mapping record marks every transferred surface.
+    let mapping: Value = read_json(&reopened.root.join(MAPPING_FILE)).unwrap();
+    let records = mapping["packages"][0]["functions"].as_array().unwrap();
+    assert_eq!(records.len(), 10, "{mapping}");
+    let transferred: Vec<&str> = records
+        .iter()
+        .filter(|record| record["foreign_effect"].is_null() && record["foreign_abi"].is_null())
+        .map(|record| record["symbol"].as_str().unwrap())
+        .collect();
+    assert_eq!(transferred.len(), 3, "the unruled declarations record no surface");
 }

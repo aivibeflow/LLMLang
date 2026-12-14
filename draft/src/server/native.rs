@@ -4229,9 +4229,17 @@ pub(super) fn lower(
             )?;
             let typed = package.function_signature(row).map_err(validation)?.typed;
             records.add_signature(&typed);
+            // The same import prototype the historical C-import branch
+            // records: the fixed prefix ends at the recorded variadic tail
+            // and the explicit call ABI options ride into the conflict key,
+            // so the emitted call of a ruled declaration conflicts exactly
+            // like the historical one.
+            let abi = import.call_abi.as_ref();
             let fixed = typed["parameters"].as_array().expect("parsed signature")
-                .iter().map(|parameter| &parameter["type"]).collect::<Vec<_>>();
-            let prototype = json!([fixed, typed["result"], Option::<&llmlang_spg::CImportCallAbi>::None]);
+                .iter()
+                .take(abi.and_then(|abi| abi.variadic_after).unwrap_or(usize::MAX))
+                .map(|parameter| &parameter["type"]).collect::<Vec<_>>();
+            let prototype = json!([fixed, typed["result"], abi]);
             let scope = (target != MACOS_AARCH64).then(|| import.library.clone());
             let declaration = ((import.linkage, import.library.clone()), prototype);
             if import_signatures.insert((scope, import.symbol.clone()), declaration.clone())

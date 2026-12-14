@@ -919,8 +919,96 @@ impl Graph {
                         None
                     }
                 }
-                _ => None,
-            };
+            Row::UnifiedFunction(function) => {
+                // The unified foreign envelope consumes the recorded foreign
+                // contract rules of its provided contract with the historical
+                // admission semantics (U-FN-10, owner decision of 2026-12-15):
+                // the ownership effect and the explicit call ABI are macOS
+                // aarch64 surfaces keyed on the exact binding; the recorded
+                // call ABI attributes classify with the 051-052 model over
+                // the exact signature; and the slot policy that determines
+                // the linkage of every buildable resolution admits the rules
+                // through the historical `CImport::resolve` validation — a
+                // static-only slot always stages its archive and a
+                // shared-only slot resolves its macOS linkage as the system
+                // SDK whose effect must match the registry. The
+                // availability-dependent first-policies validate at the
+                // build resolution. A non-foreign unified row refuses
+                // recorded foreign rules like the historical profile.
+                let effect = foreign_effects.get(function.provided_contract_hash.as_str()).copied().flatten();
+                let call_abi = foreign_abis.get(function.provided_contract_hash.as_str()).cloned().flatten();
+                if effect.is_some() || call_abi.is_some() {
+                    let declaration =
+                        super::unified_imports::ForeignDeclaration::from_body(&function.canonical_body)
+                            .map_err(|_| invalid("foreign rules require an imported implementation"))?;
+                    let scope = (&*function.arch, &*function.os);
+                    let macos = scope == ("aarch64", "macos");
+                    if !macos {
+                        if effect.is_some() {
+                            return Err(invalid(
+                                "C import effects require a macOS aarch64 C provider",
+                            ));
+                        }
+                        return Err(invalid(
+                            "explicit C call ABI is available on macOS aarch64",
+                        ));
+                    }
+                    let slot = declaration.resolve(&self.unified_imports)?;
+                    let linkage = match slot.kind {
+                        super::unified_imports::ImportType::StaticLibraryOnly => {
+                            Some(super::CImportLinkage::StaticArchive)
+                        }
+                        super::unified_imports::ImportType::SharedLibraryOnly => {
+                            Some(super::CImportLinkage::SystemLibrary)
+                        }
+                        _ => None,
+                    };
+                    if let Some(linkage) = linkage {
+                        let provider = super::c_abi::CImportProvider {
+                            abi: super::MACOS_AARCH64_C_ABI.to_owned(),
+                            linkage,
+                            library: declaration.library.clone(),
+                        };
+                        super::CImport::resolve(
+                            &self.manifest,
+                            provider,
+                            declaration.symbol.clone(),
+                            effect,
+                            call_abi.clone(),
+                            scope,
+                        )?;
+                    }
+                    let signature = self
+                        .get("function_signatures", &[&function.function_signature_hash])
+                        .and_then(|node| match &node.object().row {
+                            Row::SignatureRow(row) => Some(super::resolve_function_signature(
+                                &self.manifest,
+                                &row.function_signature_hash,
+                                &row.function_signature_content,
+                            )),
+                            _ => None,
+                        })
+                        .transpose()?
+                        .ok_or_else(|| invalid("missing foreign signature"))?;
+                    let parameters: Vec<Value> = signature.typed["parameters"]
+                        .as_array()
+                        .ok_or_else(|| invalid("missing foreign signature parameters"))?
+                        .iter()
+                        .map(|parameter| parameter["type"].clone())
+                        .collect();
+                    super::unified_imports::prove_foreign_abi_compatibility(
+                        super::MACOS_AARCH64_C_ABI,
+                        scope,
+                        &self.manifest.language_version,
+                        &parameters,
+                        &signature.typed["result"],
+                        call_abi.as_ref(),
+                    )?;
+                }
+                None
+            }
+            _ => None,
+        };
             let mut outgoing = Vec::new();
             let body_records;
             let region_pins;

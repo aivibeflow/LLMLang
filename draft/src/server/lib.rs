@@ -5925,6 +5925,132 @@ mod tests {
         );
     }
 
+    /// The unified foreign envelope consumes the recorded foreign contract
+    /// rules of its provided contract at admission (U-FN-10, owner decision
+    /// of 2026-12-15): the ownership effect and the explicit call ABI are
+    /// macOS aarch64 surfaces keyed on the exact binding, the shared-only
+    /// slot resolves its macOS linkage as the system SDK whose effect must
+    /// match the registry, and the recorded attributes classify with the
+    /// 051-052 model over the exact signature. The recorded `open` surface —
+    /// the `acquire_descriptor` effect with the `pointerOnly`/`variadicAfter`
+    /// call ABI of the shipped darwin_io rules — authors, verifies and
+    /// commits; every recorded-surface negative refuses fail-closed like the
+    /// historical admission.
+    #[test]
+    fn unified_foreign_declaration_admits_its_recorded_contract_rules() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_rules",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let rules = json!([
+            {"kind": "foreign_effect", "predicate": "acquire_descriptor"},
+            {"kind": "foreign_abi", "predicate": {"pointer_only": [0], "variadic_after": 2}},
+        ]);
+        let declaration = |library: &str, kind: &str, symbol: &str| json!({
+            "library": library, "type": kind, "symbol": symbol,
+            "callingConvention": "C",
+        });
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-rules-declaration",
+            "operations": [
+                {"op": "put_import", "library": "System", "type": "shared_library_only"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "open_surface", "rules": rules},
+                {"op": "put_function", "id": "open",
+                 "signature": "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+                 "arch": "aarch64", "os": "macos",
+                 "canonical_body": {"foreign": declaration("System", "shared_library_only", "open")},
+                 "provided_contract": {"local": "open_surface"}},
+                {"op": "put_interface", "id": "api", "name": "unified_rules.open",
+                 "public_contract": {"local": "open_surface"}},
+                {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "open"},
+                 "expected_implementation": null, "arch": "aarch64", "os": "macos"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        assert!(committed["snapshot_id"].is_string(), "{committed}");
+
+        // The negative surfaces, each through the production change-set
+        // admission over one ruled declaration.
+        let refused = |server: &mut Server, key: &str, name: &str,
+                       rules: Value, canonical_body: Value, signature: &str,
+                       arch: &str, os: &str, phrase: &str| {
+            let workspace = server.call("create_package", json!({
+                "name": name,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+            let error = server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0,
+                "idempotency_key": key,
+                "operations": [
+                    {"op": "put_import", "library": "System", "type": "shared_library_only"},
+                    {"op": "put_contract", "id": "surface", "rules": rules},
+                    {"op": "put_function", "id": "foreign", "signature": signature,
+                     "arch": arch, "os": os,
+                     "canonical_body": canonical_body,
+                     "provided_contract": {"local": "surface"}},
+                ],
+            })).unwrap_err();
+            assert!(error.message.contains(phrase), "{error}");
+        };
+        let envelope = |declaration: Value| json!({"foreign": declaration});
+        // An ownership effect off the macOS aarch64 binding refuses.
+        refused(&mut server, "unified-rules-effect-linux", "unified_rules_effect_linux",
+            json!([{"kind": "foreign_effect", "predicate": "acquire_descriptor"}]),
+            envelope(declaration("System", "shared_library_only", "open")),
+            "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+            "x86_64", "linux",
+            "C import effects require a macOS aarch64 C provider");
+        // An explicit call ABI off the macOS aarch64 binding refuses.
+        refused(&mut server, "unified-rules-abi-linux", "unified_rules_abi_linux",
+            json!([{"kind": "foreign_abi", "predicate": {"pointer_only": [0], "variadic_after": 2}}]),
+            envelope(declaration("System", "shared_library_only", "open")),
+            "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+            "x86_64", "linux",
+            "explicit C call ABI is available on macOS aarch64");
+        // A shared-only slot resolves its macOS linkage as the system SDK, so
+        // an effect that does not match the registry of its symbol refuses.
+        refused(&mut server, "unified-rules-registry", "unified_rules_registry",
+            json!([{"kind": "foreign_effect", "predicate": "close_descriptor"}]),
+            envelope(declaration("System", "shared_library_only", "open")),
+            "unsafe (path: ByteSlice, flags: I32, mode: I32) -> I32",
+            "aarch64", "macos",
+            "system C import effect does not match its symbol");
+        // An unrecognized system effect surface refuses.
+        refused(&mut server, "unified-rules-unknown-symbol", "unified_rules_unknown",
+            json!([{"kind": "foreign_effect", "predicate": "read_prefix"}]),
+            envelope(declaration("System", "shared_library_only", "write")),
+            "unsafe (fd: I32, src: \"&[U8]\") -> I64",
+            "aarch64", "macos",
+            "unrecognized system C import effect");
+        // A pointer-only slot that addresses no borrowed scalar slice
+        // parameter refuses through the 051-052 attribute validation.
+        refused(&mut server, "unified-rules-non-slice", "unified_rules_non_slice",
+            json!([{"kind": "foreign_abi", "predicate": {"pointer_only": [0]}}]),
+            envelope(declaration("System", "shared_library_only", "stat")),
+            "unsafe (fd: I32, command: I32) -> I32",
+            "aarch64", "macos",
+            "pointer_only requires borrowed scalar slice parameters");
+        // A foreign rule on the contract of a non-foreign unified row
+        // refuses like the historical profile.
+        refused(&mut server, "unified-rules-non-foreign", "unified_rules_non_foreign",
+            json!([{"kind": "foreign_effect", "predicate": "acquire_descriptor"}]),
+            json!("{ return 1i64; }"),
+            "() -> I64",
+            "aarch64", "macos",
+            "foreign rules require an imported implementation");
+    }
+
     /// Compile one C static-archive fixture with the host toolchain. The
     /// archive defines `symbol` as `int symbol(int value)` computing the
     /// authored body.

@@ -868,6 +868,16 @@ fn convert_package(
     } else {
         (BTreeMap::new(), Vec::new())
     };
+    // S11 (VF-1): historical obligations and runs certify historical
+    // identities — their caller and callee pins name the old ImplHash values
+    // the conversion replaced — so they are dropped from the converted
+    // package before anything reads it: the publication stamp (S9) is the
+    // first reader, and the retained reference check (ID-4) must not see
+    // them. The obligations are derived anew over the converted bodies at
+    // S12 (VF-2), and a derived obligation refuses fail-closed there.
+    for table in ["verification_obligations", "verification_runs"] {
+        converted.tables.get_mut(table).expect("unified table set").clear();
+    }
     // The unified publication view is the package's own rows (MS-2): the
     // stamp, the closure validation and the import projection are computed
     // over it, so a converted body whose direct-call pin resolves to a
@@ -969,13 +979,8 @@ fn convert_package(
         unified: true,
     };
 
-    // S11 (VF-1): historical obligations and runs certify historical
-    // identities and are dropped before anything else reads the candidate —
-    // their caller and callee pins name the old ImplHash values the
-    // conversion replaced, so they must not reach the closure validation.
-    for table in ["verification_obligations", "verification_runs"] {
-        candidate.tables.get_mut(table).expect("unified table set").clear();
-    }
+    // S11 (VF-1) already dropped the historical obligations and runs from
+    // the converted tables above.
 
     // ID-4 (RF-42): after the mapping no unified table carries an old
     // ImplHash of the same package — no retained row, no retained
@@ -1625,18 +1630,22 @@ fn finish_local_conversion(
 /// FG-1 to FG-6 for one historical foreign declaration (plan item 111). The
 /// baseline FG-2/FG-3 checks run through `migrate_foreign_body`; the FG-4
 /// gate (D-4) proves the ABI compatibility from recorded data before the
-/// convention is converted: the historical foreign_effect and foreign_abi
-/// contract rules have no unified envelope projection (U-FN-10) and refuse,
-/// and `prove_foreign_abi_compatibility` classifies the recorded signature
-/// under the 051-052 model on the historical provider ABI with the exact
-/// inputs the unified build re-derives — an ambiguous or potentially
-/// incompatible surface refuses with the RF-30 diagnostic. The proven
-/// declaration converts into the unified canonical foreign envelope under
-/// the ADR-074 identity (FG-5, FG-6, BD-6 to BD-8): the signature hash, the
-/// provided contract and the exact target scope are kept, the BodyHash and
-/// ImplHash re-derive under the unified formulas, and the old row is
-/// replaced so no old ImplHash remains (ID-4). Returns the new ImplHash and
-/// the MP-1 mapping record of the conversion.
+/// convention is converted: the recorded signature classifies under the
+/// 051-052 model on the historical provider ABI with the exact inputs the
+/// unified build re-derives — the recorded foreign ABI attributes when the
+/// provided contract carries a `foreign_abi` rule, the default attributes
+/// otherwise — and an ambiguous or potentially incompatible surface refuses
+/// with the RF-30 diagnostic. The recorded foreign_effect and foreign_abi
+/// rules stay in the immutable CONTRACT_RULES table (ID-6) of the converted
+/// package: the unified admission validates them and the unified build
+/// consumes them from the provided contract exactly like the historical
+/// path (owner decision of 2026-12-15), so the conversion loses no recorded
+/// semantics. The proven declaration converts into the unified canonical
+/// foreign envelope under the ADR-074 identity (FG-5, FG-6, BD-6 to BD-8):
+/// the signature hash, the provided contract and the exact target scope are
+/// kept, the BodyHash and ImplHash re-derive under the unified formulas,
+/// and the old row is replaced so no old ImplHash remains (ID-4). Returns
+/// the new ImplHash and the MP-1 mapping record of the conversion.
 fn convert_foreign_declaration(
     manifest: &Manifest,
     legacy_rows: &Rows,
@@ -1662,26 +1671,17 @@ fn convert_foreign_declaration(
         manifest, legacy_rows, migrated, row,
     )
     .map_err(validation)?;
-    // The historical foreign contract rules. Neither predicate has a
-    // unified foreign envelope projection: the envelope carries exactly the
-    // library, type, symbol and calling convention, and the unified build
-    // emits the declaration without an ownership effect or explicit call
-    // ABI, so carrying either would silently drop recorded semantics.
+    // The historical foreign contract rules. The rules stay in the immutable
+    // CONTRACT_RULES table (ID-6) of the converted package — the migration
+    // carries the table unchanged — and the unified admission validates them
+    // while the unified build consumes them from the provided contract
+    // exactly like the historical path, so carrying them loses no recorded
+    // semantics.
     let (effect, call_abi) = foreign_contract_rules(&tables["contract_rules"], &provided)?;
-    if effect.is_some() {
-        return Err(validation(format!(
-            "historical foreign declaration {old_impl} carries a foreign ownership effect, which has no unified foreign envelope projection"
-        )));
-    }
-    if call_abi.is_some() {
-        return Err(validation(format!(
-            "historical foreign declaration {old_impl} carries explicit foreign ABI options, which have no unified foreign envelope projection"
-        )));
-    }
     // FG-4 (D-4): the ABI-compatibility proof over the recorded signature.
     // The unified build classifies the emitted call from exactly these
-    // inputs, so a classification failure is the RF-30 refusal of the
-    // conversion.
+    // inputs — the recorded ABI attributes included — so a classification
+    // failure is the RF-30 refusal of the conversion.
     let signature_hash = row["function_signature_hash"]
         .as_str()
         .ok_or_else(|| validation("missing function signature hash"))?
@@ -1708,6 +1708,7 @@ fn convert_foreign_declaration(
         &manifest.language_version,
         &parameters,
         &signature.typed["result"],
+        call_abi.as_ref(),
     )
     .map_err(|error| {
         validation(format!(
@@ -1735,6 +1736,8 @@ fn convert_foreign_declaration(
         "symbol": declaration.symbol,
         "library": declaration.library,
         "type": declaration.kind.as_str(),
+        "foreign_effect": serde_json::to_value(&effect).map_err(validation)?,
+        "foreign_abi": serde_json::to_value(&call_abi).map_err(validation)?,
     });
     let functions = tables.get_mut("functions").expect("unified table set");
     functions.remove(old_impl);

@@ -19,7 +19,7 @@ use super::{native, validation, Package, Result, ServerError};
 use llmlang_spg::abi_contract::{function_abi_contract, FunctionAbiContract};
 use llmlang_spg::native_candidates::{ArtifactForm, ArtifactProvenance, NativeCandidate};
 use llmlang_spg::unified_imports::{self, ForeignDeclaration, ImportType};
-use llmlang_spg::{CImport, CImportLinkage, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
+use llmlang_spg::{CImport, CImportLinkage, CImportProvider, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -92,10 +92,16 @@ fn resolution_failure(
 /// eligibility exclusion and linkage selection (048–049), the deterministic
 /// artifact choice with the mandatory machine-level validation of the
 /// selected file (050), and the Function ABI Contract admission of the
-/// emitted call (051). Returns the historical C import the lowering emits —
-/// its linkage is the resolved one, so the historical staging machinery
-/// links exactly the selected artifact — together with the receipt record
-/// of the resolution.
+/// emitted call (051). The recorded foreign contract rules of the provided
+/// contract — the CONTRACT_RULES table the historical profile stores
+/// unchanged — are consumed exactly like the historical build of a ruled
+/// declaration (owner decision of 2026-12-15): the same prefix scan feeds
+/// the ownership effect and the explicit call ABI options into the
+/// classification and into the emitted import, whose full historical
+/// admission `CImport::resolve` runs over the resolved provider. Returns the
+/// historical C import the lowering emits — its linkage is the resolved
+/// one, so the historical staging machinery links exactly the selected
+/// artifact — together with the receipt record of the resolution.
 pub(super) fn resolve_foreign_declaration(
     package: &Package, row: &Value, target: native::Target<'_>, state_root: Option<&Path>,
 ) -> Result<(CImport, ResolvedNativeImport)> {
@@ -104,6 +110,42 @@ pub(super) fn resolve_foreign_declaration(
         unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
     let slot = declaration.resolve(&imports).map_err(validation)?;
     let abi = target_abi(target);
+    // The recorded foreign contract rules of the provided contract, read
+    // with the same `{contract_hash}:{rule}` prefix scan the historical
+    // C-import machinery applies (`Package::foreign_effect`,
+    // `Package::foreign_call_abi`). A rule that is not canonical refuses
+    // here like it refuses on the historical path.
+    let provided = row["provided_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing provided contract"))?;
+    let effect = package.foreign_effect(provided).map_err(validation)?;
+    let call_abi = package.foreign_call_abi(provided).map_err(validation)?;
+    // The Function ABI Contract admission of the emitted call (plan item
+    // 051): the contract is computed from the requested target profile, the
+    // declared calling convention, the exact signature and the recorded
+    // foreign ABI attributes — the default attributes when the provided
+    // contract records none; the host ABI never participates, and an
+    // unsupported combination fails closed before any artifact environment
+    // is probed. The emitted wrapper passes the same registry types the
+    // contract classified, so the historical C-import mechanism and the
+    // contract agree by construction.
+    let signature = package.function_signature(row).map_err(validation)?;
+    let parameters: Vec<serde_json::Value> = signature.typed["parameters"]
+        .as_array()
+        .ok_or_else(|| validation("missing foreign signature parameters"))?
+        .iter()
+        .map(|parameter| parameter["type"].clone())
+        .collect();
+    let contract = function_abi_contract(
+        abi,
+        &declaration.calling_convention,
+        &package.manifest.language_version,
+        &parameters,
+        &signature.typed["result"],
+        &BTreeMap::new(),
+        &call_abi.clone().unwrap_or_default(),
+    )
+    .map_err(validation)?;
     let (available, paths) = discover_artifacts(state_root, target, &slot.library);
     let candidates = llmlang_spg::native_candidates::eligible_candidates(slot, abi, &available)
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
@@ -127,39 +169,20 @@ pub(super) fn resolve_foreign_declaration(
             ));
         }
     };
-    // The Function ABI Contract admission of the emitted call (plan item
-    // 051): the contract is computed from the requested target profile, the
-    // declared calling convention and the exact signature; the host ABI
-    // never participates, and an unsupported combination fails closed. The
-    // emitted wrapper passes the same registry types the contract
-    // classified, so the historical C-import mechanism and the contract
-    // agree by construction.
-    let signature = package.function_signature(row).map_err(validation)?;
-    let parameters: Vec<serde_json::Value> = signature.typed["parameters"]
-        .as_array()
-        .ok_or_else(|| validation("missing foreign signature parameters"))?
-        .iter()
-        .map(|parameter| parameter["type"].clone())
-        .collect();
-    let contract = function_abi_contract(
-        abi,
-        &declaration.calling_convention,
-        &package.manifest.language_version,
-        &parameters,
-        &signature.typed["result"],
-        &BTreeMap::new(),
-        &llmlang_spg::CImportCallAbi::default(),
+    // The historical admission of the emitted call over the resolved
+    // provider (CImport::resolve): the exact target scope, the macOS
+    // aarch64-only ownership effect and call ABI surface, and the system
+    // SDK effect registry of the resolved shared linkage validate exactly
+    // like the historical build of a ruled declaration.
+    let import = CImport::resolve(
+        &package.manifest,
+        CImportProvider { abi: abi.to_owned(), linkage, library: slot.library.clone() },
+        declaration.symbol.clone(),
+        effect,
+        call_abi,
+        (target.0, target.1),
     )
     .map_err(validation)?;
-    let import = CImport {
-        abi: abi.to_owned(),
-        symbol: declaration.symbol.clone(),
-        linkage,
-        library: slot.library.clone(),
-        effect: None,
-        call_abi: None,
-        signature: None,
-    };
     let receipt = ResolvedNativeImport {
         symbol: declaration.symbol,
         library: slot.library.clone(),
@@ -360,10 +383,109 @@ fn validate_artifact(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tests::private_state_directory;
 
     #[test]
     fn target_abi_identifies_the_registered_targets() {
         assert_eq!(target_abi(native::LINUX_X86_64), LINUX_X86_64_C_ABI);
         assert_eq!(target_abi(native::MACOS_AARCH64), MACOS_AARCH64_C_ABI);
+    }
+
+    /// The unified build consumes the recorded foreign contract rules of the
+    /// provided contract (owner decision of 2026-12-15): the Function ABI
+    /// Contract admission runs with the explicit call ABI attributes and the
+    /// emitted import carries the recorded effect and call ABI through the
+    /// historical `CImport::resolve` admission, so the emission processes the
+    /// same call ABI the historical build of a ruled declaration processes —
+    /// the pointer-only slot passes one pointer without a length argument and
+    /// the variadic tail emits the C ellipsis. A ruled declaration off its
+    /// registered macOS aarch64 surface refuses fail-closed like the
+    /// historical admission.
+    #[test]
+    fn unified_foreign_declaration_consumes_its_recorded_rules() {
+        let state = private_state_directory();
+        let manifest = llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let contract = "ab".repeat(32);
+        let mut package = llmlang_spg::Package::with_tables(manifest, Default::default())
+            .as_unified_profile()
+            .unwrap();
+        package.tables.get_mut("imports").unwrap().insert(
+            "support:static_library_only".into(),
+            serde_json::json!({"library": "support", "type": "static_library_only"}),
+        );
+        package.tables.get_mut("contract_rules").unwrap().insert(
+            format!("{contract}:{}", "cd".repeat(32)),
+            serde_json::json!({
+                "kind": "foreign_abi",
+                "predicate": {"pointer_only": [0], "variadic_after": 2},
+            }),
+        );
+        let signature_hash = package
+            .stage_function_signature(&serde_json::json!({
+                "safety": "unsafe",
+                "parameters": [
+                    {"name": "path", "type": "ByteSlice"},
+                    {"name": "flags", "type": "I32"},
+                    {"name": "mode", "type": "I32"},
+                ],
+                "result": "I32",
+            }))
+            .unwrap();
+        let row = serde_json::json!({
+            "impl_hash": "11".repeat(32),
+            "function_signature_hash": signature_hash,
+            "canonical_body": {"encoding_version": 1, "foreign": {
+                "library": "support", "type": "static_library_only",
+                "symbol": "open", "callingConvention": "C"}},
+            "provided_contract_hash": contract,
+            "arch": "aarch64", "os": "macos",
+        });
+        // The staged static archive of the macOS target resolves through the
+        // production chain on this host — the machine-level validation reads
+        // the archive magic — so the rule consumption runs to the emitted
+        // import without a macOS SDK.
+        let directory = state.path().join("native-libraries/macos-aarch64");
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(directory.join("libsupport.a"), b"!<arch>\n0000000").unwrap();
+        let (import, receipt) = resolve_foreign_declaration(
+            &package, &row, native::MACOS_AARCH64, Some(state.path()),
+        )
+        .unwrap();
+        assert_eq!(import.effect, None);
+        let call_abi = import.call_abi.as_ref().unwrap();
+        assert_eq!(call_abi.pointer_only, [0]);
+        assert_eq!(call_abi.variadic_after, Some(2));
+        assert_eq!(import.linkage, CImportLinkage::StaticArchive);
+        // The receipt's Function ABI Contract records the explicit attributes
+        // the call was admitted against.
+        assert_eq!(receipt.contract.attributes.pointer_only, [0]);
+        assert_eq!(receipt.contract.attributes.variadic_after, Some(2));
+
+        // The emission processes the recorded call ABI exactly like the
+        // historical build of a ruled declaration.
+        let source =
+            crate::c_abi::emit_import(&package, &row, &import, false).unwrap().to_string();
+        assert!(source.contains("..."), "{source}");
+        assert!(!source.contains("len_0"), "{source}");
+        // The pointer-only slice slot passes one raw pointer.
+        assert!(source.contains("as_ptr"), "{source}");
+
+        // The recorded surface refuses off its registered macOS aarch64
+        // target through the 051-052 attribute validation.
+        let mut linux_row = row.clone();
+        linux_row["arch"] = serde_json::json!("x86_64");
+        linux_row["os"] = serde_json::json!("linux");
+        let error = resolve_foreign_declaration(
+            &package, &linux_row, native::LINUX_X86_64, Some(state.path()),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("explicit C call ABI is available on macOS aarch64"),
+            "{error}"
+        );
     }
 }

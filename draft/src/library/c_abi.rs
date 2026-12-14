@@ -275,7 +275,12 @@ impl CImport {
         }
     }
 
-    pub(crate) fn resolve(
+    /// Resolve an exact provider and symbol into the emitted import, with
+    /// the recorded foreign contract rules of the provided contract: the
+    /// ownership effect and the explicit call ABI options. This is the one
+    /// admission point of the emitted call surface, shared by the
+    /// historical build path and the unified foreign envelope consumption.
+    pub fn resolve(
         manifest: &Manifest, provider: CImportProvider, symbol: String,
         effect: Option<CImportEffect>, call_abi: Option<CImportCallAbi>, scope: (&str, &str),
     ) -> Result<Self> {
@@ -689,7 +694,10 @@ impl super::Package {
         Ok(effect)
     }
 
-    fn foreign_call_abi(&self, contract: &str) -> Result<Option<CImportCallAbi>> {
+    /// The explicit call ABI options recorded for one provided contract,
+    /// read with the same prefix scan and canonicality checks the
+    /// `foreign_effect` primitive applies.
+    pub fn foreign_call_abi(&self, contract: &str) -> Result<Option<CImportCallAbi>> {
         let prefix = format!("{contract}:");
         let mut abi = None;
         for (_, row) in self.tables["contract_rules"].range(prefix.clone()..)
