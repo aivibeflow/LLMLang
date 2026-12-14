@@ -209,3 +209,69 @@ mod tests {
         assert_ne!(make("a"), make("b"));
     }
 }
+
+
+/// Project the already-lowered scalar IR (server/scalar_source.rs) into the
+/// experimental subset. The caller supplies resolved parameter/result types.
+/// Every other IR form is rejected, including conversions and direct calls.
+pub fn project_scalar_ir(
+    parameters: &[(String, ScalarType)],
+    result: ScalarType,
+    ir: &serde_json::Value,
+) -> Result<ScalarBody> {
+    use serde_json::Value;
+    let mut types = BTreeMap::new();
+    for (name, ty) in parameters {
+        if types.insert(name.clone(), *ty).is_some() {
+            return Err(invalid("duplicate parameter"));
+        }
+    }
+    fn expr(value: &Value, types: &BTreeMap<String, ScalarType>) -> Result<(AuthoredExpression, ScalarType)> {
+        match value.as_array().map(Vec::as_slice) {
+            Some([tag, value]) if tag == "bool" => Ok((
+                AuthoredExpression::Bool(value.as_bool().ok_or_else(|| invalid("invalid boolean"))?),
+                ScalarType::Bool,
+            )),
+            Some([tag, value]) if tag == "i64" => Ok((
+                AuthoredExpression::I64(value.as_i64().ok_or_else(|| invalid("invalid i64"))?),
+                ScalarType::I64,
+            )),
+            Some([tag, value]) if tag == "var" => {
+                let name = value.as_str().ok_or_else(|| invalid("invalid local reference"))?;
+                Ok((AuthoredExpression::Name(name.into()), *types.get(name)
+                    .ok_or_else(|| invalid("unresolved local reference"))?))
+            }
+            _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
+        }
+    }
+    let mut authored = Vec::new();
+    for item in ir.as_array().ok_or_else(|| invalid("expected scalar IR statements"))? {
+        authored.push(match item.as_array().map(Vec::as_slice) {
+            Some([tag, name, value]) if tag == "let" => {
+                let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
+                let (initializer, ty) = expr(value, &types)?;
+                types.insert(name.into(), ty);
+                AuthoredStatement::Let { name: name.into(), ty, initializer }
+            }
+            Some([tag, value]) if tag == "return" => AuthoredStatement::Return(expr(value, &types)?.0),
+            _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
+        });
+    }
+    ScalarBody::normalize(parameters, result, &authored)
+}
+
+#[cfg(test)]
+mod scalar_projection_tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn scalar_ir_projection_rejects_unknown_semantics() {
+        let a = project_scalar_ir(&[("a".into(), ScalarType::I64)], ScalarType::I64,
+            &json!([["let","b",["var","a"]],["return",["var","b"]]])).unwrap();
+        let b = project_scalar_ir(&[("x".into(), ScalarType::I64)], ScalarType::I64,
+            &json!([["let","y",["var","x"]],["return",["var","y"]]])).unwrap();
+        assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
+        assert!(project_scalar_ir(&[], ScalarType::I64,
+            &json!([["return",["bin","+",["i64",1],["i64",2]]]])).is_err());
+    }
+}
