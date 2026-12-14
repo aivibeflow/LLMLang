@@ -699,7 +699,7 @@ mod canonical_projection_tests {
         // its payload from the body result and fails closed without one.
         // Non-U128 integer literals stay outside the fragment, so the Some
         // operand arrives through a word cast.
-        let option = |payload| BodyType::IntegerOption(payload);
+        let option = |payload| BodyType::Option(Box::new(BodyType::Scalar(payload)));
         let some = project(
             "{ let w: U128 = 5u128; let n: U64 = w as U64; Some(n) }",
             &[],
@@ -789,7 +789,7 @@ mod canonical_projection_tests {
         ));
         let checked = project_float_ir_with_calls(
             &f80,
-            BodyType::IntegerOption(ScalarType::U64),
+            BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64))),
             &lower("{ libm::try_to_u64_f80(libm::trunc_f80(x)) }"),
             &FloatCallCatalog::new(),
         ).unwrap();
