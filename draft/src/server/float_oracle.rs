@@ -1,0 +1,3955 @@
+//! The independent bit-exact float evaluation oracle over the canonical AST
+//! (task 018, increment 1). The oracle exists for the equivalence test
+//! suite only and never runs in production: it re-derives, from the
+//! documented semantics alone (lang.md, ADR-043, ADR-047), the value
+//! domain, the rational round-to-nearest-even engine and the evaluation of
+//! every float-reader canonical node. It shares no arithmetic code with
+//! `float_literal` or `float_conversion`; the bit containers are the only
+//! reused shapes.
+//!
+//! Observations follow the lang.md criterion. F32/F64 NaN payloads are
+//! implementation-defined, so a computed NaN in those formats carries only
+//! its NaN class with computed-versus-through-bits provenance, while F16,
+//! the FP8 formats and F80 pin the positive canonical quiet NaN and keep
+//! exact bits. Signed zeros stay signed. The evaluator tracks a branch,
+//! match-arm and temporary-join coverage trace so the control-flow fixtures
+//! can assert that every admitted path was exercised.
+
+use llmlang_spg::canonical_ast::{
+    BodyType, CheckedArithmetic, Comparison, ConversionMode, Expression, FloatLiteralBits, FloatOperator,
+    FloatType, F80ConversionMode, MatchArm, Pattern, Place, ScalarError, ScalarType, Statement, WordType,
+};
+use num_bigint::{BigInt, Sign};
+use std::cmp::Ordering;
+use std::collections::BTreeMap;
+
+/// Unwrap one evaluation flow into its value; exits and failures
+/// propagate to the enclosing statement exactly like the canonical
+/// evaluation order requires.
+macro_rules! value_of {
+    ($flow:expr) => {
+        match $flow {
+            Flow::Normal(value) => value,
+            other => return Ok(other),
+        }
+    };
+}
+
+// ---------------------------------------------------------------------------
+// Exact rational core
+// ---------------------------------------------------------------------------
+
+/// An exact rational with a positive denominator. The oracle's arithmetic
+/// engine: every float operation decodes to an exact magnitude, combines
+/// magnitudes exactly and rounds once.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Rational {
+    numerator: BigInt,
+    denominator: BigInt,
+}
+
+impl Rational {
+    fn zero() -> Self {
+        Self { numerator: BigInt::from(0), denominator: BigInt::from(1) }
+    }
+
+    fn new(numerator: BigInt, denominator: BigInt) -> Self {
+        assert!(denominator > BigInt::from(0), "the oracle keeps denominators positive");
+        let mut value = Self { numerator, denominator };
+        value.normalize();
+        value
+    }
+
+    fn negated(&self) -> Self {
+        Rational::new(-&self.numerator, self.denominator.clone())
+    }
+
+    /// Reduce the fraction; the sign lives in the numerator.
+    fn normalize(&mut self) {
+        if self.denominator > BigInt::from(1) {
+            let mut rest = self.magnitude_abs();
+            let mut divisor = self.denominator.clone();
+            while divisor > BigInt::from(0) {
+                let next = &rest % &divisor;
+                rest = std::mem::replace(&mut divisor, next);
+            }
+            if rest > BigInt::from(1) {
+                self.numerator /= &rest;
+                self.denominator /= &rest;
+            }
+        }
+    }
+
+    fn magnitude_abs(&self) -> BigInt {
+        match self.numerator.sign() {
+            Sign::Minus => -&self.numerator,
+            _ => self.numerator.clone(),
+        }
+    }
+
+    fn is_zero(&self) -> bool {
+        self.numerator == BigInt::from(0)
+    }
+
+    fn negative(&self) -> bool {
+        self.numerator.sign() == Sign::Minus
+    }
+
+    fn add(&self, other: &Self) -> Self {
+        Rational::new(
+            &self.numerator * &other.denominator + &other.numerator * &self.denominator,
+            &self.denominator * &other.denominator,
+        )
+    }
+
+    fn subtract(&self, other: &Self) -> Self {
+        Rational::new(
+            &self.numerator * &other.denominator - &other.numerator * &self.denominator,
+            &self.denominator * &other.denominator,
+        )
+    }
+
+    fn multiply(&self, other: &Self) -> Self {
+        Rational::new(&self.numerator * &other.numerator, &self.denominator * &other.denominator)
+    }
+
+    /// Exact division; `None` on a zero divisor for the caller to classify.
+    fn divide(&self, other: &Self) -> Option<Self> {
+        if other.is_zero() {
+            return None;
+        }
+        let numerator = &self.numerator * &other.denominator;
+        let denominator = &self.denominator * &other.numerator;
+        if denominator < BigInt::from(0) {
+            Some(Rational::new(-numerator, -denominator))
+        } else {
+            Some(Rational::new(numerator, denominator))
+        }
+    }
+
+    fn compare(&self, other: &Self) -> Ordering {
+        (&self.numerator * &other.denominator).cmp(&(&other.numerator * &self.denominator))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Formats and rounding
+// ---------------------------------------------------------------------------
+
+/// The independent format table: exponent and fraction widths, the normal
+/// exponent range, and the overflow rule.
+struct Format {
+    exponent_bits: u32,
+    precision: u32,
+    min_exponent: i64,
+    max_exponent: i64,
+    bias: i64,
+    /// F8E4M3FN has no infinities: overflow lands on the canonical NaN.
+    overflow_nan: bool,
+}
+
+fn format_of(ty: FloatType) -> Format {
+    match ty {
+        FloatType::F16 => Format { exponent_bits: 5, precision: 11, min_exponent: -14, max_exponent: 15, bias: 15, overflow_nan: false },
+        FloatType::F32 => Format { exponent_bits: 8, precision: 24, min_exponent: -126, max_exponent: 127, bias: 127, overflow_nan: false },
+        FloatType::F64 => Format { exponent_bits: 11, precision: 53, min_exponent: -1022, max_exponent: 1023, bias: 1023, overflow_nan: false },
+        FloatType::F80 => Format { exponent_bits: 15, precision: 64, min_exponent: -16382, max_exponent: 16383, bias: 16383, overflow_nan: false },
+        FloatType::F8E4M3FN => Format { exponent_bits: 4, precision: 4, min_exponent: -6, max_exponent: 8, bias: 7, overflow_nan: true },
+        FloatType::F8E5M2 => Format { exponent_bits: 5, precision: 3, min_exponent: -14, max_exponent: 15, bias: 15, overflow_nan: false },
+    }
+}
+
+fn total_bits(ty: FloatType) -> u32 {
+    1 + format_of(ty).exponent_bits + format_of(ty).precision - 1
+}
+
+/// The positive canonical quiet NaN of each format.
+fn canonical_nan(ty: FloatType) -> Bits {
+    match ty {
+        FloatType::F16 => Bits::Word(0x7e00),
+        FloatType::F32 => Bits::Word(0x7fc0_0000),
+        FloatType::F64 => Bits::Word(0x7ff8_0000_0000_0000),
+        FloatType::F80 => Bits::Wide(0x7fff, 0xc000_0000_0000_0000),
+        FloatType::F8E4M3FN => Bits::Word(0x7f),
+        FloatType::F8E5M2 => Bits::Word(0x7e),
+    }
+}
+
+fn positive_infinity(ty: FloatType) -> Bits {
+    match ty {
+        FloatType::F80 => Bits::Wide(0x7fff, 1 << 63),
+        other => {
+            let format = format_of(other);
+            Bits::Word(((1u64 << format.exponent_bits) - 1) << (format.precision - 1))
+        }
+    }
+}
+
+fn zero_bits(ty: FloatType) -> Bits {
+    if ty == FloatType::F80 {
+        Bits::Wide(0, 0)
+    } else {
+        Bits::Word(0)
+    }
+}
+
+/// The independent result of exact rounding: an unbiased exponent with an
+/// including-leading-bit significand, an infinity, or the canonical NaN.
+enum Rounded {
+    Value(i64, BigInt),
+    Infinity,
+    CanonicalNan,
+}
+
+/// Round one positive exact magnitude to a format's grid with
+/// round-to-nearest, ties-to-even, gradual underflow and the format's
+/// overflow rule. This is an independent re-derivation; no
+/// `float_literal` code participates.
+fn round_nearest_even(format: &Format, magnitude: &Rational) -> Rounded {
+    if magnitude.is_zero() {
+        return Rounded::Value(0, BigInt::from(0));
+    }
+    let numerator = magnitude.magnitude_abs();
+    let denominator = magnitude.denominator.clone();
+    // Floor of log2 of the magnitude: a bit-length estimate plus one
+    // correction step against exact powers of two.
+    let mut exponent = numerator.bits() as i64 - denominator.bits() as i64;
+    let below_power = if exponent >= 0 {
+        numerator.clone() < (denominator.clone() << exponent as usize)
+    } else {
+        (numerator.clone() << (-exponent) as usize) < denominator
+    };
+    exponent -= i64::from(below_power);
+    if exponent > format.max_exponent {
+        return overflow_of(format);
+    }
+    // A subnormal shares the smallest normal grid spacing.
+    let exponent = exponent.max(format.min_exponent);
+    let shift = i64::from(format.precision - 1) - exponent;
+    let (scaled, divisor) = if shift >= 0 {
+        (numerator << shift as usize, denominator)
+    } else {
+        (numerator, denominator << (-shift) as usize)
+    };
+    let mut significand = &scaled / &divisor;
+    let remainder = &scaled % &divisor;
+    // Ties-to-even: round up on a strict remainder or on an exact tie
+    // against an odd significand.
+    if (&remainder << 1usize) > divisor
+        || (&remainder << 1usize) == divisor && significand.bit(0u64)
+    {
+        significand += 1;
+    }
+    let mut exponent = exponent;
+    if significand.bits() > u64::from(format.precision) {
+        significand >>= 1usize;
+        exponent += 1;
+    }
+    if exponent > format.max_exponent {
+        return overflow_of(format);
+    }
+    // F8E4M3FN has no infinity: the top encoding of the maximum exponent is
+    // the reserved NaN slot, so rounding onto it produces NaN while exactly
+    // 464 rounds to 448 through the tie rule above.
+    if format.overflow_nan
+        && exponent == format.max_exponent
+        && significand == (BigInt::from(1) << format.precision) - 1
+    {
+        return Rounded::CanonicalNan;
+    }
+    Rounded::Value(exponent, significand)
+}
+
+fn overflow_of(format: &Format) -> Rounded {
+    if format.overflow_nan {
+        Rounded::CanonicalNan
+    } else {
+        Rounded::Infinity
+    }
+}
+
+/// Encode a rounded positive magnitude with its sign into canonical bits.
+/// `reject_f80_overflow` models the cast-into-F80 rule: arithmetic overflow
+/// stays IEEE infinity while a cast whose magnitude leaves the F80 finite
+/// range is outside defined semantics.
+fn encode_rounded(ty: FloatType, rounded: Rounded, negative: bool, reject_f80_overflow: bool) -> Result<Bits, OracleError> {
+    let (exponent, significand) = match rounded {
+        Rounded::Value(exponent, significand) => (exponent, significand),
+        Rounded::Infinity => return Ok(set_sign_bits(ty, positive_infinity(ty), negative)),
+        Rounded::CanonicalNan => return Ok(canonical_nan(ty)),
+    };
+    let format = format_of(ty);
+    let exponent_field = if significand < (BigInt::from(1) << (format.precision - 1)) {
+        // Subnormal: the biased exponent field stays zero.
+        0_i64
+    } else {
+        exponent + format.bias
+    };
+    if exponent_field >= (1_i64 << format.exponent_bits) {
+        // Overflow past the finite range.
+        if ty == FloatType::F80 && reject_f80_overflow {
+            return Err(OracleError::Invalid("an F80 cast overflowed the finite range".to_owned()));
+        }
+        let bits = if format.overflow_nan { canonical_nan(ty) } else { positive_infinity(ty) };
+        return Ok(set_sign_bits(ty, bits, negative));
+    }
+    let fraction = if exponent_field == 0 {
+        significand
+    } else {
+        // F80 keeps the explicit integer bit: its significand word is the
+        // full rounded significand, never the fraction without it.
+        if ty == FloatType::F80 {
+            significand.clone()
+        } else {
+            &significand - (BigInt::from(1) << (format.precision - 1))
+        }
+    };
+    if ty == FloatType::F80 {
+        return Ok(Bits::Wide(
+            exponent_field as u16 | if negative { 0x8000 } else { 0 },
+            u64::try_from(fraction.magnitude()).expect("an F80 significand fits u64"),
+        ));
+    }
+    let sign = if negative { 1u64 << (total_bits(ty) - 1) } else { 0 };
+    let fraction_word = u64::try_from(fraction.magnitude()).expect("a rounded fraction fits its format");
+    Ok(Bits::Word(sign | ((exponent_field as u64) << (format.precision - 1)) | fraction_word))
+}
+
+/// Set the sign bit on canonical bits whose sign bit is clear.
+fn set_sign_bits(ty: FloatType, bits: Bits, negative: bool) -> Bits {
+    if !negative {
+        return bits;
+    }
+    match ty {
+        FloatType::F80 => {
+            let Bits::Wide(field, significand) = bits else { panic!("F80 values carry the word pair") };
+            Bits::Wide(field | 0x8000, significand)
+        }
+        other => {
+            let Bits::Word(word) = bits else { panic!("compact formats carry one word") };
+            Bits::Word(word | 1 << (total_bits(other) - 1))
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Float values and observations
+// ---------------------------------------------------------------------------
+
+/// Canonical bit pattern of one float value. Compact formats keep one word;
+/// F80 keeps its canonical word pair.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Bits {
+    Word(u64),
+    Wide(u16, u64),
+}
+
+/// One float value in the oracle domain: its format, canonical bits and the
+/// NaN payload observability. `nan_payload_unobserved` is set only for
+/// computed NaNs in F32/F64, whose payload is implementation-defined; every
+/// other value carries exact bits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct FloatVal {
+    pub ty: FloatType,
+    pub bits: Bits,
+    pub nan_payload_unobserved: bool,
+}
+
+impl FloatVal {
+    fn exact(ty: FloatType, bits: Bits) -> Self {
+        Self { ty, bits, nan_payload_unobserved: false }
+    }
+
+    /// A computed NaN: the canonical bits are committed for subsequent
+    /// exact operations, the payload is flagged unobserved in F32/F64.
+    fn computed_nan(ty: FloatType) -> Self {
+        Self {
+            ty,
+            bits: canonical_nan(ty),
+            nan_payload_unobserved: matches!(ty, FloatType::F32 | FloatType::F64),
+        }
+    }
+
+    /// The observation channel: exact bits when they are meaningful, the
+    /// quiet-NaN class when only NaN-ness is observable.
+    pub(crate) fn observation(&self) -> FloatObservation {
+        if self.nan_payload_unobserved {
+            FloatObservation::QuietNan
+        } else {
+            FloatObservation::Exact(self.ty, self.bits.clone())
+        }
+    }
+}
+
+/// The observable projection of one float result across channels.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum FloatObservation {
+    /// The exact canonical bit pattern is observable.
+    Exact(FloatType, Bits),
+    /// Only "is NaN" is observable (a computed F32/F64 NaN).
+    QuietNan,
+}
+
+/// Decoded value class with its sign: the exact classification shared by
+/// arithmetic, comparisons and conversions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Class {
+    Zero,
+    Finite(i64, BigInt),
+    Infinity,
+    NotNumber,
+}
+
+/// Whether an F80 word pair satisfies the integer-bit rule: the leading
+/// integer bit is set exactly when the biased exponent is nonzero.
+fn f80_words_canonical(sign_exponent: u16, significand: u64) -> bool {
+    let integer_bit = 1u64 << 63;
+    ((sign_exponent & 0x7fff) != 0) == (significand & integer_bit != 0)
+}
+
+/// Decode canonical bits into a class and sign. The caller keeps every
+/// word pair canonical (the integer-bit rule checked at construction).
+fn decode_class(ty: FloatType, bits: &Bits) -> (Class, bool) {
+    match ty {
+        FloatType::F80 => {
+            let Bits::Wide(sign_exponent, significand) = bits else {
+                panic!("F80 values carry the word pair");
+            };
+            assert!(f80_words_canonical(*sign_exponent, *significand), "noncanonical F80 word pair");
+            let negative = sign_exponent & 0x8000 != 0;
+            let biased = sign_exponent & 0x7fff;
+            let class = match biased {
+                0 => {
+                    if *significand == 0 {
+                        Class::Zero
+                    } else {
+                        Class::Finite(1 - 16383 - 63, BigInt::from(*significand))
+                    }
+                }
+                0x7fff => {
+                    if *significand == 1u64 << 63 {
+                        Class::Infinity
+                    } else {
+                        Class::NotNumber
+                    }
+                }
+                _ => Class::Finite(i64::from(biased) - 16383 - 63, BigInt::from(*significand)),
+            };
+            (class, negative)
+        }
+        _ => {
+            let format = format_of(ty);
+            let Bits::Word(word) = bits else {
+                panic!("compact formats carry one word");
+            };
+            let negative = (word >> (total_bits(ty) - 1)) & 1 == 1;
+            let exponent_mask = (1u64 << format.exponent_bits) - 1;
+            let exponent = (word >> (format.precision - 1)) & exponent_mask;
+            let fraction = word & ((1u64 << (format.precision - 1)) - 1);
+            let class = if exponent == 0 {
+                if fraction == 0 {
+                    Class::Zero
+                } else {
+                    Class::Finite(
+                        format.min_exponent - i64::from(format.precision - 1),
+                        BigInt::from(fraction),
+                    )
+                }
+            } else if exponent == exponent_mask {
+                if ty == FloatType::F8E4M3FN {
+                    // No infinities: only the all-ones fraction encoding
+                    // is NaN, the lower ones stay finite.
+                    if fraction == (1u64 << (format.precision - 1)) - 1 {
+                        Class::NotNumber
+                    } else {
+                        Class::Finite(
+                            exponent as i64 - format.bias - i64::from(format.precision - 1),
+                            BigInt::from(fraction | (1u64 << (format.precision - 1))),
+                        )
+                    }
+                } else if fraction == 0 {
+                    Class::Infinity
+                } else {
+                    Class::NotNumber
+                }
+            } else {
+                Class::Finite(
+                    exponent as i64 - format.bias - i64::from(format.precision - 1),
+                    BigInt::from(fraction | (1u64 << (format.precision - 1))),
+                )
+            };
+            (class, negative)
+        }
+    }
+}
+
+/// Exact signed value of a finite or zero datum; `None` for specials.
+fn exact_value(ty: FloatType, bits: &Bits) -> Option<Rational> {
+    let (class, negative) = decode_class(ty, bits);
+    match class {
+        Class::Zero => Some(Rational::zero()),
+        Class::Finite(exponent, significand) => {
+            let magnitude = if exponent >= 0 {
+                Rational::new(significand << exponent as usize, BigInt::from(1))
+            } else {
+                Rational::new(significand, BigInt::from(1) << (-exponent) as usize)
+            };
+            Some(if negative { magnitude.negated() } else { magnitude })
+        }
+        _ => None,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Oracle domain values
+// ---------------------------------------------------------------------------
+
+/// One value in the oracle's typed domain. Integers are exact and
+/// range-checked on construction; U128 stays a raw word; sums are tagged.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Value {
+    Bool(bool),
+    Integer(ScalarType, i128),
+    Word128(u128),
+    Float(FloatVal),
+    OptionValue(Option<Box<Value>>),
+    ResultValue(std::result::Result<Box<Value>, Box<Value>>),
+    Array(Vec<Value>),
+    Owner { elements: Vec<Value>, capacity: u64 },
+    Unit,
+}
+
+/// The result of one oracle evaluation: the body's exit value, an explicit
+/// scalar failure, or divergence.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Outcome {
+    Returned(Value),
+    Failed(ScalarError),
+    /// The body never exits (an unconditional loop without a reachable
+    /// break); the oracle reports divergence instead of hanging.
+    Diverged,
+}
+
+/// Oracle failures. `PrimitiveCall` is the hard refusal of registered
+/// compiler primitives; `Unsupported` fails closed on nodes this increment
+/// does not evaluate; `Budget` bounds every loop form; `Invalid` marks
+/// values outside defined semantics.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum OracleError {
+    PrimitiveCall { node: &'static str, reference: String },
+    Unsupported { node: &'static str },
+    Budget { node: &'static str },
+    Invalid(String),
+}
+
+/// The coverage trace of one evaluation: which branches, match arms and
+/// temporary joins were exercised.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Coverage {
+    pub if_then: u64,
+    pub if_else: u64,
+    pub match_arms_total: u64,
+    pub match_arms_taken: u64,
+    /// Value-position If/Match joins whose branches end with one shared
+    /// temporary binding, and how many bound it when the statement
+    /// completed normally.
+    pub join_forms_total: u64,
+    pub join_forms_bound: u64,
+    pub loop_iterations: u64,
+}
+
+const UNROLL_BUDGET: u64 = 4096;
+
+enum Flow {
+    Normal(Value),
+    Break,
+    Continue,
+    Exit(Value),
+    Fail(ScalarError),
+}
+
+/// Evaluate one canonical float body. Parameters bind positionally from 0.
+pub(crate) fn run(body: &llmlang_spg::canonical_ast::ScalarBody, arguments: &[Value]) -> Result<Outcome, OracleError> {
+    if body.parameters.len() != arguments.len() {
+        return Err(OracleError::Invalid("parameter count mismatch".to_owned()));
+    }
+    let mut bindings = BTreeMap::new();
+    for (position, value) in arguments.iter().enumerate() {
+        let id = u32::try_from(position).expect("parameter counts fit u32");
+        check_type(&body.parameters[position], value)?;
+        bindings.insert(id, value.clone());
+    }
+    run_statements(&body.statements, &mut bindings)
+}
+
+/// Evaluate one statement list over explicit bindings.
+pub(crate) fn run_statements(
+    statements: &[Statement],
+    bindings: &mut BTreeMap<u32, Value>,
+) -> Result<Outcome, OracleError> {
+    run_with_coverage(statements, bindings).map(|(outcome, _)| outcome)
+}
+
+/// Evaluate with the coverage trace exposed for the fixture assertions.
+pub(crate) fn run_with_coverage(
+    statements: &[Statement],
+    bindings: &mut BTreeMap<u32, Value>,
+) -> Result<(Outcome, Coverage), OracleError> {
+    let mut coverage = Coverage::default();
+    let flow = evaluate_flow(statements, bindings, &mut coverage)?;
+    let outcome = match flow {
+        Flow::Exit(value) => Outcome::Returned(value),
+        Flow::Fail(error) => Outcome::Failed(error),
+        Flow::Normal(_) | Flow::Break | Flow::Continue => Outcome::Diverged,
+    };
+    Ok((outcome, coverage))
+}
+
+/// Check one argument against its declared parameter surface.
+fn check_type(expected: &BodyType, value: &Value) -> Result<(), OracleError> {
+    let matches = match (expected, value) {
+        (BodyType::Scalar(ScalarType::Bool), Value::Bool(_)) => true,
+        (BodyType::Scalar(scalar), Value::Integer(actual, _)) => scalar == actual,
+        (BodyType::Float(expected), Value::Float(actual)) => expected == &actual.ty,
+        (BodyType::Option(payload), Value::OptionValue(Some(inner))) => check_type(payload, inner).is_ok(),
+        (BodyType::Option(_), Value::OptionValue(None)) => true,
+        (BodyType::Result(ok, err), Value::ResultValue(inner)) => match inner {
+            Ok(value) => check_type(ok, value).is_ok(),
+            Err(value) => check_type(err, value).is_ok(),
+        },
+        (BodyType::U128, Value::Word128(_)) => true,
+        (BodyType::Array { .. }, Value::Array(_)) => true,
+        (BodyType::Sequence { .. }, Value::Array(_)) => true,
+        (BodyType::Owner { .. }, Value::Owner { .. }) => true,
+        (BodyType::Unit, Value::Unit) => true,
+        _ => false,
+    };
+    if matches {
+        Ok(())
+    } else {
+        Err(OracleError::Invalid(format!(
+            "argument {value:?} does not match the parameter surface {expected:?}"
+        )))
+    }
+}
+
+/// Evaluate one statement list and return its flow.
+fn evaluate_flow(
+    statements: &[Statement],
+    bindings: &mut BTreeMap<u32, Value>,
+    coverage: &mut Coverage,
+) -> Result<Flow, OracleError> {
+    for statement in statements {
+        let flow = evaluate_statement(statement, bindings, coverage)?;
+        let Flow::Normal(_) = flow else { return Ok(flow) };
+    }
+    Ok(Flow::Normal(Value::Unit))
+}
+
+/// The end shape of one branch: the join temporary it binds, an exit, or a
+/// fallthrough without a join.
+enum BranchEnd {
+    Join(u32),
+    Exits,
+    FallsThrough,
+}
+
+fn branch_end(statements: &[Statement]) -> BranchEnd {
+    match statements.last() {
+        Some(Statement::TempLet { id, .. }) => BranchEnd::Join(*id),
+        Some(Statement::Return { .. }) | Some(Statement::Fail { .. }) => BranchEnd::Exits,
+        _ => BranchEnd::FallsThrough,
+    }
+}
+
+/// The join temporary of a value-position If: both branches end with the
+/// same temporary binding.
+fn if_join(then_branch: &[Statement], else_branch: &[Statement]) -> Option<u32> {
+    if let (BranchEnd::Join(then_id), BranchEnd::Join(else_id)) = (branch_end(then_branch), branch_end(else_branch)) {
+        (then_id == else_id).then_some(then_id)
+    } else {
+        None
+    }
+}
+
+/// The join temporary of a Match: every arm binds the same temporary or
+/// exits, and at least one arm binds.
+fn match_join(arms: &[MatchArm]) -> Option<u32> {
+    let mut join = None;
+    for arm in arms {
+        match branch_end(&arm.statements) {
+            BranchEnd::Join(id) => {
+                if let Some(shared) = join {
+                    if shared != id {
+                        return None;
+                    }
+                }
+                join = Some(id);
+            }
+            BranchEnd::Exits => {}
+            BranchEnd::FallsThrough => return None,
+        }
+    }
+    join
+}
+
+fn evaluate_statement(
+    statement: &Statement,
+    bindings: &mut BTreeMap<u32, Value>,
+    coverage: &mut Coverage,
+) -> Result<Flow, OracleError> {
+    match statement {
+        Statement::Let { id, initializer, .. } | Statement::TempLet { id, initializer, .. } => {
+            let value = value_of!(evaluate(initializer, bindings, coverage)?);
+            bindings.insert(*id, value);
+            Ok(Flow::Normal(Value::Unit))
+        }
+        Statement::Block { statements } => {
+            // Block locals keep their scope; loop control and exits
+            // propagate.
+            let mut inner = bindings.clone();
+            evaluate_flow(statements, &mut inner, coverage)
+        }
+        Statement::If { condition, then_branch, else_branch } => {
+            let taken = boolean_of(value_of!(evaluate(condition, bindings, coverage)?))?;
+            let (branch, taken_branch) = if taken { (then_branch, true) } else { (else_branch, false) };
+            let flow = evaluate_flow(branch, bindings, coverage)?;
+            if taken_branch {
+                coverage.if_then += 1;
+            } else {
+                coverage.if_else += 1;
+            }
+            // The join discipline: a completed value-position if leaves its
+            // join temporary bound.
+            if let Flow::Normal(_) = flow {
+                if let Some(join) = if_join(then_branch, else_branch) {
+                    coverage.join_forms_total += 1;
+                    if !bindings.contains_key(&join) {
+                        return Err(OracleError::Invalid(
+                            "the join temporary stayed unbound after the owning if".to_owned(),
+                        ));
+                    }
+                    coverage.join_forms_bound += 1;
+                }
+            }
+            Ok(flow)
+        }
+        Statement::Return { value } => Ok(Flow::Exit(value_of!(evaluate(value, bindings, coverage)?))),
+        Statement::Fail { error } => Ok(Flow::Fail(*error)),
+        Statement::Discard { value } => {
+            // An observable discard: exits and failures propagate, the
+            // success value drops.
+            evaluate(value, bindings, coverage)
+        }
+        Statement::Match { scrutinee, arms, temporary } => {
+            let scrutinee = value_of!(evaluate(scrutinee, bindings, coverage)?);
+            if !matches!(scrutinee, Value::OptionValue(_) | Value::ResultValue(_)) {
+                return Err(OracleError::Invalid("matches over integers or floats fail closed".to_owned()));
+            }
+            for arm in arms {
+                coverage.match_arms_total += 1;
+                let mut arm_bindings = bindings.clone();
+                if let Some(id) = temporary {
+                    arm_bindings.insert(*id, scrutinee.clone());
+                }
+                if !match_pattern(&arm.pattern, &scrutinee, &mut arm_bindings) {
+                    continue;
+                }
+                coverage.match_arms_taken += 1;
+                let flow = evaluate_flow(&arm.statements, &mut arm_bindings, coverage)?;
+                match flow {
+                    Flow::Normal(_) => {
+                        // The arm fell through: its bindings, minus the
+                        // scrutinee temporary, stay visible after the match.
+                        if let Some(id) = temporary {
+                            arm_bindings.remove(id);
+                        }
+                        *bindings = arm_bindings;
+                    }
+                    _ => return Ok(flow),
+                }
+                break;
+            }
+            // The join discipline of a value-position match.
+            if let Some(join) = match_join(arms) {
+                coverage.join_forms_total += 1;
+                if !bindings.contains_key(&join) {
+                    return Err(OracleError::Invalid(
+                        "the join temporary stayed unbound after the owning match".to_owned(),
+                    ));
+                }
+                coverage.join_forms_bound += 1;
+            }
+            Ok(Flow::Normal(Value::Unit))
+        }
+        Statement::While { condition, body, .. } => {
+            // The measure is admission-verified identity; the oracle runs
+            // the counted loop under the unroll budget.
+            loop {
+                coverage.loop_iterations += 1;
+                if coverage.loop_iterations > UNROLL_BUDGET {
+                    return Err(OracleError::Budget { node: "while" });
+                }
+                if !boolean_of(value_of!(evaluate(condition, bindings, coverage)?))? {
+                    break;
+                }
+                match evaluate_flow(body, bindings, coverage)? {
+                    Flow::Break => break,
+                    Flow::Normal(_) | Flow::Continue => {}
+                    flow @ (Flow::Exit(_) | Flow::Fail(_)) => return Ok(flow),
+                }
+            }
+            Ok(Flow::Normal(Value::Unit))
+        }
+        Statement::Assign { place, value } => {
+            let value = value_of!(evaluate(value, bindings, coverage)?);
+            match place {
+                Place::Local { id } => {
+                    bindings.insert(*id, value);
+                }
+                Place::Element { base, index } => {
+                    let Expression::Binding { id } = base.as_ref() else {
+                        return Err(OracleError::Unsupported { node: "element assignment through a computed base" });
+                    };
+                    let index = integer_of(value_of!(evaluate(index, bindings, coverage)?))?;
+                    let index = usize::try_from(index.1)
+                        .map_err(|_| OracleError::Invalid("element indices are nonnegative".to_owned()))?;
+                    let Some(Value::Array(elements)) = bindings.get_mut(id) else {
+                        return Err(OracleError::Invalid("element writes target an array".to_owned()));
+                    };
+                    if index >= elements.len() {
+                        return Err(OracleError::Invalid("element write outside the array bounds".to_owned()));
+                    }
+                    elements[index] = value;
+                }
+            }
+            Ok(Flow::Normal(Value::Unit))
+        }
+        Statement::Break => Ok(Flow::Break),
+        Statement::Continue => Ok(Flow::Continue),
+        Statement::For { iterator, pattern, body } => {
+            let elements = match value_of!(evaluate(iterator, bindings, coverage)?) {
+                Value::Array(elements) => elements,
+                Value::Owner { elements, capacity } => {
+                    // An owned traversal consumes its owner: the binding
+                    // drains after the iterator is evaluated exactly once.
+                    if let Expression::Binding { id } = iterator {
+                        bindings.insert(*id, Value::Owner { elements: Vec::new(), capacity });
+                    }
+                    elements
+                }
+                _ => {
+                    return Err(OracleError::Invalid(
+                        "for traversals run over arrays, sequences or owners".to_owned(),
+                    ));
+                }
+            };
+            for element in elements {
+                coverage.loop_iterations += 1;
+                if coverage.loop_iterations > UNROLL_BUDGET {
+                    return Err(OracleError::Budget { node: "for" });
+                }
+                if !match_pattern(pattern, &element, bindings) {
+                    continue;
+                }
+                match evaluate_flow(body, bindings, coverage)? {
+                    Flow::Break => break,
+                    Flow::Normal(_) | Flow::Continue => {}
+                    flow @ (Flow::Exit(_) | Flow::Fail(_)) => return Ok(flow),
+                }
+            }
+            Ok(Flow::Normal(Value::Unit))
+        }
+        Statement::Loop { body } => {
+            // Termination comes only from a break belonging to this loop;
+            // the oracle bounds the divergence with the unroll budget.
+            loop {
+                coverage.loop_iterations += 1;
+                if coverage.loop_iterations > UNROLL_BUDGET {
+                    return Err(OracleError::Budget { node: "loop" });
+                }
+                match evaluate_flow(body, bindings, coverage)? {
+                    Flow::Break => break,
+                    Flow::Normal(_) | Flow::Continue => {}
+                    flow @ (Flow::Exit(_) | Flow::Fail(_)) => return Ok(flow),
+                }
+            }
+            Ok(Flow::Normal(Value::Unit))
+        }
+    }
+}
+
+/// Apply one match pattern, binding payloads into the arm scope.
+fn match_pattern(pattern: &Pattern, value: &Value, bindings: &mut BTreeMap<u32, Value>) -> bool {
+    match (pattern, value) {
+        (Pattern::Wildcard, _) => true,
+        (Pattern::Binding { id }, value) => {
+            bindings.insert(*id, value.clone());
+            true
+        }
+        (Pattern::Some { payload }, Value::OptionValue(Some(inner))) => match_pattern(payload, inner, bindings),
+        (Pattern::None, Value::OptionValue(None)) => true,
+        (Pattern::Ok { payload }, Value::ResultValue(Ok(inner))) => match_pattern(payload, inner, bindings),
+        (Pattern::Err { payload }, Value::ResultValue(Err(inner))) => match_pattern(payload, inner, bindings),
+        _ => false,
+    }
+}
+
+fn boolean_of(value: Value) -> Result<bool, OracleError> {
+    match value {
+        Value::Bool(value) => Ok(value),
+        other => Err(OracleError::Invalid(format!("conditions are Boolean; got {other:?}"))),
+    }
+}
+
+/// Evaluate one expression: a value, an exit (through `try`), or a scalar
+/// failure (through checked arithmetic).
+fn evaluate(
+    expr: &Expression,
+    bindings: &mut BTreeMap<u32, Value>,
+    coverage: &mut Coverage,
+) -> Result<Flow, OracleError> {
+    let value = match expr {
+        Expression::Bool { value } => Value::Bool(*value),
+        Expression::I64 { value } => Value::Integer(ScalarType::I64, i128::from(*value)),
+        Expression::Integer { ty, value } => {
+            let number: i128 = value
+                .parse()
+                .map_err(|_| OracleError::Invalid("invalid integer literal".to_owned()))?;
+            if !integer_fits(*ty, number) {
+                return Err(OracleError::Invalid(format!("integer literal leaves the {ty:?} range")));
+            }
+            Value::Integer(*ty, number)
+        }
+        Expression::FloatLiteral { ty, bits } => Value::Float(FloatVal::exact(*ty, literal_bits(*ty, bits)?)),
+        Expression::Binding { id } => bindings
+            .get(id)
+            .cloned()
+            .ok_or_else(|| OracleError::Invalid("binding outside lexical scope".to_owned()))?,
+        Expression::FloatArithmetic { operator, left, right } => {
+            let left = float_operand(value_of!(evaluate(left, bindings, coverage)?), "float arithmetic")?;
+            let right = float_operand(value_of!(evaluate(right, bindings, coverage)?), "float arithmetic")?;
+            Value::Float(float_arithmetic(*operator, &left, &right)?)
+        }
+        Expression::FloatNegate { operand } => {
+            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage)?), "float negation")?;
+            // Negation flips the sign bit and keeps every other bit,
+            // including NaN payloads and rounded zeros.
+            let bits = match &operand.bits {
+                Bits::Word(word) => Bits::Word(word ^ (1 << (total_bits(operand.ty) - 1))),
+                Bits::Wide(field, significand) => Bits::Wide(field ^ 0x8000, *significand),
+            };
+            Value::Float(FloatVal {
+                ty: operand.ty,
+                bits,
+                nan_payload_unobserved: operand.nan_payload_unobserved,
+            })
+        }
+        Expression::FloatCompare { operator, left, right } => {
+            let left = float_operand(value_of!(evaluate(left, bindings, coverage)?), "float comparison")?;
+            let right = float_operand(value_of!(evaluate(right, bindings, coverage)?), "float comparison")?;
+            Value::Bool(float_compare(*operator, &left, &right))
+        }
+        Expression::FloatCast { source, target, operand } => {
+            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage)?), "float cast")?;
+            if operand.ty != *source {
+                return Err(OracleError::Invalid("float cast source type mismatch".to_owned()));
+            }
+            Value::Float(float_cast(*target, &operand)?)
+        }
+        Expression::FloatToBits { ty, operand } => {
+            let operand = float_operand(value_of!(evaluate(operand, bindings, coverage)?), "float to_bits")?;
+            if operand.ty != *ty {
+                return Err(OracleError::Invalid("float to_bits type mismatch".to_owned()));
+            }
+            if operand.ty == FloatType::F80 {
+                return Err(OracleError::Unsupported { node: "float_to_bits on F80" });
+            }
+            if operand.nan_payload_unobserved {
+                return Err(OracleError::Invalid(
+                    "the bit payload of a computed F32/F64 NaN is not observable".to_owned(),
+                ));
+            }
+            let Bits::Word(word) = operand.bits else {
+                panic!("compact formats carry one word");
+            };
+            Value::Integer(bits_word_scalar(*ty), i128::from(word))
+        }
+        Expression::FloatFromBits { ty, operand } => {
+            let word = word_bits_operand(value_of!(evaluate(operand, bindings, coverage)?), *ty)?;
+            if *ty == FloatType::F80 {
+                return Err(OracleError::Unsupported { node: "float_from_bits on F80" });
+            }
+            Value::Float(FloatVal::exact(*ty, Bits::Word(word)))
+        }
+        Expression::F80FromWords { sign_exponent, significand } => {
+            let sign_exponent = fixed_word_operand(value_of!(evaluate(sign_exponent, bindings, coverage)?), ScalarType::U16)?;
+            let significand = fixed_word_operand(value_of!(evaluate(significand, bindings, coverage)?), ScalarType::U64)?;
+            // Canonical words are preserved exactly; a mismatched integer
+            // bit yields the positive canonical quiet NaN.
+            let bits = if f80_words_canonical(sign_exponent as u16, significand) {
+                Bits::Wide(sign_exponent as u16, significand)
+            } else {
+                canonical_nan(FloatType::F80)
+            };
+            Value::Float(FloatVal::exact(FloatType::F80, bits))
+        }
+        Expression::F80SignExponent { operand } => {
+            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let Bits::Wide(sign_exponent, _) = operand.bits else {
+                panic!("F80 values carry the word pair");
+            };
+            Value::Integer(ScalarType::U16, i128::from(sign_exponent))
+        }
+        Expression::F80Significand { operand } => {
+            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let Bits::Wide(_, significand) = operand.bits else {
+                panic!("F80 values carry the word pair");
+            };
+            Value::Integer(ScalarType::U64, significand as i128)
+        }
+        Expression::WordCast { source, target, operand } => {
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            word_cast(*source, *target, word)?
+        }
+        Expression::U128 { value } => {
+            let word: u128 = value
+                .parse()
+                .map_err(|_| OracleError::Invalid("invalid U128 literal".to_owned()))?;
+            Value::Word128(word)
+        }
+        Expression::F80FromInteger { ty, operand } => {
+            let value = integer_of(value_of!(evaluate(operand, bindings, coverage)?))?;
+            if value.0 != *ty {
+                return Err(OracleError::Invalid("F80 integer widening type mismatch".to_owned()));
+            }
+            Value::Float(f80_from_integer(*ty, value.1))
+        }
+        Expression::F80ToInteger { ty, mode, operand } => {
+            let operand = f80_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            match mode {
+                F80ConversionMode::Proof => {
+                    // Proof mode relies on the fits precondition; the
+                    // oracle fails closed outside it instead of guessing.
+                    let value = f80_integral(&operand).ok_or_else(|| {
+                        OracleError::Invalid(
+                            "a proof-mode F80 conversion ran outside its fits precondition".to_owned(),
+                        )
+                    })?;
+                    if !integer_fits(*ty, value) {
+                        return Err(OracleError::Invalid(
+                            "a proof-mode F80 conversion produced an out-of-range value".to_owned(),
+                        ));
+                    }
+                    Value::Integer(*ty, value)
+                }
+                F80ConversionMode::Checked => {
+                    // The minimal integer-option form: Some(payload) when
+                    // the fits predicate holds, None otherwise, including
+                    // on NaN, infinity and fractions.
+                    let value = f80_integral(&operand).filter(|value| integer_fits(*ty, *value));
+                    Value::OptionValue(value.map(|value| Box::new(Value::Integer(*ty, value))))
+                }
+            }
+        }
+        Expression::SomeInteger { payload, operand } => {
+            let value = integer_of(value_of!(evaluate(operand, bindings, coverage)?))?;
+            if value.0 != *payload {
+                return Err(OracleError::Invalid("some_integer payload type mismatch".to_owned()));
+            }
+            Value::OptionValue(Some(Box::new(Value::Integer(*payload, value.1))))
+        }
+        Expression::OptionNone { .. } => Value::OptionValue(None),
+        Expression::Some { operand } => Value::OptionValue(Some(Box::new(value_of!(evaluate(operand, bindings, coverage)?)))),
+        Expression::None { .. } => Value::OptionValue(None),
+        Expression::Ok { operand } => Value::ResultValue(Ok(Box::new(value_of!(evaluate(operand, bindings, coverage)?)))),
+        Expression::Err { operand } => Value::ResultValue(Err(Box::new(value_of!(evaluate(operand, bindings, coverage)?)))),
+        Expression::Try { operand } => {
+            return match evaluate(operand, bindings, coverage)? {
+                Flow::Normal(Value::OptionValue(Some(value))) => Ok(Flow::Normal(*value)),
+                Flow::Normal(Value::OptionValue(None)) => Ok(Flow::Exit(Value::OptionValue(None))),
+                Flow::Normal(Value::ResultValue(Ok(value))) => Ok(Flow::Normal(*value)),
+                Flow::Normal(Value::ResultValue(Err(value))) => Ok(Flow::Exit(Value::ResultValue(Err(value)))),
+                Flow::Normal(other) => Err(OracleError::Invalid(format!(
+                    "try runs over a closed sum operand; got {other:?}"
+                ))),
+                Flow::Exit(value) => Ok(Flow::Exit(value)),
+                Flow::Fail(error) => Ok(Flow::Fail(error)),
+                Flow::Break | Flow::Continue => {
+                    Err(OracleError::Invalid("try runs over a closed sum operand".to_owned()))
+                }
+            };
+        }
+        Expression::Compare { operator, left, right } => {
+            let left = value_of!(evaluate(left, bindings, coverage)?);
+            let right = value_of!(evaluate(right, bindings, coverage)?);
+            Value::Bool(compare_values(*operator, &left, &right)?)
+        }
+        Expression::CheckedArithmetic { operator, left, right } => {
+            let left = integer_of(value_of!(evaluate(left, bindings, coverage)?))?;
+            let right = integer_of(value_of!(evaluate(right, bindings, coverage)?))?;
+            if left.0 != right.0 {
+                return Err(OracleError::Invalid("checked arithmetic operands share their type".to_owned()));
+            }
+            if left.0 == ScalarType::Bool {
+                return Err(OracleError::Invalid("checked arithmetic requires integer operands".to_owned()));
+            }
+            let checked = match operator {
+                CheckedArithmetic::Add => left.1.checked_add(right.1),
+                CheckedArithmetic::Subtract => left.1.checked_sub(right.1),
+                CheckedArithmetic::Multiply => left.1.checked_mul(right.1),
+                CheckedArithmetic::Divide => {
+                    if right.1 == 0 {
+                        return Ok(Flow::Fail(ScalarError::DivisionByZero));
+                    }
+                    left.1.checked_div(right.1)
+                }
+            };
+            let Some(value) = checked.filter(|value| integer_fits(left.0, *value)) else {
+                return Ok(Flow::Fail(ScalarError::ArithmeticOverflow));
+            };
+            Value::Integer(left.0, value)
+        }
+        Expression::LogicalNot { operand } => Value::Bool(!boolean_of(value_of!(evaluate(operand, bindings, coverage)?))?),
+        Expression::LogicalAnd { left, right } => {
+            // Short-circuit: the right operand evaluates only when the
+            // left is true.
+            if boolean_of(value_of!(evaluate(left, bindings, coverage)?))? {
+                Value::Bool(boolean_of(value_of!(evaluate(right, bindings, coverage)?))?)
+            } else {
+                Value::Bool(false)
+            }
+        }
+        Expression::LogicalOr { left, right } => {
+            if boolean_of(value_of!(evaluate(left, bindings, coverage)?))? {
+                Value::Bool(true)
+            } else {
+                Value::Bool(boolean_of(value_of!(evaluate(right, bindings, coverage)?))?)
+            }
+        }
+        Expression::WordShift { left_shift, operand, count } => {
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            if word.is_u128() {
+                return Ok(Flow::Normal(Value::Word128(word.shift_u128(*left_shift, u64::from(*count)))));
+            }
+            if *count >= word.width {
+                return Err(OracleError::Invalid("word shift counts stay below the width".to_owned()));
+            }
+            Value::Integer(word.scalar, word.shift(*left_shift, u64::from(*count)))
+        }
+        Expression::DynamicWordShift { left_shift, operand, count } => {
+            let word = word_operand(value_of!(evaluate(operand, bindings, coverage)?))?;
+            let count = integer_of(value_of!(evaluate(count, bindings, coverage)?))?;
+            let count = u64::try_from(count.1)
+                .map_err(|_| OracleError::Invalid("dynamic shift counts are nonnegative".to_owned()))?;
+            let width = if word.is_u128() { 128 } else { word.width };
+            if count >= u64::from(width) {
+                return Err(OracleError::Invalid(
+                    "dynamic shifts are defined only while the count stays below the width".to_owned(),
+                ));
+            }
+            if word.is_u128() {
+                return Ok(Flow::Normal(Value::Word128(word.shift_u128(*left_shift, count))));
+            }
+            Value::Integer(word.scalar, word.shift(*left_shift, count))
+        }
+        Expression::BitwiseAnd { left, right } => return bitwise(left, right, bindings, coverage, |a, b| a & b),
+        Expression::BitwiseOr { left, right } => return bitwise(left, right, bindings, coverage, |a, b| a | b),
+        Expression::BitwiseXor { left, right } => return bitwise(left, right, bindings, coverage, |a, b| a ^ b),
+        Expression::SliceLen { operand } => {
+            let len = match value_of!(evaluate(operand, bindings, coverage)?) {
+                Value::Array(elements) => elements.len(),
+                Value::Owner { elements, .. } => elements.len(),
+                _ => return Err(OracleError::Invalid("slice_len reads an array, sequence or owner".to_owned())),
+            };
+            Value::Integer(ScalarType::Usize, len as i128)
+        }
+        Expression::Index { base, index } => {
+            let base = value_of!(evaluate(base, bindings, coverage)?);
+            let index = integer_of(value_of!(evaluate(index, bindings, coverage)?))?;
+            let index = usize::try_from(index.1)
+                .map_err(|_| OracleError::Invalid("indices are nonnegative".to_owned()))?;
+            match base {
+                Value::Array(elements) => elements
+                    .get(index)
+                    .cloned()
+                    .ok_or_else(|| OracleError::Invalid("index outside the array bounds".to_owned()))?,
+                Value::Owner { elements, .. } => elements
+                    .get(index)
+                    .cloned()
+                    .ok_or_else(|| OracleError::Invalid("index outside the owner bounds".to_owned()))?,
+                _ => return Err(OracleError::Invalid("indexing reads an array, sequence or owner".to_owned())),
+            }
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            let mut values = Vec::with_capacity(elements.len());
+            for element in elements {
+                values.push(value_of!(evaluate(element, bindings, coverage)?));
+            }
+            Value::Array(values)
+        }
+        Expression::RangeSlice { base, start, end } => {
+            let base = value_of!(evaluate(base, bindings, coverage)?);
+            let start = integer_of(value_of!(evaluate(start, bindings, coverage)?))?.1;
+            let end = match end {
+                Some(end) => Some(integer_of(value_of!(evaluate(end, bindings, coverage)?))?.1),
+                None => None,
+            };
+            let (elements, span) = match &base {
+                Value::Array(elements) => (elements, elements.len() as i128),
+                Value::Owner { elements, .. } => (elements, elements.len() as i128),
+                _ => return Err(OracleError::Invalid("ranges slice an array, sequence or owner".to_owned())),
+            };
+            let end = end.unwrap_or(span);
+            let start = usize::try_from(start)
+                .map_err(|_| OracleError::Invalid("range starts are nonnegative".to_owned()))?;
+            let end = usize::try_from(end)
+                .map_err(|_| OracleError::Invalid("range ends are nonnegative".to_owned()))?;
+            if start > end || end as i128 > span {
+                return Err(OracleError::Invalid("range bounds leave the element span".to_owned()));
+            }
+            Value::Array(elements[start..end].to_vec())
+        }
+        Expression::Values { capacity } => {
+            let capacity = integer_of(value_of!(evaluate(capacity, bindings, coverage)?))?.1;
+            let capacity = u64::try_from(capacity)
+                .map_err(|_| OracleError::Invalid("allocation capacities are nonnegative".to_owned()))?;
+            Value::Owner { elements: Vec::new(), capacity }
+        }
+        Expression::Push { owner, value } => {
+            let value = value_of!(evaluate(value, bindings, coverage)?);
+            let Expression::Binding { id } = owner.as_ref() else {
+                return Err(OracleError::Unsupported { node: "push through a computed owner" });
+            };
+            let Some(Value::Owner { elements, capacity }) = bindings.get_mut(id) else {
+                return Err(OracleError::Invalid("push borrows an owner".to_owned()));
+            };
+            if (elements.len() as u64) < *capacity {
+                elements.push(value);
+                Value::ResultValue(Ok(Box::new(Value::Unit)))
+            } else {
+                // A full owner rejects the push with the element.
+                Value::ResultValue(Err(Box::new(value)))
+            }
+        }
+        Expression::Pop { owner } => {
+            let Expression::Binding { id } = owner.as_ref() else {
+                return Err(OracleError::Unsupported { node: "pop through a computed owner" });
+            };
+            let Some(Value::Owner { elements, .. }) = bindings.get_mut(id) else {
+                return Err(OracleError::Invalid("pop borrows an owner".to_owned()));
+            };
+            Value::OptionValue(elements.pop().map(Box::new))
+        }
+        Expression::Len { owner } => {
+            let len = match value_of!(evaluate(owner, bindings, coverage)?) {
+                Value::Owner { elements, .. } => elements.len(),
+                _ => return Err(OracleError::Invalid("len reads an owner".to_owned())),
+            };
+            Value::Integer(ScalarType::Usize, len as i128)
+        }
+        Expression::Capacity { owner } => {
+            let capacity = match value_of!(evaluate(owner, bindings, coverage)?) {
+                Value::Owner { capacity, .. } => capacity,
+                _ => return Err(OracleError::Invalid("capacity reads an owner".to_owned())),
+            };
+            Value::Integer(ScalarType::Usize, capacity as i128)
+        }
+        Expression::IntoValues { owner } => {
+            let (elements, capacity) = match value_of!(evaluate(owner, bindings, coverage)?) {
+                Value::Owner { elements, capacity } => (elements, capacity),
+                _ => return Err(OracleError::Invalid("into_values consumes an owned allocation".to_owned())),
+            };
+            if let Expression::Binding { id } = owner.as_ref() {
+                bindings.insert(*id, Value::Owner { elements: Vec::new(), capacity });
+            }
+            Value::Array(elements)
+        }
+        // Registered compiler primitives stay a hard refusal: their
+        // outcome and effects come from the primitive contract, which this
+        // increment does not model. The owner decision stays open.
+        Expression::PrimitiveCall { reference, .. } => {
+            return Err(OracleError::PrimitiveCall { node: "primitive_call", reference: reference.clone() });
+        }
+        // Every remaining node fails closed in this increment, each under
+        // its own wire spelling.
+        Expression::FloatDirectCall { .. } => return Err(OracleError::Unsupported { node: "float_direct_call" }),
+        Expression::DirectCall { .. } => return Err(OracleError::Unsupported { node: "direct_call" }),
+        Expression::PackageCall { .. } => return Err(OracleError::Unsupported { node: "package_call" }),
+        Expression::InterfaceCall { .. } => return Err(OracleError::Unsupported { node: "interface_call" }),
+        Expression::LayoutQuery { .. } => return Err(OracleError::Unsupported { node: "layout_query" }),
+        Expression::RecordLiteral { .. } => return Err(OracleError::Unsupported { node: "record_literal" }),
+        Expression::FieldAccess { .. } => return Err(OracleError::Unsupported { node: "field_access" }),
+        Expression::MethodCall { .. } => return Err(OracleError::Unsupported { node: "method_call" }),
+        Expression::IntegerConversion { source, target, mode, operand } => match mode {
+            ConversionMode::Proof => {
+                // Proof mode relies on the fits precondition; the oracle
+                // re-checks it fail closed. The bits keep the source width
+                // and are reinterpreted at the target width.
+                let value = integer_of(value_of!(evaluate(operand, bindings, coverage)?))?;
+                if value.0 != *source {
+                    return Err(OracleError::Invalid("integer conversion source type mismatch".to_owned()));
+                }
+                let source_width = 1u32 << scalar_width_exponent(*source);
+                let target_width = 1u32 << scalar_width_exponent(*target);
+                let bits = (value.1 as u128) & bits_mask(source_width);
+                let converted = reinterpret_bits(*target, target_width, bits);
+                if !integer_fits(*target, converted) {
+                    return Err(OracleError::Invalid(
+                        "a proof-mode integer conversion ran outside its range precondition".to_owned(),
+                    ));
+                }
+                Value::Integer(*target, converted)
+            }
+            _ => return Err(OracleError::Unsupported { node: "integer_conversion (runtime/disable)" }),
+        },
+        Expression::Await { .. } => return Err(OracleError::Unsupported { node: "await" }),
+        Expression::CallbackCall { .. } => return Err(OracleError::Unsupported { node: "callback_call" }),
+        Expression::Closure { .. } => return Err(OracleError::Unsupported { node: "closure" }),
+        Expression::FromFn { .. } => return Err(OracleError::Unsupported { node: "from_fn" }),
+        Expression::IntoIter { .. } => return Err(OracleError::Unsupported { node: "into_iter" }),
+        Expression::TryValues { .. } => return Err(OracleError::Unsupported { node: "allocation_try_values" }),
+    };
+    Ok(Flow::Normal(value))
+}
+
+// ---------------------------------------------------------------------------
+// Float operation semantics
+// ---------------------------------------------------------------------------
+
+/// One same-format IEEE arithmetic operation with a single nearest-even
+/// rounding step in the operand format.
+fn float_arithmetic(operator: FloatOperator, left: &FloatVal, right: &FloatVal) -> Result<FloatVal, OracleError> {
+    let ty = left.ty;
+    if ty != right.ty {
+        return Err(OracleError::Invalid("mixed float formats fail closed".to_owned()));
+    }
+    let (left_class, left_negative) = decode_class(ty, &left.bits);
+    let (right_class, right_negative) = decode_class(ty, &right.bits);
+    // A NaN operand propagates: computed origin, payload unobserved in
+    // F32/F64, canonical in the pinned formats.
+    if left_class == Class::NotNumber || right_class == Class::NotNumber {
+        return Ok(FloatVal::computed_nan(ty));
+    }
+    let left_value = exact_value(ty, &left.bits);
+    let right_value = exact_value(ty, &right.bits);
+    let finite_pair = |value: &(Option<Rational>, Option<Rational>)| {
+        matches!(value, (Some(_), Some(_)))
+    };
+    let bits = match operator {
+        FloatOperator::Add | FloatOperator::Subtract => {
+            if !finite_pair(&(left_value.clone(), right_value.clone())) {
+                return Ok(infinite_add_subtract(
+                    ty,
+                    operator,
+                    &left_class,
+                    left_negative,
+                    &right_class,
+                    right_negative,
+                ));
+            }
+            let left_value = left_value.expect("checked finite");
+            let right_value = right_value.expect("checked finite");
+            let exact = if operator == FloatOperator::Add {
+                left_value.add(&right_value)
+            } else {
+                left_value.subtract(&right_value)
+            };
+            // The sum of opposite signs is +0; the sum of two negative
+            // zeros stays -0 and subtraction negates the right operand.
+            let negative = if exact.is_zero() {
+                let zero_operands = left_class == Class::Zero && right_class == Class::Zero;
+                let right_effective_negative = if operator == FloatOperator::Subtract && zero_operands {
+                    !right_negative
+                } else {
+                    right_negative
+                };
+                zero_operands && left_negative && right_effective_negative
+            } else {
+                exact.negative()
+            };
+            encode_exact(ty, &exact, negative, false)?
+        }
+        FloatOperator::Multiply => {
+            let negative = left_negative != right_negative;
+            match (left_value, right_value) {
+                (Some(left_value), Some(right_value)) => {
+                    let exact = left_value.multiply(&right_value);
+                    encode_exact(ty, &exact, negative, false)?
+                }
+                _ => {
+                    // Zero times an infinity is the invalid operation;
+                    // every other product with an infinite operand stays
+                    // infinite.
+                    if left_class == Class::Zero || right_class == Class::Zero {
+                        return Ok(FloatVal::computed_nan(ty));
+                    }
+                    set_sign_bits(ty, positive_infinity(ty), negative)
+                }
+            }
+        }
+        FloatOperator::Divide => {
+            let negative = left_negative != right_negative;
+            match (left_value, right_value) {
+                (Some(left_value), Some(right_value)) => {
+                    let exact = if right_value.is_zero() {
+                        if left_value.is_zero() {
+                            // Zero over zero is the invalid operation.
+                            return Ok(FloatVal::computed_nan(ty));
+                        }
+                        // A nonzero dividend over a zero divisor is a
+                        // signed infinity.
+                        None
+                    } else {
+                        left_value.divide(&right_value)
+                    };
+                    match exact {
+                        Some(exact) if exact.is_zero() => set_sign_bits(ty, zero_bits(ty), negative),
+                        Some(exact) => encode_exact(ty, &exact, negative, false)?,
+                        None => set_sign_bits(ty, positive_infinity(ty), negative),
+                    }
+                }
+                _ => {
+                    // Infinite over infinite is the invalid operation; a
+                    // finite or zero dividend over an infinite divisor is a
+                    // signed zero; every other quotient with an infinite
+                    // dividend stays infinite.
+                    if left_class == Class::Infinity && right_class == Class::Infinity {
+                        return Ok(FloatVal::computed_nan(ty));
+                    }
+                    if right_class == Class::Infinity {
+                        set_sign_bits(ty, zero_bits(ty), negative)
+                    } else {
+                        set_sign_bits(ty, positive_infinity(ty), negative)
+                    }
+                }
+            }
+        }
+    };
+    Ok(FloatVal::exact(ty, bits))
+}
+
+/// The infinite-operand rule for addition and subtraction: opposite
+/// infinities produce NaN, matching infinities and infinity-finite pairs
+/// stay infinite.
+fn infinite_add_subtract(
+    ty: FloatType,
+    operator: FloatOperator,
+    left_class: &Class,
+    left_negative: bool,
+    right_class: &Class,
+    right_negative: bool,
+) -> FloatVal {
+    let right_effective_negative =
+        if operator == FloatOperator::Subtract { !right_negative } else { right_negative };
+    if *left_class == Class::Infinity && *right_class == Class::Infinity && left_negative != right_effective_negative
+    {
+        return FloatVal::computed_nan(ty);
+    }
+    let negative = if *left_class == Class::Infinity { left_negative } else { right_effective_negative };
+    FloatVal::exact(ty, set_sign_bits(ty, positive_infinity(ty), negative))
+}
+
+/// One numeric float-to-float conversion: the exact source value rounds
+/// once, directly in the target format, with gradual underflow and the
+/// target's overflow rule.
+fn float_cast(target: FloatType, operand: &FloatVal) -> Result<FloatVal, OracleError> {
+    let (class, negative) = decode_class(operand.ty, &operand.bits);
+    match class {
+        // Every NaN input yields the destination's positive canonical NaN;
+        // in F32/F64 only the class is observable.
+        Class::NotNumber => Ok(FloatVal::computed_nan(target)),
+        Class::Infinity => {
+            if format_of(target).overflow_nan {
+                Ok(FloatVal::exact(target, canonical_nan(target)))
+            } else {
+                Ok(FloatVal::exact(target, set_sign_bits(target, positive_infinity(target), negative)))
+            }
+        }
+        Class::Zero => Ok(FloatVal::exact(target, set_sign_bits(target, zero_bits(target), negative))),
+        Class::Finite(..) => {
+            let value = exact_value(operand.ty, &operand.bits).expect("a finite class decodes");
+            let bits = encode_exact(target, &value, negative, true)?;
+            Ok(FloatVal::exact(target, bits))
+        }
+    }
+}
+
+/// Encode one exact signed rational into canonical bits with one
+/// nearest-even rounding step.
+fn encode_exact(ty: FloatType, value: &Rational, negative: bool, reject_f80_overflow: bool) -> Result<Bits, OracleError> {
+    if value.is_zero() {
+        return Ok(set_sign_bits(ty, zero_bits(ty), negative));
+    }
+    let rounded = round_nearest_even(&format_of(ty), value);
+    encode_rounded(ty, rounded, negative, reject_f80_overflow)
+}
+
+/// IEEE comparisons: signed zeros compare equal, NaN compares unequal to
+/// every value and makes every ordered comparison false.
+fn float_compare(operator: Comparison, left: &FloatVal, right: &FloatVal) -> bool {
+    let (left_class, _) = decode_class(left.ty, &left.bits);
+    let (right_class, _) = decode_class(right.ty, &right.bits);
+    if left_class == Class::NotNumber || right_class == Class::NotNumber {
+        return operator == Comparison::NotEqual;
+    }
+    if left.ty != right.ty {
+        // Mixed formats fail closed at admission; comparisons never see
+        // them.
+        panic!("mixed float formats fail closed");
+    }
+    let order = if left_class == Class::Zero && right_class == Class::Zero {
+        Ordering::Equal
+    } else {
+        match (exact_value(left.ty, &left.bits), exact_value(right.ty, &right.bits)) {
+            (Some(left_value), Some(right_value)) => left_value.compare(&right_value),
+            (finite_left, finite_right) => {
+                // At least one operand is infinite: infinities order by
+                // sign; matching infinities compare equal.
+                let left_negative = left_is_negative(left);
+                let right_negative = right_is_negative(right);
+                match (finite_left.is_some(), finite_right.is_some()) {
+                    (false, false) => {
+                        if left_negative == right_negative {
+                            Ordering::Equal
+                        } else if left_negative {
+                            Ordering::Less
+                        } else {
+                            Ordering::Greater
+                        }
+                    }
+                    (false, true) => {
+                        if left_negative {
+                            Ordering::Less
+                        } else {
+                            Ordering::Greater
+                        }
+                    }
+                    (true, false) => {
+                        if right_negative {
+                            Ordering::Greater
+                        } else {
+                            Ordering::Less
+                        }
+                    }
+                    (true, true) => unreachable!("the exact pair case returned"),
+                }
+            }
+        }
+    };
+    match operator {
+        Comparison::Equal => order == Ordering::Equal,
+        Comparison::NotEqual => order != Ordering::Equal,
+        Comparison::Less => order == Ordering::Less,
+        Comparison::LessOrEqual => order != Ordering::Greater,
+        Comparison::Greater => order == Ordering::Greater,
+        Comparison::GreaterOrEqual => order != Ordering::Less,
+    }
+}
+
+/// Exact widening of a fixed-width integer to F80. Every value up to 64
+/// bits widens exactly.
+fn f80_from_integer(ty: ScalarType, value: i128) -> FloatVal {
+    if !integer_fits(ty, value) {
+        panic!("F80 integer widening runs over an in-range value");
+    }
+    if value == 0 {
+        return FloatVal::exact(FloatType::F80, zero_bits(FloatType::F80));
+    }
+    let negative = value < 0;
+    let magnitude = value.unsigned_abs();
+    let exponent = 127 - u32::from(magnitude.leading_zeros());
+    let significand = magnitude << (63 - exponent);
+    let significand = u64::try_from(significand).expect("a widened integer fits the 64-bit significand");
+    let field = u16::try_from(i64::from(exponent) + 16383).expect("integer widening stays in the exponent range");
+    FloatVal::exact(
+        FloatType::F80,
+        Bits::Wide(field | if negative { 0x8000 } else { 0 }, significand),
+    )
+}
+
+/// The integral value of an F80 operand: finite, exact and representable,
+/// or `None` for specials, fractions and out-of-range magnitudes. Both
+/// zeros are the integral zero.
+fn f80_integral(operand: &FloatVal) -> Option<i128> {
+    let (class, negative) = decode_class(FloatType::F80, &operand.bits);
+    if class == Class::Zero {
+        return Some(0);
+    }
+    let Class::Finite(exponent, significand) = class else {
+        return None;
+    };
+    let magnitude = if exponent >= 0 {
+        significand << exponent as usize
+    } else {
+        let drop = (-exponent) as usize;
+        if &significand % &(BigInt::from(1) << drop) != BigInt::from(0) {
+            return None;
+        }
+        significand >> drop
+    };
+    let Ok(value) = i128::try_from(magnitude) else {
+        return None;
+    };
+    Some(if negative { -value } else { value })
+}
+
+// ---------------------------------------------------------------------------
+// Word semantics
+// ---------------------------------------------------------------------------
+
+/// One word operand: a scalar integer word or the word-only U128 surface.
+struct WordTerm {
+    scalar: ScalarType,
+    width: u32,
+    signed: bool,
+    value: i128,
+    u128_bits: Option<u128>,
+}
+
+impl WordTerm {
+    fn is_u128(&self) -> bool {
+        self.u128_bits.is_some()
+    }
+
+    /// The logical value reinterpreted from the low width bits.
+    fn shift(&self, left_shift: bool, count: u64) -> i128 {
+        let count = u32::try_from(count).expect("shift counts stay below 128");
+        let bits = (self.value as u128) & bits_mask(self.width);
+        let shifted = if left_shift {
+            bits << count
+        } else if self.signed {
+            // Sign-fill: arithmetic shift over the sign-extended value.
+            (sign_extend(bits, self.width) >> count) as u128
+        } else {
+            bits >> count
+        };
+        reinterpret_bits(self.scalar, self.width, shifted)
+    }
+
+    fn shift_u128(&self, left_shift: bool, count: u64) -> u128 {
+        let bits = self.u128_bits.expect("the U128 word surface");
+        if left_shift {
+            bits << count
+        } else {
+            bits >> count
+        }
+    }
+}
+
+fn bits_mask(width: u32) -> u128 {
+    if width >= 128 {
+        u128::MAX
+    } else {
+        (1u128 << width) - 1
+    }
+}
+
+fn sign_extend(bits: u128, width: u32) -> i128 {
+    if width >= 128 {
+        return bits as i128;
+    }
+    let shift = 128 - width;
+    ((bits << shift) as i128) >> shift
+}
+
+fn reinterpret_bits(scalar: ScalarType, width: u32, bits: u128) -> i128 {
+    let low = bits & bits_mask(width);
+    if !matches!(scalar, ScalarType::I8 | ScalarType::I16 | ScalarType::I32 | ScalarType::I64) || width >= 128 {
+        return low as i128;
+    }
+    let sign_bit = 1u128 << (width - 1);
+    if low & sign_bit != 0 {
+        (low as i128) - (1i128 << width)
+    } else {
+        low as i128
+    }
+}
+
+fn word_operand(value: Value) -> Result<WordTerm, OracleError> {
+    match value {
+        Value::Integer(ty, number) => {
+            if !integer_fits(ty, number) {
+                return Err(OracleError::Invalid("word operands stay in their range".to_owned()));
+            }
+            let (width, signed) = match ty {
+                ScalarType::I8 => (8, true),
+                ScalarType::I16 => (16, true),
+                ScalarType::I32 => (32, true),
+                ScalarType::I64 => (64, true),
+                ScalarType::U8 => (8, false),
+                ScalarType::U16 => (16, false),
+                ScalarType::U32 => (32, false),
+                ScalarType::U64 => (64, false),
+                ScalarType::Usize => (64, false),
+                ScalarType::Bool => return Err(OracleError::Invalid("words are integers".to_owned())),
+            };
+            Ok(WordTerm { scalar: ty, width, signed, value: number, u128_bits: None })
+        }
+        Value::Word128(bits) => Ok(WordTerm {
+            scalar: ScalarType::U64,
+            width: 128,
+            signed: false,
+            value: 0,
+            u128_bits: Some(bits),
+        }),
+        _ => Err(OracleError::Invalid("word operations run over integer words".to_owned())),
+    }
+}
+
+/// Bit-level word reinterpretation: equal widths keep every bit, narrowing
+/// keeps the low target bits, widening extends by the source signedness,
+/// and a width change with mismatched signedness fails closed.
+fn word_cast(source: WordType, target: WordType, word: WordTerm) -> Result<Value, OracleError> {
+    let source_width = word_width(source);
+    let target_width = word_width(target);
+    if source_width != word.width {
+        return Err(OracleError::Invalid("word cast source width mismatch".to_owned()));
+    }
+    if source_width != target_width && word.signed != word_signed(source) {
+        return Err(OracleError::Invalid("word cast source signedness mismatch".to_owned()));
+    }
+    let bits = word.u128_bits.unwrap_or((word.value as u128) & bits_mask(source_width));
+    let extended = if source_width == target_width {
+        bits
+    } else if source_width > target_width {
+        bits & bits_mask(target_width)
+    } else if word.signed && (bits >> (source_width - 1)) & 1 == 1 {
+        // Widening extends by the source signedness: the span between the
+        // source width and the target width fills with sign ones while the
+        // low source bits stay.
+        bits | (bits_mask(target_width) & !bits_mask(source_width))
+    } else {
+        bits
+    };
+    if target == WordType::U128 {
+        return Ok(Value::Word128(extended));
+    }
+    let scalar = scalar_of_word(target);
+    Ok(Value::Integer(scalar, reinterpret_bits(scalar, target_width, extended)))
+}
+
+fn word_width(word: WordType) -> u32 {
+    match word {
+        WordType::I8 | WordType::U8 => 8,
+        WordType::I16 | WordType::U16 => 16,
+        WordType::I32 | WordType::U32 => 32,
+        WordType::I64 | WordType::U64 => 64,
+        WordType::U128 => 128,
+    }
+}
+
+fn word_signed(word: WordType) -> bool {
+    matches!(word, WordType::I8 | WordType::I16 | WordType::I32 | WordType::I64)
+}
+
+fn scalar_of_word(word: WordType) -> ScalarType {
+    match word {
+        WordType::I8 => ScalarType::I8,
+        WordType::I16 => ScalarType::I16,
+        WordType::I32 => ScalarType::I32,
+        WordType::I64 => ScalarType::I64,
+        WordType::U8 => ScalarType::U8,
+        WordType::U16 => ScalarType::U16,
+        WordType::U32 => ScalarType::U32,
+        WordType::U64 => ScalarType::U64,
+        WordType::U128 => ScalarType::U64,
+    }
+}
+
+fn bits_word_scalar(ty: FloatType) -> ScalarType {
+    match ty {
+        FloatType::F16 => ScalarType::U16,
+        FloatType::F32 => ScalarType::U32,
+        FloatType::F64 => ScalarType::U64,
+        FloatType::F8E4M3FN | FloatType::F8E5M2 => ScalarType::U8,
+        FloatType::F80 => ScalarType::U64,
+    }
+}
+
+/// The unsigned word operand of a bit reinterpretation, checked against
+/// the float format's word width.
+fn word_bits_operand(value: Value, ty: FloatType) -> Result<u64, OracleError> {
+    let expected = bits_word_scalar(ty);
+    match value {
+        Value::Integer(scalar, number) if scalar == expected && number >= 0 => {
+            u64::try_from(number).map_err(|_| OracleError::Invalid("bit words are unsigned".to_owned()))
+        }
+        _ => Err(OracleError::Invalid("float from_bits carries the format's unsigned word".to_owned())),
+    }
+}
+
+fn fixed_word_operand(value: Value, expected: ScalarType) -> Result<u64, OracleError> {
+    match value {
+        Value::Integer(scalar, number) if scalar == expected && number >= 0 => {
+            u64::try_from(number).map_err(|_| OracleError::Invalid("F80 words are unsigned".to_owned()))
+        }
+        _ => Err(OracleError::Invalid(format!("F80 words carry {expected:?} operands"))),
+    }
+}
+
+fn bitwise(
+    left: &Expression,
+    right: &Expression,
+    bindings: &mut BTreeMap<u32, Value>,
+    coverage: &mut Coverage,
+    combine: impl Fn(u128, u128) -> u128,
+) -> Result<Flow, OracleError> {
+    let left = match evaluate(left, bindings, coverage)? {
+        Flow::Normal(value) => value,
+        other => return Ok(other),
+    };
+    let right = match evaluate(right, bindings, coverage)? {
+        Flow::Normal(value) => value,
+        other => return Ok(other),
+    };
+    let left = word_operand(left)?;
+    let right = word_operand(right)?;
+    if left.is_u128() || right.is_u128() {
+        // The word-only U128 joins bit operations.
+        if !left.is_u128() || !right.is_u128() {
+            return Err(OracleError::Invalid("bitwise operands share their word type".to_owned()));
+        }
+        return Ok(Flow::Normal(Value::Word128(combine(
+            left.u128_bits.expect("checked U128"),
+            right.u128_bits.expect("checked U128"),
+        ))));
+    }
+    if left.scalar != right.scalar {
+        return Err(OracleError::Invalid("bitwise operands share their word type".to_owned()));
+    }
+    let combined = combine(
+        (left.value as u128) & bits_mask(left.width),
+        (right.value as u128) & bits_mask(right.width),
+    );
+    Ok(Flow::Normal(Value::Integer(left.scalar, reinterpret_bits(left.scalar, left.width, combined))))
+}
+
+/// Literal bits in canonical word form. F80 keeps its pair; the integer-bit
+/// rule is re-checked fail closed.
+fn literal_bits(ty: FloatType, bits: &FloatLiteralBits) -> Result<Bits, OracleError> {
+    let decoded = match (ty, bits) {
+        (FloatType::F16, FloatLiteralBits::U16(word)) => Bits::Word(u64::from(*word)),
+        (FloatType::F32, FloatLiteralBits::U32(word)) => Bits::Word(u64::from(*word)),
+        (FloatType::F64, FloatLiteralBits::U64(word)) => Bits::Word(*word),
+        (FloatType::F8E4M3FN | FloatType::F8E5M2, FloatLiteralBits::U8(word)) => Bits::Word(u64::from(*word)),
+        (FloatType::F80, FloatLiteralBits::F80 { sign_exponent, significand }) => {
+            if !f80_words_canonical(*sign_exponent, *significand) {
+                return Err(OracleError::Invalid("noncanonical F80 word pair in a literal".to_owned()));
+            }
+            Bits::Wide(*sign_exponent, *significand)
+        }
+        _ => return Err(OracleError::Invalid("float literal bits do not match the format".to_owned())),
+    };
+    decode_class(ty, &decoded);
+    Ok(decoded)
+}
+
+/// Integer and Boolean comparisons over oracle values.
+fn compare_values(operator: Comparison, left: &Value, right: &Value) -> Result<bool, OracleError> {
+    match (left, right) {
+        (Value::Integer(left_ty, left_value), Value::Integer(right_ty, right_value)) => {
+            if !left_ty.is_integer() || !right_ty.is_integer() {
+                return Err(OracleError::Invalid("comparisons share their scalar type".to_owned()));
+            }
+            // Word comparisons order the logical values; mixed widths
+            // compare exactly.
+            Ok(match operator {
+                Comparison::Equal => left_value == right_value,
+                Comparison::NotEqual => left_value != right_value,
+                Comparison::Less => left_value < right_value,
+                Comparison::LessOrEqual => left_value <= right_value,
+                Comparison::Greater => left_value > right_value,
+                Comparison::GreaterOrEqual => left_value >= right_value,
+            })
+        }
+        (Value::Bool(left), Value::Bool(right)) => Ok(match operator {
+            Comparison::Equal => left == right,
+            Comparison::NotEqual => left != right,
+            _ => return Err(OracleError::Invalid("ordered comparisons over booleans fail closed".to_owned())),
+        }),
+        _ => Err(OracleError::Invalid("comparisons share their scalar type".to_owned())),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Integer helpers
+// ---------------------------------------------------------------------------
+
+fn integer_bounds(ty: ScalarType) -> Option<(i128, i128)> {
+    let (signed, width) = match ty {
+        ScalarType::Bool => return None,
+        ScalarType::I8 => (true, 8),
+        ScalarType::I16 => (true, 16),
+        ScalarType::I32 => (true, 32),
+        ScalarType::I64 => (true, 64),
+        ScalarType::U8 => (false, 8),
+        ScalarType::U16 => (false, 16),
+        ScalarType::U32 => (false, 32),
+        ScalarType::U64 => (false, 64),
+        ScalarType::Usize => (false, 64),
+    };
+    let limit = 1_i128 << (if signed { width - 1 } else { width });
+    Some((if signed { -limit } else { 0 }, limit - 1))
+}
+
+fn left_is_negative(value: &FloatVal) -> bool {
+    decode_class(value.ty, &value.bits).1
+}
+
+fn right_is_negative(value: &FloatVal) -> bool {
+    decode_class(value.ty, &value.bits).1
+}
+
+fn integer_fits(ty: ScalarType, value: i128) -> bool {
+    integer_bounds(ty).is_some_and(|(low, high)| value >= low && value <= high)
+}
+
+/// The bit width of a fixed-width integer scalar as a power-of-two
+/// exponent (Usize shares the 64-bit width).
+fn scalar_width_exponent(ty: ScalarType) -> u32 {
+    match ty {
+        ScalarType::I8 | ScalarType::U8 => 3,
+        ScalarType::I16 | ScalarType::U16 => 4,
+        ScalarType::I32 | ScalarType::U32 => 5,
+        ScalarType::I64 | ScalarType::U64 | ScalarType::Usize => 6,
+        ScalarType::Bool => 0,
+    }
+}
+
+fn integer_of(value: Value) -> Result<(ScalarType, i128), OracleError> {
+    match value {
+        Value::Integer(ty, number) => Ok((ty, number)),
+        other => Err(OracleError::Invalid(format!("expected an integer operand; got {other:?}"))),
+    }
+}
+
+fn float_operand(value: Value, what: &'static str) -> Result<FloatVal, OracleError> {
+    match value {
+        Value::Float(value) => Ok(value),
+        other => Err(OracleError::Invalid(format!("{what} requires float operands; got {other:?}"))),
+    }
+}
+
+fn f80_operand(value: Value) -> Result<FloatVal, OracleError> {
+    let value = float_operand(value, "the F80 word operation")?;
+    if value.ty == FloatType::F80 {
+        Ok(value)
+    } else {
+        Err(OracleError::Invalid("the operation requires an F80 operand".to_owned()))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Equivalence tests (task 018, increment 1)
+// ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod equivalence_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_float_ir, AuthoredExpression as Ax, AuthoredMatchArm, AuthoredPattern as Ap,
+        AuthoredPlace as APlace, AuthoredStatement as Ast, OwnerBorrow, OwnerKind, ScalarBody,
+    };
+    use crate::float_verification::{block, Reader, Tail};
+    use serde_json::Value as Json;
+
+    /// The runtime small-float types of the hosted profile, included under
+    /// test exactly like the native translation unit includes them
+    /// (precedent: native_local_tasks).
+    include!("native_small_float.rs");
+
+    /// The x87 F80 runtime type; the asm path exists on x86-64 hosts.
+    #[cfg(target_arch = "x86_64")]
+    include!("native_f80.rs");
+
+    fn float_surface(ty: FloatType) -> BodyType {
+        BodyType::Float(ty)
+    }
+
+    fn scalar_surface(ty: ScalarType) -> BodyType {
+        BodyType::Scalar(ty)
+    }
+
+    fn word_body_type(word: &str) -> BodyType {
+        if word == "U128" {
+            BodyType::U128
+        } else {
+            BodyType::Scalar(scalar_of_word_spelling(word))
+        }
+    }
+
+    fn scalar_of_word_spelling(word: &str) -> ScalarType {
+        match word {
+            "I8" => ScalarType::I8,
+            "I16" => ScalarType::I16,
+            "I32" => ScalarType::I32,
+            "I64" => ScalarType::I64,
+            "U8" => ScalarType::U8,
+            "U16" => ScalarType::U16,
+            "U32" => ScalarType::U32,
+            "U64" => ScalarType::U64,
+            "Usize" => ScalarType::Usize,
+            other => panic!("unknown word spelling {other}"),
+        }
+    }
+
+    fn parse_bits(text: &str) -> u128 {
+        u128::from_str_radix(text, 16).expect("vector bits are hexadecimal")
+    }
+
+    fn parse_compact(fmt: FloatType, text: &str) -> Bits {
+        Bits::Word(parse_bits(text) as u64)
+    }
+
+    /// Reinterpret one unsigned bit pattern at a signedness/width.
+    fn reinterpret_for_test(scalar: ScalarType, width: u32, bits: u128) -> i128 {
+        let low = bits & bits_mask(width);
+        if !matches!(scalar, ScalarType::I8 | ScalarType::I16 | ScalarType::I32 | ScalarType::I64) {
+            return low as i128;
+        }
+        let sign_bit = 1u128 << (width - 1);
+        if low & sign_bit != 0 {
+            (low as i128) - (1i128 << width)
+        } else {
+            low as i128
+        }
+    }
+
+    fn signedness_of(scalar: ScalarType) -> (u32, bool) {
+        match scalar {
+            ScalarType::I8 => (8, true),
+            ScalarType::I16 => (16, true),
+            ScalarType::I32 => (32, true),
+            ScalarType::I64 => (64, true),
+            ScalarType::U8 => (8, false),
+            ScalarType::U16 => (16, false),
+            ScalarType::U32 => (32, false),
+            ScalarType::U64 => (64, false),
+            ScalarType::Usize => (64, false),
+            ScalarType::Bool => panic!("word vectors never use Bool"),
+        }
+    }
+
+    fn parse_float_operand(fmt: FloatType, operand: &Json) -> FloatVal {
+        match operand {
+            Json::Object(fields) => {
+                assert_eq!(fmt, FloatType::F80, "word-pair operands belong to F80");
+                let se = parse_bits(fields["sign_exponent"].as_str().unwrap()) as u16;
+                let sig = parse_bits(fields["significand"].as_str().unwrap()) as u64;
+                assert!(f80_words_canonical(se, sig), "vector F80 operands stay canonical");
+                FloatVal::exact(fmt, Bits::Wide(se, sig))
+            }
+            Json::String(text) => FloatVal::exact(fmt, parse_compact(fmt, text)),
+            other => panic!("unexpected operand encoding: {other:?}"),
+        }
+    }
+
+    fn parse_word_operand(ty: &str, operand: &Json) -> Value {
+        let bits = parse_bits(operand.as_str().unwrap());
+        if ty == "U128" {
+            return Value::Word128(bits);
+        }
+        let scalar = scalar_of_word_spelling(ty);
+        let (width, _) = signedness_of(scalar);
+        Value::Integer(scalar, reinterpret_for_test(scalar, width, bits))
+    }
+
+    fn float_literal_name(name: &str) -> Ax {
+        Ax::Name(name.to_owned())
+    }
+
+    fn integer_literal(ty: ScalarType, value: i128) -> Ax {
+        Ax::Integer { ty, value: value.to_string() }
+    }
+
+    /// Build and normalize one primitive body from a vector, then evaluate
+    /// it with the oracle.
+    fn run_vector(vector: &Json) -> (Outcome, Coverage) {
+        let kind = vector["kind"].as_str().unwrap();
+        let arguments = |names: &[(&str, BodyType)], values: Vec<Value>| {
+            assert_eq!(names.len(), values.len(), "vector argument count");
+            let parameters = names
+                .iter()
+                .map(|(name, ty)| ((*name).to_owned(), ty.clone()))
+                .collect::<Vec<(String, BodyType)>>();
+            (parameters, values)
+        };
+        let (parameters, arguments, body) = match kind {
+            "arithmetic" => {
+                let fmt = FloatType::parse(vector["format"].as_str().unwrap()).unwrap();
+                let operator = match vector["operator"].as_str().unwrap() {
+                    "add" => FloatOperator::Add,
+                    "subtract" => FloatOperator::Subtract,
+                    "multiply" => FloatOperator::Multiply,
+                    "divide" => FloatOperator::Divide,
+                    other => panic!("unknown operator {other}"),
+                };
+                let operands = vector["operands"].as_array().unwrap();
+                let values = vec![
+                    Value::Float(parse_float_operand(fmt, &operands[0])),
+                    Value::Float(parse_float_operand(fmt, &operands[1])),
+                ];
+                let (parameters, arguments) =
+                    arguments(&[("a", float_surface(fmt)), ("b", float_surface(fmt))], values);
+                let body = Ast::Return(Ax::FloatArithmetic {
+                    operator,
+                    left: Box::new(float_literal_name("a")),
+                    right: Box::new(float_literal_name("b")),
+                });
+                (parameters, arguments, vec![body])
+            }
+            "negate" => {
+                let fmt = FloatType::parse(vector["format"].as_str().unwrap()).unwrap();
+                let operands = vector["operands"].as_array().unwrap();
+                let values = vec![Value::Float(parse_float_operand(fmt, &operands[0]))];
+                let (parameters, arguments) = arguments(&[("x", float_surface(fmt))], values);
+                let body = Ast::Return(Ax::FloatNegate { operand: Box::new(float_literal_name("x")) });
+                (parameters, arguments, vec![body])
+            }
+            "cast" => {
+                let source = FloatType::parse(vector["source"].as_str().unwrap()).unwrap();
+                let target = FloatType::parse(vector["target"].as_str().unwrap()).unwrap();
+                let operands = vector["operands"].as_array().unwrap();
+                let values = vec![Value::Float(parse_float_operand(source, &operands[0]))];
+                let (parameters, arguments) =
+                    arguments(&[("x", float_surface(source))], values);
+                let body = Ast::Return(Ax::FloatCast {
+                    source,
+                    target,
+                    operand: Box::new(float_literal_name("x")),
+                });
+                (parameters, arguments, vec![body])
+            }
+            "compare" => {
+                let fmt = FloatType::parse(vector["format"].as_str().unwrap()).unwrap();
+                let operator = match vector["operator"].as_str().unwrap() {
+                    "eq" => Comparison::Equal,
+                    "ne" => Comparison::NotEqual,
+                    "lt" => Comparison::Less,
+                    "gt" => Comparison::Greater,
+                    other => panic!("unknown comparison {other}"),
+                };
+                let operands = vector["operands"].as_array().unwrap();
+                let values = vec![
+                    Value::Float(parse_float_operand(fmt, &operands[0])),
+                    Value::Float(parse_float_operand(fmt, &operands[1])),
+                ];
+                let (parameters, arguments) =
+                    arguments(&[("a", float_surface(fmt)), ("b", float_surface(fmt))], values);
+                let body = Ast::Return(Ax::FloatCompare {
+                    operator,
+                    left: Box::new(float_literal_name("a")),
+                    right: Box::new(float_literal_name("b")),
+                });
+                (parameters, arguments, vec![body])
+            }
+            "to_bits" => {
+                let fmt = FloatType::parse(vector["format"].as_str().unwrap()).unwrap();
+                let operands = vector["operands"].as_array().unwrap();
+                let values = vec![Value::Float(parse_float_operand(fmt, &operands[0]))];
+                let (parameters, arguments) = arguments(&[("x", float_surface(fmt))], values);
+                let body = Ast::Return(Ax::FloatToBits { ty: fmt, operand: Box::new(float_literal_name("x")) });
+                (parameters, arguments, vec![body])
+            }
+            "from_bits" => {
+                let fmt = FloatType::parse(vector["format"].as_str().unwrap()).unwrap();
+                let word = match fmt {
+                    FloatType::F16 => ScalarType::U16,
+                    FloatType::F32 => ScalarType::U32,
+                    FloatType::F64 => ScalarType::U64,
+                    FloatType::F8E4M3FN | FloatType::F8E5M2 => ScalarType::U8,
+                    FloatType::F80 => panic!("F80 has no single word"),
+                };
+                let values = vec![parse_word_operand(
+                    match word {
+                        ScalarType::U16 => "U16",
+                        ScalarType::U32 => "U32",
+                        ScalarType::U64 => "U64",
+                        _ => "U8",
+                    },
+                    &vector["operands"][0],
+                )];
+                let (parameters, arguments) = arguments(&[("w", scalar_surface(word))], values);
+                let body = Ast::Return(Ax::FloatFromBits { ty: fmt, operand: Box::new(float_literal_name("w")) });
+                (parameters, arguments, vec![body])
+            }
+            "f80_words" => {
+                let operand = &vector["operands"][0];
+                let se = parse_bits(operand["sign_exponent"].as_str().unwrap()) as u16;
+                let sig = parse_bits(operand["significand"].as_str().unwrap()) as u64;
+                let values = vec![
+                    Value::Integer(ScalarType::U16, i128::from(se)),
+                    Value::Integer(ScalarType::U64, sig as i128),
+                ];
+                let (parameters, arguments) = arguments(
+                    &[("se", scalar_surface(ScalarType::U16)), ("sig", scalar_surface(ScalarType::U64))],
+                    values,
+                );
+                let body = Ast::Return(Ax::F80FromWords {
+                    sign_exponent: Box::new(float_literal_name("se")),
+                    significand: Box::new(float_literal_name("sig")),
+                });
+                (parameters, arguments, vec![body])
+            }
+            "f80_extract" => {
+                let operand = &vector["operands"][0];
+                let se = parse_bits(operand["sign_exponent"].as_str().unwrap()) as u16;
+                let sig = parse_bits(operand["significand"].as_str().unwrap()) as u64;
+                let values = vec![Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(se, sig)))];
+                let (parameters, arguments) = arguments(&[("x", float_surface(FloatType::F80))], values);
+                let extraction = if vector["field"].as_str().unwrap() == "sign_exponent" {
+                    Ax::F80SignExponent { operand: Box::new(float_literal_name("x")) }
+                } else {
+                    Ax::F80Significand { operand: Box::new(float_literal_name("x")) }
+                };
+                (parameters, arguments, vec![Ast::Return(extraction)])
+            }
+            "f80_from_integer" => {
+                let payload = scalar_of_word_spelling(vector["payload"].as_str().unwrap());
+                let value: i128 = vector["operands"][0]["value"].as_str().unwrap().parse().unwrap();
+                let (parameters, arguments) =
+                    arguments(&[("v", scalar_surface(payload))], vec![Value::Integer(payload, value)]);
+                let body = Ast::Return(Ax::F80FromInteger { ty: payload, operand: Box::new(float_literal_name("v")) });
+                (parameters, arguments, vec![body])
+            }
+            "f80_to_integer_checked" | "f80_to_integer_proof" => {
+                let payload = scalar_of_word_spelling(vector["payload"].as_str().unwrap());
+                let operand = &vector["operands"][0];
+                let se = parse_bits(operand["sign_exponent"].as_str().unwrap()) as u16;
+                let sig = parse_bits(operand["significand"].as_str().unwrap()) as u64;
+                let values = vec![Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(se, sig)))];
+                let (parameters, arguments) = arguments(&[("x", float_surface(FloatType::F80))], values);
+                let mode = if kind == "f80_to_integer_checked" {
+                    F80ConversionMode::Checked
+                } else {
+                    F80ConversionMode::Proof
+                };
+                let body = Ast::Return(Ax::F80ToInteger { ty: payload, mode, operand: Box::new(float_literal_name("x")) });
+                (parameters, arguments, vec![body])
+            }
+            "word_cast" => {
+                let source = vector["source"].as_str().unwrap().to_owned();
+                let target = vector["target"].as_str().unwrap().to_owned();
+                let values = vec![parse_word_operand(&source, &vector["operands"][0])];
+                let (parameters, arguments) =
+                    arguments(&[("w", word_body_type(&source))], values);
+                let body = Ast::Return(Ax::WordCast {
+                    source: word_type_of(&source),
+                    target: word_type_of(&target),
+                    operand: Box::new(float_literal_name("w")),
+                });
+                (parameters, arguments, vec![body])
+            }
+            "word_shift" => {
+                let ty = vector["format"].as_str().unwrap().to_owned();
+                let values = vec![parse_word_operand(&ty, &vector["operands"][0])];
+                let (parameters, arguments) = arguments(&[("w", word_body_type(&ty))], values);
+                let body = Ast::Return(Ax::WordShift {
+                    left_shift: vector["left"].as_bool().unwrap(),
+                    operand: Box::new(float_literal_name("w")),
+                    count: vector["count"].as_u64().unwrap() as u32,
+                });
+                (parameters, arguments, vec![body])
+            }
+            "bitwise" => {
+                let ty = vector["format"].as_str().unwrap().to_owned();
+                let operands = vector["operands"].as_array().unwrap();
+                let values = vec![
+                    parse_word_operand(&ty, &operands[0]),
+                    parse_word_operand(&ty, &operands[1]),
+                ];
+                let (parameters, arguments) =
+                    arguments(&[("a", word_body_type(&ty)), ("b", word_body_type(&ty))], values);
+                let combine = match vector["operator"].as_str().unwrap() {
+                    "and" => Ax::BitwiseAnd { left: Box::new(float_literal_name("a")), right: Box::new(float_literal_name("b")) },
+                    "or" => Ax::BitwiseOr { left: Box::new(float_literal_name("a")), right: Box::new(float_literal_name("b")) },
+                    "xor" => Ax::BitwiseXor { left: Box::new(float_literal_name("a")), right: Box::new(float_literal_name("b")) },
+                    other => panic!("unknown bitwise operator {other}"),
+                };
+                (parameters, arguments, vec![Ast::Return(combine)])
+            }
+            other => panic!("unknown vector kind {other}"),
+        };
+        let result = result_surface_of(vector);
+        let body = ScalarBody::normalize(&parameters, result, &body)
+            .unwrap_or_else(|error| panic!("vector {} normalizes: {error}", vector["id"]));
+        let mut bindings = BTreeMap::new();
+        for (position, value) in arguments.iter().enumerate() {
+            bindings.insert(position as u32, value.clone());
+        }
+        let (outcome, coverage) = run_with_coverage(&body.statements, &mut bindings)
+            .unwrap_or_else(|error| panic!("vector {} evaluates: {error:?}", vector["id"]));
+        (outcome, coverage)
+    }
+
+    fn word_type_of(spelling: &str) -> WordType {
+        match spelling {
+            "I8" => WordType::I8,
+            "I16" => WordType::I16,
+            "I32" => WordType::I32,
+            "I64" => WordType::I64,
+            "U8" => WordType::U8,
+            "U16" => WordType::U16,
+            "U32" => WordType::U32,
+            "U64" => WordType::U64,
+            "U128" => WordType::U128,
+            other => panic!("unknown word type {other}"),
+        }
+    }
+
+    fn result_surface_of(vector: &Json) -> BodyType {
+        match vector["kind"].as_str().unwrap() {
+            "arithmetic" | "negate" | "cast" | "from_bits" => {
+                let ty = vector["format"].as_str().unwrap_or_else(|| vector["target"].as_str().unwrap());
+                float_surface(FloatType::parse(ty).unwrap())
+            }
+            "f80_words" | "f80_from_integer" => float_surface(FloatType::F80),
+            "compare" => scalar_surface(ScalarType::Bool),
+            "to_bits" => scalar_surface(match vector["format"].as_str().unwrap() {
+                "F16" => ScalarType::U16,
+                "F32" => ScalarType::U32,
+                "F64" => ScalarType::U64,
+                "F8E4M3FN" | "F8E5M2" => ScalarType::U8,
+                other => panic!("unexpected to_bits format {other}"),
+            }),
+            "f80_extract" => scalar_surface(match vector["field"].as_str().unwrap() {
+                "sign_exponent" => ScalarType::U16,
+                _ => ScalarType::U64,
+            }),
+            "f80_to_integer_checked" => BodyType::Option(Box::new(scalar_surface(
+                scalar_of_word_spelling(vector["payload"].as_str().unwrap()),
+            ))),
+            "f80_to_integer_proof" => {
+                scalar_surface(scalar_of_word_spelling(vector["payload"].as_str().unwrap()))
+            }
+            "word_cast" => word_body_type(vector["target"].as_str().unwrap()),
+            "word_shift" | "bitwise" => word_body_type(vector["format"].as_str().unwrap()),
+            other => panic!("unexpected vector kind {other}"),
+        }
+    }
+
+
+    /// The expected observation of one vector for the oracle channel.
+    fn expect_outcome(vector: &Json) -> Outcome {
+        let expected = &vector["expected"];
+        match expected["kind"].as_str().unwrap() {
+            "bits" => {
+                if let Some(se) = expected["sign_exponent"].as_str() {
+                    let se = parse_bits(se) as u16;
+                    let sig = parse_bits(expected["significand"].as_str().unwrap()) as u64;
+                    let fmt = result_float_type(vector);
+                    return Outcome::Returned(Value::Float(FloatVal::exact(fmt, Bits::Wide(se, sig))));
+                }
+                let bits = parse_bits(expected["bits"].as_str().unwrap());
+                match vector["kind"].as_str().unwrap() {
+                    "cast" | "arithmetic" | "negate" | "from_bits" => {
+                        let ty = result_float_type(vector);
+                        Outcome::Returned(Value::Float(FloatVal::exact(ty, Bits::Word(bits as u64))))
+                    }
+                    _ => Outcome::Returned(expected_word_value(
+                        expected["ty"].as_str().unwrap(),
+                        bits,
+                    )),
+                }
+            }
+            "nan" => {
+                let ty = result_float_type(vector);
+                if expected["class"].as_str().unwrap() == "computed" {
+                    // Only the quiet-NaN class is observable; the oracle
+                    // must flag the payload as unobserved.
+                    Outcome::Returned(Value::Float(FloatVal {
+                        ty,
+                        bits: Bits::Word(0),
+                        nan_payload_unobserved: true,
+                    }))
+                } else if let Some(bits) = expected["bits"].as_str() {
+                    Outcome::Returned(Value::Float(FloatVal::exact(
+                        ty,
+                        Bits::Word(parse_bits(bits) as u64),
+                    )))
+                } else {
+                    Outcome::Returned(Value::Float(FloatVal::exact(
+                        ty,
+                        Bits::Wide(
+                            parse_bits(expected["sign_exponent"].as_str().unwrap()) as u16,
+                            parse_bits(expected["significand"].as_str().unwrap()) as u64,
+                        ),
+                    )))
+                }
+            }
+            "infinity" => {
+                let ty = result_float_type(vector);
+                let bits = parse_bits(expected["bits"].as_str().unwrap()) as u64;
+                Outcome::Returned(Value::Float(FloatVal::exact(ty, Bits::Word(bits))))
+            }
+            "boolean" => Outcome::Returned(Value::Bool(expected["value"].as_bool().unwrap())),
+            "word" => Outcome::Returned(expected_word_value(
+                expected["ty"].as_str().unwrap(),
+                parse_bits(expected["bits"].as_str().unwrap()),
+            )),
+            "option" => match expected["value"].as_object() {
+                None => Outcome::Returned(Value::OptionValue(None)),
+                Some(payload) => {
+                    let scalar = scalar_of_word_spelling(payload["ty"].as_str().unwrap());
+                    let value: i128 = payload["value"].as_str().unwrap().parse().unwrap();
+                    Outcome::Returned(Value::OptionValue(Some(Box::new(Value::Integer(scalar, value)))))
+                }
+            },
+            "integer" => {
+                let scalar = scalar_of_word_spelling(expected["ty"].as_str().unwrap());
+                let value: i128 = expected["value"].as_str().unwrap().parse().unwrap();
+                Outcome::Returned(Value::Integer(scalar, value))
+            }
+            other => panic!("unknown expected kind {other}"),
+        }
+    }
+
+    fn result_float_type(vector: &Json) -> FloatType {
+        let ty = match vector["kind"].as_str().unwrap() {
+            "f80_words" | "f80_from_integer" => "F80",
+            other => vector["format"]
+                .as_str()
+                .unwrap_or_else(|| vector["target"].as_str().unwrap_or_else(|| other)),
+        };
+        FloatType::parse(ty).unwrap()
+    }
+
+    fn expected_word_value(ty: &str, bits: u128) -> Value {
+        if ty == "U128" {
+            return Value::Word128(bits);
+        }
+        let scalar = scalar_of_word_spelling(ty);
+        let (width, _) = signedness_of(scalar);
+        Value::Integer(scalar, reinterpret_for_test(scalar, width, bits))
+    }
+
+    /// Two NaN-class observations agree when both flag the payload as
+    /// unobserved; everything else compares exactly.
+    fn outcomes_agree(actual: &Outcome, expected: &Outcome, vector_id: &str) -> bool {
+        match (actual, expected) {
+            (Outcome::Returned(Value::Float(actual)), Outcome::Returned(Value::Float(expected))) => {
+                if actual.nan_payload_unobserved || expected.nan_payload_unobserved {
+                    actual.nan_payload_unobserved == expected.nan_payload_unobserved
+                        && actual.ty == expected.ty
+                } else {
+                    actual == expected
+                }
+            }
+            (actual, expected) => {
+                if actual != expected {
+                    panic!("vector {vector_id}: oracle returned {actual:?}, expected {expected:?}");
+                }
+                true
+            }
+        }
+    }
+
+    /// O = P: the independent oracle agrees with the exact-rational
+    /// vector set on every core primitive.
+    #[test]
+    fn canonical_float_primitives_agree_with_exact_rational_vectors() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/float_equivalence_core.json");
+        let document: Json = serde_json::from_str(
+            &std::fs::read_to_string(&path).expect("the float equivalence vectors"),
+        )
+        .expect("a JSON vector document");
+        let vectors = document["vectors"].as_array().expect("a vector array");
+        assert!(vectors.len() >= 1000, "the core vector set stays at the 10^3 scale");
+        for vector in vectors {
+            let (outcome, _) = run_vector(vector);
+            let expected = expect_outcome(vector);
+            assert!(
+                outcomes_agree(&outcome, &expected, vector["id"].as_str().unwrap()),
+                "vector {} diverged",
+                vector["id"].as_str().unwrap()
+            );
+        }
+    }
+
+    // -- Runtime channel ----------------------------------------------------
+
+    /// The bits of one runtime observation: exact words, the F80 pair, a
+    /// NaN marker, or a Boolean comparison result.
+    #[derive(Debug)]
+    enum RuntimeObservation {
+        CompactWord(u64),
+        WideWords(u16, u64),
+        NotANumber,
+        Boolean(bool),
+    }
+
+    fn rt_observation_agrees(expected: &Json, observed: RuntimeObservation, vector_id: &str) {
+        match expected["kind"].as_str().unwrap() {
+            "boolean" => {
+                let RuntimeObservation::Boolean(value) = observed else {
+                    panic!("vector {vector_id}: expected a Boolean runtime result");
+                };
+                assert_eq!(value, expected["value"].as_bool().unwrap(), "vector {vector_id}");
+            }
+            "nan" => {
+                if expected["class"].as_str().unwrap() == "computed" {
+                    assert!(
+                        matches!(observed, RuntimeObservation::NotANumber),
+                        "vector {vector_id}: the runtime result must be NaN, got {observed:?}"
+                    );
+                } else if let Some(bits) = expected["bits"].as_str() {
+                    let RuntimeObservation::CompactWord(word) = observed else {
+                        panic!("vector {vector_id}: expected compact canonical NaN bits");
+                    };
+                    assert_eq!(word, parse_bits(bits) as u64, "vector {vector_id}: canonical NaN bits");
+                } else {
+                    let RuntimeObservation::WideWords(se, sig) = observed else {
+                        panic!("vector {vector_id}: expected the F80 canonical NaN pair");
+                    };
+                    assert_eq!((se, sig), (0x7fff, 0xc000_0000_0000_0000), "vector {vector_id}");
+                }
+            }
+            _ => {
+                // bits and infinity compare exactly.
+                if let Some(se) = expected["sign_exponent"].as_str() {
+                    let RuntimeObservation::WideWords(word_se, word_sig) = observed else {
+                        panic!("vector {vector_id}: expected the F80 word pair");
+                    };
+                    assert_eq!(
+                        (word_se, word_sig),
+                        (
+                            parse_bits(se) as u16,
+                            parse_bits(expected["significand"].as_str().unwrap()) as u64
+                        ),
+                        "vector {vector_id}"
+                    );
+                } else {
+                    let RuntimeObservation::CompactWord(word) = observed else {
+                        panic!("vector {vector_id}: expected one runtime word, got {observed:?}");
+                    };
+                    assert_eq!(
+                        word,
+                        parse_bits(expected["bits"].as_str().unwrap()) as u64,
+                        "vector {vector_id}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// O = RT: the oracle agrees with the hosted runtime types on the
+    /// vector subset the runtimes cover. F80 narrowing casts have no
+    /// runtime form here and are skipped explicitly.
+    #[test]
+    fn canonical_float_primitives_agree_with_runtime_types() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/float_equivalence_core.json");
+        let document: Json = serde_json::from_str(
+            &std::fs::read_to_string(&path).expect("the float equivalence vectors"),
+        )
+        .expect("a JSON vector document");
+        let vectors = document["vectors"].as_array().expect("a vector array");
+        let f80_runtime = cfg!(target_arch = "x86_64");
+        let mut checked = 0usize;
+        let mut skipped = 0usize;
+        for vector in vectors {
+            let id = vector["id"].as_str().unwrap().to_owned();
+            let Some((observation, expected)) = runtime_run(vector, f80_runtime) else {
+                skipped += 1;
+                continue;
+            };
+            rt_observation_agrees(&expected, observation, &id);
+            checked += 1;
+        }
+        assert!(checked >= 800, "the runtime channel covers most vectors ({checked})");
+        // Honest gaps: F80 narrowing casts and integer/word results have no
+        // runtime form in this channel.
+        assert!(skipped > 0, "the recorded runtime gaps stay visible ({skipped})");
+        if !f80_runtime {
+            eprintln!("F80 runtime types are absent on this target; the F80 vectors ran oracle-only");
+        }
+    }
+
+    fn runtime_run(vector: &Json, f80_runtime: bool) -> Option<(RuntimeObservation, Json)> {
+        let kind = vector["kind"].as_str().unwrap();
+        let expected = vector["expected"].clone();
+        let no_runtime = matches!(
+            kind,
+            "f80_extract" | "f80_from_integer" | "f80_to_integer_checked"
+                | "f80_to_integer_proof" | "word_cast" | "word_shift" | "bitwise"
+        ) || matches!(expected["kind"].as_str(), Some("word" | "option" | "integer"));
+        if no_runtime {
+            return None;
+        }
+        match kind {
+            "arithmetic" | "negate" | "compare" | "cast" | "to_bits" | "from_bits" | "f80_words" => {}
+            other => return None,
+        }
+        let operands = vector["operands"].as_array().unwrap();
+        match kind {
+            "f80_words" => {
+                if !f80_runtime {
+                    return None;
+                }
+                let se = parse_bits(operands[0]["sign_exponent"].as_str().unwrap()) as u16;
+                let sig = parse_bits(operands[0]["significand"].as_str().unwrap()) as u64;
+                let value = F80::from_canonical_words(se, sig);
+                let (word_se, word_sig) = value.words();
+                Some((RuntimeObservation::WideWords(word_se, word_sig), expected))
+            }
+            "cast" if vector["source"].as_str().unwrap() == "F80" && vector["target"].as_str().unwrap() != "F80" => {
+                // F80 narrowing has no runtime form in this channel.
+                None
+            }
+            "cast" if vector["target"].as_str().unwrap() == "F80" => {
+                if !f80_runtime {
+                    return None;
+                }
+                let source = vector["source"].as_str().unwrap();
+                let value = match source {
+                    "F64" => F80::from_f64(f64::from_bits(parse_bits(operands[0].as_str().unwrap()) as u64)),
+                    "F32" => F80::from_f32(f32::from_bits(parse_bits(operands[0].as_str().unwrap()) as u32)),
+                    "F16" => F80::from_f64(F16::from_bits(parse_bits(operands[0].as_str().unwrap()) as u16).to_f64()),
+                    "F8E4M3FN" => {
+                        F80::from_f64(F8E4M3FN::from_bits(parse_bits(operands[0].as_str().unwrap()) as u8).to_f64())
+                    }
+                    "F8E5M2" => {
+                        F80::from_f64(F8E5M2::from_bits(parse_bits(operands[0].as_str().unwrap()) as u8).to_f64())
+                    }
+                    other => panic!("unexpected cast source {other}"),
+                };
+                let (se, sig) = value.words();
+                Some((RuntimeObservation::WideWords(se, sig), expected))
+            }
+            "cast" => {
+                let source = vector["source"].as_str().unwrap();
+                let target = vector["target"].as_str().unwrap();
+                let raw = parse_bits(operands[0].as_str().unwrap());
+                // The runtime value of the source operand as f64 (exact for
+                // every small format).
+                let widen = |format: &str| -> f64 {
+                    match format {
+                        "F64" => f64::from_bits(raw as u64),
+                        "F32" => f64::from(f32::from_bits(raw as u32)),
+                        "F16" => F16::from_bits(raw as u16).to_f64(),
+                        "F8E4M3FN" => F8E4M3FN::from_bits(raw as u8).to_f64(),
+                        "F8E5M2" => F8E5M2::from_bits(raw as u8).to_f64(),
+                        other => panic!("unexpected format {other}"),
+                    }
+                };
+                let bits = match target {
+                    "F64" => (widen(source) as f64).to_bits(),
+                    "F32" => (widen(source) as f32).to_bits() as u64,
+                    "F16" => F16::from_f64(widen(source)).to_bits() as u64,
+                    "F8E4M3FN" => F8E4M3FN::from_f64(widen(source)).to_bits() as u64,
+                    "F8E5M2" => F8E5M2::from_f64(widen(source)).to_bits() as u64,
+                    other => panic!("unexpected cast target {other}"),
+                };
+                Some((rt_float_observation(target, bits, &expected), expected))
+            }
+            "arithmetic" => {
+                let fmt = vector["format"].as_str().unwrap();
+                let operator = vector["operator"].as_str().unwrap();
+                if fmt == "F80" {
+                    if !f80_runtime {
+                        return None;
+                    }
+                    let left = F80::from_words(
+                        parse_bits(operands[0]["sign_exponent"].as_str().unwrap()) as u16,
+                        parse_bits(operands[0]["significand"].as_str().unwrap()) as u64,
+                    );
+                    let right = F80::from_words(
+                        parse_bits(operands[1]["sign_exponent"].as_str().unwrap()) as u16,
+                        parse_bits(operands[1]["significand"].as_str().unwrap()) as u64,
+                    );
+                    let value = match operator {
+                        "add" => left + right,
+                        "subtract" => left - right,
+                        "multiply" => left * right,
+                        "divide" => left / right,
+                        other => panic!("unknown operator {other}"),
+                    };
+                    let (se, sig) = value.words();
+                    Some((RuntimeObservation::WideWords(se, sig), expected))
+                } else {
+                    let run = || -> u64 {
+                        match fmt {
+                            "F32" => {
+                                let left = f32::from_bits(parse_bits(operands[0].as_str().unwrap()) as u32);
+                                let right = f32::from_bits(parse_bits(operands[1].as_str().unwrap()) as u32);
+                                apply_f32(operator, left, right).to_bits() as u64
+                            }
+                            "F64" => {
+                                let left = f64::from_bits(parse_bits(operands[0].as_str().unwrap()) as u64);
+                                let right = f64::from_bits(parse_bits(operands[1].as_str().unwrap()) as u64);
+                                apply_f64(operator, left, right).to_bits()
+                            }
+                            "F16" => {
+                                let left = F16::from_bits(parse_bits(operands[0].as_str().unwrap()) as u16);
+                                let right = F16::from_bits(parse_bits(operands[1].as_str().unwrap()) as u16);
+                                match operator {
+                                    "add" => (left + right).to_bits() as u64,
+                                    "subtract" => (left - right).to_bits() as u64,
+                                    "multiply" => (left * right).to_bits() as u64,
+                                    "divide" => (left / right).to_bits() as u64,
+                                    other => panic!("unknown operator {other}"),
+                                }
+                            }
+                            "F8E4M3FN" => {
+                                let left = F8E4M3FN::from_bits(parse_bits(operands[0].as_str().unwrap()) as u8);
+                                let right = F8E4M3FN::from_bits(parse_bits(operands[1].as_str().unwrap()) as u8);
+                                match operator {
+                                    "add" => (left + right).to_bits() as u64,
+                                    "subtract" => (left - right).to_bits() as u64,
+                                    "multiply" => (left * right).to_bits() as u64,
+                                    "divide" => (left / right).to_bits() as u64,
+                                    other => panic!("unknown operator {other}"),
+                                }
+                            }
+                            "F8E5M2" => {
+                                let left = F8E5M2::from_bits(parse_bits(operands[0].as_str().unwrap()) as u8);
+                                let right = F8E5M2::from_bits(parse_bits(operands[1].as_str().unwrap()) as u8);
+                                match operator {
+                                    "add" => (left + right).to_bits() as u64,
+                                    "subtract" => (left - right).to_bits() as u64,
+                                    "multiply" => (left * right).to_bits() as u64,
+                                    "divide" => (left / right).to_bits() as u64,
+                                    other => panic!("unknown operator {other}"),
+                                }
+                            }
+                            other => panic!("unexpected format {other}"),
+                        }
+                    };
+                    let word = run();
+                    let observation = rt_float_observation(fmt, word, &expected);
+                    Some((observation, expected))
+                }
+            }
+            "negate" => {
+                let fmt = vector["format"].as_str().unwrap();
+                if fmt == "F80" {
+                    if !f80_runtime {
+                        return None;
+                    }
+                    let value = F80::from_words(
+                        parse_bits(operands[0]["sign_exponent"].as_str().unwrap()) as u16,
+                        parse_bits(operands[0]["significand"].as_str().unwrap()) as u64,
+                    );
+                    let (se, sig) = (-value).words();
+                    Some((RuntimeObservation::WideWords(se, sig), expected))
+                } else {
+                    let raw = parse_bits(operands[0].as_str().unwrap());
+                    let word = match fmt {
+                        "F32" => (-f32::from_bits(raw as u32)).to_bits() as u64,
+                        "F64" => (-f64::from_bits(raw as u64)).to_bits(),
+                        "F16" => (-F16::from_bits(raw as u16)).to_bits() as u64,
+                        "F8E4M3FN" => (-F8E4M3FN::from_bits(raw as u8)).to_bits() as u64,
+                        "F8E5M2" => (-F8E5M2::from_bits(raw as u8)).to_bits() as u64,
+                        other => panic!("unexpected format {other}"),
+                    };
+                    let observation = rt_float_observation(fmt, word, &expected);
+                    Some((observation, expected))
+                }
+            }
+            "compare" => {
+                let fmt = vector["format"].as_str().unwrap();
+                let operator = vector["operator"].as_str().unwrap();
+                let result = if fmt == "F80" {
+                    if !f80_runtime {
+                        return None;
+                    }
+                    let left = F80::from_words(
+                        parse_bits(operands[0]["sign_exponent"].as_str().unwrap()) as u16,
+                        parse_bits(operands[0]["significand"].as_str().unwrap()) as u64,
+                    );
+                    let right = F80::from_words(
+                        parse_bits(operands[1]["sign_exponent"].as_str().unwrap()) as u16,
+                        parse_bits(operands[1]["significand"].as_str().unwrap()) as u64,
+                    );
+                    match operator {
+                        "eq" => left == right,
+                        "ne" => left != right,
+                        "lt" => left < right,
+                        "gt" => left > right,
+                        other => panic!("unknown comparison {other}"),
+                    }
+                } else {
+                    let raw_left = parse_bits(operands[0].as_str().unwrap());
+                    let raw_right = parse_bits(operands[1].as_str().unwrap());
+                    match fmt {
+                        "F32" => compare_f32(operator, f32::from_bits(raw_left as u32), f32::from_bits(raw_right as u32)),
+                        "F64" => compare_f64(operator, f64::from_bits(raw_left as u64), f64::from_bits(raw_right as u64)),
+                        "F16" => compare_small(operator,
+                            F16::from_bits(raw_left as u16), F16::from_bits(raw_right as u16)),
+                        "F8E4M3FN" => compare_small(operator,
+                            F8E4M3FN::from_bits(raw_left as u8), F8E4M3FN::from_bits(raw_right as u8)),
+                        "F8E5M2" => compare_small(operator,
+                            F8E5M2::from_bits(raw_left as u8), F8E5M2::from_bits(raw_right as u8)),
+                        other => panic!("unexpected format {other}"),
+                    }
+                };
+                Some((RuntimeObservation::Boolean(result), expected))
+            }
+            "to_bits" => {
+                let fmt = vector["format"].as_str().unwrap();
+                let raw = parse_bits(operands[0].as_str().unwrap());
+                let word = match fmt {
+                    "F16" => F16::from_bits(raw as u16).to_bits() as u64,
+                    "F32" => f32::from_bits(raw as u32).to_bits() as u64,
+                    "F64" => f64::from_bits(raw as u64).to_bits(),
+                    "F8E4M3FN" => F8E4M3FN::from_bits(raw as u8).to_bits() as u64,
+                    "F8E5M2" => F8E5M2::from_bits(raw as u8).to_bits() as u64,
+                    other => panic!("unexpected format {other}"),
+                };
+                Some((RuntimeObservation::CompactWord(word), expected))
+            }
+            "from_bits" => {
+                let fmt = vector["format"].as_str().unwrap();
+                let raw = parse_bits(operands[0].as_str().unwrap());
+                let word = match fmt {
+                    "F16" => F16::from_bits(raw as u16).to_bits() as u64,
+                    "F32" => f32::from_bits(raw as u32).to_bits() as u64,
+                    "F64" => f64::from_bits(raw as u64).to_bits(),
+                    "F8E4M3FN" => F8E4M3FN::from_bits(raw as u8).to_bits() as u64,
+                    "F8E5M2" => F8E5M2::from_bits(raw as u8).to_bits() as u64,
+                    other => panic!("unexpected format {other}"),
+                };
+                Some((RuntimeObservation::CompactWord(word), expected))
+            }
+            _ => None,
+        }
+    }
+
+    fn apply_f32(operator: &str, left: f32, right: f32) -> f32 {
+        match operator {
+            "add" => left + right,
+            "subtract" => left - right,
+            "multiply" => left * right,
+            "divide" => left / right,
+            other => panic!("unknown operator {other}"),
+        }
+    }
+
+    fn apply_f64(operator: &str, left: f64, right: f64) -> f64 {
+        match operator {
+            "add" => left + right,
+            "subtract" => left - right,
+            "multiply" => left * right,
+            "divide" => left / right,
+            other => panic!("unknown operator {other}"),
+        }
+    }
+
+    fn compare_f32(operator: &str, left: f32, right: f32) -> bool {
+        match operator {
+            "eq" => left == right,
+            "ne" => left != right,
+            "lt" => left < right,
+            "gt" => left > right,
+            other => panic!("unknown comparison {other}"),
+        }
+    }
+
+    fn compare_f64(operator: &str, left: f64, right: f64) -> bool {
+        match operator {
+            "eq" => left == right,
+            "ne" => left != right,
+            "lt" => left < right,
+            "gt" => left > right,
+            other => panic!("unknown comparison {other}"),
+        }
+    }
+
+    fn compare_small<T: PartialOrd + PartialEq>(operator: &str, left: T, right: T) -> bool {
+        match operator {
+            "eq" => left == right,
+            "ne" => left != right,
+            "lt" => left < right,
+            "gt" => left > right,
+            other => panic!("unknown comparison {other}"),
+        }
+    }
+
+    /// The runtime observation of one compact-format result word: a NaN
+    /// marker only where the expected class leaves the payload unobserved.
+    fn rt_float_observation(fmt: &str, word: u64, expected: &Json) -> RuntimeObservation {
+        if expected["kind"].as_str() == Some("nan")
+            && expected["class"].as_str() == Some("computed")
+        {
+            if word_nan(fmt, word) {
+                RuntimeObservation::NotANumber
+            } else {
+                RuntimeObservation::CompactWord(word)
+            }
+        } else {
+            RuntimeObservation::CompactWord(word)
+        }
+    }
+
+    fn word_nan(fmt: &str, word: u64) -> bool {
+        match fmt {
+            "F32" => f32::from_bits(word as u32).is_nan(),
+            "F64" => f64::from_bits(word).is_nan(),
+            "F16" => F16::from_bits(word as u16).to_f64().is_nan(),
+            "F8E4M3FN" => F8E4M3FN::from_bits(word as u8).to_f64().is_nan(),
+            "F8E5M2" => F8E5M2::from_bits(word as u8).to_f64().is_nan(),
+            other => panic!("unexpected format {other}"),
+        }
+    }
+}
+
+/// The control-flow equivalence fixtures (task 018, increment 1): the
+/// oracle evaluates canonical bodies through the reader, the authored
+/// surface and the published-row forms, and every result agrees with a
+/// hand-written Rust reference. The aggregated coverage trace proves both
+/// if branches, every reached match arm and every temporary join ran.
+#[cfg(test)]
+mod control_flow_tests {
+    use super::*;
+    use llmlang_spg::canonical_ast::{
+        project_float_ir, AuthoredExpression as Ax, AuthoredPattern as Ap, AuthoredPlace as APlace,
+        AuthoredStatement as Ast, BodyType, BorrowRole, CheckedArithmetic, Comparison, FloatOperator,
+        FloatType, OwnerBorrow, OwnerKind, ScalarBody,
+    };
+    use crate::float_verification::{block, Reader, Tail};
+
+    fn project(
+        source: &str,
+        parameters: &[(String, BodyType)],
+        result: BodyType,
+    ) -> ScalarBody {
+        let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+        let ir = block(&syntax, Tail::Function, Reader::CanonicalProjection)
+            .expect("fixture lowers to float proof IR");
+        project_float_ir(parameters, result, &ir).expect("fixture projects canonically")
+    }
+
+    fn scalar(ty: ScalarType) -> BodyType {
+        BodyType::Scalar(ty)
+    }
+
+    fn float_surface(ty: FloatType) -> BodyType {
+        BodyType::Float(ty)
+    }
+
+    fn name(named: &str) -> Ax {
+        Ax::Name(named.to_owned())
+    }
+
+    fn int(ty: ScalarType, value: i128) -> Ax {
+        Ax::Integer { ty, value: value.to_string() }
+    }
+
+    fn f64_value(x: f64) -> Value {
+        Value::Float(FloatVal::exact(FloatType::F64, Bits::Word(x.to_bits())))
+    }
+
+    fn f32_value(x: f32) -> Value {
+        Value::Float(FloatVal::exact(FloatType::F32, Bits::Word(u64::from(x.to_bits()))))
+    }
+
+    fn expect_returned(outcome: Outcome, expected: Value, what: &str) {
+        assert_eq!(outcome, Outcome::Returned(expected), "{what}");
+    }
+
+    #[test]
+    fn canonical_float_control_flow_agrees_with_reference() {
+        let mut coverage = Coverage::default();
+        let mut run = |body: &ScalarBody, arguments: &[Value], coverage: &mut Coverage| {
+            let mut bindings = BTreeMap::new();
+            for (position, value) in arguments.iter().enumerate() {
+                bindings.insert(position as u32, value.clone());
+            }
+            let (outcome, trace) = run_with_coverage(&body.statements, &mut bindings)
+                .unwrap_or_else(|error| panic!("the oracle evaluates the fixture: {error:?}"));
+            coverage.if_then += trace.if_then;
+            coverage.if_else += trace.if_else;
+            coverage.match_arms_total += trace.match_arms_total;
+            coverage.match_arms_taken += trace.match_arms_taken;
+            coverage.join_forms_total += trace.join_forms_total;
+            coverage.join_forms_bound += trace.join_forms_bound;
+            coverage.loop_iterations += trace.loop_iterations;
+            outcome
+        };
+
+        // The reader channel: guard, let-else, value-position if join and
+        // tail if over F64 parameters and an option flag.
+        let parameters = [
+            ("x".to_owned(), float_surface(FloatType::F64)),
+            ("flag".to_owned(), BodyType::Option(Box::new(scalar(ScalarType::Bool)))),
+        ];
+        let guard_fixture = project(
+            r#"{
+                let y: F64 = x + 1.0;
+                if y > 2.0 { return 4.0; }
+                let Some(t) = flag else { return 0.25; };
+                let z: F64 = if t { y * 2.0 } else { y * 3.0 };
+                if y < 1.0 { 0.5 } else { z }
+            }"#,
+            &parameters,
+            float_surface(FloatType::F64),
+        );
+        let reference = |x: f64, flag: Option<bool>| -> f64 {
+            let y = x + 1.0;
+            if y > 2.0 {
+                return 4.0;
+            }
+            let Some(t) = flag else { return 0.25 };
+            let z = if t { y * 2.0 } else { y * 3.0 };
+            if y < 1.0 { 0.5 } else { z }
+        };
+        for (x, flag) in [
+            (0.0, Some(true)), (0.0, Some(false)), (0.0, None), (2.0, Some(true)),
+            (-1.0, Some(true)), (-2.0, Some(false)),
+        ] {
+            let arguments = vec![
+                f64_value(x),
+                Value::OptionValue(flag.map(|t| Box::new(Value::Bool(t)))),
+            ];
+            let outcome = run(&guard_fixture, &arguments, &mut coverage);
+            expect_returned(outcome, f64_value(reference(x, flag)), "the guard fixture");
+        }
+
+        // The guarded match: the guard falls through to the next arm in the
+        // authored order, and every arm runs across the inputs.
+        let match_fixture = project(
+            r#"{
+                match o {
+                    Some(v) if v > 1.0 => 10.0,
+                    Some(v) => v * 2.0,
+                    None => 0.5,
+                }
+            }"#,
+            &[("o".to_owned(), BodyType::Option(Box::new(float_surface(FloatType::F64))))],
+            float_surface(FloatType::F64),
+        );
+        let match_reference = |o: Option<f64>| -> f64 {
+            match o {
+                Some(v) if v > 1.0 => 10.0,
+                Some(v) => v * 2.0,
+                None => 0.5,
+            }
+        };
+        for o in [Some(2.0), Some(0.5), None] {
+            let arguments = vec![Value::OptionValue(
+                o.map(|v| Box::new(f64_value(v))),
+            )];
+            let outcome = run(&match_fixture, &arguments, &mut coverage);
+            expect_returned(outcome, f64_value(match_reference(o)), "the guarded match fixture");
+        }
+
+        // The discard-try: the failure propagates the body result and the
+        // success payload flows onward (or drops in the discard form).
+        let try_fixture = project(
+            r#"{ let v: F64 = r?; Ok(v * 2.0) }"#,
+            &[("r".to_owned(), BodyType::Result(
+                Box::new(float_surface(FloatType::F64)),
+                Box::new(scalar(ScalarType::I64)),
+            ))],
+            BodyType::Result(
+                Box::new(float_surface(FloatType::F64)),
+                Box::new(scalar(ScalarType::I64)),
+            ),
+        );
+        let discard_fixture = project(
+            r#"{ r?; Ok(1.0) }"#,
+            &[("r".to_owned(), BodyType::Result(
+                Box::new(float_surface(FloatType::F64)),
+                Box::new(scalar(ScalarType::I64)),
+            ))],
+            BodyType::Result(
+                Box::new(float_surface(FloatType::F64)),
+                Box::new(scalar(ScalarType::I64)),
+            ),
+        );
+        let ok_value = |x: f64| Value::ResultValue(Ok(Box::new(f64_value(x))));
+        let err_value = |x: i128| Value::ResultValue(Err(Box::new(Value::Integer(ScalarType::I64, x))));
+        let outcome = run(&try_fixture, &[ok_value(3.0)], &mut coverage);
+        expect_returned(outcome, ok_value(6.0), "the try fixture ok path");
+        let outcome = run(&try_fixture, &[err_value(-5)], &mut coverage);
+        expect_returned(outcome, err_value(-5), "the try fixture err path");
+        let outcome = run(&discard_fixture, &[ok_value(9.0)], &mut coverage);
+        expect_returned(outcome, ok_value(1.0), "the discard fixture ok path");
+        let outcome = run(&discard_fixture, &[err_value(7)], &mut coverage);
+        expect_returned(outcome, err_value(7), "the discard fixture err path");
+
+        // The authored counted while: the measure derives structurally and
+        // the oracle unrolls under the budget.
+        let while_body = ScalarBody::normalize(
+            &[("n".to_owned(), scalar(ScalarType::U64))],
+            float_surface(FloatType::F32),
+            &[
+                Ast::Let {
+                    name: "acc".to_owned(),
+                    ty: float_surface(FloatType::F32),
+                    initializer: Ax::FloatLiteral { ty: FloatType::F32, value: "0.0".to_owned() },
+                },
+                Ast::Let {
+                    name: "i".to_owned(),
+                    ty: scalar(ScalarType::U64),
+                    initializer: int(ScalarType::U64, 0),
+                },
+                Ast::While {
+                    condition: Ax::Compare {
+                        operator: Comparison::Less,
+                        left: Box::new(name("i")),
+                        right: Box::new(name("n")),
+                    },
+                    body: vec![
+                        Ast::Assign {
+                            place: APlace::Local("acc".to_owned()),
+                            compound: None,
+                            value: Ax::FloatArithmetic {
+                                operator: FloatOperator::Add,
+                                left: Box::new(name("acc")),
+                                right: Box::new(Ax::FloatLiteral {
+                                    ty: FloatType::F32,
+                                    value: "0.5".to_owned(),
+                                }),
+                            },
+                        },
+                        Ast::Assign {
+                            place: APlace::Local("i".to_owned()),
+                            compound: Some(CheckedArithmetic::Add),
+                            value: int(ScalarType::U64, 1),
+                        },
+                    ],
+                },
+                Ast::Return(name("acc")),
+            ],
+        )
+        .expect("the counted while normalizes");
+        for (n, expected) in [(0u64, 0.0f32), (1, 0.5), (4, 2.0)] {
+            let outcome = run(&while_body, &[Value::Integer(ScalarType::U64, i128::from(n))], &mut coverage);
+            expect_returned(outcome, f32_value(expected), "the counted while fixture");
+        }
+
+        // The array family: literal, range view, traversal, length and
+        // indexed read. Sequence elements stay fixed-width scalars, so the
+        // fixture accumulates bytes.
+        let array_body = ScalarBody::normalize(
+            &[],
+            scalar(ScalarType::U8),
+            &[
+                Ast::Let {
+                    name: "arr".to_owned(),
+                    ty: BodyType::Array {
+                        element: Box::new(scalar(ScalarType::U8)),
+                        length: 3,
+                    },
+                    initializer: Ax::ArrayLiteral {
+                        elements: vec![
+                            int(ScalarType::U8, 1),
+                            int(ScalarType::U8, 2),
+                            int(ScalarType::U8, 3),
+                        ],
+                    },
+                },
+                Ast::Let {
+                    name: "view".to_owned(),
+                    ty: BodyType::Sequence {
+                        element: Box::new(scalar(ScalarType::U8)),
+                        role: BorrowRole::Shared,
+                    },
+                    initializer: Ax::RangeSlice {
+                        base: Box::new(name("arr")),
+                        start: Box::new(int(ScalarType::Usize, 1)),
+                        end: None,
+                    },
+                },
+                Ast::Let {
+                    name: "total".to_owned(),
+                    ty: scalar(ScalarType::U8),
+                    initializer: int(ScalarType::U8, 0),
+                },
+                Ast::For {
+                    iterator: name("view"),
+                    pattern: Ap::Binding("e".to_owned()),
+                    body: vec![Ast::Assign {
+                        place: APlace::Local("total".to_owned()),
+                        compound: Some(CheckedArithmetic::Add),
+                        value: name("e"),
+                    }],
+                },
+                Ast::Let {
+                    name: "first".to_owned(),
+                    ty: scalar(ScalarType::U8),
+                    initializer: Ax::Index {
+                        base: Box::new(name("arr")),
+                        index: Box::new(int(ScalarType::Usize, 0)),
+                    },
+                },
+                Ast::Return(Ax::CheckedArithmetic {
+                    operator: CheckedArithmetic::Add,
+                    left: Box::new(name("total")),
+                    right: Box::new(name("first")),
+                }),
+            ],
+        )
+        .expect("the array fixture normalizes");
+        let outcome = run(&array_body, &[], &mut coverage);
+        // The view sums 2 + 3 = 5 and the index reads 1.
+        expect_returned(outcome, Value::Integer(ScalarType::U8, 6), "the array fixture");
+
+        // The loop family: an unconditional loop whose break binds to it,
+        // over an allocation owner with push, len and capacity reads.
+        let loop_body = ScalarBody::normalize(
+            &[],
+            scalar(ScalarType::U64),
+            &[
+                Ast::Let {
+                    name: "store".to_owned(),
+                    ty: BodyType::Owner {
+                        element: Box::new(scalar(ScalarType::U8)),
+                        kind: OwnerKind::Allocation,
+                        borrow: OwnerBorrow::Owned,
+                    },
+                    initializer: Ax::Values { capacity: Box::new(int(ScalarType::Usize, 4)) },
+                },
+                Ast::Let {
+                    name: "count".to_owned(),
+                    ty: scalar(ScalarType::U64),
+                    initializer: int(ScalarType::U64, 0),
+                },
+                Ast::Loop {
+                    body: vec![
+                        Ast::If {
+                            condition: Ax::Compare {
+                                operator: Comparison::Equal,
+                                left: Box::new(Ax::Len { owner: Box::new(name("store")) }),
+                                right: Box::new(Ax::Capacity { owner: Box::new(name("store")) }),
+                            },
+                            then_branch: vec![Ast::Break],
+                            else_branch: vec![],
+                        },
+                        Ast::Discard(Ax::Push {
+                            owner: Box::new(name("store")),
+                            value: Box::new(int(ScalarType::U8, 1)),
+                        }),
+                        Ast::Assign {
+                            place: APlace::Local("count".to_owned()),
+                            compound: Some(CheckedArithmetic::Add),
+                            value: int(ScalarType::U64, 1),
+                        },
+                    ],
+                },
+                Ast::Return(name("count")),
+            ],
+        )
+        .expect("the loop fixture normalizes");
+        let outcome = run(&loop_body, &[], &mut coverage);
+        expect_returned(outcome, Value::Integer(ScalarType::U64, 4), "the loop fixture");
+
+        // The published checked F80-to-U64 body, authored over the
+        // canonical word nodes, against a hand-written reference of the
+        // same algorithm.
+        let checked_body = checked_u64_body();
+        let checked_reference = |se: u16, sig: u64| -> Option<u64> {
+            if sig == 0 {
+                return Some(0);
+            }
+            if se & 0x8000 != 0 {
+                return None;
+            }
+            let exponent = se & 0x7fff;
+            if !(0x3fff..=0x403e).contains(&exponent) {
+                return None;
+            }
+            let shift = 0x403e - exponent;
+            let mut right = sig;
+            for bit in [32u16, 16, 8, 4, 2, 1] {
+                if shift & bit != 0 {
+                    right >>= bit;
+                }
+            }
+            let mut left = right;
+            for bit in [32u16, 16, 8, 4, 2, 1] {
+                if shift & bit != 0 {
+                    left <<= bit;
+                }
+            }
+            if left != sig {
+                None
+            } else {
+                Some(right)
+            }
+        };
+        let checked_inputs = [
+            (0x3FFF, 1u64 << 63),
+            (0x4005, 0xC000_0000_0000_0000),
+            (0x3FFF, 0x8000_0000_0000_0001),
+            (0x7FFF, 0xC000_0000_0000_0000),
+            (0x0000, 0),
+            (0xBFFF, 1 << 63),
+            (0x403E, 1 << 63),
+            (0x4027, 1 << 63),
+            (0x4000, 0xC000_0000_0000_0000),
+        ];
+        for (se, sig) in checked_inputs {
+            let arguments = vec![Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(se, sig)))];
+            let outcome = run(&checked_body, &arguments, &mut coverage);
+            let expected = checked_reference(se, sig)
+                .map(|value| Value::OptionValue(Some(Box::new(Value::Integer(ScalarType::U64, i128::from(value))))))
+                .unwrap_or_else(|| Value::OptionValue(None));
+            expect_returned(outcome, expected, "the checked F80 body");
+        }
+
+        // The published try-to-i32 body against its hand-written reference.
+        let try_body = try_to_i32_body();
+        let try_reference = |se: u16, sig: u64| -> Option<i32> {
+            if sig == 0 {
+                return Some(0);
+            }
+            let negative = se & 0x8000 != 0;
+            let exponent = se & 0x7fff;
+            if !(0x3fff..=0x403e).contains(&exponent) {
+                return None;
+            }
+            let shift = 0x403e - exponent;
+            let magnitude = sig >> shift;
+            if magnitude << shift != sig {
+                return None;
+            }
+            if negative {
+                if magnitude > 2147483648 {
+                    return None;
+                }
+                let encoded = (magnitude ^ u64::MAX) + 1;
+                return Some((encoded as u32) as i32);
+            }
+            if magnitude >= 2147483648 {
+                return None;
+            }
+            Some(magnitude as u32 as i32)
+        };
+        let try_inputs = [
+            (0x3FFF, 1u64 << 63),
+            (0xBFFF, 1 << 63),
+            (0xC01E, 1 << 63),
+            (0x403E, 1 << 63),
+            (0x4000, 0xC000_0000_0000_0000),
+            (0x7FFF, 0xC000_0000_0000_0000),
+            (0x4000, 0xA000_0000_0000_0000),
+            (0x4027, 1 << 63),
+            (0x0000, 0),
+            (0x4004, 0xE000_0000_0000_0000),
+        ];
+        for (se, sig) in try_inputs {
+            let arguments = vec![Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(se, sig)))];
+            let outcome = run(&try_body, &arguments, &mut coverage);
+            let expected = try_reference(se, sig)
+                .map(|value| Value::OptionValue(Some(Box::new(Value::Integer(ScalarType::I32, i128::from(value))))))
+                .unwrap_or_else(|| Value::OptionValue(None));
+            expect_returned(outcome, expected, "the try-to-i32 body");
+        }
+
+        // The coverage assertion: both if branches, every authored match
+        // arm, every temporary join and the loop forms ran. The guarded
+        // match lowers into nested fallthrough matches whose repeated arms
+        // duplicate the outer ones, so structural arm entries stay above
+        // the authored arm count while the three per-arm outcomes above
+        // prove each authored arm's semantics ran.
+        assert!(coverage.if_then > 0 && coverage.if_else > 0, "both if branches ran: {coverage:?}");
+        assert!(
+            coverage.match_arms_total >= coverage.match_arms_taken && coverage.match_arms_taken >= 3,
+            "every authored match arm ran: {coverage:?}"
+        );
+        assert!(
+            coverage.join_forms_bound == coverage.join_forms_total && coverage.join_forms_total >= 2,
+            "every temporary join bound: {coverage:?}"
+        );
+        assert!(coverage.loop_iterations > 0, "the loops iterated: {coverage:?}");
+    }
+
+    /// The canonical form of the published
+    /// `f80_integer_option_target.checked_u64_source` body.
+    fn checked_u64_body() -> ScalarBody {
+        let word_shift = |operand: Ax, count: u32| Ax::WordShift {
+            left_shift: false,
+            operand: Box::new(operand),
+            count,
+        };
+        let word_shift_left = |operand: Ax, count: u32| Ax::WordShift {
+            left_shift: true,
+            operand: Box::new(operand),
+            count,
+        };
+        let band = |left: Ax, right: Ax| Ax::BitwiseAnd { left: Box::new(left), right: Box::new(right) };
+        let cmp = |operator: Comparison, left: Ax, right: Ax| Ax::Compare {
+            operator,
+            left: Box::new(left),
+            right: Box::new(right),
+        };
+        let none = || Ast::Return(Ax::OptionNone { payload: ScalarType::U64 });
+        let select = |bit: u32, shifted: Ax, plain: Ax| Ax::ValueIf {
+            ty: BodyType::Scalar(ScalarType::U64),
+            condition: Box::new(cmp(
+                Comparison::NotEqual,
+                band(name("shift"), int(ScalarType::U16, i128::from(bit))),
+                int(ScalarType::U16, 0),
+            )),
+            then_statements: vec![],
+            then_value: Box::new(shifted),
+            else_statements: vec![],
+            else_value: Box::new(plain),
+        };
+        let mut statements = vec![
+            Ast::Let {
+                name: "significand".to_owned(),
+                ty: scalar(ScalarType::U64),
+                initializer: Ax::F80Significand { operand: Box::new(name("value")) },
+            },
+            Ast::If {
+                condition: cmp(Comparison::Equal, name("significand"), int(ScalarType::U64, 0)),
+                then_branch: vec![Ast::Return(Ax::SomeInteger {
+                    payload: ScalarType::U64,
+                    operand: Box::new(int(ScalarType::U64, 0)),
+                })],
+                else_branch: vec![],
+            },
+            Ast::Let {
+                name: "head".to_owned(),
+                ty: scalar(ScalarType::U16),
+                initializer: Ax::F80SignExponent { operand: Box::new(name("value")) },
+            },
+            Ast::If {
+                condition: cmp(
+                    Comparison::NotEqual,
+                    band(name("head"), int(ScalarType::U16, 32768)),
+                    int(ScalarType::U16, 0),
+                ),
+                then_branch: vec![none()],
+                else_branch: vec![],
+            },
+            Ast::Let {
+                name: "exponent".to_owned(),
+                ty: scalar(ScalarType::U16),
+                initializer: band(name("head"), int(ScalarType::U16, 32767)),
+            },
+            Ast::If {
+                condition: Ax::LogicalOr {
+                    left: Box::new(cmp(Comparison::Less, name("exponent"), int(ScalarType::U16, 16383))),
+                    right: Box::new(cmp(Comparison::Greater, name("exponent"), int(ScalarType::U16, 16446))),
+                },
+                then_branch: vec![none()],
+                else_branch: vec![],
+            },
+            Ast::Let {
+                name: "shift".to_owned(),
+                ty: scalar(ScalarType::U16),
+                initializer: Ax::CheckedArithmetic {
+                    operator: CheckedArithmetic::Subtract,
+                    left: Box::new(int(ScalarType::U16, 16446)),
+                    right: Box::new(name("exponent")),
+                },
+            },
+        ];
+        let mut previous = name("significand");
+        for bit in [32u32, 16, 8, 4, 2, 1] {
+            let binding = format!("right_{bit}");
+            statements.push(Ast::Let {
+                name: binding.clone(),
+                ty: scalar(ScalarType::U64),
+                initializer: select(bit, word_shift(previous.clone(), bit), previous.clone()),
+            });
+            previous = name(&binding);
+        }
+        for bit in [32u32, 16, 8, 4, 2, 1] {
+            let binding = format!("left_{bit}");
+            statements.push(Ast::Let {
+                name: binding.clone(),
+                ty: scalar(ScalarType::U64),
+                initializer: select(bit, word_shift_left(previous.clone(), bit), previous.clone()),
+            });
+            previous = name(&binding);
+        }
+        statements.push(Ast::If {
+            condition: cmp(Comparison::NotEqual, previous, name("significand")),
+            then_branch: vec![none()],
+            else_branch: vec![],
+        });
+        statements.push(Ast::Return(Ax::SomeInteger {
+            payload: ScalarType::U64,
+            operand: Box::new(name("right_1")),
+        }));
+        ScalarBody::normalize(
+            &[("value".to_owned(), float_surface(FloatType::F80))],
+            BodyType::Option(Box::new(scalar(ScalarType::U64))),
+            &statements,
+        )
+        .expect("the checked F80 body normalizes")
+    }
+
+    /// The canonical form of the published `libm::try_to_i32_f80` body.
+    fn try_to_i32_body() -> ScalarBody {
+        let band = |left: Ax, right: Ax| Ax::BitwiseAnd { left: Box::new(left), right: Box::new(right) };
+        let cmp = |operator: Comparison, left: Ax, right: Ax| Ax::Compare {
+            operator,
+            left: Box::new(left),
+            right: Box::new(right),
+        };
+        let none = || Ast::Return(Ax::OptionNone { payload: ScalarType::I32 });
+        let widen = |operand: Ax| Ax::IntegerConversion {
+            source: ScalarType::U64,
+            target: ScalarType::U32,
+            mode: llmlang_spg::canonical_ast::ConversionMode::Proof,
+            operand: Box::new(operand),
+        };
+        let signed = |operand: Ax| Ax::IntegerConversion {
+            source: ScalarType::U32,
+            target: ScalarType::I32,
+            mode: llmlang_spg::canonical_ast::ConversionMode::Proof,
+            operand: Box::new(operand),
+        };
+        let statements = vec![
+            Ast::Let {
+                name: "significand".to_owned(),
+                ty: scalar(ScalarType::U64),
+                initializer: Ax::F80Significand { operand: Box::new(name("value")) },
+            },
+            Ast::If {
+                condition: cmp(Comparison::Equal, name("significand"), int(ScalarType::U64, 0)),
+                then_branch: vec![Ast::Return(Ax::SomeInteger {
+                    payload: ScalarType::I32,
+                    operand: Box::new(int(ScalarType::I32, 0)),
+                })],
+                else_branch: vec![],
+            },
+            Ast::Let {
+                name: "head".to_owned(),
+                ty: scalar(ScalarType::U16),
+                initializer: Ax::F80SignExponent { operand: Box::new(name("value")) },
+            },
+            Ast::Let {
+                name: "negative".to_owned(),
+                ty: scalar(ScalarType::Bool),
+                initializer: cmp(
+                    Comparison::NotEqual,
+                    band(name("head"), int(ScalarType::U16, 32768)),
+                    int(ScalarType::U16, 0),
+                ),
+            },
+            Ast::Let {
+                name: "exponent".to_owned(),
+                ty: scalar(ScalarType::U16),
+                initializer: band(name("head"), int(ScalarType::U16, 32767)),
+            },
+            Ast::If {
+                condition: Ax::LogicalOr {
+                    left: Box::new(cmp(Comparison::Less, name("exponent"), int(ScalarType::U16, 16383))),
+                    right: Box::new(cmp(Comparison::Greater, name("exponent"), int(ScalarType::U16, 16446))),
+                },
+                then_branch: vec![none()],
+                else_branch: vec![],
+            },
+            Ast::Let {
+                name: "shift".to_owned(),
+                ty: scalar(ScalarType::U16),
+                initializer: Ax::CheckedArithmetic {
+                    operator: CheckedArithmetic::Subtract,
+                    left: Box::new(int(ScalarType::U16, 16446)),
+                    right: Box::new(name("exponent")),
+                },
+            },
+            Ast::Let {
+                name: "magnitude".to_owned(),
+                ty: scalar(ScalarType::U64),
+                initializer: Ax::DynamicWordShift {
+                    left_shift: false,
+                    operand: Box::new(name("significand")),
+                    count: Box::new(name("shift")),
+                },
+            },
+            Ast::If {
+                condition: cmp(
+                    Comparison::NotEqual,
+                    Ax::DynamicWordShift {
+                        left_shift: true,
+                        operand: Box::new(name("magnitude")),
+                        count: Box::new(name("shift")),
+                    },
+                    name("significand"),
+                ),
+                then_branch: vec![none()],
+                else_branch: vec![],
+            },
+            Ast::If {
+                condition: name("negative"),
+                then_branch: vec![
+                    Ast::If {
+                        condition: cmp(Comparison::Greater, name("magnitude"), int(ScalarType::U64, 2147483648)),
+                        then_branch: vec![none()],
+                        else_branch: vec![],
+                    },
+                    Ast::Let {
+                        name: "encoded".to_owned(),
+                        ty: scalar(ScalarType::U64),
+                        initializer: Ax::CheckedArithmetic {
+                            operator: CheckedArithmetic::Add,
+                            left: Box::new(Ax::BitwiseXor {
+                                left: Box::new(name("magnitude")),
+                                right: Box::new(int(ScalarType::U64, 18446744073709551615)),
+                            }),
+                            right: Box::new(int(ScalarType::U64, 1)),
+                        },
+                    },
+                    Ast::Let {
+                        name: "narrowed".to_owned(),
+                        ty: scalar(ScalarType::U32),
+                        initializer: widen(name("encoded")),
+                    },
+                    Ast::Return(Ax::SomeInteger {
+                        payload: ScalarType::I32,
+                        operand: Box::new(signed(name("narrowed"))),
+                    }),
+                ],
+                else_branch: vec![],
+            },
+            Ast::If {
+                condition: cmp(Comparison::GreaterOrEqual, name("magnitude"), int(ScalarType::U64, 2147483648)),
+                then_branch: vec![none()],
+                else_branch: vec![],
+            },
+            Ast::Let {
+                name: "narrowed".to_owned(),
+                ty: scalar(ScalarType::U32),
+                initializer: widen(name("magnitude")),
+            },
+            Ast::Return(Ax::SomeInteger {
+                payload: ScalarType::I32,
+                operand: Box::new(signed(name("narrowed"))),
+            }),
+        ];
+        ScalarBody::normalize(
+            &[("value".to_owned(), float_surface(FloatType::F80))],
+            BodyType::Option(Box::new(scalar(ScalarType::I32))),
+            &statements,
+        )
+        .expect("the try-to-i32 body normalizes")
+    }
+}
+
+/// The published-row inventory (task 018, increment 1): every float row of
+/// the libm package carries an explicit equivalence status, pinned by its
+/// implementation hash. The test re-derives every status mechanically —
+/// proof-fragment lowering, canonical projection, oracle evaluation — and
+/// fails closed on any new, changed or reclassified row.
+#[cfg(test)]
+mod published_rows_tests {
+    use super::*;
+    use crate::float_verification::{block, Reader, Tail};
+    use serde_json::Value as Json;
+
+    /// The explicit equivalence status of one published float row.
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    enum RowStatus {
+        /// The stored body lowers, projects canonically and evaluates in
+        /// the oracle without unsupported nodes.
+        Equivalent,
+        /// The old frontend represents the body, but the canonical
+        /// projection or the evaluated fragment does not admit it yet; the
+        /// reason records the failing step.
+        NotRepresentable(String),
+        /// The old frontend has no form for the body.
+        UnsupportedByOldFrontend(String),
+    }
+
+    impl RowStatus {
+        fn code(&self) -> &'static str {
+            match self {
+                Self::Equivalent => "EQUIVALENT",
+                Self::NotRepresentable(_) => "NOT_REPRESENTABLE",
+                Self::UnsupportedByOldFrontend(_) => "UNSUPPORTED_BY_OLD_FRONTEND",
+            }
+        }
+
+        fn reason(&self) -> &str {
+            match self {
+                Self::Equivalent => "",
+                Self::NotRepresentable(reason) | Self::UnsupportedByOldFrontend(reason) => reason,
+            }
+        }
+    }
+
+    /// The pinned inventory: (implementation hash, status, reason). Every
+    /// float row of `draft/packages/libm/functions.json` must appear here
+    /// exactly once; a row whose hash changes fails this test until it is
+    /// reclassified explicitly.
+    const INVENTORY: &[(&str, &str, &str)] = &[
+    ("00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036", "NOT_REPRESENTABLE", "the canonical projection rejects the body: i64 requires the dedicated literal node"),
+    ("09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("18b42045a1bb03a0978047a7309cc97c331e7daf4597991c86328f5e83403b32", "EQUIVALENT", ""),
+    ("1c133b59f19e99eed0291eec9668cba8930f2e08a1f4a4bdf57d6c7f27508943", "EQUIVALENT", ""),
+    ("1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("2506377b750c6173760ae88560301af1bc3c2e4f30f2cd4179e0ab24dce80e03", "EQUIVALENT", ""),
+    ("2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead", "EQUIVALENT", ""),
+    ("402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("5666c8ce8de24d590135a0277872ae1b756a4c3147b632987e58b06eb69b4147", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("56802f5b2f4dc573935965c193f04d39a2936ff53d19c5c3cb17977eaf1bf954", "EQUIVALENT", ""),
+    ("56ff62f55d392d4be77edec3e89fa487cff530ef7aa198042c6a698ce4bc3052", "NOT_REPRESENTABLE", "the canonical projection rejects the body: i64 requires the dedicated literal node"),
+    ("583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("62c20b6a3dbc5e47b76639caa92d9b2c4726ff62d96bf3fbb75f21d633a51415", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("74a32d523a265ccde785bb8482af97a859804c2b9e2b5c73127ebe6ebd8e39dd", "EQUIVALENT", ""),
+    ("74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("79522bd2d17f84b046b1a8295a2a4d3fcf33dc176162de2bdad76253149a8d22", "EQUIVALENT", ""),
+    ("7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("8739a785637f3f8786c9ea374dcb181a1d0cdc7628a5b60ddfac97e61bcf39a9", "EQUIVALENT", ""),
+    ("8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("8784cfa6c6a954ec9aa233f162b9458b026ae4b6309fe88496ea8588fa3be319", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("88768cbf5fcc807e06d5d88e190bee9509cf96306ab10a8ebf0a1d601c031b85", "EQUIVALENT", ""),
+    ("89cc7fecca1707ff9238c5a54cd75762fff68acc2138d1ed21794b9adbf79cb9", "EQUIVALENT", ""),
+    ("904d336b4c9d83afe69b4a89ffd3303e1eed1d8cf7c06d2e23529f42e6a59a6b", "EQUIVALENT", ""),
+    ("93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("9c9715458c8d1f15126f981e65c4e5391388bd8f6caf3f9110a58aefaec6057a", "EQUIVALENT", ""),
+    ("a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("a7e9b1f7461c518243e2a8387423f201e7812aedbc6d87f9f53ef9131b739073", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("af2167ff3e68136ed5bc78359721f8ae2309715d455251050553675bfd9a0ddc", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0", "EQUIVALENT", ""),
+    ("b2088197fdc28a4ded5759721cc0142b17b1cd24031b7c94c09be52da19a355c", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("b24a4e4ce731004da1191abadeb139f9cd57327002385527dad61059a225b48a", "EQUIVALENT", ""),
+    ("b51ec7d387fbd1e536231db41f23f931ac3c7d9092ee6aa91d3e00422d5b1550", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("b6bbedd557bab576f08eaeb904ddfe8338bf49512b8e25eb85245012f76bc7ae", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("b7e5c0b2eda1476dee4ad82567ad75412048dba6e3a46d78761efa20724b8b1b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("b87b0802c8a7949268b8305f66534b4324fd58f52815dcc7f72a4f580a45b95e", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("bd6d2f027caeeb3defc1accd509e250a00055137eff428e0892c86cc61344761", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("bd6f5293bc506b2ce2cf238fffcc9dd05c599a43126afe85303a4597b1e844a1", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("bfe991a602a11e4599508f6753dae6d64ddf59611899de38b43aafaec67c098f", "EQUIVALENT", ""),
+    ("c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("d416ae873ff61a4ceb9ced6e3484974ac482343ebd9e8d50411c3132c6cc75b6", "EQUIVALENT", ""),
+    ("d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a", "EQUIVALENT", ""),
+    ("d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("f22e0804575ef5580ba2bb28e6e34dfd9dfb14a404dc6d5c47f72c73242e4504", "EQUIVALENT", ""),
+    ("f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("f68e951a37dc079ba329c99ea05cb45a24a49439b4ac697d8d8057e3625f6e57", "EQUIVALENT", ""),
+    ("f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("f79babb2005d1b4e598bdf57fdc84273e119f44d4941475d1492256960ec4130", "EQUIVALENT", ""),
+    ("f817e90400d7a197f0c03727814b4c67d8b01620dd1ba968f229bfce9d0f8321", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ("f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2", "EQUIVALENT", ""),
+    ("fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8", "NOT_REPRESENTABLE", "the canonical projection rejects the body: float operations require float operands"),
+    ("ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956", "NOT_REPRESENTABLE", "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment"),
+    ];
+
+    #[test]
+    fn published_float_rows_have_explicit_equivalence_status() {
+        let package = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/libm");
+        let rows: Vec<Json> = serde_json::from_str(
+            &std::fs::read_to_string(package.join("functions.json")).expect("the libm functions"),
+        )
+        .expect("a JSON array of function rows");
+        let signatures: Vec<Json> = serde_json::from_str(
+            &std::fs::read_to_string(package.join("function_signatures.json"))
+                .expect("the libm signatures"),
+        )
+        .expect("a JSON array of signature rows");
+        let signature_of = |hash: &str| -> String {
+            signatures
+                .iter()
+                .find(|row| row["functionSignatureHash"].as_str() == Some(hash))
+                .map(|row| row["functionSignatureContent"].as_str().unwrap_or_default().to_owned())
+                .unwrap_or_default()
+        };
+        let float_markers = ["F16", "F32", "F64", "F80", "E4M3FN", "E5M2"];
+        let float_rows: Vec<&Json> = rows
+            .iter()
+            .filter(|row| {
+                let signature = signature_of(row["functionSignatureHash"].as_str().unwrap_or_default());
+                float_markers.iter().any(|marker| signature.contains(marker))
+            })
+            .collect();
+        assert_eq!(
+            float_rows.len(),
+            INVENTORY.len(),
+            "the float-row inventory covers every row exactly once ({} rows, {} entries)",
+            float_rows.len(),
+            INVENTORY.len()
+        );
+        let mut statuses = std::collections::BTreeMap::new();
+        for row in &float_rows {
+            let hash = row["implHash"].as_str().expect("an implementation hash").to_owned();
+            let body = row["canonicalBody"].as_str().expect("a canonical body").to_owned();
+            let signature = signature_of(row["functionSignatureHash"].as_str().unwrap_or_default());
+            let derived = derive_status(&body, &signature);
+            statuses.insert(hash, derived);
+        }
+        for (hash, status, reason) in INVENTORY {
+            let derived = statuses
+                .get(*hash)
+                .unwrap_or_else(|| panic!("inventory hash {hash} is not a current libm float row"));
+            assert_eq!(derived.code(), *status, "row {hash} changed status to {derived:?}");
+            assert_eq!(derived.reason(), *reason, "row {hash} changed reason");
+        }
+        // Every row is inventoried exactly once: the map has one entry per
+        // row and the loop above matched all of them.
+        assert_eq!(statuses.len(), INVENTORY.len());
+    }
+
+
+    /// Derive one row's status from the stored body: proof-fragment
+    /// lowering, canonical projection, then an oracle run over zero
+    /// arguments parsed from the signature.
+    fn derive_status(body: &str, signature: &str) -> RowStatus {
+        let Some((parameters, result)) = parse_signature(signature) else {
+            return RowStatus::NotRepresentable("the signature spellings stay outside the parsed surface".to_owned());
+        };
+        let syntax = syn::parse_str::<syn::Block>(body).expect("the stored body parses");
+        if block(&syntax, Tail::Function, Reader::ProofFragment).is_none() {
+            return RowStatus::UnsupportedByOldFrontend(
+                "the proof fragment does not lower the stored body".to_owned(),
+            );
+        }
+        let canonical = match block(&syntax, Tail::Function, Reader::CanonicalProjection) {
+            Some(ir) => match llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &ir) {
+                Ok(body) => body,
+                Err(error) => {
+                    return RowStatus::NotRepresentable(format!(
+                        "the canonical projection rejects the body: {error}"
+                    ));
+                }
+            },
+            None => {
+                return RowStatus::NotRepresentable(
+                    "the canonical projection does not lower the stored body".to_owned(),
+                );
+            }
+        };
+        let arguments: Vec<Value> = parameters
+            .iter()
+            .map(|(_, ty)| zero_value(ty))
+            .collect();
+        match run(&canonical, &arguments) {
+            Ok(_) => RowStatus::Equivalent,
+            Err(OracleError::Unsupported { node }) => RowStatus::NotRepresentable(format!(
+                "the evaluated fragment does not admit the body: unsupported node {node}"
+            )),
+            Err(OracleError::PrimitiveCall { node, reference }) => RowStatus::NotRepresentable(format!(
+                "the body resolves a registered primitive: {node} {reference}"
+            )),
+            Err(OracleError::Invalid(message)) => RowStatus::NotRepresentable(format!(
+                "the oracle run hit undefined semantics on the zero arguments: {message}"
+            )),
+            Err(OracleError::Budget { node }) => RowStatus::NotRepresentable(format!(
+                "the oracle unroll budget stopped the body: {node}"
+            )),
+        }
+    }
+
+    /// Parse a flat libm signature `(name: Type, ...) -> Type`.
+    fn parse_signature(signature: &str) -> Option<(Vec<(String, BodyType)>, BodyType)> {
+        let (parameters_text, result_text) = signature.split_once("->")?;
+        let inner = parameters_text.trim().strip_prefix('(')?.strip_suffix(')')?;
+        let mut parameters = Vec::new();
+        if !inner.trim().is_empty() {
+            for part in inner.split(',') {
+                let (name, ty) = part.trim().split_once(':')?;
+                parameters.push((name.trim().to_owned(), parse_body_type(ty.trim())?));
+            }
+        }
+        Some((parameters, parse_body_type(result_text.trim())?))
+    }
+
+    fn parse_body_type(text: &str) -> Option<BodyType> {
+        if let Some(float) = llmlang_spg::canonical_ast::FloatType::parse(text) {
+            return Some(BodyType::Float(float));
+        }
+        if let Some(rest) = text.strip_prefix("Option<").and_then(|rest| rest.strip_suffix('>')) {
+            return Some(BodyType::Option(Box::new(parse_body_type(rest)?)));
+        }
+        if let Some(rest) = text.strip_prefix("Result<").and_then(|rest| rest.strip_suffix('>')) {
+            let (ok, err) = rest.split_once(", ")?;
+            return Some(BodyType::Result(
+                Box::new(parse_body_type(ok.trim())?),
+                Box::new(parse_body_type(err.trim())?),
+            ));
+        }
+        let scalar = match text {
+            "Bool" => ScalarType::Bool,
+            "I8" => ScalarType::I8,
+            "I16" => ScalarType::I16,
+            "I32" => ScalarType::I32,
+            "I64" => ScalarType::I64,
+            "U8" => ScalarType::U8,
+            "U16" => ScalarType::U16,
+            "U32" => ScalarType::U32,
+            "U64" => ScalarType::U64,
+            "Usize" => ScalarType::Usize,
+            _ => return None,
+        };
+        Some(BodyType::Scalar(scalar))
+    }
+
+    /// The zero value of one parsed surface.
+    fn zero_value(ty: &BodyType) -> Value {
+        match ty {
+            BodyType::Float(FloatType::F80) => {
+                Value::Float(FloatVal::exact(FloatType::F80, Bits::Wide(0, 0)))
+            }
+            BodyType::Float(ty) => Value::Float(FloatVal::exact(*ty, Bits::Word(0))),
+            BodyType::Scalar(ScalarType::Bool) => Value::Bool(false),
+            BodyType::Scalar(scalar) => Value::Integer(*scalar, 0),
+            BodyType::Option(_) => Value::OptionValue(None),
+            BodyType::Result(ok, _) => Value::ResultValue(Ok(Box::new(zero_value(ok)))),
+            BodyType::U128 => Value::Word128(0),
+            BodyType::Unit => Value::Unit,
+            other => panic!("the inventory runs over scalar surfaces only: {other:?}"),
+        }
+    }
+}

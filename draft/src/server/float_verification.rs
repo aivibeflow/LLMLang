@@ -307,7 +307,7 @@ enum Position {
 }
 
 #[derive(Clone, Copy)]
-enum Tail {
+pub(crate) enum Tail {
     Function,
     /// A block that yields the value of an enclosing block or if expression:
     /// its own tail keeps the enclosing expression's position.
@@ -325,7 +325,7 @@ enum Tail {
 /// share the source lowering but read different sum forms, so each entry
 /// point names its reader and the lowering emits only that reader's forms.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Reader {
+pub(crate) enum Reader {
     /// The Z3 proof fragment (`floating_body`). It reads the historical
     /// integer-option forms only: `Some` lowers to `some_integer`, `None`
     /// keeps its name form, and the general constructors, `?` and tail
@@ -339,7 +339,7 @@ enum Reader {
     CanonicalProjection,
 }
 
-fn block(block: &syn::Block, tail: Tail, reader: Reader) -> Option<Value> {
+pub(crate) fn block(block: &syn::Block, tail: Tail, reader: Reader) -> Option<Value> {
     let (last, bindings) = block.stmts.split_last()?;
     let mut locals = Vec::new();
     for statement in bindings {

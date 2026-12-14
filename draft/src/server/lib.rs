@@ -35,6 +35,8 @@ mod native_record;
 mod native_exact_body;
 #[cfg(test)]
 mod exact_import_tests;
+#[cfg(test)]
+mod float_oracle;
 mod native_region;
 mod native_constant;
 mod native_resource;

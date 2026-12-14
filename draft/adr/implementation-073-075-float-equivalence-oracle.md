@@ -1,0 +1,301 @@
+# Implementation design: the float equivalence oracle (ADR-073/074/075)
+
+Implementation design for task 018, increment 1: an independent bit-exact
+evaluator that checks semantic equivalence between the published float
+bodies and the canonical AST on existing programs. Status: implemented and
+executed locally; awaiting Required CI. The Z3 and native channels of the
+full 018 plan belong to increment 2 and stay outside Required CI by the
+owner decision of 2026-12-12.
+
+This document is an implementation record, not an accepted architecture
+decision: it does not change any accepted ADR and introduces no production
+profile.
+
+## Problem and objective
+
+Task 018 requires checking semantic equivalence between the old frontend
+representation and the new canonical AST on existing programs. The float
+fragment needs this check independently of the code that defines the
+semantics: an evaluator that shares arithmetic with the admission library
+(`float_literal`, `float_conversion`) would confirm its own assumptions.
+The oracle below re-derives every float semantics decision from the
+documentation (lang.md, ADR-043, ADR-047) and compares observations across
+independent channels, so an admission bug and an oracle bug diverge instead
+of cancelling.
+
+Objective: one committed test suite in the server crate that (a) evaluates
+canonical float bodies with the oracle, (b) compares the results against
+exact rational expectations, hosted runtime types, hand-written references
+and a mechanically re-derived published-row inventory, and (c) fails closed
+on any divergence or on any published row that loses its explicit
+equivalence status.
+
+## Channels
+
+| Channel | Meaning | Source of truth | Increment |
+| --- | --- | --- | --- |
+| O | The independent oracle over the canonical AST | `draft/src/server/float_oracle.rs` | 1 (this increment) |
+| P | Published exact-rational vectors | `float_equivalence_vectors.py` → `fixtures/float_equivalence_core.json` | 1 |
+| RT | Hosted runtime types | std `f32`/`f64`, the software small-float types, the x87 `F80` pair | 1 |
+| R | Hand-written Rust references of the control-flow fixtures | the test module | 1 |
+| Z | The Z3 proof path over the same bodies | `floating_body`/`floating_terms` | 2 (owner decision, 2026-12-12; outside Required CI) |
+| N | The native package execution path | `native` runtime on target | 2 (owner decision, 2026-12-12; outside Required CI) |
+
+The comparisons are `O = P` (1091 vectors), `O = RT` (937 of them; 154
+skipped with recorded reasons), `O = R` (control-flow fixtures) and the
+inventory re-derivation of all 113 published float rows.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    SRC["Sources and published bodies<br/>(libm canonicalBody, fixture sources)"]
+    subgraph readers["Three reader channels"]
+        RD1["Canonical projection reader<br/>syn -> float proof IR -> project_float_ir"]
+        RD2["Authored surface<br/>AuthoredStatement -> ScalarBody::normalize"]
+        RD3["Published SPG rows<br/>functions.json + function_signatures.json"]
+    end
+    subgraph bodies["Canonical AST bodies"]
+        B1["Control-flow bodies<br/>(guard, tail if, join, let-else,<br/>discard-try, guarded match, while, for, loop)"]
+        B2["Primitive bodies<br/>(arith, neg, compare, cast, bits,<br/>F80 words, word/bit ops)"]
+        B3["Published row bodies"]
+    end
+    ORC["Oracle O<br/>independent rational RNE evaluator"]
+    VEC["Vectors P<br/>Python Fraction RNE fixture"]
+    RT["Runtime types RT<br/>f32/f64, small-float, x87 F80"]
+    REF["References R<br/>hand-written Rust"]
+    INV["Inventory re-derivation<br/>113 implHash-pinned rows"]
+    CMP["Observation comparison<br/>exact bits / NaN class / signed zero / trace"]
+    SRC --> RD1 --> B1
+    SRC --> RD2 --> B2
+    SRC --> RD3 --> B3
+    B1 --> ORC
+    B2 --> ORC
+    B3 --> INV
+    ORC --> CMP
+    VEC --> CMP
+    RT --> CMP
+    REF --> CMP
+    INV --> CMP
+```
+
+Figure: every body reaches the comparison through one of the three reader
+channels; the four evidence channels (O, P, RT, R) plus the inventory
+re-derivation feed the same observation comparison. All five are
+independent: no channel imports arithmetic from another.
+
+### The oracle module
+
+`draft/src/server/float_oracle.rs` is `#[cfg(test)]` inside the server
+crate and never compiles into production. Its parts:
+
+1. **Typed domain** — `Value`: `Bool`, fixed-width integers (`I8..U64`,
+   `Usize`, exact and range-checked), the word-only `U128`, floats as
+   `(format, canonical bits, NaN payload observability)`, tagged
+   `Option`/`Result` sums, arrays and allocation owners.
+2. **Rational engine** — an exact `Rational` on `num-bigint` with an
+   independent round-to-nearest-even implementation (~70 lines): floor
+   log2 by bit length with a bounded correction, gradual underflow on the
+   clamped exponent, ties-to-even on the scaled remainder, the F8E4M3FN
+   reserved-slot rule (exactly 464 rounds to 448; larger magnitudes become
+   the canonical NaN) and the F80 word-pair encoding with the explicit
+   integer bit. No `float_literal` or `float_conversion` code participates.
+3. **Node evaluation** — literals, arithmetic with one nearest-even
+   rounding step per operation, negation (sign-bit flip preserving NaN
+   payloads), IEEE comparisons (signed zeros equal, NaN unordered),
+   `float_cast` (one rounding step in the destination; overflow to signed
+   infinity; an F80 cast past the finite range fails closed as outside
+   defined semantics), `float_to_bits`/`float_from_bits`,
+   `f80_from_words`/`f80_sign_exponent`/`f80_significand` with the
+   integer-bit rule (a mismatched integer bit yields the positive
+   canonical quiet NaN), `word_cast` (equal widths keep bits, narrowing
+   keeps low bits, widening extends by source signedness, a width change
+   with mismatched signedness fails closed), `u128` bit operations,
+   `f80_from_integer` (exact widening) and `f80_to_integer` in Proof
+   (fits precondition re-checked fail closed) and Checked (the minimal
+   integer-option form) modes, integer conversions in Proof mode, the sum
+   constructors, `CheckedArithmetic` (overflow and division by zero become
+   scalar failures), `Compare`, `If`/`Match`/`Try`/temp-join normalized
+   forms, the counted `while` under the unroll budget, `Assign` over local
+   and element places, `slice_len`/`index`/array literals/range views, the
+   `for` traversal (the iterator evaluates exactly once; owned owners
+   drain), the unconditional `loop` with a break-limit budget, `discard`
+   (exits propagate), and `Fail` as a scalar failure outcome.
+4. **Coverage trace** — taken then/else branch counts, structural and
+   taken match-arm counts, temporary-join detection (branches ending with
+   one shared `temp_let`) with a structural bound check (the join
+   identifier must be bound after the owning statement completes), and the
+   global loop-iteration budget (4096).
+
+### The observation criterion
+
+Per lang.md, F32/F64 NaN payloads are implementation-defined, so a
+*computed* NaN in those formats carries only its quiet-NaN class; the
+oracle tracks the provenance (`nan_payload_unobserved`, set only for
+computed F32/F64 NaN) and a bit observation of such a payload fails closed
+instead of lying. *Through-bits* NaNs — literals, `from_bits`, negation —
+keep exact payload bits. F16, both FP8 formats and F80 pin the positive
+canonical quiet NaN for every computed NaN, so their observations stay
+exact. Signed zeros keep their sign through every operation, with the
+IEEE zero-sum rules (`+0 + -0 = +0`, `-0 + -0 = -0`, `x - x = +0`,
+products and quotients take the operand sign XOR). The control-flow trace
+is the coverage counters above; the fixtures assert both if branches ran,
+every authored match arm ran (nested guard fallthrough matches repeat arms
+verbatim, so structural entries stay above the authored arm count while
+the per-arm outcomes prove each authored arm's semantics), every
+temporary join bound and the loops iterated.
+
+```mermaid
+flowchart TD
+    Q["Result of one operation"] --> C{"Class?"}
+    C -->|finite| E["Exact bits<br/>(single nearest-even rounding step)"]
+    C -->|signed zero| Z["Exact signed zero bits"]
+    C -->|overflow| F{"Format rule"}
+    F -->|F16/F8E5M2/F32/F64/F80| I["Signed infinity bits"]
+    F -->|F8E4M3FN| N["Canonical NaN 0x7f"]
+    C -->|"NaN input or invalid op"| P{"Format?"}
+    P -->|F16/F8E4M3FN/F8E5M2/F80| CN["Canonical quiet NaN, exact"]
+    P -->|F32/F64| QC["Quiet-NaN class only<br/>payload unobserved"]
+```
+
+Figure: the fail-closed-free observation paths. Only the computed F32/F64
+NaN loses its payload; every other path commits exact bits.
+
+### The vector fixture
+
+`draft/build/server/tests/float_equivalence_vectors.py` computes every
+expectation with `fractions.Fraction` and its own nearest-even engine
+(zero shared code with Rust). The committed
+`fixtures/float_equivalence_core.json` holds 1091 vectors: signed zeros,
+subnormals and their boundaries, one-ulp neighbors, powers of two, exact
+rounding midpoints (including the F16 65520, F8E5M2 61440 and
+F8E4M3FN 448/464 overflow ties and the tie-to-underflow and tie-to-zero
+divisions), signed infinities, canonical and payload NaNs, F80 canonical
+word pairs with integer-bit mismatches, integer widening and the checked
+and proof integer conversions, word casts, shifts and bit operations.
+The header records the generator, the UTC timestamp, the source revision
+and the semantics summary; the generator is reproducible with one command.
+
+### The runtime channel
+
+The runtime channel `include!`s `native_small_float.rs` (the software
+`F16`/`F8E4M3FN`/`F8E5M2` types) and, on `x86-64`, `native_f80.rs` (the
+x87 word-pair type), exactly like the native translation unit includes
+them and like `native_local_tasks` includes its probe module. Comparisons
+follow the observation criterion: computed F32/F64 NaN results check
+NaN-ness only; everything else compares exact bits. 937 vectors run;
+154 stay honestly outside: 40 F80 narrowing casts and 114 word, integer
+and sum-channel vectors have no runtime form in this channel.
+
+### The control-flow fixtures
+
+Six source fixtures lower through the canonical projection reader (guard,
+tail if, temporary join, let-else, discard-try, guarded match) and five
+bodies are authored over the canonical surface (counted while with the
+derived measure, array literal with range view, traversal, length and
+index, the unconditional loop with break over an allocation owner with
+push/len/capacity, and the two published bodies below). Every result
+agrees with a hand-written Rust reference. The published
+`checked_u64_source` and `try_to_i32_f80` bodies are authored over the
+canonical word nodes (word shifts, bit operations, dynamic shifts, proof
+integer conversions) because the float proof-IR reader currently rejects
+their ordered word comparisons — a reader-fragment gap, not an AST gap,
+recorded under unresolved questions.
+
+### The published-row inventory
+
+`published_float_rows_have_explicit_equivalence_status` joins
+`draft/packages/libm/functions.json` with `function_signatures.json`,
+selects the 113 float rows, re-derives every status mechanically and
+compares it against the committed inventory pinned by implementation hash:
+
+| Status | Count | Re-derivation | Meaning |
+| --- | --- | --- | --- |
+| EQUIVALENT | 21 | proof fragment lowers, canonical projection succeeds, the oracle evaluates the body on parsed zero arguments without unsupported nodes | the row participates in the oracle channels; primitive agreement comes from the vector suite |
+| NOT_REPRESENTABLE | 87 | lowers, but the canonical projection rejects the body or the evaluated fragment fails closed | the reason names the failing step (named float calls outside the F80 conversion projections, word comparisons in float bodies, registered primitives, CPU queries) |
+| UNSUPPORTED_BY_OLD_FRONTEND | 5 | the proof fragment does not lower the stored body | the old frontend has no form for the row |
+
+A new, removed or changed row (any implHash drift) fails the test until it
+is reclassified explicitly: the inventory is the fail-closed gate for
+published float semantics.
+
+### The comparison table of failures
+
+| Failure | Test behavior |
+| --- | --- |
+| Oracle diverges from a vector | the test panics with the vector id and both observations |
+| Oracle diverges from a runtime result | panic with the vector id (NaN class mismatches included) |
+| Oracle diverges from a reference outcome | panic with the fixture name |
+| Coverage assertion fails | panic printing the full coverage trace |
+| A published float row changes hash or status | the inventory test panics and names the row |
+| A new unsupported canonical node reaches the oracle | `Unsupported`/`PrimitiveCall` error naming the wire node; `primitive_call` is the hard refusal with the node name and reference (the owner decision stays open) |
+| A loop exceeds the unroll budget | `Budget` error naming the loop form |
+| Noncanonical F80 words or undefined semantics | `Invalid` error; proof-mode conversions outside their fits precondition fail closed |
+
+## Alternatives and trade-offs
+
+- **Reuse `convert_bits`/`exact_round` instead of re-deriving**: rejected —
+  the oracle would share bugs with the admission library and the 018
+  evidence would be circular.
+- **Compare raw bits everywhere**: rejected — computed F32/F64 NaN payloads
+  are implementation-defined, so bit equality would fail spuriously or
+  force the oracle to hard-code one platform's payload.
+- **Drive the runtime channel through compiled native packages**: deferred
+  to increment 2 (the N channel); the in-process `include!` types already
+  give the exact hosted runtime semantics without a toolchain.
+- **Inventory statuses recorded without re-derivation**: rejected — recorded
+  claims rot; the test re-derives every status and pins the hash.
+
+## What is verified and what is not
+
+Verified locally (awaiting Required CI): 1091/1091 oracle-vector
+agreements across all six formats including every rounding tie and NaN
+class; 937 runtime agreements (std f32/f64, the software small floats, the
+x87 F80 pair) with 154 recorded skips; control-flow agreement with
+hand-written references over guard, tail if, temporary join, let-else,
+discard-try, guarded match, counted while, array family and the two
+published F80 bodies; the coverage trace (68 then branches, 96 else
+branches, 9 authored match arms over 12 structural entries, 80/80
+temporary joins, 15 loop iterations); the 113-row inventory
+(21 EQUIVALENT, 87 NOT_REPRESENTABLE, 5 UNSUPPORTED_BY_OLD_FRONTEND)
+re-derived and hash-pinned.
+
+Not verified by this increment: the Z3 channel and the native execution
+channel (increment 2, outside Required CI by the owner decision of
+2026-12-12); value-level equivalence of the 87 NOT_REPRESENTABLE rows
+(their canonical projection or evaluated fragment rejects them — the
+failure mode is recorded, not repaired); float bodies of packages other
+than libm; per-row runtime execution of published bodies; the
+`EQUIVALENT` rows' full input spaces (the oracle runs parsed zero
+arguments mechanically; their primitive-level agreement rides on the
+vector suite); performance of the rational engine (irrelevant for a test
+suite).
+
+## Unresolved questions
+
+- The float proof-IR reader rejects ordered word comparisons in float
+  bodies, so bodies like the published checked conversions project only
+  through the authored surface. Closing the reader gap (or deciding the
+  reader stays proof-only for word bodies) is a separate decision.
+- The `primitive_call` refusal keeps the owner decision open: the oracle
+  fails closed with the node name and the reference instead of modeling
+  registered primitives.
+- The 87 NOT_REPRESENTABLE reasons are dominated by named float calls
+  outside the libm F80 conversion projections; admitting them needs the
+  float call catalog, which is a later increment.
+- The F80 runtime channel exists only on x86-64 hosts; other targets run
+  the F80 vectors oracle-only, and the test records that absence
+  explicitly instead of failing.
+
+## Artifacts
+
+- Oracle: `draft/src/server/float_oracle.rs` (`#[cfg(test)]`)
+- Generator: `draft/build/server/tests/float_equivalence_vectors.py`
+- Fixture: `draft/build/server/tests/fixtures/float_equivalence_core.json`
+  (1091 vectors, generated at revision `b8210a76`)
+- Tests (server crate, required CI): `canonical_float_primitives_agree_with_exact_rational_vectors`,
+  `canonical_float_primitives_agree_with_runtime_types`,
+  `canonical_float_control_flow_agrees_with_reference`,
+  `published_float_rows_have_explicit_equivalence_status`
+- Reader visibility: `Reader`/`Tail`/`block` in `float_verification.rs`
+  became `pub(crate)` for the test reuse; no semantics changed.
