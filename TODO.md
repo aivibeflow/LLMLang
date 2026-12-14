@@ -27,3 +27,10 @@ Open items and known issues. Remove entries once resolved.
 - [ ] Owner decision (carried): the format and provenance of the verifiable linkage
       evidence for `system_library` migration that item 110 requires (inventory gap 3,
       `migrate_v17_imports` fails closed without a caller-supplied `system_linkages` map).
+- [ ] Owner decision (carried, D-3/O-3): how legacy structure families migrate —
+      `stdlib` (5 structures, 4 types, 5 bindings incl. scoped Linux/macOS),
+      `linux_net` (1/1/1) and `libc` (by dependency order) have no `structure_layouts`
+      rows, so the exact projection has no data to derive layout hashes from
+      (RF-24 refuses at TB-2). Either an owner-defined legacy-to-exact projection rule
+      with restored layout data, or re-authoring these packages under the unified
+      profile instead of migrating them. Blocks items 114/115 for stdlib/linux_net/libc.
