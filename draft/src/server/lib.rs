@@ -2365,6 +2365,11 @@ impl Server {
         let stats = cache_stats::Scope::start();
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
+        // Publication closure gate: experimental opt-in only; one shared
+        // implementation with the commit gate.
+        run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
+            publication::check_revision(self, program)
+        })?;
         // Diagnostic-only ADR-075 publication projection: reported in the
         // verify response, never written to the wire or any publication path.
         let publication = run_timing::measure(
@@ -2493,6 +2498,14 @@ impl Server {
             .with_verification(verification));
         }
         let program = &workspace.program;
+        // The publication closure gate runs once more on the current
+        // candidate before anything is resolved or written: a candidate that
+        // changed after the verify, or whose membership stopped closing,
+        // fails here and the commit stays a no-op — the previous committed
+        // snapshot remains untouched and nothing is published.
+        run_timing::measure("mcp-stage", "commit_workspace/publication gate", || {
+            publication::check_revision(self, program)
+        })?;
         let (id, path) = run_timing::measure(
             "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
                 let id = snapshot_id(program)?;
@@ -3654,7 +3667,7 @@ mod tests {
         }));
         let mut program = Program {
             name: "exact_abi".into(),
-            selection: Selection { binding_version: Some("1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest,
             tables: package.tables,
         };
@@ -3914,7 +3927,7 @@ mod tests {
         });
         let claimed = Program {
             name: "builtin".into(),
-            selection: Selection { binding_version: Some("0.3.1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("0.3.1".into()), entry_point: None, publication_projection: false },
             manifest: legacy.manifest.clone(),
             tables: legacy.tables,
         };
@@ -4142,6 +4155,7 @@ mod tests {
             selection: Selection {
                 binding_version: Some("0.3.0".into()),
                 entry_point: None,
+                publication_projection: false,
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),
@@ -4219,6 +4233,7 @@ mod tests {
             selection: Selection {
                 binding_version: Some("1".into()),
                 entry_point: None,
+                publication_projection: false,
             },
             manifest: package.manifest.clone(),
             tables: package.tables.clone(),

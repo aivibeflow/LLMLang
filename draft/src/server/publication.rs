@@ -22,8 +22,8 @@
 
 use super::{changes, validation, Program, Result, Server, ServerError};
 use llmlang_spg::graph_membership::{
-    selected_manifest_from_graph, ExportRoot, FunctionBindingRoot, PublicationSelection,
-    StructureBindingRoot,
+    selected_manifest_from_graph, validate_membership_closure, ExportRoot, FunctionBindingRoot,
+    PublicationSelection, StructureBindingRoot,
 };
 use llmlang_spg::structure_layout::TargetAbiProfile;
 use llmlang_spg::Graph;
@@ -165,6 +165,32 @@ pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
     })
 }
 
+/// The publication closure gate (plan item 020; one shared implementation
+/// for `verify_workspace` and `commit_workspace`, the 083/085 groundwork).
+///
+/// The gate applies only to candidates that opt in through the experimental
+/// `selection.publication_projection` flag; every other candidate — all
+/// historical candidates today — is skipped and keeps the historical
+/// publication path unchanged. For an opted-in candidate the gate recomputes
+/// the projection over the candidate's current publication view and requires
+/// it to close over its own declared roots: orphans, missing reachable
+/// slots, unadmitted roots and conflicting claims fail closed. Because the
+/// gate recomputes at both call sites, a candidate that changed between a
+/// successful verify and the commit is rejected at the commit gate instead
+/// of publishing stale membership. An opted-in candidate whose projection
+/// cannot even be computed fails the gate as well: requesting the
+/// experimental projection asserts that it is available.
+pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
+    if !program.selection.publication_projection {
+        return Ok(());
+    }
+    let graph = publication_view(server, program)?;
+    let selection = publication_selection(program)?;
+    let manifest = selected_manifest_from_graph(&graph, &selection).map_err(validation)?;
+    validate_membership_closure(&graph, &manifest).map_err(validation)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -218,7 +244,7 @@ mod tests {
         }));
         Program {
             name: "exact_abi".into(),
-            selection: Selection { binding_version: Some("1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest.clone(),
             tables: package.tables,
         }
@@ -281,7 +307,7 @@ mod tests {
         );
         let program = Program {
             name: "legacy".into(),
-            selection: Selection { binding_version: Some("1".into()), entry_point: None },
+            selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
             manifest: package.manifest.clone(),
             tables: package.tables,
         };
@@ -340,5 +366,135 @@ mod tests {
         });
         let again = author.call("verify_workspace", scope).unwrap();
         assert_eq!(again["publication_projection"], verified["publication_projection"]);
+    }
+
+    /// One callable candidate whose selection also carries a historical
+    /// (V15 family) structure binding: the projection cannot represent it,
+    /// so the flagged gate fails while the historical path stays intact.
+    fn gated_workspace(server: &mut Server) -> (String, u64) {
+        let workspace = server.call("create_package", json!({
+            "name": "gated",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let changed = server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "gated-candidate",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "first", "signature": "() -> I64 effects(suspends)",
+                 "canonical_body": "{ let mut n: U64 = 128u64; while n > 0u64 { n = n - 1u64; } 19i64 }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "export", "name": "gated.first",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "export"},
+                 "implementation": {"local": "first"}, "expected_implementation": null},
+                {"op": "put_structure", "id": "pair", "name": "gated.Pair",
+                 "fields": [{"name": "v", "type": "I64"}], "parents": [],
+                 "copy_policy": "copyable", "cleanup": null, "resource": null,
+                 "contract_hash": null},
+                {"op": "bind_structure", "name": "gated.Pair",
+                 "structure": {"local": "pair"}, "expected_structure": null},
+            ],
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        (id, changed["revision"].as_u64().unwrap())
+    }
+
+    fn set_flag(server: &mut Server, workspace_id: &str, enabled: bool) {
+        server
+            .state
+            .workspaces
+            .get_mut(workspace_id)
+            .expect("workspace")
+            .program
+            .selection
+            .publication_projection = enabled;
+    }
+
+    #[test]
+    fn gate_applies_only_to_flagged_candidates_and_rolls_back_atomically() {
+        let source = crate::tests::private_state_directory();
+        let mut author = Server::open(source.path()).unwrap();
+        let (workspace_id, revision) = gated_workspace(&mut author);
+        let scope = json!({"workspace_id": workspace_id, "expected_revision": revision});
+
+        // Unflagged: the historical path is untouched and verify succeeds.
+        let verified = author.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["publication_projection"]["available"], json!(false));
+
+        // Flagged: the gate runs in verify and rejects the candidate.
+        set_flag(&mut author, &workspace_id, true);
+        let error = author.call("verify_workspace", scope.clone()).unwrap_err();
+        assert!(
+            error.message.contains("exact structure bindings"),
+            "verify verdict: {error}"
+        );
+
+        // The commit gate is the same implementation and fails before
+        // anything is written: no snapshot of the candidate is recorded,
+        // nothing is published and the committed state stays untouched.
+        // (create_package itself registers the empty program as the base
+        // snapshot; it must stay the only one.)
+        let base_snapshots: Vec<_> = author.state.snapshots.keys().cloned().collect();
+        let error = author.call("commit_workspace", scope.clone()).unwrap_err();
+        assert!(
+            error.message.contains("exact structure bindings"),
+            "commit verdict: {error}"
+        );
+        let after: Vec<_> = author.state.snapshots.keys().cloned().collect();
+        assert_eq!(after, base_snapshots, "a failed commit must not record a snapshot");
+        let destination = author.package_path(
+            &author.state.workspaces[&workspace_id].program,
+        ).unwrap();
+        assert!(!destination.exists(), "{destination:?}");
+
+        // Verify and commit give one verdict for the flagged candidate.
+        let flagged = author.call("verify_workspace", scope.clone()).unwrap_err();
+        let committed = author.call("commit_workspace", scope).unwrap_err();
+        assert_eq!(flagged.message, committed.message);
+
+        // Unflagging restores the historical publication path: the commit
+        // succeeds after the failed attempts, so nothing was left locked.
+        set_flag(&mut author, &workspace_id, false);
+        let published = author.call("commit_workspace", json!({
+            "workspace_id": workspace_id, "expected_revision": revision,
+        })).unwrap();
+        assert_eq!(published["version"], json!("1"));
+        assert!(author.state.snapshots.contains_key(published["snapshot_id"].as_str().unwrap()));
+    }
+
+    #[test]
+    fn flagged_clean_candidates_pass_the_gate() {
+        let source = crate::tests::private_state_directory();
+        let mut author = Server::open(source.path()).unwrap();
+        let workspace = author.call("create_package", json!({
+            "name": "flagged_clean",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let changed = author.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "flagged-clean",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "first", "signature": "() -> I64 effects(suspends)",
+                 "canonical_body": "{ let mut n: U64 = 128u64; while n > 0u64 { n = n - 1u64; } 19i64 }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "export", "name": "flagged_clean.first",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "export"},
+                 "implementation": {"local": "first"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        set_flag(&mut author, &id, true);
+        let scope = json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": changed["revision"],
+        });
+        let verified = author.call("verify_workspace", scope).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(verified["publication_projection"]["available"], json!(true));
     }
 }

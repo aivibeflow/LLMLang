@@ -107,7 +107,7 @@ fn fixture_for_edition(typed: Value, source: &str, edition: &str) -> (Program, I
     }
     let program = Program {
         name: "example".into(),
-        selection: Selection { binding_version: Some("1".into()), entry_point: None },
+        selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
         manifest: package.manifest,
         tables: package.tables,
     };

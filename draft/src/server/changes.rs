@@ -22,6 +22,17 @@ pub(crate) struct Selection {
     #[serde(rename = "version")]
     pub binding_version: Option<String>,
     pub entry_point: Option<String>,
+    /// Experimental opt-in to the ADR-075 publication closure gate (plan
+    /// item 020, groundwork for 083/085). Historical candidates never set
+    /// it: they keep the historical publication path and are not gated by
+    /// the closure check. The field is omitted from serialized state and
+    /// package metadata while false, so existing snapshots stay unchanged.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub publication_projection: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 #[derive(Debug, Serialize)]

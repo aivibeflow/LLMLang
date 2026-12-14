@@ -379,6 +379,119 @@ pub fn selected_manifest_from_graph(
     })
 }
 
+fn field<'a>(row: &'a Value, name: &str) -> Result<&'a str> {
+    row[name]
+        .as_str()
+        .ok_or_else(|| invalid(format!("selected manifest row has no {name}")))
+}
+
+impl PublicationSelection {
+    /// Recover the explicit selection from a projected manifest. The
+    /// manifest's keyed collections and roots are the selection: bindings,
+    /// exports, structure bindings, constants and contract requests are
+    /// root-kind collections, and the roots restore the entry point and the
+    /// independent type or layout roots. Reached-only members (internal
+    /// callees, reached contracts, structures) are deliberately not roots:
+    /// their absence from a re-projection is exactly how an orphan or a
+    /// missing slot is detected.
+    pub(crate) fn from_manifest(manifest: &SelectedManifest) -> Result<Self> {
+        let mut selection = Self::default();
+        for root in &manifest.roots {
+            match root["kind"].as_str() {
+                Some("entry_point") => {
+                    let impl_hash = field(root, "impl_hash")?.to_owned();
+                    if selection.entry_point.replace(impl_hash).is_some() {
+                        return Err(invalid("more than one entry point root"));
+                    }
+                }
+                Some("structure_type") => {
+                    selection.structure_type_roots.push(field(root, "type_hash")?.to_owned());
+                }
+                Some("structure_layout") => {
+                    selection.structure_layout_roots.push(field(root, "layout_hash")?.to_owned());
+                }
+                _ => return Err(invalid("unknown root role in the selected manifest")),
+            }
+        }
+        for row in &manifest.bindings {
+            selection.bindings.push(FunctionBindingRoot {
+                interface_hash: field(row, "interface_hash")?.to_owned(),
+                arch: field(row, "arch")?.to_owned(),
+                os: field(row, "os")?.to_owned(),
+                impl_hash: field(row, "impl_hash")?.to_owned(),
+            });
+        }
+        for row in &manifest.exports {
+            selection.exports.push(ExportRoot {
+                interface_hash: field(row, "interface_hash")?.to_owned(),
+                declaration: row["declaration"].clone(),
+            });
+        }
+        for row in &manifest.structure_bindings {
+            let target_abi_profile: TargetAbiProfile =
+                serde_json::from_value(row["target_abi_profile"].clone())?;
+            selection.structure_bindings.push(StructureBindingRoot {
+                structure_name: field(row, "structure_name")?.to_owned(),
+                target_abi_profile,
+                type_hash: field(row, "type_hash")?.to_owned(),
+            });
+        }
+        for row in &manifest.contract_requests {
+            let texts = row["user_request_texts"].as_array().ok_or_else(|| {
+                invalid("selected contract request has no request text list")
+            })?;
+            selection.contract_requests.push(ContractRequestRoot {
+                contract_hash: field(row, "contract_hash")?.to_owned(),
+                user_request_texts: texts.iter()
+                    .map(|text| text.as_str().map(str::to_owned))
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or_else(|| invalid("selected request text must be a string"))?,
+            });
+        }
+        selection.constants = manifest.constants.clone();
+        Ok(selection)
+    }
+}
+
+/// Validate the publication closure of a projected manifest against the
+/// admitted graph (plan item 020; the U-VER-6 local membership and U-VER-5
+/// stamped-table checks belong to profile admission on import).
+///
+/// The check re-projects the manifest's own selection — its keyed
+/// collections and roots — over the same graph and requires the canonical
+/// projection to be identical to the claimed one:
+///
+/// 1. every member is reachable from a declared root: an implementation,
+///    interface or structure that no root or closure edge reaches is an
+///    orphan and makes the projections differ;
+/// 2. every root selects an admitted member: a root naming a missing row
+///    fails the re-projection's root resolution;
+/// 3. lifecycle selections resolve exactly: a single entry point that
+///    selects a member implementation, structure type and layout roots that
+///    resolve, and a constants-only publication that closes on its own
+///    constant set;
+/// 4. conflicts fail closed: two records with one key (for example request
+///    texts that disagree with the contract's staged texts) fail the
+///    canonical projection;
+/// 5. the check is idempotent: validating a manifest and re-validating the
+///    validated manifest are the same operation, because the re-projection
+///    of a closing manifest is the manifest itself.
+///
+/// The manifest's profile must equal the re-projection's (the manifest
+/// language version of the graph), which ties the version to the edition
+/// (I-4). Nonmember collections that cannot close (static variables, which
+/// have no production table) also fail through the equality check.
+pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -> Result<()> {
+    let selection = PublicationSelection::from_manifest(manifest)?;
+    let rederived = selected_manifest_from_graph(graph, &selection)?;
+    if rederived.projection()? != manifest.projection()? {
+        return Err(invalid(
+            "publication membership does not close over the declared roots",
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1009,5 +1122,158 @@ mod tests {
         assert_eq!(manifest.constants, vec![constant]);
         assert!(manifest.structures.is_empty());
         assert_eq!(version, VERSION_HASH_SNAPSHOT_VECTOR);
+    }
+
+    #[test]
+    fn closure_validation_accepts_the_projected_manifest_idempotently() {
+        let (package, fixture) = callable_fixture(true);
+        let graph = Graph::from_package(&package).unwrap();
+        let (manifest, _, _) = project(&package, &selection(&fixture));
+        // The projection of a closing manifest closes: repeated validation is
+        // the same operation.
+        validate_membership_closure(&graph, &manifest).unwrap();
+        validate_membership_closure(&graph, &manifest).unwrap();
+    }
+
+    #[test]
+    fn closure_validation_rejects_orphans_and_missing_slots() {
+        let (package, fixture) = callable_fixture(true);
+        let graph = Graph::from_package(&package).unwrap();
+        let (manifest, _, _) = project(&package, &selection(&fixture));
+
+        // An orphan implementation: no binding, entry or closure edge
+        // selects it.
+        let mut orphaned = manifest.clone();
+        orphaned.implementations.push(hash('7'));
+        let error = validate_membership_closure(&graph, &orphaned).unwrap_err();
+        assert!(error.to_string().contains("does not close"), "{error}");
+
+        // An orphan interface.
+        let mut orphaned = manifest.clone();
+        orphaned.interfaces.push(hash('4'));
+        assert!(validate_membership_closure(&graph, &orphaned).is_err());
+
+        // An orphan structure.
+        let mut orphaned = manifest.clone();
+        orphaned.structures.push(hash('5'));
+        assert!(validate_membership_closure(&graph, &orphaned).is_err());
+
+        // A nonmember collection that cannot close.
+        let mut orphaned = manifest.clone();
+        orphaned.static_variables.push(hash('6'));
+        assert!(validate_membership_closure(&graph, &orphaned).is_err());
+
+        // A missing reachable slot: the callee reached through the calls
+        // adjacency disappears from the claim.
+        let mut incomplete = manifest.clone();
+        incomplete.implementations.retain(|hash| *hash != fixture.callee);
+        assert!(validate_membership_closure(&graph, &incomplete).is_err());
+
+        // A missing reached contract: the public contract of the bound
+        // interface disappears from the request set.
+        let mut incomplete = manifest.clone();
+        incomplete.contract_requests.retain(|row| {
+            row["contract_hash"] != json!(fixture.public)
+        });
+        assert!(validate_membership_closure(&graph, &incomplete).is_err());
+
+        // A claimed constant the graph does not admit fails the root
+        // resolution.
+        let mut unadmitted = manifest.clone();
+        unadmitted.constants.push(hash('0'));
+        assert!(validate_membership_closure(&graph, &unadmitted).is_err());
+
+        // A root that does not select an admitted member: the entry root
+        // claims an implementation the claim itself does not carry.
+        let mut unadmitted = manifest.clone();
+        unadmitted.roots[0]["impl_hash"] = json!(hash('0'));
+        assert!(validate_membership_closure(&graph, &unadmitted).is_err());
+
+        // A root naming a row the graph does not admit at all.
+        let mut unadmitted = manifest.clone();
+        unadmitted.implementations[0] = hash('0');
+        assert!(validate_membership_closure(&graph, &unadmitted).is_err());
+
+        // A conflicting claim: request texts that disagree with the
+        // contract's staged texts fail the canonical projection.
+        let mut conflicting = manifest.clone();
+        for row in &mut conflicting.contract_requests {
+            if row["contract_hash"] == json!(fixture.required) {
+                row["user_request_texts"] = json!(["different"]);
+            }
+        }
+        let error = validate_membership_closure(&graph, &conflicting).unwrap_err();
+        assert!(!error.to_string().is_empty());
+
+        // An unknown root role fails the selection recovery.
+        let mut unknown_role = manifest.clone();
+        unknown_role.roots.push(json!({"kind": "unknown_role", "impl_hash": "x"}));
+        let error = validate_membership_closure(&graph, &unknown_role).unwrap_err();
+        assert!(error.to_string().contains("unknown root role"), "{error}");
+    }
+
+    #[test]
+    fn constants_only_publications_close_on_their_own_set() {
+        let mut package = Package::empty(manifest(crate::CALLABLE_EFFECTS_LANGUAGE_VERSION));
+        let first = package.stage_constant("fixture.One", &constant_declaration()).unwrap();
+        let second = package
+            .stage_constant("fixture.Two", &crate::constant::Declaration::Literal {
+                kind: "I64".into(), value: json!("7"),
+            })
+            .unwrap();
+        let graph = Graph::from_package(&package).unwrap();
+        let selection = PublicationSelection {
+            constants: vec![first.clone(), second.clone()],
+            ..PublicationSelection::default()
+        };
+        let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+        let mut expected = vec![first.clone(), second.clone()];
+        expected.sort();
+        assert_eq!(manifest.constants, expected, "constants-only membership is the selection");
+        assert!(manifest.implementations.is_empty());
+        validate_membership_closure(&graph, &manifest).unwrap();
+
+        // The lifecycle selection resolves exactly: dropping one constant
+        // yields a different, but equally closing, constants-only
+        // publication.
+        let smaller = PublicationSelection {
+            constants: vec![first.clone()],
+            ..PublicationSelection::default()
+        };
+        let manifest = selected_manifest_from_graph(&graph, &smaller).unwrap();
+        assert_eq!(manifest.constants, vec![first]);
+        validate_membership_closure(&graph, &manifest).unwrap();
+
+        // A claim that names a constant the graph does not stage fails.
+        let mut unadmitted = manifest.clone();
+        unadmitted.constants.push(hash('0'));
+        assert!(validate_membership_closure(&graph, &unadmitted).is_err());
+    }
+
+    #[test]
+    fn exact_closure_requires_the_admitted_binding_type() {
+        let (package, structure, _, type_hash, _) = exact_fixture();
+        let graph = Graph::from_package(&package).unwrap();
+        let target = crate::structure_layout::TargetAbiProfile {
+            abi: "linux-x86_64-sysv".into(), version: 1,
+        };
+        let selection = PublicationSelection {
+            structure_bindings: vec![StructureBindingRoot {
+                structure_name: "exact_abi.Socket".into(),
+                target_abi_profile: target.clone(),
+                type_hash: type_hash.clone(),
+            }],
+            ..PublicationSelection::default()
+        };
+        let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+        assert_eq!(manifest.structures, vec![structure]);
+        validate_membership_closure(&graph, &manifest).unwrap();
+
+        // A claim whose binding selects a type the graph does not admit
+        // fails the root resolution.
+        let mut unadmitted = manifest.clone();
+        unadmitted.structure_bindings[0]["type_hash"] = json!(hash('5'));
+        let error = validate_membership_closure(&graph, &unadmitted).unwrap_err();
+        assert!(error.to_string().contains("structure binding"), "{error}");
     }
 }
