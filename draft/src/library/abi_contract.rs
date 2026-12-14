@@ -29,7 +29,9 @@
 //! registry-strict: foreign ABI attributes (`CImportCallAbi`) and the raw
 //! `AbiResult` are macOS-aarch64-only, and the ADR-043 small float formats
 //! and the ADR-047 x87 `F80` have no C ABI representation on any target,
-//! so a signature carrying them fails closed.
+//! so a signature carrying them fails closed. Plan item 052 computes the
+//! same contract for `CFunction<…>` function pointers and rejects
+//! ABI-incompatible callbacks at the native boundary.
 //!
 //! Boundary: the model is the admission computation for authoring and
 //! verification. Production lowering, the linker wiring and the build
@@ -939,6 +941,133 @@ fn darwin_result(
     }))
 }
 
+/// Compute the Function ABI Contract of a `CFunction<…>` function pointer
+/// type (plan item 052): the callable surface a callback crosses the
+/// native boundary with. The spelling grammar of `c_function_type` bounds
+/// the surface to scalar and pointer operands with a scalar, pointer or
+/// Unit result; the foreign ABI attributes do not apply to a fixed
+/// function pointer type, and no layout can appear inside the spelling.
+/// The declared convention must be the registered C convention: a
+/// callback surface declared with another convention fails closed instead
+/// of being silently treated as C (ADR-073 — function pointers and
+/// callbacks crossing the native boundary must retain compatible
+/// convention information).
+pub fn function_pointer_contract(
+    target_abi: &str,
+    calling_convention: &str,
+    language_version: &str,
+    spelling: &str,
+) -> Result<FunctionAbiContract> {
+    let Some((operands, result)) = c_function_type(language_version, spelling) else {
+        return Err(invalid(format!(
+            "function pointer type {spelling} has no supported C ABI representation"
+        )));
+    };
+    let parameters: Vec<Value> = operands.iter().map(|kind| Value::String((*kind).into())).collect();
+    let result_kind = Value::String(result.into());
+    function_abi_contract(
+        target_abi,
+        calling_convention,
+        language_version,
+        &parameters,
+        &result_kind,
+        &BTreeMap::new(),
+        &CImportCallAbi::default(),
+    )
+}
+
+/// Reject an ABI-incompatible callback at the native boundary (plan item
+/// 052). The callback crosses with the convention it declares and the
+/// argument and result passing rules its own surface computes; a declared
+/// convention that differs from the expected contract's convention fails
+/// closed with a named diagnostic, and a computed contract that differs in
+/// the target, formula version, data model, attributes, arity or any
+/// argument or result rule fails with the first differing rule. Nothing is
+/// coerced: ABI-equal types with different spellings stay compatible,
+/// because compatibility is the computed contract, never the spelling.
+pub fn require_callback_compatibility(
+    expected: &FunctionAbiContract,
+    declared_convention: &str,
+    actual: &FunctionAbiContract,
+) -> Result<()> {
+    if declared_convention != expected.calling_convention {
+        return Err(invalid(format!(
+            "callback calling convention {declared_convention} does not match the expected convention {}",
+            expected.calling_convention
+        )));
+    }
+    if actual == expected {
+        return Ok(());
+    }
+    if actual.target_abi != expected.target_abi {
+        return Err(invalid(format!(
+            "callback ABI target {} does not match the expected target {}",
+            actual.target_abi, expected.target_abi
+        )));
+    }
+    if actual.calling_convention != expected.calling_convention {
+        return Err(invalid(format!(
+            "callback calling convention {} does not match the expected convention {}",
+            actual.calling_convention, expected.calling_convention
+        )));
+    }
+    if actual.formula_version != expected.formula_version {
+        return Err(invalid(format!(
+            "callback ABI formula version {} does not match the expected formula version {}",
+            actual.formula_version, expected.formula_version
+        )));
+    }
+    if actual.data_model != expected.data_model {
+        return Err(invalid(format!(
+            "callback ABI data model {} does not match the expected data model {}",
+            actual.data_model, expected.data_model
+        )));
+    }
+    if actual.attributes != expected.attributes {
+        return Err(invalid("callback foreign ABI attributes do not match the expected contract"));
+    }
+    if actual.parameters.len() != expected.parameters.len() {
+        return Err(invalid(format!(
+            "callback argument count {} does not match the expected argument count {}",
+            actual.parameters.len(),
+            expected.parameters.len()
+        )));
+    }
+    for (index, (expected_argument, actual_argument)) in
+        expected.parameters.iter().zip(&actual.parameters).enumerate()
+    {
+        if expected_argument != actual_argument {
+            return Err(invalid(format!(
+                "callback argument {index} passes as {actual_argument:?} but the boundary expects {expected_argument:?}"
+            )));
+        }
+    }
+    if actual.result != expected.result {
+        return Err(invalid(format!(
+            "callback result passes as {:?} but the boundary expects {:?}",
+            actual.result, expected.result
+        )));
+    }
+    Err(invalid("callback ABI contracts differ"))
+}
+
+/// The full boundary check (plan item 052): compute the actual callback
+/// contract from its declared spelling on the requested target and require
+/// compatibility with the expected contract. A surface that the spelling
+/// grammar does not admit, a non-C declared convention and any
+/// ABI-incompatible rule fail closed.
+pub fn check_callback_boundary(
+    expected: &FunctionAbiContract,
+    target_abi: &str,
+    declared_convention: &str,
+    language_version: &str,
+    actual_spelling: &str,
+) -> Result<()> {
+    let actual =
+        function_pointer_contract(target_abi, declared_convention, language_version, actual_spelling)?;
+    require_callback_compatibility(expected, declared_convention, &actual)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1503,5 +1632,149 @@ mod tests {
             }],
         )
         .is_err());
+    }
+
+    #[test]
+    fn function_pointer_contracts_preserve_the_passing_rules() {
+        // Reproducible: the same spelling computes the same contract, and
+        // the argument rules come from the target, not from the spelling.
+        let expected = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,F64,Unit>").unwrap();
+        assert_eq!(
+            function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,F64,Unit>").unwrap(),
+            expected
+        );
+        assert_eq!(expected.target_abi, LINUX);
+        assert_eq!(expected.calling_convention, C_CALLING_CONVENTION);
+        assert_eq!(expected.parameters.len(), 2);
+        assert_eq!(registers(&expected.parameters[0]), ["rdi"]);
+        assert_eq!(registers(&expected.parameters[1]), ["xmm0"]);
+        assert_eq!(expected.result, None);
+
+        // A pointer result is one integer word on each target.
+        let pointer = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<CConstPtr<U8>,CConstPtr<U8>>").unwrap();
+        assert_eq!(registers(&pointer.parameters[0]), ["rdi"]);
+        assert_eq!(registers(pointer.result.as_ref().unwrap()), ["rax"]);
+
+        // ABI-equal spellings with different types stay compatible:
+        // compatibility is the computed contract, never the spelling.
+        let unsigned = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<U64,F64,Unit>").unwrap();
+        require_callback_compatibility(&expected, C_CALLING_CONVENTION, &unsigned).unwrap();
+
+        // The same spelling on the other target computes the other rules.
+        let darwin = function_pointer_contract(MACOS, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,F64,Unit>").unwrap();
+        assert_eq!(registers(&darwin.parameters[0]), ["x0"]);
+        assert_eq!(registers(&darwin.parameters[1]), ["d0"]);
+        assert_ne!(expected, darwin);
+    }
+
+    #[test]
+    fn callbacks_reject_convention_mismatch_and_incompatible_contracts() {
+        let expected = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").unwrap();
+
+        // A declared convention that differs from the expected convention
+        // fails closed instead of being treated as C: the boundary
+        // computation rejects a non-C convention by the registry rule, and
+        // the compatibility check rejects a declared convention that
+        // differs from the expected contract's convention.
+        let error = check_callback_boundary(&expected, LINUX, "SysV", CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>")
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("unsupported foreign calling convention SysV"),
+            "{error}"
+        );
+        let actual = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").unwrap();
+        let error = require_callback_compatibility(&expected, "SysV", &actual).unwrap_err().to_string();
+        assert!(
+            error.contains("callback calling convention SysV does not match the expected convention C"),
+            "{error}"
+        );
+        assert!(require_callback_compatibility(&expected, "aapcs64", &expected).is_err());
+        assert!(
+            function_pointer_contract(LINUX, "SysV", CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").is_err()
+        );
+
+        // A floating result instead of void differs.
+        let error = check_callback_boundary(&expected, LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,F64>")
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("callback result passes as"), "{error}");
+
+        // An argument count differs.
+        let error = check_callback_boundary(&expected, LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,I64,Unit>")
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("callback argument count 2 does not match the expected argument count 1"), "{error}");
+
+        // An integer-class argument instead of a floating argument differs.
+        let error = check_callback_boundary(&expected, LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<F64,Unit>")
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("callback argument 0 passes as"), "{error}");
+
+        // A different target never matches.
+        let error = require_callback_compatibility(&expected, C_CALLING_CONVENTION,
+            &function_pointer_contract(MACOS, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").unwrap())
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("callback ABI target macos-aarch64-c does not match the expected target linux-x86_64-sysv"), "{error}");
+
+        // Equal-size aggregates with permuted fields classify differently,
+        // so the callback is rejected; the identical layout passes.
+        let mut layouts = BTreeMap::new();
+        layouts.insert(
+            "mixed".into(),
+            layout(
+                16,
+                8,
+                &[0, 8],
+                vec![member("a", ValueClass::Integer, 8), member("x", ValueClass::Floating, 8)],
+            ),
+        );
+        layouts.insert(
+            "swapped".into(),
+            layout(
+                16,
+                8,
+                &[0, 8],
+                vec![member("x", ValueClass::Floating, 8), member("a", ValueClass::Integer, 8)],
+            ),
+        );
+        let attributes = CImportCallAbi::default();
+        let expected_signature =
+            contract(LINUX, &[record_kind("mixed")], &json!("Unit"), &layouts, &attributes).unwrap();
+        let actual_signature =
+            contract(LINUX, &[record_kind("swapped")], &json!("Unit"), &layouts, &attributes).unwrap();
+        let error = require_callback_compatibility(&expected_signature, C_CALLING_CONVENTION, &actual_signature)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("callback argument 0 passes as"), "{error}");
+        require_callback_compatibility(&expected_signature, C_CALLING_CONVENTION, &expected_signature).unwrap();
+    }
+
+    #[test]
+    fn function_pointer_grammar_rejects_unregistered_surfaces() {
+        // Nested function pointers leave the c_function_type grammar.
+        let error = function_pointer_contract(
+            LINUX,
+            C_CALLING_CONVENTION,
+            CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "CFunction<I32,CFunction<I32,Unit>,Unit>",
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(error.contains("has no supported C ABI representation"), "{error}");
+
+        // A function pointer on an edition without indirect types.
+        let error = function_pointer_contract(LINUX, C_CALLING_CONVENTION, "1.5.6.0.0", "CFunction<I64,Unit>")
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("has no supported C ABI representation"), "{error}");
+
+        // An unregistered target fails before any rule is applied.
+        assert!(
+            function_pointer_contract("windows-x86_64-msvc", C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>")
+                .is_err()
+        );
     }
 }
