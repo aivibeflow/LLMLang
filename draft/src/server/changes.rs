@@ -48,6 +48,32 @@ enum Reference {
     Local { local: String },
 }
 
+/// The two shapes of the `put_import` operation (plan item 101). The
+/// historical shape stages a C import provider row of the V17 profiles and
+/// keeps its local ID. The unified shape authors one canonical IMPORTS row
+/// of a unified candidate: `type` selects the linkage policy from the
+/// closed ADR-073 list, and the optional `version` pins the exact selected
+/// version — for `native_package` the provider's content-addressed
+/// VersionHash, for the four native-library types the stored native-library
+/// version (U-IMP-3, U-IMP-4). The shapes never mix: each rejects the
+/// other's fields, so a unified candidate cannot stage a V17 provider row
+/// and a historical candidate cannot author a flat import row.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum ImportPut {
+    Provider {
+        id: String,
+        provider: llmlang_spg::CImportProvider,
+    },
+    Unified {
+        library: String,
+        #[serde(rename = "type")]
+        kind: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        version: Option<String>,
+    },
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Table {
@@ -146,9 +172,14 @@ enum Operation {
         state_signature: Value,
         rules: Vec<llmlang_spg::state_contract::Rule>,
     },
-    PutImport {
-        id: String,
-        provider: llmlang_spg::CImportProvider,
+    PutImport(ImportPut),
+    /// Remove one unified IMPORTS row by its exact `(library, type)` key
+    /// (plan item 101). The referenced row must exist; nothing is
+    /// substituted and no alias is accepted.
+    RemoveImport {
+        library: String,
+        #[serde(rename = "type")]
+        kind: String,
     },
     PutFunction {
         id: String,
@@ -323,6 +354,108 @@ fn require_hash(value: &str, what: &str) -> Result<()> {
         return Ok(());
     }
     Err(invalid(format!("{what} must be a lowercase SHA-256 hash")))
+}
+
+/// Author one unified IMPORTS row through a change set (plan item 101).
+/// Creation and modification share the operation: an existing
+/// `(library, type)` row is replaced in place, which is how the exact
+/// selected version changes between declaring a slot and pinning it.
+/// Validation is strict and closed: the type spelling comes from the
+/// ADR-073 list, the library is a nonempty name without whitespace, a
+/// `native_package` library is exactly the package name (U-IMP-1), and the
+/// optional version is nonempty — for `native_package` a content-addressed
+/// Hash (U-IMP-3), for the native-library types the stored nonempty
+/// constraint string (U-IMP-4). The single-row check rejects the remaining
+/// row rules before anything is staged; the stored content is the canonical
+/// `Import` wire spelling `from_rows` admits, so the row never differs from
+/// the read-path projection. Linkage policy selection is the row's own
+/// `type`: the profile stores no separate linkage column (U-IMP-5).
+fn apply_unified_import(
+    package: &mut Package, library: &str, kind: &str, version: Option<&str>,
+) -> Result<()> {
+    if !package.is_unified_profile() {
+        return Err(invalid(
+            "unified import operations require a unified-profile candidate",
+        ));
+    }
+    let kind = llmlang_spg::unified_imports::ImportType::parse(kind)
+        .map_err(|error| invalid(error.to_string()))?;
+    require_text(library, "import library")?;
+    if library.chars().any(char::is_whitespace) {
+        return Err(invalid("import library must not contain whitespace"));
+    }
+    if kind == llmlang_spg::unified_imports::ImportType::NativePackage {
+        // U-IMP-1: the library is exactly the LLMLang package name, without
+        // aliases; native-library names keep their logical spellings.
+        super::safe_name(library)?;
+    }
+    let version = match version {
+        None => None,
+        Some(version) => {
+            require_text(version, "import version")?;
+            if kind == llmlang_spg::unified_imports::ImportType::NativePackage {
+                require_hash(version, "native package import version")?;
+            }
+            Some(version.to_owned())
+        }
+    };
+    let row = llmlang_spg::unified_imports::Import { library: library.to_owned(), kind, version };
+    llmlang_spg::unified_imports::validate_imports(std::slice::from_ref(&row), false)
+        .map_err(crate::validation)?;
+    let key = row.key();
+    let content = serde_json::to_value(&row)?;
+    package
+        .tables
+        .get_mut("imports")
+        .ok_or_else(|| invalid("the candidate carries no imports table"))?
+        .insert(key, content);
+    Ok(())
+}
+
+/// Remove one unified IMPORTS row by its exact `(library, type)` key (plan
+/// item 101). A missing row fails; a foreign declaration that references
+/// the row fails the change set instead of staging a dangling reference
+/// (U-FN-10). Package-call slots keep their graph-level admission: the
+/// declared-slot check runs over the candidate's declared imports at
+/// verification, so a removed slot fails there with its exact diagnostic.
+fn remove_unified_import(package: &mut Package, library: &str, kind: &str) -> Result<()> {
+    if !package.is_unified_profile() {
+        return Err(invalid(
+            "unified import operations require a unified-profile candidate",
+        ));
+    }
+    let kind = llmlang_spg::unified_imports::ImportType::parse(kind)
+        .map_err(|error| invalid(error.to_string()))?;
+    let key = llmlang_spg::unified_imports::Import {
+        library: library.to_owned(),
+        kind,
+        version: None,
+    }
+    .key();
+    let removed = package
+        .tables
+        .get_mut("imports")
+        .ok_or_else(|| invalid("the candidate carries no imports table"))?
+        .remove(&key)
+        .is_some();
+    if !removed {
+        return Err(missing(format!("imports has no row {key}")));
+    }
+    for (identity, row) in &package.tables["functions"] {
+        let Some(declaration) = row["canonical_body"].get("foreign") else { continue };
+        if declaration["library"].as_str() == Some(library)
+            && declaration["type"].as_str().is_some_and(|spelling| {
+                llmlang_spg::unified_imports::ImportType::parse(spelling)
+                    .map(|parsed| parsed == kind)
+                    .unwrap_or(false)
+            })
+        {
+            return Err(conflict(format!(
+                "cannot remove {key}; the foreign declaration of {identity} references it"
+            )));
+        }
+    }
+    Ok(())
 }
 
 fn hash(domain: &str, value: &Value) -> Result<String> {
@@ -980,7 +1113,10 @@ fn local_id(operation: &Operation) -> Option<(&str, Table)> {
     match operation {
         Operation::PutContract { id, .. } | Operation::PutStateContract { id, .. } => Some((id, Table::Contracts)),
         Operation::PutFunction { id, .. } => Some((id, Table::Functions)),
-        Operation::PutImport { id, .. } => Some((id, Table::Imports)),
+        // Only the historical provider shape is a creation with a local ID;
+        // the unified IMPORTS rows are keyed by their own `(library, type)`
+        // columns and mutate directly (plan item 101).
+        Operation::PutImport(ImportPut::Provider { id, .. }) => Some((id, Table::Imports)),
         Operation::PutInterface { id, .. } => Some((id, Table::Interfaces)),
         Operation::PutStructure { id, .. } => Some((id, Table::Structures)),
         Operation::PutStructureLayout { id, .. } => Some((id, Table::StructureLayouts)),
@@ -1455,7 +1591,17 @@ fn put(
             let signature = serde_json::from_value(signature)?;
             package.stage_state_contract(*kind, &signature, rules, dependencies).map_err(crate::validation)
         }
-        Operation::PutImport { provider, .. } => package.stage_c_import(provider).map_err(crate::validation),
+        Operation::PutImport(ImportPut::Provider { provider, .. }) => {
+            if package.is_unified_profile() {
+                // The unified IMPORTS table holds canonical flat rows keyed
+                // by `(library, type)` (section 4.2); a V17 provider row has
+                // a different shape and no key in this profile.
+                return Err(invalid(
+                    "a unified candidate authors imports with the put_import (library, type) form",
+                ));
+            }
+            package.stage_c_import(provider).map_err(crate::validation)
+        }
         Operation::PutFunction {
             signature,
             canonical_body,
@@ -1909,19 +2055,30 @@ pub(crate) fn apply<'a>(
             return Err(invalid("operation requires an unsupported exact-layout capability"));
         }
     }
-    // Collect the candidate dependency selection before resolving structure members.
+    // Collect the candidate dependency selection before resolving structure
+    // members. The unified IMPORTS rows apply in authored order here too:
+    // declarations land before any body of the same change set is projected,
+    // so a foreign declaration can reference an import declared in the same
+    // change set, and a removal sees the candidate's own retained rows.
     for operation in &operations {
-        let pins = &mut candidate.manifest.dependencies;
         match operation {
             Operation::PinDependency { name, version, expected_version } => {
                 super::safe_name(name)?;
                 super::safe_name(version)?;
+                let pins = &mut candidate.manifest.dependencies;
                 check_expected(pins.get(name), expected_version.as_ref(), "dependency pin")?;
                 pins.insert(name.clone(), version.clone());
             }
             Operation::UnpinDependency { name, expected_version } => {
+                let pins = &mut candidate.manifest.dependencies;
                 check_expected(pins.get(name), Some(expected_version), "dependency pin")?;
                 pins.remove(name);
+            }
+            Operation::PutImport(ImportPut::Unified { library, kind, version }) => {
+                apply_unified_import(&mut candidate, library, kind, version.as_deref())?;
+            }
+            Operation::RemoveImport { library, kind } => {
+                remove_unified_import(&mut candidate, library, kind)?;
             }
             _ => {}
         }
@@ -1989,6 +2146,11 @@ pub(crate) fn apply<'a>(
                 selected.binding_version = Some(version);
             }
             Operation::PinDependency { .. } | Operation::UnpinDependency { .. } => {}
+            // Both unified import operations apply in the dependency
+            // selection loop above, before any body of the change set is
+            // projected; the provider-shaped put_import is a creation with
+            // a local ID.
+            Operation::RemoveImport { .. } | Operation::PutImport(..) => {}
             Operation::PutExport { interface, declaration } => {
                 let interface = locals.resolve(&interface, Table::Interfaces)?;
                 row(&candidate, Table::Interfaces, &interface)?;
@@ -2162,7 +2324,6 @@ pub(crate) fn apply<'a>(
                 );
             }
             Operation::PutFunction { .. }
-            | Operation::PutImport { .. }
             | Operation::PutContract { .. }
             | Operation::PutStateContract { .. }
             | Operation::PutInterface { .. }
@@ -2537,6 +2698,245 @@ pub(crate) fn check_identities(package: &Package, selection: &Selection) -> Resu
 mod tests {
     use super::*;
     use llmlang_spg::Manifest;
+
+    fn unified_package() -> Package {
+        Package::empty(Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+        .as_unified_profile()
+        .unwrap()
+    }
+
+    fn historical_package() -> Package {
+        Package::empty(Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        })
+    }
+
+    fn apply_imports(package: &mut Package, operations: Value) -> Result<ChangeResult> {
+        let mut selection = Selection::default();
+        apply(package, &mut selection, operations, |_| Ok(Vec::new()))
+    }
+
+    fn import_op(library: &str, kind: &str, version: Option<&str>) -> Value {
+        let mut operation = json!({"op": "put_import", "library": library, "type": kind});
+        if let Some(version) = version {
+            operation["version"] = json!(version);
+        }
+        operation
+    }
+
+    /// All five ADR-073 import types author through one change set and land
+    /// as the canonical flat rows keyed by `(library, type)` (plan item 101).
+    #[test]
+    fn unified_import_rows_author_all_five_types() {
+        let mut package = unified_package();
+        let operations = json!([
+            import_op("unified_provider", "native_package", Some(&"ab".repeat(32))),
+            import_op("System", "shared_library_only", None),
+            import_op("System", "shared_library_first", Some("1.0")),
+            import_op("support", "static_library_only", None),
+            import_op("support", "static_library_first", None),
+        ]);
+        apply_imports(&mut package, operations).unwrap();
+        let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
+            .map_err(crate::validation)
+            .unwrap();
+        assert_eq!(imports.len(), 5);
+        let key = |library: &str, kind: &str| format!("{library}:{kind}");
+        assert_eq!(
+            package.tables["imports"][&key("unified_provider", "native_package")],
+            json!({"library": "unified_provider", "type": "native_package", "version": "ab".repeat(32)}),
+        );
+        assert_eq!(
+            package.tables["imports"][&key("System", "shared_library_only")],
+            json!({"library": "System", "type": "shared_library_only"}),
+            "the optional version is omitted from the wire spelling",
+        );
+        assert_eq!(
+            package.tables["imports"][&key("System", "shared_library_first")]["version"],
+            json!("1.0"),
+        );
+        assert!(imports.iter().any(|row| row.library == "support"
+            && row.kind == llmlang_spg::unified_imports::ImportType::StaticLibraryOnly));
+    }
+
+    /// Re-putting an import row replaces it in place: the exact selected
+    /// version changes without touching the `(library, type)` key, and an
+    /// equal re-put is a no-op.
+    #[test]
+    fn unified_import_version_changes_in_place() {
+        let mut package = unified_package();
+        let slot = import_op("unified_provider", "native_package", Some(&"ab".repeat(32)));
+        apply_imports(&mut package, json!([slot.clone()])).unwrap();
+        let stamped = package.clone();
+        apply_imports(&mut package, json!([slot])).unwrap();
+        assert_eq!(package, stamped, "an equal re-put is a no-op");
+
+        let repin = import_op("unified_provider", "native_package", Some(&"cd".repeat(32)));
+        apply_imports(&mut package, json!([repin])).unwrap();
+        let key = "unified_provider:native_package";
+        assert_eq!(package.tables["imports"].len(), 1);
+        assert_eq!(
+            package.tables["imports"][key]["version"],
+            json!("cd".repeat(32)),
+        );
+    }
+
+    /// Removal takes the exact `(library, type)` key; a missing row fails.
+    #[test]
+    fn unified_import_removal_requires_the_exact_row() {
+        let mut package = unified_package();
+        apply_imports(
+            &mut package,
+            json!([import_op("System", "shared_library_only", None)]),
+        )
+        .unwrap();
+        apply_imports(
+            &mut package,
+            json!([{"op": "remove_import", "library": "System",
+                "type": "shared_library_only"}]),
+        )
+        .unwrap();
+        assert!(package.tables["imports"].is_empty());
+
+        let before = package.clone();
+        let error = apply_imports(
+            &mut package,
+            json!([{"op": "remove_import", "library": "System",
+                "type": "shared_library_first"}]),
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "MissingReference", "{error}");
+        assert_eq!(package, before, "a failed removal does not mutate");
+    }
+
+    /// The unified import operations keep the historical path unchanged: a
+    /// historical candidate rejects them, and the historical provider-shaped
+    /// put_import stages V17 rows exactly as before.
+    #[test]
+    fn unified_import_operations_reject_historical_candidates() {
+        let mut package = historical_package();
+        let before = package.clone();
+        let error = apply_imports(
+            &mut package,
+            json!([import_op("unified_provider", "native_package", None)]),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("require a unified-profile candidate"),
+            "{error}"
+        );
+        let error = apply_imports(
+            &mut package,
+            json!([{"op": "remove_import", "library": "System",
+                "type": "shared_library_only"}]),
+        )
+        .unwrap_err();
+        assert!(
+            error.message.contains("require a unified-profile candidate"),
+            "{error}"
+        );
+        assert_eq!(package, before, "the historical candidate never mutates");
+
+        // The historical provider shape still stages a V17 import row.
+        apply_imports(&mut package, json!([{
+            "op": "put_import", "id": "c",
+            "provider": {"abi": llmlang_spg::LINUX_X86_64_C_ABI,
+                "library": "support", "linkage": "static_archive"},
+        }]))
+        .unwrap();
+        assert!(package.tables["imports"]
+            .keys()
+            .next()
+            .unwrap()
+            .len() == 64, "the V17 row is keyed by its content hash");
+    }
+
+    /// The provider shape never stages a V17 row into a unified candidate:
+    /// the two put_import shapes cannot mix (plan item 101).
+    #[test]
+    fn provider_shaped_put_import_rejects_a_unified_candidate() {
+        let mut package = unified_package();
+        let before = package.clone();
+        let error = apply_imports(&mut package, json!([{
+            "op": "put_import", "id": "c",
+            "provider": {"abi": llmlang_spg::LINUX_X86_64_C_ABI,
+                "library": "support", "linkage": "static_archive"},
+        }]))
+        .unwrap_err();
+        assert!(
+            error
+                .message
+                .contains("authors imports with the put_import (library, type) form"),
+            "{error}"
+        );
+        assert_eq!(package, before);
+    }
+
+    /// Closed validation: unknown type spellings, empty or whitespace
+    /// libraries, package-name violations for `native_package` slots and
+    /// malformed versions fail before anything is staged.
+    #[test]
+    fn unified_import_validation_is_strict() {
+        let hash = "ab".repeat(32);
+        let rejects = [
+            import_op("unified_provider", "dynamic_library", None),
+            import_op("", "native_package", Some(hash.as_str())),
+            import_op("   ", "shared_library_only", None),
+            import_op("My Library", "shared_library_only", None),
+            // U-IMP-1: the native_package library is the exact package name.
+            import_op("exact.package:slot", "native_package", Some(hash.as_str())),
+            // U-IMP-3: a native_package version is a Hash when present.
+            import_op("unified_provider", "native_package", Some("1.0")),
+            import_op("unified_provider", "native_package", Some("")),
+            // U-IMP-4: a native-library version is nonempty when present.
+            import_op("System", "shared_library_only", Some("")),
+        ];
+        for operation in rejects {
+            let mut package = unified_package();
+            let error = apply_imports(&mut package, json!([operation])).unwrap_err();
+            assert_eq!(error.code, "InvalidArguments", "{error}");
+            assert!(package.tables["imports"].is_empty(), "{error}");
+        }
+
+        // A valid native-library name keeps colon spellings the composite
+        // key convention permits.
+        let mut package = unified_package();
+        apply_imports(
+            &mut package,
+            json!([import_op("exact.package:slot", "shared_library_only", None)]),
+        )
+        .unwrap();
+        assert!(package.tables["imports"].contains_key("exact.package:slot:shared_library_only"));
+    }
+
+    /// A change set with a valid and a failing import operation rejects
+    /// atomically: the candidate never mutates (plan item 101).
+    #[test]
+    fn unified_import_change_sets_stay_atomic() {
+        let mut package = unified_package();
+        apply_imports(
+            &mut package,
+            json!([import_op("System", "shared_library_only", None)]),
+        )
+        .unwrap();
+        let before = package.clone();
+        let error = apply_imports(
+            &mut package,
+            json!([
+                import_op("support", "static_library_only", None),
+                import_op("unified_provider", "native_package", Some("not-a-hash")),
+            ]),
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "InvalidArguments", "{error}");
+        assert_eq!(package, before, "the rejected change set does not mutate");
+    }
 
     #[test]
     fn exact_function_contract_checks_complete_rule_membership() {

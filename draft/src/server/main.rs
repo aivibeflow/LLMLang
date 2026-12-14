@@ -580,6 +580,23 @@ fn operation_schema() -> Value {
         ("linkage", json!({"enum": ["static_archive", "system_library"]})),
         ("library", string()),
     ], &[], false);
+    // The unified IMPORTS authoring shapes (plan item 101): one canonical
+    // flat row keyed by `(library, type)`, with the optional exact version
+    // pin. `put_import` creates the row or replaces it in place; the type
+    // selects the linkage policy from the closed ADR-073 list.
+    let import_type = json!({"enum": [
+        "native_package", "shared_library_only", "shared_library_first",
+        "static_library_only", "static_library_first",
+    ]});
+    let unified_import = operation("put_import", &[
+        ("library", string()),
+        ("type", import_type.clone()),
+        ("version", json!({"type": "string", "minLength": 1, "description":
+            "Exact selected version: the provider VersionHash for native_package, the stored native-library version for the native-library types."})),
+    ], &["version"]);
+    let remove_unified_import = operation("remove_import", &[
+        ("library", string()), ("type", import_type),
+    ], &[]);
     json!({"oneOf": [
         operation("set_version", &[
             ("version", json!({"type": "string", "description": "Label for the package's binding set."})),
@@ -610,6 +627,8 @@ fn operation_schema() -> Value {
         ], &[]),
         function,
         operation("put_import", &[("id", string()), ("provider", import_provider)], &[]),
+        unified_import,
+        remove_unified_import,
         put("put_interface", &[
             ("name", string()), ("public_contract", object_ref()),
         ], &[]),

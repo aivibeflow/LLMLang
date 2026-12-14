@@ -579,6 +579,19 @@ impl Graph {
         Ok(())
     }
 
+    /// Register the unified IMPORTS table of an in-memory workspace state
+    /// (plan item 101): identical to [`Graph::admit_unified_imports`] except
+    /// that a `native_package` row may omit its selected version (U-IMP-3:
+    /// only an unresolved workspace package may omit it, and only until
+    /// selection). Stored publications keep the published requirement.
+    pub fn admit_unified_imports_workspace(&mut self, rows: &crate::Rows) -> Result<()> {
+        if !self.unified_imports.is_empty() {
+            return Err(invalid("the unified IMPORTS table is already admitted"));
+        }
+        self.unified_imports = crate::unified_imports::from_rows(rows, false)?;
+        Ok(())
+    }
+
     /// Resolve logical rows already in memory. The caller must include
     /// dependency rows in the supplied package. Declared manifest pins are the
     /// package's native package slots for package-call admission; rows that a
@@ -654,7 +667,10 @@ impl Graph {
             let rows = package.tables.get(table)
                 .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
             for (key, value) in rows {
-                super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value)?;
+                // The in-memory view is a workspace state: an unpinned
+                // native_package import row stays admissible until selection
+                // (U-IMP-3); stored snapshots keep the published rule.
+                super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value, false)?;
                 let row = Row::parse(WireProfile::Unified, table, value.clone())?;
                 if row.primary_key().join(":") != *key {
                     return Err(invalid(format!(
@@ -672,7 +688,14 @@ impl Graph {
                 }))?;
             }
         }
-        graph.admit_unified_imports(&package.tables["imports"])?;
+        // The in-memory view of a unified candidate is a workspace state, not
+        // a stored publication: a native_package row may still be unpinned
+        // between declaring the slot and selecting its version (U-IMP-3, plan
+        // item 101). The published requirement stays enforced at the shared
+        // record check and at the save and load paths
+        // (`check_semantic_record` and `check_local_rows`), and the snapshot
+        // read path below keeps admitting with `published = true`.
+        graph.admit_unified_imports_workspace(&package.tables["imports"])?;
         graph.resolve()?;
         Ok(graph)
     }
@@ -825,6 +848,7 @@ impl Graph {
                     WireProfile::for_manifest(&self.manifest),
                     &self.manifest, "constants", &row.constant_hash,
                     &serde_json::json!({"name": row.name, "canonical_declaration": row.canonical_declaration}),
+                    true,
                 )?;
             }
             if let Row::Export(export) = &object.row {

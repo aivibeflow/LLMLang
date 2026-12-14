@@ -5333,6 +5333,150 @@ mod tests {
         );
     }
 
+    /// The unified IMPORTS rows author through the production change-set
+    /// surface (plan item 101): the declared slot pins the published
+    /// provider's exact VersionHash, verify resolves the slot through the
+    /// production resolver against the catalog, and the committed snapshot
+    /// carries the pinned IMPORTS row without any internal-file editing.
+    #[test]
+    fn unified_import_slots_author_through_the_change_set() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-import-authoring",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let imports = server.state.workspaces[&id].program.tables["imports"].clone();
+        assert_eq!(imports.len(), 1, "{imports:?}");
+        assert_eq!(
+            imports["unified_provider:native_package"],
+            json!({"library": "unified_provider", "type": "native_package",
+                "version": provider_hash}),
+        );
+
+        // The resolver consumes the declared slot at verification: the exact
+        // pin selects the published provider and its rows feed the authorized
+        // graph while staying outside the caller's membership (U-IMP-6).
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        assert_eq!(
+            verified["publication_projection"]["projection"]["imports"],
+            json!([{"library": "unified_provider", "type": "native_package"}]),
+            "{verified}",
+        );
+
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_ne!(snapshot, provider_id);
+        assert_eq!(
+            server.state.snapshots[&snapshot].tables["imports"]
+                ["unified_provider:native_package"]["version"],
+            json!(provider_hash),
+        );
+    }
+
+    /// An unpinned native_package slot is workspace state until selection
+    /// (U-IMP-3): the change set admits it, the resolver takes the single
+    /// authorized candidate at verification, and the publication refuses it
+    /// until the exact selected version is pinned through the same
+    /// put_import operation.
+    #[test]
+    fn unified_unpinned_slot_pins_before_publication() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "unified_provider", "1", 7);
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "unified-unpinned-slot",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package"},
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "main"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(
+            server.state.workspaces[&id].program.tables["imports"]
+                ["unified_provider:native_package"],
+            json!({"library": "unified_provider", "type": "native_package"}),
+        );
+
+        // The resolver resolves the unpinned slot against the single
+        // authorized candidate at verification.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+
+        // The publication requires the selected version (U-IMP-3): the
+        // commit fails closed and nothing is published.
+        let error = server.call("commit_workspace", scope.clone()).unwrap_err();
+        assert!(
+            error.message.contains("published native package import has no selected version"),
+            "{error}",
+        );
+        assert!(
+            !server.state.snapshots.values().any(|program| program.name == "unified_consumer"
+                && Server::unified_version_hash(program).is_ok()),
+            "nothing was published",
+        );
+
+        // Pin the exact selected version in place and publish.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "unified-pin-selected-version",
+            "operations": [
+                {"op": "put_import", "library": "unified_provider",
+                 "type": "native_package", "version": provider_hash},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_ne!(snapshot, provider_id);
+    }
+
     /// Re-publish a committed unified snapshot under its own binding-version
     /// label with the selected import pin of one native-package slot changed
     /// to `new_pin`. The pin data is outside the VersionHash projection

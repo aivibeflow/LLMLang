@@ -244,6 +244,7 @@ impl Package {
                 "function_signatures",
                 hash,
                 row,
+                true,
             )?;
         }
         self.legacy_signatures.extend(signatures.keys().cloned());
@@ -411,12 +412,12 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
             let (raw, projection) = if unified && unified_row_table(table) {
                 // The unified row-bridge tables store their dedicated record
                 // frames; the text projection follows section 5.9.
-                check_semantic_record(profile, &package.manifest, table, key, row)?;
+                check_semantic_record(profile, &package.manifest, table, key, row, true)?;
                 let raw = encode_unified_row(table, key, row)?;
                 (raw, unified_row_text(table, row)?)
             } else {
                 let record = Record::new_for(profile, table, key, row)?;
-                check_semantic_record(profile, &package.manifest, table, key, row)?;
+                check_semantic_record(profile, &package.manifest, table, key, row, true)?;
                 let raw = record.encode_to_vec();
                 (raw, record.proto_json())
             };
@@ -560,22 +561,25 @@ fn check_semantic_record(
     table: &str,
     key: &str,
     row: &Value,
+    published: bool,
 ) -> Result<()> {
     if profile == WireProfile::Unified {
         match table {
             "imports" => {
                 // The unified IMPORTS row is the canonical flat `Import` JSON
                 // keyed by `(library, type)`; unknown or excluded columns fail
-                // the strict deserialization. A stored unified package is a
-                // published snapshot, so a native_package row must carry its
-                // selected version (U-IMP-3).
+                // the strict deserialization. The caller states the package
+                // state: a stored unified package is a published snapshot, so
+                // a native_package row must carry its selected version
+                // (U-IMP-3), while an in-memory workspace candidate may still
+                // be unresolved until selection.
                 let import: crate::unified_imports::Import = serde_json::from_value(row.clone())
                     .map_err(|error| invalid(format!("imports: {error}")))?;
                 if import.key() != key {
                     return Err(invalid("imports: row key does not match primary key columns"));
                 }
                 return crate::unified_imports::validate_imports(
-                    std::slice::from_ref(&import), true,
+                    std::slice::from_ref(&import), published,
                 );
             }
             "functions" => {
@@ -678,18 +682,18 @@ fn check_local_rows(package: &Package) -> Result<()> {
         // resolution below never sees a unified row (rules R-3 and R-5).
         let functions = &package.tables["functions"];
         for (key, row) in functions {
-            check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row)?;
+            check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
         }
         let versions = &package.tables["versions"];
         for (key, row) in versions {
-            check_semantic_record(WireProfile::Unified, &package.manifest, "versions", key, row)?;
+            check_semantic_record(WireProfile::Unified, &package.manifest, "versions", key, row, true)?;
         }
         // The static variable name is unique in the owning package
         // (U-SV-1, ADR-062), and each row passes the strict table rules.
         let mut static_names = std::collections::BTreeSet::new();
         for (key, row) in &package.tables["static_variables"] {
             check_semantic_record(
-                WireProfile::Unified, &package.manifest, "static_variables", key, row,
+                WireProfile::Unified, &package.manifest, "static_variables", key, row, true,
             )?;
             let name = row["name"].as_str().expect("validated static variable name");
             if !static_names.insert(name) {
@@ -750,7 +754,7 @@ pub fn load_record(
         return Ok(None);
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
-        check_semantic_record(profile, &manifest, table, key, row)?;
+        check_semantic_record(profile, &manifest, table, key, row, true)?;
         let size = if profile == WireProfile::Unified && unified_row_table(table) {
             encode_unified_row(table, key, row)?.len()
         } else {
@@ -830,14 +834,14 @@ fn read_frame(
         // Rule R-3: the unified reader decodes its row-bridge tables with
         // the unified codecs alone, never with the historical records.
         let (key, row) = decode_unified_row(table, &raw_bytes)?;
-        check_semantic_record(profile, manifest, table, &key, &row)?;
+        check_semantic_record(profile, manifest, table, &key, &row, true)?;
         if digest(&key, &row)? != hash {
             return Err(invalid("record content hash mismatch"));
         }
         (unified_row_text(table, &row)?, key, row)
     } else {
         let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
-        check_semantic_record(profile, manifest, table, &key, &row)?;
+        check_semantic_record(profile, manifest, table, &key, &row, true)?;
         if digest(&key, &row)? != hash {
             return Err(invalid("record content hash mismatch"));
         }
