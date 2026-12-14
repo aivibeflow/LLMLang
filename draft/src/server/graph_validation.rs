@@ -7,7 +7,8 @@
 //! does not stage the contract at all — in the caller candidate itself (the
 //! caller-owned required contract authorizes the pin against a provider
 //! implementation). The callee row always re-derives its implementation
-//! identity, and the callee's declared target scope covers the caller scope.
+//! identity, and the callee's declared target scope shares at least one
+//! registered build target with the caller scope.
 //! Pins come from two projections: the direct scalar pins
 //! (`callee_impl_hash`, `required_contract_hash`) lowered from candidate
 //! bodies, and the native resolved interface pins a native body's binding
@@ -69,28 +70,40 @@ struct Snapshot<'a> {
 /// 2. re-derives the callee row's implementation identity through the same
 ///    formulas the authoring path uses, including the foreign declaration
 ///    identity and the linked native identity;
-/// 3. declares a callee target scope covering every registered target the
-///    caller scope matches (the ADR-050 subsumption rule used by the exact
-///    scalar catalog).
+/// 3. declares a callee target scope compatible with the caller scope: both
+///    match at least one registered build target.
+///
+/// Target compatibility is the target-unresolved form of the build-time
+/// rule that the caller function and the selected callee implementation
+/// must both match the requested pair (ADR-050). The gate has no resolved
+/// target, so it does not require the callee to cover every target the
+/// caller matches: a portable caller reaches a platform implementation
+/// through its interface binding, and the binding selects a scope-matching
+/// implementation for each requested target
+/// ([`native::InterfaceBinding::select`]; another platform yields
+/// `MissingImplementation`). For a direct pin the compatible pair is only a
+/// necessary condition: exact direct calls stay limited to
+/// platform-independent functions, which the resolved-call admission
+/// ([`native::check_direct_target`]) enforces after this gate.
 ///
 /// Equivalent rows replicated in several snapshots are admitted by any
 /// qualifying owner; a unique owner is not required. A pin with no owner, an
 /// owner whose staged required contract fails complete membership, an owner
 /// and a caller that both fail to stage the required contract, an owner whose
-/// callee identity no longer re-derives, or a callee scope narrower than the
-/// caller scope is rejected fail-closed with one deterministic
-/// `ValidationFailed` diagnostic naming the pin and the first rejection
-/// reason. Any rejection leaves the ChangeSet atomically rejected without
-/// mutating the candidate workspace.
+/// callee identity no longer re-derives, or a callee scope that shares no
+/// registered build target with the caller scope is rejected fail-closed
+/// with one deterministic `ValidationFailed` diagnostic naming the pin and
+/// the first rejection reason. Any rejection leaves the ChangeSet atomically
+/// rejected without mutating the candidate workspace.
 ///
 /// This is the server-side equivalent admission for historical production
 /// FUNCTIONS rows (identity `llmlang-server-implementation-v1`). Canonical
 /// `SemanticFunction` rows do not exist in production yet; when they do,
 /// [`llmlang_spg::canonical_ast::build_exact_scalar_call_catalog`] provides
 /// the AST-level catalog path and this validator keeps enforcing ownership,
-/// contract membership and target coverage. Membership is not call
-/// compatibility: `call_compatibility` obligations and their verification
-/// remain unchanged.
+/// contract membership and target-scope compatibility. Membership is not
+/// call compatibility: `call_compatibility` obligations and their
+/// verification remain unchanged.
 pub(super) fn validate_call_membership(
     authorized: &AuthorizedGraph<'_>,
     combined: &Package,
@@ -173,9 +186,9 @@ pub(super) fn validate_call_membership(
 /// required contract admitted under the refined rule (complete membership in
 /// the owning snapshot, or — when the owning snapshot does not stage the
 /// contract at all — complete membership in the caller's own `local_package`),
-/// a re-derivable callee identity and caller target coverage. `Err` rejects
-/// the pin fail-closed with one deterministic diagnostic naming it and the
-/// first rejection reason.
+/// a re-derivable callee identity and target-scope compatibility with the
+/// caller. `Err` rejects the pin fail-closed with one deterministic
+/// diagnostic naming it and the first rejection reason.
 fn admit_pin<'a>(
     authorized: &AuthorizedGraph<'_>,
     combined: &Package,
@@ -348,9 +361,9 @@ impl<'a> Snapshot<'a> {
             )));
         }
         let callee_scope = llmlang_spg::target_scope(row).map_err(validation)?;
-        if !covers(callee_scope, caller_scope) {
+        if !compatible(callee_scope, caller_scope) {
             return Ok(Some(format!(
-                "owning snapshot {} callee scope ({:?}, {:?}) does not cover the caller scope ({:?}, {:?})",
+                "owning snapshot {} callee scope ({:?}, {:?}) shares no registered build target with the caller scope ({:?}, {:?})",
                 self.label(), callee_scope.0, callee_scope.1, caller_scope.0, caller_scope.1,
             )));
         }
@@ -437,14 +450,45 @@ fn owning_catalog(authorized: &AuthorizedGraph<'_>, program: &Program) -> Result
     Ok(catalog)
 }
 
-/// A callee scope covers the caller when it matches every registered target
-/// the caller scope matches (the same rule as the exact scalar catalog).
-fn covers(callee: (&str, &str), caller: (&str, &str)) -> bool {
-    llmlang_spg::BUILD_TARGETS
-        .iter()
-        .copied()
-        .filter(|target| llmlang_spg::target_matches(caller, *target))
-        .all(|target| llmlang_spg::target_matches(callee, target))
+/// A callee scope is compatible with a caller scope when both match at
+/// least one registered build target. This is the target-unresolved form of
+/// the two build-time checks (`require_function_target` on the caller,
+/// `target_matches` on the implementation inside
+/// [`native::InterfaceBinding::select`]): for the requested pair, the caller
+/// function and the selected callee implementation must both match it.
+///
+/// Membership has no resolved target, so subsumption — the callee matching
+/// every target the caller matches — would be the wrong rule: it rejects the
+/// portable caller that reaches a platform implementation through its
+/// binding, which is exactly how ADR-050 binds target-specific
+/// implementations (the shipped stdlib binds `stdlib.io.stdout` to an
+/// x86_64/linux and an aarch64/macos implementation). Disjoint scopes share
+/// no requested pair and stay rejected.
+fn compatible(callee: (&str, &str), caller: (&str, &str)) -> bool {
+    llmlang_spg::BUILD_TARGETS.iter().copied().any(|target| {
+        llmlang_spg::target_matches(caller, target) && llmlang_spg::target_matches(callee, target)
+    })
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::compatible;
+
+    #[test]
+    fn compatible_scopes_share_a_registered_build_target() {
+        // A platform callee is compatible with a portable caller and with a
+        // caller on the same platform.
+        assert!(compatible(("x86_64", "linux"), ("", "")));
+        assert!(compatible(("x86_64", "linux"), ("x86_64", "linux")));
+        assert!(compatible(("x86_64", "linux"), ("x86_64", "")));
+        assert!(compatible(("x86_64", "linux"), ("", "linux")));
+        assert!(compatible(("", ""), ("aarch64", "macos")));
+        // Disjoint scopes share no registered build target.
+        assert!(!compatible(("x86_64", "linux"), ("aarch64", "macos")));
+        assert!(!compatible(("aarch64", "linux"), ("x86_64", "linux")));
+        assert!(!compatible(("", "macos"), ("", "linux")));
+        assert!(!compatible(("", "linux"), ("x86_64", "windows")));
+    }
 }
 
 #[cfg(test)]
@@ -575,6 +619,25 @@ mod tests {
             json!({"op": "bind", "interface": {"local": "probe_api"},
                 "implementation": {"local": "probe"}, "expected_implementation": null}),
         ]
+    }
+
+    /// Restrict the caller function and its public binding of `operations`
+    /// to `scope`. A binding must preserve every nonempty target field of
+    /// its implementation (ADR-050).
+    fn scoped(mut operations: Vec<Value>, (arch, os): (&str, &str)) -> Vec<Value> {
+        for operation in &mut operations {
+            if matches!(operation["op"].as_str(), Some("put_function" | "bind")) {
+                operation["arch"] = json!(arch);
+                operation["os"] = json!(os);
+            }
+        }
+        operations
+    }
+
+    /// The revision of a workspace as the last inspect_workspace reports it.
+    fn workspace_revision(consumer: &mut Server, workspace_id: &str) -> Value {
+        consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
+            .unwrap()["revision"].clone()
     }
 
     fn provider_snapshot_id(consumer: &Server) -> String {
@@ -834,10 +897,14 @@ mod tests {
         assert!(refused.message.contains("does not re-derive the callee identity"), "{refused}");
     }
 
-    /// A portable caller cannot pin a callee whose declared target scope is
-    /// narrower than the caller scope.
+    /// The caller and callee scopes must share a registered build target.
+    /// No requested pair can match both a macOS ARM64 caller and a Linux
+    /// x86-64 implementation, so the ADR-050 build-time rule — the caller
+    /// function and the callee implementation must both match the requested
+    /// pair — can never hold, and the pin is rejected fail-closed at the
+    /// membership gate.
     #[test]
-    fn callee_scope_narrower_than_caller_fails() {
+    fn callee_scope_disjoint_from_caller_fails() {
         let provider_dir = state_directory();
         let (_path, (callee, required)) = publish_provider(provider_dir.path(), "1", true);
         let consumer_dir = state_directory();
@@ -847,11 +914,50 @@ mod tests {
         let body = format!(r#"{{ return call("{callee}", "{required}"); }}"#);
         let refused = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
-            "idempotency_key": "membership-consumer-narrow-scope",
-            "operations": caller_operations(body, &goal),
-        })).err().expect("a narrower callee scope must fail");
+            "idempotency_key": "membership-consumer-disjoint-scope",
+            "operations": scoped(caller_operations(body, &goal), ("aarch64", "macos")),
+        })).err().expect("a callee scope disjoint from the caller scope must fail");
         assert!(refused.message.contains("call membership rejected"), "{refused}");
-        assert!(refused.message.contains("does not cover the caller scope"), "{refused}");
+        assert!(refused.message.contains("shares no registered build target"), "{refused}");
+        assert_eq!(workspace_revision(&mut consumer, &workspace_id), scope["expected_revision"]);
+    }
+
+    /// Exact direct calls stay limited to platform-independent functions
+    /// (ADR-050). The membership gate has no resolved target, so it admits
+    /// a direct pin whose callee scope is compatible with the caller scope —
+    /// the caller portable or on the callee's platform — and the resolved-call
+    /// admission (`native::check_direct_target`) rejects the pin with its
+    /// historical diagnostic: only a binding may select a platform
+    /// implementation.
+    #[test]
+    fn platform_callee_direct_pin_requires_binding() {
+        let provider_dir = state_directory();
+        let (_path, (callee, required)) = publish_provider(provider_dir.path(), "1", true);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
+        let (scope, workspace_id, goal) = stage_consumer(&mut consumer, &_path, goal);
+        let body = format!(r#"{{ return call("{callee}", "{required}"); }}"#);
+        let callers =
+            [("portable", None), ("platform", Some(("x86_64", "linux")))];
+        for (label, caller_scope) in callers {
+            let operations = caller_scope.map_or_else(
+                || caller_operations(body.clone(), &goal),
+                |caller_scope| scoped(caller_operations(body.clone(), &goal), caller_scope),
+            );
+            let refused = consumer.call("apply_change_set", json!({
+                "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+                "idempotency_key": format!("membership-consumer-platform-direct-{label}"),
+                "operations": operations,
+            })).err().expect("a direct pin to a platform implementation must fail");
+            assert_eq!(refused.code, "ValidationFailed", "{refused}");
+            assert!(
+                refused.message.contains("platform-dependent calls require a binding"),
+                "{refused}"
+            );
+            assert!(!refused.message.contains("call membership rejected"), "{refused}");
+        }
+        assert_eq!(workspace_revision(&mut consumer, &workspace_id), scope["expected_revision"]);
     }
 
     /// The native resolved-pin scenario: a native caller body calls the
@@ -942,10 +1048,43 @@ mod tests {
         );
     }
 
-    /// A portable caller cannot resolve an interface call to a provider whose
-    /// declared target scope is narrower than the caller scope.
+    /// A portable caller reaches a platform implementation through its
+    /// interface binding: the binding selects the implementation for the
+    /// requested target (ADR-050), so the membership gate — which has no
+    /// resolved target — admits the compatible scope pair instead of
+    /// requiring the callee to cover every target the caller matches. The
+    /// derived call obligation records the binding-selected platform
+    /// implementation.
     #[test]
-    fn resolved_pin_scope_mismatch_fails() {
+    fn resolved_pin_portable_caller_selects_platform_implementation() {
+        let provider_dir = state_directory();
+        let (_path, (callee, required)) = publish_provider(provider_dir.path(), "1", true);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let goal = json!({"kind": "ensures", "predicate": "result >= 0"});
+        let (scope, workspace_id, _goal) = stage_consumer(&mut consumer, &_path, goal);
+        let body = "{ return membership_providers::bounded(); }".to_owned();
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
+            "idempotency_key": "membership-consumer-resolved-platform",
+            "operations": native_caller_operations(body),
+        })).unwrap();
+        assert_eq!(changed["revision"], scope["expected_revision"].as_u64().unwrap() + 1);
+        let caller = changed["identities"]["probe"].as_str().unwrap();
+        let obligations = &consumer.state.workspaces[&workspace_id].program.tables["verification_obligations"];
+        let obligation = obligations.values()
+            .find(|row| row["caller_impl_hash"] == caller)
+            .unwrap_or_else(|| panic!("no call obligation for the platform resolved pin: {obligations:?}"));
+        assert_eq!(obligation["callee_impl_hash"], callee);
+        assert_eq!(obligation["caller_required_contract_hash"], required);
+    }
+
+    /// Platform substitution through a binding still fails closed, and the
+    /// production binding selection rejects it rather than the membership
+    /// gate: a caller scoped to macOS ARM64 finds no eligible binding for the
+    /// Linux x86-64 implementation of the interface.
+    #[test]
+    fn resolved_pin_platform_substitution_fails() {
         let provider_dir = state_directory();
         let (_path, _pins) = publish_provider(provider_dir.path(), "1", true);
         let consumer_dir = state_directory();
@@ -955,16 +1094,98 @@ mod tests {
         let body = "{ return membership_providers::bounded(); }".to_owned();
         let refused = consumer.call("apply_change_set", json!({
             "workspace_id": workspace_id, "expected_revision": scope["expected_revision"],
-            "idempotency_key": "membership-consumer-resolved-narrow-scope",
-            "operations": native_caller_operations(body),
-        })).err().expect("a narrower resolved provider scope must fail");
-        assert!(refused.message.contains("call membership rejected"), "{refused}");
-        assert!(refused.message.contains("does not cover the caller scope"), "{refused}");
-        assert_eq!(
-            consumer.call("inspect_workspace", json!({"workspace_id": workspace_id}))
-                .unwrap()["revision"],
-            scope["expected_revision"],
+            "idempotency_key": "membership-consumer-resolved-substitution",
+            "operations": scoped(native_caller_operations(body), ("aarch64", "macos")),
+        })).err().expect("a resolved pin for another platform must fail");
+        assert_eq!(refused.code, "MissingImplementation", "{refused}");
+        assert!(refused.message.contains("has no binding for (aarch64, macos)"), "{refused}");
+        assert_eq!(workspace_revision(&mut consumer, &workspace_id), scope["expected_revision"]);
+    }
+
+    /// The Required CI run 48592345081 incident, reproduced with the shipped
+    /// packages. The unified stdlib 0.9.42 binds `stdlib.io.stdout` to a
+    /// Linux x86-64 implementation and to a macOS ARM64 implementation, and
+    /// its portable callers — the published calculator among them — reach them
+    /// through the binding. Importing the calculator validates the snapshot,
+    /// so the membership gate must admit its portable caller against the
+    /// platform implementations; a new portable caller applies and verifies;
+    /// and a direct pin to the same platform implementation is still
+    /// rejected, by the exact-direct-call rule rather than by membership.
+    #[test]
+    fn portable_callers_reach_platform_stdlib_implementations() {
+        let dir = state_directory();
+        let mut server = Server::open(dir.path()).unwrap();
+        let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut stdlib = None;
+        for name in ["builtin", "syscalls", "darwin_io", "stdlib"] {
+            let imported = server.call("import_package",
+                json!({"path": draft.join("packages").join(name)})).unwrap();
+            if name == "stdlib" {
+                stdlib = Some(imported);
+            }
+        }
+        let stdlib = stdlib.expect("the unified stdlib snapshot");
+        let calculator = server.call("import_package",
+            json!({"path": draft.join("examples").join("0003-calculator")})).unwrap();
+        assert!(calculator["snapshot_id"].is_string(), "{calculator}");
+
+        // The Linux x86-64 implementation `stdlib.io.stdout` is bound to.
+        let snapshot = &server.state.snapshots[stdlib["snapshot_id"].as_str().unwrap()];
+        let interface = snapshot.tables["interfaces"].values()
+            .find(|row| row["name"] == "stdlib.io.stdout")
+            .expect("the stdlib.io.stdout interface");
+        let contract = interface["public_contract_hash"].as_str().unwrap().to_owned();
+        let implementation = snapshot.tables["bindings"].values()
+            .find(|row| row["interface_hash"] == interface["interface_hash"]
+                && row["arch"] == "x86_64" && row["os"] == "linux")
+            .and_then(|row| row["impl_hash"].as_str())
+            .expect("the Linux x86-64 binding of stdlib.io.stdout")
+            .to_owned();
+        let callee = &snapshot.tables["functions"][&implementation];
+        assert_eq!(llmlang_spg::target_scope(callee).unwrap(), ("x86_64", "linux"));
+
+        let workspace = server.call("create_package", json!({
+            "name": "platform_stdlib_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap();
+
+        // A portable caller reaches the platform implementation through the binding.
+        let changed = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "platform-stdlib-portable-caller",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "stdlib",
+                 "version": stdlib["version"], "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "caller", "signature": "() -> ExitStatus",
+                 "canonical_body": "{\n    let Ok(mut output) = stdlib::io::stdout() else { return 1; };\n    match stdlib::io::close(output) { Ok(()) => 0, Err(_) => 2 }\n}",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let verified = server.call("verify_workspace", json!({
+            "workspace_id": workspace_id, "expected_revision": changed["revision"],
+        })).unwrap();
+        assert_eq!(verified["report"]["ok"], true, "{verified}");
+
+        // The same platform implementation stays unreachable by an exact
+        // direct call. The staged plain contract is referenced by its
+        // resolved identity, never by its authoring local ID.
+        let refused = server.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": changed["revision"],
+            "idempotency_key": "platform-stdlib-direct-pin",
+            "operations": [json!({"op": "put_function", "id": "direct",
+                "signature": "() -> I32",
+                "canonical_body": format!(r#"{{ return call("{implementation}", "{contract}"); }}"#),
+                "provided_contract": changed["identities"]["plain"]})],
+        })).err().expect("a direct pin to the platform implementation must fail");
+        assert_eq!(refused.code, "ValidationFailed", "{refused}");
+        assert!(
+            refused.message.contains("platform-dependent calls require a binding"),
+            "{refused}"
         );
+        assert_eq!(workspace_revision(&mut server, workspace_id), changed["revision"]);
     }
 
     /// Re-publishing the identical provider content under another binding
