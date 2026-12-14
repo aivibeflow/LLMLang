@@ -793,15 +793,14 @@ fn write_selection(
         // The unified profile publishes the content-addressed selection
         // (W-4 to W-7): the VersionHash over the candidate's own
         // publication closure, the self-verifying VERSIONS row and the
-        // stamped BINDINGS rows. There is no version label and no
-        // binding_hash (U-VER-1).
-        if selection.binding_version.is_none()
-            && (!exports.is_empty() || selection.entry_point.is_some())
-        {
-            return Err(invalid(
-                "set a binding version before selecting exports or an entry point",
-            ));
-        }
+        // stamped BINDINGS rows. Plan item 068: the stamp computes the
+        // VersionHash from the selection itself, so no binding-version
+        // label is required before selecting exports or an entry point —
+        // set_version stays an optional alias operation that records the
+        // label for the historical resolver and human-readable listings,
+        // and the label never enters the projection (U-VER-1, plan item
+        // 063). The historical branch below keeps the manual label
+        // requirement.
         let bindings = exports.iter().map(|((_, arch, os), (interface, implementation))| {
             (interface.clone(), arch.clone(), os.clone(), implementation.clone())
         });

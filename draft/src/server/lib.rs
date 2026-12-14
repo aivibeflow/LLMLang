@@ -1137,12 +1137,19 @@ impl Server {
     }
 
     fn native_catalog(program: &Program) -> Result<native::Catalog> {
-        let Some(version) = program.selection.binding_version.as_deref() else {
-            return Ok(native::Catalog::new());
-        };
-        let version_hash = if program.unified {
-            Self::unified_version_hash(program)?.to_owned()
+        // Plan item 068: a unified program keys its stamped bindings by the
+        // content-addressed VersionHash, so no binding-version label is
+        // required — the binding metadata discloses the VersionHash as the
+        // binding version (the binding version of a unified program IS the
+        // content-addressed hash). The historical path still selects the
+        // version by its manual label.
+        let (version, version_hash) = if program.unified {
+            let version_hash = Self::unified_version_hash(program)?.to_owned();
+            (version_hash.clone(), version_hash)
         } else {
+            let Some(version) = program.selection.binding_version.as_deref() else {
+                return Ok(native::Catalog::new());
+            };
             let mut versions = program.tables["versions"]
                 .values()
                 .filter(|row| row["version"] == version);
@@ -1153,7 +1160,7 @@ impl Server {
             if versions.next().is_some() {
                 return Err(validation("ambiguous binding version"));
             }
-            version_hash.to_owned()
+            (version.to_owned(), version_hash.to_owned())
         };
         let mut catalog = native::Catalog::new();
         let version_key = version_hash.as_str();
@@ -1204,7 +1211,7 @@ impl Server {
                     .entry(name.to_owned())
                     .or_insert_with(|| native::InterfaceBinding {
                         associated,
-                        version: version.into(),
+                        version: version.clone(),
                         pin: native::InterfacePin {
                             name: name.into(),
                             version_hash: version_hash.clone(),
@@ -2874,12 +2881,17 @@ impl Server {
             Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
         })?;
         let program = &workspace.program;
-        let version = program
-            .selection
-            .binding_version
-            .as_deref()
-            .ok_or_else(|| invalid("select a binding version first"))?;
-        safe_name(version)?;
+        // Plan item 068: a unified publication is content-addressed — the
+        // Snapshot ID and VersionHash are computed from the selection
+        // itself, so the binding-version label is optional alias data kept
+        // only for the historical resolver and human-readable listings. The
+        // historical API keeps the manual label requirement.
+        let version = program.selection.binding_version.clone();
+        match version.as_deref() {
+            Some(label) => safe_name(label)?,
+            None if program.unified => {}
+            None => return Err(invalid("select a binding version first")),
+        }
         let constants_only = program.tables["functions"].is_empty()
             && program.tables.get("constants").is_some_and(|rows| !rows.is_empty());
         let structures_only = program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
@@ -2977,7 +2989,16 @@ impl Server {
                 Ok((id, path, true))
             },
         )?;
-        let version = program.selection.binding_version.clone().expect("checked binding version");
+        // Plan item 068: a unified publication computes its identifiers —
+        // the VersionHash is stamped into the VERSIONS row by authoring and
+        // re-derived here, so the response can carry it beside the Snapshot
+        // ID. A historical publication keeps the manual label as its
+        // binding version.
+        let version_hash = if program.unified {
+            Some(Self::unified_version_hash(program)?.to_owned())
+        } else {
+            None
+        };
 
         if reused {
             // The published package already holds this exact snapshot: the
@@ -3059,27 +3080,37 @@ impl Server {
         }
         // A stale journal is safe to replay after state and package publication.
         let _ = self.storage.clear_pending();
-        Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
-            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]}))
+        // Plan item 068: the unified response carries both content-addressed
+        // identifiers — the Snapshot ID and the VersionHash stamped into the
+        // published VERSIONS row — so a client never derives or supplies
+        // them manually. The historical response shape is unchanged.
+        let mut response = json!({"snapshot_id": id, "version": version, "package_path": path,
+            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
+        if let Some(version_hash) = version_hash {
+            response["version_hash"] = json!(version_hash);
+        }
+        Ok(response)
     }
 
     fn package_path(&self, program: &Program) -> Result<PathBuf> {
+        safe_name(&program.name)?;
+        // Plan item 064: a unified package may carry several snapshots of
+        // one binding-version label, so its published destination follows
+        // the content-derived Snapshot ID (plan item 063) and a new
+        // snapshot never overwrites the historical one (022). Plan item
+        // 068: the destination needs no binding-version label at all — the
+        // Snapshot ID addresses it. The historical destination stays the
+        // label-keyed directory and keeps the manual label requirement.
+        if program.unified {
+            let id = snapshot_id(program)?;
+            return Ok(self.root.join("packages").join(&program.name).join(id));
+        }
         let version = program
             .selection
             .binding_version
             .as_deref()
             .ok_or_else(|| invalid("binding version is required"))?;
-        safe_name(&program.name)?;
         safe_name(version)?;
-        // Plan item 064: a unified package may carry several snapshots of
-        // one binding-version label, so its published destination follows
-        // the content-derived Snapshot ID (plan item 063) and a new
-        // snapshot never overwrites the historical one (022). The
-        // historical destination stays the label-keyed directory.
-        if program.unified {
-            let id = snapshot_id(program)?;
-            return Ok(self.root.join("packages").join(&program.name).join(id));
-        }
         Ok(self.root.join("packages").join(&program.name).join(version))
     }
 
@@ -3200,7 +3231,10 @@ impl Server {
         let (next, version, versions) = run_timing::measure(
             "mcp-stage", "import_package/stage state", || -> Result<_> {
                 let mut next = self.state.clone();
-                let version = program.selection.binding_version.clone().expect("checked binding version");
+                // Plan item 068: a unified import may carry no
+                // binding-version label — the label is optional alias data
+                // and the Snapshot ID addresses the package.
+                let version = program.selection.binding_version.clone();
                 let versions: BTreeSet<_> = next
                     .snapshots
                     .values()
@@ -3323,8 +3357,14 @@ impl Server {
             {
                 continue;
             }
-            let Some(version) = program.selection.binding_version.as_deref() else {
-                continue;
+            // Plan item 068: the disclosed version context is the
+            // binding-version label when the snapshot carries one and the
+            // content-addressed VersionHash otherwise, so duplicate
+            // diagnostics keep naming their candidate for label-less
+            // unified publications.
+            let version = match program.selection.binding_version.as_deref() {
+                Some(label) => label.to_owned(),
+                None => Self::unified_version_hash(program).ok()?.to_owned(),
             };
             let interface = program.tables["bindings"].values()
                 .find(|row| row["impl_hash"].as_str() == Some(implementation))
@@ -3334,7 +3374,7 @@ impl Server {
                 .map(str::to_owned);
             return Some(llmlang_spg::semantic_identity::DuplicateCandidateContext {
                 package: program.name.clone(),
-                version: version.to_owned(),
+                version,
                 interface,
             });
         }
@@ -3359,7 +3399,10 @@ impl Server {
             .state
             .snapshots
             .get(&args.snapshot_id)
-            .filter(|program| program.selection.binding_version.is_some())
+            // Plan item 068: a unified snapshot is addressed by its Snapshot
+            // ID and needs no binding-version label; the historical API
+            // still requires one.
+            .filter(|program| program.unified || program.selection.binding_version.is_some())
             .ok_or_else(|| missing("unknown committed snapshot"))?;
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.tables["bindings"].is_empty()
@@ -5593,6 +5636,110 @@ mod tests {
                 "no lost snapshot: {id}",
             );
         }
+    }
+
+    /// Plan item 068: the production publication pipeline computes the
+    /// identifiers of a unified package automatically. A unified candidate
+    /// authors and publishes without any set_version operation or manual
+    /// binding version: the commit response carries the content-addressed
+    /// Snapshot ID and the VersionHash stamped into the published VERSIONS
+    /// row, the optional label stays unset, the published package
+    /// re-imports with the same identity and the identical republish
+    /// reuses the snapshot. The historical API is unchanged: a historical
+    /// candidate still cannot select exports without a manual binding
+    /// version.
+    #[test]
+    fn unified_publication_computes_identifiers_without_a_manual_binding_version() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "auto_identified",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "auto-identified-authoring",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 9i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "auto_identified.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+
+        // The response carries both content-addressed identifiers beside
+        // the unset optional label.
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let version_hash = committed["version_hash"].as_str().unwrap().to_owned();
+        assert_eq!(committed["version"], json!(null), "{committed}");
+        assert_eq!(
+            &server.state.snapshots[&snapshot].tables["versions"][&version_hash]
+                ["selected_manifest"].to_string(),
+            &server.state.snapshots[&snapshot].tables["versions"].values().next().unwrap()
+                ["selected_manifest"].to_string(),
+            "the response VersionHash addresses the stamped selected manifest",
+        );
+        assert_eq!(
+            server.state.snapshots[&snapshot].selection.binding_version,
+            None,
+            "no label was supplied and none is synthesized",
+        );
+
+        // The published package re-imports with the same identity and the
+        // same unset label, and the identical republish reuses the
+        // snapshot without any manual binding version.
+        let path = committed["package_path"].as_str().unwrap();
+        let mut fresh = Server::open(private_state_directory().path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": path})).unwrap();
+        assert_eq!(imported["snapshot_id"], json!(snapshot));
+        assert_eq!(imported["version"], json!(null));
+        let reopened = server.call("open_workspace", json!({"snapshot_id": snapshot})).unwrap();
+        let recommitted = server.call("commit_workspace", json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        })).unwrap();
+        assert_eq!(recommitted["snapshot_id"], json!(snapshot));
+        assert_eq!(recommitted["version_hash"], json!(version_hash));
+
+        // The historical API is unchanged: a historical candidate still
+        // cannot select exports without a manual binding version.
+        let historical = server.call("create_package", json!({
+            "name": "auto_identified_historical",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let error = match server.call("apply_change_set", json!({
+            "workspace_id": historical["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "auto-identified-historical-authoring",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "auto_identified_historical.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })) {
+            Err(error) => error,
+            Ok(_) => panic!("a historical candidate authored exports without a binding version"),
+        };
+        assert_eq!(error.code, "InvalidArguments", "{error}");
+        assert!(
+            error.message.contains("set a binding version before"),
+            "{error}",
+        );
     }
 
     /// Plan item 064: the 022 policy over a multi-snapshot catalog reached
