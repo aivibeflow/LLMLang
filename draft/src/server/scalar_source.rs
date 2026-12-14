@@ -1657,6 +1657,8 @@ mod canonical_ast_tests {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
                 Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
+                | Expression::RecordLiteral { .. } | Expression::FieldAccess { .. }
+                | Expression::MethodCall { .. }
                 | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
                 | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
                 | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
