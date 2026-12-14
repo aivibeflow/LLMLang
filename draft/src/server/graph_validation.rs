@@ -83,7 +83,12 @@ struct Snapshot<'a> {
 ///    formulas and the same inputs the authoring path uses: the owning
 ///    snapshot's authoring-time combined package and its own native
 ///    interface catalog, including the foreign declaration identity and the
-///    linked native identity;
+///    linked native identity. A callee row the candidate's own package-call
+///    classification names ([`obligations::from_ir`] over the local package
+///    view — the same derivation the authoring path consumes) is checked
+///    against the authored source identity alone, because authoring commits
+///    package-call caller rows to that identity and never derives a linked
+///    native one for them (owner decision, 2026-12-10);
 /// 3. declares a callee target scope compatible with the caller scope: both
 ///    match at least one registered build target.
 ///
@@ -141,7 +146,7 @@ pub(super) fn validate_call_membership(
             .ok_or_else(|| validation("caller row disappeared from the candidate"))?;
         let caller_scope = llmlang_spg::target_scope(caller_row).map_err(validation)?;
         for call in pins {
-            admit_pin(authorized, combined, &local_package, &owners, &mut snapshots, caller_scope, call)?;
+            admit_pin(authorized, combined, &local_package, &owners, &mut snapshots, caller_scope, call, &package_calls)?;
         }
     }
     // ADR-073 package call references: the caller must declare the exact
@@ -201,8 +206,11 @@ pub(super) fn validate_call_membership(
 /// the owning snapshot, or — when the owning snapshot does not stage the
 /// contract at all — complete membership in the caller's own `local_package`),
 /// a re-derivable callee identity and target-scope compatibility with the
-/// caller. `Err` rejects the pin fail-closed with one deterministic
-/// diagnostic naming it and the first rejection reason.
+/// caller. `package_calls` is the candidate's own package-call classification
+/// ([`obligations::from_ir`] over the local package view); it identifies
+/// pinned callee rows whose identity the authoring path commits to the
+/// authored source alone. `Err` rejects the pin fail-closed with one
+/// deterministic diagnostic naming it and the first rejection reason.
 fn admit_pin<'a>(
     authorized: &AuthorizedGraph<'_>,
     combined: &Package,
@@ -211,6 +219,7 @@ fn admit_pin<'a>(
     snapshots: &mut [Option<Snapshot<'a>>],
     caller_scope: (&str, &str),
     call: &obligations::ResolvedCall,
+    package_calls: &obligations::PackageCallsByCaller,
 ) -> Result<()> {
     if !combined.tables["functions"].contains_key(&call.callee_impl_hash) {
         return Err(rejected(
@@ -224,7 +233,7 @@ fn admit_pin<'a>(
             continue;
         };
         let snapshot = snapshots[index].get_or_insert_with(|| Snapshot::new(owner));
-        match snapshot.admit(authorized, local_package, row, caller_scope, call)? {
+        match snapshot.admit(authorized, local_package, row, caller_scope, call, package_calls)? {
             None => return Ok(()),
             Some(reason) if first_rejection.is_none() => first_rejection = Some(reason),
             Some(_) => {}
@@ -304,7 +313,7 @@ fn validate_native_resolved_pins<'a>(
     }
     for (caller_scope, pins) in &resolved {
         for call in pins {
-            admit_pin(authorized, combined, local_package, owners, snapshots, *caller_scope, call)?;
+            admit_pin(authorized, combined, local_package, owners, snapshots, *caller_scope, call, package_calls)?;
         }
     }
     Ok(())
@@ -335,6 +344,8 @@ impl<'a> Snapshot<'a> {
     /// Admit one pinned callee row owned by this snapshot. `local_package` is
     /// the caller candidate's own package view: it authorizes the required
     /// contract when this snapshot does not stage the contract at all.
+    /// `package_calls` is the candidate's own package-call classification; a
+    /// callee row it names is admitted on the authored identity alone.
     /// `Ok(None)` authorizes the pin; `Ok(Some(reason))` rejects it with a
     /// deterministic reason; `Err` is a hard admission failure.
     fn admit(
@@ -344,6 +355,7 @@ impl<'a> Snapshot<'a> {
         row: &Value,
         caller_scope: (&str, &str),
         call: &obligations::ResolvedCall,
+        package_calls: &obligations::PackageCallsByCaller,
     ) -> Result<Option<String>> {
         if let Err(error) = changes::check_exact_function_contract(&self.package, &call.required_contract_hash) {
             if self.package.tables["contracts"].contains_key(&call.required_contract_hash) {
@@ -368,7 +380,8 @@ impl<'a> Snapshot<'a> {
                 )));
             }
         }
-        if let Err(error) = self.callee_identity(authorized, &call.callee_impl_hash, row) {
+        let package_call_caller = package_calls.contains_key(&call.callee_impl_hash);
+        if let Err(error) = self.callee_identity(authorized, &call.callee_impl_hash, row, package_call_caller) {
             return Ok(Some(format!(
                 "owning snapshot {} does not re-derive the callee identity: {error}",
                 self.label(),
@@ -389,6 +402,16 @@ impl<'a> Snapshot<'a> {
     /// identity, the server function identity formula, or the linked native
     /// identity for rows outside the scalar proof fragment.
     ///
+    /// A row the candidate's own package-call classification names
+    /// (`package_call_caller`, from [`obligations::from_ir`] over the
+    /// candidate's own package view — the same derivation the authoring path
+    /// consumes) is checked against the authored source identity alone: the
+    /// authoring path never derives a linked native identity for package-call
+    /// caller rows, and deriving one here would reject a valid row because
+    /// the linked derivation cannot resolve the provider-unresolved qualified
+    /// spellings (owner decision, 2026-12-10). An identity mismatch still
+    /// refuses the row.
+    ///
     /// Every input is the authoring input. The lookups run against the
     /// owning snapshot's authoring-time combined package — its own rows plus
     /// the pinned rows of its exact dependencies, built by the same
@@ -407,6 +430,7 @@ impl<'a> Snapshot<'a> {
         authorized: &AuthorizedGraph<'_>,
         implementation: &str,
         row: &Value,
+        package_call_caller: bool,
     ) -> Result<()> {
         if self.combined.is_none() {
             self.combined = Some((authorized.combine)(self.program)?);
@@ -429,6 +453,12 @@ impl<'a> Snapshot<'a> {
             &signature.typed, &row["canonical_body"], contract,
             llmlang_spg::target_scope(row).map_err(validation)?,
         )?;
+        if package_call_caller {
+            if authored != implementation {
+                return Err(validation("function source identity mismatch"));
+            }
+            return Ok(());
+        }
         if scalar_source::supported_signature(package, row) {
             if authored != implementation {
                 return Err(validation("function source identity mismatch"));
@@ -1353,6 +1383,119 @@ mod tests {
             .map(|row| row["callee_impl_hash"].as_str().unwrap().to_owned())
             .collect::<Vec<_>>();
         assert_eq!(obligations, [changed["identities"]["probe"].as_str().unwrap()], "the resolved native pin");
+    }
+
+    /// The iteration-2 corner divergence: a package-call caller row with a
+    /// non-scalar body (a package call beside a constant pin) is admitted by
+    /// authoring on the authored source identity alone, so the membership
+    /// gate must check the same formula for the same row when a native
+    /// caller reaches it through its binding — never the linked native
+    /// identity, whose derivation cannot resolve the provider-unresolved
+    /// qualified spelling. A tampered body still fails closed on the
+    /// authored comparison.
+    #[test]
+    fn package_call_caller_admits_authored_identity_only() {
+        let dir = state_directory();
+        let mut consumer = Server::open(dir.path()).unwrap();
+        // The retained requirement the callee's package call resolves against.
+        // Its public contract carries a rule, so the rule-less boundary
+        // contracts below stay distinct identities and never enter the
+        // requirement catalog with non-scalar signatures.
+        let provider_dir = state_directory();
+        let provider = publish_requirement_provider(provider_dir.path(), "org.pkg", "01".repeat(32).as_str());
+        let workspace = consumer.call("create_package", json!({
+            "name": "requirement_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let imported = consumer.call("import_package", json!({"path": provider})).unwrap();
+        let staged = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "package-call-gate-requirement",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "pin_dependency", "name": "org.pkg",
+                 "version": imported["version"], "expected_version": null},
+                {"op": "put_contract", "id": "requirement_public",
+                 "rules": [{"kind": "ensures", "predicate": "result >= 0"}]},
+                {"op": "put_interface", "id": "api", "name": "org.pkg.io.read",
+                 "public_contract": {"local": "requirement_public"}},
+                {"op": "put_function", "id": "requirement", "signature": "(a: I64) -> I64",
+                 "canonical_body": "{ return a; }",
+                 "provided_contract": {"local": "requirement_public"}},
+            ],
+        })).unwrap();
+
+        // The callee: a package call beside a constant pin, so the body is
+        // outside the scalar proof fragment and the linked identity
+        // derivation cannot resolve the qualified spelling. The interface
+        // binding is what a native caller resolves the row through, and the
+        // rule-less boundary contract keeps behavioral proof jobs away from
+        // the package-call body.
+        let staged = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": staged["revision"],
+            "idempotency_key": "package-call-gate-callee",
+            "operations": [
+                {"op": "put_contract", "id": "callee_boundary", "rules": []},
+                {"op": "put_constant", "id": "limit", "name": "requirement_consumer.LIMIT",
+                 "type": "I64", "value": "7"},
+                {"op": "put_function", "id": "callee", "signature": "(a: I64) -> I64",
+                 "canonical_body":
+                     "{ let limit = constant::requirement_consumer::LIMIT; return org::pkg::io::read(a); }",
+                 "provided_contract": {"local": "callee_boundary"}},
+                {"op": "put_interface", "id": "callee_api", "name": "requirement_consumer.callee",
+                 "public_contract": {"local": "callee_boundary"}},
+                {"op": "bind", "interface": {"local": "callee_api"},
+                 "implementation": {"local": "callee"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let callee = staged["identities"]["callee"].as_str().unwrap().to_owned();
+        let boundary = staged["identities"]["callee_boundary"].as_str().unwrap().to_owned();
+        let program = &consumer.state.workspaces[&workspace_id].program;
+        let row = &program.tables["functions"][&callee];
+        assert!(row["canonical_body"].as_str().unwrap().contains("Constant_"));
+        assert!(!scalar_source::supported_signature(&program.package(), row));
+
+        // A native caller (outside the scalar proof fragment through its own
+        // constant pin) direct-pins the package-call row: the gate admits the
+        // change set on the authored identity, the same formula authoring
+        // committed. Staged rows from an earlier change set are referenced by
+        // their resolved identity, never by their authoring local ID.
+        let caller = |id: &str, boundary: &str| json!({
+            "op": "put_function", "id": id, "signature": "(a: I64) -> I64",
+            "canonical_body": format!(
+                r#"{{ let value = call("{callee}", "{boundary}", a); let limit = constant::requirement_consumer::LIMIT; return value; }}"#),
+            "provided_contract": boundary,
+        });
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": staged["revision"],
+            "idempotency_key": "package-call-gate-caller",
+            "operations": [caller("caller", &boundary)],
+        })).unwrap();
+        assert_eq!(changed["revision"], staged["revision"].as_u64().unwrap() + 1);
+        let obligations = &consumer.state.workspaces[&workspace_id].program.tables["verification_obligations"];
+        assert!(obligations.values().any(|row| {
+            row["kind"] == "call_compatibility" && row["callee_impl_hash"] == callee
+        }), "the resolved binding pin targets the package-call row");
+
+        // Fail-closed: a tampered callee body still refuses on the authored
+        // comparison, without ever deriving a linked identity.
+        {
+            let workspace = consumer.state.workspaces.get_mut(&workspace_id).unwrap();
+            let body = workspace.program.tables.get_mut("functions")
+                .unwrap().get_mut(&callee).unwrap();
+            body["canonical_body"] = json!(
+                body["canonical_body"].as_str().unwrap().replacen("let limit", "let held", 1));
+        }
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": changed["revision"],
+            "idempotency_key": "package-call-gate-tampered",
+            "operations": [caller("other_caller", &boundary)],
+        })).err().expect("a tampered package-call caller row must fail the gate");
+        assert!(refused.message.contains("call membership rejected"), "{refused}");
+        assert!(refused.message.contains("does not re-derive the callee identity"), "{refused}");
+        assert!(refused.message.contains("function source identity mismatch"), "{refused}");
+        assert_eq!(workspace_revision(&mut consumer, &workspace_id), changed["revision"]);
     }
 
     /// The Required CI run 48592345081 incident, reproduced with the shipped
