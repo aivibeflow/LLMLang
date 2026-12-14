@@ -1,14 +1,15 @@
-//! Candidate model for native library artifacts (ADR-073 plan item 048).
+//! Candidate model and linkage resolution for native library artifacts
+//! (ADR-073 plan items 048 and 049).
 //!
 //! The model is pure: the caller supplies the artifact environment (which
 //! artifacts exist, in which form, from which provenance), and the model
 //! derives the candidates eligible for one exact import slot on one build
-//! target. Filesystem discovery, catalog lookup, header-level machine checks
-//! and linkage selection stay outside this model: production discovery lives
-//! in the server build path (`resolve_archive`, SDK probes), and linkage
-//! selection is plan item 049. Every ineligible artifact is excluded before
-//! linkage selection; an empty eligible set, an unadmitted target or
-//! conflicting artifact identities fail closed.
+//! target and resolves their linkage form. Filesystem discovery, catalog
+//! lookup and header-level machine checks stay outside this model: production
+//! discovery lives in the server build path (`resolve_archive`, SDK probes)
+//! and its resolver wiring is plan item 053. Every ineligible artifact is
+//! excluded before linkage selection; an empty eligible set, an unadmitted
+//! target or conflicting artifact identities fail closed.
 use crate::c_abi::{LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
 use crate::unified_imports::{Import, ImportType, Linkage, validate_imports};
 use crate::{invalid, Result};
@@ -115,6 +116,20 @@ impl EligibleCandidates {
     /// never a fallback trigger (ADR-073, plan item 050).
     pub fn select_linkage(&self) -> Result<Linkage> {
         self.kind.select_linkage(self.shared_available(), self.static_available())
+    }
+
+    /// The production-chain linkage selection (plan item 049): the same
+    /// matrix over eligible availability, with a diagnostic naming the exact
+    /// slot and target instead of the bare policy error.
+    fn select_linkage_for_slot(&self) -> Result<Linkage> {
+        self.select_linkage().map_err(|_| {
+            invalid(format!(
+                "no eligible native linkage for {}:{} on {}",
+                self.library,
+                self.kind.as_str(),
+                self.abi
+            ))
+        })
     }
 }
 
@@ -233,6 +248,85 @@ fn check_provider_constraints(artifact: &NativeArtifact) -> Result<()> {
             crate::c_abi::validate_system_provider_library(&artifact.abi, &artifact.library)
         }
     }
+}
+
+/// The resolution of one exact unified import slot on one build target
+/// (plan item 049). The production linkage resolution covers all five
+/// IMPORTS types: a native_package slot resolves through its provider
+/// package, every native-library policy resolves through the eligible
+/// candidates and the linkage matrix.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ResolvedImport {
+    /// The provider package of a native_package slot, resolved to its exact
+    /// selected version (ADR-073). The snapshot mechanism owns everything
+    /// beyond the pin; artifact candidates and linkage never apply to a
+    /// package slot.
+    Package {
+        library: String,
+        version: String,
+    },
+    /// The native-library slot resolved to the linkage form selected over the
+    /// eligible candidates alone. The concrete artifact choice among the
+    /// candidates of that form is plan item 050.
+    Native {
+        candidates: EligibleCandidates,
+        linkage: Linkage,
+    },
+}
+
+/// Resolve one exact unified import slot through the production resolution
+/// chain (plan item 049): candidate eligibility first (048), then the
+/// linkage selection over that availability alone.
+///
+/// A native_package slot resolves through its provider package: the build
+/// requires the slot's exact selected version (ADR-073 — a published snapshot
+/// commits to the complete import rows, so an unresolved workspace must
+/// select its package pins before building), and no artifact candidate ever
+/// applies. Every native-library policy derives its eligible candidates and
+/// then applies the linkage matrix: `*_only` policies require their form and
+/// fail closed without it, `*_first` policies prefer their form and fall back
+/// to the other form only when no eligible preferred-form candidate exists.
+/// Availability already incorporates target, ABI, provider and version
+/// eligibility, so an artifact excluded before selection is simply absent
+/// from availability, while a selected candidate that later fails validation
+/// is never a fallback trigger (ADR-073; plan item 050).
+pub fn resolve_import_slot(
+    slot: &Import,
+    target_abi: &str,
+    available: &[NativeArtifact],
+) -> Result<ResolvedImport> {
+    match slot.kind {
+        ImportType::NativePackage => {
+            let version = slot.version.as_deref()
+                .ok_or_else(|| invalid(format!("package import {} has no selected version", slot.library)))?;
+            crate::check_hash(version)?;
+            Ok(ResolvedImport::Package {
+                library: slot.library.clone(),
+                version: version.to_owned(),
+            })
+        }
+        _ => {
+            let candidates = eligible_candidates(slot, target_abi, available)?;
+            let linkage = candidates.select_linkage_for_slot()?;
+            Ok(ResolvedImport::Native { candidates, linkage })
+        }
+    }
+}
+
+/// Resolve every declared unified import slot of one package on one build
+/// target (plan item 049). The result is keyed by the version-independent
+/// composite import key (`Import::key`), so it is deterministic for a given
+/// import table and artifact environment. The build-time chain resolves every
+/// declared slot: ADR-073 commits a snapshot to the complete import rows.
+pub fn resolve_imports(
+    imports: &[Import],
+    target_abi: &str,
+    available: &[NativeArtifact],
+) -> Result<BTreeMap<String, ResolvedImport>> {
+    validate_imports(imports, false)?;
+    imports.iter()
+        .map(|slot| Ok((slot.key(), resolve_import_slot(slot, target_abi, available)?)))
+        .collect()
 }
 
 #[cfg(test)]
@@ -407,5 +501,130 @@ mod tests {
             "importHash": "unexpected",
         });
         assert!(serde_json::from_value::<NativeArtifact>(unknown).is_err());
+    }
+
+    #[test]
+    fn linkage_matrix_resolves_through_the_production_chain() {
+        use ImportType::*;
+        let shared = artifact("libc", LINUX, ArtifactForm::SharedLibrary, ArtifactProvenance::Staged, Some("1.0"), "libc-shared");
+        let static_archive = artifact("libc", LINUX, ArtifactForm::StaticArchive, ArtifactProvenance::Staged, Some("1.0"), "libc-static");
+        let shared_env = vec![shared.clone()];
+        let static_env = vec![static_archive.clone()];
+        let both_env = vec![shared, static_archive];
+        let neither_env: Vec<NativeArtifact> = vec![];
+        let environments = [
+            ("shared only", &shared_env),
+            ("static only", &static_env),
+            ("both", &both_env),
+            ("neither", &neither_env),
+        ];
+        // Every cell of the linkage matrix resolves through the production
+        // chain: eligible candidates first, then the policy over that
+        // availability alone.
+        for (kind, expected) in [
+            (SharedLibraryOnly, [Some(Linkage::Shared), None, Some(Linkage::Shared), None]),
+            (SharedLibraryFirst, [Some(Linkage::Shared), Some(Linkage::Static), Some(Linkage::Shared), None]),
+            (StaticLibraryOnly, [None, Some(Linkage::Static), Some(Linkage::Static), None]),
+            (StaticLibraryFirst, [Some(Linkage::Shared), Some(Linkage::Static), Some(Linkage::Static), None]),
+        ] {
+            for ((name, available), expected) in environments.into_iter().zip(expected) {
+                let resolved = resolve_import_slot(&slot("libc", kind, None), LINUX, available);
+                match expected {
+                    Some(linkage) => match resolved.unwrap() {
+                        ResolvedImport::Native { candidates, linkage: selected } => {
+                            assert_eq!(selected, linkage, "{kind:?} over {name}");
+                            assert_eq!(candidates.kind, kind);
+                            assert_eq!(candidates.abi, LINUX);
+                        }
+                        other => panic!("unexpected package resolution for {kind:?}: {other:?}"),
+                    },
+                    None => {
+                        let error = resolved.unwrap_err().to_string();
+                        assert!(error.contains("libc"), "{error}");
+                    }
+                }
+            }
+        }
+
+        // The package slot resolves through its provider package pin and
+        // ignores the artifact environment entirely; an unselected pin fails
+        // closed before any artifact work.
+        let pin = "ab".repeat(32);
+        for (_name, available) in environments {
+            let resolved = resolve_import_slot(&slot("builtin", NativePackage, Some(&pin)), LINUX, available).unwrap();
+            assert_eq!(resolved, ResolvedImport::Package { library: "builtin".into(), version: pin.clone() });
+            assert!(resolve_import_slot(&slot("builtin", NativePackage, None), LINUX, available).is_err());
+        }
+    }
+
+    #[test]
+    fn first_policies_fall_back_only_on_zero_eligible_preferred_candidates() {
+        use ImportType::*;
+        // A shared artifact exists but fails the slot's pinned version, so
+        // the eligible set holds the static candidate alone: the first
+        // policy falls back to static because no eligible preferred-form
+        // candidate exists.
+        let pinned = vec![
+            artifact("libc", LINUX, ArtifactForm::SharedLibrary, ArtifactProvenance::Staged, Some("9.9"), "libc-shared-wrong-version"),
+            artifact("libc", LINUX, ArtifactForm::StaticArchive, ArtifactProvenance::Staged, Some("1.0"), "libc-static"),
+        ];
+        let resolved = resolve_import_slot(&slot("libc", SharedLibraryFirst, Some("1.0")), LINUX, &pinned).unwrap();
+        match resolved {
+            ResolvedImport::Native { candidates, linkage } => {
+                assert_eq!(linkage, Linkage::Static);
+                assert_eq!(candidates.candidates.len(), 1);
+                assert_eq!(candidates.candidates[0].identity, "libc-static");
+            }
+            other => panic!("unexpected resolution: {other:?}"),
+        }
+
+        // The same environment with the shared artifact of the pinned
+        // version prefers shared and never falls back.
+        let mut eligible_shared = pinned;
+        eligible_shared[0].version = Some("1.0".into());
+        let resolved = resolve_import_slot(&slot("libc", SharedLibraryFirst, Some("1.0")), LINUX, &eligible_shared).unwrap();
+        match resolved {
+            ResolvedImport::Native { linkage, .. } => assert_eq!(linkage, Linkage::Shared),
+            other => panic!("unexpected resolution: {other:?}"),
+        }
+
+        // The only-policy refuses the same static-only environment without
+        // any fallback.
+        let static_env = vec![
+            artifact("libc", LINUX, ArtifactForm::StaticArchive, ArtifactProvenance::Staged, Some("1.0"), "libc-static"),
+        ];
+        let error = resolve_import_slot(&slot("libc", SharedLibraryOnly, None), LINUX, &static_env)
+            .unwrap_err().to_string();
+        assert!(
+            error.contains("no eligible native linkage for libc:shared_library_only on linux-x86_64-sysv"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn resolve_imports_covers_every_declared_slot() {
+        let pin = "ab".repeat(32);
+        let imports = vec![
+            slot("builtin", ImportType::NativePackage, Some(&pin)),
+            slot("System", ImportType::SharedLibraryOnly, None),
+        ];
+        let available = vec![
+            artifact("System", MACOS, ArtifactForm::SharedLibrary, ArtifactProvenance::System, None, "sdk-dylib"),
+        ];
+        let resolved = resolve_imports(&imports, MACOS, &available).unwrap();
+        assert_eq!(resolved.len(), 2);
+        assert_eq!(
+            resolved["builtin:native_package"],
+            ResolvedImport::Package { library: "builtin".into(), version: pin }
+        );
+        match &resolved["System:shared_library_only"] {
+            ResolvedImport::Native { linkage, .. } => assert_eq!(*linkage, Linkage::Shared),
+            other => panic!("unexpected resolution: {other:?}"),
+        }
+
+        // An unselected package pin fails closed naming the exact slot.
+        let unselected = vec![slot("builtin", ImportType::NativePackage, None)];
+        let error = resolve_imports(&unselected, MACOS, &available).unwrap_err().to_string();
+        assert!(error.contains("package import builtin has no selected version"), "{error}");
     }
 }

@@ -862,6 +862,127 @@ fn unified_native_candidates_exclude_ineligible_artifacts_before_linkage_selecti
 }
 
 #[test]
+fn unified_linkage_matrix_resolves_every_combination_through_the_production_chain() {
+    use llmlang_spg::native_candidates::{
+        resolve_import_slot, ArtifactForm, ArtifactProvenance, NativeArtifact, ResolvedImport,
+    };
+    use llmlang_spg::unified_imports::{Import, ImportType, Linkage};
+
+    const LINUX: &str = llmlang_spg::LINUX_X86_64_C_ABI;
+
+    fn artifact(form: ArtifactForm) -> NativeArtifact {
+        NativeArtifact {
+            library: "libc".into(),
+            abi: LINUX.into(),
+            form,
+            provenance: ArtifactProvenance::Staged,
+            version: Some("1.0".into()),
+            identity: match form {
+                ArtifactForm::SharedLibrary => "libc-shared".into(),
+                ArtifactForm::StaticArchive => "libc-static".into(),
+            },
+        }
+    }
+
+    fn slot(kind: ImportType) -> Import {
+        Import { library: "libc".into(), kind, version: None }
+    }
+
+    let shared_env = vec![artifact(ArtifactForm::SharedLibrary)];
+    let static_env = vec![artifact(ArtifactForm::StaticArchive)];
+    let both_env = vec![artifact(ArtifactForm::SharedLibrary), artifact(ArtifactForm::StaticArchive)];
+    let neither_env: Vec<NativeArtifact> = vec![];
+    let environments = [
+        (&shared_env, "shared only"),
+        (&static_env, "static only"),
+        (&both_env, "both"),
+        (&neither_env, "neither"),
+    ];
+
+    // Every cell of the ADR-073 linkage matrix resolves through the
+    // production chain (candidate eligibility, then linkage selection over
+    // that availability alone).
+    for (kind, expected) in [
+        (ImportType::SharedLibraryOnly, [Some(Linkage::Shared), None, Some(Linkage::Shared), None]),
+        (ImportType::SharedLibraryFirst, [Some(Linkage::Shared), Some(Linkage::Static), Some(Linkage::Shared), None]),
+        (ImportType::StaticLibraryOnly, [None, Some(Linkage::Static), Some(Linkage::Static), None]),
+        (ImportType::StaticLibraryFirst, [Some(Linkage::Shared), Some(Linkage::Static), Some(Linkage::Static), None]),
+    ] {
+        for ((available, name), expected) in environments.into_iter().zip(expected) {
+            let resolved = resolve_import_slot(&slot(kind), LINUX, available);
+            match expected {
+                Some(linkage) => match resolved.unwrap() {
+                    ResolvedImport::Native { candidates, linkage: selected } => {
+                        assert_eq!(selected, linkage, "{kind:?} over {name}");
+                        assert_eq!(candidates.kind, kind);
+                        assert_eq!(candidates.abi, LINUX);
+                    }
+                    other => panic!("unexpected package resolution for {kind:?}: {other:?}"),
+                },
+                None => {
+                    let error = resolved.unwrap_err().to_string();
+                    assert!(error.contains("libc"), "{error}");
+                }
+            }
+        }
+    }
+
+    // The documented fallback: shared_library_first with a static-only
+    // candidate selects static; the same environment refuses
+    // shared_library_only.
+    let resolved = resolve_import_slot(&slot(ImportType::SharedLibraryFirst), LINUX, &static_env).unwrap();
+    match resolved {
+        ResolvedImport::Native { candidates, linkage } => {
+            assert_eq!(linkage, Linkage::Static);
+            assert_eq!(candidates.candidates.len(), 1);
+            assert_eq!(candidates.candidates[0].identity, "libc-static");
+        }
+        other => panic!("unexpected resolution: {other:?}"),
+    }
+    let error = resolve_import_slot(&slot(ImportType::SharedLibraryOnly), LINUX, &static_env)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        error.contains("no eligible native linkage for libc:shared_library_only on linux-x86_64-sysv"),
+        "{error}"
+    );
+
+    // A native_package slot resolves through its provider package pin and
+    // ignores the artifact environment entirely; an unselected pin fails
+    // closed before any artifact work.
+    let pin = "ab".repeat(32);
+    for (available, _name) in environments {
+        let row = Import { library: "builtin".into(), kind: ImportType::NativePackage, version: Some(pin.clone()) };
+        match resolve_import_slot(&row, LINUX, available).unwrap() {
+            ResolvedImport::Package { library, version } => {
+                assert_eq!(library, "builtin");
+                assert_eq!(version, pin);
+            }
+            other => panic!("unexpected native resolution: {other:?}"),
+        }
+        let unselected = Import { library: "builtin".into(), kind: ImportType::NativePackage, version: None };
+        assert!(resolve_import_slot(&unselected, LINUX, available).is_err());
+    }
+
+    // The whole-table resolution keys every declared slot deterministically
+    // and resolves the package pin without artifact work.
+    let imports = vec![
+        Import { library: "builtin".into(), kind: ImportType::NativePackage, version: Some(pin.clone()) },
+        slot(ImportType::SharedLibraryFirst),
+    ];
+    let resolved = llmlang_spg::native_candidates::resolve_imports(&imports, LINUX, &both_env).unwrap();
+    assert_eq!(resolved.len(), 2);
+    assert_eq!(
+        resolved["builtin:native_package"],
+        ResolvedImport::Package { library: "builtin".into(), version: pin }
+    );
+    match &resolved["libc:shared_library_first"] {
+        ResolvedImport::Native { linkage, .. } => assert_eq!(*linkage, Linkage::Shared),
+        other => panic!("unexpected resolution: {other:?}"),
+    }
+}
+
+#[test]
 fn canonical_projection_envelope_round_trips_through_the_wire() {
     use llmlang_spg::canonical_ast::{decode_body, encode_body, AstEnvelope};
     use llmlang_spg::semantic_identity::SemanticFunction;
