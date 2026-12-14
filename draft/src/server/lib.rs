@@ -3597,6 +3597,18 @@ impl Server {
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);
         }
+        // Plan item 054 (ADR-073): the build receipt records the exact
+        // resolved native artifacts beside the historical native_imports
+        // field: the resolved slot, the actual linkage, the selected artifact
+        // identity, its provenance and version and the Function ABI Contract
+        // the emitted call was admitted against. The record is derived report
+        // data: it never enters the artifact, the wire identity or the
+        // VersionHash projection, and the same resolution replays
+        // deterministically on every rebuild of the same snapshot.
+        if !output.native_resolutions.is_empty() {
+            response["native_resolutions"] =
+                serde_json::to_value(output.native_resolutions.values().collect::<Vec<_>>())?;
+        }
         if let Some(runtime) = runtime {
             let soname = runtime.file_name().and_then(|name| name.to_str())
                 .expect("ASCII runtime provider filename");
@@ -5959,6 +5971,63 @@ mod tests {
         assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
         let outcome = std::process::Command::new(&binary).output().unwrap();
         assert!(outcome.status.success(), "{}", outcome.status);
+    }
+
+    /// The build receipt records the exact resolved native artifact and the
+    /// resolution replays reproducibly (plan item 054): the receipt carries
+    /// the artifact identity, provenance, actual linkage, resolved slot and
+    /// the Function ABI Contract beside the historical native_imports field
+    /// and the 065 resolved-dependency receipt, and a repeated build of the
+    /// same snapshot records the identical fields, so the saved context fully
+    /// reproduces the native dependency resolution.
+    #[test]
+    fn unified_build_receipt_records_the_resolved_native_artifact_reproducibly() {
+        let state = private_state_directory();
+        let fixtures = tempfile::tempdir().unwrap();
+        let archive = static_archive_fixture(fixtures.path(), "llmlang_receipt_math",
+            "llmlang_receipt_triple", "return value * 3;");
+        let mut server = Server::open(state.path()).unwrap();
+        let snapshot = commit_unified_foreign_export_fixture(&mut server, "unified_receipt",
+            "llmlang_receipt_math", "llmlang_receipt_triple", "llmlang_c_triple");
+        install_staged_archive(state.path(), "linux-x86_64", &archive);
+        let args = json!({"snapshot_id": snapshot, "target": "linux-x86_64",
+            "artifact_kind": "c_shared"});
+        let first = server.call("build_package", args.clone()).unwrap();
+        let second = server.call("build_package", args).unwrap();
+
+        // The resolved artifact fields: the exact slot, the actual linkage,
+        // the content-hash artifact identity, its provenance and the computed
+        // Function ABI Contract of the emitted call.
+        let resolutions = first["native_resolutions"].as_array().unwrap();
+        assert_eq!(resolutions.len(), 1, "{first}");
+        let resolution = &resolutions[0];
+        assert_eq!(resolution["library"], "llmlang_receipt_math", "{first}");
+        assert_eq!(resolution["type"], "static_library_only", "{first}");
+        assert_eq!(resolution["symbol"], "llmlang_receipt_triple", "{first}");
+        assert_eq!(resolution["abi"], "linux-x86_64-sysv", "{first}");
+        assert_eq!(resolution["linkage"], "static", "{first}");
+        assert_eq!(resolution["provenance"], "staged", "{first}");
+        let identity = resolution["identity"].as_str().unwrap();
+        assert_eq!(identity.len(), 64, "{first}");
+        assert!(
+            identity.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)),
+            "{first}",
+        );
+        assert_eq!(resolution["contract"]["target_abi"], "linux-x86_64-sysv", "{first}");
+        assert_eq!(resolution["contract"]["calling_convention"], "C", "{first}");
+        assert_eq!(resolution["contract"]["data_model"], "LP64", "{first}");
+        assert_eq!(resolution["contract"]["parameters"][0]["class"], "integer", "{first}");
+        assert_eq!(
+            resolution["contract"]["parameters"][0]["placement"]["registers"],
+            json!(["rdi"]), "{first}",
+        );
+        assert_eq!(resolution["contract"]["result"]["placement"]["registers"], json!(["rax"]), "{first}");
+
+        // The resolution replays: the repeated build records the identical
+        // resolved artifacts, linkage and dependency fields.
+        for field in ["native_imports", "native_resolutions", "resolved_dependencies"] {
+            assert_eq!(first[field], second[field], "{field} of {first} vs {second}");
+        }
     }
 
     /// Re-publish a committed unified snapshot under its own binding-version
