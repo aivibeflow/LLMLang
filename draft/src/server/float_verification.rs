@@ -1,4 +1,10 @@
 //! Project the checked native floating-point fragment for the proof backend.
+//!
+//! The same source lowering also feeds the experimental canonical
+//! projection. The two readers spell the sum forms differently, so every
+//! entry point names its [`Reader`]: the proof job keeps the historical
+//! integer-option forms, and the canonical projection reads the general
+//! constructors and the match and try forms.
 
 use super::{json, native, scalar_source, validation, Package, Result, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -236,7 +242,7 @@ pub(super) fn job(
                         "line": start.line, "column": start.column + 1
                     }]])
                 }
-                _ => block(&syntax, Tail::Function).unwrap_or(Value::Null),
+                _ => block(&syntax, Tail::Function, Reader::ProofFragment).unwrap_or(Value::Null),
             };
             functions.insert(
                 hash,
@@ -297,14 +303,32 @@ enum Tail {
     Return,
 }
 
-fn block(block: &syn::Block, tail: Tail) -> Option<Value> {
+/// The reader of one lowering. The proof job and the canonical projection
+/// share the source lowering but read different sum forms, so each entry
+/// point names its reader and the lowering emits only that reader's forms.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reader {
+    /// The Z3 proof fragment (`floating_body`). It reads the historical
+    /// integer-option forms only: `Some` lowers to `some_integer`, `None`
+    /// keeps its name form, and the general constructors, `?` and tail
+    /// matches do not lower. The lowered IR is unchanged from before the
+    /// canonical sum increment.
+    ProofFragment,
+    /// The canonical projection (`project_float_ir`). It reads the general
+    /// `some`, `ok` and `err` constructors, the `try` node and the match
+    /// tail form, and disambiguates the constructor family by the operand's
+    /// own type.
+    CanonicalProjection,
+}
+
+fn block(block: &syn::Block, tail: Tail, reader: Reader) -> Option<Value> {
     let (last, bindings) = block.stmts.split_last()?;
     let mut locals = Vec::new();
     for statement in bindings {
         let local = match statement {
             Stmt::Local(local) => local,
             Stmt::Expr(expr @ Expr::Call(_), Some(_)) => {
-                locals.push(json!(["discard", expression(expr)?]));
+                locals.push(json!(["discard", expression(expr, reader)?]));
                 continue;
             }
             // The taken branch must explicitly return. Only the remaining
@@ -316,8 +340,8 @@ fn block(block: &syn::Block, tail: Tail) -> Option<Value> {
             {
                 locals.push(json!([
                     "guard",
-                    expression(&guard.cond)?,
-                    self::block(&guard.then_branch, Tail::Return)?
+                    expression(&guard.cond, reader)?,
+                    self::block(&guard.then_branch, Tail::Return, reader)?
                 ]));
                 continue;
             }
@@ -354,34 +378,39 @@ fn block(block: &syn::Block, tail: Tail) -> Option<Value> {
             "let",
             name.ident.to_string(),
             annotation,
-            expression(&init.expr)?
+            expression(&init.expr, reader)?
         ]));
     }
     let value = match last {
         Stmt::Expr(Expr::Return(stmt), _)
             if !matches!(tail, Tail::Value) && stmt.attrs.is_empty() =>
         {
-            expression(stmt.expr.as_ref()?)?
+            expression(stmt.expr.as_ref()?, reader)?
         }
         Stmt::Expr(Expr::Match(value), None)
-            if !matches!(tail, Tail::Return) && value.attrs.is_empty() =>
+            if reader == Reader::CanonicalProjection
+                && !matches!(tail, Tail::Return)
+                && value.attrs.is_empty() =>
         {
-            // A tail match lowers to the match tail form; the projection
-            // desugars it into a statement match with a return on every arm.
-            match_tail(value)?
+            // A tail match lowers to the match tail form for the canonical
+            // projection, which desugars it into a statement match with a
+            // return on every arm. The proof fragment has no match form, so
+            // a match does not lower for it.
+            match_tail(value, reader)?
         }
-        Stmt::Expr(expr, None) if !matches!(tail, Tail::Return) => expression(expr)?,
+        Stmt::Expr(expr, None) if !matches!(tail, Tail::Return) => expression(expr, reader)?,
         _ => return None,
     };
     Some(json!([locals, value]))
 }
 
-/// Lower a tail `match` expression into the match tail form:
+/// Lower a tail `match` expression into the match tail form for the
+/// canonical projection:
 /// `["match", scrutinee, [[pattern, [statements, tail]], ...]]`. Arm bodies
 /// lower like function blocks so guards and explicit returns keep their
 /// statement form; a bare expression arm body becomes the arm's tail value.
-fn match_tail(value: &ExprMatch) -> Option<Value> {
-    let scrutinee = expression(&value.expr)?;
+fn match_tail(value: &ExprMatch, reader: Reader) -> Option<Value> {
+    let scrutinee = expression(&value.expr, reader)?;
     let mut arms = Vec::new();
     for arm in &value.arms {
         if arm.guard.is_some() {
@@ -392,9 +421,9 @@ fn match_tail(value: &ExprMatch) -> Option<Value> {
             Expr::Block(arm_block)
                 if arm_block.attrs.is_empty() && arm_block.label.is_none() =>
             {
-                self::block(&arm_block.block, Tail::Function)?
+                self::block(&arm_block.block, Tail::Function, reader)?
             }
-            expr => json!([[], expression(expr)?]),
+            expr => json!([[], expression(expr, reader)?]),
         };
         arms.push(json!([pattern, body]));
     }
@@ -642,20 +671,20 @@ fn observed(expr: Value, label: &str, span: proc_macro2::Span) -> Value {
     json!(["observe", {"operation": label, "line": start.line, "column": start.column + 1}, expr])
 }
 
-fn expression(expr: &Expr) -> Option<Value> {
+fn expression(expr: &Expr, reader: Reader) -> Option<Value> {
     match expr {
         Expr::Path(path) if path.attrs.is_empty() && path.qself.is_none() => {
             Some(json!(["name", path.path.get_ident()?.to_string()]))
         }
-        Expr::Paren(group) if group.attrs.is_empty() => expression(&group.expr),
+        Expr::Paren(group) if group.attrs.is_empty() => expression(&group.expr, reader),
         Expr::Block(value) if value.attrs.is_empty() && value.label.is_none() => {
-            Some(json!(["block", block(&value.block, Tail::Value)?]))
+            Some(json!(["block", block(&value.block, Tail::Value, reader)?]))
         }
         Expr::If(value) if value.attrs.is_empty() => Some(json!([
             "if",
-            expression(&value.cond)?,
-            ["block", block(&value.then_branch, Tail::Value)?],
-            expression(&value.else_branch.as_ref()?.1)?,
+            expression(&value.cond, reader)?,
+            ["block", block(&value.then_branch, Tail::Value, reader)?],
+            expression(&value.else_branch.as_ref()?.1, reader)?,
         ])),
         Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
             Lit::Bool(value) => Some(json!(["bool", value.value])),
@@ -684,7 +713,7 @@ fn expression(expr: &Expr) -> Option<Value> {
                 "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "U128" => "word_cast",
                 _ => return None,
             };
-            Some(json!([operation, target, expression(&cast.expr)?]))
+            Some(json!([operation, target, expression(&cast.expr, reader)?]))
         }
         Expr::Call(call) if call.attrs.is_empty() => {
             let Expr::Path(path) = call.func.as_ref() else {
@@ -695,28 +724,33 @@ fn expression(expr: &Expr) -> Option<Value> {
             }
             if super::bitcast::has_type_arguments(&path.path) {
                 let pair = super::bitcast::Pair::parse(call).ok()?;
-                return Some(json!(["bitcast", pair.source, pair.target, expression(&call.args[0])?]));
+                return Some(json!(["bitcast", pair.source, pair.target, expression(&call.args[0], reader)?]));
             }
             let name = path_name(&path.path)?;
             if super::native::f80_words_operation(&name).is_some() {
-                let args = call.args.iter().map(expression).collect::<Option<Vec<_>>>()?;
+                let args = call.args.iter().map(|argument| expression(argument, reader)).collect::<Option<Vec<_>>>()?;
                 return Some(json!(["f80_words", name, args]));
             }
             if name == "Some" {
                 let value = call.args.first().filter(|_| call.args.len() == 1)?;
-                // The general some spelling: the constructor family
-                // disambiguates by the operand's own type at projection
-                // time, exactly like the None name precedent, so integer
-                // payloads keep their dedicated some_integer node.
-                return Some(json!(["some", expression(value)?]));
+                // The two readers spell the Some constructor differently. The
+                // proof fragment reads only the historical integer-option
+                // form. The canonical projection reads the general spelling
+                // and disambiguates the constructor family by the operand's
+                // own type, exactly like the None name precedent.
+                let tag = match reader {
+                    Reader::ProofFragment => "some_integer",
+                    Reader::CanonicalProjection => "some",
+                };
+                return Some(json!([tag, expression(value, reader)?]));
             }
-            if name == "Ok" {
+            if reader == Reader::CanonicalProjection && name == "Ok" {
                 let value = call.args.first().filter(|_| call.args.len() == 1)?;
-                return Some(json!(["ok", expression(value)?]));
+                return Some(json!(["ok", expression(value, reader)?]));
             }
-            if name == "Err" {
+            if reader == Reader::CanonicalProjection && name == "Err" {
                 let value = call.args.first().filter(|_| call.args.len() == 1)?;
-                return Some(json!(["err", expression(value)?]));
+                return Some(json!(["err", expression(value, reader)?]));
             }
             if name == "call" {
                 let mut args = call.args.iter();
@@ -724,7 +758,7 @@ fn expression(expr: &Expr) -> Option<Value> {
                     scalar_source::exact_hash(args.next(), call.span(), "implementation").ok()?;
                 let contract =
                     scalar_source::exact_hash(args.next(), call.span(), "contract").ok()?;
-                let args = args.map(expression).collect::<Option<Vec<_>>>()?;
+                let args = args.map(|argument| expression(argument, reader)).collect::<Option<Vec<_>>>()?;
                 let start = call.func.span().start();
                 return Some(json!(["direct_call", implementation, contract, args,
                     {"line": start.line, "column": start.column + 1}]));
@@ -732,7 +766,7 @@ fn expression(expr: &Expr) -> Option<Value> {
             let args = call
                 .args
                 .iter()
-                .map(expression)
+                .map(|argument| expression(argument, reader))
                 .collect::<Option<Vec<_>>>()?;
             let start = call.func.span().start();
             Some(json!(["call", name, args, {"line": start.line, "column": start.column + 1}]))
@@ -746,11 +780,11 @@ fn expression(expr: &Expr) -> Option<Value> {
                     {
                         return None;
                     }
-                    return Some(json!(["word_shift", left_shift, expression(&binary.left)?,
+                    return Some(json!(["word_shift", left_shift, expression(&binary.left, reader)?,
                                        count.base10_parse::<u32>().ok()?]));
                 }
-                return Some(json!(["dynamic_word_shift", left_shift, expression(&binary.left)?,
-                                   expression(&binary.right)?]));
+                return Some(json!(["dynamic_word_shift", left_shift, expression(&binary.left, reader)?,
+                                   expression(&binary.right, reader)?]));
             }
             let op = match binary.op {
                 BinOp::BitAnd(_) => "&",
@@ -773,8 +807,8 @@ fn expression(expr: &Expr) -> Option<Value> {
             let expr = json!([
                 "binary",
                 op,
-                expression(&binary.left)?,
-                expression(&binary.right)?
+                expression(&binary.left, reader)?,
+                expression(&binary.right, reader)?
             ]);
             if matches!(op, "+" | "-" | "*" | "/") {
                 Some(observed(expr, op, binary.op.span()))
@@ -783,16 +817,19 @@ fn expression(expr: &Expr) -> Option<Value> {
             }
         }
         Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_)) => {
-            Some(json!(["negate", expression(&unary.expr)?]))
+            Some(json!(["negate", expression(&unary.expr, reader)?]))
         }
         Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Not(_)) => {
-            Some(json!(["not", expression(&unary.expr)?]))
+            Some(json!(["not", expression(&unary.expr, reader)?]))
         }
-        Expr::Try(operand) if operand.attrs.is_empty() => {
-            // Error propagation over a closed sum operand: the success
-            // payload flows onward and the propagated sum type is checked
-            // against the body result at admission.
-            Some(json!(["try", expression(&operand.expr)?]))
+        Expr::Try(operand)
+            if reader == Reader::CanonicalProjection && operand.attrs.is_empty() =>
+        {
+            // Error propagation over a closed sum operand for the canonical
+            // projection: the success payload flows onward and the propagated
+            // sum type is checked against the body result at admission. The
+            // proof fragment has no try form.
+            Some(json!(["try", expression(&operand.expr, reader)?]))
         }
         _ => None,
     }
@@ -807,7 +844,7 @@ mod canonical_projection_tests {
 
     fn project(source: &str, parameter_type: FloatType) -> llmlang_spg::Result<llmlang_spg::canonical_ast::ScalarBody> {
         let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
-        let ir = block(&syntax, Tail::Function).expect("fixture lowers to float proof IR");
+        let ir = block(&syntax, Tail::Function, Reader::CanonicalProjection).expect("fixture lowers to float proof IR");
         let parameters = [("x".to_owned(), BodyType::Float(parameter_type))];
         project_float_ir(&parameters, BodyType::Float(parameter_type), &ir)
     }
@@ -872,7 +909,7 @@ mod canonical_projection_tests {
         // every projected body exits on all paths.
         let fall_through: syn::Block =
             syn::parse_str("{ if x < 1.0 { return 0.5; } }").unwrap();
-        assert!(block(&fall_through, Tail::Function).is_none());
+        assert!(block(&fall_through, Tail::Function, Reader::CanonicalProjection).is_none());
         // Calls are later increments and fail closed here; casts and bit
         // reinterpretation project (see the conversion fixture below), and a
         // cast result that disagrees with the body result still fails closed.
@@ -891,7 +928,7 @@ mod canonical_projection_tests {
     fn float_conversion_sources_project_through_the_proof_lowering() {
         let project = |source: &str, parameters: &[(String, BodyType)], result: BodyType| {
             let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
-            let ir = block(&syntax, Tail::Function).expect("fixture lowers to float proof IR");
+            let ir = block(&syntax, Tail::Function, Reader::CanonicalProjection).expect("fixture lowers to float proof IR");
             project_float_ir(parameters, result, &ir)
         };
         let float = |name: &str, ty: FloatType| (name.to_owned(), BodyType::Float(ty));
@@ -1024,7 +1061,7 @@ mod canonical_projection_tests {
         };
         let lower = |source: &str| {
             let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
-            block(&syntax, Tail::Function).expect("fixture lowers to float proof IR")
+            block(&syntax, Tail::Function, Reader::CanonicalProjection).expect("fixture lowers to float proof IR")
         };
         let float = |name: &str, ty: FloatType| (name.to_owned(), BodyType::Float(ty));
         let scalar = |name: &str, ty: ScalarType| (name.to_owned(), BodyType::Scalar(ty));
@@ -1171,8 +1208,10 @@ mod canonical_projection_tests {
 mod sum_source_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
-        project_float_ir, AstEnvelope, BodyType, Expression, Pattern, ScalarType, Statement,
+        project_float_ir, AstEnvelope, BodyType, Expression, FloatType, Pattern, ScalarType,
+        Statement,
     };
+    use std::time::{Duration, Instant};
 
     fn boolean() -> BodyType {
         BodyType::Scalar(ScalarType::Bool)
@@ -1192,15 +1231,16 @@ mod sum_source_tests {
         result: BodyType,
     ) -> llmlang_spg::Result<llmlang_spg::canonical_ast::ScalarBody> {
         let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
-        let ir = block(&syntax, Tail::Function).expect("fixture lowers to float proof IR");
+        let ir = block(&syntax, Tail::Function, Reader::CanonicalProjection).expect("fixture lowers to float proof IR");
         project_float_ir(parameters, result, &ir)
     }
 
-    /// The tail match and try sources lower through the proof job's own
-    /// lowering and project into the statement match and try nodes: the
-    /// monomorphic and_then analog with a return on every arm, the renamed
-    /// and parenthesized spelling preserving identity, and the constructor
-    /// family disambiguated by the operand's own type.
+    /// The tail match and try sources lower through the shared source
+    /// lowering for the canonical projection reader and project into the
+    /// statement match and try nodes: the monomorphic and_then analog with a
+    /// return on every arm, the renamed and parenthesized spelling preserving
+    /// identity, and the constructor family disambiguated by the operand's
+    /// own type.
     #[test]
     fn sum_sources_project_with_tail_match_and_try() {
         let parameters = [("input".to_owned(), option_bool())];
@@ -1311,7 +1351,7 @@ mod sum_source_tests {
             let message = unsupported_sum_form(&syntax).expect("expected a precise diagnostic");
             assert!(message.contains(expected), "{message}");
             assert!(message.contains("scalar body line"), "{message}");
-            assert!(block(&syntax, Tail::Function).is_none(), "the lowering must fail closed");
+            assert!(block(&syntax, Tail::Function, Reader::CanonicalProjection).is_none(), "the lowering must fail closed");
         };
         let bool_input = [("input".to_owned(), option_bool())];
         let result_input = [("r".to_owned(), result_bool_bool())];
@@ -1386,6 +1426,233 @@ mod sum_source_tests {
             [Statement::Let { initializer: Expression::Try { .. }, .. },
              Statement::Return { value: Expression::Some { .. } }]));
         let _ = result_input;
+    }
+
+    /// The exact source of the numeric suite fixture
+    /// `f80_integer_option_target.checked_u64_source`: the body of
+    /// `check_f80_integer_option` with the signature `(value: F80) ->
+    /// Option<U64>`.
+    const CHECKED_U64_SOURCE: &str = r#"{
+    let significand = f80::significand(value);
+    if significand == 0u64 { return Some(0u64); }
+    let head = f80::sign_exponent(value);
+    if head & 0x8000u16 != 0u16 { return None; }
+    let exponent = head & 0x7fffu16;
+    if exponent < 0x3fffu16 || exponent > 0x403eu16 { return None; }
+    let shift = 0x403eu16 - exponent;
+    let right_32 = if shift & 32u16 != 0u16 { significand >> 32 } else { significand };
+    let right_16 = if shift & 16u16 != 0u16 { right_32 >> 16 } else { right_32 };
+    let right_8 = if shift & 8u16 != 0u16 { right_16 >> 8 } else { right_16 };
+    let right_4 = if shift & 4u16 != 0u16 { right_8 >> 4 } else { right_8 };
+    let right_2 = if shift & 2u16 != 0u16 { right_4 >> 2 } else { right_4 };
+    let right_1 = if shift & 1u16 != 0u16 { right_2 >> 1 } else { right_2 };
+    let left_32 = if shift & 32u16 != 0u16 { right_1 << 32 } else { right_1 };
+    let left_16 = if shift & 16u16 != 0u16 { left_32 << 16 } else { left_32 };
+    let left_8 = if shift & 8u16 != 0u16 { left_16 << 8 } else { left_16 };
+    let left_4 = if shift & 4u16 != 0u16 { left_8 << 4 } else { left_8 };
+    let left_2 = if shift & 2u16 != 0u16 { left_4 << 2 } else { left_4 };
+    let left_1 = if shift & 1u16 != 0u16 { left_2 << 1 } else { left_2 };
+    if left_1 != significand { return None; }
+    Some(right_1)
+}"#;
+
+    /// The exact published body of `libm::try_to_i32_f80` in
+    /// `draft/packages/libm/functions.json`.
+    const TRY_TO_I32_SOURCE: &str = r#"{
+    let significand = f80::significand(value);
+    if significand == 0u64 { return Some(0i32); }
+    let head = f80::sign_exponent(value);
+    let negative = head & 0x8000u16 != 0u16;
+    let exponent = head & 0x7fffu16;
+    if exponent < 0x3fffu16 || exponent > 0x403eu16 { return None; }
+    let shift = 0x403eu16 - exponent;
+    let magnitude = significand >> shift;
+    if (magnitude << shift) != significand { return None; }
+    if negative {
+        if magnitude > 2147483648u64 { return None; }
+        let encoded = (magnitude ^ 0xffffffffffffffffu64) + 1u64;
+        return Some((encoded as U32) as I32);
+    }
+    if magnitude >= 2147483648u64 { return None; }
+    Some((magnitude as U32) as I32)
+}"#;
+
+    /// Lower one source for one reader.
+    fn lower(source: &str, reader: Reader) -> Value {
+        let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+        block(&syntax, Tail::Function, reader).expect("fixture lowers to float proof IR")
+    }
+
+    /// Expand one lowered body exactly like the proof job does before the
+    /// solver runs (`floating_native::Job::verify`): the single `value`
+    /// parameter is an F80 input and the body expands on the always-true
+    /// path. No solver takes part.
+    fn expand(result: &str, body: &Value) -> Result<super::super::floating_terms::Term> {
+        use super::super::floating_body::{Body, Environment, PremiseEvidence};
+        use super::super::floating_terms::{Formula, Kind};
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let functions = BTreeMap::from([(
+            implementation.clone(),
+            json!({
+                "signature": {"parameters": [{"name": "value", "type": "F80"}], "result": result},
+                "body": body,
+                "named_calls": {},
+                "provided_contract": contract.as_str(),
+            }),
+        )]);
+        let contracts = BTreeMap::from([(contract, json!([]))]);
+        let job = json!({"functions": functions, "contracts": contracts});
+        let (bodies, public_bodies, refinements) =
+            (BTreeMap::new(), BTreeMap::new(), BTreeSet::new());
+        let evidence = PremiseEvidence {
+            bodies: &bodies,
+            public_bodies: &public_bodies,
+            refinements: &refinements,
+            allow_public_contracts: false,
+        };
+        let mut formula = Formula::default();
+        let mut inputs = Environment::new();
+        inputs.insert("value".to_owned(), formula.input(Kind("F80"))?);
+        let always = formula.boolean(true);
+        Body::new(&job, Instant::now() + Duration::from_secs(60), &evidence).evaluate(
+            &mut formula,
+            &implementation,
+            &inputs,
+            always,
+        )
+    }
+
+    /// The sum constructor and match tags of one lowered body, in source
+    /// order.
+    fn sum_tags(node: &Value) -> Vec<&str> {
+        fn walk<'a>(node: &'a Value, found: &mut Vec<&'a str>) {
+            match node {
+                Value::Array(items) => {
+                    for (index, child) in items.iter().enumerate() {
+                        // A leading string is the node tag, never a nested
+                        // node; the statement list of a block pair is.
+                        match (index, child.as_str()) {
+                            (0, Some(tag @ ("some_integer" | "some" | "ok" | "err" | "try" | "match"))) => {
+                                found.push(tag);
+                            }
+                            (0, Some(_)) => {}
+                            _ => walk(child, found),
+                        }
+                    }
+                }
+                Value::Object(fields) => fields.values().for_each(|child| walk(child, found)),
+                _ => {}
+            }
+        }
+        let mut found = Vec::new();
+        walk(node, &mut found);
+        found
+    }
+
+    /// The proof fragment keeps the historical integer-option forms. This is
+    /// the regression from Required CI run 48800085691 (`llmlang-server /
+    /// verification (numeric)`): the general `some` spelling introduced for
+    /// the canonical projection reached the proof expander, which rejected
+    /// the checked F80-to-integer bodies outside the fragment. Both fixture
+    /// bodies lower to `some_integer` and to the `None` name form, the proof
+    /// expander accepts them, and the general sum forms do not lower.
+    #[test]
+    fn proof_fragment_keeps_the_historical_integer_option_forms() {
+        let checked = lower(CHECKED_U64_SOURCE, Reader::ProofFragment);
+        assert_eq!(sum_tags(&checked), ["some_integer", "some_integer"]);
+        let published = lower(TRY_TO_I32_SOURCE, Reader::ProofFragment);
+        assert_eq!(sum_tags(&published), ["some_integer", "some_integer", "some_integer"]);
+        // The suite fixture keeps the exact historical IR at its option
+        // sites: the guarded `Some(0u64)`, the guarded `None` and the
+        // `Some(right_1)` tail.
+        let [statements, tail] = checked.as_array().map(Vec::as_slice).expect("a lowered block")
+        else {
+            panic!("expected a lowered block: {checked}")
+        };
+        assert_eq!(statements[1][2][1], json!(["some_integer", ["integer", "U64", "0"]]));
+        assert_eq!(statements[3][2][1], json!(["name", "None"]));
+        assert_eq!(tail, &json!(["some_integer", ["name", "right_1"]]));
+        assert!(sum_tags(&lower("{ None }", Reader::ProofFragment)).is_empty());
+        // The proof expander reads both bodies, as it did before the
+        // canonical sum increment.
+        let error = expand("Option<U64>", &checked).err();
+        assert!(error.is_none(), "{error:?}");
+        let error = expand("Option<I32>", &published).err();
+        assert!(error.is_none(), "{error:?}");
+        // The general sum forms do not reach the proof fragment: `?` and a
+        // tail match do not lower, and `Ok`/`Err` keep their historical
+        // named-call form.
+        for source in [
+            "{ match input { Some(v) => Some(!v), None => None } }",
+            "{ let v = r?; Err(!v) }",
+        ] {
+            let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+            assert!(
+                block(&syntax, Tail::Function, Reader::ProofFragment).is_none(),
+                "{source}"
+            );
+        }
+        for name in ["Ok", "Err"] {
+            let lowered = lower(&format!("{{ {name}(flag) }}"), Reader::ProofFragment);
+            let [tag, callee, arguments, _site] =
+                lowered[1].as_array().map(Vec::as_slice).expect("a call")
+            else {
+                panic!("expected a named call: {lowered}")
+            };
+            assert_eq!(tag, &json!("call"));
+            assert_eq!(callee, &json!(name));
+            assert_eq!(arguments, &json!([["name", "flag"]]));
+        }
+    }
+
+    /// The `Some` constructor follows the reader. The proof fragment lowers
+    /// every `Some` to the historical `some_integer` form and rejects a
+    /// non-integer payload there. The canonical projection reads the general
+    /// `some` spelling and maps it by the operand's own type: `SomeInteger`
+    /// for a fixed-width integer payload, with the identity of the historical
+    /// form, and `Some` for any other payload.
+    #[test]
+    fn some_constructor_follows_the_reader() {
+        // The proof fragment: Some(integer) lowers to some_integer.
+        assert_eq!(
+            lower("{ Some(0u64) }", Reader::ProofFragment),
+            json!([[], ["some_integer", ["integer", "U64", "0"]]]),
+        );
+        // A float payload stays outside the proof fragment exactly as before:
+        // the expander rejects it at the integer-option constructor.
+        let error = expand("Option<U64>", &lower("{ Some(1.5f64) }", Reader::ProofFragment))
+            .err()
+            .expect("a float payload stays outside the proof fragment");
+        assert!(
+            error.message.contains("floating proofs support options of fixed-width integers"),
+            "{error:?}"
+        );
+        // The canonical projection: Some(float) lowers to the general form.
+        assert_eq!(
+            lower("{ Some(1.5f64) }", Reader::CanonicalProjection),
+            json!([[], ["some", ["float", "F64", "1.5"]]]),
+        );
+        let project = |source: &str, payload: BodyType| {
+            let result = BodyType::Option(Box::new(payload));
+            project_float_ir(&[], result, &lower(source, Reader::CanonicalProjection)).unwrap()
+        };
+        let float_some = project("{ Some(1.5f64) }", BodyType::Float(FloatType::F64));
+        assert!(matches!(float_some.statements.as_slice(),
+            [Statement::Return { value: Expression::Some { operand } }]
+            if matches!(&**operand, Expression::FloatLiteral { ty: FloatType::F64, .. })));
+        let integer_some = project("{ Some(0u64) }", BodyType::Scalar(ScalarType::U64));
+        assert!(matches!(integer_some.statements.as_slice(),
+            [Statement::Return { value: Expression::SomeInteger { payload: ScalarType::U64, .. } }]));
+        // The projection still reads the historical form, and both spellings
+        // of one integer payload keep one identity.
+        let historical = project_float_ir(
+            &[],
+            BodyType::Option(Box::new(BodyType::Scalar(ScalarType::U64))),
+            &json!([[], ["some_integer", ["integer", "U64", "0"]]]),
+        )
+        .unwrap();
+        assert_eq!(historical.body_hash().unwrap(), integer_some.body_hash().unwrap());
     }
 
     /// The canonical match and try semantics agree with an independent
