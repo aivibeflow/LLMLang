@@ -139,6 +139,12 @@ pub struct PublicationSelection {
     /// Explicitly selected constants; a constants-only publication selects
     /// its whole constant set here.
     pub constants: Vec<String>,
+    /// Explicitly selected static variables (U-SV-3). The claimed hash list
+    /// is itself the selection: static variables are never closure-reached
+    /// (no body references them), so validation recovers them from the
+    /// manifest's `static_variables` list and requires every hash to resolve
+    /// to an admitted row (U-VER-6).
+    pub static_variables: Vec<String>,
     /// Explicitly selected contract request sets.
     pub contract_requests: Vec<ContractRequestRoot>,
 }
@@ -219,6 +225,12 @@ pub fn selected_manifest_from_graph(
     }
     for constant in &selection.constants {
         seed(graph, &mut visited, &mut queue, "constants", constant, "selected constant")?;
+    }
+    for static_variable in &selection.static_variables {
+        seed(
+            graph, &mut visited, &mut queue, "static_variables", static_variable,
+            "selected static variable",
+        )?;
     }
     for request in &selection.contract_requests {
         seed(graph, &mut visited, &mut queue, "contracts", &request.contract_hash, "selected contract request")?;
@@ -405,7 +417,7 @@ pub fn selected_manifest_from_graph(
         }).collect(),
         constants: members.constants.into_iter().collect(),
         structures: members.structures.into_iter().collect(),
-        static_variables: Vec::new(),
+        static_variables: selection.static_variables.iter().cloned().collect(),
         contract_requests,
         roots,
     })
@@ -494,6 +506,11 @@ impl PublicationSelection {
                 type_hash: field(row, "type_hash")?.to_owned(),
             });
         }
+        // The claimed static-variable hash list is itself the explicit
+        // selection (U-SV-3): no root role carries it, so validation
+        // recovers it from the collection and requires every hash to
+        // resolve to an admitted unified STATIC_VARIABLES row.
+        selection.static_variables = manifest.static_variables.clone();
         Ok(selection)
     }
 }
@@ -586,8 +603,9 @@ fn check_version_stamped_tuples(graph: &Graph, selection: &PublicationSelection)
 ///
 /// The manifest's profile must equal the re-projection's (the manifest
 /// language version of the graph), which ties the version to the edition
-/// (I-4). Nonmember collections that cannot close (static variables, which
-/// have no production table) also fail through the equality check.
+/// (I-4). The unified-profile static-variable selection is recovered from
+/// the claimed `static_variables` list and every claimed hash must resolve
+/// to an admitted row; on a historical graph the list stays empty.
 pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -> Result<()> {
     let selection = PublicationSelection::from_manifest(manifest)?;
     check_version_stamped_tuples(graph, &selection)?;
@@ -808,6 +826,7 @@ mod tests {
             structure_type_roots: vec![fixture.ledger_type.clone()],
             structure_layout_roots: vec![],
             constants: vec![fixture.constant.clone()],
+            static_variables: vec![],
             contract_requests: vec![ContractRequestRoot {
                 contract_hash: fixture.required.clone(),
                 user_request_texts: vec!["keep the callee total".into()],
@@ -1613,5 +1632,193 @@ mod tests {
         unadmitted.structure_bindings[0]["type_hash"] = json!(hash('5'));
         let error = validate_membership_closure(&graph, &unadmitted).unwrap_err();
         assert!(error.to_string().contains("structure binding"), "{error}");
+    }
+
+    /// One complete unified-profile publication (plan items 034-036): an
+    /// internal call, a native-package import slot, a version-stamped
+    /// binding and export, and one static variable bound to the owning
+    /// package name.
+    fn unified_fixture() -> (Package, UnifiedMembers) {
+        let edition = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let manifest = Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+        let signature = package
+            .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
+            .unwrap();
+        let (entry, public, required, interface) = (hash('e'), hash('c'), hash('d'), hash('f'));
+        {
+            let contracts = package.tables.get_mut("contracts").unwrap();
+            for contract in [&entry, &public, &required] {
+                contracts.insert(contract.clone(), json!({
+                    "contract_hash": contract, "contract_kind": "function",
+                    "user_request_texts": [], "review_records": [],
+                }));
+            }
+        }
+        package.tables.get_mut("interfaces").unwrap().insert(interface.clone(), json!({
+            "interface_hash": interface, "name": "example.API", "public_contract_hash": entry,
+        }));
+        let imports = vec![Import {
+            library: "provider.pkg".into(),
+            kind: ImportType::NativePackage,
+            version: Some("12".repeat(32)),
+        }];
+        *package.tables.get_mut("imports").unwrap() =
+            crate::unified_imports::to_rows(&imports, true).unwrap();
+
+        // The functions: the callee returns a literal, the caller's body
+        // direct-calls it through the exact reference.
+        let callee_body = json!({"encoding_version":1, "body":{"parameters":[], "result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":8}}]}});
+        let callee = crate::semantic_identity::SemanticFunction::new(
+            &signature, callee_body, &public, "", "",
+        ).unwrap();
+        let caller_body = json!({"encoding_version":1, "body":{"parameters":[], "result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"direct_call",
+                "reference":{"impl_hash": callee.impl_hash, "required_contract_hash": required},
+                "signature":{"parameters":[], "result":"i64"}, "arguments":[]}}]}});
+        let caller = crate::semantic_identity::SemanticFunction::new(
+            &signature, caller_body, &entry, "", "",
+        ).unwrap();
+        {
+            let functions = package.tables.get_mut("functions").unwrap();
+            for function in [&callee, &caller] {
+                functions.insert(
+                    function.impl_hash.clone(),
+                    serde_json::to_value(function).unwrap(),
+                );
+            }
+        }
+
+        // The static variable over one exact structure revision.
+        let declaration: crate::structure::Declaration = serde_json::from_value(json!({
+            "name": "example.Pair", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "first", "type": "I64"}, {"name": "second", "type": "I64"}],
+        })).unwrap();
+        let structure_row = crate::structure_layout::exact_declaration_row(
+            &declaration, |_| unreachable!(),
+        ).unwrap();
+        let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
+        package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
+        let static_hash = crate::semantic_identity::static_variable_hash(
+            "example.pkg", edition, &crate::language_component_registry_digest(),
+            "counter", &structure, "Pair { first: 0, second: 0 }",
+        ).unwrap();
+        package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
+            "static_variable_hash": static_hash, "name": "counter",
+            "struct_impl_hash": structure, "canonical_initializer": "Pair { first: 0, second: 0 }",
+        }));
+
+        // The version-stamped selection: the version row is self-verifying,
+        // so the carried manifest is the real canonical projection.
+        let selected = crate::selected_manifest::SelectedManifest {
+            profile: edition.into(),
+            implementations: vec![caller.impl_hash.clone()],
+            interfaces: vec![interface.clone()],
+            bindings: vec![json!({
+                "interface_hash": interface, "impl_hash": caller.impl_hash,
+                "arch": "", "os": "",
+            })],
+            structure_bindings: vec![],
+            imports: imports.clone(),
+            exports: vec![json!({
+                "interface_hash": interface,
+                "declaration": {"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+            })],
+            constants: vec![],
+            structures: vec![structure.clone()],
+            static_variables: vec![static_hash.clone()],
+            contract_requests: vec![],
+            roots: vec![json!({"kind": "entry_point", "impl_hash": caller.impl_hash})],
+        };
+        let version = selected.version_hash().unwrap();
+        package.tables.get_mut("versions").unwrap().insert(
+            version.clone(),
+            json!({"version_hash": version, "selected_manifest": selected.projection().unwrap()}),
+        );
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{version}:{interface}::"),
+            json!({
+                "version_hash": version, "interface_hash": interface,
+                "impl_hash": caller.impl_hash, "arch": "", "os": "",
+            }),
+        );
+        package.tables.get_mut("exports").unwrap().insert(
+            format!("{version}:{interface}"),
+            json!({
+                "version_hash": version, "interface_hash": interface,
+                "declaration": {"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+            }),
+        );
+        (package, UnifiedMembers {
+            caller: caller.impl_hash, callee: callee.impl_hash,
+            interface, static_hash, imports,
+        })
+    }
+
+    struct UnifiedMembers {
+        caller: String,
+        callee: String,
+        interface: String,
+        static_hash: String,
+        imports: Vec<Import>,
+    }
+
+    #[test]
+    fn unified_projection_and_closure_close_over_the_unified_graph() {
+        let (package, members) = unified_fixture();
+        let graph = Graph::from_named_package(&package, Some("example.pkg")).unwrap();
+        let selection = PublicationSelection {
+            entry_point: Some(members.caller.clone()),
+            bindings: vec![FunctionBindingRoot {
+                interface_hash: members.interface.clone(),
+                arch: "".into(), os: "".into(),
+                impl_hash: members.caller.clone(),
+            }],
+            exports: vec![ExportRoot {
+                interface_hash: members.interface.clone(),
+                declaration: json!({"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"}),
+            }],
+            static_variables: vec![members.static_hash.clone()],
+            ..PublicationSelection::default()
+        };
+
+        let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+        // The entry implementation and the callee reached through its
+        // admitted AST call reference; the bound interface; the claimed
+        // static variables; the complete import rows with their versions.
+        let mut expected = vec![members.caller.clone(), members.callee.clone()];
+        expected.sort();
+        assert_eq!(manifest.implementations, expected);
+        assert_eq!(manifest.interfaces, vec![members.interface.clone()]);
+        assert_eq!(manifest.static_variables, vec![members.static_hash.clone()]);
+        assert_eq!(manifest.imports, members.imports);
+        // The required contract enters through the admitted call reference.
+        assert!(manifest.contract_requests.iter()
+            .any(|row| row["contract_hash"] == json!(hash('d'))));
+
+        // The closure validation of the projected manifest is idempotent
+        // over the unified graph.
+        validate_membership_closure(&graph, &manifest).unwrap();
+
+        // A claimed static variable no row admits fails the root
+        // resolution.
+        let mut missing = selection.clone();
+        missing.static_variables = vec![hash('9')];
+        let error = selected_manifest_from_graph(&graph, &missing)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("selects a missing static_variables row"), "{error}");
+
+        // A binding tuple no stamped row carries fails before the
+        // re-projection.
+        let mut unbound = manifest.clone();
+        unbound.bindings[0]["impl_hash"] = json!(hash('8'));
+        let error = validate_membership_closure(&graph, &unbound).unwrap_err().to_string();
+        assert!(error.contains("is not stamped by a version-stamped binding row"), "{error}");
     }
 }

@@ -1388,4 +1388,76 @@ mod unified_admission {
             "{error}"
         );
     }
+
+/// One canonical `SemanticFunctionRecord` Protobuf payload, field order 1-7,
+/// matching the storage codec byte-for-byte.
+fn semantic_function_record(function: &Value) -> Vec<u8> {
+    fn protobuf_field(field: u8, value: &[u8]) -> Vec<u8> {
+        let mut out = vec![field << 3 | 2];
+        let mut length = value.len();
+        while length >= 0x80 {
+            out.push((length as u8 & 0x7f) | 0x80);
+            length >>= 7;
+        }
+        out.push(length as u8);
+        out.extend_from_slice(value);
+        out
+    }
+    let mut out = Vec::new();
+    for (field, name) in [
+        (1u8, "impl_hash"), (2, "function_signature_hash"), (4, "body_hash"),
+        (5, "provided_contract_hash"), (6, "arch"), (7, "os"),
+    ] {
+        out.extend(protobuf_field(field, function[name].as_str().unwrap().as_bytes()));
+    }
+    out.extend(protobuf_field(3, &llmlang_spg::canonical_ast::encode_body(&function["canonical_body"]).unwrap()));
+    out
+}
+
+fn unified_function_frame(key: &str, row: &Value) -> Vec<u8> {
+    let raw = semantic_function_record(row);
+    let compressed = lz4::block::compress(&raw, Some(lz4::block::CompressionMode::FAST(1)), false).unwrap();
+    let mut frame = Vec::new();
+    frame.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
+    frame.extend_from_slice(&(raw.len() as u32).to_le_bytes());
+    frame.extend_from_slice(&hex::decode(llmlang_spg::content_hash(key, row).unwrap()).unwrap());
+    frame.extend_from_slice(&compressed);
+    frame
+}
+
+#[test]
+fn a_second_payload_under_one_impl_hash_fails_admission() {
+    let fixture = fixture();
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("unified");
+    save(&path, &fixture.package, SaveOptions::default()).unwrap();
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+
+    // A crafted second frame under the already occupied impl_hash key: the
+    // payload is a tampered callee body. Content-addressed identity means
+    // no second valid payload can exist under one ImplHash, so the frame
+    // must fail the identity re-derivation before a node is built.
+    let callee_row = fixture.package.tables["functions"][&fixture.callee].clone();
+    let mut tampered = callee_row.clone();
+    tampered["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(9);
+    let mut dump = fs::read(path.join("functions.dump")).unwrap();
+    let mut index: BTreeMap<String, u64> =
+        serde_json::from_slice(&fs::read(path.join("functions.index.json")).unwrap()).unwrap();
+    let offset = dump.len() as u64;
+    dump.extend_from_slice(&unified_function_frame(&fixture.callee, &tampered));
+    index.insert(llmlang_spg::content_hash(&fixture.callee, &tampered).unwrap(), offset);
+    let mut index_bytes = serde_json::to_vec(&index).unwrap();
+    index_bytes.push(b'\n');
+    fs::write(path.join("functions.dump"), &dump).unwrap();
+    fs::write(path.join("functions.index.json"), &index_bytes).unwrap();
+
+    let error = load_graph(
+        &path,
+        versions,
+        GraphLoadOptions { package_name: Some(PACKAGE_NAME), ..Default::default() },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(error.contains("identity mismatch"), "{error}");
+}
 }
