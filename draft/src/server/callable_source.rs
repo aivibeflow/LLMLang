@@ -801,8 +801,16 @@ fn collect_outer_references_in(
             AuthoredStatement::Match { scrutinee, arms } => {
                 collect_outer_references_expr(scrutinee, inner, lower, outer)?;
                 for arm in arms {
+                    if let Some(guard) = &arm.guard {
+                        collect_outer_references_expr(guard, inner, lower, outer)?;
+                    }
                     collect_outer_references_in(&arm.statements, inner, lower, outer)?;
                 }
+            }
+            // The callable-effects lowering never authors a let-else; the
+            // form stays outside the closure fragment and fails closed.
+            AuthoredStatement::LetElse { .. } => {
+                return Err(validation("let-else is not admitted in closure bodies"))
             }
             AuthoredStatement::Fail(_) => {}
         }
@@ -846,6 +854,9 @@ fn collect_outer_references_expr(
         AuthoredExpression::ValueMatch { scrutinee, arms, .. } => {
             collect_outer_references_expr(scrutinee, inner, lower, outer)?;
             for arm in arms {
+                if let Some(guard) = &arm.guard {
+                    collect_outer_references_expr(guard, inner, lower, outer)?;
+                }
                 collect_outer_references_in(&arm.statements, inner, lower, outer)?;
                 collect_outer_references_expr(&arm.value, inner, lower, outer)?;
             }

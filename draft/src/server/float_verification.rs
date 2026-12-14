@@ -349,6 +349,17 @@ fn block(block: &syn::Block, tail: Tail, reader: Reader) -> Option<Value> {
                 locals.push(json!(["discard", expression(expr, reader, Position::Value)?]));
                 continue;
             }
+            // The discard form of `?` (`expr?;`) for the canonical
+            // projection: the failure propagates the body result and the
+            // success payload is dropped. The proof fragment has no try
+            // form.
+            Stmt::Expr(Expr::Try(operand), Some(_))
+                if reader == Reader::CanonicalProjection && operand.attrs.is_empty() =>
+            {
+                locals.push(json!(["discard",
+                    ["try", expression(&operand.expr, reader, Position::Value)?]]));
+                continue;
+            }
             // The taken branch must explicitly return. Only the remaining
             // path reaches the subsequent statements in the enclosing block.
             Stmt::Expr(Expr::If(guard), _)
@@ -369,8 +380,24 @@ fn block(block: &syn::Block, tail: Tail, reader: Reader) -> Option<Value> {
             return None;
         }
         let init = local.init.as_ref()?;
-        if init.diverge.is_some() {
-            return None;
+        if let Some((_, otherwise)) = &init.diverge {
+            // A let-else lowers for the canonical projection only: the
+            // pattern against the scrutinee, and the else block as a block
+            // whose tail returns — its exit is what makes the form total.
+            // The proof fragment has no match form.
+            let Some(otherwise) = plain_block(otherwise) else {
+                return None;
+            };
+            if reader != Reader::CanonicalProjection {
+                return None;
+            }
+            locals.push(json!([
+                "let_else",
+                pattern_ir(&local.pat)?,
+                expression(&init.expr, reader, Position::Value)?,
+                self::block(otherwise, Tail::Return, reader)?,
+            ]));
+            continue;
         }
         let (pat, annotation) = match &local.pat {
             Pat::Type(typed) if typed.attrs.is_empty() => {
@@ -434,7 +461,13 @@ fn block(block: &syn::Block, tail: Tail, reader: Reader) -> Option<Value> {
 }
 
 /// Lower a `match` expression into the match form for the canonical
-/// projection: `["match", scrutinee, [[pattern, [statements, tail]], ...]]`.
+/// projection: `["match", scrutinee, [[pattern, body], ...]]`, where a
+/// guarded arm carries its guard as a third element:
+/// `[pattern, body, guard]`. The guard lowers as a value expression in the
+/// arm's pattern scope; the canonical projection lowers it into the guard
+/// `if` whose else branch falls through to the remaining arms, so a false
+/// guard moves on to the next arm exactly like rustc. The proof fragment
+/// has no guard form, so a guarded match does not lower for it.
 /// In the function tail the arm bodies lower like function blocks so guards
 /// and explicit returns keep their statement form. In a value position the
 /// arm bodies must end with an expression: an arm that exits would turn its
@@ -444,9 +477,6 @@ fn match_tail(value: &ExprMatch, reader: Reader, position: Position) -> Option<V
     let scrutinee = expression(&value.expr, reader, Position::Value)?;
     let mut arms = Vec::new();
     for arm in &value.arms {
-        if arm.guard.is_some() {
-            return None;
-        }
         let pattern = pattern_ir(&arm.pat)?;
         let body = match arm.body.as_ref() {
             Expr::Block(arm_block)
@@ -460,9 +490,30 @@ fn match_tail(value: &ExprMatch, reader: Reader, position: Position) -> Option<V
             }
             expr => json!([[], expression(expr, reader, Position::Value)?]),
         };
-        arms.push(json!([pattern, body]));
+        let guard = match &arm.guard {
+            // Every expression form the lowering reads checks its own
+            // attributes, so an attributed guard never lowers.
+            Some((_, guard)) if reader == Reader::CanonicalProjection => {
+                Some(expression(guard, reader, Position::Value)?)
+            }
+            Some(_) => return None,
+            None => None,
+        };
+        arms.push(match guard {
+            Some(guard) => json!([pattern, body, guard]),
+            None => json!([pattern, body]),
+        });
     }
     Some(json!(["match", scrutinee, arms]))
+}
+
+/// The block of one expression that must be a plain block: no attributes
+/// and no label. Anything else is not a block body.
+fn plain_block(expr: &Expr) -> Option<&syn::Block> {
+    match expr {
+        Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => Some(&block.block),
+        _ => None,
+    }
 }
 
 /// Lower one match arm pattern. Admitted: `Some`/`Ok`/`Err` with one
@@ -524,13 +575,16 @@ fn pattern_ir(pattern: &Pat) -> Option<Value> {
 }
 
 /// Precise fail-closed diagnostics for the sum forms outside the admitted
-/// fragment: match guards, let-else, non-tail match statements, value
-/// matches with an arm that exits, range and literal patterns, or-patterns,
-/// closures, generic constructor payloads and the discard form of `?`. A
-/// match in the body tail or in a value position (a let initializer or an
-/// operand) is admitted. The Option-based lowering fails closed either way;
-/// this pre-check only sharpens the authoring diagnostic with the exact
-/// source position.
+/// fragment: non-tail match statements, value matches with an arm that
+/// exits, range and literal patterns, or-patterns, closures, generic
+/// constructor payloads, a let-else with a catch-all pattern or an else
+/// branch that does not return, and unsupported interiors of guards and of
+/// the operand of `?`. Match guards, let-else and the discard form of `?`
+/// are admitted; their interiors are checked like any other value
+/// position. A match in the body tail or in a value position (a let
+/// initializer or an operand) is admitted. The Option-based lowering fails
+/// closed either way; this pre-check only sharpens the authoring diagnostic
+/// with the exact source position.
 /// Experimental like the canonical source adapters.
 #[allow(dead_code)]
 pub(super) fn unsupported_sum_form(block: &syn::Block) -> Option<String> {
@@ -559,8 +613,45 @@ fn unsupported_in_statement(statement: &Stmt, is_last: bool, position: Position)
     match statement {
         Stmt::Local(local) => {
             let init = local.init.as_ref()?;
-            if init.diverge.is_some() {
-                return Some(position_of(local.span(), "let-else is not admitted in the sum fragment"));
+            if let Some((_, otherwise)) = &init.diverge {
+                // A let-else: the scrutinee is a value position, a
+                // catch-all pattern leaves its else branch unreachable,
+                // and the else branch must end with a return.
+                if let Some(message) = unsupported_in_expression(&init.expr, Position::Value) {
+                    return Some(message);
+                }
+                if let Some(message) = unsupported_pattern(&local.pat) {
+                    return Some(message);
+                }
+                // The unit `None` variant parses as a plain identifier.
+                let catch_all = match unparenthesized_pattern(&local.pat) {
+                    Pat::Wild(_) => true,
+                    Pat::Ident(name) => name.ident != "None",
+                    _ => false,
+                };
+                if catch_all {
+                    return Some(position_of(local.pat.span(),
+                        "let-else requires a refutable constructor pattern; a wildcard or binding pattern never reaches the else branch"));
+                }
+                let Some(otherwise) = plain_block(otherwise) else {
+                    return Some(position_of(local.pat.span(),
+                        "a let-else else branch must be a plain block"));
+                };
+                let Some(last) = otherwise.stmts.last() else {
+                    return Some(position_of(local.pat.span(),
+                        "a let-else else branch must end with a return"));
+                };
+                let Stmt::Expr(Expr::Return(returned), _) = last else {
+                    return Some(position_of(last.span(),
+                        "a let-else else branch must end with a return"));
+                };
+                for statement in &otherwise.stmts[..otherwise.stmts.len() - 1] {
+                    if let Some(message) = unsupported_in_statement(statement, false, Position::Value) {
+                        return Some(message);
+                    }
+                }
+                let value = returned.expr.as_ref()?;
+                return unsupported_in_expression(value, Position::Value);
             }
             unsupported_in_expression(&init.expr, Position::Value)
         }
@@ -570,8 +661,10 @@ fn unsupported_in_statement(statement: &Stmt, is_last: bool, position: Position)
             }
             Expr::Match(_) => Some(position_of(expr.span(),
                 "a match expression is admitted only as the body tail or in a value position (a let initializer or an operand); a non-tail match statement is not admitted")),
-            Expr::Try(_) if semicolon.is_some() => {
-                Some(position_of(expr.span(), "the discard form of ? is not admitted"))
+            // The discard form of `?`: only the operand's interior can be
+            // unsupported.
+            Expr::Try(operand) if semicolon.is_some() => {
+                unsupported_in_expression(&operand.expr, Position::Value)
             }
             expr => unsupported_in_expression(expr, if is_last { position } else { Position::Value }),
         },
@@ -579,21 +672,31 @@ fn unsupported_in_statement(statement: &Stmt, is_last: bool, position: Position)
     }
 }
 
-/// The diagnostic of a match in the given position: guards, unsupported
-/// patterns and unsupported arm interiors. In a value position an arm that
-/// exits instead of producing the value is reported at its `return`.
+/// A pattern without grouping parentheses.
+fn unparenthesized_pattern(pattern: &Pat) -> &Pat {
+    match pattern {
+        Pat::Paren(paren) if paren.attrs.is_empty() => unparenthesized_pattern(&paren.pat),
+        pattern => pattern,
+    }
+}
+
+/// The diagnostic of a match in the given position: unsupported patterns,
+/// unsupported guard interiors and unsupported arm interiors. In a value
+/// position an arm that exits instead of producing the value is reported at
+/// its `return`.
 fn unsupported_match(value: &ExprMatch, position: Position) -> Option<String> {
     let exiting = |span: proc_macro2::Span| {
         Some(position_of(span,
             "a match arm in a value position must end with an expression; arms that exit instead of producing the value are not admitted"))
     };
     for arm in &value.arms {
-        if let Some((_, guard_condition)) = arm.guard.as_ref() {
-            return Some(position_of(guard_condition.span(),
-                "match guards require a temporary binding scheme and fail closed in this increment"));
-        }
         if let Some(message) = unsupported_pattern(&arm.pat) {
             return Some(message);
+        }
+        if let Some((_, guard_condition)) = arm.guard.as_ref() {
+            if let Some(message) = unsupported_in_expression(guard_condition, Position::Value) {
+                return Some(message);
+            }
         }
         match arm.body.as_ref() {
             Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => {
@@ -1321,7 +1424,7 @@ mod sum_source_tests {
             option_bool(),
         ).unwrap();
         match body.statements.as_slice() {
-            [Statement::Match { scrutinee, arms }] => {
+            [Statement::Match { scrutinee, arms, .. }] => {
                 assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
                 assert_eq!(arms.len(), 2);
                 assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
@@ -1409,11 +1512,13 @@ mod sum_source_tests {
     }
 
     /// The listed fail-closed source forms report their exact diagnostics
-    /// and never lower: match guards, let-else, non-tail match statements,
-    /// value matches with an arm that exits, range, literal and or-patterns,
-    /// closures, generic payload arguments and the discard form of `?`. A
-    /// match over a non-sum scrutinee lowers structurally and fails closed
-    /// at admission.
+    /// and never lower: non-tail match statements, value matches with an
+    /// arm that exits, range, literal and or-patterns, closures, generic
+    /// payload arguments, and a let-else with a catch-all pattern or an
+    /// else branch that does not return. A match over a non-sum scrutinee
+    /// lowers structurally and fails closed at admission. Match guards,
+    /// let-else and the discard form of `?` are admitted; their own
+    /// fail-closed rules are checked at admission.
     #[test]
     fn sum_source_fail_closed_forms_report_precise_diagnostics() {
         let rejected = |source: &str, expected: &str| {
@@ -1423,18 +1528,6 @@ mod sum_source_tests {
             assert!(message.contains("scalar body line"), "{message}");
             assert!(block(&syntax, Tail::Function, Reader::CanonicalProjection).is_none(), "the lowering must fail closed");
         };
-        let bool_input = [("input".to_owned(), option_bool())];
-        let result_input = [("r".to_owned(), result_bool_bool())];
-        // Match guards fail closed in this increment.
-        rejected(
-            "{ match input { Some(v) if v => Some(v), None => None } }",
-            "match guards require a temporary binding scheme",
-        );
-        // let-else is not admitted.
-        rejected(
-            "{ let Err(e) = r else { return Err(e); }; Ok(true) }",
-            "let-else is not admitted",
-        );
         // A non-tail match statement discards its value and has no
         // temporary binding to consume: the discard forms stay for the next
         // increment.
@@ -1454,10 +1547,11 @@ mod sum_source_tests {
             "{ let callback = match r { Ok(value) => value, Err(_) => return Err(false) }; Ok(callback) }",
             "a match arm in a value position must end with an expression",
         );
-        // A guard on a value match stays fail-closed like a tail guard.
+        // A guard keeps its arm's exit rule: an arm that exits instead of
+        // producing the value is not admitted, guarded or not.
         rejected(
-            "{ let flag = match input { Some(v) if v => v, None => false }; Ok(flag) }",
-            "match guards require a temporary binding scheme",
+            "{ let callback = match r { Ok(value) if value => value, Err(code) => return Err(code) }; Ok(callback) }",
+            "a match arm in a value position must end with an expression",
         );
         // Range, literal and or-patterns fail closed.
         rejected(
@@ -1472,9 +1566,18 @@ mod sum_source_tests {
             "{ match input { Some(v) | None => Some(v) } }",
             "or-patterns are not admitted",
         );
-        // Closures are not admitted.
+        // Closures are not admitted, inside a guard or an else branch
+        // like anywhere else.
         rejected(
             "{ let f = |v| Some(v); f }",
+            "closures are not admitted",
+        );
+        rejected(
+            "{ match input { Some(v) if { let f = |w| w; f(v) } => Some(v), _ => None } }",
+            "closures are not admitted",
+        );
+        rejected(
+            "{ let Some(v) = input else { let f = |w| w; return Err(f) }; Ok(v) }",
             "closures are not admitted",
         );
         // Generic constructor payload arguments fail closed on patterns and
@@ -1487,10 +1590,28 @@ mod sum_source_tests {
             "{ Some::<Bool>(input) }",
             "generic constructor payload arguments are not admitted",
         );
-        // The discard form of `?` fails closed.
+        // A let-else requires a refutable pattern and a diverging else
+        // branch. A catch-all pattern lowers structurally and fails closed
+        // at admission: its else branch is unreachable.
+        for source in [
+            "{ let whole = r else { return Ok(false); }; Err(whole) }",
+            "{ let _ = r else { return Ok(false); }; Ok(true) }",
+        ] {
+            let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+            let message = unsupported_sum_form(&syntax).expect("a precise diagnostic");
+            assert!(message.contains("let-else requires a refutable constructor pattern"), "{message}");
+            let error = project(source, &[("r".to_owned(), result_bool_bool())], result_bool_bool())
+                .expect_err("a catch-all let-else pattern must fail closed");
+            assert!(error.to_string().contains("let-else requires a refutable constructor pattern"), "{error}");
+        }
+        // An else branch that falls through has no exit to lower.
         rejected(
-            "{ r?; Ok(true) }",
-            "the discard form of ? is not admitted",
+            "{ let Err(code) = r else { Ok(false) }; Ok(true) }",
+            "a let-else else branch must end with a return",
+        );
+        rejected(
+            "{ let Err(code) = r else { if code { return Ok(false); } }; Ok(true) }",
+            "a let-else else branch must end with a return",
         );
         // A match over a non-sum scrutinee lowers structurally and the
         // admission rejects the scrutinee type.
@@ -1500,16 +1621,39 @@ mod sum_source_tests {
             BodyType::Scalar(ScalarType::U64),
         ).expect_err("a match over a non-sum scrutinee must fail closed");
         assert!(error.to_string().contains("match requires an option or result scrutinee"), "{error}");
-        // An initializer `?` still projects; only the discard form fails.
+        // An initializer `?` still projects.
         let propagated = project(
             "{ let v = input?; Some(v) }",
-            &bool_input.clone(),
+            &[("input".to_owned(), option_bool())],
             option_bool(),
         ).unwrap();
         assert!(matches!(propagated.statements.as_slice(),
             [Statement::Let { initializer: Expression::Try { .. }, .. },
              Statement::Return { value: Expression::Some { .. } }]));
-        let _ = result_input;
+        // A guard never covers a variant by itself: the guarded arm is
+        // excluded from the coverage rule exactly like rustc, so the
+        // remaining plain arms must be exhaustive on their own. The
+        // sources lower structurally and the admission rejects them.
+        let non_exhaustive = |source: &str| {
+            let error = project(source, &[("input".to_owned(), option_bool())], option_bool())
+                .expect_err("a guarded arm covers no variant by itself");
+            assert!(error.to_string().contains("non-exhaustive"), "{error}");
+        };
+        non_exhaustive("{ match input { Some(v) if v => Some(v), None => None } }");
+        non_exhaustive("{ match input { Some(v) if v => Some(v) } }");
+        non_exhaustive("{ let flag = match input { Some(v) if v => v, None => false }; Some(flag) }");
+        non_exhaustive("{ let flag = match input { Some(v) if v => v }; Some(flag) }");
+        // The proof fragment has no guard, let-else or try form: none of
+        // the three lowers for it.
+        for source in [
+            "{ match input { Some(v) if v => Some(v), _ => None } }",
+            "{ let Some(v) = input else { return None; }; Some(v) }",
+            "{ r?; Ok(true) }",
+        ] {
+            let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+            assert!(block(&syntax, Tail::Function, Reader::ProofFragment).is_none(),
+                "the proof fragment must not lower {source}");
+        }
     }
 
     /// The libc `pthread_create` wrapper statement
@@ -1550,7 +1694,7 @@ mod sum_source_tests {
         )
         .unwrap();
         match guarded.statements.as_slice() {
-            [Statement::Match { scrutinee, arms },
+            [Statement::Match { scrutinee, arms, .. },
              Statement::Let { id, initializer, .. },
              Statement::If { condition, then_branch, else_branch },
              Statement::Return { value }] => {
@@ -2092,17 +2236,28 @@ mod sum_source_tests {
                         Flow::Exit(value) => Some(value),
                     },
                     Statement::Block { statements } => evaluate(statements, bindings),
-                    Statement::Match { scrutinee, arms } => {
+                    Statement::Match { scrutinee, arms, temporary } => {
                         let scrutinee = match expression(scrutinee, bindings) {
                             Flow::Continue(value) => value,
                             Flow::Exit(value) => return Some(value),
                         };
                         let mut result = None;
                         for arm in arms {
+                            // A guarded match binds its scrutinee temporary
+                            // for the whole match: every arm and every
+                            // fallthrough match reads it.
                             let mut arm_bindings = bindings.clone();
+                            if let Some(id) = temporary {
+                                arm_bindings.insert(*id, scrutinee.clone());
+                            }
                             if match_pattern(&arm.pattern, &scrutinee, &mut arm_bindings) {
                                 result = evaluate(&arm.statements, &mut arm_bindings);
                                 if result.is_none() {
+                                    // The scrutinee temporary is visible
+                                    // inside the match only.
+                                    if let Some(id) = temporary {
+                                        arm_bindings.remove(id);
+                                    }
                                     *bindings = arm_bindings;
                                 }
                                 break;
@@ -2110,6 +2265,12 @@ mod sum_source_tests {
                         }
                         result
                     }
+                    // A discarded `try` (`expr?;`) propagates the failure
+                    // and drops the success payload.
+                    Statement::Discard { value } => match expression(value, bindings) {
+                        Flow::Continue(_) => None,
+                        Flow::Exit(value) => Some(value),
+                    },
                     Statement::If { condition, then_branch, else_branch } => {
                         let Flow::Continue(Datum::Bool(guard)) = expression(condition, bindings) else {
                             panic!("fixture conditions are Boolean and total")
@@ -2222,5 +2383,333 @@ mod sum_source_tests {
                         "{source} with {toggle} and {other}");
                 }
             }
+            // Guards fall through to the next arm in the authored order:
+            // a false guard dispatches the remaining arms, exactly like
+            // the Rust match.
+            let guarded = project(
+                "{ match input { Some(v) if v => Ok(true), Some(v) => Ok(false), None => Err(false) } }",
+                &[("input".to_owned(), option_bool())],
+                result_bool_bool(),
+            )
+            .unwrap();
+            let reference_guarded = |input: Option<bool>| match input {
+                Some(value) if value => Ok(true),
+                Some(_) => Ok(false),
+                None => Err(false),
+            };
+            for input in [None, Some(true), Some(false)] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::OptionValue(input))]);
+                let expected = Some(Datum::ResultValue(reference_guarded(input)));
+                assert_eq!(evaluate(&guarded.statements, &mut bindings), expected, "{input:?}");
+            }
+            // Several guards in a row, then a plain catch-all.
+            let chained = project(
+                "{ match r { Ok(v) if v => Err(false), Err(e) if !e => Ok(true), _ => Ok(false) } }",
+                &[("r".to_owned(), result_bool_bool())],
+                result_bool_bool(),
+            )
+            .unwrap();
+            let reference_chained = |input: std::result::Result<bool, bool>| match input {
+                Ok(true) => Err(false),
+                Err(false) => Ok(true),
+                _ => Ok(false),
+            };
+            for input in [Ok(true), Ok(false), Err(true), Err(false)] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::ResultValue(input))]);
+                let expected = Some(Datum::ResultValue(reference_chained(input)));
+                assert_eq!(evaluate(&chained.statements, &mut bindings), expected, "{input:?}");
+            }
+            // A guarded value match joins its temporary like any value
+            // match; the scrutinee temporary comes after the join.
+            let guarded_value = project(
+                "{ let flag = match input { Some(v) if v => true, _ => false }; Ok(flag) }",
+                &[("input".to_owned(), option_bool())],
+                result_bool_bool(),
+            )
+            .unwrap();
+            for input in [None, Some(true), Some(false)] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::OptionValue(input))]);
+                let expected = Some(Datum::ResultValue(Ok(input == Some(true))));
+                assert_eq!(evaluate(&guarded_value.statements, &mut bindings), expected, "{input:?}");
+            }
+            // let-else: the pattern binding lives after the statement and
+            // the else branch exits.
+            let let_else = project(
+                "{ let Some(v) = input else { return Err(false); }; Ok(!v) }",
+                &[("input".to_owned(), option_bool())],
+                result_bool_bool(),
+            )
+            .unwrap();
+            let reference_let_else =
+                |input: Option<bool>| match input { Some(value) => Ok(!value), None => Err(false) };
+            for input in [None, Some(true), Some(false)] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::OptionValue(input))]);
+                let expected = Some(Datum::ResultValue(reference_let_else(input)));
+                assert_eq!(evaluate(&let_else.statements, &mut bindings), expected, "{input:?}");
+            }
+            // A nested let-else pattern over Result<Bool, Option<Bool>>.
+            let nested_let_else = project(
+                "{ let Err(Some(code)) = r else { return Ok(false); }; Err(code) }",
+                &[("r".to_owned(), BodyType::Result(
+                    Box::new(boolean()),
+                    Box::new(option_bool()))),
+                ],
+                result_bool_bool(),
+            )
+            .unwrap();
+            let reference_nested_let_else = |input: std::result::Result<bool, Option<bool>>| match input {
+                Err(Some(code)) => Err(code),
+                _ => Ok(false),
+            };
+            for input in [Ok(true), Ok(false), Err(None), Err(Some(true)), Err(Some(false))] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::NestedResultValue(input))]);
+                let expected = Some(Datum::ResultValue(reference_nested_let_else(input)));
+                assert_eq!(evaluate(&nested_let_else.statements, &mut bindings), expected, "{input:?}");
+            }
+            // The discard form of `?` propagates the failure and drops the
+            // success payload, over results and over options.
+            let discard_result = project("{ r?; Ok(true) }", &[("r".to_owned(), result_bool_bool())], result_bool_bool()).unwrap();
+            let discard_option = project("{ input?; Some(false) }", &[("input".to_owned(), option_bool())], option_bool()).unwrap();
+            for input in [Ok(true), Ok(false), Err(true), Err(false)] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::ResultValue(input))]);
+                let expected = Some(Datum::ResultValue(match input { Err(value) => Err(value), Ok(_) => Ok(true) }));
+                assert_eq!(evaluate(&discard_result.statements, &mut bindings), expected, "{input:?}");
+            }
+            for input in [None, Some(true), Some(false)] {
+                let mut bindings = BTreeMap::from([(0u32, Datum::OptionValue(input))]);
+                let expected = Some(Datum::OptionValue(match input { None => None, Some(_) => Some(false) }));
+                assert_eq!(evaluate(&discard_option.statements, &mut bindings), expected, "{input:?}");
+            }
+    }
+
+    /// Match guards, let-else and the discard form of `?` lower through the
+    /// shared source lowering for the canonical projection reader: a
+    /// guarded arm becomes the guard `if` whose else branch repeats the
+    /// remaining arms on the match's scrutinee temporary, a let-else
+    /// becomes the match whose first arm binds the pattern binding into
+    /// the join temporary, and `expr?;` becomes the discard of a try.
+    /// Renames keep the identity; the guard, the arm order, the bound
+    /// value and the propagation are identity.
+    #[test]
+    fn sum_source_guards_let_else_and_discard_try_project() {
+        let input = [("input".to_owned(), option_bool())];
+        let result_input = [("r".to_owned(), result_bool_bool())];
+        let temporary = 1u32 << 31;
+
+        // A guarded tail match: the scrutinee is evaluated once into the
+        // match's temporary, the guarded arm is the guard `if` in its
+        // pattern scope whose else branch repeats the remaining arms on
+        // that temporary verbatim, and the plain arms keep their form.
+        let source = "{ match input { Some(v) if v => Ok(true), Some(v) => Ok(false), None => Err(false) } }";
+        let fallthrough = project(source, &input, result_bool_bool()).unwrap();
+        let [Statement::Match { scrutinee, arms, temporary: scrutinee_temporary }] =
+            fallthrough.statements.as_slice()
+        else {
+            panic!("expected a guarded match body: {:?}", fallthrough.statements)
+        };
+        assert_eq!(*scrutinee_temporary, Some(temporary));
+        assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
+        assert_eq!(arms.len(), 3);
+        let [Statement::If { condition, then_branch, else_branch }] = arms[0].statements.as_slice() else {
+            panic!("expected the guarded arm to be the guard if: {:?}", arms[0])
+        };
+        assert!(matches!(condition, Expression::Binding { id: 1 }));
+        assert!(matches!(then_branch.as_slice(), [Statement::Return { value: Expression::Ok { .. } }]));
+        let [Statement::Match { scrutinee: repeated_scrutinee, arms: repeated, temporary: None }] =
+            else_branch.as_slice()
+        else {
+            panic!("expected the fallthrough match: {else_branch:?}")
+        };
+        assert_eq!(*repeated_scrutinee, Expression::Binding { id: temporary });
+        assert_eq!(repeated.as_slice(), &arms[1..], "the fallthrough repeats the remaining arms verbatim");
+        assert!(matches!(arms[1].statements.as_slice(), [Statement::Return { value: Expression::Ok { .. } }]));
+        assert!(matches!(arms[2].statements.as_slice(), [Statement::Return { value: Expression::Err { .. } }]));
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: fallthrough.clone() }).unwrap();
+        assert_eq!(ast["body"]["statements"][0]["temporary"], json!(temporary));
+        assert_eq!(
+            llmlang_spg::canonical_ast::decode_body(
+                &llmlang_spg::canonical_ast::encode_body(&ast).unwrap(),
+            ).unwrap(),
+            ast,
+            "the guarded match body round-trips through the strict codec",
+        );
+        // Renames keep the identity; reordering the arms, changing the
+        // guard and dropping it are identity.
+        let renamed = project(
+            "{ match item { Some(flag) if flag => Ok(true), Some(flag) => Ok(false), None => Err(false) } }",
+            &[("item".to_owned(), option_bool())],
+            result_bool_bool(),
+        ).unwrap();
+        assert_eq!(fallthrough.body_hash().unwrap(), renamed.body_hash().unwrap());
+        let reordered = project(
+            "{ match input { None => Err(false), Some(v) if v => Ok(true), Some(v) => Ok(false) } }",
+            &input, result_bool_bool(),
+        ).unwrap();
+        assert_ne!(fallthrough.body_hash().unwrap(), reordered.body_hash().unwrap());
+        let negated = project(
+            "{ match input { Some(v) if !v => Ok(true), Some(v) => Ok(false), None => Err(false) } }",
+            &input, result_bool_bool(),
+        ).unwrap();
+        assert_ne!(fallthrough.body_hash().unwrap(), negated.body_hash().unwrap());
+        let unguarded = project(
+            "{ match input { Some(v) => Ok(true), None => Err(false) } }",
+            &input, result_bool_bool(),
+        ).unwrap();
+        assert_ne!(fallthrough.body_hash().unwrap(), unguarded.body_hash().unwrap());
+        assert!(matches!(unguarded.statements.as_slice(),
+            [Statement::Match { temporary: None, .. }]),
+            "a match without guards keeps the historical encoding");
+
+        // Several guards chain: the fallthrough of the first guard repeats
+        // the second guarded arm with its own shorter fallthrough.
+        let chained = project(
+            "{ match r { Ok(v) if v => Err(false), Err(e) if !e => Ok(true), _ => Ok(false) } }",
+            &result_input, result_bool_bool(),
+        ).unwrap();
+        let [Statement::Match { arms, temporary: Some(first), .. }] = chained.statements.as_slice() else {
+            panic!("expected a guarded match body: {:?}", chained.statements)
+        };
+        assert_eq!(*first, temporary);
+        let [Statement::If { else_branch: first_fallthrough, .. }] = arms[0].statements.as_slice() else {
+            panic!("expected the first guarded arm: {:?}", arms[0])
+        };
+        let [Statement::Match { arms: first_repeated, .. }] = first_fallthrough.as_slice() else {
+            panic!("expected the first fallthrough: {first_fallthrough:?}")
+        };
+        assert_eq!(first_repeated.as_slice(), &arms[1..]);
+        let [Statement::If { else_branch: second_fallthrough, .. }] = arms[1].statements.as_slice() else {
+            panic!("expected the second guarded arm: {:?}", arms[1])
+        };
+        let [Statement::Match { arms: second_repeated, .. }] = second_fallthrough.as_slice() else {
+            panic!("expected the second fallthrough: {second_fallthrough:?}")
+        };
+        assert_eq!(second_repeated.as_slice(), &arms[2..]);
+        assert!(matches!(&arms[2].pattern, Pattern::Wildcard));
+
+        // A guard on a value match: the join temporary comes first, the
+        // scrutinee temporary follows it, and every arm ends with the join
+        // — the guarded arm through its guard branch and the fallthrough
+        // copy alike.
+        let guarded_value = project(
+            "{ let flag = match input { Some(v) if v => true, _ => false }; Ok(flag) }",
+            &input, result_bool_bool(),
+        ).unwrap();
+        let [Statement::Match { arms, temporary: Some(scrutinee_temporary), .. },
+            Statement::Let { id, initializer, .. },
+            Statement::Return { .. }] = guarded_value.statements.as_slice() else {
+            panic!("expected a guarded value match join: {:?}", guarded_value.statements)
+        };
+        assert_eq!(*scrutinee_temporary, temporary + 1, "the join temporary is numbered before the scrutinee temporary");
+        let join = temporary;
+        let [Statement::If { then_branch, else_branch, .. }] = arms[0].statements.as_slice() else {
+            panic!("expected the guarded arm to be the guard if: {:?}", arms[0])
+        };
+        assert!(matches!(then_branch.as_slice(),
+            [Statement::TempLet { id, initializer: Expression::Bool { value: true }, .. }] if *id == join));
+        let [Statement::Match { scrutinee, arms: repeated, .. }] = else_branch.as_slice() else {
+            panic!("expected the fallthrough match: {else_branch:?}")
+        };
+        assert_eq!(*scrutinee, Expression::Binding { id: temporary + 1 });
+        assert_eq!(repeated.as_slice(), &arms[1..]);
+        assert!(matches!(arms[1].statements.as_slice(), [Statement::TempLet { id, .. }] if *id == join));
+        assert_eq!(*id, 2);
+        assert_eq!(*initializer, Expression::Binding { id: join });
+
+        // let-else: the matching arm binds the pattern binding into the
+        // join temporary, which stays visible after the match, and the
+        // catch-all arm is the else branch with its exit. The match has no
+        // scrutinee temporary: its scrutinee is evaluated once.
+        let let_else = project(
+            "{ let Some(v) = input else { return Err(false); }; Ok(!v) }",
+            &input, result_bool_bool(),
+        ).unwrap();
+        let [Statement::Match { scrutinee, arms, temporary: None },
+            Statement::Return { value }] = let_else.statements.as_slice() else {
+            panic!("expected a let-else match: {:?}", let_else.statements)
+        };
+        assert!(matches!(scrutinee, Expression::Binding { id: 0 }));
+        assert_eq!(arms.len(), 2);
+        assert!(matches!(&arms[0].pattern, Pattern::Some { payload }
+            if matches!(**payload, Pattern::Binding { id: 1 })));
+        assert!(matches!(arms[0].statements.as_slice(),
+            [Statement::TempLet { id, ty, initializer: Expression::Binding { id: value } }]
+            if *id == temporary && *value == 1 && *ty == boolean()));
+        assert!(matches!(&arms[1].pattern, Pattern::Wildcard));
+        assert!(matches!(arms[1].statements.as_slice(),
+            [Statement::Return { value: Expression::Err { .. } }]));
+        let Expression::Ok { operand } = value else {
+            panic!("expected the let-else binding to return ok: {value:?}")
+        };
+        let Expression::LogicalNot { operand } = operand.as_ref() else {
+            panic!("expected the returned binding to be negated: {operand:?}")
+        };
+        assert_eq!(operand.as_ref(), &Expression::Binding { id: temporary },
+            "the statement after the let-else reads the join temporary");
+        // Renames keep the identity; another else exit and a plain binding
+        // without the else branch are identity.
+        let renamed = project(
+            "{ let Some(flag) = item else { return Err(false); }; Ok(!flag) }",
+            &[("item".to_owned(), option_bool())],
+            result_bool_bool(),
+        ).unwrap();
+        assert_eq!(let_else.body_hash().unwrap(), renamed.body_hash().unwrap());
+        let other_exit = project(
+            "{ let Some(v) = input else { return Err(true); }; Ok(!v) }",
+            &input, result_bool_bool(),
+        ).unwrap();
+        assert_ne!(let_else.body_hash().unwrap(), other_exit.body_hash().unwrap());
+        let nested_payload = project(
+            "{ let Some(Some(v)) = nested else { return Err(false); }; Ok(v) }",
+            &[("nested".to_owned(), BodyType::Option(Box::new(option_bool())))],
+            result_bool_bool(),
+        )
+        .unwrap();
+        assert_ne!(let_else.body_hash().unwrap(), nested_payload.body_hash().unwrap(),
+            "another pattern is identity");
+        // A nested pattern binds its innermost payload.
+        let nested = project(
+            "{ let Err(Some(code)) = r else { return Ok(false); }; Err(code) }",
+            &[("r".to_owned(), BodyType::Result(Box::new(boolean()), Box::new(option_bool())))],
+            result_bool_bool(),
+        ).unwrap();
+        let [Statement::Match { arms, temporary: None, .. }, Statement::Return { .. }] =
+            nested.statements.as_slice()
+        else {
+            panic!("expected a nested let-else match: {:?}", nested.statements)
+        };
+        let Pattern::Err { payload } = &arms[0].pattern else {
+            panic!("expected the nested err pattern: {:?}", arms[0].pattern)
+        };
+        let Pattern::Some { payload } = payload.as_ref() else {
+            panic!("expected the nested some pattern: {payload:?}")
+        };
+        assert!(matches!(payload.as_ref(), Pattern::Binding { id: 1 }));
+        assert!(matches!(arms[0].statements.as_slice(),
+            [Statement::TempLet { ty, initializer: Expression::Binding { id: 1 }, .. }] if *ty == boolean()));
+
+        // The discard form of `?` is the discard of a try: the propagation
+        // is the try node and the discard keeps only the operand.
+        let discarded = project("{ r?; Ok(true) }", &result_input, result_bool_bool()).unwrap();
+        assert!(matches!(discarded.statements.as_slice(),
+            [Statement::Discard { value: Expression::Try { operand } },
+             Statement::Return { value: Expression::Ok { .. } }]
+            if matches!(**operand, Expression::Binding { id: 0 })));
+        let discarded_ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: discarded.clone() }).unwrap();
+        assert_eq!(discarded_ast["body"]["statements"][0],
+            json!({"kind": "discard", "value": {"kind": "try", "operand": {"id": 0, "kind": "binding"}}}));
+        assert_eq!(
+            llmlang_spg::canonical_ast::decode_body(
+                &llmlang_spg::canonical_ast::encode_body(&discarded_ast).unwrap(),
+            ).unwrap(),
+            discarded_ast,
+            "the discard-try body round-trips through the strict codec",
+        );
+        // A binding of the propagated payload is another identity: the
+        // discard drops it instead of naming it.
+        let bound = project("{ let v = r?; Ok(v) }", &result_input, result_bool_bool()).unwrap();
+        assert_ne!(discarded.body_hash().unwrap(), bound.body_hash().unwrap());
+        // A discard-try whose operand is not the body result fails closed.
+        let mismatch = project("{ r?; true }", &result_input, boolean()).expect_err("the propagated sum type must equal the body result");
+        assert!(mismatch.to_string().contains("payload mismatch"), "{mismatch}");
     }
 }
