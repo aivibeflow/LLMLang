@@ -51,7 +51,7 @@ Example darwin_io import:
 {"library":"System","type":"shared_library_only"}
 ```
 
-Remove manifest dependencies in the new profile. A snapshot commits to the complete import rows, including selected versions. Distinguish snapshot identity from VersionHash: updating only IMPORTS.version creates a new immutable snapshot but preserves the importing package VersionHash. Preserve historical profiles and their exact pins for replay. Canonical serialization is deterministic.
+Remove manifest dependencies in the new profile. A snapshot commits to the complete import rows, including selected versions. Distinguish snapshot identity from VersionHash: updating only IMPORTS.version creates a new immutable snapshot but preserves the importing package VersionHash. Preserve exact historical pins for supported replay. Canonical serialization is deterministic.
 
 ### Package call references and resolution
 
@@ -151,7 +151,11 @@ A checked LLMLang callable contract does not supply or change a native callback'
 
 ## Migration and implementation plan
 
-1. Introduce a new SPG profile and canonical flat import encoding, including protobuf/table dumps, JSON projections, indexes and snapshot hashing. Preserve historical readers.
+Apply [ADR-079](079-release-only-package-migration.md) to these steps. Only release-to-release transitions
+require supported migration. Agents adapt active development packages to
+the current format for small unambiguous changes.
+
+1. Introduce a new SPG profile and canonical flat import encoding, including protobuf/table dumps, JSON projections, indexes and snapshot hashing. Keep the readers needed for supported release inputs.
 2. Convert manifest dependency pairs into native_package imports; migrate exact historical pins to IMPORTS.version using the old-to-new version mapping and retain historical replay metadata. Convert legacy native imports to static_library_only or shared_library_only according to proven linkage; resolve legacy system_library records using the target SDK and provider metadata, rejecting ambiguous mappings. Do not introduce fallback during migration unless explicitly requested as a new import policy. Update foreign declarations to explicit callingConvention only when the legacy ABI mapping is proven lossless for its target; reject ambiguous mappings. Recompute affected hashes, references, snapshots, obligations and receipts. Keep archived inputs immutable and emit identity mapping. Do not reuse stale proofs.
 3. Update Toolchain, MCP authoring, package publication, catalog validation and bootstrap readers/builders; preserve expected-revision and atomic ChangeSet validation. Replace manifest dependency mutation with snapshot-scoped import operations or compatibility adapters.
 4. Regenerate shipped packages and fixtures after PR #1066 or adapt to its final merged version. Update RFC, schema, glossary, ADR index and affected ADRs; document profile migration and rollback.
@@ -168,7 +172,7 @@ A checked LLMLang callable contract does not supply or change a native callback'
 - Test verify and workspace.commit against the same candidate dependency upgrade: compatible changed interface accepted, strengthened precondition or weakened caller-required guarantee rejected, missing interface and inconclusive proof rejected, and an incompatible non-host target rejected. Verify is non-publishing; failed commit leaves the prior snapshot unchanged. Change the candidate or resolved dependency after successful verify and require revalidation before commit. Test reuse of unchanged applicable evidence and consistent diagnostics.
 - Change a resolved dependency version without changing semantic references; confirm snapshot and resolution receipt change while importing VersionHash and caller identity remain unchanged. Automatically revalidate affected compatibility and evidence; reject incompatible rebinding. Test compatible changed interface revisions, not just identical hashes.
 - Use two foreign symbols with different supported conventions in one library import; check target ABI lowering and reject unsupported conventions. Cross-build rather than use host ABI.
-- Migrate old profiles and verify historical replay, hash mapping, rollback, MCP transport and bootstrap regression suites.
+- Migrate released inputs and verify scoped replay, hash mapping, rollback, MCP transport and bootstrap regression suites.
 
 ## Scope of this draft
 

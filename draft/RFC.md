@@ -164,6 +164,28 @@ also apply to the exact obligation and its language context. Cache and
 provenance fields do not themselves redefine semantic package or object
 identities.
 
+### Package build and migration support
+
+Package migration is supported only between explicitly released versions.
+Identify both endpoints from project release records. A published snapshot,
+package label, commit, version hash or registered reader alone does not
+establish release status. This policy adds no fields to the package and
+does not select dependencies. For a release transition, validate source
+inputs, convert providers before consumers, record old and new identities,
+recheck affected proofs and builds, and preserve rollback on failure.
+
+Build active development packages in the current format. Older unreleased
+revisions carry no build or migration support. If either endpoint is
+unreleased, agents adapt small, unambiguous format differences directly
+in the current change. Regenerate affected packages, pins and indexes and
+verify the result on the current toolchain. If the mapping could change
+semantics, report the ambiguity and leave published data intact.
+
+The historical codecs, migration examples and archived evidence below
+describe particular inputs. They impose no general requirement to maintain
+builds or replay for past development revisions. Exact same-format replay,
+dependency replacement and server state recovery retain their own rules.
+
 ### Ownership and shared memory
 
 #### Values, ownership, and access
@@ -1679,8 +1701,8 @@ adapters, with expected-revision and atomic Change Set validation. A
 is no alias, latest fallback, additional resolver table or lockfile.
 Record the active snapshot, version, interface revision, required and
 provided contracts, implementation, target and applicable assumptions in
-the build and verification receipts. Historical replay explicitly restores
-the recorded inputs under the same uniqueness rule or fails if unavailable.
+the build and verification receipts. For supported replay, explicitly restore
+the recorded inputs under the same uniqueness rule or fail if unavailable.
 
 Validate a replacement in isolation, using it in place of its predecessor.
 Check all affected dependencies, including a changed transitive selection
@@ -1768,7 +1790,7 @@ and match them exactly.
 
 #### Unified imports and content-addressed versions (accepted new profile)
 
-The new profile removes the manifest `dependencies` field (prohibited, empty or not) and represents package and native-library imports in one flat `IMPORTS` table. Historical encodings and labels remain readable under their own profiles. By the owner decision of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark: a unified-profile manifest carries exactly `profile`, `language_version` and `language_component_registry_digest`, and its `profile` member equals its `language_version`; a registered historical profile name selects the historical reader, and anything else is rejected before any table is read. The tables, codec, validators and enablement gates of the profile follow the unified profile implementation specification in Sources. The registered v15–v17 encodings retain their historical rules.
+The new profile removes the manifest `dependencies` field (prohibited, empty or not) and represents package and native-library imports in one flat `IMPORTS` table. Read supported historical inputs under their own profiles and original labels. By the owner decision of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark: a unified-profile manifest carries exactly `profile`, `language_version` and `language_component_registry_digest`, and its `profile` member equals its `language_version`; a registered historical profile name selects the historical reader, and anything else is rejected before any table is read. The tables, codec, validators and enablement gates of the profile follow the unified profile implementation specification in Sources. The registered v15–v17 encodings retain their historical rules.
 
 | Column | Meaning |
 | --- | --- |
@@ -1813,7 +1835,7 @@ Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or re
 
 A unified package has one current catalog snapshot and one live publication directory per package name. Successful explicit replacement atomically switches the live contents and discards the superseded snapshot from the server. Replay by its ID alone fails. Preserve the recorded inputs separately for explicit restoration. Receipts may carry its identifier for diagnostics. A dependency closure admits one snapshot per package name and rejects conflicting transitive selections.
 
-Migration to the unified profile re-publishes a historical package instead of reinterpreting its bytes: the functions become canonical-AST rows under the new `ImplHash`, the version becomes a content-addressed `VERSIONS` row with stamped bindings, and `IMPORTS` is rebuilt from the legacy manifest dependencies and imports under a manifest whose `profile` member equals its `language_version`. The migration records the mapping from each old package version and snapshot to the new `VersionHash` and snapshot identity, and it invalidates verification evidence that no longer applies to the migrated identities. Until a provider package is migrated, no unified importer can select it, because a unified `native_package` slot pins the provider's `VersionHash`. The deterministic algorithm and its refusal rules follow the migration implementation specification in Sources. Migration and rollback commands for operators are documented in the [server guide](docs/server.md#unified-profile-migration-of-an-offline-copy).
+For a supported release transition, migration to the unified profile re-publishes a historical package instead of reinterpreting its bytes: the functions become canonical-AST rows under the new `ImplHash`, the version becomes a content-addressed `VERSIONS` row with stamped bindings, and `IMPORTS` is rebuilt from the legacy manifest dependencies and imports under a manifest whose `profile` member equals its `language_version`. The migration records the mapping from each old package version and snapshot to the new `VersionHash` and snapshot identity, and it invalidates verification evidence that no longer applies to the migrated identities. Until a provider package is migrated, no unified importer can select it, because a unified `native_package` slot pins the provider's `VersionHash`. The deterministic algorithm and its refusal rules follow the migration implementation specification in Sources. Migration and rollback commands for operators are documented in the [server guide](docs/server.md#unified-profile-migration-of-an-offline-copy).
 
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency
@@ -3176,9 +3198,8 @@ generic primitive: the name, number and result domain of a particular
 system call remain the `syscall_boundary` record of its wrapper, which
 calls `builtin.syscall` as an ordinary interface call. The node, its
 reference framing, the admitted registrations and the admission rules
-are specified in the [primitive-call family
-section](adr/implementation-073-075-unified-profile.md#511-the-primitive-call-family)
-of the unified profile implementation specification.
+are specified in section 5.11 of the unified profile implementation
+specification listed in Sources.
 
 ### Linux syscall wrapper result domains
 
@@ -3963,8 +3984,11 @@ enabled edition waits for the edition matrix.
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
+- [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
 <!-- end ADR list -->
 
 - [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.
+- [Primitive-call family](adr/implementation-073-075-unified-profile.md#511-the-primitive-call-family)
+- [Unified profile migration algorithm](adr/implementation-073-075-migration-algorithm.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

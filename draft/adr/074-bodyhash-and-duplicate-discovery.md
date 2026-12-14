@@ -86,7 +86,7 @@ The warning is non-blocking: no special approval, override marker or forced dedu
 ### Implementation and acceptance
 
 - Specify canonical AST representation and versioned hash vectors across Toolchain implementations and supported syntaxes. Cover comments, formatting, local renames, shadowing, capture, types, constants, control flow, effects, foreign convention and resolved references.
-- Introduce the new SPG profile, migrate identities and references deterministically, preserve old snapshots/replay, and revalidate affected proof evidence. Coordinate with ADR-073; its accepted schema is not yet shipped.
+- Introduce the new SPG profile, recompute identities and references deterministically, preserve source snapshots and revalidate affected evidence. Limit supported migration to releases under [ADR-079](079-release-only-package-migration.md). Coordinate with ADR-073; its accepted schema is not yet shipped.
 - Implement/rebuild the BodyHash index; test staged duplicates, rollback, persistence/reload, deterministic ordering, permission isolation and collision rejection.
 - Verify identical AST/signature/contract and declared scope produce one object, including when referenced by multiple eligible bindings; different signatures, contracts or declared arch/os scopes produce distinct objects sharing BodyHash. Verify cross-scope duplicate warnings and rejection of reuse outside the candidate's declared scope.
 - Verify the MCP authoring response warns and suggests reuse, but permits body duplicates without a waiver. Exact duplicate insertion is idempotent. Verify incompatible candidates are not silently selected and ordinary verification failures still block acceptance.

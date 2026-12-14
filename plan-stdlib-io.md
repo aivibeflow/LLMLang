@@ -5,8 +5,9 @@ The original Linux x86-64 port covered seven regular-file operations.
 standard-stream constructors. The [published version](draft/packages/stdlib/versions.json)
 at this review is `stdlib` 0.9.42. Its [backend matrix](draft/packages/stdlib/README.md#available-backends)
 lists hosted Linux x86-64 and Apple Silicon macOS. Pin the exact package,
-edition, target, dependencies and toolchain for each run. Preserve
-published signatures and hashes when replaying earlier packages.
+edition, target, dependencies and toolchain for each run. For [supported replay](draft/adr/079-release-only-package-migration.md),
+preserve published signatures and hashes. Use current fixtures for
+legacy behavior outside release transitions.
 
 ## Synchronous migration
 
@@ -20,7 +21,7 @@ cases. Linux syscall evidence applies only on that boundary.
 Follow [ADR-064](draft/adr/064-callable-safety.md). In the legacy
 `2.5.8.1.1` edition, preserve canonical `safe` and `unsafe` signature
 prefixes, the inference rules for unqualified signatures and their
-original identities. Reimport a legacy wrapper and verify that an
+original identities. Reimport a legacy wrapper fixture and verify that an
 unguarded call requiring `unsafe` still fails.
 
 In an edition adopting contract-based safety, reject both prefixes.
@@ -85,7 +86,7 @@ seven file operations and three constructors separately. Cover access,
 creation, nonregular files, partial transfers, interruption, EOF, seek,
 portable error categories, stream redirection, explicit close and
 automatic release. Reject forged owners, protected-field writes and
-reuse after move. Keep legacy primitive lowering for historical versions.
+reuse after move. Check legacy primitive lowering on applicable release inputs or focused fixtures.
 Check that the Linux file path uses the common syscall boundary. Use the
 separate [Darwin integration checks](draft/build/server/README.md#apple-silicon-file-and-stream-io)
 for that backend.
@@ -336,7 +337,7 @@ use. The synchronous OS-thread parity check remains IO06.
 
 | ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IO01 | partial | - | 063, 064 | 2.5.8.1.1 and adopting edition | Preserve legacy signatures and verify caller premises | Reject unjustified raw access | Legacy cleanup fixture | Check safety_requires in adopting edition |
+| IO01 | partial | - | 063, 064, 079 | 2.5.8.1.1 and adopting edition | Preserve legacy signatures and verify caller premises | Reject unjustified raw access | Legacy cleanup fixture | Check safety_requires in adopting edition |
 | IO02 | partial | IO01 | 063, 065 | Linux x86-64 | Track authority across moves and loans | Reject reused descriptor authority | Descriptor ownership fixture | Verify branch-dependent authority |
 | IO03 | partial | - | 035, 061, 063 | Hosted file bindings | Resolve one owner revision per target | Reject mixed owner pins | stdlib 0.9.42 target bindings | Check mixed revisions across borrows |
 | IO04 | partial | IO01 | 059, 060, 064 | Linux x86-64 | Validate slice lifetimes and result bounds | Reject expired buffers | Linux read-prefix proof | Check remaining ABI assumptions |

@@ -12,6 +12,14 @@ The stages are ordered. Work inside a stage may proceed in parallel when its dep
 
 ### Implementation plans
 
+[Package migration support](draft/adr/079-release-only-package-migration.md)
+applies to all plans. Support package migration only between released
+versions. Build current development packages with the current toolchain.
+Agents adapt minor format differences in the same change and revalidate
+affected dependencies. Earlier development revisions require no legacy
+build, migration path or CI matrix. Archived evidence and focused codec
+fixtures do not extend support.
+
 | Work | Scope and handoff |
 | --- | --- |
 | [Unified imports and identity](plan-adr.md) | U001–U147 track the adoption of ADR-073/074/075. Check the profile before using a new identity or replay rule. |
@@ -1313,7 +1321,7 @@ Complete the independent [24-document review queue](research/quality-audit/2026-
 
 - **GitHub issue:** [#347](https://github.com/aivibeflow/LLMLang/issues/347)
 
-- **Status:** Repository dump profile decided; cross-profile canonical encoding and migration policy open.
+- **Status:** Repository dump profile and release-only package migration scope decided. Cross-profile canonical encoding and digest migration mechanisms remain open.
 - **Decision record:** [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md), [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) apply only to repository packages.
 - **Priority:** P0
 - **Question:** What canonical serialization, domain separation, digest format, and hash-algorithm migration policy should LLMLang use?

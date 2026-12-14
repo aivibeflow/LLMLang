@@ -43,6 +43,15 @@ Content addressing makes a migration defect durable. A wrong `ImplHash` or `Vers
 
 ### 1.4 Assumptions
 
+**Support boundary.** Under [ADR-079](079-release-only-package-migration.md), a supported run converts packages
+between two explicitly released versions. Identify the source, destination
+and exact provider closure before choosing a scope. Restrict the input copy
+or name a scope that contains only the intended release inputs. Neither a
+successful conversion nor a historical label confers release status.
+The command can also exercise fixtures. An earlier development snapshot
+creates no obligation to retain a builder or migration path. For a small
+development change, agents adapt the current package and revalidate it.
+
 - The migration runs on a private offline copy of a state directory, as the precedent does (`Server::migrate`, [lib.rs](../src/server/lib.rs)).
 - Historical snapshots stay in the catalog. The migration is additive: it publishes unified snapshots beside the historical ones and removes nothing.
 - The body projection, the identity primitives, the membership projection and the verification pipeline of the unified profile exist and are deterministic. The migration composes them and defines none of them.
@@ -56,7 +65,7 @@ Content addressing makes a migration defect durable. A wrong `ImplHash` or `Vers
 | State directory | An offline copy of a server state directory in the JSON store: `state.json`, `packages/`, `artifacts/` | The catalog of historical snapshots and their package directories |
 | Evidence document | Section 3.1 | `system_library` linkage and `callingConvention` of foreign declarations |
 | Stored mapping | `migration-mapping.json` of an earlier run, when present | Reuse of already migrated snapshots; version provenance |
-| Scope | All historical snapshots, or named `(package, label)` pairs | The set of snapshots to convert |
+| Scope | Historical inputs in the prepared copy, or named `(package, label)` pairs | The set of snapshots to convert under section 1.4 |
 | Toolchain | The running server build with its verifier | Body projection, identity primitives, verification |
 
 | Output | Content |
@@ -122,8 +131,8 @@ The algorithm needs two facts that no snapshot records: the linkage of a `system
 
 | Rule | Statement | Basis |
 |---|---|---|
-| SC-1 | Without an explicit scope, every historical snapshot of the catalog is in scope. | proposed |
-| SC-2 | An explicit scope names `(package, label)` pairs. The scope is the dependency closure of those snapshots over historical dependency edges. A name that resolves to no historical snapshot refuses the run (RF-06). | proposed |
+| SC-1 | Without an explicit scope, every historical snapshot of the prepared catalog is in scope. For a supported migration, use a copy limited to the source release inputs. | proposed |
+| SC-2 | An explicit scope names `(package, label)` pairs. The scope includes the full historical dependency closure. Apply section 1.4 to that closure as well as the named roots. A name that resolves to no historical snapshot refuses the run (RF-06). | proposed |
 | SC-3 | Unified snapshots already in the catalog are never converted and never written. A provider that was migrated by an earlier run is reused (AT-10). | proposed |
 | SC-4 | Workspaces, `sequence`, `artifacts/` and the request receipts are carried unchanged. A workspace is an authoring candidate in the historical profile; converting uncommitted authoring state is not part of a re-publication. | proposed; differs from the precedent, section 13 |
 

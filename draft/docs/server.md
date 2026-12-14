@@ -268,6 +268,22 @@ The upgrade regression runs the original and converted executables and
 compares exit status, stdout, and stderr for successful transfers,
 insufficient funds, destination and parse overflow, and malformed input.
 
+### Package migration support
+
+Check the source and destination against the project's release records
+before choosing a procedure. LLMLang supports package migration only
+between released versions under [ADR-079](../adr/079-release-only-package-migration.md).
+The supervisor's local `releases.json` selects server binaries. It does
+not designate package releases. State recovery and package support
+are separate.
+
+For an older development snapshot, do not depend on rebuilding the old
+toolchain or on a migration command. For a small format change, the
+agent updates the active package in the current checkout, regenerates
+dependent packages and exact pins, rechecks proofs and runs the current
+build and tests. Leave the original unchanged. If a link, contract or
+ABI choice is ambiguous, report it before publishing.
+
 ### Unified-profile migration of an offline copy
 
 `llmlang-server --state-store json --state-dir PATH
@@ -529,6 +545,13 @@ VersionHash or S₀ refuses — `migration is not reproducible for snapshot
   command removes a completed run's output.
 
 #### A safe migration procedure for agents
+
+First apply the [package support rule](#package-migration-support).
+For a supported transition, identify both releases and the complete
+dependency closure. The command selects records by scope, not by release
+status. Use a copy containing only the intended inputs or set an explicit
+scope and check every transitive provider. A test conversion on development
+data is a rehearsal only.
 
 1. **Never migrate a live directory.** Copy the state directory aside
    (`cp -a`) and work on the copy with mode `0700`. The migration takes

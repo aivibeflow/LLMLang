@@ -19,7 +19,7 @@ ADR-054 is accepted for the synchronous profile and parameter-type discovery. Co
 | C01 | partial | - | 021, 028, 061, 068, 075 | v15, v16, unified | Preserve exact pins through isolated replay | Reject conflicting versions or layouts | v16 nested layouts survive import | Test atomic replacement at unchanged VersionHash |
 | C02 | partial | C01 | 026, 028, 031, 068 | v15, v16 | Commit profile-specific bindings atomically | Reject stale selection without revision change | MCP round-trips exact type selections | Check stale pins in both profiles |
 | C03 | partial | C01, C02, T02, T03, L01 | 019, 021, 052, 063, 068 | v15, v16 | Verify ownership, cleanup and ABI layout | Reject projections after move | Imported parents survive a move | Cover partial initialization across profiles |
-| C04 | partial | C03 | 054, 063 | legacy, adopting | Discover and call ordinary functions | Reject adopting-edition dot calls | Legacy discovery preserves argument order | Verify ordinary cleanup and multiple arguments |
+| C04 | partial | C03 | 054, 063, 079 | legacy, adopting | Discover and call ordinary functions | Reject adopting-edition dot calls | Legacy discovery preserves argument order | Verify ordinary cleanup and multiple arguments |
 | C05 | partial | C02, C03 | 026, 054 | v15, v16 | Prove construction and state transitions | Block publication on unknown required proofs | Negative constructor yields a witness | Prove computed initializers |
 | C06 | partial | C04, C05, T02, T03 | 026, 052, 054 | synchronous v15, v16 | Check enclosing invariants before observation | Reject observable invalid intermediate states | Projected calls expose invalid midpoints | Extend checks across nested mutators |
 | C07 | partial | C06, T05, T06 | 026, 052, 054 | v15 shared, v16 local | Publish balances and journal atomically | Preserve old state on journal failure | v16 local rollback passes O0/O3 | Complete concurrent publication and isolation checks |
@@ -74,9 +74,9 @@ current state before switching atomically. Check that a stale or incompatible
 replacement leaves the prior state unchanged. For the unified profile,
 repeat with a compatible change to an import version alone. Check that the
 importer's `VersionHash` stays fixed and the Snapshot ID changes. A receipt
-for the superseded snapshot must fail against the current catalog. To replay
-an earlier build, restore its exact recorded inputs on a fresh isolated
-server. Fail when those inputs are unavailable. A missing or mismatched
+for the superseded snapshot must fail against the current catalog. For replay
+within this profile or for a supported release, restore the exact inputs
+on a fresh isolated server. Fail when those inputs are unavailable. A missing or mismatched
 active dependency must fail without consulting historical versions.
 
 Keep two negative cases separate. A dependency diamond demanding different
@@ -153,8 +153,9 @@ the workspace and call resolution unchanged.
 type, exact revision mismatch, passing-mode constraints, target and
 visibility boundaries, stable pagination and stale workspace revisions.
 The compiler still checks order, ownership and call contracts when a
-discovered function is used. Old published packages reimport and build
-unchanged. The adopting edition rejects dot calls and bound methods.
+discovered function is used. Reimport and build applicable
+[release cases](draft/adr/079-release-only-package-migration.md). Use current
+fixtures for legacy call forms without rebuilding an old development revision. The adopting edition rejects dot calls and bound methods.
 Test an ordinary function with a structure in second position and another
 with two affected structure arguments. Reject implicit parent conversion.
 For cleanup require one exclusive borrow of the exact owner and a `Unit`

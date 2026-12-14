@@ -10,6 +10,21 @@ Before making any project change, including adding or modifying functionality, r
 
 Write project files in English. Follow the [project language rule](CONTRIBUTING.md#project-language).
 
+## Package format changes
+
+Support package migration only between explicitly released versions
+([ADR-079](draft/adr/079-release-only-package-migration.md)). Build active
+packages with the current toolchain. Do not maintain builds or migrations
+for older unreleased revisions.
+
+For small, unambiguous format changes, update the affected packages,
+dependencies, fixtures and examples yourself in the same change. Use
+current tools, regenerate derived identities and exact pins, recheck
+contracts and proofs, then build and test. Preserve immutable originals.
+Do not introduce a legacy reader or converter just for a development
+revision. If the mapping could change semantics, report the specific
+ambiguity before publishing.
+
 ## ADR and RFC maintenance
 
 When adding or changing an ADR under `draft/adr/`, follow the [contribution rule for updating the RFC in the same change](CONTRIBUTING.md#keep-the-rfc-in-sync-with-adrs). Make each ADR and the RFC self-contained within its scope. Include the complete design information in the document, including columns, types, keys, and constraints for any schema it defines. Keep ADR links in the RFC's Sources section.

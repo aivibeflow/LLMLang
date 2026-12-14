@@ -101,6 +101,11 @@ selections fail resolution.
 
 ## Migration and validation
 
+The replay example above uses exact inputs in one supported format.
+For changes across formats, [ADR-079](079-release-only-package-migration.md) limits migration support to
+released versions. Neither a VersionHash nor an archived snapshot
+creates a release or a requirement to build a previous development revision.
+
 - Define a new profile and exact canonical test vectors; update VERSIONS, binding foreign keys, import validation, MCP publish APIs, catalog, bootstrap, RFC and ADR index.
 - Compute versions from selected content, regenerate version foreign keys and import declarations, migrate selected dependency pins into IMPORTS.version, emit exact mappings from (package, old version, old snapshot) to new identities. Do not silently reinterpret old dependency labels.
 - Verify identical independent publications and reordered input rows produce the same hash; different function bodies, public contracts, target bindings, structure selections, import declarations or exports produce different hashes.
@@ -109,6 +114,6 @@ selections fail resolution.
 - Check that the live catalog discards the superseded snapshot even at unchanged VersionHash. Replay by its ID alone must fail.
 - Verify export-only additions, removals and declaration changes alter VersionHash without changing ImplHash; reordering exports does not alter VersionHash. Verify export projection excludes its own enclosing versionHash.
 - Verify unrelated historical objects and new proof attempts do not change the digest; verify selected semantic roots are covered.
-- Verify no self-reference, exact resolved dependency replay, atomic concurrent publication, collision rejection, legacy replay and cross-target build compatibility.
+- Verify no self-reference, exact resolved dependency replay, atomic concurrent publication, collision rejection, supported release replay and cross-target build compatibility.
 
 Accepted architecture; implementation pending. Exact membership representation, full semantic-root inventory, migration codec and implementation tests remain pending.

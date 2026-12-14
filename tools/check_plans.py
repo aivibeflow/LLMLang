@@ -124,7 +124,7 @@ def check(root):
         for link in re.findall(r"\]\(((?:draft/adr/|plan-)[^#)]+)", text):
             require((root / link).is_file(), f"{path.name}: missing {link}")
         if path.name == "plan-adr.md":
-            require({"073", "074", "075"} <= accepted, "check unified ADR status")
+            require({"073", "074", "075", "079"} <= accepted, "check unified and migration ADR status")
             tasks.extend(audit(text))
         else:
             tasks.extend(register(path.name, text, accepted))

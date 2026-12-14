@@ -24,6 +24,12 @@ class PlanTests(unittest.TestCase):
         self.assertFalse({"B2R", "LL-020"} & closure("B4a"))
         self.assertNotIn("T12", closure("IO06"))
 
+        # ADR-079: current builds must not depend on a historical release pair.
+        release_migration = {f"U{n:03}" for n in range(107, 122)}
+        self.assertFalse(closure("U128") & release_migration)
+        self.assertIn("U122", closure("U128"))
+        self.assertIn("U119", closure("U121"))
+
     def test_bad_dependencies(self):
         for error, pairs in (("duplicate task", [("A", []), ("A", [])]),
                              ("unknown", [("A", ["B"])]),

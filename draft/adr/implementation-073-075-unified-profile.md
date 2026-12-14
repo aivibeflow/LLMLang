@@ -18,7 +18,7 @@ The result matters beyond items 024–039 because the wire profile is the on-dis
 
 Assumptions:
 
-- Historical profiles stay readable and replayable indefinitely.
+- [ADR-079](079-release-only-package-migration.md) limits supported package migration to released versions. Retained historical encodings describe how to interpret specific inputs. Earlier development revisions have no build or migration guarantee.
 - The edition and the registry digest are the complete language-profile inputs; no third language input exists at the baseline.
 - The canonical AST encoding version 1 remains the only body encoding.
 - Nothing in the three decisions requires a change to the per-table container.
@@ -1010,7 +1010,7 @@ Target reachability, the dependency-upgrade gate and the resolver are plan items
 - Every historical Protobuf message, field number and reserved range in `spg.proto`. The unified messages are additive.
 - Every historical identity formula and domain tag, including the server Snapshot ID.
 - The container, the storage Content Hash, the index format and the dump ordering.
-- Every historical package, fixture and receipt, which stay readable and replayable with identical bytes.
+- Archived bytes and receipts remain immutable. Exercise historical replay for supported release cases and use selected fixtures for codec checks.
 
 ### 8.2 How a reader tells the profiles apart
 
@@ -1035,7 +1035,10 @@ New publications under the unified profile get new identities: a function publis
 
 ### 8.4 Migration contract
 
-Migration is the subject of ADR-073 and ADR-075 and of later plan items. The profile requires the following from it and specifies nothing else:
+Apply the migration rules below to release transitions under ADR-079.
+During development, agents regenerate active packages for small format
+changes on the current toolchain. In both paths validate the new identities
+and discard inapplicable evidence.
 
 - A historical package is re-published, not reinterpreted: new `FUNCTIONS` rows through the canonical projection, a `VERSIONS` row with its `VersionHash`, stamped tables, `IMPORTS` built from the manifest dependencies and the legacy imports, and a manifest whose `profile` member equals its `language_version` (section 2.2).
 - Migration emits the mapping from (package, old version, old snapshot) to the new `VersionHash` and Snapshot ID. Archived inputs stay immutable, and stale proofs are not reused.
@@ -1071,7 +1074,7 @@ The profile is enabled in the production wire only when every gate holds. A part
 | AG-2 | Semantic equivalence (item 018): every supported program passes from the old frontend representation to the canonical AST with no detected change of semantics, package-wide and for each edition to be enabled. | Item 018 criteria met |
 | AG-3 | AST family completeness for the initially enabled edition `2.5.8.1.1` (owner decision of 2026-12-12): every row of the AST coverage contract is implemented and admitted for that edition, including the families of O-1. Enabling any further edition requires the edition admission matrix of O-2 and the same completeness for that edition. | Items 005 to 017 criteria met |
 | AG-4 | Publication closure: the production membership projection, closure validation and `VersionHash` computation omit no semantically significant object. | Items 019 and 020 criteria met |
-| AG-5 | Historical regression: V15, V16 and V17 round-trip and replay with identical bytes, and a reader without the unified profile rejects a unified package by name. | Items 024, 025 and 031 criteria met |
+| AG-5 | Check V15, V16 and V17 codec vectors and rejection of an unknown unified profile. Require historical builds and migration replay only for supported release cases. | Items 024, 025 and 031 criteria met |
 | AG-6 | Record and graph integration: strict validation, save and load, removal of `manifest.dependencies`, indexes and cache, graph, reference extraction, identity validation and the vertical test. | Items 026 to 039 criteria met |
 | AG-7 | Reference vectors exist for the function record, the version record and the stamped rows, cross-checked between toolchains. | Item 017 criteria met |
 | AG-8 | Every open boundary of section 9 is resolved, or its residual limit is accepted by the owner in writing. | Plan update |

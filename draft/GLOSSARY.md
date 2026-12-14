@@ -193,6 +193,8 @@ The [unified imports decision](adr/073-unified-imports-and-foreign-calling-conve
 
 **Content-addressed publication:** publication identified by the `VersionHash` of the canonical selected manifest instead of a developer-assigned label. The same canonical selection produces the same `VersionHash`; the catalog keeps one current snapshot per package name, and identical republication reuses the published package. Human release tags remain external metadata, not dependency selectors.
 
+**Package release:** a version the project explicitly designates as a release. A package publication, version label or `VersionHash` alone does not confer release status. Only a transition between two releases qualifies for [supported package migration](adr/079-release-only-package-migration.md).
+
 **Migration mapping:** the record an execution of the migration algorithm emits, mapping each migrated `(package, old version, old snapshot)` to the new `VersionHash` and snapshot identity. It carries the old-to-new identity correspondences and is trusted only after its entries re-derive; historical snapshots stay untouched and immutable.
 
 ## Open points

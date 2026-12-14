@@ -73,10 +73,11 @@ must pass before release. Server development can begin earlier than B5.
    [compiler package](draft/packages/bootstrap_rust_compiller/README.md#rebuild-evidence)
    through the normal build path. Record the actual snapshot, Linux entry,
    selected fields and definitions, lowering, linked inputs and observed
-   behavior. Keep the reproducible Rust seed available. Run historical
-   `bootstrap_scalar` checks with their archived inputs in a separate
-   checkout. A current self-rebuild claim requires fresh evidence for
-   the current package, even when the archived v24 cold build passed.
+   behavior. Keep the reproducible Rust seed available. Treat historical
+   `bootstrap_scalar` results as scoped evidence. Require historical
+   builds only for applicable [release cases](draft/adr/079-release-only-package-migration.md).
+   A current self-rebuild claim requires fresh evidence for the current
+   package, even when the archived v24 cold build passed.
 2. Enumerate the bootstrap compiler and both translator packages from the authentic typed SPG and the ordinary resolved package graph. Include exact selected call targets, package-private definitions, startup, initializers, cleanup, foreign imports and every reachable implementation used in code generation. Check which source bodies are already lowered and mark prepared tables, fixtures and carried objects separately.
 3. Accept `lang.type.i64` and `lang.type.u64` as the required optional minimum for both source routes. Add a feature only for a demonstrated reachable requirement, after both source emitters preserve its semantics. Maintain a separate feature inventory for the full compiler's source closure; it may exceed the bootstrap subset.
 
@@ -108,7 +109,7 @@ by [user generics](draft/adr/046-generic-user-functions.md).
   provider and required contract, ordered concrete type identities, result,
   moves and borrows, relevant effects and target facts to verification and
   lowering. Include consumed inputs in evidence and specialization keys.
-  Preserve historical package encodings. Decide any new persistent encoding
+  Preserve archived bytes. Decide any new persistent encoding
   before writing it.
 - [ ] Have both emitters consume the same checked application. Compare values,
   error outcomes, evaluation order and resource lifetime. Record differences
@@ -294,8 +295,8 @@ dependency replacement and replay checks below for the adopted profiles.
 
 ### Dependency replacement and replay
 
-Use the package reader and build path under test for each supported
-profile. Exercise mutation and stale-commit handling through the server.
+Use current fixtures or a supported release for the replay checks below.
+Use the reader and build path for the selected profile. Exercise mutation and stale-commit handling through the server.
 Under [ADR-061](draft/adr/061-exact-package-dependency-versions.md),
 run alternative graphs in fresh instances or explicitly replace the
 active state. A server resolves one current snapshot per package name
@@ -325,7 +326,7 @@ profile, include this regression when the reader adopts that profile.
 
 | ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B0 | partial | - | 016, 076 | bootstrap | Inventory live sources and Rust baseline | Reject archived evidence for current inputs | Archived v24 cold rebuild #1013 | Trace current package and translators |
+| B0 | partial | - | 016, 076, 079 | bootstrap | Inventory live sources and Rust baseline | Reject archived evidence for current inputs | Archived v24 cold rebuild #1013 | Trace current package and translators |
 | B1 | partial | B0 | 039, 045, 046, 076 | bootstrap | Match C11 and Rust at O0/O3 | Reject stale generic specialization | C11 slices #1062 and #1064 | Complete typed lowering for ordinary packages |
 | B2C | planned | B1 | 016, 076 | c-lang | Reproduce both C11 source sets offline | Reject Rust dependencies after seeding | - | Rebuild translator and compiler from C11 |
 | B2R | planned | B1 | 016, 076 | rust-lang | Reproduce both Rust source sets offline | Reject seed-only rebuild claims | - | Compare fresh generations and behavior |

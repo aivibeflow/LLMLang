@@ -46,8 +46,10 @@ restoring its exact inputs under the same one-version rule.
 The following manifest and migration rules specify the label-based profile. In the
 content-addressed profile an exact `VersionHash` in a `native_package`
 import replaces a manifest label. Both profiles use the same server
-rule. Historical encodings and migration inputs remain readable under
-their own profile rules.
+rule. Interpret historical inputs under their original profile rules.
+[ADR-079](079-release-only-package-migration.md) limits package migration support to released versions.
+Retaining an exact pin does not require rebuilding an earlier development
+revision.
 
 ### Legacy manifest pins
 
