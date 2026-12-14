@@ -3,7 +3,9 @@
 //! The projection answers, for every workspace revision, what the
 //! content-addressed publication membership of the candidate would be under
 //! the finalized unified-profile design: the explicit selection seeds typed
-//! roots in the candidate's own publication view, and the library closure
+//! roots in the candidate's own publication view — the declared static
+//! variables among them as the lifecycle selection (plan item 045) — and the
+//! library closure
 //! ([`llmlang_spg::graph_membership::selected_manifest_from_graph`]) collects
 //! every semantically required member to a fixed point. The report carries
 //! the VersionHash and the canonical projection of that membership.
@@ -114,6 +116,11 @@ fn publication_view(server: &Server, program: &Program) -> Result<Graph> {
 /// Independent structure type or layout roots and per-contract request
 /// selections have no authoring surface yet, so they stay empty here; the
 /// schema keeps them for the adopting profile.
+    /// The declared static variables are the lifecycle selection (plan
+    /// item 045); independent structure type or layout roots and
+    /// per-contract request selections have no authoring surface yet, so
+    /// they stay empty here; the schema keeps them for the adopting
+    /// profile.
 fn publication_selection(program: &Program) -> Result<PublicationSelection> {
     let mut selection = PublicationSelection::default();
     selection.entry_point = program.selection.entry_point.clone();
@@ -149,6 +156,21 @@ fn publication_selection(program: &Program) -> Result<PublicationSelection> {
             type_hash: type_hash.to_owned(),
         });
     }
+    // The declared static variables are the explicit lifecycle selection
+    // (ADR-062, U-SV-3): the STATIC_VARIABLES table is the only authoring
+    // surface for package-wide storage, and every declared row installs its
+    // checked initial value at startup, so each declared row enters the
+    // membership and resolves its exact structure revision through the
+    // graph's typed static-variable edge (plan item 045). The first profile
+    // admits only closed structure-literal initializers (ADR-062), so a
+    // static variable carries no call references and no further lifecycle
+    // bodies exist to traverse; destructor, cleanup and other lifecycle
+    // roles stay a typed-root extension point (plan item 019: any
+    // independently selected lifecycle role must be a typed root) until the
+    // language admits them. Historical programs carry no such table.
+    selection.static_variables = program.tables.get("static_variables")
+        .map(|rows| rows.keys().cloned().collect())
+        .unwrap_or_default();
     // A constants-only publication selects its whole constant set; with
     // selected definitions in place, constants enter through the closure and
     // unreferenced constants stay outside the membership.
@@ -917,6 +939,415 @@ mod tests {
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         assert_eq!(verified["publication_projection"]["available"], json!(true));
     }
+
+    /// One unified candidate with static-variable storage (plan item 045):
+    /// two exact structure revisions — the nested member `lifecycle.Inner`
+    /// and the variable's own type `lifecycle.Pair` — and declared static
+    /// variables whose rows bind the owning package name (U-SV-2, U-SV-5).
+    /// `reverse` flips the table insertion order for the determinism
+    /// fixture; the content is identical either way. Returns (program,
+    /// (variable name, hash) pairs, structure hashes, VersionHash).
+    fn lifecycle_program(
+        name: &str, statics: &[&str], reverse: bool,
+    ) -> (Program, Vec<(String, String)>, Vec<String>, String) {
+        use llmlang_spg::selected_manifest::SelectedManifest;
+        use llmlang_spg::semantic_identity::static_variable_hash;
+        use llmlang_spg::structure::Declaration;
+        use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let manifest = llmlang_spg::Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let mut package =
+            llmlang_spg::Package::empty(manifest.clone()).as_unified_profile().unwrap();
+        let inner: Declaration = serde_json::from_value(json!({
+            "name": "lifecycle.Inner", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "value", "type": "I64"}],
+        })).unwrap();
+        let inner_row = exact_declaration_row(&inner, |_| unreachable!("scalar record")).unwrap();
+        let inner_structure = inner_row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let inner_identity = inner_row["identity_hash"].as_str().unwrap().to_owned();
+        let pair: Declaration = serde_json::from_value(json!({
+            "name": "lifecycle.Pair", "parents": [], "copy_policy": "copyable",
+            "fields": [
+                {"name": "first", "type": "I64"},
+                {"name": "second", "type": {"struct_impl_hash": inner_structure}},
+            ],
+        })).unwrap();
+        let pair_row = exact_declaration_row(&pair, |pin| {
+            if pin == inner_structure {
+                Ok(inner_identity.clone())
+            } else {
+                unreachable!("the pair declares exactly one nested structure")
+            }
+        }).unwrap();
+        let pair_structure = pair_row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let target = TargetAbiProfile { abi: "linux-x86_64-sysv".into(), version: 1 };
+        let inner_layout = ExactLayout::derive_record(
+            &inner_structure, &inner, target.clone(),
+            serde_json::from_value(json!({})).unwrap(), |_| None,
+        ).unwrap();
+        let inner_layout_hash = inner_layout.layout_hash().to_owned();
+        let inner_type_hash = inner_layout.type_hash().unwrap();
+        let pair_layout = ExactLayout::derive_record(
+            &pair_structure, &pair, target.clone(),
+            serde_json::from_value(json!(
+                {"second": {"layout_hash": inner_layout_hash}}
+            )).unwrap(),
+            |pin| (pin == inner_layout_hash).then_some(&inner_layout),
+        ).unwrap();
+        let pair_layout_hash = pair_layout.layout_hash().to_owned();
+        let pair_type_hash = pair_layout.type_hash().unwrap();
+        let variables: Vec<(String, String)> = statics.iter().map(|variable| (
+            variable.to_string(),
+            static_variable_hash(
+                name, edition, &manifest.language_component_registry_digest,
+                variable, &pair_structure, "Pair { first: 0, second: Inner { value: 0 } }",
+            ).unwrap(),
+        )).collect();
+        let selected = SelectedManifest {
+            profile: edition.into(),
+            implementations: vec![], interfaces: vec![], bindings: vec![],
+            structure_bindings: vec![],
+            imports: vec![], exports: vec![], constants: vec![],
+            structures: vec![inner_structure.clone(), pair_structure.clone()],
+            static_variables: variables.iter().map(|(_, hash)| hash.clone()).collect(),
+            contract_requests: vec![], roots: vec![],
+        };
+        let version_hash = selected.version_hash().unwrap();
+        let mut rows: Vec<(&'static str, String, Value)> = vec![
+            ("structures", inner_structure.clone(), inner_row),
+            ("structures", pair_structure.clone(), pair_row),
+            ("structure_layouts", inner_layout_hash.clone(), json!(inner_layout)),
+            ("structure_layouts", pair_layout_hash.clone(), json!(pair_layout)),
+            ("structure_types", inner_type_hash.clone(),
+                json!({"type_hash": inner_type_hash, "layout_hash": inner_layout_hash})),
+            ("structure_types", pair_type_hash.clone(),
+                json!({"type_hash": pair_type_hash, "layout_hash": pair_layout_hash})),
+            ("versions", version_hash.clone(),
+                json!({"version_hash": version_hash, "selected_manifest": selected.projection().unwrap()})),
+        ];
+        for (variable, hash) in &variables {
+            rows.push(("static_variables", hash.clone(), json!({
+                "static_variable_hash": hash, "name": variable,
+                "struct_impl_hash": pair_structure,
+                "canonical_initializer": "Pair { first: 0, second: Inner { value: 0 } }",
+            })));
+        }
+        if reverse {
+            rows.reverse();
+        }
+        for (table, key, value) in rows {
+            package.tables.get_mut(table).unwrap().insert(key, value);
+        }
+        let program = Program {
+            name: name.into(),
+            selection: Selection {
+                binding_version: None, entry_point: None, publication_projection: true,
+            },
+            manifest: package.manifest.clone(),
+            tables: package.tables,
+            unified: true,
+        };
+        (program, variables, vec![inner_structure, pair_structure], version_hash)
+    }
+
+    /// The lifecycle dependency closure (plan item 045): the declared static
+    /// variables are the explicit lifecycle selection (U-SV-3), the
+    /// projection binds each row over the owning package name (U-SV-5) and
+    /// the closure resolves every selected row's exact structure revision
+    /// through the graph's typed static-variable edge — the variable's own
+    /// structure and the nested member reached through the declaration's
+    /// structure references close into the membership and the VersionHash.
+    /// The first profile's initializers are closed structure literals
+    /// (ADR-062), so no call-carrying lifecycle body exists; the flagged
+    /// gate closes the selection idempotently.
+    #[test]
+    fn static_variable_lifecycle_selection_closes_over_the_exact_chain() {
+        let source = crate::tests::private_state_directory();
+        let server = Server::open(source.path()).unwrap();
+        let (program, variables, mut structures, _) =
+            lifecycle_program("lifecycle", &["counter"], false);
+        structures.sort();
+        let report = diagnostic(&server, &program);
+        assert_eq!(report["available"], json!(true), "{report}");
+        let projection = &report["projection"];
+        let counter = &variables[0].1;
+        assert_eq!(projection["static_variables"], json!([counter]), "{report}");
+        assert_eq!(
+            projection["structures"], json!(structures),
+            "the static variable resolves its exact structure revision and \
+             the nested member through the declaration edges",
+        );
+        assert_eq!(report["version_hash"].as_str().unwrap().len(), 64);
+        // The flagged gate re-projects the claimed lifecycle selection and
+        // requires it to close: re-validating the validated manifest is the
+        // same operation.
+        check_revision(&server, &program).unwrap();
+        // Recomputing is deterministic.
+        let again = diagnostic(&server, &program);
+        assert_eq!(report, again);
+    }
+
+    /// The deterministic initialization order (plan item 046): the closed
+    /// literal profile makes startup order-independent by construction
+    /// (ADR-062 — the generated initializer performs only stores of values
+    /// prepared at build time), and the projection order is content order,
+    /// not insertion order: building the same publication with the table
+    /// rows inserted in the opposite order yields the identical VersionHash,
+    /// the identical sorted static-variable list and the identical
+    /// projection.
+    #[test]
+    fn static_variable_projection_order_is_insertion_independent() {
+        let source = crate::tests::private_state_directory();
+        let server = Server::open(source.path()).unwrap();
+        let (forward, forward_variables, _, forward_hash) =
+            lifecycle_program("lifecycle", &["counter", "spare"], false);
+        let (reversed, reversed_variables, _, reversed_hash) =
+            lifecycle_program("lifecycle", &["counter", "spare"], true);
+        assert_eq!(forward_hash, reversed_hash, "the VersionHash is content order");
+        let mut sorted = |mut pairs: Vec<(String, String)>| {
+            pairs.sort_by(|a, b| a.1.cmp(&b.1));
+            pairs.into_iter().map(|(name, _)| name).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            sorted(forward_variables), sorted(reversed_variables),
+            "the hash list is content order, not insertion order",
+        );
+        assert_eq!(
+            diagnostic(&server, &forward)["projection"],
+            diagnostic(&server, &reversed)["projection"],
+        );
+    }
+
+    /// The build-closure traversal terminates on a dependency diamond and
+    /// keeps shared callees single members (plan item 046): the entry calls
+    /// two siblings and both siblings call the same leaf, so the leaf is
+    /// walked once through the `(owner, implementation)` visited set and the
+    /// closure collects exactly the four implementations. The report is
+    /// deterministic across recomputation.
+    #[test]
+    fn build_closure_walks_a_diamond_once_and_terminates() {
+        let source = crate::tests::private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "diamond",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "diamond-leaf",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "leaf", "signature": "() -> I32",
+                 "canonical_body": "{ return 4i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let leaf = staged["identities"]["leaf"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let leaf_call = format!(r#"call("{leaf}", "{plain}")"#);
+        // Distinct sibling bodies: identical bodies would be one
+        // implementation identity, and the diamond needs two distinct
+        // intermediate rows over the shared callee.
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "diamond-siblings",
+            "operations": [
+                {"op": "put_function", "id": "left", "signature": "() -> I32",
+                 "canonical_body": format!("{{ let v = {leaf_call}; return v + 1i32; }}"),
+                 "provided_contract": plain},
+                {"op": "put_function", "id": "right", "signature": "() -> I32",
+                 "canonical_body": format!("{{ let v = {leaf_call}; return v + 2i32; }}"),
+                 "provided_contract": plain},
+            ],
+        })).unwrap();
+        let left = staged["identities"]["left"].as_str().unwrap().to_owned();
+        let right = staged["identities"]["right"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "diamond-top",
+            "operations": [
+                {"op": "put_function", "id": "top", "signature": "() -> I32",
+                 "canonical_body": format!(
+                     r#"{{ let a = call("{left}", "{plain}"); let b = call("{right}", "{plain}"); return a + b; }}"#),
+                 "provided_contract": plain},
+                {"op": "put_interface", "id": "entry", "name": "diamond.top",
+                 "public_contract": plain},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "top"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "top"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let program = &server.state.workspaces[&id].program;
+        let mut implementations = vec![
+            staged["identities"]["top"].as_str().unwrap().to_owned(),
+            left,
+            right,
+            leaf,
+        ];
+        implementations.sort();
+        let report = build_closures(&server, program);
+        assert_eq!(report["available"], json!(true), "{report}");
+        assert_eq!(
+            report["targets"]["portable"]["implementations"]["diamond[candidate]"],
+            json!(implementations),
+            "{report}",
+        );
+        // Recomputing is deterministic.
+        assert_eq!(report, build_closures(&server, program));
+    }
+
+    /// The traversal terminates on a cycle-shaped call pin (plan item 046,
+    /// the finite-walk guarantee): authoring rejects local reference cycles
+    /// (the forward-local-reference rule), so the fixture rewrites one
+    /// admitted body into a self-call in place — the walk reads admitted
+    /// bodies only and never re-derives identities — and the visited set
+    /// stops the second encounter, so the self-edge contributes one member
+    /// and no recursion.
+    #[test]
+    fn build_closure_terminates_on_a_self_edge() {
+        let source = crate::tests::private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "self_edge",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "self-edge-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "recur", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "self_edge.recur",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "recur"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "recur"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let identity = staged["identities"]["recur"].as_str().unwrap().to_owned();
+        let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        // Rewrite the admitted body into the self-call: the pin names the
+        // function's own implementation through the same required contract.
+        {
+            let program = &mut server.state.workspaces.get_mut(&id).unwrap().program;
+            let row = program.tables.get_mut("functions").unwrap()
+                .get_mut(&identity).unwrap();
+            row["canonical_body"]["body"]["statements"] = json!([
+                {"kind": "return", "value": {"kind": "direct_call",
+                    "reference": {"impl_hash": identity, "required_contract_hash": plain},
+                    "signature": {"parameters": [], "result": "i32"}, "arguments": []}},
+            ]);
+        }
+        let program = &server.state.workspaces[&id].program;
+        let report = build_closures(&server, program);
+        assert_eq!(report["available"], json!(true), "{report}");
+        assert_eq!(
+            report["targets"]["portable"]["implementations"]["self_edge[candidate]"],
+            json!([identity]),
+            "the self-edge is one member and the walk returns",
+            );
+    }
+
+    /// The self-import package cycle fails closed with the deterministic
+    /// diagnostic (plan item 046, the degenerate cycle of the resolver's
+    /// chain detection). A content-consistent self-pin cannot exist under
+    /// content addressing — the VersionHash would cover its own preimage —
+    /// so the fixture pins the published snapshot's slot to its own recorded
+    /// VersionHash in place, the same catalog surgery the cycle test of the
+    /// resolver uses, and the chain detection rejects the resolution naming
+    /// the importing scope and the snapshot exactly once per hop.
+    #[test]
+    fn package_self_import_cycle_fails_with_the_deterministic_diagnostic() {
+        use sha2::{Digest, Sha256};
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "solo",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "solo-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "solo.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"},
+                 "implementation": {"local": "value"}, "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let version_hash = server.state.snapshots[&snapshot_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // The catalog surgery: the published snapshot imports its own
+        // package slot pinned to its own recorded VersionHash. A
+        // content-consistent self-pin cannot exist under content addressing
+        // — the VersionHash would cover its own preimage — so the mutated
+        // member carries the stale stamp exactly like the resolver's cycle
+        // test, joins the catalog under its own recomputed content identity,
+        // and the original snapshot leaves the catalog, so the self-slot has
+        // exactly one candidate.
+        let mut mutated = server.state.snapshots[&snapshot_id].clone();
+        mutated.tables.get_mut("imports").unwrap()
+            .insert("solo:native_package".to_owned(),
+                json!({"library": "solo", "type": "native_package", "version": version_hash}));
+        let mutated_id = format!("{:x}", Sha256::digest(serde_json::to_vec(
+            &("llmlang-server-snapshot/v1", &mutated),
+        ).unwrap()));
+        server.state.snapshots.remove(&snapshot_id);
+        server.state.snapshots.insert(mutated_id.clone(), mutated);
+
+        // The consumer candidate triggers the transitive resolution.
+        let consumer = server.call("create_package", json!({
+            "name": "solo_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let consumer_id = consumer["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&consumer_id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("solo:native_package".to_owned(),
+                json!({"library": "solo", "type": "native_package", "version": version_hash}));
+        let program = &server.state.workspaces[&consumer_id].program;
+        let expected = format!("unified dependency cycle: package solo_consumer \
+            -> package solo at {mutated_id} -> package solo \
+            -> package solo at {mutated_id}");
+        let error = match server.dependency_packages(program) {
+            Err(error) => error,
+            Ok(_) => panic!("a package self-import cycle was accepted"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert_eq!(error.message, expected, "{error}");
+        // The diagnostic is deterministic: the same catalog resolves to the
+        // same message.
+        let error = match server.dependency_packages(program) {
+            Err(error) => error,
+            Ok(_) => panic!("a package self-import cycle was accepted twice"),
+        };
+        assert_eq!(error.message, expected);
 
     /// The unified STATIC_VARIABLES selection (plan item 057, U-SV-3): the
     /// candidate's own static-variable rows are its selection state, the
