@@ -907,6 +907,34 @@ mod canonical_ast_tests {
     }
 
     #[test]
+    fn canonical_fixed_width_source_literals_match_replay() {
+        for (kind, ty, literal, expected) in [
+            ("i8", ScalarType::I8, "-128i8", json!(-128)),
+            ("i16", ScalarType::I16, "-32768i16", json!(-32768)),
+            ("i32", ScalarType::I32, "-2147483648i32", json!(i32::MIN)),
+            ("u8", ScalarType::U8, "255u8", json!(255)),
+            ("u16", ScalarType::U16, "65535u16", json!(65535)),
+            ("u32", ScalarType::U32, "4294967295u32", json!(u32::MAX)),
+            ("u64", ScalarType::U64, "18446744073709551615u64", json!(u64::MAX)),
+        ] {
+            let source = format!("{{ return {}; }}", literal);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let body = project_scalar_ir(&[], ty, &ir).unwrap();
+            assert_eq!(body.statements, vec![Statement::Return {
+                value: Expression::Integer { ty, value: expected.to_string() },
+            }]);
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[],"result":kind,"body":ir
+            }}});
+            let args = json!({});
+            let replay = super::super::scalar_replay::evaluate(
+                &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+            ).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+            assert_eq!(replay, json!({"value":expected,"error":null}));
+        }
+    }
+
+    #[test]
     fn canonical_checked_i64_arithmetic_agrees_with_replay() {
         for (symbol, expected_op) in [
             ("+", CheckedArithmetic::Add), ("-", CheckedArithmetic::Subtract),
@@ -953,6 +981,7 @@ mod canonical_ast_tests {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
+                Expression::Integer { .. } => panic!("non-i64 integer outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
                 Expression::CheckedArithmetic { operator, left, right } => {
                     let left = expression(left, bindings).as_i64().unwrap();
