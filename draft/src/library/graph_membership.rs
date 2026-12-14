@@ -12,10 +12,16 @@
 //! [selected manifest schema] sections of `plan-adr.md`):
 //!
 //! - Implementations enter through explicit bindings, the entry point and
-//!   calls adjacency: each reached implementation contributes its provided
-//!   contract, signature, exact call pins (callee implementation and required
-//!   contract) and its body, signature and rule pins (constants, structure
-//!   types and layouts, managed domains and records) as closure edges.
+//!   admitted call references: each reached implementation contributes its
+//!   provided contract, signature, exact call pins (callee implementation and
+//!   required contract) and its body, signature and rule pins (constants,
+//!   structure types and layouts, managed domains and records) as closure
+//!   edges. The closure follows the admitted call references pinned by
+//!   admitted bodies ([`Node::call_references`]); the pairs that
+//!   call-compatibility verification obligations contribute to the calls
+//!   adjacency never widen membership, so removing an obligation, or adding
+//!   a run, cannot remove a callee and its required contract from the
+//!   manifest or change the hash (ADR-075 excludes the verification history).
 //! - Interfaces enter through explicit bindings and exports and contribute
 //!   their public contract.
 //! - Contracts contribute their complete rule membership through the inbound
@@ -26,7 +32,10 @@
 //!   types; closure follows type, layout and declaration edges, so selected
 //!   structures enter through their exact types and layouts.
 //! - Constants enter as explicit roots (a constants-only publication is a
-//!   valid root case) and through reached definitions.
+//!   valid root case) and through reached definitions. The explicit root
+//!   roles are persisted in the manifest's `roots`, so validation recovers
+//!   the explicit selection from the roots and never promotes a claimed
+//!   member to a root.
 //! - Verification obligations, runs, versions rows, binding rows, export rows
 //!   and import rows are never members: obligations and runs are excluded
 //!   from VersionHash by ADR-075, version rows are the historical selection
@@ -48,9 +57,12 @@
 //! profile design: the profile is identified by the manifest language version
 //! (I-4), so `SelectedManifest.profile` equals the manifest's
 //! `language_version`, and declared imports enter the projection as
-//! `(library, type)` slots. Import version pins stay outside VersionHash; the
-//! unified `IMPORTS` wire rows that will carry them are the remaining wire
-//! integration (AG-4).
+//! `(library, type)` slots. Import version pins stay outside VersionHash;
+//! the complete admitted unified IMPORTS rows, including the selected
+//! versions, are retained for snapshot identity. Unified packages do not
+//! flow through graph admission yet, so the admitted unified IMPORTS table
+//! reaches the projection through [`Graph::admit_unified_imports`]; the
+//! remaining unified wire integration is AG-4.
 //!
 //! [publication inventory]: ../../../plan-adr.md#publication-membership-inventory-019
 //! [selected manifest schema]: ../../../plan-adr.md#selected-manifest-schema-020
@@ -58,7 +70,6 @@
 use crate::graph::{Graph, Node, Relation, Row};
 use crate::selected_manifest::SelectedManifest;
 use crate::structure_layout::TargetAbiProfile;
-use crate::unified_imports::{Import, ImportType};
 use crate::{invalid, Result};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -105,7 +116,7 @@ pub struct ContractRequestRoot {
 /// that test (plan item 017 vector discipline applied to the ADR-075
 /// projection).
 pub(crate) const VERSION_HASH_SNAPSHOT_VECTOR: &str =
-    "9d11aa5f5159782bbe88f0723d24f43bfcb699484582431d0d101d95636fd773";
+    "070c8d034217a6143b562cb867aee35543f8561c1a29650460865fc6ae4b2930";
 
 /// The explicit publication selection: the typed root set of plan item 019.
 /// Every field is a root that must resolve to an admitted graph row; the
@@ -222,9 +233,13 @@ pub fn selected_manifest_from_graph(
                 for (_, target) in node.outgoing() {
                     visit(&mut visited, &mut queue, target);
                 }
-                // Calls adjacency: internal callees and their exact required
-                // contracts are members reached through the caller.
-                for (callee, contract) in node.calls() {
+                // Admitted call references: internal callees and their exact
+                // required contracts are members reached through the caller's
+                // own body call pins. Obligation-derived call pairs are not
+                // followed: verification obligations and runs are excluded
+                // from VersionHash by ADR-075, so membership must not depend
+                // on them.
+                for (callee, contract) in node.call_references() {
                     visit(&mut visited, &mut queue, callee);
                     visit(&mut visited, &mut queue, contract);
                 }
@@ -294,33 +309,15 @@ pub fn selected_manifest_from_graph(
         }
     }
 
-    // Declared import slots without versions (ADR-075, U-IMP-6). Historical
-    // native-library providers project by their confirmed linkage; a
-    // system-library provider stays unprojectable without proven linkage
-    // evidence, exactly like migration. Historical manifest dependency pins
-    // carry binding-version labels, not selected ADR-073 versions, so their
-    // unified IMPORTS rows do not exist until the wire profile lands.
-    let mut slots = BTreeMap::new();
-    for node in graph.objects() {
-        if let Row::Import(row) = &node.object().row {
-            let provider =
-                crate::c_abi::check_import_row(&graph.manifest, &row.import_hash, &row.provider)
-                    .map_err(|error| invalid(format!("publication projection import slot: {error}")))?;
-            let kind = match provider.linkage {
-                crate::CImportLinkage::StaticArchive => ImportType::StaticLibraryOnly,
-                crate::CImportLinkage::SystemLibrary => {
-                    return Err(invalid(format!(
-                        "publication projection requires proven system-library linkage evidence for import {}",
-                        row.import_hash
-                    )));
-                }
-            };
-            slots.insert(
-                (provider.library.clone(), kind),
-                Import { library: provider.library, kind, version: None },
-            );
-        }
-    }
+    // Declared import slots (ADR-075, U-IMP-6). The sole source of import
+    // declarations is the admitted unified IMPORTS table: the projection
+    // retains the complete canonical rows, including the selected
+    // native-package versions, for snapshot identity, while VersionHash sees
+    // the `(library, type)` slots only because the manifest projection strips
+    // the versions. Legacy native-library provider records are not a source:
+    // they are historical linkage rows, not selected ADR-073 import
+    // declarations.
+    let imports = graph.unified_imports().to_vec();
 
     let contract_requests = selection
         .contract_requests
@@ -347,6 +344,19 @@ pub fn selected_manifest_from_graph(
         selection.structure_layout_roots.iter()
             .map(|layout_hash| json!({"kind": "structure_layout", "layout_hash": layout_hash})),
     );
+    // The explicit root roles are persisted in the manifest: an explicitly
+    // selected constant or contract request is a root, and every other
+    // claimed member must be reachable by the closure. Validation therefore
+    // recovers the explicit selection from these roots and never promotes a
+    // claimed member to a root.
+    roots.extend(
+        selection.constants.iter()
+            .map(|constant_hash| json!({"kind": "constant", "constant_hash": constant_hash})),
+    );
+    roots.extend(
+        selection.contract_requests.iter()
+            .map(|request| json!({"kind": "contract_request", "contract_hash": request.contract_hash})),
+    );
 
     Ok(SelectedManifest {
         // I-4: the profile is the manifest's language version, not a newly
@@ -367,7 +377,7 @@ pub fn selected_manifest_from_graph(
                 "type_hash": binding.type_hash,
             })
         }).collect(),
-        imports: slots.into_values().collect(),
+        imports,
         exports: selection.exports.iter().map(|export| {
             json!({"interface_hash": export.interface_hash, "declaration": export.declaration})
         }).collect(),
@@ -386,14 +396,19 @@ fn field<'a>(row: &'a Value, name: &str) -> Result<&'a str> {
 }
 
 impl PublicationSelection {
-    /// Recover the explicit selection from a projected manifest. The
-    /// manifest's keyed collections and roots are the selection: bindings,
-    /// exports, structure bindings, constants and contract requests are
-    /// root-kind collections, and the roots restore the entry point and the
-    /// independent type or layout roots. Reached-only members (internal
-    /// callees, reached contracts, structures) are deliberately not roots:
-    /// their absence from a re-projection is exactly how an orphan or a
-    /// missing slot is detected.
+    /// Recover the explicit selection from a projected manifest. The explicit
+    /// root roles are persisted in the manifest's `roots`: the entry point,
+    /// the independent type and layout roots, and the explicitly selected
+    /// constants and contract requests are recovered from there and only
+    /// from there, so a claimed member that no root selects can never become
+    /// a root of the re-projection. The binding, export and structure
+    /// binding tuples are recovered from the manifest's keyed collections;
+    /// [`validate_membership_closure`] matches each recovered tuple against
+    /// the version-stamped rows of the selected publication before
+    /// re-projecting. Reached-only members (internal callees, reached
+    /// contracts, structures) are deliberately not roots: their absence from
+    /// a re-projection is exactly how an orphan or a missing slot is
+    /// detected.
     pub(crate) fn from_manifest(manifest: &SelectedManifest) -> Result<Self> {
         let mut selection = Self::default();
         for root in &manifest.roots {
@@ -409,6 +424,27 @@ impl PublicationSelection {
                 }
                 Some("structure_layout") => {
                     selection.structure_layout_roots.push(field(root, "layout_hash")?.to_owned());
+                }
+                Some("constant") => {
+                    selection.constants.push(field(root, "constant_hash")?.to_owned());
+                }
+                Some("contract_request") => {
+                    let contract_hash = field(root, "contract_hash")?.to_owned();
+                    let texts = manifest.contract_requests.iter()
+                        .find(|row| row["contract_hash"] == json!(contract_hash))
+                        .ok_or_else(|| invalid(format!(
+                            "the contract request root {contract_hash} selects no claimed request row"
+                        )))?;
+                    let texts = texts["user_request_texts"].as_array().ok_or_else(|| {
+                        invalid("selected contract request has no request text list")
+                    })?;
+                    selection.contract_requests.push(ContractRequestRoot {
+                        contract_hash,
+                        user_request_texts: texts.iter()
+                            .map(|text| text.as_str().map(str::to_owned))
+                            .collect::<Option<Vec<_>>>()
+                            .ok_or_else(|| invalid("selected request text must be a string"))?,
+                    });
                 }
                 _ => return Err(invalid("unknown root role in the selected manifest")),
             }
@@ -436,44 +472,93 @@ impl PublicationSelection {
                 type_hash: field(row, "type_hash")?.to_owned(),
             });
         }
-        for row in &manifest.contract_requests {
-            let texts = row["user_request_texts"].as_array().ok_or_else(|| {
-                invalid("selected contract request has no request text list")
-            })?;
-            selection.contract_requests.push(ContractRequestRoot {
-                contract_hash: field(row, "contract_hash")?.to_owned(),
-                user_request_texts: texts.iter()
-                    .map(|text| text.as_str().map(str::to_owned))
-                    .collect::<Option<Vec<_>>>()
-                    .ok_or_else(|| invalid("selected request text must be a string"))?,
-            });
-        }
-        selection.constants = manifest.constants.clone();
         Ok(selection)
     }
+}
+
+/// Match the claimed binding, export and structure binding tuples against
+/// the version-stamped rows of the selected publication. A tuple that no
+/// stamped row carries — for example a binding substituted between two
+/// otherwise valid objects, or an export declaration no row stamps — fails
+/// closed instead of being seeded into the re-projection.
+fn check_version_stamped_tuples(graph: &Graph, selection: &PublicationSelection) -> Result<()> {
+    let mut bindings = Vec::new();
+    let mut exports = Vec::new();
+    let mut structure_bindings = Vec::new();
+    for node in graph.objects() {
+        match &node.object().row {
+            Row::Binding(row) => bindings.push((
+                row.interface_hash.as_str(), row.arch.as_str(),
+                row.os.as_str(), row.impl_hash.as_str(),
+            )),
+            Row::Export(row) => exports.push((row.interface_hash.as_str(), &row.declaration)),
+            Row::ExactStructureBinding(row) => structure_bindings.push((
+                row.structure_name.as_str(), &row.target_abi_profile, row.type_hash.as_str(),
+            )),
+            _ => {}
+        }
+    }
+    for binding in &selection.bindings {
+        if !bindings.iter().any(|(interface, arch, os, implementation)| {
+            *interface == binding.interface_hash && *arch == binding.arch
+                && *os == binding.os && *implementation == binding.impl_hash
+        }) {
+            return Err(invalid(format!(
+                "selected binding {}:{}:{}:{} is not stamped by a version-stamped binding row",
+                binding.interface_hash, binding.arch, binding.os, binding.impl_hash,
+            )));
+        }
+    }
+    for export in &selection.exports {
+        if !exports.iter().any(|(interface, declaration)| {
+            *interface == export.interface_hash && **declaration == export.declaration
+        }) {
+            return Err(invalid(format!(
+                "selected export {} is not stamped by a version-stamped export row",
+                export.interface_hash,
+            )));
+        }
+    }
+    for binding in &selection.structure_bindings {
+        if !structure_bindings.iter().any(|(name, profile, type_hash)| {
+            *name == binding.structure_name && *profile == &binding.target_abi_profile
+                && *type_hash == binding.type_hash
+        }) {
+            return Err(invalid(format!(
+                "selected structure binding {} is not stamped by a version-stamped structure binding row",
+                binding.structure_name,
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Validate the publication closure of a projected manifest against the
 /// admitted graph (plan item 020; the U-VER-6 local membership and U-VER-5
 /// stamped-table checks belong to profile admission on import).
 ///
-/// The check re-projects the manifest's own selection — its keyed
-/// collections and roots — over the same graph and requires the canonical
-/// projection to be identical to the claimed one:
+/// The check re-projects the manifest's own selection — its persisted
+/// explicit root roles and its keyed tuple collections — over the same graph
+/// and requires the canonical projection to be identical to the claimed one:
 ///
 /// 1. every member is reachable from a declared root: an implementation,
 ///    interface or structure that no root or closure edge reaches is an
-///    orphan and makes the projections differ;
+///    orphan and makes the projections differ; a claimed constant or
+///    contract request that no explicit root selects is likewise rejected,
+///    because claimed members are never promoted to roots;
 /// 2. every root selects an admitted member: a root naming a missing row
 ///    fails the re-projection's root resolution;
-/// 3. lifecycle selections resolve exactly: a single entry point that
+/// 3. the claimed binding, export and structure binding tuples are stamped
+///    by version-stamped rows, so a substituted tuple between otherwise
+///    valid objects fails before the re-projection;
+/// 4. lifecycle selections resolve exactly: a single entry point that
 ///    selects a member implementation, structure type and layout roots that
 ///    resolve, and a constants-only publication that closes on its own
 ///    constant set;
-/// 4. conflicts fail closed: two records with one key (for example request
+/// 5. conflicts fail closed: two records with one key (for example request
 ///    texts that disagree with the contract's staged texts) fail the
 ///    canonical projection;
-/// 5. the check is idempotent: validating a manifest and re-validating the
+/// 6. the check is idempotent: validating a manifest and re-validating the
 ///    validated manifest are the same operation, because the re-projection
 ///    of a closing manifest is the manifest itself.
 ///
@@ -483,6 +568,7 @@ impl PublicationSelection {
 /// have no production table) also fail through the equality check.
 pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -> Result<()> {
     let selection = PublicationSelection::from_manifest(manifest)?;
+    check_version_stamped_tuples(graph, &selection)?;
     let rederived = selected_manifest_from_graph(graph, &selection)?;
     if rederived.projection()? != manifest.projection()? {
         return Err(invalid(
@@ -496,6 +582,7 @@ pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -
 mod tests {
     use super::*;
     use crate::state_contract::Kind;
+    use crate::unified_imports::{Import, ImportType};
     use crate::{Manifest, Package};
     use std::collections::BTreeMap;
 
@@ -515,19 +602,11 @@ mod tests {
         crate::constant::Declaration::Literal { kind: "I64".into(), value: json!("42") }
     }
 
-    fn stage_provider(package: &mut Package, library: &str, linkage: crate::CImportLinkage, abi: &str) {
-        let provider = crate::CImportProvider {
-            abi: abi.into(),
-            linkage,
-            library: library.into(),
-        };
-        package.stage_c_import(&provider).unwrap();
-    }
-
     /// One callable-effects package with the full member families: two bound
-    /// functions with one internal call, an export, structures reached
-    /// through managed signature pins, a selected type root, a contract with
-    /// request texts, an explicit constant and a native provider import slot.
+    /// functions with one internal call reference, an export, structures
+    /// reached through managed signature pins, a selected type root, a
+    /// contract with request texts, an explicit constant and an admitted
+    /// unified IMPORTS table with one native-package slot.
     fn callable_fixture(with_obligation: bool) -> (Package, Fixture) {
         let edition = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
         let mut package = Package::empty(manifest(edition));
@@ -576,20 +655,28 @@ mod tests {
 
         let (caller, callee, public, required, entry_contract) =
             (hash('a'), hash('b'), hash('c'), hash('d'), hash('e'));
-        for (impl_hash, contract, body) in [
-            (&caller, &entry_contract, "{ 7i64 }"),
-            (&callee, &public, "{ 8i64 }"),
-        ] {
-            package.tables.get_mut("functions").unwrap().insert(
-                impl_hash.to_owned(),
-                json!({
-                    "impl_hash": impl_hash,
-                    "function_signature_hash": signature,
-                    "canonical_body": body,
-                    "provided_contract_hash": contract,
-                    "arch": "", "os": "",
-                }),
-            );
+        {
+            let functions = package.tables.get_mut("functions").unwrap();
+            // The caller's body carries the semantic call reference: the
+            // exact callee implementation and required contract pins. The
+            // optional obligation below duplicates this pair for the calls
+            // adjacency only.
+            functions.insert(caller.clone(), json!({
+                "impl_hash": caller,
+                "function_signature_hash": signature,
+                "canonical_body": {
+                    "callee_impl_hash": callee, "required_contract_hash": required,
+                },
+                "provided_contract_hash": entry_contract,
+                "arch": "", "os": "",
+            }));
+            functions.insert(callee.clone(), json!({
+                "impl_hash": callee,
+                "function_signature_hash": signature,
+                "canonical_body": "{ 8i64 }",
+                "provided_contract_hash": public,
+                "arch": "", "os": "",
+            }));
         }
         for (contract, texts) in [
             (&entry_contract, vec!["keep the entry total"]),
@@ -643,8 +730,14 @@ mod tests {
                 "declaration": {"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_fixture"},
             }),
         );
-        stage_provider(&mut package, "support", crate::CImportLinkage::StaticArchive,
-            crate::LINUX_X86_64_C_ABI);
+        // The admitted unified IMPORTS table: one native-package slot with
+        // its exact selected version. The version is part of snapshot
+        // identity and stays outside VersionHash (ADR-075).
+        let imports = vec![Import {
+            library: "provider.pkg".into(),
+            kind: ImportType::NativePackage,
+            version: Some(hash('4')),
+        }];
 
         // The selected type root is the ledger type the managed signature
         // pins; the declaration row carries it explicitly.
@@ -653,7 +746,7 @@ mod tests {
 
         (package, Fixture {
             caller, callee, interface, version_hash, ledger, account, domain,
-            constant, ledger_type, entry_contract, required, public,
+            constant, ledger_type, entry_contract, required, public, imports,
         })
     }
 
@@ -671,6 +764,7 @@ mod tests {
         entry_contract: String,
         required: String,
         public: String,
+        imports: Vec<Import>,
     }
 
     fn selection(fixture: &Fixture) -> PublicationSelection {
@@ -702,24 +796,34 @@ mod tests {
     fn project(
         package: &Package,
         selection: &PublicationSelection,
+        imports: &[Import],
     ) -> (SelectedManifest, String, Value) {
-        let graph = Graph::from_package(package).unwrap();
-        let manifest = selected_manifest_from_graph(&graph, selection).unwrap();
+        let manifest = selected_manifest_from_graph(&admitted_graph(package, imports), selection).unwrap();
         let version_hash = manifest.version_hash().unwrap();
         let projection = manifest.projection().unwrap();
         (manifest, version_hash, projection)
+    }
+
+    /// The candidate's graph with the admitted unified IMPORTS table, exactly
+    /// like the publication view the server builds for a projection.
+    fn admitted_graph(package: &Package, imports: &[Import]) -> Graph {
+        let mut graph = Graph::from_package(package).unwrap();
+        graph
+            .admit_unified_imports(&crate::unified_imports::to_rows(imports, true).unwrap())
+            .unwrap();
+        graph
     }
 
     #[test]
     fn closure_covers_every_member_family_and_stays_order_independent() {
         let (package, fixture) = callable_fixture(true);
         let selection = selection(&fixture);
-        let (manifest, version_hash, projection) = project(&package, &selection);
+        let (manifest, version_hash, projection) = project(&package, &selection, &fixture.imports);
 
         // Implementations: the entry and the internal callee through the
-        // calls adjacency; the bound interface; the reached contracts with
-        // their exact texts; the structures through their managed signature
-        // pins; the explicit constant root.
+        // admitted call reference; the bound interface; the reached
+        // contracts with their exact texts; the structures through their
+        // managed signature pins; the explicit constant root.
         assert_eq!(manifest.implementations, vec![fixture.caller.clone(), fixture.callee.clone()]);
         assert_eq!(manifest.interfaces, vec![fixture.interface.clone()]);
         assert_eq!(manifest.constants, vec![fixture.constant.clone()]);
@@ -750,22 +854,33 @@ mod tests {
             .unwrap();
         assert_eq!(entry["user_request_texts"], json!(["keep the entry total"]));
 
-        // Roots: the entry point and the independently selected type root.
-        assert_eq!(manifest.roots.len(), 2, "{:?}", manifest.roots);
+        // Roots: the entry point, the independently selected type root and
+        // the persisted explicit root roles of the selected constant and
+        // contract request.
+        assert_eq!(manifest.roots.len(), 4, "{:?}", manifest.roots);
         assert!(manifest.roots.iter().any(|root| root == &json!({
             "kind": "entry_point", "impl_hash": fixture.caller,
         })));
         assert!(manifest.roots.iter().any(|root| root == &json!({
             "kind": "structure_type", "type_hash": fixture.ledger_type,
         })));
+        assert!(manifest.roots.iter().any(|root| root == &json!({
+            "kind": "constant", "constant_hash": fixture.constant,
+        })));
+        assert!(manifest.roots.iter().any(|root| root == &json!({
+            "kind": "contract_request", "contract_hash": fixture.required,
+        })));
 
-        // Import slots: the provider projects to a versionless slot; no
-        // native_package slot exists because historical dependency labels are
-        // not selected ADR-073 versions.
-        assert_eq!(manifest.imports, vec![Import {
-            library: "support".into(), kind: ImportType::StaticLibraryOnly, version: None,
-        }]);
-        assert_eq!(projection["imports"], json!([{"library": "support", "type": "static_library_only"}]));
+        // Import declarations come from the admitted unified IMPORTS table:
+        // the complete rows, including the selected native-package version,
+        // are retained, and the version projection sees the (library, type)
+        // slots only. No native package slot is derived from the historical
+        // dependency label, which is not a selected ADR-073 version.
+        assert_eq!(manifest.imports, fixture.imports);
+        assert_eq!(
+            projection["imports"],
+            json!([{"library": "provider.pkg", "type": "native_package"}])
+        );
         assert_eq!(projection["profile"], json!(crate::CALLABLE_EFFECTS_LANGUAGE_VERSION));
 
         // Order independence: permuting every selection input must not move
@@ -776,16 +891,18 @@ mod tests {
         reversed.constants.reverse();
         reversed.contract_requests.reverse();
         reversed.structure_type_roots.reverse();
-        let (_, reversed_hash, reversed_projection) = project(&package, &reversed);
+        let (_, reversed_hash, reversed_projection) =
+            project(&package, &reversed, &fixture.imports);
         assert_eq!(version_hash, reversed_hash);
         assert_eq!(projection, reversed_projection);
 
-        // Import version pins stay outside VersionHash: relabeling the
-        // historical dependency pin changes no digest input, and the pinned
-        // selection hash remains a distinct projection identity.
+        // Historical dependency pins stay outside VersionHash: relabeling
+        // the pin changes no digest input, and the pinned selection hash
+        // remains a distinct projection identity.
         let mut repinned = package.clone();
         repinned.manifest.dependencies.insert("provider".into(), "9.9.9".into());
-        let (repinned_manifest, repinned_hash, _) = project(&repinned, &selection);
+        let (repinned_manifest, repinned_hash, _) =
+            project(&repinned, &selection, &fixture.imports);
         assert_eq!(repinned_hash, version_hash);
         assert_ne!(
             repinned_manifest.version_hash().unwrap(),
@@ -831,7 +948,7 @@ mod tests {
         );
 
         let selection = selection(&fixture);
-        let (manifest, version_hash, projection) = project(&package, &selection);
+        let (manifest, version_hash, projection) = project(&package, &selection, &fixture.imports);
         assert!(!manifest.implementations.contains(&stray), "{:?}", manifest.implementations);
         assert!(!manifest.interfaces.contains(&stray_interface));
         assert!(!manifest.constants.contains(&stray_constant));
@@ -841,36 +958,79 @@ mod tests {
         // The same selection over the package without the stray rows must
         // produce the identical projection and digest: unreachable retained
         // objects do not contribute to the version identity.
-        let (clean, _) = callable_fixture(true);
-        let (_, clean_hash, clean_projection) = project(&clean, &selection);
+        let (clean, clean_fixture) = callable_fixture(true);
+        let (_, clean_hash, clean_projection) = project(&clean, &selection, &clean_fixture.imports);
         assert_eq!(version_hash, clean_hash);
         assert_eq!(projection, clean_projection);
     }
 
     #[test]
-    fn calls_adjacency_brings_internal_callees_and_required_contracts() {
+    fn call_references_bring_callees_and_required_contracts_regardless_of_obligations() {
         let (with_calls, fixture) = callable_fixture(true);
         // Drop the explicit contract request root so the required contract
-        // can only enter through the caller's calls adjacency.
+        // can only enter through the caller's admitted call reference.
         let closure_only = PublicationSelection {
             contract_requests: vec![],
             ..selection(&fixture)
         };
-        let (reached, reached_hash, _) = project(&with_calls, &closure_only);
+        let (reached, reached_hash, _) = project(&with_calls, &closure_only, &fixture.imports);
         assert!(reached.implementations.contains(&fixture.callee));
         let required = reached.contract_requests.iter()
             .find(|row| row["contract_hash"] == json!(fixture.required))
-            .expect("the required contract enters through the calls adjacency");
+            .expect("the required contract enters through the admitted call reference");
         assert_eq!(required["user_request_texts"], json!(["keep the callee total"]));
 
-        // Without the call obligation the callee and its required contract
-        // are unreachable and the digest moves.
+        // Removing the call-compatibility obligation removes neither the
+        // callee nor its required contract and does not move the digest:
+        // membership follows the admitted call references pinned by bodies,
+        // not the verification obligations.
         let (without_calls, _) = callable_fixture(false);
-        let (isolated, isolated_hash, _) = project(&without_calls, &closure_only);
-        assert!(!isolated.implementations.contains(&fixture.callee));
-        assert!(!isolated.contract_requests.iter()
+        let (still_reached, still_hash, _) =
+            project(&without_calls, &closure_only, &fixture.imports);
+        assert!(still_reached.implementations.contains(&fixture.callee));
+        assert!(still_reached.contract_requests.iter()
             .any(|row| row["contract_hash"] == json!(fixture.required)));
-        assert_ne!(reached_hash, isolated_hash);
+        assert_eq!(reached_hash, still_hash);
+    }
+
+    #[test]
+    fn selected_contracts_move_the_version_hash_while_obligations_and_runs_do_not() {
+        let (package, fixture) = callable_fixture(true);
+        let selection = selection(&fixture);
+        let (_, version_hash, _) = project(&package, &selection, &fixture.imports);
+
+        // Changing a selected contract — here the exact request texts of the
+        // entry contract that the bound interface reaches — changes the
+        // VersionHash, and the changed texts are projected exactly.
+        let mut changed = package.clone();
+        changed.tables.get_mut("contracts").unwrap()
+            .get_mut(&fixture.entry_contract).unwrap()["user_request_texts"] =
+            json!(["keep the entry total on every path"]);
+        let (changed_manifest, changed_hash, _) =
+            project(&changed, &selection, &fixture.imports);
+        assert_ne!(changed_hash, version_hash);
+        let requested = changed_manifest.contract_requests.iter()
+            .find(|row| row["contract_hash"] == json!(fixture.entry_contract))
+            .unwrap();
+        assert_eq!(
+            requested["user_request_texts"],
+            json!(["keep the entry total on every path"])
+        );
+
+        // Adding a verification run for the existing obligation preserves
+        // the digest: runs are excluded from VersionHash by ADR-075.
+        let mut with_run = package.clone();
+        let run_id = format!("{}1", "9".repeat(63));
+        with_run.tables.get_mut("verification_runs").unwrap().insert(
+            run_id.clone(),
+            json!({
+                "run_id": run_id, "obligation_hash": hash('f'), "status": "pass",
+                "toolchain_digest": hash('8'), "checked_at": "2026-12-14T00:00:00Z",
+                "certificate": null,
+            }),
+        );
+        let (_, run_hash, _) = project(&with_run, &selection, &fixture.imports);
+        assert_eq!(run_hash, version_hash);
     }
 
     #[test]
@@ -908,15 +1068,6 @@ mod tests {
         missing_constant.constants[0] = hash('0');
         let error = selected_manifest_from_graph(&graph, &missing_constant).unwrap_err();
         assert!(error.to_string().contains("selected constant"), "{error}");
-
-        // A system-library provider cannot project without proven linkage
-        // evidence; the diagnostic names the import.
-        let (mut system, fixture) = callable_fixture(true);
-        stage_provider(&mut system, "System", crate::CImportLinkage::SystemLibrary,
-            crate::MACOS_AARCH64_C_ABI);
-        let graph = Graph::from_package(&system).unwrap();
-        let error = selected_manifest_from_graph(&graph, &selection(&fixture)).unwrap_err();
-        assert!(error.to_string().contains("system-library linkage evidence"), "{error}");
     }
 
     /// One exact-layout package: a scalar record with a network-order field,
@@ -1030,14 +1181,16 @@ mod tests {
         //       "bindings": [{"arch": "", "impl_hash": "11"*32,
         //                     "interface_hash": "cd"*32, "os": ""}],
         //       "structure_bindings": [],
-        //       "imports": [{"library": "support", "type": "static_library_only"}],
+        //       "imports": [{"library": "support", "type": "native_package"}],
         //       "exports": [],
         //       "constants": [const],
         //       "structures": [],
         //       "static_variables": [],
         //       "contract_requests": [{"contract_hash": "aa"*32,
         //                              "user_request_texts": ["total"]}],
-        //       "roots": [{"impl_hash": "11"*32, "kind": "entry_point"}],
+        //       "roots": [{"constant_hash": const, "kind": "constant"},
+        //                 {"contract_hash": "aa"*32, "kind": "contract_request"},
+        //                 {"impl_hash": "11"*32, "kind": "entry_point"}],
         //   }
         //   print(hashlib.sha256(b"llmlang-selected-publication/v1\x00"
         //       + canon(projection).encode()).hexdigest())
@@ -1051,31 +1204,30 @@ mod tests {
         let signature = package.stage_function_signature(&json!({
             "parameters": [], "result": "I64",
         })).unwrap();
-        for (impl_hash, body) in [(&caller, "{ 7i64 }".to_owned()), (&callee, "{ 8i64 }".to_owned())] {
-            package.tables.get_mut("functions").unwrap().insert(
-                impl_hash.to_owned(),
-                json!({
-                    "impl_hash": impl_hash, "function_signature_hash": signature,
-                    "canonical_body": body, "provided_contract_hash": contract,
-                    "arch": "", "os": "",
-                }),
-            );
-        }
+        package.tables.get_mut("functions").unwrap().insert(
+            caller.clone(),
+            json!({
+                "impl_hash": caller, "function_signature_hash": signature,
+                "canonical_body": {
+                    "callee_impl_hash": callee, "required_contract_hash": contract,
+                },
+                "provided_contract_hash": contract,
+                "arch": "", "os": "",
+            }),
+        );
+        package.tables.get_mut("functions").unwrap().insert(
+            callee.clone(),
+            json!({
+                "impl_hash": callee, "function_signature_hash": signature,
+                "canonical_body": "{ 8i64 }", "provided_contract_hash": contract,
+                "arch": "", "os": "",
+            }),
+        );
         package.tables.get_mut("contracts").unwrap().insert(
             contract.clone(),
             json!({
                 "contract_hash": contract, "contract_kind": "function",
                 "user_request_texts": ["total"], "review_records": [],
-            }),
-        );
-        package.tables.get_mut("verification_obligations").unwrap().insert(
-            format!("{}0", "11".repeat(63)),
-            json!({
-                "obligation_hash": format!("{}0", "11".repeat(63)),
-                "kind": "call_compatibility",
-                "caller_impl_hash": caller, "callee_impl_hash": callee,
-                "caller_required_contract_hash": contract,
-                "verification_context_hash": "99".repeat(32),
             }),
         );
         package.tables.get_mut("interfaces").unwrap().insert(
@@ -1101,8 +1253,11 @@ mod tests {
             constant.clone(),
             crate::constant::row("fixture.Limit", &constant_declaration()).unwrap(),
         );
-        stage_provider(&mut package, "support", crate::CImportLinkage::StaticArchive,
-            crate::LINUX_X86_64_C_ABI);
+        let imports = vec![Import {
+            library: "support".into(),
+            kind: ImportType::NativePackage,
+            version: Some("44".repeat(32)),
+        }];
 
         let selection = PublicationSelection {
             entry_point: Some(caller.clone()),
@@ -1117,7 +1272,7 @@ mod tests {
             }],
             ..PublicationSelection::default()
         };
-        let (manifest, version, _) = project(&package, &selection);
+        let (manifest, version, _) = project(&package, &selection, &imports);
         assert_eq!(manifest.implementations, vec![caller, callee]);
         assert_eq!(manifest.constants, vec![constant]);
         assert!(manifest.structures.is_empty());
@@ -1127,8 +1282,8 @@ mod tests {
     #[test]
     fn closure_validation_accepts_the_projected_manifest_idempotently() {
         let (package, fixture) = callable_fixture(true);
-        let graph = Graph::from_package(&package).unwrap();
-        let (manifest, _, _) = project(&package, &selection(&fixture));
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
         // The projection of a closing manifest closes: repeated validation is
         // the same operation.
         validate_membership_closure(&graph, &manifest).unwrap();
@@ -1138,8 +1293,8 @@ mod tests {
     #[test]
     fn closure_validation_rejects_orphans_and_missing_slots() {
         let (package, fixture) = callable_fixture(true);
-        let graph = Graph::from_package(&package).unwrap();
-        let (manifest, _, _) = project(&package, &selection(&fixture));
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
 
         // An orphan implementation: no binding, entry or closure edge
         // selects it.
@@ -1163,8 +1318,8 @@ mod tests {
         orphaned.static_variables.push(hash('6'));
         assert!(validate_membership_closure(&graph, &orphaned).is_err());
 
-        // A missing reachable slot: the callee reached through the calls
-        // adjacency disappears from the claim.
+        // A missing reachable slot: the callee reached through the admitted
+        // call reference disappears from the claim.
         let mut incomplete = manifest.clone();
         incomplete.implementations.retain(|hash| *hash != fixture.callee);
         assert!(validate_membership_closure(&graph, &incomplete).is_err());
@@ -1248,6 +1403,167 @@ mod tests {
         let mut unadmitted = manifest.clone();
         unadmitted.constants.push(hash('0'));
         assert!(validate_membership_closure(&graph, &unadmitted).is_err());
+    }
+
+    #[test]
+    fn claimed_members_without_explicit_roots_fail_the_closure() {
+        let (mut package, fixture) = callable_fixture(true);
+        // Admitted but unselected rows: an unreached constant and an
+        // unreached contract exist in the graph outside the selection.
+        let stray_constant =
+            package.stage_constant("fixture.Stray", &constant_declaration()).unwrap();
+        let stray_contract = hash('8');
+        package.tables.get_mut("contracts").unwrap().insert(
+            stray_contract.clone(),
+            json!({
+                "contract_hash": stray_contract, "contract_kind": "function",
+                "user_request_texts": [], "review_records": [],
+            }),
+        );
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
+
+        // An admitted but unselected constant claimed without an explicit
+        // root never survives the re-projection: claimed members are not
+        // promoted to roots.
+        let mut claimed = manifest.clone();
+        claimed.constants.push(stray_constant.clone());
+        let error = validate_membership_closure(&graph, &claimed).unwrap_err();
+        assert!(error.to_string().contains("does not close"), "{error}");
+
+        // The same for an admitted but unselected contract request: the
+        // claim carries the contract's own texts, and the closure still
+        // refuses it because no explicit root selects the contract.
+        let mut claimed = manifest.clone();
+        claimed.contract_requests.push(json!({
+            "contract_hash": stray_contract, "user_request_texts": [],
+        }));
+        let error = validate_membership_closure(&graph, &claimed).unwrap_err();
+        assert!(error.to_string().contains("does not close"), "{error}");
+
+        // The identical claims close when the explicit root roles are
+        // persisted, exactly like the forward projection emits them.
+        let mut rooted = claimed;
+        rooted.constants.push(stray_constant.clone());
+        rooted.roots.push(json!({"kind": "constant", "constant_hash": stray_constant}));
+        rooted.roots.push(json!({"kind": "contract_request", "contract_hash": stray_contract}));
+        validate_membership_closure(&graph, &rooted).unwrap();
+    }
+
+    #[test]
+    fn substituted_tuples_between_valid_objects_fail_the_row_match() {
+        let (package, fixture) = callable_fixture(true);
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
+
+        // A substituted function binding between otherwise valid objects:
+        // the callee implementation and the bound interface are both
+        // admitted members, but no version-stamped binding row stamps the
+        // substituted tuple, so the claim fails before the re-projection.
+        let mut substituted = manifest.clone();
+        substituted.bindings[0]["impl_hash"] = json!(fixture.callee);
+        let error = validate_membership_closure(&graph, &substituted).unwrap_err();
+        assert!(
+            error.to_string().contains("not stamped by a version-stamped binding row"),
+            "{error}"
+        );
+
+        // A substituted export declaration: both the interface and the
+        // declaration shape are valid, but no version-stamped export row
+        // carries the substituted symbol.
+        let mut substituted = manifest.clone();
+        substituted.exports[0]["declaration"]["symbol"] = json!("llmlang_c_other");
+        let error = validate_membership_closure(&graph, &substituted).unwrap_err();
+        assert!(
+            error.to_string().contains("not stamped by a version-stamped export row"),
+            "{error}"
+        );
+
+        // A substituted structure binding between otherwise valid objects
+        // fails the same stamped-row match: the claimed tuple matches no
+        // version-stamped structure binding row, and the match precedes the
+        // re-projection's root resolution.
+        let (exact_package, _, name, type_hash, _) = exact_fixture();
+        let exact_graph = Graph::from_package(&exact_package).unwrap();
+        let target = crate::structure_layout::TargetAbiProfile {
+            abi: "linux-x86_64-sysv".into(), version: 1,
+        };
+        let selection = PublicationSelection {
+            structure_bindings: vec![StructureBindingRoot {
+                structure_name: name.clone(),
+                target_abi_profile: target,
+                type_hash: type_hash.clone(),
+            }],
+            ..PublicationSelection::default()
+        };
+        let exact_manifest = selected_manifest_from_graph(&exact_graph, &selection).unwrap();
+        let mut substituted = exact_manifest.clone();
+        substituted.structure_bindings[0]["type_hash"] = json!(hash('5'));
+        let error = validate_membership_closure(&exact_graph, &substituted).unwrap_err();
+        assert!(
+            error.to_string().contains("not stamped by a version-stamped structure binding row"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn legacy_provider_records_are_not_a_source_of_import_declarations() {
+        let (mut package, fixture) = callable_fixture(true);
+        // A historical native-library provider record: legacy linkage
+        // bookkeeping that the projection never consumes.
+        package.stage_c_import(&crate::CImportProvider {
+            abi: crate::LINUX_X86_64_C_ABI.into(),
+            linkage: crate::CImportLinkage::StaticArchive,
+            library: "support".into(),
+        }).unwrap();
+        let selection = selection(&fixture);
+        let (without_imports, _, _) = project(&package, &selection, &[]);
+        assert!(without_imports.imports.is_empty(), "{:?}", without_imports.imports);
+
+        // Only the admitted unified IMPORTS table produces declarations.
+        let imports = vec![Import {
+            library: "provider.pkg".into(),
+            kind: ImportType::StaticLibraryOnly,
+            version: None,
+        }];
+        let (manifest, _, _) = project(&package, &selection, &imports);
+        assert_eq!(
+            manifest.imports, imports,
+            "the admitted unified IMPORTS table is the sole source"
+        );
+    }
+
+    #[test]
+    fn native_package_slots_drive_the_version_hash_while_versions_drive_snapshot_identity() {
+        let (package, fixture) = callable_fixture(true);
+        let selection = selection(&fixture);
+        let (manifest, version_hash, projection) =
+            project(&package, &selection, &fixture.imports);
+        let pinned = manifest.pinned_selection_hash().unwrap();
+
+        // Changing only the selected version of the native-package slot
+        // preserves VersionHash and moves the snapshot-side identity that
+        // retains the complete rows with their exact pins.
+        let mut repinned = fixture.imports.clone();
+        repinned[0].version = Some(hash('5'));
+        let (repinned_manifest, repinned_hash, repinned_projection) =
+            project(&package, &selection, &repinned);
+        assert_eq!(
+            repinned_hash, version_hash,
+            "the selected import version stays outside VersionHash"
+        );
+        assert_eq!(repinned_projection, projection);
+        assert_ne!(
+            repinned_manifest.pinned_selection_hash().unwrap(),
+            pinned,
+            "the complete rows, versions included, drive the snapshot-side identity"
+        );
+
+        // Changing the slot itself changes VersionHash.
+        let mut other_slot = fixture.imports.clone();
+        other_slot[0].library = "other.pkg".into();
+        let (_, moved_hash, _) = project(&package, &selection, &other_slot);
+        assert_ne!(moved_hash, version_hash);
     }
 
     #[test]

@@ -128,6 +128,74 @@ fn explicit_unified_registration_rejects_dependencies() {
 }
 
 #[test]
+fn unified_registration_builds_the_complete_table_set() {
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let package = Package::empty(manifest).as_unified_profile().unwrap();
+    assert_eq!(package.tables.len(), unified_tables().len());
+    for table in unified_tables() {
+        assert!(package.tables.contains_key(table), "{table} is missing");
+    }
+}
+
+#[test]
+fn omitting_any_required_unified_table_fails_before_publication() {
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let root = tempfile::tempdir().unwrap();
+    for table in unified_tables() {
+        let mut package = Package::empty(manifest.clone()).as_unified_profile().unwrap();
+        package.tables.remove(table).unwrap();
+        let path = root.path().join(format!("missing-{table}"));
+        let error = save(&path, &package, SaveOptions::default()).unwrap_err().to_string();
+        assert!(
+            error.contains("complete unified table set"),
+            "{table}: {error}"
+        );
+        // The failure happens before staging, so nothing is published.
+        assert!(!path.exists(), "{table} was published anyway");
+    }
+}
+
+#[test]
+fn complete_package_with_an_empty_imports_table_round_trips() {
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let root = tempfile::tempdir().unwrap();
+    let package = Package::empty(manifest).as_unified_profile().unwrap();
+    let path = root.path().join("unified-empty-imports");
+    save(&path, &package, SaveOptions::default()).unwrap();
+
+    // An unused table still has an empty dump and index.
+    for table in unified_tables() {
+        assert_eq!(
+            fs::read(path.join(format!("{table}.dump"))).unwrap(),
+            DUMP_MAGIC,
+            "{table} dump"
+        );
+        assert_eq!(
+            fs::read_to_string(path.join(format!("{table}.index.json"))).unwrap(),
+            "{}\n",
+            "{table} index"
+        );
+    }
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert!(loaded.is_unified_profile());
+    assert_eq!(loaded, package);
+    assert_eq!(loaded.tables["imports"], package.tables["imports"]);
+}
+
+#[test]
 fn unified_packages_fail_closed_on_graph_admission() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("unified");

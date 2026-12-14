@@ -154,6 +154,16 @@ pub struct Graph {
     outgoing: Vec<Vec<Edge>>,
     incoming: Vec<Vec<Edge>>,
     calls: Vec<Vec<(usize, usize)>>,
+    /// Semantic call references per function row: exact callee and
+    /// required-contract pairs pinned by admitted bodies. Verification
+    /// obligations contribute to `calls` but never to this list, so the
+    /// publication membership (ADR-075) follows semantic references only.
+    call_references: Vec<Vec<(usize, usize)>>,
+    /// The admitted unified IMPORTS table (plan item 019). Unified packages
+    /// do not flow through graph admission yet, so the publication
+    /// projection takes the admitted unified import rows explicitly; they
+    /// are the sole source of its import declarations.
+    unified_imports: Vec<super::unified_imports::Import>,
     c_structure_layouts: BTreeMap<String, super::RecordLayout>,
     exact_structure_layouts: BTreeMap<String, ExactLayout>,
     legacy_signatures: BTreeSet<String>,
@@ -246,6 +256,28 @@ impl<'a> Node<'a> {
     /// Exact callee and required-contract pairs recorded for this function.
     pub fn calls(self) -> impl Iterator<Item = (Self, Self)> + 'a {
         self.graph.calls[self.index]
+            .iter()
+            .map(move |&(callee, contract)| {
+                (
+                    Self {
+                        graph: self.graph,
+                        index: callee,
+                    },
+                    Self {
+                        graph: self.graph,
+                        index: contract,
+                    },
+                )
+            })
+    }
+
+    /// Admitted call references of this function: the exact callee and
+    /// required-contract pairs pinned by its own admitted body. Unlike
+    /// [`Node::calls`], the pairs contributed by call-compatibility
+    /// verification obligations are absent, so a membership closure over
+    /// these references is independent of the verification history (ADR-075).
+    pub fn call_references(self) -> impl Iterator<Item = (Self, Self)> + 'a {
+        self.graph.call_references[self.index]
             .iter()
             .map(move |&(callee, contract)| {
                 (
@@ -455,10 +487,35 @@ impl Graph {
             outgoing: Vec::new(),
             incoming: Vec::new(),
             calls: Vec::new(),
+            call_references: Vec::new(),
+            unified_imports: Vec::new(),
             c_structure_layouts: BTreeMap::new(),
             exact_structure_layouts: BTreeMap::new(),
             legacy_signatures: BTreeSet::new(),
         }
+    }
+
+    /// The admitted unified IMPORTS rows, in canonical `(library, type)` key
+    /// order. Empty until [`Graph::admit_unified_imports`] registers the
+    /// table.
+    pub fn unified_imports(&self) -> &[super::unified_imports::Import] {
+        &self.unified_imports
+    }
+
+    /// Register the admitted unified IMPORTS table (plan item 019). The
+    /// projection consumes these rows as its sole source of import
+    /// declarations; the complete canonical rows, including the selected
+    /// native-package versions, are retained for snapshot identity while
+    /// VersionHash sees the `(library, type)` slots only (ADR-075, U-IMP-3
+    /// and U-IMP-6). Admission reuses the unified table checks: canonical
+    /// rows, unique keys and the published-version rule. A second admission
+    /// is rejected.
+    pub fn admit_unified_imports(&mut self, rows: &crate::Rows) -> Result<()> {
+        if !self.unified_imports.is_empty() {
+            return Err(invalid("the unified IMPORTS table is already admitted"));
+        }
+        self.unified_imports = crate::unified_imports::from_rows(rows, true)?;
+        Ok(())
     }
 
     /// Resolve logical rows already in memory. The caller must include
@@ -846,7 +903,7 @@ impl Graph {
                     ));
                 }
             }
-            let calls = references
+            let calls: Vec<(usize, usize)> = references
                 .calls
                 .into_iter()
                 .map(|(callee, contract)| {
@@ -860,6 +917,9 @@ impl Graph {
                     )
                 })
                 .collect();
+            // The semantic call references are exactly the body call pins;
+            // the obligation edges appended below never join this list.
+            self.call_references.push(calls.clone());
             self.calls.push(calls);
             self.outgoing.push(outgoing);
         }
@@ -867,6 +927,10 @@ impl Graph {
             self.calls[caller].push((callee, contract));
         }
         for calls in &mut self.calls {
+            calls.sort_unstable();
+            calls.dedup();
+        }
+        for calls in &mut self.call_references {
             calls.sort_unstable();
             calls.dedup();
         }

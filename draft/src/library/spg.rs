@@ -201,8 +201,8 @@ impl Package {
     /// a nonempty dependency set is rejected here as well. The unified
     /// profile carries the closed 17-table set (T-1): the 15 repository
     /// tables plus `imports` and `static_variables`, each with a dump and
-    /// an index even when empty, so registration normalizes the table map
-    /// to that set.
+    /// an index even when unused, so registration normalizes the table map
+    /// to that complete set.
     pub fn as_unified_profile(mut self) -> Result<Self> {
         if !self.manifest.dependencies.is_empty() {
             return Err(invalid(
@@ -213,6 +213,9 @@ impl Package {
             self.tables.entry(table.to_owned()).or_default();
         }
         self.unified_profile = true;
+        for table in WireProfile::Unified.tables() {
+            self.tables.entry(table.into()).or_default();
+        }
         Ok(self)
     }
 
@@ -344,7 +347,11 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
             "a unified profile manifest cannot declare dependencies",
         ));
     }
-    if unified {
+    // Validation, writing and reading share the exact profile-specific table
+    // list (plan item 031): the unified profile publishes the complete table
+    // set, so omitting any required table fails before publication, and an
+    // unused table still gets an empty dump and index.
+    let profile_tables: Vec<&str> = if unified {
         // The unified profile carries the closed 17-table set (T-1); the
         // historical layout check below never names the unified tables.
         if !unified_table_layout(&package.tables) {
@@ -352,11 +359,15 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
                 "a unified profile package must contain exactly the unified profile tables",
             ));
         }
-    } else if !valid_table_layout(&package.tables) {
-        return Err(invalid(
-            "package must contain exactly the repository profile tables",
-        ));
-    }
+        WireProfile::Unified.tables().collect()
+    } else {
+        if !valid_table_layout(&package.tables) {
+            return Err(invalid(
+                "package must contain exactly the repository profile tables",
+            ));
+        }
+        package.tables.keys().map(String::as_str).collect()
+    };
     check_local_rows(package)?;
     let staging = stage(path)?;
     let profile = if unified {
@@ -388,7 +399,8 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         };
         write_json(File::create(staging.path().join(MANIFEST))?, &manifest)?;
     }
-    for (table, rows) in &package.tables {
+    for table in profile_tables {
+        let rows = &package.tables[table];
         let mut dump = BufWriter::new(File::create(dump_path(staging.path(), table))?);
         dump.write_all(MAGIC)?;
         let mut index = Index::new();

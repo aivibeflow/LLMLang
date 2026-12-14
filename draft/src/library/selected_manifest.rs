@@ -72,6 +72,14 @@ enum SemanticRoot {
     EntryPoint { impl_hash: String },
     StructureType { type_hash: String },
     StructureLayout { layout_hash: String },
+    /// An explicitly selected constant. The root role is persisted so the
+    /// closure validation recovers the explicit selection from the roots and
+    /// never promotes a claimed constant to a root.
+    Constant { constant_hash: String },
+    /// An explicitly selected contract request. The root persists the role;
+    /// the exact request texts are carried by the contract_requests
+    /// collection and must agree with the selected contract's own texts.
+    ContractRequest { contract_hash: String },
 }
 
 fn hashes(input: &[String]) -> Result<BTreeSet<&str>> {
@@ -150,6 +158,8 @@ fn semantic_roots(input: &[Value], implementations: &BTreeSet<&str>) -> Result<V
             }
             SemanticRoot::StructureType { type_hash } => crate::check_hash(&type_hash)?,
             SemanticRoot::StructureLayout { layout_hash } => crate::check_hash(&layout_hash)?,
+            SemanticRoot::Constant { constant_hash } => crate::check_hash(&constant_hash)?,
+            SemanticRoot::ContractRequest { contract_hash } => crate::check_hash(&contract_hash)?,
         }
     }
     Ok(rows)

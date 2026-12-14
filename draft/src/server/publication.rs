@@ -156,9 +156,10 @@ fn projection(server: &Server, program: &Program) -> Result<Value> {
 }
 
 /// The verify-response diagnostic. Never fails the revision: a candidate
-/// whose projection cannot be computed (for example a system-library import
-/// without proven linkage evidence, or a historical structure binding)
-/// reports the projection as unavailable with the reason.
+/// whose projection cannot be computed (for example a candidate with a
+/// historical structure binding) reports the projection as unavailable with
+/// the reason. Legacy native-library provider records are not a source of
+/// import declarations, so they never make the projection unavailable.
 pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
     projection(server, program).unwrap_or_else(|error: ServerError| {
         json!({"available": false, "reason": error.message})
