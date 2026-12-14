@@ -3,6 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-28
 - **Date** — 2026-11-28
+- **Amended** — 2026-12-14 (scalar outcome coverage and overlap diagnostics)
 - **Scope** — Function contracts, predicate syntax, typed Contract IR, and proof obligations for `scalar-v1`
 - **Related decisions** — [Formal verification backends](018-formal-verification-backends.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [MCP package authoring](031-llmlang-server-mcp-package-authoring.md) · [Composite language version](038-composite-language-version.md)
 - **Design sources** — [Package manifest and table dumps](030-per-table-package-dumps.md) · [Function signature storage](033-function-signature-storage.md) · [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md)
@@ -107,18 +108,65 @@ truncates toward zero and returns zero when its divisor is zero. Program
 arithmetic remains checked and can produce `ArithmeticOverflow` or
 `DivisionByZero`. Predicate evaluation has no program side effects.
 
-For example, the rules below allow division of a nonnegative `left: I64`
-by a `right: I64`. The outcome on zero is declared separately from the
-success formula. The signature's result type is `I64`.
+#### Scalar contract quality before body verification
+
+A guard permits an error. To require `DivisionByZero` at a zero divisor,
+require a nonzero divisor for success while still admitting zero as input.
+For `(left: I64, right: I64) -> I64`, restricting the dividend to
+nonnegative values also excludes the signed minimum divided by minus one.
 
 ```json
 [
   {"kind":"requires","predicate":"left >= 0"},
-  {"kind":"ensures","predicate":"result == quotient(left, right)"},
+  {"kind":"ensures","predicate":"right != 0 and result == quotient(left, right)"},
   {"kind":"error_declaration","error_label":"DivisionByZero"},
   {"kind":"error_guard","error_label":"DivisionByZero","predicate":"right == 0"}
 ]
 ```
+
+In a profile adopting these checks, analyze each scalar contract in its
+provided, public or caller-required role after type-checking its rules
+against the resolved signature and before proving body conformance. A rule
+set without a resolved signature has no quality verdict. Use only the typed
+input and result domains and the contract rules, independently of any
+implementation. The initial analysis covers Boolean and fixed-width
+integer predicates with the four rule kinds `requires`, `ensures`,
+`error_declaration` and `error_guard`.
+Other rules retain their own checks. If an unmodeled rule may change these
+domains or outcomes, report the affected analysis as `UNSUPPORTED`.
+
+Let `P(x)` conjoin the preconditions on a typed input tuple, `S(x,r)` the
+postconditions on a typed success result, and `G_e(x)` the guards of
+declared error e. Each empty conjunction is true. Let `V(x)` mean that
+some representable result r satisfies `S(x,r)`. The disjunction of guards
+over no declared errors is false. Use mathematical predicate arithmetic
+while enforcing the boundary types, including the range of r.
+
+| Check | Question | Consequence in the adopting profile |
+| --- | --- | --- |
+| Inhabited domain | Does any x satisfy `P(x)`? | Required. Reject a proved empty domain. |
+| Outcome coverage | Does every x satisfying `P(x)` satisfy `V(x)` or at least one `G_e(x)`? | Required. Reject a confirmed gap. |
+| Success and error overlap | For each e, can `P(x) and S(x,r) and G_e(x)` hold? | Report a witness for each confirmed overlap as a warning. |
+| Multiple errors | For each distinct pair e, f, can `P(x) and G_e(x) and G_f(x)` hold? | Report a witness for each confirmed overlap as a warning. |
+
+Bind diagnostics to the candidate revision, contract role and hash, resolved
+signature, language semantics, check and relevant rule identities. For an
+overlap, replay the input and both permitted outcomes against the typed rules.
+For a gap, confirm the input passes the preconditions, every error is excluded
+and **no** typed result satisfies the postconditions. One unsuccessful result
+cannot establish a gap. Report an empty domain without inventing a witness.
+An inconclusive query, timeout or unconfirmed witness yields `UNKNOWN`.
+Neither sampling nor a failed witness search proves coverage.
+
+Use the same checks in `verify_workspace` and `commit_workspace`. Failure,
+missing evidence, `UNKNOWN` or `UNSUPPORTED` for a required check prevents
+publication. Report inconclusive advisory checks separately. Intentional
+alternatives remain legal without a waiver. Never rewrite a rule, narrow a
+precondition or impose error priority to clear a warning. These checks do
+not establish agreement with user intent, uniqueness of a successful value,
+termination, body conformance or refinement. This design adds no stored
+rule, hash input or historical admission requirement. Support for the
+additional checks requires verifier integration.
 
 ### SPG representation and Contract IR
 
@@ -203,16 +251,19 @@ flowchart LR
     A["Signature and rules in SPG"] --> B["Resolve names and check types"]
     M["Owning package manifest language_version"] --> B
     B --> C["Typed Contract IR"]
-    C --> D["Boogie and Z3 obligations"]
+    C --> Q["Contract quality in the adopting profile"]
+    Q --> R["Revision-bound report"]
+    Q --> D["Boogie and Z3 obligations"]
     P["Function bodies and exact call pins"] --> D
-    D --> R["Revision-bound report"]
+    D --> R
     D --> E["Replay candidate counterexamples"]
     P --> E
     E --> R
     R --> G["Commit decision for the verified revision"]
 ```
 
-The diagram follows one revision from stored rules to a commit decision.
+The diagram follows one revision through the adopting verifier. Earlier
+profiles proceed from typed IR directly to their proof obligations.
 Each contract reference resolves to its exact SPG rules. Confirmed failures
 identify the function and violated contract so an agent can revise either.
 
@@ -224,9 +275,9 @@ let a rule describe overflow or division errors explicitly. Free-form prose
 can accompany contracts as request metadata. Typed rules define the proof
 obligations.
 
-The current implementation verifies finite scalar bodies with acyclic direct
-calls. Scalar workspaces remain in memory, and the native profile has no
-behavioral verifier in this server. State contracts retain their own typed
+The original scalar implementation verified finite bodies with acyclic direct
+calls. Its workspaces were in memory and its native profile lacked a
+behavioral verifier. State contracts retain their own typed
 signatures and check boundaries. Extending this expression language to
 memory, effects, recursion, or native providers requires a separate decision
 about their semantics and evidence.
@@ -246,3 +297,23 @@ contract signatures round-trip without a profile prefix, that dependency
 signatures use their owning manifest, and that unknown language versions
 are rejected before interpreting signatures. Check migrated graph references
 and recovered types against the original packages.
+
+For the adopting quality checks, run the following cases through verification
+and commit on the same candidate revision.
+
+- Remove `right != 0` from the example postcondition. The input `(1, 0)`
+  permits both success with zero and `DivisionByZero`. Expect a warning
+  with a valid witness. Restoring the clause excludes success on zero.
+  Reject a mutated body that returns zero on that path under the strict
+  contract. Keep `(7, -2)` successful with result `-3`.
+- Check a contradictory precondition, an unguarded declared error and two
+  simultaneously allowed labels. Reject the empty domain and keep overlaps
+  advisory. An error-only contract with `ensures False` and one unguarded
+  error has full coverage.
+- Apply `ensures result == 256` without errors to otherwise identical
+  signatures returning `U8` and `U16` in an edition admitting both. Only
+  the first has a gap. Check that evidence for the second cannot mask it.
+- Force a timeout and an unsupported query separately. Verify that neither
+  can satisfy a required check and that an advisory timeout alone cannot
+  block an otherwise valid publication. Preserve the previous snapshot on
+  rejection.

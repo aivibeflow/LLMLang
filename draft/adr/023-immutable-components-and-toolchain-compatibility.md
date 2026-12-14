@@ -1,6 +1,7 @@
 # ADR-023 — Immutable components and single-version Toolchain compatibility
 
 - **Status** — Accepted
+- **Accepted** — 2026-11-20
 - **Date** — 2026-11-20
 - **Decision owners** — LLMLang project
 - **Scope** — Component immutability and caller-to-callee compatibility at build time

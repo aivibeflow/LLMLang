@@ -1,6 +1,7 @@
 # ADR-018 — Formal verification backends
 
 - **Status** — Accepted
+- **Accepted** — 2026-11-25
 - **Date** — 2026-11-25
 - **Decision owners** — LLMLang project
 - **Scope** — Toolchain backend selection and evidence admission for the initial verification profile

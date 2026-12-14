@@ -3,10 +3,11 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-26
 - **Date** — 2026-11-26
+- **Amended** — 2026-12-14 (supported profile combinations and fixed-width index design)
 - **Scope** — Physical layout of the table-based repository dump profile and options of the persistence library
 - **Related decisions** — [ADR-024](024-package-directory-and-protobuf-dumps.md) · [ADR-027](027-scalar-spg-relational-projection.md) · [ADR-028](028-structure-relational-projection.md) · [ADR-029](029-caller-scoped-verification-obligations.md)
 
-The exact-layout schema in [ADR-068](068-network-byte-order-in-structure-layouts.md) requires a new versioned repository profile. The typed records below describe the existing v15 encoding.
+This decision distinguishes the implemented repository codecs from the `index-v1` design for a future profile. The v15 examples describe the baseline before the exact-layout changes in [ADR-068](068-network-byte-order-in-structure-layouts.md).
 
 ## Context
 
@@ -16,10 +17,10 @@ ADR-024 defines indexed, independently compressed Protobuf records and leaves th
 
 1. **Use one dump and one index per table in each package.** Each table declared by the selected dump profile has its own table-specific data file and separate index file, including an empty pair for a table with no rows. Each data file contains only that table's framed Protobuf records. The profile defines stable file names and record order. Record framing and independent compression follow ADR-024.
 2. **Store the exact LLMLang language version in a separate package manifest file.** The package has one manifest with a required `language_version` field. The loader reads it before loading table records and selects the supported language semantics for that version. Reject a missing, invalid, or unsupported version. Table indexes use the package-wide version from the manifest. The physical index and Protobuf encoding remain governed by the repository profile.
-3. **Index records by Content Hash and byte offset.** Each entry maps the record's Content Hash to its zero-based byte offset from the beginning of that table's data file. The offset points to the start of the record frame. The table file is determined by the index's companion file, and the compressed length is read from the frame header. This refines ADR-024's lookup rule for this profile. A validated cache can be checked by hash before opening the data file. On a cache miss, validate the offset and frame bounds, decode the record, and verify its Content Hash. A frame scan must reproduce the index from the verified records and the profile selected from the package manifest.
+3. **Index records by Content Hash and byte offset.** Each entry maps the record's Content Hash to its zero-based byte offset from the beginning of that table's data file. The offset points to the start of the record frame. The table file is determined by the index's companion file, and the compressed length is read from the frame header. A validated cache can be checked by hash before opening the data file. On a cache miss, validate the offset and frame bounds, decode the record, and verify its Content Hash. A frame scan must reproduce the index from the verified records and the profile selected from the package manifest.
 4. **Expose an opt-in JSON text dump on both save and load.** Both operations accept a Boolean option, `write_text_dump`, defaulting to `false`. When enabled on save, emit an additional JSON file per table from the same Protobuf messages used to write the binary dump. When enabled on load, emit the corresponding files from the successfully decoded and validated Protobuf messages. Use the Protobuf JSON mapping (ProtoJSON) and preserve table record order. Use a separate output destination on load so that a text export never edits the input package. With the option disabled, neither operation emits JSON. JSON text dumps are auxiliary outputs and do not affect canonical package bytes, indexes, semantic hashes, or binary loading.
 
-In the current repository profile, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. Its ProtoJSON representation is a JSON string. Structured scalar workspace bodies stay outside the package format.
+In repository profile v15, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. Its ProtoJSON representation is a JSON string. Structured scalar workspace bodies stay outside the package format.
 
 The diagram shows the binary save and load paths and the optional outputs. The manifest supplies the language version, and each index entry points to one frame in its companion file.
 
@@ -42,10 +43,90 @@ Content Hash as 32 raw bytes. ProtoJSON preserves the text stored in Protobuf
 string fields. A migration that changes logical rows regenerates the affected record hashes
 and indexes.
 
+## Implemented table profiles
+
+The native persistence library checks `manifest.json` before opening
+table files. The `profile` string selects a physical encoding. The
+`language_version` and `language_component_registry_digest` must also
+be supported by the reader. These are the implemented combinations.
+
+| Repository profile | Eligible language edition | Table layout |
+| --- | --- | --- |
+| `llmlang.spg.tables.v15` | Supported editions except `2.5.9.1.1` | 15 baseline tables. Source bodies use a Protobuf string. A legacy C import uses `c_import`. |
+| `llmlang.spg.tables.v16` | `2.5.9.1.1` | 15 tables with exact structure, layout, type and binding encodings. |
+| `llmlang.spg.tables.v17` | `2.5.8.1.1` | Adds `imports` to the baseline. Function bodies select `source` or `foreign`. |
+
+In `2.5.8.1.1` the writer selects v17 when the `imports` table is
+present, including an empty table, and v15 otherwise. In v17 an import
+has a required `import_hash` string primary key and a required
+`provider` object with `abi`, `linkage` and `library` strings. A
+`foreign` body references that key and names a `symbol`. Package pins
+remain in manifest `dependencies`. The unified `(library, type, version)`
+import representation needs its own adopting profile.
+
+All three profiles store one `<table>.dump` and one `<table>.index.json`
+per table. The index is a compact JSON object mapping 64-digit lowercase
+hexadecimal Content Hash keys in ascending order to unsigned decimal
+frame offsets, with a final LF. The implementation currently limits each
+metadata file to 16 MiB. This temporary resource limit imposes no
+architectural ceiling on an index or table.
+
+## Fixed-width binary table index (`index-v1`)
+
+A future repository profile must explicitly select `index-v1` before
+using it. Preserve one `<table>.dump` and one `<table>.index.bin` per
+table. Use the manifest profile to choose the codec. Never reinterpret
+an existing profile, infer a codec from available files, or fall back to
+an alternate index after a validation failure. The persistent structure
+uses the following required fields, with no padding or trailer. Integers
+are unsigned little-endian. Byte positions are zero-based. The 16-byte
+header is followed by exactly `count` 40-byte entries.
+
+| Byte position | Field | Type | Constraint |
+| --- | --- | --- | --- |
+| 0 | `magic` | 4 bytes | ASCII `LLIX` (hex `4c 4c 49 58`). |
+| 4 | `version` | u32 | Exactly 1. |
+| 8 | `count` | u64 | Number of frames in this table's dump. Zero for an empty table. |
+| `16 + 40 × i` | `content_hash` | 32 bytes | Raw SHA-256 Content Hash of the referenced frame's logical record. Unique key within this table. |
+| `48 + 40 × i` | `frame_offset` | u64 | Unique start of the corresponding frame header, measured from the beginning of the companion dump. |
+
+For `0 ≤ i < count`, entries are strictly increasing by unsigned
+lexicographic order of the raw hash bytes. Dump frames remain in row
+key order, so offsets need not increase in index order. Check that the
+file has exactly `16 + 40 × count` bytes using checked arithmetic before
+allocation or seek. An empty index contains the 16-byte header alone.
+Reject unknown magic or version, arithmetic overflow, truncation,
+trailing data, duplicate hashes or offsets, and out-of-order hashes.
+
+The companion dump begins with the eight bytes `4c 4c 53 50 47 0b 0d 0a`.
+A frame contains the compressed and uncompressed lengths (two u32
+little-endian fields), the raw 32-byte Content Hash, then the independent
+LZ4 block. Full validation scans the dump, verifies record boundaries,
+lengths, decoding and recomputed hashes, and requires exact equality
+with the canonical index regenerated from all frames. Reject missing
+or extra entries, offsets other than exact frame starts, out-of-bounds
+ranges and mismatched hashes. Explicit recovery can rebuild the index
+from a verified dump. Never replace a valid generation with a partial one.
+
+For a validated immutable generation, support binary search by hash
+and parallel reads of disjoint entry ranges without materializing the
+entire index. A validated cache hit skips the frame read and decode.
+On a miss, validate the selected frame bounds and compare the indexed,
+stored and recomputed hashes. An isolated lookup does not establish
+full dump integrity. An implementation unable to address a valid file
+must report a resource limit explicitly and leave the package intact.
+
+Migration validates the source using its own profile, emits the selected
+destination encoding in a new generation and checks it before publication.
+Re-encoding only an index preserves logical records and semantic hashes.
+Retain existing snapshots for replay. A million entries require
+40,000,016 bytes, including the header. This is a size calculation.
+Processing time, peak memory and Git delta costs require measurement.
+
 ## Typed table records
 
-Every SPG package uses profile `llmlang.spg.tables.v15`.
-It contains all 15 tables, including empty `exports` and `constants` tables.
+The baseline profile `llmlang.spg.tables.v15` contains all 15 tables,
+including empty `exports` and `constants` tables.
 Every table record uses explicit Protobuf fields. Structured columns use
 named messages and closed `oneof` variants. Unknown logical fields and
 noncanonical Protobuf records are rejected.
@@ -78,7 +159,7 @@ and the effective names must be unique. The C header uses the explicit name
 or generates `arg_N` from its zero-based position.
 
 The [current schema](../build/library/proto/spg.proto) defines all field numbers and message types.
-The loader requires v15 and rejects older repository profiles before reading
+Reject unsupported profile and edition combinations before reading
 any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
 rows.
 
@@ -86,12 +167,17 @@ rows.
 
 A shared dump can reduce file count, at the cost of tracking the table or record kind for each lookup. Per-table files allow independent reads and index rebuilds and increase the number of files in a package. An always-on JSON export would make every save and load perform additional serialization and I/O. The flag lets tests and debugging tools request the readable output explicitly.
 
-Exact file names and extensions, manifest and index encodings, and JSON formatting beyond the ProtoJSON mapping belong in the repository profile specification.
+Fixed-width entries remove hex and decimal parsing and permit direct byte
+addressing. They do not prevent an insertion near the start of the dump
+from changing many frame offsets. Keep the one-index design and measure
+the consequences on representative Git histories before considering
+additional partitioning. [RT-27 storage requirements](../../research/toolchain-and-collaboration/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md)
 
 ## Validation before claiming support
 
 - Round-trip a package with several tables, including an empty table. Verify that each index resolves only records in its companion file and that rebuilding it yields the same entries.
 - Reject a missing manifest or an invalid or unsupported manifest language version. Reject offsets outside the file, malformed frames, and record hash mismatches.
 - Check both flag settings on save and load. Confirm that the flag is off by default, that enabled exports represent the same messages in the same order, and that enabling JSON leaves the manifest, binary dump, and index bytes identical.
-
-- Reject older profiles in full-package load, graph load, indexed record lookup, and index rebuild. Verify the v15 writer rejects unknown fields in structured columns.
+- Exercise the supported v15, v16 and v17 combinations and reject unsupported pairs in full-package load, graph load, indexed lookup and rebuild. Verify the v15 writer rejects unknown fields in structured columns. Keep existing JSON indexes byte-identical.
+- For `index-v1` compare two independent encoders on zero, one and a million entries. Check the empty index bytes `4c 4c 49 58 01 00 00 00 00 00 00 00 00 00 00 00`, reversed input order, nonmonotone offsets and a frame beyond 4 GiB. Exercise each malformed case above, including a count that would overflow the file-size computation.
+- Verify cache hits perform no frame I/O. Compare sequential and parallel lookup results. Measure cold and warm lookup, rebuild time, peak memory and Git pack deltas for insertions and deletions under fixed workloads. Verify migration from each supported source and restoration without a cache.

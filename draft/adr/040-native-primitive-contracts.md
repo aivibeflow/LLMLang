@@ -3,6 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
+- **Amended** — 2026-12-14 (runtime v3 inputs and typed provider encoding)
 - **Scope** — Linux x86-64 compiler primitives and draft server admission
 - **Related decisions** — [Built-in names and visibility](034-built-in-function-prefix.md) · [Unified compilation and verification](039-unified-compilation-and-contract-verification.md)
 - **Design sources** — [RT-10 runtime architecture](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [RT-36 trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
@@ -22,20 +23,22 @@ governs the Linux x86-64 emitter. Package authors specify ordinary SPG
 contracts and call requirements. Trust authorization comes from the
 toolchain's reviewed registry.
 
-The JSON registry has a required string `schema` with value
+The optional `floating_providers` map is keyed by exact wrapper `ImplHash`
+and defaults to empty. The JSON registry has a required string `schema` with value
 `llmlang-primitive-contracts/v1`, required `target` object with `arch` and
 `os` strings, and required `contracts` map keyed by exact wrapper
 `ImplHash`. Each entry has a string `primitive`, digest
 `provided_contract_hash`, arrays `requires` and `outcomes` of tagged facts,
 and string-array `effects`. Fact objects have a string `kind` and the
 operands specified by that fact. Parameter references use names from the
-wrapper's canonical signature. The v1 facts are:
+wrapper's canonical signature. The v1 facts include historical entries. Only use facts supported by the
+issuing Toolchain and the current admission route.
 
 | Fact kind | Additional fields and meaning |
 | --- | --- |
 | `linux_x86_64_syscall_arguments` | `number` names the syscall number parameter and `words` lists the six ordered ABI word parameters. The caller must meet the selected syscall's kernel ABI, memory and resource requirements. |
 | `raw_linux_syscall_result` | `continuation_calls` is an integer list of numbers that the generic adapter does not dispatch and `continuation_result` is its signed fallback word. The current x86-64 adapter returns `-ENOSYS` for 15, 58 and 335. Other calls follow the raw kernel ABI, including negative errno on failure. The separate syscall registry describes the declared kernel control transfers for those numbers and pins this availability fact. |
-| `utf8_write_result` | `descriptor` and `bytes` name parameters. Success writes all UTF-8 bytes in order, with no added newline. Failure returns positive errno and may have written a prefix if `partial_write_on_error` is true. `retry_errno` and `no_progress_errno` specify the Linux error numbers used for interruption and a zero-length write result for nonempty input. The wrapper leaves the descriptor open. |
+| `utf8_write_result` (historical) | `descriptor` and `bytes` name parameters. Success writes all UTF-8 bytes in order, with no added newline. Failure returns positive errno and may have written a prefix if `partial_write_on_error` is true. `retry_errno` and `no_progress_errno` specify the Linux error numbers used for interruption and a zero-length write result for nonempty input. The wrapper leaves the descriptor open. |
 | `formatted_errno_bytes` | `parameter` names the value to format as signed decimal, between string `prefix` and `suffix`. The result is the UTF-8 encoding. |
 | `nul_terminated_copy` | `parameter` names the input byte slice and Boolean `reject_interior_nul` requires an error on embedded NUL. Success returns a copy followed by a NUL terminator. |
 | `aborts_process` | No operands. The process aborts without a normal return. |
@@ -73,16 +76,46 @@ wrapper's provided contract, `primitive`, `target`, `primitive_runtime_digest`,
 `calls` containing the applicable SPG call-compatibility rows, and
 `status`. An assumed entry adds `primitive_contract` and its
 `primitive_contract_hash`. An unsupported entry adds `reason`.
-The runtime digest is SHA-256 over the compact JSON tuple of
-`llmlang-primitive-runtime/v3` followed by the UTF-8 source strings for
-`native.rs`, `native_runtime.rs`, `native_runtime_std.rs`,
-`native_io.rs`, `native_small_float.rs`, `native_f80.rs`, and `native_simd.rs`,
-in that order.
-The primitive contract digest covers the compact JSON tuple of registry
-schema, target, wrapper hash, runtime digest, language version, language
-registry digest, and the registry entry, in that order. Digest fields use
-`sha256:` followed by lowercase hexadecimal. Canonical objects in these
-tuples use lexicographically ordered keys.
+
+For a registered primitive, hash the compact UTF-8 JSON array of registry
+schema, target, wrapper implementation hash, runtime source digest, language
+version, language registry digest and registry entry, in that order. Use
+SHA-256 and render the computed runtime and primitive digests as `sha256:`
+followed by lowercase hexadecimal. Preserve the actual manifest and wrapper
+values as supplied. Sort object keys lexicographically for this primitive
+entry encoding.
+
+The runtime source digest is SHA-256 over a compact UTF-8 JSON array.
+The first element is `llmlang-primitive-runtime/v3`. Each remaining element
+is the exact UTF-8 source string of the corresponding file under
+`draft/src/server/`, in this order.
+
+1. `native.rs`
+2. `native_runtime.rs`
+3. `native_runtime_std.rs`
+4. `native_small_float.rs`
+5. `native_f80.rs`
+6. `native_simd.rs`
+7. `builtin.rs`
+8. `native_atomic_runtime.rs`
+9. `native_host_thread.rs`
+10. `native_pthread.rs`
+11. `native_local_tasks.rs`
+12. `c_abi.rs`
+13. `native_errno.rs`
+14. `native_errno_provider.rs`
+15. `native_errno_start.rs`
+16. `native_start.rs`
+
+Historical evidence under the same v3 domain used the ordered input list
+`native.rs`, `native_runtime.rs`, `native_runtime_std.rs`, `native_io.rs`,
+`native_small_float.rs`, `native_f80.rs`, `native_simd.rs`.
+Use the issuing Toolchain revision and its exact source list to replay a
+digest. The domain alone cannot distinguish the two layouts. When those
+inputs cannot be established, the old evidence is inapplicable. Future
+changes to the input layout or serialization require a distinct versioned
+domain and replay tests. An edit to the contents of a listed file simply
+changes the digest.
 
 Boogie does not consume these assumptions as axioms. The floating-point
 verifier can use a matched registry entry with an empty `requires` and
@@ -107,6 +140,16 @@ digest uses `llmlang-guarded-floating-provider/v1` followed by the target,
 implementation hash, runtime digest, language version, language registry
 digest and complete entry. Assembly and feature queries alone supply no
 floating proof model.
+
+For the `llmlang-guarded-floating-provider/v1` digest, serialize the
+final tuple element as the typed provider record in declaration order
+`provided_contract_hash`, `primitives`, `callees`, `outcome`. Serialize
+the two sorted sets as arrays and the tagged outcome with `kind` first,
+followed by its variant fields in declaration order. Preserve this
+encoding for replay. Lexicographically sorting this typed record would
+produce different bytes. This exception does not change ordinary registry
+entry encoding.
+
 Explicitly requested passing process cases produce
 `TESTED_WITH_ASSUMPTIONS` or `PARTIALLY_VERIFIED_AND_TESTED` respectively.
 The existing statuses apply when there are no open native primitive

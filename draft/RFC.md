@@ -674,6 +674,66 @@ revisions for these spellings. The draft toolchain rejects the retired
 `UI` spellings. Bundled packages use the new language tuple and
 regenerated SPG identities.
 
+#### Scalar contract quality before body verification
+
+A guard permits an error. To require `DivisionByZero` at a zero divisor,
+require a nonzero divisor for success while still admitting zero as input.
+For `(left: I64, right: I64) -> I64`, restricting the dividend to
+nonnegative values also excludes the signed minimum divided by minus one.
+
+```json
+[
+  {"kind":"requires","predicate":"left >= 0"},
+  {"kind":"ensures","predicate":"right != 0 and result == quotient(left, right)"},
+  {"kind":"error_declaration","error_label":"DivisionByZero"},
+  {"kind":"error_guard","error_label":"DivisionByZero","predicate":"right == 0"}
+]
+```
+
+In a profile adopting these checks, analyze each scalar contract in its
+provided, public or caller-required role after type-checking its rules
+against the resolved signature and before proving body conformance. A rule
+set without a resolved signature has no quality verdict. Use only the typed
+input and result domains and the contract rules, independently of any
+implementation. The initial analysis covers Boolean and fixed-width
+integer predicates with the four rule kinds `requires`, `ensures`,
+`error_declaration` and `error_guard`.
+Other rules retain their own checks. If an unmodeled rule may change these
+domains or outcomes, report the affected analysis as `UNSUPPORTED`.
+
+Let `P(x)` conjoin the preconditions on a typed input tuple, `S(x,r)` the
+postconditions on a typed success result, and `G_e(x)` the guards of
+declared error e. Each empty conjunction is true. Let `V(x)` mean that
+some representable result r satisfies `S(x,r)`. The disjunction of guards
+over no declared errors is false. Use mathematical predicate arithmetic
+while enforcing the boundary types, including the range of r.
+
+| Check | Question | Consequence in the adopting profile |
+| --- | --- | --- |
+| Inhabited domain | Does any x satisfy `P(x)`? | Required. Reject a proved empty domain. |
+| Outcome coverage | Does every x satisfying `P(x)` satisfy `V(x)` or at least one `G_e(x)`? | Required. Reject a confirmed gap. |
+| Success and error overlap | For each e, can `P(x) and S(x,r) and G_e(x)` hold? | Report a witness for each confirmed overlap as a warning. |
+| Multiple errors | For each distinct pair e, f, can `P(x) and G_e(x) and G_f(x)` hold? | Report a witness for each confirmed overlap as a warning. |
+
+Bind diagnostics to the candidate revision, contract role and hash, resolved
+signature, language semantics, check and relevant rule identities. For an
+overlap, replay the input and both permitted outcomes against the typed rules.
+For a gap, confirm the input passes the preconditions, every error is excluded
+and **no** typed result satisfies the postconditions. One unsuccessful result
+cannot establish a gap. Report an empty domain without inventing a witness.
+An inconclusive query, timeout or unconfirmed witness yields `UNKNOWN`.
+Neither sampling nor a failed witness search proves coverage.
+
+Use the same checks in `verify_workspace` and `commit_workspace`. Failure,
+missing evidence, `UNKNOWN` or `UNSUPPORTED` for a required check prevents
+publication. Report inconclusive advisory checks separately. Intentional
+alternatives remain legal without a waiver. Never rewrite a rule, narrow a
+precondition or impose error priority to clear a warning. These checks do
+not establish agreement with user intent, uniqueness of a successful value,
+termination, body conformance or refinement. This design adds no stored
+rule, hash input or historical admission requirement. Support for the
+additional checks requires verifier integration.
+
 ### Parametric user functions
 
 An adopting edition admits first-order ordered type parameters on
@@ -1559,15 +1619,25 @@ through `TransferError`.
 
 `apply_change_set` applies typed operations for versions, dependencies, contracts, implementations, interfaces, bindings, calls, and entry points. A batch can refer to objects created in the same request. The server checks the expected revision and object or binding preconditions, resolves references, and validates the complete candidate before advancing the revision. A failed batch leaves the workspace untouched. A retry with the same request and idempotency key returns the stored result.
 
-The package name identifies the package. A **binding version** identifies a
-published selection of interfaces and providers within that package. Declare a
-dependency as the exact pair `(package name, binding version)`. The matching
-selection supplies the public interfaces and target bindings used to resolve
-calls. Each selected function binding points to the exact `impl_hash` of its
-provider. A published pair identifies one immutable semantic selection in the new profile, but may have multiple historical snapshots differing in excluded fields. The same
-rules apply through transitive dependencies. The consumer and each
-dependency must use the same language component registry
-digest. Language editions must match. The registered cross-edition
+A **binding version** identifies a published selection of interfaces and
+providers. Each selected function binding identifies an exact `impl_hash`.
+An `llmlang-server` instance admits at most one active version and one
+current immutable snapshot per exact LLMLang package name at a time,
+shared across all clients, workspaces and targets. That version may
+contain multiple implementations and target bindings. Workspace candidates
+and archived publications provide no additional active versions.
+
+For every required direct or transitive dependency, look up the package
+by name, then require exact equality with the caller's version pin. A
+missing or mismatched package yields `MissingDependency`. If two paths
+require different versions, reject the conflict and identify both paths
+and pins. Matching paths share one package instance and its static storage.
+Never search history for an alternative or choose by import order.
+The rule covers LLMLang packages. Native libraries retain their own
+linkage and eligibility rules.
+
+The consumer and each dependency must use the same language component
+registry digest. Language editions must match. The registered cross-edition
 exception permits edition `2.5.8.1.1` to link the system packages below at
 their registered binding versions from edition `1.5.7.0.0`.
 
@@ -1602,7 +1672,25 @@ and an `expected_version` string that must match the entry before
 removal. Import and commit return the selected version alongside the
 snapshot ID used by workspace and build requests.
 
-The preceding label-based dependency operations describe the existing legacy profile. Under [ADR-073](adr/073-unified-imports-and-foreign-calling-conventions.md) and [ADR-075](adr/075-content-addressed-binding-versions.md), new authoring uses snapshot-scoped IMPORTS operations or compatibility adapters, with expected-revision and atomic Change Set validation. Package dependencies select an exact provider VersionHash, not a manually assigned label. The build context supplies one applicable snapshot for each selected package/version; historical snapshots remain available for replay. No implicit latest fallback or alias is permitted. The exact build/verification receipt records the selected snapshot, interface revision, required and provided contracts, implementation, target and applicable assumptions. A receipt permits replay of the actual resolution when its inputs remain available. No additional dependency-resolution table is required by these decisions.
+The preceding label-based operations describe the legacy profile. New
+authoring uses snapshot-scoped `IMPORTS` operations or compatibility
+adapters, with expected-revision and atomic Change Set validation. A
+`native_package` row requires the provider's exact `VersionHash`. There
+is no alias, latest fallback, additional resolver table or lockfile.
+Record the active snapshot, version, interface revision, required and
+provided contracts, implementation, target and applicable assumptions in
+the build and verification receipts. Historical replay explicitly restores
+the recorded inputs under the same uniqueness rule or fails if unavailable.
+
+Validate a replacement in isolation, using it in place of its predecessor.
+Check all affected dependencies, including a changed transitive selection
+under an unchanged direct `VersionHash`. For example, A pins B at V and B
+changes its import of C from X to Y. Validate the coherent candidate with
+the replacement B snapshot and C at Y. Do not mix earlier and later inputs.
+Only after successful checks and a comparison with the expected active
+state and verified inputs may the server publish the replacement atomically.
+A stale or failed replacement leaves the prior state unchanged. Report the
+old and candidate snapshot IDs as well as versions on a mismatch.
 
 `verify_workspace` provides a preview report. `commit_workspace` invokes verification on the exact requested revision and checks authorization, applicable review policy, and revision freshness before publication. Verification covers body conformance, public contract refinement, and exact call compatibility. Every successful commit publishes an immutable snapshot and writes its package directory to the configured destination. It returns the snapshot ID and package location. A failed commit preserves the previous package and accepted catalog. An interrupted commit must recover to a consistent package and catalog before either is served as committed. The MVP server enables per-table ProtoJSON by default on successful commits for debugging. Commit requires a source-backed workspace and evidence under the applicable publication policy. `build_package` builds a selected committed snapshot for a supported target. The package directory can be imported in a fresh server process and tracked in Git.
 
@@ -1663,7 +1751,7 @@ A program package is a Git-tracked directory with a separate package manifest an
 
 | Field | Meaning |
 | --- | --- |
-| `profile` | Required repository profile identifier. The current native loader requires `llmlang.spg.tables.v15`. |
+| `profile` | Required repository profile identifier. The loader checks the edition and profile combination before opening tables. |
 | `language_version` | Required exact dot-separated version tuple for the identified registry snapshot. |
 | `language_component_registry_digest` | Required digest identifying the ordered language component registry snapshot. |
 | `dependencies` | JSON object whose keys are package names and whose values are exact published binding versions. Each name has one entry. The writer emits an empty object for a package without dependencies, and the loader treats omission as empty. |
@@ -1680,7 +1768,7 @@ and match them exactly.
 
 #### Unified imports and content-addressed versions (accepted new profile)
 
-The new profile removes the manifest `dependencies` field and represents package and native-library imports in one flat `IMPORTS` table. Historical encodings and labels remain readable under their own profiles. The new physical profile identifier, codec and migration are implementation work, not claims about the existing v15 loader.
+The new profile removes the manifest `dependencies` field and represents package and native-library imports in one flat `IMPORTS` table. Historical encodings and labels remain readable under their own profiles. The new physical profile identifier, codec and migration are implementation work, separate from the implemented v15–v17 encodings.
 
 | Column | Meaning |
 | --- | --- |
@@ -1721,7 +1809,7 @@ VersionHash = Hash(
 
 Use framed collections, canonical ordering and collision/content checks. Structure bindings include the name, target selector and selected type or structure identity under their applicable schema. Exclude enclosing versionHash and other derived identity fields from all tuples. Export declarations include all semantic fields including symbol and ABI attributes. Include entry/root selection and semantic profile identity when not already committed. Selected internal objects count; unrelated historical objects do not. Include constants via constantHash, structures directly via structImplHash and static declarations via staticVariableHash (including initializer, name, owning package, structure and language profile). Runtime mutable values, review records, obligations and verification runs are excluded. Preserve exact selected userRequestTexts with their contractHash in the immutable snapshot selection; their change alters VersionHash but not behavioral ContractHash. The physical association and complete root membership/codec remain implementation specification items.
 
-Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or resolved IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS and EXPORTS after calculation; reconstruct and verify the unversioned projection on import. Local calls must not pin their enclosing version digest. Identical semantic selections publish idempotently; distinct canonical content under the same digest is an integrity error. Distinct snapshots sharing a VersionHash are not collisions merely because selected import versions or verification history differ. A compatible dependency-version-only change preserves caller ImplHash and importing VersionHash but changes Snapshot ID. Exact historical replay uses the recorded resolution inputs; preserve old profiles and identity mappings. Human release tags are external metadata, not dependency selectors.
+Do not hash the enclosing VersionHash, old label, bindingHash, Snapshot ID or resolved IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS and EXPORTS after calculation; reconstruct and verify the unversioned projection on import. Local calls must not pin their enclosing version digest. Reimporting the exact current snapshot is idempotent after validation. A different snapshot requires explicit replacement even when its VersionHash is unchanged. Distinct canonical version inputs under one digest are an integrity error. Distinct snapshots sharing a VersionHash are not collisions merely because selected import versions or verification history differ. A compatible dependency-version-only change preserves caller ImplHash and importing VersionHash but changes Snapshot ID. Exact historical replay uses the recorded resolution inputs; preserve old profiles and identity mappings. Human release tags are external metadata, not dependency selectors.
 
 The loader validates the profile and resolves the two language-definition
 fields before interpreting language-dependent records. Each dependency
@@ -1770,13 +1858,93 @@ flowchart LR
     L -. "write_text_dump enabled" .-> J["Optional per-table ProtoJSON"]
 ```
 
+#### Implemented table profiles
+
+The native persistence library checks `manifest.json` before opening
+table files. The `profile` string selects a physical encoding. The
+`language_version` and `language_component_registry_digest` must also
+be supported by the reader. These are the implemented combinations.
+
+| Repository profile | Eligible language edition | Table layout |
+| --- | --- | --- |
+| `llmlang.spg.tables.v15` | Supported editions except `2.5.9.1.1` | 15 baseline tables. Source bodies use a Protobuf string. A legacy C import uses `c_import`. |
+| `llmlang.spg.tables.v16` | `2.5.9.1.1` | 15 tables with exact structure, layout, type and binding encodings. |
+| `llmlang.spg.tables.v17` | `2.5.8.1.1` | Adds `imports` to the baseline. Function bodies select `source` or `foreign`. |
+
+In `2.5.8.1.1` the writer selects v17 when the `imports` table is
+present, including an empty table, and v15 otherwise. In v17 an import
+has a required `import_hash` string primary key and a required
+`provider` object with `abi`, `linkage` and `library` strings. A
+`foreign` body references that key and names a `symbol`. Package pins
+remain in manifest `dependencies`. The unified `(library, type, version)`
+import representation needs its own adopting profile.
+
+All three profiles store one `<table>.dump` and one `<table>.index.json`
+per table. The index is a compact JSON object mapping 64-digit lowercase
+hexadecimal Content Hash keys in ascending order to unsigned decimal
+frame offsets, with a final LF. The implementation currently limits each
+metadata file to 16 MiB. This temporary resource limit imposes no
+architectural ceiling on an index or table.
+
+#### Fixed-width binary table index (`index-v1`)
+
+A future repository profile must explicitly select `index-v1` before
+using it. Preserve one `<table>.dump` and one `<table>.index.bin` per
+table. Use the manifest profile to choose the codec. Never reinterpret
+an existing profile, infer a codec from available files, or fall back to
+an alternate index after a validation failure. The persistent structure
+uses the following required fields, with no padding or trailer. Integers
+are unsigned little-endian. Byte positions are zero-based. The 16-byte
+header is followed by exactly `count` 40-byte entries.
+
+| Byte position | Field | Type | Constraint |
+| --- | --- | --- | --- |
+| 0 | `magic` | 4 bytes | ASCII `LLIX` (hex `4c 4c 49 58`). |
+| 4 | `version` | u32 | Exactly 1. |
+| 8 | `count` | u64 | Number of frames in this table's dump. Zero for an empty table. |
+| `16 + 40 × i` | `content_hash` | 32 bytes | Raw SHA-256 Content Hash of the referenced frame's logical record. Unique key within this table. |
+| `48 + 40 × i` | `frame_offset` | u64 | Unique start of the corresponding frame header, measured from the beginning of the companion dump. |
+
+For `0 ≤ i < count`, entries are strictly increasing by unsigned
+lexicographic order of the raw hash bytes. Dump frames remain in row
+key order, so offsets need not increase in index order. Check that the
+file has exactly `16 + 40 × count` bytes using checked arithmetic before
+allocation or seek. An empty index contains the 16-byte header alone.
+Reject unknown magic or version, arithmetic overflow, truncation,
+trailing data, duplicate hashes or offsets, and out-of-order hashes.
+
+The companion dump begins with the eight bytes `4c 4c 53 50 47 0b 0d 0a`.
+A frame contains the compressed and uncompressed lengths (two u32
+little-endian fields), the raw 32-byte Content Hash, then the independent
+LZ4 block. Full validation scans the dump, verifies record boundaries,
+lengths, decoding and recomputed hashes, and requires exact equality
+with the canonical index regenerated from all frames. Reject missing
+or extra entries, offsets other than exact frame starts, out-of-bounds
+ranges and mismatched hashes. Explicit recovery can rebuild the index
+from a verified dump. Never replace a valid generation with a partial one.
+
+For a validated immutable generation, support binary search by hash
+and parallel reads of disjoint entry ranges without materializing the
+entire index. A validated cache hit skips the frame read and decode.
+On a miss, validate the selected frame bounds and compare the indexed,
+stored and recomputed hashes. An isolated lookup does not establish
+full dump integrity. An implementation unable to address a valid file
+must report a resource limit explicitly and leave the package intact.
+
+Migration validates the source using its own profile, emits the selected
+destination encoding in a new generation and checks it before publication.
+Re-encoding only an index preserves logical records and semantic hashes.
+Retain existing snapshots for replay. A million entries require
+40,000,016 bytes, including the header. This is a size calculation.
+Processing time, peak memory and Git delta costs require measurement.
+
 ### Relational SPG projection
 
 The Toolchain builds the projection from validated canonical package inputs. Versions select structure types and provide bindings for exact interface implementations. A structure declaration stores its ordered named field types and can pin its own contract.
 
-The current native profile predates exact layout bindings. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records and pins exact declarations in canonical record types. The implementation and projection diagram below use that legacy profile. The accepted new-profile logical deltas are specified in the unified imports and content-addressed versions section and the canonical AST section below. The exact-layout model has its own schema in this section.
+The baseline v15 profile predates exact layout bindings. Edition `2.5.8.1.1` uses the selected target's C ABI layout for ordinary records and pins exact declarations in canonical record types. The implementation and projection diagram below use that legacy profile. The accepted new-profile logical deltas are specified in the unified imports and content-addressed versions section and the canonical AST section below. The exact-layout model has its own schema in this section.
 
-In that native profile, the server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected binding version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
+In that baseline profile, the server supports scoped `STRUCTURE_BINDINGS` rows. Each row has required `version_hash: Hash` referencing `VERSIONS`, `name: QualifiedIdentifier` equal to the selected declaration's name, and `struct_impl_hash: Hash` referencing `STRUCTURES`. A portable row omits both optional target columns and is keyed by `(version_hash, name)`. A scoped row adds `arch: String` and `os: String` to the key. Both columns are present and at least one is nonempty. A nonempty dimension must match a registered target. Authoring resolves names using the function's declared target scope and selected binding version. An exact match wins over a partial match. Conflicting partial matches require an exact match, and the portable row is the fallback. Portable functions can author references through portable rows. Canonical pins keep the resolved declaration across builds.
 
 In that profile, the canonical signature represents an owned record as `{"struct_impl_hash":"<Hash>"}` and an owned result as `{"result":[<SuccessType>,<ErrorType>]}` with ordered payload descriptors. Result payloads may use exact record pins. Parameter borrow descriptors pair `"borrow":"shared"` or `"borrow":"exclusive"` with a `type` that identifies an exact record or a byte slice `{"slice":"U8"}`. The native backend lowers these to owned records, results, and parameter borrows.
 
@@ -1790,7 +1958,7 @@ A stored `FUNCTIONS` row has exactly one of `canonical_body`, the function's UTF
 
 #### Canonical AST identity and duplicate discovery (accepted new profile)
 
-[ADR-074](adr/074-bodyhash-and-duplicate-discovery.md) introduces `bodyHash` in FUNCTIONS and deterministic canonical semantic AST identity. The logical formulas are:
+The new profile introduces `bodyHash` in FUNCTIONS and deterministic canonical semantic AST identity. The logical formulas are:
 
 ```text
 BodyHash = Hash(canonical semantic AST)
@@ -2268,11 +2436,11 @@ supported C ABI by value, including through containing records.
 
 #### Typed table records
 
-The draft native server currently writes profile `llmlang.spg.tables.v15`.
-This profile contains 15 tables. It includes `exports` and `constants`
-even when they are empty. The exact-layout structure model and the
-package static variables table require a profile that adopts the
-respective feature.
+The baseline `llmlang.spg.tables.v15` has 15 tables, including `exports`
+and `constants` even when empty. The implemented table profiles above
+specify when the persistence library selects v16 or v17. Package static
+variables still require an adopting profile.
+
 Every table record uses explicit Protobuf fields. Structured columns use
 named messages and closed `oneof` variants. Unknown logical fields and
 noncanonical Protobuf records are rejected.
@@ -2305,14 +2473,14 @@ and the effective names must be unique. The C header uses the explicit name
 or generates `arg_N` from its zero-based position.
 
 The [current schema](build/library/proto/spg.proto) defines all field numbers and message types.
-The loader requires v15 and rejects older repository profiles before reading
-any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
+The loader rejects an unsupported profile or edition combination before
+reading any tables. Text dumps use ProtoJSON. MCP and the SPG graph expose logical
 rows.
 
 #### Package static variables
 
 The accepted package static variables design requires a language edition
-and repository profile that support it. The current native v15 profile
+and repository profile that support it. The baseline v15 profile
 has no static table. In an adopting profile, each package declares its
 package-wide storage exclusively in `static_variables`, with one row
 and one explicit initializer per variable. Names resolve only inside their owning package. The package's
@@ -2859,7 +3027,7 @@ the wrapper's canonical signature names.
 | --- | --- |
 | `linux_x86_64_syscall_arguments` | `number` and six ordered `words` parameter names subject to the selected syscall's ABI. |
 | `raw_linux_syscall_result` | Integer `continuation_calls` names numbers that the generic adapter does not dispatch. Signed `continuation_result` is its fallback word. The current x86-64 adapter returns `-ENOSYS` for 15, 58 and 335. Other outcomes follow the raw Linux ABI. The syscall registry separately describes the kernel control transfers and pins this availability fact. |
-| `utf8_write_result` | Parameter names `descriptor` and `bytes`, integer `retry_errno` and `no_progress_errno`, and Boolean `partial_write_on_error`. Success writes all bytes. Failure may leave a written prefix. |
+| `utf8_write_result` (historical) | Parameter names `descriptor` and `bytes`, integer `retry_errno` and `no_progress_errno`, and Boolean `partial_write_on_error`. Success writes all bytes. Failure may leave a written prefix. |
 | `formatted_errno_bytes` | `parameter`, `prefix`, and `suffix` strings specifying UTF-8 signed decimal formatting. |
 | `nul_terminated_copy` | `parameter` string and `reject_interior_nul` Boolean. |
 | `aborts_process` | No operands. |
@@ -2888,16 +3056,18 @@ call-compatibility rows. A modeled row has `status: ASSUMED` and includes
 an applicable model has `status: UNSUPPORTED` and a `reason`, and blocks
 publication. Scalar failure has checked language semantics.
 
-The accepted identity rule uses SHA-256 over compact JSON, with
-lexicographically ordered object keys. Digest strings use
-`sha256:` followed by lowercase hexadecimal. For a registered primitive
-the ordered tuple contains the registry schema, target, wrapper
-implementation hash, runtime source digest, language version, language
-registry digest, and the registry entry.
+For a registered primitive, hash the compact UTF-8 JSON array of registry
+schema, target, wrapper implementation hash, runtime source digest, language
+version, language registry digest and registry entry, in that order. Use
+SHA-256 and render the computed runtime and primitive digests as `sha256:`
+followed by lowercase hexadecimal. Preserve the actual manifest and wrapper
+values as supplied. Sort object keys lexicographically for this primitive
+entry encoding.
 
-The current native server computes the runtime source digest from a
-compact JSON array beginning with `llmlang-primitive-runtime/v3`, followed
-by the UTF-8 contents of these source files in order:
+The runtime source digest is SHA-256 over a compact UTF-8 JSON array.
+The first element is `llmlang-primitive-runtime/v3`. Each remaining element
+is the exact UTF-8 source string of the corresponding file under
+`draft/src/server/`, in this order.
 
 1. `native.rs`
 2. `native_runtime.rs`
@@ -2916,10 +3086,15 @@ by the UTF-8 contents of these source files in order:
 15. `native_errno_start.rs`
 16. `native_start.rs`
 
-The original registry decision used the same domain and the first six
-sources listed above, with `native_io.rs` immediately after
-`native_runtime_std.rs`. Reproduce historical evidence using the input
-sequence for the toolchain that issued it.
+Historical evidence under the same v3 domain used the ordered input list
+`native.rs`, `native_runtime.rs`, `native_runtime_std.rs`, `native_io.rs`,
+`native_small_float.rs`, `native_f80.rs`, `native_simd.rs`.
+Use the issuing Toolchain revision and its exact source list to replay a
+digest. The domain alone cannot distinguish the two layouts. When those
+inputs cannot be established, the old evidence is inapplicable. Future
+changes to the input layout or serialization require a distinct versioned
+domain and replay tests. An edit to the contents of a listed file simply
+changes the digest.
 
 Boogie does not consume native primitive facts as axioms. The floating
 proof route uses an exact registered square-root or supported floating
@@ -2938,11 +3113,14 @@ contains `llmlang-guarded-floating-provider/v1`, target, implementation
 hash, runtime source digest, language version, language registry digest,
 and the complete provider entry.
 
-For the guarded provider digest, the current server serializes the final
-tuple element as a Rust struct, in the order `provided_contract_hash`,
-`primitives`, `callees`, `outcome`. This observed byte encoding differs
-from the accepted object-key ordering and must be preserved when
-reproducing digests issued by that server.
+For the `llmlang-guarded-floating-provider/v1` digest, serialize the
+final tuple element as the typed provider record in declaration order
+`provided_contract_hash`, `primitives`, `callees`, `outcome`. Serialize
+the two sorted sets as arrays and the tagged outcome with `kind` first,
+followed by its variant fields in declaration order. Preserve this
+encoding for replay. Lexicographically sorting this typed record would
+produce different bytes. This exception does not change ordinary registry
+entry encoding.
 
 A required proof reaching a primitive outside its route's model is
 unsupported. With no missing required checks, an open native boundary
@@ -3660,70 +3838,72 @@ heavy stacks remain separate capabilities.
 
 ## Sources
 
-- [ADR-014: Git repository representation and semantic merge](adr/014-git-semantic-merge.md)
-- [ADR-015: Toolchain Server and semantic development API](adr/015-toolchain-server-semantic-api.md)
-- [ADR-016 — Bootstrap the LLMLang compiler from source](adr/016-compiler-bootstrap.md)
-- [ADR-017 — Default object format for agent interaction through MCP](adr/017-mcp-agent-object-format.md)
-- [ADR-018 — Formal verification backends](adr/018-formal-verification-backends.md)
-- [ADR-019 — Bidirectional native library interoperability](adr/019-bidirectional-native-library-abi.md)
-- [ADR-020 — Immutable semantic objects and calls pinned by ImplHash](adr/020-immutable-objects-and-implhash-calls.md)
-- [ADR-021 — Structures and target data layout](adr/021-structures-and-data-layout.md)
-- [ADR-022 — Syntax dialects with shared semantics](adr/022-syntax-dialects-and-shared-semantics.md)
-- [ADR-023 — Immutable components and single-version Toolchain compatibility](adr/023-immutable-components-and-toolchain-compatibility.md)
-- [ADR-024 — Package directories and indexed Protobuf dumps](adr/024-package-directory-and-protobuf-dumps.md)
-- [ADR-025 — Optional embedded library contracts](adr/025-optional-embedded-library-contract.md)
-- [ADR-026 — Structure contracts and invariant verification](adr/026-structure-contracts-and-invariant-verification.md)
-- [ADR-027 — Relational projection for the scalar SPG](adr/027-scalar-spg-relational-projection.md)
-- [ADR-028 — Relational projection for structures](adr/028-structure-relational-projection.md)
-- [ADR-029 — Caller-scoped verification obligations](adr/029-caller-scoped-verification-obligations.md)
-- [ADR-030 — Per-table package dumps and optional JSON text dumps](adr/030-per-table-package-dumps.md)
-- [ADR-031 — LLMLang Server and MCP package authoring for the MVP](adr/031-llmlang-server-mcp-package-authoring.md)
-- [ADR-032 — Program packages with bound `main` or `_entry` interfaces](adr/032-program-package-main.md)
-- [ADR-033 — Store function signatures in a separate table](adr/033-function-signature-storage.md)
-- [ADR-034 — Prefix built-in function names with `builtin__`](adr/034-built-in-function-prefix.md)
-- [ADR-035 — Select platform-specific implementations through bindings](adr/035-platform-specific-bindings.md)
-- [ADR-036 — Split binding targets into architecture and operating system](adr/036-canonical-platform-identifiers.md)
-- [ADR-037 — Define the scalar function contract language](adr/037-scalar-contract-language.md)
-- [ADR-038 — Version LLMLang through language components](adr/038-composite-language-version.md)
-- [ADR-039 — Compile and verify one versioned LLMLang program](adr/039-unified-compilation-and-contract-verification.md)
-- [ADR-040 — Record native primitive contracts and trust at the verification boundary](adr/040-native-primitive-contracts.md)
-- [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md)
-- [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md)
-- [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md)
-- [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md)
-- [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md)
-- [ADR-046 — Define parametric user functions](adr/046-generic-user-functions.md)
-- [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md)
-- [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md)
-- [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md)
-- [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md)
-- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md)
-- [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md)
-- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md)
-- [ADR-054 — Define structure operations and object behavior (accepted synchronous profile)](adr/054-structure-operations-and-object-behavior.md)
-- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md)
-- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md)
-- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md)
-- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md)
-- [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md)
-- [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md)
-- [ADR-061 — Select package dependencies by exact version](adr/061-exact-package-dependency-versions.md)
-- [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md)
-- [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md)
-- [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md)
-- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md)
-- [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md)
-- [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md)
-- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md)
-- [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md)
-- [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md)
-- [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md)
-- [ADR-072 — Define asynchronous file I/O in stdlib.aio](adr/072-stdlib-aio-async-files.md)
-- [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](adr/073-unified-imports-and-foreign-calling-conventions.md)
-- [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md)
-- [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md)
-- [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted.
-- [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted.
-- [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted.
+<!-- begin ADR list -->
+- [ADR-014: Git repository representation and semantic merge](adr/014-git-semantic-merge.md) — Accepted on 2026-11-25.
+- [ADR-015: Toolchain Server and semantic development API](adr/015-toolchain-server-semantic-api.md) — Accepted on 2026-11-25.
+- [ADR-016 — Bootstrap the LLMLang compiler from source](adr/016-compiler-bootstrap.md) — Accepted on 2026-11-25.
+- [ADR-017 — Default object format for agent interaction through MCP](adr/017-mcp-agent-object-format.md) — Accepted on 2026-11-23.
+- [ADR-018 — Formal verification backends](adr/018-formal-verification-backends.md) — Accepted on 2026-11-25.
+- [ADR-019 — Bidirectional native library interoperability](adr/019-bidirectional-native-library-abi.md) — Accepted on 2026-11-25.
+- [ADR-020 — Immutable semantic objects and calls pinned by ImplHash](adr/020-immutable-objects-and-implhash-calls.md) — Accepted on 2026-11-25.
+- [ADR-021 — Structures and target data layout](adr/021-structures-and-data-layout.md) — Accepted on 2026-11-25.
+- [ADR-022 — Syntax dialects with shared semantics](adr/022-syntax-dialects-and-shared-semantics.md) — Accepted on 2026-11-25.
+- [ADR-023 — Immutable components and single-version Toolchain compatibility](adr/023-immutable-components-and-toolchain-compatibility.md) — Accepted on 2026-11-20.
+- [ADR-024 — Package directories and indexed Protobuf dumps](adr/024-package-directory-and-protobuf-dumps.md) — Accepted on 2026-11-26.
+- [ADR-025 — Optional embedded library contracts](adr/025-optional-embedded-library-contract.md) — Accepted on 2026-11-26.
+- [ADR-026 — Structure contracts and invariant verification](adr/026-structure-contracts-and-invariant-verification.md) — Accepted on 2026-11-26.
+- [ADR-027 — Relational projection for the scalar SPG](adr/027-scalar-spg-relational-projection.md) — Accepted on 2026-11-26.
+- [ADR-028 — Relational projection for structures](adr/028-structure-relational-projection.md) — Accepted on 2026-11-26.
+- [ADR-029 — Caller-scoped verification obligations](adr/029-caller-scoped-verification-obligations.md) — Accepted on 2026-11-26.
+- [ADR-030 — Per-table package dumps and optional JSON text dumps](adr/030-per-table-package-dumps.md) — Accepted on 2026-11-26.
+- [ADR-031 — LLMLang Server and MCP package authoring for the MVP](adr/031-llmlang-server-mcp-package-authoring.md) — Accepted on 2026-11-26.
+- [ADR-032 — Program packages with bound `main` or `_entry` interfaces](adr/032-program-package-main.md) — Accepted on 2026-11-26.
+- [ADR-033 — Store function signatures in a separate table](adr/033-function-signature-storage.md) — Accepted on 2026-11-27.
+- [ADR-034 — Prefix built-in function names with `builtin__`](adr/034-built-in-function-prefix.md) — Accepted on 2026-11-27.
+- [ADR-035 — Select platform-specific implementations through bindings](adr/035-platform-specific-bindings.md) — Accepted on 2026-11-27.
+- [ADR-036 — Split binding targets into architecture and operating system](adr/036-canonical-platform-identifiers.md) — Accepted on 2026-11-27.
+- [ADR-037 — Define the scalar function contract language](adr/037-scalar-contract-language.md) — Accepted on 2026-11-28.
+- [ADR-038 — Version LLMLang through language components](adr/038-composite-language-version.md) — Accepted on 2026-11-28.
+- [ADR-039 — Compile and verify one versioned LLMLang program](adr/039-unified-compilation-and-contract-verification.md) — Accepted on 2026-11-29.
+- [ADR-040 — Record native primitive contracts and trust at the verification boundary](adr/040-native-primitive-contracts.md) — Accepted on 2026-11-29.
+- [ADR-041 — Record executable entry-point observations as process cases](adr/041-entry-point-process-cases.md) — Accepted on 2026-11-29.
+- [ADR-042 — Require proofs for implicit fixed-width integer narrowing](adr/042-fixed-width-integer-conversions.md) — Accepted on 2026-11-29.
+- [ADR-043 — Specify versioned binary floating-point formats](adr/043-versioned-binary-floating-point-formats.md) — Accepted on 2026-11-29.
+- [ADR-044 — Verify floating-point function contracts](adr/044-floating-point-contract-verification.md) — Accepted on 2026-11-29.
+- [ADR-045 — Bind and specialize generic builtin interfaces](adr/045-generic-builtin-interfaces.md) — Accepted on 2026-11-29.
+- [ADR-046 — Define parametric user functions](adr/046-generic-user-functions.md) — Accepted on 2026-12-08.
+- [ADR-047 — Add the x87 extended floating-point type](adr/047-x87-extended-floating-point.md) — Accepted on 2026-11-30.
+- [ADR-048 — Use U-prefixed fixed-width unsigned integers](adr/048-unsigned-integer-type-spelling.md) — Accepted on 2026-11-30.
+- [ADR-049 — Expose portable SIMD through libm](adr/049-simd-through-builtin.md) — Accepted on 2026-11-30.
+- [ADR-050 — Scope function implementations to build targets](adr/050-function-target-scopes.md) — Accepted on 2026-11-30.
+- [ADR-051 — Verify SSE and AVX intrinsic contracts and CPU dispatch](adr/051-verify-sse-intrinsics.md) — Accepted on 2026-12-08.
+- [ADR-052 — Define ownership and the shared-memory model](adr/052-ownership-and-memory-model.md) — Accepted on 2026-12-08.
+- [ADR-053 — Define threads, coroutines, and local storage](adr/053-threads-coroutines-and-local-storage.md) — Accepted on 2026-12-08.
+- [ADR-054 — Define structure operations and object behavior](adr/054-structure-operations-and-object-behavior.md) — Accepted on 2026-12-08 for the synchronous profile and parameter-type discovery.
+- [ADR-055 — Specify NEON, SVE, AMX, SME, and VNNI operations and verification](adr/055-neon-sve-amx-sme-vnni.md) — Accepted on 2026-12-08.
+- [ADR-056 — Account for resources across task scopes](adr/056-resource-accounting-and-attribution.md) — Accepted on 2026-12-08.
+- [ADR-057 — Enforce hierarchical resource limits and policies](adr/057-resource-limits-and-policy.md) — Accepted on 2026-12-08.
+- [ADR-058 — Specify AES-NI, SHA-NI, and PCLMULQDQ contracts and verification](adr/058-x86-crypto-intrinsics.md) — Accepted on 2026-12-08.
+- [ADR-059 — Record Linux syscall result domains](adr/059-linux-syscall-result-domains.md) — Accepted on 2026-11-30.
+- [ADR-060 — Define synchronous file I/O in stdlib.io](adr/060-stdlib-io-sync-files.md) — Accepted on 2026-12-01.
+- [ADR-061 — Select package dependencies by exact binding version](adr/061-exact-package-dependency-versions.md) — Accepted on 2026-12-01.
+- [ADR-062 — Declare package-private static variables in `static_variables`](adr/062-package-private-static-variables.md) — Accepted on 2026-12-02.
+- [ADR-063 — Define automatic cleanup for owned structures](adr/063-structure-cleanup.md) — Accepted on 2026-12-08.
+- [ADR-064 — Put call-site safety obligations in contracts](adr/064-callable-safety.md) — Accepted on 2026-12-08.
+- [ADR-065 — Track affine resource authority in contracts](adr/065-affine-resource-contracts.md) — Accepted on 2026-12-08. The general checker is open.
+- [ADR-066 — Declare package constants and closed enums](adr/066-closed-enums.md) — Accepted on 2026-12-08.
+- [ADR-067 — Declare UTF-8 string values as named constants](adr/067-utf8-constant-values.md) — Accepted on 2026-12-08.
+- [ADR-068 — Per-field byte order in structure layouts](adr/068-network-byte-order-in-structure-layouts.md) — Accepted on 2026-12-07.
+- [ADR-069 — Store verification run history in package tables](adr/069-package-verification-run-history.md) — Accepted.
+- [ADR-070 — Declare and check scheduling effects in function contracts](adr/070-scheduling-effect-contracts.md) — Accepted on 2026-12-08.
+- [ADR-071 — Schedule CPU-heavy stackful tasks with execution permits](adr/071-heavy-fiber-scheduling.md) — Accepted on 2026-12-08.
+- [ADR-072 — Define asynchronous file I/O in stdlib.aio](adr/072-stdlib-aio-async-files.md) — Proposed.
+- [ADR-073 — Unified imports, target-reachable package dependencies and foreign calling conventions](adr/073-unified-imports-and-foreign-calling-conventions.md) — Accepted on 2026-12-10.
+- [ADR-074 — Canonical AST body identity and advisory duplicate discovery](adr/074-bodyhash-and-duplicate-discovery.md) — Accepted on 2026-12-10.
+- [ADR-075 — Content-addressed binding versions](adr/075-content-addressed-binding-versions.md) — Accepted on 2026-12-10.
+- [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
+- [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
+- [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
+<!-- end ADR list -->
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)

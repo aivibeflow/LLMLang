@@ -1,6 +1,7 @@
 # ADR-032 — Program packages with bound `main` or `_entry` interfaces
 
 - **Status** — Accepted
+- **Accepted** — 2026-11-26
 - **Date** — 2026-11-26
 - **Scope** — Program classification and entry point resolution
 - **Related decisions** — [ADR-020](020-immutable-objects-and-implhash-calls.md) · [ADR-024](024-package-directory-and-protobuf-dumps.md)

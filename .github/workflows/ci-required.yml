@@ -39,6 +39,12 @@ jobs:
             docs|full) printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT" ;;
             *) echo "Invalid CI mode: $mode"; exit 1 ;;
           esac
+      - name: Check architecture decisions and native format documentation
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/check_architecture.py --base "$PR_BASE"
+      - name: Test agent assignments, contract controls and trial accounting
+        run: python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'
       - name: Check tracked Markdown in the documentation fast path
         if: steps.classify.outputs.mode == 'docs'
         run: python3 tools/check_markdown_text.py
@@ -123,7 +129,7 @@ jobs:
           suites = json.loads(os.environ["CI_SUITE_RESULTS"])
           scope = suites.pop("scope", {})
           if scope.get("result") != "success":
-              sys.exit("CI scope classification or Markdown checking did not succeed.")
+              sys.exit("CI scope classification or repository checks did not succeed.")
           mode = os.environ["CI_MODE"]
           if mode not in {"docs", "full"} or not suites:
               sys.exit("Missing CI mode or required suite results.")

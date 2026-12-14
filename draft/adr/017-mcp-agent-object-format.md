@@ -1,6 +1,7 @@
 # ADR-017 — Default object format for agent interaction through MCP
 
 - **Status** — Accepted
+- **Accepted** — 2026-11-23
 - **Date** — 2026-11-23
 - **Decision owners** — LLMLang project
 - **Related architecture** — [ADR-015 — Toolchain Server and semantic development API](015-toolchain-server-semantic-api.md)
