@@ -773,6 +773,95 @@ fn unified_foreign_declaration_rejects_native_package_and_undeclared_slots() {
 }
 
 #[test]
+fn unified_native_candidates_exclude_ineligible_artifacts_before_linkage_selection() {
+    use llmlang_spg::native_candidates::{
+        eligible_candidates, ArtifactForm, ArtifactProvenance, NativeArtifact,
+    };
+    use llmlang_spg::unified_imports::{ForeignDeclaration, Import, ImportType, Linkage};
+
+    let imports = vec![
+        Import {
+            library: "libc".into(),
+            kind: ImportType::SharedLibraryOnly,
+            version: Some("2.3.4".into()),
+        },
+        Import {
+            library: "libc".into(),
+            kind: ImportType::StaticLibraryOnly,
+            version: Some("1.0".into()),
+        },
+    ];
+    // 047: the foreign declaration resolves the exact `(library, type)` slot
+    // with no cross-policy substitution; 048 starts from that exact row.
+    let declaration = ForeignDeclaration {
+        library: "libc".into(),
+        kind: ImportType::SharedLibraryOnly,
+        symbol: "write".into(),
+        calling_convention: "C".into(),
+    };
+    let slot = declaration.resolve(&imports).unwrap();
+    assert_eq!(slot.version.as_deref(), Some("2.3.4"));
+
+    // Mixed environment: a macOS provider, the other policy's archive, a
+    // wrong-version report, and one eligible staged shared library.
+    let available = vec![
+        NativeArtifact {
+            library: "libc".into(),
+            abi: llmlang_spg::MACOS_AARCH64_C_ABI.into(),
+            form: ArtifactForm::SharedLibrary,
+            provenance: ArtifactProvenance::System,
+            version: Some("2.3.4".into()),
+            identity: "sdk-dylib".into(),
+        },
+        NativeArtifact {
+            library: "libc".into(),
+            abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+            form: ArtifactForm::StaticArchive,
+            provenance: ArtifactProvenance::Staged,
+            version: Some("1.0".into()),
+            identity: "staged-archive".into(),
+        },
+        NativeArtifact {
+            library: "libc".into(),
+            abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+            form: ArtifactForm::SharedLibrary,
+            provenance: ArtifactProvenance::Staged,
+            version: Some("2.3.4".into()),
+            identity: "staged-dylib".into(),
+        },
+        NativeArtifact {
+            library: "libc".into(),
+            abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+            form: ArtifactForm::SharedLibrary,
+            provenance: ArtifactProvenance::Staged,
+            version: Some("9.9".into()),
+            identity: "wrong-version-dylib".into(),
+        },
+    ];
+    let candidates = eligible_candidates(slot, llmlang_spg::LINUX_X86_64_C_ABI, &available).unwrap();
+    let identities: Vec<_> = candidates.candidates.iter().map(|c| c.identity.as_str()).collect();
+    assert_eq!(identities, ["staged-dylib"]);
+    assert!(candidates.shared_available());
+    assert!(!candidates.static_available());
+    assert_eq!(candidates.select_linkage().unwrap(), Linkage::Shared);
+
+    // The static-library slot resolves independently against the same
+    // environment: only the exact slot's own version- and target-compatible
+    // archive survives.
+    let static_declaration = ForeignDeclaration {
+        library: "libc".into(),
+        kind: ImportType::StaticLibraryOnly,
+        symbol: "open".into(),
+        calling_convention: "C".into(),
+    };
+    let static_slot = static_declaration.resolve(&imports).unwrap();
+    let candidates = eligible_candidates(static_slot, llmlang_spg::LINUX_X86_64_C_ABI, &available).unwrap();
+    let identities: Vec<_> = candidates.candidates.iter().map(|c| c.identity.as_str()).collect();
+    assert_eq!(identities, ["staged-archive"]);
+    assert_eq!(candidates.select_linkage().unwrap(), Linkage::Static);
+}
+
+#[test]
 fn canonical_projection_envelope_round_trips_through_the_wire() {
     use llmlang_spg::canonical_ast::{decode_body, encode_body, AstEnvelope};
     use llmlang_spg::semantic_identity::SemanticFunction;

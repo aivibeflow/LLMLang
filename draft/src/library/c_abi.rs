@@ -131,16 +131,36 @@ impl CImportProvider {
             return Err(invalid("C imports require the callable-effects edition"));
         }
         self.target()?;
-        let library = &self.library;
         match self.linkage {
-            CImportLinkage::StaticArchive
-                if library.bytes().all(|b| b.is_ascii_alphanumeric() || b"_+-.".contains(&b))
-                    && library.bytes().any(|b| b.is_ascii_alphanumeric()) => Ok(()),
-            CImportLinkage::SystemLibrary
-                if self.abi == MACOS_AARCH64_C_ABI && !library.is_empty()
-                    && library.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') => Ok(()),
-            _ => Err(invalid("C import requires a library name compatible with its ABI and linkage")),
+            CImportLinkage::StaticArchive => validate_staged_provider_library(&self.library),
+            CImportLinkage::SystemLibrary => validate_system_provider_library(&self.abi, &self.library),
         }
+    }
+}
+
+/// Filename-safe provider library rule of staged archives, shared with the
+/// unified candidate model: staged providers enter the same `lib{name}` file
+/// naming in the build path.
+pub(crate) fn validate_staged_provider_library(library: &str) -> Result<()> {
+    if library.bytes().all(|b| b.is_ascii_alphanumeric() || b"_+-.".contains(&b))
+        && library.bytes().any(|b| b.is_ascii_alphanumeric())
+    {
+        Ok(())
+    } else {
+        Err(invalid("C import requires a library name compatible with its ABI and linkage"))
+    }
+}
+
+/// System SDK provider rule of the historical provider records, shared with
+/// the unified candidate model: system libraries are shared SDK providers on
+/// macOS aarch64 only.
+pub(crate) fn validate_system_provider_library(abi: &str, library: &str) -> Result<()> {
+    if abi == MACOS_AARCH64_C_ABI && !library.is_empty()
+        && library.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    {
+        Ok(())
+    } else {
+        Err(invalid("C import requires a library name compatible with its ABI and linkage"))
     }
 }
 

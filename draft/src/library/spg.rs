@@ -1,6 +1,7 @@
 //! Deterministic repository persistence for LLMLang Semantic Program Graph tables.
 
 pub mod unified_imports;
+pub mod native_candidates;
 pub mod semantic_identity;
 pub mod canonical_ast;
 pub mod float_literal;
