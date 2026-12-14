@@ -724,4 +724,159 @@ mod canonical_projection_tests {
             BodyType::Scalar(ScalarType::Bool),
         ).is_err());
     }
+
+    /// Call, primitive, discard, integer and word-bit sources lower through
+    /// the proof job's own lowering and project into the new nodes: the
+    /// catalog-resolved direct call, the libm F80 conversion projections with
+    /// their required explicit truncation arguments, the registered primitive
+    /// reference, the observable discard, and the word bit operations.
+    #[test]
+    fn float_call_primitive_and_word_sources_project_through_the_proof_lowering() {
+        use llmlang_spg::canonical_ast::{
+            project_float_ir_with_calls, AstEnvelope, Expression, FloatCallCatalog,
+            FloatCallSignature,
+        };
+        let lower = |source: &str| {
+            let syntax: syn::Block = syn::parse_str(source).expect("fixture source parses");
+            block(&syntax, Tail::Function).expect("fixture lowers to float proof IR")
+        };
+        let float = |name: &str, ty: FloatType| (name.to_owned(), BodyType::Float(ty));
+        let scalar = |name: &str, ty: ScalarType| (name.to_owned(), BodyType::Scalar(ty));
+
+        // An exact direct call resolves through the authorized catalog; the
+        // same source with an unresolved pin fails closed.
+        let implementation = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let mut calls = FloatCallCatalog::new();
+        calls.insert(
+            (implementation.clone(), contract.clone()),
+            FloatCallSignature {
+                parameters: vec![BodyType::Float(FloatType::F64)],
+                result: BodyType::Float(FloatType::F64),
+            },
+        );
+        let parameters = [float("x", FloatType::F64)];
+        let called = project_float_ir_with_calls(
+            &parameters,
+            BodyType::Float(FloatType::F64),
+            &lower(&format!(r#"{{ call("{implementation}", "{contract}", x) }}"#)),
+            &calls,
+        ).unwrap();
+        assert!(matches!(
+            called.statements.as_slice(),
+            [Statement::Return { value: Expression::FloatDirectCall { .. } }]
+        ));
+        let unresolved = project_float_ir_with_calls(
+            &parameters,
+            BodyType::Float(FloatType::F64),
+            &lower(&format!(r#"{{ call("{implementation}", "{}", x) }}"#, "ef".repeat(32))),
+            &calls,
+        );
+        assert!(unresolved.is_err(), "an unresolved pin must fail closed");
+
+        // The conversion projections consume the required truncation
+        // argument; a raw operand fails closed exactly like the admission.
+        let f80 = [float("x", FloatType::F80)];
+        let proof = project_float_ir_with_calls(
+            &f80,
+            BodyType::Scalar(ScalarType::I64),
+            &lower("{ libm::to_i64_f80(libm::trunc_f80(x)) }"),
+            &FloatCallCatalog::new(),
+        ).unwrap();
+        assert!(matches!(
+            proof.statements.as_slice(),
+            [Statement::Return { value: Expression::F80ToInteger { .. } }]
+        ));
+        let checked = project_float_ir_with_calls(
+            &f80,
+            BodyType::IntegerOption(ScalarType::U64),
+            &lower("{ libm::try_to_u64_f80(libm::trunc_f80(x)) }"),
+            &FloatCallCatalog::new(),
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body: checked }).unwrap();
+        assert_eq!(ast["body"]["result"], serde_json::json!("Option<U64>"));
+        assert_eq!(
+            llmlang_spg::canonical_ast::decode_body(
+                &llmlang_spg::canonical_ast::encode_body(&ast).unwrap(),
+            ).unwrap(),
+            ast,
+            "the checked conversion body round-trips through the strict codec",
+        );
+        assert!(project_float_ir_with_calls(
+            &f80,
+            BodyType::Scalar(ScalarType::I64),
+            &lower("{ libm::to_i64_f80(x) }"),
+            &FloatCallCatalog::new(),
+        ).is_err(), "the ADR-047 explicit truncation is required");
+
+        // The widening projection takes the declared integer operand.
+        let widened = project_float_ir_with_calls(
+            &[scalar("n", ScalarType::I64)],
+            BodyType::Float(FloatType::F80),
+            &lower("{ libm::from_i64_f80(n) }"),
+            &FloatCallCatalog::new(),
+        ).unwrap();
+        assert!(matches!(
+            widened.statements.as_slice(),
+            [Statement::Return { value: Expression::F80FromInteger { .. } }]
+        ));
+
+        // The registered primitive call: the exact sha256 reference is the
+        // node identity and the platform premise field never enters it.
+        let reference = format!("sha256:{}", "11".repeat(32));
+        let primitive_ir = serde_json::json!([
+            [],
+            ["primitive",
+                {"outcome": {"kind": "floating_square_root", "parameter": "x"},
+                 "contract_hash": reference, "platform_premise": "linux_x86_64_guarded_floating"},
+                {"line": 1, "column": 1}],
+        ]);
+        let primitive = project_float_ir_with_calls(
+            &[float("x", FloatType::F64)],
+            BodyType::Float(FloatType::F64),
+            &primitive_ir,
+            &FloatCallCatalog::new(),
+        ).unwrap();
+        assert!(matches!(
+            primitive.statements.as_slice(),
+            [Statement::Return { value: Expression::PrimitiveCall { .. } }]
+        ));
+
+        // The observable discard, the word bit operations and the word
+        // arithmetic reuse the canonical nodes with their exact operands.
+        let discarded = project_float_ir_with_calls(
+            &parameters,
+            BodyType::Float(FloatType::F64),
+            &lower(&format!(r#"{{ call("{implementation}", "{contract}", x); 1.0 }}"#)),
+            &calls,
+        ).unwrap();
+        assert!(matches!(
+            discarded.statements.as_slice(),
+            [Statement::Discard { value: Expression::FloatDirectCall { .. } }, Statement::Return { .. }]
+        ));
+        let shifted = project_float_ir_with_calls(
+            &parameters,
+            BodyType::Scalar(ScalarType::U64),
+            &lower("{ let s: U64 = bitcast::<F64, U64>(x); s << 3u64 }"),
+            &FloatCallCatalog::new(),
+        ).unwrap();
+        assert!(matches!(
+            shifted.statements.as_slice(),
+            [Statement::Let { .. },
+             Statement::Return { value: Expression::WordShift { count: 3, .. } }]
+        ));
+        let combined = project_float_ir_with_calls(
+            &parameters,
+            BodyType::Scalar(ScalarType::U64),
+            &lower("{ let s: U64 = bitcast::<F64, U64>(x); (s & 255u64) + 1u64 }"),
+            &FloatCallCatalog::new(),
+        ).unwrap();
+        assert!(matches!(
+            combined.statements.as_slice(),
+            [Statement::Let { .. },
+             Statement::Return { value: Expression::CheckedArithmetic {
+                 operator: llmlang_spg::canonical_ast::CheckedArithmetic::Add, ..
+             } }]
+        ));
+    }
 }
