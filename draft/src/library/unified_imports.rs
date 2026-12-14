@@ -2,7 +2,7 @@
 //! These logical types do not change the historical wire profiles.
 use crate::{invalid, Result};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -68,6 +68,15 @@ impl ImportType {
 }
 
 impl Import {
+    /// Encode a canonical flat IMPORTS row (separate from V17 storage).
+    pub fn encode_record(&self) -> Result<Vec<u8>> {
+        crate::record::encode_unified_import(self)
+    }
+
+    pub fn decode_record(raw: &[u8]) -> Result<Self> {
+        crate::record::decode_unified_import(raw)
+    }
+
     /// Version-independent composite key. The enum suffix has no colon,
     /// so splitting at the last colon recovers the exact library name.
     pub fn key(&self) -> String {
@@ -113,6 +122,71 @@ pub fn validate_imports(imports: &[Import], published: bool) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// A deterministic migration projection, not a published snapshot. Keep the
+/// original package immutable until all references and obligations are rebuilt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MigratedImports {
+    pub imports: Vec<Import>,
+    pub historical_package_pins: BTreeMap<String, String>,
+    pub legacy_native_keys: BTreeMap<String, (String, ImportType)>,
+}
+
+/// Convert manifest dependency labels and V17 native provider records into
+/// flat imports. The caller must supply admitted old-to-new version mappings
+/// and proven target SDK/provider linkage evidence for system_library rows.
+/// No fallback policy is introduced by migration. This does not migrate
+/// function bodies, contracts, implementation hashes or verification evidence.
+pub fn migrate_v17_imports(
+    manifest: &crate::Manifest,
+    legacy_rows: &crate::Rows,
+    version_map: &BTreeMap<(String, String), String>,
+    system_linkages: &BTreeMap<String, Linkage>,
+) -> Result<MigratedImports> {
+    let mut imports = BTreeMap::<(String, ImportType), Import>::new();
+    for (name, old_version) in &manifest.dependencies {
+        let version = version_map.get(&(name.clone(), old_version.clone()))
+            .ok_or_else(|| invalid(format!("missing version migration for {name}@{old_version}")))?;
+        let row = Import { library: name.clone(), kind: ImportType::NativePackage, version: Some(version.clone()) };
+        imports.insert((name.clone(), row.kind), row);
+    }
+    let mut legacy_native_keys = BTreeMap::new();
+    for (hash, old) in legacy_rows {
+        let fields = old.as_object().ok_or_else(|| invalid("invalid legacy import row"))?;
+        if fields.len() != 2 || old["import_hash"].as_str() != Some(hash.as_str()) {
+            return Err(invalid("legacy import row key mismatch"));
+        }
+        let provider = crate::c_abi::check_import_row(manifest, hash, &old["provider"])?;
+        let linkage = match provider.linkage {
+            crate::CImportLinkage::StaticArchive => {
+                if system_linkages.contains_key(hash) {
+                    return Err(invalid("unexpected system linkage evidence for a static archive"));
+                }
+                Linkage::Static
+            }
+            crate::CImportLinkage::SystemLibrary => *system_linkages.get(hash)
+                .ok_or_else(|| invalid(format!("missing proven system linkage for {hash}")))?,
+        };
+        let kind = match linkage {
+            Linkage::Shared => ImportType::SharedLibraryOnly,
+            Linkage::Static => ImportType::StaticLibraryOnly,
+        };
+        let key = (provider.library.clone(), kind);
+        // Different historical target-specific providers may share one flat key.
+        // Preserve their original identities in the migration mapping.
+        imports.entry(key.clone()).or_insert(Import {
+            library: provider.library, kind, version: None,
+        });
+        legacy_native_keys.insert(hash.clone(), key);
+    }
+    let imports: Vec<_> = imports.into_values().collect();
+    validate_imports(&imports, true)?;
+    Ok(MigratedImports {
+        imports,
+        historical_package_pins: manifest.dependencies.clone(),
+        legacy_native_keys,
+    })
 }
 
 /// Exact lookup in the caller's own import declarations. No alias, prefix,
@@ -248,6 +322,40 @@ mod tests {
         assert!(to_rows(&[unresolved.clone()], true).is_err());
         assert!(to_rows(&[unresolved], false).is_ok());
         assert!(ImportType::parse("unknown").is_err());
+    }
+
+    #[test]
+    fn migrate_exact_pins_without_guessing_native_linkage() {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: String::new(),
+            dependencies: BTreeMap::from([("builtin".into(), "0.4.32".into())]),
+        };
+        let mut legacy = crate::Rows::new();
+        let static_provider = serde_json::json!({
+            "abi": crate::LINUX_X86_64_C_ABI, "library": "support", "linkage": "static_archive",
+        });
+        let system_provider = serde_json::json!({
+            "abi": crate::MACOS_AARCH64_C_ABI, "library": "System", "linkage": "system_library",
+        });
+        let static_hash = crate::c_abi::import_hash(&static_provider).unwrap();
+        let system_hash = crate::c_abi::import_hash(&system_provider).unwrap();
+        legacy.insert(static_hash.clone(), serde_json::json!({"import_hash": static_hash, "provider": static_provider}));
+        legacy.insert(system_hash.clone(), serde_json::json!({"import_hash": system_hash, "provider": system_provider}));
+        let versions = BTreeMap::from([(("builtin".into(), "0.4.32".into()), "ab".repeat(32))]);
+        let evidence = BTreeMap::from([(system_hash.clone(), Linkage::Shared)]);
+        assert!(migrate_v17_imports(&manifest, &legacy, &BTreeMap::new(), &evidence).is_err());
+        assert!(migrate_v17_imports(&manifest, &legacy, &versions, &BTreeMap::new()).is_err());
+        let plan = migrate_v17_imports(&manifest, &legacy, &versions, &evidence).unwrap();
+        assert_eq!(plan.imports.len(), 3);
+        assert_eq!(plan.historical_package_pins, manifest.dependencies);
+        assert_eq!(selected_package_version(&plan.imports, "builtin").unwrap(), "ab".repeat(32).as_str());
+        assert_eq!(plan.legacy_native_keys[&static_hash], ("support".into(), ImportType::StaticLibraryOnly));
+        assert_eq!(plan.legacy_native_keys[&system_hash], ("System".into(), ImportType::SharedLibraryOnly));
+        assert!(plan.imports.iter().all(|row| !matches!(row.kind, ImportType::StaticLibraryFirst | ImportType::SharedLibraryFirst)));
+        let mut wrong = legacy.clone();
+        wrong.get_mut(&system_hash).unwrap()["provider"]["library"] = serde_json::json!("Other");
+        assert!(migrate_v17_imports(&manifest, &wrong, &versions, &evidence).is_err());
     }
 
     #[test]
