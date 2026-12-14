@@ -12,13 +12,22 @@ pub(crate) fn identity(domain: &str, value: &Value) -> Result<String> {
     Ok(hex::encode(Sha256::digest(bytes)))
 }
 
-/// Hash a frontend-produced semantic AST. The caller must resolve binding
-/// identities, normalize locals and validate semantic references first.
+/// Hash only the supported, validated body representations. The new
+/// production profile is not enabled until full AST coverage is available.
+/// Reference membership and signature compatibility remain graph obligations.
 pub fn body_hash(ast: &Value) -> Result<String> {
-    if !ast.is_object() && !ast.is_array() {
-        return Err(invalid("expected structured canonical semantic AST"));
+    if ast.get("foreign").is_some() {
+        let declaration = crate::unified_imports::ForeignDeclaration::from_body(ast)?;
+        if declaration.canonical_body()? != *ast {
+            return Err(invalid("noncanonical foreign body"));
+        }
+    } else {
+        let envelope: crate::canonical_ast::AstEnvelope = serde_json::from_value(ast.clone())?;
+        envelope.validate()?;
+        if serde_json::to_value(envelope)? != *ast {
+            return Err(invalid("noncanonical semantic AST"));
+        }
     }
-    // Apply the same logical value restrictions as the existing record codec.
     crate::content_hash("canonical_ast", &json!({"ast": ast}))?;
     identity("llmlang-semantic-ast/v1", ast)
 }
@@ -205,11 +214,15 @@ impl BodyIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn scalar_body(value: i64) -> Value {
+        json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
+    }
     #[test]
     fn semantic_rows_and_transactional_duplicate_index() {
         let sig = "ab".repeat(32);
         let contract = "cd".repeat(32);
-        let ast = json!({"op":"return","value":42});
+        let ast = scalar_body(42);
         let portable = SemanticFunction::new(&sig, ast.clone(), &contract, "", "").unwrap();
         let linux = SemanticFunction::new(&sig, ast.clone(), &contract, "x86_64", "linux").unwrap();
         let mac = SemanticFunction::new(&sig, ast, &contract, "aarch64", "macos").unwrap();
@@ -229,16 +242,21 @@ mod tests {
         assert_eq!(staged.warning(&mac).unwrap().unwrap().candidates.len(), 2);
         assert_eq!(index.warning(&mac).unwrap().unwrap().candidates.len(), 1);
         let mut forged = portable.to_row().unwrap();
-        forged["canonical_body"]["value"] = json!(43);
+        forged["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(43);
         assert!(SemanticFunction::from_row(&portable.impl_hash, &forged).is_err());
         assert!(SemanticFunction::from_row(&linux.impl_hash, &portable.to_row().unwrap()).is_err());
     }
 
     #[test]
     fn canonical_object_order_and_target_scope() {
-        let body = body_hash(&json!({"op":"return","value":42})).unwrap();
-        assert_eq!(body, body_hash(&json!({"value":42,"op":"return"})).unwrap());
-        assert_ne!(body, body_hash(&json!({"op":"return","value":43})).unwrap());
+        let body = body_hash(&scalar_body(42)).unwrap();
+        assert_eq!(body, body_hash(&json!({"body":{"statements":[{"value":{"value":42,"kind":"i64"},"kind":"return"}],"result":"i64","parameters":[]},"encoding_version":1})).unwrap());
+        assert_ne!(body, body_hash(&scalar_body(43)).unwrap());
+        assert!(body_hash(&json!({"op":"return","value":42})).is_err());
+        assert!(body_hash(&json!([])).is_err());
+        let mut unknown_version = scalar_body(42);
+        unknown_version["encoding_version"] = json!(2);
+        assert!(body_hash(&unknown_version).is_err());
         assert!(body_hash(&json!("{ return 42; }")).is_err());
         let sig = "ab".repeat(32);
         let contract = "cd".repeat(32);
