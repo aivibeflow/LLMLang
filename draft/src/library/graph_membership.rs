@@ -561,6 +561,79 @@ fn check_version_stamped_tuples(graph: &Graph, selection: &PublicationSelection)
             )));
         }
     }
+    // The reverse direction of the match (plan item 058 completeness): a
+    // version-stamped tuple no claim carries is a dropped selected member,
+    // so a manifest that silently narrows the selection — for example one
+    // target binding of a multi-target publication — fails closed instead
+    // of re-projecting to the narrowed claim. Identical tuples stamped under
+    // several versions are covered by one claim.
+    for (interface, arch, os, implementation) in &bindings {
+        if !selection.bindings.iter().any(|binding| {
+            binding.interface_hash == *interface && binding.arch == *arch
+                && binding.os == *os && binding.impl_hash == *implementation
+        }) {
+            return Err(invalid(format!(
+                "version-stamped binding {interface}:{arch}:{os}:{implementation} is not claimed by the manifest",
+            )));
+        }
+    }
+    for (interface, declaration) in &exports {
+        if !selection.exports.iter().any(|export| {
+            export.interface_hash == *interface && export.declaration == **declaration
+        }) {
+            return Err(invalid(format!(
+                "version-stamped export {interface} is not claimed by the manifest",
+            )));
+        }
+    }
+    for (name, profile, type_hash) in &structure_bindings {
+        if !selection.structure_bindings.iter().any(|binding| {
+            binding.structure_name == *name && binding.target_abi_profile == **profile
+                && binding.type_hash == *type_hash
+        }) {
+            return Err(invalid(format!(
+                "version-stamped structure binding {name} is not claimed by the manifest",
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Resolve every claimed hash member to its admitted row (plan item 058:
+/// the resolution of every reference). Admission keys every row by its
+/// primary identity, so a resolved row also re-derives the claimed member
+/// identity. A claimed member naming a row the graph does not admit at all
+/// fails with its exact per-collection diagnostic instead of the generic
+/// closure mismatch: a reference to a missing row is distinguishable from
+/// an unreachable admitted row, whose rejection is the orphan mismatch of
+/// the projection identity comparison.
+fn check_claimed_member_resolvability(graph: &Graph, manifest: &SelectedManifest) -> Result<()> {
+    fn resolve_member(graph: &Graph, collection: &str, table: &str, hash: &str) -> Result<()> {
+        if graph.get(table, &[hash]).is_none() {
+            return Err(invalid(format!(
+                "claimed {collection} member {hash} does not resolve to an admitted {table} row",
+            )));
+        }
+        Ok(())
+    }
+    for hash in &manifest.implementations {
+        resolve_member(graph, "implementations", "functions", hash)?;
+    }
+    for hash in &manifest.interfaces {
+        resolve_member(graph, "interfaces", "interfaces", hash)?;
+    }
+    for hash in &manifest.constants {
+        resolve_member(graph, "constants", "constants", hash)?;
+    }
+    for hash in &manifest.structures {
+        resolve_member(graph, "structures", "structures", hash)?;
+    }
+    for hash in &manifest.static_variables {
+        resolve_member(graph, "static_variables", "static_variables", hash)?;
+    }
+    for request in &manifest.contract_requests {
+        resolve_member(graph, "contract_requests", "contracts", &request.contract_hash)?;
+    }
     Ok(())
 }
 
@@ -580,16 +653,23 @@ fn check_version_stamped_tuples(graph: &Graph, selection: &PublicationSelection)
 /// 2. every root selects an admitted member: a root naming a missing row
 ///    fails the re-projection's root resolution;
 /// 3. the claimed binding, export and structure binding tuples are stamped
-///    by version-stamped rows, so a substituted tuple between otherwise
-///    valid objects fails before the re-projection;
-/// 4. lifecycle selections resolve exactly: a single entry point that
+///    by version-stamped rows, and the match is complete in both
+///    directions: every stamped binding, export and structure binding row
+///    of the selected publication is claimed, so a manifest that silently
+///    narrows the selection (a dropped target binding of a multi-target
+///    publication) fails before the re-projection;
+/// 4. every claimed hash member resolves to an admitted row: a member
+///    naming a row the graph does not admit at all fails with its exact
+///    per-collection reference diagnostic, distinguished from an orphan
+///    (an admitted but unreachable row);
+/// 5. lifecycle selections resolve exactly: a single entry point that
 ///    selects a member implementation, structure type and layout roots that
 ///    resolve, and a constants-only publication that closes on its own
 ///    constant set;
-/// 5. conflicts fail closed: two records with one key (for example request
+/// 6. conflicts fail closed: two records with one key (for example request
 ///    texts that disagree with the contract's staged texts) fail the
 ///    canonical projection;
-/// 6. the check is idempotent: validating a manifest and re-validating the
+/// 7. the check is idempotent: validating a manifest and re-validating the
 ///    validated manifest are the same operation, because the re-projection
 ///    of a closing manifest is the manifest itself.
 ///
@@ -602,6 +682,7 @@ pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -
     let selection = PublicationSelection::from_manifest(manifest)?;
     check_version_stamped_tuples(graph, &selection)?;
     let rederived = selected_manifest_from_graph(graph, &selection)?;
+    check_claimed_member_resolvability(graph, manifest)?;
     if rederived.projection()? != manifest.projection()? {
         return Err(invalid(
             "publication membership does not close over the declared roots",
@@ -1468,12 +1549,47 @@ mod tests {
 
     #[test]
     fn closure_validation_rejects_orphans_and_missing_slots() {
-        let (package, fixture) = callable_fixture(true);
+        let (mut package, fixture) = callable_fixture(true);
+        // Admitted but unselected rows: an unbound implementation with its
+        // own contract, an unbound interface and an unreached structure are
+        // orphans, not missing-row references.
+        let stray_contract = hash('8');
+        let stray_interface = hash('4');
+        let stray_signature = package.tables["functions"][&fixture.caller]
+            ["function_signature_hash"].clone();
+        package.tables.get_mut("functions").unwrap().insert(
+            hash('7').clone(),
+            json!({
+                "impl_hash": hash('7'),
+                "function_signature_hash": stray_signature,
+                "canonical_body": "{ 9i64 }",
+                "provided_contract_hash": stray_contract,
+                "arch": "", "os": "",
+            }),
+        );
+        package.tables.get_mut("contracts").unwrap().insert(
+            stray_contract.clone(),
+            json!({
+                "contract_hash": stray_contract, "contract_kind": "function",
+                "user_request_texts": [], "review_records": [],
+            }),
+        );
+        package.tables.get_mut("interfaces").unwrap().insert(
+            stray_interface.clone(),
+            json!({
+                "interface_hash": stray_interface, "name": "fixture.stray",
+                "public_contract_hash": stray_contract,
+            }),
+        );
+        let stray_structure = package.stage_structure(&serde_json::from_value(json!({
+            "name": "fixture.Stray", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "amount", "type": "I64"}],
+        })).unwrap()).unwrap();
         let graph = admitted_graph(&package, &fixture.imports);
         let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
 
-        // An orphan implementation: no binding, entry or closure edge
-        // selects it.
+        // An orphan implementation: admitted, but no binding, entry or
+        // closure edge selects it.
         let mut orphaned = manifest.clone();
         orphaned.implementations.push(hash('7'));
         let error = validate_membership_closure(&graph, &orphaned).unwrap_err();
@@ -1481,12 +1597,12 @@ mod tests {
 
         // An orphan interface.
         let mut orphaned = manifest.clone();
-        orphaned.interfaces.push(hash('4'));
+        orphaned.interfaces.push(stray_interface.clone());
         assert!(validate_membership_closure(&graph, &orphaned).is_err());
 
         // An orphan structure.
         let mut orphaned = manifest.clone();
-        orphaned.structures.push(hash('5'));
+        orphaned.structures.push(stray_structure);
         assert!(validate_membership_closure(&graph, &orphaned).is_err());
 
         // A nonmember collection that cannot close.
@@ -1508,8 +1624,8 @@ mod tests {
         });
         assert!(validate_membership_closure(&graph, &incomplete).is_err());
 
-        // A claimed constant the graph does not admit fails the root
-        // resolution.
+        // A claimed constant the graph does not admit fails the
+        // claimed-member reference resolution.
         let mut unadmitted = manifest.clone();
         unadmitted.constants.push(hash('0'));
         assert!(validate_membership_closure(&graph, &unadmitted).is_err());
@@ -1520,7 +1636,8 @@ mod tests {
         unadmitted.roots[0] = SemanticRoot::EntryPoint { impl_hash: hash('0') };
         assert!(validate_membership_closure(&graph, &unadmitted).is_err());
 
-        // A root naming a row the graph does not admit at all.
+        // A root naming a row the claim does not carry fails the entry
+        // selection rule of the strict schema.
         let mut unadmitted = manifest.clone();
         unadmitted.implementations[0] = hash('0');
         assert!(validate_membership_closure(&graph, &unadmitted).is_err());
@@ -1688,6 +1805,322 @@ mod tests {
             error.to_string().contains("not stamped by a version-stamped structure binding row"),
             "{error}"
         );
+    }
+
+    #[test]
+    fn closure_validation_rejects_unresolvable_member_references() {
+        let (mut package, fixture) = callable_fixture(true);
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
+        let missing = hash('0');
+
+        // A claimed member that no admitted row carries fails with its
+        // exact per-collection reference diagnostic: a reference to a row
+        // the graph does not admit at all is not an unreachable row.
+        let mut unresolvable = manifest.clone();
+        unresolvable.implementations.push(missing.clone());
+        let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
+        assert!(
+            error.to_string().contains(
+                &format!("claimed implementations member {missing} does not resolve to an admitted functions row"),
+            ),
+            "{error}",
+        );
+
+        let mut unresolvable = manifest.clone();
+        unresolvable.interfaces.push(missing.clone());
+        let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
+        assert!(
+            error.to_string().contains("does not resolve to an admitted interfaces row"),
+            "{error}",
+        );
+
+        let mut unresolvable = manifest.clone();
+        unresolvable.constants.push(missing.clone());
+        let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
+        assert!(
+            error.to_string().contains("does not resolve to an admitted constants row"),
+            "{error}",
+        );
+
+        let mut unresolvable = manifest.clone();
+        unresolvable.structures.push(missing.clone());
+        let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
+        assert!(
+            error.to_string().contains("does not resolve to an admitted structures row"),
+            "{error}",
+        );
+
+        // The claimed static-variable selection is recovered from the list
+        // and seeds the re-projection, so its missing-row reference fails
+        // the seed resolution with the exact role.
+        let mut unresolvable = manifest.clone();
+        unresolvable.static_variables.push(missing.clone());
+        let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
+        assert!(
+            error.to_string().contains("selects a missing static_variables row"),
+            "{error}",
+        );
+
+        // A claimed contract request row naming a contract the graph does
+        // not admit fails the same reference resolution.
+        let mut unresolvable = manifest.clone();
+        unresolvable.contract_requests.push(ContractRequest {
+            contract_hash: missing.clone(),
+            user_request_texts: Default::default(),
+        });
+        let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
+        assert!(
+            error.to_string().contains("does not resolve to an admitted contracts row"),
+            "{error}",
+        );
+
+        // The contrast that fixes the distinction: an admitted but unrooted
+        // member is an orphan, not a missing-row reference — its rejection
+        // is the closure mismatch.
+        let stray = package.stage_constant("fixture.Orphan", &constant_declaration()).unwrap();
+        let graph = admitted_graph(&package, &fixture.imports);
+        let mut orphaned = manifest.clone();
+        orphaned.constants.push(stray);
+        let error = validate_membership_closure(&graph, &orphaned).unwrap_err();
+        assert!(error.to_string().contains("does not close"), "{error}");
+    }
+
+    #[test]
+    fn closure_validation_rejects_tampered_members_under_declared_roots() {
+        let (package, fixture) = callable_fixture(true);
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
+        let missing = hash('0');
+
+        // The entry root references a tampered member: the claimed
+        // implementation hash resolves to no admitted functions row.
+        let mut tampered = manifest.clone();
+        tampered.implementations[0] = missing.clone();
+        tampered.roots[0] = SemanticRoot::EntryPoint { impl_hash: missing.clone() };
+        let error = validate_membership_closure(&graph, &tampered).unwrap_err();
+        assert!(
+            error.to_string().contains(
+                &format!("entry point selects a missing functions row {missing}"),
+            ),
+            "{error}",
+        );
+
+        // The constant root references a tampered constant hash.
+        let mut tampered = manifest.clone();
+        let index = tampered.roots.iter().position(|root| matches!(
+            root, SemanticRoot::Constant { .. },
+        )).unwrap();
+        tampered.roots[index] = SemanticRoot::Constant { constant_hash: missing.clone() };
+        let error = validate_membership_closure(&graph, &tampered).unwrap_err();
+        assert!(
+            error.to_string().contains(
+                &format!("selected constant selects a missing constants row {missing}"),
+            ),
+            "{error}",
+        );
+
+        // The contract request root references a tampered contract hash,
+        // and the claim carries the tampered request row.
+        let mut tampered = manifest.clone();
+        tampered.contract_requests.push(ContractRequest {
+            contract_hash: missing.clone(),
+            user_request_texts: Default::default(),
+        });
+        tampered.roots.push(SemanticRoot::ContractRequest { contract_hash: missing.clone() });
+        let error = validate_membership_closure(&graph, &tampered).unwrap_err();
+        assert!(
+            error.to_string().contains(
+                &format!("selected contract request selects a missing contracts row {missing}"),
+            ),
+            "{error}",
+        );
+    }
+
+    #[test]
+    fn closure_validation_rejects_contradictory_request_claims() {
+        let (package, fixture) = callable_fixture(true);
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
+
+        // The claim's request set contradicts the selected contract's own
+        // staged texts: the entry contract stages one request text and the
+        // claim carries none.
+        let mut contradictory = manifest.clone();
+        for row in &mut contradictory.contract_requests {
+            if row.contract_hash == fixture.entry_contract {
+                row.user_request_texts = Default::default();
+            }
+        }
+        let error = validate_membership_closure(&graph, &contradictory).unwrap_err();
+        assert!(error.to_string().contains("does not close"), "{error}");
+    }
+
+    /// One minimal multi-target package (plan item 057): one portable
+    /// caller with one internal callee, bound to the same interface for two
+    /// registered targets. The mini fixture stays in this module; the
+    /// server-side multi-target helper is a neighbor this test must not
+    /// touch.
+    fn multi_target_fixture() -> (Package, String, String, String) {
+        let edition = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = Package::empty(manifest(edition));
+        let signature = package.stage_function_signature(&json!({
+            "parameters": [], "result": "I64",
+        })).unwrap();
+        let (caller, callee, entry, public, required, interface) =
+            (hash('a'), hash('b'), hash('c'), hash('d'), hash('e'), hash('1'));
+        {
+            let functions = package.tables.get_mut("functions").unwrap();
+            functions.insert(caller.clone(), json!({
+                "impl_hash": caller,
+                "function_signature_hash": signature,
+                "canonical_body": {"callee_impl_hash": callee, "required_contract_hash": required},
+                "provided_contract_hash": entry,
+                "arch": "", "os": "",
+            }));
+            functions.insert(callee.clone(), json!({
+                "impl_hash": callee,
+                "function_signature_hash": signature,
+                "canonical_body": "{ 8i64 }",
+                "provided_contract_hash": public,
+                "arch": "", "os": "",
+            }));
+        }
+        for (contract, texts) in [
+            (&entry, vec!["keep the entry total"]),
+            (&public, Vec::<&str>::new()),
+            (&required, vec!["keep the callee total"]),
+        ] {
+            package.tables.get_mut("contracts").unwrap().insert(
+                contract.to_owned(),
+                json!({
+                    "contract_hash": contract, "contract_kind": "function",
+                    "user_request_texts": texts, "review_records": [],
+                }),
+            );
+        }
+        package.tables.get_mut("interfaces").unwrap().insert(
+            interface.clone(),
+            json!({
+                "interface_hash": interface, "name": "fixture.entry",
+                "public_contract_hash": entry,
+            }),
+        );
+        let version_hash = hash('2');
+        package.tables.get_mut("versions").unwrap().insert(
+            version_hash.clone(),
+            json!({"version_hash": version_hash, "version": "1", "binding_hash": hash('3')}),
+        );
+        let bindings = package.tables.get_mut("bindings").unwrap();
+        for (arch, os) in [("x86_64", "linux"), ("aarch64", "linux")] {
+            bindings.insert(
+                format!("{version_hash}:{interface}:{arch}:{os}"),
+                json!({
+                    "version_hash": version_hash, "interface_hash": interface,
+                    "arch": arch, "os": os, "impl_hash": caller,
+                }),
+            );
+        }
+        (package, caller, callee, interface)
+    }
+
+    #[test]
+    fn multi_target_membership_closes_completely() {
+        let (package, caller, callee, interface) = multi_target_fixture();
+        let graph = Graph::from_package(&package).unwrap();
+        let selection = PublicationSelection {
+            entry_point: Some(caller.clone()),
+            bindings: vec![
+                FunctionBindingRoot {
+                    interface_hash: interface.clone(),
+                    arch: "x86_64".into(), os: "linux".into(),
+                    impl_hash: caller.clone(),
+                },
+                FunctionBindingRoot {
+                    interface_hash: interface.clone(),
+                    arch: "aarch64".into(), os: "linux".into(),
+                    impl_hash: caller.clone(),
+                },
+            ],
+            ..PublicationSelection::default()
+        };
+        let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+
+        // The union across all supported targets: both stamped binding
+        // tuples are members, and the closure brings the internal callee
+        // and the reached contracts.
+        assert_eq!(manifest.bindings.len(), 2, "{:?}", manifest.bindings);
+        assert_eq!(manifest.implementations, vec![caller.clone(), callee.clone()]);
+        assert_eq!(manifest.interfaces, vec![interface.clone()]);
+        validate_membership_closure(&graph, &manifest).unwrap();
+
+        // Completeness: dropping one target's stamped binding from the
+        // claim narrows the selection and fails the stamped-row
+        // completeness check instead of re-projecting to the narrowed
+        // claim.
+        let mut incomplete = manifest.clone();
+        incomplete.bindings.remove(0);
+        let error = validate_membership_closure(&graph, &incomplete).unwrap_err();
+        assert!(
+            error.to_string().contains("is not claimed by the manifest"),
+            "{error}",
+        );
+
+        // The forward direction still holds: a binding tuple no stamped
+        // row carries fails the stamped-row match.
+        let mut substituted = manifest.clone();
+        substituted.bindings.push(FunctionBinding {
+            interface_hash: interface.clone(),
+            arch: "i686".into(), os: "linux".into(),
+            impl_hash: caller.clone(),
+        });
+        let error = validate_membership_closure(&graph, &substituted).unwrap_err();
+        assert!(
+            error.to_string().contains("not stamped by a version-stamped binding row"),
+            "{error}",
+        );
+    }
+
+    #[test]
+    fn internal_dependencies_resolve_through_admission_and_close_into_membership() {
+        // A member row whose internal dependency does not resolve cannot
+        // form the graph at all: admission fails closed on the missing
+        // signature pin before any projection runs.
+        let (mut package, fixture) = callable_fixture(true);
+        let dangling = hash('8');
+        package.tables.get_mut("functions").unwrap().insert(
+            dangling.clone(),
+            json!({
+                "impl_hash": dangling,
+                "function_signature_hash": hash('0'),
+                "canonical_body": "{ 1i64 }",
+                "provided_contract_hash": fixture.entry_contract,
+                "arch": "", "os": "",
+            }),
+        );
+        let error = Graph::from_package(&package).unwrap_err().to_string();
+        assert!(error.contains("missing Signature target"), "{error}");
+
+        // On the clean package the closure carries every internal
+        // dependency of each member: dropping a member reached only through
+        // another member's internal pins — the record structure the
+        // caller's signature pins through its managed region — fails the
+        // closure.
+        let (package, fixture) = callable_fixture(true);
+        let graph = admitted_graph(&package, &fixture.imports);
+        let (manifest, _, _) = project(&package, &selection(&fixture), &fixture.imports);
+        let mut incomplete = manifest.clone();
+        incomplete.structures.retain(|hash| *hash != fixture.account);
+        assert!(validate_membership_closure(&graph, &incomplete).is_err());
+
+        // The provided contract of the entry implementation is its internal
+        // dependency: dropping the reached entry contract from the claim
+        // fails the same way.
+        let mut incomplete = manifest.clone();
+        incomplete.contract_requests.retain(|row| {
+            row.contract_hash != fixture.entry_contract
+        });
+        assert!(validate_membership_closure(&graph, &incomplete).is_err());
     }
 
     #[test]
@@ -1961,6 +2394,16 @@ mod tests {
         let mut missing = selection.clone();
         missing.static_variables = vec![hash('9')];
         let error = selected_manifest_from_graph(&graph, &missing)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("selects a missing static_variables row"), "{error}");
+
+        // The same missing-row reference in a claim fails the closure
+        // validation the same way: the recovered selection seeds the
+        // re-projection.
+        let mut missing_claim = manifest.clone();
+        missing_claim.static_variables.push(hash('9'));
+        let error = validate_membership_closure(&graph, &missing_claim)
             .unwrap_err()
             .to_string();
         assert!(error.contains("selects a missing static_variables row"), "{error}");

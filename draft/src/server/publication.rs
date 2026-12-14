@@ -1406,3 +1406,4 @@ mod tests {
         check_revision(&server, &program).unwrap();
     }
 }
+}
