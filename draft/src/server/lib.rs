@@ -51,6 +51,7 @@ mod proof_platform;
 mod provider_admission;
 mod proof_receipts;
 mod process_contract;
+mod publication;
 mod run_timing;
 mod scalar_backend;
 mod scalar_frontend;
@@ -2364,6 +2365,12 @@ impl Server {
         let stats = cache_stats::Scope::start();
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
+        // Diagnostic-only ADR-075 publication projection: reported in the
+        // verify response, never written to the wire or any publication path.
+        let publication = run_timing::measure(
+            "mcp-stage", "verify_revision/publication projection",
+            || Ok::<_, ServerError>(publication::diagnostic(self, program)),
+        )?;
         let portable = self.verify_portable_call(program, &package)?;
         let mut report = match &portable {
             Some(attempt) => json!({"report": attempt.caller_report}),
@@ -2418,6 +2425,7 @@ impl Server {
             "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
+            "publication_projection": publication,
             "report": report,
             "failures": failures,
         }) })

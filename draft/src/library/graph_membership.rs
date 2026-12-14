@@ -1,0 +1,1013 @@
+//! ADR-075 publication membership projected from an admitted SPG graph.
+//!
+//! This module implements the production graph projection of plan item 019
+//! and the automatic SelectedManifest construction of plan item 057: the
+//! explicit publication selection seeds typed roots, and a worklist closure
+//! over the graph's existing typed edges adds every semantically required
+//! member to a fixed point. Rows that no root or closure edge reaches are
+//! never members, so retained historical objects outside the selection do not
+//! contribute to the version identity (ADR-075).
+//!
+//! Membership rules (plan items 019 and 020, the [publication inventory] and
+//! [selected manifest schema] sections of `plan-adr.md`):
+//!
+//! - Implementations enter through explicit bindings, the entry point and
+//!   calls adjacency: each reached implementation contributes its provided
+//!   contract, signature, exact call pins (callee implementation and required
+//!   contract) and its body, signature and rule pins (constants, structure
+//!   types and layouts, managed domains and records) as closure edges.
+//! - Interfaces enter through explicit bindings and exports and contribute
+//!   their public contract.
+//! - Contracts contribute their complete rule membership through the inbound
+//!   owning-contract edges of their rules (the contract hash already commits
+//!   to the rule set) and carry their exact request texts into the manifest's
+//!   `contract_requests`.
+//! - Structure bindings and independent structure type or layout roots select
+//!   types; closure follows type, layout and declaration edges, so selected
+//!   structures enter through their exact types and layouts.
+//! - Constants enter as explicit roots (a constants-only publication is a
+//!   valid root case) and through reached definitions.
+//! - Verification obligations, runs, versions rows, binding rows, export rows
+//!   and import rows are never members: obligations and runs are excluded
+//!   from VersionHash by ADR-075, version rows are the historical selection
+//!   bookkeeping that the projection strips, binding and export tuples are
+//!   carried by the manifest itself, and imports enter as declared
+//!   `(library, type)` slots without versions (U-IMP-6).
+//!
+//! The caller must supply the candidate's own publication view of the graph:
+//! a graph whose function rows, contracts, structures and call pins belong to
+//! the published package, with provider rows and cross-package call
+//! obligations already excluded (ADR-075: a provider selection never adds the
+//! provider's rows to the caller's local publication membership). The server
+//! builds that view in `server/publication.rs`.
+//!
+//! Status: experimental diagnostic projection pending the unified wire
+//! profile (plan items 023/024). The earlier owner decision that deferred the
+//! production projection, closure validation and VersionHash computation
+//! until the unified profile was accepted is superseded by the finalized
+//! profile design: the profile is identified by the manifest language version
+//! (I-4), so `SelectedManifest.profile` equals the manifest's
+//! `language_version`, and declared imports enter the projection as
+//! `(library, type)` slots. Import version pins stay outside VersionHash; the
+//! unified `IMPORTS` wire rows that will carry them are the remaining wire
+//! integration (AG-4).
+//!
+//! [publication inventory]: ../../../plan-adr.md#publication-membership-inventory-019
+//! [selected manifest schema]: ../../../plan-adr.md#selected-manifest-schema-020
+
+use crate::graph::{Graph, Node, Relation, Row};
+use crate::selected_manifest::SelectedManifest;
+use crate::structure_layout::TargetAbiProfile;
+use crate::unified_imports::{Import, ImportType};
+use crate::{invalid, Result};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A selected function binding tuple: the exported interface, its target
+/// scope and the selected implementation. Mirrors the BINDINGS selection the
+/// authoring path writes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FunctionBindingRoot {
+    pub interface_hash: String,
+    pub arch: String,
+    pub os: String,
+    pub impl_hash: String,
+}
+
+/// A selected native export tuple: the exported interface and its exact
+/// canonical declaration.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExportRoot {
+    pub interface_hash: String,
+    pub declaration: Value,
+}
+
+/// A selected exact structure binding tuple: the bound structure name, its
+/// target ABI profile and the exact selected type revision.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructureBindingRoot {
+    pub structure_name: String,
+    pub target_abi_profile: TargetAbiProfile,
+    pub type_hash: String,
+}
+
+/// An explicitly selected contract request set. The contract also enters
+/// membership through this root; the exact request texts are preserved.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ContractRequestRoot {
+    pub contract_hash: String,
+    pub user_request_texts: Vec<String>,
+}
+
+/// Fixed VersionHash vector of the fixture in
+/// `version_hash_matches_the_independent_canonical_formula`, cross-checked
+/// against the independent Python canonical-JSON SHA-256 script documented in
+/// that test (plan item 017 vector discipline applied to the ADR-075
+/// projection).
+pub(crate) const VERSION_HASH_SNAPSHOT_VECTOR: &str =
+    "9d11aa5f5159782bbe88f0723d24f43bfcb699484582431d0d101d95636fd773";
+
+/// The explicit publication selection: the typed root set of plan item 019.
+/// Every field is a root that must resolve to an admitted graph row; the
+/// closure contributes everything else.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PublicationSelection {
+    /// The selected entry implementation, if the publication declares one.
+    pub entry_point: Option<String>,
+    /// Selected function binding tuples.
+    pub bindings: Vec<FunctionBindingRoot>,
+    /// Selected native export tuples.
+    pub exports: Vec<ExportRoot>,
+    /// Selected exact structure binding tuples.
+    pub structure_bindings: Vec<StructureBindingRoot>,
+    /// Independently selected type revisions (typed roots whose identity is
+    /// not committed through a binding).
+    pub structure_type_roots: Vec<String>,
+    /// Independently selected exact layout revisions.
+    pub structure_layout_roots: Vec<String>,
+    /// Explicitly selected constants; a constants-only publication selects
+    /// its whole constant set here.
+    pub constants: Vec<String>,
+    /// Explicitly selected contract request sets.
+    pub contract_requests: Vec<ContractRequestRoot>,
+}
+
+/// The identities the closure collects, keyed for deterministic output.
+#[derive(Debug, Default)]
+struct Membership {
+    implementations: BTreeSet<String>,
+    interfaces: BTreeSet<String>,
+    constants: BTreeSet<String>,
+    structures: BTreeSet<String>,
+    contract_requests: BTreeMap<String, Vec<String>>,
+}
+
+fn resolve<'a>(graph: &'a Graph, table: &str, key: &str, role: &str) -> Result<Node<'a>> {
+    graph
+        .get(table, &[key])
+        .ok_or_else(|| invalid(format!("{role} selects a missing {table} row {key}")))
+}
+
+fn visit<'a>(
+    visited: &mut BTreeSet<(&'static str, String)>,
+    queue: &mut Vec<Node<'a>>,
+    node: Node<'a>,
+) {
+    let object = node.object();
+    if visited.insert((object.table, object.storage_key.clone())) {
+        queue.push(node);
+    }
+}
+
+fn seed<'a>(
+    graph: &'a Graph,
+    visited: &mut BTreeSet<(&'static str, String)>,
+    queue: &mut Vec<Node<'a>>,
+    table: &str,
+    key: &str,
+    role: &str,
+) -> Result<()> {
+    let node = resolve(graph, table, key, role)?;
+    visit(visited, queue, node);
+    Ok(())
+}
+
+/// Project the publication membership of an admitted graph under an explicit
+/// selection. Graph admission itself guarantees that every collected identity
+/// resolves to an admitted row; [`validate_membership_closure`] re-checks the
+/// complete membership of a projected manifest before publication.
+pub fn selected_manifest_from_graph(
+    graph: &Graph,
+    selection: &PublicationSelection,
+) -> Result<SelectedManifest> {
+    let mut members = Membership::default();
+    let mut visited = BTreeSet::new();
+    let mut queue = Vec::new();
+
+    // Seed the explicit selection. A root that does not resolve to an
+    // admitted row fails closed: an unreachable selection never becomes a
+    // member.
+    if let Some(entry) = &selection.entry_point {
+        seed(graph, &mut visited, &mut queue, "functions", entry, "entry point")?;
+    }
+    for binding in &selection.bindings {
+        seed(graph, &mut visited, &mut queue, "functions", &binding.impl_hash, "selected binding")?;
+        seed(graph, &mut visited, &mut queue, "interfaces", &binding.interface_hash, "selected binding")?;
+    }
+    for export in &selection.exports {
+        seed(graph, &mut visited, &mut queue, "interfaces", &export.interface_hash, "selected export")?;
+    }
+    for binding in &selection.structure_bindings {
+        seed(graph, &mut visited, &mut queue, "structure_types", &binding.type_hash, "selected structure binding")?;
+    }
+    for type_hash in &selection.structure_type_roots {
+        seed(graph, &mut visited, &mut queue, "structure_types", type_hash, "selected structure type root")?;
+    }
+    for layout_hash in &selection.structure_layout_roots {
+        seed(graph, &mut visited, &mut queue, "structure_layouts", layout_hash, "selected structure layout root")?;
+    }
+    for constant in &selection.constants {
+        seed(graph, &mut visited, &mut queue, "constants", constant, "selected constant")?;
+    }
+    for request in &selection.contract_requests {
+        seed(graph, &mut visited, &mut queue, "contracts", &request.contract_hash, "selected contract request")?;
+    }
+
+    // Worklist closure over the existing typed edges to a fixed point.
+    while let Some(node) = queue.pop() {
+        let object = node.object();
+        match &object.row {
+            Row::Function(row) => {
+                members.implementations.insert(row.impl_hash.clone());
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+                // Calls adjacency: internal callees and their exact required
+                // contracts are members reached through the caller.
+                for (callee, contract) in node.calls() {
+                    visit(&mut visited, &mut queue, callee);
+                    visit(&mut visited, &mut queue, contract);
+                }
+            }
+            Row::Interface(row) => {
+                members.interfaces.insert(row.interface_hash.clone());
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
+            Row::Contract(row) => {
+                members
+                    .contract_requests
+                    .insert(row.contract_hash.clone(), row.user_request_texts.clone());
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+                // The contract's rules own their membership through this
+                // contract only; inbound edges of any other relation
+                // (callers, exposing interfaces, obligations) must not widen
+                // the member set.
+                for (relation, source) in node.incoming() {
+                    if relation == Relation::OwningContract {
+                        visit(&mut visited, &mut queue, source);
+                    }
+                }
+            }
+            Row::ContractRule(_) | Row::SignatureRow(_) => {
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
+            Row::Constant(row) => {
+                members.constants.insert(row.constant_hash.clone());
+            }
+            Row::Structure(row) => {
+                members.structures.insert(row.struct_impl_hash.clone());
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
+            Row::ExactStructure(row) => {
+                members.structures.insert(row.struct_impl_hash.clone());
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
+            Row::StructureType(_) | Row::ExactStructureType(_) => {
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
+            Row::StructureLayout(_) | Row::ExactStructureLayout(_) => {
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
+            // Never members: versions rows are the historical selection
+            // bookkeeping the projection strips; binding, structure binding
+            // and export rows are carried by the manifest itself; imports
+            // enter as declared slots; obligations and runs are excluded by
+            // ADR-075. None of them is reachable from a semantic member, and
+            // none contributes membership or edges when visited defensively.
+            Row::Version(_) | Row::Binding(_) | Row::ExactStructureBinding(_)
+            | Row::StructureBinding(_) | Row::Export(_) | Row::Import(_)
+            | Row::VerificationObligation(_) | Row::VerificationRun(_) => {}
+        }
+    }
+
+    // Declared import slots without versions (ADR-075, U-IMP-6). Historical
+    // native-library providers project by their confirmed linkage; a
+    // system-library provider stays unprojectable without proven linkage
+    // evidence, exactly like migration. Historical manifest dependency pins
+    // carry binding-version labels, not selected ADR-073 versions, so their
+    // unified IMPORTS rows do not exist until the wire profile lands.
+    let mut slots = BTreeMap::new();
+    for node in graph.objects() {
+        if let Row::Import(row) = &node.object().row {
+            let provider =
+                crate::c_abi::check_import_row(&graph.manifest, &row.import_hash, &row.provider)
+                    .map_err(|error| invalid(format!("publication projection import slot: {error}")))?;
+            let kind = match provider.linkage {
+                crate::CImportLinkage::StaticArchive => ImportType::StaticLibraryOnly,
+                crate::CImportLinkage::SystemLibrary => {
+                    return Err(invalid(format!(
+                        "publication projection requires proven system-library linkage evidence for import {}",
+                        row.import_hash
+                    )));
+                }
+            };
+            slots.insert(
+                (provider.library.clone(), kind),
+                Import { library: provider.library, kind, version: None },
+            );
+        }
+    }
+
+    let contract_requests = selection
+        .contract_requests
+        .iter()
+        .map(|request| {
+            json!({
+                "contract_hash": request.contract_hash,
+                "user_request_texts": request.user_request_texts,
+            })
+        })
+        .chain(members.contract_requests.iter().map(|(contract_hash, texts)| {
+            json!({"contract_hash": contract_hash, "user_request_texts": texts})
+        }))
+        .collect();
+    let mut roots = Vec::new();
+    if let Some(entry) = &selection.entry_point {
+        roots.push(json!({"kind": "entry_point", "impl_hash": entry}));
+    }
+    roots.extend(
+        selection.structure_type_roots.iter()
+            .map(|type_hash| json!({"kind": "structure_type", "type_hash": type_hash})),
+    );
+    roots.extend(
+        selection.structure_layout_roots.iter()
+            .map(|layout_hash| json!({"kind": "structure_layout", "layout_hash": layout_hash})),
+    );
+
+    Ok(SelectedManifest {
+        // I-4: the profile is the manifest's language version, not a newly
+        // invented string (owner decision, 2026-12-12).
+        profile: graph.manifest.language_version.clone(),
+        implementations: members.implementations.into_iter().collect(),
+        interfaces: members.interfaces.into_iter().collect(),
+        bindings: selection.bindings.iter().map(|binding| {
+            json!({
+                "interface_hash": binding.interface_hash, "arch": binding.arch,
+                "os": binding.os, "impl_hash": binding.impl_hash,
+            })
+        }).collect(),
+        structure_bindings: selection.structure_bindings.iter().map(|binding| {
+            json!({
+                "structure_name": binding.structure_name,
+                "target_abi_profile": binding.target_abi_profile,
+                "type_hash": binding.type_hash,
+            })
+        }).collect(),
+        imports: slots.into_values().collect(),
+        exports: selection.exports.iter().map(|export| {
+            json!({"interface_hash": export.interface_hash, "declaration": export.declaration})
+        }).collect(),
+        constants: members.constants.into_iter().collect(),
+        structures: members.structures.into_iter().collect(),
+        static_variables: Vec::new(),
+        contract_requests,
+        roots,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state_contract::Kind;
+    use crate::{Manifest, Package};
+    use std::collections::BTreeMap;
+
+    fn manifest(edition: &str) -> Manifest {
+        Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        }
+    }
+
+    fn hash(prefix: char) -> String {
+        prefix.to_string().repeat(64)
+    }
+
+    fn constant_declaration() -> crate::constant::Declaration {
+        crate::constant::Declaration::Literal { kind: "I64".into(), value: json!("42") }
+    }
+
+    fn stage_provider(package: &mut Package, library: &str, linkage: crate::CImportLinkage, abi: &str) {
+        let provider = crate::CImportProvider {
+            abi: abi.into(),
+            linkage,
+            library: library.into(),
+        };
+        package.stage_c_import(&provider).unwrap();
+    }
+
+    /// One callable-effects package with the full member families: two bound
+    /// functions with one internal call, an export, structures reached
+    /// through managed signature pins, a selected type root, a contract with
+    /// request texts, an explicit constant and a native provider import slot.
+    fn callable_fixture(with_obligation: bool) -> (Package, Fixture) {
+        let edition = crate::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = Package::empty(manifest(edition));
+        package
+            .manifest
+            .dependencies
+            .insert("provider".into(), "0.3.1".into());
+
+        let account = package
+            .stage_structure(&serde_json::from_value(json!({
+                "name": "ledger.Account", "parents": [], "copy_policy": "copyable",
+                "fields": [{"name": "amount", "type": "I64"}],
+            })).unwrap())
+            .unwrap();
+        let ledger = package
+            .stage_structure(&serde_json::from_value(json!({
+                "name": "ledger.Ledger", "parents": [], "copy_policy": "copyable",
+                "fields": [
+                    {"name": "left", "type": {"struct_impl_hash": account}},
+                    {"name": "right", "type": {"struct_impl_hash": account}},
+                ],
+            })).unwrap())
+            .unwrap();
+        let domain = package
+            .stage_state_contract(Kind::Domain, &serde_json::from_value(json!({
+                "compatibility": "runtime",
+                "roles": [
+                    {"name": "source", "shape": {"struct_impl_hash": account}},
+                    {"name": "destination", "shape": {"struct_impl_hash": account}},
+                ],
+            })).unwrap(), &[], &[])
+            .unwrap();
+
+        let signature = package
+            .stage_function_signature(&json!({
+                "parameters": [{"name": "region", "type": {"managed_region": {
+                    "mode": "shared", "domain_contract_hash": domain,
+                    "record": {"struct_impl_hash": ledger},
+                    "role_mapping": {"source": "left", "destination": "right"},
+                }}}],
+                "result": "I64",
+            }))
+            .unwrap();
+
+        let constant = package.stage_constant("fixture.Limit", &constant_declaration()).unwrap();
+
+        let (caller, callee, public, required, entry_contract) =
+            (hash('a'), hash('b'), hash('c'), hash('d'), hash('e'));
+        for (impl_hash, contract, body) in [
+            (&caller, &entry_contract, "{ 7i64 }"),
+            (&callee, &public, "{ 8i64 }"),
+        ] {
+            package.tables.get_mut("functions").unwrap().insert(
+                impl_hash.to_owned(),
+                json!({
+                    "impl_hash": impl_hash,
+                    "function_signature_hash": signature,
+                    "canonical_body": body,
+                    "provided_contract_hash": contract,
+                    "arch": "", "os": "",
+                }),
+            );
+        }
+        for (contract, texts) in [
+            (&entry_contract, vec!["keep the entry total"]),
+            (&public, Vec::<&str>::new()),
+            (&required, vec!["keep the callee total"]),
+        ] {
+            package.tables.get_mut("contracts").unwrap().insert(
+                contract.to_owned(),
+                json!({
+                    "contract_hash": contract, "contract_kind": "function",
+                    "user_request_texts": texts, "review_records": [],
+                }),
+            );
+        }
+        if with_obligation {
+            package.tables.get_mut("verification_obligations").unwrap().insert(
+                hash('f'),
+                json!({
+                    "obligation_hash": hash('f'), "kind": "call_compatibility",
+                    "caller_impl_hash": caller, "callee_impl_hash": callee,
+                    "caller_required_contract_hash": required,
+                    "verification_context_hash": hash('9'),
+                }),
+            );
+        }
+
+        let interface = hash('1');
+        package.tables.get_mut("interfaces").unwrap().insert(
+            interface.clone(),
+            json!({
+                "interface_hash": interface, "name": "fixture.entry",
+                "public_contract_hash": entry_contract,
+            }),
+        );
+        let version_hash = hash('2');
+        package.tables.get_mut("versions").unwrap().insert(
+            version_hash.clone(),
+            json!({"version_hash": version_hash, "version": "1", "binding_hash": hash('3')}),
+        );
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{version_hash}:{interface}::"),
+            json!({
+                "version_hash": version_hash, "interface_hash": interface,
+                "arch": "", "os": "", "impl_hash": caller,
+            }),
+        );
+        package.tables.get_mut("exports").unwrap().insert(
+            format!("{version_hash}:{interface}"),
+            json!({
+                "version_hash": version_hash, "interface_hash": interface,
+                "declaration": {"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_fixture"},
+            }),
+        );
+        stage_provider(&mut package, "support", crate::CImportLinkage::StaticArchive,
+            crate::LINUX_X86_64_C_ABI);
+
+        // The selected type root is the ledger type the managed signature
+        // pins; the declaration row carries it explicitly.
+        let ledger_type = package.tables["structures"][&ledger]["type_hash"]
+            .as_str().unwrap().to_owned();
+
+        (package, Fixture {
+            caller, callee, interface, version_hash, ledger, account, domain,
+            constant, ledger_type, entry_contract, required, public,
+        })
+    }
+
+    #[derive(Clone)]
+    struct Fixture {
+        caller: String,
+        callee: String,
+        interface: String,
+        version_hash: String,
+        ledger: String,
+        account: String,
+        domain: String,
+        constant: String,
+        ledger_type: String,
+        entry_contract: String,
+        required: String,
+        public: String,
+    }
+
+    fn selection(fixture: &Fixture) -> PublicationSelection {
+        PublicationSelection {
+            entry_point: Some(fixture.caller.clone()),
+            bindings: vec![FunctionBindingRoot {
+                interface_hash: fixture.interface.clone(),
+                arch: "".into(),
+                os: "".into(),
+                impl_hash: fixture.caller.clone(),
+            }],
+            exports: vec![ExportRoot {
+                interface_hash: fixture.interface.clone(),
+                declaration: json!({
+                    "abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_fixture",
+                }),
+            }],
+            structure_bindings: vec![],
+            structure_type_roots: vec![fixture.ledger_type.clone()],
+            structure_layout_roots: vec![],
+            constants: vec![fixture.constant.clone()],
+            contract_requests: vec![ContractRequestRoot {
+                contract_hash: fixture.required.clone(),
+                user_request_texts: vec!["keep the callee total".into()],
+            }],
+        }
+    }
+
+    fn project(
+        package: &Package,
+        selection: &PublicationSelection,
+    ) -> (SelectedManifest, String, Value) {
+        let graph = Graph::from_package(package).unwrap();
+        let manifest = selected_manifest_from_graph(&graph, selection).unwrap();
+        let version_hash = manifest.version_hash().unwrap();
+        let projection = manifest.projection().unwrap();
+        (manifest, version_hash, projection)
+    }
+
+    #[test]
+    fn closure_covers_every_member_family_and_stays_order_independent() {
+        let (package, fixture) = callable_fixture(true);
+        let selection = selection(&fixture);
+        let (manifest, version_hash, projection) = project(&package, &selection);
+
+        // Implementations: the entry and the internal callee through the
+        // calls adjacency; the bound interface; the reached contracts with
+        // their exact texts; the structures through their managed signature
+        // pins; the explicit constant root.
+        assert_eq!(manifest.implementations, vec![fixture.caller.clone(), fixture.callee.clone()]);
+        assert_eq!(manifest.interfaces, vec![fixture.interface.clone()]);
+        assert_eq!(manifest.constants, vec![fixture.constant.clone()]);
+        assert_eq!(
+            manifest.structures,
+            vec![fixture.account.clone(), fixture.ledger.clone()],
+            "the closure follows managed record and declaration pins"
+        );
+        assert_eq!(manifest.static_variables, Vec::<String>::new());
+
+        let requests: Vec<String> = manifest.contract_requests.iter()
+            .map(|row| row["contract_hash"].as_str().unwrap().to_owned())
+            .collect();
+        assert!(requests.contains(&fixture.entry_contract), "{requests:?}");
+        assert!(requests.contains(&fixture.public), "{requests:?}");
+        assert!(requests.contains(&fixture.domain), "{requests:?}");
+        assert!(requests.contains(&fixture.required), "{requests:?}");
+        let requested = manifest.contract_requests.iter()
+            .find(|row| row["contract_hash"] == json!(fixture.required))
+            .unwrap();
+        assert_eq!(
+            requested["user_request_texts"],
+            json!(["keep the callee total"]),
+            "explicit request texts are preserved exactly"
+        );
+        let entry = manifest.contract_requests.iter()
+            .find(|row| row["contract_hash"] == json!(fixture.entry_contract))
+            .unwrap();
+        assert_eq!(entry["user_request_texts"], json!(["keep the entry total"]));
+
+        // Roots: the entry point and the independently selected type root.
+        assert_eq!(manifest.roots.len(), 2, "{:?}", manifest.roots);
+        assert!(manifest.roots.iter().any(|root| root == &json!({
+            "kind": "entry_point", "impl_hash": fixture.caller,
+        })));
+        assert!(manifest.roots.iter().any(|root| root == &json!({
+            "kind": "structure_type", "type_hash": fixture.ledger_type,
+        })));
+
+        // Import slots: the provider projects to a versionless slot; no
+        // native_package slot exists because historical dependency labels are
+        // not selected ADR-073 versions.
+        assert_eq!(manifest.imports, vec![Import {
+            library: "support".into(), kind: ImportType::StaticLibraryOnly, version: None,
+        }]);
+        assert_eq!(projection["imports"], json!([{"library": "support", "type": "static_library_only"}]));
+        assert_eq!(projection["profile"], json!(crate::CALLABLE_EFFECTS_LANGUAGE_VERSION));
+
+        // Order independence: permuting every selection input must not move
+        // the digest or the projection.
+        let mut reversed = selection.clone();
+        reversed.bindings.reverse();
+        reversed.exports.reverse();
+        reversed.constants.reverse();
+        reversed.contract_requests.reverse();
+        reversed.structure_type_roots.reverse();
+        let (_, reversed_hash, reversed_projection) = project(&package, &reversed);
+        assert_eq!(version_hash, reversed_hash);
+        assert_eq!(projection, reversed_projection);
+
+        // Import version pins stay outside VersionHash: relabeling the
+        // historical dependency pin changes no digest input, and the pinned
+        // selection hash remains a distinct projection identity.
+        let mut repinned = package.clone();
+        repinned.manifest.dependencies.insert("provider".into(), "9.9.9".into());
+        let (repinned_manifest, repinned_hash, _) = project(&repinned, &selection);
+        assert_eq!(repinned_hash, version_hash);
+        assert_ne!(
+            repinned_manifest.version_hash().unwrap(),
+            repinned_manifest.pinned_selection_hash().unwrap(),
+            "the pinned selection hash is a different projection identity"
+        );
+    }
+
+    #[test]
+    fn unreachable_rows_are_never_members_and_do_not_move_the_digest() {
+        let (mut package, fixture) = callable_fixture(true);
+        // Retained historical rows outside the selection: an unbound
+        // implementation with its own contract, an unreferenced constant and
+        // an unbound interface.
+        let (stray, stray_contract, stray_interface) = (hash('7'), hash('8'), hash('4'));
+        let stray_constant =
+            package.stage_constant("fixture.Stray", &constant_declaration()).unwrap();
+        let stray_signature = package.tables["functions"][&fixture.caller]
+            ["function_signature_hash"].clone();
+        package.tables.get_mut("functions").unwrap().insert(
+            stray.clone(),
+            json!({
+                "impl_hash": stray,
+                "function_signature_hash": stray_signature,
+                "canonical_body": "{ 9i64 }",
+                "provided_contract_hash": stray_contract,
+                "arch": "", "os": "",
+            }),
+        );
+        package.tables.get_mut("contracts").unwrap().insert(
+            stray_contract.clone(),
+            json!({
+                "contract_hash": stray_contract, "contract_kind": "function",
+                "user_request_texts": [], "review_records": [],
+            }),
+        );
+        package.tables.get_mut("interfaces").unwrap().insert(
+            stray_interface.clone(),
+            json!({
+                "interface_hash": stray_interface, "name": "fixture.stray",
+                "public_contract_hash": stray_contract,
+            }),
+        );
+
+        let selection = selection(&fixture);
+        let (manifest, version_hash, projection) = project(&package, &selection);
+        assert!(!manifest.implementations.contains(&stray), "{:?}", manifest.implementations);
+        assert!(!manifest.interfaces.contains(&stray_interface));
+        assert!(!manifest.constants.contains(&stray_constant));
+        assert!(!manifest.contract_requests.iter()
+            .any(|row| row["contract_hash"] == json!(stray_contract)));
+
+        // The same selection over the package without the stray rows must
+        // produce the identical projection and digest: unreachable retained
+        // objects do not contribute to the version identity.
+        let (clean, _) = callable_fixture(true);
+        let (_, clean_hash, clean_projection) = project(&clean, &selection);
+        assert_eq!(version_hash, clean_hash);
+        assert_eq!(projection, clean_projection);
+    }
+
+    #[test]
+    fn calls_adjacency_brings_internal_callees_and_required_contracts() {
+        let (with_calls, fixture) = callable_fixture(true);
+        // Drop the explicit contract request root so the required contract
+        // can only enter through the caller's calls adjacency.
+        let closure_only = PublicationSelection {
+            contract_requests: vec![],
+            ..selection(&fixture)
+        };
+        let (reached, reached_hash, _) = project(&with_calls, &closure_only);
+        assert!(reached.implementations.contains(&fixture.callee));
+        let required = reached.contract_requests.iter()
+            .find(|row| row["contract_hash"] == json!(fixture.required))
+            .expect("the required contract enters through the calls adjacency");
+        assert_eq!(required["user_request_texts"], json!(["keep the callee total"]));
+
+        // Without the call obligation the callee and its required contract
+        // are unreachable and the digest moves.
+        let (without_calls, _) = callable_fixture(false);
+        let (isolated, isolated_hash, _) = project(&without_calls, &closure_only);
+        assert!(!isolated.implementations.contains(&fixture.callee));
+        assert!(!isolated.contract_requests.iter()
+            .any(|row| row["contract_hash"] == json!(fixture.required)));
+        assert_ne!(reached_hash, isolated_hash);
+    }
+
+    #[test]
+    fn roots_fail_closed_on_missing_rows() {
+        let (package, fixture) = callable_fixture(true);
+        let graph = Graph::from_package(&package).unwrap();
+        let base = selection(&fixture);
+
+        let mut missing_entry = base.clone();
+        missing_entry.entry_point = Some(hash('0'));
+        let error = selected_manifest_from_graph(&graph, &missing_entry).unwrap_err();
+        assert!(error.to_string().contains("entry point"), "{error}");
+
+        let mut missing_binding = base.clone();
+        missing_binding.bindings[0].impl_hash = hash('0');
+        let error = selected_manifest_from_graph(&graph, &missing_binding).unwrap_err();
+        assert!(error.to_string().contains("selected binding"), "{error}");
+
+        let mut missing_export = base.clone();
+        missing_export.exports[0].interface_hash = hash('0');
+        let error = selected_manifest_from_graph(&graph, &missing_export).unwrap_err();
+        assert!(error.to_string().contains("selected export"), "{error}");
+
+        let mut missing_root = base.clone();
+        missing_root.structure_type_roots[0] = hash('0');
+        let error = selected_manifest_from_graph(&graph, &missing_root).unwrap_err();
+        assert!(error.to_string().contains("structure type root"), "{error}");
+
+        let mut missing_request = base.clone();
+        missing_request.contract_requests[0].contract_hash = hash('0');
+        let error = selected_manifest_from_graph(&graph, &missing_request).unwrap_err();
+        assert!(error.to_string().contains("contract request"), "{error}");
+
+        let mut missing_constant = base.clone();
+        missing_constant.constants[0] = hash('0');
+        let error = selected_manifest_from_graph(&graph, &missing_constant).unwrap_err();
+        assert!(error.to_string().contains("selected constant"), "{error}");
+
+        // A system-library provider cannot project without proven linkage
+        // evidence; the diagnostic names the import.
+        let (mut system, fixture) = callable_fixture(true);
+        stage_provider(&mut system, "System", crate::CImportLinkage::SystemLibrary,
+            crate::MACOS_AARCH64_C_ABI);
+        let graph = Graph::from_package(&system).unwrap();
+        let error = selected_manifest_from_graph(&graph, &selection(&fixture)).unwrap_err();
+        assert!(error.to_string().contains("system-library linkage evidence"), "{error}");
+    }
+
+    /// One exact-layout package: a scalar record with a network-order field,
+    /// bound through an exact structure binding. Layouts and declarations are
+    /// derived with the exact admission helpers so every identity re-derives.
+    fn exact_fixture() -> (Package, String, String, String, String) {
+        use crate::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+
+        let edition = crate::EXACT_LAYOUTS_LANGUAGE_VERSION;
+        let mut package = Package::empty(manifest(edition));
+        let declaration: crate::structure::Declaration =
+            serde_json::from_value(json!({
+                "name": "exact_abi.Socket", "parents": [], "copy_policy": "copyable",
+                "fields": [{"name": "port", "type": "U16"}],
+            })).unwrap();
+        let row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
+        let structure = row["struct_impl_hash"].as_str().unwrap().to_owned();
+        let target = TargetAbiProfile { abi: "linux-x86_64-sysv".into(), version: 1 };
+        let layout = ExactLayout::derive_record(
+            &structure, &declaration, target.clone(),
+            serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(), |_| None,
+        ).unwrap();
+        let layout_hash = layout.layout_hash().to_owned();
+        let type_hash = layout.type_hash().unwrap().to_owned();
+        let version_hash = hash('2');
+        let binding_key = format!(
+            "{version_hash}:{}:{}:{}",
+            declaration.name, target.abi, target.version
+        );
+        for (table, key, value) in [
+            ("structures", structure.clone(), row),
+            ("structure_layouts", layout_hash.clone(), json!(layout)),
+            ("structure_types", type_hash.clone(),
+                json!({"type_hash": type_hash, "layout_hash": layout_hash})),
+            ("structure_bindings", binding_key.clone(), json!({
+                "version_hash": version_hash, "structure_name": declaration.name,
+                "target_abi_profile": target, "type_hash": type_hash,
+            })),
+        ] {
+            package.tables.get_mut(table).unwrap().insert(key, value);
+        }
+        package.tables.get_mut("versions").unwrap().insert(
+            version_hash.clone(),
+            json!({"version_hash": version_hash, "version": "1", "binding_hash": hash('3')}),
+        );
+        let declaration_name = declaration.name.clone();
+        (package, structure, declaration_name, type_hash, version_hash)
+    }
+
+    #[test]
+    fn exact_structure_bindings_project_types_layouts_and_structures() {
+        let (package, structure, name, type_hash, _) = exact_fixture();
+        let graph = Graph::from_package(&package).unwrap();
+        let target = crate::structure_layout::TargetAbiProfile {
+            abi: "linux-x86_64-sysv".into(), version: 1,
+        };
+        let selection = PublicationSelection {
+            structure_bindings: vec![StructureBindingRoot {
+                structure_name: name.clone(),
+                target_abi_profile: target.clone(),
+                type_hash: type_hash.clone(),
+            }],
+            ..PublicationSelection::default()
+        };
+        let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
+        assert_eq!(manifest.structures, vec![structure.clone()]);
+        assert_eq!(manifest.structure_bindings.len(), 1);
+        assert_eq!(manifest.structure_bindings[0]["type_hash"], json!(type_hash));
+        assert!(manifest.roots.is_empty(), "a bound type needs no independent root");
+        assert_eq!(manifest.profile, crate::EXACT_LAYOUTS_LANGUAGE_VERSION);
+        let version = manifest.version_hash().unwrap();
+
+        // Re-projecting the same selection is idempotent and the digest is
+        // independent of the binding input order.
+        let mut reversed = selection.clone();
+        reversed.structure_bindings.reverse();
+        let graph = Graph::from_package(&package).unwrap();
+        let again = selected_manifest_from_graph(&graph, &reversed).unwrap();
+        assert_eq!(again.version_hash().unwrap(), version);
+        assert_eq!(again.projection().unwrap(), manifest.projection().unwrap());
+
+        // A binding root that selects a missing type revision fails closed.
+        let mut other = selection.clone();
+        other.structure_bindings[0].type_hash = hash('5');
+        let error = selected_manifest_from_graph(&graph, &other).unwrap_err();
+        assert!(error.to_string().contains("structure binding"), "{error}");
+    }
+
+    #[test]
+    fn version_hash_matches_the_independent_canonical_formula() {
+        // The expected digest is reproduced independently of Rust with the
+        // Python script below over the exact projection of this fixture
+        // (canonical JSON with sorted object keys; collections sorted; the
+        // domain-separated VersionHash of ADR-075):
+        //
+        //   import hashlib, json
+        //   def canon(v):
+        //       if isinstance(v, dict):
+        //           return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+        //               for k, x in sorted(v.items())) + "}"
+        //       if isinstance(v, list):
+        //           return "[" + ",".join(canon(x) for x in v) + "]"
+        //       return json.dumps(v, separators=(",", ":"))
+        //   decl = {"kind": "literal", "type": "I64", "value": "42"}
+        //   const = hashlib.sha256(b"llmlang-constant/v1\x00"
+        //       + canon(["fixture.Limit", decl]).encode()).hexdigest()
+        //   projection = {
+        //       "profile": "2.5.8.1.1",
+        //       "implementations": ["11"*32, "22"*32],
+        //       "interfaces": ["cd"*32],
+        //       "bindings": [{"arch": "", "impl_hash": "11"*32,
+        //                     "interface_hash": "cd"*32, "os": ""}],
+        //       "structure_bindings": [],
+        //       "imports": [{"library": "support", "type": "static_library_only"}],
+        //       "exports": [],
+        //       "constants": [const],
+        //       "structures": [],
+        //       "static_variables": [],
+        //       "contract_requests": [{"contract_hash": "aa"*32,
+        //                              "user_request_texts": ["total"]}],
+        //       "roots": [{"impl_hash": "11"*32, "kind": "entry_point"}],
+        //   }
+        //   print(hashlib.sha256(b"llmlang-selected-publication/v1\x00"
+        //       + canon(projection).encode()).hexdigest())
+        let mut package = Package::empty(manifest(crate::CALLABLE_EFFECTS_LANGUAGE_VERSION));
+        let caller = "11".repeat(32);
+        let callee = "22".repeat(32);
+        let interface = "cd".repeat(32);
+        let contract = "aa".repeat(32);
+        let constant = crate::constant::row("fixture.Limit", &constant_declaration()).unwrap()
+            ["constant_hash"].as_str().unwrap().to_owned();
+        let signature = package.stage_function_signature(&json!({
+            "parameters": [], "result": "I64",
+        })).unwrap();
+        for (impl_hash, body) in [(&caller, "{ 7i64 }".to_owned()), (&callee, "{ 8i64 }".to_owned())] {
+            package.tables.get_mut("functions").unwrap().insert(
+                impl_hash.to_owned(),
+                json!({
+                    "impl_hash": impl_hash, "function_signature_hash": signature,
+                    "canonical_body": body, "provided_contract_hash": contract,
+                    "arch": "", "os": "",
+                }),
+            );
+        }
+        package.tables.get_mut("contracts").unwrap().insert(
+            contract.clone(),
+            json!({
+                "contract_hash": contract, "contract_kind": "function",
+                "user_request_texts": ["total"], "review_records": [],
+            }),
+        );
+        package.tables.get_mut("verification_obligations").unwrap().insert(
+            format!("{}0", "11".repeat(63)),
+            json!({
+                "obligation_hash": format!("{}0", "11".repeat(63)),
+                "kind": "call_compatibility",
+                "caller_impl_hash": caller, "callee_impl_hash": callee,
+                "caller_required_contract_hash": contract,
+                "verification_context_hash": "99".repeat(32),
+            }),
+        );
+        package.tables.get_mut("interfaces").unwrap().insert(
+            interface.clone(),
+            json!({
+                "interface_hash": interface, "name": "fixture.entry",
+                "public_contract_hash": contract,
+            }),
+        );
+        let version_hash = "22".repeat(32);
+        package.tables.get_mut("versions").unwrap().insert(
+            version_hash.clone(),
+            json!({"version_hash": version_hash, "version": "1", "binding_hash": "33".repeat(32)}),
+        );
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{version_hash}:{interface}::"),
+            json!({
+                "version_hash": version_hash, "interface_hash": interface,
+                "arch": "", "os": "", "impl_hash": caller,
+            }),
+        );
+        package.tables.get_mut("constants").unwrap().insert(
+            constant.clone(),
+            crate::constant::row("fixture.Limit", &constant_declaration()).unwrap(),
+        );
+        stage_provider(&mut package, "support", crate::CImportLinkage::StaticArchive,
+            crate::LINUX_X86_64_C_ABI);
+
+        let selection = PublicationSelection {
+            entry_point: Some(caller.clone()),
+            bindings: vec![FunctionBindingRoot {
+                interface_hash: interface.clone(),
+                arch: "".into(), os: "".into(), impl_hash: caller.clone(),
+            }],
+            constants: vec![constant.clone()],
+            contract_requests: vec![ContractRequestRoot {
+                contract_hash: contract.clone(),
+                user_request_texts: vec!["total".into()],
+            }],
+            ..PublicationSelection::default()
+        };
+        let (manifest, version, _) = project(&package, &selection);
+        assert_eq!(manifest.implementations, vec![caller, callee]);
+        assert_eq!(manifest.constants, vec![constant]);
+        assert!(manifest.structures.is_empty());
+        assert_eq!(version, VERSION_HASH_SNAPSHOT_VECTOR);
+    }
+}

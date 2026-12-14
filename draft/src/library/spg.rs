@@ -6,6 +6,7 @@ pub mod canonical_ast;
 pub mod float_literal;
 pub mod float_conversion;
 pub mod selected_manifest;
+pub mod graph_membership;
 mod c_abi;
 mod atomic_type;
 pub use atomic_type::{atomic_lane, atomic_type, is_atomic_constructor, AtomicLane, AtomicType};
