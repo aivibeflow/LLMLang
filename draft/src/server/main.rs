@@ -370,6 +370,40 @@ fn revision() -> Value {
     json!({"type": "integer", "minimum": 0})
 }
 
+/// Wire schema of the non-blocking authoring advisories carried in the
+/// `diagnostics` array of the apply_change_set result (ADR-074). The
+/// candidate compatibility status is established only from immutable
+/// identities; `not_checked` makes no equivalence claim.
+fn duplicate_warning_schema() -> Value {
+    let candidate = record(
+        &[
+            ("impl_hash", string()),
+            ("function_signature_hash", string()),
+            ("provided_contract_hash", string()),
+            ("arch", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$"})),
+            ("os", json!({"type": "string", "pattern": "^[A-Za-z0-9_-]*$"})),
+            ("exact_identity", json!({"type": "boolean"})),
+            ("compatibility", json!({
+                "enum": ["proven", "incompatible", "not_checked"],
+                "description": "Established only from immutable identities: proven marks the exact ImplHash match; incompatible marks a differing signature or contract identity; not_checked marks the same body under a different target scope and claims no equivalence.",
+            })),
+        ],
+        &[],
+        false,
+    );
+    record(
+        &[
+            ("code", string()),
+            ("severity", string()),
+            ("body_hash", string()),
+            ("candidates", json!({"type": "array", "items": candidate})),
+            ("recommendation", string()),
+        ],
+        &[],
+        false,
+    )
+}
+
 fn nullable(schema: Value) -> Value {
     json!({"anyOf": [schema, {"type": "null"}]})
 }
@@ -899,6 +933,14 @@ fn tools() -> Vec<Value> {
                     (
                         "affected_functions",
                         json!({"type": "array", "items": string()}),
+                    ),
+                    (
+                        "diagnostics",
+                        json!({
+                            "type": "array",
+                            "items": duplicate_warning_schema(),
+                            "description": "Non-blocking authoring advisories; currently DuplicateFunctionBody duplicate recommendations (ADR-074). They never reject a change set and require no waiver.",
+                        }),
                     ),
                 ],
                 &[],

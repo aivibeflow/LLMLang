@@ -6633,4 +6633,100 @@ mod tests {
             "{conflict}",
         );
     }
+
+    /// Plan item 099 (ADR-074): the put_function authoring path delivers
+    /// the duplicate advisory through the MCP apply_change_set response.
+    /// The warning is non-blocking — no waiver and no automatic
+    /// substitution — so the agent receives the recommendation and can
+    /// still create an admissible duplicate with a separate ImplHash, an
+    /// identical re-put stays idempotent with empty diagnostics, and the
+    /// workspace verifies and commits.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_mcp_put_function_duplicate_is_non_blocking() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_mcp_put_warning",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let first = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "mcp-put-original",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "original", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "original_entry",
+                 "name": "unified_mcp_put_warning.original", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "original_entry"},
+                 "implementation": {"local": "original"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(first["diagnostics"].as_array().unwrap().len(), 0, "{first}");
+        let original = first["identities"]["original"].as_str().unwrap().to_owned();
+
+        // A body-duplicate put_function reaches the agent as a warning in
+        // the apply response while the duplicate keeps a separate ImplHash.
+        let duplicate = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": first["revision"],
+            "idempotency_key": "mcp-put-duplicate",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"},
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "id": "twin_entry",
+                 "name": "unified_mcp_put_warning.twin", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let twin = duplicate["identities"]["twin"].as_str().unwrap().to_owned();
+        assert_ne!(twin, original, "the duplicate must keep its own ImplHash");
+        let diagnostics = duplicate["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{duplicate}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(original));
+        assert_eq!(candidates[0]["compatibility"], "not_checked");
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        let disclosure = serde_json::to_string(&diagnostics).unwrap();
+        assert!(!disclosure.contains("equivalent"), "{disclosure}");
+
+        // Re-putting the identical body returns the existing immutable
+        // identity and emits no diagnostics.
+        let replay = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": duplicate["revision"],
+            "idempotency_key": "mcp-put-identical",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "original_reput", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(
+            replay["identities"]["original_reput"].as_str().unwrap(),
+            original,
+            "{replay}",
+        );
+        assert_eq!(replay["diagnostics"].as_array().unwrap().len(), 0, "{replay}");
+
+        // The advisory never blocks: the admissible duplicate with its own
+        // ImplHash verifies and commits alongside the original.
+        let scope = json!({"workspace_id": id, "expected_revision": replay["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let program = &server.state.snapshots[committed["snapshot_id"].as_str().unwrap()];
+        assert_eq!(program.tables["functions"].len(), 2);
+        assert!(program.tables["functions"].contains_key(&original));
+        assert!(program.tables["functions"].contains_key(&twin));
+    }
 }

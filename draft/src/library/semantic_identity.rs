@@ -129,6 +129,27 @@ impl SemanticFunction {
     }
 }
 
+/// Compatibility of a duplicate candidate (ADR-074). Established only
+/// from immutable identities, never from an equal BodyHash alone: an equal
+/// BodyHash is not a proof of behavioral equivalence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CandidateCompatibility {
+    /// The candidate is the proposed function's exact immutable identity:
+    /// the same ImplHash, so the stored object is reusable as-is. Proven by
+    /// construction — the index refuses conflicting content under an
+    /// existing identity and every row re-derives its identity.
+    Proven,
+    /// A differing signature or contract identity rules the candidate out
+    /// as a substitute. The incompatibility is a fact of the two
+    /// identities, not a conclusion from the equal BodyHash.
+    Incompatible,
+    /// Body-compatible candidate under a different target scope: a
+    /// platform variant whose behavioral equivalence is neither
+    /// established nor rejected. No reuse claim is made for it.
+    NotChecked,
+}
+
 /// Structured duplicate information. Body equality never proves compatibility.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct DuplicateCandidate {
@@ -138,7 +159,7 @@ pub struct DuplicateCandidate {
     pub arch: String,
     pub os: String,
     pub exact_identity: bool,
-    pub compatibility: &'static str,
+    pub compatibility: CandidateCompatibility,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -202,11 +223,27 @@ impl FunctionIndex {
             if row.canonical_body != function.canonical_body {
                 return Err(invalid("canonical body hash collision"));
             }
+            // The compatibility status is read off the immutable identities,
+            // never inferred from the equal BodyHash (ADR-074): the exact
+            // ImplHash match is the same immutable object; a differing
+            // signature or contract rules the candidate out; a scope-only
+            // difference stays unchecked because a platform variant is
+            // neither proven nor rejected by its identities.
+            let exact = hash == function.impl_hash.as_str();
+            let compatibility = if exact {
+                CandidateCompatibility::Proven
+            } else if row.function_signature_hash != function.function_signature_hash
+                || row.provided_contract_hash != function.provided_contract_hash
+            {
+                CandidateCompatibility::Incompatible
+            } else {
+                CandidateCompatibility::NotChecked
+            };
             candidates.push(DuplicateCandidate {
                 impl_hash: hash.into(), function_signature_hash: row.function_signature_hash.clone(),
                 provided_contract_hash: row.provided_contract_hash.clone(),
                 arch: row.arch.clone(), os: row.os.clone(),
-                exact_identity: hash == function.impl_hash.as_str(), compatibility: "not_checked",
+                exact_identity: exact, compatibility,
             });
         }
         Ok((!candidates.is_empty()).then(|| DuplicateWarning {
@@ -335,11 +372,15 @@ mod tests {
         let warning = staged.insert(linux.clone()).unwrap().unwrap();
         assert_eq!(warning.candidates.len(), 1);
         assert!(!warning.candidates[0].exact_identity);
-        assert_eq!(warning.candidates[0].compatibility, "not_checked");
+        assert_eq!(warning.candidates[0].compatibility, CandidateCompatibility::NotChecked);
         assert_eq!(staged.insert(mac.clone()).unwrap().unwrap().candidates.len(), 2);
         let exact = staged.insert(linux.clone()).unwrap().unwrap();
         assert_eq!(exact.candidates.len(), 3);
         assert_eq!(exact.candidates.iter().filter(|row| row.exact_identity).count(), 1);
+        assert_eq!(
+            exact.candidates.iter().filter(|row| row.compatibility == CandidateCompatibility::Proven).count(),
+            1,
+        );
         staged.remove(&linux.impl_hash);
         assert_eq!(staged.warning(&mac).unwrap().unwrap().candidates.len(), 2);
         assert_eq!(index.warning(&mac).unwrap().unwrap().candidates.len(), 1);
@@ -347,6 +388,72 @@ mod tests {
         forged["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(43);
         assert!(SemanticFunction::from_row(&portable.impl_hash, &forged).is_err());
         assert!(SemanticFunction::from_row(&linux.impl_hash, &portable.to_row().unwrap()).is_err());
+    }
+
+    /// ADR-074 candidate compatibility is established only from immutable
+    /// identities. The exact ImplHash match is proven; a differing signature
+    /// or contract identity establishes incompatibility; a scope-only
+    /// difference stays not checked, and the serialized advisory makes no
+    /// equivalence claim for such candidates.
+    #[test]
+    fn duplicate_candidate_compatibility_statuses() {
+        let signature = "ab".repeat(32);
+        let renamed_signature = "ba".repeat(32);
+        let contract = "cd".repeat(32);
+        let other_contract = "dc".repeat(32);
+        let ast = scalar_body(42);
+        let mut index = FunctionIndex::default();
+
+        // Proven: the indexed row under the identical immutable identity is
+        // the proposed function's own object.
+        let portable = SemanticFunction::new(&signature, ast.clone(), &contract, "", "").unwrap();
+        assert!(index.insert(portable.clone()).unwrap().is_none());
+        let proven = index.warning(&portable).unwrap().unwrap();
+        assert_eq!(proven.candidates.len(), 1);
+        assert!(proven.candidates[0].exact_identity);
+        assert_eq!(proven.candidates[0].compatibility, CandidateCompatibility::Proven);
+        let proven_json = serde_json::to_string(&proven).unwrap();
+        assert!(proven_json.contains("\"proven\""), "{proven_json}");
+
+        // Incompatible: a differing signature or contract identity rules
+        // the candidate out as a substitute — a fact of the identities, not
+        // a conclusion from the equal BodyHash.
+        let renamed = SemanticFunction::new(&renamed_signature, ast.clone(), &contract, "", "").unwrap();
+        let renamed_warning = index.insert(renamed).unwrap().unwrap();
+        assert_eq!(renamed_warning.candidates.len(), 1);
+        assert_eq!(
+            renamed_warning.candidates[0].compatibility,
+            CandidateCompatibility::Incompatible,
+        );
+        let recontracted = SemanticFunction::new(&signature, ast.clone(), &other_contract, "", "").unwrap();
+        let recontracted_warning = index.insert(recontracted).unwrap().unwrap();
+        assert_eq!(recontracted_warning.candidates.len(), 2);
+        assert!(recontracted_warning
+            .candidates
+            .iter()
+            .all(|candidate| candidate.compatibility == CandidateCompatibility::Incompatible));
+
+        // NotChecked: the same signature and contract under a different
+        // target scope is a body-compatible platform variant. Its
+        // behavioral equivalence is not established and never claimed.
+        let linux = SemanticFunction::new(&signature, ast.clone(), &contract, "x86_64", "linux").unwrap();
+        let staged = index.insert(linux).unwrap().unwrap();
+        assert_eq!(staged.candidates.len(), 3);
+        assert_eq!(
+            staged.candidates.iter()
+                .filter(|candidate| candidate.compatibility == CandidateCompatibility::NotChecked)
+                .count(),
+            1,
+        );
+        assert_eq!(
+            staged.candidates.iter()
+                .filter(|candidate| candidate.compatibility == CandidateCompatibility::Incompatible)
+                .count(),
+            2,
+        );
+        let staged_json = serde_json::to_string(&staged).unwrap();
+        assert!(staged_json.contains("\"not_checked\""), "{staged_json}");
+        assert!(!staged_json.contains("equivalent"), "{staged_json}");
     }
 
     #[test]
