@@ -8299,4 +8299,467 @@ mod tests {
         assert!(program.tables["functions"].contains_key(&original));
         assert!(program.tables["functions"].contains_key(&twin));
     }
+
+    /// Commit one portable unified function under the given provided
+    /// contract and return the committed snapshot ID with the function's
+    /// immutable identity and BodyHash (plan item 100: duplicate discovery
+    /// over the committed catalog).
+    fn commit_one_portable_function(
+        server: &mut Server, name: &str, key: &str, contract: &str, rules: Value,
+    ) -> (String, String, String) {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": contract, "rules": rules},
+                {"op": "put_function", "id": "original", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": contract}},
+                {"op": "put_interface", "id": "original_entry",
+                 "name": format!("{name}.original"),
+                 "public_contract": {"local": contract}},
+                {"op": "bind", "interface": {"local": "original_entry"},
+                 "implementation": {"local": "original"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(staged["diagnostics"].as_array().unwrap().len(), 0, "{staged}");
+        let identity = staged["identities"]["original"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let body = server.state.snapshots[&snapshot].tables["functions"][&identity]
+            ["body_hash"].as_str().unwrap().to_owned();
+        (snapshot, identity, body)
+    }
+
+    /// Plan item 100: duplicate discovery over the committed catalog. A
+    /// Linux x86-64 variant of an already committed portable function finds
+    /// the committed row as its only candidate, the advisory stays
+    /// non-blocking and makes no equivalence claim (not_checked, ADR-074),
+    /// and the commit admits both implementations: two snapshots whose rows
+    /// share one BodyHash and keep distinct ImplHashes under one committed
+    /// index entry.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_scoped_duplicate_against_committed_catalog() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let (original_snapshot, original, body) = commit_one_portable_function(
+            &mut server, "unified_scope_original", "scope-committed-original",
+            "plain", json!([]),
+        );
+        assert_eq!(
+            server.state.snapshots[&original_snapshot].tables["functions"].len(), 1,
+        );
+
+        // The scoped variant stages in a fresh package: the committed
+        // portable row is the candidate and the advisory discloses the
+        // candidate's declared scope without a reuse claim.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_scope_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "scope-committed-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "plain"},
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "id": "twin_entry",
+                 "name": "unified_scope_twin.twin", "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap();
+        let twin = staged["identities"]["twin"].as_str().unwrap().to_owned();
+        assert_ne!(twin, original, "target scopes must produce distinct implementations");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(original));
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        assert_eq!(candidates[0]["compatibility"], "not_checked");
+        assert_eq!(candidates[0]["arch"], json!(""));
+        assert_eq!(candidates[0]["os"], json!(""));
+
+        // The advisory is non-blocking: the scoped duplicate verifies and
+        // commits, and both implementations share one BodyHash under the
+        // committed index while each snapshot keeps its own row.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let twin_snapshot = committed["snapshot_id"].as_str().unwrap();
+        let twin_body = server.state.snapshots[twin_snapshot].tables["functions"][&twin]
+            ["body_hash"].as_str().unwrap();
+        assert_eq!(twin_body, body, "the variants must share one BodyHash");
+        assert_eq!(
+            server.state.snapshots[&original_snapshot].tables["functions"].len(), 1,
+        );
+        let mut implementations = vec![original.as_str(), twin.as_str()];
+        implementations.sort();
+        assert_eq!(
+            server.body_index.candidates(&body).collect::<Vec<_>>(),
+            implementations,
+            "the committed index must hold both implementations",
+        );
+    }
+
+    /// Plan item 100: a differing provided contract rules the candidate out.
+    /// A fresh package stages a function with the same BodyHash under
+    /// another contract; the advisory reports the fact of the two immutable
+    /// identities (incompatible) and the authoring is never substituted by
+    /// the candidate (ADR-074). Committing the contract-differing pair
+    /// additionally requires the contract proof gate, which stays with the
+    /// verification suites and outside the duplicate-discovery scope.
+    #[test]
+    fn body_index_contract_mismatch_candidate_is_incompatible() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let (original_snapshot, original, body) = commit_one_portable_function(
+            &mut server, "unified_contract_original", "contract-committed-original",
+            "plain", json!([]),
+        );
+        let plain = server.state.snapshots[&original_snapshot].tables["functions"]
+            [&original]["provided_contract_hash"].as_str().unwrap().to_owned();
+
+        let workspace = server.call("create_package", json!({
+            "name": "unified_contract_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "contract-committed-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "strict", "rules": [
+                    {"kind": "ensures", "predicate": "result == 42"},
+                ]},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "strict"}},
+                {"op": "put_interface", "id": "twin_entry",
+                 "name": "unified_contract_twin.twin",
+                 "public_contract": {"local": "strict"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let twin = staged["identities"]["twin"].as_str().unwrap().to_owned();
+        let strict = staged["identities"]["strict"].as_str().unwrap().to_owned();
+        assert_ne!(strict, plain, "the contracts must keep distinct identities");
+        assert_ne!(twin, original, "the contract difference must change the ImplHash");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(original));
+        assert_eq!(candidates[0]["provided_contract_hash"], json!(plain));
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        assert_eq!(candidates[0]["compatibility"], "incompatible");
+
+        // The advisory never substitutes the candidate: the twin keeps its
+        // own identity, its own provided contract and its own workspace row,
+        // and both rows share the proposed BodyHash.
+        let twin_row = &server.state.workspaces[id].program.tables["functions"][&twin];
+        assert_eq!(twin_row["provided_contract_hash"], json!(strict));
+        assert_eq!(twin_row["body_hash"], json!(body));
+    }
+
+    /// Plan item 100: persistence drives discovery and idempotent reuse.
+    /// After a full reopen the rebuilt committed index powers duplicate
+    /// discovery before any commit: an identical put_function in a fresh
+    /// package returns the committed immutable identity with the proven
+    /// exact-identity advisory, and the commit keeps exactly one physical
+    /// object (ADR-074).
+    #[test]
+    fn body_index_exact_reput_after_reopen_reuses_committed_identity() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let (_snapshot, identity, body) = commit_one_portable_function(
+            &mut server, "unified_reput_reopen", "reput-reopen-original", "plain", json!([]),
+        );
+        drop(server);
+
+        let mut reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        assert_eq!(
+            reopened.body_index.candidates(&body).collect::<Vec<_>>(),
+            vec![identity.as_str()],
+            "the rebuilt index must drive discovery after the reopen",
+        );
+
+        // The identical function stages in a fresh package: the committed
+        // identity is reused and the advisory reports the exact proven match.
+        let workspace = reopened.call("create_package", json!({
+            "name": "unified_reput_reopen_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let staged = reopened.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "reput-reopen-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "twin_entry",
+                 "name": "unified_reput_reopen_twin.twin",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(staged["identities"]["twin"], json!(identity), "{staged}");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(identity));
+        assert_eq!(candidates[0]["exact_identity"], json!(true));
+        assert_eq!(candidates[0]["compatibility"], "proven");
+
+        // The commit keeps exactly one physical object under the identity.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = reopened.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = reopened.call("commit_workspace", scope).unwrap();
+        let twin_snapshot = committed["snapshot_id"].as_str().unwrap();
+        let functions = &reopened.state.snapshots[twin_snapshot].tables["functions"];
+        assert_eq!(functions.len(), 1, "{functions:?}");
+        assert!(functions.contains_key(&identity));
+        assert_eq!(
+            reopened.body_index.candidates(&body).collect::<Vec<_>>(),
+            vec![identity.as_str()],
+            "the reuse must keep one index entry",
+        );
+    }
+
+    /// Plan item 100 (with plan item 094): rollback after the duplicates are
+    /// committed. A rejected apply — a validation failure, not a duplicate
+    /// advisory — rolls the workspace back to its prior staged state, leaves
+    /// the committed index and snapshot untouched, and the surviving staged
+    /// state still drives duplicate discovery.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_rejected_apply_rolls_back_to_prior_staged_state() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let staged = stage_same_body_functions(&mut server, "unified_rollback_committed",
+            "rollback-committed-authoring");
+        let id = staged["workspace_id"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_eq!(server.state.snapshots[&snapshot].tables["functions"].len(), 2);
+        let expected = server.body_index.clone();
+
+        // A second workspace stages one row; the committed catalog is
+        // non-empty and staging leaves it untouched.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_rollback_staged",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let staged_id = workspace["workspace_id"].as_str().unwrap();
+        let seeded = server.call("apply_change_set", json!({
+            "workspace_id": staged_id, "expected_revision": 0,
+            "idempotency_key": "rollback-seed",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "seed", "signature": "() -> I32",
+                 "canonical_body": "{ return 3i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "seed_entry",
+                 "name": "unified_rollback_staged.seed",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "seed_entry"},
+                 "implementation": {"local": "seed"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let seed = seeded["identities"]["seed"].as_str().unwrap().to_owned();
+        assert_eq!(seeded["diagnostics"].as_array().unwrap().len(), 0, "{seeded}");
+        assert_eq!(
+            server.body_index, expected,
+            "staging must leave the committed index untouched",
+        );
+
+        // The rejected apply for an unrelated reason rolls the workspace
+        // back to the seeded state and leaves the committed state untouched.
+        assert!(server.call("apply_change_set", json!({
+            "workspace_id": staged_id, "expected_revision": seeded["revision"],
+            "idempotency_key": "rollback-refused",
+            "operations": [
+                {"op": "put_function", "id": "refused", "signature": "() -> I32",
+                 "canonical_body": "{ return total_scalar; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).is_err());
+        assert_eq!(server.body_index, expected);
+        assert_eq!(server.state.workspaces[staged_id].revision, 1);
+        let program = &server.state.workspaces[staged_id].program;
+        assert_eq!(program.tables["functions"].len(), 1, "the seed row must survive");
+        assert!(program.tables["functions"].contains_key(&seed));
+        assert_eq!(server.state.snapshots[&snapshot].tables["functions"].len(), 2);
+
+        // The surviving staged state still drives duplicate discovery: the
+        // same body under another contract finds the staged seed row.
+        let retry = server.call("apply_change_set", json!({
+            "workspace_id": staged_id, "expected_revision": seeded["revision"],
+            "idempotency_key": "rollback-retry",
+            "operations": [
+                {"op": "put_contract", "id": "strict", "rules": [
+                    {"kind": "ensures", "predicate": "result == 3"},
+                ]},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 3i32; }",
+                 "provided_contract": {"local": "strict"}},
+                {"op": "put_interface", "id": "twin_entry",
+                 "name": "unified_rollback_staged.twin",
+                 "public_contract": {"local": "strict"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        assert_eq!(retry["revision"], json!(2), "{retry}");
+        let diagnostics = retry["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{retry}");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert_eq!(candidates[0]["impl_hash"], json!(seed));
+        assert_eq!(candidates[0]["compatibility"], "incompatible");
+        assert_eq!(
+            server.body_index, expected,
+            "staging must still not touch the committed index",
+        );
+    }
+
+    /// Plan item 100 (with plan item 095): duplicate discovery is scoped to
+    /// the caller's own server state. A second server never sees the first
+    /// server's staged candidates — staging into a fresh server emits no
+    /// advisory and discloses no first-server identity — while the second
+    /// server's own committed row drives its own advisory. The staged rows
+    /// of the first server stay uncommitted and undisclosed (ADR-074).
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_staged_candidates_isolated_between_servers() {
+        let first_directory = private_state_directory();
+        let mut first = Server::open(first_directory.path()).unwrap();
+        let staged = stage_same_body_functions(&mut first, "unified_isolation_a",
+            "isolation-a-authoring");
+        let first_impls = [
+            staged["identities"]["first"].as_str().unwrap().to_owned(),
+            staged["identities"]["second"].as_str().unwrap().to_owned(),
+        ];
+        assert_eq!(staged["diagnostics"].as_array().unwrap().len(), 1, "{staged}");
+        assert_eq!(
+            first.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "the first server's staged rows must stay uncommitted",
+        );
+
+        // A second server holds no knowledge of the first server's staged
+        // candidates: its own fresh staging emits no advisory.
+        let second_directory = private_state_directory();
+        let mut second = Server::open(second_directory.path()).unwrap();
+        let workspace = second.call("create_package", json!({
+            "name": "unified_isolation_b",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let own = second.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "isolation-b-original",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "original", "signature": "() -> I32",
+                 "canonical_body": "{ return 11i32; }",
+                 "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "original_entry",
+                 "name": "unified_isolation_b.original",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "original_entry"},
+                 "implementation": {"local": "original"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let own_impl = own["identities"]["original"].as_str().unwrap().to_owned();
+        assert_eq!(own["diagnostics"].as_array().unwrap().len(), 0, "{own}");
+        let disclosure = serde_json::to_string(&own).unwrap();
+        assert!(!disclosure.contains(&first_impls[0]), "{disclosure}");
+        assert!(!disclosure.contains(&first_impls[1]), "{disclosure}");
+        assert_eq!(
+            second.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+        );
+
+        // The second server's own committed row drives its own advisory; the
+        // response still names no first-server identity.
+        let scope = json!({"workspace_id": id, "expected_revision": own["revision"]});
+        let verified = second.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        second.call("commit_workspace", scope).unwrap();
+        let twin_workspace = second.call("create_package", json!({
+            "name": "unified_isolation_b_twin",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let twin_id = twin_workspace["workspace_id"].as_str().unwrap();
+        let twin = second.call("apply_change_set", json!({
+            "workspace_id": twin_id, "expected_revision": 0,
+            "idempotency_key": "isolation-b-twin",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "strict", "rules": [
+                    {"kind": "ensures", "predicate": "result == 11"},
+                ]},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 11i32; }",
+                 "provided_contract": {"local": "strict"}},
+                {"op": "put_interface", "id": "twin_entry",
+                 "name": "unified_isolation_b_twin.twin",
+                 "public_contract": {"local": "strict"}},
+                {"op": "bind", "interface": {"local": "twin_entry"},
+                 "implementation": {"local": "twin"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        let diagnostics = twin["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{twin}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["candidates"][0]["impl_hash"], json!(own_impl));
+        assert_eq!(diagnostics[0]["candidates"][0]["compatibility"], "incompatible");
+        let disclosure = serde_json::to_string(&twin).unwrap();
+        assert!(!disclosure.contains(&first_impls[0]), "{disclosure}");
+        assert!(!disclosure.contains(&first_impls[1]), "{disclosure}");
+    }
 }
