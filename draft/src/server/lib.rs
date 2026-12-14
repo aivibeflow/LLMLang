@@ -568,6 +568,11 @@ impl Server {
                 Ok((workspace, package))
             },
         )?;
+        let previously_staged: BTreeSet<String> = package
+            .tables
+            .get("functions")
+            .map(|rows| rows.keys().cloned().collect())
+            .unwrap_or_default();
         let changes = run_timing::measure("mcp-stage", "apply_change_set/apply operations", || {
             changes::apply(
                 &mut package,
@@ -584,6 +589,13 @@ impl Server {
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)
         })?;
+        let diagnostics = run_timing::measure(
+            "mcp-stage", "apply_change_set/staged duplicate discovery", || {
+                Self::staged_duplicate_diagnostics(
+                    &self.body_index, &workspace.program, &previously_staged,
+                )
+            },
+        )?;
         workspace.revision = workspace
             .revision
             .checked_add(1)
@@ -591,6 +603,7 @@ impl Server {
         let mut result = view(id, &workspace);
         result["identities"] = json!(changes.identities);
         result["affected_functions"] = json!(changes.affected_functions);
+        result["diagnostics"] = json!(diagnostics);
         workspace.requests.insert(
             args.idempotency_key,
             Receipt {
@@ -2960,6 +2973,58 @@ impl Server {
             index.insert(function).map_err(validation)?;
         }
         Ok(())
+    }
+
+    /// Duplicate discovery over the staged ChangeSet of one apply (ADR-074,
+    /// plan items 093/094). The committed index is cloned and every unified
+    /// FUNCTIONS row of the candidate is inserted into the clone, so the
+    /// committed catalog and every function staged earlier in the same
+    /// workspace are visible as duplicate candidates before the change set
+    /// is committed. The pre-existing candidate rows (the base snapshot and
+    /// earlier applies of this workspace) are inserted first, then the rows
+    /// this apply created are checked against the complete staged view:
+    /// warnings are reported only for the created rows, because earlier
+    /// rows keep the advisory they received when they were authored. The
+    /// clone is dropped on return, so a rejected or discarded change set
+    /// never reaches the committed index; the committed index learns the
+    /// rows only at commit_workspace. Within the current MVP authorization
+    /// every client holds the same bearer-token view (ADR-031), so the
+    /// indexed catalog objects and the candidate rows are all visible to
+    /// the caller, and the advisory discloses hashes and signature,
+    /// contract and scope identifiers only — never a canonical body or
+    /// source text (plan item 095).
+    fn staged_duplicate_diagnostics(
+        committed: &FunctionIndex,
+        program: &Program,
+        previously_staged: &BTreeSet<String>,
+    ) -> Result<Vec<llmlang_spg::semantic_identity::DuplicateWarning>> {
+        let mut staged = committed.clone();
+        let mut diagnostics = Vec::new();
+        if !program.unified {
+            return Ok(diagnostics);
+        }
+        for (implementation, row) in &program.tables["functions"] {
+            if !previously_staged.contains(implementation) {
+                continue;
+            }
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
+                implementation, row,
+            )
+            .map_err(validation)?;
+            let _ = staged.insert(function).map_err(validation)?;
+        }
+        for (implementation, row) in &program.tables["functions"] {
+            if previously_staged.contains(implementation) {
+                continue;
+            }
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
+                implementation, row,
+            )
+            .map_err(validation)?;
+            let warning = staged.insert(function).map_err(validation)?;
+            diagnostics.extend(warning);
+        }
+        Ok(diagnostics)
     }
 
     /// Rebuild the derived BodyHash → Set<ImplHash> duplicate index from the
@@ -6245,5 +6310,209 @@ mod tests {
         right.call("import_package", json!({"path": first["package_path"]})).unwrap();
         assert_eq!(left.body_index, right.body_index);
         assert_eq!(left.body_index, committed);
+    }
+
+    /// Stage two functions with the same BodyHash and different ImplHashes
+    /// — the same signature, body and contract under the portable and the
+    /// Linux x86-64 target scopes (ADR-074) — together with one export per
+    /// function, and return the apply response (plan items 093-095).
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    fn stage_same_body_functions(server: &mut Server, name: &str, key: &str) -> Value {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": key,
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "first", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "second", "signature": "() -> I32",
+                 "canonical_body": "{ return 42i32; }", "provided_contract": {"local": "plain"},
+                 "arch": "x86_64", "os": "linux"},
+                {"op": "put_interface", "id": "first_entry",
+                 "name": format!("{name}.first"), "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "second_entry",
+                 "name": format!("{name}.second"), "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "first_entry"},
+                 "implementation": {"local": "first"}, "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "second_entry"},
+                 "implementation": {"local": "second"}, "expected_implementation": null,
+                 "arch": "x86_64", "os": "linux"},
+            ],
+        })).unwrap()
+    }
+
+    /// Plan items 093/094: duplicate discovery runs over the staged
+    /// ChangeSet before commit. Two functions staged by one apply with the
+    /// same BodyHash and different ImplHashes produce one non-blocking
+    /// advisory in the apply response while the committed index stays
+    /// untouched; a rejected change set leaves the index unchanged; the
+    /// commit inserts both staged rows into the committed index.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_staged_change_set_duplicates() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let staged = stage_same_body_functions(&mut server, "unified_staged_duplicates",
+            "staged-duplicates-authoring");
+        let first = staged["identities"]["first"].as_str().unwrap().to_owned();
+        let second = staged["identities"]["second"].as_str().unwrap().to_owned();
+        assert_ne!(first, second, "target scopes must produce distinct implementations");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        assert_eq!(diagnostics[0]["code"], "DuplicateFunctionBody");
+        assert_eq!(diagnostics[0]["severity"], "warning");
+        let candidates = diagnostics[0]["candidates"].as_array().unwrap();
+        assert_eq!(candidates.len(), 1, "{diagnostics:?}");
+        assert!(
+            candidates[0]["impl_hash"].as_str().unwrap() == first
+                || candidates[0]["impl_hash"].as_str().unwrap() == second,
+            "{diagnostics:?}",
+        );
+        assert_eq!(candidates[0]["exact_identity"], json!(false));
+        assert_eq!(candidates[0]["compatibility"], "not_checked");
+        assert_eq!(
+            server.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "staging must leave the committed index untouched",
+        );
+
+        // A rejected change set leaves the committed index untouched.
+        let id = staged["workspace_id"].as_str().unwrap();
+        assert!(server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": staged["revision"],
+            "idempotency_key": "staged-duplicates-rejected",
+            "operations": [
+                {"op": "put_function", "id": "refused", "signature": "() -> I32",
+                 "canonical_body": "{ return total_scalar; }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).is_err());
+        assert_eq!(
+            server.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "a rejected change set must leave the committed index untouched",
+        );
+
+        // The advisory is non-blocking: verification and commit proceed,
+        // and the committed snapshot's rows enter the committed index.
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let snapshot = committed["snapshot_id"].as_str().unwrap();
+        let program = &server.state.snapshots[snapshot];
+        assert_eq!(program.tables["functions"].len(), 2);
+        let body = program.tables["functions"][&first]["body_hash"].as_str().unwrap();
+        assert_eq!(
+            server.body_index.candidates(body).collect::<Vec<_>>(),
+            {
+                let mut implementations = vec![first.as_str(), second.as_str()];
+                implementations.sort();
+                implementations
+            },
+        );
+    }
+
+    /// Plan item 095: the duplicate advisory discloses hashes and
+    /// signature, contract and scope identifiers only — never the canonical
+    /// body or the authored source text.
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    #[test]
+    fn body_index_diagnostics_disclose_no_function_bodies() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let staged = stage_same_body_functions(&mut server, "unified_diagnostic_isolation",
+            "diagnostic-isolation-authoring");
+        let diagnostics = staged["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{staged}");
+        let disclosure = serde_json::to_string(&staged["diagnostics"]).unwrap();
+        assert!(!disclosure.contains("canonical_body"), "{disclosure}");
+        assert!(!disclosure.contains("return 42i32"), "{disclosure}");
+        assert!(!disclosure.contains("statements"), "{disclosure}");
+        let warning = diagnostics[0].as_object().unwrap();
+        assert_eq!(warning.len(), 5, "{warning:?}");
+        for field in ["body_hash", "candidates", "code", "recommendation", "severity"] {
+            assert!(warning.contains_key(field), "{warning:?}");
+        }
+        let candidate = diagnostics[0]["candidates"][0].as_object().unwrap();
+        assert_eq!(candidate.len(), 7, "{candidate:?}");
+        for field in ["arch", "compatibility", "exact_identity", "function_signature_hash",
+            "impl_hash", "os", "provided_contract_hash"]
+        {
+            assert!(candidate.contains_key(field), "{candidate:?}");
+        }
+    }
+
+    /// Plan item 096: re-putting an identical function returns the existing
+    /// identity without staging a second row, and a conflicting payload
+    /// under an existing identity fails the change set closed.
+    #[test]
+    fn body_index_reput_identical_function_is_idempotent() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "unified_reput_idempotent",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let first = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": "reput-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "only", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        let identity = first["identities"]["only"].as_str().unwrap().to_owned();
+        assert_eq!(first["diagnostics"].as_array().unwrap().len(), 0, "{first}");
+
+        // Re-putting the identical function returns the existing identity
+        // and keeps exactly one FUNCTIONS row. The contract is re-staged
+        // per apply namespace and lands on the identical existing row.
+        let replay = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": first["revision"],
+            "idempotency_key": "reput-identical",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(replay["identities"]["twin"].as_str().unwrap(), identity, "{replay}");
+        assert_eq!(replay["diagnostics"].as_array().unwrap().len(), 0, "{replay}");
+        let functions = &server.state.workspaces[&id].program.tables["functions"];
+        assert_eq!(functions.len(), 1, "{functions:?}");
+        assert!(functions.contains_key(&identity));
+
+        // A conflicting payload under the same immutable identity fails the
+        // change set closed (simulated identity collision).
+        let workspace_program = server.state.workspaces.get_mut(&id).unwrap();
+        let row = workspace_program.program.tables
+            .get_mut("functions").unwrap()
+            .get_mut(&identity).unwrap();
+        row["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(8);
+        let conflict = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": replay["revision"],
+            "idempotency_key": "reput-conflict",
+            "operations": [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "twin", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+            ],
+        })).err().expect("the conflicting payload must refuse");
+        assert!(
+            conflict.message.contains("conflicting immutable implementation"),
+            "{conflict}",
+        );
     }
 }

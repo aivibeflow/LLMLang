@@ -1337,7 +1337,19 @@ fn put_unified_function(
         &signature_hash, ast, provided, arch, os,
     ).map_err(|error| invalid(error.to_string()))?;
     let identity = function.impl_hash.clone();
-    insert_row(package, "functions", &identity, function.to_row().map_err(crate::validation)?)?;
+    let row = function.to_row().map_err(crate::validation)?;
+    // ADR-074 idempotent insertion (plan 096): an existing FUNCTIONS row
+    // under the same immutable identity is reused only when its immutable
+    // content matches exactly; the existing identity is returned and no
+    // second row is staged, and a conflicting payload under an existing
+    // identity fails closed.
+    if let Some(existing) = package.tables["functions"].get(&identity) {
+        if existing != &row {
+            return Err(invalid("conflicting immutable implementation"));
+        }
+        return Ok(identity);
+    }
+    insert_row(package, "functions", &identity, row)?;
     Ok(identity)
 }
 
