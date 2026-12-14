@@ -315,6 +315,22 @@ pub struct Server {
     /// it is rebuilt when a state opens and kept current by commit and
     /// import for unified-profile programs.
     body_index: FunctionIndex,
+    /// Plan item 065 (ADR-022 replay leg): the retained resolution receipts
+    /// of unified dependency resolutions, keyed by the resolution root's
+    /// Snapshot ID. Each receipt maps one reached import slot — the caller
+    /// snapshot ID plus the declared library — to the exact selected
+    /// snapshot at resolution time, so a later resolution of the same
+    /// content replays the recorded selection. The store is derived server
+    /// memory and is never persisted: persisted build and verification
+    /// receipts are plan item 054+ work, so a server restart replays fresh
+    /// until the next resolution of a committed context records a receipt
+    /// again. A receipt is recorded only for a committed resolution root,
+    /// so authoring candidates and direct resolver calls always resolve
+    /// fresh and an ambiguity that arises after one resolution keeps
+    /// surfacing for new content (022: an unpinned future request follows
+    /// the ambiguity rule).
+    resolution_receipts:
+        std::sync::Mutex<BTreeMap<String, BTreeMap<(String, String), String>>>,
     workspace_prefix: Option<String>,
     storage: Storage,
     _lock: StateDirectoryLock,
@@ -402,6 +418,7 @@ impl Server {
         let server = Self {
             state,
             body_index,
+            resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             workspace_prefix,
             storage,
             root,
@@ -702,6 +719,20 @@ impl Server {
     /// feeds the same combined package, authorized-graph call-membership
     /// admission, native catalogs and publication projection; the historical
     /// label resolver is untouched.
+    ///
+    /// Plan item 065 (ADR-022 replay leg): the retained receipt of this
+    /// exact root content binds every reached slot to the previously
+    /// recorded selection — the root identity is the receipt's caller and
+    /// resolved-context association. Missing, mismatched or unavailable
+    /// recorded content fails the replay with its own diagnostic instead of
+    /// triggering another snapshot search. A successful resolution retains
+    /// its slot selections as the root's receipt for the next replay when
+    /// the root is a committed catalog snapshot: build and verification
+    /// resolutions of a committed context record the exact selected
+    /// snapshots per reached slot (022), while authoring candidates and
+    /// direct resolver calls always resolve fresh and record nothing, so an
+    /// ambiguity that arises after one resolution keeps surfacing for new
+    /// content.
     fn resolve_unified_dependencies<'a>(
         &'a self,
         program: &Program,
@@ -710,25 +741,46 @@ impl Server {
         if !program.unified {
             return Ok(dependencies);
         }
+        let root_id = snapshot_id(program)?;
+        let receipt = self.resolution_receipts
+            .lock()
+            .expect("resolution receipt lock")
+            .get(&root_id)
+            .cloned();
+        let mut record = BTreeMap::new();
         let mut resolved: BTreeSet<String> = BTreeSet::new();
         let mut chain: Vec<String> = Vec::new();
         let mut chain_ids: BTreeSet<String> = BTreeSet::new();
         self.resolve_unified_scope(
-            program, &mut dependencies, &mut resolved, &mut chain, &mut chain_ids,
+            program, &root_id, receipt.as_ref(), &mut record,
+            &mut dependencies, &mut resolved, &mut chain, &mut chain_ids,
         )?;
+        if self.state.snapshots.contains_key(&root_id) {
+            self.resolution_receipts
+                .lock()
+                .expect("resolution receipt lock")
+                .insert(root_id, record);
+        }
         Ok(dependencies)
     }
 
     /// Resolve one package scope of the transitive unified dependency
     /// resolution (plan item 041): `current` resolves its own IMPORTS slots
     /// in its own context and every selected provider is resolved
-    /// recursively with the same rule. `chain` carries the human-readable
-    /// resolution chain for the cycle diagnostic, `chain_ids` the snapshot
-    /// IDs currently on it, and `resolved` every snapshot already fully
+    /// recursively with the same rule. `current_id` is the caller's snapshot
+    /// identity (the root identity for the root scope, the catalog key for
+    /// every provider), `receipt` is the retained receipt of the resolution
+    /// root, `record` collects the slot selections for the receipt this
+    /// resolution retains, `chain` carries the human-readable resolution
+    /// chain for the cycle diagnostic, `chain_ids` the snapshot IDs
+    /// currently on it, and `resolved` every snapshot already fully
     /// expanded, so a diamond re-encounter is not mistaken for a cycle.
     fn resolve_unified_scope<'a, 'n>(
         &'a self,
         current: &'n Program,
+        current_id: &str,
+        receipt: Option<&BTreeMap<(String, String), String>>,
+        record: &mut BTreeMap<(String, String), String>,
         dependencies: &mut BTreeMap<String, &'a Program>,
         resolved: &mut BTreeSet<String>,
         chain: &mut Vec<String>,
@@ -741,83 +793,168 @@ impl Server {
         for row in imports.iter()
             .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
         {
+            let importer = chain.last().expect("resolution chain").clone();
             // Catalog candidates in ascending snapshot ID order: the state
             // map iterates sorted. An entry without exactly one
             // self-verifying VERSIONS row carries no VersionHash and is no
             // publication under any (package, VersionHash) pair — the empty
             // workspace-base placeholder — so it is never a candidate; every
             // committed and imported snapshot carries the validated row.
-            let mut candidates: Vec<(&String, &Program)> = Vec::new();
-            for (id, snapshot) in &self.state.snapshots {
-                if !snapshot.unified || snapshot.name != row.library {
-                    continue;
+            // Plan item 065 (ADR-022 replay leg): a retained receipt entry
+            // for this caller and slot resolves ONLY the recorded snapshot
+            // with its own rechecks and diagnostics; the fresh enumeration
+            // below never runs as a replay fallback. A slot without a
+            // recorded entry resolves fresh.
+            let slot_key = (current_id.to_owned(), row.library.clone());
+            let selected: (&String, &Program) = if let Some(recorded) =
+                receipt.and_then(|stored| stored.get(&slot_key))
+            {
+                (recorded, self.replay_recorded_snapshot(
+                    recorded, row, current, &importer)?)
+            } else {
+                let mut candidates: Vec<(&String, &Program)> = Vec::new();
+                for (id, snapshot) in &self.state.snapshots {
+                    if !snapshot.unified || snapshot.name != row.library {
+                        continue;
+                    }
+                    let Ok(version_hash) = Self::unified_version_hash(snapshot) else { continue };
+                    if row.version.as_deref().is_none_or(|pin| pin == version_hash) {
+                        candidates.push((id, snapshot));
+                    }
                 }
-                let Ok(version_hash) = Self::unified_version_hash(snapshot) else { continue };
-                if row.version.as_deref().is_none_or(|pin| pin == version_hash) {
-                    candidates.push((id, snapshot));
-                }
-            }
-            let importer = chain.last().expect("resolution chain").clone();
-            match candidates.as_slice() {
-                [] => {
-                    let pin = row.version.as_deref()
-                        .map(|pin| format!(" at {pin}"))
-                        .unwrap_or_default();
-                    return Err(ServerError::new(
-                        "MissingDependency",
-                        format!(
-                            "unavailable unified package {}{pin} required by {importer}",
-                            row.library,
-                        ),
-                    ));
-                }
-                [(id, snapshot)] => {
-                    if snapshot.manifest.language_version != current.manifest.language_version
-                        || snapshot.manifest.language_component_registry_digest
-                            != current.manifest.language_component_registry_digest
-                    {
+                match candidates.as_slice() {
+                    [] => {
+                        let pin = row.version.as_deref()
+                            .map(|pin| format!(" at {pin}"))
+                            .unwrap_or_default();
                         return Err(ServerError::new(
-                            "UnsupportedProfile",
+                            "MissingDependency",
                             format!(
-                                "dependency language version differs: {importer} requires {}",
-                                current.manifest.language_version,
+                                "unavailable unified package {}{pin} required by {importer}",
+                                row.library,
                             ),
                         ));
                     }
-                    let display = format!("package {} at {id}", snapshot.name);
-                    if chain_ids.contains(*id) {
-                        let chain = chain.join(" -> ");
+                    [(id, snapshot)] => (*id, *snapshot),
+                    _ => {
+                        let candidates = candidates.iter().map(|(id, _)| id.as_str())
+                            .collect::<Vec<_>>()
+                            .join(", ");
                         return Err(validation(format!(
-                            "unified dependency cycle: {chain} -> {display}"
+                            "ambiguous unified package import {}: candidate snapshots {candidates} required by {importer}",
+                            row.library,
                         )));
                     }
-                    if !resolved.insert((*id).clone()) {
-                        // Shared dependency off the current chain: already
-                        // fully expanded, never traversed twice.
-                        continue;
-                    }
-                    dependencies.insert((*id).clone(), *snapshot);
-                    chain_ids.insert((*id).clone());
-                    chain.push(display);
-                    self.resolve_unified_scope(
-                        snapshot, dependencies, resolved, chain, chain_ids,
-                    )?;
-                    chain.truncate(scope);
-                    chain_ids.remove(*id);
                 }
-                _ => {
-                    let candidates = candidates.iter().map(|(id, _)| id.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    return Err(validation(format!(
-                        "ambiguous unified package import {}: candidate snapshots {candidates} required by {importer}",
-                        row.library,
-                    )));
-                }
+            };
+            let (id, snapshot) = selected;
+            record.insert(slot_key, id.clone());
+            if snapshot.manifest.language_version != current.manifest.language_version
+                || snapshot.manifest.language_component_registry_digest
+                    != current.manifest.language_component_registry_digest
+            {
+                return Err(ServerError::new(
+                    "UnsupportedProfile",
+                    format!(
+                        "dependency language version differs: {importer} requires {}",
+                        current.manifest.language_version,
+                    ),
+                ));
             }
+            let display = format!("package {} at {id}", snapshot.name);
+            if chain_ids.contains(id) {
+                let chain = chain.join(" -> ");
+                return Err(validation(format!(
+                    "unified dependency cycle: {chain} -> {display}"
+                )));
+            }
+            if !resolved.insert(id.clone()) {
+                // Shared dependency off the current chain: already
+                // fully expanded, never traversed twice.
+                continue;
+            }
+            dependencies.insert(id.clone(), snapshot);
+            chain_ids.insert(id.clone());
+            chain.push(display);
+            self.resolve_unified_scope(
+                snapshot, id, receipt, record, dependencies, resolved, chain, chain_ids,
+            )?;
+            chain.truncate(scope);
+            chain_ids.remove(id);
         }
         chain.truncate(scope - 1);
         Ok(())
+    }
+
+    /// Plan item 065 (ADR-022 replay leg): recheck the recorded snapshot of
+    /// one import slot against the caller's current request before the
+    /// recorded selection is reused. The recorded snapshot must be available
+    /// in the catalog (visibility), be a unified publication that owns the
+    /// requested package (ownership), carry the package VersionHash (a
+    /// non-publication never replays) equal to the pinned version when the
+    /// slot pins one (version) and satisfy the caller's edition (profile).
+    /// Any failure rejects the replay with its own diagnostic — the fresh
+    /// candidate enumeration never runs as a fallback.
+    fn replay_recorded_snapshot<'a>(
+        &'a self,
+        recorded: &str,
+        row: &llmlang_spg::unified_imports::Import,
+        current: &Program,
+        importer: &str,
+    ) -> Result<&'a Program> {
+        let library = &row.library;
+        let unavailable = |detail: String| {
+            ServerError::new(
+                "MissingDependency",
+                format!("unified replay of {library} required by {importer} failed: {detail}"),
+            )
+        };
+        let mismatch = |detail: String| {
+            validation(format!(
+                "unified replay of {library} required by {importer} failed: {detail}"
+            ))
+        };
+        let Some(snapshot) = self.state.snapshots.get(recorded) else {
+            return Err(unavailable(format!(
+                "recorded snapshot {recorded} is no longer in the catalog",
+            )));
+        };
+        if !snapshot.unified {
+            return Err(mismatch(format!(
+                "recorded snapshot {recorded} is not a unified package",
+            )));
+        }
+        if snapshot.name != *library {
+            return Err(mismatch(format!(
+                "recorded snapshot {recorded} is package {}",
+                snapshot.name,
+            )));
+        }
+        let version_hash = Self::unified_version_hash(snapshot).ok();
+        let Some(version_hash) = version_hash else {
+            return Err(mismatch(format!(
+                "recorded snapshot {recorded} carries no package version",
+            )));
+        };
+        if row.version.as_deref().is_some_and(|pin| pin != version_hash) {
+            return Err(mismatch(format!(
+                "recorded snapshot {recorded} does not carry the pinned version {}",
+                row.version.as_deref().unwrap_or_default(),
+            )));
+        }
+        if snapshot.manifest.language_version != current.manifest.language_version
+            || snapshot.manifest.language_component_registry_digest
+                != current.manifest.language_component_registry_digest
+        {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                format!(
+                    "unified replay of {library} required by {importer} failed: recorded snapshot {recorded} requires language version {}",
+                    snapshot.manifest.language_version,
+                ),
+            ));
+        }
+        Ok(snapshot)
     }
 
     fn dependencies_for_manifest(
@@ -3224,6 +3361,28 @@ impl Server {
         let artifact = self.root.join("artifacts").join(&name);
         let mut response = json!({"snapshot_id": args.snapshot_id, "target": args.target,
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
+        // Plan item 065 (ADR-022): the build receipt retains the exact
+        // selected snapshots per reached import slot for replay. The exact
+        // Snapshot IDs are receipt fields outside VersionHash (022), so the
+        // field is derived report data: it never enters the artifact, the
+        // wire identity or the VersionHash projection. The production
+        // resolver resolves whole-package snapshots independent of the build
+        // target — the target selects implementations after resolution — so
+        // one receipt per resolved context serves every target.
+        if program.unified {
+            let root_id = snapshot_id(program)?;
+            let receipts = self.resolution_receipts
+                .lock()
+                .expect("resolution receipt lock");
+            if let Some(receipt) = receipts.get(&root_id) {
+                response["resolved_dependencies"] = json!(receipt.iter()
+                    .map(|((importer, library), selected)| json!({
+                        "importer": importer, "library": library,
+                        "snapshot_id": selected,
+                    }))
+                    .collect::<Vec<_>>());
+            }
+        }
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);
         }
@@ -5283,6 +5442,148 @@ mod tests {
         let first_at = error.message.find(first.as_str()).expect("first candidate listed");
         let second_at = error.message.find(second.as_str()).expect("second candidate listed");
         assert!(first_at < second_at, "candidates are listed in sorted order: {error}");
+    }
+
+    /// Plan item 065 (ADR-022 replay leg): the build retains the exact
+    /// selected snapshots per reached slot in its receipt, a repeated
+    /// resolution of the same content replays the recorded snapshot over a
+    /// multi-snapshot catalog instead of failing the fresh ambiguity rule,
+    /// and catalog surgery that removes the recorded snapshot or points the
+    /// receipt at another package or another language edition fails the
+    /// replay with its own diagnostic — the fresh enumeration never runs as
+    /// a fallback.
+    #[test]
+    fn unified_resolution_replays_the_retained_receipt_and_fails_closed_on_missing_or_mismatched_content() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (provider_id, provider_hash) =
+            publish_unified_provider(&mut server, "receipt_provider", "1", 7);
+        let workspace = stage_unified_consumer_slot(
+            &mut server, "receipt_consumer", "receipt_provider", Some(&provider_hash));
+        let name = server.state.workspaces[&workspace].program.name.clone();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": workspace, "expected_revision": 0,
+            "idempotency_key": "receipt-consumer-authoring",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": format!("{name}.main"),
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": workspace, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let consumer_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+
+        // The first build resolves fresh and retains the exact selected
+        // snapshot per reached slot in the build receipt (022).
+        let built = server.call("build_package", json!({
+            "snapshot_id": consumer_id, "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(built["resolved_dependencies"], json!([
+            {"importer": consumer_id, "library": "receipt_provider",
+             "snapshot_id": provider_id},
+        ]), "{built}");
+
+        // A second snapshot of the same (package, VersionHash) joins the
+        // catalog: fresh resolution under the pair is ambiguous (022), so
+        // the successful replay of the unchanged consumer resolves by its
+        // receipt, never fresh.
+        let mut replica = server.state.snapshots[&provider_id].clone();
+        replica.tables.get_mut("imports").unwrap()
+            .insert("libcrypto:shared_library_only".to_owned(),
+                json!({"library": "libcrypto", "type": "shared_library_only",
+                    "version": "3.0"}));
+        let replica_id = snapshot_id(&replica).unwrap();
+        assert_ne!(replica_id, provider_id);
+        assert_eq!(
+            replica.tables["versions"].keys().next().unwrap(),
+            server.state.snapshots[&provider_id].tables["versions"].keys().next().unwrap(),
+            "the replica keeps the same (package, VersionHash)",
+        );
+        server.state.snapshots.insert(replica_id.clone(), replica);
+        let probe = stage_unified_consumer_slot(
+            &mut server, "receipt_probe", "receipt_provider", Some(&provider_hash));
+        let error = author_unified_consumer(&mut server, &probe, 0, "receipt-probe").unwrap_err();
+        assert!(
+            error.message.contains("ambiguous unified package import receipt_provider"),
+            "the multi-snapshot catalog is genuinely ambiguous: {error}",
+        );
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+        let verified = server.call("verify_workspace", scope).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let rebuilt = server.call("build_package", json!({
+            "snapshot_id": consumer_id, "target": "linux-x86_64",
+        })).unwrap();
+        assert_eq!(rebuilt["resolved_dependencies"], json!([
+            {"importer": consumer_id, "library": "receipt_provider",
+             "snapshot_id": provider_id},
+        ]), "{rebuilt}");
+
+        // Catalog surgery removes the recorded snapshot: the replay fails
+        // with its missing-content diagnostic — a fresh request would
+        // resolve the remaining replica, so any success here would be a
+        // forbidden fallback.
+        server.state.snapshots.remove(&provider_id).unwrap();
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+        let error = server.call("verify_workspace", scope).unwrap_err();
+        assert_eq!(error.code, "MissingDependency", "{error}");
+        assert!(
+            error.message.contains("unified replay of receipt_provider required by")
+                && error.message.contains(provider_id.as_str())
+                && !error.message.contains("ambiguous"),
+            "{error}",
+        );
+
+        // Receipt surgery points the recorded slot at a snapshot of another
+        // package: the ownership recheck fails the replay.
+        let (other_id, _) = publish_unified_provider(&mut server, "receipt_other", "1", 3);
+        server.resolution_receipts.lock().unwrap()
+            .get_mut(&consumer_id).unwrap()
+            .insert((consumer_id.clone(), "receipt_provider".to_owned()), other_id.clone());
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+        let error = server.call("verify_workspace", scope).unwrap_err();
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(
+            error.message.contains(&format!("recorded snapshot {other_id} is package receipt_other")),
+            "{error}",
+        );
+
+        // A recorded snapshot of the same package under another language
+        // edition fails the replay profile recheck.
+        server.resolution_receipts.lock().unwrap()
+            .get_mut(&consumer_id).unwrap()
+            .insert((consumer_id.clone(), "receipt_provider".to_owned()), replica_id.clone());
+        server.state.snapshots.get_mut(&replica_id).unwrap()
+            .manifest.language_version = llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION.into();
+        let reopened = server.call("open_workspace", json!({"snapshot_id": consumer_id})).unwrap();
+        let scope = json!({
+            "workspace_id": reopened["workspace_id"], "expected_revision": reopened["revision"],
+        });
+        let error = server.call("verify_workspace", scope).unwrap_err();
+        assert_eq!(error.code, "UnsupportedProfile", "{error}");
+        assert!(
+            error.message.contains("unified replay of receipt_provider")
+                && error.message.contains(replica_id.as_str()),
+            "{error}",
+        );
     }
 
     /// Publish a minimal historical-profile provider: one function bound to
