@@ -206,6 +206,7 @@ impl BodyIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::canonical_ast::{decode_body, project_scalar_ir, ScalarType};
     use crate::unified_imports::{ForeignDeclaration, Import, ImportType};
 
     fn scalar_body(value: i64) -> Value {
@@ -278,6 +279,9 @@ mod tests {
         };
         let ast = declaration.canonical_body().unwrap();
         let original = body_hash(&ast).unwrap();
+        let expected = br#"{"encoding_version":1,"foreign":{"callingConvention":"C","library":"support","symbol":"work","type":"shared_library_only"}}"#;
+        assert_eq!(decode_body(expected).unwrap(), ast);
+        assert_eq!(original, "21245ec7f2a0935c089c1826d07ec0e4faa55fc58c7a884fbc2b3444d9e5bbe9");
         let mut imports = [Import {
             library: declaration.library.clone(),
             kind: declaration.kind,
@@ -306,5 +310,40 @@ mod tests {
         let mut unsupported = ast;
         unsupported["encoding_version"] = json!(2);
         assert!(body_hash(&unsupported).is_err());
+    }
+
+    #[test]
+    fn canonical_scalar_and_target_scope_vectors() {
+        let expected = concat!(
+            r#"{"body":{"parameters":["i64"],"result":"i64","statements":["#,
+            r#"{"id":1,"initializer":{"id":0,"kind":"binding"},"kind":"let","ty":"i64"},"#,
+            r#"{"id":2,"initializer":{"kind":"i64","value":9007199254740993},"kind":"let","ty":"i64"},"#,
+            r#"{"kind":"return","value":{"id":1,"kind":"binding"}}]},"encoding_version":1}"#,
+        );
+        let ast = decode_body(expected.as_bytes()).unwrap();
+        let hash = body_hash(&ast).unwrap();
+        assert_eq!(hash, "75c3272906019043744c90db754ba3d7793ad97a727a82f666d9fa178b6e8734");
+
+        for (parameter, local, shadow) in [("arg", "saved", "arg"), ("x", "y", "z")] {
+            let ir = json!([
+                ["let", local, ["var", parameter]],
+                ["let", shadow, ["i64", 9007199254740993_i64]],
+                ["return", ["var", local]],
+            ]);
+            let parameters = [(parameter.into(), ScalarType::I64)];
+            let body = project_scalar_ir(&parameters, ScalarType::I64, &ir).unwrap();
+            assert_eq!(body.body_hash().unwrap(), hash);
+        }
+
+        let signature = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        for (arch, os, expected) in [
+            ("", "", "3f646c77556a4669b15e639ea21cc306124bb2f1f1c446996f39d9e758635048"),
+            ("x86_64", "", "1feca31a9950d5c6d6271d8baa9d3b1366012fff708ef897d49c296a4196bfb7"),
+            ("", "linux", "4e0a0b856acd1e474a8e9bc4566e5bd51dfbcaed0ad0614b004bdb862278d3d4"),
+            ("x86_64", "linux", "2d8d58fbf1d900ad1fa9ea4b469818c5d9ef7c380fe5b523c6e6b757c21dc0f5"),
+        ] {
+            assert_eq!(implementation_hash(&signature, &hash, &contract, arch, os).unwrap(), expected);
+        }
     }
 }
