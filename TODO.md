@@ -24,25 +24,14 @@ Open items and known issues. Remove entries once resolved.
       historical pins; gated remainder stdlib/linux_net/libc (D-3/RF-24) and darwin_io
       (RF-20 linkage evidence). Disposition pending owner review: merge, keep as
       reference material, or drop.
-- [ ] Owner decision (carried): the format and provenance of the verifiable linkage
-      evidence for `system_library` migration that item 110 requires (inventory gap 3,
-      `migrate_v17_imports` fails closed without a caller-supplied `system_linkages` map).
-- [ ] Owner decision (carried, D-3/O-3): how legacy structure families migrate —
-      `stdlib` (5 structures, 4 types, 5 bindings incl. scoped Linux/macOS),
-      `linux_net` (1/1/1) and `libc` (by dependency order) have no `structure_layouts`
-      rows, so the exact projection has no data to derive layout hashes from
-      (RF-24 refuses at TB-2). Either an owner-defined legacy-to-exact projection rule
-      with restored layout data, or re-authoring these packages under the unified
-      profile instead of migrating them. Blocks items 114/115 for stdlib/linux_net/libc.
-- [ ] Owner decision (carried, blocks items 123-124): the unified-profile surface for
-      syscall/primitive wrapper bodies. All four `builtin` bodies (`builtin__syscall`,
-      `builtin__trap`, the two errno slots) return non-scalar surfaces (`AbiResult`,
-      `Never`, `CMutPtr<I32>`) and end in raw primitive calls, which the canonical AST
-      does not admit (RF-32; only registered float/boolean outcomes are admitted). The
-      float-equivalence-oracle classifies them NATIVE_ROW (verified by compilation and
-      execution, not the canonical AST). The migrator fails closed exactly per spec
-      (`the_shipped_builtin_refuses_at_its_primitive_surface`), and `syscalls` imports
-      `builtin`, so items 123-124 stay blocked until the owner defines how primitive
-      wrappers exist under the unified profile (an admitted primitive-call family, a
-      foreign-declaration route, or these packages remain historical beside unified
-      consumers).
+- [ ] Owner decisions recorded 2026-12-15 (implementation in progress, see plan rows):
+      (1) a primitive-call family is admitted to the unified profile — syscall nodes
+      with typed outcomes (spec work first); unblocks builtin/syscalls migration
+      (items 123/124); (2) the `System` import of darwin_io is a shared library per
+      owner decision — witness provenance: owner decision; unblocks item 125;
+      (3) stdlib/linux_net/libc are re-authored under the unified profile from their
+      main-branch content instead of migrating legacy structures; unblocks 126/127.
+- [ ] Open (minor): whether a separate optional verification workflow for the Z3
+      tests should exist (currently they run only locally); IM-10 mapping fields
+      (provider ABI/linkage not stored in mapping records) and the unreachable RF-40 —
+      recorded in the spec-sync report for owner review.
