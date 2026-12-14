@@ -1,0 +1,106 @@
+{
+  "scope": "Finite Python calibration for T51. No idle steps, fairness check or proof.",
+  "reference": {
+    "inputs": 2304,
+    "schedules": 13824,
+    "retries": 9216,
+    "local_failures": 0,
+    "serial_mismatches": 0,
+    "first_mismatch": null
+  },
+  "stale_publish": {
+    "inputs": 2304,
+    "schedules": 13824,
+    "retries": 0,
+    "local_failures": 0,
+    "serial_mismatches": 2560,
+    "first_mismatch": {
+      "initial": [
+        0,
+        1
+      ],
+      "moves": {
+        "X": 1,
+        "Y": -1
+      },
+      "trace": [
+        [
+          "X",
+          "Read",
+          [
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          "Y",
+          "Read",
+          [
+            0,
+            1
+          ],
+          0
+        ],
+        [
+          "Y",
+          "Posted",
+          [
+            1,
+            0
+          ],
+          1
+        ],
+        [
+          "X",
+          "Insufficient",
+          [
+            1,
+            0
+          ],
+          2
+        ]
+      ],
+      "actual": [
+        [
+          "Y",
+          "Posted",
+          [
+            1,
+            0
+          ],
+          1
+        ],
+        [
+          "X",
+          "Insufficient",
+          [
+            1,
+            0
+          ],
+          2
+        ]
+      ],
+      "expected": [
+        [
+          "Y",
+          "Posted",
+          [
+            1,
+            0
+          ],
+          1
+        ],
+        [
+          "X",
+          "Posted",
+          [
+            0,
+            1
+          ],
+          2
+        ]
+      ]
+    }
+  }
+}

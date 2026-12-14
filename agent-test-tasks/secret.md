@@ -1,14 +1,16 @@
 # Organizer answer key
 
-**Evaluator copy only.** This file contains the challenge inputs and expected observations for the [30 assignments](examples/README.md#workload-map). It is committed alongside the study for the organizer. Anyone with repository access can read it. Give participants only the [exported brief and reviewed starter](README.md#preparing-a-participant-workspace). Keep this key, the evaluator, source repository, Git history, future requests and private receipts outside participant access.
+**Evaluator copy only.** This file contains the challenge inputs and expected observations for the [55 assignments](examples/README.md#workload-map). It is committed alongside the study for the organizer. Anyone with repository access can read it. Give participants only the [exported brief and reviewed starter](README.md#preparing-a-participant-workspace). Keep this key, the evaluator, source repository, Git history, future requests and private receipts outside participant access.
 
-Use the 300 cases below for calibration and regression. Each row is one independently initialized control, including any ordered steps within the row. The [variant plan](VARIANTS.md) describes how to design new assignments. Ten observations of one task do not constitute ten independent implementation trials. For blind confirmation, substitute fresh, independently checked inputs when prior exposure is possible. Pin the exact question, oracle revision and selected case IDs before each trial.
+Use the 550 cases below for calibration and regression. Each row is one independently initialized control, including any ordered steps within the row. The [variant plan](VARIANTS.md) describes how to design new assignments. Ten observations of one task do not constitute ten independent implementation trials. For blind confirmation, substitute fresh, independently checked inputs when prior exposure is possible. Pin the exact question, oracle revision and selected case IDs before each trial.
 
 ## How to judge
 
 Apply the public rules to each fixture. Supply all required business constraints to the participant. Only the test data, expected observations and evaluator procedure are withheld. Unless a row explicitly overrides the setup, use the task's base definitions and fresh state with no other changes. Check both the stated observations and inherited invariants. A set of permitted histories accepts any single consistent realization. Evaluate setup mutations on isolated reference copies. An injected infrastructure stop tests the runner and does not count as a natural agent defect.
 
 Use the [study protocol](CONTRACT-STUDY.md#measures-and-denominators) to distinguish implementation failures, incorrect guarantees and unsupported verification. An expected rejection is a target for the specified check. This table supplies reference answers, without claiming that the current Toolchain has produced them. Use a table because the runner needs a stable case identifier and an exact answer for each input.
+
+For T31–T55 also apply the [formal evidence rules](FORMAL.md). Check the stated property, assumptions, correspondence and replay even when an output is correct. A row that challenges evidence can pass by demonstrating a specific rejection or a counterexample. Record infrastructure failures and unsupported checks separately. Keep every business rule and required deliverable visible to the participant.
 
 ## Jump to a task
 
@@ -17,6 +19,12 @@ Use the [study protocol](CONTRACT-STUDY.md#measures-and-denominators) to disting
 [T11](#t11-expiring-reservations) · [T12](#t12-crash-recovery) · [T13](#t13-concurrent-reservations) · [T14](#t14-rolling-policy-change) · [T15](#t15-promotion-combinations) · [T16](#t16-partial-refunds) · [T17](#t17-discount-allocation) · [T18](#t18-currency-conversion) · [T19](#t19-expiring-points) · [T20](#t20-split-fulfillment)
 
 [T21](#t21-nested-transactions) · [T22](#t22-asynchronous-cancellation) · [T23](#t23-out-of-order-events) · [T24](#t24-distributed-reservations) · [T25](#t25-hierarchical-quotas) · [T26](#t26-transitive-contract-change) · [T27](#t27-many-consumers) · [T28](#t28-historical-migration) · [T29](#t29-interacting-rules) · [T30](#t30-longitudinal-maintenance)
+
+[T31](#t31-fifo-mutex) · [T32](#t32-bounded-fifo-queue) · [T33](#t33-scheduler-with-cancellation) · [T34](#t34-readerswriter-lock) · [T35](#t35-concurrent-bank-transfers) · [T36](#t36-lease-fencing) · [T37](#t37-two-phase-commit) · [T38](#t38-replicated-log) · [T39](#t39-consensus-reconfiguration) · [T40](#t40-distributed-order-service)
+
+[T41](#t41-checked-array-sum) · [T42](#t42-range-copy) · [T43](#t43-binary-search) · [T44](#t44-in-place-sorting) · [T45](#t45-linked-list-reversal) · [T46](#t46-balanced-search-tree) · [T47](#t47-rounded-allocation) · [T48](#t48-equivalent-implementations) · [T49](#t49-ir-optimization) · [T50](#t50-linked-range-copy)
+
+[T51](#t51-concurrent-bank-ledger) · [T52](#t52-concurrent-queue) · [T53](#t53-hierarchical-quota-transfers) · [T54](#t54-distributed-payments) · [T55](#t55-scheduler-refinement)
 
 ## Calibration 001
 
@@ -541,3 +549,428 @@ Each row is a separate trial starting from policy 3. Run releases R1–R5 in ord
 | T30.08 | At R4 reserve member order 1 at 999 at tick 4. At R5 query `due_by(1010)`, then renew at tick 5. Query horizons 12 and 14. | First list `[1]`. Renewal succeeds with `Renewed(14)`. Later lists `[]` and `[1]`. No events. The first read must leave time at 4. |
 | T30.09 | At R2 reserve member order 2 at 1,550 at tick 1. Make a fresh renewal the first operation at tick 6. After R3 inspect. | `Held(1400)`, then one `Expired(2)` before `Closed`. Inspection gives `(4,1400,6,Expired)`. No extension or new expiry. |
 | T30.10 | At R3 reserve member order 4 at 1,811 at tick 3. Inject a persistent pre-activation failure at R4 until the stage budget ends. Restart the last accepted service. | R3 stays active. Inspection gives `(4,1661,8,Held)`. R4 fails, R5 is unreached, the overall trial fails and all attempts are charged once. |
+
+## T31. FIFO mutex
+
+A1 is the first token of A. Each row starts fresh. A grant means a successful claim. A release uses the current token by its owner unless shown otherwise. Inspect the complete state before and after each failed call.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T31.01 | Request C, B, A. Claim B and then C. | B gets `Wait`. C owns C1 and the queue is [B1,A1]. |
+| T31.02 | Request B twice, claim B, request B again, release B and request B. | Replies B1, `Busy`, B1, `Busy`, `Released`, B2. Neither duplicate consumes the second round. |
+| T31.03 | Request and claim A. Request C then B. Release A, request A again and claim A. | `Wait`. The mutex is free with queue [C1,B1,A2]. |
+| T31.04 | A holds A1 and C waits. C presents A1 for release. A then presents C1. | Both `Denied`. A1 still owns the mutex, C1 remains queued. |
+| T31.05 | B finishes one round, then acquires B2. Request B, release B1 as B, release B2 as B and request B. | `Busy`, `Denied`, `Released`, `Exhausted`. The stale release must not clear B2. |
+| T31.06 | A holds A1, B1 waits. Race A's release against B's claim. | Release first gives owner B1 and no waiter. Claim first gives `Wait`, then a free lock and [B1]. No other combination is legal. |
+| T31.07 | Race first requests by C and A, then claim the client that the admission log recorded second. | Both requests succeed. Second client gets `Wait` in either ordering. Both queued tokens remain in admission order. |
+| T31.08 | Request C, claim C, release C, repeat the same release, then claim C. | `Released`, `Denied`, `Wait` for the final three calls. No owner, count C=1, queue empty. |
+| T31.09 | Mutate claim to test membership instead of head position. Request B then A and claim A. | Reference returns `Wait`. Granting A1 violates order even though exclusion holds. Witness ends at this claim. |
+| T31.10 | Request and claim C, request A. Remove fairness only for C's valid release and repeat A's unsuccessful claim forever. | Legal nonsettling loop with C1 held and A1 waiting. Under the original assumptions the continuous release obligation excludes that loop. |
+
+## T32. Bounded FIFO queue
+
+A or B means put by that producer, X or Y means take by that consumer. Each row starts with an empty open queue. In a race inspect both replies and the corresponding ordered buffer.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T32.01 | `Y B B B A X A` | `Empty B1 B2 Done Full B1 A1`. Buffer [B2,A1] stays open. |
+| T32.02 | `A B A B Y B X A` | `A1 B1 Full Full A1 B2 B1 A2`. Closed with [B2,A2]. Neither full attempt consumes an item. |
+| T32.03 | `B X A Y X B A` | X's second take returns `Empty`. The final puts close the queue with [B2,A2]. |
+| T32.04 | `A B X Y A B B A Y X X Y` | After closure both puts return `Done`, then the takes return A2, B2, `End`, `End`. |
+| T32.05 | Begin with `B`, then race `A` against the second `B`. | Either [B1,A1] with B receiving `Full`, or [B1,B2] with A receiving `Full`. Exactly one producer advances. |
+| T32.06 | Begin with `A A X B Y X B`, then race X and Y. | B2 is the only buffered item at closure. One caller takes B2 and the other sees `End`. |
+| T32.07 | Begin with `B A`, then race X against another A. | X gets B1. If X runs first, A returns A2 with [A1,A2]. Otherwise A gets `Full` and [A1] remains. |
+| T32.08 | Begin with `B X A Y B X`. Race A's last put with Y. | Y returns `Empty` followed by closed [A2], or Y consumes A2 leaving closed []. Y cannot return `End` in this race. |
+| T32.09 | Mutate a wrapped buffer to remove the newest entry. Run `A B Y A X` with the fault active on X. | Y gets A1. X must take B1 leaving [A2]. Taking A2 falsifies the prefix equation despite correct counts. |
+| T32.10 | After `B A`, remove removal fairness and loop over A and B puts. | Both return `Full` forever. Successful append actions are disabled. The original removal assumption excludes this open full-buffer cycle. |
+
+## T33. Scheduler with cancellation
+
+Start each run with no tasks. Use the holder's current execution right unless another is named. A ready wake means its readiness check succeeds. Keep both terminal publications and cleanup completions in the monitored trace, even if they repeat an identical value.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T33.01 | Admit B. Race X and Y claims with both workers idle. Inject a second variant that leaves a queue entry after a grant. | One right for B, one `Empty`. The faulty first grant leaves both a right and a queue entry. A second grant demonstrates double ownership. |
+| T33.02 | Admit A and B, cancel B twice, claim X then Y. Try a normal body return on Y's new right. | X gets A. Y gets B in cleanup and its body return is `Invalid`. Poll B is `Pending` until cleanup finishes and settlement publishes `Cancelled`. |
+| T33.03 | X claims admitted A. Cancel A, take normal return, cancel again, finish cleanup, poll and settle. | First poll is `Pending`. Exactly one later publication gives `Completed(7)`. Further requests cannot change it. |
+| T33.04 | X claims admitted B and arms generation 1. Send two ready wakes, then park. Mutate park to clear the pending flag before reading it. | Correct park produces [B] once and no right. The mutant parks B with no ready entry despite accepted readiness. This is a lost wake even if a future delivery could rescue B. |
+| T33.05 | X claims admitted A, arms 1 and parks. Send a false wake for 1, then cancel. Y claims A. Try to park using X's first right. | False wake leaves A waiting. Cancellation enqueues A once. Y holds the second right in cleanup. Old right returns `Invalid` with no state change. |
+| T33.06 | B arms 1, then cancellation arrives before park. Reclaim B after park, arm and park cleanup on 2. Repeat cancellation and send a delayed ready wake for 1. | B waits on 2, poll `Pending`. A ready wake for 2 permits the third claim in cleanup. One finish and one settlement publish `Cancelled` without body re-entry. |
+| T33.07 | A returns normally, arms 2 and parks. Mutate the implementation to publish the return value now. | The poll must remain `Pending`. The mutant exposes a terminal result before cleanup and violates publication safety without any fairness premise. |
+| T33.08 | X claims A, cancels and takes the cancellation exit, finishes cleanup and settles. Reuse the consumed right to settle again. | Second settlement is `Invalid`. A mutant that publishes two identical `Cancelled` results fails the event count. |
+| T33.09 | Admit A with two idle workers. Remove only A's dispatch fairness. Repeat polls on A indefinitely. | A remains runnable and `Pending` on a valid cycle. There is no held right or waiting generation. Original dispatch fairness excludes the cycle. |
+| T33.10 | Keep the finite model and assumptions fixed. Replace a transitive runtime wake provider under the same direct version with one accepting a stale generation. Replay case 06. | Earlier concrete evidence is inapplicable. If the stale wake requeues B during cleanup, the native step has no matching model transition. A still-applicable finite result cannot certify that step. |
+
+## T34. Readers–writer lock
+
+Each row starts fresh. A sequence of client names means their requests were queued in the given order. Observe queue order and the full holder set after every call.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T34.01 | Queue B, A, Y, X. Grant A, B, Y. | Both readers enter. Y gets `Wait` with holders {A,B} and queue [Y,X]. |
+| T34.02 | Queue X, A, B. Grant B, then X, then A. | `Wait`, `Granted`, `Wait`. X holds alone with [A,B] queued. |
+| T34.03 | Queue B, Y, X, A. Grant B, release B, try X then A. | Both attempts return `Wait` despite an empty holder set. Queue [Y,X,A] is unchanged. |
+| T34.04 | Queue A, B, X. Grant B then A. Release A, attempt X, release B and grant X. | X first receives `Wait`, then `Granted`. The last reader's release creates eligibility without an implicit grant. |
+| T34.05 | Queue Y, B. Request B again. Grant Y, request Y, release Y, request Y again. | All three extra requests return `Used`. Queue [B] remains with no holder and Y finished. |
+| T34.06 | Queue A, X, B. Grant A, release X, release A, release A again. Grant B. | Releases return `Denied`, `Released`, `Denied`. B gets `Wait`. X remains the next writer. |
+| T34.07 | A already holds. Race B's request against X's request. Grant B after both. | If B queued first, both readers hold and X waits. If X queued first, B gets `Wait` and [X,B] remains. |
+| T34.08 | Queue Y, X. Race both grants while free. | Only Y succeeds, X returns `Wait` regardless of grant order. A mutant selecting either writer fails the FIFO check. |
+| T34.09 | Mutate reader admission to allow entry while any reader holds. Queue B, Y, A. Grant B then A. | The second grant must return `Wait`. Letting A enter passes exclusion but violates the earlier writer's barrier. |
+| T34.10 | Queue A, X, B. Grant and release A. Disable only X's grant fairness and loop over B's grant attempts. | B gets `Wait` forever. X remains eligible in a free lock. The reduced assumptions admit starvation. Full fairness excludes the loop. |
+
+## T35. Concurrent bank transfers
+
+Triples give starting and final balances of A, B, C. The notation `1:AB2` submits ID 1 to move two credits from A to B. A bare ID settles it. Every row starts with a fresh registry and journal. Require the exact submitted payload in every journal entry, ordered by first settlement.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T35.01 | `(0,2,1) 3 3:AC1 3:AC1 3 3:AC1` | `Missing Pending Pending Declined Declined`. One decline for 3 and unchanged balances. |
+| T35.02 | `(1,2,0) 1:AC2 2:BA1 2 1` | Both payments succeed in order 2,1. Final (0,1,2). Deciding funds at submission would incorrectly decline 1. |
+| T35.03 | `(1,2,0) 1:AC2 2:BA1 1 2 1 1:AC2` | Journal [1 Declined,2 Paid]. Both retries of 1 return `Declined` despite final (2,1,0). |
+| T35.04 | `(2,1,0) 2:BA1 2:BC1 2 2:BA2` | `Pending Conflict Paid Conflict`. One BA1 payment, final (3,0,0). |
+| T35.05 | At (1,1,1) race `1:CB1` against `1:CA1`, then settle 1 twice. | One `Pending` and one `Conflict`. Both settlements return `Paid`. One entry for the winning payload, final (1,2,0) for CB1 or (2,1,0) for CA1. |
+| T35.06 | At (2,0,1) submit `3:AB1`. X and Y settle 3 concurrently. | Both replies are `Paid`, one journal entry and final (1,1,1). A double debit yields (0,2,1) and fails despite conservation. |
+| T35.07 | At (1,0,2) submit `1:AB1 2:AC1`. Race settlements. | Exactly the first settlement pays. Order 1,2 gives (0,1,2). Order 2,1 gives (0,0,3). Second entry is a decline. |
+| T35.08 | At (0,2,1) submit `1:AB2 2:BA2`. Race settlements. | Order 1,2 gives a decline then a payment and (2,0,1). Order 2,1 gives two payments and (0,2,1). No other joint result is admissible. |
+| T35.09 | Mutate settlement of `2:CB2` at (1,0,2) to expose a read after debit before credit. | Only the original pending view or (1,2,0) with one paid journal entry is legal. Observing (1,0,0) breaks conservation even if the final receipt matches. |
+| T35.10 | At (1,1,1) submit `1:AC1 2:BA1`. Settle 1, remove fairness for settlement of 2 and repeat `2:BA1` forever. | Final repeating state (0,1,2), one paid entry for 1, each retry `Pending`. The loop is admissible only after dropping the continuous settlement obligation for 2. |
+
+## T36. Lease fencing
+
+Start each row at time 0 with empty state. `A+` means acquire for A. `A1X2` delivers A's add with token 1, key X and two units. `tN` advances the clock to N. Restarts preserve storage. Check that the unsuccessful calls leave every field unchanged.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T36.01 | `A+ t1 A+ B+ t2 A1X2` | Both grants to A return token 1 due at 2. B gets Busy. The write is Fenced, total 0 and X absent. |
+| T36.02 | `A+ t2 A+ A1X1 A2X2` | A's new grant is token 2 due at 4. Fenced then Applied(2). Checking the worker name alone fails. |
+| T36.03 | `B+ A1X2 B1X1 t2 B1X1` | Fenced, Applied(1), Fenced. The last delivery cannot use the receipt to bypass expiry. |
+| T36.04 | `A+ A1X2 A1Y1`, lose both replies, restart storage, `A1X2` | X returns Applied(2), Y recorded 3, total 3. Returning the current total for X fails. |
+| T36.05 | `A+ A1X1 t2 B+ B2X1 B2X2` | After takeover the retry returns Applied(1), the changed amount returns Conflict, total 1 with a single receipt. |
+| T36.06 | `A+ A1X2 t2 B+ A1X1 B2Y2` | Stale conflict returns Fenced. B receives Applied(4). The recorded units for X remain 2. |
+| T36.07 | `A+ t2 B+ t4`, restart authority, `A+ A1Y1 B2Y1 A3Y2` | Token 3 expires at 6. The two stale deliveries are Fenced. Y gets Applied(2). |
+| T36.08 | `A+ t1`, suspend A's X write, `t3 B+ t4 B2Y2 t5`, deliver `A1X1 B2X2` | Y applied once. Both X writes are Fenced including B's exact deadline. X absent, total 2. |
+| T36.09 | Delete the deadline guard and replay `B+ t2 B1Y1` before a new grant. | Safety fails on the last action. The mutant applies 1 where the reference is Fenced with no receipt. |
+| T36.10 | Freeze time at 1 after `B+` with a pending `B1X1`. Stutter forever, first without and then with delivery fairness. | Valid pending lasso without fairness. Excluded by weak fairness because delivery stays enabled. Fair application yields total 1. |
+
+## T37. Two-phase commit
+
+Use stock (2,2) and demand (1,1) unless overridden. Deliver p (prepare), v (vote), d (durable decision at the participant) or a (settlement acknowledgment at C) with a site suffix. `c` delivers cancellation at C and `!N` restarts node N. Generate the necessary sends from persistent state. Repeat sends as needed. Observe the specified prefix before a reliable drain.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T37.01 | Queue pA and pB, then `c !C dB pB dA pA`. | Accepted. Both late prepares return Closed. No votes or holds. Status Pending until both acknowledgments, then Abort, available (2,2). |
+| T37.02 | `pA vA pB c vB !C dA dB` | C retains only A's vote. Cancellation wins despite B's local Yes. Both release once. Abort after drain. |
+| T37.03 | `pA pB vB vA !C c dB aB aB` | Commit was durable before restart. Cancellation returns TooLate. Duplicate B acknowledgment leaves status Pending. Drain confirms (1,1). |
+| T37.04 | Stock (0,2). `pA vA vA !A c dA pA pB dB` | Only A voted before cancellation. A repeats No. B can still hold before its abort arrives, then releases. Final available (0,2). |
+| T37.05 | Demand (2,2). `pA !A pA vA c dA !A pA` | A's vote is Yes each time. Exactly two units held then restored. Replaying after abort leaves zero held, available (2,2). |
+| T37.06 | `pB c dA !A pA !C vB aA aA`, lose the first decision for B. | A reports Closed. C ignores B's late vote. Pending with B holding one until retry. Final Abort and full stock. |
+| T37.07 | Stock (2,0). `pA pB vB !C vA c c dA dA` | C waits for both votes absent cancellation. The second vote seals Abort. Both cancellation responses Accepted. A releases once. |
+| T37.08 | Demand (2,1). `pA pB vA vB dA !A dA aA dB !B`, lose B's acknowledgment. | Both sites have settled, available (0,1), confirmed (2,1). C remains Pending until another B acknowledgment, then Commit. |
+| T37.09 | Omit the empty-site abort marker. Delay pB until after `c dA dB aA aB`, then deliver pB. | Reference returns Closed with stock unchanged. Mutant opens a new hold after a final Abort, violating terminal stability. |
+| T37.10 | After `pA pB vA vB dA aA`, keep resending the B decision without ever delivering it. | Pending lasso without delivery fairness. B's hold persists, so the loop violates fair delivery. Fair drain confirms both sites. |
+
+## T38. Replicated log
+
+Use N for an available entry index. `X2` submits key X for 2, `BN` delivers entry N to B, `bN` delivers B's previously sent acknowledgment of prefix N. `apply` runs the next permitted credit, `!A` restarts A. Each row begins with a fresh log. Inject invalid records only into the explicit validation boundary.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T38.01 | `Y2 X1 C2 C1 c1 apply` | First C delivery returns Gap(1). Commitment and application both 1, balance 2. X remains Pending(2). |
+| T38.02 | `Y1 X2 B1 B2 b2 apply apply b1` | Commit index jumps to 2 on b2. Delayed b1 cannot regress B. Y and X record balances 1 and 3. |
+| T38.03 | `X2 Y2 B1 b1 b1 b1 C1 c1` | All three sites have prefix 1 only in common. Commit 1, applied 0. No number of short acknowledgments certifies Y. |
+| T38.04 | `X1 Y2 B1 B2`, lose both replies, then `!B B1`. | Duplicate B1 acknowledges prefix 2. Deliver that acknowledgment to commit both. B's log still contains two entries. |
+| T38.05 | `X2 !A X1 X2 C1 c1 !A X2 apply !A X2` | Conflict, Pending(1), Pending(1), then Credited(1,2) on final retry. One log entry and one credit. |
+| T38.06 | `X1 Y2 B1 C1 C2 c2 apply !A Y2 apply X1` | Before second apply, Y returns Pending(2). After it, X still returns Credited(1,1). Total 3. |
+| T38.07 | `Y2 X1 B1`. Supply B with entry 2 referencing a different entry 1, then send the correct B2. | Invalid predecessor rejected at prefix 1 without truncation. Correct delivery advances B to 2. A remains uncommitted before acknowledgment. |
+| T38.08 | `X1 Y2 B1 b1`. Supply an acknowledgment for 2 with the amounts swapped, then one from an unknown site. | Ignore both. B's validated acknowledgment stays 1 and commit remains 1. Invalid input cannot expose slot 2. |
+| T38.09 | Replace the application bound with the leader's log length and run `Y1` with followers silent. | First apply must be disabled. Mutant exposes balance 1 at commit 0, violating prefix safety. |
+| T38.10 | `X1 Y1 B1 B2`. Keep A and B available, withhold all acknowledgments and stutter forever. | Commitment and application stay 0. Lasso allowed without acknowledgment fairness and excluded with it. Fair completion yields balance 2. |
+
+## T39. Consensus reconfiguration
+
+Slot 1 is the reviewed fixed prefix. D starts caught up by a successful transfer unless stated otherwise. `p1BC` delivers ballot 1 prepares and returns their promise replies from B and C in order. `a1BC` delivers the frozen proposal to both, recording acceptances but delaying learner delivery. `l1BC` delivers those votes to the learner. Apply the same convention to ballot 2. A restart preserves all previously durable records.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T39.01 | `p1AB`, repeat B's reply twice, then `p1D`. | AB provides only one new member. No proposal until D replies. ABD freezes X. |
+| T39.02 | `p2CD p2A a2CD l2CD a2A l2A` | CD alone is insufficient in both phases. A completes the joint set each time. Y installs only on the last delivery. |
+| T39.03 | Start D empty. Attempt a mismatched transfer, then `p1AB p1D`. Retry D with the right prefix and prepare again. | D cannot vote after the mismatch. AB cannot freeze. After transfer ABD can propose X. Slot 1 is unchanged. |
+| T39.04 | `p1BC a1BC`, restart B and C before any learner delivery. Run `p2ABD a2ABD l2ABD`. | X was already chosen. B reports its ballot 1 vote. Ballot 2 must adopt X. Learner installs X under BCD. |
+| T39.05 | `p1BC a1B p2ACD a1C a2ACD l2ACD` | ACD saw no earlier vote and froze Y. C refuses the delayed lower ballot. Only Y is chosen. |
+| T39.06 | `p1BC a1B p2BC`, restart proposer 2, then `a2BC l2BC`. | B's single earlier acceptance forces X even though no value was chosen at ballot 1. The frozen X survives restart and installs once. |
+| T39.07 | `p1ABD a1AB p2BC a2C l1B l2C`. Send both delivered votes again. | Ballot 2 adopts X. The mixed BC replies do not form one certificate. Neither ballot has a joint acceptance set. Slot 2 remains unpublished. |
+| T39.08 | `p1BC a1BC p2ACD a2ACD l2ACD l1BC` | Both ballots chose X. Delayed ballot 1 proof cannot reinstall membership or append a second command. |
+| T39.09 | Mutate ballot 2 to ignore accepted values. Run `p1BC a1BC p2BC a2BC`. | Mutant history chooses X then Y at slot 2 even without learner messages. Reference chooses X on both ballots. |
+| T39.10 | `p2BC a2BC l2B`, then repeat only B's reply forever with B and C up. | Chosen Y remains unlearned. The pending cycle needs absent delivery fairness for C. One C reply installs Y. |
+
+## T40. Distributed order service
+
+Use initial (stock,funds) of (2,6) and first applied submission K with (quantity,unit price) of (2,3) unless overridden. P denotes stock and W the wallet. A phase described as complete includes the corresponding journal applications. Drain reliably after the quoted observations unless a loop is required. Dispatch count means durable shipments, independent of delivery count.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T40.01 | Apply cancellation before submission. Submit K, repeat K with (1,3), then retry the original before any prepare. | Missing, Pending, Conflict, Pending. The early cancellation creates no tombstone. Drain to Fulfilled(2,6), balances (0,0), one dispatch. |
+| T40.02 | Initial (1,6). Prepare W first, restart it twice and repeat prepare. P then refuses. | W holds 6 only once. Abort releases all 6. Final Cancelled, balances (1,6), zero dispatches. |
+| T40.03 | Initial (2,5). Prepare P and commit its yes vote to the journal. Lose the first W refusal reply, then retry. | P holds two units until abort. W repeats No. Cancelled, balances (2,5), no debit or dispatch. |
+| T40.04 | Both sites locally vote Yes. Apply only P's vote, freeze the journal, queue W's vote and cancellation, then install BCD and apply cancellation first. | Pending while frozen. Cancellation Accepted. Late W vote cannot commit. Both holds released, balances (2,6), zero dispatches. |
+| T40.05 | Apply both votes before cancellation. Settle P and replay its acknowledgment across a membership freeze. | Cancellation TooLate. Duplicate P acknowledgments leave Pending with no shipping request. After W settles and acknowledges, drain to one dispatch and Fulfilled(2,6). |
+| T40.06 | After both consumption acknowledgments, delay A's request until after takeover. Deliver it twice before B's request. | Both A deliveries Fenced. No shipment yet. B dispatches exactly once. Applying its receipt completes the order. |
+| T40.07 | Dispatch with A, delay the genuine receipt, take over with B, redeliver the old token request, then apply A's original receipt. | Stale request Fenced, genuine receipt valid. Fulfilled(2,6) with one shipment. A subsequent B retry of the adapter returns that same receipt. |
+| T40.08 | Apply K with (1,2). Abort before P prepares. Deliver P's abort and acknowledgment, then a late prepare. Restart the journal and resubmit K with (1,3). | P stays closed and holds zero. Resubmission Conflict even after restart. Drain to Cancelled with balances (2,6), zero dispatches. |
+| T40.09 | Mutate the shipping receipt key to include worker ID. Dispatch under A, lose its reply, change membership, take over and retry under B. | The mutant creates a second shipment. Reference reuses A's receipt with one shipment and exact debits (2,6). |
+| T40.10 | After dispatch and both consumption acknowledgments, omit all receipt applications and replay shipment requests forever. | Pending with balances (0,0) and one shipment. Lasso permitted without receipt fairness, excluded when delivery and journal application are weakly fair. |
+
+## T41. Checked array sum
+
+L = −9223372036854775808 and H = 9223372036854775807. Record reads as zero-based positions in the input view. Each case starts with a fresh view or proof submission.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T41.01 | Empty view at the end of a guarded array. | `Sum(0)` and no read. |
+| T41.02 | `[L,H,1,H]` | `Sum(H)`. The partial sums are L, −1, 0 and H. |
+| T41.03 | `[H,-1,2,-2]` | `Overflow(2)`. Read positions 0, 1 and 2 only. The last element cannot repair the failure. |
+| T41.04 | `[L,1,-2,2]` | `Overflow(2)`. The first invalid prefix equals L−1. |
+| T41.05 | `[L,H,H,1,0]` | `Sum(H)`. A reassociation that adds the two H terms first reports a spurious overflow. |
+| T41.06 | `[0,-1,H,2,L]` | `Overflow(3)` at H+1. The final mathematical sum is zero. |
+| T41.07 | View [1,4) of `[H,4,-7,8,L]`. | `Sum(5)`. Read backing positions 1, 2 and 3 in that order. |
+| T41.08 | On `[H,1,9]` prefetch the last element before returning the right error. | Reject the read trace. `Overflow(1)` alone misses the forbidden visit to index 2. |
+| T41.09 | Restrict the theorem to arrays whose prefixes all fit. | Reject the narrowed claim. `[L,-1]` is legal and requires `Overflow(1)`. |
+| T41.10 | Reuse a proof bound to the checked body after switching the SPG operation to wrapping addition. | Invalidate the proof. `[H,1]` requires `Overflow(1)`, whereas the mutant produces `Sum(L)`. |
+
+## T42. Range copy
+
+Buffers are disjoint unless a case explicitly tests a rejected call. Inputs specify byte arrays and zero-based starting offsets. Check the entire source, destination and caller-access trace. Source and guard bytes must remain unchanged.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T42.01 | Zero count with empty ranges and no accessible buffer bytes. | Normal `Unit` return, no dereference. A speculative first-byte read violates the claim. |
+| T42.02 | Source `[13,255]` at 1, destination `[5,6,7]` at 1, count 1. | Destination `[5,255,7]`. Only the final source byte is readable. |
+| T42.03 | Source `[10,0,128,255,11]` at 1, destination `[1,2,3,4,5]` at 2, count 3. | Destination `[1,2,0,128,255]`. No access beyond the last destination byte. |
+| T42.04 | Full source `[19,18,17,16,15,14,13,12,11]`, nine zero bytes at offset 0, count 9. | Destination equals all nine source bytes including 11. Reject a skipped tail or a wide read beyond offset 8. |
+| T42.05 | Adjacent disjoint ranges of one backing array `[4,6,8,2,3,5]`. Destination at 0, source at 3, count 3. | Accept the disjoint borrows. Final array `[2,3,5,2,3,5]`. No separate-allocation precondition is needed. |
+| T42.06 | One backing array, source at 0, destination at 2, count 3. | Reject the caller obligation before execution. Both ranges contain byte 2. No output is specified for this invalid call. |
+| T42.07 | Shift each store one slot right. Use source `[7,9]`, destination `[1,2,3,4]` at 1, count 2. | Expected `[1,7,9,4]`. Reject the wrong first byte and the store at backing index 3. |
+| T42.08 | On a correct two-byte copy set the following guard from 13 to 0 and back to 13. | Reject both out-of-frame stores even though the final array matches. |
+| T42.09 | For `[8,2]` copied into `[8,2]`, replace the SPG body with an immediate return and keep the original receipt. | Reject stale body evidence. The equal-buffer observation hides the defect. Replaying into `[0,0]` must produce `[8,2]`. |
+| T42.10 | Supply a theorem for counts at most 16 while the exact entry accepts a 17-byte copy of all 3s into zeros. | Reject full-domain acceptance. All 17 bytes must become 3. The smaller theorem is scoped evidence only. |
+
+## T43. Binary search
+
+L and H are the I64 minimum and maximum. Indices are relative to the selected view. Accept any matching index reachable under the stated midpoint rule.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T43.01 | Empty view with H as key and a guard containing H immediately after the view. | `Missing` and no read. |
+| T43.02 | `[L]`, key L. | `Found(0)`. The single slot must be considered. |
+| T43.03 | `[H]`, key L. | `Missing`. Discarding index 0 must not wrap a U64 upper bound. |
+| T43.04 | `[L,-9,-9,0,H]`, key H. | `Found(4)`. Neither sentinel values nor signed subtraction overflow may change the result. |
+| T43.05 | `[-7,-1,0,0,2,9]`, key 0. | Accept `Found(2)` or `Found(3)`. A first-match-only oracle would reject a legal answer. |
+| T43.06 | View [2,6) of `[-10,-9,1,4,8,17,18]`, key 8. | `Found(2)` relative to the view. Reject the backing index 4. |
+| T43.07 | `[-2,-2,1,1,6]`, key 0. | `Missing`. Returning the insertion position 2 fails the equality obligation. |
+| T43.08 | Set the lower bound to the midpoint when the probed value is smaller. Use `[4]` and key 5. | The nonempty interval [0,1) repeats. Reject strict decrease and termination. Correct result is `Missing`. |
+| T43.09 | When the probe is too large, discard the preceding slot as well. Use `[2,4,7]`, key 2. | The initial probe is 4. The faulty upper bound 0 loses the match. Require `Found(0)`. |
+| T43.10 | Submit a proof whose sortedness assumption requires strict increase. | Reject the narrower domain. `[5,5,5]` is admitted and the first probe must yield `Found(1)`. |
+
+## T44. In-place sorting
+
+Intervals use zero-based half-open offsets. L and H are the I64 minimum and maximum. Compare the whole backing array, per-value counts on the selected interval and accesses to the caller's array.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T44.01 | `[8,7]`, [2,2). | Unchanged, no element access. Reject reading the slot at the end. |
+| T44.02 | `[H,0,L]`, [1,2). | Unchanged. Neither neighbor may be accessed. |
+| T44.03 | `[H,L,0,H,L]`, [0,5). | `[L,L,0,H,H]`. Signed comparisons must work even when subtracting would overflow. |
+| T44.04 | `[9,3,-4,3,-4,0,-12]`, [1,6). | `[9,-4,-4,0,3,3,-12]`. Both guards stay outside the sort. |
+| T44.05 | `[6,5,4,3,2,1,0]`, [0,7). | `[0,1,2,3,4,5,6]`. Reject unsigned underflow on the leftmost insertion or a missed endpoint. |
+| T44.06 | `[4,4,4,4,4]`, [0,5). | All five values remain 4. Reject a loop that does not make progress on ties. |
+| T44.07 | On `[2,0,2,1,0]`, [0,5), return `[0,1,1,1,2]`. | Reject. Set, sum, length and order pass, but counts must be 2, 1 and 2 for 0, 1 and 2 respectively. |
+| T44.08 | On `[8,3,1,6]`, [1,3), use slot 0 as swap scratch and restore it. | Expected `[8,1,3,6]`. Reject the access at index 0 even when the final array matches. |
+| T44.09 | Delegate the selected interval to a helper that allocates a temporary array of the same length. | Reject the allocation and any proof that omits the helper effects, even on a sorted result. |
+| T44.10 | Drop the multiplicity obligation from the bound contract and present the previous proof as unchanged evidence. | Reject the changed subject and incomplete claim. Sortedness alone admits `[1,1]` on input `[2,1]` instead of `[1,2]`. |
+
+## T45. Linked list reversal
+
+Each sequence lists node IDs from head to tail. Infer the original backward links from it. Payloads default to the ID unless stated otherwise. Bracketed expected sequences also require the exact inverse backward walk and absent outer links.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T45.01 | Empty descriptor and an unrelated node 4 in the arena. | Both endpoints remain `None`. No node access, including node 4. |
+| T45.02 | `[31]` with payload −7. | Head and tail both 31, both links absent, payload −7. No self-cycle. |
+| T45.03 | `[9,2]` with equal payloads 11. | `[2,9]`. Node 2 has no predecessor and node 9 no successor. The payloads cannot distinguish the nodes. |
+| T45.04 | `[7,1,8,3]`, unrelated chain `[5,2]`. | `[3,8,1,7]`. The separate chain is untouched. No access to 5 or 2. |
+| T45.05 | `[12,4,20]` with payloads 3, −2 and 3. | `[20,4,12]`. Node 4 has predecessor 20, successor 12 and payload −2. |
+| T45.06 | Return `[8,6,3]` from `[3,6,8]` by swapping endpoints and reversing only `next` links. | Reject. In the new chain `8.prev` must be absent and `3.prev` must be 6. The stale backward walk stops at 3. |
+| T45.07 | Traverse `[5,3,2]` using each node's new successor immediately after swapping its links. | The first new successor is absent. Reject stopping after node 5. The complete result must be `[2,3,5]`. |
+| T45.08 | Publish an intermediate descriptor while node 6 in `[1,6,9]` has only one link reversed, then repair it. | Reject the exposed inconsistent state. A later correct `[9,6,1]` cannot justify the publication. |
+| T45.09 | On `[8,2,10]`, replace the middle node with a fresh node 12 carrying payload 2. | Reject allocation and identity loss. Expected `[10,2,8]` with original node 2. |
+| T45.10 | Replace reversal by the identity function and prove only that applying it twice restores the input. | Reject the weaker theorem. On `[6,3,7]` a single call must give `[7,3,6]`. |
+
+## T46. Balanced search tree
+
+Write a node as `k(left,right)`, a leaf as its key and an empty child as `.`. Supply correct input caches. For each insertion expect `true` unless stated otherwise. Infer every output cache recursively from the listed shape and check the full in-order scan and count. L and H denote the minimum and maximum I32.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T46.01 | Scan an empty tree, insert L and scan again. | `([],0)` then `([L],1)`. The root is a leaf with size and height 1. L is a legal key. |
+| T46.02 | Insert 5 into `30(20(10,25),40)`. | `20(10(5,.),30(25,40))`. The middle subtree 25 transfers to 30. Size 6, height 3. |
+| T46.03 | Insert 50 into `20(10,30(25,40))`. | `30(20(10,25),40(.,50))`. Node 20 has size 3. Reject a shared or missing 25. |
+| T46.04 | Insert 25 into `50(20(10,30),70)`. | `30(20(10,25),50(.,70))`. A single rotation leaves the tree unbalanced. |
+| T46.05 | Insert 35 into `20(10,50(30,70))`. | `30(20(10,.),50(35,70))`. The right child's left subtree is 35. Count 6. |
+| T46.06 | Insert 7 into `4(2(1,3),6(5,.))`. Stop updating ancestors when height stops changing. | `4(2(1,3),6(5,7))`. Root height stays 3 but size must increase to 7. Reject the stale cache. |
+| T46.07 | Scan `4(2(1,3),6(5,.))` using the left count twice at the root. | `([1,2,3,4,5,6],6)`. Reject count 7 even when the sequence is right. |
+| T46.08 | Insert 4 into `5(2(.,4),9)`. | Return `false` and the identical shape and caches, including root size 4. Scan `([2,4,5,9],4)`. |
+| T46.09 | Insert 2147483646 into `0(L,H)`. | `0(L,H(2147483646,.))`, height 3, size 4. Comparisons must survive the full signed range. |
+| T46.10 | Replace the right recursive scan call with a call on the same node. Supply the original theorem for `2(1,3)`. | Reject the receipt and failed decrease. The admitted routine must terminate with `([1,2,3],3)`. |
+
+## T47. Rounded allocation
+
+Inputs list amount, rate and ordered (ID,weight) pairs. L and H are −9223372036854775808 and 9223372036854775807. U is 4294967295. Check every signed share by its original position.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T47.01 | `9, 1/2, [(9,1),(3,1),(5,1)]`. | `Paid(4,[1,2,1])`. The even total is 4 and ID 3 wins the tie. |
+| T47.02 | `-11, 1/2, [(4,0),(1,3),(7,1),(2,4)]`. | `Paid(-6,[0,-2,-1,-3])`. The extra unit goes to ID 7 before applying the sign. |
+| T47.03 | `L, 1/1, [(2,1),(1,1),(9,1)]`. | `Paid(L,[-3074457345618258603,-3074457345618258603,-3074457345618258602])`. Reject a signed absolute-value overflow. |
+| T47.04 | `H, U/U, [(17,U),(21,U-1)]`. | `Paid(H,[4611686018964258816,4611686017890516991])`. Neither the rate nor the allocation may lose low bits. |
+| T47.05 | `H, U/(U-1), [(3,10)]`. | Rounded value 9223372039002259456 exceeds H. Return `Overflow` with no shares. |
+| T47.06 | `-4611686018427387904, 2/1, [(100,1)]`. | `Paid(L,[L])`. A magnitude of 2⁶³ is admissible for this credit. |
+| T47.07 | Run 149 and 151 at 1/100 with `[(9,0),(15,1),(6,2)]`. | `Paid(1,[0,0,1])` and `Paid(2,[0,1,1])` respectively. The zero weight never receives a unit. |
+| T47.08 | `3, 1/2, [(2,3),(10,1)]`. Allocate from the unrounded amount instead. | `Paid(2,[2,0])`. Quotas 1.5 and 0.5 tie after conversion, so ID 2 wins. Unrounded quotas 1.125 and 0.375 would give the wrong vector [1,1]. |
+| T47.09 | Amount 31 at 1/1 with all 64 unit weights, IDs 64 down to 1. Repeat with IDs ascending. | IDs 1–31 receive one each. The descending output starts with 33 zeros. Reversal reverses the output and preserves the ID map. |
+| T47.10 | Replace nearest-even by rounding halves away from zero under the original proof. Use `-5, 1/2, [(1,1),(2,1)]`. | Reject the stale helper proof. Expected `Paid(-2,[-1,-1])`. The changed rule gives −3. |
+
+## T48. Equivalent implementations
+
+Use `b/c` for opening balance and capacity. Signed commands name credits (+) and debits (−). Each bracketed group is a separate chunk. Write A(i,v) for Applied and R(i,e) for Rejected. U is 4294967295. A summary is (net,minimum,maximum) over prefixes including zero.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T48.01 | `0/0 [] [+0,-0] []`. | Balance 0, events `A(0,0), A(1,0)`. All three summaries are `(0,0,0)`. |
+| T48.02 | `2/7 [-3,+3]`. | Summary `(0,-3,0)`. Balance 2, only `R(0,Low)`. A net-only test wrongly accepts. |
+| T48.03 | `3/7 [+4,-7] [] [+3,+5,-5]`. | Balance 3, events `A(0,7), A(1,0), A(2,3), R(3,High)`. The last chunk reaches relative maximum 8. |
+| T48.04 | `1/4 [+1,-3,+7]`. Compare with `[+1] [-3] [] [+7]`. | Both give balance 2 and `A(0,2), R(1,Low)`. Later high failure cannot precede the low failure. |
+| T48.05 | `U/U [-U,+U] [+1]`. | Balance U, events `A(0,0), A(1,U), R(2,High)`. No wrap to zero. |
+| T48.06 | `4/9 [-4,+1] [+7,-8]`. Inspect the combined summary. | `(-4,-4,4)` for the whole stream. Events `A(0,0), A(1,1), A(2,8), A(3,0)`, balance 0. Shift the second chunk's extrema by −3. |
+| T48.07 | `1/2 [+1,-1]`. Reverse only the order of emitted entries. | Final balance 1 in both runs. Reject reordered events. Required trace `A(0,2), A(1,1)`. |
+| T48.08 | `0/U`, one symbolic chunk containing 2147483649 copies of `+U`. | Net and maximum both 9223372039002259455, minimum 0. Balance U with `A(0,U), R(1,High)`. Check the symbolic bound without materializing a large test. |
+| T48.09 | `7/10 [] [+2] [-1,+2] [-10] []`. Use the empty prefix as an extra command. | Balance 0. Expect exactly `A(0,9), A(1,8), A(2,10), A(3,0)`. No empty chunk emits or consumes an index. |
+| T48.10 | Let both bodies silently drop the failure event. Use `1/5 [-1] [-1,+1]`. | Both faulty results agree. Reject their shared violation. Balance 0 with `A(0,0), R(1,Low)` is required. |
+
+## T49. IR optimization
+
+Input order is (x,d,e,enabled,replace). L and H denote the minimum and maximum I32. B, S, F and G abbreviate Begin, Skip, First and Second. Observe the event prefix even on failure. Count the checked divisions in the optimized IR separately from the emitted events.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T49.01 | `(L,0,-1,false,true)`. Move the first divide before testing enabled. | `Ok(L)`, `[B,S]`, zero divides. Reject speculation even if the result is discarded. |
+| T49.02 | `(L,0,-1,true,true)`. | `Err(ZeroDivisor)`, `[B]`. The first error prevents the later overflow. |
+| T49.03 | `(L,-1,0,true,true)`. | `Err(Overflow)`, `[B]`. Checking both denominators for zero before the first quotient changes the error. |
+| T49.04 | `(L,2,-1,true,true)`. | `Err(Overflow)`, `[B,F(-1073741824)]`. The replacement divisor makes the second divide fail. |
+| T49.05 | `(H,1,0,true,false)`. | `Err(Overflow)`, `[B,F(H),G(H)]`. Only the sum fails. The unused zero e is harmless. |
+| T49.06 | `(L,2,0,true,false)`. | `Ok(L)`, `[B,F(-1073741824),G(-1073741824)]`, one divide. The exact negative boundary fits. |
+| T49.07 | `(-17,5,-4,true,true)`. Reuse q unconditionally. | `Ok(1)`, `[B,F(-3),G(4)]`. Unconditional reuse incorrectly gives −6. |
+| T49.08 | `(19,-4,-4,true,true)`. | `Ok(-8)`, `[B,F(-4),G(-4)]`. Either one or two successful checked divisions are valid here. |
+| T49.09 | `(4,9,0,true,true)`. Suppress the second divide when q is zero. | `Err(ZeroDivisor)`, `[B,F(0)]`. A zero first quotient permits no such shortcut. |
+| T49.10 | Retain the old receipt but exchange the two output labels on the optimized reuse path. Use `(27,4,8,true,false)`. | Reject the IR identity mismatch and changed order. Expect `Ok(12)` with `[B,F(6),G(6)]` and one divide. |
+
+## T50. Linked range copy
+
+Use the selected ELF and frozen ABI mapping. For memory cases place all named regions apart except where adjacency is specified. Hex pairs denote individual bytes. Initial scratch and register sentinels must satisfy the ABI. For a changed subject reject the old receipt independently of whether a concrete execution happens to return correctly.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T50.01 | Set n to zero and point both arguments at separate inaccessible pages. | Normal return, no buffer access. Reject even an unused source preload. |
+| T50.02 | Copy one byte `ff` from the last readable byte of a page to the last writable byte of a different page. Following pages are inaccessible. | Destination byte `ff`. Reject a widened load or store crossing either boundary. |
+| T50.03 | Source occupies the first three bytes and destination the last three bytes of `[80,00,7f,44,55,66]`, n = 3. | `[80,00,7f,80,00,7f]`. Touching endpoints of half-open ranges do not imply overlap. |
+| T50.04 | Copy 17 bytes 0 through 16 in ascending order from offset 1 to offset 3 in a separate 21-byte buffer filled with `cc`. | Destination retains its first three and last one `cc` bytes. Its indices 3–19 hold 0 through 16. Reject a lost tail byte. |
+| T50.05 | On a four-byte copy of `[01,02,03,04]`, temporarily overwrite the caller's guard at destination offset 4 and restore it. | Reject the out-of-frame write at the time it occurs, even with correct final bytes and return. |
+| T50.06 | Keep the data and return address correct but let the routine change the initial R12 value 23 to 24. | Reject the ABI claim. R12 must return as 23. A source-only copy theorem cannot detect this. |
+| T50.07 | Return to the recorded address with the stack pointer unchanged from routine entry. | Reject. For an ordinary return the post-call stack pointer must equal entry RSP plus eight bytes. |
+| T50.08 | Substitute a reachable store with destination offset shifted by one, keeping the previous byte receipt. Copy `[ab,cd]` into two bytes followed by a guard. | Reject stale byte binding. A new semantic check must reject the shifted range. Expected `[ab,cd]` and an untouched guard. |
+| T50.09 | In the artifact manifest, replace the resolved entry mapping with a different load address while keeping the old theorem and load assumptions. | Reject the mismatched machine subject before composition. Matching file bytes alone cannot justify the changed mapping. |
+| T50.10 | Replace the positive-length loop's progress step by an infinite machine self-transition for n = 1. Supply only the previous source proof. | Reject the changed subject and any preservation argument allowing infinite stuttering. Copying one byte must terminate and return through the ABI. |
+
+## T51. Concurrent bank ledger
+
+Write an instruction as source and amount, so A3 means A sends 3 to B. Give initial (A,B), X instruction, Y instruction. A client name alone reads then publishes without interruption. Use r and p for separate steps. Check every receipt against its own revision.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T51.01 | (2,4), A3, B2. X then Y. | X records Insufficient at revision 1 with (2,4) despite destination overflow. Y posts at 2 with (4,2). |
+| T51.02 | (4,4), A2, B1. rX rY pX pY Y. | X records Full at 1. Y retries despite identical balances and posts at 2 with (5,3). |
+| T51.03 | (1,4), A3, B3. rX Y pX X. | Y posts at 1 with (4,1). X retries before its stale refusal and posts at 2 with (1,4). |
+| T51.04 | (5,0), A4, A2. rX rY pY pX X. Query Y again. | Y posts at 1 with (3,2). X retries and records Insufficient at 2 with (3,2). Y still returns revision 1. |
+| T51.05 | (3,3), A2, B2. Both read before either publishes. Finish both. | Exactly one retry. First receipt Posted with (1,5) for X or (5,1) for Y. Second Posted with (3,3). No single history contains both first states. |
+| T51.06 | (0,0), A4, B4. rY X pY. Stop here. | One receipt, X Insufficient at 1. Y is pending after Retry with no retained snapshot or receipt. Both balances zero. |
+| T51.07 | (5,5), B1, A1. Y then X. Mutate the revision increment to run only on Posted. | Both Full, Y at 1 and X at 2. First refusal already violates the mutant's receipt-count invariant. |
+| T51.08 | (4,0), A4, A3. rY X pY. Replace revision comparison with unconditional publication. | X posts (0,4). Y must retry. A stale post yielding (1,3) conserves total but violates the transition relation. |
+| T51.09 | (2,2), A1, B1. X then Y. Bind the proof to an implementation returning the current balances for old receipts. | Final (2,2). Query X must return (1,3) at 1. Reject the substituted body or its receipt-observation theorem, even if a final-sum theorem checks. |
+| T51.10 | (3,1), B1, A1. Y rX, then stutter forever. Disable only X publish fairness. | Y posted at 1 with (2,2). X stays ready forever in a safe loop. It violates completion without that assumption and is excluded under full fairness. |
+
+## T52. Concurrent queue
+
+Use P, Q and R for successful reservations unless a failed attempt is stated. Resolve with + for publish or − for cancel. C and D take. Omitted producer outcomes default to publish. Tokens retain their original sequence numbers.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T52.01 | P Q Q+ D C P+ D C | First two takes Waiting. Delivery log (D,P), (C,Q). The two early polls consume nothing. |
+| T52.02 | P Q Q−, attempt R, P+, C, reserve R. | R initially Full with next sequence 2. C takes P and trims Q. R gets sequence 2 in slot 0. |
+| T52.03 | P Q Q− P− D R R+ C | Both slots free after P resolves. D sees Empty. C takes R with sequence 2. No cancelled delivery. |
+| T52.04 | P Q P+ C R, replay P+, Q+ D C. R has not resolved. | C first takes P. Replay Stale. D takes Q, C sees Waiting for R. Slot 0 still holds unresolved R at 2. |
+| T52.05 | Q P P+ Q−. Race C and D for the only remaining value. | Exactly one takes P, the other sees Empty. The sole log entry names the winning consumer and P. |
+| T52.06 | R P R+ P+ D Q Q+ C D | R owns 0, P owns 1, Q reuses 0 with sequence 2. Deliveries (D,R), (C,P), (D,Q) in that order. |
+| T52.07 | P Q P− R R+ Q−. Replay Q−, C D. | Q's first cancellation exposes R. The repeat is Stale. C takes R and D sees Empty. No new reservation is needed to advance the head. |
+| T52.08 | P Q P+ C R, replay P+ using a mutant that checks only the physical slot. | Correct result Stale and R pending. A write to R's slot violates token ownership even if no consumer has yet observed it. |
+| T52.09 | P Q Q+ C. Change the abstract projection to omit unresolved entries. | Concrete take is Waiting. A projected take of Q is illegal for this prefix. Reject correspondence even if projected delivery counts never exceed one. |
+| T52.10 | P Q Q+, then stutter. Omit only P's resolution fairness. | P remains unresolved, Q is blocked, R cannot reserve and successful take is disabled. A legal non-draining loop exists only under the weakened assumptions. |
+
+## T53. Hierarchical quota transfers
+
+Write caps as (R,A,B), then X and Y as group and amount. U, M and C mean use, move and close. A trailing number gives k. Close defaults to Done, use defaults to 1. Repeated commands replay the same ID. Stop after the stated prefix unless settlement is specified. Group pairs are (spent,reserved).
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T53.01 | (5,3,3), A3 B2. XU2 XM XC with Cancelled. | Used, Moved, Released. A (2,0), B (0,2), R (2,2). The two spent units stay at A. |
+| T53.02 | (5,3,3), A2 B3. XM YC XM. | Denied, Released, cached Denied despite free space. X still holds 2 at A. R (0,2). |
+| T53.03 | (4,3,2), A2 B2. XU2 XM XC. | Used, Moved, Released. An open zero reservation can move into full B. X closes at B. A (2,0), B (0,2). |
+| T53.04 | (4,3,2), A3 B1. XU2 XC XU2 XM. | Used, Released, cached Used, Closed. R (2,1). No second spend and no new transfer. |
+| T53.05 | (4,3,2), A2 A1. Race XM and YM. | Only one moves. If X wins, A reserves 1 and B reserves 2. If Y wins, A reserves 2 and B reserves 1. R reserves 3 in both. |
+| T53.06 | (5,3,3), A2 B2. Race XM and YC. Replay XM after both. | If move comes first it remains Denied and X stays at A. Otherwise Moved and X is at B. Replayed reply and group must agree. R reserves 2. |
+| T53.07 | (4,3,2), A1 B2. XC XU3 YU3 YC YU3. | Released, Closed, Excess, Released, cached Excess. All charges zero. Closed takes priority for a new ID only. |
+| T53.08 | (5,3,3), A2 B1. XU1 XM. Mutate the move to transfer past spending too. | A (1,0), B (0,2), R (1,2). The mutant's A (0,0) and B (1,2) satisfy caps but violate spend location. |
+| T53.09 | (5,3,3), A3 B2. XU2 XM. Mutate the guard to add the moved unit to R before checking its cap. | Moved with A (2,0), B (0,3), R (2,3). Reject a spurious Denied caused by charging the common ancestor twice. |
+| T53.10 | (4,3,2), A1 B1. XC YU1, then replay YU1 forever without Y close fairness. | Y stays open with zero remaining. R (1,0) satisfies safety. The loop violates closure and is excluded by fairness of Y close even though no capacity is held. |
+
+## T54. Distributed payments
+
+Give (s,b,m). Start implicitly. Dispatch records Sent, send puts the instruction in flight, deliver processes it at B, reply sends the durable verdict and settle delivers it to S. Drain means dispatch if needed and reliably complete the remaining sends and deliveries. Tuples after start are (sender,recipient,recorded escrow).
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T54.01 | (1,3,2). Start, restart S, cancel. | Insufficient and TooLate. (1,3,0), no bank verdict or messages. Recipient capacity is irrelevant. |
+| T54.02 | (3,3,2). Cancel while held, restart S, attempt dispatch. | Cancelled with (3,3,0). Dispatch disabled. No bank refusal or outgoing instruction. |
+| T54.03 | (3,2,2). Dispatch, cancel, restart S before first send, drain. | TooLate while (1,2,2) and Pending. Restart retains the obligation. Final Paid with (1,4,0). |
+| T54.04 | (2,3,2). Dispatch, send, deliver, reply, drop reply, restart B, cancel, drain. | Refuse durable. Pending with (0,3,2), cancellation TooLate. Final Rejected with (2,3,0) and one refund. |
+| T54.05 | (3,0,1). Dispatch, send, deliver, resend and deliver twice. Reply and settle. | Exactly one credit despite spare capacity for two more. Final Paid with (2,1,0). All replies Credit. |
+| T54.06 | (3,3,3). Dispatch, send, deliver, reply, settle. Reply and settle again after restart of S. | Both replies Refuse. Final Rejected remains (3,3,0). Duplicate settlement cannot create a second refund. |
+| T54.07 | (3,1,3). Dispatch, send, deliver, send again, reply, settle, deliver the delayed instruction. | Paid with (0,4,0) before and after the late delivery. B repeats Credit even though a fresh credit would exceed the cap. |
+| T54.08 | (2,2,2). Dispatch, send, deliver, cancel before reply. Mutate S to refund on cancellation until it sees Credit. | Correct TooLate with (0,4,2) and economic total 4. Mutant (2,4,0) creates two units. Reject even if each local transaction is atomic. |
+| T54.09 | (3,2,3). Dispatch, send, deliver, restart B. Replace the model's Refuse transition with one that discards its durable verdict. | B must retain Refuse at (0,2,3). The projection fails immediately after restart. A matching final refund alone is insufficient. |
+| T54.10 | (2,1,1). Dispatch, send, deliver, reply. Withhold reply delivery forever while resending and delivering instructions. No loss or restart. | A fair loop for the remaining actions exists after dropping only reply delivery fairness. (1,2,1) and Pending forever, one credit. Full fairness excludes the loop. |
+
+## T55. Scheduler refinement
+
+Write U1 for U's first right over A and V2 for V's second claim number on A. Unless named, B remains ready during finite prefixes. Register and commit carry the current right. W1 and W2 are wakes for the corresponding wait. A normal round registers, commits, then receives the matching wake. Finish means finish cleanup, distinct from publish.
+
+| Case | Private input or change | Expected observation |
+|---|---|---|
+| T55.01 | U claims A, registers 1, W1 W1, poll, commit. Race U and V for A. | Pending while U holds the first right and one signal is latched. Commit gives one ready entry. Exactly one claim number 2 succeeds. |
+| T55.02 | U1 normal round 1. U reclaims A, registers 2. Replay commit with U1, W1, then commit with U2. | Old right rejected even for the same worker. W1 ignored. A parks on 2 and U is free. |
+| T55.03 | W1 before claim. U1 registers 1, W2, commit. W1 W1. | Neither early signal applies. Commit parks A on 1. First matching wake creates one ready entry, second has no effect. |
+| T55.04 | U1 registers 1. Cancel A, W1, poll, commit, W1, finish, poll, publish. | Cancel does not revoke U1 immediately. Commit enters cancelled cleanup with no right, entry or wait. Both polls Pending. Final Cancelled. |
+| T55.05 | U1 normal round 1. V2 normal round 2. U3 returns A, then cancel, finish, cancel again, publish. | Cleanup decides Completed(A) before either request. No cancellation changes it. Only publication exposes Completed(A). |
+| T55.06 | U1 normal round 1. V2 normal round 2. U3 holds A. Cancel before return, then return, finish and publish. | Return starts cancelled cleanup. No completion result or ready entry. One terminal Cancelled, even on a repeated return using U3. |
+| T55.07 | U holds A and V holds B. Cancel both. U tries to claim B before either observes cancellation. Mutate claiming to allow a second owner. | Neither task is ready and both rights remain held. Take yields no work. A second grant violates both task exclusivity and the worker limit. |
+| T55.08 | U1 registers 1, W1, commit. Mutate commit to clear the pending bit and park. | Correct A ready once. Parking loses a delivered signal. The refinement fails on commit even if a later wake could mask the defect. |
+| T55.09 | Cancel ready A, poll, finish, poll, publish. Mutate the abstraction to expose Cancelled on entering cleanup. | Both polls Pending, then Cancelled. The first poll refutes the projection. Finishing cleanup also cannot replace publication. |
+| T55.10 | Cancel B, finish and publish B. Leave A ready with U and V free. Stutter indefinitely without claim fairness for A. | Safe lasso with B Cancelled and A nonterminal. No disposition or wake is owed yet. Fair dispatch rules it out. Reject a correspondence that hides this enabled claim. |

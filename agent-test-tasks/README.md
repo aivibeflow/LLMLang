@@ -1,13 +1,14 @@
 # Coding agent experiments
 
-We want to learn which changes to LLMLang, its authoring tools and its instructions help agents deliver correct software at lower cost. The unit of work is one independently evaluated change to a fixed starting project. This directory contains proposed experiments, a trace checker, synthetic examples and a bounded Python control. There are no live-agent results here.
+We want to learn which changes to LLMLang, its authoring tools and its instructions help agents deliver correct software at lower cost. The unit of work is one independently evaluated change to a fixed starting project. This directory contains proposed experiments, a trace checker, synthetic examples and bounded Python controls. There are no live-agent results here.
 
 ## Where to start
 
 | Document | What to use it for |
 |---|---|
 | [001 · Safe average and checked division](001-safe-average.md) | Calibrate setup, timing, verification, native build and execution. Keep this unbounded exploratory exercise separate from scored runs. |
-| [T01–T30 · Individual assignments](examples/README.md#workload-map) | Assign progressively harder tasks, from a line total to distributed reservations, 36 package consumers and five successive releases. |
+| [T01–T55 · Individual assignments](examples/README.md#workload-map) | Assign progressively harder tasks, from a line total to distributed reservations, 36 package consumers and five successive releases. |
+| [Formal study T31–T55](FORMAL.md) | Pilot the scheduler in TLA+, range copy in Lean and an optimistic ledger with both. Replay the [T51 control](FORMAL.md#t51-calibration). |
 | [Contract study A–F](CONTRACT-STUDY.md) | Compare implementations and contract quality, freeze first attempts and measure detection, escape and repair. |
 | [Variant design](VARIANTS.md) | Plan private cases and separate exploratory work from confirmation. |
 | [T04 bounded experiment](T04-MUTATIONS.md) | Reproduce an error that escapes all 80,040 public-function inputs. |
@@ -20,9 +21,10 @@ Run these checks at the repository root with Python 3.10 or later.
 ```sh
 python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'
 python3 agent-test-tasks/trace.py --assessments agent-test-tasks/examples/synthetic-assessments.json agent-test-tasks/examples/synthetic.jsonl
+python3 -B agent-test-tasks/trace.py --formal agent-test-tasks/examples/synthetic-formal.json agent-test-tasks/examples/synthetic-joint.jsonl
 ```
 
-The second command checks the log format, cost arithmetic and contract metrics on invented labels. It does not invoke an agent. The trace emitter, language-specific starter packages, held-out tests and independent evaluator must be provisioned by the experiment runner before a scored study. Keep hidden inputs outside the editable checkout.
+The second command checks the log format, cost arithmetic and contract metrics on invented labels. The third checks the separate evidence requirements on a synthetic T51 rejection. Neither invokes an agent. The trace emitter, language-specific starter packages, held-out tests and independent evaluator must be provisioned by the experiment runner before a scored study. Keep hidden inputs outside the editable checkout.
 
 ## Preparing a participant workspace
 
@@ -31,6 +33,7 @@ The [organizer key](secret.md) holds ten private checks per assignment plus sepa
 ```sh
 python3 -B agent-test-tasks/assignment.py T11
 python3 -B agent-test-tasks/assignment.py T30 --release 1
+python3 -B agent-test-tasks/assignment.py T51
 ```
 
 1. On the organizer side, capture the selected command's standard output. Review this draft against all applicable inherited rules. Add the reviewed starter, public interfaces, required business rules, allowed scope, budget and only the material assigned to the [study arm](CONTRACT-STUDY.md#comparisons-a-through-f). For T30 export the next cumulative release only after the previous release passes.

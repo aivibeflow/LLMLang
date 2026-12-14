@@ -1,6 +1,6 @@
 # Preparing sealed task variants
 
-This is a public design for the [contract study](CONTRACT-STUDY.md#calibrating-difficulty). Use it to commission 10–20 private variants of each [assignment](examples/README.md#workload-map). The matrix specifies 300 combinations to explore. It contains no scored case, solution or secret test. The [organizer key](secret.md) contains separate regression checks for the base tasks. A table makes the two dimensions for each task directly comparable.
+This is a public design for the [contract study](CONTRACT-STUDY.md#calibrating-difficulty). Use it to commission 10–20 private variants of each [assignment](examples/README.md#workload-map). The matrix specifies 550 combinations to explore. It contains no scored case, solution or secret test. The [organizer key](secret.md) contains separate regression checks for the base tasks. A table makes the two dimensions for each task directly comparable.
 
 ## Building the roster
 
@@ -50,5 +50,30 @@ Each semantically distinct alternative needs its own concrete numbers and review
 | T28 | Schema layout, historical rounding, validation priority, unknown tag policy, restart rule | Valid history or corrupted history |
 | T29 | Fee basis, discount tie, deadline length, receipt policy, replay precedence | Fresh orders or mixed policy history |
 | T30 | Policy sequence, renewal availability, inspection fields, due ordering, legacy interface | Cumulative success or recoverable upgrade failure |
+| T31 | Client count, round limit, queue capacity, rejected request priority, token generation rule | Repeat claimant behind a waiter or first-time claimant behind a repeat owner |
+| T32 | Buffer capacity, per-producer item counts, full versus done priority, closure notification, batch take size | Producers race for the last slot or consumers race for the last item |
+| T33 | Admission bound, ready queue order, wait generation limit, cancellation acknowledgment, cleanup phases | Cancellation before first dispatch or during a wait |
+| T34 | Reader count, writer count, reader batch limit, grant order within a batch, queued withdrawal rule | Writer behind active readers or readers behind a queued writer |
+| T35 | Initial credit distribution, transfer size bound, per-account minimum, payload equality, journal entry fields | Competing debits or opposing transfers |
+| T36 | Lease duration, tick horizon, grant limit, token increment, duplicate key scope | Delayed write after reacquisition by the same worker or after a different worker takes over |
+| T37 | Participant count, vote refusal threshold, cancellation cutoff, decision retry policy, completion acknowledgment | Participant restart after voting or coordinator restart after deciding |
+| T38 | Log bound, follower count, quorum size, gap reply, application batch size | Delayed prefix acknowledgment or follower restart before acknowledgment |
+| T39 | Membership overlap, old quorum size, new quorum size, transition barrier, new voter catch-up rule | Delayed old votes or competing ballots during state transfer |
+| T40 | Order count, stock bounds, cancellation cutoff, shipping token lifetime, receipt identity | Delayed settlement acknowledgment or worker takeover during shipment |
+| T41 | Accumulator range, initial accumulator, traversal direction, overflow index convention, selected subrange | Positive overflow followed by a negative term or negative overflow followed by a positive term |
+| T42 | Element width, admissible source offsets, destination alignment, stride, copy direction with an access trace | Disjoint windows of one allocation or separately allocated buffers |
+| T43 | Sort direction, midpoint tie rule, duplicate selection, missing-key result, search window | Repeated interior keys or equal keys at a boundary |
+| T44 | Sort direction, comparison key, stable ties with tagged items, permitted scratch space, write budget | Duplicate runs at the edges or interleaved equal keys in the interior |
+| T45 | Reversed subchain, sentinel representation, node ID width, permitted link writes, returned endpoint | Adjacent arena slots or interleaved unrelated nodes |
+| T46 | Key domain, duplicate representation, balance criterion, traversal order, subtree count convention | Insertion requiring a single rotation or insertion requiring a double rotation |
+| T47 | Rounding mode, unit scale, recipient weights, residual priority, per-recipient bound | Positive payment with tied remainders or negative credit with tied remainders |
+| T48 | Balance floor, credit ceiling, post-rejection policy, zero-amount trace, chunk summary fields | Failure inside a chunk or at a chunk boundary |
+| T49 | Arithmetic width, checked operation, branch guard, allowed rewrite, observable effects | Duplicated divide in one block or reuse across a control-flow join |
+| T50 | Compiler optimization level, code placement, entry alignment, private stack layout, copy loop unrolling | ELF with inline copy or ELF with a separately linked helper |
+| T51 | Balance cap, transfer bound, refusal priority, revision increment, receipt fields | Concurrent clients sharing a snapshot or second read after the first commit |
+| T52 | Slot count, producer count, initial sequence, cancellation marker removal, stale token reply | Cancelled head or cancelled tail behind a pending head |
+| T53 | Group caps, reservation range, usage granularity, move destination rule, close settlement | Jobs starting in one group or in distinct groups |
+| T54 | Payment size bound, receiver cap, cancellation cutoff, minimum sender reserve, durable reply fields | Duplicate instruction after bank settlement or service restart before recording the reply |
+| T55 | Worker count, execution epoch range, wait registration phases, wake precedence, cleanup checkpoints | Wake during registration or stale wake after redispatch |
 
 These dimensions are study design options. They do not change the public task rules. Changes such as signed returns or tighter bounds can require different proof support. Recheck that support before scheduling, and analyze changes of capability separately from ordinary difficulty.
