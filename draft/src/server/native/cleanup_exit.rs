@@ -420,6 +420,7 @@ fn own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract()
     let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
     consumer.import(&packages.join("builtin")).unwrap();
     consumer.import(&packages.join("syscalls")).unwrap();
+    consumer.import(&packages.join("darwin_io")).unwrap();
     let imported = consumer.import(Path::new(published["package_path"].as_str().unwrap())).unwrap();
     assert_eq!(imported["snapshot_id"], snapshot);
     assert_eq!(imported["verification_status"], "unchecked");
