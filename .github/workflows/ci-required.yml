@@ -43,9 +43,8 @@ jobs:
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/check_architecture.py --base "$PR_BASE"
-      - name: Test agent trial accounting
-        if: steps.classify.outputs.mode == 'full'
-        run: python3 -B -m unittest discover -s agent-test-tasks -p test_trace.py
+      - name: Test agent assignments, contract controls and trial accounting
+        run: python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'
       - name: Check tracked Markdown in the documentation fast path
         if: steps.classify.outputs.mode == 'docs'
         run: python3 tools/check_markdown_text.py

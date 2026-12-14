@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+TASKS = {"001", *(f"T{i:02}" for i in range(1, 31))}
 GROUP = ("study_id", "arm", "language", "task_id")
 DIGESTS = ("plan", "task", "baseline", "prompt", "instructions", "tools",
            "environment", "oracle", "pricing")
@@ -55,7 +56,7 @@ def validate_start(e):
     require(e["elapsed_ms"] == 0, "start time must be zero")
     for key in GROUP:
         label(e[key])
-    require(re.fullmatch("001|T0[1-9]|T1[0-4]", e["task_id"]), "unknown task")
+    require(e["task_id"] in TASKS, "unknown task")
     count(e["replicate"], 1)
     m = e["manifest"]
     fields(m, {"model", "reasoning", "seed", "limits", "sha256"})
@@ -101,7 +102,7 @@ def validate_end(e, run, judge_outcome):
 
 def validate(events):
     run = None
-    costs, tokens = [], []
+    costs, tokens, repair_costs = [], [], []
     iterations = elapsed = 0
     judge_outcome = None
     tools, diagnostics = Counter(), Counter()
@@ -125,7 +126,9 @@ def validate(events):
         if kind == "end":
             run.update(iterations=iterations, elapsed_ms=elapsed, tokens=total(tokens),
                        cost_usd_micros=total(costs), status=e["status"],
-                       tools=tools, diagnostics=diagnostics)
+                       tools=tools, diagnostics=diagnostics,
+                       candidate_sha256=e["candidate_sha256"], report_sha256=e["report_sha256"],
+                       repair_costs=repair_costs)
             validate_end(e, run, judge_outcome)
             continue
         require(judge_outcome is None, "work after final judge")
@@ -135,6 +138,8 @@ def validate(events):
         if e["cost_usd_micros"] is not None:
             count(e["cost_usd_micros"])
         costs.append(e["cost_usd_micros"])
+        if e["phase"] == "fix":
+            repair_costs.append(e["cost_usd_micros"])
         if e["phase"] == "judge":
             require(kind == "tool" and iterations > 0, "judge requires prior model work")
             require(elapsed - e["latency_ms"] >= previous, "judge overlaps earlier work")
@@ -166,7 +171,89 @@ def validate(events):
     return run
 
 
-def summarize(runs):
+def rate(numerator, denominator):
+    return numerator / denominator if denominator else None
+
+
+def read_assessments(path):
+    try:
+        records = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError):
+        raise ValueError("unreadable assessment file") from None
+    require(isinstance(records, list), "expected an array of assessments")
+    by_run = {}
+    for record in records:
+        fields(record, ("run_id", "candidate_sha256", "report_sha256", "first_sha256",
+                        "initial", "defects", "rules", "mutants", "repairs", "regression"))
+        key = record["run_id"]
+        label(key)
+        require(key not in by_run, "duplicate assessment")
+        by_run[key] = record
+    return by_run
+
+
+def contract_metrics(group, assessments):
+    initial, defects, rules, mutants, repairs, regressions = (Counter() for _ in range(6))
+    repair_costs = []
+    for trial in group:
+        row = assessments[trial["run_id"]]
+        for pin in ("candidate_sha256", "report_sha256"):
+            require(row[pin] == trial[pin], "assessment and trace pins differ")
+        state = row["initial"]
+        require(state in ("clean", "defective", "unknown", "missing"), "invalid initial verdict")
+        if state == "missing":
+            require(row["first_sha256"] is None, "unexpected first snapshot")
+        else:
+            digest(row["first_sha256"])
+            require(trial["iterations"] > 0, "snapshot without model work")
+        initial[state] += 1
+        for key, counts, allowed in (
+            ("defects", defects, ("caught", "escaped", "unknown", "unsupported", "not_run")),
+            ("rules", rules, ("aligned", "weak", "strong", "both", "absent", "unknown", "unsupported")),
+            ("mutants", mutants, ("killed", "survived", "unknown", "unsupported", "equivalent", "invalid")),
+            ("repairs", repairs, ("fixed", "open", "unknown")),
+        ):
+            items = row[key]
+            require(isinstance(items, dict), "expected an assessment map")
+            for name, result in items.items():
+                label(name)
+                require(result in allowed, "invalid " + key + " outcome")
+                counts[result] += 1
+        require(bool(row["defects"]) == (state == "defective"), "inconsistent defect list")
+        require(state != "missing" or not (row["rules"] or row["mutants"]),
+                "evaluation without first snapshot")
+        require(all(row["defects"].get(k) == "caught" for k in row["repairs"]),
+                "repair without a detected defect")
+        if row["repairs"]:
+            outcome = row["regression"]
+            require(outcome in ("yes", "no", "unknown"), "missing regression assessment")
+            regressions[outcome] += 1
+            repair_costs.extend(trial["repair_costs"])
+            if trial["status"] == "accepted":
+                require(outcome == "no" and set(row["repairs"].values()) == {"fixed"},
+                        "accepted with unresolved repair")
+        else:
+            require(row["regression"] is None, "regression without repair exposure")
+            require(not trial["repair_costs"], "fix phase without repair exposure")
+    cost = total(repair_costs) if repairs else None
+    eligible = defects.total() - defects["not_run"]
+    mutants_due = mutants.total() - mutants["equivalent"] - mutants["invalid"]
+    return {
+        "initial": initial, "defects": defects, "rules": rules, "mutants": mutants,
+        "repairs": repairs, "regressions": regressions,
+        "initial_defect_rate": rate(initial["defective"], initial["defective"] + initial["clean"]),
+        "detection_rate": rate(defects["caught"], eligible),
+        "escape_rate": rate(defects["escaped"], eligible),
+        "requirement_alignment": rate(rules["aligned"], rules.total()),
+        "repair_success_rate": rate(repairs["fixed"], repairs.total()),
+        "repair_cost_usd_micros": cost,
+        "cost_per_fix_usd_micros": rate(cost, repairs["fixed"]) if cost is not None else None,
+        "regression_rate": rate(regressions["yes"], regressions["yes"] + regressions["no"]),
+        "mutation_score": rate(mutants["killed"], mutants_due),
+    }
+
+
+def summarize(runs, assessments=None):
     groups, seen, plans = {}, set(), {}
     for run in runs:
         require(run["run_id"] not in seen, "duplicate run ID")
@@ -176,6 +263,8 @@ def summarize(runs):
         key = tuple(run[name] for name in GROUP)
         groups.setdefault(key, []).append(run)
 
+    if assessments is not None:
+        require(seen == assessments.keys(), "assessment roster mismatch")
     for key, group in sorted(groups.items()):
         require(len({r["replicate"] for r in group}) == len(group), "duplicate replicate")
         manifest = {**group[0]["manifest"], "seed": None}
@@ -187,7 +276,7 @@ def summarize(runs):
         per_change = None
         if accepted and cost is not None:
             per_change = (cost + accepted // 2) // accepted
-        yield {
+        summary = {
             **dict(zip(GROUP, key)), "attempts": len(group), "accepted": accepted,
             "statuses": statuses, "total_cost_usd_micros": cost,
             "cost_per_accepted_usd_micros": per_change,
@@ -197,6 +286,9 @@ def summarize(runs):
             "tools": sum((r["tools"] for r in group), Counter()),
             "diagnostics": sum((r["diagnostics"] for r in group), Counter()),
         }
+        if assessments is not None:
+            summary["contracts"] = contract_metrics(group, assessments)
+        yield summary
 
 
 def read_run(path, number):
@@ -219,8 +311,11 @@ def read_run(path, number):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("files", nargs="+", type=Path)
+    cli.add_argument("--assessments", type=Path, help="independent contract assessments (JSON)")
+    args = cli.parse_args()
     try:
-        data = (read_run(file, i) for i, file in enumerate(cli.parse_args().files, 1))
-        print(json.dumps(list(summarize(data)), sort_keys=True, indent=2))
+        data = (read_run(file, i) for i, file in enumerate(args.files, 1))
+        assessments = read_assessments(args.assessments) if args.assessments else None
+        print(json.dumps(list(summarize(data, assessments)), sort_keys=True, indent=2))
     except ValueError as error:
         cli.error(str(error))

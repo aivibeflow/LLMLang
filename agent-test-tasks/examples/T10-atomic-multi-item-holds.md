@@ -18,4 +18,6 @@ The [T04](T04-capped-member-discount.md) policy applies the larger of the ordina
 
 **Examples.** With two A and two B, `[(A,1),(B,3)]` fails without changing either product. A fresh request for `[(A,1),(A,2)]` also fails. A member ordering `[(A,1),(B,2)]` receives `Held(1006)` on gross 1,106. Stock becomes A `(1,1,0)` and B `(0,2,0)`.
 
+**Contract obligations.** Distinguish ordered request identity from aggregated stock demand. Require exact basket pricing and atomic changes across every affected product. Preserve untouched products.
+
 **Independent check.** Derive aggregate demand and total price from the original lines. Permuting lines with fresh keys on identical initial states preserves net price and stock. Under the same key a changed list conflicts. Detect partial debits, independent checks of repeated lines and per-line rebates.

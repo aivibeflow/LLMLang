@@ -18,4 +18,6 @@ Use the public signature `quote(u, q)` and gross amount `g = u × q`.
 
 **Examples.** `quote(333, 3) → 999`, `quote(250, 4) → 900`, `quote(1001, 1) → 901`.
 
+**Contract obligations.** Require a single 100-cent reduction exactly when the whole gross reaches 1,000 cents. Preserve the complete T01 domain.
+
 **Independent check.** Compare all [T01](T01-line-total.md) pairs against a two-row decision table. Catch a strict comparison at the threshold and a discount applied per unit.

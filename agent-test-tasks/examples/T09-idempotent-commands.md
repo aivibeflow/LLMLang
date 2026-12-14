@@ -16,4 +16,6 @@ Use integer product, order and request IDs in 1–16 within their respective nam
 
 **Examples.** For one-unit nonmember reservations with one A in stock, key 1 reserves order 1. Key 2 attempts order 2 and gets `Shortage`. Key 3 cancels order 1. Replaying key 2 still returns `Shortage`. Fresh key 4 for that same order 2 request succeeds. Key 1 with a different member flag returns `Conflict`. Replaying original key 1 still returns the first successful reply and leaves order 1 cancelled.
 
+**Contract obligations.** Relate each key to its first payload and complete outcome. Replays and conflicts preserve the journal and domain state. New failures are recorded without changing the order or stock.
+
 **Independent check.** Replay all prefixes of this trace with duplicates inserted before and after the stock change. Detect a failure recorded as a success, an overwritten key and a retry that reevaluates present availability.

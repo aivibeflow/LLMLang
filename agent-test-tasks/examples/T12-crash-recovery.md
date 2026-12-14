@@ -16,4 +16,6 @@ Use integer product, order and request IDs in 1–16 within their respective nam
 
 **Examples.** Crash before committing a tick 4 hold, restart and observe no hold or journal row. Retry at the same tick and observe one hold. In a separate run crash after committing the tick 9 expiry but before acknowledging. Restart and advance again to tick 9. History contains one expiry at sequence 1, stock is restored and no second event appears.
 
+**Contract obligations.** Require every recovered state to correspond to a committed prefix. Acknowledged effects survive restart and each committed event appears exactly once. Check storage assumptions independently.
+
 **Independent check.** Compare recovery at every supplied precommit and postcommit fault point to the corresponding prefix of the [T11](T11-expiring-reservations.md) reference model, including rejected commands. Verify a second restart. Detect an acknowledged missing write or a surviving journal entry with lost stock updates.

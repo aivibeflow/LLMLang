@@ -698,6 +698,15 @@ Design and evaluate persistent multi-client authorization, concurrency and crash
   change and paired uncertainty. Re-test a single tool or instruction
   intervention on held-out variants before adopting it.
 
+- [ ] Calibrate the [30 assignments](agent-test-tasks/examples/README.md#workload-map)
+  on disjoint development cases. Prepare [10–20 sealed variants per task](agent-test-tasks/VARIANTS.md),
+  review starter projects and independently test reference solutions and negative controls.
+- [ ] Run the [A–F contract study](agent-test-tasks/CONTRACT-STUDY.md).
+  Evaluate authored contracts against business rules, capture the first complete
+  implementation before feedback and report detection, escapes, unknowns, repair
+  costs, regressions and mutation scores. Replicate the [T04 control](agent-test-tasks/T04-MUTATIONS.md)
+  via the real verifier before claiming automated detection.
+
 **Estimated research complexity:** **10/10** — controlled comparative evaluation with real users/agents, correctness, repair effort, cost, and performance.
 
 - [ ] [WIP human] Evaluate learning curve and review quality for human developers.

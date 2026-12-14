@@ -18,4 +18,6 @@ Apply the [T05](T05-shared-pricing-package.md) pricing package to each new reser
 
 **Examples.** A has three units. `reserve(1,A,2,true) → Held(1111)`, `reserve(2,A,2,false) → Shortage`, `cancel(1) → Cancelled`, `ship(1) → Closed`, `reserve(2,A,2,false) → Held(1112)`, `ship(2) → Shipped`. A ends at `(1,0,2)`.
 
+**Contract obligations.** Relate each order state to its stock and stored quote. Require exact transition and error precedence, no order creation on rejection and immutable totals after closure.
+
 **Independent check.** Apply command sequences to an order map. Derive stock from held and shipped orders after each step independently of [T07](T07-stock-ledger.md)'s update algorithm. Detect a failed reservation claiming an ID or a shipment debiting stock twice.

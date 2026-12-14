@@ -18,4 +18,6 @@ The ordinary rebate is 100 cents for gross amounts of at least 1,000 cents and z
 
 **Examples.** For members, gross 999 gives 916 net, 1,000 gives 900, 1,200 gives 1,100, 1,212 gives 1,111 and 3,012 gives 2,762. For a nonmember, gross 3,012 gives 2,912. Use `(1506, 2)` for that gross.
 
+**Contract obligations.** Require both results over their full declared domains. A bound on the discount alone permits an incorrect cap. See the [exhaustive helper control](../T04-MUTATIONS.md).
+
 **Independent check.** Enumerate both membership values over all public and helper inputs. Test the tie, the first winning member offer, and both sides of the cap. Catch stacked discounts, rounding to nearest and loss of the nonmember threshold.

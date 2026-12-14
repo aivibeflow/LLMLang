@@ -16,4 +16,6 @@ Use integer product, order and request IDs in 1–16 within their respective nam
 
 **Examples.** Hold orders 2 and 1 at tick 4 with one A each. At tick 8 both remain held. A fresh ship of order 2 at tick 9 emits `[Expired(1), Expired(2)]` then returns `Closed`. Repeating a reservation key at tick 9 returns its old reply with no new event. Both units remain available.
 
+**Contract obligations.** Require expiration before replay. With one unit held at tick 4, let the first operation at tick 9 replay that reservation. Return the original reply, emit exactly one expiry, close the order as Expired and restore the unit.
+
 **Independent check.** Compare ordered event lists, replies and states at deadline − 1, deadline and deadline + 1 in separate runs. Catch strict expiry, unordered notifications and resurrection through a replay. Use no wall clock.

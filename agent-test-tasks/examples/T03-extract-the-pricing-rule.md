@@ -18,4 +18,6 @@ For `quote(u, q)`, charge gross `u × q` minus the rebate. The threshold is incl
 
 **Examples.** All [T02](T02-threshold-discount.md) examples still apply. `rebate(999) → 0`, `rebate(1000) → 100`.
 
+**Contract obligations.** Require the helper result on every gross from 0 to 40,000 and the corresponding public net amount. Check separately that the caller uses the required helper.
+
 **Independent check.** Run the [T02](T02-threshold-discount.md) oracle and all 40,001 helper inputs. Inspect the resolved call and required contract. Detect an unused helper with duplicated inline logic and a caller that passes unit price in place of gross.

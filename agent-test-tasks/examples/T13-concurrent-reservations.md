@@ -16,4 +16,6 @@ Use integer product, order and request IDs in 1–16 within their respective nam
 
 **Examples.** With one A, two distinct orders and keys racing to reserve one A yield one `Held` and one `Shortage` in either admissible order. Identical concurrent retries with one key yield two identical replies and only one reservation. Different payloads sharing one key yield one original reply and one `Conflict`.
 
+**Contract obligations.** Require one admissible serial history to explain every reply and the durable state together. Check the completion bound separately under the stated scheduling assumptions.
+
 **Independent check.** Enumerate legal serial orders per recorded history and require one order to explain all replies, event history and the complete post-restart state together. Exercise races on the final unit, overlapping baskets and cancellation versus shipment. Detect overselling, duplicate commits for one key and lost completion. These schedules give bounded evidence only.

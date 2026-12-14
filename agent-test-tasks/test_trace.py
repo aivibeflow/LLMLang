@@ -110,7 +110,7 @@ class TraceTest(unittest.TestCase):
         self.assertEqual(result["total_cost_usd_micros"], 2100)
 
     def test_malformed_and_unsupported_records(self):
-        for index, patch in [(0, {"schema": True}), (0, {"task_id": "T15"}),
+        for index, patch in [(0, {"schema": True}), (0, {"task_id": "T31"}),
                              (1, {"iteration": 2}), (1, {"cost_usd_micros": -1}),
                              (1, {"cost_usd_micros": 0.1}), (1, {"cost_usd_micros": True}),
                              (2, {"seq": 3}), (2, {"elapsed_ms": 5}), (2, {"run_id": "other"}),

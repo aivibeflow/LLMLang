@@ -10,7 +10,7 @@ Run from the repository root with Python 3.10 or later. No additional libraries 
 
 ```sh
 python3 agent-test-tasks/trace.py agent-test-tasks/examples/synthetic.jsonl
-python3 -B -m unittest discover -s agent-test-tasks -p test_trace.py
+python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'
 ```
 
 [The synthetic fixture](examples/synthetic.jsonl) is a format test. Its invented labels, pins, actions and prices convey no evidence of any live run. The expected summary has two model calls, 330 tokens, two verification calls, one diagnostic, one accepted change and 700 microdollars of cost. The fixture uses artificial SHA-256 values computed over the UTF-8 string `synthetic/` followed by the pin name.
@@ -46,7 +46,7 @@ Every event carries `event`, `run_id` (immutable label, unique across files), `s
 |---|---|
 | `schema` | Integer 1 |
 | `study_id`, `arm`, `language` | Labels for the preregistered experiment, intervention and implementation language |
-| `task_id`, `replicate` | `001` or `T01` through `T14`, and the positive scheduled trial number within this group |
+| `task_id`, `replicate` | `001` or `T01` through `T30`, and the positive scheduled trial number within this group |
 | `manifest.model`, `manifest.reasoning` | Exact model revision label and reasoning setting. Pin provider, sampling parameters and the numerical reasoning limit if supported in the environment record. |
 | `manifest.seed` | Count or `null` if unavailable. Record any other randomness in the study plan. |
 | `manifest.limits` | Object with `iterations`, `tokens`, `elapsed_ms`, `cost_usd_micros`. Each is a positive count or `null` for no ceiling on that dimension. |
@@ -96,3 +96,28 @@ Both `accepted` and `rejected` require at least one model call and a final `judg
 - The summary counts every supplied trial by status, iterations, wall time, token use, tool activity and diagnostic codes. Missing token use makes that token total unknown. Missing cost makes the group's total and unit cost unknown. Cost per accepted change divides **all trial costs** by the number accepted, rounded to the nearest microdollar with ties rounded up. Zero accepted changes yield `null`. Use the integer totals when combining eligible groups. Do not average rounded unit costs.
 - The runner writes outside the editable workspace. Store logs, candidate manifests, timing sources, receipts and the oracle under role-based access with an owner and deletion date specified before the experiment. Keep hidden cases sealed for their evaluation lifetime. Redact before export and audit labels against the approved registry. The grammar alone cannot prevent accidental disclosures.
 - Exclude private reasoning, credentials, personal identifiers, prompt bodies, source text, raw arguments and raw responses from shared traces. Retain only approved aggregate reasoning token counts if available. Release a reviewed trace or aggregate only with the corresponding disclosure approval. Never commit raw production runs by default.
+
+## Independent contract assessments
+
+For the [A–F study](CONTRACT-STUDY.md), keep the event stream unchanged. An independent reviewer supplies one additional JSON array for the selected trial files. The [synthetic assessment](examples/synthetic-assessments.json) exercises the format and illustrates a repaired defect. The counts in this file are invented.
+
+```sh
+python3 -B agent-test-tasks/trace.py --assessments agent-test-tasks/examples/synthetic-assessments.json agent-test-tasks/examples/synthetic.jsonl
+```
+
+Record every run once, including unfinished trials. Each record has exactly the following fields. A map uses stable, unique public labels as keys and one listed outcome per key. Use an empty map where there are no applicable observations. Reconcile all maps with the registered inventory and evidence archive before release. Missing scheduled checks remain visible.
+
+| Field | Required contents |
+|---|---|
+| `run_id`, `candidate_sha256`, `report_sha256` | Same run and final pins as the trace, including any permitted nulls. |
+| `first_sha256` | Digest of the first frozen candidate manifest covering body, contract, inputs, dependency graph and pre-feedback evidence. Use `null` only if no complete submission was captured. |
+| `initial` | `defective` with at least one independently confirmed defect, `clean` for an assessed candidate with none, `unknown` for an inconclusive assessment, or `missing` if no snapshot exists. |
+| `defects` | Initial defect ID to `caught`, `escaped`, `unknown`, `unsupported` or `not_run`. Use `not_run` only for controls deliberately outside the assigned comparison. A required check that timed out is `unknown`. |
+| `rules` | Registered rule ID to `aligned`, `weak` (admits a forbidden case), `strong` (excludes a required case), `both`, `absent`, `unknown` or `unsupported` for the frozen contract. Include omitted required clauses. Leave empty for arms without an assigned specification assessment. |
+| `mutants` | Control ID to `killed`, `survived`, `unknown`, `unsupported`, `equivalent` or `invalid`. Exclude the last two from the denominator with reviewed justification. A kill requires the expected contract rejection. |
+| `repairs` | Every caught defect disclosed to the agent maps to `fixed`, `open` or `unknown` after the final check. Blinded checks disclose none. A disclosed defect still counts if the agent makes no attempt. |
+| `regression` | `yes`, `no` or `unknown` for newly broken previously passing checks after disclosure. Use `null` when no contract defect was disclosed. |
+
+Reserve phase `fix` in these trials for all model calls, edits and public rechecks attributable to disclosed contract repairs. Include failed repairs. Charge each call once. A trial without disclosures may not record a `fix` phase when assessments are supplied. A group with no disclosures has no repair cost metric. Divide the total repair cost by confirmed fixes for `cost_per_fix_usd_micros`, using null when pricing or fixes are missing. A disclosure with no follow-up calls costs zero within this boundary. A missing price on any such call makes the group cost unknown. Keep ordinary test-driven work in its usual phase. Preserve stage and role detail in the restricted report, including both authors in arm E and all releases in T30. In T30 use the first release for the optional summary and track later repair costs separately in the stage report. Reserve the single final `judge` event for the cumulative evaluation.
+
+The CLI reports the [eight measures](CONTRACT-STUDY.md#measures-and-denominators) under `contracts`, with raw counts per outcome. Rates are fractions or `null` where undefined. The tool checks run membership, final pins, labels and internal consistency. Independent reviewers must establish the first snapshot's timing, baseline, evidence for each finding and completeness of the roster. Preserve the exact assessment file digest in the study archive. Neither that digest nor this CLI certifies the reviewers' judgments.

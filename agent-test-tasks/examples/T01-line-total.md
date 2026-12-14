@@ -16,4 +16,6 @@ Prices are integer cents. Inputs are signed 64-bit integers unless marked Boolea
 
 **Examples.** `quote(0, 20) → 0`, `quote(125, 3) → 375`, `quote(2000, 20) → 40000`.
 
+**Contract obligations.** Require success and the exact product on the full declared rectangle, including zero and both maxima. Exclude errors and stronger input conditions.
+
 **Independent check.** Enumerate all 40,020 pairs using arbitrary-precision arithmetic in the evaluator. Detect an implementation that excludes the maximum quantity or adds a unit.

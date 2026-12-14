@@ -18,4 +18,6 @@ The required [T04](T04-capped-member-discount.md) rebate is the larger of the or
 
 **Examples.** The replacement must serve `receipt(0, true) → 0` and `checkout.quote(606, 2, true) → 1111`. A public guarantee permitting a rebate of 0 at gross 1,212 for a member is too weak even when the candidate body returns 101.
 
+**Contract obligations.** Check that both consumers can supply every required input and deduce their full postconditions solely from the new public guarantee. A correct body under a weaker guarantee fails this modular check.
+
 **Independent check.** Stage each candidate against a fresh copy of the same starting state, with one active version per package name. Verify the proposed candidate before activating it. Check the exact selected implementation, both consumers, and the same behavior on a clean build. Reject each incompatible candidate without changing the prior active graph. Inspect evidence for each replacement. A stale dependency selection or reuse of the previous provider's conformance result must fail. Report any missing automated admission capability separately.
