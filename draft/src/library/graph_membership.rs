@@ -192,9 +192,14 @@ fn seed<'a>(
 }
 
 /// Project the publication membership of an admitted graph under an explicit
-/// selection. Graph admission itself guarantees that every collected identity
-/// resolves to an admitted row; [`validate_membership_closure`] re-checks the
-/// complete membership of a projected manifest before publication.
+/// selection. The selection is the union across all supported targets (plan
+/// item 057): the caller supplies the complete selection state of the
+/// publication — every declared target's roots together — so the projected
+/// membership is the full multi-target publication rather than a single
+/// build's closure. Graph admission itself guarantees that every collected
+/// identity resolves to an admitted row; [`validate_membership_closure`]
+/// re-checks the complete membership of a projected manifest before
+/// publication.
 pub fn selected_manifest_from_graph(
     graph: &Graph,
     selection: &PublicationSelection,
@@ -979,21 +984,157 @@ mod tests {
             }),
         );
 
-        let selection = selection(&fixture);
-        let (manifest, version_hash, projection) = project(&package, &selection, &fixture.imports);
+        // The selection spans two targets (plan item 057): the portable
+        // binding plus a macOS binding of the same interface, both stamped
+        // rows. Unreachable rows stay excluded under the multi-target
+        // selection, and the digest still equals the digest of the clean
+        // package under the same selection.
+        let mut multi_target = selection(&fixture);
+        multi_target.bindings.push(FunctionBindingRoot {
+            interface_hash: fixture.interface.clone(),
+            arch: "aarch64".into(),
+            os: "macos".into(),
+            impl_hash: fixture.caller.clone(),
+        });
+        let macos_key = format!("{}:{}:aarch64:macos", fixture.version_hash, fixture.interface);
+        let macos_binding = json!({
+            "version_hash": fixture.version_hash, "interface_hash": fixture.interface,
+            "arch": "aarch64", "os": "macos", "impl_hash": fixture.caller,
+        });
+        package.tables.get_mut("bindings").unwrap()
+            .insert(macos_key.clone(), macos_binding.clone());
+        let (manifest, version_hash, projection) = project(&package, &multi_target, &fixture.imports);
+        assert_eq!(manifest.bindings.len(), 2, "{:?}", manifest.bindings);
         assert!(!manifest.implementations.contains(&stray), "{:?}", manifest.implementations);
         assert!(!manifest.interfaces.contains(&stray_interface));
         assert!(!manifest.constants.contains(&stray_constant));
         assert!(!manifest.contract_requests.iter()
             .any(|row| row.contract_hash == stray_contract));
+        // The multi-target manifest closes idempotently over its own
+        // selection.
+        let graph = admitted_graph(&package, &fixture.imports);
+        validate_membership_closure(&graph, &manifest).unwrap();
 
         // The same selection over the package without the stray rows must
         // produce the identical projection and digest: unreachable retained
         // objects do not contribute to the version identity.
-        let (clean, clean_fixture) = callable_fixture(true);
-        let (_, clean_hash, clean_projection) = project(&clean, &selection, &clean_fixture.imports);
+        let (mut clean, clean_fixture) = callable_fixture(true);
+        clean.tables.get_mut("bindings").unwrap().insert(macos_key, macos_binding);
+        let (_, clean_hash, clean_projection) =
+            project(&clean, &multi_target, &clean_fixture.imports);
         assert_eq!(version_hash, clean_hash);
         assert_eq!(projection, clean_projection);
+    }
+
+    /// Plan item 057: the publication membership is the union of the
+    /// target-specific selections across all supported targets, not a single
+    /// build's closure. A second implementation bound only on macOS joins the
+    /// membership through the macOS binding, the union projection contains
+    /// every member each single-target closure reaches, and the union
+    /// manifest closes idempotently over its own selection.
+    #[test]
+    fn multi_target_selection_projects_the_union_of_the_target_closures() {
+        let (mut package, fixture) = callable_fixture(false);
+        // A second implementation with its own interface, bound only on
+        // macOS: the portable closure never reaches it.
+        let aux = hash('9');
+        let aux_interface = hash('5');
+        let caller_signature = package.tables["functions"][&fixture.caller]
+            ["function_signature_hash"].clone();
+        package.tables.get_mut("functions").unwrap().insert(aux.clone(), json!({
+            "impl_hash": aux,
+            "function_signature_hash": caller_signature,
+            "canonical_body": {
+                "callee_impl_hash": fixture.callee, "required_contract_hash": fixture.required,
+            },
+            "provided_contract_hash": fixture.public,
+            "arch": "", "os": "",
+        }));
+        package.tables.get_mut("interfaces").unwrap().insert(
+            aux_interface.clone(),
+            json!({
+                "interface_hash": aux_interface, "name": "fixture.aux",
+                "public_contract_hash": fixture.public,
+            }),
+        );
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{}:{}:aarch64:macos", fixture.version_hash, aux_interface),
+            json!({
+                "version_hash": fixture.version_hash, "interface_hash": aux_interface,
+                "arch": "aarch64", "os": "macos", "impl_hash": aux,
+            }),
+        );
+
+        // The single-target selections share the entry point, the export and
+        // the independent roots; only the binding tuples differ per target.
+        let mut base = selection(&fixture);
+        let portable = base.bindings.remove(0);
+        let macos = FunctionBindingRoot {
+            interface_hash: aux_interface.clone(),
+            arch: "aarch64".into(),
+            os: "macos".into(),
+            impl_hash: aux.clone(),
+        };
+        let portable_only =
+            PublicationSelection { bindings: vec![portable.clone()], ..base.clone() };
+        let macos_only = PublicationSelection { bindings: vec![macos.clone()], ..base.clone() };
+        let multi = PublicationSelection { bindings: vec![portable, macos], ..base };
+
+        let (_, _, portable_projection) = project(&package, &portable_only, &fixture.imports);
+        let (_, _, macos_projection) = project(&package, &macos_only, &fixture.imports);
+        let (multi_manifest, multi_hash, multi_projection) =
+            project(&package, &multi, &fixture.imports);
+
+        // Each single-target closure misses the other target's member: the
+        // publication is the union, not one of them.
+        assert!(
+            !portable_projection["implementations"].as_array().unwrap().contains(&json!(aux)),
+            "{portable_projection}",
+        );
+        assert!(
+            macos_projection["implementations"].as_array().unwrap().contains(&json!(aux)),
+            "{macos_projection}",
+        );
+        // Union completeness: both binding tuples and the members of both
+        // closures.
+        assert_eq!(multi_manifest.bindings.len(), 2, "{:?}", multi_manifest.bindings);
+        assert!(multi_manifest.implementations.contains(&fixture.caller));
+        assert!(multi_manifest.implementations.contains(&aux));
+        assert!(multi_manifest.implementations.contains(&fixture.callee));
+        assert_eq!(
+            multi_manifest.interfaces,
+            vec![fixture.interface.clone(), aux_interface.clone()],
+            "the bound interfaces of both targets are members",
+        );
+        // Consistency: every member of each single-target closure is a member
+        // of the union projection.
+        for single in [portable_projection, macos_projection] {
+            for family in ["implementations", "interfaces", "constants", "structures"] {
+                for member in single[family].as_array().unwrap() {
+                    let union = multi_projection[family].as_array().unwrap();
+                    assert!(
+                        union.contains(member),
+                        "the union is missing the {family} member {member}",
+                    );
+                }
+            }
+            for request in single["contract_requests"].as_array().unwrap() {
+                assert!(
+                    multi_projection["contract_requests"].as_array().unwrap().contains(request),
+                    "the union is missing the contract request {request}",
+                );
+            }
+        }
+        // The union manifest closes idempotently over its own selection, and
+        // permuting the binding input order does not move the digest.
+        let graph = admitted_graph(&package, &fixture.imports);
+        validate_membership_closure(&graph, &multi_manifest).unwrap();
+        let mut reversed = multi.clone();
+        reversed.bindings.reverse();
+        let (_, reversed_hash, reversed_projection) =
+            project(&package, &reversed, &fixture.imports);
+        assert_eq!(reversed_hash, multi_hash);
+        assert_eq!(reversed_projection, multi_projection);
     }
 
     #[test]

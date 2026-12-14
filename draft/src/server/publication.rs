@@ -8,6 +8,13 @@
 //! every semantically required member to a fixed point. The report carries
 //! the VersionHash and the canonical projection of that membership.
 //!
+//! The selection is the full multi-target publication (plan item 057): every
+//! declared binding, export and structure binding row is a root regardless of
+//! its target scope, so the projected membership is the union of the
+//! target-specific selections across all supported targets, never a single
+//! build's closure. The per-target build closures remain an independent
+//! diagnostic ([`build_closures`]).
+//!
 //! Status: diagnostic only (plan item 019 evidence, AG-4 groundwork). The
 //! report is attached to the verify response and is never written to the
 //! wire, to the VERSIONS table or to any publication path; no identity or
@@ -92,14 +99,21 @@ fn publication_view(server: &Server, program: &Program) -> Result<Graph> {
                 .as_str()
                 .is_none_or(|hash| !dropped.contains(hash))
         });
-    Graph::from_package(&view).map_err(validation)
+    // The owning package name binds the unified STATIC_VARIABLES identity
+    // (U-SV-2, U-SV-5); for historical packages the name is unused.
+    Graph::from_named_package(&view, Some(&program.name)).map_err(validation)
 }
 
-/// The explicit selection of the candidate: its declared bindings, exports,
-/// exact structure bindings and entry point, plus its whole constant set for
-/// a constants-only publication. Independent structure type or layout roots
-/// and per-contract request selections have no authoring surface yet, so
-/// they stay empty here; the schema keeps them for the adopting profile.
+/// The explicit selection of the candidate, collected as the union across all
+/// supported targets (plan item 057): every declared binding, export and
+/// exact structure binding row is a root regardless of its target scope, the
+/// entry point selects once for the whole publication, and a constants-only
+/// publication selects its whole constant set. The candidate's own unified
+/// STATIC_VARIABLES rows are its selection state (U-SV-3): static variables
+/// are never closure-reached, so their hashes are selected explicitly.
+/// Independent structure type or layout roots and per-contract request
+/// selections have no authoring surface yet, so they stay empty here; the
+/// schema keeps them for the adopting profile.
 fn publication_selection(program: &Program) -> Result<PublicationSelection> {
     let mut selection = PublicationSelection::default();
     selection.entry_point = program.selection.entry_point.clone();
@@ -140,6 +154,11 @@ fn publication_selection(program: &Program) -> Result<PublicationSelection> {
     // unreferenced constants stay outside the membership.
     if program.tables["functions"].is_empty() {
         selection.constants = program.tables["constants"].keys().cloned().collect();
+    }
+    // The candidate's own STATIC_VARIABLES rows are its selection state
+    // (U-SV-3); the table exists only on unified packages.
+    if let Some(rows) = program.tables.get("static_variables") {
+        selection.static_variables = rows.keys().cloned().collect();
     }
     Ok(selection)
 }
@@ -897,5 +916,62 @@ mod tests {
         let verified = author.call("verify_workspace", scope).unwrap();
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         assert_eq!(verified["publication_projection"]["available"], json!(true));
+    }
+
+    /// The unified STATIC_VARIABLES selection (plan item 057, U-SV-3): the
+    /// candidate's own static-variable rows are its selection state, the
+    /// projection carries them in its `static_variables` list, and the
+    /// flagged gate closes idempotently over the selection. The owning
+    /// package name of admission comes from the candidate (U-SV-5).
+    #[test]
+    fn unified_static_variables_project_as_the_explicit_selection() {
+        use llmlang_spg::structure::Declaration;
+        use llmlang_spg::structure_layout::exact_declaration_row;
+
+        let source = crate::tests::private_state_directory();
+        let server = Server::open(source.path()).unwrap();
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = llmlang_spg::Package::empty(llmlang_spg::Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        }).as_unified_profile().unwrap();
+        let declaration: Declaration = serde_json::from_value(json!({
+            "name": "statics.Pair", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "v", "type": "I64"}],
+        })).unwrap();
+        let structure_row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
+        let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
+        package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
+        let static_hash = llmlang_spg::semantic_identity::static_variable_hash(
+            "statics", edition, &llmlang_spg::language_component_registry_digest(),
+            "counter", &structure, "Pair { v: 0 }",
+        ).unwrap();
+        package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
+            "static_variable_hash": static_hash, "name": "counter",
+            "struct_impl_hash": structure, "canonical_initializer": "Pair { v: 0 }",
+        }));
+        let program = Program {
+            name: "statics".into(),
+            selection: Selection { binding_version: None, entry_point: None, publication_projection: true },
+            manifest: package.manifest.clone(),
+            tables: package.tables,
+            unified: true,
+        };
+
+        let report = diagnostic(&server, &program);
+        assert_eq!(report["available"], json!(true), "{report}");
+        assert_eq!(
+            report["projection"]["static_variables"],
+            json!([static_hash]),
+            "{report}",
+        );
+        assert_eq!(
+            report["projection"]["structures"].as_array().unwrap().len(), 1,
+            "the static variable reaches its structure revision",
+        );
+        // The flagged gate closes over the selection and is idempotent.
+        check_revision(&server, &program).unwrap();
+        check_revision(&server, &program).unwrap();
     }
 }

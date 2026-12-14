@@ -4876,25 +4876,37 @@ mod tests {
         );
     }
 
-    /// The target-reachable build closure (plan items 042 and 043, reported
-    /// in the diagnostic publication view): the entry point and the BINDINGS
-    /// selected for the target seed the walk, package-call references resolve
-    /// the slot in the caller's own import context and select the exact
-    /// implementation through the existing binding selection before its
-    /// dependencies are traversed, and the closure collects only the
-    /// implementations and package pins the target actually reaches to a
-    /// fixed point — transitively across packages (candidate -> provider ->
-    /// transitive provider). A provider function the reached roots never
-    /// call stays outside the closure, and a binding bound to another target
-    /// contributes nothing to this target's closure.
-    #[test]
-    fn build_closure_reports_the_target_reachable_implementations() {
-        let state = private_state_directory();
-        let mut server = Server::open(state.path()).unwrap();
+    /// The multi-target publication fixture (plan items 041-043): the
+    /// transitive leaf provider, the middle provider whose bound value
+    /// function package-calls the leaf, and a consumer with a portable
+    /// binding and a macOS-only binding, each body one exact package call
+    /// into the middle provider. The consumer also carries the middle
+    /// provider's retained requirement rows (the two bound interfaces, their
+    /// public contract and the call signature), which stay members of the
+    /// caller's publication (ADR-075) and make the candidate's own
+    /// publication graph admit the package-call pins, so the ADR-075
+    /// publication projection is computable over it. Returns the mutated
+    /// consumer program and the identities the assertions use.
+    struct MultiTargetFixture {
+        program: Program,
+        candidate_key: String,
+        middle_key: String,
+        leaf_key: String,
+        /// The exact import pins of the consumer's slot and the middle
+        /// provider's own slot (the rebuilt and the leaf snapshot identity).
+        middle_hash: String,
+        leaf_hash: String,
+        main_impl: String,
+        aux_impl: String,
+        value_impl: String,
+        extra_impl: String,
+        leaf_impl: String,
+    }
 
+    fn multi_target_fixture(server: &mut Server) -> MultiTargetFixture {
         // The transitive leaf provider Q: one bound function.
         let (leaf_id, leaf_hash) =
-            publish_unified_provider(&mut server, "unified_transitive", "1", 9);
+            publish_unified_provider(server, "unified_transitive", "1", 9);
         let (leaf_interface, leaf_contract, leaf_signature, leaf_impl) = {
             let leaf = &server.state.snapshots[&leaf_id];
             (
@@ -4993,7 +5005,7 @@ mod tests {
         // call into the middle provider. The import slot is pinned to the
         // rebuilt middle snapshot.
         let consumer = stage_unified_consumer_slot(
-            &mut server, "unified_consumer", "unified_provider", Some(&middle_hash));
+            server, "unified_consumer", "unified_provider", Some(&middle_hash));
         let staged = server.call("apply_change_set", json!({
             "workspace_id": consumer, "expected_revision": 0,
             "idempotency_key": "unified-closure-consumer",
@@ -5019,7 +5031,6 @@ mod tests {
         let main_impl = staged["identities"]["main"].as_str().unwrap().to_owned();
         let aux_impl = staged["identities"]["aux"].as_str().unwrap().to_owned();
         assert_ne!(main_impl, aux_impl, "distinct bodies carry distinct identities");
-        let aux_impl = staged["identities"]["aux"].as_str().unwrap().to_owned();
 
         // Rewrite the consumer bodies into their package-call forms and move
         // the binding selection and the entry point to the new identities.
@@ -5044,7 +5055,7 @@ mod tests {
         let new_main = reproject_unified_package_call(&mut program, &main_impl, value_reference);
         let new_aux = reproject_unified_package_call(&mut program, &aux_impl, extra_reference);
         let moved = BTreeMap::from([
-            (main_impl, new_main.clone()), (aux_impl, new_aux.clone()),
+            (main_impl.clone(), new_main.clone()), (aux_impl.clone(), new_aux.clone()),
         ]);
         for row in program.tables.get_mut("bindings").unwrap().values_mut() {
             if let Some(identity) = moved.get(row["impl_hash"].as_str().unwrap()) {
@@ -5054,46 +5065,153 @@ mod tests {
         program.selection.entry_point = moved
             .get(program.selection.entry_point.as_deref().unwrap()).cloned();
 
-        let report = publication::diagnostic(&server, &program);
+        // The middle provider's retained requirement rows stay members of the
+        // caller's publication (ADR-075) and make the candidate's own graph
+        // admit the package-call pins, so the publication projection is
+        // computable over the consumer.
+        for (table, hash) in [
+            ("interfaces", &middle_value_interface),
+            ("interfaces", &middle_extra_interface),
+            ("contracts", &middle_contract),
+            ("function_signatures", &middle_signature),
+        ] {
+            let row = server.state.snapshots[&middle_id].tables[table][hash].clone();
+            program.tables.get_mut(table).unwrap().insert(hash.clone(), row);
+        }
+
+        MultiTargetFixture {
+            candidate_key: "unified_consumer[candidate]".to_owned(),
+            middle_key: format!("unified_provider[{middle_id}]"),
+            leaf_key: format!("unified_transitive[{leaf_id}]"),
+            middle_hash,
+            leaf_hash,
+            main_impl: new_main,
+            aux_impl: new_aux,
+            value_impl: new_value,
+            extra_impl,
+            leaf_impl,
+            program,
+        }
+    }
+
+    /// The target-reachable build closure (plan items 042 and 043, reported
+    /// in the diagnostic publication view): the entry point and the BINDINGS
+    /// selected for the target seed the walk, package-call references resolve
+    /// the slot in the caller's own import context and select the exact
+    /// implementation through the existing binding selection before its
+    /// dependencies are traversed, and the closure collects only the
+    /// implementations and package pins the target actually reaches to a
+    /// fixed point — transitively across packages (candidate -> provider ->
+    /// transitive provider). A provider function the reached roots never
+    /// call stays outside the closure, and a binding bound to another target
+    /// contributes nothing to this target's closure.
+    #[test]
+    fn build_closure_reports_the_target_reachable_implementations() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let fixture = multi_target_fixture(&mut server);
+
+        let report = publication::diagnostic(&server, &fixture.program);
         let closures = &report["build_closures"];
         assert_eq!(closures["available"], json!(true), "{report}");
         let portable = &closures["targets"]["portable"];
         assert_eq!(portable["available"], json!(true), "{report}");
         let implementations = portable["implementations"].as_object().unwrap();
-        let candidate_key = "unified_consumer[candidate]";
-        let middle_key = format!("unified_provider[{middle_id}]");
-        let leaf_key = format!("unified_transitive[{leaf_id}]");
-        assert_eq!(implementations[candidate_key].as_array().unwrap(), &[json!(new_main)], "{report}");
-        assert_eq!(implementations[&middle_key].as_array().unwrap(), &[json!(new_value)], "{report}");
-        assert_eq!(implementations[&leaf_key].as_array().unwrap(), &[json!(leaf_impl)], "{report}");
+        let candidate_key = &fixture.candidate_key;
+        let middle_key = &fixture.middle_key;
+        let leaf_key = &fixture.leaf_key;
+        assert_eq!(implementations[candidate_key].as_array().unwrap(), &[json!(fixture.main_impl)], "{report}");
+        assert_eq!(implementations[middle_key].as_array().unwrap(), &[json!(fixture.value_impl)], "{report}");
+        assert_eq!(implementations[leaf_key].as_array().unwrap(), &[json!(fixture.leaf_impl)], "{report}");
         // The middle provider's second function is bound but never reached
         // from the portable roots: the build for this target does not
         // require it.
-        assert!(!implementations[&middle_key].as_array().unwrap().contains(&json!(extra_impl)));
+        assert!(!implementations[middle_key].as_array().unwrap().contains(&json!(fixture.extra_impl)));
         // The reached package slots become exact pins in the caller's own
         // context (plan item 041), converted through the shared helper.
-        assert_eq!(portable["package_pins"][candidate_key], json!({"unified_provider": middle_hash}), "{report}");
-        assert_eq!(portable["package_pins"][&middle_key], json!({"unified_transitive": leaf_hash}), "{report}");
+        assert_eq!(
+            portable["package_pins"][candidate_key],
+            json!({"unified_provider": fixture.middle_hash}),
+            "{report}",
+        );
+        assert_eq!(
+            portable["package_pins"][middle_key],
+            json!({"unified_transitive": fixture.leaf_hash}),
+            "{report}",
+        );
         // The macOS-only binding contributes nothing to the portable closure
         // (plan item 042): its dependencies stay out. The macOS closure
         // seeds the auxiliary function and reaches the extra implementation.
-        assert!(!implementations[candidate_key].as_array().unwrap().contains(&json!(new_aux)));
+        assert!(!implementations[candidate_key].as_array().unwrap().contains(&json!(fixture.aux_impl)));
         let macos = &closures["targets"]["aarch64-macos"];
         assert_eq!(macos["available"], json!(true), "{report}");
         let macos_implementations = macos["implementations"].as_object().unwrap();
         let macos_candidate = macos_implementations[candidate_key].as_array().unwrap();
         assert!(
-            macos_candidate.contains(&json!(new_main)) && macos_candidate.contains(&json!(new_aux)),
+            macos_candidate.contains(&json!(fixture.main_impl))
+                && macos_candidate.contains(&json!(fixture.aux_impl)),
             "{macos}",
         );
         assert!(
-            macos_implementations[&middle_key].as_array().unwrap().contains(&json!(extra_impl)),
+            macos_implementations[middle_key].as_array().unwrap().contains(&json!(fixture.extra_impl)),
             "{macos}",
         );
         assert!(
-            macos_implementations[&leaf_key].as_array().unwrap().contains(&json!(leaf_impl)),
+            macos_implementations[leaf_key].as_array().unwrap().contains(&json!(fixture.leaf_impl)),
             "{macos}",
         );
+    }
+
+    /// Plan item 057: the publication projection is the full multi-target
+    /// selection — the union across all supported targets, not a single
+    /// build's closure. The macOS-only auxiliary binding contributes its
+    /// members, the projection contains every candidate implementation each
+    /// per-target build closure reaches, and recomputing the projection is
+    /// idempotent.
+    #[test]
+    fn publication_projection_covers_the_union_of_the_target_build_closures() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let fixture = multi_target_fixture(&mut server);
+
+        let report = publication::diagnostic(&server, &fixture.program);
+        assert_eq!(report["available"], json!(true), "{report}");
+        let implementations = report["projection"]["implementations"].as_array().unwrap();
+        assert_eq!(implementations.len(), 2, "{report}");
+        let members: BTreeSet<&str> = implementations.iter()
+            .map(|value| value.as_str().unwrap()).collect();
+        // Union completeness: the portable binding selects main and the
+        // macOS-only binding selects aux; both are members of the
+        // publication.
+        assert!(members.contains(fixture.main_impl.as_str()), "{report}");
+        assert!(members.contains(fixture.aux_impl.as_str()), "{report}");
+        // The retained requirement rows of the package calls stay members of
+        // the caller's publication (ADR-075).
+        assert_eq!(report["projection"]["interfaces"].as_array().unwrap().len(), 4, "{report}");
+        // Consistency: every candidate implementation each per-target build
+        // closure reaches is a member of the union projection.
+        let closures = &report["build_closures"]["targets"];
+        for target in ["portable", "aarch64-macos"] {
+            let reached = closures[target]["implementations"][&fixture.candidate_key]
+                .as_array().unwrap();
+            assert!(!reached.is_empty(), "{report}");
+            for implementation in reached {
+                assert!(
+                    members.contains(implementation.as_str().unwrap()),
+                    "the {target} closure member {implementation} is not a member: {report}",
+                );
+            }
+        }
+        // The portable build closure alone misses the macOS-only member: the
+        // publication is not a single build's closure.
+        let portable = closures["portable"]["implementations"][&fixture.candidate_key]
+            .as_array().unwrap();
+        assert!(!portable.contains(&json!(fixture.aux_impl)), "{report}");
+        // Idempotency: recomputing the projection reports the identical
+        // digest and projection.
+        let again = publication::diagnostic(&server, &fixture.program);
+        assert_eq!(report["version_hash"], again["version_hash"], "{report}");
+        assert_eq!(report["projection"], again["projection"]);
     }
 
     /// The target-reachable build closure (plan items 042 and 043, reported
