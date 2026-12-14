@@ -871,7 +871,7 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 #[cfg(test)]
 mod canonical_ast_tests {
     use super::*;
-    use llmlang_spg::canonical_ast::{project_scalar_ir, CheckedArithmetic, Comparison, Expression, ScalarType, Statement};
+    use llmlang_spg::canonical_ast::{project_scalar_ir, CheckedArithmetic, Comparison, ConversionMode, Expression, ScalarType, Statement};
 
     #[test]
     fn body_identity_ignores_scalar_source_spelling() {
@@ -904,6 +904,55 @@ mod canonical_ast_tests {
                 "input",
             ),
         );
+    }
+
+    #[test]
+    fn canonical_integer_conversion_preserves_policy_and_replay_outcomes() {
+        for (initializer, mode) in [
+            ("a", ConversionMode::Proof),
+            ("narrow_u8(a, runtime)", ConversionMode::Runtime),
+            ("narrow_u8(a, disable)", ConversionMode::Disable),
+        ] {
+            let source = format!("{{ let b: u8 = {}; return b; }}", initializer);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let params = [("a".to_owned(), ScalarType::I64)];
+            let body = project_scalar_ir(&params, ScalarType::U8, &ir).unwrap();
+            assert_eq!(body.statements[0], Statement::Let {
+                id: 1, ty: ScalarType::U8,
+                initializer: Expression::IntegerConversion {
+                    source: ScalarType::I64, target: ScalarType::U8, mode,
+                    operand: Box::new(Expression::Binding { id: 0 }),
+                },
+            });
+            let reformatted = format!("{{\n // shift diagnostic position\n let b: u8 = {}; return b; }}", initializer);
+            let shifted = lower(&reformatted, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            assert_eq!(body.body_hash().unwrap(),
+                project_scalar_ir(&params, ScalarType::U8, &shifted).unwrap().body_hash().unwrap());
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[["a","i64"]],"result":"u8","body":ir
+            }}});
+            for a in [i64::MIN, -1, 0, 255, 256, i64::MAX] {
+                let args = json!({"a":a});
+                let replay = super::super::scalar_replay::evaluate(
+                    &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+                );
+                if (0..=255).contains(&a) {
+                    assert_eq!(replay.unwrap_or_else(|error| panic!("{}", error.diagnostic())),
+                        json!({"value":a,"error":null}));
+                } else {
+                    match mode {
+                        ConversionMode::Proof => assert!(matches!(replay,
+                            Err(super::super::scalar_replay::ReplayError::Narrowing { .. }))),
+                        ConversionMode::Runtime => assert_eq!(
+                            replay.unwrap_or_else(|error| panic!("{}", error.diagnostic())),
+                            json!({"value":null,"error":"ArithmeticOverflow"})),
+                        ConversionMode::Disable => assert_eq!(
+                            replay.unwrap_or_else(|error| panic!("{}", error.diagnostic())),
+                            json!({"value":a.rem_euclid(256),"error":null})),
+                    }
+                }
+            }
+        }
     }
 
     #[test]
@@ -981,7 +1030,7 @@ mod canonical_ast_tests {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
-                Expression::Integer { .. } => panic!("non-i64 integer outside branch fixture"),
+                Expression::Integer { .. } | Expression::IntegerConversion { .. } => panic!("non-i64 expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
                 Expression::CheckedArithmetic { operator, left, right } => {
                     let left = expression(left, bindings).as_i64().unwrap();
