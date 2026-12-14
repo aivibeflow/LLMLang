@@ -357,7 +357,7 @@ fn convert_implementation_ids(
     Ok(())
 }
 
-fn exact_call_pins(source: &str) -> Result<Vec<(std::ops::Range<usize>, String)>> {
+pub(crate) fn exact_call_pins(source: &str) -> Result<Vec<(std::ops::Range<usize>, String)>> {
     use syn::spanned::Spanned;
     use syn::visit_mut::{self, VisitMut};
 
@@ -783,7 +783,7 @@ fn regenerate_packages(
     Ok(())
 }
 
-fn copy_package_entry(source: &Path, destination: &Path) -> Result<()> {
+pub(crate) fn copy_package_entry(source: &Path, destination: &Path) -> Result<()> {
     let kind = fs::symlink_metadata(source)?.file_type();
     if kind.is_symlink() {
         std::os::unix::fs::symlink(fs::read_link(source)?, destination)?;

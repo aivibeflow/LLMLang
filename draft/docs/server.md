@@ -268,6 +268,38 @@ The upgrade regression runs the original and converted executables and
 compares exit status, stdout, and stderr for successful transfers,
 insufficient funds, destination and parse overflow, and malformed input.
 
+### Unified-profile migration of an offline copy
+
+`llmlang-server --state-store json --state-dir PATH
+--migrate-unified-copy` converts a private offline copy of a state
+directory to the unified profile (plan item 109, the dependency family
+of the [migration algorithm](../adr/implementation-073-075-migration-algorithm.md)).
+The run converts every historical publication of an enabled edition:
+`manifest.dependencies` become exact `IMPORTS.native_package` rows whose
+versions are the converted providers' own content-addressed
+VersionHashes — a dependency label is never read as a hash and never
+substituted approximately, and an unresolvable or cross-edition provider
+refuses the run. Optional flags are `--migration-evidence PATH` (the
+canonical evidence document that proves the linkage of `system_library`
+providers) and `--migration-scope name@label,name@label` (an explicit
+scope and its dependency closure). A system `system_library` provider
+becomes the policy its witness states; a `static_archive` provider
+becomes `static_library_only`.
+
+The command stages the whole directory — historical packages copied byte
+for byte, unified packages written beside them — verifies the staged
+tree (every copied digest equals its source and every Snapshot ID
+re-derives), and swaps it under `migration-mapping.json`'s companion
+journal, which replays a previous interruption first. The historical
+snapshots, labels and package directories stay untouched; the unified
+snapshots publish beside them without a label, and the old-to-new
+identity record lands in `migration-mapping.json`. Function bodies,
+foreign declarations and implementation references are not migrated
+yet: the affected packages refuse fail-closed with the specification
+refusal codes until the plan items 110-112 integrations land. A refusal
+anywhere aborts the run with nothing written; the command prints the
+converted and reused snapshot IDs as JSON.
+
 ## Tools and resources
 
 For a raw client, invoke tools with `tools/call`. This request creates an empty package and opens a workspace at revision 0.

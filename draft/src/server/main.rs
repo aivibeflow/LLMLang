@@ -18,14 +18,21 @@ const USAGE: &str = "Usage: llmlang-server [--state-dir PATH]
   --state-dir PATH             Required for json and sqlite, optional for memory
   --daemon [--listen IP:PORT]   Serve MCP at /mcp and the SPG inspector at /spg (default 127.0.0.1:8765)
   --migrate-v{6,7,8,9,10,11}-copy   Migrate an offline copy of the state
+  --migrate-unified-copy       Convert an offline copy of the state to the unified profile
+  --migration-evidence PATH    The evidence document for the unified migration
+  --migration-scope LIST       Comma-separated name@label pairs for the unified migration
 
 Exactly one mode flag is required: --daemon serves MCP over HTTP, while the
---migrate-vN-copy flags migrate an offline copy of the state and exit.";
+migration flags migrate an offline copy of the state and exit.";
 
 #[derive(Debug)]
 enum Mode {
     Daemon,
     Migrate(u8),
+    MigrateUnified {
+        evidence: Option<PathBuf>,
+        scope: Option<Vec<(String, String)>>,
+    },
 }
 
 #[derive(Debug)]
@@ -45,8 +52,10 @@ impl Options {
         let mut args = args.into_iter();
         let mut state_dir = None;
         let mut state_store = None;
-        let mut mode = None;
+        let mut mode: Option<Mode> = None;
         let mut listen = None;
+        let mut evidence = None;
+        let mut scope = None;
         while let Some(flag) = args.next() {
             match flag.to_str() {
                 Some("--help" | "-h") => return Ok(None),
@@ -73,13 +82,45 @@ impl Options {
                 Some("--migrate-v9-copy") if mode.is_none() => mode = Some(Mode::Migrate(9)),
                 Some("--migrate-v10-copy") if mode.is_none() => mode = Some(Mode::Migrate(10)),
                 Some("--migrate-v11-copy") if mode.is_none() => mode = Some(Mode::Migrate(11)),
+                Some("--migrate-unified-copy") if mode.is_none() => {
+                    mode = Some(Mode::MigrateUnified {
+                        evidence: None,
+                        scope: None,
+                    })
+                }
+                Some("--migration-evidence") if evidence.is_none() => {
+                    evidence = Some(PathBuf::from(
+                        args.next().ok_or("missing evidence document path")?,
+                    ));
+                }
+                Some("--migration-scope") if scope.is_none() => {
+                    let value = args.next().ok_or("missing migration scope")?;
+                    scope = Some(parse_scope(
+                        value.to_str().ok_or("invalid migration scope")?,
+                    )?);
+                }
                 _ => return Err(format!("unexpected argument {}", flag.to_string_lossy())),
+            }
+        }
+        if let Some(mode) = &mode {
+            match mode {
+                Mode::MigrateUnified { .. } => {}
+                _ if evidence.is_some() || scope.is_some() => {
+                    return Err(
+                        "--migration-evidence and --migration-scope require --migrate-unified-copy"
+                            .into(),
+                    )
+                }
+                _ => {}
             }
         }
         if listen.is_some() && !matches!(mode, Some(Mode::Daemon)) {
             return Err("--listen requires --daemon".into());
         }
-        let migrating = matches!(mode, Some(Mode::Migrate(_)));
+        let migrating = match &mode {
+            Some(Mode::Migrate(_)) | Some(Mode::MigrateUnified { .. }) => true,
+            _ => false,
+        };
         let state_store = match state_store {
             Some(store) => store,
             None => match env::var_os("LLMLANG_STATE_STORE") {
@@ -94,8 +135,12 @@ impl Options {
         if state_store != StateStore::Memory && state_dir.is_none() {
             return Err("--state-dir is required for json and sqlite".into());
         }
-        let mode =
-            mode.ok_or("no mode selected: pass --daemon (HTTP transport) or --migrate-vN-copy")?;
+        let mode = mode.ok_or("no mode selected: pass --daemon (HTTP transport), --migrate-vN-copy or --migrate-unified-copy")?;
+        // The unified migration options ride the already parsed mode.
+        let mode = match mode {
+            Mode::MigrateUnified { .. } => Mode::MigrateUnified { evidence, scope },
+            other => other,
+        };
         Ok(Some(Self {
             state_dir,
             state_store,
@@ -112,6 +157,20 @@ fn parse_state_store(value: Option<&str>) -> Result<StateStore, String> {
         Some("sqlite") => Ok(StateStore::Sqlite),
         _ => Err("state store must be memory, json, or sqlite".into()),
     }
+}
+
+/// The explicit migration scope: comma-separated `name@label` pairs (SC-2).
+fn parse_scope(value: &str) -> Result<Vec<(String, String)>, String> {
+    value
+        .split(',')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| {
+            let (name, label) = pair
+                .split_once('@')
+                .ok_or("migration scope entries are name@label pairs")?;
+            Ok((name.to_owned(), label.to_owned()))
+        })
+        .collect()
 }
 
 struct RpcError {
@@ -1124,6 +1183,30 @@ fn run(options: Options) -> Result<(), String> {
         println!("{result}");
         return Ok(());
     }
+    if let Mode::MigrateUnified { evidence, scope } = options.mode {
+        let state_dir = options.state_dir.as_deref().ok_or("--state-dir is required")?;
+        let document = match &evidence {
+            Some(path) => {
+                let text = std::fs::read_to_string(path).map_err(|error| error.to_string())?;
+                // EV-1: the document bytes are canonical JSON. A single
+                // trailing newline is the file convention and does not
+                // participate.
+                let trimmed = text.strip_suffix('\n').unwrap_or(&text);
+                let document: Value = serde_json::from_str(trimmed)
+                    .map_err(|error| format!("migration evidence document: {error}"))?;
+                if serde_json::to_string(&document).map_err(|error| error.to_string())? != trimmed
+                {
+                    return Err("migration evidence document is not canonical JSON".into());
+                }
+                Some(document)
+            }
+            None => None,
+        };
+        let result = Server::migrate_unified_copy(state_dir, document.as_ref(), scope.as_deref())
+            .map_err(|error| error.to_string())?;
+        println!("{result}");
+        return Ok(());
+    }
     let temporary_directory;
     let state_dir = match options.state_dir.as_deref() {
         Some(path) => path,
@@ -1182,7 +1265,9 @@ mod tests {
     fn bare_invocation_is_rejected() {
         let error = options(&[]).unwrap_err();
         assert!(
-            error.contains("no mode selected: pass --daemon (HTTP transport) or --migrate-vN-copy"),
+            error.contains(
+                "no mode selected: pass --daemon (HTTP transport), --migrate-vN-copy or --migrate-unified-copy",
+            ),
             "{error}"
         );
     }
@@ -1250,5 +1335,47 @@ mod tests {
                 "{flag}"
             );
         }
+    }
+
+    #[test]
+    fn unified_migration_mode_parses_with_evidence_and_scope() {
+        let parsed = options(&["--migrate-unified-copy", "--state-dir", "state"])
+            .unwrap()
+            .unwrap();
+        assert!(matches!(
+            parsed.mode,
+            Mode::MigrateUnified { evidence: None, scope: None }
+        ));
+        assert_eq!(parsed.state_store, StateStore::Json);
+        let parsed = options(&[
+            "--migrate-unified-copy",
+            "--state-dir",
+            "state",
+            "--migration-scope",
+            "builtin@0.4.32,stdlib@0.9.42",
+        ])
+        .unwrap()
+        .unwrap();
+        match parsed.mode {
+            Mode::MigrateUnified { evidence: None, scope: Some(scope) } => {
+                assert_eq!(
+                    scope,
+                    vec![
+                        ("builtin".to_owned(), "0.4.32".to_owned()),
+                        ("stdlib".to_owned(), "0.9.42".to_owned()),
+                    ]
+                );
+            }
+            other => panic!("unexpected mode {other:?}"),
+        }
+        // The evidence and scope options belong to the unified migration
+        // mode only.
+        let error = options(&["--daemon", "--migration-scope", "a@1"]).unwrap_err();
+        assert!(
+            error.contains("--migration-evidence and --migration-scope require --migrate-unified-copy"),
+            "{error}"
+        );
+        let error = options(&["--migrate-unified-copy", "--migration-scope", "a"]).unwrap_err();
+        assert!(error.contains("name@label pairs"), "{error}");
     }
 }

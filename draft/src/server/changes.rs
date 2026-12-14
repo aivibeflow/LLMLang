@@ -1586,7 +1586,7 @@ fn put_unified_foreign_declaration(
     Ok(identity)
 }
 
-fn materialize_imports(package: &mut Package) -> Result<()> {
+pub(crate) fn materialize_imports(package: &mut Package) -> Result<()> {
     let mut legacy = Vec::new();
     for (hash, row) in &package.tables["functions"] {
         let Some(value) = row.get("c_import") else { continue };

@@ -43,6 +43,7 @@ mod native_region;
 mod native_constant;
 mod native_resource;
 mod native_methods;
+mod migration;
 mod obligations;
 mod primitive_contracts;
 mod proof_certificates;
@@ -381,6 +382,48 @@ impl Server {
         Ok(migrated)
     }
 
+    /// Convert a private, disposable offline copy of a state directory to the
+    /// unified profile (the ADR-073/074/075 migration algorithm, plan item
+    /// 109): the dependency family of `manifest.dependencies` to exact
+    /// `IMPORTS.native_package` rows under the old-to-new version mapping,
+    /// with the historical package names, labels and snapshot identities
+    /// preserved. The copy must contain no pending commit; like `migrate`,
+    /// the conversion takes the exclusive directory lock, requires
+    /// owner-only permissions and the JSON store (RF-01 to RF-03), and
+    /// refuses a state an earlier format migration has not reached (RF-05).
+    /// An interrupted run is replayed from its journal first; a journal that
+    /// cannot be replayed refuses the run (RF-04) and every other open
+    /// refuses a directory that still carries one (AT-11). The optional
+    /// evidence document carries the proven linkage of `system_library`
+    /// providers (EV-1 to EV-6) and the optional scope names `(package,
+    /// label)` pairs whose dependency closure converts (SC-1 to SC-3).
+    /// A refusal anywhere aborts the run with nothing written; a completed
+    /// run publishes the unified snapshots additively beside the untouched
+    /// historical ones and writes the old-to-new mapping.
+    pub fn migrate_unified_copy(
+        state_dir: &Path,
+        evidence: Option<&Value>,
+        scope: Option<&[(String, String)]>,
+    ) -> Result<Value> {
+        if !state_dir.is_dir()
+            || state_dir.join("pending.json").try_exists()?
+            || state_dir.join("pending-package").try_exists()?
+        {
+            return Err(conflict("state must be an offline copy with no pending commit"));
+        }
+        // RF-04: an interrupted run is replayed before the state opens.
+        migration::replay_journal(state_dir)?;
+        // RF-02: the JSON store only.
+        if state_dir.join("state.sqlite3").try_exists()? {
+            return Err(invalid("state migration requires the json state store"));
+        }
+        let mut server = Self::open_state(state_dir, StateStore::Json)?;
+        // RF-05: a state an earlier format migration has not reached refuses
+        // with the message of the state check.
+        check_current_state(&server.state)?;
+        migration::run(&mut server, evidence, scope)
+    }
+
     /// Open an in-memory server in an owner-private working directory.
     pub fn open(state_dir: &Path) -> Result<Self> {
         Self::open_with_store(state_dir, StateStore::default())
@@ -416,6 +459,12 @@ impl Server {
         lock.try_lock_exclusive()
             .map_err(|_| conflict("state directory is already in use"))?;
         let lock = StateDirectoryLock(lock);
+        // AT-11 of the unified migration algorithm: a directory that still
+        // carries a migration journal is not opened; re-running the migration
+        // command replays the journal first.
+        if root.join(migration::JOURNAL_FILE).try_exists()? {
+            return Err(conflict("state directory carries an unfinished migration journal"));
+        }
         let storage = Storage::open(&root, store)?;
         let workspace_prefix = if store == StateStore::Memory {
             // A stale client must never address a new workspace after restart.
@@ -3234,6 +3283,13 @@ impl Server {
                 // label only, so a shared label could redirect a historical
                 // consumer to a snapshot of the other profile.
                 && !(old.unified && program.unified)
+                // The unified migration publishes its snapshots without a
+                // label beside the untouched historical ones (SC-4, SB-5).
+                // A historical snapshot without a label is the workspace-base
+                // placeholder of create_package: no publication, no package
+                // directory, and unreachable by the historical label
+                // resolver, so the pair can never redirect a resolution.
+                && !(program.unified && old.selection.binding_version.is_none())
         }) {
             return Err(conflict(
                 "binding version already identifies another snapshot for this package",
