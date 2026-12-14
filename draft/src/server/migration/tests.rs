@@ -2673,3 +2673,68 @@ fn an_exact_layouts_structure_package_refuses_at_the_preflight() {
     );
     assert_nothing_written(directory.path(), &state);
 }
+
+/// The shipped builtin package (plan item 123): the offline JSON store is
+/// synthesized by the reproducible production procedure — a fresh JSON-store
+/// server imports the checked-in package, stages its saved package directory
+/// beside the sealed state the way an offline copy holds it, and
+/// `migrate_unified_copy` runs over the copy (the same conversion the
+/// `llmlang-server --migrate-unified-copy` command performs). All four
+/// stored bodies are raw compiler-primitive wrappers (`builtin__syscall`,
+/// `builtin__trap`, the two libc errno slots) outside the canonical AST
+/// families by profile: the syscall signature carries the non-scalar
+/// `AbiResult` result surface, the trap carries `Never`, the errno slots
+/// carry `CMutPtr<I32>`, and the bodies are tail calls to raw primitives
+/// for which the admitted projection has no form — the registered
+/// `primitive_call` node admits float and Boolean outcomes only, and the
+/// scalar statement surface admits let, return and if (BD-5, RF-32). The
+/// refusal aborts the run with nothing written (INV-3) and the historical
+/// snapshot stays beside the empty mapping (INV-1). The primitive-call
+/// surface of the canonical AST is plan item 122 and the profile
+/// specification boundary, not a migration decision.
+#[test]
+fn the_shipped_builtin_refuses_at_its_primitive_surface() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let imported = server.import(&draft.join("packages/builtin")).unwrap();
+    let old_id = imported["snapshot_id"].as_str().unwrap().to_owned();
+    let old_program = server.state.snapshots[&old_id].clone();
+    let syscall_old = old_program.tables["functions"]
+        .iter()
+        .find(|(_, row)| {
+            row["canonical_body"]
+                .as_str()
+                .is_some_and(|body| body.contains("builtin__syscall"))
+        })
+        .map(|(key, _)| key.clone())
+        .unwrap();
+    // PF-2: the offline copy holds the saved package beside the sealed state.
+    let label = old_program.selection.binding_version.as_deref().unwrap();
+    let destination = server
+        .root
+        .join("packages")
+        .join(&old_program.name)
+        .join(label);
+    fs::create_dir_all(destination.parent().unwrap()).unwrap();
+    upgrade::copy_package_entry(&draft.join("packages/builtin"), &destination).unwrap();
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+
+    // RF-32 (BD-5): the syscall wrapper converts first in the OR-7 order and
+    // refuses at its non-scalar `AbiResult` result surface — no partial
+    // conversion, no opaque fallback node and no lowering bridge.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!(
+            "function {syscall_old} uses the AbiResult type surface, which the canonical AST does not admit"
+        ),
+        "{error}"
+    );
+    assert_nothing_written(directory.path(), &state);
+    // INV-1: the historical snapshot is carried unchanged beside the state.
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    assert!(reopened.state.snapshots.contains_key(&old_id));
+}
