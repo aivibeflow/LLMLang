@@ -15,3 +15,15 @@ Open items and known issues. Remove entries once resolved.
       periodic snapshot (the RT-19 variant B publication shape), a SQLite store, or
       lazy persistence that batches mutations. Measure again after any fix with the
       same task-clock profiling setup.
+- [ ] Owner question: a static unified-profile catalog JSON (`llmlang-unified-profile-catalog/v1`,
+      branch `implement/adr-073-075-catalog`, commit `ade2d6df`, unmerged) was authored per a
+      coordinator brief that cited a plan row text that does not exist in `plan-adr.md`.
+      It maps to no plan row and no section of the migration algorithm (which migrates
+      historical snapshots from a state store, not a static catalog). Contents: unified
+      manifest variants for 6 of 10 libraries with unpinned IMPORTS slots mirroring
+      historical pins; gated remainder stdlib/linux_net/libc (D-3/RF-24) and darwin_io
+      (RF-20 linkage evidence). Disposition pending owner review: merge, keep as
+      reference material, or drop.
+- [ ] Owner decision (carried): the format and provenance of the verifiable linkage
+      evidence for `system_library` migration that item 110 requires (inventory gap 3,
+      `migrate_v17_imports` fails closed without a caller-supplied `system_linkages` map).
