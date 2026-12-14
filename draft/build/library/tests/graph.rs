@@ -1087,21 +1087,29 @@ mod unified_admission {
             profile: edition.into(),
             implementations: vec![caller.impl_hash.clone()],
             interfaces: vec![interface.clone()],
-            bindings: vec![json!({
-                "interface_hash": interface, "impl_hash": caller.impl_hash,
-                "arch": "", "os": "",
-            })],
+            bindings: vec![llmlang_spg::selected_manifest::FunctionBinding {
+                interface_hash: interface.clone(),
+                impl_hash: caller.impl_hash.clone(),
+                arch: String::new(),
+                os: String::new(),
+            }],
             structure_bindings: vec![],
             imports: imports.clone(),
-            exports: vec![json!({
-                "interface_hash": interface,
-                "declaration": {"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
-            })],
+            exports: vec![llmlang_spg::selected_manifest::Export {
+                interface_hash: interface.clone(),
+                declaration: llmlang_spg::CExport {
+                    abi: LINUX_X86_64_C_ABI.into(),
+                    symbol: "llmlang_c_f".into(),
+                    signature: None,
+                },
+            }],
             constants: vec![],
             structures: vec![structure.clone()],
             static_variables: vec![static_hash.clone()],
             contract_requests: vec![],
-            roots: vec![json!({"kind": "entry_point", "impl_hash": caller.impl_hash})],
+            roots: vec![llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
+                impl_hash: caller.impl_hash.clone(),
+            }],
         };
         let version = selected.version_hash().unwrap();
         package.tables.get_mut("versions").unwrap().insert(

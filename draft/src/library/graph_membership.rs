@@ -68,10 +68,12 @@
 //! [selected manifest schema]: ../../../plan-adr.md#selected-manifest-schema-020
 
 use crate::graph::{Graph, Node, Relation, Row};
-use crate::selected_manifest::SelectedManifest;
+use crate::selected_manifest::{
+    ContractRequest, Export, FunctionBinding, SelectedManifest, SemanticRoot, StructureBinding,
+};
 use crate::structure_layout::TargetAbiProfile;
 use crate::{invalid, Result};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A selected function binding tuple: the exported interface, its target
@@ -356,27 +358,26 @@ pub fn selected_manifest_from_graph(
     let contract_requests = selection
         .contract_requests
         .iter()
-        .map(|request| {
-            json!({
-                "contract_hash": request.contract_hash,
-                "user_request_texts": request.user_request_texts,
-            })
+        .map(|request| ContractRequest {
+            contract_hash: request.contract_hash.clone(),
+            user_request_texts: request.user_request_texts.iter().cloned().collect(),
         })
-        .chain(members.contract_requests.iter().map(|(contract_hash, texts)| {
-            json!({"contract_hash": contract_hash, "user_request_texts": texts})
+        .chain(members.contract_requests.iter().map(|(contract_hash, texts)| ContractRequest {
+            contract_hash: contract_hash.clone(),
+            user_request_texts: texts.iter().cloned().collect(),
         }))
         .collect();
     let mut roots = Vec::new();
     if let Some(entry) = &selection.entry_point {
-        roots.push(json!({"kind": "entry_point", "impl_hash": entry}));
+        roots.push(SemanticRoot::EntryPoint { impl_hash: entry.clone() });
     }
     roots.extend(
         selection.structure_type_roots.iter()
-            .map(|type_hash| json!({"kind": "structure_type", "type_hash": type_hash})),
+            .map(|type_hash| SemanticRoot::StructureType { type_hash: type_hash.clone() }),
     );
     roots.extend(
         selection.structure_layout_roots.iter()
-            .map(|layout_hash| json!({"kind": "structure_layout", "layout_hash": layout_hash})),
+            .map(|layout_hash| SemanticRoot::StructureLayout { layout_hash: layout_hash.clone() }),
     );
     // The explicit root roles are persisted in the manifest: an explicitly
     // selected constant or contract request is a root, and every other
@@ -385,11 +386,13 @@ pub fn selected_manifest_from_graph(
     // claimed member to a root.
     roots.extend(
         selection.constants.iter()
-            .map(|constant_hash| json!({"kind": "constant", "constant_hash": constant_hash})),
+            .map(|constant_hash| SemanticRoot::Constant { constant_hash: constant_hash.clone() }),
     );
     roots.extend(
         selection.contract_requests.iter()
-            .map(|request| json!({"kind": "contract_request", "contract_hash": request.contract_hash})),
+            .map(|request| SemanticRoot::ContractRequest {
+                contract_hash: request.contract_hash.clone(),
+            }),
     );
 
     Ok(SelectedManifest {
@@ -398,35 +401,30 @@ pub fn selected_manifest_from_graph(
         profile: graph.manifest.language_version.clone(),
         implementations: members.implementations.into_iter().collect(),
         interfaces: members.interfaces.into_iter().collect(),
-        bindings: selection.bindings.iter().map(|binding| {
-            json!({
-                "interface_hash": binding.interface_hash, "arch": binding.arch,
-                "os": binding.os, "impl_hash": binding.impl_hash,
-            })
+        bindings: selection.bindings.iter().map(|binding| FunctionBinding {
+            interface_hash: binding.interface_hash.clone(),
+            arch: binding.arch.clone(),
+            os: binding.os.clone(),
+            impl_hash: binding.impl_hash.clone(),
         }).collect(),
-        structure_bindings: selection.structure_bindings.iter().map(|binding| {
-            json!({
-                "structure_name": binding.structure_name,
-                "target_abi_profile": binding.target_abi_profile,
-                "type_hash": binding.type_hash,
-            })
+        structure_bindings: selection.structure_bindings.iter().map(|binding| StructureBinding {
+            structure_name: binding.structure_name.clone(),
+            target_abi_profile: binding.target_abi_profile.clone(),
+            type_hash: binding.type_hash.clone(),
         }).collect(),
         imports,
-        exports: selection.exports.iter().map(|export| {
-            json!({"interface_hash": export.interface_hash, "declaration": export.declaration})
-        }).collect(),
+        exports: selection.exports.iter().map(|export| Ok(Export {
+            interface_hash: export.interface_hash.clone(),
+            // The strict typed declaration record (section 020): unknown or
+            // malformed declaration fields fail closed here.
+            declaration: serde_json::from_value(export.declaration.clone())?,
+        })).collect::<Result<Vec<_>>>()?,
         constants: members.constants.into_iter().collect(),
         structures: members.structures.into_iter().collect(),
         static_variables: selection.static_variables.iter().cloned().collect(),
         contract_requests,
         roots,
     })
-}
-
-fn field<'a>(row: &'a Value, name: &str) -> Result<&'a str> {
-    row[name]
-        .as_str()
-        .ok_or_else(|| invalid(format!("selected manifest row has no {name}")))
 }
 
 impl PublicationSelection {
@@ -446,64 +444,53 @@ impl PublicationSelection {
     pub(crate) fn from_manifest(manifest: &SelectedManifest) -> Result<Self> {
         let mut selection = Self::default();
         for root in &manifest.roots {
-            match root["kind"].as_str() {
-                Some("entry_point") => {
-                    let impl_hash = field(root, "impl_hash")?.to_owned();
-                    if selection.entry_point.replace(impl_hash).is_some() {
+            match root {
+                SemanticRoot::EntryPoint { impl_hash } => {
+                    if selection.entry_point.replace(impl_hash.clone()).is_some() {
                         return Err(invalid("more than one entry point root"));
                     }
                 }
-                Some("structure_type") => {
-                    selection.structure_type_roots.push(field(root, "type_hash")?.to_owned());
+                SemanticRoot::StructureType { type_hash } => {
+                    selection.structure_type_roots.push(type_hash.clone());
                 }
-                Some("structure_layout") => {
-                    selection.structure_layout_roots.push(field(root, "layout_hash")?.to_owned());
+                SemanticRoot::StructureLayout { layout_hash } => {
+                    selection.structure_layout_roots.push(layout_hash.clone());
                 }
-                Some("constant") => {
-                    selection.constants.push(field(root, "constant_hash")?.to_owned());
+                SemanticRoot::Constant { constant_hash } => {
+                    selection.constants.push(constant_hash.clone());
                 }
-                Some("contract_request") => {
-                    let contract_hash = field(root, "contract_hash")?.to_owned();
+                SemanticRoot::ContractRequest { contract_hash } => {
                     let texts = manifest.contract_requests.iter()
-                        .find(|row| row["contract_hash"] == json!(contract_hash))
+                        .find(|row| row.contract_hash == *contract_hash)
                         .ok_or_else(|| invalid(format!(
                             "the contract request root {contract_hash} selects no claimed request row"
                         )))?;
-                    let texts = texts["user_request_texts"].as_array().ok_or_else(|| {
-                        invalid("selected contract request has no request text list")
-                    })?;
                     selection.contract_requests.push(ContractRequestRoot {
-                        contract_hash,
-                        user_request_texts: texts.iter()
-                            .map(|text| text.as_str().map(str::to_owned))
-                            .collect::<Option<Vec<_>>>()
-                            .ok_or_else(|| invalid("selected request text must be a string"))?,
+                        contract_hash: contract_hash.clone(),
+                        user_request_texts: texts.user_request_texts.iter().cloned().collect(),
                     });
                 }
-                _ => return Err(invalid("unknown root role in the selected manifest")),
             }
         }
         for row in &manifest.bindings {
             selection.bindings.push(FunctionBindingRoot {
-                interface_hash: field(row, "interface_hash")?.to_owned(),
-                arch: field(row, "arch")?.to_owned(),
-                os: field(row, "os")?.to_owned(),
-                impl_hash: field(row, "impl_hash")?.to_owned(),
+                interface_hash: row.interface_hash.clone(),
+                arch: row.arch.clone(),
+                os: row.os.clone(),
+                impl_hash: row.impl_hash.clone(),
             });
         }
         for row in &manifest.exports {
             selection.exports.push(ExportRoot {
-                interface_hash: field(row, "interface_hash")?.to_owned(),
-                declaration: row["declaration"].clone(),
+                interface_hash: row.interface_hash.clone(),
+                declaration: serde_json::to_value(&row.declaration)?,
             });
         }
         for row in &manifest.structure_bindings {
-            let target_abi_profile: TargetAbiProfile =
-                serde_json::from_value(row["target_abi_profile"].clone())?;
             selection.structure_bindings.push(StructureBindingRoot {
-                structure_name: field(row, "structure_name")?.to_owned(),
-                target_abi_profile,
-                type_hash: field(row, "type_hash")?.to_owned(),
+                structure_name: row.structure_name.clone(),
+                target_abi_profile: row.target_abi_profile.clone(),
+                type_hash: row.type_hash.clone(),
             });
         }
         // The claimed static-variable hash list is itself the explicit
@@ -621,6 +608,7 @@ pub fn validate_membership_closure(graph: &Graph, manifest: &SelectedManifest) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
     use crate::state_contract::Kind;
     use crate::unified_imports::{Import, ImportType};
     use crate::{Manifest, Package};
@@ -876,41 +864,44 @@ mod tests {
         assert_eq!(manifest.static_variables, Vec::<String>::new());
 
         let requests: Vec<String> = manifest.contract_requests.iter()
-            .map(|row| row["contract_hash"].as_str().unwrap().to_owned())
+            .map(|row| row.contract_hash.clone())
             .collect();
         assert!(requests.contains(&fixture.entry_contract), "{requests:?}");
         assert!(requests.contains(&fixture.public), "{requests:?}");
         assert!(requests.contains(&fixture.domain), "{requests:?}");
         assert!(requests.contains(&fixture.required), "{requests:?}");
         let requested = manifest.contract_requests.iter()
-            .find(|row| row["contract_hash"] == json!(fixture.required))
+            .find(|row| row.contract_hash == fixture.required)
             .unwrap();
         assert_eq!(
-            requested["user_request_texts"],
-            json!(["keep the callee total"]),
+            requested.user_request_texts,
+            std::collections::BTreeSet::from(["keep the callee total".to_owned()]),
             "explicit request texts are preserved exactly"
         );
         let entry = manifest.contract_requests.iter()
-            .find(|row| row["contract_hash"] == json!(fixture.entry_contract))
+            .find(|row| row.contract_hash == fixture.entry_contract)
             .unwrap();
-        assert_eq!(entry["user_request_texts"], json!(["keep the entry total"]));
+        assert_eq!(
+            entry.user_request_texts,
+            std::collections::BTreeSet::from(["keep the entry total".to_owned()]),
+        );
 
         // Roots: the entry point, the independently selected type root and
         // the persisted explicit root roles of the selected constant and
         // contract request.
         assert_eq!(manifest.roots.len(), 4, "{:?}", manifest.roots);
-        assert!(manifest.roots.iter().any(|root| root == &json!({
-            "kind": "entry_point", "impl_hash": fixture.caller,
-        })));
-        assert!(manifest.roots.iter().any(|root| root == &json!({
-            "kind": "structure_type", "type_hash": fixture.ledger_type,
-        })));
-        assert!(manifest.roots.iter().any(|root| root == &json!({
-            "kind": "constant", "constant_hash": fixture.constant,
-        })));
-        assert!(manifest.roots.iter().any(|root| root == &json!({
-            "kind": "contract_request", "contract_hash": fixture.required,
-        })));
+        assert!(manifest.roots.iter().any(|root| root == &SemanticRoot::EntryPoint {
+            impl_hash: fixture.caller.clone(),
+        }));
+        assert!(manifest.roots.iter().any(|root| root == &SemanticRoot::StructureType {
+            type_hash: fixture.ledger_type.clone(),
+        }));
+        assert!(manifest.roots.iter().any(|root| root == &SemanticRoot::Constant {
+            constant_hash: fixture.constant.clone(),
+        }));
+        assert!(manifest.roots.iter().any(|root| root == &SemanticRoot::ContractRequest {
+            contract_hash: fixture.required.clone(),
+        }));
 
         // Import declarations come from the admitted unified IMPORTS table:
         // the complete rows, including the selected native-package version,
@@ -994,7 +985,7 @@ mod tests {
         assert!(!manifest.interfaces.contains(&stray_interface));
         assert!(!manifest.constants.contains(&stray_constant));
         assert!(!manifest.contract_requests.iter()
-            .any(|row| row["contract_hash"] == json!(stray_contract)));
+            .any(|row| row.contract_hash == stray_contract));
 
         // The same selection over the package without the stray rows must
         // produce the identical projection and digest: unreachable retained
@@ -1017,9 +1008,12 @@ mod tests {
         let (reached, reached_hash, _) = project(&with_calls, &closure_only, &fixture.imports);
         assert!(reached.implementations.contains(&fixture.callee));
         let required = reached.contract_requests.iter()
-            .find(|row| row["contract_hash"] == json!(fixture.required))
+            .find(|row| row.contract_hash == fixture.required)
             .expect("the required contract enters through the admitted call reference");
-        assert_eq!(required["user_request_texts"], json!(["keep the callee total"]));
+        assert_eq!(
+            required.user_request_texts,
+            std::collections::BTreeSet::from(["keep the callee total".to_owned()]),
+        );
 
         // Removing the call-compatibility obligation removes neither the
         // callee nor its required contract and does not move the digest:
@@ -1030,7 +1024,7 @@ mod tests {
             project(&without_calls, &closure_only, &fixture.imports);
         assert!(still_reached.implementations.contains(&fixture.callee));
         assert!(still_reached.contract_requests.iter()
-            .any(|row| row["contract_hash"] == json!(fixture.required)));
+            .any(|row| row.contract_hash == fixture.required));
         assert_eq!(reached_hash, still_hash);
     }
 
@@ -1051,11 +1045,11 @@ mod tests {
             project(&changed, &selection, &fixture.imports);
         assert_ne!(changed_hash, version_hash);
         let requested = changed_manifest.contract_requests.iter()
-            .find(|row| row["contract_hash"] == json!(fixture.entry_contract))
+            .find(|row| row.contract_hash == fixture.entry_contract)
             .unwrap();
         assert_eq!(
-            requested["user_request_texts"],
-            json!(["keep the entry total on every path"])
+            requested.user_request_texts,
+            std::collections::BTreeSet::from(["keep the entry total on every path".to_owned()]),
         );
 
         // Adding a verification run for the existing obligation preserves
@@ -1176,7 +1170,7 @@ mod tests {
         let manifest = selected_manifest_from_graph(&graph, &selection).unwrap();
         assert_eq!(manifest.structures, vec![structure.clone()]);
         assert_eq!(manifest.structure_bindings.len(), 1);
-        assert_eq!(manifest.structure_bindings[0]["type_hash"], json!(type_hash));
+        assert_eq!(manifest.structure_bindings[0].type_hash, type_hash);
         assert!(manifest.roots.is_empty(), "a bound type needs no independent root");
         assert_eq!(manifest.profile, crate::EXACT_LAYOUTS_LANGUAGE_VERSION);
         let version = manifest.version_hash().unwrap();
@@ -1369,7 +1363,7 @@ mod tests {
         // interface disappears from the request set.
         let mut incomplete = manifest.clone();
         incomplete.contract_requests.retain(|row| {
-            row["contract_hash"] != json!(fixture.public)
+            row.contract_hash != fixture.public
         });
         assert!(validate_membership_closure(&graph, &incomplete).is_err());
 
@@ -1382,7 +1376,7 @@ mod tests {
         // A root that does not select an admitted member: the entry root
         // claims an implementation the claim itself does not carry.
         let mut unadmitted = manifest.clone();
-        unadmitted.roots[0]["impl_hash"] = json!(hash('0'));
+        unadmitted.roots[0] = SemanticRoot::EntryPoint { impl_hash: hash('0') };
         assert!(validate_membership_closure(&graph, &unadmitted).is_err());
 
         // A root naming a row the graph does not admit at all.
@@ -1394,18 +1388,25 @@ mod tests {
         // contract's staged texts fail the canonical projection.
         let mut conflicting = manifest.clone();
         for row in &mut conflicting.contract_requests {
-            if row["contract_hash"] == json!(fixture.required) {
-                row["user_request_texts"] = json!(["different"]);
+            if row.contract_hash == fixture.required {
+                row.user_request_texts =
+                    std::collections::BTreeSet::from(["different".to_owned()]);
             }
         }
         let error = validate_membership_closure(&graph, &conflicting).unwrap_err();
         assert!(!error.to_string().is_empty());
 
-        // An unknown root role fails the selection recovery.
-        let mut unknown_role = manifest.clone();
-        unknown_role.roots.push(json!({"kind": "unknown_role", "impl_hash": "x"}));
-        let error = validate_membership_closure(&graph, &unknown_role).unwrap_err();
-        assert!(error.to_string().contains("unknown root role"), "{error}");
+        // An unknown root role cannot exist in the typed manifest value; the
+        // strict wire schema rejects the role at the parse boundary (the
+        // fail-closed path of the typed record schema).
+        let mut unknown_role = manifest.projection().unwrap();
+        unknown_role["roots"].as_array_mut().unwrap().push(
+            json!({"kind": "unknown_role", "impl_hash": "x"}),
+        );
+        let error = serde_json::from_value::<SelectedManifest>(unknown_role)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("unknown variant"), "{error}");
     }
 
     #[test]
@@ -1476,9 +1477,10 @@ mod tests {
         // claim carries the contract's own texts, and the closure still
         // refuses it because no explicit root selects the contract.
         let mut claimed = manifest.clone();
-        claimed.contract_requests.push(json!({
-            "contract_hash": stray_contract, "user_request_texts": [],
-        }));
+        claimed.contract_requests.push(ContractRequest {
+            contract_hash: stray_contract.clone(),
+            user_request_texts: Default::default(),
+        });
         let error = validate_membership_closure(&graph, &claimed).unwrap_err();
         assert!(error.to_string().contains("does not close"), "{error}");
 
@@ -1486,8 +1488,8 @@ mod tests {
         // persisted, exactly like the forward projection emits them.
         let mut rooted = claimed;
         rooted.constants.push(stray_constant.clone());
-        rooted.roots.push(json!({"kind": "constant", "constant_hash": stray_constant}));
-        rooted.roots.push(json!({"kind": "contract_request", "contract_hash": stray_contract}));
+        rooted.roots.push(SemanticRoot::Constant { constant_hash: stray_constant });
+        rooted.roots.push(SemanticRoot::ContractRequest { contract_hash: stray_contract });
         validate_membership_closure(&graph, &rooted).unwrap();
     }
 
@@ -1502,7 +1504,7 @@ mod tests {
         // admitted members, but no version-stamped binding row stamps the
         // substituted tuple, so the claim fails before the re-projection.
         let mut substituted = manifest.clone();
-        substituted.bindings[0]["impl_hash"] = json!(fixture.callee);
+        substituted.bindings[0].impl_hash = fixture.callee.clone();
         let error = validate_membership_closure(&graph, &substituted).unwrap_err();
         assert!(
             error.to_string().contains("not stamped by a version-stamped binding row"),
@@ -1513,7 +1515,7 @@ mod tests {
         // declaration shape are valid, but no version-stamped export row
         // carries the substituted symbol.
         let mut substituted = manifest.clone();
-        substituted.exports[0]["declaration"]["symbol"] = json!("llmlang_c_other");
+        substituted.exports[0].declaration.symbol = "llmlang_c_other".into();
         let error = validate_membership_closure(&graph, &substituted).unwrap_err();
         assert!(
             error.to_string().contains("not stamped by a version-stamped export row"),
@@ -1539,7 +1541,7 @@ mod tests {
         };
         let exact_manifest = selected_manifest_from_graph(&exact_graph, &selection).unwrap();
         let mut substituted = exact_manifest.clone();
-        substituted.structure_bindings[0]["type_hash"] = json!(hash('5'));
+        substituted.structure_bindings[0].type_hash = hash('5');
         let error = validate_membership_closure(&exact_graph, &substituted).unwrap_err();
         assert!(
             error.to_string().contains("not stamped by a version-stamped structure binding row"),
@@ -1629,7 +1631,7 @@ mod tests {
         // A claim whose binding selects a type the graph does not admit
         // fails the root resolution.
         let mut unadmitted = manifest.clone();
-        unadmitted.structure_bindings[0]["type_hash"] = json!(hash('5'));
+        unadmitted.structure_bindings[0].type_hash = hash('5');
         let error = validate_membership_closure(&graph, &unadmitted).unwrap_err();
         assert!(error.to_string().contains("structure binding"), "{error}");
     }
@@ -1719,21 +1721,29 @@ mod tests {
             profile: edition.into(),
             implementations: vec![caller.impl_hash.clone()],
             interfaces: vec![interface.clone()],
-            bindings: vec![json!({
-                "interface_hash": interface, "impl_hash": caller.impl_hash,
-                "arch": "", "os": "",
-            })],
+            bindings: vec![crate::selected_manifest::FunctionBinding {
+                interface_hash: interface.clone(),
+                impl_hash: caller.impl_hash.clone(),
+                arch: String::new(),
+                os: String::new(),
+            }],
             structure_bindings: vec![],
             imports: imports.clone(),
-            exports: vec![json!({
-                "interface_hash": interface,
-                "declaration": {"abi": crate::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
-            })],
+            exports: vec![crate::selected_manifest::Export {
+                interface_hash: interface.clone(),
+                declaration: crate::c_abi::CExport {
+                    abi: crate::LINUX_X86_64_C_ABI.into(),
+                    symbol: "llmlang_c_f".into(),
+                    signature: None,
+                },
+            }],
             constants: vec![],
             structures: vec![structure.clone()],
             static_variables: vec![static_hash.clone()],
             contract_requests: vec![],
-            roots: vec![json!({"kind": "entry_point", "impl_hash": caller.impl_hash})],
+            roots: vec![crate::selected_manifest::SemanticRoot::EntryPoint {
+                impl_hash: caller.impl_hash.clone(),
+            }],
         };
         let version = selected.version_hash().unwrap();
         package.tables.get_mut("versions").unwrap().insert(
@@ -1799,7 +1809,7 @@ mod tests {
         assert_eq!(manifest.imports, members.imports);
         // The required contract enters through the admitted call reference.
         assert!(manifest.contract_requests.iter()
-            .any(|row| row["contract_hash"] == json!(hash('d'))));
+            .any(|row| row.contract_hash == hash('d')));
 
         // The closure validation of the projected manifest is idempotent
         // over the unified graph.
@@ -1817,7 +1827,7 @@ mod tests {
         // A binding tuple no stamped row carries fails before the
         // re-projection.
         let mut unbound = manifest.clone();
-        unbound.bindings[0]["impl_hash"] = json!(hash('8'));
+        unbound.bindings[0].impl_hash = hash('8');
         let error = validate_membership_closure(&graph, &unbound).unwrap_err().to_string();
         assert!(error.contains("is not stamped by a version-stamped binding row"), "{error}");
     }

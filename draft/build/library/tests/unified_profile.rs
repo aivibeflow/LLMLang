@@ -1169,27 +1169,33 @@ fn complete_unified_package() -> llmlang_spg::Package {
         profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
         implementations: vec![scalar.impl_hash.clone()],
         interfaces: vec![interface.clone()],
-        bindings: vec![serde_json::json!({
-            "interface_hash": interface, "impl_hash": scalar.impl_hash,
-            "arch": "", "os": "linux",
-        })],
-        structure_bindings: vec![serde_json::json!({
-            "structure_name": "example.Address",
-            "target_abi_profile": target_abi_profile,
-            "type_hash": type_hash,
-        })],
+        bindings: vec![llmlang_spg::selected_manifest::FunctionBinding {
+            interface_hash: interface.clone(),
+            impl_hash: scalar.impl_hash.clone(),
+            arch: String::new(),
+            os: "linux".into(),
+        }],
+        structure_bindings: vec![llmlang_spg::selected_manifest::StructureBinding {
+            structure_name: "example.Address".into(),
+            target_abi_profile: target_abi_profile.clone(),
+            type_hash: type_hash.clone(),
+        }],
         imports,
-        exports: vec![serde_json::json!({
-            "interface_hash": interface,
-            "declaration": {"abi": llmlang_spg::LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
-        })],
+        exports: vec![llmlang_spg::selected_manifest::Export {
+            interface_hash: interface.clone(),
+            declaration: llmlang_spg::CExport {
+                abi: llmlang_spg::LINUX_X86_64_C_ABI.into(),
+                symbol: "llmlang_c_f".into(),
+                signature: None,
+            },
+        }],
         constants: vec![constant_hash],
         structures: vec![structure],
         static_variables: static_hashes,
         contract_requests: vec![],
-        roots: vec![serde_json::json!({
-            "kind": "entry_point", "impl_hash": scalar.impl_hash,
-        })],
+        roots: vec![llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
+            impl_hash: scalar.impl_hash.clone(),
+        }],
     };
     let version_hash = selected.version_hash().unwrap();
     package

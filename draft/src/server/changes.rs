@@ -915,17 +915,16 @@ pub(crate) fn stamp_unified_selection(
         &version_hash,
         json!({"version_hash": version_hash, "selected_manifest": projection}),
     )?;
-    for binding in manifest.bindings {
-        let interface = string(&binding, "interface_hash")?.to_owned();
-        let arch = string(&binding, "arch")?.to_owned();
-        let os = string(&binding, "os")?.to_owned();
-        let impl_hash = string(&binding, "impl_hash")?.to_owned();
+    for binding in &manifest.bindings {
         insert_row(
             package,
             "bindings",
-            &format!("{version_hash}:{interface}:{arch}:{os}"),
-            json!({"version_hash": version_hash, "interface_hash": interface,
-                "arch": arch, "os": os, "impl_hash": impl_hash}),
+            &format!(
+                "{version_hash}:{}:{}:{}",
+                binding.interface_hash, binding.arch, binding.os,
+            ),
+            json!({"version_hash": version_hash, "interface_hash": binding.interface_hash,
+                "arch": binding.arch, "os": binding.os, "impl_hash": binding.impl_hash}),
         )?;
     }
     Ok(())
