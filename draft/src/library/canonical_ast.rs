@@ -626,6 +626,57 @@ pub fn build_exact_scalar_call_catalog(
 /// All keys and signatures must originate in the authorized semantic resolver.
 pub type ScalarPackageCallCatalog = BTreeMap<PackageCall, ScalarCallSignature>;
 
+/// Build the caller's exact requirement catalog from retained, authorized
+/// interface and signature rows. The interface identity uses the existing
+/// server formula; no selected provider row or version enters the projection.
+/// The callback must check ownership, visibility, and the semantic association
+/// of the required signature and contract with this interface revision. The
+/// historical interface row itself commits only to name and public contract.
+/// This conservative path accepts only the interface's exact public contract.
+pub fn build_exact_scalar_package_catalog(
+    manifest: &crate::Manifest,
+    imports: &[crate::unified_imports::Import],
+    interfaces: &crate::Rows,
+    signatures: &crate::Rows,
+    requirements: &[PackageCall],
+    mut admitted_requirement: impl FnMut(&PackageCall) -> Result<()>,
+) -> Result<ScalarPackageCallCatalog> {
+    crate::unified_imports::validate_imports(imports, false)?;
+    let mut catalog = BTreeMap::new();
+    for reference in requirements {
+        reference.validate()?;
+        if !imports.iter().any(|row| row.library == reference.package_slot
+            && row.kind == crate::unified_imports::ImportType::NativePackage)
+        {
+            return Err(invalid("missing declared native package slot"));
+        }
+        let row = interfaces.get(&reference.required_interface_hash)
+            .ok_or_else(|| invalid("missing exact required interface row"))?;
+        if row.as_object().map(|fields| fields.len()) != Some(3)
+            || row["interface_hash"].as_str() != Some(reference.required_interface_hash.as_str())
+            || row["name"].as_str() != Some(reference.qualified_interface.as_str())
+            || row["public_contract_hash"].as_str() != Some(reference.required_contract_hash.as_str())
+        {
+            return Err(invalid("required interface row does not match exact requirement"));
+        }
+        let computed = crate::content_hash("llmlang-server-interface-v1",
+            &serde_json::json!({"name": reference.qualified_interface,
+                "public_contract_hash": reference.required_contract_hash}))?;
+        if computed != reference.required_interface_hash {
+            return Err(invalid("required interface identity mismatch"));
+        }
+        let signature = scalar_signature_from_row(manifest, &reference.function_signature_hash, signatures)?;
+        admitted_requirement(reference)?;
+        catalog.insert(reference.clone(), signature);
+    }
+    // A qualified source spelling must identify exactly one retained requirement.
+    // Reject ambiguity instead of selecting the newest revision or longest slot.
+    for reference in catalog.keys() {
+        resolve_scalar_package_call(&reference.qualified_interface, imports, &catalog)?;
+    }
+    Ok(catalog)
+}
+
 /// Resolve the authored spelling against declared native imports and authorized
 /// interface requirements. Never select a provider or guess a requirement revision.
 pub fn resolve_scalar_package_call<'a>(
@@ -832,6 +883,64 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn exact_package_catalog_checks_retained_identity_and_ignores_provider_version() {
+        use crate::unified_imports::{Import, ImportType};
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let mut package = crate::Package::empty(manifest.clone());
+        let signature_hash = package.stage_function_signature(&json!({
+            "parameters":[{"name":"a","type":"I64"}],"result":"I64"
+        })).unwrap();
+        let name = "org.pkg.io.read";
+        let contract = "cd".repeat(32);
+        let interface_hash = crate::content_hash("llmlang-server-interface-v1",
+            &json!({"name":name,"public_contract_hash":contract})).unwrap();
+        let reference = PackageCall {
+            package_slot: "org.pkg".into(), qualified_interface: name.into(),
+            required_interface_hash: interface_hash.clone(), required_contract_hash: contract.clone(),
+            function_signature_hash: signature_hash.clone(),
+        };
+        let interfaces = BTreeMap::from([(interface_hash.clone(), json!({
+            "interface_hash":interface_hash,"name":name,"public_contract_hash":contract
+        }))]);
+        let imports = |version: &str| vec![Import {
+            library: "org.pkg".into(), kind: ImportType::NativePackage, version: Some(version.into()),
+        }];
+        let signatures = &package.tables["function_signatures"];
+        let requirements = [reference.clone()];
+        let build = |version: &str| build_exact_scalar_package_catalog(
+            &manifest, &imports(version), &interfaces, signatures, &requirements,
+            |actual| if actual == &reference { Ok(()) } else { Err(invalid("unadmitted requirement")) });
+        let a = build(&"01".repeat(32)).unwrap();
+        let b = build(&"02".repeat(32)).unwrap();
+        assert_eq!(a, b);
+        assert_eq!(a[&reference], ScalarCallSignature { parameters: vec![ScalarType::I64], result: ScalarType::I64 });
+        let valid_imports = imports(&"01".repeat(32));
+        assert!(build_exact_scalar_package_catalog(&manifest, &[], &interfaces, signatures,
+            &requirements, |_| Ok(())).is_err());
+        assert!(build_exact_scalar_package_catalog(&manifest, &valid_imports, &interfaces, signatures,
+            &requirements, |_| Err(invalid("unadmitted requirement"))).is_err());
+        let mut bad = interfaces.clone();
+        bad.get_mut(&interface_hash).unwrap()["name"] = json!("org.pkg.io.other");
+        assert!(build_exact_scalar_package_catalog(&manifest, &valid_imports, &bad, signatures,
+            &requirements, |_| Ok(())).is_err());
+        let mut forged = reference.clone();
+        forged.required_interface_hash = "ef".repeat(32);
+        let mut row = interfaces[&interface_hash].clone();
+        row["interface_hash"] = json!(forged.required_interface_hash);
+        let forged_rows = BTreeMap::from([(forged.required_interface_hash.clone(), row)]);
+        assert!(build_exact_scalar_package_catalog(&manifest, &valid_imports, &forged_rows, signatures,
+            &[forged], |_| Ok(())).is_err());
+        let mut bad_signatures = signatures.clone();
+        bad_signatures.get_mut(&signature_hash).unwrap()["function_signature_content"] = json!("() -> Bool");
+        assert!(build_exact_scalar_package_catalog(&manifest, &valid_imports, &interfaces, &bad_signatures,
+            &requirements, |_| Ok(())).is_err());
     }
 
     #[test]
