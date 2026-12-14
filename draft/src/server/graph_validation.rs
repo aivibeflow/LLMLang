@@ -7,8 +7,9 @@
 //! does not stage the contract at all — in the caller candidate itself (the
 //! caller-owned required contract authorizes the pin against a provider
 //! implementation). The callee row always re-derives its implementation
-//! identity, and the callee's declared target scope shares at least one
-//! registered build target with the caller scope.
+//! identity against the same authoring inputs that produced it, and the
+//! callee's declared target scope shares at least one registered build
+//! target with the caller scope.
 //! Pins come from two projections: the direct scalar pins
 //! (`callee_impl_hash`, `required_contract_hash`) lowered from candidate
 //! bodies, and the native resolved interface pins a native body's binding
@@ -27,18 +28,29 @@ use std::collections::BTreeMap;
 /// ID). Direct-call membership is authorized against these snapshots because
 /// the combined merge loses row ownership and legitimately admits equivalent
 /// replicated rows.
+///
+/// `combine` is the production combined-package builder
+/// ([`super::Server::combined_package`]). For any authorized snapshot it
+/// returns exactly the package that snapshot's rows were validated against
+/// when it was authored and when it was imported: the snapshot's own rows
+/// merged with the pinned rows of its exact dependencies. The identity
+/// re-derivation uses it instead of reconstructing those inputs.
 pub(super) struct AuthorizedGraph<'a> {
     pub(super) local: &'a Program,
     pub(super) dependencies: &'a BTreeMap<String, &'a Program>,
+    pub(super) combine: &'a dyn Fn(&Program) -> Result<Package>,
 }
 
 /// Lazily built admission context for one authorized snapshot. `package` is
-/// the snapshot's own package view (its manifest resolves its rows);
-/// `catalog` is the native interface catalog rebuilt only when a callee row
-/// needs the linked native identity.
+/// the snapshot's own package view (its manifest resolves its rows); it
+/// decides contract membership. `combined` is the snapshot's authoring-time
+/// combined package, rebuilt only when a callee row's identity is
+/// re-derived; `catalog` is the native interface catalog rebuilt only when
+/// that row needs the linked native identity.
 struct Snapshot<'a> {
     program: &'a Program,
     package: Package,
+    combined: Option<Package>,
     catalog: Option<native::Catalog>,
 }
 
@@ -68,8 +80,10 @@ struct Snapshot<'a> {
 ///    staged by neither the owner nor the caller is rejected with a
 ///    diagnostic naming both failed authorization sources;
 /// 2. re-derives the callee row's implementation identity through the same
-///    formulas the authoring path uses, including the foreign declaration
-///    identity and the linked native identity;
+///    formulas and the same inputs the authoring path uses: the owning
+///    snapshot's authoring-time combined package and its own native
+///    interface catalog, including the foreign declaration identity and the
+///    linked native identity;
 /// 3. declares a callee target scope compatible with the caller scope: both
 ///    match at least one registered build target.
 ///
@@ -315,7 +329,7 @@ fn rejected_package(
 
 impl<'a> Snapshot<'a> {
     fn new(program: &'a Program) -> Self {
-        Self { program, package: program.package(), catalog: None }
+        Self { program, package: program.package(), combined: None, catalog: None }
     }
 
     /// Admit one pinned callee row owned by this snapshot. `local_package` is
@@ -370,22 +384,39 @@ impl<'a> Snapshot<'a> {
         Ok(None)
     }
 
-    /// Re-derive the callee row identity exactly like the authoring path:
-    /// the foreign declaration identity, the server function identity
-    /// formula, or the linked native identity for rows outside the scalar
-    /// proof fragment.
+    /// Re-derive the callee row identity exactly like the authoring path
+    /// ([`super::Server::derive_call_rows`]): the foreign declaration
+    /// identity, the server function identity formula, or the linked native
+    /// identity for rows outside the scalar proof fragment.
+    ///
+    /// Every input is the authoring input. The lookups run against the
+    /// owning snapshot's authoring-time combined package — its own rows plus
+    /// the pinned rows of its exact dependencies, built by the same
+    /// [`super::Server::combined_package`] that validated the row when the
+    /// snapshot was authored and imported — and the linked identity uses the
+    /// snapshot's owning catalog. A body that references a dependency's
+    /// constant, structure, implementation or domain contract therefore
+    /// resolves exactly as it did when the identity was computed. The
+    /// snapshot's own package view cannot resolve those rows: deriving
+    /// against it rejected legitimate published providers whose bodies use
+    /// dependency constants (Required CI run 48600937794). Fail-closed is
+    /// unchanged: with the honest inputs a row whose content no longer
+    /// matches its stored identity still fails.
     fn callee_identity(
         &mut self,
         authorized: &AuthorizedGraph<'_>,
         implementation: &str,
         row: &Value,
     ) -> Result<()> {
-        let program = self.program;
-        let signature = self.package.function_signature(row).map_err(validation)?;
+        if self.combined.is_none() {
+            self.combined = Some((authorized.combine)(self.program)?);
+        }
+        let package = self.combined.as_ref().expect("combined owner package");
+        let signature = package.function_signature(row).map_err(validation)?;
         let contract = row["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| validation("missing provided contract"))?;
-        if let Some(import) = self.package.c_import(row).map_err(validation)? {
+        if let Some(import) = package.c_import(row).map_err(validation)? {
             if changes::foreign_identity(
                 &signature.typed, import, contract, row.get("c_import").is_some(),
             )? != implementation
@@ -398,17 +429,17 @@ impl<'a> Snapshot<'a> {
             &signature.typed, &row["canonical_body"], contract,
             llmlang_spg::target_scope(row).map_err(validation)?,
         )?;
-        if scalar_source::supported_signature(&self.package, row) {
+        if scalar_source::supported_signature(package, row) {
             if authored != implementation {
                 return Err(validation("function source identity mismatch"));
             }
             return Ok(());
         }
         if self.catalog.is_none() {
-            self.catalog = Some(owning_catalog(authorized, program)?);
+            self.catalog = Some(owning_catalog(authorized, self.program)?);
         }
         let catalog = self.catalog.as_ref().expect("rebuilt native catalog");
-        let linked = native::implementation_identity(program.name.as_str(), &self.package, row, catalog)?;
+        let linked = native::implementation_identity(self.program.name.as_str(), package, row, catalog)?;
         if authored != implementation && linked != implementation {
             return Err(validation("function source or interface identity mismatch"));
         }
@@ -563,6 +594,92 @@ mod tests {
         }).unwrap();
         (path.to_string_lossy().into_owned(), pins)
     }
+
+    /// Save a staged candidate exactly as `import_package` reads it: the
+    /// package tables next to the publication metadata, without running the
+    /// verification backend (as in `publish_provider`).
+    fn save_published(
+        dir: &Path, server: &Server, workspace_id: &str, name: &str, version: &str,
+    ) -> String {
+        let program = server.state.workspaces[workspace_id].program.clone();
+        let path = dir.join("packages").join(name).join(version);
+        std::fs::create_dir_all(path.parent().expect("package parent directory")).unwrap();
+        llmlang_spg::save(&path, &program.package(), llmlang_spg::SaveOptions::default()).unwrap();
+        write_atomic(&path.join("package.json"), &PackageMetadata {
+            name: program.name.clone(),
+            selection: program.selection.clone(),
+            snapshot_id: snapshot_id(&program).unwrap(),
+        }).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    /// Publish the constants-only dependency of the native provider below.
+    /// It owns the enum the provider's body references, like the published
+    /// stdlib owns `IoError` for the `stdio_cleanup_probe` fixture.
+    fn publish_enum_owner(dir: &Path) -> String {
+        let mut server = Server::open(dir).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "membership_enums",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "membership-enum-owner",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_enum", "id": "errors", "name": "membership_enums.IoError",
+                 "copy_policy": "copyable",
+                 "variants": [{"name": "Unsupported", "payload": []}, {"name": "Closed", "payload": []}]},
+            ],
+        })).unwrap();
+        save_published(dir, &server, workspace["workspace_id"].as_str().unwrap(),
+            "membership_enums", "1")
+    }
+
+    /// Publish a native provider whose body references an enum its dependency
+    /// owns, the Required CI run 48600937794 `stdio_cleanup_probe` pattern:
+    /// the authored `constant::membership_enums::IoError::…` spellings lower
+    /// to `Constant_<pin>::…` paths whose constant rows live only in the
+    /// dependency. Authoring admitted the body through the production apply
+    /// path, and the import below revalidates the saved snapshot.
+    fn publish_native_constant_provider(dir: &Path, enums: &str) -> String {
+        let mut server = Server::open(dir).unwrap();
+        let enums = server.call("import_package", json!({"path": enums})).unwrap();
+        let workspace = server.call("create_package", json!({
+            "name": "membership_native_providers",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+            "idempotency_key": "membership-native-constant-provider",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "provided", "rules": []},
+                {"op": "put_contract", "id": "public",
+                 "rules": [{"kind": "ensures", "predicate": "result >= 0"}]},
+                {"op": "pin_dependency", "name": "membership_enums",
+                 "version": enums["version"], "expected_version": null},
+                {"op": "put_function", "id": "probe", "signature": "(explicit: Bool) -> I32",
+                 "canonical_body": NATIVE_CONSTANT_BODY, "provided_contract": {"local": "provided"}},
+                {"op": "put_interface", "id": "probe_api", "name": "membership_native_providers.probe",
+                 "public_contract": {"local": "public"}},
+                {"op": "bind", "interface": {"local": "probe_api"},
+                 "implementation": {"local": "probe"}, "expected_implementation": null},
+            ],
+        })).unwrap();
+        save_published(dir, &server, workspace["workspace_id"].as_str().unwrap(),
+            "membership_native_providers", "1")
+    }
+
+    const NATIVE_CONSTANT_BODY: &str = "{
+    if explicit { return 1i32; }
+    let outcome = Err(constant::membership_enums::IoError::Unsupported);
+    match outcome {
+        Ok(value) => value,
+        Err(constant::membership_enums::IoError::Unsupported) => -1i32,
+        Err(_) => -2i32,
+    }
+}";
 
     /// Import a published provider into the consumer, create the consumer
     /// workspace, stage the dependency pin and the goal contract, and return
@@ -1100,6 +1217,142 @@ mod tests {
         assert_eq!(refused.code, "MissingImplementation", "{refused}");
         assert!(refused.message.contains("has no binding for (aarch64, macos)"), "{refused}");
         assert_eq!(workspace_revision(&mut consumer, &workspace_id), scope["expected_revision"]);
+    }
+
+    /// The Required CI run 48600937794 incident, reproduced with a native
+    /// provider whose body references constants owned by its dependency. The
+    /// callee identity re-derivation must see the same authoring inputs the
+    /// owning snapshot was validated with — its whole combined package, so
+    /// the dependency's constant rows resolve — and admit the caller, while
+    /// a tampered native row still fails closed.
+    #[test]
+    fn native_callee_with_dependency_constants_rederives_identity() {
+        let owner_dir = state_directory();
+        let enums = publish_enum_owner(owner_dir.path());
+        let provider_dir = state_directory();
+        let path = publish_native_constant_provider(provider_dir.path(), &enums);
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        consumer.call("import_package", json!({"path": enums})).unwrap();
+        let imported = consumer.call("import_package", json!({"path": path})).unwrap();
+        // The constant rows live only in the dependency, never in the
+        // provider: the provider's own package view cannot resolve them.
+        let provider = &consumer.state.snapshots[imported["snapshot_id"].as_str().unwrap()];
+        let enum_owner = consumer.state.snapshots.values()
+            .find(|program| program.name == "membership_enums").unwrap();
+        let pin = enum_owner.tables["constants"].keys().next().unwrap().clone();
+        assert!(provider.tables.get("constants").is_none_or(|rows| rows.is_empty()));
+        let callee = provider.tables["functions"].values()
+            .find(|row| row["canonical_body"].as_str().is_some_and(|body| {
+                body.contains(&format!("Constant_{pin} :: Unsupported"))
+            }))
+            .expect("the native provider row")
+            ["impl_hash"].as_str().unwrap().to_owned();
+        assert!(!scalar_source::supported_signature(&provider.package(),
+            &provider.tables["functions"][callee.as_str()]));
+
+        let workspace = consumer.call("create_package", json!({
+            "name": "membership_consumer",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap();
+        let mut operations = vec![
+            json!({"op": "set_version", "version": "1", "expected_version": null}),
+            json!({"op": "pin_dependency", "name": "membership_native_providers",
+                "version": imported["version"], "expected_version": null}),
+        ];
+        operations.extend(native_caller_operations(
+            "{ return membership_native_providers::probe(false); }".to_owned()));
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "membership-native-constant-caller",
+            "operations": operations,
+        })).unwrap();
+        assert_eq!(changed["revision"], 1);
+        let obligations = &consumer.state.workspaces[workspace_id].program.tables["verification_obligations"];
+        let obligations = obligations.values()
+            .filter(|row| row["kind"] == "call_compatibility")
+            .map(|row| row["callee_impl_hash"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(obligations, [callee.as_str()], "the resolved native pin");
+
+        // A tampered native row no longer re-derives its identity, even with
+        // the honest authoring inputs: the forged body keeps the dependency
+        // constant reference, so every lookup still resolves and only the
+        // identity comparison refuses.
+        let snapshot_id = imported["snapshot_id"].as_str().unwrap();
+        let mut corrupted = consumer.state.snapshots[snapshot_id].clone();
+        let row = corrupted.tables.get_mut("functions").unwrap().get_mut(&callee).unwrap();
+        row["canonical_body"] = json!(row["canonical_body"].as_str().unwrap().replacen("- 1i32", "- 3i32", 1));
+        assert!(row["canonical_body"].as_str().unwrap().contains(&format!("Constant_{pin} :: Unsupported")));
+        consumer.state.snapshots.insert(snapshot_id.to_owned(), corrupted);
+        let refused = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": changed["revision"],
+            "idempotency_key": "membership-native-constant-tampered",
+            "operations": [
+                {"op": "put_function", "id": "other", "signature": "() -> I32",
+                 "canonical_body": "{ return membership_native_providers::probe(true); }",
+                 "provided_contract": changed["identities"]["caller_provided"]},
+            ],
+        })).err().expect("a tampered native provider row must fail");
+        assert!(refused.message.contains("call membership rejected"), "{refused}");
+        assert!(refused.message.contains("does not re-derive the callee identity"), "{refused}");
+        assert!(refused.message.contains("function source or interface identity mismatch"), "{refused}");
+        assert_eq!(workspace_revision(&mut consumer, workspace_id), changed["revision"]);
+    }
+
+    /// The same incident when the candidate itself owns the native callee
+    /// (the scheduling job's `keyed_fls` fixture): the candidate's row uses a
+    /// dependency's enum and its caller reaches that row through the
+    /// candidate's own binding, so the owning snapshot is the candidate.
+    #[test]
+    fn local_native_callee_with_dependency_constants_rederives_identity() {
+        let owner_dir = state_directory();
+        let enums = publish_enum_owner(owner_dir.path());
+        let consumer_dir = state_directory();
+        let mut consumer = Server::open(consumer_dir.path()).unwrap();
+        let enums = consumer.call("import_package", json!({"path": enums})).unwrap();
+        let workspace = consumer.call("create_package", json!({
+            "name": "membership_local",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        })).unwrap();
+        let workspace_id = workspace["workspace_id"].as_str().unwrap();
+        let changed = consumer.call("apply_change_set", json!({
+            "workspace_id": workspace_id, "expected_revision": 0,
+            "idempotency_key": "membership-local-native-constant",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "provided", "rules": []},
+                {"op": "put_contract", "id": "public",
+                 "rules": [{"kind": "ensures", "predicate": "result >= 0"}]},
+                {"op": "pin_dependency", "name": "membership_enums",
+                 "version": enums["version"], "expected_version": null},
+                {"op": "put_function", "id": "probe", "signature": "(explicit: Bool) -> I32",
+                 "canonical_body": NATIVE_CONSTANT_BODY, "provided_contract": {"local": "provided"}},
+                {"op": "put_interface", "id": "probe_api", "name": "membership_local.probe",
+                 "public_contract": {"local": "public"}},
+                {"op": "bind", "interface": {"local": "probe_api"},
+                 "implementation": {"local": "probe"}, "expected_implementation": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "caller", "signature": "() -> I32",
+                 "canonical_body": "{ return membership_local::probe(false); }",
+                 "provided_contract": {"local": "plain"}},
+            ],
+        })).unwrap();
+        assert_eq!(changed["revision"], 1);
+        let program = &consumer.state.workspaces[workspace_id].program;
+        // The callee row is the candidate's own native row outside the
+        // scalar proof fragment, and the constant rows it references live
+        // only in the dependency.
+        assert!(program.tables.get("constants").is_none_or(|rows| rows.is_empty()));
+        assert!(!scalar_source::supported_signature(&program.package(),
+            &program.tables["functions"][changed["identities"]["probe"].as_str().unwrap()]));
+        let obligations = &program.tables["verification_obligations"];
+        let obligations = obligations.values()
+            .filter(|row| row["kind"] == "call_compatibility")
+            .map(|row| row["callee_impl_hash"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(obligations, [changed["identities"]["probe"].as_str().unwrap()], "the resolved native pin");
     }
 
     /// The Required CI run 48592345081 incident, reproduced with the shipped
