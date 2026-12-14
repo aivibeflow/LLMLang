@@ -1,0 +1,211 @@
+//! Initial closed scalar subset for ADR-074. Not yet a production wire profile.
+//! The existing frontend must establish types, effects and exact references
+//! before projection. Unsupported operations must not be encoded as opaque JSON.
+use crate::{invalid, Result};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScalarType { Bool, I64 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Expression {
+    Bool { value: bool },
+    I64 { value: i64 },
+    Binding { id: u32 },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Statement {
+    Let { id: u32, ty: ScalarType, initializer: Expression },
+    Block { statements: Vec<Statement> },
+    Return { value: Expression },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScalarBody {
+    pub parameters: Vec<ScalarType>,
+    pub result: ScalarType,
+    pub statements: Vec<Statement>,
+}
+
+/// The authored scalar subset is a projection input, not a second source parser.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AuthoredExpression { Bool(bool), I64(i64), Name(String) }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AuthoredStatement {
+    Let { name: String, ty: ScalarType, initializer: AuthoredExpression },
+    Block(Vec<AuthoredStatement>),
+    Return(AuthoredExpression),
+}
+
+fn next_id(next: &mut u32) -> Result<u32> {
+    let id = *next;
+    *next = next.checked_add(1).ok_or_else(|| invalid("too many AST bindings"))?;
+    Ok(id)
+}
+
+fn normalize_expr(expr: &AuthoredExpression, scopes: &[BTreeMap<String, u32>]) -> Result<Expression> {
+    Ok(match expr {
+        AuthoredExpression::Bool(value) => Expression::Bool { value: *value },
+        AuthoredExpression::I64(value) => Expression::I64 { value: *value },
+        AuthoredExpression::Name(name) => Expression::Binding {
+            id: scopes.iter().rev().find_map(|scope| scope.get(name)).copied()
+                .ok_or_else(|| invalid("unresolved lexical binding"))?,
+        },
+    })
+}
+
+fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String, u32>>, next: &mut u32)
+    -> Result<Vec<Statement>>
+{
+    scopes.push(BTreeMap::new());
+    let mut statements = Vec::new();
+    for item in input {
+        statements.push(match item {
+            AuthoredStatement::Let { name, ty, initializer } => {
+                if name.is_empty() { return Err(invalid("empty local name")); }
+                let initializer = normalize_expr(initializer, scopes)?;
+                let id = next_id(next)?;
+                scopes.last_mut().unwrap().insert(name.clone(), id);
+                Statement::Let { id, ty: *ty, initializer }
+            }
+            AuthoredStatement::Block(items) => Statement::Block { statements: normalize_block(items, scopes, next)? },
+            AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes)? },
+        });
+    }
+    scopes.pop();
+    Ok(statements)
+}
+
+fn expr_type(expr: &Expression, active: &BTreeMap<u32, ScalarType>) -> Result<ScalarType> {
+    match expr {
+        Expression::Bool { .. } => Ok(ScalarType::Bool),
+        Expression::I64 { .. } => Ok(ScalarType::I64),
+        Expression::Binding { id } => active.get(id).copied().ok_or_else(|| invalid("binding outside lexical scope")),
+    }
+}
+
+fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, ScalarType>, next: &mut u32, result: ScalarType) -> Result<bool> {
+    let mut local = Vec::new();
+    let mut returned = false;
+    for item in items {
+        if returned { return Err(invalid("statement after unconditional return in scalar subset")); }
+        match item {
+            Statement::Let { id, ty, initializer } => {
+                if expr_type(initializer, active)? != *ty || *id != next_id(next)? {
+                    return Err(invalid("noncanonical or mistyped local binding"));
+                }
+                active.insert(*id, *ty);
+                local.push(*id);
+            }
+            Statement::Block { statements } => returned = validate_block(statements, active, next, result)?,
+            Statement::Return { value } => {
+                if expr_type(value, active)? != result { return Err(invalid("return type mismatch")); }
+                returned = true;
+            }
+        }
+    }
+    for id in local { active.remove(&id); }
+    Ok(returned)
+}
+
+impl ScalarBody {
+    pub fn normalize(parameters: &[(String, ScalarType)], result: ScalarType, statements: &[AuthoredStatement]) -> Result<Self> {
+        let mut next = 0;
+        let mut names = BTreeMap::new();
+        for (name, _) in parameters {
+            if name.is_empty() || names.insert(name.clone(), next_id(&mut next)?).is_some() {
+                return Err(invalid("empty or duplicate parameter name"));
+            }
+        }
+        let statements = normalize_block(statements, &mut vec![names], &mut next)?;
+        let body = Self { parameters: parameters.iter().map(|(_, ty)| *ty).collect(), result, statements };
+        body.validate()?;
+        Ok(body)
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        let mut next = 0;
+        let mut active = BTreeMap::new();
+        for ty in &self.parameters { active.insert(next_id(&mut next)?, *ty); }
+        if !validate_block(&self.statements, &mut active, &mut next, self.result)? {
+            return Err(invalid("scalar body must return"));
+        }
+        Ok(())
+    }
+
+    /// Strict subset codec; a separate experimental domain prevents collisions
+    /// with the existing unconstrained semantic_identity prototype.
+    pub fn body_hash(&self) -> Result<String> {
+        self.validate()?;
+        crate::semantic_identity::identity("llmlang-experimental-scalar-ast/v1", &serde_json::to_value(self)?)
+    }
+}
+
+/// Exact semantic reference, independent of selected provider version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PackageCall {
+    pub package_slot: String,
+    pub qualified_interface: String,
+    pub required_interface_hash: String,
+    pub required_contract_hash: String,
+    pub function_signature_hash: String,
+}
+impl PackageCall {
+    pub fn validate(&self) -> Result<()> {
+        for hash in [&self.required_interface_hash, &self.required_contract_hash, &self.function_signature_hash] {
+            crate::check_hash(hash)?;
+        }
+        let imports = [crate::unified_imports::Import {
+            library: self.package_slot.clone(),
+            kind: crate::unified_imports::ImportType::NativePackage,
+            version: None,
+        }];
+        let candidates = [(self.package_slot.clone(), self.qualified_interface.clone())];
+        crate::unified_imports::resolve_qualified_interface(&self.qualified_interface, &imports, &candidates)?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn body(parameter: &str, local: &str) -> ScalarBody {
+        ScalarBody::normalize(&[(parameter.into(), ScalarType::I64)], ScalarType::I64, &[
+            AuthoredStatement::Block(vec![AuthoredStatement::Let {
+                name: local.into(), ty: ScalarType::I64, initializer: AuthoredExpression::Name(parameter.into()),
+            }]),
+            AuthoredStatement::Return(AuthoredExpression::Name(parameter.into())),
+        ]).unwrap()
+    }
+    #[test]
+    fn renames_and_shadowing_preserve_binding_identity() {
+        assert_eq!(body("a", "a").body_hash().unwrap(), body("x", "y").body_hash().unwrap());
+        let mut changed = body("a", "b");
+        changed.statements[1] = Statement::Return { value: Expression::Binding { id: 1 } };
+        assert!(changed.body_hash().is_err());
+    }
+    #[test]
+    fn strict_nodes_and_types() {
+        let mut value = serde_json::to_value(body("a", "b")).unwrap();
+        value["statements"][1]["extra"] = serde_json::json!(true);
+        assert!(serde_json::from_value::<ScalarBody>(value).is_err());
+        let mut wrong = body("a", "b");
+        wrong.result = ScalarType::Bool;
+        assert!(wrong.validate().is_err());
+    }
+    #[test]
+    fn distinct_bindings_are_not_collapsed() {
+        let make = |name: &str| ScalarBody::normalize(
+            &[("a".into(), ScalarType::I64), ("b".into(), ScalarType::I64)],
+            ScalarType::I64, &[AuthoredStatement::Return(AuthoredExpression::Name(name.into()))],
+        ).unwrap().body_hash().unwrap();
+        assert_ne!(make("a"), make("b"));
+    }
+}
