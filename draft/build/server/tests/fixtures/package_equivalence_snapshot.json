@@ -172,7 +172,7 @@
     {
       "impl_hash": "0f467c51513bf4048e65f9486d336700bf5cf49ad382b6788d6c016a55cbbff1",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1444,7 +1444,7 @@
     {
       "impl_hash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1558,7 +1558,7 @@
     {
       "impl_hash": "6c62e86fad64f5b29a0c3fe524d8161cb1dea4c51f5e35b8cc526052f1de2c85",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2548,7 +2548,7 @@
     {
       "impl_hash": "b2e22a1bf66f2680bd78c436f2c352f15df7f6f32bffe5a0597fa199d2374436",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2722,7 +2722,7 @@
     {
       "impl_hash": "c0440759f7fe6c8a783e09fd80ffe8afdbe0ae6e351648100b8d8b8547320b02",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2770,7 +2770,7 @@
     {
       "impl_hash": "c3b1e3b6d4e4b61792b0c12a52de47336aab3507a46d044aa6737d2fe7b1636d",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3310,7 +3310,7 @@
     {
       "impl_hash": "ea58da5001fcb6274022318c6f38d7c613ea41a47c58de1d0917f2bfdfd44011",
       "package": "packages/stdlib",
-      "reason": "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)",
+      "reason": "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)",
       "status": "NOT_REPRESENTABLE"
     },
     {

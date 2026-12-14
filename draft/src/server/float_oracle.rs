@@ -4492,7 +4492,7 @@ mod published_rows_tests {
         // Outside both fragments: the recorded AG-3 completeness debts.
         if signature.as_ref().is_some_and(|typed| typed.typed.get("type_parameters").is_some()) {
             return ShippedStatus::NotRepresentable(
-                "generic bodies: type variables and the owner hash-to-body decision are not introduced yet (AG-3)"
+                "generic bodies: the canonical AST admits the declared type variables and the callable-source fragment owns their projection; this float channel evaluates float-fragment bodies only (AG-3)"
                     .to_owned(),
             );
         }

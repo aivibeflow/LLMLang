@@ -8,14 +8,19 @@
 //! function and signature rows exactly like the historical direct-call
 //! resolution. Everything else — resolved interface calls, builtin
 //! operations, unsafe blocks, fiber entries, thread blocks, offload targets,
-//! indirect call targets, generic callable spellings, records and
-//! `total_scalar` proof forms — fails closed for a later increment. The
-//! stored body and its identity remain the authored source; this projection
-//! is the experimental canonical view, not production authoring admission.
+//! indirect call targets, generic direct callees and specializations, records
+//! and `total_scalar` proof forms — fails closed for a later increment. The
+//! enclosing signature's declared type parameters join the body surface
+//! (owner decision, 2026-12-12): the body's generic annotations resolve
+//! through them, while calls to generic callees still fail closed because
+//! call-site specialization is production admission outside this fragment.
+//! The stored body and its identity remain the authored source; this
+//! projection is the experimental canonical view, not production authoring
+//! admission.
 
 use super::{native, validation, Package, Result};
 use llmlang_spg::canonical_ast::{
-    self as canonical, parse_body_type_annotation, role_compatible, ArgumentRole,
+    self as canonical, parse_body_type_annotation_in, role_compatible, ArgumentRole,
     AuthoredCapture, AuthoredClosureParameter, AuthoredMatchArm, AuthoredPattern,
     AuthoredExpression, AuthoredPlace, AuthoredStatement, BodyType, BorrowRole, CaptureMode,
     Comparison, DirectCall, FloatOperator, FloatType, OwnerBorrow, OwnerKind,
@@ -79,9 +84,15 @@ pub(super) fn project_callable_source(
     // SIMD surface only.
     let callable_effects =
         package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
-    if signature.typed.get("type_parameters").is_some() {
-        return Err(validation("generic callable bodies are outside this projection"));
-    }
+    // The declared type parameters of the generic signature: the body's
+    // generic annotations resolve through them (owner decision, 2026-12-12).
+    // Each declaration is a distinct identifier and the canonical body
+    // carries the declaration position, never the authored spelling, so
+    // renaming the variables preserves BodyHash. Generic signatures without
+    // this projection's operations stay unprojectable on their own grounds:
+    // match statements, for-over-iterator traversals, reference spellings
+    // and the unadmitted operations their real bodies call.
+    let type_parameters = declared_type_parameters(&signature.typed)?;
     if signature.typed.get("safety").is_some() {
         return Err(validation("explicit callable safety is outside this projection"));
     }
@@ -118,7 +129,7 @@ pub(super) fn project_callable_source(
         let (ty, callback) = if callbacks.contains(name) {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
-            let resolved = parse_callable_spelling(spelling, name)?;
+            let resolved = parse_callable_spelling(spelling, name, &type_parameters)?;
             (BodyType::Callable {
                 mutable: resolved.mutable,
                 input: Box::new(resolved.input.clone()),
@@ -134,20 +145,21 @@ pub(super) fn project_callable_source(
         } else {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
-            (parse_body_type_annotation(spelling).map_err(validation)?, None)
+            (parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?, None)
         };
         parameters.push((name.to_owned(), ty.clone()));
         slots.insert(name.to_owned(), Slot { ty, mutable: false, callback });
     }
     let result = match signature.typed["result"].as_str() {
-        Some(spelling) => parse_body_type_annotation(spelling).map_err(validation)?,
+        Some(spelling) => parse_body_type_annotation_in(spelling, &type_parameters)
+            .map_err(validation)?,
         None => return Err(validation("unsupported result type in the callable-source projection")),
     };
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let mut lower = Lower {
         package, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
-        callable_effects,
+        callable_effects, type_parameters,
     };
     let mut returns = Vec::new();
     let statements = lower.statements(&syntax.stmts, true, &mut returns)?;
@@ -160,11 +172,15 @@ pub(super) fn project_callable_source(
 
 /// Parse one callback parameter's signature spelling: `Callable<input,
 /// result>` for the once-callable form or `CallableMut<input, result>` for
-/// the repeated-call form, with concrete admitted annotations only. The
-/// canonical signature spelling carries no spaces (`Callable<I64,Bool>`);
-/// the split is bracket-aware and trims both payloads. Generic variables
-/// and nested callable inputs fail closed.
-fn parse_callable_spelling(spelling: &str, name: &str) -> Result<CallableParameter> {
+/// the repeated-call form, with the resolved signature's declared type
+/// parameters in scope. The canonical signature spelling carries no spaces
+/// (`Callable<I64,Bool>`); the split is bracket-aware and trims both
+/// payloads. Nested callable inputs fail closed; the generic payload
+/// surfaces (`Callable<T,Option<U>>` — the real and_then shape) resolve
+/// through the declared variables.
+fn parse_callable_spelling(
+    spelling: &str, name: &str, variables: &[String],
+) -> Result<CallableParameter> {
     let (mutable, rest) = if let Some(rest) = spelling.strip_prefix("CallableMut<") {
         (true, rest)
     } else if let Some(rest) = spelling.strip_prefix("Callable<") {
@@ -200,9 +216,30 @@ fn parse_callable_spelling(spelling: &str, name: &str) -> Result<CallableParamet
             "callback parameter {name} requires concrete input and result spellings"
         )));
     }
-    let input = parse_body_type_annotation(input).map_err(validation)?;
-    let result = parse_body_type_annotation(result).map_err(validation)?;
+    let input = parse_body_type_annotation_in(input, variables).map_err(validation)?;
+    let result = parse_body_type_annotation_in(result, variables).map_err(validation)?;
     Ok(CallableParameter { input, result, mutable })
+}
+
+/// The declared type parameters of the resolved signature, in declaration
+/// order. Each declaration is a distinct identifier; an empty or duplicate
+/// spelling fails closed before any body annotation resolves.
+fn declared_type_parameters(signature: &Value) -> Result<Vec<String>> {
+    let Some(parameters) = signature.get("type_parameters").and_then(Value::as_array) else {
+        return Ok(Vec::new());
+    };
+    let mut declared = Vec::with_capacity(parameters.len());
+    for parameter in parameters {
+        let name = parameter.as_str().filter(|name| {
+            !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                && name.bytes().next().is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+        }).ok_or_else(|| validation("a declared type parameter must be an identifier"))?;
+        if declared.iter().any(|existing| existing == name) {
+            return Err(validation("duplicate declared type parameter"));
+        }
+        declared.push(name.to_owned());
+    }
+    Ok(declared)
 }
 
 /// One resolved direct-pin callee: the projected scalar signature and the
@@ -261,6 +298,10 @@ struct Lower<'a> {
     /// being lowered: the reservation operations type by their binding
     /// context exactly like the canonical `ok`/`err` constructors.
     owner_context: Option<BodyType>,
+    /// The enclosing function's declared type parameters in declaration
+    /// order: every generic annotation in the body resolves through them,
+    /// and a use outside them fails closed.
+    type_parameters: Vec<String>,
     error: Option<super::ServerError>,
     /// Whether the body belongs to the callable-effects fragment: awaits,
     /// callback calls, closures, direct pins and the trap boundary admit
@@ -550,9 +591,18 @@ impl Lower<'_> {
             return Err(diagnostic(binding.span(),
                 "attributes are outside the callable-source fragment"));
         }
-        let (scrutinee, _) = self.expr(&binding.expr)?;
+        let (scrutinee, scrutinee_type) = self.expr(&binding.expr)?;
         let pattern = self.sum_pattern(&binding.pat)?;
+        // The pattern binding lives in the arm's own scope, exactly like the
+        // match arm the form lowers to: it is visible to the then branch and
+        // not to the else branch. The bound type is the payload the pattern
+        // matches (the whole scrutinee for a plain binding).
+        self.slots.push(BTreeMap::new());
+        if let Some((name, bound)) = Self::pattern_binding_type(&pattern, &scrutinee_type) {
+            self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
+        }
         let then_branch = self.statements(&branch.then_branch.stmts, true, returns)?;
+        self.slots.pop();
         let else_branch = match &branch.else_branch {
             Some((_, other)) => match unparenthesized(other) {
                 Expr::If(_) => vec![self.if_statement(other, returns)?],
@@ -611,6 +661,34 @@ impl Lower<'_> {
             }
             _ => Err(diagnostic(pattern.span(),
                 "if-let patterns are constructor patterns over sums in this projection")),
+        }
+    }
+
+    /// The binding an if-let pattern declares, with the type it binds: the
+    /// matched payload for a constructor pattern (the option or ok payload
+    /// of `Some`/`Ok`, the error payload of `Err`) and the whole scrutinee
+    /// for a plain binding. Wildcards and `None` bind nothing; a nested
+    /// constructor payload binds no direct name and its admission stays with
+    /// the canonical pattern rules.
+    fn pattern_binding_type(
+        pattern: &AuthoredPattern, scrutinee: &BodyType,
+    ) -> Option<(String, BodyType)> {
+        match (pattern, scrutinee) {
+            (AuthoredPattern::Binding(name), _) => Some((name.clone(), scrutinee.clone())),
+            (AuthoredPattern::Some(payload), BodyType::Option(bound))
+            | (AuthoredPattern::Ok(payload), BodyType::Result(bound, _)) => {
+                match payload.as_ref() {
+                    AuthoredPattern::Binding(name) => Some((name.clone(), (**bound).clone())),
+                    _ => None,
+                }
+            }
+            (AuthoredPattern::Err(payload), BodyType::Result(_, bound)) => {
+                match payload.as_ref() {
+                    AuthoredPattern::Binding(name) => Some((name.clone(), (**bound).clone())),
+                    _ => None,
+                }
+            }
+            _ => None,
         }
     }
 
@@ -751,14 +829,15 @@ impl Lower<'_> {
         // The token-stream spelling keeps sum annotations intact with their
         // canonical `, ` payload separator and the `&mut` owner-borrow
         // prefix; the array separator normalizes to the exact `; ` form.
-        // Every other shape fails closed at the annotation parser.
+        // Every other shape fails closed at the annotation parser, which
+        // resolves the declared type parameters of the enclosing signature.
         let spelling = kind.to_token_stream().to_string()
             .replace("< ", "<").replace(" <", "<")
             .replace("> ", ">").replace(" >", ">")
             .replace(" ,", ",")
             .replace(" ;", ";")
             .replace("& mut", "&mut");
-        parse_body_type_annotation(&spelling).map_err(validation)
+        parse_body_type_annotation_in(&spelling, &self.type_parameters).map_err(validation)
     }
 
     fn expr(&mut self, expr: &Expr) -> Result<(AuthoredExpression, BodyType)> {
@@ -1469,11 +1548,11 @@ impl Lower<'_> {
         {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation("unsupported callee parameter type"))?;
-            parameters.push(parse_body_type_annotation(spelling).map_err(validation)?);
+            parameters.push(canonical::parse_body_type_annotation(spelling).map_err(validation)?);
         }
         let result_spelling = signature.typed["result"].as_str()
             .ok_or_else(|| validation("unsupported callee result type"))?;
-        let result = parse_body_type_annotation(result_spelling).map_err(validation)?;
+        let result = canonical::parse_body_type_annotation(result_spelling).map_err(validation)?;
         let arguments: Vec<_> = call.args.iter().collect();
         if arguments.len() != parameters.len() {
             return Err(diagnostic(call.span(), "interface call argument count mismatch"));
@@ -3683,6 +3762,158 @@ mod tests {
             "{ let cursor: Iterator<Shared<U8>> = iterator::from_fn(|| -> Option<U8> { \
                  return Some(&bytes[0]); }); 0usize }",
             "references outside range views are outside this projection");
+    }
+
+    /// The generic signature projection (owner decision, 2026-12-12): the
+    /// declared type parameters join the body surface and the canonical body
+    /// commits to the declaration position — the authored variable spelling
+    /// stays outside identity. The real generic stdlib shapes that this
+    /// fragment's operations admit project; the shapes that need the match
+    /// statement, for-over-iterator traversals, reference spellings or the
+    /// unadmitted operations carry their precise diagnostics, unchanged from
+    /// the monomorphic rules.
+    #[test]
+    fn generic_signatures_project_over_declared_type_parameters() {
+        let fixture = fixture();
+        let project = |typed: &serde_json::Value, source: &str| {
+            project_callable_source(&fixture.package, signature(typed), source)
+        };
+        let error = |typed: &serde_json::Value, source: &str, expected: &str| {
+            let failure = project(typed, source).expect_err(expected);
+            assert!(failure.to_string().contains(expected), "{failure}");
+        };
+        // The real `is_empty` body (stdlib implHash eb5fd9f8,
+        // `<T>(value: Sequence<T>) -> Bool`): the generic sequence parameter
+        // projects and the element-count read types over the variable
+        // element.
+        let is_empty = project(&json!({
+            "type_parameters": ["T"],
+            "parameters": [{"name": "value", "type": "Sequence<T>"}], "result": "Bool",
+        }), "{ slice::len(value) == 0 }").expect("the generic is_empty body projects");
+        let _ = is_empty.body_hash().unwrap();
+        // The monomorphic instantiation at run time: the estimator
+        // evaluates the non-specialized body over concrete element values
+        // (T = U8 in this fixture's call).
+        let (result, _) = crate::scalar_source::canonical_ast_tests::run(
+            &is_empty.statements,
+            BTreeMap::from([(0u32, json!([1u8, 2u8]))]),
+        );
+        assert_eq!(result, Some(json!(false)));
+        let (result, _) = crate::scalar_source::canonical_ast_tests::run(
+            &is_empty.statements,
+            BTreeMap::from([(0u32, json!([]))]),
+        );
+        assert_eq!(result, Some(json!(true)));
+        // The generic one-shot cursor of the from_fn family: the pull
+        // retains a captured element of the declared type and yields it
+        // exactly once. Renaming the declared variable preserves BodyHash:
+        // the canonical body spells the declaration position.
+        let source = "{ let mut done: Bool = false; \
+              iterator::from_fn(move || -> Option<VAR> { \
+                  if done { return None; } \
+                  done = true; \
+                  Some(value) \
+              }) }";
+        let project_once = |variable: &str| project(&json!({
+            "type_parameters": [variable],
+            "parameters": [{"name": "value", "type": variable}],
+            "result": format!("Iterator<{variable}>"),
+        }), &source.replace("VAR", variable)).expect("the generic one-shot cursor projects");
+        let once = project_once("T");
+        let _ = once.body_hash().unwrap();
+        assert_eq!(
+            once.body_hash().unwrap(),
+            project_once("Alpha").body_hash().unwrap(),
+            "renaming the declared type variable preserves BodyHash",
+        );
+        // The pull-step harness over the monomorphic instantiation (T = U8):
+        // the first pull yields the captured element, the later pulls stay
+        // exhausted with no state change.
+        let Expression::FromFn { pull } = find_from_fn(&once.statements) else {
+            unreachable!("find_from_fn returns the from_fn expression");
+        };
+        let initial = BTreeMap::from([
+            (0u32, json!(7u8)),
+            (1u32, json!(false)),
+        ]);
+        let steps = crate::scalar_source::canonical_ast_tests::evaluate_pull_steps(
+            pull, &initial, 3,
+        );
+        assert_eq!(steps, vec![
+            json!({"some": 7}), json!({"none": null}), json!({"none": null}),
+        ], "the one-shot cursor yields once and stays exhausted");
+        // The and_then callable surface (`Callable<T,Option<U>>`): the
+        // callback parameter over the declared variables projects and the
+        // callback call types against the variable payload. The real
+        // and_then body lowers through the match fragment; this fixture
+        // states the same shape through the admitted if-let form.
+        let and_then = project(&json!({
+            "type_parameters": ["T", "U"],
+            "parameters": [{"name": "value", "type": "Option<T>"},
+                {"name": "other", "type": "Callable<T,Option<U>>"}],
+            "result": "Option<U>",
+        }), "{ if let Some(item) = value { return other(item); } None }")
+            .expect("the generic callback surface projects");
+        let _ = and_then.body_hash().unwrap();
+        // The fail-closed set keeps its precise diagnostics:
+        // - the real ok/and_then texts need the match-statement fragment;
+        // - the exclusive cursor needs the unadmitted option::take and
+        //   slice::split_first_mut operations (its full shape also fails on
+        //   the let-else binding form before the calls resolve);
+        // - the frontend MutIterator parameter spelling has no body-surface
+        //   collapse;
+        // - for-over-iterator traversals stay outside the fragment;
+        // - the shared cursor's element reference cannot be stated;
+        // - an undeclared variable fails closed with its own diagnostic.
+        error(&json!({
+            "type_parameters": ["T", "E"],
+            "parameters": [{"name": "value", "type": "Result<T, E>"}], "result": "Option<T>",
+        }), "{ match value { Ok(item) => Some(item), Err(_) => None } }",
+            "match statements are outside this projection");
+        error(&json!({
+            "type_parameters": ["T"],
+            "parameters": [{"name": "value", "type": "MutSequence<T>"}],
+            "result": "Iterator<Exclusive<T>>",
+        }), "{ let mut remaining = Some(value); \
+              let taken = option::take(&mut remaining); \
+              0usize }",
+            "resolved interface option.take is outside the candidate package");
+        error(&json!({
+            "type_parameters": ["T"],
+            "parameters": [{"name": "value", "type": "MutIterator<T>"}], "result": "Option<T>",
+        }), "{ for item in value { return Some(item); } None }",
+            "unsupported body type annotation");
+        error(&json!({
+            "type_parameters": ["T"],
+            "parameters": [{"name": "value", "type": "Iterator<T>"}], "result": "Option<T>",
+        }), "{ for item in value { return Some(item); } None }",
+            "a for iterator must be a sequence, an own array or an owned owner");
+        let shared = json!({
+            "type_parameters": ["T"],
+            "parameters": [{"name": "value", "type": "Sequence<T>"}],
+            "result": "Iterator<Shared<T>>",
+        });
+        error(&shared, "{ let mut index: Usize = 0; let length = slice::len(value); \
+              iterator::from_fn(move || { \
+                  if index == length { return None; } \
+                  let item = &value[index]; \
+                  index = index + 1; \
+                  Some(item) \
+              }) }",
+            "the from_fn pull requires an option result annotation");
+        error(&shared, "{ let mut index: Usize = 0; let length = slice::len(value); \
+              iterator::from_fn(move || -> Option<T> { \
+                  if index == length { return None; } \
+                  let item = &value[index]; \
+                  index = index + 1; \
+                  Some(item) \
+              }) }",
+            "references outside range views are outside this projection");
+        error(&json!({
+            "type_parameters": ["T"],
+            "parameters": [{"name": "value", "type": "Sequence<T>"}], "result": "Bool",
+        }), "{ let wrong: Option<Q> = None; slice::len(value) == 0 }",
+            "undeclared type variable 'Q'");
     }
 
     /// The one `from_fn` expression of a projected body, for the pull-step

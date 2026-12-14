@@ -70,6 +70,59 @@ flowchart LR
 
 The callable-source adapter (server/callable_source.rs) admits the SIMD edition beside the callable-effects one, projects the closed call forms above, and keeps the callable-boundary forms (awaits, callback calls, closures, direct pins, the trap boundary) callable-effects-only. The independent float oracle has no SIMD models in this increment: the nodes fail closed under their wire spellings, and SIMD verification stays outside the 018 fragment.
 
+## Generic type variables (005)
+
+Owner decision, 2026-12-12: the canonical body of a generic function canonicalizes exactly once — the body hash covers the non-specialized body, and specialization is production admission (ImplHash of the specialized implementation), outside this increment's boundary. The canonical AST therefore admits the function's type variables as a body-surface type: `BodyType::TypeVar { name }`, with the `name` holding the **canonical spelling of the variable's declaration position** — the first declared type parameter canonicalizes to `T`, the second to `U`, and so on through the canonical sequence `T U V W X Y Z` (seven spellings; more declared variables fail closed). The spellings collide with no admitted body-surface name.
+
+**Identity.** The authored variable name is bound to its declaration position at the resolved signature boundary and never reaches the canonical body — the same outside-identity treatment as a bound local's source spelling (010). Renaming the declared variables (`<T>` → `<Q>`) preserves BodyHash; swapping the declaration order and the uses together preserves BodyHash; a use that does not follow the swap binds another position and changes the hash. The declaration position and the arity the uses bind to are identity; the name is not. The signature text (and FunctionSignatureHash) keeps its exact authored spellings unchanged.
+
+**Wire form.** The wire spelling of a variable is its canonical sequence name — exactly like the generic package signature spellings. The wire decode resolves bare names against the canonical sequence and rejects every other bare name, so a stored body cannot carry a noncanonical spelling; `ScalarBody::validate` walks the whole type surface (parameters, result, and every type-carrying node in the statement tree) and fails closed on a noncanonical spelling as the admission backstop over constructed bodies. Historical encodings stay byte-identical: no wire field changes, and no historical body carries a variable spelling.
+
+**Admitted surfaces** — a type variable is admitted wherever a payload type is, by the real generic package signatures:
+
+| Surface | Admitted | Real stdlib shapes |
+|---|---|---|
+| parameters, results, let bindings | yes | `value: T`, `Result<T, E>`, `Option<T>` |
+| sum payloads (recursive) | yes | `Option<T>`, `Result<T, E>`, `Option<Usize>` |
+| sequence elements (shared and exclusive) | yes | `Sequence<T>`, `MutSequence<T>` |
+| iterator elements (owning and borrowed) | yes | `Iterator<T>`, `Iterator<Shared<T>>`, `Iterator<Exclusive<T>>` |
+| callable input/result payloads | yes | `Callable<T, Option<U>>` |
+| array elements | no — fail closed | an array's element list is concrete |
+| owner elements (`Allocation<T>`, `Vector<T>`) | no — fail closed | the byte-only owner rule stands |
+| SIMD vector shapes | no — fail closed | the closed shape set of ADR-049 stands |
+| shared callable inputs (`Callable<Shared<T>, …>`) | no — fail closed | the fragment yields owned values, not element borrows |
+| compound iterator elements (`Iterator<Sequence<T>>`) | no — fail closed | the fragment yields owned values |
+
+**Admission.** The adapter resolves each generic annotation against the enclosing signature's declared `type_parameters` (in declaration order): a declared spelling binds to its canonical spelling, an undeclared bare name fails closed with its own diagnostic, and a declaration position beyond the canonical sequence fails closed with the arity diagnostic. Generic annotations without declared parameters fail closed.
+
+**Specialization boundary.** Nodes whose semantics need a concrete type fail closed on a type variable: checked arithmetic, comparisons, conversions, word operations, float operations and every SIMD node type their operands and reject a variable payload with their existing diagnostics. The evaluation fixtures instantiate the variables monomorphically at run time — the estimator evaluates the non-specialized body over concrete fixture values — and the BodyHash is always computed on the non-specialized body. Calls to generic callees (call-site specialization) stay fail closed at the resolved-callee boundary.
+
+```mermaid
+flowchart LR
+    subgraph sig["Resolved signature boundary"]
+        D["declared type_parameters<br/><T, E> (declaration order)"]
+    end
+    subgraph auth["Authored body annotations"]
+        A["Result&lt;T, E&gt; · Option&lt;Alpha&gt; · Iterator&lt;Shared&lt;T&gt;&gt;"]
+    end
+    subgraph canon["Canonical body (one canonicalization)"]
+        V["BodyType::TypeVar<br/>wire spelling = canonical<br/>sequence name of the position"]
+        S["admitted surfaces:<br/>params / results / lets / sum payloads /<br/>sequence + iterator elements / callable payloads"]
+        F["fail-closed surfaces:<br/>array + owner elements, SIMD shapes,<br/>shared callable inputs, compound elements"]
+    end
+    H["BodyHash<br/>over the non-specialized body;<br/>names outside identity,<br/>positions in identity"]
+    E["Monomorphic instantiation<br/>at fixture run time only"]
+    D -->|binds authored spelling<br/>to its position| A
+    A --> V
+    V --> S
+    V -.->|outside this increment| F
+    S --> H
+    V -.->|specialization| E
+```
+
+The callable-source adapter projects the generic shapes its operation surface admits: the real generic stdlib bodies `ok` (`Result<T, E>` → `Option<T>`), the `and_then` callable surface (`Callable<T, Option<U>>`), `is_empty` (`Sequence<T>`), and a generic one-shot `from_fn` cursor over a captured element. The real bodies that need the match-statement fragment, for-over-iterator traversals, reference spellings, or the unadmitted operations (`option::take`, `slice::split_first_mut`, `vector::push`, `value::clone`) fail closed on those grounds — unchanged from the monomorphic rules. The float-equivalence classifier records the same boundary: generic rows stay outside the float channel, and their projection evidence is the callable-source fragment's own fixtures.
+
+
 
 ## Audit of existing primitives (003)
 

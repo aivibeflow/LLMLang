@@ -181,6 +181,28 @@ pub enum BodyType {
     /// fails closed, and the `ok` constructor cannot produce it because no
     /// value exists to carry; only the push operation produces a unit ok.
     Unit,
+    /// One type variable of the enclosing generic function (owner decision,
+    /// 2026-12-12: the body canonicalizes once and commits to the variable's
+    /// declaration position, never to its authored spelling). The wire
+    /// spelling is the canonical spelling of the declaration position —
+    /// `T` for the first declared type parameter, `U` for the second, and so
+    /// on through the canonical sequence below — exactly like the generic
+    /// package signature spellings. The authored variable name is bound to
+    /// its declaration position at the resolved signature boundary and never
+    /// reaches the canonical body, so renaming the declared variables
+    /// preserves BodyHash while the declaration order (the position and
+    /// arity the uses bind to) is identity. A variable is admitted wherever
+    /// a payload type is: parameters, results, let bindings, sum payloads,
+    /// sequence and iterator elements, and callable input/result payloads —
+    /// the real stdlib surfaces (`Option<T>`, `Result<T, E>`,
+    /// `Sequence<T>`, `Iterator<Shared<T>>`, `Callable<T, Option<U>>`).
+    /// Array elements, owner elements, SIMD shapes and every other closed
+    /// element rule keep their concrete-type requirement and fail closed.
+    /// A type variable that the enclosing signature does not declare fails
+    /// closed at the annotation boundary; nodes whose semantics need a
+    /// concrete type (arithmetic, comparisons, conversions) fail closed on
+    /// specialization grounds until monomorphic instantiation supplies it.
+    TypeVar { name: String },
     /// An exact record revision: the record's type hash, exactly like the
     /// exact layout query's reference. The revision identity commits to the
     /// declaration; the wire spelling is `Record_<type hash>`, matching the
@@ -234,6 +256,44 @@ impl BorrowRole {
     }
 }
 
+/// The canonical type-variable spellings by declaration position: the first
+/// declared type parameter canonicalizes to `T`, the second to `U`, and so
+/// on through `Z`. The canonical body commits to the declaration position,
+/// never to the authored spelling, so the name is outside identity exactly
+/// like a bound local's source name (010): renaming the declared variables
+/// preserves BodyHash, and the positions the uses bind to are identity. The
+/// real generic package signatures spell at most two variables (`<T, U>`),
+/// so the seven-spelling bound is ample; more declared variables fail
+/// closed. The spellings collide with no admitted body-surface name.
+pub(crate) const CANONICAL_TYPE_VARIABLES: [&str; 7] = ["T", "U", "V", "W", "X", "Y", "Z"];
+
+/// The canonical spelling of one declared type variable by its declaration
+/// position, or a fail-closed error beyond the canonical sequence.
+fn canonical_type_variable(position: usize) -> Result<&'static str> {
+    CANONICAL_TYPE_VARIABLES.get(position).copied()
+        .ok_or_else(|| invalid("more than seven type parameters fail closed"))
+}
+
+/// Resolve one bare annotation name against the enclosing signature's
+/// declared type parameters: the declaration position supplies the canonical
+/// spelling. The canonical list resolves identity — the wire spellings are
+/// already canonical. An undeclared variable returns None and the caller
+/// fails closed; a declaration position beyond the canonical sequence fails
+/// closed with the arity diagnostic.
+fn resolve_type_variable(name: &str, variables: &[String]) -> Result<Option<&'static str>> {
+    match variables.iter().position(|variable| variable == name) {
+        None => Ok(None),
+        Some(position) => canonical_type_variable(position).map(Some),
+    }
+}
+
+/// A plain annotation identifier: the shape a type-variable use spells.
+fn plain_identifier(value: &str) -> bool {
+    let mut chars = value.bytes();
+    chars.next().is_some_and(|byte| byte.is_ascii_alphabetic() || byte == b'_')
+        && chars.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+}
+
 impl BodyType {
     fn scalar(self) -> Option<ScalarType> {
         match self {
@@ -241,7 +301,7 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -251,7 +311,7 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -273,7 +333,7 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
@@ -314,24 +374,28 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::Unit | Self::Iterator { .. } => None,
+            | Self::Unit | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
 
     fn from_wire_name(name: &str) -> Result<Self> {
+        // The wire spellings of the type variables are already canonical, so
+        // the wire path resolves bare names against the canonical sequence.
+        let variables = CANONICAL_TYPE_VARIABLES.iter().map(|name| name.to_string())
+            .collect::<Vec<_>>();
         if let Some(vector) = parse_vector_spelling(name)? {
             return Ok(vector);
         }
-        if let Some(owner) = parse_owner_spelling(name)? {
+        if let Some(owner) = parse_owner_spelling_in(name, &variables)? {
             return Ok(owner);
         }
-        if let Some(sequence) = parse_sequence_spelling(name)? {
+        if let Some(sequence) = parse_sequence_spelling(name, &variables)? {
             return Ok(sequence);
         }
-        if let Some(array) = parse_array_spelling(name)? {
+        if let Some(array) = parse_array_spelling(name, &variables)? {
             return Ok(array);
         }
-        if let Some(iterator) = parse_iterator_spelling(name)? {
+        if let Some(iterator) = parse_iterator_spelling(name, &variables)? {
             return Ok(iterator);
         }
         let scalar = match name {
@@ -352,7 +416,7 @@ impl BodyType {
             "Unit" => return Ok(Self::Unit),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
-                    return parse_sum(name);
+                    return parse_sum(name, &variables);
                 }
                 // Exact record revisions use the native pin spelling. Only
                 // the exact 64-hex digest form is admitted; every other
@@ -363,8 +427,13 @@ impl BodyType {
                     }
                     return Err(invalid("unsupported body type"));
                 }
-                if let Some(callback) = parse_callable(name)? {
+                if let Some(callback) = parse_callable(name, &variables)? {
                     return Ok(callback);
+                }
+                // The canonical type-variable spellings decode to the wire
+                // variable surface; every other bare name fails closed.
+                if let Some(canonical) = resolve_type_variable(name, &variables)? {
+                    return Ok(Self::TypeVar { name: canonical.to_owned() });
                 }
                 return FloatType::from_wire_name(name).map(Self::Float)
                     .ok_or_else(|| invalid("unsupported body type"));
@@ -376,21 +445,31 @@ impl BodyType {
     /// Parse a source or proof type annotation. Signatures spell scalars in
     /// CamelCase and floats per the versioned format names; sum surfaces use
     /// the strict recursive parser; sequence and array surfaces collapse the
-    /// historical byte-slice spellings into the canonical forms.
+    /// historical byte-slice spellings into the canonical forms. Without a
+    /// declared type-parameter list no bare name resolves as a type variable,
+    /// so every variable use fails closed.
     fn from_annotation(name: &str) -> Result<Self> {
+        Self::from_annotation_in(name, &[])
+    }
+
+    /// The variables-aware annotation parser: `variables` carries the
+    /// enclosing function's declared type parameters in declaration order,
+    /// and each declared spelling resolves to the canonical spelling of its
+    /// position. An undeclared bare name fails closed.
+    fn from_annotation_in(name: &str, variables: &[String]) -> Result<Self> {
         if let Some(vector) = parse_vector_annotation(name)? {
             return Ok(vector);
         }
-        if let Some(owner) = parse_owner_spelling(name)? {
+        if let Some(owner) = parse_owner_spelling_in(name, variables)? {
             return Ok(owner);
         }
-        if let Some(sequence) = parse_sequence_spelling(name)? {
+        if let Some(sequence) = parse_sequence_spelling(name, variables)? {
             return Ok(sequence);
         }
-        if let Some(array) = parse_array_spelling(name)? {
+        if let Some(array) = parse_array_spelling(name, variables)? {
             return Ok(array);
         }
-        if let Some(iterator) = parse_iterator_spelling(name)? {
+        if let Some(iterator) = parse_iterator_spelling(name, variables)? {
             return Ok(iterator);
         }
         let scalar = match name {
@@ -407,10 +486,26 @@ impl BodyType {
             "U128" => return Ok(Self::U128),
             _ => {
                 if name.starts_with("Option<") || name.starts_with("Result<") {
-                    return parse_sum(name);
+                    return parse_sum(name, variables);
                 }
-                return FloatType::parse(name).map(Self::Float)
-                    .ok_or_else(|| invalid("unsupported body type annotation"));
+                if let Some(callback) = parse_callable(name, variables)? {
+                    return Ok(callback);
+                }
+                // A declared type parameter resolves to its canonical
+                // spelling; the float names parse before the
+                // undeclared-variable diagnostic, and every other bare name
+                // fails closed — an undeclared variable with its own
+                // diagnostic, anything else with the historical message.
+                if let Some(canonical) = resolve_type_variable(name, variables)? {
+                    return Ok(Self::TypeVar { name: canonical.to_owned() });
+                }
+                return FloatType::parse(name).map(Self::Float).ok_or_else(|| {
+                    if !variables.is_empty() && plain_identifier(name) {
+                        invalid(format!("undeclared type variable '{name}'"))
+                    } else {
+                        invalid("unsupported body type annotation")
+                    }
+                });
             }
         };
         Ok(Self::Scalar(scalar))
@@ -436,6 +531,7 @@ impl BodyType {
                 element.annotation_name(),
             ),
             Self::Unit => "Unit".to_owned(),
+            Self::TypeVar { name } => name.clone(),
             Self::Sequence { element, role } => format!(
                 "{}<{}>",
                 if *role == BorrowRole::Exclusive { "MutSequence" } else { "Sequence" },
@@ -472,7 +568,8 @@ impl BodyType {
             }
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. }
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
-        | Self::Callable { .. } | Self::Unit | Self::Iterator { .. } => None,
+        | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
+        | Self::TypeVar { .. } => None,
     }
     }
 
@@ -487,21 +584,22 @@ impl BodyType {
 /// `ByteSlice` and `&[U8]` to the shared `Sequence<U8>`, `MutSequence` and
 /// `BorrowedSlice` to the exclusive `MutSequence<U8>`. `&mut [U8]` spells the
 /// exclusive byte form. Elements are admitted fixed-width scalars other than
-/// the word-only U128; generic variables and every other spelling fail
-/// closed.
-fn parse_sequence_spelling(name: &str) -> Result<Option<BodyType>> {
+/// the word-only U128, the declared type variables (the real generic
+/// surfaces `Sequence<T>` and `MutSequence<T>`), and the byte owners; sums,
+/// records, callables and floats fail closed through the element rule.
+fn parse_sequence_spelling(name: &str, variables: &[String]) -> Result<Option<BodyType>> {
     let (rest, role) = match name.strip_prefix("MutSequence<") {
         Some(rest) => (rest, BorrowRole::Exclusive),
         None => match name.strip_prefix("Sequence<") {
             Some(rest) => (rest, BorrowRole::Shared),
             None if name == "MutSequence" || name == "BorrowedSlice" => {
-                return sequence_element("U8", BorrowRole::Exclusive).map(Some);
+                return sequence_element("U8", BorrowRole::Exclusive, variables).map(Some);
             }
             None if name == "ByteSlice" || name == "&[U8]" => {
-                return sequence_element("U8", BorrowRole::Shared).map(Some);
+                return sequence_element("U8", BorrowRole::Shared, variables).map(Some);
             }
             None if name == "&mut [U8]" => {
-                return sequence_element("U8", BorrowRole::Exclusive).map(Some);
+                return sequence_element("U8", BorrowRole::Exclusive, variables).map(Some);
             }
             None => return Ok(None),
         },
@@ -509,30 +607,31 @@ fn parse_sequence_spelling(name: &str) -> Result<Option<BodyType>> {
     let Some(element) = rest.strip_suffix('>') else {
         return Err(invalid("unterminated sequence spelling"));
     };
-    // The element surface decides admission: fixed-width scalars and the
-    // byte owners (`Vector<U8>`, `Allocation<U8>`) are admitted, generic
-    // variables, sums, records, callables and floats fail closed through
+    // The element surface decides admission: fixed-width scalars, declared
+    // type variables and the byte owners (`Vector<U8>`, `Allocation<U8>`)
+    // are admitted; sums, records, callables and floats fail closed through
     // the element rule below. The bracket balance is the suffix split's job.
-    sequence_element(element, role).map(Some)
+    sequence_element(element, role, variables).map(Some)
 }
 
-fn sequence_element(spelling: &str, role: BorrowRole) -> Result<BodyType> {
-    let element = BodyType::from_annotation(spelling).map_err(|_| {
-        invalid("generic or compound sequence payloads fail closed")
+fn sequence_element(spelling: &str, role: BorrowRole, variables: &[String]) -> Result<BodyType> {
+    let element = BodyType::from_annotation_in(spelling, variables).map_err(|_| {
+        invalid("compound sequence payloads fail closed")
     })?;
     check_sequence_element(&element)?;
     Ok(BodyType::Sequence { element: Box::new(element), role })
 }
 
-/// The admitted sequence and array element surface: fixed-width scalar types
-/// other than the word-only U128. Callable markers, records, sums, floats and
-/// U128 fail closed.
+/// The admitted sequence element surface: fixed-width scalar types other
+/// than the word-only U128, the declared type variables of the real generic
+/// surfaces, and the byte owners. Callable markers, records, sums, floats
+/// and U128 fail closed.
 fn check_sequence_element(element: &BodyType) -> Result<()> {
     match element {
         BodyType::U128 => Err(invalid(
-            "U128 is a word-only bit type; sequence and array elements fail closed",
+            "U128 is a word-only bit type; sequence elements fail closed",
         )),
-        BodyType::Scalar(_) => Ok(()),
+        BodyType::Scalar(_) | BodyType::TypeVar { .. } => Ok(()),
         // The byte owners join the element surface in increment 2: a
         // sequence of `Vector<U8>` (the `ByteVec` collapse spelling) is the
         // join traversal's parameter surface. Non-byte owner elements fail
@@ -544,13 +643,26 @@ fn check_sequence_element(element: &BodyType) -> Result<()> {
                 Err(invalid("owner sequence elements must be byte owners"))
             }
         }
-        _ => Err(invalid("sequence and array elements must be fixed-width scalar types")),
+        _ => Err(invalid("sequence elements must be fixed-width scalar types")),
+    }
+}
+
+/// The admitted array element surface: fixed-width scalar types other than
+/// the word-only U128 and the byte owners. Array literals carry concrete
+/// elements — a type variable cannot state an array's runtime length or
+/// element initialization, so generic array elements fail closed.
+fn check_array_element(element: &BodyType) -> Result<()> {
+    match element {
+        BodyType::TypeVar { .. } => Err(invalid(
+            "generic array elements fail closed: an array's element list is concrete",
+        )),
+        other => check_sequence_element(other),
     }
 }
 
 /// Parse a fixed-length array spelling: `[{element}; {length}]` with a
 /// canonical decimal length. Every other spelling fails closed.
-fn parse_array_spelling(name: &str) -> Result<Option<BodyType>> {
+fn parse_array_spelling(name: &str, variables: &[String]) -> Result<Option<BodyType>> {
     let Some(rest) = name.strip_prefix('[') else {
         return Ok(None);
     };
@@ -565,8 +677,8 @@ fn parse_array_spelling(name: &str) -> Result<Option<BodyType>> {
     {
         return Err(invalid("noncanonical array length"));
     }
-    let element = BodyType::from_annotation(element)?;
-    check_sequence_element(&element)?;
+    let element = BodyType::from_annotation_in(element, variables)?;
+    check_array_element(&element)?;
     Ok(Some(BodyType::Array {
         element: Box::new(element),
         length: length.parse::<u64>().map_err(|_| invalid("array length out of range"))?,
@@ -617,11 +729,13 @@ fn parse_vector_spelling(name: &str) -> Result<Option<BodyType>> {
 /// for the owning surface, `Iterator<Shared<{element}>>` and
 /// `Iterator<Exclusive<{element}>>` for the borrowed surfaces — the exact
 /// lang.md spellings. Names outside the prefix return `None`; a malformed
-/// spelling, a generic payload and every non-scalar element fail closed.
+/// spelling and every non-scalar element fail closed. Declared type
+/// variables join the element surface: the real generic cursor surfaces
+/// spell `Iterator<T>`, `Iterator<Shared<T>>` and `Iterator<Exclusive<T>>`.
 /// The frontend's `MutIterator<T>` parameter-kind spelling stays in the
 /// native layer and does not collapse here: the body surface has no
 /// historical iterator spellings.
-fn parse_iterator_spelling(name: &str) -> Result<Option<BodyType>> {
+fn parse_iterator_spelling(name: &str, variables: &[String]) -> Result<Option<BodyType>> {
     let Some(rest) = name.strip_prefix("Iterator<") else {
         return Ok(None);
     };
@@ -639,7 +753,7 @@ fn parse_iterator_spelling(name: &str) -> Result<Option<BodyType>> {
     } else {
         (None, inner)
     };
-    let element = BodyType::from_annotation(element).map_err(|_| {
+    let element = BodyType::from_annotation_in(element, variables).map_err(|_| {
         invalid("iterator elements must be fixed-width scalar types")
     })?;
     check_iterator_element(&element)?;
@@ -647,12 +761,13 @@ fn parse_iterator_spelling(name: &str) -> Result<Option<BodyType>> {
 }
 
 /// The admitted iterator element surface: fixed-width scalar types other
-/// than the word-only U128. Generic variables, sums, records, callables,
-/// floats, owner surfaces and U128 fail closed — the pull-iterator fragment
-/// yields scalar values, not borrows or compound payloads.
+/// than the word-only U128 and the declared type variables of the real
+/// generic cursor surfaces. Sums, records, callables, floats, owner surfaces
+/// and U128 fail closed — the pull-iterator fragment yields owned values,
+/// not borrows or compound payloads.
 fn check_iterator_element(element: &BodyType) -> Result<()> {
     match element {
-        BodyType::Scalar(_) => Ok(()),
+        BodyType::Scalar(_) | BodyType::TypeVar { .. } => Ok(()),
         _ => Err(invalid("iterator elements must be fixed-width scalar types")),
     }
 }
@@ -664,6 +779,15 @@ fn check_iterator_element(element: &BodyType) -> Result<()> {
 /// constructed by the adapter from the resolved signature spelling.
 pub fn parse_body_type_annotation(name: &str) -> Result<BodyType> {
     BodyType::from_annotation(name)
+}
+
+/// The variables-aware adapter parser: `variables` carries the enclosing
+/// function's declared type parameters in declaration order. Each declared
+/// spelling resolves to the canonical spelling of its declaration position —
+/// the authored variable name never reaches the canonical body — and an
+/// undeclared bare name fails closed.
+pub fn parse_body_type_annotation_in(name: &str, variables: &[String]) -> Result<BodyType> {
+    BodyType::from_annotation_in(name, variables)
 }
 
 /// The CamelCase annotation names of the scalar types, used inside sum
@@ -692,22 +816,26 @@ const MAX_SUM_NESTING: usize = 8;
 /// `Option<payload>` or `Result<ok, err>` with strictly recursive payloads,
 /// canonical leaf names only, and the exact `, ` separator. Alternate
 /// spellings, generic payloads and missing payloads fail closed.
-fn parse_sum(name: &str) -> Result<BodyType> {
+fn parse_sum(name: &str, variables: &[String]) -> Result<BodyType> {
     if !(name.starts_with("Option<") || name.starts_with("Result<")) {
         return Err(invalid("not a sum body type spelling"));
     }
-    parse_sum_payload(name, MAX_SUM_NESTING)
+    parse_sum_payload(name, MAX_SUM_NESTING, variables)
 }
 
 /// Parse one sum payload spelling with the remaining nesting budget. Each
-/// wrapper level spends one unit; leaves are not depth-bounded.
-fn parse_sum_payload(text: &str, budget: usize) -> Result<BodyType> {
+/// wrapper level spends one unit; leaves are not depth-bounded. Declared
+/// type variables join the payload surface (`Option<T>`, `Result<T, E>` —
+/// the real stdlib shapes).
+fn parse_sum_payload(text: &str, budget: usize, variables: &[String]) -> Result<BodyType> {
     if let Some(rest) = text.strip_prefix("Option<") {
         if budget == 0 {
             return Err(invalid("sum type nesting exceeds the admitted depth"));
         }
         let inner = sum_wrapper_inner(rest)?;
-        return Ok(BodyType::Option(Box::new(parse_sum_payload(inner, budget - 1)?)));
+        return Ok(BodyType::Option(Box::new(
+            parse_sum_payload(inner, budget - 1, variables)?,
+        )));
     }
     if let Some(rest) = text.strip_prefix("Result<") {
         if budget == 0 {
@@ -716,19 +844,21 @@ fn parse_sum_payload(text: &str, budget: usize) -> Result<BodyType> {
         let inner = sum_wrapper_inner(rest)?;
         let (ok, err) = split_result_payloads(inner)?;
         return Ok(BodyType::Result(
-            Box::new(parse_sum_payload(ok, budget - 1)?),
-            Box::new(parse_sum_payload(err, budget - 1)?),
+            Box::new(parse_sum_payload(ok, budget - 1, variables)?),
+            Box::new(parse_sum_payload(err, budget - 1, variables)?),
         ));
     }
-    parse_sum_leaf(text)
+    parse_sum_leaf(text, variables)
 }
 
 /// Parse the body-surface callback marker spelling: `Callable<input,
 /// result>` for the once-callable form or `CallableMut<input, result>` for
 /// the repeated-call form, byte-identical to the signature spelling. Names
-/// outside the prefixes return `None`; malformed, generic or nested
-/// callable payloads under the prefixes fail closed.
-fn parse_callable(name: &str) -> Result<Option<BodyType>> {
+/// outside the prefixes return `None`; malformed, nested-callable and
+/// undeclared payloads under the prefixes fail closed. Declared type
+/// variables join the payload surface: the real and_then signature spells
+/// `Callable<T, Option<U>>`.
+fn parse_callable(name: &str, variables: &[String]) -> Result<Option<BodyType>> {
     let (mutable, rest) = if let Some(rest) = name.strip_prefix("CallableMut<") {
         (true, rest)
     } else if let Some(rest) = name.strip_prefix("Callable<") {
@@ -741,8 +871,8 @@ fn parse_callable(name: &str) -> Result<Option<BodyType>> {
         return Err(invalid("callback type payload is missing"));
     }
     let (input, result) = split_callback_payloads(inner)?;
-    let input = parse_sum_payload(input, MAX_SUM_NESTING)?;
-    let result = parse_sum_payload(result, MAX_SUM_NESTING)?;
+    let input = parse_sum_payload(input, MAX_SUM_NESTING, variables)?;
+    let result = parse_sum_payload(result, MAX_SUM_NESTING, variables)?;
     if matches!(input, BodyType::Callable { .. }) {
         return Err(invalid("callback types are not admitted as callback inputs"));
     }
@@ -809,13 +939,14 @@ fn split_result_payloads(inner: &str) -> Result<(&str, &str)> {
 }
 
 /// One canonical CamelCase leaf payload: an annotation scalar, the strict
-/// canonical float names, or U128. Legacy float shorthands, lowercase wire
-/// spellings and type variables fail closed.
-fn parse_sum_leaf(text: &str) -> Result<BodyType> {
+/// canonical float names, U128, or a declared type variable of the real
+/// generic payload surfaces. Legacy float shorthands and lowercase wire
+/// spellings fail closed; an undeclared variable name fails closed.
+fn parse_sum_leaf(text: &str, variables: &[String]) -> Result<BodyType> {
     // The byte owners join the payload surface in increment 2: the
     // try-values result is `Option<Allocation<U8>>` and the push error
     // payload returns the element.
-    if let Some(owner) = parse_owner_spelling(text)? {
+    if let Some(owner) = parse_owner_spelling_in(text, variables)? {
         return Ok(owner);
     }
     let scalar = match text {
@@ -834,8 +965,19 @@ fn parse_sum_leaf(text: &str) -> Result<BodyType> {
         // sum payload only: it never appears as a bare body surface.
         "Unit" => return Ok(BodyType::Unit),
         _ => {
+            if let Some(canonical) = resolve_type_variable(text, variables)? {
+                return Ok(BodyType::TypeVar { name: canonical.to_owned() });
+            }
+            // The float names parse before the undeclared-variable
+            // diagnostic: `F64` is a plain identifier but a declared sum
+            // payload spelling, and the wire path resolves every bare name
+            // against the canonical sequence.
             return FloatType::parse_canonical(text).map(BodyType::Float).ok_or_else(|| {
-                invalid(format!("unsupported sum payload spelling '{text}'"))
+                if !variables.is_empty() && plain_identifier(text) {
+                    invalid(format!("undeclared type variable '{text}'"))
+                } else {
+                    invalid(format!("unsupported sum payload spelling '{text}'"))
+                }
             })
         }
     };
@@ -984,6 +1126,11 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
+            // The type variable serializes under its canonical spelling:
+            // the canonical sequence name of its declaration position. The
+            // authored spelling never reaches the wire, so the decode-side
+            // canonical-name rule and the encode output agree byte for byte.
+            Self::TypeVar { name } => serializer.serialize_str(name),
             Self::Array { element, length } => serializer
                 .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
             // The SIMD vector surfaces serialize under their exact spelling
@@ -4411,7 +4558,7 @@ fn check_option_payload(payload: &BodyType) -> Result<()> {
 /// exclusive owner borrow. The `ByteVec` collapse spelling decodes to the
 /// owned `Vector<U8>`, exactly like the byte-slice spellings. Elements must
 /// be bytes in this increment; a shared owner borrow fails closed.
-fn parse_owner_spelling(name: &str) -> Result<Option<BodyType>> {
+fn parse_owner_spelling_in(name: &str, variables: &[String]) -> Result<Option<BodyType>> {
     let (spelling, borrow) = match name.strip_prefix("&mut ") {
         Some(rest) => (rest, OwnerBorrow::Exclusive),
         None => (name, OwnerBorrow::Owned),
@@ -4421,7 +4568,7 @@ fn parse_owner_spelling(name: &str) -> Result<Option<BodyType>> {
         None => match spelling.strip_prefix("Vector<") {
             Some(rest) => (OwnerKind::Vector, rest),
             None if spelling == "ByteVec" => {
-                return owner_surface(OwnerKind::Vector, "U8", borrow).map(Some);
+                return owner_surface(OwnerKind::Vector, "U8", borrow, variables).map(Some);
             }
             None => return Ok(None),
         },
@@ -4429,14 +4576,18 @@ fn parse_owner_spelling(name: &str) -> Result<Option<BodyType>> {
     let Some(element) = element.strip_suffix('>') else {
         return Err(invalid("unterminated owner spelling"));
     };
-    owner_surface(kind, element, borrow).map(Some)
+    owner_surface(kind, element, borrow, variables).map(Some)
 }
 
 /// Build one owner surface with its element rule: owner elements must be
 /// bytes in this increment, and a shared owner borrow fails closed (the
-/// parser only produces the owned and exclusive modes).
-fn owner_surface(kind: OwnerKind, element: &str, borrow: OwnerBorrow) -> Result<BodyType> {
-    let parsed = BodyType::from_annotation(element)
+/// parser only produces the owned and exclusive modes). The declared type
+/// variables resolve so a generic owner element fails closed with the
+/// element rule's own diagnostic.
+fn owner_surface(
+    kind: OwnerKind, element: &str, borrow: OwnerBorrow, variables: &[String],
+) -> Result<BodyType> {
+    let parsed = BodyType::from_annotation_in(element, variables)
         .map_err(|_| invalid("unsupported body type"))?;
     if parsed != BodyType::Scalar(ScalarType::U8) {
         return Err(invalid("owner elements must be bytes in this increment"));
@@ -5056,6 +5207,264 @@ impl BoundaryFacts {
             }
         }
     }
+}
+
+/// Fail closed on any type-variable spelling the canonical sequence does not
+/// carry. The wire decode already restricts the variable spellings, so this
+/// walk is the admission backstop over constructed bodies: a type variable
+/// outside the canonical sequence could never round-trip, and computing a
+/// BodyHash for it would be a hash over an unrepresentable body.
+fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
+    match ty {
+        BodyType::TypeVar { name } => {
+            if !CANONICAL_TYPE_VARIABLES.contains(&name.as_str()) {
+                return Err(invalid(format!(
+                    "the type variable spelling '{name}' is not a canonical variable spelling"
+                )));
+            }
+            Ok(())
+        }
+        BodyType::Option(payload) => check_type_variable_tree(payload),
+        BodyType::Result(ok, err) => {
+            check_type_variable_tree(ok)?;
+            check_type_variable_tree(err)
+        }
+        BodyType::Sequence { element, .. } | BodyType::Array { element, .. }
+        | BodyType::Vector { element, .. } | BodyType::Iterator { element, .. }
+        | BodyType::Owner { element, .. } => check_type_variable_tree(element),
+        BodyType::Callable { mutable: _, input, result } => {
+            check_type_variable_tree(input)?;
+            check_type_variable_tree(result)
+        }
+        BodyType::Scalar(_) | BodyType::Float(_) | BodyType::U128 | BodyType::Unit
+        | BodyType::Record(_) => Ok(()),
+    }
+}
+
+/// Walk one body's whole type surface — the parameters, the result and every
+/// type-carrying node in the statement tree — and fail closed on a
+/// noncanonical type-variable spelling. The recursion mirrors the boundary
+/// scan: closures validate through their own statement walk.
+fn check_body_type_variables(
+    parameters: &[BodyType],
+    result: &BodyType,
+    statements: &[Statement],
+) -> Result<()> {
+    for parameter in parameters {
+        check_type_variable_tree(parameter)?;
+    }
+    check_type_variable_tree(result)?;
+    check_statement_type_variables(statements)
+}
+
+fn check_statement_type_variables(statements: &[Statement]) -> Result<()> {
+    for statement in statements {
+        match statement {
+            Statement::Let { ty, initializer, .. } | Statement::TempLet { ty, initializer, .. } => {
+                check_type_variable_tree(ty)?;
+                check_expression_type_variables(initializer)?;
+            }
+            Statement::Block { statements } => check_statement_type_variables(statements)?,
+            Statement::If { condition, then_branch, else_branch } => {
+                check_expression_type_variables(condition)?;
+                check_statement_type_variables(then_branch)?;
+                check_statement_type_variables(else_branch)?;
+            }
+            Statement::Return { value } | Statement::Discard { value } => {
+                check_expression_type_variables(value)?;
+            }
+            Statement::Match { scrutinee, arms, .. } => {
+                check_expression_type_variables(scrutinee)?;
+                for arm in arms {
+                    check_statement_type_variables(&arm.statements)?;
+                }
+            }
+            Statement::While { condition, body, measure } => {
+                check_expression_type_variables(condition)?;
+                check_expression_type_variables(&measure.bound)?;
+                check_statement_type_variables(body)?;
+            }
+            Statement::Assign { place, value } => {
+                if let Place::Element { base, index } = place {
+                    check_expression_type_variables(base)?;
+                    check_expression_type_variables(index)?;
+                }
+                check_expression_type_variables(value)?;
+            }
+            Statement::For { iterator, body, .. } => {
+                check_expression_type_variables(iterator)?;
+                check_statement_type_variables(body)?;
+            }
+            Statement::Loop { body } => check_statement_type_variables(body)?,
+            Statement::Break | Statement::Continue | Statement::Fail { .. } => {}
+        }
+    }
+    Ok(())
+}
+
+fn check_expression_type_variables(expr: &Expression) -> Result<()> {
+    match expr {
+        Expression::FieldAccess { base, ty, .. } => {
+            check_type_variable_tree(ty)?;
+            check_expression_type_variables(base)
+        }
+        // The resolved call signatures cross an authorized concrete-callee
+        // boundary: a type variable there would type a call the callee's
+        // concrete signature never declared, so the signatures are checked
+        // whole (the scalar signatures cannot carry one at all).
+        Expression::MethodCall { receiver, signature, arguments, .. } => {
+            check_resolved_signature_type_variables(signature)?;
+            check_expression_type_variables(receiver)?;
+            for argument in arguments {
+                check_expression_type_variables(argument)?;
+            }
+            Ok(())
+        }
+        Expression::InterfaceCall { signature, arguments, .. } => {
+            check_resolved_signature_type_variables(signature)?;
+            for argument in arguments {
+                check_expression_type_variables(argument)?;
+            }
+            Ok(())
+        }
+        Expression::None { payload } => check_type_variable_tree(payload),
+        Expression::Closure { parameters, result, statements, .. } => {
+            for parameter in parameters {
+                check_type_variable_tree(&parameter.ty)?;
+            }
+            check_type_variable_tree(result)?;
+            check_statement_type_variables(statements)
+        }
+        Expression::FloatDirectCall { signature, arguments, .. } => {
+            for parameter in &signature.parameters {
+                check_type_variable_tree(parameter)?;
+            }
+            check_type_variable_tree(&signature.result)?;
+            for argument in arguments {
+                check_expression_type_variables(argument)?;
+            }
+            Ok(())
+        }
+        Expression::PrimitiveCall { operand, result, .. } => {
+            check_type_variable_tree(result)?;
+            if let Some(operand) = operand {
+                check_expression_type_variables(operand)?;
+            }
+            Ok(())
+        }
+        Expression::SimdLoad { ty, operand, .. } => {
+            check_type_variable_tree(ty)?;
+            check_expression_type_variables(operand)
+        }
+        Expression::SimdAddSat { ty, left, right, .. } => {
+            check_type_variable_tree(ty)?;
+            check_expression_type_variables(left)?;
+            check_expression_type_variables(right)
+        }
+        Expression::SimdStore { ty, destination, value, .. } => {
+            check_type_variable_tree(ty)?;
+            check_expression_type_variables(destination)?;
+            check_expression_type_variables(value)
+        }
+        Expression::FromFn { pull } => check_expression_type_variables(pull),
+        Expression::RecordLiteral { fields, .. } => {
+            for field in fields {
+                check_type_variable_tree(&field.ty)?;
+                check_expression_type_variables(&field.value)?;
+            }
+            Ok(())
+        }
+        Expression::RangeSlice { base, start, end } => {
+            check_expression_type_variables(base)?;
+            check_expression_type_variables(start)?;
+            if let Some(end) = end {
+                check_expression_type_variables(end)?;
+            }
+            Ok(())
+        }
+        Expression::Await { operand } | Expression::Try { operand }
+        | Expression::Some { operand } | Expression::Ok { operand }
+        | Expression::Err { operand } | Expression::IntoIter { operand }
+        | Expression::VectorFromArray { operand } | Expression::VectorToArray { operand }
+        | Expression::IntegerConversion { operand, .. } | Expression::FloatNegate { operand }
+        | Expression::FloatToBits { operand, .. } | Expression::FloatFromBits { operand, .. }
+        | Expression::F80SignExponent { operand } | Expression::F80Significand { operand }
+        | Expression::F80FromInteger { operand, .. } | Expression::F80ToInteger { operand, .. }
+        | Expression::SomeInteger { operand, .. } | Expression::LogicalNot { operand }
+        | Expression::WordShift { operand, .. } | Expression::FloatCast { operand, .. }
+        | Expression::WordCast { operand, .. } | Expression::SliceLen { operand } => {
+            check_expression_type_variables(operand)
+        }
+        Expression::DynamicWordShift { operand, count, .. } => {
+            check_expression_type_variables(operand)?;
+            check_expression_type_variables(count)
+        }
+        Expression::Index { base, index } => {
+            check_expression_type_variables(base)?;
+            check_expression_type_variables(index)
+        }
+        Expression::ArrayLiteral { elements, .. } => {
+            for element in elements {
+                check_expression_type_variables(element)?;
+            }
+            Ok(())
+        }
+        Expression::Compare { left, right, .. } | Expression::CheckedArithmetic { left, right, .. }
+        | Expression::FloatArithmetic { left, right, .. } | Expression::FloatCompare { left, right, .. }
+        | Expression::LogicalAnd { left, right } | Expression::LogicalOr { left, right }
+        | Expression::BitwiseAnd { left, right } | Expression::BitwiseOr { left, right }
+        | Expression::BitwiseXor { left, right } => {
+            check_expression_type_variables(left)?;
+            check_expression_type_variables(right)
+        }
+        Expression::F80FromWords { sign_exponent, significand } => {
+            check_expression_type_variables(sign_exponent)?;
+            check_expression_type_variables(significand)
+        }
+        Expression::DirectCall { arguments, .. } | Expression::PackageCall { arguments, .. } => {
+            for argument in arguments {
+                check_expression_type_variables(argument)?;
+            }
+            Ok(())
+        }
+        Expression::AsmXmmU64 { dst, src, .. } | Expression::AsmXmmV128 { dst, src, .. }
+        | Expression::AsmRegU32 { dst, src, .. } => {
+            check_expression_type_variables(dst)?;
+            check_expression_type_variables(src)
+        }
+        Expression::Values { capacity } | Expression::TryValues { capacity } => {
+            check_expression_type_variables(capacity)
+        }
+        Expression::Push { owner, value } => {
+            check_expression_type_variables(owner)?;
+            check_expression_type_variables(value)
+        }
+        Expression::Pop { owner } | Expression::Len { owner }
+        | Expression::Capacity { owner } | Expression::IntoValues { owner } => {
+            check_expression_type_variables(owner)
+        }
+        Expression::CallbackCall { parameter: _, arguments } => {
+            for argument in arguments {
+                check_expression_type_variables(argument)?;
+            }
+            Ok(())
+        }
+        Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
+        | Expression::FloatLiteral { .. } | Expression::Binding { .. }
+        | Expression::LayoutQuery { .. } | Expression::U128 { .. }
+        | Expression::OptionNone { .. } | Expression::CpuSupports { .. } => Ok(()),
+    }
+}
+
+/// The resolved-boundary call signatures carry body-surface types: fail
+/// closed on a type variable, because the callee's exact signature is
+/// concrete (generic callees fail closed at the catalog boundary) and a
+/// variable here would type a call the callee never declared.
+fn check_resolved_signature_type_variables(signature: &RecordCallSignature) -> Result<()> {
+    for parameter in &signature.parameters {
+        check_type_variable_tree(parameter)?;
+    }
+    check_type_variable_tree(&signature.result)
 }
 /// propagated `None`/`Err` value becomes the body's return value, so the
 /// operand's sum type must equal it exactly. A payload mismatch fails
@@ -6440,6 +6849,10 @@ impl ScalarBody {
         // position is the discarded statement: the closure is evaluated for
         // its capture identity and dropped.
         check_closure_positions(&self.statements)?;
+        // Every type variable in the body must carry a canonical spelling:
+        // the wire decode restricts the spellings, so a constructed body
+        // outside it could never round-trip and admission fails closed.
+        check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
         let mut next = BindingIds::default();
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
@@ -11370,10 +11783,13 @@ mod sum_type_tests {
             assert_eq!(ty.sum_annotation().unwrap(), spelling, "{spelling}");
             assert_eq!(BodyType::from_wire_name(spelling).unwrap(), ty);
         }
-        // Alternate spellings, generic and missing payloads fail closed.
+        // Alternate spellings and missing payloads fail closed. The
+        // canonical variable spellings join the admitted payload surface
+        // (`Option<T>` decodes), so only undeclared or malformed payload
+        // names stay fail closed here.
         for spelling in ["Option<u64>", "option<u64>", "Option<E4M3FN>",
             "Result<U64,Option<I32>>", "Result<U64, Option<I32>, Bool>",
-            "Option<>", "Result<U64>", "Result<U64,>", "Option<T>",
+            "Option<>", "Result<U64>", "Result<U64,>", "Option<Q>",
             "Option< U64>", "Option<U64> ", "Option<U64>>", "Result<a, b, c>",
             "Option<Option<Option<Option<Option<Option<Option<Option<Option<U64>>>>>>>>>"]
         {
@@ -16071,12 +16487,27 @@ mod loop_iterator_tests {
         // The roles are identity.
         assert_ne!(owning, shared);
         assert_ne!(shared, exclusive);
-        // Generic payloads fail closed on every surface.
+        // The declared type variables join the element surface (owner
+        // decision, 2026-12-12): the real generic cursor surfaces spell
+        // `Iterator<T>` and `Iterator<Shared<T>>`, and the wire admits the
+        // canonical spellings.
+        let variable = BodyType::TypeVar { name: "T".to_owned() };
+        assert_eq!(
+            BodyType::from_annotation_in("Iterator<T>", &["T".to_owned()]).unwrap(),
+            BodyType::Iterator { element: Box::new(variable.clone()), role: None },
+        );
+        assert_eq!(
+            BodyType::from_wire_name("Iterator<Shared<T>>").unwrap(),
+            BodyType::Iterator {
+                element: Box::new(variable.clone()), role: Some(BorrowRole::Shared),
+            },
+        );
+        // The no-variables annotation parser keeps failing closed on bare
+        // variable names, and the wire rejects noncanonical spellings.
         assert!(BodyType::from_annotation("Iterator<T>").is_err());
-        assert!(BodyType::from_annotation("Iterator<Shared<T>>").is_err());
-        assert!(BodyType::from_wire_name("Iterator<T>").is_err());
+        assert!(BodyType::from_wire_name("Iterator<Q>").is_err());
         // Compound payloads, owner elements and the word-only U128 fail
-        // closed: the pull-iterator fragment yields scalar values.
+        // closed: the pull-iterator fragment yields owned scalar values.
         assert!(BodyType::from_annotation("Iterator<Option<U8>>").is_err());
         assert!(BodyType::from_annotation("Iterator<Shared<Option<U8>>>").is_err());
         assert!(BodyType::from_annotation("Iterator<Vector<U8>>").is_err());
@@ -16508,8 +16939,8 @@ mod simd_family_tests {
         // element: the compound-element rules fail closed.
         assert!(vector(ScalarType::U8, 16).word().is_none());
         assert!(vector(ScalarType::U8, 16).sequence().is_none());
-        assert!(parse_sequence_spelling("Sequence<Vector<U8,16>>").is_err());
-        assert!(parse_iterator_spelling("Iterator<Vector<U8,16>>").is_err());
+        assert!(parse_sequence_spelling("Sequence<Vector<U8,16>>", &[]).is_err());
+        assert!(parse_iterator_spelling("Iterator<Vector<U8,16>>", &[]).is_err());
     }
 
     /// The SIMD nodes round-trip the strict codec byte-exactly, and every
@@ -16792,5 +17223,361 @@ mod simd_family_tests {
             crate::semantic_identity::body_hash(&serde_json::to_value(AstEnvelope {
                 encoding_version: 1, body: scalar.clone(),
             }).unwrap()).unwrap());
+    }
+}
+#[cfg(test)]
+mod type_variable_tests {
+    use super::*;
+    use serde_json::json;
+
+    /// One canonical type variable: the wire spelling is the canonical
+    /// spelling of the variable's declaration position.
+    fn var(name: &str) -> BodyType {
+        BodyType::TypeVar { name: name.to_owned() }
+    }
+
+    /// The published `ok` body (stdlib implHash 0f467c51):
+    /// `<T, E>(value: Result<T,E>) -> Option<T>`
+    /// `{ match value { Ok(item) => Some(item), Err(_) => None } }`.
+    /// The authored second variable `E` declares at position 1, so the
+    /// canonical body spells the canonical sequence name `U` — the authored
+    /// spelling never reaches the body.
+    fn ok_body() -> ScalarBody {
+        ScalarBody::normalize(
+            &[("value".into(), BodyType::Result(Box::new(var("T")), Box::new(var("U"))))],
+            BodyType::Option(Box::new(var("T"))),
+            &[AuthoredStatement::Match {
+                scrutinee: AuthoredExpression::Name("value".into()),
+                arms: vec![
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::Ok(
+                            Box::new(AuthoredPattern::Binding("item".into())),
+                        ),
+                        guard: None,
+                        statements: vec![AuthoredStatement::Return(AuthoredExpression::Some {
+                            operand: Box::new(AuthoredExpression::Name("item".into())),
+                        })],
+                    },
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::Err(Box::new(AuthoredPattern::Wildcard)),
+                        guard: None,
+                        statements: vec![AuthoredStatement::Return(AuthoredExpression::None {
+                            payload: var("T"),
+                        })],
+                    },
+                ],
+            }],
+        ).expect("the published ok body projects over the type variables")
+    }
+
+    /// The published `and_then` body (stdlib implHash c3b1e3b6):
+    /// `<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>`
+    /// `{ match value { Some(item) => other(item), None => None } }`.
+    fn and_then_body() -> ScalarBody {
+        ScalarBody::normalize(
+            &[
+                ("value".into(), BodyType::Option(Box::new(var("T")))),
+                ("other".into(), BodyType::Callable {
+                    mutable: false,
+                    input: Box::new(var("T")),
+                    result: Box::new(BodyType::Option(Box::new(var("U")))),
+                }),
+            ],
+            BodyType::Option(Box::new(var("U"))),
+            &[AuthoredStatement::Match {
+                scrutinee: AuthoredExpression::Name("value".into()),
+                arms: vec![
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::Some(
+                            Box::new(AuthoredPattern::Binding("item".into())),
+                        ),
+                        guard: None,
+                        statements: vec![AuthoredStatement::Return(
+                            AuthoredExpression::CallbackCall {
+                                parameter: "other".into(),
+                                arguments: vec![AuthoredExpression::Name("item".into())],
+                            },
+                        )],
+                    },
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::None,
+                        guard: None,
+                        statements: vec![AuthoredStatement::Return(AuthoredExpression::None {
+                            payload: var("U"),
+                        })],
+                    },
+                ],
+            }],
+        ).expect("the published and_then body projects over the type variables")
+    }
+
+    /// The real generic stdlib bodies project over the declared type
+    /// variables and their wire spellings carry the canonical spellings.
+    #[test]
+    fn generic_stdlib_bodies_admit_and_hash() {
+        let ok = ok_body();
+        assert_eq!(ok.parameters, vec![BodyType::Result(
+            Box::new(var("T")), Box::new(var("U")),
+        )]);
+        assert_eq!(ok.result, BodyType::Option(Box::new(var("T"))));
+        let _ = ok.body_hash().unwrap();
+        let and_then = and_then_body();
+        assert_eq!(and_then.parameters[1], BodyType::Callable {
+            mutable: false,
+            input: Box::new(var("T")),
+            result: Box::new(BodyType::Option(Box::new(var("U")))),
+        });
+        let _ = and_then.body_hash().unwrap();
+    }
+
+    /// The type variable names stay outside identity exactly like the bound
+    /// local spellings (010): the same body authored over differently named
+    /// declarations hashes identically, and a consistent declaration-order
+    /// swap preserves the hash because the positions the uses bind to are
+    /// unchanged. A use that does not follow the swap binds another position
+    /// and changes the hash.
+    #[test]
+    fn type_variable_names_stay_outside_identity() {
+        // The ok body over declarations <T, E> and the same body over
+        // declarations <Alpha, Beta>: both canonicalize to the positions
+        // (T, U), so the hashes agree.
+        let named = parse_body_type_annotation_in("Result<Alpha, Beta>", &[
+            "Alpha".into(), "Beta".into(),
+        ]).unwrap();
+        let spelled = parse_body_type_annotation_in("Result<T, E>", &[
+            "T".into(), "E".into(),
+        ]).unwrap();
+        assert_eq!(named, spelled);
+        let renamed = ScalarBody::normalize(
+            &[("value".into(), named)],
+            parse_body_type_annotation_in("Option<Alpha>", &["Alpha".into()]).unwrap(),
+            &[AuthoredStatement::Match {
+                scrutinee: AuthoredExpression::Name("value".into()),
+                arms: vec![
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::Ok(
+                            Box::new(AuthoredPattern::Binding("item".into())),
+                        ),
+                        guard: None,
+                        statements: vec![AuthoredStatement::Return(AuthoredExpression::Some {
+                            operand: Box::new(AuthoredExpression::Name("item".into())),
+                        })],
+                    },
+                    AuthoredMatchArm {
+                        pattern: AuthoredPattern::Err(Box::new(AuthoredPattern::Wildcard)),
+                        guard: None,
+                        statements: vec![AuthoredStatement::Return(AuthoredExpression::None {
+                            payload:
+                                parse_body_type_annotation_in("Alpha", &["Alpha".into()]).unwrap(),
+                        })],
+                    },
+                ],
+            }],
+        ).unwrap();
+        assert_eq!(renamed.body_hash().unwrap(), ok_body().body_hash().unwrap());
+
+        // The declaration order is identity: swapping the declarations and
+        // their uses together preserves the hash, an inconsistent swap does
+        // not.
+        let swapped = parse_body_type_annotation_in("Result<Beta, Alpha>", &[
+            "Beta".into(), "Alpha".into(),
+        ]).unwrap();
+        assert_eq!(swapped, spelled);
+        let inconsistent = parse_body_type_annotation_in("Result<Alpha, Beta>", &[
+            "Beta".into(), "Alpha".into(),
+        ]).unwrap();
+        assert_eq!(inconsistent, BodyType::Result(Box::new(var("U")), Box::new(var("T"))));
+        assert_ne!(inconsistent, spelled);
+    }
+
+    /// The generic bodies round-trip through the strict codec byte exactly,
+    /// and the wire spellings carry the canonical variable spellings.
+    #[test]
+    fn generic_type_codec_round_trips_byte_exactly() {
+        let ok = ok_body();
+        let bytes = {
+            let ast = serde_json::to_value(AstEnvelope {
+                encoding_version: AST_ENCODING_VERSION, body: ok.clone(),
+            }).unwrap();
+            let mut bytes = Vec::new();
+            crate::record::canonical_json(&ast, &mut bytes).unwrap();
+            bytes
+        };
+        let decoded = decode_body(&bytes).unwrap();
+        let reparsed: ScalarBody = serde_json::from_value(decoded["body"].clone()).unwrap();
+        assert_eq!(reparsed, ok);
+        // The wire spellings of the variable surfaces.
+        assert_eq!(
+            serde_json::to_value(ok.result.clone()).unwrap(),
+            json!("Option<T>"),
+        );
+        assert_eq!(
+            serde_json::to_value(and_then_body().parameters[1].clone()).unwrap(),
+            json!("Callable<T, Option<U>>"),
+        );
+        // The variable surfaces of the real generic signatures decode from
+        // the canonical spellings: sequences, iterators and the callable
+        // payloads.
+        for (spelling, expected) in [
+            ("Sequence<T>", BodyType::Sequence {
+                element: Box::new(var("T")), role: BorrowRole::Shared,
+            }),
+            ("MutSequence<T>", BodyType::Sequence {
+                element: Box::new(var("T")), role: BorrowRole::Exclusive,
+            }),
+            ("Iterator<T>", BodyType::Iterator {
+                element: Box::new(var("T")), role: None,
+            }),
+            ("Iterator<Shared<T>>", BodyType::Iterator {
+                element: Box::new(var("T")), role: Some(BorrowRole::Shared),
+            }),
+            ("Iterator<Exclusive<T>>", BodyType::Iterator {
+                element: Box::new(var("T")), role: Some(BorrowRole::Exclusive),
+            }),
+            ("Callable<T, Option<U>>", BodyType::Callable {
+                mutable: false,
+                input: Box::new(var("T")),
+                result: Box::new(BodyType::Option(Box::new(var("U")))),
+            }),
+        ] {
+            let parsed = parse_body_type_annotation_in(spelling, &[
+                "T".into(), "U".into(),
+            ]).unwrap();
+            assert_eq!(parsed, expected, "{spelling}");
+            let wire = serde_json::to_value(parsed.clone()).unwrap();
+            assert_eq!(wire, json!(spelling), "{spelling} wire form");
+            let decoded: BodyType = serde_json::from_value(wire).unwrap();
+            assert_eq!(decoded, parsed, "{spelling} round trip");
+        }
+    }
+
+    /// The closed surfaces keep their concrete-element rules: generic array
+    /// elements, owner elements, SIMD shapes, shared callable inputs,
+    /// compound iterator elements and undeclared variables fail closed.
+    #[test]
+    fn generic_fail_closed_surfaces() {
+        let variables = ["T".to_owned(), "U".to_owned()];
+        // An array's element list is concrete: a type variable cannot state
+        // its runtime element set.
+        let error = parse_body_type_annotation_in("[T; 3]", &variables)
+            .expect_err("generic array elements fail closed");
+        assert!(error.to_string().contains("generic array elements fail closed"), "{error}");
+        // Owner elements stay byte-only in this increment.
+        let error = parse_body_type_annotation_in("Vector<T>", &variables)
+            .expect_err("generic owner elements fail closed");
+        assert!(error.to_string().contains("owner elements must be bytes"), "{error}");
+        // The SIMD shapes stay closed.
+        let error = parse_body_type_annotation_in("Vector<T,16>", &variables)
+            .expect_err("generic vector shapes fail closed");
+        assert!(error.to_string().contains("unsupported vector shape"), "{error}");
+        // A shared callable input is a borrow the fragment cannot state.
+        let error = parse_body_type_annotation_in("Callable<Shared<T>, Bool>", &variables)
+            .expect_err("shared callable inputs fail closed");
+        assert!(
+            error.to_string().contains("unsupported sum payload spelling 'Shared<T>'"),
+            "{error}",
+        );
+        // The iterator element stays a value: a compound sequence payload
+        // fails closed.
+        let error = parse_body_type_annotation_in("Iterator<Sequence<T>>", &variables)
+            .expect_err("compound iterator elements fail closed");
+        assert!(
+            error.to_string().contains("iterator elements must be fixed-width scalar types"),
+            "{error}",
+        );
+        // An undeclared variable fails closed with its own diagnostic, as a
+        // bare name and inside a sum payload.
+        let error = parse_body_type_annotation_in("Q", &variables)
+            .expect_err("undeclared type variables fail closed");
+        assert!(error.to_string().contains("undeclared type variable 'Q'"), "{error}");
+        let error = parse_body_type_annotation_in("Option<Q>", &variables)
+            .expect_err("undeclared type variables fail closed");
+        assert!(error.to_string().contains("undeclared type variable 'Q'"), "{error}");
+        // A declaration position beyond the canonical sequence fails closed.
+        let eight: Vec<String> = ["A", "B", "C", "D", "E", "F", "G", "H"].iter()
+            .map(|name| name.to_string()).collect();
+        let error = parse_body_type_annotation_in("H", &eight)
+            .expect_err("the canonical variable sequence bounds the arity");
+        assert!(error.to_string().contains("more than seven type parameters"), "{error}");
+        // The historical no-variables parser keeps failing closed on bare
+        // variable names.
+        assert!(parse_body_type_annotation("T").is_err());
+        // The wire decode rejects a noncanonical variable spelling.
+        assert!(serde_json::from_value::<BodyType>(json!("Q")).is_err());
+        // A hand-built body carrying a noncanonical spelling fails closed
+        // at admission, exactly like a wire body would.
+        let mut forged = ok_body();
+        forged.result = BodyType::Option(Box::new(var("Q")));
+        let error = forged.validate().expect_err("noncanonical variable spellings fail closed");
+        assert!(
+            error.to_string().contains("not a canonical variable spelling"),
+            "{error}",
+        );
+    }
+
+    /// Byte-exact BodyHash vectors for the two real generic stdlib bodies,
+    /// cross-checked with an independent Python canonical-JSON SHA-256
+    /// script (canonical JSON with sorted keys over the exact serde
+    /// structure, domain-separated BodyHash):
+    ///
+    ///   import hashlib, json
+    ///   def canon(v): return json.dumps(v, sort_keys=True, separators=(",", ":"))
+    ///   def bh(e): return hashlib.sha256(
+    ///       b"llmlang-semantic-ast/v1\x00" + canon(e).encode()).hexdigest()
+    ///   bind = lambda i: {"id": i, "kind": "binding"}
+    ///   e = {"body": {"parameters": ["Result<T, U>"], "result": "Option<T>", "statements": [
+    ///       {"arms": [
+    ///           {"pattern": {"kind": "ok", "payload": bind(1)},
+    ///            "statements": [{"kind": "return",
+    ///                "value": {"kind": "some", "operand": bind(1)}}]},
+    ///           {"pattern": {"kind": "err", "payload": {"kind": "wildcard"}},
+    ///            "statements": [{"kind": "return",
+    ///                "value": {"kind": "none", "payload": "T"}}]}],
+    ///       "kind": "match", "scrutinee": bind(0)}]}, "encoding_version": 1}
+    ///   assert bh(e) == "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227"
+    ///
+    /// The authored declaration `<T, E>` carries `E` at position 1, so the
+    /// canonical body spells the canonical sequence name `U`: the authored
+    /// variable spelling stays outside identity, the declaration position is
+    /// identity.
+    #[test]
+    fn generic_hash_vectors_match_independent_sha256() {
+        let vector_a = ok_body();
+        assert_eq!(vector_a.body_hash().unwrap(),
+            "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227");
+        //   e = {"body": {"parameters": ["Option<T>", "Callable<T, Option<U>>"],
+        //       "result": "Option<U>", "statements": [
+        //       {"arms": [
+        //           {"pattern": {"kind": "some", "payload": bind(2)},
+        //            "statements": [{"kind": "return", "value": {"arguments": [bind(2)],
+        //                "kind": "callback_call", "parameter": 1}}]},
+        //           {"pattern": {"kind": "none"},
+        //            "statements": [{"kind": "return",
+        //                "value": {"kind": "none", "payload": "U"}}]}],
+        //       "kind": "match", "scrutinee": bind(0)}]}, "encoding_version": 1}
+        //   assert bh(e) == "6326f4db6a01940a081e3b67a29c56cf8a2f5fecf1de6d487f782c57489483e1"
+        let vector_b = and_then_body();
+        assert_eq!(vector_b.body_hash().unwrap(),
+            "6326f4db6a01940a081e3b67a29c56cf8a2f5fecf1de6d487f782c57489483e1");
+    }
+
+    /// The nodes whose semantics need a concrete type fail closed on a type
+    /// variable: checked arithmetic cannot state its overflow behavior over
+    /// `T` until a monomorphic instantiation supplies the type.
+    #[test]
+    fn specialization_requiring_nodes_fail_closed() {
+        let error = ScalarBody::normalize(
+            &[("value".into(), var("T")), ("other".into(), var("T"))],
+            BodyType::Option(Box::new(var("T"))),
+            &[AuthoredStatement::Return(AuthoredExpression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add,
+                left: Box::new(AuthoredExpression::Name("value".into())),
+                right: Box::new(AuthoredExpression::Name("other".into())),
+            })],
+        ).err().expect("checked arithmetic over a type variable fails closed");
+        assert!(
+            error.to_string().contains("checked arithmetic requires integer operands"),
+            "{error}",
+        );
     }
 }
