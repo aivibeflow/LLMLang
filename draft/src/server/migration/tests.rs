@@ -944,6 +944,8 @@ fn bodies_fixture(directory: &Path) -> (String, BTreeMap<String, String>, String
                "provided_contract": {"local": "plain"}}),
         json!({"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "double"},
                "expected_implementation": null, "arch": "", "os": ""}),
+        json!({"op": "put_export", "interface": {"local": "api"},
+               "declaration": {"abi": LINUX_ABI, "symbol": "llmlang_c_fixture"}}),
     ]);
     let row_of = |body: &str| {
         package
@@ -1065,8 +1067,42 @@ fn migrates_local_source_bodies_into_the_canonical_ast() {
         Some(mapping_impl(directory.path(), &scoped_old).as_str())
     );
 
+    // The re-derived selection carries the mapped identities transitively
+    // (ID-3, ID-7, MS-4): the manifest roots name the converted
+    // implementations beside the kept interface identity, the export row
+    // carries the recomputed VersionHash, and these pin-free bodies derive
+    // an empty obligation set.
+    let version_hash = Server::unified_version_hash(program).unwrap().to_owned();
+    let manifest: llmlang_spg::selected_manifest::SelectedManifest =
+        serde_json::from_value(
+            program.tables["versions"][&version_hash]["selected_manifest"].clone(),
+        )
+        .unwrap();
+    assert_eq!(manifest.bindings.len(), 1, "{manifest:?}");
+    assert_eq!(
+        manifest.bindings[0].impl_hash,
+        mapping_impl(directory.path(), &double_old)
+    );
+    assert_eq!(manifest.implementations.len(), 2, "{manifest:?}");
+    for old in [&double_old, &scoped_old] {
+        assert!(
+            manifest.implementations.contains(&mapping_impl(directory.path(), old)),
+            "the mapped implementation of {old} is not a selection member"
+        );
+    }
+    let exports = &program.tables["exports"];
+    assert_eq!(exports.len(), 1, "{exports:?}");
+    let export = exports.values().next().unwrap();
+    assert_eq!(export["version_hash"], json!(version_hash));
+    assert!(exports.contains_key(&format!(
+        "{version_hash}:{}",
+        manifest.bindings[0].interface_hash
+    )));
+    assert_eq!(program.tables["verification_obligations"].len(), 0);
+
     // MP-1: the mapping records every converted body with both identities
-    // and the new BodyHash.
+    // and the new BodyHash, and every replaced binding reference with both
+    // identities.
     let mapping: Value = read_json(&directory.path().join(MAPPING_FILE)).unwrap();
     let records = mapping["packages"][0]["functions"].as_array().unwrap();
     assert_eq!(records.len(), 4);
@@ -1076,6 +1112,14 @@ fn migrates_local_source_bodies_into_the_canonical_ast() {
         assert_eq!(record["new_body_hash"], row["body_hash"]);
         assert!(old_impls.values().any(|old| record["old_impl_hash"] == json!(old)));
     }
+    let binding_records = mapping["packages"][0]["bindings"].as_array().unwrap();
+    assert_eq!(binding_records.len(), 1);
+    assert_eq!(binding_records[0]["old_impl_hash"], json!(double_old));
+    assert_eq!(
+        binding_records[0]["new_impl_hash"],
+        json!(mapping_impl(directory.path(), &double_old))
+    );
+    assert_eq!(binding_records[0]["interface_hash"], manifest.bindings[0].interface_hash);
 }
 
 /// The new ImplHash of one converted body, read from the mapping document.
@@ -2116,5 +2160,38 @@ fn an_entry_point_without_a_conversion_mapping_refuses() {
         error.message,
         format!("no migration mapping for identity {}", "f".repeat(64))
     );
+    assert_nothing_written(directory.path(), &state);
+}
+
+#[test]
+fn a_binding_without_a_conversion_mapping_refuses() {
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let package = author_fixture(&mut server, "fixture_binding", &[], &[
+        json!({"op": "put_interface", "id": "api", "name": "fixture_binding.api",
+               "public_contract": {"local": "plain"}}),
+        json!({"op": "put_function", "id": "work", "signature": "(a: I32) -> I32",
+               "canonical_body": "{ return a; }",
+               "provided_contract": {"local": "plain"}}),
+        json!({"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "work"},
+               "expected_implementation": null, "arch": "", "os": ""}),
+    ]);
+    // The archive shape a corrupted catalog carries: the binding row names an
+    // implementation identity outside the historical functions table, so no
+    // conversion can map it.
+    let bogus = "a".repeat(64);
+    let mut program = package;
+    let bindings = program.tables.get_mut("bindings").unwrap();
+    let (_, row) = bindings.iter_mut().next().unwrap();
+    row["impl_hash"] = json!(bogus.clone());
+    publish_crafted_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+    // RF-39 (ID-3): the binding implementation is one implementation before
+    // and after the mapping; an identity outside the mapping refuses the
+    // package with the same diagnostic as the entry-point reference.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(error.message, format!("no migration mapping for identity {bogus}"), "{error}");
     assert_nothing_written(directory.path(), &state);
 }

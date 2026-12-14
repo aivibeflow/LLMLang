@@ -897,11 +897,12 @@ fn convert_package(
     // Every reference to an old ImplHash is replaced through the mapping of
     // the converted declarations; the body-family increment converts no
     // further implementation, so any remaining reference is unmapped and
-    // refuses (RF-39).
+    // refuses (RF-39). Every replaced binding reference is recorded (MP-1).
     let entry_point = match &program.selection.entry_point {
         Some(old) => Some(mapped_impl(&impl_map, old)?),
         None => None,
     };
+    let mut binding_records = Vec::new();
     for row in converted
         .tables
         .get_mut("bindings")
@@ -912,7 +913,15 @@ fn convert_package(
             .as_str()
             .ok_or_else(|| validation("missing binding implementation"))?
             .to_owned();
-        row["impl_hash"] = json!(mapped_impl(&impl_map, &old)?);
+        let new = mapped_impl(&impl_map, &old)?;
+        row["impl_hash"] = json!(new.clone());
+        binding_records.push(json!({
+            "interface_hash": row["interface_hash"],
+            "arch": row["arch"],
+            "os": row["os"],
+            "old_impl_hash": old,
+            "new_impl_hash": new,
+        }));
     }
     let bindings = converted.tables["bindings"]
         .values()
@@ -1131,7 +1140,7 @@ fn convert_package(
         "unchanged_tables": unchanged_tables,
         "imports": import_records,
         "functions": function_records,
-        "bindings": [],
+        "bindings": binding_records,
     });
     if let Some(new_entry) = &candidate.selection.entry_point {
         mapping_record["entry_point"] = json!({
