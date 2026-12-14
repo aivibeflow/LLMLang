@@ -871,7 +871,7 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
 #[cfg(test)]
 mod canonical_ast_tests {
     use super::*;
-    use llmlang_spg::canonical_ast::{project_scalar_ir, Expression, ScalarType, Statement};
+    use llmlang_spg::canonical_ast::{project_scalar_ir, Comparison, Expression, ScalarType, Statement};
 
     #[test]
     fn body_identity_ignores_scalar_source_spelling() {
@@ -913,6 +913,18 @@ mod canonical_ast_tests {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
                 Expression::Binding { id } => bindings[id].clone(),
+                Expression::Compare { operator, left, right } => {
+                    let left = expression(left, bindings);
+                    let right = expression(right, bindings);
+                    json!(match operator {
+                        Comparison::Equal => left == right,
+                        Comparison::NotEqual => left != right,
+                        Comparison::Less => left.as_i64().unwrap() < right.as_i64().unwrap(),
+                        Comparison::LessOrEqual => left.as_i64().unwrap() <= right.as_i64().unwrap(),
+                        Comparison::Greater => left.as_i64().unwrap() > right.as_i64().unwrap(),
+                        Comparison::GreaterOrEqual => left.as_i64().unwrap() >= right.as_i64().unwrap(),
+                    })
+                }
             }
         }
 
@@ -942,9 +954,9 @@ mod canonical_ast_tests {
             let fallback = seed;
             if outer {
                 let choice = 9;
-                if inner { return choice; }
+                if inner != (seed < 0) { return choice; }
             } else {
-                if inner { return -9; }
+                if inner != (seed < 0) { return -9; }
             }
             return fallback;
         }";
@@ -977,7 +989,11 @@ mod canonical_ast_tests {
                     &body.statements,
                     BTreeMap::from([(0, json!(seed)), (1, json!(outer)), (2, json!(inner))]),
                 );
-                let expected = if inner { if outer { 9 } else { -9 } } else { seed };
+                let expected = if inner != (seed < 0) {
+                    if outer { 9 } else { -9 }
+                } else {
+                    seed
+                };
                 assert_eq!(canonical, Some(json!(expected)));
                 assert_eq!(previous, json!({"value": expected, "error": null}));
             }
