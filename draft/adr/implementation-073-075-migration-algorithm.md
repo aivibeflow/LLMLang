@@ -488,7 +488,7 @@ The mapping is the complete old-to-new identity record of plan item 116. It is s
 | `kind` | `llmlang-unified-migration-mapping/v1` |
 | `algorithm` | The algorithm tag `llmlang-unified-migration/v1`. A change to a rule of section 5 that changes the output of an admitted input is a new tag. |
 | `evidence_digest` | The Hash of the evidence document (EV-6) |
-| `packages` | One record per converted historical snapshot, sorted by package name and then by old Snapshot ID |
+| `packages` | One record per converted historical snapshot, in conversion order (OR-2): providers before importers, ties by ascending old Snapshot ID in byte order |
 
 | Member of a package record | Content |
 |---|---|
@@ -498,11 +498,13 @@ The mapping is the complete old-to-new identity record of plan item 116. It is s
 | `new_version_hash` | The `VersionHash` of the converted selection |
 | `pre_verification_snapshot_id`, `new_snapshot_id` | S₀ and the final Snapshot ID |
 | `package_path` | `packages/<name>/<new_snapshot_id>` |
-| `unchanged_tables` | The tables copied under unchanged identities |
-| `imports` | Records `{old_kind, old_key, new_key, version, source}`: `old_kind` is `dependency`, `import_hash` or `c_import`; `new_key` is `library:type`; `source` is `run` or `stored-mapping` for a `native_package` version, or the digest of the witness record otherwise |
-| `functions` | Records `{old_impl_hash, new_impl_hash, body_hash, kind, collapsed_with}`: `kind` is `local` or `foreign`; `collapsed_with` lists the other old identities that share the new one |
-| `bindings` | Records `{interface_hash, arch, os, old_impl_hashes, new_impl_hash}` with the old identities sorted |
-| `entry_point` | `{old_impl_hash, new_impl_hash}`, or absent |
+| `unchanged_tables` | The nonempty tables copied under unchanged identities (ID-6), in this order: `contracts`, `contract_rules`, `function_signatures`, `interfaces`, `constants`, `structures`, `structure_types`, `structure_layouts` |
+| `imports` | One record per `manifest.dependencies` entry and one per legacy `import_hash` (IM-7): the dependency records in manifest order (ascending dependency name), then the native records by ascending `import_hash`. Every record is `{old_kind, old_key, new_key, source}`: `old_kind` is `dependency`, `import_hash` or `c_import`; `old_key` is `name@label` for a dependency and the `import_hash` for a native record; `new_key` is `library:type`. A dependency record also carries `version`, the `VersionHash` of the provider, and its `source` is `run` or `stored-mapping` (MP-3). A native record carries no `version` (IM-8); its `source` is the digest of the witness record that proved the linkage, or the digest of the historical provider row for a `static_archive` provider (IM-4) |
+| `functions` | One record per historical `FUNCTIONS` row, in conversion order (OR-7): `{old_impl_hash, new_impl_hash, new_body_hash}`. A foreign declaration adds `symbol`, `library` and `type`: the symbol and the `(library, type)` slot of its converted envelope (FG-5) |
+| `bindings` | One record per historical `BINDINGS` row, in storage-key order: `{interface_hash, arch, os, old_impl_hash, new_impl_hash}` |
+| `entry_point` | `{old_impl_hash, new_impl_hash}`, or absent when the historical selection had no entry point |
+
+A collapse is listed through separate records, never through a field of one record. Every historical identity keeps its own record, and the records of one collapse share the new identity: two historical function rows that map to one `ImplHash` (MG-1) are two `functions` records with equal `new_impl_hash` and `new_body_hash`, and two historical snapshots that convert to one unified snapshot (MG-5) are two package records with equal `new_snapshot_id`. No old identity is dropped; a reader recovers a collapse by grouping the records by the new identity (MP-4). The `BINDINGS` storage key is `version_hash:interface_hash:arch:os` and a converted snapshot holds one publication (PF-4), so a group of MG-2 is one row and the `old_impl_hash` of its record is the complete group of old identities. The kind of a function is read from its record: one that carries `symbol`, `library` and `type` is foreign, any other is local.
 
 | Rule | Statement | Basis |
 |---|---|---|
@@ -687,6 +689,7 @@ Performed:
 - The cited code was read at 15f78aea: `upgrade.rs` in full, `Server::migrate`, `snapshot_id`, `package_path`, `check_binding_version`, `check_version_hash_integrity`, `import_snapshot`, `recover`, `dependencies_for_manifest`, the archived literals of `lib.rs`, `stamp_unified_selection`, `put_unified_function`, `materialize_imports`, `Selection`, `migrate_v17_imports`, `migrate_foreign_body`, the C import types, `WireProfile`, `unified_snapshot_id`, the table and record limits, the identity primitives, `SelectedManifest`, `selected_manifest_from_graph`, `publication_selection`, `check_revision`, `check_import`, `record_projection` and `run_row`.
 - The label statement of 6.5 was checked against `check_binding_version` and `package_path`; the non-determinism statement of DT-2 against `record_projection`, `run_row` and `toolchain`.
 - The four Mermaid diagrams were parsed and rendered to SVG and PNG with Mermaid 12.4.1 through the Mermaid CLI of the local npm cache and a headless Chromium shell. The renders were not inspected visually.
+- Section 9 was reconciled with the implemented mapping record at 2567d472 (`migration.rs`: `convert_package`, `convert_functions`, `convert_local_source_body`, `convert_foreign_declaration`, `build_staging`): the member names, the per-record listing of collapses, the two shapes of an import record, the one-record-per-row `bindings` list and the conversion order of `packages`.
 
 Not performed:
 
