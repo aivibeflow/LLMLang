@@ -2,6 +2,7 @@
 
 pub mod unified_imports;
 pub mod native_candidates;
+pub mod abi_contract;
 pub mod semantic_identity;
 pub mod canonical_ast;
 pub mod float_literal;

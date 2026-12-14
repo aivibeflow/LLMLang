@@ -164,7 +164,7 @@ pub(crate) fn validate_system_provider_library(abi: &str, library: &str) -> Resu
     }
 }
 
-fn import_target(abi: &str) -> Result<(&'static str, &'static str)> {
+pub(crate) fn import_target(abi: &str) -> Result<(&'static str, &'static str)> {
     match abi {
         LINUX_X86_64_C_ABI => Ok(("x86_64", "linux")),
         MACOS_AARCH64_C_ABI => Ok(("aarch64", "macos")),
@@ -187,7 +187,7 @@ pub const FOREIGN_EFFECT_RULE: &str = "foreign_effect";
 pub const FOREIGN_ABI_RULE: &str = "foreign_abi";
 
 /// Native argument layout of an unsafe C import, pinned by its foreign contract.
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CImportCallAbi {
     #[serde(default, skip_serializing_if = "Option::is_none")]
