@@ -1138,7 +1138,7 @@ mod canonical_ast_tests {
             match expr {
                 Expression::Bool { value } => json!(value),
                 Expression::I64 { value } => json!(value),
-                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } => panic!("expression outside branch fixture"),
+                Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } => panic!("expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
                 Expression::CheckedArithmetic { operator, left, right } => {
                     let left = expression(left, bindings).as_i64().unwrap();
