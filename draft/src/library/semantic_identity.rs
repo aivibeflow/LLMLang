@@ -11,7 +11,7 @@ pub(crate) fn identity(domain: &str, value: &Value) -> Result<String> {
     Ok(identity_bytes(domain, &bytes))
 }
 
-fn identity_bytes(domain: &str, bytes: &[u8]) -> String {
+pub(crate) fn identity_bytes(domain: &str, bytes: &[u8]) -> String {
     let mut hash = Sha256::new();
     hash.update(domain);
     hash.update([0]);

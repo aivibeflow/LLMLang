@@ -176,6 +176,18 @@ message UnifiedImportRecord {
   optional string version = 3;
 }
 
+// Unified profile FUNCTIONS row (ADR-074). canonical_body holds the exact
+// canonical AST envelope bytes that body_hash commits to.
+message SemanticFunctionRecord {
+  optional string impl_hash = 1;
+  optional string function_signature_hash = 2;
+  optional bytes canonical_body = 3;
+  optional string body_hash = 4;
+  optional string provided_contract_hash = 5;
+  optional string arch = 6;
+  optional string os = 7;
+}
+
 message CImportProvider {
   optional string abi = 1;
   optional string linkage = 2;

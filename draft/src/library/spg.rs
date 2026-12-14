@@ -42,7 +42,10 @@ pub use signature::{
 pub use record::content_hash;
 mod verification_certificate;
 pub use verification_certificate::VerificationCertificate;
-use record::{decode_unified_import_row, digest, encode_unified_import_row, TableRecord as Record, WireProfile};
+use record::{
+    decode_unified_function_row, decode_unified_import_row, digest, encode_unified_function_row,
+    encode_unified_import_row, unified_function_proto_json, TableRecord as Record, WireProfile,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -376,13 +379,12 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
         let mut offset = MAGIC.len() as u64;
         let mut text = TextDump::open(staging.path(), table, options.write_text_dump)?;
         for (key, row) in rows {
-            let (raw, projection) = if unified && table == "imports" {
-                // The unified IMPORTS dump stores `UnifiedImportRecord`
-                // frames keyed by `(library, type)`; the text projection of
-                // the message equals the canonical logical row.
+            let (raw, projection) = if unified && unified_row_table(table) {
+                // The unified row-bridge tables store their dedicated record
+                // frames; the text projection follows section 5.9.
                 check_semantic_record(profile, &package.manifest, table, key, row)?;
-                let raw = encode_unified_import_row(key, row)?;
-                (raw, row.clone())
+                let raw = encode_unified_row(table, key, row)?;
+                (raw, unified_row_text(table, row)?)
             } else {
                 let record = Record::new_for(profile, table, key, row)?;
                 check_semantic_record(profile, &package.manifest, table, key, row)?;
@@ -466,6 +468,40 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     Ok(package)
 }
 
+/// The unified tables whose rows are encoded and decoded by the dedicated
+/// row codecs instead of the historical records (rules R-3 and R-5).
+fn unified_row_table(table: &str) -> bool {
+    matches!(table, "imports" | "functions")
+}
+
+fn encode_unified_row(table: &str, key: &str, row: &Value) -> Result<Vec<u8>> {
+    match table {
+        "imports" => encode_unified_import_row(key, row),
+        "functions" => encode_unified_function_row(key, row),
+        _ => Err(invalid(format!("unknown SPG table {table}"))),
+    }
+}
+
+fn decode_unified_row(table: &str, raw: &[u8]) -> Result<(String, Value)> {
+    match table {
+        "imports" => decode_unified_import_row(raw),
+        "functions" => decode_unified_function_row(raw),
+        _ => Err(invalid(format!("unknown SPG table {table}"))),
+    }
+}
+
+/// The text projection of a unified row. IMPORTS keeps its canonical logical
+/// row, whose members equal the message's Protobuf JSON names; FUNCTIONS
+/// renders the Protobuf JSON members with the body embedded as its document
+/// (specification section 5.9).
+fn unified_row_text(table: &str, row: &Value) -> Result<Value> {
+    match table {
+        "imports" => Ok(row.clone()),
+        "functions" => unified_function_proto_json(row),
+        _ => Err(invalid(format!("unknown SPG table {table}"))),
+    }
+}
+
 fn check_semantic_record(
     profile: WireProfile,
     manifest: &Manifest,
@@ -473,17 +509,42 @@ fn check_semantic_record(
     key: &str,
     row: &Value,
 ) -> Result<()> {
-    if profile == WireProfile::Unified && table == "imports" {
-        // The unified IMPORTS row is the canonical flat `Import` JSON keyed
-        // by `(library, type)`; unknown or excluded columns fail the strict
-        // deserialization. A stored unified package is a published snapshot,
-        // so a native_package row must carry its selected version (U-IMP-3).
-        let import: crate::unified_imports::Import = serde_json::from_value(row.clone())
-            .map_err(|error| invalid(format!("imports: {error}")))?;
-        if import.key() != key {
-            return Err(invalid("imports: row key does not match primary key columns"));
+    if profile == WireProfile::Unified {
+        match table {
+            "imports" => {
+                // The unified IMPORTS row is the canonical flat `Import` JSON
+                // keyed by `(library, type)`; unknown or excluded columns fail
+                // the strict deserialization. A stored unified package is a
+                // published snapshot, so a native_package row must carry its
+                // selected version (U-IMP-3).
+                let import: crate::unified_imports::Import = serde_json::from_value(row.clone())
+                    .map_err(|error| invalid(format!("imports: {error}")))?;
+                if import.key() != key {
+                    return Err(invalid("imports: row key does not match primary key columns"));
+                }
+                return crate::unified_imports::validate_imports(
+                    std::slice::from_ref(&import), true,
+                );
+            }
+            "functions" => {
+                // The unified FUNCTIONS row carries its full identity
+                // preimage: the strict row parse rejects unknown or excluded
+                // columns, and the re-derivation recomputes BodyHash from the
+                // carried envelope and ImplHash from the identity inputs
+                // (U-FN-2, U-FN-3). A substituted hash or a tampered body,
+                // including a foreign declaration with an unsupported calling
+                // convention, fails closed (U-FN-9, U-FN-10). Reference
+                // resolution stays with graph admission (U-FN-8).
+                let function: crate::semantic_identity::SemanticFunction =
+                    serde_json::from_value(row.clone())
+                        .map_err(|error| invalid(format!("functions: {error}")))?;
+                if function.impl_hash != key {
+                    return Err(invalid("functions: row key does not match primary key columns"));
+                }
+                return function.validate();
+            }
+            _ => {}
         }
-        return crate::unified_imports::validate_imports(std::slice::from_ref(&import), true);
     }
     if table == "function_signatures" {
         let text = row["function_signature_content"]
@@ -514,6 +575,16 @@ fn check_local_rows(package: &Package) -> Result<()> {
                 c_abi::check_import_row(&package.manifest, key, &row["provider"])?;
             }
         }
+    }
+    if package.is_unified_profile() {
+        // The unified FUNCTIONS rows re-derive their identity from the
+        // carried preimage; the historical import and signature resolution
+        // below never sees a unified row (rules R-3 and R-5).
+        let functions = &package.tables["functions"];
+        for (key, row) in functions {
+            check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row)?;
+        }
+        return Ok(());
     }
     for function in package.tables["functions"].values() {
         let import = package.c_import(function)?;
@@ -568,8 +639,8 @@ pub fn load_record(
     };
     if let Some((key, row)) = cache.and_then(|cache| cache.get(hash)) {
         check_semantic_record(profile, &manifest, table, key, row)?;
-        let size = if profile == WireProfile::Unified && table == "imports" {
-            encode_unified_import_row(key, row)?.len()
+        let size = if profile == WireProfile::Unified && unified_row_table(table) {
+            encode_unified_row(table, key, row)?.len()
         } else {
             Record::new_for(profile, table, key, row)?.encode_to_vec().len()
         };
@@ -643,15 +714,15 @@ fn read_frame(
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
     }
-    let (text, key, row) = if profile == WireProfile::Unified && table == "imports" {
-        // Rule R-3: the unified reader decodes its own IMPORTS table with
-        // the unified codec alone, never with the historical ImportRecord.
-        let (key, row) = decode_unified_import_row(&raw_bytes)?;
+    let (text, key, row) = if profile == WireProfile::Unified && unified_row_table(table) {
+        // Rule R-3: the unified reader decodes its row-bridge tables with
+        // the unified codecs alone, never with the historical records.
+        let (key, row) = decode_unified_row(table, &raw_bytes)?;
         check_semantic_record(profile, manifest, table, &key, &row)?;
         if digest(&key, &row)? != hash {
             return Err(invalid("record content hash mismatch"));
         }
-        (row.clone(), key, row)
+        (unified_row_text(table, &row)?, key, row)
     } else {
         let (record, key, row) = Record::parse_for(profile, table, &raw_bytes)?;
         check_semantic_record(profile, manifest, table, &key, &row)?;

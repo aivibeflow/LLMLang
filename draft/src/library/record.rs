@@ -97,6 +97,79 @@ pub(crate) fn decode_unified_import_row(raw: &[u8]) -> Result<(String, Value)> {
     Ok((key, serde_json::to_value(&import)?))
 }
 
+// Unified FUNCTIONS row bridge (plan items 026 and 027). The logical row is
+// the canonical `SemanticFunction` JSON keyed by `impl_hash`, with
+// `canonical_body` carried as the parsed canonical AST envelope document;
+// the wire record stores the exact envelope bytes that `body_hash` commits
+// to (specification sections 4.3 and 5.5). A foreign declaration stays
+// inside that envelope as its only encoding (owner decision, 2026-12-12):
+// the strict `encode_body` validation rejects an unsupported calling
+// convention or a missing declaration field with no fallback (U-FN-10).
+// Unknown or excluded columns (`importHash`, provider, source text,
+// `c_import`) fail the strict deserialization, and a historical profile
+// never decodes a unified row with this codec (rules R-3 and R-5).
+pub(crate) fn encode_unified_function_row(key: &str, row: &Value) -> Result<Vec<u8>> {
+    let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
+        .map_err(|error| invalid(format!("functions: {error}")))?;
+    if function.impl_hash != key {
+        return Err(invalid("functions: row key does not match primary key columns"));
+    }
+    Ok(wire::SemanticFunctionRecord {
+        impl_hash: Some(function.impl_hash),
+        function_signature_hash: Some(function.function_signature_hash),
+        canonical_body: Some(crate::canonical_ast::encode_body(&function.canonical_body)?),
+        body_hash: Some(function.body_hash),
+        provided_contract_hash: Some(function.provided_contract_hash),
+        arch: Some(function.arch),
+        os: Some(function.os),
+    }.encode_to_vec())
+}
+
+/// Decode one unified FUNCTIONS record into its storage key and canonical
+/// logical row. The codec rejects missing columns, unknown Protobuf fields
+/// and noncanonical bytes, and re-derives the row identity from the carried
+/// preimage: `body_hash` from the stored envelope bytes and `impl_hash` from
+/// the identity inputs (U-FN-2, U-FN-3). A substituted hash fails closed.
+pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)> {
+    let record = wire::SemanticFunctionRecord::decode(raw).map_err(Error::Protobuf)?;
+    let body = record.canonical_body.ok_or_else(|| invalid("functions: missing canonical_body"))?;
+    let canonical_body = crate::canonical_ast::decode_body(&body)?;
+    let function = crate::semantic_identity::SemanticFunction {
+        impl_hash: record.impl_hash.ok_or_else(|| invalid("functions: missing impl_hash"))?,
+        function_signature_hash: record.function_signature_hash
+            .ok_or_else(|| invalid("functions: missing function_signature_hash"))?,
+        canonical_body,
+        body_hash: record.body_hash.ok_or_else(|| invalid("functions: missing body_hash"))?,
+        provided_contract_hash: record.provided_contract_hash
+            .ok_or_else(|| invalid("functions: missing provided_contract_hash"))?,
+        arch: record.arch.ok_or_else(|| invalid("functions: missing arch"))?,
+        os: record.os.ok_or_else(|| invalid("functions: missing os"))?,
+    };
+    function.validate()?;
+    let row = serde_json::to_value(&function)?;
+    if encode_unified_function_row(&function.impl_hash, &row)? != raw {
+        return Err(invalid("noncanonical unified function Protobuf record"));
+    }
+    Ok((function.impl_hash, row))
+}
+
+/// The Protobuf JSON projection of a unified FUNCTIONS row (specification
+/// section 5.9): lower camelCase members, with `canonicalBody` embedded as
+/// the JSON document it holds instead of a base64 string.
+pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
+    let function: crate::semantic_identity::SemanticFunction = serde_json::from_value(row.clone())
+        .map_err(|error| invalid(format!("functions: {error}")))?;
+    Ok(json!({
+        "implHash": function.impl_hash,
+        "functionSignatureHash": function.function_signature_hash,
+        "canonicalBody": function.canonical_body,
+        "bodyHash": function.body_hash,
+        "providedContractHash": function.provided_contract_hash,
+        "arch": function.arch,
+        "os": function.os,
+    }))
+}
+
 #[cfg(test)]
 mod unified_import_wire_tests {
     use super::*;
@@ -134,6 +207,265 @@ mod unified_import_wire_tests {
             library: Some("example".into()), import_type: None, version: None,
         }.encode_to_vec();
         assert!(decode_unified_import(&missing).is_err());
+    }
+}
+
+#[cfg(test)]
+mod unified_function_wire_tests {
+    use super::*;
+    use crate::semantic_identity::SemanticFunction;
+    use crate::unified_imports::{ForeignDeclaration, ImportType};
+
+    fn scalar_envelope(value: i64) -> Value {
+        json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
+    }
+
+    fn new_function(signature: &str, ast: &Value, contract: &str, arch: &str, os: &str) -> SemanticFunction {
+        SemanticFunction::new(signature, ast.clone(), contract, arch, os).unwrap()
+    }
+
+    #[test]
+    fn canonical_function_records_round_trip_byte_exact() {
+        // Pinned canonical bytes were generated with an independent Python
+        // Protobuf encoder over the canonical JSON envelope; the portable
+        // row keeps both empty target columns present on the wire.
+        let signature = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let function = new_function(&signature, &scalar_envelope(42), &contract, "", "");
+        let key = function.impl_hash.clone();
+        let logical = function.to_row().unwrap();
+        let raw = encode_unified_function_row(&key, &logical).unwrap();
+        let wire1 = concat!(
+            "0a40633135363561666361616466326262336333353363633530303834396665",
+            "6137383835356136383439366165353935326234363361623737663638633062",
+            "6631124061626162616261626162616261626162616261626162616261626162",
+            "6162616261626162616261626162616261626162616261626162616261626162",
+            "616261621a81017b22626f6479223a7b22706172616d6574657273223a5b5d2c",
+            "22726573756c74223a22693634222c2273746174656d656e7473223a5b7b226b",
+            "696e64223a2272657475726e222c2276616c7565223a7b226b696e64223a2269",
+            "3634222c2276616c7565223a34327d7d5d7d2c22656e636f64696e675f766572",
+            "73696f6e223a317d224032633061376566363736336265623633646665383237",
+            "6339396632366232623235376535663435613534363232333231666664363963",
+            "636138393062316163622a406364636463646364636463646364636463646364",
+            "6364636463646364636463646364636463646364636463646364636463646364",
+            "63646364636463646364636432003a00",
+        );
+        assert_eq!(hex::encode(&raw), wire1);
+        assert_eq!(decode_unified_function_row(&raw).unwrap(), (key.clone(), logical.clone()));
+
+        // The carried body_hash is the domain hash of the exact envelope
+        // bytes the record stores (U-FN-2).
+        let body_bytes = crate::canonical_ast::encode_body(&logical["canonical_body"]).unwrap();
+        let mut material = b"llmlang-semantic-ast/v1\0".to_vec();
+        material.extend_from_slice(&body_bytes);
+        assert_eq!(function.body_hash, hex::encode(Sha256::digest(&material)));
+
+        // The storage key is the primary key column.
+        assert!(encode_unified_function_row(&"12".repeat(32), &logical).is_err());
+        assert!(encode_unified_function_row("", &logical).is_err());
+    }
+
+    #[test]
+    fn foreign_records_carry_the_envelope_as_their_single_encoding() {
+        // The foreign declaration stays inside the canonical AST envelope
+        // (owner decision, 2026-12-12); the record adds no second encoding
+        // and the restricted target scope enters ImplHash only.
+        let signature = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let declaration = ForeignDeclaration {
+            library: "System".into(),
+            kind: ImportType::SharedLibraryOnly,
+            symbol: "write".into(),
+            calling_convention: "C".into(),
+        };
+        let function = new_function(&signature, &declaration.canonical_body().unwrap(),
+            &contract, "x86_64", "linux");
+        let logical = function.to_row().unwrap();
+        let raw = encode_unified_function_row(&function.impl_hash, &logical).unwrap();
+        let wire2 = concat!(
+            "0a40363163363137343035373139353038383866323732623861303961316233",
+            "6237613462613236323430396530646661386166333235393630306631383536",
+            "6630124061626162616261626162616261626162616261626162616261626162",
+            "6162616261626162616261626162616261626162616261626162616261626162",
+            "616261621a7b7b22656e636f64696e675f76657273696f6e223a312c22666f72",
+            "6569676e223a7b2263616c6c696e67436f6e76656e74696f6e223a2243222c22",
+            "6c696272617279223a2253797374656d222c2273796d626f6c223a2277726974",
+            "65222c2274797065223a227368617265645f6c6962726172795f6f6e6c79227d",
+            "7d22406436366132356133643330623735363763346562356233316231643537",
+            "3636646132656566613461613231303534303664323732306332383066333862",
+            "3061652a40636463646364636463646364636463646364636463646364636463",
+            "6463646364636463646364636463646364636463646364636463646364636463",
+            "646364636432067838365f36343a056c696e7578",
+        );
+        assert_eq!(hex::encode(&raw), wire2);
+        assert_eq!(decode_unified_function_row(&raw).unwrap(),
+            (function.impl_hash.clone(), logical.clone()));
+
+        // Strict rejection: an unsupported convention, a missing convention
+        // field and a package-slot reference fail with no fallback (U-FN-10).
+        // The strict rejection happens inside `encode_body`, before any hash
+        // is computed, so no envelope form reaches identity.
+        let unsupported = json!({"encoding_version":1,"foreign":{
+            "library": "System", "symbol": "write", "type": "shared_library_only",
+            "callingConvention": "Pascal"}});
+        assert!(SemanticFunction::new(&signature, unsupported, &contract, "x86_64", "linux")
+            .is_err());
+        let missing = json!({"encoding_version":1,"foreign":{
+            "library": "System", "symbol": "write", "type": "shared_library_only"}});
+        assert!(SemanticFunction::new(&signature, missing, &contract, "", "").is_err());
+        let package_slot = json!({"encoding_version":1,"foreign":{
+            "library": "exact.package", "symbol": "write", "type": "native_package",
+            "callingConvention": "C"}});
+        assert!(SemanticFunction::new(&signature, package_slot, &contract, "", "").is_err());
+    }
+
+    #[test]
+    fn function_wire_rejects_substituted_identity_and_unknown_fields() {
+        let signature = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let function = new_function(&signature, &scalar_envelope(42), &contract, "", "");
+        let raw = encode_unified_function_row(&function.impl_hash, &function.to_row().unwrap())
+            .unwrap();
+
+        // Unknown and duplicated Protobuf fields break the canonical bytes.
+        let mut unknown = raw.clone();
+        unknown.extend([0x4a, 0x01, 0x01]); // unknown field 9
+        assert!(decode_unified_function_row(&unknown).is_err());
+        let mut duplicate = raw.clone();
+        duplicate.extend([0x0a, 0x01, b'x']); // duplicate field 1
+        assert!(decode_unified_function_row(&duplicate).is_err());
+        assert!(decode_unified_function_row(&[]).is_err());
+
+        // Every column is required, including the empty target wildcards.
+        let decoded = wire::SemanticFunctionRecord::decode(raw.as_slice()).unwrap();
+        for (name, record) in [
+            ("impl_hash", wire::SemanticFunctionRecord { impl_hash: None, ..decoded.clone() }),
+            ("function_signature_hash", wire::SemanticFunctionRecord {
+                function_signature_hash: None, ..decoded.clone() }),
+            ("canonical_body", wire::SemanticFunctionRecord {
+                canonical_body: None, ..decoded.clone() }),
+            ("body_hash", wire::SemanticFunctionRecord { body_hash: None, ..decoded.clone() }),
+            ("provided_contract_hash", wire::SemanticFunctionRecord {
+                provided_contract_hash: None, ..decoded.clone() }),
+            ("arch", wire::SemanticFunctionRecord { arch: None, ..decoded.clone() }),
+            ("os", wire::SemanticFunctionRecord { os: None, ..decoded.clone() }),
+        ] {
+            assert!(decode_unified_function_row(&record.encode_to_vec()).is_err(), "{name}");
+        }
+
+        // A substituted BodyHash or ImplHash fails the re-derivation.
+        let tampered_body_hash = wire::SemanticFunctionRecord {
+            body_hash: Some("12".repeat(32)), ..decoded.clone()
+        };
+        assert!(decode_unified_function_row(&tampered_body_hash.encode_to_vec()).is_err());
+        let tampered_impl_hash = wire::SemanticFunctionRecord {
+            impl_hash: Some("12".repeat(32)), ..decoded.clone()
+        };
+        assert!(decode_unified_function_row(&tampered_impl_hash.encode_to_vec()).is_err());
+
+        // A different body under the carried hashes fails both re-derivations.
+        let other_body = crate::canonical_ast::encode_body(&scalar_envelope(43)).unwrap();
+        let substituted_body = wire::SemanticFunctionRecord {
+            canonical_body: Some(other_body.clone()), ..decoded.clone()
+        };
+        assert!(decode_unified_function_row(&substituted_body.encode_to_vec()).is_err());
+        let substituted_with_hash = wire::SemanticFunctionRecord {
+            canonical_body: Some(other_body),
+            body_hash: Some(new_function(&signature, &scalar_envelope(43), &contract, "", "")
+                .body_hash),
+            ..decoded.clone()
+        };
+        assert!(decode_unified_function_row(&substituted_with_hash.encode_to_vec()).is_err());
+
+        // Noncanonical envelope bytes are rejected before the identity check.
+        let document = scalar_envelope(42);
+        let pretty = serde_json::to_vec_pretty(&document).unwrap();
+        let noncanonical = wire::SemanticFunctionRecord {
+            canonical_body: Some(pretty), ..decoded
+        };
+        assert!(decode_unified_function_row(&noncanonical.encode_to_vec()).is_err());
+    }
+
+    #[test]
+    fn historical_function_records_keep_their_exact_bytes() {
+        // The V15 and V16 FUNCTIONS dumps keep the source-text FunctionRecord
+        // and V17 keeps the CanonicalFunctionBody message; the pinned bytes
+        // were generated with an independent Python Protobuf encoder and
+        // protect the historical encodings from the unified increments.
+        let signature = "ab".repeat(32);
+        let contract = "cd".repeat(32);
+        let impl_hash = "11".repeat(32);
+        let source_row = json!({
+            "impl_hash": impl_hash.clone(), "function_signature_hash": signature.clone(),
+            "canonical_body": "{ 2 }", "provided_contract_hash": contract.clone(),
+            "arch": "", "os": "",
+        });
+        let pinned_source = concat!(
+            "1240313131313131313131313131313131313131313131313131313131313131",
+            "3131313131313131313131313131313131313131313131313131313131313131",
+            "313122057b2032207d2a40636463646364636463646364636463646364636463",
+            "6463646364636463646364636463646364636463646364636463646364636463",
+            "6463646364636463646364324061626162616261626162616261626162616261",
+            "6261626162616261626162616261626162616261626162616261626162616261",
+            "626162616261626162616261623a004200",
+        );
+        for profile in [WireProfile::V15, WireProfile::V16] {
+            let record = TableRecord::new_for(profile, "functions", &impl_hash, &source_row)
+                .unwrap();
+            assert_eq!(hex::encode(record.encode_to_vec()), pinned_source, "{profile:?}");
+            let (_, key, decoded) =
+                TableRecord::parse_for(profile, "functions", &record.encode_to_vec()).unwrap();
+            assert_eq!((key, decoded), (impl_hash.clone(), source_row.clone()), "{profile:?}");
+        }
+
+        // V17 keeps the message-based source and foreign envelopes.
+        let record = TableRecord::new_for(WireProfile::V17, "functions", &impl_hash, &source_row)
+            .unwrap();
+        let pinned_v17_source = concat!(
+            "1240313131313131313131313131313131313131313131313131313131313131",
+            "3131313131313131313131313131313131313131313131313131313131313131",
+            "313122070a057b2032207d2a4063646364636463646364636463646364636463",
+            "6463646364636463646364636463646364636463646364636463646364636463",
+            "6463646364636463646364636432406162616261626162616261626162616261",
+            "6261626162616261626162616261626162616261626162616261626162616261",
+            "6261626162616261626162616261623a004200",
+        );
+        assert_eq!(hex::encode(record.encode_to_vec()), pinned_v17_source);
+        let foreign_row = json!({
+            "impl_hash": impl_hash.clone(), "function_signature_hash": signature.clone(),
+            "canonical_body": {"foreign": {"import_hash": "ef".repeat(32), "symbol": "write"}},
+            "provided_contract_hash": contract.clone(), "arch": "x86_64", "os": "linux",
+        });
+        let record = TableRecord::new_for(WireProfile::V17, "functions", &impl_hash, &foreign_row)
+            .unwrap();
+        let pinned_v17_foreign = concat!(
+            "1240313131313131313131313131313131313131313131313131313131313131",
+            "3131313131313131313131313131313131313131313131313131313131313131",
+            "3131224b12490a40656665666566656665666566656665666566656665666566",
+            "6566656665666566656665666566656665666566656665666566656665666566",
+            "6566656665666566120577726974652a40636463646364636463646364636463",
+            "6463646364636463646364636463646364636463646364636463646364636463",
+            "6463646364636463646364636463646364324061626162616261626162616261",
+            "6261626162616261626162616261626162616261626162616261626162616261",
+            "626162616261626162616261626162616261623a067838365f363442056c696e",
+            "7578",
+        );
+        assert_eq!(hex::encode(record.encode_to_vec()), pinned_v17_foreign);
+
+        // The unified row codec rejects every historical shape (rules R-3
+        // and R-5), and the historical records never admit a unified row.
+        let unified_row = new_function(&signature, &scalar_envelope(42), &contract, "", "")
+            .to_row().unwrap();
+        assert!(encode_unified_function_row(&impl_hash, &source_row).is_err());
+        assert!(encode_unified_function_row(&impl_hash, &foreign_row).is_err());
+        assert!(decode_unified_function_row(&hex::decode(pinned_source).unwrap()).is_err());
+        let unified_key = unified_row["impl_hash"].as_str().unwrap().to_owned();
+        assert!(TableRecord::new_for(WireProfile::Unified, "functions", &unified_key, &unified_row)
+            .is_err());
+        let source_key = source_row["impl_hash"].as_str().unwrap().to_owned();
+        assert!(TableRecord::new_for(WireProfile::Unified, "functions", &source_key, &source_row)
+            .is_err());
     }
 }
 
@@ -456,7 +788,7 @@ impl Column for wire::ConstantDeclaration {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum WireProfile {
     V15,
     V16,
@@ -508,16 +840,17 @@ impl WireProfile {
             // for that table.
             Self::V17 if table != "functions" && table != "imports" => Ok(Self::V15),
             Self::Unified => match table {
-                // The unified IMPORTS row is decoded by the dedicated codec in
-                // spg.rs and never reaches the historical match arms below.
-                "imports" => Ok(Self::Unified),
+                // The unified IMPORTS and FUNCTIONS rows are decoded by the
+                // dedicated row codecs in spg.rs and never reach the
+                // historical match arms below.
+                "imports" | "functions" => Ok(Self::Unified),
                 // The exact structure family is reused unchanged
                 // (specification section 4.1).
                 "structures" | "structure_types" | "structure_layouts"
                 | "structure_bindings" => Ok(Self::V16),
-                // FUNCTIONS and VERSIONS receive their own wire messages in
-                // plan items 026 and 028; until then their rows fail closed.
-                "functions" | "versions" => Err(invalid(format!(
+                // VERSIONS receives its own wire message in plan item 028;
+                // until then its rows fail closed.
+                "versions" => Err(invalid(format!(
                     "the unified profile does not define the {table} wire record yet"
                 ))),
                 _ => Ok(self),
@@ -547,6 +880,12 @@ impl WireProfile {
 }
 
 pub(crate) fn validate_function_storage(profile: WireProfile, row: &Value) -> Result<()> {
+    if profile == WireProfile::Unified {
+        // A unified FUNCTIONS row carries the canonical AST envelope document
+        // and is encoded by the dedicated row codec in spg.rs; the historical
+        // records never admit it (rules R-3 and R-5).
+        return Err(invalid("unified function rows use the unified row codec"));
+    }
     match (row.get("canonical_body"), row.get("c_import")) {
         (Some(Value::String(source)), None) => super::signature::validate_block(source),
         (Some(body), None) if profile == WireProfile::V17 => {

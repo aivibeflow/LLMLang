@@ -356,3 +356,245 @@ fn unified_manifests_reject_the_dependencies_member_even_when_empty() {
         );
     }
 }
+
+/// A unified package staged with one scalar, one float and one foreign
+/// FUNCTIONS row over a shared signature.
+fn function_package() -> (llmlang_spg::Package, llmlang_spg::semantic_identity::SemanticFunction) {
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use llmlang_spg::unified_imports::{ForeignDeclaration, ImportType};
+
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    let signature = package
+        .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
+        .unwrap();
+    let contract = "cd".repeat(32);
+    let scalar = SemanticFunction::new(
+        &signature,
+        serde_json::json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":42}}]}}),
+        &contract, "", "",
+    ).unwrap();
+    let mut functions = llmlang_spg::Rows::new();
+    functions.insert(scalar.impl_hash.clone(), scalar.to_row().unwrap());
+
+    // The canonical projection reader lowers a float literal form.
+    let body = llmlang_spg::canonical_ast::project_float_ir(
+        &[],
+        llmlang_spg::canonical_ast::BodyType::Float(llmlang_spg::canonical_ast::FloatType::F64),
+        &serde_json::json!([[], ["float", "F64", "1"]]),
+    ).unwrap();
+    let float = SemanticFunction::new(
+        &signature,
+        serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        }).unwrap(),
+        &contract, "", "",
+    ).unwrap();
+    functions.insert(float.impl_hash.clone(), float.to_row().unwrap());
+
+    // The foreign declaration stays inside the canonical AST envelope as its
+    // single encoding (owner decision, 2026-12-12).
+    let declaration = ForeignDeclaration {
+        library: "System".into(),
+        kind: ImportType::SharedLibraryOnly,
+        symbol: "write".into(),
+        calling_convention: "C".into(),
+    };
+    let foreign = SemanticFunction::new(
+        &signature, declaration.canonical_body().unwrap(), &contract, "x86_64", "linux",
+    ).unwrap();
+    functions.insert(foreign.impl_hash.clone(), foreign.to_row().unwrap());
+    package.tables.insert("functions".into(), functions);
+    package.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    (package, foreign)
+}
+
+#[test]
+fn unified_function_rows_round_trip_through_the_unified_read_path() {
+    use llmlang_spg::{content_hash, load_record};
+
+    let root = tempfile::tempdir().unwrap();
+    let (package, foreign) = function_package();
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert!(loaded.is_unified_profile());
+    assert_eq!(loaded, package);
+    assert_eq!(loaded.tables["functions"], package.tables["functions"]);
+
+    // Every row resolves through the single-record read path with its
+    // impl_hash storage key.
+    for (key, row) in &package.tables["functions"] {
+        let hash = content_hash(key, row).unwrap();
+        assert_eq!(
+            load_record(&path, versions, "functions", &hash, None).unwrap().unwrap(),
+            (key.clone(), row.clone()),
+        );
+    }
+
+    // The text dump uses the Protobuf JSON member names and embeds the body
+    // as its document (specification section 5.9); no excluded column leaks.
+    let text = fs::read_to_string(path.join("functions.json")).unwrap();
+    for member in ["implHash", "functionSignatureHash", "canonicalBody", "bodyHash",
+        "providedContractHash", "arch", "os"] {
+        assert!(text.contains(&format!(r#""{member}""#)), "{member}: {text}");
+    }
+    assert!(text.contains(r#""encoding_version":1"#), "{text}");
+    for excluded in ["importHash", "import_hash", "cImport", "c_import", "provider"] {
+        assert!(!text.contains(excluded), "{excluded} leaked: {text}");
+    }
+    // The foreign row carries the foreign envelope, not a historical body.
+    let foreign_text = &package.tables["functions"][&foreign.impl_hash];
+    assert!(foreign_text["canonical_body"]["foreign"]["callingConvention"] == "C");
+    assert!(fs::read_to_string(path.join("versions.json")).unwrap() == "[]\n");
+}
+
+#[test]
+fn unified_function_identity_substitution_fails_closed() {
+    let root = tempfile::tempdir().unwrap();
+    let (package, foreign) = function_package();
+    let scalar_key = package.tables["functions"].iter()
+        .find(|(_, row)| row["canonical_body"]["body"]["result"] == "i64")
+        .map(|(key, _)| key.clone())
+        .unwrap();
+    let save_error = |name: &str, broken: &llmlang_spg::Package| {
+        save(&root.path().join(name), broken, SaveOptions::default())
+            .unwrap_err()
+            .to_string()
+    };
+    let break_row = |package: &mut llmlang_spg::Package, key: &str,
+        change: &dyn Fn(&mut serde_json::Value)| {
+        change(package.tables.get_mut("functions").unwrap().get_mut(key).unwrap());
+    };
+
+    // A substituted BodyHash or a substituted body fails the re-derivation.
+    let mut broken = package.clone();
+    break_row(&mut broken, &scalar_key, &|row| row["body_hash"] = serde_json::json!("12".repeat(32)));
+    let error = save_error("body-hash", &broken);
+    assert!(error.contains("identity mismatch"), "{error}");
+    let mut broken = package.clone();
+    break_row(&mut broken, &scalar_key, &|row| {
+        row["canonical_body"]["body"]["statements"][0]["value"]["value"] = serde_json::json!(43);
+    });
+    let error = save_error("body", &broken);
+    assert!(error.contains("identity mismatch"), "{error}");
+
+    // A substituted ImplHash breaks the primary-key identity.
+    let mut broken = package.clone();
+    break_row(&mut broken, &scalar_key, &|row| row["impl_hash"] = serde_json::json!("12".repeat(32)));
+    let error = save_error("impl-hash", &broken);
+    assert!(error.contains("row key does not match"), "{error}");
+
+    // Unknown and excluded columns fail the strict row parse.
+    for (name, column) in [("import-hash", "importHash"), ("provider", "provider")] {
+        let mut broken = package.clone();
+        break_row(&mut broken, &scalar_key, &|row| {
+            row[column] = serde_json::json!("f".repeat(64));
+        });
+        let error = save_error(name, &broken);
+        assert!(error.contains("unknown field"), "{error}");
+    }
+
+    // An unregistered target scope fails the implementation identity.
+    let mut broken = package.clone();
+    break_row(&mut broken, &scalar_key, &|row| row["arch"] = serde_json::json!("made-up"));
+    let error = save_error("target", &broken);
+    assert!(error.contains("invalid implementation target scope"), "{error}");
+
+    // A foreign declaration rejects an unsupported convention and a missing
+    // convention field with no fallback (U-FN-10).
+    let mut broken = package.clone();
+    break_row(&mut broken, &foreign.impl_hash, &|row| {
+        row["canonical_body"]["foreign"]["callingConvention"] = serde_json::json!("Pascal");
+    });
+    let error = save_error("convention", &broken);
+    assert!(error.contains("unsupported foreign calling convention"), "{error}");
+    let mut broken = package.clone();
+    break_row(&mut broken, &foreign.impl_hash, &|row| {
+        row["canonical_body"]["foreign"].as_object_mut().unwrap()
+            .remove("callingConvention");
+    });
+    let error = save_error("missing-convention", &broken);
+    assert!(error.contains("callingConvention"), "{error}");
+}
+
+#[test]
+fn canonical_projection_envelope_round_trips_through_the_wire() {
+    use llmlang_spg::canonical_ast::{decode_body, encode_body, AstEnvelope};
+    use llmlang_spg::semantic_identity::SemanticFunction;
+
+    let root = tempfile::tempdir().unwrap();
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    let signature = package
+        .stage_function_signature(&serde_json::json!({"parameters": [], "result": "I64"}))
+        .unwrap();
+    let contract = "cd".repeat(32);
+    let body = llmlang_spg::canonical_ast::project_float_ir(
+        &[],
+        llmlang_spg::canonical_ast::BodyType::Float(llmlang_spg::canonical_ast::FloatType::F64),
+        &serde_json::json!([[], ["float", "F64", "1"]]),
+    ).unwrap();
+    let envelope = serde_json::to_value(AstEnvelope { encoding_version: 1, body: body.clone() })
+        .unwrap();
+    let function = SemanticFunction::new(&signature, envelope.clone(), &contract, "", "").unwrap();
+    let mut functions = llmlang_spg::Rows::new();
+    functions.insert(function.impl_hash.clone(), function.to_row().unwrap());
+    package.tables.insert("functions".into(), functions);
+    package.tables.insert("imports".into(), llmlang_spg::Rows::new());
+
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions::default()).unwrap();
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert_eq!(loaded, package);
+
+    // The stored logical row carries the exact envelope document the
+    // projection produced.
+    let stored = &loaded.tables["functions"][&function.impl_hash];
+    assert_eq!(stored["canonical_body"], envelope);
+    assert_eq!(stored["body_hash"], serde_json::json!(function.body_hash));
+
+    // The wire envelope bytes decode back to the same document, and the
+    // typed projection reader reconstructs the projected body and identity.
+    let bytes = encode_body(&stored["canonical_body"]).unwrap();
+    assert_eq!(decode_body(&bytes).unwrap(), envelope);
+    let decoded = AstEnvelope::decode(&bytes).unwrap();
+    assert_eq!(decoded.body, body);
+    assert_eq!(decoded.body.body_hash().unwrap(), function.body_hash);
+}
+
+#[test]
+fn unified_versions_rows_fail_closed_before_their_wire_increment() {
+    // Plan item 028 wires the VERSIONS table; until that increment lands the
+    // unified profile keeps rejecting its rows on save and on load.
+    let root = tempfile::tempdir().unwrap();
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+    package.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    package.tables.get_mut("versions").unwrap().insert(
+        "33".repeat(32),
+        serde_json::json!({
+            "version_hash": "33".repeat(32), "version": "v", "binding_hash": "44".repeat(32),
+        }),
+    );
+    let error = save(&root.path().join("unified"), &package, SaveOptions::default())
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("does not define the versions wire record yet"), "{error}");
+}
