@@ -7,7 +7,7 @@ We want to learn which changes to LLMLang, its authoring tools and its instructi
 | Document | What to use it for |
 |---|---|
 | [001 · Safe average and checked division](001-safe-average.md) | Calibrate setup, timing, verification, native build and execution. Keep this unbounded exploratory exercise separate from scored runs. |
-| [T01–T14 · Order processing](TASKS.md) | Assign progressively harder tasks, from a line total through package changes, stock invariants, recovery, concurrency and policy migration. |
+| [T01–T14 · Order processing](examples/README.md#workload-map) | Assign progressively harder tasks, from a line total through package changes, stock invariants, recovery, concurrency and policy migration. |
 | [Study protocol](PROTOCOL.md) | Select the comparison, check prerequisites, freeze trials, score results and evaluate a tool or instruction change. |
 | [Trial events and cost accounting](TRACE.md) | Record observable activity, validate one JSONL per trial and summarize comparable runs. |
 | [Architecture review](../review/2026-12-14-architecture.md) | See why interface updates, weak contracts and stale evidence are useful stress cases. |

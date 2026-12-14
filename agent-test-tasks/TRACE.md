@@ -1,6 +1,6 @@
 # Agent trial trace, schema 1
 
-Use one UTF-8 JSON Lines file per scheduled trial. A trial includes unsuccessful calls and all repairs inside the assigned budget. A fresh attempt gets a separate file and replicate number. Keep the earlier attempt. [Study design](PROTOCOL.md) · [Task catalogue](TASKS.md)
+Use one UTF-8 JSON Lines file per scheduled trial. A trial includes unsuccessful calls and all repairs inside the assigned budget. A fresh attempt gets a separate file and replicate number. Keep the earlier attempt. [Study design](PROTOCOL.md) · [Task catalogue](examples/README.md#workload-map)
 
 The runner owns the log. It records observable actions and evidence from an independent evaluator. The agent cannot certify its own work or edit the evaluator, its inputs or the log. This follows the separation used in the [RT-16 validation pilot](../research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md) and the [RT-17 diagnostic replay](../research/toolchain-and-collaboration/RT-17/RT-17-DIAGNOSTIC-REPLAY.md). A successful tool call alone cannot establish correctness.
 
