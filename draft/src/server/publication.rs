@@ -1304,7 +1304,6 @@ mod tests {
     /// the importing scope and the snapshot exactly once per hop.
     #[test]
     fn package_self_import_cycle_fails_with_the_deterministic_diagnostic() {
-        use sha2::{Digest, Sha256};
         let state = crate::tests::private_state_directory();
         let mut server = Server::open(state.path()).unwrap();
         let workspace = server.call("create_package", json!({
@@ -1347,9 +1346,9 @@ mod tests {
         mutated.tables.get_mut("imports").unwrap()
             .insert("solo:native_package".to_owned(),
                 json!({"library": "solo", "type": "native_package", "version": version_hash}));
-        let mutated_id = format!("{:x}", Sha256::digest(serde_json::to_vec(
-            &("llmlang-server-snapshot/v1", &mutated),
-        ).unwrap()));
+        // The unified snapshot identity (plan item 063) keys the mutated
+        // member, exactly like the production commit and import paths.
+        let mutated_id = crate::snapshot_id(&mutated).unwrap();
         server.state.snapshots.remove(&snapshot_id);
         server.state.snapshots.insert(mutated_id.clone(), mutated);
 

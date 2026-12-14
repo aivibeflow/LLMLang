@@ -3535,7 +3535,20 @@ fn hash(value: &impl Serialize) -> Result<String> {
     Ok(format!("{:x}", Sha256::digest(serde_json::to_vec(value)?)))
 }
 
+/// The catalog identity of a snapshot (plan item 063). Historical profiles
+/// keep the complete-program formula `llmlang-server-snapshot/v1` unchanged
+/// (item 021). A unified-profile program is keyed by the unified Snapshot
+/// ID (specification section 3.1, proposed framing): the content identity
+/// of the complete immutable snapshot, so re-pinning an import version or
+/// adding included verification evidence changes the catalog key while the
+/// caller's VersionHash stays the same (ADR-073, U-IMP-6).
 fn snapshot_id(program: &Program) -> Result<String> {
+    if program.unified {
+        return llmlang_spg::unified_snapshot_id(
+            &program.name, &program.manifest, &program.tables,
+        )
+        .map_err(validation);
+    }
     hash(&("llmlang-server-snapshot/v1", program))
 }
 
@@ -4713,6 +4726,99 @@ mod tests {
         );
     }
 
+    /// Plan item 063: the unified Snapshot ID (specification section 3.1,
+    /// proposed framing) is the catalog key of a unified snapshot. The
+    /// committed consumer joins the catalog under the unified formula rather
+    /// than the historical complete-program hash; re-pinning its import slot
+    /// to another published snapshot of the same package changes the
+    /// Snapshot ID while the VersionHash stays the same (the criterion);
+    /// included verification evidence changes the identity too (022); the
+    /// historical formula and its pinned shipped identities stay unchanged.
+    #[test]
+    fn unified_snapshot_identity_keys_the_catalog() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "identity_provider", "1", 1);
+        let (second_id, second_hash) =
+            publish_unified_provider(&mut server, "identity_provider", "2", 2);
+        assert_ne!(first_id, second_id);
+        assert_ne!(first_hash, second_hash);
+
+        let consumer = stage_unified_consumer_slot(
+            &mut server, "identity_consumer", "identity_provider", Some(&first_hash));
+        let staged = author_unified_consumer(&mut server, &consumer, 0, "identity-consumer").unwrap();
+        let scope = json!({"workspace_id": consumer, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let first_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let program = &server.state.snapshots[&first_snapshot];
+        assert_eq!(
+            first_snapshot,
+            llmlang_spg::unified_snapshot_id(
+                &program.name, &program.manifest, &program.tables,
+            ).unwrap(),
+            "the catalog key is the unified Snapshot ID",
+        );
+        assert_ne!(
+            first_snapshot,
+            hash(&("llmlang-server-snapshot/v1", program)).unwrap(),
+            "the historical complete-program hash is no longer the unified key",
+        );
+
+        // Re-pin the slot to the second published snapshot of the same
+        // package (the criterion of plan item 063).
+        let reopened = server.call("open_workspace", json!({"snapshot_id": first_snapshot})).unwrap();
+        let reopened_id = reopened["workspace_id"].as_str().unwrap().to_owned();
+        server.state.workspaces.get_mut(&reopened_id).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("identity_provider:native_package".to_owned(),
+                json!({"library": "identity_provider", "type": "native_package",
+                    "version": second_hash}));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": reopened_id, "expected_revision": reopened["revision"],
+            "idempotency_key": "identity-consumer-repin",
+            "operations": [
+                {"op": "set_version", "version": "2", "expected_version": "1"},
+            ],
+        })).unwrap();
+        let scope = json!({"workspace_id": reopened_id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let second_snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_ne!(second_snapshot, first_snapshot);
+        assert_eq!(
+            server.state.snapshots[&second_snapshot].tables["versions"]
+                .keys().next().unwrap(),
+            server.state.snapshots[&first_snapshot].tables["versions"]
+                .keys().next().unwrap(),
+            "re-pinning changes the Snapshot ID, not the VersionHash",
+        );
+
+        // An equal version with different included evidence remains a
+        // separate snapshot (022): adding a verification run to the
+        // committed content changes the identity.
+        let mut with_evidence = server.state.snapshots[&second_snapshot].clone();
+        with_evidence.tables.get_mut("verification_runs").unwrap()
+            .insert("run-extra".to_owned(), json!({
+                "run_id": "run-extra", "obligation_hash": "aa".repeat(32),
+                "status": "VERIFIED", "toolchain_digest": "bb".repeat(32),
+                "checked_at": "2026-12-14T00:00:00Z",
+            }));
+        assert_ne!(snapshot_id(&with_evidence).unwrap(), second_snapshot);
+
+        // The historical identities stay unchanged: the shipped builtin
+        // package imports under its pinned historical Snapshot ID.
+        let draft = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let imported = server.import(&draft.join("packages/builtin")).unwrap();
+        assert_eq!(
+            imported["snapshot_id"],
+            json!("d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f"),
+        );
+    }
+
     /// Missing, wrong-pinned, ambiguous and edition-incompatible unified
     /// dependencies are rejected fail-closed (plan item 040): the resolver
     /// never substitutes a version for a missing selected one, ambiguity
@@ -4745,9 +4851,15 @@ mod tests {
 
         // Ambiguity: two authorized snapshots carry the same package name and
         // VersionHash. The rejection lists every candidate snapshot ID in
-        // sorted order (022).
+        // sorted order (022). The second snapshot is an equal version with a
+        // different included import pin — pin data is outside the VersionHash
+        // projection, so both snapshots keep the same VersionHash while their
+        // unified Snapshot IDs differ (022, plan item 063).
         let mut replica = server.state.snapshots[&provider_id].clone();
-        replica.selection.binding_version = Some("2".into());
+        replica.tables.get_mut("imports").unwrap()
+            .insert("libcrypto:shared_library_only".to_owned(),
+                json!({"library": "libcrypto", "type": "shared_library_only",
+                    "version": "3.0"}));
         let replica_id = snapshot_id(&replica).unwrap();
         assert_ne!(replica_id, provider_id);
         server.state.snapshots.insert(replica_id.clone(), replica);
@@ -4817,11 +4929,17 @@ mod tests {
         };
         assert_eq!(error.code, "MissingDependency", "{error}");
 
-        // A second authorized snapshot under the same package — even with a
-        // different VersionHash — makes the unpinned request ambiguous.
+        // A second authorized snapshot under the same package makes the
+        // unpinned request ambiguous. It is an equal version with a
+        // different included import pin — a separate snapshot under the same
+        // (package, VersionHash) pair (022, plan item 063).
         let mut replica = server.state.snapshots[&provider_id].clone();
-        replica.selection.binding_version = Some("2".into());
+        replica.tables.get_mut("imports").unwrap()
+            .insert("libcrypto:shared_library_only".to_owned(),
+                json!({"library": "libcrypto", "type": "shared_library_only",
+                    "version": "3.0"}));
         let replica_id = snapshot_id(&replica).unwrap();
+        assert_ne!(replica_id, provider_id);
         server.state.snapshots.insert(replica_id.clone(), replica);
         let error = match server.resolve_unified_dependencies(&program) {
             Err(error) => error,

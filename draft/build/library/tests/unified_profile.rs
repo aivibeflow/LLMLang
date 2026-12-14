@@ -1620,3 +1620,170 @@ fn rebuild_index_reproduces_the_index() {
     fs::write(path.join("functions.dump"), &damaged).unwrap();
     assert!(rebuild_index(&path, versions, "functions").is_err());
 }
+
+/// The vector fixture of the unified Snapshot ID (plan item 063): a minimal
+/// in-memory package whose complete preimage is reproducible by hand. The
+/// rows are illustrative formula material, not an admitted publication;
+/// table admission belongs to the save, load and graph paths.
+fn snapshot_vector_package() -> Package {
+    let mut package = Package::empty(Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    })
+    .as_unified_profile()
+    .unwrap();
+    let contract = "11".repeat(32);
+    package.tables.get_mut("contracts").unwrap().insert(contract.clone(), serde_json::json!({
+        "contract_hash": contract, "contract_kind": "function",
+        "review_records": [], "user_request_texts": ["clean arithmetic"],
+    }));
+    package.tables.get_mut("imports").unwrap().insert(
+        "dep.pkg:native_package".to_owned(),
+        serde_json::json!({"library": "dep.pkg", "type": "native_package", "version": "22".repeat(32)}),
+    );
+    package.tables.get_mut("verification_runs").unwrap().insert(
+        "run-1".to_owned(),
+        serde_json::json!({
+            "run_id": "run-1", "obligation_hash": "33".repeat(32), "status": "VERIFIED",
+            "toolchain_digest": "44".repeat(32), "checked_at": "2026-12-14T00:00:00Z",
+        }),
+    );
+    package
+}
+
+/// The pinned vector of the unified Snapshot ID (plan item 063, proposed
+/// framing), cross-checked with an independent Python canonical-JSON SHA-256
+/// script over the same fixture:
+///
+/// ```python
+/// import hashlib, json
+/// def canon(v):
+///     if isinstance(v, dict):
+///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
+///                               for k, x in sorted(v.items())) + "}"
+///     if isinstance(v, list):
+///         return "[" + ",".join(canon(x) for x in v) + "]"
+///     return json.dumps(v, separators=(",", ":"))
+/// def ch(key, row):
+///     return hashlib.sha256(b"llmlang-spg-content/v1\x00"
+///         + canon({"key": key, "content": row}).encode()).hexdigest()
+/// def t(rows):
+///     return [{"content_hash": ch(k, r), "key": k} for k, r in sorted(rows.items())]
+/// contracts = {"11" * 32: {"contract_hash": "11" * 32,
+///     "contract_kind": "function", "review_records": [],
+///     "user_request_texts": ["clean arithmetic"]}}
+/// imports = {"dep.pkg:native_package": {"library": "dep.pkg",
+///     "type": "native_package", "version": "22" * 32}}
+/// runs = {"run-1": {"run_id": "run-1", "obligation_hash": "33" * 32,
+///     "status": "VERIFIED", "toolchain_digest": "44" * 32,
+///     "checked_at": "2026-12-14T00:00:00Z"}}
+/// empty = []
+/// tables = {"bindings": empty, "constants": empty, "contract_rules": empty,
+///     "contracts": t(contracts), "exports": empty,
+///     "function_signatures": empty, "functions": empty, "imports": t(imports),
+///     "interfaces": empty, "static_variables": empty,
+///     "structure_bindings": empty, "structure_layouts": empty,
+///     "structure_types": empty, "structures": empty,
+///     "verification_obligations": empty, "verification_runs": t(runs),
+///     "versions": empty}
+/// pre = canon({"package": "vector.pkg", "profile": "2.5.8.1.1",
+///     "language_version": "2.5.8.1.1",
+///     "language_component_registry_digest":
+///         "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+///     "tables": tables})
+/// assert hashlib.sha256(b"llmlang-spg-snapshot/v1\x00" + pre.encode()).hexdigest()
+///     == "6e149f116d9cf35083ff7fb2615a004ef66620d5b496cad8c83307ec2c67cdee"
+/// ```
+#[test]
+fn unified_snapshot_id_matches_the_independent_vector() {
+    use llmlang_spg::selected_manifest::SelectedManifest;
+    use llmlang_spg::unified_imports::{Import, ImportType};
+
+    let package = snapshot_vector_package();
+    let id = llmlang_spg::unified_snapshot_id("vector.pkg", &package.manifest, &package.tables)
+        .unwrap();
+    assert_eq!(id, "6e149f116d9cf35083ff7fb2615a004ef66620d5b496cad8c83307ec2c67cdee");
+
+    // The pinned selection hash is a projection identity over the selection
+    // plus the import pins (P021); it does not substitute for the Snapshot
+    // ID even over the same pin data.
+    let pinned = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec![], interfaces: vec![], bindings: vec![],
+        structure_bindings: vec![],
+        imports: vec![Import {
+            library: "dep.pkg".into(),
+            kind: ImportType::NativePackage,
+            version: Some("22".repeat(32)),
+        }],
+        exports: vec![], constants: vec![], structures: vec![],
+        static_variables: vec![], contract_requests: vec![], roots: vec![],
+    }
+    .pinned_selection_hash()
+    .unwrap();
+    assert_ne!(pinned, id, "{pinned}");
+}
+
+/// The unified Snapshot ID is the content identity of the complete
+/// immutable snapshot (plan item 063): it re-derives from the saved
+/// package directory and the owning name alone, and every included table
+/// moves it while the VersionHash stays behind its own projection.
+#[test]
+fn unified_snapshot_identity_covers_the_immutable_snapshot() {
+    let root = tempfile::tempdir().unwrap();
+    let package = complete_unified_package();
+    let id = |package: &Package| {
+        llmlang_spg::unified_snapshot_id("example.pkg", &package.manifest, &package.tables)
+            .unwrap()
+    };
+    let initial = id(&package);
+
+    // The identity re-derives from the saved directory: save and load the
+    // fixture and recompute over the loaded rows.
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions::default()).unwrap();
+    let loaded = load(&path, &[CALLABLE_EFFECTS_LANGUAGE_VERSION], LoadOptions::default()).unwrap();
+    assert_eq!(id(&loaded), initial);
+
+    // The selected import version is Snapshot ID data (U-IMP-6): re-pinning
+    // the native-package slot changes the identity while the VersionHash,
+    // keyed by the untouched self-verifying VERSIONS row, stays the same
+    // (the criterion of plan item 063).
+    let version_hash = package.tables["versions"].keys().next().unwrap().clone();
+    let mut repinned = package.clone();
+    repinned.tables.get_mut("imports").unwrap()
+        .get_mut("exact.native_package:native_package").unwrap()["version"] =
+        serde_json::json!("55".repeat(32));
+    assert_ne!(id(&repinned), initial);
+    assert_eq!(repinned.tables["versions"].keys().next().unwrap(), &version_hash);
+
+    // Included verification history is Snapshot ID data (022): an equal
+    // version with different evidence remains a separate snapshot.
+    let mut rerun = package.clone();
+    rerun.tables.get_mut("verification_runs").unwrap()
+        .get_mut("run-1").unwrap()["status"] = serde_json::json!("REJECTED");
+    assert_ne!(id(&rerun), initial);
+
+    // Every version-stamped row is Snapshot ID data: moving a stamped
+    // binding changes the identity without touching the VERSIONS row.
+    let mut moved = package.clone();
+    let binding_key = moved.tables["bindings"].keys().next().unwrap().clone();
+    moved.tables.get_mut("bindings").unwrap()
+        .get_mut(&binding_key).unwrap()["os"] = serde_json::json!("macos");
+    assert_ne!(id(&moved), initial);
+
+    // An empty table is part of the closed set: inserting the first row of
+    // a previously empty table changes the identity too.
+    let mut seeded = package.clone();
+    let obligation = "ee".repeat(32);
+    seeded.tables.get_mut("verification_obligations").unwrap().insert(
+        obligation.clone(),
+        serde_json::json!({
+            "obligation_hash": obligation, "kind": "contract",
+            "caller_impl_hash": "aa".repeat(32),
+            "verification_context_hash": "ff".repeat(32),
+        }),
+    );
+    assert_ne!(id(&seeded), initial);
+}

@@ -954,6 +954,61 @@ pub(crate) fn digest(key: &str, row: &Value) -> Result<[u8; 32]> {
     Ok(Sha256::digest(material).into())
 }
 
+/// The unified-profile Snapshot ID (plan item 063; specification section
+/// 3.1, proposed framing, owner gate AG-1 still open): the content identity
+/// of the complete immutable snapshot,
+///
+/// ```text
+/// SnapshotId = SHA-256("llmlang-spg-snapshot/v1" ‖ 0x00 ‖ CanonicalJSON({
+///     "package": name,
+///     "profile": language_version,
+///     "language_version": language_version,
+///     "language_component_registry_digest": digest,
+///     "tables": { "<table>": [ { "key": ..., "content_hash": ... }, ... ] } }))
+/// ```
+///
+/// `tables` carries exactly the 17 closed-set tables of the profile, an
+/// empty array when the table is empty, each array in ascending storage-key
+/// order with the records' logical storage Content Hashes. The preimage
+/// therefore commits to the owning package name, the manifest members (the
+/// unified `profile` member equals the `language_version`, rule I-2), the
+/// complete selection and version-stamped tables through their stored rows,
+/// the selected import versions and any included verification history —
+/// the coverage that plan item 021 requires. It is re-derivable from the
+/// package directory and the package name alone; evidence that depends on
+/// the final Snapshot ID cannot be stored in the snapshot it identifies,
+/// which keeps the identity chain acyclic. The framing is proposed until
+/// the owner accepts it; the historical `llmlang-server-snapshot/v1`
+/// formula and the experimental `pinned_selection_hash` projection
+/// identity stay unchanged (P021: the pinned selection hash is not a
+/// Snapshot ID).
+pub fn unified_snapshot_id(
+    name: &str, manifest: &crate::Manifest, tables: &crate::Tables,
+) -> Result<String> {
+    if name.is_empty() {
+        return Err(invalid("snapshot identity requires the owning package name"));
+    }
+    let empty = crate::Rows::new();
+    let mut listed = Map::new();
+    for table in WireProfile::Unified.tables() {
+        let rows = tables.get(table).unwrap_or(&empty);
+        let mut records = Vec::new();
+        for (key, row) in rows {
+            records.push(json!({"key": key, "content_hash": content_hash(key, row)?}));
+        }
+        listed.insert(table.to_owned(), Value::Array(records));
+    }
+    let mut material = b"llmlang-spg-snapshot/v1\0".to_vec();
+    canonical_json(&json!({
+        "package": name,
+        "profile": manifest.language_version,
+        "language_version": manifest.language_version,
+        "language_component_registry_digest": manifest.language_component_registry_digest,
+        "tables": Value::Object(listed),
+    }), &mut material)?;
+    Ok(format!("{:x}", Sha256::digest(&material)))
+}
+
 trait Column: Sized {
     fn read(value: Option<&Value>) -> Result<Self>;
     fn logical(&self) -> Result<Option<Value>>;

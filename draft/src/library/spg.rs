@@ -40,6 +40,7 @@ pub use signature::{
 };
 
 pub use record::content_hash;
+pub use record::unified_snapshot_id;
 mod verification_certificate;
 pub use verification_certificate::VerificationCertificate;
 use record::{
