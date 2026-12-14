@@ -12,9 +12,9 @@ class AssignmentTest(unittest.TestCase):
     def test_ten_answers_per_task(self):
         key = (HERE / "secret.md").read_text(encoding="utf-8")
         prompts = sorted((HERE / "examples").glob("T[0-9]*.md"))
-        self.assertEqual(len(prompts), 55)
+        self.assertEqual(len(prompts), 69)
         sections = re.split(r"^## (?=T\d{2}\. )", key, flags=re.MULTILINE)[1:]
-        self.assertEqual(len(sections), 55)
+        self.assertEqual(len(sections), 69)
         for source, section in zip(prompts, sections):
             title = source.read_text(encoding="utf-8").splitlines()[0][2:]
             with self.subTest(task=title):
@@ -27,15 +27,15 @@ class AssignmentTest(unittest.TestCase):
                                     for row in rows))
 
     def test_briefs_without_organizer_material(self):
-        for number in range(1, 56):
+        for number in range(1, 70):
             task = f"T{number:02}"
             with self.subTest(task=task):
                 text = brief(task, 1 if number == 30 else None)
                 self.assertTrue(text.startswith("# " + task + ". "))
                 self.assertIn("**Change.**", text)
-                self.assertEqual(text.count("**Formal deliverable.**"), int(number >= 31))
-                self.assertEqual(text.count("## Submission and replay"), int(number >= 31))
-                if number >= 31:
+                self.assertEqual(text.count("**Formal deliverable.**"), int(31 <= number <= 55))
+                self.assertEqual(text.count("## Submission and replay"), int(31 <= number <= 55))
+                if 31 <= number <= 55:
                     if number <= 40 or number >= 51:
                         self.assertIn("TLA+", text)
                         self.assertIn("TLC", text)
@@ -56,6 +56,6 @@ class AssignmentTest(unittest.TestCase):
                              [str(i) for i in range(1, release + 1)])
             if release < 5:
                 self.assertNotIn("due_by", text)
-        for args in (("T30",), ("T30", 0), ("T30", 6), ("T14", 1), ("T31", 1), ("T56",), ("T00",), ("T5",), ("secret.md",)):
+        for args in (("T30",), ("T30", 0), ("T30", 6), ("T14", 1), ("T31", 1), ("T70",), ("T00",), ("T5",), ("secret.md",)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 brief(*args)

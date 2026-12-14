@@ -12,6 +12,14 @@ The stages are ordered. Work inside a stage may proceed in parallel when its dep
 
 The [synchronous file I/O migration plan](plan-stdlib-io.md) tracks the language and package changes needed for the hosted Linux implementation.
 
+The following proposed plans connect contribution checks to broad distribution. Begin contract experiments during bootstrap. The release decision requires both self-hosted components and independent checks of their contracts.
+
+| Plan | Deliverable |
+| --- | --- |
+| [Contract quality](plan-contract-quality.md) | CQ01–CQ07 cover requirement fidelity, completeness, mutation controls, independent author and auditor studies and coverage of critical contributions. |
+| [Trusted toolchain](plan-trusted-toolchain.md) | TT01–TT07 protect the checker and independently qualify the compiler, the native server and release recovery. |
+| [Adoption](plan-adoption.md) | A01–A09 progress from experiments and limited trials to independent evidence and a decision on broad distribution. |
+
 ## 2. Status vocabulary
 
 Use these statuses for each item:
@@ -698,7 +706,12 @@ Design and evaluate persistent multi-client authorization, concurrency and crash
   change and paired uncertainty. Re-test a single tool or instruction
   intervention on held-out variants before adopting it.
 
-- [ ] Calibrate the [55 assignments](agent-test-tasks/examples/README.md#workload-map)
+- [ ] Qualify contract authors and auditors separately on [existing projects](agent-test-tasks/CONTRACT-ONLY.md).
+  Keep implementations frozen. Measure coverage of independently approved rules,
+  false alarms, missed defects and accurate identification of faulty bodies.
+- [ ] Before broad distribution, require the [independently checked compiler and server](plan-trusted-toolchain.md)
+  and complete the [adoption decision](plan-adoption.md#a09-authorize-broad-distribution-and-production-support).
+- [ ] Calibrate the [69 assignments](agent-test-tasks/examples/README.md#workload-map)
   on disjoint development cases. Prepare [10–20 sealed variants per task](agent-test-tasks/VARIANTS.md),
   review starter projects and independently test reference solutions and negative controls.
 - [ ] Qualify the [formal agent pilots](agent-test-tasks/FORMAL.md) independently.
