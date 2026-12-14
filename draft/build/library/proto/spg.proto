@@ -188,6 +188,13 @@ message SemanticFunctionRecord {
   optional string os = 7;
 }
 
+// Unified profile VERSIONS row (ADR-075). selected_manifest holds the exact
+// canonical SelectedManifest projection bytes that version_hash commits to.
+message SelectedVersionRecord {
+  optional string version_hash = 1;
+  optional bytes selected_manifest = 2;
+}
+
 message CImportProvider {
   optional string abi = 1;
   optional string linkage = 2;

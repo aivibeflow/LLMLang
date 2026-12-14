@@ -170,6 +170,90 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
     }))
 }
 
+// Unified VERSIONS row bridge (plan item 028). The logical row is exactly
+// the version hash and the carried selected-manifest document (U-VER-1);
+// the historical `version` and `binding_hash` columns have no unified
+// spelling. The wire record stores the exact canonical projection bytes
+// that `version_hash` commits to (specification sections 4.4 and 5.6), so
+// the row is self-verifying: a reader recomputes the hash from the stored
+// bytes and rejects any substitution. A historical profile never decodes a
+// unified row with this codec (rules R-3 and R-5).
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SelectedVersionRow {
+    pub(crate) version_hash: String,
+    pub(crate) selected_manifest: Value,
+}
+
+/// Validate the carried selected-manifest document and return the parsed
+/// manifest with the exact canonical projection bytes (U-VER-3): the document
+/// parses under the strict SelectedManifest schema and equals its own
+/// canonical projection, and the bytes are its canonical JSON encoding.
+pub(crate) fn parse_unified_selected_manifest(
+    document: &Value,
+) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
+    let manifest: crate::selected_manifest::SelectedManifest =
+        serde_json::from_value(document.clone())
+            .map_err(|error| invalid(format!("versions: {error}")))?;
+    if manifest.projection()? != *document {
+        return Err(invalid("versions: noncanonical selected manifest projection"));
+    }
+    let mut bytes = Vec::new();
+    canonical_json(document, &mut bytes)?;
+    Ok((manifest, bytes))
+}
+
+pub(crate) fn encode_unified_version_row(key: &str, row: &Value) -> Result<Vec<u8>> {
+    let row: SelectedVersionRow = serde_json::from_value(row.clone())
+        .map_err(|error| invalid(format!("versions: {error}")))?;
+    if row.version_hash != key {
+        return Err(invalid("versions: row key does not match primary key columns"));
+    }
+    let (_, bytes) = parse_unified_selected_manifest(&row.selected_manifest)?;
+    if crate::selected_manifest::version_hash_bytes(&bytes) != row.version_hash {
+        return Err(invalid("versions: row version hash does not match the carried manifest"));
+    }
+    Ok(wire::SelectedVersionRecord {
+        version_hash: Some(row.version_hash),
+        selected_manifest: Some(bytes),
+    }.encode_to_vec())
+}
+
+/// Decode one unified VERSIONS record into its storage key and canonical
+/// logical row. The codec rejects missing columns, unknown Protobuf fields
+/// and noncanonical bytes, recomputes the VersionHash from the stored
+/// manifest bytes (U-VER-2) and requires the document to be the canonical
+/// projection under the strict schema (U-VER-3).
+pub(crate) fn decode_unified_version_row(raw: &[u8]) -> Result<(String, Value)> {
+    let record = wire::SelectedVersionRecord::decode(raw).map_err(Error::Protobuf)?;
+    let version_hash = record.version_hash
+        .ok_or_else(|| invalid("versions: missing version_hash"))?;
+    let bytes = record.selected_manifest
+        .ok_or_else(|| invalid("versions: missing selected_manifest"))?;
+    if crate::selected_manifest::version_hash_bytes(&bytes) != version_hash {
+        return Err(invalid("versions: version hash does not match the carried manifest"));
+    }
+    let document: Value = serde_json::from_slice(&bytes)?;
+    parse_unified_selected_manifest(&document)?;
+    let row = json!({"version_hash": version_hash, "selected_manifest": document});
+    if encode_unified_version_row(&version_hash, &row)? != raw {
+        return Err(invalid("noncanonical unified version Protobuf record"));
+    }
+    Ok((version_hash, row))
+}
+
+/// The Protobuf JSON projection of a unified VERSIONS row (specification
+/// section 5.9): lower camelCase members, with `selectedManifest` embedded
+/// as the JSON document it holds instead of a base64 string.
+pub(crate) fn unified_version_proto_json(row: &Value) -> Result<Value> {
+    let row: SelectedVersionRow = serde_json::from_value(row.clone())
+        .map_err(|error| invalid(format!("versions: {error}")))?;
+    Ok(json!({
+        "versionHash": row.version_hash,
+        "selectedManifest": row.selected_manifest,
+    }))
+}
+
 #[cfg(test)]
 mod unified_import_wire_tests {
     use super::*;
@@ -465,6 +549,156 @@ mod unified_function_wire_tests {
             .is_err());
         let source_key = source_row["impl_hash"].as_str().unwrap().to_owned();
         assert!(TableRecord::new_for(WireProfile::Unified, "functions", &source_key, &source_row)
+            .is_err());
+    }
+}
+
+#[cfg(test)]
+mod unified_version_wire_tests {
+    use super::*;
+    use crate::selected_manifest::SelectedManifest;
+
+    fn empty_manifest(profile: &str) -> SelectedManifest {
+        SelectedManifest {
+            profile: profile.into(),
+            implementations: vec![], interfaces: vec![], bindings: vec![],
+            structure_bindings: vec![], imports: vec![], exports: vec![],
+            constants: vec![], structures: vec![], static_variables: vec![],
+            contract_requests: vec![], roots: vec![],
+        }
+    }
+
+    fn version_row(manifest: &SelectedManifest) -> (String, Value) {
+        let version_hash = manifest.version_hash().unwrap();
+        let row = json!({
+            "version_hash": version_hash,
+            "selected_manifest": manifest.projection().unwrap(),
+        });
+        (version_hash, row)
+    }
+
+    #[test]
+    fn canonical_version_records_round_trip_byte_exact() {
+        // Pinned canonical bytes were generated with an independent Python
+        // Protobuf encoder over the canonical SelectedManifest projection;
+        // the projection members are sorted canonical JSON (section 5.1).
+        let manifest = empty_manifest("2.5.8.1.1");
+        let (version_hash, row) = version_row(&manifest);
+        let raw = encode_unified_version_row(&version_hash, &row).unwrap();
+        let pinned = concat!(
+            "0a40323236333431373636333637666632623237613861373434396561636164",
+            "3631316135373963363666306533313638636266363730643031366466383337",
+            "646112d3017b2262696e64696e6773223a5b5d2c22636f6e7374616e7473223a",
+            "5b5d2c22636f6e74726163745f7265717565737473223a5b5d2c226578706f72",
+            "7473223a5b5d2c22696d706c656d656e746174696f6e73223a5b5d2c22696d70",
+            "6f727473223a5b5d2c22696e7465726661636573223a5b5d2c2270726f66696c",
+            "65223a22322e352e382e312e31222c22726f6f7473223a5b5d2c227374617469",
+            "635f7661726961626c6573223a5b5d2c227374727563747572655f62696e6469",
+            "6e6773223a5b5d2c2273747275637475726573223a5b5d7d",
+        );
+        assert_eq!(hex::encode(&raw), pinned);
+        assert_eq!(
+            decode_unified_version_row(&raw).unwrap(),
+            (version_hash.clone(), row.clone()),
+        );
+
+        // The carried bytes are the exact preimage of the library identity
+        // formula (U-VER-2), so both recomputations agree.
+        assert_eq!(version_hash, manifest.version_hash().unwrap());
+
+        // The storage key is the primary key column.
+        assert!(encode_unified_version_row(&"12".repeat(32), &row).is_err());
+        assert!(encode_unified_version_row("", &row).is_err());
+    }
+
+    #[test]
+    fn version_wire_rejects_substitution_and_noncanonical_documents() {
+        let manifest = empty_manifest("2.5.8.1.1");
+        let (version_hash, row) = version_row(&manifest);
+        let raw = encode_unified_version_row(&version_hash, &row).unwrap();
+
+        // Unknown and duplicated Protobuf fields break the canonical bytes.
+        let mut unknown = raw.clone();
+        unknown.extend([0x1a, 0x01, 0x01]); // unknown field 3
+        assert!(decode_unified_version_row(&unknown).is_err());
+        let mut duplicate = raw.clone();
+        duplicate.extend([0x0a, 0x01, b'x']); // duplicate field 1
+        assert!(decode_unified_version_row(&duplicate).is_err());
+        assert!(decode_unified_version_row(&[]).is_err());
+
+        // Every column is required.
+        let decoded = wire::SelectedVersionRecord::decode(raw.as_slice()).unwrap();
+        for (name, record) in [
+            ("version_hash", wire::SelectedVersionRecord {
+                version_hash: None, ..decoded.clone() }),
+            ("selected_manifest", wire::SelectedVersionRecord {
+                selected_manifest: None, ..decoded.clone() }),
+        ] {
+            assert!(decode_unified_version_row(&record.encode_to_vec()).is_err(), "{name}");
+        }
+
+        // A substituted VersionHash, and tampered manifest bytes under the
+        // carried hash, fail the recomputation (U-VER-2).
+        let tampered_hash = wire::SelectedVersionRecord {
+            version_hash: Some("12".repeat(32)), ..decoded.clone()
+        };
+        assert!(decode_unified_version_row(&tampered_hash.encode_to_vec()).is_err());
+        let mut tampered_bytes = decoded.clone();
+        tampered_bytes.selected_manifest = Some(b"{\"profile\":\"2.5.9.1.1\"}".to_vec());
+        assert!(decode_unified_version_row(&tampered_bytes.encode_to_vec()).is_err());
+
+        // A canonical JSON document that is not the canonical projection
+        // fails the strict schema or the projection equality (U-VER-3), even
+        // when the carried hash matches its own bytes.
+        let non_projection = |document: Value| {
+            let mut bytes = Vec::new();
+            canonical_json(&document, &mut bytes).unwrap();
+            let record = wire::SelectedVersionRecord {
+                version_hash: Some(crate::selected_manifest::version_hash_bytes(&bytes)),
+                selected_manifest: Some(bytes),
+            };
+            decode_unified_version_row(&record.encode_to_vec()).is_err()
+        };
+        // An unknown member fails the strict schema.
+        let mut extra = empty_manifest("2.5.8.1.1").projection().unwrap();
+        extra["derived"] = json!([]);
+        assert!(non_projection(extra));
+        // An unsorted collection fails the projection equality.
+        let mut unsorted = empty_manifest("2.5.8.1.1").projection().unwrap();
+        unsorted["implementations"] = json!(["ef".repeat(32), "ab".repeat(32)]);
+        assert!(non_projection(unsorted));
+        // A document outside the JSON schema fails the strict parse after the
+        // hash comparison.
+        let bytes = b"not json".to_vec();
+        assert!(decode_unified_version_row(&wire::SelectedVersionRecord {
+            version_hash: Some(crate::selected_manifest::version_hash_bytes(&bytes)),
+            selected_manifest: Some(bytes),
+        }.encode_to_vec()).is_err());
+
+        // The logical row has exactly the two unified columns: a historical
+        // version label or binding hash fails, and the historical record
+        // never admits a unified row (rules R-3 and R-5).
+        let historical = json!({
+            "version_hash": "33".repeat(32), "version": "v", "binding_hash": "44".repeat(32),
+        });
+        assert!(encode_unified_version_row(&"33".repeat(32), &historical).is_err());
+        let mut extended = row.clone();
+        extended["version"] = json!("v");
+        assert!(encode_unified_version_row(&version_hash, &extended).is_err());
+        let pinned = concat!(
+            "1240333333333333333333333333333333333333333333333333333333333333",
+            "3333333333333333333333333333333333333333333333333333333333333333",
+            "33331a0176224034343434343434343434343434343434343434343434343434",
+            "3434343434343434343434343434343434343434343434343434343434343434",
+            "34343434343434",
+        );
+        assert!(decode_unified_version_row(&hex::decode(pinned).unwrap()).is_err());
+        let historical_record = TableRecord::new_for(
+            WireProfile::V15, "versions", &"33".repeat(32), &historical).unwrap();
+        assert_eq!(hex::encode(historical_record.encode_to_vec()), pinned);
+        assert!(TableRecord::new_for(WireProfile::Unified, "versions", &"33".repeat(32), &historical)
+            .is_err());
+        assert!(TableRecord::new_for(WireProfile::Unified, "versions", &version_hash, &row)
             .is_err());
     }
 }
@@ -840,19 +1074,14 @@ impl WireProfile {
             // for that table.
             Self::V17 if table != "functions" && table != "imports" => Ok(Self::V15),
             Self::Unified => match table {
-                // The unified IMPORTS and FUNCTIONS rows are decoded by the
-                // dedicated row codecs in spg.rs and never reach the
+                // The unified IMPORTS, FUNCTIONS and VERSIONS rows are decoded
+                // by the dedicated row codecs in spg.rs and never reach the
                 // historical match arms below.
-                "imports" | "functions" => Ok(Self::Unified),
+                "imports" | "functions" | "versions" => Ok(Self::Unified),
                 // The exact structure family is reused unchanged
                 // (specification section 4.1).
                 "structures" | "structure_types" | "structure_layouts"
                 | "structure_bindings" => Ok(Self::V16),
-                // VERSIONS receives its own wire message in plan item 028;
-                // until then its rows fail closed.
-                "versions" => Err(invalid(format!(
-                    "the unified profile does not define the {table} wire record yet"
-                ))),
                 _ => Ok(self),
             },
             _ => Ok(self),
@@ -975,6 +1204,13 @@ macro_rules! table_records {
                         }
                         if table == "functions" {
                             validate_function_storage(profile, row)?;
+                        }
+                        if table == "versions" && profile == WireProfile::Unified {
+                            // A unified VERSIONS row carries the selected-manifest
+                            // bytes and uses the dedicated row codec in spg.rs;
+                            // the historical records never admit it (rules R-3
+                            // and R-5).
+                            return Err(invalid("unified version rows use the unified row codec"));
                         }
                         if table == "contract_rules" {
                             check_current_contract_rule(row["kind"].as_str(), fields.get("predicate"))?;

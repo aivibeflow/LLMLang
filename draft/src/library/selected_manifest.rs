@@ -8,6 +8,16 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
+/// The VersionHash domain tag (plan item 021, specification U-VER-2).
+pub(crate) const VERSION_HASH_DOMAIN: &str = "llmlang-selected-publication/v1";
+
+/// The VersionHash of exact canonical projection bytes (U-VER-2). The bytes
+/// must be the canonical JSON encoding of the projection, so the recomputed
+/// hash matches [`SelectedManifest::version_hash`].
+pub(crate) fn version_hash_bytes(bytes: &[u8]) -> String {
+    crate::semantic_identity::identity_bytes(VERSION_HASH_DOMAIN, bytes)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SelectedManifest {
@@ -193,7 +203,7 @@ impl SelectedManifest {
     }
 
     pub fn version_hash(&self) -> Result<String> {
-        identity("llmlang-selected-publication/v1", &self.projection()?)
+        identity(VERSION_HASH_DOMAIN, &self.projection()?)
     }
 
     /// Identity of the selected manifest plus exact import pins; not the

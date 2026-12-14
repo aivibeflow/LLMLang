@@ -576,9 +576,10 @@ fn canonical_projection_envelope_round_trips_through_the_wire() {
 }
 
 #[test]
-fn unified_versions_rows_fail_closed_before_their_wire_increment() {
-    // Plan item 028 wires the VERSIONS table; until that increment lands the
-    // unified profile keeps rejecting its rows on save and on load.
+fn unified_version_rows_round_trip_through_the_unified_read_path() {
+    use llmlang_spg::selected_manifest::SelectedManifest;
+    use llmlang_spg::{content_hash, load_record};
+
     let root = tempfile::tempdir().unwrap();
     let manifest = Manifest {
         language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
@@ -587,14 +588,124 @@ fn unified_versions_rows_fail_closed_before_their_wire_increment() {
     };
     let mut package = Package::empty(manifest).as_unified_profile().unwrap();
     package.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    let selected = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec!["ab".repeat(32)],
+        interfaces: vec![],
+        bindings: vec![], structure_bindings: vec![], imports: vec![],
+        exports: vec![], constants: vec![], structures: vec![], static_variables: vec![],
+        contract_requests: vec![], roots: vec![],
+    };
+    let version_hash = selected.version_hash().unwrap();
     package.tables.get_mut("versions").unwrap().insert(
-        "33".repeat(32),
+        version_hash.clone(),
         serde_json::json!({
-            "version_hash": "33".repeat(32), "version": "v", "binding_hash": "44".repeat(32),
+            "version_hash": version_hash,
+            "selected_manifest": selected.projection().unwrap(),
         }),
     );
-    let error = save(&root.path().join("unified"), &package, SaveOptions::default())
-        .unwrap_err()
-        .to_string();
-    assert!(error.contains("does not define the versions wire record yet"), "{error}");
+
+    let path = root.path().join("unified");
+    save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
+    let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+    let loaded = load(&path, versions, LoadOptions::default()).unwrap();
+    assert_eq!(loaded, package);
+
+    // The row resolves through the single-record read path with its
+    // version_hash storage key.
+    for (key, row) in &package.tables["versions"] {
+        let hash = content_hash(key, row).unwrap();
+        assert_eq!(
+            load_record(&path, versions, "versions", &hash, None).unwrap().unwrap(),
+            (key.clone(), row.clone()),
+        );
+    }
+
+    // The text dump carries the two unified members with the manifest
+    // embedded as its document; no historical column leaks.
+    let text = fs::read_to_string(path.join("versions.json")).unwrap();
+    assert!(text.contains(r#""versionHash""#), "{text}");
+    assert!(text.contains(r#""selectedManifest""#), "{text}");
+    assert!(text.contains(r#""profile":"2.5.8.1.1""#), "{text}");
+    for excluded in ["bindingHash", "binding_hash", "\"version\":\"v\""] {
+        assert!(!text.contains(excluded), "{excluded} leaked: {text}");
+    }
+}
+
+#[test]
+fn unified_version_identity_substitution_fails_closed() {
+    use llmlang_spg::selected_manifest::SelectedManifest;
+
+    let root = tempfile::tempdir().unwrap();
+    let manifest = Manifest {
+        language_version: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: language_component_registry_digest(),
+        dependencies: Default::default(),
+    };
+    let selected = SelectedManifest {
+        profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        implementations: vec!["ab".repeat(32)],
+        interfaces: vec![],
+        bindings: vec![], structure_bindings: vec![], imports: vec![],
+        exports: vec![], constants: vec![], structures: vec![], static_variables: vec![],
+        contract_requests: vec![], roots: vec![],
+    };
+    let staged = |selected: &SelectedManifest| {
+        let version_hash = selected.version_hash().unwrap();
+        (version_hash.clone(), serde_json::json!({
+            "version_hash": version_hash,
+            "selected_manifest": selected.projection().unwrap(),
+        }))
+    };
+    let save_error = |name: &str, broken: &llmlang_spg::Package| {
+        save(&root.path().join(name), broken, SaveOptions::default())
+            .unwrap_err()
+            .to_string()
+    };
+    let stage_row = |package: &mut llmlang_spg::Package, key: String, row: serde_json::Value| {
+        package.tables.get_mut("versions").unwrap().insert(key, row);
+    };
+
+    // A substituted VersionHash fails the primary-key identity.
+    let mut broken = Package::empty(manifest.clone()).as_unified_profile().unwrap();
+    broken.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    let (version_hash, row) = staged(&selected);
+    let mut substituted = row.clone();
+    substituted["version_hash"] = serde_json::json!("12".repeat(32));
+    stage_row(&mut broken, version_hash, substituted);
+    let error = save_error("version-hash", &broken);
+    assert!(error.contains("row key does not match"), "{error}");
+
+    // Tampered manifest bytes under the carried hash fail the recomputation.
+    let (version_hash, _) = staged(&selected);
+    let mut tampered = selected.clone();
+    tampered.profile = "2.5.9.1.1".into();
+    let mut altered = staged(&tampered).1;
+    altered["version_hash"] = serde_json::json!(version_hash);
+    let mut broken = Package::empty(manifest.clone()).as_unified_profile().unwrap();
+    broken.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    stage_row(&mut broken, version_hash.clone(), altered);
+    let error = save_error("manifest-bytes", &broken);
+    assert!(error.contains("does not match the carried manifest"), "{error}");
+
+    // A manifest outside the canonical projection fails the strict schema.
+    let (_, row) = staged(&selected);
+    let mut extended = row.clone();
+    extended["selected_manifest"]["derived"] = serde_json::json!([]);
+    let mut broken = Package::empty(manifest.clone()).as_unified_profile().unwrap();
+    broken.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    stage_row(&mut broken, version_hash.clone(), extended);
+    let error = save_error("unknown-member", &broken);
+    assert!(error.contains("unknown field"), "{error}");
+
+    // A selected profile other than the package manifest's language version
+    // fails the profile equality (U-VER-4).
+    let mut mismatched = selected.clone();
+    mismatched.profile = "0.1.0.0.0".into();
+    let (version_hash, row) = staged(&mismatched);
+    let mut broken = Package::empty(manifest).as_unified_profile().unwrap();
+    broken.tables.insert("imports".into(), llmlang_spg::Rows::new());
+    stage_row(&mut broken, version_hash, row);
+    let error = save_error("profile-mismatch", &broken);
+    assert!(error.contains("does not match the package manifest"), "{error}");
 }

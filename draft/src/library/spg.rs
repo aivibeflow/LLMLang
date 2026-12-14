@@ -43,8 +43,9 @@ pub use record::content_hash;
 mod verification_certificate;
 pub use verification_certificate::VerificationCertificate;
 use record::{
-    decode_unified_function_row, decode_unified_import_row, digest, encode_unified_function_row,
-    encode_unified_import_row, unified_function_proto_json, TableRecord as Record, WireProfile,
+    decode_unified_function_row, decode_unified_import_row, decode_unified_version_row, digest,
+    encode_unified_function_row, encode_unified_import_row, encode_unified_version_row,
+    unified_function_proto_json, unified_version_proto_json, TableRecord as Record, WireProfile,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -471,13 +472,14 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
 /// The unified tables whose rows are encoded and decoded by the dedicated
 /// row codecs instead of the historical records (rules R-3 and R-5).
 fn unified_row_table(table: &str) -> bool {
-    matches!(table, "imports" | "functions")
+    matches!(table, "imports" | "functions" | "versions")
 }
 
 fn encode_unified_row(table: &str, key: &str, row: &Value) -> Result<Vec<u8>> {
     match table {
         "imports" => encode_unified_import_row(key, row),
         "functions" => encode_unified_function_row(key, row),
+        "versions" => encode_unified_version_row(key, row),
         _ => Err(invalid(format!("unknown SPG table {table}"))),
     }
 }
@@ -486,18 +488,20 @@ fn decode_unified_row(table: &str, raw: &[u8]) -> Result<(String, Value)> {
     match table {
         "imports" => decode_unified_import_row(raw),
         "functions" => decode_unified_function_row(raw),
+        "versions" => decode_unified_version_row(raw),
         _ => Err(invalid(format!("unknown SPG table {table}"))),
     }
 }
 
 /// The text projection of a unified row. IMPORTS keeps its canonical logical
-/// row, whose members equal the message's Protobuf JSON names; FUNCTIONS
-/// renders the Protobuf JSON members with the body embedded as its document
-/// (specification section 5.9).
+/// row, whose members equal the message's Protobuf JSON names; FUNCTIONS and
+/// VERSIONS render the Protobuf JSON members with the carried bytes embedded
+/// as their documents (specification section 5.9).
 fn unified_row_text(table: &str, row: &Value) -> Result<Value> {
     match table {
         "imports" => Ok(row.clone()),
         "functions" => unified_function_proto_json(row),
+        "versions" => unified_version_proto_json(row),
         _ => Err(invalid(format!("unknown SPG table {table}"))),
     }
 }
@@ -543,6 +547,37 @@ fn check_semantic_record(
                 }
                 return function.validate();
             }
+            "versions" => {
+                // The unified VERSIONS row is self-verifying: the strict
+                // two-column parse rejects the historical version and
+                // binding_hash columns (U-VER-1), the recomputation hashes
+                // the exact carried manifest bytes and rejects any
+                // substitution (U-VER-2), and the document must be the
+                // canonical projection under the strict schema (U-VER-3).
+                // The selected profile equals the package manifest's
+                // language_version (U-VER-4). Stamped-table equality and
+                // local membership stay with graph admission (U-VER-5,
+                // U-VER-6).
+                let row: record::SelectedVersionRow = serde_json::from_value(row.clone())
+                    .map_err(|error| invalid(format!("versions: {error}")))?;
+                if row.version_hash != key {
+                    return Err(invalid("versions: row key does not match primary key columns"));
+                }
+                let (selected, bytes) = record::parse_unified_selected_manifest(
+                    &row.selected_manifest,
+                )?;
+                if crate::selected_manifest::version_hash_bytes(&bytes) != row.version_hash {
+                    return Err(invalid(
+                        "versions: version hash does not match the carried manifest",
+                    ));
+                }
+                if selected.profile != manifest.language_version {
+                    return Err(invalid(
+                        "versions: selected manifest profile does not match the package manifest",
+                    ));
+                }
+                return Ok(());
+            }
             _ => {}
         }
     }
@@ -577,12 +612,16 @@ fn check_local_rows(package: &Package) -> Result<()> {
         }
     }
     if package.is_unified_profile() {
-        // The unified FUNCTIONS rows re-derive their identity from the
-        // carried preimage; the historical import and signature resolution
-        // below never sees a unified row (rules R-3 and R-5).
+        // The unified FUNCTIONS and VERSIONS rows re-derive their identity
+        // from the carried preimage; the historical import and signature
+        // resolution below never sees a unified row (rules R-3 and R-5).
         let functions = &package.tables["functions"];
         for (key, row) in functions {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row)?;
+        }
+        let versions = &package.tables["versions"];
+        for (key, row) in versions {
+            check_semantic_record(WireProfile::Unified, &package.manifest, "versions", key, row)?;
         }
         return Ok(());
     }
