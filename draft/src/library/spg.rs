@@ -4,6 +4,7 @@ pub mod unified_imports;
 pub mod semantic_identity;
 pub mod canonical_ast;
 pub mod float_literal;
+pub mod float_conversion;
 pub mod selected_manifest;
 mod c_abi;
 mod atomic_type;

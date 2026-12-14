@@ -1659,6 +1659,12 @@ mod canonical_ast_tests {
                 Expression::Integer { .. } | Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
                 | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
                 | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
+                | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
+                | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
+                | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
+                | Expression::WordCast { .. } | Expression::U128 { .. }
+                | Expression::F80FromInteger { .. } | Expression::F80ToInteger { .. }
+                | Expression::SomeInteger { .. } | Expression::OptionNone { .. }
                 | Expression::LogicalAnd { .. } | Expression::LogicalOr { .. }
                 | Expression::LogicalNot { .. } => panic!("expression outside branch fixture"),
                 Expression::Binding { id } => bindings[id].clone(),
