@@ -942,6 +942,38 @@ mod canonical_ast_tests {
     }
 
     #[test]
+    fn canonical_explicit_failure_preserves_label_and_branch_position() {
+        use llmlang_spg::canonical_ast::ScalarError;
+        let params = [("flag".to_owned(), ScalarType::Bool)];
+        for (label, error) in [
+            ("ArithmeticOverflow", ScalarError::ArithmeticOverflow),
+            ("DivisionByZero", ScalarError::DivisionByZero),
+            ("InvalidInput", ScalarError::InvalidInput),
+        ] {
+            let source = format!("{{ if flag {{ return builtin__fail({:?}); }} return 7; }}", label);
+            let ir = lower(&source, llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION).unwrap();
+            let body = project_scalar_ir(&params, ScalarType::I64, &ir).unwrap();
+            let Statement::If { then_branch, else_branch, .. } = &body.statements[0] else {
+                panic!("expected conditional exit");
+            };
+            assert_eq!(then_branch.as_slice(), &[Statement::Fail { error }]);
+            assert!(else_branch.is_empty());
+            let program = json!({"schema":"llmlang-spg/v1","functions":{"f":{
+                "params":[["flag","bool"]],"result":"i64","body":ir
+            }}});
+            for flag in [true, false] {
+                let args = json!({"flag":flag});
+                let replay = super::super::scalar_replay::evaluate(
+                    &program, "f", args.as_object().unwrap(), |_, _, _| Ok(())
+                ).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+                let expected = if flag { json!({"value":null,"error":label}) }
+                    else { json!({"value":7,"error":null}) };
+                assert_eq!(replay, expected);
+            }
+        }
+    }
+
+    #[test]
     fn canonical_source_retains_callable_boundary_before_proof_projection() {
         use llmlang_spg::canonical_ast::ScalarCallableForm;
         let signature = |result: &str| llmlang_spg::FunctionSignature {
@@ -1124,6 +1156,7 @@ mod canonical_ast_tests {
                         None
                     }
                     Statement::Return { value } => return Some(expression(value, &bindings)),
+                    Statement::Fail { .. } => panic!("explicit failure outside branch fixture"),
                     Statement::Block { statements } => evaluate(statements, bindings.clone()),
                     Statement::If { condition, then_branch, else_branch } => {
                         let guard = expression(condition, &bindings).as_bool().unwrap();

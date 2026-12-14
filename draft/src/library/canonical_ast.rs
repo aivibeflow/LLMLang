@@ -174,6 +174,26 @@ pub enum Expression {
     CheckedArithmetic { operator: CheckedArithmetic, left: Box<Expression>, right: Box<Expression> },
 }
 
+/// Closed set of explicit errors admitted by the existing scalar frontend.
+/// Package ownership and contract permission are separate graph obligations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ScalarError {
+    ArithmeticOverflow,
+    DivisionByZero,
+    InvalidInput,
+}
+
+impl ScalarError {
+    fn from_ir(value: &Value) -> Result<Self> {
+        match value.as_str() {
+            Some("ArithmeticOverflow") => Ok(Self::ArithmeticOverflow),
+            Some("DivisionByZero") => Ok(Self::DivisionByZero),
+            Some("InvalidInput") => Ok(Self::InvalidInput),
+            _ => Err(invalid("unsupported scalar error label")),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Statement {
@@ -185,6 +205,7 @@ pub enum Statement {
         else_branch: Vec<Statement>,
     },
     Return { value: Expression },
+    Fail { error: ScalarError },
 }
 
 /// The callable boundary must survive projection to scalar proof IR.
@@ -236,6 +257,7 @@ pub enum AuthoredStatement {
         else_branch: Vec<AuthoredStatement>,
     },
     Return(AuthoredExpression),
+    Fail(ScalarError),
 }
 
 fn next_id(next: &mut u32) -> Result<u32> {
@@ -291,6 +313,7 @@ fn normalize_block(input: &[AuthoredStatement], scopes: &mut Vec<BTreeMap<String
                 else_branch: normalize_block(else_branch, scopes, next)?,
             },
             AuthoredStatement::Return(value) => Statement::Return { value: normalize_expr(value, scopes)? },
+            AuthoredStatement::Fail(error) => Statement::Fail { error: *error },
         });
     }
     scopes.pop();
@@ -322,7 +345,7 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, ScalarType>, n
     let mut local = Vec::new();
     let mut returned = false;
     for item in items {
-        if returned { return Err(invalid("statement after unconditional return in scalar subset")); }
+        if returned { return Err(invalid("statement after unconditional exit in scalar subset")); }
         match item {
             Statement::Let { id, ty, initializer } => {
                 if expr_type(initializer, active)? != *ty || *id != next_id(next)? {
@@ -340,6 +363,7 @@ fn validate_block(items: &[Statement], active: &mut BTreeMap<u32, ScalarType>, n
                 let else_returns = validate_block(else_branch, active, next, result)?;
                 returned = then_returns && else_returns;
             }
+            Statement::Fail { .. } => returned = true,
             Statement::Return { value } => {
                 if expr_type(value, active)? != result { return Err(invalid("return type mismatch")); }
                 returned = true;
@@ -392,7 +416,7 @@ impl ScalarBody {
         let mut active = BTreeMap::new();
         for ty in &self.parameters { active.insert(next_id(&mut next)?, *ty); }
         if !validate_block(&self.statements, &mut active, &mut next, self.result)? {
-            return Err(invalid("scalar body must return"));
+            return Err(invalid("scalar body must exit on every path"));
         }
         Ok(())
     }
@@ -559,6 +583,7 @@ pub fn project_scalar_ir(
                 Some([tag, value]) if tag == "return" => {
                     AuthoredStatement::Return(expr(value, &types)?.0)
                 }
+                Some([tag, error]) if tag == "fail" => AuthoredStatement::Fail(ScalarError::from_ir(error)?),
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
                         condition: expr(condition, &types)?.0,
@@ -588,6 +613,26 @@ mod scalar_projection_tests {
         assert_eq!(a.body_hash().unwrap(), b.body_hash().unwrap());
         assert!(project_scalar_ir(&[], ScalarType::I64,
             &json!([["return",["bin","%",["i64",1],["i64",2]]]])).is_err());
+    }
+
+    #[test]
+    fn explicit_failures_preserve_error_identity_and_complete_control_flow() {
+        let project = |ir: Value| project_scalar_ir(&[("flag".into(), ScalarType::Bool)], ScalarType::I64, &ir);
+        let hashes: std::collections::BTreeSet<_> = ["ArithmeticOverflow", "DivisionByZero", "InvalidInput"].iter()
+            .map(|error| project(json!([["fail", error]])).unwrap().body_hash().unwrap()).collect();
+        assert_eq!(hashes.len(), 3);
+        let body = project(json!([["if", ["var","flag"], [["fail","InvalidInput"]], [["return",["i64",1]]]]])).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        assert_eq!(decode_body(&encode_body(&ast).unwrap()).unwrap(), ast);
+        let mut bad = ast;
+        bad["body"]["statements"][0]["then_branch"][0]["error"] = json!("Unknown");
+        assert!(encode_body(&bad).is_err());
+        assert!(project(json!([["fail","Unknown"]])).is_err());
+        assert!(project(json!([["fail","InvalidInput"],["return",["i64",1]]])).is_err());
+        assert!(project(json!([["if",["var","flag"],[["fail","InvalidInput"]],[]]])).is_err());
+        assert!(project(json!([["if",["var","flag"],[["fail","InvalidInput"]],[["fail","DivisionByZero"]]]])).is_ok());
+        assert!(project(json!([["fail","ArithmeticOverflow"]])).unwrap()
+            .with_callable_form(ScalarCallableForm::OverflowOption).is_err());
     }
 
     #[test]
