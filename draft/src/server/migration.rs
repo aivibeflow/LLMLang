@@ -513,7 +513,8 @@ pub(super) fn run(
     // provider is completely converted before any importer is converted
     // (OR-2, OR-4), so the catalog of the importer's conversion always
     // carries every provider identity its bodies pin.
-    let mut run_catalog = RunCatalog::default();    while !remaining.is_empty() {
+    let mut run_catalog = RunCatalog::default();
+    while !remaining.is_empty() {
         let ready = remaining
             .iter()
             .copied()
