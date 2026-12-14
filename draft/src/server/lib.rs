@@ -37,6 +37,8 @@ mod native_exact_body;
 mod exact_import_tests;
 #[cfg(test)]
 mod float_oracle;
+#[cfg(test)]
+mod float_channels_tests;
 mod native_region;
 mod native_constant;
 mod native_resource;

@@ -356,7 +356,7 @@ pub(crate) struct FloatVal {
 }
 
 impl FloatVal {
-    fn exact(ty: FloatType, bits: Bits) -> Self {
+    pub(crate) fn exact(ty: FloatType, bits: Bits) -> Self {
         Self { ty, bits, nan_payload_unobserved: false }
     }
 
@@ -3097,7 +3097,7 @@ mod equivalence_tests {
 /// hand-written Rust reference. The aggregated coverage trace proves both
 /// if branches, every reached match arm and every temporary join ran.
 #[cfg(test)]
-mod control_flow_tests {
+pub(crate) mod control_flow_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
         project_float_ir, AuthoredExpression as Ax, AuthoredPattern as Ap, AuthoredPlace as APlace,
@@ -3556,7 +3556,7 @@ mod control_flow_tests {
 
     /// The canonical form of the published
     /// `f80_integer_option_target.checked_u64_source` body.
-    fn checked_u64_body() -> ScalarBody {
+    pub(crate) fn checked_u64_body() -> ScalarBody {
         let word_shift = |operand: Ax, count: u32| Ax::WordShift {
             left_shift: false,
             operand: Box::new(operand),
@@ -3674,7 +3674,7 @@ mod control_flow_tests {
     }
 
     /// The canonical form of the published `libm::try_to_i32_f80` body.
-    fn try_to_i32_body() -> ScalarBody {
+    pub(crate) fn try_to_i32_body() -> ScalarBody {
         let band = |left: Ax, right: Ax| Ax::BitwiseAnd { left: Box::new(left), right: Box::new(right) };
         let cmp = |operator: Comparison, left: Ax, right: Ax| Ax::Compare {
             operator,

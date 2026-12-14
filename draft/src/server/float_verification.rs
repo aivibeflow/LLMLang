@@ -1379,7 +1379,7 @@ mod canonical_projection_tests {
 }
 
 #[cfg(test)]
-mod sum_source_tests {
+pub(crate) mod sum_source_tests {
     use super::*;
     use llmlang_spg::canonical_ast::{
         project_float_ir, AstEnvelope, BodyType, CheckedArithmetic, Comparison, Expression,
@@ -2036,7 +2036,7 @@ mod sum_source_tests {
     /// `f80_integer_option_target.checked_u64_source`: the body of
     /// `check_f80_integer_option` with the signature `(value: F80) ->
     /// Option<U64>`.
-    const CHECKED_U64_SOURCE: &str = r#"{
+    pub(crate) const CHECKED_U64_SOURCE: &str = r#"{
     let significand = f80::significand(value);
     if significand == 0u64 { return Some(0u64); }
     let head = f80::sign_exponent(value);
@@ -2062,7 +2062,7 @@ mod sum_source_tests {
 
     /// The exact published body of `libm::try_to_i32_f80` in
     /// `draft/packages/libm/functions.json`.
-    const TRY_TO_I32_SOURCE: &str = r#"{
+    pub(crate) const TRY_TO_I32_SOURCE: &str = r#"{
     let significand = f80::significand(value);
     if significand == 0u64 { return Some(0i32); }
     let head = f80::sign_exponent(value);

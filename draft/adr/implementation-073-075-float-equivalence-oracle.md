@@ -3,9 +3,10 @@
 Implementation design for task 018, increment 1: an independent bit-exact
 evaluator that checks semantic equivalence between the published float
 bodies and the canonical AST on existing programs. Status: implemented and
-executed locally; awaiting Required CI. The Z3 and native channels of the
-full 018 plan belong to increment 2 and stay outside Required CI by the
-owner decision of 2026-12-12.
+executed locally; awaiting Required CI. Increment 2 (the Z3 and native
+channels below) is implemented and executed locally against Z3 4.8.12 on
+Linux x86-64; its tests stay `#[ignore = "requires Z3"]` and outside
+Required CI by the owner decision of 2026-12-12.
 
 This document is an implementation record, not an accepted architecture
 decision: it does not change any accepted ADR and introduces no production
@@ -38,8 +39,8 @@ equivalence status.
 | P | Published exact-rational vectors | `float_equivalence_vectors.py` → `fixtures/float_equivalence_core.json` | 1 |
 | RT | Hosted runtime types | std `f32`/`f64`, the software small-float types, the x87 `F80` pair | 1 |
 | R | Hand-written Rust references of the control-flow fixtures | the test module | 1 |
-| Z | The Z3 proof path over the same bodies | `floating_body`/`floating_terms` | 2 (owner decision, 2026-12-12; outside Required CI) |
-| N | The native package execution path | `native` runtime on target | 2 (owner decision, 2026-12-12; outside Required CI) |
+| Z | The Z3 proof path over the same bodies | `floating_body`/`floating_terms`, concretized under exact input fixations | 2 (implemented; outside Required CI) |
+| N | The native package execution path | `native` runtime on target, through a linked rustc harness | 2 (implemented; outside Required CI) |
 
 The comparisons are `O = P` (1091 vectors), `O = RT` (937 of them; 154
 skipped with recorded reasons), `O = R` (control-flow fixtures) and the
@@ -57,7 +58,7 @@ flowchart LR
     end
     subgraph bodies["Canonical AST bodies"]
         B1["Control-flow bodies<br/>(guard, tail if, join, let-else,<br/>discard-try, guarded match, while, for, loop)"]
-        B2["Primitive bodies<br/>(arith, neg, compare, cast, bits,<br/>F80 words, word/bit ops)"]
+        B2["Primitive bodies<br/>(arith, neg, compare, cast, bits,<br/>F80 words, word/bit ops, primitive calls)"]
         B3["Published row bodies"]
     end
     ORC["Oracle O<br/>independent rational RNE evaluator"]
@@ -65,6 +66,8 @@ flowchart LR
     RT["Runtime types RT<br/>f32/f64, small-float, x87 F80"]
     REF["References R<br/>hand-written Rust"]
     INV["Inventory re-derivation<br/>113 implHash-pinned rows"]
+    Z3["Z3 model concretization Z<br/>exact input fixations, get-value outputs"]
+    NAT["Native execution N<br/>build_package + linked rustc harness"]
     CMP["Observation comparison<br/>exact bits / NaN class / signed zero / trace"]
     SRC --> RD1 --> B1
     SRC --> RD2 --> B2
@@ -77,12 +80,20 @@ flowchart LR
     RT --> CMP
     REF --> CMP
     INV --> CMP
+    B1 -.-> Z3
+    B2 -.-> Z3
+    Z3 --> CMP
+    B2 -.-> NAT
+    NAT --> CMP
 ```
 
 Figure: every body reaches the comparison through one of the three reader
 channels; the four evidence channels (O, P, RT, R) plus the inventory
 re-derivation feed the same observation comparison. All five are
-independent: no channel imports arithmetic from another.
+independent: no channel imports arithmetic from another. The dashed edges
+are the increment-2 channels: Z concretizes the proof model over the same
+bodies under exact input fixations, and N executes authored packages
+through the native runtime and a linked rustc harness.
 
 ### The oracle module
 
@@ -228,9 +239,66 @@ published float semantics.
 | Oracle diverges from a reference outcome | panic with the fixture name |
 | Coverage assertion fails | panic printing the full coverage trace |
 | A published float row changes hash or status | the inventory test panics and names the row |
-| A new unsupported canonical node reaches the oracle | `Unsupported`/`PrimitiveCall` error naming the wire node; `primitive_call` is the hard refusal with the node name and reference (the owner decision stays open) |
+| A new unsupported canonical node reaches the oracle | `Unsupported`/`PrimitiveCall` error naming the wire node; a primitive call whose reference carries no modeled floating outcome (the trap boundary, syscalls, non-floating source operations) keeps the fail-closed `PrimitiveCall` refusal with the node name and reference, while the modeled floating outcomes evaluate through the carried operand (coordinator decision, 2026-12-12) |
 | A loop exceeds the unroll budget | `Budget` error naming the loop form |
 | Noncanonical F80 words or undefined semantics | `Invalid` error; proof-mode conversions outside their fits precondition fail closed |
+
+### The increment-2 channels: Z3 concretization and native execution
+
+Increment 2 (implemented locally; every test `#[ignore = "requires Z3"]`,
+outside Required CI by the owner decision of 2026-12-12) wires the two
+remaining evidence channels into the same observation comparison:
+`draft/src/server/float_channels_tests.rs`.
+
+**Channel Z — the Z3 proof model, concretized.** The fixture bodies lower
+through the proof-fragment reader and expand symbolically with
+`floating_body::Body` exactly like a proof job (same `functions`/`contracts`
+job shape, same `Formula` terms), without contracts or call closures. Each
+input fixes to a decimal spelling through a bit equality against the typed
+literal (`Formula::apply "=", Formula::word`-style constants); the body's
+constraints and the word-definedness obligations join the assertions as
+path implications (a path whose guard returned already imposes nothing);
+`Solver::check` returns `sat` with a model and the output's `get-value`
+describes through `floating_terms::describe`. The comparison follows the
+observation criterion: exact bits everywhere, the NaN class only for
+computed F32/F64 NaNs (Z3's NaN payloads are unconstrained), and the F80
+word pair normalized to its 80-bit canonical form. The fixtures are the
+monomorphic float bodies (a guarded F64 arithmetic body, an F32
+cast-and-negate body, the registered square-root primitive body — the Z3
+model assumes the guarded floating provider while the oracle re-derives
+the correctly rounded root), plus the two published word bodies
+(`checked_u64_source`, `try_to_i32_f80`) with decimal-exact F80 fixations
+whose pinned (sign_exponent, significand) pairs the test re-derives
+independently.
+
+**Channel N — the native execution path.** The test authors a
+dependency-free float package on the server (`create_package` →
+`apply_change_set` → `verify_workspace` → `commit_workspace`), builds it
+for `linux-x86_64` through `build_package`, links a rustc harness against
+the artifact (`--extern llmlang_native=…`, the end-to-end precedent of the
+published MCP flow), runs it, and compares every printed result's bits
+against the oracle over the same inputs. The harness exports cover F64
+add/subtract/negate, F32 division (including the exact subnormal midpoint
+tie `2^-149 / 2` that rounds to zero under nearest-even) and the U32-to-F32
+bit reinterpretation with a payload NaN.
+
+**The mutant control.** Each channel must detect four injected divergences,
+asserted as expected gaps rather than assumed:
+
+| Mutant | Injection point | Detection |
+| --- | --- | --- |
+| Operand swap | the expanded body (`y - x` against the oracle's `x - y`) | the Z and N channels observe different bits from the oracle |
+| Lost sign | the expanded body (`x` against the oracle's `-x`) | the same |
+| Ties-away rounding | the rounding mode of the observation: Z3 `fp.div roundNearestTiesToAway` on the exact F16 subnormal midpoint `2^-24 / 2`; the ties-away expectation against the N harness's nearest-even result | nearest-even rounds to zero, ties-away keeps the smallest subnormal — the gap is visible |
+| Non-canonical NaN | the observation criterion: demoting the exact payload observation of a through-bits NaN (`bitcast::<U32, F32>` of `0x7fc00001`) to the class-only form | the oracle commits the exact payload; the demotion is visible. The computed F32 division NaN stays class-only in both channels and its payload differs from the canonical NaN on this target, which is why the criterion is class-only there |
+
+**Limitations.** The Z channel runs on the local Z3 4.8.12 (the same
+executable the proof jobs trust through `z3_solver`); the N channel builds
+and runs on Linux x86-64 only and its harness exercises the compact
+formats through the std types (the software F16 tie case runs through the
+O and RT channels instead). Both channels observe value-level agreement on
+their fixture set; they do not widen the published-row inventory or the
+NOT_REPRESENTABLE classification.
 
 ## Alternatives and trade-offs
 
@@ -240,9 +308,10 @@ published float semantics.
 - **Compare raw bits everywhere**: rejected — computed F32/F64 NaN payloads
   are implementation-defined, so bit equality would fail spuriously or
   force the oracle to hard-code one platform's payload.
-- **Drive the runtime channel through compiled native packages**: deferred
-  to increment 2 (the N channel); the in-process `include!` types already
-  give the exact hosted runtime semantics without a toolchain.
+- **Drive the runtime channel through compiled native packages in increment 1**: rejected for
+  increment 1 (the in-process `include!` types already give the exact hosted runtime
+  semantics without a toolchain); implemented as the increment-2 N channel through
+  `build_package` and a linked rustc harness.
 - **Inventory statuses recorded without re-derivation**: rejected — recorded
   claims rot; the test re-derives every status and pins the hash.
 
@@ -260,16 +329,31 @@ temporary joins, 15 loop iterations); the 113-row inventory
 (21 EQUIVALENT, 87 NOT_REPRESENTABLE, 5 UNSUPPORTED_BY_OLD_FRONTEND)
 re-derived and hash-pinned.
 
-Not verified by this increment: the Z3 channel and the native execution
-channel (increment 2, outside Required CI by the owner decision of
-2026-12-12); value-level equivalence of the 87 NOT_REPRESENTABLE rows
-(their canonical projection or evaluated fragment rejects them — the
-failure mode is recorded, not repaired); float bodies of packages other
-than libm; per-row runtime execution of published bodies; the
-`EQUIVALENT` rows' full input spaces (the oracle runs parsed zero
-arguments mechanically; their primitive-level agreement rides on the
+Verified locally by increment 2 (executed against Z3 4.8.12 on Linux
+x86-64, `--ignored` runs of `float_channels_tests`): the Z3 proof model
+concretized under exact input fixations agrees with the oracle on the
+guarded F64 arithmetic body, the F32 cast-and-negate body, the registered
+square-root primitive (the Z3 model assumes the guarded provider, the
+oracle re-derives the correctly rounded root) and the two published word
+bodies over decimal-exact F80 fixations; the native channel authors,
+verifies, commits and builds a float package, links the rustc harness and
+agrees with the oracle on F64 add/subtract/negate, F32 division (with the
+exact subnormal midpoint tie) and the U32-to-F32 payload reinterpretation;
+all four mutants (operand swap, lost sign, ties-away rounding, demoted
+NaN) open visible gaps on both channels.
+
+Not verified by this increment: value-level equivalence of the 87
+NOT_REPRESENTABLE rows (their canonical projection or evaluated fragment
+rejects them — the failure mode is recorded, not repaired); float bodies
+of packages other than libm; per-row runtime execution of published
+bodies; the `EQUIVALENT` rows' full input spaces (the oracle runs parsed
+zero arguments mechanically; their primitive-level agreement rides on the
 vector suite); performance of the rational engine (irrelevant for a test
-suite).
+suite). The increment-2 channels are local evidence only: they are
+`#[ignore = "requires Z3"]` and outside Required CI by the owner decision
+of 2026-12-12, and their N-channel F80 coverage is deferred (the harness
+exercises the compact formats; the F80 pair rides the O, RT and Z
+channels).
 
 ## Unresolved questions
 
@@ -277,19 +361,23 @@ suite).
   bodies, so bodies like the published checked conversions project only
   through the authored surface. Closing the reader gap (or deciding the
   reader stays proof-only for word bodies) is a separate decision.
-- The `primitive_call` refusal keeps the owner decision open: the oracle
-  fails closed with the node name and the reference instead of modeling
-  registered primitives.
 - The 87 NOT_REPRESENTABLE reasons are dominated by named float calls
   outside the libm F80 conversion projections; admitting them needs the
   float call catalog, which is a later increment.
 - The F80 runtime channel exists only on x86-64 hosts; other targets run
   the F80 vectors oracle-only, and the test records that absence
   explicitly instead of failing.
+- The registered source-operation primitives (`abs_*`, `is_nan_*`,
+  `is_finite_*`) carry no operand name in their registry outcomes, so the
+  float proof-IR projection admits only the square-root provider model and
+  fails closed on the others; naming their parameter (or projecting them
+  from the source operand) is a later decision.
 
 ## Artifacts
 
 - Oracle: `draft/src/server/float_oracle.rs` (`#[cfg(test)]`)
+- Channels Z and N: `draft/src/server/float_channels_tests.rs`
+  (`#[cfg(test)]`, every test `#[ignore = "requires Z3"]`)
 - Generator: `draft/build/server/tests/float_equivalence_vectors.py`
 - Fixture: `draft/build/server/tests/fixtures/float_equivalence_core.json`
   (1091 vectors, generated at revision `b8210a76`)
@@ -297,5 +385,9 @@ suite).
   `canonical_float_primitives_agree_with_runtime_types`,
   `canonical_float_control_flow_agrees_with_reference`,
   `published_float_rows_have_explicit_equivalence_status`
+- Tests (server crate, outside Required CI): `z3_proof_model_agrees_with_the_oracle_on_float_fixtures`,
+  `z3_proof_model_agrees_with_the_oracle_on_word_fixtures`,
+  `z3_channel_detects_injected_divergences`,
+  `native_execution_agrees_with_the_oracle` (Linux x86-64)
 - Reader visibility: `Reader`/`Tail`/`block` in `float_verification.rs`
   became `pub(crate)` for the test reuse; no semantics changed.
