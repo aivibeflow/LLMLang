@@ -3,7 +3,44 @@
 //! before projection. Unsupported operations must not be encoded as opaque JSON.
 use crate::{invalid, Result};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::collections::BTreeMap;
+
+pub(crate) const AST_ENCODING_VERSION: u32 = 1;
+
+pub(crate) fn check_encoding_version(version: u32) -> Result<()> {
+    if version != AST_ENCODING_VERSION {
+        return Err(invalid("unsupported canonical AST encoding version"));
+    }
+    Ok(())
+}
+
+/// Validate the supported body shape and generate its identity bytes.
+pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
+    crate::record::validate_logical_value(ast, 0)?;
+    let canonical = if ast.get("foreign").is_some() {
+        crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
+    } else {
+        let envelope: AstEnvelope = serde_json::from_value(ast.clone())?;
+        envelope.validate()?;
+        serde_json::to_value(envelope)?
+    };
+    if canonical != *ast {
+        return Err(invalid("noncanonical semantic AST"));
+    }
+    let mut bytes = Vec::new();
+    crate::record::canonical_json(&canonical, &mut bytes)?;
+    Ok(bytes)
+}
+
+/// Admit canonical wire bytes. Alternate JSON spellings are rejected.
+pub fn decode_body(bytes: &[u8]) -> Result<Value> {
+    let ast = serde_json::from_slice(bytes)?;
+    if encode_body(&ast)? != bytes {
+        return Err(invalid("noncanonical semantic AST bytes"));
+    }
+    Ok(ast)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -164,8 +201,8 @@ impl ScalarBody {
 
     /// Hash through the shared, strictly validated versioned identity path.
     pub fn body_hash(&self) -> Result<String> {
-        self.validate()?;
-        crate::semantic_identity::body_hash(&serde_json::to_value(AstEnvelope { encoding_version: 1, body: self.clone() })?)
+        let ast = AstEnvelope { encoding_version: AST_ENCODING_VERSION, body: self.clone() };
+        crate::semantic_identity::body_hash(&serde_json::to_value(ast)?)
     }
 }
 
@@ -239,9 +276,8 @@ mod tests {
 pub fn project_scalar_ir(
     parameters: &[(String, ScalarType)],
     result: ScalarType,
-    ir: &serde_json::Value,
+    ir: &Value,
 ) -> Result<ScalarBody> {
-    use serde_json::Value;
     let mut types = BTreeMap::new();
     for (name, ty) in parameters {
         if types.insert(name.clone(), *ty).is_some() {
@@ -365,12 +401,11 @@ pub struct AstEnvelope {
 
 impl AstEnvelope {
     pub fn validate(&self) -> Result<()> {
-        if self.encoding_version != 1 {
-            return Err(invalid("unsupported canonical AST encoding version"));
-        }
+        check_encoding_version(self.encoding_version)?;
         self.body.validate()
     }
 
+    /// Parse and validate a scalar envelope prior to canonical encoding.
     pub fn decode(bytes: &[u8]) -> Result<Self> {
         let value: Self = serde_json::from_slice(bytes)?;
         value.validate()?;
@@ -432,5 +467,17 @@ mod reference_and_encoding_tests {
         value["encoding_version"] = json!(1);
         value["unknown"] = json!(true);
         assert!(AstEnvelope::decode(&serde_json::to_vec(&value).unwrap()).is_err());
+    }
+
+    #[test]
+    fn body_codec_rejects_alternate_bytes_and_duplicate_keys() {
+        let canonical = br#"{"body":{"parameters":[],"result":"bool","statements":[{"kind":"return","value":{"kind":"bool","value":true}}]},"encoding_version":1}"#;
+        let ast = decode_body(canonical).unwrap();
+        assert_eq!(encode_body(&ast).unwrap(), canonical);
+        assert!(decode_body(&serde_json::to_vec_pretty(&ast).unwrap()).is_err());
+
+        let mut duplicate = b"{\"encoding_version\":1,".to_vec();
+        duplicate.extend_from_slice(&canonical[1..]);
+        assert!(decode_body(&duplicate).is_err());
     }
 }
