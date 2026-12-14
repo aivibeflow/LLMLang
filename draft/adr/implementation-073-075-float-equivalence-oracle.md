@@ -224,8 +224,8 @@ compares it against the committed inventory pinned by implementation hash:
 
 | Status | Count | Re-derivation | Meaning |
 | --- | --- | --- | --- |
-| EQUIVALENT | 21 | proof fragment lowers, both the historical lowering and the canonical projection produce canonical ASTs with matching BodyHash values, the oracle evaluates the body on parsed zero arguments without unsupported nodes | the row participates in the oracle channels; primitive agreement comes from the vector suite |
-| NOT_REPRESENTABLE | 87 | lowers, but the canonical projection rejects the body or the evaluated fragment fails closed | the reason names the failing step (named float calls outside the F80 conversion projections, word comparisons in float bodies, registered primitives, CPU queries) |
+| EQUIVALENT | 30 | proof fragment lowers, both the historical lowering and the canonical projection produce canonical ASTs with matching BodyHash values, the oracle evaluates the body on parsed zero arguments without unsupported nodes — for the resolved named float calls, through the pinned callee bodies | the row participates in the oracle channels; primitive agreement comes from the vector suite |
+| NOT_REPRESENTABLE | 78 | lowers, but the canonical projection rejects the body, a resolved callee does not project, or the evaluated fragment fails closed | the reason names the failing step (word ordered comparisons, word subtraction or bitwise word negation in float bodies, unsuffixed integer literals, the failing callee of a resolved call, registered primitives, CPU queries) |
 | UNSUPPORTED_BY_OLD_FRONTEND | 5 | the proof fragment does not lower the stored body | the old frontend has no form for the row |
 
 A new, removed or changed row (any implHash drift) fails the test until it
@@ -319,8 +319,8 @@ whose body calls another function or queries a layout records the
 unresolved reference as NOT_REPRESENTABLE, exactly like the float
 channel's named-call refusals.
 
-Snapshot verification numbers (committed with this increment, HEAD
-`872ba352`):
+Snapshot verification numbers (originally committed with this increment at
+HEAD `872ba352`; updated by the named float call closure below):
 
 | Package | Rows | EQUIVALENT | NOT_REPRESENTABLE | UNSUPPORTED_BY_OLD_FRONTEND | NATIVE_ROW |
 | --- | --- | --- | --- | --- | --- |
@@ -330,12 +330,12 @@ Snapshot verification numbers (committed with this increment, HEAD
 | stdlib | 53 | — | 10 | — | 43 |
 | libc | 23 | 3 | — | 8 | 12 |
 | linux_net | 2 | — | 2 | — | — |
-| libm | 134 | 21 | 87 | 7 | 19 |
+| libm | 134 | 30 | 78 | 7 | 19 |
 | examples (10 packages) | 18 | 6 | 2 | 7 | 3 |
-| **Total** | **602** | **30** | **101** | **22** | **449** |
+| **Total** | **602** | **39** | **92** | **22** | **449** |
 
 The libm cross-check is asserted inside the test: the 113 float-marker
-rows keep their inventory statuses exactly (21 EQUIVALENT, 87
+rows keep their inventory statuses exactly (30 EQUIVALENT, 78
 NOT_REPRESENTABLE, 5 UNSUPPORTED_BY_OLD_FRONTEND), so the package-wide
 classifier agrees with the increment-1 inventory. The 21 non-float libm
 rows split into 19 NATIVE_ROW (the SIMD register-asm and vector-conversion
@@ -348,20 +348,148 @@ AG-2 accounting for this snapshot: mismatch = 0 (the committed snapshot
 equals the re-derived classification), oracle_gap = 0 (every row a
 canonical channel admits received that channel's verdict) and
 uncategorized = 0 (the state machine is total; the test asserts a
-non-empty status with a reason for every non-EQUIVALENT row). The 101
+non-empty status with a reason for every non-EQUIVALENT row). The 92
 NOT_REPRESENTABLE rows and the 22 UNSUPPORTED_BY_OLD_FRONTEND rows are
 attributed to AG-3 (AST family completeness) with named reasons. The
-NOT_REPRESENTABLE reasons are: 45 float operand-typing refusals, 41 named
-float calls outside the F80 conversion projections, 7 generic bodies
-(type variables and the owner hash-to-body decision are not introduced),
-2 dedicated `i64` literal nodes, 2 record surfaces, 2 unresolved scalar
-calls or layout queries, 1 scalar-estimator conversion gap and 1
-scalar-estimator checked-arithmetic refusal on the zero arguments —
-45+41+7+2+2+2+1+1 = 101. The 22 UNSUPPORTED_BY_OLD_FRONTEND rows are the
-5 inventory libm float rows, the 2 SSE-dispatched libm scalar rows, the 8
-libc `unsafe` integer wrappers and the 7 zero-argument example mains.
-Closing any of these reasons is an AG-3 increment, not a silent snapshot
-edit.
+NOT_REPRESENTABLE reasons after the named float call closure are: 47 word
+ordered comparisons or word subtraction refusals in float bodies, 26
+resolved float calls whose callee does not project through the float
+fragment, 2 unsuffixed integer literals in float bodies, 2 bitwise word
+negation refusals in float bodies, 7 generic bodies (type variables and
+the owner hash-to-body decision are not introduced), 2 dedicated `i64`
+literal nodes, 2 record surfaces, 2 unresolved scalar calls or layout
+queries, 1 scalar-estimator conversion gap and 1 scalar-estimator
+checked-arithmetic refusal on the zero arguments —
+47+26+2+2+7+2+2+2+1+1 = 92. The 22 UNSUPPORTED_BY_OLD_FRONTEND rows are
+unchanged: the 5 inventory libm float rows, the 2 SSE-dispatched libm
+scalar rows, the 8 libc `unsafe` integer wrappers and the 7 zero-argument
+example mains. Closing any of these reasons is an AG-3 increment, not a
+silent snapshot edit.
+
+### Named float calls and mixed operands (AG-3 closure)
+
+The original snapshot's two dominant NOT_REPRESENTABLE reason groups — 41
+rows with "named float calls outside the libm F80 conversion projections"
+and 45 rows with "float operations require float operands" — are
+systematic gaps of the float projection, not isolated refusals. The
+closure below admits the resolved named float calls end to end and
+reclassifies the mixed-operand group with the verified per-row causes;
+every status change is re-derived by the same state machine and pinned in
+the inventory and the snapshot.
+
+**The resolution mechanism.** A same-package qualified call spelling in a
+stored body (every affected libm row spells its callees `libm::…`) is a
+package call the historical admission resolved through the package's own
+interface and binding rows. The classifier resolves the spelling through
+those rows exactly like the production interface-call resolution: the
+interface row by name, the binding in the production order (the portable
+binding first, any other binding otherwise), the exact callee
+implementation row, and the contract that callee row itself commits to as
+the pin's required contract. The resolution table therefore never keys by
+a spelling or alias: the pin is the exact (callee implementation,
+required contract) pair, and the callee's float call signature enters the
+authorized `FloatCallCatalog` under that pair.
+
+```mermaid
+flowchart LR
+    SRC["Stored body<br/>(named libm::… calls)"] --> RES{"Spelling in the<br/>resolution table?"}
+    RES -->|no| FAIL["Lowered as a named call:<br/>the projection fails closed<br/>(the existing refusal)"]
+    RES -->|"yes, not an F80<br/>integer conversion"| RW["Rewrite into the exact<br/>call(implementation, contract, …) spelling"]
+    RES -->|"F80 integer conversion<br/>(to_/try_to_/from_X_f80)"| KEEP["Keep the spelling:<br/>the dedicated conversion<br/>node consumes it"]
+    RW --> LOW1["Proof-fragment lowering<br/>(historical path)"]
+    RW --> LOW2["Canonical-projection lowering"]
+    LOW1 --> PRJ["project_float_ir_with_calls<br/>over the exact catalog:<br/>FloatDirectCall nodes"]
+    LOW2 --> PRJ
+    PRJ --> HASH{"BodyHash of both<br/>paths equal?"}
+    HASH -->|no| REF["NOT_REPRESENTABLE:<br/>the mismatch fails the check"]
+    HASH -->|yes| CLO{"Resolved closure:<br/>acyclic, every callee<br/>projects?"}
+    CLO -->|no| REF2["NOT_REPRESENTABLE:<br/>the first refusal names<br/>the callee and its gap"]
+    CLO -->|yes| ORC["Oracle evaluates the<br/>direct calls through the<br/>pinned callee bodies"]
+    ORC --> EQ["EQUIVALENT"]
+```
+
+Figure: the resolved named float call path. The rewrite runs on the
+parsed body before both lowerings, so the two paths lower the identical
+resolved source and the BodyHash comparison continues to compare their
+canonical ASTs of the same body — the review discipline of the previous
+increment stays intact for every newly EQUIVALENT row. An unresolved
+spelling, a cyclic resolved closure and a callee that does not project
+all fail closed with named reasons; the old frontend's verdict (the
+proof fragment) is checked first, so a body the historical lowering
+cannot lower keeps UNSUPPORTED_BY_OLD_FRONTEND regardless of the closure.
+
+**Oracle evaluation of the resolved calls.** The oracle's
+`FloatDirectCall` evaluation looks up the pinned callee's projected
+canonical body, computes the projected arguments, binds them into the
+callee's parameter scope and runs the callee's statements — the callee
+evaluation is the reference channel R evidence of the channels table,
+over bodies that project through the same float fragment. The classifier
+supplies the callee table over the body's resolved closure: every callee
+the body transitively names, walked in sorted spelling order with a cycle
+check, each callee projected once (cached by pin) through the same
+catalog, and the first deterministic refusal recorded when a callee does
+not project. A resolved call whose callee body itself resolves further
+calls evaluates recursively; the closure's acyclicity is what bounds the
+recursion.
+
+**The closed rows (9).** The rows whose whole resolved closure projects
+and evaluates:
+
+| Row | Signature | Closure |
+| --- | --- | --- |
+| `libm.abs_f16`, `libm.abs_f32`, `libm.abs_f64`, `libm.abs_e4m3fn`, `libm.abs_e5m2` | `(value: F…) -> F…` | `to_bits_X` and `from_bits_X`, each a `bitcast` body |
+| `libm.copysign_f16`, `libm.copysign_e4m3fn`, `libm.copysign_e5m2` | `(magnitude, sign) -> F…` | the same bitcast bodies over explicit sign masks |
+| `libm.fabsl` (the `abs_f80` row) | `(value: F80) -> F80` | `copysign_f80`, whose body is the F80 word operations |
+
+The five absolute-value rows clear the sign bit through
+`from_bits_X(to_bits_X(value) & mask)`; the three two-argument copysign
+rows combine the magnitude's cleared value with the sign's sign bit;
+`fabsl` delegates to `copysign_f80`, whose body is
+`f80::sign_exponent`/`f80::significand`/`f80::from_words` over bitwise
+masks. All nine evaluate on the zero arguments through their pinned
+callee bodies and compare BodyHash equal across both lowering paths.
+
+**The classification of the remaining 77 rows.** The construct census of
+the 45 "float operations require float operands" rows: every one of them
+is a pure word computation in a float-typed surface — the F80
+decomposition rows (`f80::sign_exponent`/`f80::significand` over word
+arithmetic), the bitcast-based format conversion rows, and one stdlib
+`(U8) -> Bool` range predicate — and none of them mixes a float and an
+integer operand in one operation. Per lang.md these word operations are
+language-defined (the F80 canonical words, the small-format bit
+operations with exact payload preservation), and the sources spell them
+explicitly: there is no implicit float–integer conversion to insert an
+explicit conversion node for, and no source-side cast is missing. The
+refusals are the float-fragment projection's construct coverage — the
+first failing construct per row is a word ordered comparison (47 rows
+including the two `is_finite` Boolean rows), an unsuffixed integer
+literal (2 rows: the truncation bodies' `exponent < 1023` and
+`exponent < 127` guards), or a bitwise word negation (2 rows: the
+`copysign` bodies' `& !sign_bit`). Admitting them needs the float-IR
+projection's dispatch to carry the existing canonical nodes on word
+operands — ordered `Compare` operators, `CheckedArithmetic` subtraction,
+and a bitwise word-negation form — which is an edit to the canonical AST
+projection and a separate AG-3 increment; here the rows keep
+NOT_REPRESENTABLE with the refined reasons that name the missing
+constructs (fail closed, nothing repaired silently).
+
+The 41 named-call rows split accordingly: the 9 closed rows above, the
+2 Boolean rows whose own bodies hit the word-comparison gap, and 30 rows
+whose resolved closure reaches a callee that does not project — the
+recorded reason names the first refused callee by spelling and its
+underlying gap (for example `floor_f64`/`ceil_f64` through `trunc`,
+the small-format widening wrappers through `to_f64_f16`/`from_f64_f16`,
+and `round_ties_even_f64` through `trunc` and `abs_f64`).
+
+**What did not change.** The 21 previously EQUIVALENT rows keep their
+statuses: their only named calls are the F80 integer widening spellings
+(`from_i64_f80`, `from_u64_f80`), which the resolution deliberately
+leaves to the dedicated conversion-node projection. The 5
+UNSUPPORTED_BY_OLD_FRONTEND rows keep their verdicts: the resolution
+never changes what the old frontend can lower. The oracle refusals for
+unmodeled registered primitives, budgets and undefined semantics are
+untouched; a `FloatDirectCall` outside the resolved closure still fails
+closed under its own wire spelling.
 
 ### The comparison table of failures
 
@@ -372,7 +500,7 @@ edit.
 | Oracle diverges from a reference outcome | panic with the fixture name |
 | Coverage assertion fails | panic printing the full coverage trace |
 | A published float row changes hash or status | the inventory test panics and names the row |
-| A new unsupported canonical node reaches the oracle | `Unsupported`/`PrimitiveCall` error naming the wire node; a primitive call whose reference carries no modeled floating outcome (the trap boundary, syscalls, non-floating source operations) keeps the fail-closed `PrimitiveCall` refusal with the node name and reference, while the modeled floating outcomes evaluate through the carried operand (coordinator decision, 2026-12-12) |
+| A new unsupported canonical node reaches the oracle | `Unsupported`/`PrimitiveCall` error naming the wire node; a primitive call whose reference carries no modeled floating outcome (the trap boundary, syscalls, non-floating source operations) keeps the fail-closed `PrimitiveCall` refusal with the node name and reference, while the modeled floating outcomes evaluate through the carried operand (coordinator decision, 2026-12-12); a resolved `FloatDirectCall` whose callee is outside the supplied closure keeps the fail-closed `Unsupported` refusal under its own wire spelling |
 | A loop exceeds the unroll budget | `Budget` error naming the loop form |
 | Noncanonical F80 words or undefined semantics | `Invalid` error; proof-mode conversions outside their fits precondition fail closed |
 
@@ -490,14 +618,19 @@ channels).
 
 Verified locally by increment 3 (awaiting Required CI): all 602 shipped
 rows (seven published packages plus ten example packages) carry an
-explicit classification through the package-wide state machine — 30
-EQUIVALENT, 101 NOT_REPRESENTABLE with named AG-3 reasons, 22
+explicit classification through the package-wide state machine — 39
+EQUIVALENT, 92 NOT_REPRESENTABLE with named AG-3 reasons, 22
 UNSUPPORTED_BY_OLD_FRONTEND and 449 NATIVE_ROW — pinned by the committed
-snapshot with the libm float inventory reproduced exactly (21/87/5). The
+snapshot with the libm float inventory reproduced exactly (30/78/5). The
 equivalence evidence covers the canonical channels (projection plus
 zero-argument oracle evaluation) for the EQUIVALENT rows; the NATIVE_ROW
 families' evidence remains compilation and execution, which this test
-records as a class but does not itself execute.
+records as a class but does not itself execute. The named float call
+closure (the section above) re-derived the classification over the
+resolved call resolution: nine rows closed through their pinned callee
+bodies, the remaining float rows carry the refined per-row refusal
+reasons, and both the inventory and the snapshot were regenerated from
+the same derivation.
 
 ## Unresolved questions
 
@@ -505,9 +638,15 @@ records as a class but does not itself execute.
   bodies, so bodies like the published checked conversions project only
   through the authored surface. Closing the reader gap (or deciding the
   reader stays proof-only for word bodies) is a separate decision.
-- The 87 NOT_REPRESENTABLE reasons are dominated by named float calls
-  outside the libm F80 conversion projections; admitting them needs the
-  float call catalog, which is a later increment.
+- The named float calls now resolve through the exact call catalog (the
+  section above); the rows that stay NOT_REPRESENTABLE through them fail
+  because a resolved callee does not project — the same float-fragment
+  construct coverage as the direct refusals. Admitting the remaining
+  rows needs the float-IR projection's dispatch to carry the existing
+  canonical nodes on word operands (ordered comparisons, word
+  subtraction, a bitwise word-negation form) and the dedicated integer
+  literal forms, which is an edit to the canonical AST projection and a
+  separate AG-3 increment.
 - The F80 runtime channel exists only on x86-64 hosts; other targets run
   the F80 vectors oracle-only, and the test records that absence
   explicitly instead of failing.
@@ -539,10 +678,17 @@ records as a class but does not itself execute.
   `canonical_float_primitives_agree_with_runtime_types`,
   `canonical_float_control_flow_agrees_with_reference`,
   `published_float_rows_have_explicit_equivalence_status`,
+  `equivalent_float_rows_match_body_hashes_across_both_paths`,
+  `named_float_calls_project_and_evaluate_through_the_resolved_catalog`,
   `every_shipped_row_has_an_explicit_equivalence_classification`
 - Package-wide snapshot: `draft/build/server/tests/fixtures/package_equivalence_snapshot.json`
-  (602 rows, generated at revision `872ba352`; regenerate deliberately
-  with `LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1`)
+  (602 rows, originally generated at revision `872ba352`, regenerated with
+  the named float call closure at the revision that carries this section;
+  regenerate deliberately with `LLMLANG_EQUIVALENCE_SNAPSHOT_REGENERATE=1`)
+- Named float call resolution: `PackageFloatCalls`, `pin_named_float_calls`
+  and the resolved-closure oracle evaluation in `float_oracle.rs`
+  (`#[cfg(test)]`); the inventory test and the package-wide classifier run
+  the same resolution.
 - Tests (server crate, outside Required CI): `z3_proof_model_agrees_with_the_oracle_on_float_fixtures`,
   `z3_proof_model_agrees_with_the_oracle_on_word_fixtures`,
   `z3_channel_detects_injected_divergences`,

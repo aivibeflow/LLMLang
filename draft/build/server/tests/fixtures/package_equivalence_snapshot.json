@@ -4,7 +4,7 @@
     {
       "impl_hash": "00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -52,13 +52,13 @@
     {
       "impl_hash": "070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -94,7 +94,7 @@
     {
       "impl_hash": "09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -178,7 +178,7 @@
     {
       "impl_hash": "101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -220,7 +220,7 @@
     {
       "impl_hash": "12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -370,7 +370,7 @@
     {
       "impl_hash": "1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -436,7 +436,7 @@
     {
       "impl_hash": "20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::trunc_f32 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -472,7 +472,7 @@
     {
       "impl_hash": "2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::to_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -484,7 +484,7 @@
     {
       "impl_hash": "23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -574,7 +574,7 @@
     {
       "impl_hash": "2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -676,13 +676,13 @@
     {
       "impl_hash": "33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -760,7 +760,7 @@
     {
       "impl_hash": "39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -862,13 +862,13 @@
     {
       "impl_hash": "402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -880,7 +880,7 @@
     {
       "impl_hash": "41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -904,7 +904,7 @@
     {
       "impl_hash": "41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -940,14 +940,14 @@
     {
       "impl_hash": "439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "4454e4d239fb0b1d665c68f67315bd30cd271e171ec92490af16dd0e8cdf7c98",
@@ -976,13 +976,13 @@
     {
       "impl_hash": "45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1018,7 +1018,7 @@
     {
       "impl_hash": "47ab10b8cff94ecf988b54577a39325444b33868d407a5f70ab7ca49c2966e6e",
       "package": "packages/stdlib",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1030,7 +1030,7 @@
     {
       "impl_hash": "488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::trunc does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1054,7 +1054,7 @@
     {
       "impl_hash": "4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1126,7 +1126,7 @@
     {
       "impl_hash": "4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1222,7 +1222,7 @@
     {
       "impl_hash": "5666c8ce8de24d590135a0277872ae1b756a4c3147b632987e58b06eb69b4147",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1270,13 +1270,13 @@
     {
       "impl_hash": "583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1354,7 +1354,7 @@
     {
       "impl_hash": "61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1366,25 +1366,25 @@
     {
       "impl_hash": "621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "62c20b6a3dbc5e47b76639caa92d9b2c4726ff62d96bf3fbb75f21d633a51415",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit bitwise word negation in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1450,7 +1450,7 @@
     {
       "impl_hash": "651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1468,7 +1468,7 @@
     {
       "impl_hash": "65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1480,8 +1480,8 @@
     {
       "impl_hash": "669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "66f4af00444f1354b9cbabe90ee3fd5854c8d42b195062fe4371292b93de9e4d",
@@ -1510,13 +1510,13 @@
     {
       "impl_hash": "684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1582,13 +1582,13 @@
     {
       "impl_hash": "6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1684,7 +1684,7 @@
     {
       "impl_hash": "73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1720,7 +1720,7 @@
     {
       "impl_hash": "74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1732,8 +1732,8 @@
     {
       "impl_hash": "766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "766da7c90fda0713c2f8f1e30069f32ade063ca689368d65664c44e074f16467",
@@ -1816,7 +1816,7 @@
     {
       "impl_hash": "7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1870,7 +1870,7 @@
     {
       "impl_hash": "811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1924,7 +1924,7 @@
     {
       "impl_hash": "86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1942,7 +1942,7 @@
     {
       "impl_hash": "8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -1954,8 +1954,8 @@
     {
       "impl_hash": "8784cfa6c6a954ec9aa233f162b9458b026ae4b6309fe88496ea8588fa3be319",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "8865d4b131b80d723f1afade69eb95f3b9f8afc4df8abaddcc092e3e01a93950",
@@ -2140,7 +2140,7 @@
     {
       "impl_hash": "93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2188,7 +2188,7 @@
     {
       "impl_hash": "97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2212,7 +2212,7 @@
     {
       "impl_hash": "99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2236,7 +2236,7 @@
     {
       "impl_hash": "9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2338,7 +2338,7 @@
     {
       "impl_hash": "a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::trunc_f32 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2374,7 +2374,7 @@
     {
       "impl_hash": "a7e9b1f7461c518243e2a8387423f201e7812aedbc6d87f9f53ef9131b739073",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2452,7 +2452,7 @@
     {
       "impl_hash": "af2167ff3e68136ed5bc78359721f8ae2309715d455251050553675bfd9a0ddc",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2518,7 +2518,7 @@
     {
       "impl_hash": "b2088197fdc28a4ded5759721cc0142b17b1cd24031b7c94c09be52da19a355c",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2596,13 +2596,13 @@
     {
       "impl_hash": "b51ec7d387fbd1e536231db41f23f931ac3c7d9092ee6aa91d3e00422d5b1550",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "b6bbedd557bab576f08eaeb904ddfe8338bf49512b8e25eb85245012f76bc7ae",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2626,13 +2626,13 @@
     {
       "impl_hash": "b7e5c0b2eda1476dee4ad82567ad75412048dba6e3a46d78761efa20724b8b1b",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "b87b0802c8a7949268b8305f66534b4324fd58f52815dcc7f72a4f580a45b95e",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2680,13 +2680,13 @@
     {
       "impl_hash": "bd6d2f027caeeb3defc1accd509e250a00055137eff428e0892c86cc61344761",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "bd6f5293bc506b2ce2cf238fffcc9dd05c599a43126afe85303a4597b1e844a1",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_e5m2 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2728,7 +2728,7 @@
     {
       "impl_hash": "c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2788,7 +2788,7 @@
     {
       "impl_hash": "c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2878,7 +2878,7 @@
     {
       "impl_hash": "caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -2914,13 +2914,13 @@
     {
       "impl_hash": "cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
       "impl_hash": "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3004,8 +3004,8 @@
     {
       "impl_hash": "d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "d44c606ed27240d5b3df38b9609273938ef458cd6b71ed9191117c96ea9d8f1a",
@@ -3016,7 +3016,7 @@
     {
       "impl_hash": "d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3034,7 +3034,7 @@
     {
       "impl_hash": "d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3064,7 +3064,7 @@
     {
       "impl_hash": "d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3088,7 +3088,7 @@
     {
       "impl_hash": "db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3142,7 +3142,7 @@
     {
       "impl_hash": "df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::to_f64_f16 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3154,7 +3154,7 @@
     {
       "impl_hash": "e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3226,8 +3226,8 @@
     {
       "impl_hash": "e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "e7002b3273044495471456707bd2b0692da6361bf6284343a45002ec838dca02",
@@ -3274,7 +3274,7 @@
     {
       "impl_hash": "e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::to_f64_e4m3fn does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3292,7 +3292,7 @@
     {
       "impl_hash": "e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3316,7 +3316,7 @@
     {
       "impl_hash": "ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3346,8 +3346,8 @@
     {
       "impl_hash": "ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "ecdb493f3195c70e468f4deba6839dc0575f549894a945b14a22eb602fb9a050",
@@ -3418,7 +3418,7 @@
     {
       "impl_hash": "f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3460,7 +3460,7 @@
     {
       "impl_hash": "f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::from_f64_f80 does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3472,8 +3472,8 @@
     {
       "impl_hash": "f817e90400d7a197f0c03727814b4c67d8b01620dd1ba968f229bfce9d0f8321",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "f832c5273acb984fae7c91baaae23aa9ca914eae593fc2b72a4dfc810012aae2",
@@ -3520,7 +3520,7 @@
     {
       "impl_hash": "fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3592,7 +3592,7 @@
     {
       "impl_hash": "fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: float operations require float operands",
+      "reason": "the canonical projection rejects the body: the float fragment does not admit word ordered comparisons or word subtraction in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
@@ -3604,7 +3604,7 @@
     {
       "impl_hash": "ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: named float calls outside the libm F80 conversion projections are a later increment",
+      "reason": "the resolved float call libm::trunc does not project through the float fragment: the float fragment does not admit the callee body: the float fragment does not admit unsuffixed integer literals in float bodies yet (AG-3 float-fragment coverage)",
       "status": "NOT_REPRESENTABLE"
     },
     {
