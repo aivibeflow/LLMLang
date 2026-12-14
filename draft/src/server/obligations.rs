@@ -58,7 +58,7 @@ pub(super) fn from_ir(package: &Package) -> Result<(CallsByCaller, PackageCallsB
     Ok((result, packages))
 }
 
-fn collect_package_calls(
+pub(super) fn collect_package_calls(
     value: &Value,
     calls: &mut BTreeSet<llmlang_spg::canonical_ast::PackageCall>,
 ) -> Result<()> {

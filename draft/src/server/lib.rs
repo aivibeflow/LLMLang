@@ -644,25 +644,39 @@ impl Server {
     }
 
     /// ADR-073 production resolver for the exact package slots of a unified
-    /// candidate (plan item 040). Every declared `native_package` slot must
-    /// resolve to one authorized snapshot of the publication catalog under
-    /// the exact snapshot resolution policy (022): a `version` pin selects
-    /// the snapshot whose binding VersionHash equals the pin exactly, and
-    /// without a pin a single authorized snapshot under the package is taken.
-    /// Zero candidates report `MissingDependency` and more than one is
-    /// ambiguous with the candidates reported in sorted snapshot ID order; a
-    /// failed post-selection check never triggers another search. The
-    /// selected snapshot rechecks the ADR-061 edition compatibility after
-    /// selection (C-4): equal editions and equal registry digests, no
-    /// substitution of a different version for a missing selected one. A
-    /// historical snapshot never resolves a unified slot (C-5): a provider is
-    /// reachable only after migration. Authorization is catalog membership:
-    /// the server state carries only published or imported snapshots, so an
-    /// unpublished workspace candidate is never selected. The result is keyed
-    /// by snapshot ID exactly like `dependencies_for_manifest`, so it feeds
-    /// the same combined package, authorized-graph call-membership admission,
-    /// native catalogs and publication projection; the historical label
-    /// resolver is untouched.
+    /// candidate (plan items 040 and 041). The candidate and every selected
+    /// provider resolve their OWN `native_package` IMPORTS slots against the
+    /// publication catalog to a fixed point, so each package resolves its
+    /// imports in its own context: a provider with a slot whose library name
+    /// equals a caller slot selects its own pinned version and never the
+    /// caller's selection, so package scopes stay isolated during transitive
+    /// resolution. Every declared slot must resolve to one authorized
+    /// snapshot under the exact snapshot resolution policy (022): a
+    /// `version` pin selects the snapshot whose binding VersionHash equals
+    /// the pin exactly, and without a pin a single authorized snapshot under
+    /// the package is taken. Zero candidates report `MissingDependency` and
+    /// more than one is ambiguous with the candidates reported in sorted
+    /// snapshot ID order; a failed post-selection check never triggers
+    /// another search. The selected snapshot rechecks the ADR-061 edition
+    /// compatibility against the importing package after selection (C-4):
+    /// equal editions and equal registry digests, no substitution of a
+    /// different version for a missing selected one. A historical snapshot
+    /// never resolves a unified slot (C-5): a provider is reachable only
+    /// after migration. Authorization is catalog membership: the server
+    /// state carries only published or imported snapshots, so an
+    /// unpublished workspace candidate is never selected. A slot that
+    /// resolves back to a snapshot on the current resolution chain closes a
+    /// package dependency cycle and fails closed with a deterministic
+    /// diagnostic: ADR-073 requires cycle diagnostics consistent with the
+    /// existing graph rules without legalizing package import cycles, and
+    /// the permitted-cycle classification stays with plan item 046, so the
+    /// resolver rejects every cycle it can observe. Re-encounters of an
+    /// already fully resolved snapshot off the current chain are shared
+    /// dependencies, not cycles, and are not traversed twice. The result is
+    /// keyed by snapshot ID exactly like `dependencies_for_manifest`, so it
+    /// feeds the same combined package, authorized-graph call-membership
+    /// admission, native catalogs and publication projection; the historical
+    /// label resolver is untouched.
     fn resolve_unified_dependencies<'a>(
         &'a self,
         program: &Program,
@@ -671,7 +685,33 @@ impl Server {
         if !program.unified {
             return Ok(dependencies);
         }
-        let imports = llmlang_spg::unified_imports::from_rows(&program.tables["imports"], false)
+        let mut resolved: BTreeSet<String> = BTreeSet::new();
+        let mut chain: Vec<String> = Vec::new();
+        let mut chain_ids: BTreeSet<String> = BTreeSet::new();
+        self.resolve_unified_scope(
+            program, &mut dependencies, &mut resolved, &mut chain, &mut chain_ids,
+        )?;
+        Ok(dependencies)
+    }
+
+    /// Resolve one package scope of the transitive unified dependency
+    /// resolution (plan item 041): `current` resolves its own IMPORTS slots
+    /// in its own context and every selected provider is resolved
+    /// recursively with the same rule. `chain` carries the human-readable
+    /// resolution chain for the cycle diagnostic, `chain_ids` the snapshot
+    /// IDs currently on it, and `resolved` every snapshot already fully
+    /// expanded, so a diamond re-encounter is not mistaken for a cycle.
+    fn resolve_unified_scope<'a, 'n>(
+        &'a self,
+        current: &'n Program,
+        dependencies: &mut BTreeMap<String, &'a Program>,
+        resolved: &mut BTreeSet<String>,
+        chain: &mut Vec<String>,
+        chain_ids: &mut BTreeSet<String>,
+    ) -> Result<()> {
+        chain.push(format!("package {}", current.name));
+        let scope = chain.len();
+        let imports = llmlang_spg::unified_imports::from_rows(&current.tables["imports"], false)
             .map_err(validation)?;
         for row in imports.iter()
             .filter(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage)
@@ -692,6 +732,7 @@ impl Server {
                     candidates.push((id, snapshot));
                 }
             }
+            let importer = chain.last().expect("resolution chain").clone();
             match candidates.as_slice() {
                 [] => {
                     let pin = row.version.as_deref()
@@ -699,33 +740,59 @@ impl Server {
                         .unwrap_or_default();
                     return Err(ServerError::new(
                         "MissingDependency",
-                        format!("unavailable unified package {}{pin}", row.library),
+                        format!(
+                            "unavailable unified package {}{pin} required by {importer}",
+                            row.library,
+                        ),
                     ));
                 }
                 [(id, snapshot)] => {
-                    if snapshot.manifest.language_version != program.manifest.language_version
+                    if snapshot.manifest.language_version != current.manifest.language_version
                         || snapshot.manifest.language_component_registry_digest
-                            != program.manifest.language_component_registry_digest
+                            != current.manifest.language_component_registry_digest
                     {
                         return Err(ServerError::new(
                             "UnsupportedProfile",
-                            "dependency language version differs",
+                            format!(
+                                "dependency language version differs: {importer} requires {}",
+                                current.manifest.language_version,
+                            ),
                         ));
                     }
+                    let display = format!("package {} at {id}", snapshot.name);
+                    if chain_ids.contains(*id) {
+                        let chain = chain.join(" -> ");
+                        return Err(validation(format!(
+                            "unified dependency cycle: {chain} -> {display}"
+                        )));
+                    }
+                    if !resolved.insert((*id).clone()) {
+                        // Shared dependency off the current chain: already
+                        // fully expanded, never traversed twice.
+                        continue;
+                    }
                     dependencies.insert((*id).clone(), *snapshot);
+                    chain_ids.insert((*id).clone());
+                    chain.push(display);
+                    self.resolve_unified_scope(
+                        snapshot, dependencies, resolved, chain, chain_ids,
+                    )?;
+                    chain.truncate(scope);
+                    chain_ids.remove(*id);
                 }
                 _ => {
                     let candidates = candidates.iter().map(|(id, _)| id.as_str())
                         .collect::<Vec<_>>()
                         .join(", ");
                     return Err(validation(format!(
-                        "ambiguous unified package import {}: candidate snapshots {candidates}",
+                        "ambiguous unified package import {}: candidate snapshots {candidates} required by {importer}",
                         row.library,
                     )));
                 }
             }
         }
-        Ok(dependencies)
+        chain.truncate(scope - 1);
+        Ok(())
     }
 
     fn dependencies_for_manifest(
@@ -4409,11 +4476,13 @@ mod tests {
     }
 
     /// Author the minimal body of a unified consumer candidate: one function
-    /// bound to its entry interface, no calls. The raw result is returned so
+    /// bound to its entry interface, no calls. The entry interface belongs to
+    /// the candidate's own package namespace. The raw result is returned so
     /// a rejected ChangeSet surfaces its resolver error.
     fn author_unified_consumer(
         server: &mut Server, id: &str, revision: u64, key: &str,
     ) -> Result<Value> {
+        let name = server.state.workspaces[id].program.name.clone();
         server.call("apply_change_set", json!({
             "workspace_id": id, "expected_revision": revision,
             "idempotency_key": key,
@@ -4422,7 +4491,7 @@ mod tests {
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "main", "signature": "() -> I32",
                  "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "id": "entry", "name": "unified_consumer.main",
+                {"op": "put_interface", "id": "entry", "name": format!("{name}.main"),
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
                  "expected_implementation": null},
@@ -4642,6 +4711,401 @@ mod tests {
         );
     }
 
+    /// Rewrite one unified workspace function into a body whose single
+    /// statement returns one exact package-call reference. The construction
+    /// mirrors the production authoring path (`put_unified_function`) with
+    /// the retained requirement catalog supplied explicitly, because the
+    /// unified authoring surface of this increment does not lower qualified
+    /// spellings yet; the identity recomputes through the same
+    /// `SemanticFunction` formulas the authoring path uses. Returns the new
+    /// implementation identity.
+    fn reproject_unified_package_call(
+        program: &mut Program, impl_hash: &str,
+        reference: llmlang_spg::canonical_ast::PackageCall,
+    ) -> String {
+        use llmlang_spg::canonical_ast::{
+            project_scalar_ir_with_references, AstEnvelope, ScalarCallSignature, ScalarType,
+        };
+        let ir = json!([["return", {
+            "package_call": serde_json::to_value(&reference).unwrap(),
+            "arguments": [],
+        }]]);
+        let catalog = BTreeMap::from([(reference.clone(), ScalarCallSignature {
+            parameters: Vec::new(), result: ScalarType::I32,
+        })]);
+        let body = project_scalar_ir_with_references(
+            &[], ScalarType::I32, &ir, &BTreeMap::new(), &catalog, &BTreeMap::new(),
+        ).unwrap();
+        let ast = serde_json::to_value(AstEnvelope { encoding_version: 1, body }).unwrap();
+        let mut package = program.package();
+        let row = package.tables["functions"][impl_hash].clone();
+        let signature = row["function_signature_hash"].as_str().unwrap().to_owned();
+        let provided = row["provided_contract_hash"].as_str().unwrap().to_owned();
+        let function = llmlang_spg::semantic_identity::SemanticFunction::new(
+            &signature, ast, &provided, "", "").unwrap();
+        let identity = function.impl_hash.clone();
+        let functions = package.tables.get_mut("functions").unwrap();
+        functions.remove(impl_hash).expect("reprojected function row");
+        functions.insert(identity.clone(), function.to_row().unwrap());
+        program.tables = package.tables;
+        identity
+    }
+
+    /// Re-stamp a mutated unified program: the publication stamp recomputes
+    /// the VersionHash over the current selection and restamps the BINDINGS
+    /// rows with the moved implementation identities.
+    fn restamp_unified(program: &mut Program, moved: &BTreeMap<String, String>) {
+        let entry = program.selection.entry_point.clone()
+            .map(|hash| moved.get(&hash).cloned().unwrap_or(hash));
+        let bindings: Vec<(String, String, String, String)> = program.tables["bindings"]
+            .values().map(|row| (
+                row["interface_hash"].as_str().unwrap().to_owned(),
+                row["arch"].as_str().unwrap().to_owned(),
+                row["os"].as_str().unwrap().to_owned(),
+                moved.get(row["impl_hash"].as_str().unwrap()).cloned()
+                    .unwrap_or_else(|| row["impl_hash"].as_str().unwrap().to_owned()),
+            )).collect();
+        let mut package = program.package();
+        changes::stamp_unified_selection(&mut package, entry.as_deref(), bindings).unwrap();
+        program.tables = package.tables;
+        program.selection.entry_point = entry;
+    }
+
+    /// Transitive unified dependency resolution keeps package scopes isolated
+    /// (plan item 041): the candidate and every selected provider resolve
+    /// their own IMPORTS slots in their own contexts, so the same library
+    /// name resolves to two different provider snapshots in two different
+    /// scopes and never leaks across them.
+    #[test]
+    fn unified_transitive_resolution_isolates_package_scopes() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (first_id, first_hash) =
+            publish_unified_provider(&mut server, "unified_shared", "1", 1);
+        let (second_id, second_hash) =
+            publish_unified_provider(&mut server, "unified_shared", "2", 2);
+        assert_ne!(first_id, second_id);
+
+        // The middle provider declares its own slot on the shared package,
+        // pinned to the second snapshot in its own context.
+        let middle = stage_unified_consumer_slot(
+            &mut server, "unified_middle", "unified_shared", Some(&second_hash));
+        let staged = author_unified_consumer(&mut server, &middle, 0, "unified-middle").unwrap();
+        let scope = json!({"workspace_id": middle, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let middle_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let middle_hash = server.state.snapshots[&middle_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // The consumer declares the SAME library name pinned to the FIRST
+        // snapshot plus a slot on the middle provider.
+        let consumer = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_shared", Some(&first_hash));
+        server.state.workspaces.get_mut(&consumer).unwrap().program.tables
+            .get_mut("imports").unwrap()
+            .insert("unified_middle:native_package".to_owned(),
+                json!({"library": "unified_middle", "type": "native_package",
+                    "version": middle_hash}));
+        let program = server.state.workspaces.remove(&consumer).unwrap().program;
+        let resolved = server.resolve_unified_dependencies(&program).unwrap();
+        assert_eq!(resolved.len(), 3, "{}", resolved.keys().cloned().collect::<Vec<_>>().join(", "));
+        for id in [&first_id, &second_id, &middle_id] {
+            assert!(resolved.contains_key(id), "missing snapshot {id}");
+        }
+    }
+
+    /// A package dependency cycle in the publication catalog fails the
+    /// transitive resolution with a deterministic diagnostic (plan item 041
+    /// cycle detection; the minimal 046 rejection). ADR-073 requires cycle
+    /// diagnostics consistent with the existing graph rules without
+    /// legalizing package import cycles, so the resolver rejects every
+    /// cycle it can observe. The cycle is built by re-pinning the committed
+    /// slot of the middle package to a rebuilt snapshot of the first one
+    /// (the selected version is outside the VersionHash projection,
+    /// U-IMP-6), so both snapshots stay self-consistent.
+    #[test]
+    fn unified_dependency_cycle_fails_closed_with_diagnostics() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let (base_id, base_hash) =
+            publish_unified_provider(&mut server, "cyclic_a", "1", 1);
+        let second = stage_unified_consumer_slot(
+            &mut server, "cyclic_b", "cyclic_a", Some(&base_hash));
+        let staged = author_unified_consumer(&mut server, &second, 0, "cyclic-b").unwrap();
+        let scope = json!({"workspace_id": second, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let second_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+        let second_hash = server.state.snapshots[&second_id].tables["versions"]
+            .keys().next().unwrap().clone();
+
+        // Rebuild the first package as a snapshot that imports the second:
+        // the mutated program is re-stamped under its own content identity
+        // and joins the catalog beside the original snapshot.
+        let mut cyclic = server.state.snapshots[&base_id].clone();
+        cyclic.tables.get_mut("imports").unwrap()
+            .insert("cyclic_b:native_package".to_owned(),
+                json!({"library": "cyclic_b", "type": "native_package",
+                    "version": second_hash}));
+        restamp_unified(&mut cyclic, &BTreeMap::new());
+        let cyclic_id = snapshot_id(&cyclic).unwrap();
+        let cyclic_hash = cyclic.tables["versions"].keys().next().unwrap().clone();
+        server.state.snapshots.insert(cyclic_id.clone(), cyclic);
+
+        // Re-pin the committed slot of the second package to the rebuilt
+        // first snapshot, closing the cycle A -> B -> A.
+        server.state.snapshots.get_mut(&second_id).unwrap().tables
+            .get_mut("imports").unwrap()
+            .get_mut("cyclic_a:native_package").unwrap()["version"] = json!(cyclic_hash);
+
+        let candidate = stage_unified_consumer_slot(
+            &mut server, "cyclic_consumer", "cyclic_a", Some(&cyclic_hash));
+        let program = server.state.workspaces.remove(&candidate).unwrap().program;
+        let error = match server.resolve_unified_dependencies(&program) {
+            Err(error) => error,
+            Ok(_) => panic!("a package dependency cycle was accepted"),
+        };
+        assert_eq!(error.code, "ValidationFailed", "{error}");
+        assert!(error.message.contains("unified dependency cycle"), "{error}");
+        assert!(
+            error.message.contains("cyclic_a") && error.message.contains("cyclic_b"),
+            "{error}",
+        );
+    }
+
+    /// The target-reachable build closure (plan items 042 and 043, reported
+    /// in the diagnostic publication view): the entry point and the BINDINGS
+    /// selected for the target seed the walk, package-call references resolve
+    /// the slot in the caller's own import context and select the exact
+    /// implementation through the existing binding selection before its
+    /// dependencies are traversed, and the closure collects only the
+    /// implementations and package pins the target actually reaches to a
+    /// fixed point — transitively across packages (candidate -> provider ->
+    /// transitive provider). A provider function the reached roots never
+    /// call stays outside the closure, and a binding bound to another target
+    /// contributes nothing to this target's closure.
+    #[test]
+    fn build_closure_reports_the_target_reachable_implementations() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+
+        // The transitive leaf provider Q: one bound function.
+        let (leaf_id, leaf_hash) =
+            publish_unified_provider(&mut server, "unified_transitive", "1", 9);
+        let (leaf_interface, leaf_contract, leaf_signature, leaf_impl) = {
+            let leaf = &server.state.snapshots[&leaf_id];
+            (
+                leaf.tables["interfaces"].keys().next().unwrap().clone(),
+                leaf.tables["contracts"].keys().next().unwrap().clone(),
+                leaf.tables["function_signatures"].keys().next().unwrap().clone(),
+                leaf.tables["functions"].keys().next().unwrap().clone(),
+            )
+        };
+
+        // The middle provider P with two bound functions: the closure must
+        // reach exactly one of them.
+        let workspace = server.call("create_package", json!({
+            "name": "unified_provider",
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let middle = workspace["workspace_id"].as_str().unwrap().to_owned();
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": middle, "expected_revision": 0,
+            "idempotency_key": "unified-two-functions",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "value", "signature": "() -> I32",
+                 "canonical_body": "{ return 1i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "extra", "signature": "() -> I32",
+                 "canonical_body": "{ return 2i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_provider.value",
+                 "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "extra_entry", "name": "unified_provider.extra",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                 "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "extra_entry"}, "implementation": {"local": "extra"},
+                 "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "value"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let base_value = staged["identities"]["value"].as_str().unwrap().to_owned();
+        let extra_impl = staged["identities"]["extra"].as_str().unwrap().to_owned();
+        let scope = json!({"workspace_id": middle, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        let committed = server.call("commit_workspace", scope).unwrap();
+        let base_id = committed["snapshot_id"].as_str().unwrap().to_owned();
+
+        // Rebuild the middle snapshot with its own package call into the
+        // leaf: the value function's body becomes one exact package call and
+        // the caller carries the leaf's retained requirement rows (its
+        // interface, contract and signature), which stay members of the
+        // caller's publication (ADR-075). The mutated program is re-stamped
+        // under its own content identity and joins the catalog beside the
+        // original snapshot.
+        let (middle_value_interface, middle_extra_interface, middle_contract, middle_signature) = {
+            let base = &server.state.snapshots[&base_id];
+            let interface = |name: &str| base.tables["interfaces"].iter()
+                .find(|(_, row)| row["name"] == json!(name))
+                .unwrap().0.clone();
+            (
+                interface("unified_provider.value"),
+                interface("unified_provider.extra"),
+                base.tables["contracts"].keys().next().unwrap().clone(),
+                base.tables["function_signatures"].keys().next().unwrap().clone(),
+            )
+        };
+        let mut middle_program = server.state.snapshots[&base_id].clone();
+        middle_program.tables.get_mut("imports").unwrap()
+            .insert("unified_transitive:native_package".to_owned(),
+                json!({"library": "unified_transitive", "type": "native_package",
+                    "version": leaf_hash}));
+        for (table, hash) in [
+            ("interfaces", &leaf_interface), ("contracts", &leaf_contract),
+            ("function_signatures", &leaf_signature),
+        ] {
+            let row = server.state.snapshots[&leaf_id].tables[table][hash].clone();
+            middle_program.tables.get_mut(table).unwrap().insert(hash.clone(), row);
+        }
+        let leaf_reference = llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "unified_transitive".into(),
+            qualified_interface: "unified_transitive.value".into(),
+            required_interface_hash: leaf_interface.clone(),
+            required_contract_hash: leaf_contract.clone(),
+            function_signature_hash: leaf_signature.clone(),
+        };
+        let new_value = reproject_unified_package_call(&mut middle_program, &base_value, leaf_reference);
+        restamp_unified(&mut middle_program,
+            &BTreeMap::from([(base_value.clone(), new_value.clone())]));
+        let middle_id = snapshot_id(&middle_program).unwrap();
+        let middle_hash = middle_program.tables["versions"].keys().next().unwrap().clone();
+        server.state.snapshots.insert(middle_id.clone(), middle_program);
+
+        // The consumer: a portable binding for its entry and a macOS-only
+        // binding for an auxiliary function, each body one exact package
+        // call into the middle provider. The import slot is pinned to the
+        // rebuilt middle snapshot.
+        let consumer = stage_unified_consumer_slot(
+            &mut server, "unified_consumer", "unified_provider", Some(&middle_hash));
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": consumer, "expected_revision": 0,
+            "idempotency_key": "unified-closure-consumer",
+            "operations": [
+                {"op": "set_version", "version": "1", "expected_version": null},
+                {"op": "put_contract", "id": "plain", "rules": []},
+                {"op": "put_function", "id": "main", "signature": "() -> I32",
+                 "canonical_body": "{ return 0i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_function", "id": "aux", "signature": "() -> I32",
+                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "entry", "name": "unified_consumer.main",
+                 "public_contract": {"local": "plain"}},
+                {"op": "put_interface", "id": "aux_entry", "name": "unified_consumer.aux",
+                 "public_contract": {"local": "plain"}},
+                {"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "main"},
+                 "expected_implementation": null},
+                {"op": "bind", "interface": {"local": "aux_entry"}, "implementation": {"local": "aux"},
+                 "arch": "aarch64", "os": "macos", "expected_implementation": null},
+                {"op": "set_entry_point", "implementation": {"local": "main"},
+                 "expected_implementation": null},
+            ],
+        })).unwrap();
+        let main_impl = staged["identities"]["main"].as_str().unwrap().to_owned();
+        let aux_impl = staged["identities"]["aux"].as_str().unwrap().to_owned();
+        assert_ne!(main_impl, aux_impl, "distinct bodies carry distinct identities");
+        let aux_impl = staged["identities"]["aux"].as_str().unwrap().to_owned();
+
+        // Rewrite the consumer bodies into their package-call forms and move
+        // the binding selection and the entry point to the new identities.
+        // The consumer stays an unpublished workspace candidate: the
+        // diagnostic is computed over the candidate directly, and the
+        // retained requirement rows are not needed because the walk reads
+        // the call references from the validated AST envelopes.
+        let mut program = server.state.workspaces.remove(&consumer).unwrap().program;
+        let reference = |interface: &String| llmlang_spg::canonical_ast::PackageCall {
+            package_slot: "unified_provider".into(),
+            qualified_interface: "unified_provider.value".into(),
+            required_interface_hash: interface.clone(),
+            required_contract_hash: middle_contract.clone(),
+            function_signature_hash: middle_signature.clone(),
+        };
+        let value_reference = reference(&middle_value_interface);
+        let extra_reference = llmlang_spg::canonical_ast::PackageCall {
+            qualified_interface: "unified_provider.extra".into(),
+            required_interface_hash: middle_extra_interface.clone(),
+            ..value_reference.clone()
+        };
+        let new_main = reproject_unified_package_call(&mut program, &main_impl, value_reference);
+        let new_aux = reproject_unified_package_call(&mut program, &aux_impl, extra_reference);
+        let moved = BTreeMap::from([
+            (main_impl, new_main.clone()), (aux_impl, new_aux.clone()),
+        ]);
+        for row in program.tables.get_mut("bindings").unwrap().values_mut() {
+            if let Some(identity) = moved.get(row["impl_hash"].as_str().unwrap()) {
+                row["impl_hash"] = json!(identity);
+            }
+        }
+        program.selection.entry_point = moved
+            .get(program.selection.entry_point.as_deref().unwrap()).cloned();
+
+        let report = publication::diagnostic(&server, &program);
+        let closures = &report["build_closures"];
+        assert_eq!(closures["available"], json!(true), "{report}");
+        let portable = &closures["targets"]["portable"];
+        assert_eq!(portable["available"], json!(true), "{report}");
+        let implementations = portable["implementations"].as_object().unwrap();
+        let candidate_key = "unified_consumer[candidate]";
+        let middle_key = format!("unified_provider[{middle_id}]");
+        let leaf_key = format!("unified_transitive[{leaf_id}]");
+        assert_eq!(implementations[candidate_key].as_array().unwrap(), &[json!(new_main)], "{report}");
+        assert_eq!(implementations[&middle_key].as_array().unwrap(), &[json!(new_value)], "{report}");
+        assert_eq!(implementations[&leaf_key].as_array().unwrap(), &[json!(leaf_impl)], "{report}");
+        // The middle provider's second function is bound but never reached
+        // from the portable roots: the build for this target does not
+        // require it.
+        assert!(!implementations[&middle_key].as_array().unwrap().contains(&json!(extra_impl)));
+        // The reached package slots become exact pins in the caller's own
+        // context (plan item 041), converted through the shared helper.
+        assert_eq!(portable["package_pins"][candidate_key], json!({"unified_provider": middle_hash}), "{report}");
+        assert_eq!(portable["package_pins"][&middle_key], json!({"unified_transitive": leaf_hash}), "{report}");
+        // The macOS-only binding contributes nothing to the portable closure
+        // (plan item 042): its dependencies stay out. The macOS closure
+        // seeds the auxiliary function and reaches the extra implementation.
+        assert!(!implementations[candidate_key].as_array().unwrap().contains(&json!(new_aux)));
+        let macos = &closures["targets"]["aarch64-macos"];
+        assert_eq!(macos["available"], json!(true), "{report}");
+        let macos_implementations = macos["implementations"].as_object().unwrap();
+        let macos_candidate = macos_implementations[candidate_key].as_array().unwrap();
+        assert!(
+            macos_candidate.contains(&json!(new_main)) && macos_candidate.contains(&json!(new_aux)),
+            "{macos}",
+        );
+        assert!(
+            macos_implementations[&middle_key].as_array().unwrap().contains(&json!(extra_impl)),
+            "{macos}",
+        );
+        assert!(
+            macos_implementations[&leaf_key].as_array().unwrap().contains(&json!(leaf_impl)),
+            "{macos}",
+        );
+    }
+
+    /// The target-reachable build closure (plan items 042 and 043, reported
+    /// in the diagnostic publication view): the entry point and the BINDINGS
+    /// selected for the target seed the walk, package-call references resolve
+    /// the slot in the caller's own import context and select the exact
+    /// implementation through the existing binding selection before its
+    /// dependencies are traversed, and the closure collects only the
+    /// implementations and package pins the target actually reaches to a
+    /// fixed point — transitively across packages. A provider function the
+    /// reached roots never call stays outside the closure, and a binding
+    /// bound to another target contributes nothing to this target's closure.
     #[test]
     fn native_build_resolves_the_same_caller_for_each_platform() {
         let directory = private_state_directory();

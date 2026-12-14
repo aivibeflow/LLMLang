@@ -20,14 +20,17 @@
 //! candidate itself is never mutated, and a projection failure never fails
 //! the revision: it degrades to an unavailable diagnostic.
 
-use super::{changes, validation, Program, Result, Server, ServerError};
+use super::{obligations, scalar_source, unified_source, validation, Program, Result, Server};
+use llmlang_spg::canonical_ast::PackageCall;
 use llmlang_spg::graph_membership::{
     selected_manifest_from_graph, validate_membership_closure, ExportRoot, FunctionBindingRoot,
     PublicationSelection, StructureBindingRoot,
 };
 use llmlang_spg::structure_layout::TargetAbiProfile;
+use llmlang_spg::unified_imports::{self, Import};
 use llmlang_spg::Graph;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
+use std::collections::{BTreeMap, BTreeSet};
 
 fn string<'a>(row: &'a Value, field: &str) -> Result<&'a str> {
     row[field]
@@ -159,11 +162,405 @@ fn projection(server: &Server, program: &Program) -> Result<Value> {
 /// whose projection cannot be computed (for example a candidate with a
 /// historical structure binding) reports the projection as unavailable with
 /// the reason. Legacy native-library provider records are not a source of
-/// import declarations, so they never make the projection unavailable.
+/// import declarations, so they never make the projection unavailable. The
+/// per-target build closure is an independent diagnostic and is reported
+/// alongside the membership projection whether or not that projection is
+/// available.
 pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
-    projection(server, program).unwrap_or_else(|error: ServerError| {
-        json!({"available": false, "reason": error.message})
-    })
+    let closures = build_closures(server, program);
+    let mut report = match projection(server, program) {
+        Ok(report) => report,
+        Err(error) => json!({"available": false, "reason": error.message}),
+    };
+    report["build_closures"] = closures;
+    report
+}
+
+/// The call pins of one FUNCTIONS row for the build-closure walk: the exact
+/// direct call pins plus the retained package-call references. Unified rows
+/// walk their validated canonical AST envelope with the same node spellings
+/// the graph admission consumes (the scalar converter of this increment
+/// rejects package-call nodes, so the lowered-body derivation is not
+/// available for them); historical rows lower through the obligation body
+/// exactly like [`obligations::from_ir`].
+fn row_call_pins(
+    package: &llmlang_spg::Package, row: &Value,
+) -> Result<(BTreeSet<(String, String)>, BTreeSet<PackageCall>)> {
+    let mut pins = BTreeSet::new();
+    let mut package_calls = BTreeSet::new();
+    if unified_source::is_unified_row(package, row) {
+        unified_ast_pins(&row["canonical_body"], &mut pins, &mut package_calls)?;
+    } else {
+        let body = scalar_source::obligation_body(package, row)?;
+        let mut calls = BTreeSet::new();
+        obligations::collect_pins(&body, &mut calls);
+        for call in calls {
+            pins.insert((call.callee_impl_hash, call.required_contract_hash));
+        }
+        obligations::collect_package_calls(&body, &mut package_calls)?;
+    }
+    Ok((pins, package_calls))
+}
+
+/// Walk one validated unified canonical AST envelope for its exact call
+/// pins and package-call references. The envelope was strictly validated
+/// before admission, so the walk reads the typed node spellings and never
+/// inspects source text; unknown shapes carry no pins.
+fn unified_ast_pins(
+    value: &Value,
+    pins: &mut BTreeSet<(String, String)>,
+    package_calls: &mut BTreeSet<PackageCall>,
+) -> Result<()> {
+    match value {
+        Value::Object(fields) => {
+            match fields.get("kind").and_then(Value::as_str) {
+                Some("direct_call" | "method_call" | "float_direct_call") => {
+                    let reference = fields.get("reference")
+                        .ok_or_else(|| validation("the call node carries no reference"))?;
+                    let callee = reference["impl_hash"].as_str()
+                        .ok_or_else(|| validation("the call reference carries no implementation"))?;
+                    let required = reference["required_contract_hash"].as_str()
+                        .ok_or_else(|| validation("the call reference carries no required contract"))?;
+                    pins.insert((callee.to_owned(), required.to_owned()));
+                }
+                Some("package_call") => {
+                    let reference = fields.get("reference")
+                        .ok_or_else(|| validation("the package call node carries no reference"))?;
+                    let parsed: PackageCall = serde_json::from_value(reference.clone())
+                        .map_err(|error| validation(format!("invalid package call reference: {error}")))?;
+                    parsed.validate().map_err(|error| validation(error.to_string()))?;
+                    package_calls.insert(parsed);
+                }
+                _ => {}
+            }
+            for child in fields.values() {
+                unified_ast_pins(child, pins, package_calls)?;
+            }
+        }
+        Value::Array(items) => {
+            for child in items {
+                unified_ast_pins(child, pins, package_calls)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// The lowered call pins of one package, keyed by caller implementation.
+#[derive(Default)]
+struct OwnerPins {
+    direct: BTreeMap<String, BTreeSet<(String, String)>>,
+    packages: BTreeMap<String, BTreeSet<PackageCall>>,
+}
+
+fn owner_pins(owner: &Program) -> Result<OwnerPins> {
+    let package = owner.package();
+    let mut result = OwnerPins::default();
+    for (caller, row) in &package.tables["functions"] {
+        let (pins, package_calls) = row_call_pins(&package, row)?;
+        if !pins.is_empty() {
+            result.direct.insert(caller.clone(), pins);
+        }
+        if !package_calls.is_empty() {
+            result.packages.insert(caller.clone(), package_calls);
+        }
+    }
+    Ok(result)
+}
+
+/// The members one target's build closure collected, keyed for deterministic
+/// output by the owning package's display key.
+#[derive(Default)]
+struct ClosureMembers {
+    implementations: BTreeMap<String, BTreeSet<String>>,
+    slots: BTreeMap<String, BTreeSet<String>>,
+    imports: BTreeMap<String, Vec<Import>>,
+    lowered: BTreeMap<String, OwnerPins>,
+}
+
+/// The target-reachable build closure of a candidate (plan items 042 and
+/// 043, diagnostic publication view). For every target the candidate's
+/// BINDINGS declare — plus the portable designation when they declare only
+/// portable roots — the closure seeds the required build roots (the entry
+/// point, the implementations the bindings select for the target, and the
+/// bound implementations behind the native exports), selects the
+/// target-specific implementations through the existing BINDINGS selection
+/// before any dependency traversal, and walks the admitted call references
+/// of every reached package to a fixed point. Each reached package resolves
+/// its package-call slots in its own import context (plan item 041), the
+/// reached slots are converted to exact pins through
+/// [`unified_imports::reachable_package_pins`], and the report carries the
+/// implementations and package pins the build for that target requires.
+/// Never fails the revision: per-target failures degrade to an unavailable
+/// view with the reason.
+pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
+    // The portable designation is always reported: it walks the entry point
+    // and the portable binding roots, which every target's build shares.
+    let mut targets: BTreeSet<(String, String)> = BTreeSet::from([(String::new(), String::new())]);
+    for row in program.tables["bindings"].values() {
+        let (Some(arch), Some(os)) = (row["arch"].as_str(), row["os"].as_str()) else {
+            return json!({"available": false, "reason": "a binding row carries no target"});
+        };
+        if !arch.is_empty() || !os.is_empty() {
+            targets.insert((arch.to_owned(), os.to_owned()));
+        }
+    }
+    let mut views = Map::new();
+    for (arch, os) in &targets {
+        let key = if arch.is_empty() {
+            "portable".to_owned()
+        } else {
+            format!("{arch}-{os}")
+        };
+        match build_closure(server, program, (arch, os)) {
+            Ok(closure) => {
+                let mut view = Map::new();
+                view.insert("available".to_owned(), json!(true));
+                for (field, value) in closure {
+                    view.insert(field, value);
+                }
+                views.insert(key, Value::Object(view));
+            }
+            Err(error) => {
+                views.insert(key, json!({"available": false, "reason": error.message}));
+            }
+        }
+    }
+    json!({"available": true, "targets": views})
+}
+
+/// Compute one target's build closure report.
+fn build_closure(
+    server: &Server, program: &Program, target: (&str, &str),
+) -> Result<Map<String, Value>> {
+    let candidate_key = format!("{}[candidate]", program.name);
+    let mut members = ClosureMembers::default();
+    let mut walked = BTreeSet::new();
+    // Required build roots: the entry point first, then the implementations
+    // the candidate's bindings select for the target, then the bound
+    // implementations behind the native exports. The selection happens
+    // before any dependency traversal (plan item 042).
+    if let Some(entry) = &program.selection.entry_point {
+        if program.tables["functions"].contains_key(entry) {
+            visit_implementation(
+                server, program, &candidate_key, entry, target,
+                &mut walked, &mut members,
+            )?;
+        }
+    }
+    for (_, row) in &program.tables["bindings"] {
+        let arch = string(row, "arch")?;
+        let os = string(row, "os")?;
+        let impl_hash = string(row, "impl_hash")?;
+        if !llmlang_spg::target_matches((arch, os), target) {
+            continue;
+        }
+        if program.tables["functions"].contains_key(impl_hash) {
+            visit_implementation(
+                server, program, &candidate_key, impl_hash, target,
+                &mut walked, &mut members,
+            )?;
+        }
+    }
+    for row in program.tables["exports"].values() {
+        let interface = string(row, "interface_hash")?;
+        for (_, binding) in &program.tables["bindings"] {
+            if binding["interface_hash"].as_str() != Some(interface)
+                || !llmlang_spg::target_matches(
+                    (string(binding, "arch")?, string(binding, "os")?), target,
+                )
+            {
+                continue;
+            }
+            let impl_hash = string(binding, "impl_hash")?;
+            if program.tables["functions"].contains_key(impl_hash) {
+                visit_implementation(
+                    server, program, &candidate_key, impl_hash, target,
+                    &mut walked, &mut members,
+                )?;
+            }
+        }
+    }
+    // The reached package slots become exact pins through the shared helper:
+    // the traversal owns slot discovery, the helper owns version lookup and
+    // never substitutes versions or resolves unused declarations.
+    let mut package_pins = Map::new();
+    let mut pin_errors = Map::new();
+    for (owner, slots) in &members.slots {
+        let Some(imports) = members.imports.get(owner) else { continue };
+        match unified_imports::reachable_package_pins(imports, slots.iter().map(String::as_str)) {
+            Ok(pins) => {
+                package_pins.insert(owner.clone(), json!(pins));
+            }
+            Err(error) => {
+                pin_errors.insert(owner.clone(), json!(error.to_string()));
+            }
+        }
+    }
+    let implementations: Map<_, _> = members.implementations.into_iter()
+        .map(|(owner, impls)| (owner, json!(impls)))
+        .collect();
+    let mut report = Map::new();
+    report.insert("implementations".to_owned(), Value::Object(implementations));
+    report.insert("package_pins".to_owned(), Value::Object(package_pins));
+    report.insert("package_pin_errors".to_owned(), Value::Object(pin_errors));
+    Ok(report)
+}
+
+/// Walk one reached implementation inside its owning package's own context
+/// (plan item 041): its exact call pins resolve inside the owner first and
+/// then across the owner's own resolved dependencies, and its package-call
+/// references resolve the slot in the OWNER'S OWN import context before the
+/// existing BINDINGS selection picks the target implementation (plan item
+/// 042) whose dependencies are then traversed.
+fn visit_implementation<'a>(
+    server: &'a Server,
+    owner: &'a Program,
+    owner_key: &str,
+    impl_hash: &str,
+    target: (&str, &str),
+    walked: &mut BTreeSet<(String, String)>,
+    members: &mut ClosureMembers,
+) -> Result<()> {
+    if !walked.insert((owner_key.to_owned(), impl_hash.to_owned())) {
+        return Ok(());
+    }
+    members.implementations
+        .entry(owner_key.to_owned())
+        .or_default()
+        .insert(impl_hash.to_owned());
+    if !members.imports.contains_key(owner_key) {
+        let imports = if owner.unified {
+            unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?
+        } else {
+            owner.manifest.dependencies.iter().map(|(library, version)| Import {
+                library: library.clone(),
+                kind: unified_imports::ImportType::NativePackage,
+                version: Some(version.clone()),
+            }).collect()
+        };
+        members.imports.insert(owner_key.to_owned(), imports);
+    }
+    if !members.lowered.contains_key(owner_key) {
+        let pins = owner_pins(owner).map_err(validation)?;
+        members.lowered.insert(owner_key.to_owned(), pins);
+    }
+    // The pins of the reached caller are copied out before the recursion:
+    // the walk mutates `members` while the lowered cache stays shared.
+    let direct: Vec<(String, String)> = members.lowered.get(owner_key)
+        .and_then(|lowered| lowered.direct.get(impl_hash))
+        .map(|pins| pins.iter().cloned().collect())
+        .unwrap_or_default();
+    for (callee, _) in &direct {
+        if owner.tables["functions"].contains_key(callee) {
+            visit_implementation(
+                server, owner, owner_key, callee, target, walked, members,
+            )?;
+            continue;
+        }
+        // A cross-package exact pin: the caller's own resolved context
+        // owns the callee row (the admission gate searched the same
+        // owners at authoring).
+        let dependencies = server.dependency_packages(owner)?;
+        let mut owners = dependencies.iter()
+            .filter(|(_, program)| program.tables["functions"].contains_key(callee));
+        let Some((id, provider)) = owners.next() else {
+            return Err(validation(format!(
+                "the build closure does not resolve the pinned implementation {callee}"
+            )));
+        };
+        let provider_key = format!("{}[{id}]", provider.name);
+        visit_implementation(
+            server, provider, &provider_key, callee, target, walked, members,
+        )?;
+    }
+    let references: Vec<PackageCall> = members.lowered.get(owner_key)
+        .and_then(|lowered| lowered.packages.get(impl_hash))
+        .map(|calls| calls.iter().cloned().collect())
+        .unwrap_or_default();
+    for reference in &references {
+        // The slot resolves in the owner's own context (plan item 041):
+        // the owner's own declared slot selects the provider snapshot.
+        let dependencies = server.dependency_packages(owner)?;
+        let (provider_id, provider) = slot_provider(server, owner, reference, &dependencies)?;
+        let provider_key = format!("{}[{provider_id}]", provider.name);
+        // The existing BINDINGS selection picks the exact target
+        // implementation before its dependencies are traversed (plan
+        // item 042); a target without a selected implementation fails
+        // the closure view for that target only.
+        let interface = provider.tables["interfaces"]
+            .get(&reference.required_interface_hash)
+            .ok_or_else(|| validation(format!(
+                "the build closure does not resolve the required interface {}",
+                reference.required_interface_hash,
+            )))?;
+        let name = string(interface, "name")?;
+        let catalog = Server::native_catalog(provider)?;
+        let Some(binding) = catalog.get(name) else {
+            return Err(validation(format!(
+                "the build closure has no binding for interface {name}"
+            )));
+        };
+        let (_, implementation) = binding
+            .select(target, &provider.tables["functions"])
+            .map_err(validation)?;
+        members.slots
+            .entry(owner_key.to_owned())
+            .or_default()
+            .insert(reference.package_slot.clone());
+        visit_implementation(
+            server, provider, &provider_key, implementation, target,
+            walked, members,
+        )?;
+    }
+    Ok(())
+}
+
+/// Resolve one package-call slot to the provider snapshot the OWNER's own
+/// declared slot selects. A unified owner resolves its IMPORTS slot pin
+/// against its own resolved dependency set exactly like the production
+/// resolver (040); a historical owner resolves its manifest pin through the
+/// historical label resolver. Unpinned unified slots stay exact: several
+/// same-name providers in the resolved set are ambiguous and fail closed.
+fn slot_provider<'a, 'b>(
+    server: &'a Server,
+    owner: &Program,
+    reference: &PackageCall,
+    dependencies: &'b BTreeMap<String, &'a Program>,
+) -> Result<(&'b String, &'b Program)> {
+    let slot = reference.package_slot.as_str();
+    if !owner.unified {
+        let pin = owner.manifest.dependencies.get(slot).ok_or_else(|| {
+            validation(format!("the package call slot {slot} is not declared"))
+        })?;
+        let (id, provider) = server.dependency(slot, pin)?;
+        return Ok((id, provider));
+    }
+    let imports = unified_imports::from_rows(&owner.tables["imports"], false)
+        .map_err(validation)?;
+    let row = imports.iter()
+        .find(|row| row.library == slot
+            && row.kind == unified_imports::ImportType::NativePackage)
+        .ok_or_else(|| validation(format!("the package call slot {slot} is not declared")))?;
+    let matches: Vec<(&String, &Program)> = dependencies.iter()
+        .filter(|(_, provider)| {
+            provider.name == slot
+                && row.version.as_deref().is_none_or(|pin| {
+                    Server::unified_version_hash(provider).is_ok_and(|hash| hash == pin)
+                })
+        })
+        .map(|(id, provider)| (id, *provider))
+        .collect();
+    match matches.as_slice() {
+        [(id, provider)] => Ok((id, *provider)),
+        [] => Err(validation(format!(
+            "the build closure does not resolve a provider for the package slot {slot}"
+        ))),
+        _ => Err(validation(format!(
+            "the build closure resolves the package slot {slot} ambiguously"
+        ))),
+    }
 }
 
 /// The publication closure gate (plan item 020; one shared implementation
@@ -195,6 +592,7 @@ pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::changes;
     use crate::changes::Selection;
     use llmlang_spg::{language_component_registry_digest, Manifest};
     use serde_json::json;
