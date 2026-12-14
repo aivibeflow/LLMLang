@@ -187,6 +187,13 @@ impl FunctionIndex {
         }
     }
 
+    /// Iterate the implementations indexed for one canonical body hash in
+    /// deterministic order. The caller enforces visibility before disclosing
+    /// candidates (ADR-074 duplicate discovery).
+    pub fn candidates(&self, body: &str) -> impl Iterator<Item = &str> {
+        self.bodies.candidates(body)
+    }
+
     pub fn warning(&self, function: &SemanticFunction) -> Result<Option<DuplicateWarning>> {
         function.validate()?;
         let mut candidates = Vec::new();

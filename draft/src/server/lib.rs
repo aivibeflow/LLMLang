@@ -80,6 +80,7 @@ use state_storage::Storage;
 use changes::Selection;
 use fs2::FileExt;
 use llmlang_spg::{Graph, LoadOptions, Manifest, Package, Rows, SaveOptions, Tables};
+use llmlang_spg::semantic_identity::FunctionIndex;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -309,6 +310,11 @@ pub struct Server {
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
     state: State,
+    /// Derived, rebuildable BodyHash → Set<ImplHash> duplicate index over the
+    /// committed snapshot catalog (ADR-074). The index is never persisted:
+    /// it is rebuilt when a state opens and kept current by commit and
+    /// import for unified-profile programs.
+    body_index: FunctionIndex,
     workspace_prefix: Option<String>,
     storage: Storage,
     _lock: StateDirectoryLock,
@@ -339,7 +345,9 @@ impl Server {
             return Err(conflict("state must be an offline copy with no pending commit"));
         }
         let mut server = Self::open_state(state_dir, StateStore::Json)?;
-        upgrade::migrate(&mut server, format)
+        let migrated = upgrade::migrate(&mut server, format)?;
+        server.body_index = Self::rebuild_body_index(&server.state.snapshots)?;
+        Ok(migrated)
     }
 
     /// Open an in-memory server in an owner-private working directory.
@@ -389,8 +397,11 @@ impl Server {
         };
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
+        let state = storage.state()?;
+        let body_index = Self::rebuild_body_index(&state.snapshots)?;
         let server = Self {
-            state: storage.state()?,
+            state,
+            body_index,
             workspace_prefix,
             storage,
             root,
@@ -2831,6 +2842,9 @@ impl Server {
             return Err(error);
         }
         self.state = next;
+        if let Some(program) = self.state.snapshots.get(&id) {
+            Self::index_unified_program(&mut self.body_index, program)?;
+        }
         // A stale journal is safe to replay after state and package publication.
         let _ = self.storage.clear_pending();
         Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
@@ -2912,8 +2926,45 @@ impl Server {
             },
         )?;
         run_timing::measure("mcp-stage", "import_package/persist state", || self.store(next))?;
+        if let Some(program) = self.state.snapshots.get(&id) {
+            Self::index_unified_program(&mut self.body_index, program)?;
+        }
         Ok(json!({"snapshot_id": id, "version": version, "versions": versions,
             "verification_status": "unchecked"}))
+    }
+
+    /// Index one program's FUNCTIONS rows for duplicate discovery (ADR-074).
+    /// Only unified-profile programs are indexed: their FUNCTIONS rows are
+    /// canonical SemanticFunction records that already passed the strict
+    /// semantic record admission, so the identity re-derivation here fails
+    /// closed only on an internal invariant violation. An exact
+    /// implementation identity inserts idempotently; a conflicting payload
+    /// under an existing identity is rejected.
+    fn index_unified_program(index: &mut FunctionIndex, program: &Program) -> Result<()> {
+        if !program.unified {
+            return Ok(());
+        }
+        for (implementation, row) in &program.tables["functions"] {
+            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
+                implementation, row,
+            )
+            .map_err(validation)?;
+            index.insert(function).map_err(validation)?;
+        }
+        Ok(())
+    }
+
+    /// Rebuild the derived BodyHash → Set<ImplHash> duplicate index from the
+    /// committed snapshots in snapshot-ID order (ADR-074). The index is
+    /// derived state and never persisted; the sorted snapshot iteration and
+    /// the ImplHash-keyed FUNCTIONS tables make the result independent of the
+    /// import and commit order.
+    fn rebuild_body_index(snapshots: &BTreeMap<String, Program>) -> Result<FunctionIndex> {
+        let mut index = FunctionIndex::default();
+        for program in snapshots.values() {
+            Self::index_unified_program(&mut index, program)?;
+        }
+        Ok(index)
     }
 
     fn build(&self, args: Build) -> Result<Value> {
@@ -3053,6 +3104,7 @@ impl Server {
                     return Err(validation("pending package differs from journal"));
                 }
                 self.store(pending.state)?;
+                self.body_index = Self::rebuild_body_index(&self.state.snapshots)?;
             }
         }
         self.clear_pending()
@@ -5804,5 +5856,136 @@ mod tests {
         fs::set_permissions(directory.path(), fs::Permissions::from_mode(0o755)).unwrap();
         let error = Server::open(directory.path()).err().unwrap();
         assert_eq!(error.code, "AccessDenied");
+    }
+
+    /// Publish a unified-profile package that binds one constant function
+    /// per result to its own entry interface (no entry point, no calls, so
+    /// verification carries no obligations). The commit indexes the
+    /// functions in the server body index (plan items 091/092).
+    fn publish_unified_functions(
+        server: &mut Server, name: &str, label: &str, results: &[i64],
+    ) -> Value {
+        let workspace = server.call("create_package", json!({
+            "name": name,
+            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            "unified": true,
+        })).unwrap();
+        let id = workspace["workspace_id"].as_str().unwrap();
+        let mut operations = vec![
+            json!({"op": "set_version", "version": label, "expected_version": null}),
+            json!({"op": "put_contract", "id": "plain", "rules": []}),
+        ];
+        for (index, result) in results.iter().enumerate() {
+            operations.push(json!({
+                "op": "put_function", "id": format!("value{index}"),
+                "signature": "() -> I32",
+                "canonical_body": format!("{{ return {result}i32; }}"),
+                "provided_contract": {"local": "plain"},
+            }));
+            operations.push(json!({
+                "op": "put_interface", "id": format!("entry{index}"),
+                "name": format!("{name}.value{index}"),
+                "public_contract": {"local": "plain"},
+            }));
+            operations.push(json!({
+                "op": "bind", "interface": {"local": format!("entry{index}")},
+                "implementation": {"local": format!("value{index}")},
+                "expected_implementation": null,
+            }));
+        }
+        let staged = server.call("apply_change_set", json!({
+            "workspace_id": id, "expected_revision": 0,
+            "idempotency_key": format!("{name}-{label}-authoring"),
+            "operations": operations,
+        })).unwrap();
+        let scope = json!({"workspace_id": id, "expected_revision": staged["revision"]});
+        let verified = server.call("verify_workspace", scope.clone()).unwrap();
+        assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
+        server.call("commit_workspace", scope).unwrap()
+    }
+
+    /// Assert that every FUNCTIONS row of one snapshot is the single index
+    /// candidate of its own BodyHash (ADR-074 BodyHash → Set<ImplHash>).
+    fn assert_snapshot_indexed(server: &Server, snapshot: &str) {
+        let program = &server.state.snapshots[snapshot];
+        assert!(program.unified, "{snapshot} must be a unified snapshot");
+        let rows = &program.tables["functions"];
+        assert!(!rows.is_empty(), "{snapshot} must carry functions");
+        for (implementation, row) in rows {
+            let body = row["body_hash"].as_str().unwrap();
+            assert_eq!(
+                server.body_index.candidates(body).collect::<Vec<_>>(),
+                vec![implementation.as_str()],
+                "body {body} must index exactly {implementation}",
+            );
+        }
+    }
+
+    /// Plan item 091: the body index is built from the actual catalog.
+    /// Historical packages stay unindexed; committed and imported unified
+    /// FUNCTIONS rows land in the index exactly once, and the import path
+    /// reproduces the commit path's index.
+    #[test]
+    fn body_index_tracks_only_unified_functions() {
+        let source = private_state_directory();
+        let mut server = Server::open(source.path()).unwrap();
+        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        server.call("import_package", json!({"path": packages.join("builtin")})).unwrap();
+        assert_eq!(
+            server.body_index,
+            llmlang_spg::semantic_identity::FunctionIndex::default(),
+            "historical catalog packages are not indexed",
+        );
+
+        let committed = publish_unified_functions(&mut server, "unified_index_track", "1", &[3, 5]);
+        let snapshot = committed["snapshot_id"].as_str().unwrap();
+        assert_snapshot_indexed(&server, snapshot);
+
+        let destination = private_state_directory();
+        let mut fresh = Server::open(destination.path()).unwrap();
+        let imported = fresh.call("import_package", json!({"path": committed["package_path"]})).unwrap();
+        assert_eq!(imported["snapshot_id"], committed["snapshot_id"]);
+        assert_snapshot_indexed(&fresh, snapshot);
+        assert_eq!(fresh.body_index, server.body_index);
+    }
+
+    /// Plan item 092: the rebuilt index is identical to the pre-restart
+    /// index after a full reopen of the persisted state.
+    #[test]
+    fn body_index_rebuilds_identically_after_reopen() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        let committed = publish_unified_functions(&mut server, "unified_index_reopen", "1", &[7, 8]);
+        let snapshot = committed["snapshot_id"].as_str().unwrap().to_owned();
+        assert_snapshot_indexed(&server, &snapshot);
+        let expected = server.body_index.clone();
+        drop(server);
+
+        let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+        assert_eq!(reopened.body_index, expected);
+        assert_snapshot_indexed(&reopened, &snapshot);
+    }
+
+    /// Plan item 092: rebuilding over the committed snapshots is independent
+    /// of the import and commit order, so two servers that imported the same
+    /// packages in opposite orders hold equal indexes.
+    #[test]
+    fn body_index_rebuild_is_independent_of_import_order() {
+        let author_directory = private_state_directory();
+        let mut author = Server::open(author_directory.path()).unwrap();
+        let first = publish_unified_functions(&mut author, "unified_order_first", "1", &[7]);
+        let second = publish_unified_functions(&mut author, "unified_order_second", "1", &[9]);
+        let committed = author.body_index.clone();
+
+        let left_directory = private_state_directory();
+        let mut left = Server::open(left_directory.path()).unwrap();
+        let right_directory = private_state_directory();
+        let mut right = Server::open(right_directory.path()).unwrap();
+        left.call("import_package", json!({"path": first["package_path"]})).unwrap();
+        left.call("import_package", json!({"path": second["package_path"]})).unwrap();
+        right.call("import_package", json!({"path": second["package_path"]})).unwrap();
+        right.call("import_package", json!({"path": first["package_path"]})).unwrap();
+        assert_eq!(left.body_index, right.body_index);
+        assert_eq!(left.body_index, committed);
     }
 }
