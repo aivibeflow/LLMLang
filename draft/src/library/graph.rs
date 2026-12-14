@@ -26,17 +26,53 @@ macro_rules! rows {
         pub struct $name { $(pub $field: $type),* })*
 
         #[derive(Debug)]
-        pub enum Row { $($name($name)),* }
+        pub enum Row {
+            $($name($name)),*,
+            /// The unified IMPORTS row (specification section 4.2): the
+            /// canonical flat import keyed by its `(library, type)` storage
+            /// key.
+            UnifiedImport(super::unified_imports::Import),
+            /// The unified FUNCTIONS row (section 4.3): the canonical
+            /// seven-member `SemanticFunction` logical row whose identity the
+            /// admission re-derives.
+            UnifiedFunction(super::semantic_identity::SemanticFunction),
+            /// The unified VERSIONS row (section 4.4): the self-verifying
+            /// version hash over the carried selected-manifest projection.
+            SelectedVersion(super::record::SelectedVersionRow),
+            /// The unified STATIC_VARIABLES row (section 4.6): the four
+            /// required columns whose package-bound identity admission
+            /// recomputes (U-SV-2, U-SV-5).
+            StaticVariable(super::record::StaticVariableRow),
+        }
 
         impl Row {
             fn parse(profile: WireProfile, table: &str, value: Value) -> Result<Self> {
                 if table == "contract_rules" {
                     super::record::validate_staged_scheduling_rule(&value)?;
                 }
+                if profile == WireProfile::Unified {
+                    return Self::parse_unified(table, value);
+                }
                 Ok(match (table, profile) {
                     $(($table, profile_pattern!($($profile)?)) => Self::$name(serde_json::from_value(value)
                         .map_err(|error| invalid(format!("{table}: {error}")))?),)*
                     _ => return Err(invalid(format!("unknown SPG table {table}"))),
+                })
+            }
+
+            /// Parse one unified-profile row. The four row-bridge tables use
+            /// their dedicated unified row shapes (rules R-3 and R-5); the
+            /// exact structure family applies for every edition (section
+            /// 4.7); the remaining tables keep their historical shapes and
+            /// validators unchanged.
+            fn parse_unified(table: &str, value: Value) -> Result<Self> {
+                let row = |error: serde_json::Error| invalid(format!("{table}: {error}"));
+                Ok(match table {
+                    "imports" => Self::UnifiedImport(serde_json::from_value(value).map_err(row)?),
+                    "functions" => Self::UnifiedFunction(serde_json::from_value(value).map_err(row)?),
+                    "versions" => Self::SelectedVersion(serde_json::from_value(value).map_err(row)?),
+                    "static_variables" => Self::StaticVariable(serde_json::from_value(value).map_err(row)?),
+                    _ => Self::parse(WireProfile::V16, table, value)?,
                 })
             }
         }
@@ -164,6 +200,11 @@ pub struct Graph {
     /// projection takes the admitted unified import rows explicitly; they
     /// are the sole source of its import declarations.
     unified_imports: Vec<super::unified_imports::Import>,
+    /// Whether the graph was built from a unified-profile package (plan
+    /// items 034+). The unified profile stores the exact structure family
+    /// for every edition (specification section 4.7), so admission admits
+    /// the exact layouts regardless of the edition.
+    unified: bool,
     c_structure_layouts: BTreeMap<String, super::RecordLayout>,
     exact_structure_layouts: BTreeMap<String, ExactLayout>,
     legacy_signatures: BTreeSet<String>,
@@ -316,6 +357,11 @@ pub struct GraphLoadOptions<'a> {
     pub previous: Option<&'a Graph>,
     /// Verified graphs keyed by package name and selected binding version.
     pub dependencies: BTreeMap<(&'a str, &'a str), &'a Graph>,
+    /// The owning package name of admission (U-SV-5). The unified
+    /// STATIC_VARIABLES identity binds it explicitly; it is never inferred
+    /// from a directory name. A unified package with static variables and
+    /// no supplied name fails closed.
+    pub package_name: Option<&'a str>,
 }
 
 pub fn load_graph(
@@ -324,13 +370,10 @@ pub fn load_graph(
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
     let (manifest, profile) = read_manifest(path, supported_versions)?;
-    if profile == WireProfile::Unified {
-        // Graph admission for the unified profile is a later increment
-        // (plan items 034+); fail closed instead of parsing unified rows
-        // with historical row shapes.
-        return Err(invalid("unified profile graph admission is not implemented"));
-    }
     let mut graph = Graph::empty(manifest);
+    if profile == WireProfile::Unified {
+        graph.unified = true;
+    }
 
     let mut dependencies = Vec::new();
     for (name, version) in &graph.manifest.dependencies {
@@ -455,6 +498,9 @@ pub fn load_graph(
                     return Err(invalid("local function signature uses a dependency language edition"));
                 }
             }
+            if let Row::StaticVariable(row) = &object.row {
+                bind_static_variable(&graph.manifest, options.package_name, row)?;
+            }
             if previous_key
                 .as_ref()
                 .is_some_and(|previous| previous.storage_key >= object.storage_key)
@@ -473,6 +519,20 @@ pub fn load_graph(
             graph.insert(Arc::clone(node.object()))?;
         }
     }
+    if profile == WireProfile::Unified {
+        // The admitted unified IMPORTS table is the sole source of the
+        // package's declared slots (plan item 025). The rows were decoded
+        // and validated above; register them through the shared admission.
+        let mut imports = super::Rows::new();
+        for (_, index) in graph.by_table.get("imports").into_iter().flatten() {
+            let object = &graph.objects[*index];
+            let Row::UnifiedImport(row) = &object.row else {
+                return Err(invalid("imports: unexpected unified row shape"));
+            };
+            imports.insert(object.storage_key.clone(), serde_json::to_value(row)?);
+        }
+        graph.admit_unified_imports(&imports)?;
+    }
     graph.resolve()?;
     Ok(graph)
 }
@@ -489,6 +549,7 @@ impl Graph {
             calls: Vec::new(),
             call_references: Vec::new(),
             unified_imports: Vec::new(),
+            unified: false,
             c_structure_layouts: BTreeMap::new(),
             exact_structure_layouts: BTreeMap::new(),
             legacy_signatures: BTreeSet::new(),
@@ -523,12 +584,22 @@ impl Graph {
     /// package's native package slots for package-call admission; rows that a
     /// package call requires from an unmerged dependency still fail pin
     /// resolution, so an unmerged view cannot silently admit such references.
+    ///
+    /// For a unified-profile package the owning package name is unknown at
+    /// this entry point, so a static-variables row fails the U-SV-2 binding;
+    /// use [`Graph::from_named_package`] to supply it (U-SV-5).
     pub fn from_package(package: &Package) -> Result<Self> {
+        Self::from_named_package(package, None)
+    }
+
+    /// Resolve logical rows already in memory, with the explicit owning
+    /// package name of admission (U-SV-5). The name binds the unified
+    /// STATIC_VARIABLES identity (U-SV-2); it is never inferred from a
+    /// directory name and it is not a manifest member. For historical
+    /// packages the name is unused.
+    pub fn from_named_package(package: &Package, package_name: Option<&str>) -> Result<Self> {
         if package.is_unified_profile() {
-            // Graph admission for the unified profile is a later increment
-            // (plan items 034+); a unified package never flows through the
-            // historical row shapes.
-            return Err(invalid("unified profile graph admission is not implemented"));
+            return Self::from_unified_package(package, package_name);
         }
         if !super::valid_table_layout(&package.tables) {
             return Err(invalid("expected the declared SPG tables"));
@@ -556,6 +627,52 @@ impl Graph {
                 }))?;
             }
         }
+        graph.resolve()?;
+        Ok(graph)
+    }
+
+    /// Resolve the rows of a unified-profile package (plan items 034+).
+    ///
+    /// Every row passes the shared unified record validation
+    /// ([`super::check_semantic_record`]) before its graph node is built:
+    /// the strict row parse plus the BodyHash, ImplHash and VersionHash
+    /// re-derivations of the save and read paths are the same single
+    /// implementation, so the graph path never duplicates an identity
+    /// formula (plan item 036). The unified IMPORTS table is admitted
+    /// through the shared admission, and a static-variables row binds its
+    /// package-bound identity over the explicit owning package name
+    /// (U-SV-2, U-SV-5): without the name the row fails closed. Invalid
+    /// references resolve through the ordinary pin resolution and fail with
+    /// their exact diagnostics.
+    fn from_unified_package(package: &Package, package_name: Option<&str>) -> Result<Self> {
+        if !super::unified_table_layout(&package.tables) {
+            return Err(invalid("expected the declared unified profile tables"));
+        }
+        let mut graph = Self::empty(package.manifest.clone());
+        graph.unified = true;
+        for table in WireProfile::Unified.tables() {
+            let rows = package.tables.get(table)
+                .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
+            for (key, value) in rows {
+                super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value)?;
+                let row = Row::parse(WireProfile::Unified, table, value.clone())?;
+                if row.primary_key().join(":") != *key {
+                    return Err(invalid(format!(
+                        "{table}: row key does not match primary key columns"
+                    )));
+                }
+                if let Row::StaticVariable(static_row) = &row {
+                    bind_static_variable(&package.manifest, package_name, static_row)?;
+                }
+                graph.insert(Arc::new(Object {
+                    table,
+                    content_hash: content_hash(key, value)?,
+                    storage_key: key.clone(),
+                    row,
+                }))?;
+            }
+        }
+        graph.admit_unified_imports(&package.tables["imports"])?;
         graph.resolve()?;
         Ok(graph)
     }
@@ -651,19 +768,33 @@ impl Graph {
 
     fn resolve(&mut self) -> Result<()> {
         self.check_staged_scheduling_rules()?;
-        let declared: BTreeSet<&str> = self
+        let mut declared: BTreeSet<&str> = self
             .manifest
             .dependencies
             .keys()
             .map(String::as_str)
             .collect();
+        // The declared native-package slots of a unified package come from
+        // its admitted IMPORTS table (ADR-073); the unified manifest
+        // declares no dependencies (R-1). A package call names one of these
+        // slots and the slot's import row resolves as a pin target.
+        declared.extend(self.unified_imports.iter()
+            .filter(|row| row.kind == super::unified_imports::ImportType::NativePackage)
+            .map(|row| row.library.as_str()));
+        // The unified profile stores the exact structure family for every
+        // edition (specification section 4.7): admit its layouts.
+        if self.unified {
+            self.exact_structure_layouts = self.admit_exact_structures()?;
+        }
         match self.manifest.language_version.as_str() {
             super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
                 super::state_contract::validate_graph(self)?;
                 self.c_structure_layouts = super::structure::resolve_graph(self)?;
             }
             super::EXACT_LAYOUTS_LANGUAGE_VERSION => {
-                self.exact_structure_layouts = self.admit_exact_structures()?;
+                if !self.unified {
+                    self.exact_structure_layouts = self.admit_exact_structures()?;
+                }
                 super::state_contract::validate_graph(self)?;
             }
             _ => {}
@@ -778,27 +909,27 @@ impl Graph {
                         return Err(invalid("constant source pins require the SIMD or callable-effects edition"));
                     }
                     for hash in &body_constants {
-                        references.pins.insert((Relation::Constant, "constants", hash));
+                        references.pins.insert((Relation::Constant, "constants", Cow::Borrowed(hash)));
                     }
                     if self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {
-                            references.pins.insert((Relation::StructureType, "structure_types", hash));
+                            references.pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(hash)));
                         }
                         region_pins = super::structure::managed_region_pins(source)?;
                         for (domain, type_hash) in &region_pins {
-                            references.pins.insert((Relation::ManagedDomain, "contracts", domain));
-                            references.pins.insert((Relation::StructureType, "structure_types", type_hash));
+                            references.pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(domain)));
+                            references.pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(type_hash)));
                         }
                     } else if self.manifest.language_version == super::CALLABLE_EFFECTS_LANGUAGE_VERSION {
                         body_records = super::structure::body_record_pins(source)?;
                         for hash in &body_records {
-                            references.pins.insert((Relation::Structure, "structures", hash));
+                            references.pins.insert((Relation::Structure, "structures", Cow::Borrowed(hash)));
                         }
                         region_pins = super::structure::managed_region_pins(source)?;
                         for (domain, record) in &region_pins {
-                            references.pins.insert((Relation::ManagedDomain, "contracts", domain));
-                            references.pins.insert((Relation::Structure, "structures", record));
+                            references.pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(domain)));
+                            references.pins.insert((Relation::Structure, "structures", Cow::Borrowed(record)));
                         }
                     }
                 }
@@ -807,7 +938,7 @@ impl Graph {
                 if let Row::StructureType(ty) = &object.row {
                     for member in &ty.ordered_member_types {
                         if let Some(hash) = member.get("type_hash") {
-                            references.pins.insert((Relation::StructureType, "structure_types", pin_str(hash)?));
+                            references.pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(pin_str(hash)?)));
                         }
                     }
                 }
@@ -828,14 +959,14 @@ impl Graph {
                 for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
                     if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
                         super::state_contract::check_managed_role_mapping(self, &handle)?;
-                        references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
-                        references.pins.insert((Relation::Structure, "structures", handle.record));
+                        references.pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(handle.domain)));
+                        references.pins.insert((Relation::Structure, "structures", Cow::Borrowed(handle.record)));
                     }
                 }
                 if let Some(handle) = super::signature::managed_option_type(&signature.typed["result"])? {
                     super::state_contract::check_managed_role_mapping(self, &handle)?;
-                    references.pins.insert((Relation::ManagedDomain, "contracts", handle.domain));
-                    references.pins.insert((Relation::Structure, "structures", handle.record));
+                    references.pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(handle.domain)));
+                    references.pins.insert((Relation::Structure, "structures", Cow::Borrowed(handle.record)));
                 }
                 ir_pins(
                     &signature.typed,
@@ -846,7 +977,7 @@ impl Graph {
             }
             for (relation, table, key) in references.pins {
                 let target = self
-                    .get(table, &[key])
+                    .get(table, &[key.as_ref()])
                     .ok_or_else(|| {
                         invalid(format!(
                             "{}[{}]: missing {relation:?} target {table}[{key}]",
@@ -974,8 +1105,50 @@ impl Graph {
     }
 }
 
-type Pin<'a> = (Relation, &'static str, &'a str);
+type Pin<'a> = (Relation, &'static str, Cow<'a, str>);
 type CallPins<'a> = BTreeSet<(&'a str, &'a str)>;
+
+/// Record one typed reference pin borrowed from its row.
+fn add<'a>(
+    pins: &mut BTreeSet<Pin<'a>>,
+    relation: Relation,
+    table: &'static str,
+    key: &'a str,
+) {
+    pins.insert((relation, table, Cow::Borrowed(key)));
+}
+
+/// Bind the package-bound identity of one unified STATIC_VARIABLES row
+/// (U-SV-2): the owning package name is an explicit admission input
+/// (U-SV-5), never inferred from a directory name, so admission without it
+/// fails closed. The re-derived hash must equal the row's primary key.
+fn bind_static_variable(
+    manifest: &Manifest,
+    package_name: Option<&str>,
+    row: &super::record::StaticVariableRow,
+) -> Result<()> {
+    let Some(name) = package_name else {
+        return Err(invalid(format!(
+            "static variable {} requires the owning package name of admission",
+            row.name,
+        )));
+    };
+    let derived = super::semantic_identity::static_variable_hash(
+        name,
+        &manifest.language_version,
+        &manifest.language_component_registry_digest,
+        &row.name,
+        &row.struct_impl_hash,
+        &row.canonical_initializer,
+    )?;
+    if derived != row.static_variable_hash {
+        return Err(invalid(format!(
+            "static variable {} identity does not bind the owning package {name}",
+            row.name,
+        )));
+    }
+    Ok(())
+}
 
 struct References<'a> {
     pins: BTreeSet<Pin<'a>>,
@@ -984,6 +1157,13 @@ struct References<'a> {
 
 impl Row {
     fn primary_key(&self) -> Vec<Cow<'_, str>> {
+        // The unified IMPORTS row is keyed by the composite
+        // `(library, type)` storage key (T-2). The library name may itself
+        // contain colons, so pin resolution references the exact joined
+        // storage key, which `Import::key` produces.
+        if let Self::UnifiedImport(row) = self {
+            return vec![Cow::Owned(row.key())];
+        }
         let key: Vec<&str> = match self {
             Self::Version(r) => vec![&r.version_hash],
             Self::Interface(r) => vec![&r.interface_hash],
@@ -991,6 +1171,9 @@ impl Row {
             Self::Export(r) => vec![&r.version_hash, &r.interface_hash],
             Self::Function(r) => vec![&r.impl_hash],
             Self::Import(r) => vec![&r.import_hash],
+            Self::UnifiedFunction(r) => vec![&r.impl_hash],
+            Self::SelectedVersion(r) => vec![&r.version_hash],
+            Self::StaticVariable(r) => vec![&r.static_variable_hash],
             Self::SignatureRow(r) => vec![&r.function_signature_hash],
             Self::Contract(r) => vec![&r.contract_hash],
             Self::ContractRule(r) => vec![&r.contract_hash, &r.rule_hash],
@@ -1013,6 +1196,9 @@ impl Row {
             }
             Self::VerificationObligation(r) => vec![&r.obligation_hash],
             Self::VerificationRun(r) => vec![&r.run_id],
+            // The composite unified import key is handled by the early
+            // return above.
+            Self::UnifiedImport(_) => unreachable!("handled composite import key"),
         };
         key.into_iter().map(Cow::Borrowed).collect()
     }
@@ -1021,25 +1207,60 @@ impl Row {
         use Relation::*;
         let mut pins: BTreeSet<Pin<'_>> = BTreeSet::new();
         let mut calls = CallPins::new();
-        let mut add = |relation, table, key| {
-            pins.insert((relation, table, key));
-        };
+
         match self {
             Self::Version(_) | Self::Constant(_) => {}
-            Self::Interface(r) => add(PublicContract, "contracts", &r.public_contract_hash),
+            Self::Interface(r) => add(&mut pins, PublicContract, "contracts", &r.public_contract_hash),
             Self::Export(r) => {
-                add(Version, "versions", &r.version_hash);
-                add(Interface, "interfaces", &r.interface_hash);
+                add(&mut pins, Version, "versions", &r.version_hash);
+                add(&mut pins, Interface, "interfaces", &r.interface_hash);
             }
             Self::Import(_) => {}
+            Self::UnifiedImport(_) => {
+                // The unified import row is scoped to the snapshot and
+                // references nothing inside the package (U-IMP-8, section
+                // 4.2).
+            }
+            Self::SelectedVersion(_) => {
+                // The unified version row is self-verifying: the VersionHash
+                // re-derivation over the carried selected manifest ran at the
+                // shared record validation point (U-VER-1 to U-VER-4). The
+                // version-stamped tables reach this row through their
+                // `version_hash` pins; the manifest's own member resolution
+                // stays with the publication projection (U-VER-5, U-VER-6).
+            }
+            Self::StaticVariable(r) => {
+                // The static variable resolves its exact structure revision
+                // (section 4.8); the package-bound identity binding ran at
+                // admission (U-SV-2, U-SV-5).
+                add(&mut pins, Structure, "structures", &r.struct_impl_hash);
+            }
+            Self::UnifiedFunction(r) => {
+                // A foreign declaration resolves its exact `(library, type)`
+                // import row of a native-library type (U-FN-10, section 4.8).
+                // The declaration itself was validated by the shared record
+                // check through `encode_body`.
+                if let Some(declaration) = r.canonical_body.get("foreign") {
+                    let library = declaration["library"].as_str()
+                        .ok_or_else(|| invalid("foreign declaration carries no library"))?;
+                    let kind = declaration["type"].as_str()
+                        .ok_or_else(|| invalid("foreign declaration carries no type"))?;
+                    let kind = super::unified_imports::ImportType::parse(kind)?;
+                    pins.insert((Relation::Import, "imports",
+                        Cow::Owned(format!("{library}:{}", kind.as_str()))));
+                }
+                add(&mut pins, ProvidedContract, "contracts", &r.provided_contract_hash);
+                add(&mut pins, Signature, "function_signatures", &r.function_signature_hash);
+                ast_pins(&r.canonical_body, declared, &mut pins, &mut calls)?;
+            }
             Self::Function(r) => {
                 if let Some(import) = r.canonical_body.as_ref()
                     .and_then(|body| body["foreign"]["import_hash"].as_str())
                 {
-                    add(Import, "imports", import);
+                    add(&mut pins, Import, "imports", import);
                 }
-                add(ProvidedContract, "contracts", &r.provided_contract_hash);
-                add(Signature, "function_signatures", &r.function_signature_hash);
+                add(&mut pins, ProvidedContract, "contracts", &r.provided_contract_hash);
+                add(&mut pins, Signature, "function_signatures", &r.function_signature_hash);
                 if let Some(body) = &r.canonical_body {
                     ir_pins(body, declared, &mut pins, &mut calls)?;
                 }
@@ -1053,26 +1274,26 @@ impl Row {
                 _ => return Err(invalid("contract kind and signature do not agree")),
             },
             Self::ContractRule(r) => {
-                add(OwningContract, "contracts", &r.contract_hash);
+                add(&mut pins, OwningContract, "contracts", &r.contract_hash);
                 if r.kind == "syscall_boundary" {
                     let implementation = r.predicate.as_ref()
                         .and_then(|predicate| predicate["syscall_boundary"]["implementation_hash"].as_str())
                         .ok_or_else(|| invalid("missing syscall wrapper implementation"))?;
-                    add(Implementation, "functions", implementation);
+                    add(&mut pins, Implementation, "functions", implementation);
                 }
                 for ir in [&r.predicate, &r.check_boundary].into_iter().flatten() {
                     ir_pins(ir, declared, &mut pins, &mut calls)?;
                 }
             }
             Self::Binding(r) => {
-                add(Version, "versions", &r.version_hash);
-                add(Interface, "interfaces", &r.interface_hash);
-                add(Implementation, "functions", &r.impl_hash);
+                add(&mut pins, Version, "versions", &r.version_hash);
+                add(&mut pins, Interface, "interfaces", &r.interface_hash);
+                add(&mut pins, Implementation, "functions", &r.impl_hash);
             }
             Self::Structure(r) => {
-                add(StructureType, "structure_types", &r.type_hash);
+                add(&mut pins, StructureType, "structure_types", &r.type_hash);
                 if let Some(hash) = &r.contract_hash {
-                    add(OwningContract, "contracts", hash);
+                    add(&mut pins, OwningContract, "contracts", hash);
                 }
                 ir_pins(&r.canonical_declaration, declared, &mut pins, &mut calls)?;
             }
@@ -1081,27 +1302,27 @@ impl Row {
                     ir_pins(ir, declared, &mut pins, &mut calls)?;
                 }
             }
-            Self::StructureLayout(r) => add(StructureType, "structure_types", &r.type_hash),
+            Self::StructureLayout(r) => add(&mut pins, StructureType, "structure_types", &r.type_hash),
             Self::ExactStructure(r) => {
                 if let Some(hash) = &r.contract_hash {
-                    add(OwningContract, "contracts", hash);
+                    add(&mut pins, OwningContract, "contracts", hash);
                 }
                 ir_pins(&r.canonical_declaration, declared, &mut pins, &mut calls)?;
             }
             Self::ExactStructureLayout(r) => {
-                add(Structure, "structures", &r.struct_impl_hash);
+                add(&mut pins, Structure, "structures", &r.struct_impl_hash);
                 if let Some(fields) = r.layout_descriptor["fields"].as_object() {
                     for field in fields.values() {
                         if let Some(hash) = field.get("layout_hash") {
-                            add(StructureLayout, "structure_layouts", pin_str(hash)?);
+                            add(&mut pins, StructureLayout, "structure_layouts", pin_str(hash)?);
                         }
                     }
                 }
             }
-            Self::ExactStructureType(r) => add(StructureLayout, "structure_layouts", &r.layout_hash),
+            Self::ExactStructureType(r) => add(&mut pins, StructureLayout, "structure_layouts", &r.layout_hash),
             Self::ExactStructureBinding(r) => {
-                add(Version, "versions", &r.version_hash);
-                add(StructureType, "structure_types", &r.type_hash);
+                add(&mut pins, Version, "versions", &r.version_hash);
+                add(&mut pins, StructureType, "structure_types", &r.type_hash);
             }
             Self::StructureBinding(r) => {
                 if !matches!((&r.arch, &r.os), (None, None))
@@ -1110,11 +1331,11 @@ impl Row {
                 {
                     return Err(invalid("invalid structure binding target"));
                 }
-                add(Version, "versions", &r.version_hash);
-                add(Structure, "structures", &r.struct_impl_hash);
+                add(&mut pins, Version, "versions", &r.version_hash);
+                add(&mut pins, Structure, "structures", &r.struct_impl_hash);
             }
             Self::VerificationObligation(r) => {
-                add(Caller, "functions", &r.caller_impl_hash);
+                add(&mut pins, Caller, "functions", &r.caller_impl_hash);
                 match (
                     &*r.kind,
                     &r.callee_impl_hash,
@@ -1124,14 +1345,14 @@ impl Row {
                 ) {
                     ("body_conformance", None, None, None, None) => {}
                     ("call_compatibility", Some(callee), None, None, Some(required)) => {
-                        add(Callee, "functions", callee);
-                        add(RequiredContract, "contracts", required);
+                        add(&mut pins, Callee, "functions", callee);
+                        add(&mut pins, RequiredContract, "contracts", required);
                     }
                     ("public_refinement", None, None, Some(public), None) => {
-                        add(PublicContract, "contracts", public)
+                        add(&mut pins, PublicContract, "contracts", public)
                     }
                     ("structure_contract_check", None, Some(structure), None, None) => {
-                        add(Structure, "structures", structure)
+                        add(&mut pins, Structure, "structures", structure)
                     }
                     _ => {
                         return Err(invalid(
@@ -1141,7 +1362,7 @@ impl Row {
                 }
             }
             Self::VerificationRun(r) => {
-                add(Obligation, "verification_obligations", &r.obligation_hash)
+                add(&mut pins, Obligation, "verification_obligations", &r.obligation_hash)
             }
         }
         Ok(References { pins, calls })
@@ -1179,19 +1400,19 @@ fn ir_pins<'a>(
                     .ok_or_else(|| invalid("missing package call contract pin"))?)?;
                 let signature = pin_str(reference.get("function_signature_hash")
                     .ok_or_else(|| invalid("missing package call signature pin"))?)?;
-                pins.insert((Relation::Interface, "interfaces", required_interface));
-                pins.insert((Relation::RequiredContract, "contracts", required_contract));
-                pins.insert((Relation::Signature, "function_signatures", signature));
+                pins.insert((Relation::Interface, "interfaces", Cow::Borrowed(required_interface)));
+                pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required_contract)));
+                pins.insert((Relation::Signature, "function_signatures", Cow::Borrowed(signature)));
                 if let Some(arguments) = object.get("arguments") {
                     ir_pins(arguments, declared, pins, calls)?;
                 }
                 return Ok(());
             }
             if let Some(hash) = object.get("struct_impl_hash") {
-                pins.insert((Relation::Structure, "structures", pin_str(hash)?));
+                pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(hash)?)));
             }
             if let Some(hash) = object.get("constant_hash") {
-                pins.insert((Relation::Constant, "constants", pin_str(hash)?));
+                pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(hash)?)));
             }
             match (
                 object.get("callee_impl_hash"),
@@ -1201,8 +1422,8 @@ fn ir_pins<'a>(
                     let callee = pin_str(callee)?;
                     let required = pin_str(required)?;
                     calls.insert((callee, required));
-                    pins.insert((Relation::Callee, "functions", callee));
-                    pins.insert((Relation::RequiredContract, "contracts", required));
+                    pins.insert((Relation::Callee, "functions", Cow::Borrowed(callee)));
+                    pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required)));
                 }
                 (None, None) => {}
                 _ => {
@@ -1229,7 +1450,7 @@ fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<
     match kind {
         Value::Object(fields) => {
             if let Some(pin) = fields.get("type_hash") {
-                pins.insert((Relation::StructureType, "structure_types", pin_str(pin)?));
+                pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(pin_str(pin)?)));
             } else {
                 for child in fields.values() {
                     exact_type_pins(child, pins)?;
@@ -1242,6 +1463,143 @@ fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<
             }
         }
         _ => {}
+    }
+    Ok(())
+}
+
+/// Semantic reference extraction over a canonical AST envelope (plan item
+/// 035). The envelope was strictly validated before admission, so the walk
+/// trusts the typed node spellings and never inspects source text:
+///
+/// - direct, method and float calls carry the exact implementation reference
+///   (`reference.impl_hash` with `reference.required_contract_hash`) and
+///   become admitted call references with callee and required-contract
+///   edges;
+/// - a package call carries the exact required interface, contract and
+///   signature pins plus its declared native-package slot (ADR-073);
+/// - record literals and exact layout queries pin their exact type revision;
+/// - a body-type surface spelled `Record_<type hash>` pins that revision;
+/// - record values and constant references keep the shared untagged pin
+///   spellings.
+///
+/// Reference-bearing forms the traversal does not admit — compiler
+/// primitives and callback calls — fail closed: the AG-3 debt of the plan
+/// (callbacks and indirect call targets) is never silently
+/// under-approximated. A callee or package slot the graph does not resolve
+/// fails through the ordinary pin resolution with its exact diagnostic.
+fn ast_pins<'a>(
+    ir: &'a Value,
+    declared: &BTreeSet<&str>,
+    pins: &mut BTreeSet<Pin<'a>>,
+    calls: &mut CallPins<'a>,
+) -> Result<()> {
+    match ir {
+        Value::Object(object) => {
+            if let Some(kind) = object.get("kind").and_then(Value::as_str) {
+                match kind {
+                    "direct_call" | "method_call" | "float_direct_call" => {
+                        let reference = object.get("reference")
+                            .ok_or_else(|| invalid(format!("the {kind} node carries no reference")))?;
+                        let callee = reference["impl_hash"].as_str()
+                            .ok_or_else(|| invalid("the call reference carries no implementation"))?;
+                        let required = reference["required_contract_hash"].as_str()
+                            .ok_or_else(|| invalid("the call reference carries no required contract"))?;
+                        calls.insert((callee, required));
+                        pins.insert((Relation::Callee, "functions", Cow::Borrowed(callee)));
+                        pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required)));
+                    }
+                    "package_call" => {
+                        let reference = object.get("reference")
+                            .ok_or_else(|| invalid("the package call node carries no reference"))?;
+                        // The strict typed validation runs over a detached
+                        // copy; the pins borrow the exact carried spellings.
+                        let parsed: super::canonical_ast::PackageCall =
+                            serde_json::from_value(reference.clone())
+                                .map_err(|error| invalid(format!("invalid package call reference: {error}")))?;
+                        parsed.validate().map_err(|error| invalid(error.to_string()))?;
+                        if !declared.contains(parsed.package_slot.as_str()) {
+                            return Err(invalid(format!(
+                                "package call references an undeclared package slot {}",
+                                parsed.package_slot
+                            )));
+                        }
+                        let required_interface = reference["required_interface_hash"].as_str()
+                            .ok_or_else(|| invalid("missing package call interface pin"))?;
+                        let required_contract = reference["required_contract_hash"].as_str()
+                            .ok_or_else(|| invalid("missing package call contract pin"))?;
+                        let signature = reference["function_signature_hash"].as_str()
+                            .ok_or_else(|| invalid("missing package call signature pin"))?;
+                        pins.insert((Relation::Interface, "interfaces", Cow::Borrowed(required_interface)));
+                        pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required_contract)));
+                        pins.insert((Relation::Signature, "function_signatures", Cow::Borrowed(signature)));
+                        // The package call resolves the declared slot's
+                        // IMPORTS row (section 4.8).
+                        pins.insert((Relation::Import, "imports", Cow::Owned(format!(
+                            "{}:{}",
+                            parsed.package_slot,
+                            super::unified_imports::ImportType::NativePackage.as_str(),
+                        ))));
+                    }
+                    "record_literal" => {
+                        let hash = object.get("type_hash").and_then(Value::as_str)
+                            .ok_or_else(|| invalid("the record literal carries no type hash"))?;
+                        pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(hash)));
+                    }
+                    "layout_query" => {
+                        let hash = object["reference"]["type_hash"].as_str()
+                            .ok_or_else(|| invalid("the layout query carries no type hash"))?;
+                        pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(hash)));
+                    }
+                    "primitive_call" | "callback_call" => {
+                        return Err(invalid(format!(
+                            "unified graph admission does not support the {kind} reference form"
+                        )));
+                    }
+                    _ => {}
+                }
+            } else {
+                if let Some(hash) = object.get("struct_impl_hash") {
+                    pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(hash)?)));
+                }
+                if let Some(hash) = object.get("constant_hash") {
+                    pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(hash)?)));
+                }
+            }
+            for child in object.values() {
+                ast_pins(child, declared, pins, calls)?;
+            }
+        }
+        Value::Array(items) => {
+            for child in items {
+                ast_pins(child, declared, pins, calls)?;
+            }
+        }
+        Value::String(text) => record_surface_pins(text, pins)?,
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Pin the exact record revisions that body-type surfaces spell as
+/// `Record_<type hash>` strings (the body-surface record spelling, embedded
+/// in compound spellings like `Result<Record_<hash>, I64>`). An occurrence
+/// that does not carry the exact digest spelling is left alone: the strict
+/// envelope validation already rejected a malformed record surface, and
+/// plain identifiers may legitimately contain the prefix.
+fn record_surface_pins<'a>(text: &'a str, pins: &mut BTreeSet<Pin<'a>>) -> Result<()> {
+    let mut rest = text;
+    while let Some(position) = rest.find("Record_") {
+        let after = &rest[position + "Record_".len()..];
+        rest = after;
+        if after.len() < 64 || !after[..64].bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) {
+            continue;
+        }
+        let boundary = after[64..].bytes().next()
+            .map(|byte| !(byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)))
+            .unwrap_or(true);
+        if boundary {
+            pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(&after[..64])));
+        }
     }
     Ok(())
 }

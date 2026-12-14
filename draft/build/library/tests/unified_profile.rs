@@ -7,9 +7,9 @@
 //! record shape to name a profile.
 
 use llmlang_spg::{
-    language_component_registry_digest, load, load_graph, save, Graph, GraphLoadOptions,
-    LoadOptions, Manifest, Package, SaveOptions, CALLABLE_EFFECTS_LANGUAGE_VERSION,
-    EXACT_LAYOUTS_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS, TABLES,
+    language_component_registry_digest, load, save, LoadOptions, Manifest, Package, SaveOptions,
+    CALLABLE_EFFECTS_LANGUAGE_VERSION, EXACT_LAYOUTS_LANGUAGE_VERSION,
+    SUPPORTED_LANGUAGE_VERSIONS, TABLES,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -196,7 +196,7 @@ fn complete_package_with_an_empty_imports_table_round_trips() {
 }
 
 #[test]
-fn unified_packages_fail_closed_on_graph_admission() {
+fn empty_unified_package_builds_the_graph() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("unified");
     write_empty_package(&path, &unified_manifest(CALLABLE_EFFECTS_LANGUAGE_VERSION));
@@ -205,19 +205,13 @@ fn unified_packages_fail_closed_on_graph_admission() {
     let package = load(&path, versions, LoadOptions::default()).unwrap();
     assert!(package.is_unified_profile());
 
-    // Graph admission for the unified profile is a later increment.
-    let error = Graph::from_package(&package).unwrap_err().to_string();
-    assert!(
-        error.contains("unified profile graph admission is not implemented"),
-        "{error}"
-    );
-    let error = load_graph(&path, versions, GraphLoadOptions::default())
-        .unwrap_err()
-        .to_string();
-    assert!(
-        error.contains("unified profile graph admission is not implemented"),
-        "{error}"
-    );
+    // Graph admission (plan items 034+): the closed 17-table set of an
+    // empty package resolves with no members and no declared slots.
+    let graph = llmlang_spg::Graph::from_package(&package).unwrap();
+    assert!(graph.unified_imports().is_empty());
+    assert_eq!(graph.objects().count(), 0);
+    let loaded = llmlang_spg::load_graph(&path, versions, Default::default()).unwrap();
+    assert_eq!(loaded.objects().count(), 0);
 }
 
 #[test]

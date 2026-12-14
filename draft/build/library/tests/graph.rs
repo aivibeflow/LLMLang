@@ -921,3 +921,471 @@ fn syscall_contract_rules_link_to_their_package_wrappers() {
         }));
     }
 }
+
+/// Unified-profile graph admission (plan items 034-036). The fixture is one
+/// complete unified package: an internal direct call, a package call, a
+/// foreign declaration, exact structures, a static variable, imports with
+/// their selected versions, and a version-stamped binding and export.
+mod unified_admission {
+    use super::*;
+    use llmlang_spg::Graph;
+    use llmlang_spg::selected_manifest::SelectedManifest;
+    use llmlang_spg::semantic_identity::{static_variable_hash, SemanticFunction};
+    use llmlang_spg::structure::Declaration;
+    use llmlang_spg::structure_layout::exact_declaration_row;
+    use llmlang_spg::unified_imports::{self, Import, ImportType};
+    use llmlang_spg::{
+        CALLABLE_EFFECTS_LANGUAGE_VERSION, LINUX_X86_64_C_ABI, language_component_registry_digest,
+    };
+
+    const PACKAGE_NAME: &str = "example.pkg";
+
+    fn hash(prefix: char) -> String {
+        prefix.to_string().repeat(64)
+    }
+    const SLOT: &str = "provider.pkg";
+    const QUALIFIED: &str = "provider.pkg.io.read";
+
+    struct Fixture {
+        package: Package,
+        callee: String,
+        caller: String,
+        package_caller: String,
+        foreign: String,
+        required: String,
+        package_contract: String,
+        interface: String,
+        required_signature: String,
+        structure: String,
+        static_hash: String,
+        version: String,
+    }
+
+    fn contract_row(hash: &str) -> Value {
+        json!({
+            "contract_hash": hash, "contract_kind": "function",
+            "user_request_texts": [], "review_records": [],
+        })
+    }
+
+    fn body(statements: Value) -> Value {
+        json!({"encoding_version":1, "body":{"parameters":[], "result":"i64", "statements": statements}})
+    }
+
+    fn fixture() -> Fixture {
+        let edition = CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let manifest = Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let mut package = Package::empty(manifest).as_unified_profile().unwrap();
+        let signature = package
+            .stage_function_signature(&json!({"parameters": [], "result": "I64"}))
+            .unwrap();
+        let required_signature = package
+            .stage_function_signature(
+                &json!({"parameters": [{"name": "value", "type": "I64"}], "result": "I64"}),
+            )
+            .unwrap();
+
+        let (public, entry, required, interface, package_contract) =
+            (hash('c'), hash('e'), hash('d'), hash('f'), hash('b'));
+        {
+            let contracts = package.tables.get_mut("contracts").unwrap();
+            for hash_value in [&public, &entry, &required, &package_contract] {
+                contracts.insert(hash_value.clone(), contract_row(hash_value));
+            }
+        }
+        package.tables.get_mut("interfaces").unwrap().insert(
+            interface.clone(),
+            json!({
+                "interface_hash": interface, "name": "example.API",
+                "public_contract_hash": entry,
+            }),
+        );
+
+        // The declared imports: one package slot for the package call and
+        // one native library for the foreign declaration.
+        let imports = vec![
+            Import {
+                library: SLOT.into(),
+                kind: ImportType::NativePackage,
+                version: Some("12".repeat(32)),
+            },
+            Import {
+                library: "support".into(),
+                kind: ImportType::SharedLibraryOnly,
+                version: Some("1.2".into()),
+            },
+        ];
+        *package.tables.get_mut("imports").unwrap() =
+            unified_imports::to_rows(&imports, true).unwrap();
+
+        // One exact structure for the static variable's revision.
+        let declaration: Declaration = serde_json::from_value(json!({
+            "name": "example.Pair", "parents": [], "copy_policy": "copyable",
+            "fields": [{"name": "first", "type": "I64"}, {"name": "second", "type": "I64"}],
+        })).unwrap();
+        let structure_row = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
+        let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
+        package
+            .tables
+            .get_mut("structures")
+            .unwrap()
+            .insert(structure.clone(), structure_row);
+
+        // The static variable with its package-bound identity (U-SV-2).
+        let static_hash = static_variable_hash(
+            PACKAGE_NAME, edition, &language_component_registry_digest(),
+            "counter", &structure, "Pair { first: 0, second: 0 }",
+        ).unwrap();
+        package.tables.get_mut("static_variables").unwrap().insert(
+            static_hash.clone(),
+            json!({
+                "static_variable_hash": static_hash, "name": "counter",
+                "struct_impl_hash": structure,
+                "canonical_initializer": "Pair { first: 0, second: 0 }",
+            }),
+        );
+
+        // The functions: an internal callee, a direct caller, a package
+        // caller and a foreign declaration, all through canonical AST
+        // envelopes.
+        let callee_body = body(json!([{"kind":"return","value":{"kind":"i64","value":8}}]));
+        let callee = SemanticFunction::new(&signature, callee_body, &public, "", "").unwrap();
+        let caller_body = body(json!([{"kind":"return","value":{"kind":"direct_call",
+            "reference":{"impl_hash": callee.impl_hash, "required_contract_hash": required},
+            "signature":{"parameters":[], "result":"i64"}, "arguments":[]}}]));
+        let caller = SemanticFunction::new(&signature, caller_body, &entry, "", "").unwrap();
+        let package_body = body(json!([{"kind":"return","value":{"kind":"package_call",
+            "reference":{
+                "package_slot": SLOT, "qualified_interface": QUALIFIED,
+                "required_interface_hash": interface, "required_contract_hash": package_contract,
+                "function_signature_hash": required_signature,
+            },
+            "signature":{"parameters":["i64"], "result":"i64"},
+            "arguments":[{"kind":"i64","value":1}]}}]));
+        let package_caller = SemanticFunction::new(&signature, package_body, &entry, "", "").unwrap();
+        let foreign_body = json!({"encoding_version":1, "foreign":{
+            "library": "support", "type": "shared_library_only",
+            "symbol": "work", "callingConvention": "C"}});
+        let foreign = SemanticFunction::new(&signature, foreign_body, &public, "x86_64", "linux").unwrap();
+        {
+            let functions = package.tables.get_mut("functions").unwrap();
+            for function in [&callee, &caller, &package_caller, &foreign] {
+                functions.insert(
+                    function.impl_hash.clone(),
+                    serde_json::to_value(function).unwrap(),
+                );
+            }
+        }
+
+        // The version-stamped selection: one binding, one export, one
+        // version row carrying the canonical selected manifest.
+        let selected = SelectedManifest {
+            profile: edition.into(),
+            implementations: vec![caller.impl_hash.clone()],
+            interfaces: vec![interface.clone()],
+            bindings: vec![json!({
+                "interface_hash": interface, "impl_hash": caller.impl_hash,
+                "arch": "", "os": "",
+            })],
+            structure_bindings: vec![],
+            imports: imports.clone(),
+            exports: vec![json!({
+                "interface_hash": interface,
+                "declaration": {"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+            })],
+            constants: vec![],
+            structures: vec![structure.clone()],
+            static_variables: vec![static_hash.clone()],
+            contract_requests: vec![],
+            roots: vec![json!({"kind": "entry_point", "impl_hash": caller.impl_hash})],
+        };
+        let version = selected.version_hash().unwrap();
+        package.tables.get_mut("versions").unwrap().insert(
+            version.clone(),
+            json!({"version_hash": version, "selected_manifest": selected.projection().unwrap()}),
+        );
+        package.tables.get_mut("bindings").unwrap().insert(
+            format!("{version}:{interface}::"),
+            json!({
+                "version_hash": version, "interface_hash": interface,
+                "impl_hash": caller.impl_hash, "arch": "", "os": "",
+            }),
+        );
+        package.tables.get_mut("exports").unwrap().insert(
+            format!("{version}:{interface}"),
+            json!({
+                "version_hash": version, "interface_hash": interface,
+                "declaration": {"abi": LINUX_X86_64_C_ABI, "symbol": "llmlang_c_f"},
+            }),
+        );
+
+        Fixture {
+            package,
+            callee: callee.impl_hash,
+            caller: caller.impl_hash,
+            package_caller: package_caller.impl_hash,
+            foreign: foreign.impl_hash,
+            required,
+            package_contract,
+            interface,
+            required_signature,
+            structure,
+            static_hash,
+            version,
+        }
+    }
+
+    #[test]
+    fn unified_package_builds_the_graph_from_unified_tables() {
+        let fixture = fixture();
+
+        // Without the owning package name the static variable fails closed
+        // (U-SV-5); the name is never inferred.
+        let error = Graph::from_package(&fixture.package).unwrap_err().to_string();
+        assert!(error.contains("requires the owning package name"), "{error}");
+
+        let graph = Graph::from_named_package(&fixture.package, Some(PACKAGE_NAME)).unwrap();
+        // The admitted unified IMPORTS table carries the complete rows.
+        assert_eq!(graph.unified_imports().len(), 2);
+        let slot = graph
+            .get("imports", &[&format!("{SLOT}:native_package")])
+            .unwrap();
+        assert!(matches!(slot.object().row, Row::UnifiedImport(_)));
+
+        // The direct call is an admitted call reference: the exact callee
+        // and its required contract (plan item 035).
+        let caller = graph.get("functions", &[&fixture.caller]).unwrap();
+        let calls: Vec<_> = caller.call_references().collect();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].0.object().storage_key, fixture.callee);
+        assert!(matches!(calls[0].0.object().row, Row::UnifiedFunction(_)));
+        assert_eq!(calls[0].1.object().storage_key, fixture.required);
+        assert!(caller.outgoing().any(|(relation, target)| {
+            relation == Relation::Callee && target.object().storage_key == fixture.callee
+        }));
+
+        // The package call pins the exact interface, contract, signature
+        // and the declared package slot's import row (ADR-073).
+        let package_caller = graph.get("functions", &[&fixture.package_caller]).unwrap();
+        for (relation, key) in [
+            (Relation::Interface, fixture.interface.clone()),
+            (Relation::RequiredContract, fixture.package_contract.clone()),
+            (Relation::Signature, fixture.required_signature.clone()),
+        ] {
+            assert!(
+                package_caller.outgoing().any(|(edge, target)| {
+                    edge == relation && target.object().storage_key == key
+                }),
+                "{relation:?}"
+            );
+        }
+        assert!(package_caller.outgoing().any(|(relation, target)| {
+            relation == Relation::Import
+                && target.object().storage_key == format!("{SLOT}:native_package")
+        }));
+
+        // The foreign declaration resolves its exact `(library, type)`
+        // import row of a native-library type (U-FN-10).
+        let foreign = graph.get("functions", &[&fixture.foreign]).unwrap();
+        assert!(foreign.outgoing().any(|(relation, target)| {
+            relation == Relation::Import
+                && target.object().storage_key == "support:shared_library_only"
+        }));
+
+        // The version-stamped tables bind the selected version row.
+        let binding = graph
+            .get("bindings", &[&fixture.version, &fixture.interface, "", ""])
+            .unwrap();
+        assert!(binding.outgoing().any(|(relation, target)| {
+            relation == Relation::Version && target.object().storage_key == fixture.version
+        }));
+        assert!(matches!(
+            graph.get("versions", &[&fixture.version]).unwrap().object().row,
+            Row::SelectedVersion(_)
+        ));
+
+        // The static variable resolves its exact structure revision.
+        let static_variable = graph.get("static_variables", &[&fixture.static_hash]).unwrap();
+        assert!(matches!(static_variable.object().row, Row::StaticVariable(_)));
+        assert!(static_variable.outgoing().any(|(relation, target)| {
+            relation == Relation::Structure && target.object().storage_key == fixture.structure
+        }));
+    }
+
+    #[test]
+    fn unified_graph_loads_from_storage_with_the_package_name() {
+        let fixture = fixture();
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("unified");
+        save(&path, &fixture.package, SaveOptions::default()).unwrap();
+
+        let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
+        // Without the name the static variable fails closed on the read
+        // path too.
+        assert!(load_graph(&path, versions, GraphLoadOptions::default()).is_err());
+        let graph = load_graph(
+            &path,
+            versions,
+            GraphLoadOptions { package_name: Some(PACKAGE_NAME), ..Default::default() },
+        )
+        .unwrap();
+        let caller = graph.get("functions", &[&fixture.caller]).unwrap();
+        assert_eq!(caller.call_references().count(), 1);
+        assert_eq!(graph.unified_imports().len(), 2);
+    }
+
+    #[test]
+    fn unified_static_variable_identity_binds_the_supplied_package() {
+        let fixture = fixture();
+        // A different owning package name moves the U-SV-2 hash away from
+        // the row key: the binding fails with the exact diagnostic.
+        let error = Graph::from_named_package(&fixture.package, Some("other.pkg"))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("identity does not bind the owning package other.pkg"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn tampered_unified_function_identity_fails_graph_admission() {
+        let fixture = fixture();
+        // A substituted BodyHash fails the shared identity re-derivation
+        // (U-FN-2) before any node is built.
+        let mut substituted = fixture.package.clone();
+        let key = substituted.tables["functions"].keys().next().unwrap().clone();
+        substituted.tables.get_mut("functions").unwrap().get_mut(&key).unwrap()
+            ["body_hash"] = json!("11".repeat(32));
+        let error = Graph::from_named_package(&substituted, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("identity mismatch"), "{error}");
+
+        // A tampered body moves the recomputed BodyHash away from the
+        // carried one (U-FN-2).
+        let mut tampered = fixture.package.clone();
+        let key = tampered.tables["functions"].keys().next().unwrap().clone();
+        tampered.tables.get_mut("functions").unwrap().get_mut(&key).unwrap()
+            ["canonical_body"]["body"]["statements"][0]["value"]["value"] = json!(9);
+        let error = Graph::from_named_package(&tampered, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("identity mismatch"), "{error}");
+
+        // A row keyed under a foreign impl_hash fails the primary key
+        // correspondence (U-FN-5).
+        let mut relabeled = fixture.package.clone();
+        let key = relabeled.tables["functions"].keys().next().unwrap().clone();
+        let row = relabeled.tables["functions"][&key].clone();
+        relabeled.tables.get_mut("functions").unwrap().remove(&key);
+        relabeled.tables.get_mut("functions").unwrap().insert("99".repeat(32), row);
+        let error = Graph::from_named_package(&relabeled, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("row key does not match primary key columns"), "{error}");
+    }
+
+    #[test]
+    fn unresolved_unified_references_fail_with_exact_diagnostics() {
+        // A missing required contract fails the pin resolution.
+        let mut missing = fixture();
+        missing.package.tables.get_mut("contracts").unwrap().remove(&missing.required);
+        let error = Graph::from_named_package(&missing.package, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains(&format!("missing RequiredContract target contracts[{}]", missing.required)),
+            "{error}"
+        );
+
+        // A missing native-library import fails the foreign declaration's
+        // exact `(library, type)` resolution.
+        let mut no_import = fixture();
+        no_import
+            .package
+            .tables
+            .get_mut("imports")
+            .unwrap()
+            .remove("support:shared_library_only");
+        let error = Graph::from_named_package(&no_import.package, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("missing Import target imports[support:shared_library_only]"),
+            "{error}"
+        );
+
+        // A package call to an undeclared slot fails closed.
+        let fixture = fixture();
+        let row = fixture.package.tables["functions"][&fixture.package_caller].clone();
+        let mut bad_body = row["canonical_body"].clone();
+        bad_body["body"]["statements"][0]["value"]["reference"]["package_slot"] = json!("provider.pkg.sub");
+        bad_body["body"]["statements"][0]["value"]["reference"]["qualified_interface"] =
+            json!("provider.pkg.sub.io.read");
+        let bad = SemanticFunction::new(
+            &row["function_signature_hash"].as_str().unwrap(),
+            bad_body,
+            &row["provided_contract_hash"].as_str().unwrap(),
+            &row["arch"].as_str().unwrap(),
+            &row["os"].as_str().unwrap(),
+        )
+        .unwrap();
+        let mut undeclared = fixture.package.clone();
+        undeclared.tables.get_mut("functions").unwrap().remove(&fixture.package_caller);
+        undeclared.tables.get_mut("functions").unwrap().insert(
+            bad.impl_hash.clone(),
+            serde_json::to_value(&bad).unwrap(),
+        );
+        let error = Graph::from_named_package(&undeclared, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("package call references an undeclared package slot provider.pkg.sub"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn callback_references_fail_closed_until_ag3() {
+        // The callback and indirect-target families are the AG-3 debt of
+        // plan item 035: a body that carries them fails admission instead
+        // of silently under-approximating the membership.
+        let fixture = fixture();
+        let row = fixture.package.tables["functions"][&fixture.callee].clone();
+        let callback_body = json!({"encoding_version":1, "body":{
+            "parameters":["Callable<I64, I64>"], "result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"callback_call",
+                "parameter":0, "arguments":[{"kind":"i64","value":1}]}}]}});
+        let callback = SemanticFunction::new(
+            &row["function_signature_hash"].as_str().unwrap(),
+            callback_body,
+            &row["provided_contract_hash"].as_str().unwrap(),
+            "", "",
+        )
+        .unwrap();
+        let mut package = fixture.package.clone();
+        let functions = package.tables.get_mut("functions").unwrap();
+        functions.remove(&fixture.callee);
+        functions.remove(&fixture.caller);
+        functions.insert(callback.impl_hash.clone(), serde_json::to_value(&callback).unwrap());
+        // The caller's binding row pins the removed caller implementation.
+        let version = package.tables["versions"].keys().next().unwrap().clone();
+        package
+            .tables
+            .get_mut("bindings")
+            .unwrap()
+            .remove(&format!("{version}:{}::", fixture.interface));
+        let error = Graph::from_named_package(&package, Some(PACKAGE_NAME))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("does not support the callback_call reference form"),
+            "{error}"
+        );
+    }
+}

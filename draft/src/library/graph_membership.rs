@@ -244,6 +244,26 @@ pub fn selected_manifest_from_graph(
                     visit(&mut visited, &mut queue, contract);
                 }
             }
+            // A unified-profile function row closes identically: its
+            // semantic call references are the AST call pins, so the
+            // unified admission feeds the same closure edges.
+            Row::UnifiedFunction(row) => {
+                members.implementations.insert(row.impl_hash.clone());
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+                for (callee, contract) in node.call_references() {
+                    visit(&mut visited, &mut queue, callee);
+                    visit(&mut visited, &mut queue, contract);
+                }
+            }
+            Row::StaticVariable(_) => {
+                // A selected static variable resolves its structure
+                // revision; it never reaches other members.
+                for (_, target) in node.outgoing() {
+                    visit(&mut visited, &mut queue, target);
+                }
+            }
             Row::Interface(row) => {
                 members.interfaces.insert(row.interface_hash.clone());
                 for (_, target) in node.outgoing() {
@@ -297,13 +317,15 @@ pub fn selected_manifest_from_graph(
                     visit(&mut visited, &mut queue, target);
                 }
             }
-            // Never members: versions rows are the historical selection
-            // bookkeeping the projection strips; binding, structure binding
-            // and export rows are carried by the manifest itself; imports
-            // enter as declared slots; obligations and runs are excluded by
-            // ADR-075. None of them is reachable from a semantic member, and
-            // none contributes membership or edges when visited defensively.
-            Row::Version(_) | Row::Binding(_) | Row::ExactStructureBinding(_)
+            // Never members: versions rows are the selection bookkeeping the
+            // projection strips (historical labels and unified self-verifying
+            // rows alike); binding, structure binding and export rows are
+            // carried by the manifest itself; imports enter as declared
+            // slots; obligations and runs are excluded by ADR-075. None of
+            // them is reachable from a semantic member, and none contributes
+            // membership or edges when visited defensively.
+            Row::Version(_) | Row::SelectedVersion(_) | Row::UnifiedImport(_)
+            | Row::Binding(_) | Row::ExactStructureBinding(_)
             | Row::StructureBinding(_) | Row::Export(_) | Row::Import(_)
             | Row::VerificationObligation(_) | Row::VerificationRun(_) => {}
         }

@@ -891,7 +891,7 @@ pub fn valid_table_layout(tables: &Tables) -> bool {
 /// section 4.1): the 15 repository tables plus `imports` and
 /// `static_variables`. A historical package with a static-variables table
 /// is not a unified package and never passes this check.
-fn unified_table_layout(tables: &Tables) -> bool {
+pub(crate) fn unified_table_layout(tables: &Tables) -> bool {
     tables.len() == TABLES.len() + 2
         && TABLES.iter().all(|table| tables.contains_key(*table))
         && tables.contains_key("imports")

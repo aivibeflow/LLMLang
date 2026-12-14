@@ -178,9 +178,13 @@ pub(crate) fn unified_function_proto_json(row: &Value) -> Result<Value> {
 // the row is self-verifying: a reader recomputes the hash from the stored
 // bytes and rejects any substitution. A historical profile never decodes a
 // unified row with this codec (rules R-3 and R-5).
-#[derive(serde::Deserialize)]
+/// The unified VERSIONS logical row (specification section 4.4): exactly
+/// the version hash and the carried selected-manifest projection bytes
+/// (U-VER-1). Defined here because the row bridge is the wire codec's
+/// logical shape; the graph row enum reuses it.
+#[derive(Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct SelectedVersionRow {
+pub struct SelectedVersionRow {
     pub(crate) version_hash: String,
     pub(crate) selected_manifest: Value,
 }
@@ -265,9 +269,13 @@ pub(crate) fn unified_version_proto_json(row: &Value) -> Result<Value> {
 // graph admission fails closed until that increment (plan items 034+), so
 // no record passes admission without it. A historical profile rejects the
 // table by name (rules R-2, R-3 and R-5).
-#[derive(serde::Deserialize)]
+/// The unified STATIC_VARIABLES logical row (specification section 4.6):
+/// exactly the four required columns (U-SV-1). Defined here because the
+/// record validation is the shared row-shape authority; the graph row enum
+/// reuses it.
+#[derive(Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct StaticVariableRow {
+pub struct StaticVariableRow {
     pub(crate) static_variable_hash: String,
     pub(crate) name: String,
     pub(crate) struct_impl_hash: String,
