@@ -1,6 +1,6 @@
 # ADR-073/074/075 implementation design — the unified SPG profile
 
-Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the identifier, the three new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. Nothing in this document changes a schema, a formula, a package or a tool at the baseline.
+Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the three new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), foreign declarations stay encoded in the canonical AST envelope with no separate Protobuf message (section 5.5), and the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). Nothing in this document changes a schema, a formula, a package or a tool at the baseline.
 
 ## 1. Problem, objective and scope
 
@@ -31,7 +31,7 @@ Assumptions:
 | [Canonical AST design](implementation-073-075-ast.md), [loop family design](implementation-073-075-sequences-loop-family.md) | The body codec that `FUNCTIONS` carries. |
 | Code at the baseline | Existing behavior that the profile reuses unchanged. |
 
-Every rule below carries its basis in brackets: `A073`–`A075` and `A0xx` for accepted decisions, `P019`–`P022` for plan sections, `baseline` for existing behavior reused unchanged, `proposed` for a rule that is new in this document and needs adoption.
+Every rule below carries its basis in brackets: `A073`–`A075` and `A0xx` for accepted decisions, `P019`–`P022` for plan sections, `baseline` for existing behavior reused unchanged, `proposed` for a rule that is new in this document and needs adoption, `Owner decision, 2026-12-12` for a rule adopted by the owner on that date.
 
 Terminology:
 
@@ -57,31 +57,30 @@ A package directory carries its profile in the `profile` member of `manifest.jso
 
 An in-memory package carries no profile at all: `Graph::from_package` derives it from the edition and includes the `imports` table when one is present, and `record_proto_json` selects V17 for the `imports` table or for a row with a `foreign` body. These historical rules stay exactly as they are. Item 024 forbids reusing them for the new profile: the presence of a table or of a particular body shape is not an identity.
 
-### 2.2 Proposed identifier
+### 2.2 Profile identification
 
-The unified profile is one profile family with an explicit revision. A profile instance is the family applied to one edition under one language component registry. Its identifier is derived, not chosen:
+By owner decision of 2026-12-12 the profile is identified by the `language_version` of the manifest. No separate mark, digest or name string is introduced for it. The digest-form identifier proposed in the first revision of this document — a `llmlang.spg.tables.unified-v1:<hex64>` string derived from the edition and the registry digest — was superseded by this decision; section 2.6 keeps its assessment.
 
-```text
-ProfileId = "llmlang.spg.tables.unified-v1:" ‖ hex64(SHA-256(
-    "llmlang-unified-spg-profile/v1" ‖ 0x00 ‖ CanonicalJSON({
-        "language_component_registry_digest": R,
-        "language_version": L })))
-```
+The identification rule:
 
-`L` is the `language_version` of the package and `R` its registry digest. The preimage object has exactly the two manifest members, under their `manifest.json` names. The digest is computed with the existing identity primitive (`domain`, one `0x00` byte, canonical JSON bytes), the same shape as `BodyHash`, `ImplHash` and `VersionHash`.
+- Every supported `language_version` selects exactly one profile. The historical profiles keep their registered names tied to their historical editions (section 2.1); an edition enabled for the unified profile selects the unified profile.
+- The reader determines the profile explicitly, from the manifest members alone: a manifest whose `profile` member equals its `language_version` member and whose edition is supported is a unified-profile manifest; a manifest whose `profile` member is one of the historical names is a historical manifest (section 2.1); anything else is rejected. The dispatch never inspects the table set, a table's presence, a record's shape or any other package data, which is the explicit identification that plan item 024 requires.
+- A supported edition that is not yet enabled (section 2.5, gate AG-3) still identifies its profile instance; enablement is a gate matter, not an identification matter.
 
 | Rule | Statement | Basis |
 |---|---|---|
-| I-1 | The profile family is `unified`, revision 1: the tables of section 4, the codecs of section 5 and the framings of section 3. | proposed |
-| I-2 | The identifier is defined only when `L` is in `SUPPORTED_LANGUAGE_VERSIONS` and `R` equals the reader's `language_component_registry_digest()`. Any other manifest is rejected before the identifier is derived, so no identifier exists for an unknown edition or registry. | proposed, reuses `check_manifest` |
-| I-3 | The text prefix names the family and revision; the 64-digit suffix commits to the edition and the registry digest. Both parts are mandatory. | proposed |
-| I-4 | The identifier is the only dispatch input for the profile. A reader never selects the unified codec from the table set, a table's presence, a record's shape or the edition alone. | plan item 024, proposed form |
-| I-5 | The Toolchain registers the pair (family, revision) once and derives identifiers on demand. A registered identifier is one whose prefix names a registered revision and whose digest re-derives from a supported edition and the current registry digest. | proposed |
-| I-6 | A change to the tables, codecs or framings that is not an additive extension under section 5.10 is a new profile revision: it gets a new domain tag and a new text prefix, and the earlier revision stays registered for reading. | proposed |
+| I-1 | The profile is identified by the manifest's `language_version`. Each supported language version corresponds to exactly one profile instance; the historical profiles keep their registered names tied to their historical editions. | Owner decision, 2026-12-12 |
+| I-2 | A unified-profile manifest has exactly the three members of section 5.2, and its `profile` member equals its `language_version` value. No other string names the profile. | Owner decision, 2026-12-12 |
+| I-3 | The reader dispatches on the manifest members alone: `profile` equal to `language_version` with a supported edition selects the unified profile; a historical name selects the historical reader of section 2.1; anything else is rejected before any table is read. The dispatch never selects the unified codec from the table set, a table's presence, a record's shape or the edition alone. | Owner decision, 2026-12-12, plan item 024 |
+| I-4 | `SelectedManifest.profile`, which is required to be nonempty, equals the manifest's `language_version` value, not a newly invented string. The version therefore commits to the edition through the `profile` member; the registry digest is checked at admission (I-5, A-2) and committed by the Snapshot ID preimage (section 3.1), not by `VersionHash`. | Owner decision, 2026-12-12, P020 |
+| I-5 | A manifest is admissible only when its `language_version` is in `SUPPORTED_LANGUAGE_VERSIONS` and its registry digest equals the reader's `language_component_registry_digest()`. Any other manifest is rejected before any table is read, so no profile instance exists for an unknown edition or registry. | Owner decision, 2026-12-12, reuses `check_manifest` |
+| I-6 | A change to the tables, codecs or framings that is not an additive extension under section 5.10 is a new profile: under this decision it requires a new language-version binding and an owner decision, and the earlier instance stays registered for reading. | Owner decision, 2026-12-12 |
 
-### 2.3 Worked identifier values
+### 2.3 The registry digest and the superseded digest form
 
-No Rust implementation of the identifier exists. The values below were computed with the following script from the formula above and from `language_component_registry_digest`; the registry digest it prints equals the value in the ten shipped package manifests.
+No separate profile identifier exists, so no identifier values are derived or registered. The superseded proposal derived a digest identifier from the edition and the registry digest and printed ten worked digest values for the supported editions; the owner decision of 2026-12-12 superseded that proposal, and the derived values were removed with it. They were derived values of a rejected proposal, never reference vectors; item 017 owns reference vectors.
+
+The registry digest remains a manifest member and an admission input (I-5). The script below reproduces the helpers that the identity formulas of sections 3, 4.6 and 12 use and prints the registry digest under the current registry.
 
 ```python
 import hashlib, json
@@ -101,42 +100,24 @@ registry = hashlib.sha256(b"LLMLANG\0language-component-registry\0")
 for component in ["syntax", "core_semantics", "type_system", "effects_execution", "modules_packages"]:
     registry.update(len(component).to_bytes(4, "big") + component.encode())
 digest = registry.hexdigest()
-profile_id = identity("llmlang-unified-spg-profile/v1", {
-    "language_component_registry_digest": digest,
-    "language_version": "2.5.9.1.1",
-})
+print(digest)
 ```
 
-With `digest = 455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6`:
+It prints `455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6`, the value in the ten shipped package manifests.
 
-| Edition constant | `language_version` | ProfileId digest |
-|---|---|---|
-| `LANGUAGE_VERSION` | `0.1.0.0.0` | `291b0fb7fd8170e1e6b59c5ceb42ecec1b44723c4ddf4fe54ba82eb74ccc950e` |
-| `F64_LANGUAGE_VERSION` | `0.2.1.0.0` | `35b3442e0a6cf1c7a6cca293b081fdbac73889c45d483a7626fbc81e027a5f81` |
-| `F32_LANGUAGE_VERSION` | `0.3.2.0.0` | `ad355d3359a7e3de1f240043c75ba5f11d11a175c2b97f2be3bae022ccce24fd` |
-| `INITIAL_SMALL_FLOAT_LANGUAGE_VERSION` | `0.4.3.0.0` | `21fe25c280ddff65f79b935b116aeb7c82dcea812a2f2c4c332cac690a1293b9` |
-| `SMALL_FLOAT_LANGUAGE_VERSION` | `0.4.4.0.0` | `bba0a00611185ce6be8a66eacdbf78e3b2a585032f300f9223d3ff76c2412fdd` |
-| `F80_LANGUAGE_VERSION` | `0.5.5.0.0` | `1974cb78108e79b684ad2dc8beb3f0383eec43a387ee53465022697c2ed7d7a9` |
-| `UNSIGNED_LANGUAGE_VERSION` | `1.5.6.0.0` | `dd90ef2e020560c8ffec6cfe4607538ab8f2b15c4004b89152b5904a5e899495` |
-| `SIMD_LANGUAGE_VERSION` | `1.5.7.0.0` | `bf53c392b24aacbae284344451d58c1123f1035586dba7966ca9e99ce179860a` |
-| `CALLABLE_EFFECTS_LANGUAGE_VERSION` | `2.5.8.1.1` | `d8b1d12acd93d4c25bbd4cc7380265b0b58b651a556fd16a37741f9de425ea25` |
-| `EXACT_LAYOUTS_LANGUAGE_VERSION` | `2.5.9.1.1` | `2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef` |
-
-The ProfileId of a package in edition `2.5.9.1.1` under the current registry is therefore `llmlang.spg.tables.unified-v1:2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef`. These are derived values of a proposed formula, not reference vectors; item 017 owns reference vectors.
-
-### 2.4 Where the identifier is recorded
+### 2.4 Where the profile is recorded
 
 | Location | Role | Basis |
 |---|---|---|
-| `manifest.json`, member `profile` | The on-disk dispatch identity. The existing member is reused; no new member is introduced. | proposed |
-| The in-memory package | An explicit attribute of a unified-profile package, so that save, load and graph construction agree without inference. | proposed |
-| `SelectedManifest.profile` | Enters the `VersionHash` preimage, which makes the version commit to the edition, the registry digest and the profile revision. | P020, A075 |
+| `manifest.json`, member `profile` | The on-disk dispatch member. Its value is the manifest's `language_version`; no new member and no new string is introduced. | Owner decision, 2026-12-12 |
+| The in-memory package | An explicit attribute of a unified-profile package, so that save, load and graph construction agree without inference. | Owner decision, 2026-12-12 |
+| `SelectedManifest.profile` | Required to be nonempty; equals the manifest's `language_version` (I-4). Enters the `VersionHash` preimage, which makes the version commit to the edition. | P020, A075, Owner decision, 2026-12-12 |
 | Snapshot ID preimage | Section 3. | proposed |
-| Record frames | Never. A frame is decoded by the schema that the manifest selected. | proposed |
+| Record frames | Never. A frame is decoded by the schema that the manifest selected. | Owner decision, 2026-12-12 |
 
 ### 2.5 Admissible language-version combinations
 
-The profile is independent of the edition: every edition in `SUPPORTED_LANGUAGE_VERSIONS` is an admissible language version of the unified profile, and each yields its own ProfileId (section 2.3). No other combination is defined.
+The profile is independent of the edition: every edition in `SUPPORTED_LANGUAGE_VERSIONS` is an admissible language version of the unified profile, and each identifies its own profile instance (section 2.2). No other combination is defined.
 
 | Rule | Statement | Basis |
 |---|---|---|
@@ -145,17 +126,17 @@ The profile is independent of the edition: every edition in `SUPPORTED_LANGUAGE_
 | C-3 | A body, signature or declaration that its edition does not admit is rejected, whether or not the codec could represent it. Representability is not legality. | proposed |
 | C-4 | Dependencies keep the ADR-061 rules: equal registry digests, equal editions except the registered system packages. | A061, baseline `supports_legacy_system_dependency` |
 | C-5 | A provider selected through `IMPORTS.version` is selected by `VersionHash`, which only the unified profile defines. A historical provider is reachable only after migration (section 8.4). | A073, A075 |
-| C-6 | Enabling the profile for an edition requires that every construct the edition admits is representable and admitted (gate AG-3) and that the edition admission of AST families is written down (open boundary O-2). Until then the combination is defined but not enabled. | proposed |
+| C-6 | Enabling the profile for an edition requires that every construct the edition admits is representable and admitted (gate AG-3) and that the edition admission of AST families is written down (open boundary O-2). Until then the combination is defined but not enabled. By owner decision of 2026-12-12 the initially enabled edition is `2.5.8.1.1`; the edition-family admission matrix (O-2 to O-4) is deferred to a separate owner decision. | proposed; initial scope: Owner decision, 2026-12-12 |
 
 ### 2.6 Alternatives considered
 
 | Option | Description | Assessment |
 |---|---|---|
-| A, recommended | Edition-bound digest identifier of section 2.2 | One explicit value commits to family, revision, edition and registry. `VersionHash` commits to the same through the existing `profile` member, without a schema change. A copied or edited identifier is detected by recomputation. Cost: the value is opaque and there is one per edition. |
-| B | One static schema name, for example `llmlang.spg.tables.v18`, with the edition validated separately | Readable and stable across editions. But `profile` then commits to neither the edition nor the registry, so equal content under different editions shares a `VersionHash` unless `SelectedManifest` v1 gains members. It also continues the numbered sequence that invites the inference 024 forbids. |
-| C | A structured string holding the edition and the registry digest in clear | Commits to the same inputs without a digest, but is about 130 characters long in every manifest and every `VersionHash` preimage, and has nothing to verify against a typo. |
+| Former option A, superseded | Edition-bound digest identifier of the former section 2.2 | Was recommended in the proposal: one explicit value committed to family, revision, edition and registry, and `VersionHash` committed to the same through the existing `profile` member, without a schema change; a copied or edited identifier was detected by recomputation. Superseded by the owner decision of 2026-12-12: the value was opaque, one per edition, and required derived-and-recomputed machinery that the language-version identification removes. |
+| Former option B, rejected | One static schema name, for example `llmlang.spg.tables.v18`, with the edition validated separately | Readable and stable across editions, but a newly invented string: `profile` would commit to neither the edition nor the registry, and the name continues the numbered sequence that invites the inference plan item 024 forbids. |
+| Former option C, rejected | A structured string holding the edition and the registry digest in clear | Commits to the same inputs without a digest, but is about 130 characters long in every manifest and every `VersionHash` preimage, and has nothing to verify against a typo. |
 
-The recommended option needs an owner decision because it makes the identifier part of `VersionHash` (gate AG-1). The document fixes option A.
+The owner decision of 2026-12-12 selects identification by the manifest's `language_version`: it is explicit, readable, introduces no new string, and commits the edition to `VersionHash` through the existing `profile` member (I-4). The registry digest is not part of `VersionHash`; it is validated on admission (I-5, A-2) and committed by the Snapshot ID preimage (section 3.1).
 
 ## 3. Identity chain
 
@@ -171,7 +152,7 @@ flowchart TD
         IMPL["ImplHash<br/>llmlang-implementation/v2"]
     end
     subgraph pub["Publication identity, ADR-075"]
-        PID["ProfileId<br/>llmlang-unified-spg-profile/v1, proposed"]
+        PID["Manifest profile member<br/>equals the manifest language_version,<br/>owner decision 2026-12-12"]
         SEL["SelectedManifest v1<br/>unversioned tuples,<br/>imports as library and type only"]
         VH["VersionHash<br/>llmlang-selected-publication/v1"]
         STAMP["Stamp version_hash into BINDINGS,<br/>STRUCTURE_BINDINGS and EXPORTS,<br/>store the manifest in VERSIONS"]
@@ -193,7 +174,7 @@ flowchart TD
     EVID --> SID
 ```
 
-*Figure 1. Identity flow of the unified profile. Each node names an identity and, on its second line, its domain tag. An arrow means "is an input of". IMPORTS versions and verification history reach only the Snapshot ID; nothing flows from a version-stamped table back into `VersionHash`.*
+*Figure 1. Identity flow of the unified profile. Each node names an identity and, on its second line, its domain tag; the profile member is a manifest value, not a hash. An arrow means "is an input of". IMPORTS versions and verification history reach only the Snapshot ID; nothing flows from a version-stamped table back into `VersionHash`.*
 
 Every identity that the profile defines or adopts is `SHA-256(domain ‖ 0x00 ‖ preimage)`. Domains never share a tag, and no identity concatenates unframed strings. The verification identities keep their existing server framing.
 
@@ -203,7 +184,7 @@ Every identity that the profile defines or adopts is `SHA-256(domain ‖ 0x00 �
 | ImplHash | `llmlang-implementation/v2` | Canonical JSON object with `function_signature_hash`, `body_hash`, `provided_contract_hash`, plus `arch` and `os` when either is nonempty | Existing primitive, adopted unchanged (A074, A050) |
 | Storage Content Hash | `llmlang-spg-content/v1` | Canonical JSON object with `key` and `content` (the logical row) | Existing, unchanged (P021) |
 | VersionHash | `llmlang-selected-publication/v1` | Canonical SelectedManifest v1 projection | Existing primitive, adopted (A075, P020) |
-| ProfileId | `llmlang-unified-spg-profile/v1` | Section 2.2 | proposed |
+| Manifest `profile` member | none — a manifest value, not a hash | Equals the manifest's `language_version` (section 2.2) | Owner decision, 2026-12-12 |
 | static_variable_hash | `llmlang-static-variable-v1` | Section 4.6 | Domain and inputs fixed by A062, member names proposed |
 | Snapshot ID | `llmlang-spg-snapshot/v1` | Section 3.1 | proposed |
 | Verification context identity, obligation and run identities | `llmlang-verification-context/v2` and the existing obligation, input, toolchain and run tags | Existing server framings | Unchanged; see section 3.3 |
@@ -219,20 +200,21 @@ Plan item 021 fixes what a Snapshot ID covers and leaves the framing to the prof
 SnapshotId = SHA-256(
     "llmlang-spg-snapshot/v1" ‖ 0x00 ‖ CanonicalJSON({
         "package": P,
-        "profile": ProfileId,
+        "profile": L,
         "language_version": L,
         "language_component_registry_digest": R,
         "tables": { "<table>": [ { "key": storage key, "content_hash": hex }, ... ] } }))
 ```
 
 - `P` is the owning package name, the catalog namespace.
+- `profile` is the manifest's `profile` member; it equals `L`, the manifest's `language_version` (owner decision of 2026-12-12, section 2.2).
 - `tables` has one member for each of the 17 tables of section 4, an empty array when the table is empty. Each array lists the records of the table in strictly ascending storage-key order with their storage Content Hashes.
 
 The preimage therefore commits to the namespace, the manifest, the complete selection, every version-stamped table, every selected import version and all included verification history, which is exactly the coverage required by item 021. It is re-derivable from the package directory and the package name alone. Any evidence that a snapshot includes must be stored in one of its tables, so that the identifier stays re-derivable; evidence that depends on the final Snapshot ID cannot be stored in the snapshot it identifies, which keeps the flow acyclic. The historical server formula `llmlang-server-snapshot/v1` is unchanged.
 
 ### 3.2 Which edits move which identity
 
-The table restates plan item 021 and the validation lists of ADR-074 and ADR-075 for this profile. The last row follows from the proposed `profile` member.
+The table restates plan item 021 and the validation lists of ADR-074 and ADR-075 for this profile. The last two rows follow from the `profile` member (I-4): the member equals the language version, so an edition change moves `VersionHash`, and the registry digest reaches `VersionHash` through no member.
 
 | Edit | BodyHash | ImplHash | VersionHash | Snapshot ID |
 |---|---|---|---|---|
@@ -245,7 +227,8 @@ The table restates plan item 021 and the validation lists of ADR-074 and ADR-075
 | Change the request text of a selected contract | unchanged | unchanged | changes | changes |
 | Change a static initializer | unchanged | unchanged | changes | changes |
 | Add a review record or a verification run | unchanged | unchanged | unchanged | changes |
-| Change the edition or the registry digest | unchanged | unchanged | changes | changes |
+| Change the edition | unchanged | unchanged | changes | changes |
+| Change only the registry digest | unchanged | unchanged | unchanged | changes |
 
 ### 3.3 Verification context identity
 
@@ -362,7 +345,7 @@ Primary key: `version_hash`.
 | U-VER-1 | The row has exactly the two columns. There is no version label and no `binding_hash`. | A075 |
 | U-VER-2 | `version_hash` equals `SHA-256("llmlang-selected-publication/v1" ‖ 0x00 ‖ selected_manifest)`. A reader recomputes it. | A075, baseline `SelectedManifest::version_hash` |
 | U-VER-3 | `selected_manifest` is the canonical JSON projection of section 5.6 under its strict schema. | A075, P020 |
-| U-VER-4 | The `profile` member of the manifest equals the ProfileId in `manifest.json`. | P020, proposed |
+| U-VER-4 | The `profile` member of the selected manifest equals the `language_version` member of `manifest.json`. | P020, Owner decision, 2026-12-12 |
 | U-VER-5 | Stamped-table equality. The `BINDINGS`, `STRUCTURE_BINDINGS` and `EXPORTS` rows that carry this `version_hash`, projected without `version_hash`, equal the corresponding manifest collections. The `IMPORTS` rows, projected without `version`, equal the manifest `imports`. A reader reconstructs the unversioned projection and rejects any mismatch. | A075 |
 | U-VER-6 | Local membership. Every hash and key that the manifest lists resolves to a row of this package under that exact identity. | A075, P019 |
 | U-VER-7 | The request texts of a `contract_requests` record equal the set of `user_request_texts` of the `CONTRACTS` row with that hash. | proposed, A075 |
@@ -572,7 +555,7 @@ The profile reuses the per-table container of [spg.rs](../src/library/spg.rs).
 
 | Artifact | Content |
 |---|---|
-| `manifest.json` | JSON object with `profile`, `language_version` and `language_component_registry_digest`, in that order, followed by a newline. The `dependencies` member is prohibited, empty or not. |
+| `manifest.json` | JSON object with `profile`, `language_version` and `language_component_registry_digest`, in that order, followed by a newline. The `profile` member equals the `language_version` value (owner decision of 2026-12-12, section 2.2). The `dependencies` member is prohibited, empty or not: reading a unified-profile package whose manifest carries it, even with an empty value, is an error (R-1, plan item 032). |
 | `<table>.dump` | The 8-byte magic `LLSPG\x0b\r\n`, then one frame per record in storage-key order |
 | Frame header, 40 bytes | `u32` little-endian compressed length, `u32` little-endian raw length, 32-byte storage Content Hash |
 | Frame body | One LZ4 block of the Protobuf record |
@@ -584,7 +567,7 @@ Limits are unchanged: a record is at most 1 MiB before compression; metadata is 
 The manifest of a unified-profile package in edition `2.5.9.1.1` under the current registry:
 
 ```json
-{"profile":"llmlang.spg.tables.unified-v1:2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef","language_version":"2.5.9.1.1","language_component_registry_digest":"455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"}
+{"profile":"2.5.9.1.1","language_version":"2.5.9.1.1","language_component_registry_digest":"455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"}
 ```
 
 A record of at most 1 MiB bounds a body and a selected manifest. A selection whose canonical manifest exceeds the limit is rejected, not split (open boundary O-9).
@@ -597,7 +580,7 @@ A record of at most 1 MiB bounds a body and a selected manifest. A selection who
 | Protobuf package | `spg.proto` | `llmlang.spg.storage.v7` | Unchanged; new messages are added to it |
 | Canonical AST encoding | `encoding_version` in the body envelope | `1` | Specified by the AST design |
 | SelectedManifest projection | Domain tag | `/v1` | Plan item 020 |
-| Profile revision | ProfileId prefix and domain tag | `1` | proposed |
+| Profile | `manifest.json` members `profile` and `language_version` | The edition string; both members equal | Owner decision, 2026-12-12 |
 | Identity framings | Domain tags of section 3 | See section 3 | Existing or proposed |
 
 The identities that the profile defines or adopts hash `domain ‖ 0x00 ‖ preimage` (section 3). An unsupported value of any embedded version rejects the record (T-8).
@@ -642,7 +625,7 @@ A foreign function is the same record with the foreign envelope in `canonical_bo
 {"encoding_version":1,"foreign":{"callingConvention":"C","library":"System","symbol":"write","type":"shared_library_only"}}
 ```
 
-There is no separate Protobuf message for a foreign declaration. One encoding keeps the wire body equal to the hashed body, and the rules of U-FN-10 are what plan item 027 asks for. The alternative is a typed message inside a `oneof` of the record, with `library`, `import_type`, `symbol` and `calling_convention` fields. It would give the four fields a Protobuf schema at the cost of a second encoding of the same declaration, which the codec must then keep byte-consistent with the canonical envelope. This document recommends the single encoding and leaves the choice to gate AG-1.
+There is no separate Protobuf message for a foreign declaration. One encoding keeps the wire body equal to the hashed body, and the rules of U-FN-10 are what plan item 027 asks for. The alternative is a typed message inside a `oneof` of the record, with `library`, `import_type`, `symbol` and `calling_convention` fields. It would give the four fields a Protobuf schema at the cost of a second encoding of the same declaration, which the codec must then keep byte-consistent with the canonical envelope. By owner decision of 2026-12-12 the single encoding is adopted: a foreign declaration stays inside the canonical AST envelope, and no separate Protobuf message is defined for it.
 
 ### 5.6 VERSIONS wire and the SelectedManifest v1 projection
 
@@ -661,7 +644,7 @@ The projection is the schema of plan item 020, restated for self-containment. It
 
 | Member | Content and key |
 |---|---|
-| `profile` | The ProfileId of the package (U-VER-4) |
+| `profile` | The `language_version` of the package manifest (U-VER-4) |
 | `implementations`, `interfaces`, `constants`, `structures`, `static_variables` | Sorted arrays of hashes; identical entries collapse |
 | `bindings` | Records `interface_hash`, `arch`, `os`, `impl_hash`, keyed by interface hash, architecture and OS |
 | `structure_bindings` | Records `structure_name`, `target_abi_profile {abi, version}`, `type_hash`, keyed by structure name and target ABI profile |
@@ -776,7 +759,7 @@ sequenceDiagram
 | W-1 | Project each function body to the canonical AST, compute `BodyHash` and `ImplHash`, and store the `FUNCTIONS` row with a validated identity. | A074 |
 | W-2 | Stage the other immutable objects under their existing identities. | A020 |
 | W-3 | Determine the selected membership: explicitly published objects, bound implementations, the internal dependencies they reach, and lifecycle edges, across all targets. | P019, A075 |
-| W-4 | Build the SelectedManifest v1 with unversioned tuples, imports as `(library, type)` and `profile` equal to the ProfileId. | P020 |
+| W-4 | Build the SelectedManifest v1 with unversioned tuples, imports as `(library, type)` and `profile` equal to the manifest's `language_version`. | P020, Owner decision, 2026-12-12 |
 | W-5 | Compute `VersionHash` from the canonical projection. | A075 |
 | W-6 | Write the `VERSIONS` row with the projection bytes, then stamp `version_hash` into `BINDINGS`, `STRUCTURE_BINDINGS` and `EXPORTS`. | A075 |
 | W-7 | Write the `IMPORTS` rows with their selected versions. There is no `manifest.dependencies`. | A073 |
@@ -795,10 +778,10 @@ The diagram is the proposed admission path of a package directory.
 flowchart TD
     D["Package directory"] --> M["Read manifest.json strictly"]
     M --> P{"profile member"}
-    P -- "unified prefix of a registered revision" --> U1
+    P -- "equals the language_version member" --> U1
     P -- "historical name" --> H["Historical V15, V16 or V17 reader,<br/>unchanged rules"]
     P -- "anything else" --> X0["Reject: unsupported repository profile"]
-    U1["Recompute ProfileId from language_version<br/>and language_component_registry_digest"] --> U2{"identifier equal, edition supported,<br/>registry digest current,<br/>no dependencies member"}
+    U1["Unified profile: the profile is identified<br/>by the manifest language_version"] --> U2{"edition supported,<br/>registry digest current,<br/>no dependencies member"}
     U2 -- "no" --> X1["Reject: manifest"]
     U2 -- "yes" --> U3["Require the closed set of 17 tables,<br/>each with dump and index"]
     U3 --> U4["Per record: frame, Protobuf decode,<br/>canonical re-encode, key, storage Content Hash"]
@@ -812,12 +795,12 @@ flowchart TD
     U6 -- "any failure" --> X5["Reject: graph"]
 ```
 
-*Figure 4. Admission of a unified-profile package. The branch at the top is decided by the `profile` member alone. Every later stage fails the whole package; nothing is skipped or read partially.*
+*Figure 4. Admission of a unified-profile package. The branch at the top is decided by the manifest members alone, `profile` against `language_version`; no package data participates. Every later stage fails the whole package; nothing is skipped or read partially.*
 
 | Step | Action | Rule |
 |---|---|---|
 | A-1 | Parse `manifest.json` with only the three permitted members. | R-1 |
-| A-2 | Recompute the ProfileId and compare it; require a supported edition and the current registry digest. | I-2 |
+| A-2 | Dispatch on the manifest members: require `profile` equal to `language_version`, a supported edition and the current registry digest. | I-3, I-5 |
 | A-3 | Require exactly the 17 tables, each with a dump and an index. | T-1 |
 | A-4 | For every record: frame check, decode, canonical re-encode, key equality, storage Content Hash, ascending unique keys. | V-3 to V-11 |
 | A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, `profile` equality and stamped-table equality; local membership; static variable hashes and name uniqueness. | V-12 |
@@ -828,7 +811,7 @@ flowchart TD
 Two properties hold along the whole path:
 
 - No stage infers the profile from data. The `Graph::from_package` of the baseline derives the profile from the edition and includes `imports` by presence; that behavior remains for historical packages and is not used for unified ones.
-- A cache hit cannot bypass validation. The identifier is read from the manifest before any lookup, and a cached row is validated again under the selected profile, as `load_record` does today.
+- A cache hit cannot bypass validation. The profile is read from the manifest members before any lookup, and a cached row is validated again under the selected profile, as `load_record` does today.
 
 Target reachability, the dependency-upgrade gate and the resolver are plan items 040 and later. The profile records what they need: exact slots, selected `VersionHash` values, and receipts that name Snapshot IDs.
 
@@ -846,14 +829,14 @@ Target reachability, the dependency-upgrade gate and the resolver are plan items
 
 | `manifest.json:profile` | Reader action |
 |---|---|
-| A registered unified prefix with a digest that re-derives | Unified profile: sections 4 to 7 |
+| Equal to the `language_version` member, with a supported edition | Unified profile: sections 4 to 7 |
 | `llmlang.spg.tables.v15` or `llmlang.spg.tables.v16`, equal to the edition-derived base name | Historical base profile, unchanged rules |
 | `llmlang.spg.tables.v17`, with edition `2.5.8.1.1` | Historical V17, unchanged rules |
 | Anything else | Rejected as an unsupported repository profile |
 
 | Rule | Statement | Basis |
 |---|---|---|
-| R-1 | A reader decides by the `profile` member alone. A unified-profile manifest has exactly `profile`, `language_version` and `language_component_registry_digest`; a `dependencies` member, even empty, is rejected. | proposed, A073 |
+| R-1 | A reader decides by the manifest members alone: a unified-profile manifest has exactly `profile`, `language_version` and `language_component_registry_digest`, and its `profile` equals its `language_version` (I-2, I-3). A `dependencies` member, even empty, is rejected. | A073, Owner decision, 2026-12-12 |
 | R-2 | A reader built before the unified profile rejects a unified package by name. It never reaches the unified messages. | baseline behavior |
 | R-3 | A unified reader never decodes a historical package with unified messages, including a V17 package whose `imports` table has the same name. | proposed |
 | R-4 | The historical presence-based inference stays confined to historical in-memory packages. | plan item 024 |
@@ -867,7 +850,7 @@ New publications under the unified profile get new identities: a function publis
 
 Migration is the subject of ADR-073 and ADR-075 and of later plan items. The profile requires the following from it and specifies nothing else:
 
-- A historical package is re-published, not reinterpreted: new `FUNCTIONS` rows through the canonical projection, a `VERSIONS` row with its `VersionHash`, stamped tables, `IMPORTS` built from the manifest dependencies and the legacy imports, and a manifest with the ProfileId.
+- A historical package is re-published, not reinterpreted: new `FUNCTIONS` rows through the canonical projection, a `VERSIONS` row with its `VersionHash`, stamped tables, `IMPORTS` built from the manifest dependencies and the legacy imports, and a manifest whose `profile` member equals its `language_version` (section 2.2).
 - Migration emits the mapping from (package, old version, old snapshot) to the new `VersionHash` and Snapshot ID. Archived inputs stay immutable, and stale proofs are not reused.
 - Until a provider is migrated, no unified-profile importer can select it, because `IMPORTS.version` of a `native_package` row is a `VersionHash` (C-5).
 
@@ -897,13 +880,13 @@ The profile is enabled in the production wire only when every gate holds. A part
 
 | Gate | Must hold | Evidence |
 |---|---|---|
-| AG-1 | The owner adopts the identifier: family label, revision, domain tag, member names, text form, the ten values of section 2.3 or regenerated ones, the edition combinations of section 2.5, and the framings marked proposed. | Owner decision recorded in the plan |
+| AG-1 | The owner adopts the framings still marked proposed: the Snapshot ID framing (section 3.1, open boundary O-7) and the static-variable identity member names (section 4.6, open boundary O-6). Profile identification is adopted: by owner decision of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark, and the `profile` members equal the language version (section 2). | Owner decision recorded in the plan |
 | AG-2 | Semantic equivalence (item 018): every supported program passes from the old frontend representation to the canonical AST with no detected change of semantics, package-wide and for each edition to be enabled. | Item 018 criteria met |
-| AG-3 | AST family completeness: every row of the AST coverage contract is implemented and admitted for each enabled edition, including the families of O-1, and the edition admission matrix of O-2 exists. | Items 005 to 017 criteria met |
+| AG-3 | AST family completeness for the initially enabled edition `2.5.8.1.1` (owner decision of 2026-12-12): every row of the AST coverage contract is implemented and admitted for that edition, including the families of O-1. Enabling any further edition requires the edition admission matrix of O-2 and the same completeness for that edition. | Items 005 to 017 criteria met |
 | AG-4 | Publication closure: the production membership projection, closure validation and `VersionHash` computation omit no semantically significant object. | Items 019 and 020 criteria met |
 | AG-5 | Historical regression: V15, V16 and V17 round-trip and replay with identical bytes, and a reader without the unified profile rejects a unified package by name. | Items 024, 025 and 031 criteria met |
 | AG-6 | Record and graph integration: strict validation, save and load, removal of `manifest.dependencies`, indexes and cache, graph, reference extraction, identity validation and the vertical test. | Items 026 to 039 criteria met |
-| AG-7 | Reference vectors exist for the identifier, the function record, the version record and the stamped rows, cross-checked between toolchains. | Item 017 criteria met |
+| AG-7 | Reference vectors exist for the function record, the version record and the stamped rows, cross-checked between toolchains. | Item 017 criteria met |
 | AG-8 | Every open boundary of section 9 is resolved, or its residual limit is accepted by the owner in writing. | Plan update |
 | AG-9 | The RFC, schema, ADR index, glossary and MCP documentation describe the adopted profile in the same change that enables it. | ADR-073 step 4, ADR-074 |
 
@@ -911,7 +894,7 @@ The profile is enabled in the production wire only when every gate holds. A part
 
 | Item | Supplied here | Left to the item |
 |---|---|---|
-| 024 | ProfileId (2.2), registration rule I-5, dispatch rules R-1 to R-5 | Registration in the Toolchain and its tests |
+| 024 | Profile identification by the manifest language version (2.2), rules I-1 to I-6, dispatch rules R-1 to R-5 | Registration in the Toolchain and its tests |
 | 025 | `IMPORTS` table and U-IMP-1 to U-IMP-8; the message exists | Wiring the codec into the profile |
 | 026 | `FUNCTIONS` table, U-FN-1 to U-FN-9, `SemanticFunctionRecord` | The Protobuf message and validators |
 | 027 | The foreign envelope and U-FN-10 | Validation wiring; a convention registry when a second convention is admitted |
@@ -929,7 +912,7 @@ The profile is enabled in the production wire only when every gate holds. A part
 
 ## 12. Worked example
 
-The values below come from the Rust primitives of the baseline, called through `encode_body`, `body_hash`, `implementation_hash`, `SemanticFunction::new`, `content_hash`, `Import::encode_record` and `SelectedManifest::version_hash` by a scratch program outside the repository that is not committed. They were reproduced by an independent Python script built on the `canonical` and `identity` functions of section 2.3. The inputs are illustrative dummy hashes. These are not the reference vectors of item 017.
+The values below come from the Rust primitives of the baseline, called through `encode_body`, `body_hash`, `implementation_hash`, `SemanticFunction::new`, `content_hash`, `Import::encode_record` and `SelectedManifest::version_hash` by a scratch program outside the repository that is not committed. They were reproduced by an independent Python script built on the `canonical` and `identity` functions of section 2.3. The inputs are illustrative dummy hashes. After the owner decision of 2026-12-12 changed the `profile` member to the manifest's language version, `version_hash` and the projection byte length were recomputed with the formula of U-VER-2 alone; section 13 records that this recomputation was not re-verified against the Rust primitive. These are not the reference vectors of item 017.
 
 **A portable function.** Signature hash `abababababababababababababababababababababababababababababababab`, provided contract `cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd`, body returning the `i64` literal 42.
 
@@ -955,18 +938,18 @@ The values below come from the Rust primitives of the baseline, called through `
 
 | Quantity | Value |
 |---|---|
-| `version_hash` | `61ec56270e6ba5c7c33697bf84bae10fd08daf85f9b84b8869ce9dcb3b4e8cc9` |
+| `version_hash` | `ed246d94dbad89d3ad8a6fcb99de4d9082ed37a425865598225770aeb3446030` |
 
 <details>
-<summary>Canonical SelectedManifest v1 projection, 1571 bytes, the exact <code>selected_manifest</code> bytes</summary>
+<summary>Canonical SelectedManifest v1 projection, 1486 bytes, the exact <code>selected_manifest</code> bytes</summary>
 
 ```json
-{"bindings":[{"arch":"","impl_hash":"c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1","interface_hash":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","os":"linux"}],"constants":["1111111111111111111111111111111111111111111111111111111111111111","2222222222222222222222222222222222222222222222222222222222222222"],"contract_requests":[{"contract_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","user_request_texts":[" two ","one"]}],"exports":[{"declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_f"},"interface_hash":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}],"implementations":["c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1"],"imports":[{"library":"builtin","type":"native_package"}],"interfaces":["cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"],"profile":"llmlang.spg.tables.unified-v1:2dd87b6e33bee93f10a03681502265878c8e5624c5afaa2864842b14df4e15ef","roots":[{"impl_hash":"c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1","kind":"entry_point"},{"kind":"structure_layout","layout_hash":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"}],"static_variables":["4444444444444444444444444444444444444444444444444444444444444444"],"structure_bindings":[{"structure_name":"Pair","target_abi_profile":{"abi":"linux-x86_64-sysv","version":1},"type_hash":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"}],"structures":["3333333333333333333333333333333333333333333333333333333333333333"]}
+{"bindings":[{"arch":"","impl_hash":"c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1","interface_hash":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","os":"linux"}],"constants":["1111111111111111111111111111111111111111111111111111111111111111","2222222222222222222222222222222222222222222222222222222222222222"],"contract_requests":[{"contract_hash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","user_request_texts":[" two ","one"]}],"exports":[{"declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_f"},"interface_hash":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"}],"implementations":["c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1"],"imports":[{"library":"builtin","type":"native_package"}],"interfaces":["cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"],"profile":"2.5.9.1.1","roots":[{"impl_hash":"c1565afcaadf2bb3c353cc500849fea78855a68496ae5952b463ab77f68c0bf1","kind":"entry_point"},{"kind":"structure_layout","layout_hash":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"}],"static_variables":["4444444444444444444444444444444444444444444444444444444444444444"],"structure_bindings":[{"structure_name":"Pair","target_abi_profile":{"abi":"linux-x86_64-sysv","version":1},"type_hash":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef"}],"structures":["3333333333333333333333333333333333333333333333333333333333333333"]}
 ```
 
 </details>
 
-The example shows the properties the profile relies on: the binding carries no `version_hash` in the projection, the import carries no `version`, the constants are sorted although they were supplied in the other order, the roots are sorted by their full record, and the `profile` member is the ProfileId.
+The example shows the properties the profile relies on: the binding carries no `version_hash` in the projection, the import carries no `version`, the constants are sorted although they were supplied in the other order, the roots are sorted by their full record, and the `profile` member equals the `language_version` (owner decision of 2026-12-12, section 2.2).
 
 ## 13. Validation performed and not performed
 
@@ -974,16 +957,16 @@ Performed:
 
 - The accepted decisions, the plan sections, both AST design documents and the cited code windows were read at 85fc2742.
 - The registry digest computed in section 2.3 equals the value in the ten shipped package manifests.
-- The worked values of section 12 were produced by the Rust primitives at 85fc2742 with Rust 1.95.0 and reproduced by the Python script.
-- The four Mermaid diagrams parse with Mermaid 11.17.2.
+- The worked values of section 12 were produced by the Rust primitives at 85fc2742 with Rust 1.95.0 and reproduced by the Python script. The `version_hash` and the projection byte length of section 12 were recomputed with the formula of U-VER-2 after the profile decision changed the `profile` member; this recomputation was not re-verified against the Rust primitive.
+- The four Mermaid diagrams parsed with Mermaid 11.17.2 before the 2026-12-12 edits; the edited labels of Figures 1 and 4 reuse the same quoted-label syntax as the unchanged labels.
 
 Not performed:
 
-- No rendering on GitHub was checked.
-- No reference vector exists for the ProfileId, the Snapshot ID or `static_variable_hash`; no Rust code computes them.
+- No rendering on GitHub was checked, and the edited labels of Figures 1 and 4 were not re-validated with a Mermaid renderer; the editing environment has no headless browser.
+- No reference vector exists for the Snapshot ID or `static_variable_hash`; no Rust code computes them.
 - The three new Protobuf messages, the strict validators and the graph integration are not implemented; their feasibility was assessed by reading, not by building.
 - The server-side framings were inspected only at the cited places.
-- The owner has not reviewed this document.
+- The owner decisions recorded in the status line and in sections 2, 5.2, 5.5, 10 and 12 are adopted; the owner has not reviewed the rest of this document.
 
 ## Sources
 
