@@ -2195,3 +2195,282 @@ fn a_binding_without_a_conversion_mapping_refuses() {
     assert_eq!(error.message, format!("no migration mapping for identity {bogus}"), "{error}");
     assert_nothing_written(directory.path(), &state);
 }
+
+/// The unified publication projection of a migrated package (plan item 114):
+/// the unified-side selection over the migrated rows — the mapped BINDINGS
+/// row, the kept EXPORTS row and the mapped entry point as the explicit
+/// roots (MS-1) and the closure over the package's own publication view
+/// (MS-2) — reproduces the stamped SelectedManifest exactly, which is the
+/// MS-4 comparison on the unified projection machinery. The stamped BINDINGS
+/// row keeps its `(interface_hash, arch, os)` key and carries the recomputed
+/// VersionHash beside the mapped implementation (SB-1), and the
+/// STATIC_VARIABLES table stays empty (SB-4): no historical profile carries
+/// the table, the migration invents no static variable and no member carries
+/// a lifecycle role.
+#[test]
+fn migrated_publication_projection_matches_the_stamped_manifest() {
+    let directory = private_state_directory();
+    let (old_id, old_impls, scoped_old) = bodies_fixture(directory.path());
+    let double_old = old_impls["double"].clone();
+
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let new_id = report["converted"][0].as_str().unwrap().to_owned();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let historical = &reopened.state.snapshots[&old_id];
+    let program = &reopened.state.snapshots[&new_id];
+    let version_hash = Server::unified_version_hash(program).unwrap().to_owned();
+    let manifest: llmlang_spg::selected_manifest::SelectedManifest =
+        serde_json::from_value(
+            program.tables["versions"][&version_hash]["selected_manifest"].clone(),
+        )
+        .unwrap();
+
+    // SB-1: the stamped BINDINGS row keeps its key columns and carries the
+    // new VersionHash beside the mapped implementation.
+    let interface = historical.tables["bindings"]
+        .values()
+        .next()
+        .unwrap()["interface_hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(program.tables["bindings"].len(), 1);
+    let binding = program.tables["bindings"].values().next().unwrap();
+    assert_eq!(binding["version_hash"], json!(version_hash), "{binding}");
+    assert_eq!(binding["interface_hash"], json!(interface));
+    assert_eq!(
+        binding["impl_hash"],
+        json!(mapping_impl(directory.path(), &double_old))
+    );
+    assert!(program
+        .tables["bindings"]
+        .contains_key(&format!("{version_hash}:{interface}::")));
+
+    // SB-4: the static-variables table is empty and no member carries the
+    // lifecycle role.
+    assert!(program.tables["static_variables"].is_empty());
+    assert!(manifest.static_variables.is_empty(), "{manifest:?}");
+
+    // MS-1: the entry point is the one persisted semantic root; the binding
+    // and export tuples are carried by their own keyed collections.
+    assert_eq!(
+        manifest.roots,
+        vec![llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
+            impl_hash: mapping_impl(directory.path(), &scoped_old),
+        }],
+        "{manifest:?}",
+    );
+
+    // MS-4 modulo the mapping: the keyed manifest collections equal the
+    // historical publication selection — the binding tuple with its kept
+    // interface, the kept export declaration, the mapped entry-point and
+    // bound implementations, and no structure, import or constant member.
+    assert_eq!(manifest.bindings.len(), 1, "{manifest:?}");
+    assert_eq!(manifest.bindings[0].interface_hash, interface);
+    assert_eq!(manifest.bindings[0].arch, "");
+    assert_eq!(manifest.bindings[0].os, "");
+    assert_eq!(
+        manifest.bindings[0].impl_hash,
+        mapping_impl(directory.path(), &double_old)
+    );
+    assert_eq!(manifest.interfaces, vec![interface.clone()]);
+    let mut implementations: Vec<String> = [&double_old, &scoped_old]
+        .iter()
+        .map(|old| mapping_impl(directory.path(), old))
+        .collect();
+    implementations.sort();
+    assert_eq!(manifest.implementations, implementations, "{manifest:?}");
+    let historical_export = historical.tables["exports"].values().next().unwrap();
+    assert_eq!(manifest.exports.len(), 1, "{manifest:?}");
+    assert_eq!(manifest.exports[0].interface_hash, interface);
+    assert_eq!(
+        serde_json::to_value(&manifest.exports[0].declaration).unwrap(),
+        historical_export["declaration"],
+    );
+    assert!(manifest.structures.is_empty());
+    assert!(manifest.structure_bindings.is_empty());
+    assert!(manifest.constants.is_empty());
+    assert!(manifest.imports.is_empty());
+
+    // The unified publication projection — the verify diagnostic machinery —
+    // recomputes the closure over the migrated rows and reproduces the
+    // stamped manifest bytes for byte (the MS-4 comparison).
+    let projection = publication::diagnostic(&reopened, program);
+    assert_eq!(projection["available"], json!(true), "{projection}");
+    assert_eq!(projection["version_hash"], json!(version_hash));
+    assert_eq!(
+        projection["projection"],
+        program.tables["versions"][&version_hash]["selected_manifest"],
+        "{projection}",
+    );
+}
+
+/// The constants-only chain closes on its own membership (plan item 114): a
+/// package without functions selects its whole constant set (MS-1) with the
+/// constant identity kept (ID-6) and the explicit selection persisted as the
+/// root role, and no provider row becomes a member (MS-2) — each migrated
+/// package's manifest carries exactly its own members, and the unified
+/// publication projection reproduces every stamped manifest.
+#[test]
+fn migrated_constants_only_chain_selects_its_own_membership() {
+    let directory = private_state_directory();
+    let (builtin_id, provider_id, consumer_id, _import_hash, _state) =
+        chain_fixture(directory.path());
+    let report = Server::migrate_unified_copy(directory.path(), None, None).unwrap();
+    let reopened = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    for (old_id, name) in [
+        (&builtin_id, "fixture_builtin"),
+        (&provider_id, "fixture_provider"),
+        (&consumer_id, "fixture_consumer"),
+    ] {
+        let new_id = report["snapshot_ids"][old_id].as_str().unwrap().to_owned();
+        let historical = &reopened.state.snapshots[old_id];
+        let program = &reopened.state.snapshots[&new_id];
+        let version_hash = Server::unified_version_hash(program).unwrap().to_owned();
+        let manifest: llmlang_spg::selected_manifest::SelectedManifest =
+            serde_json::from_value(
+                program.tables["versions"][&version_hash]["selected_manifest"].clone(),
+            )
+            .unwrap();
+        // MS-1: the constants-only publication selects the whole kept
+        // constant set, and the explicit selection is the root role.
+        let constants: Vec<String> =
+            historical.tables["constants"].keys().cloned().collect();
+        assert_eq!(manifest.constants, constants, "{name}");
+        assert_eq!(
+            manifest.roots,
+            constants
+                .iter()
+                .map(|constant_hash| llmlang_spg::selected_manifest::SemanticRoot::Constant {
+                    constant_hash: constant_hash.clone(),
+                })
+                .collect::<Vec<_>>(),
+            "{name}: {manifest:?}",
+        );
+        // MS-2: the own publication view reaches no provider row — no
+        // implementation, interface, structure or static-variable member.
+        assert!(manifest.implementations.is_empty(), "{name}: {manifest:?}");
+        assert!(manifest.interfaces.is_empty(), "{name}: {manifest:?}");
+        assert!(manifest.structures.is_empty(), "{name}: {manifest:?}");
+        assert!(manifest.structure_bindings.is_empty(), "{name}: {manifest:?}");
+        assert!(manifest.static_variables.is_empty(), "{name}: {manifest:?}");
+        // The unified publication projection reproduces the stamped manifest.
+        let projection = publication::diagnostic(&reopened, program);
+        assert_eq!(projection["available"], json!(true), "{name}: {projection}");
+        assert_eq!(projection["version_hash"], json!(version_hash), "{name}");
+        assert_eq!(
+            projection["projection"],
+            program.tables["versions"][&version_hash]["selected_manifest"],
+            "{name}: {projection}",
+        );
+    }
+    // The consumer's own manifest carries its declared import slots beside
+    // its own constant: the slots are selection inputs, not provider members.
+    let consumer_new = report["snapshot_ids"][&consumer_id].as_str().unwrap();
+    let consumer = &reopened.state.snapshots[consumer_new];
+    let version_hash = Server::unified_version_hash(consumer).unwrap();
+    let manifest: llmlang_spg::selected_manifest::SelectedManifest =
+        serde_json::from_value(
+            consumer.tables["versions"][version_hash]["selected_manifest"].clone(),
+        )
+        .unwrap();
+    assert_eq!(manifest.imports.len(), 2, "{manifest:?}");
+    assert!(manifest
+        .imports
+        .iter()
+        .all(|row| row.kind == llmlang_spg::unified_imports::ImportType::NativePackage));
+}
+
+/// The exact-layouts edition is the only historical storage that carries
+/// exact STRUCTURE_BINDINGS rows, and it is outside the D-1 enabled set: the
+/// preflight refuses the package before any structure row is examined
+/// (RF-13), so the exact-family carry stays with the owner decision that
+/// enables editions (plan item 122) and no migratable historical input
+/// carries an exact structure row at this baseline — the callable-effects
+/// storage format cannot represent one. The fixture is the exact-family
+/// archive shape the exact-layout authoring path writes, published through
+/// the production save path. Nothing is written.
+#[test]
+fn an_exact_layouts_structure_package_refuses_at_the_preflight() {
+    use llmlang_spg::structure::Declaration;
+    use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
+
+    let directory = private_state_directory();
+    let mut server = Server::open_with_store(directory.path(), StateStore::Json).unwrap();
+    let declaration: Declaration = serde_json::from_value(json!({
+        "name": "fixture_exact.Socket", "parents": [], "copy_policy": "copyable",
+        "fields": [{"name": "port", "type": "U16"}],
+    }))
+    .unwrap();
+    let row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
+    let structure = row["struct_impl_hash"].as_str().unwrap().to_owned();
+    let target = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let layout = ExactLayout::derive_record(
+        &structure,
+        &declaration,
+        target.clone(),
+        serde_json::from_value(json!({"port": {"byte_order": "net"}})).unwrap(),
+        |_| None,
+    )
+    .unwrap();
+    let layout_hash = layout.layout_hash().to_owned();
+    let type_hash = layout.type_hash().unwrap().to_owned();
+    let version_hash = changes::version_identity("1").unwrap();
+    let binding_key = format!(
+        "{version_hash}:{}:{}:{}",
+        declaration.name, target.abi, target.version
+    );
+    let mut package = Package::empty(Manifest {
+        language_version: llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: BTreeMap::new(),
+    });
+    for (table, key, value) in [
+        ("structures", structure.clone(), row),
+        ("structure_layouts", layout_hash.clone(), json!(layout)),
+        ("structure_types", type_hash.clone(),
+            json!({"type_hash": type_hash, "layout_hash": layout_hash})),
+        ("structure_bindings", binding_key, json!({
+            "version_hash": version_hash, "structure_name": declaration.name,
+            "target_abi_profile": target, "type_hash": type_hash,
+        })),
+    ] {
+        package.tables.get_mut(table).unwrap().insert(key, value);
+    }
+    let binding_hash = changes::binding_identity(&package, &version_hash).unwrap();
+    package
+        .tables
+        .get_mut("versions")
+        .unwrap()
+        .insert(version_hash.clone(), json!({
+            "version_hash": version_hash, "version": "1", "binding_hash": binding_hash,
+        }));
+    let program = Program {
+        name: "fixture_exact".into(),
+        selection: Selection {
+            binding_version: Some("1".into()),
+            entry_point: None,
+            publication_projection: false,
+        },
+        manifest: package.manifest,
+        tables: package.tables,
+        unified: false,
+    };
+    publish_fixture(&mut server, program);
+    seal_fixture(&server);
+    let state = file_digest(&server.root.join("state.json"));
+    drop(server);
+
+    // D-1 (RF-13): the exact-layouts edition is not enabled for the unified
+    // profile; the structure rows are never examined, and no destination is
+    // created for the exact-family carry.
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert_eq!(
+        error.message,
+        format!(
+            "language version {} is not enabled for the unified profile",
+            llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
+        )
+    );
+    assert_nothing_written(directory.path(), &state);
+}
