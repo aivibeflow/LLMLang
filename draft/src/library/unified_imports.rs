@@ -189,6 +189,92 @@ pub fn migrate_v17_imports(
     })
 }
 
+/// Logical foreign declaration in the new profile. Concrete target ABI and
+/// selected artifact identity belong to resolution, not to this declaration.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForeignDeclaration {
+    pub library: String,
+    #[serde(rename = "type")]
+    pub kind: ImportType,
+    pub symbol: String,
+    #[serde(rename = "callingConvention")]
+    pub calling_convention: String,
+}
+
+impl ForeignDeclaration {
+    pub fn validate(&self) -> Result<()> {
+        if self.library.is_empty() || self.kind == ImportType::NativePackage {
+            return Err(invalid("foreign declaration requires a native library import"));
+        }
+        let mut bytes = self.symbol.bytes();
+        if !bytes.next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+            || !bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        {
+            return Err(invalid("invalid foreign symbol"));
+        }
+        // C is the only currently specified convention in ADR-073.
+        if self.calling_convention != "C" {
+            return Err(invalid("unsupported foreign calling convention"));
+        }
+        Ok(())
+    }
+
+    pub fn from_body(body: &serde_json::Value) -> Result<Self> {
+        let fields = body.as_object().ok_or_else(|| invalid("invalid foreign body"))?;
+        if fields.len() != 1 {
+            return Err(invalid("foreign body must contain exactly one declaration"));
+        }
+        let foreign = fields.get("foreign").ok_or_else(|| invalid("missing foreign declaration"))?;
+        let declaration: Self = serde_json::from_value(foreign.clone())?;
+        declaration.validate()?;
+        Ok(declaration)
+    }
+
+    pub fn canonical_body(&self) -> Result<serde_json::Value> {
+        self.validate()?;
+        Ok(serde_json::json!({"foreign": self}))
+    }
+
+    pub fn resolve<'a>(&self, imports: &'a [Import]) -> Result<&'a Import> {
+        self.validate()?;
+        resolve_foreign_import(imports, &self.library, self.kind)
+    }
+}
+
+/// Convert a historical foreign body only after its old provider and exact
+/// target have been validated. Preserve the old ABI outside the new body for
+/// replay and require downstream identity/proof regeneration.
+pub fn migrate_foreign_body(
+    manifest: &crate::Manifest,
+    legacy_rows: &crate::Rows,
+    migrated: &MigratedImports,
+    function: &serde_json::Value,
+) -> Result<ForeignDeclaration> {
+    let old = crate::c_abi::foreign_body(&function["canonical_body"])?
+        .ok_or_else(|| invalid("expected historical V17 foreign body"))?;
+    if function.get("c_import").is_some() {
+        return Err(invalid("ambiguous historical foreign declaration"));
+    }
+    let row = legacy_rows.get(&old.import_hash).ok_or_else(|| invalid("missing historical provider"))?;
+    let provider = crate::c_abi::check_import_row(manifest, &old.import_hash, &row["provider"])?;
+    if provider.target()? != crate::target_scope(function)? {
+        return Err(invalid("historical foreign ABI does not match exact function target"));
+    }
+    let (library, kind) = migrated.legacy_native_keys.get(&old.import_hash)
+        .ok_or_else(|| invalid("missing historical native import mapping"))?;
+    if library != &provider.library || !matches!(kind, ImportType::SharedLibraryOnly | ImportType::StaticLibraryOnly)
+        || (provider.linkage == crate::CImportLinkage::StaticArchive && *kind != ImportType::StaticLibraryOnly)
+    {
+        return Err(invalid("incompatible historical native import mapping"));
+    }
+    let declaration = ForeignDeclaration {
+        library: library.clone(), kind: *kind, symbol: old.symbol, calling_convention: "C".into(),
+    };
+    declaration.resolve(&migrated.imports)?;
+    Ok(declaration)
+}
+
 /// Exact lookup in the caller's own import declarations. No alias, prefix,
 /// version fallback or cross-policy substitution is permitted.
 pub fn resolve_import<'a>(imports: &'a [Import], library: &str, kind: ImportType) -> Result<&'a Import> {
@@ -356,6 +442,38 @@ mod tests {
         let mut wrong = legacy.clone();
         wrong.get_mut(&system_hash).unwrap()["provider"]["library"] = serde_json::json!("Other");
         assert!(migrate_v17_imports(&manifest, &wrong, &versions, &evidence).is_err());
+    }
+
+    #[test]
+    fn foreign_convention_and_migration() {
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: String::new(),
+            dependencies: BTreeMap::new(),
+        };
+        let provider = serde_json::json!({
+            "abi": crate::LINUX_X86_64_C_ABI, "library": "support", "linkage": "static_archive",
+        });
+        let hash = crate::c_abi::import_hash(&provider).unwrap();
+        let rows = crate::Rows::from([(hash.clone(), serde_json::json!({"import_hash": hash, "provider": provider}))]);
+        let migrated = migrate_v17_imports(&manifest, &rows, &BTreeMap::new(), &BTreeMap::new()).unwrap();
+        let mut function = serde_json::json!({
+            "arch": "x86_64", "os": "linux",
+            "canonical_body": {"foreign": {"import_hash": hash, "symbol": "work"}},
+        });
+        let declaration = migrate_foreign_body(&manifest, &rows, &migrated, &function).unwrap();
+        let body = declaration.canonical_body().unwrap();
+        assert_eq!(body["foreign"]["callingConvention"], "C");
+        assert!(body["foreign"].get("import_hash").is_none());
+        assert_eq!(ForeignDeclaration::from_body(&body).unwrap(), declaration);
+        let mut wrong = body.clone();
+        wrong["foreign"]["type"] = serde_json::json!("native_package");
+        assert!(ForeignDeclaration::from_body(&wrong).is_err());
+        wrong = body.clone();
+        wrong["foreign"]["callingConvention"] = serde_json::json!("unsupported");
+        assert!(ForeignDeclaration::from_body(&wrong).is_err());
+        function["os"] = serde_json::json!("windows");
+        assert!(migrate_foreign_body(&manifest, &rows, &migrated, &function).is_err());
     }
 
     #[test]
