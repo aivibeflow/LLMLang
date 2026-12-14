@@ -436,6 +436,7 @@ pub(crate) enum WireProfile {
     V15,
     V16,
     V17,
+    Unified,
 }
 
 impl WireProfile {
@@ -447,12 +448,63 @@ impl WireProfile {
         }
     }
 
-    fn record_profile(self, table: &str) -> Self {
-        if self == Self::V17 && table != "functions" { Self::V15 } else { self }
+    /// Identify the repository wire profile from the manifest members alone
+    /// (specification sections 2.2 and 8.2, rules I-2 and I-3, plan item 024).
+    /// A `profile` member equal to the manifest's `language_version` selects
+    /// the unified profile; a registered historical name with its historical
+    /// edition selects the historical reader; anything else is rejected. The
+    /// dispatch never inspects the table set, a table's presence, a record's
+    /// shape or any other package data, and it never reuses the historical
+    /// presence-based inference for the unified profile.
+    pub(crate) fn identify(profile: &str, language_version: &str) -> Result<Self> {
+        if profile == language_version {
+            return Ok(Self::Unified);
+        }
+        let base = if language_version == crate::EXACT_LAYOUTS_LANGUAGE_VERSION {
+            Self::V16
+        } else {
+            Self::V15
+        };
+        if profile == base.name() {
+            return Ok(base);
+        }
+        if profile == Self::V17.name()
+            && language_version == crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        {
+            return Ok(Self::V17);
+        }
+        Err(invalid(format!("unsupported repository profile {profile}")))
+    }
+
+    fn record_profile(self, table: &str) -> Result<Self> {
+        match self {
+            // V17 stores its imports rows with the historical ImportRecord
+            // message, so the historical mapping must keep the V17 profile
+            // for that table.
+            Self::V17 if table != "functions" && table != "imports" => Ok(Self::V15),
+            Self::Unified => match table {
+                // The unified IMPORTS row is decoded by the dedicated codec in
+                // spg.rs and never reaches the historical match arms below.
+                "imports" => Ok(Self::Unified),
+                // The exact structure family is reused unchanged
+                // (specification section 4.1).
+                "structures" | "structure_types" | "structure_layouts"
+                | "structure_bindings" => Ok(Self::V16),
+                // FUNCTIONS and VERSIONS receive their own wire messages in
+                // plan items 026 and 028; until then their rows fail closed.
+                "functions" | "versions" => Err(invalid(format!(
+                    "the unified profile does not define the {table} wire record yet"
+                ))),
+                _ => Ok(self),
+            },
+            _ => Ok(self),
+        }
     }
 
     pub(crate) fn tables(self) -> impl Iterator<Item = &'static str> {
-        crate::TABLES.into_iter().chain((self == Self::V17).then_some("imports"))
+        crate::TABLES
+            .into_iter()
+            .chain(matches!(self, Self::V17 | Self::Unified).then_some("imports"))
     }
 
     pub(crate) fn name(self) -> &'static str {
@@ -460,6 +512,11 @@ impl WireProfile {
             Self::V15 => "llmlang.spg.tables.v15",
             Self::V16 => "llmlang.spg.tables.v16",
             Self::V17 => "llmlang.spg.tables.v17",
+            // The unified profile has no name string: it is identified by the
+            // manifest's `language_version` (owner decision, 2026-12-12).
+            // Dispatch and the write path never read this arm; an empty value
+            // would be rejected by `identify` if it ever leaked.
+            Self::Unified => "",
         }
     }
 }
@@ -492,7 +549,7 @@ macro_rules! table_records {
 
         impl TableRecord {
             fn key(profile: WireProfile, table: &str, row: &Value) -> Result<String> {
-                match (table, profile.record_profile(table)) {
+                match (table, profile.record_profile(table)?) {
                     $(($table, profile_pattern!($($profile)?)) => {
                         let parts = [$(
                             row[stringify!($primary)].as_str()
@@ -536,7 +593,7 @@ macro_rules! table_records {
                 for value in fields.values() {
                     validate_logical_value(value, 0)?;
                 }
-                match (table, profile.record_profile(table)) {
+                match (table, profile.record_profile(table)?) {
                     $(($table, profile_pattern!($($profile)?)) => {
                         for field in fields.keys() {
                             if ![$(stringify!($field)),*].contains(&field.as_str()) {
@@ -581,7 +638,7 @@ macro_rules! table_records {
             }
 
             pub(crate) fn parse_for(profile: WireProfile, table: &str, raw: &[u8]) -> Result<(Self, String, Value)> {
-                match (table, profile.record_profile(table)) {
+                match (table, profile.record_profile(table)?) {
                     $(($table, profile_pattern!($($profile)?)) => {
                         let record = wire::$name::decode(raw).map_err(Error::Protobuf)?;
                         let mut fields = Map::new();
@@ -682,7 +739,7 @@ table_records! {
         interface_hash: (true, "interfaceHash"),
         declaration: (true, "declaration"),
     },
-    "imports" => Import(ImportRecord) [import_hash] {
+    "imports" / V17 => Import(ImportRecord) [import_hash] {
         import_hash: (true, "importHash"),
         provider: (true, "provider"),
     },

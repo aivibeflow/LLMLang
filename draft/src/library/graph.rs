@@ -292,6 +292,12 @@ pub fn load_graph(
     options: GraphLoadOptions<'_>,
 ) -> Result<Graph> {
     let (manifest, profile) = read_manifest(path, supported_versions)?;
+    if profile == WireProfile::Unified {
+        // Graph admission for the unified profile is a later increment
+        // (plan items 034+); fail closed instead of parsing unified rows
+        // with historical row shapes.
+        return Err(invalid("unified profile graph admission is not implemented"));
+    }
     let mut graph = Graph::empty(manifest);
 
     let mut dependencies = Vec::new();
@@ -461,6 +467,12 @@ impl Graph {
     /// package call requires from an unmerged dependency still fail pin
     /// resolution, so an unmerged view cannot silently admit such references.
     pub fn from_package(package: &Package) -> Result<Self> {
+        if package.is_unified_profile() {
+            // Graph admission for the unified profile is a later increment
+            // (plan items 034+); a unified package never flows through the
+            // historical row shapes.
+            return Err(invalid("unified profile graph admission is not implemented"));
+        }
         if !super::valid_table_layout(&package.tables) {
             return Err(invalid("expected the declared SPG tables"));
         }

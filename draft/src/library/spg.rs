@@ -174,6 +174,11 @@ pub struct Manifest {
 pub struct Package {
     pub manifest: Manifest,
     pub tables: Tables,
+    /// Explicit unified-profile registration (specification section 2.4,
+    /// plan item 024). The flag is never inferred from the manifest members
+    /// or the table set; only `load` of a unified manifest and the explicit
+    /// `as_unified_profile` constructor set it.
+    unified_profile: bool,
     legacy_signatures: std::collections::BTreeSet<String>,
 }
 
@@ -182,8 +187,26 @@ impl Package {
         Self {
             manifest,
             tables,
+            unified_profile: false,
             legacy_signatures: Default::default(),
         }
+    }
+
+    /// Register the package explicitly as a unified-profile package
+    /// (plan item 024). A unified manifest prohibits dependencies (R-1), so
+    /// a nonempty dependency set is rejected here as well.
+    pub fn as_unified_profile(mut self) -> Result<Self> {
+        if !self.manifest.dependencies.is_empty() {
+            return Err(invalid(
+                "a unified profile manifest cannot declare dependencies",
+            ));
+        }
+        self.unified_profile = true;
+        Ok(self)
+    }
+
+    pub fn is_unified_profile(&self) -> bool {
+        self.unified_profile
     }
 
     /// Keep the original edition of signatures in a transient linked view.
@@ -214,6 +237,7 @@ impl Package {
     pub fn empty(manifest: Manifest) -> Self {
         Self {
             manifest,
+            unified_profile: false,
             legacy_signatures: Default::default(),
             tables: TABLES
                 .into_iter()
@@ -252,21 +276,15 @@ fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, 
         language_component_registry_digest: manifest.language_component_registry_digest,
         dependencies: manifest.dependencies,
     };
-    let base = WireProfile::for_manifest(&result);
-    let profile = if manifest.profile == base.name() {
-        base
-    } else if manifest.profile == WireProfile::V17.name()
-        && result.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
-    {
-        WireProfile::V17
-    } else {
-        return Err(invalid(format!("unsupported repository profile {}", manifest.profile)));
-    };
+    let profile = WireProfile::identify(&manifest.profile, &result.language_version)?;
     check_manifest(&result, supported_versions)?;
     Ok((result, profile))
 }
 
 fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> {
+    // Historical in-memory inference only (rule R-4): the presence-based
+    // selection stays confined to historical packages and never names the
+    // unified profile.
     if tables.contains_key("imports") {
         if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
             return Err(invalid("imports require the callable-effects edition"));
@@ -279,6 +297,14 @@ fn package_profile(manifest: &Manifest, tables: &Tables) -> Result<WireProfile> 
 
 /// Write a complete package and publish it at a new directory.
 pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> {
+    // The unified write path arrives with the codec wiring (plan item 025).
+    // Failing closed here never writes a unified package under a historical
+    // profile name.
+    if package.is_unified_profile() {
+        return Err(invalid(
+            "unified profile package publication is not wired yet",
+        ));
+    }
     check_manifest(&package.manifest, &[&package.manifest.language_version])?;
     if !valid_table_layout(&package.tables) {
         return Err(invalid(
@@ -367,8 +393,14 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
         tables.insert(table.into(), rows);
     }
     let package = Package::with_tables(manifest, tables);
+    let unified = profile == WireProfile::Unified;
+    let mut package = Package {
+        unified_profile: unified,
+        ..package
+    };
     check_local_rows(&package)?;
-    if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
+    if !unified
+        && WireProfile::for_manifest(&package.manifest) == WireProfile::V16
         && package.manifest.dependencies.is_empty()
     {
         Graph::from_package(&package)?;
